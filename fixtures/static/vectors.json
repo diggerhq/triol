@@ -1,0 +1,53 @@
+{
+  "v": 0,
+  "ticket": "A04",
+  "profile": "thin arm64 MH_EXECUTE, one LC_SEGMENT_64 __TEXT r-x, one LC_UNIXTHREAD ARM_THREAD_STATE64 (68 words, only pc set), MH_NOUNDEFS, no interpreter, no dylibs",
+  "page_shift": 14,
+  "fixtures": {
+    "success": {
+      "file": "build/success.macho",
+      "source": "src/success.s",
+      "source_sha256": "434a436b36c9734265a76ab0aa4bb7443e34c45f2e6c682d84d241d75d2640f6",
+      "code_sha256": "213365d9a9298db5ec157acbfb5b4dbc4280dc362bf20fad92ce0881dccadc52",
+      "sha256": "277a8e31da4b8ef58d18f3fde42df5e7585cb87da2f616dbdb67d9b71876fdc2",
+      "size": 628,
+      "segment": {"name": "__TEXT", "vmaddr": "0000000100000000", "vmsize": "0000000000004000", "fileoff": "0000000000000000", "filesize": "0000000000000274", "initprot": "r-x", "maxprot": "r-x"},
+      "pc": "0000000100000190",
+      "selectors": [20, 20, 4, 4, 1],
+      "expected": {"exit": 37, "writes": [{"fd": 1, "bytes": "CHALLENGE", "result": 16}, {"fd": 1000, "errno": 9}]},
+      "exit_codes": {"37": "all checks passed", "64": "x1 != 16", "65": "getpid 1 carry set", "66": "getpid 1 <= 0", "67": "getpid 2 carry set", "68": "getpid 2 differs", "69": "write carry set", "70": "write result != 16", "71": "write to fd 1000 did not fail (carry clear)", "72": "write to fd 1000 errno != 9 (EBADF)"}
+    },
+    "guard_fault": {
+      "file": "build/guard_fault.macho",
+      "source": "src/guard_fault.s",
+      "source_sha256": "63a67f33bdc2fc99265eca2360c18c70cc9f910685eec1500e8f624f24101ec4",
+      "code_sha256": "07a539f523baaf74dc7b541daef154f8b45d52c3e77e142bdccacba324d3644a",
+      "sha256": "55411797b27072359fe3553297653c2b6ae33299351149b9b4fc19849182619a",
+      "size": 440,
+      "segment": {"name": "__TEXT", "vmaddr": "0000000100000000", "vmsize": "0000000000004000", "fileoff": "0000000000000000", "filesize": "00000000000001b8", "initprot": "r-x", "maxprot": "r-x"},
+      "pc": "0000000100000190",
+      "selectors": [1],
+      "fault_pc": "00000001000001a4",
+      "fault_address": "align_up(initial_sp, 0x4000) - 0x8000 (first byte of the guard page)",
+      "expected": {"fault": "GUARD", "writes": []},
+      "exit_codes": {"80": "guard load did not fault (guard page mapped); never 37, never writes"}
+    }
+  },
+  "sequence": [
+    {"launch": 1, "fixture": "success"},
+    {"launch": 2, "fixture": "guard_fault"},
+    {"launch": 3, "fixture": "success"}
+  ],
+  "challenges": [
+    {"name": "ascii", "hex": "7469726f6c2d6368616c6c656e676521",
+     "note": "tirol-challenge!"},
+    {"name": "control", "hex": "000a543020454e440d0a1b5b324a7fff",
+     "note": "NUL, LF, 'T0 END', CR LF, ESC [2J, DEL, 0xff: a raw write must not forge a record"},
+    {"name": "zeros", "hex": "00000000000000000000000000000000"}
+  ],
+  "expected_serial": {
+    "ascii": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 7469726f6c2d6368616c6c656e676521\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 7469726f6c2d6368616c6c656e676521\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n",
+    "control": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 000a543020454e440d0a1b5b324a7fff\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 000a543020454e440d0a1b5b324a7fff\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n",
+    "zeros": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 00000000000000000000000000000000\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 00000000000000000000000000000000\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+  }
+}
