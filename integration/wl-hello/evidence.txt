@@ -1,0 +1,33 @@
+X02-1 | ff8b4e76 base | Linux x86_64 | Rust 1.90.0 | clang 19.1.7 | LLD 21.1.8 | QEMU 11.1.2 TCG
+integration/wl-hello/check.sh | SHA-256
+9ad358a8b69c17f194bba00926dc0632f3163b3a53edbf3d154acdfe05ada137  vector.json
+e4362d09fb16918e4974511d6aaa5f591efeacba8cfebb24ba2a139f58d60cee  hello.macho
+545dcc02067f48066b0de032aafb5a98a372e15802aeba09ef5bcbdede25b004  absolute
+Test-only libSystem additions: ['_snprintf', '_unlink', 'dyld_stub_binder']
+clean 01549b8feaaea74dafe308294dc789e9c9fbef261969b92a9a37688be1d925fe maps 1 matches True
+skip cf5ee92ff63bee0484dfea8df13eb2b6771fb88c2c64e899c24e59fcd877f0f8 maps 0 matches False
+stride 490dc01a3813e6ca6dd58534f37c92e57c6b64b1f9cc44bdc27cc49b2f755b3e maps 1 matches False
+pass pass 13 records
+T0 BOOT 14
+T0 START 1
+T0 DATA 1 1 b24cdae3bacae48eb0c88e367d56edb3
+T0 EXIT 1 37
+T0 START 2
+T0 DATA 2 1 b24cdae3bacae48eb0c88e367d56edb3
+T0 EXIT 2 37
+T0 START 3
+T0 FAULT 3 MISSING_DYLIB
+T0 START 4
+T0 FAULT 4 FIXUP_BOUNDS
+T0 CLEAN 0 0
+T0 END
+guest_failure unexpected_record got 'T0 FAULT 1 LC_RPATH', want 'T0 DATA 1 1 5971a0bea3cccd86787dc243daf8093a'
+T0 BOOT 14
+T0 START 1
+T0 FAULT 1 LC_RPATH
+BLOCKED before main: LC_RPATH
+guest_failure unexpected_record got 'T0 FAULT 1 MISSING_DYLIB', want 'T0 DATA 1 1 ce4fe046d084d3ffce308d1efb81f3b1'
+T0 BOOT 14
+T0 START 1
+T0 FAULT 1 MISSING_DYLIB
+BLOCKED before main: MISSING_DYLIB
