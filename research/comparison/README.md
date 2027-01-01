@@ -27,7 +27,7 @@ only divergence they are allowed). Each case ran 6 times (`--repeat 6`).
 | Scion 0.6.3, run 2 / run 3 | x86_64 | x86_64 Mach-O, native | control `e94b266e` (jq-macos-amd64) | 15 / 0 / 0 ×2 | 23.4 / 18.8 ms | 23.4 / 19.3 ms | 23.7 / 19.1 ms | 36.1 MiB |
 | Linux, Modal gVisor, run 2 / run 3 | x86_64 | x86_64 ELF, native | control `b1c22172` (jq-linux-amd64) | 15 / 0 / 0 ×2 | 7.5 / 4.5 ms | 6.1 / 4.1 ms | 6.1 / 4.1 ms | 29.4 MiB |
 | qemu-user 8.2.2, run 2 / run 3 | x86_64 | arm64 ELF, TCG | control `8b85c817` (jq-linux-arm64) | 15 / 0 / 0 ×2 | 66.1 / 34.1 ms | 55.9 / 32.9 ms | 55.6 / 32.5 ms | 29.5 MiB |
-| PureDarwin @d475298, QEMU virt TCG | x86_64 | arm64 XNU guest, TCG | pinned `2d75340b` | see [PureDarwin](#puredarwin) | | | | |
+| PureDarwin @d475298 (XNU 25.5.0 DEBUG), QEMU 10.2.4 virt TCG, this thread's host | x86_64 | arm64 XNU guest, TCG | pinned `2d75340b` (hash verified in guest) | **0 / 15 / 0**: dyld aborts, `_scalbln` missing from libSystem | n/a | n/a | n/a | host QEMU 5.0 GiB |
 | Tirol (main) | x86_64 | arm64 kernel, QEMU virt TCG | — | **unsupported**: no user-mode loader yet | | | | |
 
 Definitions (also written into every `summary.json`):
@@ -57,7 +57,7 @@ Reading the table:
 |---|---|---|
 | Scion 0.6.3 @`21f78c4d` | apt, rustup, clone, fetch-deps, dynarmic (win + linux), rust targets, build-core | 3 min 14 s total (build-core 85 s) |
 | Tirol kernel (main) | apt qemu, rust 1.90.0, `make`, 6 boots, panic negative | 26.4 s whole stage |
-| PureDarwin @`d475298` | Nix 2.28.3 + Hydra substituter, `.#image-arm64-virt-minimal` (22 drvs) | image 129 s, runner: see below |
+| PureDarwin @`d475298` | Nix + Hydra substituter via A10-R's `run_local.sh` (22 + 5 drvs built) | image 182 s + runner 152 s (local, 16 vCPU) |
 | macOS VM | Limrun device, copy of the binary + repo subset, system python 3.9.6 | not timed |
 
 Scion `bin/scion` sha256 `1a28bcacfbec9307e15f50267d03dcb215b75516e3ad528f839343bf00fd9ddb` matches A10 (`research/baselines/`).
@@ -77,7 +77,32 @@ wall time. It says nothing about a future Tirol userland.
 
 ## PureDarwin
 
-PENDING: filled from `evidence/puredarwin/` once the stage returns.
+**Result: fail, 15/15, at load time.** Evidence: `evidence/puredarwin/local-run1/` (SHA256SUMS inside).
+
+- First divergence, identical in all 15 cases and in `jq --version`:
+  `dyld[N]: Symbol not found: _scalbln / Referenced from: /private/tmp/d02/jq / Expected in: /usr/lib/libSystem.B.dylib`,
+  then SIGABRT (`RC=134`, where macOS gives 0 or jq's own status). jq's `main` never runs.
+  PureDarwin's `libSystem.B.dylib` is 137 KB and lacks this libm export. The gap is in the **userland**, not XNU:
+  the kernel loaded and ran the Mach-O and dyld.
+- The jq bytes inside the guest are the pin: the guest read them off a second read-only raw virtio disk
+  (`/dev/rdisk0`, found by Mach-O magic), and its own `shasum -a 256` printed `2d75340b…eca07e`.
+- Boot (cold, fresh AAVMF vars): `launchd[1]` at 43.1 s, `Darwin/arm64` banner at 53.0 s, shell **proven** at
+  66.5–67.1 s. The first probe at 30.9 s got no answer, and the next was due 30 s later, so 67 s is an upper bound.
+  A10-R (`research/baselines-rerun/`) observed the prompt at 50.8–56.4 s over 4 boots, and Modal attempt 2 saw it at 52.3 s.
+- Build on this host (16 vCPU, no KVM) with A10-R's `run_local.sh`: image 182 s + runner 152 s. Image sha256
+  `edc47e00…` differs from A10's and A10-R's: the image derivation is not bit-reproducible (A10-R).
+- Host cost: QEMU peak RSS 5.0 GiB for a 4 GiB guest. Each shell command round-trip over serial is 0.6–7 s,
+  so per-job wall time inside the guest is not comparable and is not reported.
+
+How it ran: `local/pd_jq_local.sh OUT` builds via A10-R, pads jq onto a raw disk, generates the command script
+(`tools/pd_cmds.py`: find the disk, copy exactly 841 504 bytes, hash, run each case with `env -i`, its argv,
+stdin and fixtures, print RC and hex dumps), and drives the serial console with `tools/serialdrive.py`.
+
+Earlier attempts (kept in `evidence/puredarwin/`): Modal attempt 1's boot step failed in 13 ms (`/usr/bin/time`
+missing, with stderr hidden). Modal attempt 2 booted to the `#` prompt at 52.3 s, but the driver missed it
+because zsh pads the prompt with NULs. The driver now accepts a shell only when it evaluates `$((6*7))`
+(`tests/test_serialdrive.py`: the NUL-padded prompt passes, an echo-only console never does, and the old driver
+times out on the first case).
 
 ## Falsifiable benefit of the new kernel
 
@@ -92,7 +117,7 @@ issues `svc #0x80` directly (x16 selector, per `docs/contracts.md`) to write
 - Today it is **untested**: Tirol on main has no user-mode loader. Proposed as a child job.
 
 A second, weaker claim that can be checked now: Tirol's kernel start cost (0.11 s,
-~79 MiB host RSS) is three orders of magnitude below PureDarwin's time to a shell. It fails if a
+~79 MiB host RSS) is more than two orders of magnitude below PureDarwin's time to a shell (50.8–67 s) and host memory (5.0 GiB). It fails if a
 Tirol build that runs the D01 corpus takes more than 10 s from QEMU start to the first jq record.
 
 ## Cost
@@ -110,6 +135,7 @@ The per-job numbers above are not a price-performance claim.
 | Scion on an arm64 Linux host | untried | no arm64 host in budget (Modal is x86_64 only) |
 | Any KVM / HVF accelerated alternative | untried | Modal has no `/dev/kvm`. The Mac VM allows one VM and no nesting |
 | PureDarwin on arm64 host with KVM | untried | same |
+| PureDarwin with a fuller libSystem (libm exports) | untried | outside D02. The image is pinned at `d475298` |
 | Windows Scion path | untried | out of scope. Only the dynarmic-win dependency was built because `build-core` requires it |
 
 ## Reproduce
@@ -135,7 +161,7 @@ pinned hash, and only the artifact-sha field is exempt from comparison.
 
 - `tools/altrun.py`: runner, wrapper and per-sample stats. `tools/report.py`: table and `results.json`.
 - `tools/serialdrive.py`, `tools/pd_cmds.py`: drive a PureDarwin serial console.
-- `modal/`: stage scripts and the sandbox launcher.
+- `modal/`: Modal stage scripts and the sandbox launcher. `local/pd_jq_local.sh`: the PureDarwin run on a local host.
 - No stubs: D01 (`qa/external/runner.py`) and A09 (`qa/reference/harness.py`) are imported directly from main.
   All recorded evidence used the real D01 module (`d01_record_source` in each summary).
 - `evidence/`: raw samples (`summary.json` holds every sample) and stage logs with no credentials.
