@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u01-3-appkit-interface",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer U01-3 worker"],
+    "generated": "yes",
+    "generated_by": "Claude (Anthropic), U01-3, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "OpenComputer and GitHub Actions",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Class, selector, signature and enum facts from Apple's public AppKit documentation as known to the model; no SDK header was read and no reference capture exists. Values unverified until C01."],
+    "notes": "Original declarations-only headers and host checks. matrix/ holds adoption shims and edit scripts applied to scratch copies of sibling sources fetched at pinned commits; no sibling source is copied into this tree except the U01 declarations re-expressed in matrix/U01/shim. vectors/demand.tsv is derived from research/v2-demand (E04) counts. Clang, Python and git are external host tools only."
+  }]
+}
