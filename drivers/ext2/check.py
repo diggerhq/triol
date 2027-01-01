@@ -1,0 +1,75 @@
+"""Boot twice with one disposable raw disk. Verify the result independently."""
+import os
+from pathlib import Path
+import secrets
+import struct
+import subprocess
+import sys
+import tempfile
+
+
+def run(*args, cwd=None):
+    return subprocess.run(args, check=True, timeout=30, cwd=cwd,
+                          stdout=subprocess.PIPE).stdout
+
+
+def boot(folder, expected, ro=False):
+    result = run(os.environ.get("QEMU", "qemu-system-aarch64"),
+                 "-machine", "virt,gic-version=3,virtualization=off,secure=off",
+                 "-cpu", "max", "-accel", "tcg", "-smp", "1", "-m", "256M",
+                 "-display", "none", "-nodefaults", "-nic", "none", "-no-reboot",
+                 "-serial", "stdio", "-monitor", "none",
+                 "-global", "virtio-mmio.force-legacy=false",
+                 "-drive", "file=disk.img,format=raw,id=d,if=none" + (",readonly=on" if ro else ""),
+                 "-device", "virtio-blk-device,drive=d",
+                 "-kernel", Path(sys.argv[1]).resolve(), cwd=folder)
+    if result != expected + b"\n":
+        raise RuntimeError((result, expected))
+    print(result.decode().strip())
+
+
+def check(folder):
+    root = folder / "root"
+    root.mkdir()
+    nonce = secrets.token_hex(8).encode()
+    before = b"empty " + nonce
+    after = b"hello " + nonce[::-1]
+    (root / "test.txt").write_bytes(before)
+    (root / "neighbor").write_bytes(b"leave me alone")
+    disk = folder / "disk.img"
+    run("mke2fs", "-q", "-F", "-t", "ext2", "-O", "none,filetype", "-b", "4096",
+        "-I", "256", "-d", root, disk, "2048")
+    original = disk.read_bytes()
+    if original.count(before) != 1:
+        raise RuntimeError("ambiguous input")
+    boot(folder, b"FLUSHED " + after)
+    boot(folder, b"READ " + after, ro=True)
+    if disk.read_bytes() != original.replace(before, after):
+        raise RuntimeError("unexpected sectors changed")
+    if run("debugfs", "-R", "cat /test.txt", disk) != after:
+        raise RuntimeError("debugfs disagrees")
+    run("e2fsck", "-fn", disk)
+    print("PASS whole-image comparison, debugfs and e2fsck")
+
+    # Independently locate the directory and file via e2fsprogs for corruption tests.
+    root_block = int(run("debugfs", "-R", "blocks /", disk))
+    inode = int(run("debugfs", "-R", "stat /test.txt", disk).split()[1])
+    pointer = 4 * 4096 + (inode - 1) * 256 + 40
+    for offset, patch, error in [
+        (1024 + 56, bytes(2), b"BAD LAYOUT"),
+        (1024 + 96, struct.pack("<I", 0x42), b"BAD LAYOUT"),
+        (root_block * 4096 + 4, bytes(2), b"BAD DIRECTORY"),
+        (pointer, struct.pack("<I", 4), b"BAD INODE"),
+        (pointer, struct.pack("<I", root_block), b"BAD INODE"),
+        (pointer, struct.pack("<I", 2048), b"BAD INODE"),
+    ]:
+        damaged = bytearray(original)
+        damaged[offset:offset + len(patch)] = patch
+        disk.write_bytes(damaged)
+        boot(folder, error)
+        if disk.read_bytes() != damaged:
+            raise RuntimeError("rejected disk modified")
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    check(Path(tmp))
