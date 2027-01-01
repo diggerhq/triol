@@ -512,7 +512,7 @@ fn launch_refuses_before_mapping_unknown_interpreter() {
 }
 
 #[test]
-fn signature_command_is_refused_before_mapping() {
+fn launch_records_signature_and_rejects_out_of_range_data() {
     let d = built();
     let signed = "c05prog-signed";
     assert!(Command::new("ld64.lld")
@@ -541,23 +541,52 @@ fn signature_command_is_refused_before_mapping() {
         .status()
         .unwrap()
         .success());
-    let has_cs = |b: &[u8]| {
-        let (ncmds, mut off) = (u32_at(b, 16), 32usize);
-        (0..ncmds).any(|_| {
-            let (cmd, size) = (u32_at(b, off), u32_at(b, off + 4));
-            off += size as usize;
-            cmd == 0x1d
-        })
+    // Match fixtures/build.sh. Rounding changes signed bytes, so this also
+    // checks that launch treats the signature as opaque metadata.
+    assert!(Command::new("python3")
+        .args(["-I", "tools/round_linkedit.py"])
+        .arg(d.join(signed))
+        .status()
+        .unwrap()
+        .success());
+
+    let signature_command = |b: &[u8]| {
+        let mut off = 32;
+        for _ in 0..u32_at(b, 16) {
+            if u32_at(b, off) == 0x1d {
+                assert_eq!(u32_at(b, off + 4), 16);
+                return Some(off);
+            }
+            off += u32_at(b, off + 4) as usize;
+        }
+        None
     };
-    let exe = std::fs::read(d.join(signed)).unwrap();
-    assert!(has_cs(&exe), "signed build carries LC_CODE_SIGNATURE");
-    assert!(!has_cs(&std::fs::read(d.join("c05prog")).unwrap()));
-    let s = store_with_program(exe);
+    assert!(signature_command(&std::fs::read(d.join("c05prog")).unwrap()).is_none());
+    let mut exe = std::fs::read(d.join(signed)).unwrap();
+    let cmd = signature_command(&exe).expect("signed fixture carries LC_CODE_SIGNATURE");
+    let start = u64::from(u32_at(&exe, cmd + 8));
+    let end = start + u64::from(u32_at(&exe, cmd + 12));
+    assert!(start < end && end <= exe.len() as u64);
+    let signed_store = store_with_program(exe.clone());
+
+    // Change only datasize so the signature extends one byte past EOF.
+    let bad_size = u32::try_from(exe.len() as u64 + 1 - start).unwrap();
+    exe[cmd + 12..cmd + 16].copy_from_slice(&bad_size.to_le_bytes());
+    let malformed_store = store_with_program(exe);
     for slide in [0, 0x7_0000_c000] {
-        run_launch(&s, slide, |space, _, result| {
+        run_launch(&signed_store, slide, |space, _, result| {
+            let launched = result.unwrap();
+            let main = &launched.program.images[0];
+            assert_eq!(main.path, "/bin/c05prog");
+            assert_eq!(main.signature, Some(start..end));
+            assert!(space.translate(launched.entry.pc).is_some());
+        });
+        run_launch(&malformed_store, slide, |space, _, result| {
+            let err = result.unwrap_err();
+            assert_eq!(err.reason(), "image_mismatch");
             assert!(matches!(
-                result.unwrap_err(),
-                StartError::Load(tirol_linker::LoadError::UnsupportedCommand { image, cmd: 0x1d })
+                err,
+                StartError::Load(tirol_linker::LoadError::Image { image, .. })
                     if image == "/bin/c05prog"
             ));
             assert_eq!(space.mapped_pages(), 0);
