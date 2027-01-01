@@ -1,48 +1,68 @@
 {
- "v": 0,
- "note": "K01 sidecar for kernel/pthread. Engineering record, not legal clearance. Paths are relative to this directory.",
- "records": [
-  {
-   "id": "k01-pthread-source",
-   "location": "repo",
-   "paths": ["src/**", "check.sh", "Cargo.toml", "Cargo.lock", "README.md", "PROVENANCE.json", "vectors/k01-v0.json"],
-   "kind": "source",
-   "lane": "original-kernel",
-   "origin": "original",
-   "authors": ["Claude via OpenComputer thread for ticket K01"],
-   "generated": "yes",
-   "generated_by": "claude-opus-5-5 in the K01 OpenComputer worker thread, 2027-01-01",
-   "upstream": {},
-   "license": "Apache-2.0",
-   "redistribution": "owner-decision",
-   "service_use": "Source sent to GitHub, GitHub Actions (builds, tests) and Claude via OpenComputer; built and run locally",
-   "notices": [],
-   "object_only": false,
-   "sdk_access": "public-docs",
-   "status": "recorded",
-   "unknowns": [],
-   "notes": "Interface facts (system call numbers, flag values, the bsdthread_register struct layout, the thread-start and workqueue upcall register conventions, errno choices) were read from the public open-source XNU (bsd/kern/syscalls.master, bsd/sys/ulock.h, bsd/kern/sys_ulock.c, bsd/pthread/) and libpthread (kern/kern_internal.h, kern/kern_support.c, src/pthread.c) trees; the owner allows any open-source licence as a fact source (decision 48). Only numbers, names and behaviour were taken; no code or comment text was copied. The host model ISA, scheduler and port stand-ins are original. No external crates; depends only on kernel/traps (A07)."
-  },
-  {
-   "id": "k01-pthread-vectors",
-   "location": "repo",
-   "paths": ["vectors/*.expected"],
-   "kind": "data",
-   "lane": "original-support",
-   "origin": "original",
-   "authors": ["Claude via OpenComputer thread for ticket K01"],
-   "generated": "yes",
-   "generated_by": "claude-opus-5-5, written from the K01 model programs' specification (kernel/pthread/src/model.rs expected()), 2027-01-01",
-   "upstream": {},
-   "license": "Apache-2.0",
-   "redistribution": "owner-decision",
-   "service_use": "None beyond GitHub",
-   "notices": [],
-   "object_only": false,
-   "sdk_access": "none",
-   "status": "recorded",
-   "unknowns": [],
-   "notes": "Expected output transcripts; sha256 recorded in vectors/k01-v0.json. Not a Mac observation."
-  }
- ]
+  "v": 0,
+  "note": "K01 sidecar for kernel/pthread. Engineering record, not legal clearance. Paths are relative to this directory.",
+  "records": [
+    {
+      "id": "k01-pthread-source",
+      "location": "repo",
+      "paths": [
+        "src/**",
+        "qemu/src/**",
+        "qemu/run.py",
+        "qemu/Cargo.toml",
+        "qemu/Cargo.lock",
+        "qemu/build.rs",
+        "qemu/link.ld",
+        "check.sh",
+        "Cargo.toml",
+        "Cargo.lock",
+        "README.md",
+        "PROVENANCE.json",
+        "vectors/k01-v0.json"
+      ],
+      "kind": "source",
+      "lane": "original-kernel",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer thread for ticket K01"
+      ],
+      "generated": "yes",
+      "generated_by": "claude-opus-5-5 in the K01 OpenComputer worker thread, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "Source sent to GitHub, GitHub Actions (builds, tests) and Claude via OpenComputer; built and run locally",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Interface facts (system call numbers, flag values, the bsdthread_register struct layout, the thread-start and workqueue upcall register conventions, errno choices) were read from the public open-source XNU (bsd/kern/syscalls.master, bsd/sys/ulock.h, bsd/kern/sys_ulock.c, bsd/pthread/) and libpthread (kern/kern_internal.h, kern/kern_support.c, src/pthread.c) trees; the owner allows any open-source licence as a fact source (decision 48). Only numbers, names and behaviour were taken; no code or comment text was copied. The host model ISA, scheduler and port stand-ins are original. No external crates; depends only on kernel/traps (A07). qemu/ is an original standalone guest modelled on kernel/traps/qemu (same repo, same lane); its link.ld is copied from there."
+    },
+    {
+      "id": "k01-pthread-vectors",
+      "location": "repo",
+      "paths": [
+        "vectors/*.expected"
+      ],
+      "kind": "data",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer thread for ticket K01"
+      ],
+      "generated": "yes",
+      "generated_by": "claude-opus-5-5, written from the K01 model programs' specification (kernel/pthread/src/model.rs expected()), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "None beyond GitHub",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Expected output transcripts; sha256 recorded in vectors/k01-v0.json. Not a Mac observation."
+    }
+  ]
 }

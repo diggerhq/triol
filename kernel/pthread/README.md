@@ -43,6 +43,7 @@ call of its own; timed waits are refused until F03 has timeouts.
 - `src/stubs/` stand-ins for F03 and F04 (see Stubs).
 - `src/model.rs`, `src/bin/model.rs` the seeded host model (feature `std`).
 - `src/tests.rs` per-call tests: served path and refusals for each call.
+- `qemu/` a standalone QEMU guest that runs an EL0 program through `Process::dispatch` (see below).
 - `vectors/` expected transcripts and `k01-v0.json` (calls, features, scenarios, hashes).
 
 Without `std` the crate is `no_std` and builds for `aarch64-unknown-none-softfloat`.
@@ -76,6 +77,29 @@ blocks (about 2,500 ulock blocks per pthread8 run), so the waits are real.
 success and wake nobody. The runner then finds every thread blocked and
 prints `RESULT timeout` (exit 2), never `pass`.
 
+## The QEMU guest
+
+`qemu/` is a standalone kernel image (modelled on `kernel/traps/qemu`, MMU
+off, one vCPU) that runs real AArch64 EL0 code through the A07 trap vectors.
+The program (`qemu/src/user.rs`) builds `pthread8` from raw `svc #0x80`
+calls only: `bsdthread_register` with a registration struct, 8 ×
+`bsdthread_create` with its own stacks, a thread-start routine that checks
+TPIDRRO_EL0 and the port in the `mach_thread_self` slot, an os_unfair_lock
+style mutex (owner = thread port, `UL_UNFAIR_LOCK`), a condition variable and
+join gates on `UL_COMPARE_AND_WAIT`, TSD read with `mrs tpidrro_el0`, and
+`bsdthread_terminate`. The counter increment yields inside the critical
+section, so a broken mutex shows up as a wrong count.
+
+The guest kernel switches threads inside the SVC handler: it saves the live
+frame in the stub thread table, loads the next one and sets TPIDRRO_EL0
+before `eret`. It runs the program for seeds 0..99 in one boot; each seed
+picks a preemption rate (after any call with probability 1/k, k in 2..=33)
+and takes a `swtch_pri` yield half the time. `write` and `exit` are served by
+the guest itself (not K01). When every thread is blocked it hangs, as a
+deadlocked process would. `qemu/run.py` requires every seed's transcript to
+equal `vectors/pthread8.expected` and reports `RESULT timeout` (exit 2) when
+the guest never finishes.
+
 ## Commands
 
 ```sh
@@ -83,6 +107,11 @@ kernel/pthread/check.sh                         # everything below; CHECK PASS
 cargo test --features std                       # per-call tests
 cargo run --release --features std --bin model -- pthread8 --seeds 100 --expect vectors/pthread8.expected
 cargo run --release --features std,drop-waiter --bin model -- pthread8 --seeds 100   # RESULT timeout, exit 2
+T=aarch64-unknown-none-softfloat
+cargo build --manifest-path qemu/Cargo.toml --target $T --target-dir build/qemu
+python3 qemu/run.py build/qemu/$T/debug/tirol-pthread-qemu --expect vectors/pthread8.expected   # RESULT pass
+cargo build --manifest-path qemu/Cargo.toml --features drop-waiter --target $T --target-dir build/qemu-neg
+python3 qemu/run.py build/qemu-neg/$T/debug/tirol-pthread-qemu --expect vectors/pthread8.expected --timeout 15   # RESULT timeout, exit 2
 ```
 
 Runner exit codes: 0 pass, 1 fail, 2 timeout, 3 unsupported; the worst wins.
@@ -90,7 +119,8 @@ Runner exit codes: 0 pass, 1 fail, 2 timeout, 3 unsupported; the worst wins.
 ## Claim boundary
 
 Passing here means the K01 calls behave as described on the F03/F04
-stand-ins, driven by model programs through real trap frames. It does not
+stand-ins, driven by model programs through real trap frames on the host and
+by an EL0 AArch64 program under QEMU through the real A07 vectors. It does not
 mean a Mac-built binary runs: that gate ("a Mac-built C program with 8
 pthreads ... matches the Mac output over 100 seeded runs") is **blocked** on
 dyld/libSystem loading (no Mach-O program can start on Tirol yet) and on a
@@ -110,7 +140,8 @@ Until they are:
   `ulock_timeout`).
 - `src/stubs/ports.rs` stands in for F04 thread ports: one reference-counted
   name per thread, names shaped like Mach names (`n << 8 | 3`).
-- Main-thread setup (its `pthread_t`, TSD base and port) is done by the model,
+- Main-thread setup (its `pthread_t`, TSD base and port) is done by the model
+  and by the QEMU guest kernel,
   standing in for dyld/libpthread init and the `thread_set_tsd_base` call,
   which are not K01.
 
@@ -124,4 +155,6 @@ replace the stubs; `process.rs` does not change.
   suspended create, no terminate-with-semaphore.
 - QoS and scheduling flags are accepted and ignored: one vCPU, FIFO.
 - A woken waiter's return value is the waiter count at wake time.
-- No QEMU guest run yet; the calls run on the host against stand-ins.
+- The QEMU guest preempts only at system calls (no timer interrupt), runs
+  with the MMU off (EL0 can reach all RAM) and uses the stubs, not F03/F04.
+  It is K01 evidence, not the Tirol kernel.
