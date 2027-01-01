@@ -1,0 +1,30 @@
+{
+ "v": 0,
+ "note": "D02 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-d02-comparison",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer D02 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer D02 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [],
+   "status": "recorded",
+   "unknowns": [
+    "evidence/ logs quote jq 1.8.2 stdout/stderr and Scion, QEMU and Ubuntu tool version banners as observed on the sandbox; no third-party source or binary is committed"
+   ],
+   "notes": "Original Python comparison runner, Modal stage scripts and tests. Third-party runtimes (Scion @21f78c4, qemu-user, jq 1.8.2 release assets) are fetched and run only on disposable Modal sandboxes; only hashes, timings and observed outputs enter Git. stubs/d01_record.py is an interface stub of D01's qa/external/runner.py (PR #22), replaced when D01 merges."
+  }
+ ]
+}
