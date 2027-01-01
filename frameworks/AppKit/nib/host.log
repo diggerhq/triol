@@ -1,0 +1,11 @@
+1dc68de9e789b269fea2cc24bef431cac93a8cf643463e989fa3b54b22bb4fbc MainMenu.nib
+2774da58ebed55507ad98fbcae4daf7fd1abe0fea24dba032e72023cf906424a Window.nib
+e3a57e9fd27de190a4f5d75535c07aceb2b4d6e21df19349665fa1f72e38bc4f Missing.nib
+34dc5d9e9fdd250deaedf3c7640c817f115818150308c633b2507df2b11fc14f Broken.nib
+64367c7be1c5fc5bd7d79bb6bd54a704fded21775e2a0e274c39c079768dd945 Unsupported.nib
+a348d8290f79433e1026613d60e1c4ac618ac5078e48d39671881160f7a10dfa Info.plist
+PASS owner.window, button.parent, action, binding, awake order
+PASS mainMenu outlet and first-responder action
+PASS truncation, dangling UID, unsupported connector hook
+NSInvalidUnarchiveOperationException: unknown class NotRegistered
+PASS storyboard initial, explicit, missing and unsafe scene
