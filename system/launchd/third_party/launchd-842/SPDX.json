@@ -1,0 +1,458 @@
+{
+ "excluded": [
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/IPC.c",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/IPC.h",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/StartupItemContext",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/StartupItemContext.8",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/StartupItems.c",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/StartupItems.h",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/SystemStarter.8",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/SystemStarter.c",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/SystemStarter.h",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/SystemStarterIPC.h",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/com.apple.SystemStarter.plist",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "SystemStarter/**",
+   "path": "SystemStarter/hostconfig",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "launchd.xcodeproj/**",
+   "path": "launchd.xcodeproj/project.pbxproj",
+   "reason": "Xcode build glue, no licence grant; Tirol builds with its own scripts"
+  },
+  {
+   "deny": [],
+   "glob": "liblaunch/launchd.ops",
+   "path": "liblaunch/launchd.ops",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "deny": [],
+   "glob": "man/**",
+   "path": "man/launchctl.1",
+   "reason": "manual pages carry no licence grant in the file and the repository has no top-level licence"
+  },
+  {
+   "deny": [],
+   "glob": "man/**",
+   "path": "man/launchd.8",
+   "reason": "manual pages carry no licence grant in the file and the repository has no top-level licence"
+  },
+  {
+   "deny": [],
+   "glob": "man/**",
+   "path": "man/launchd.conf.5",
+   "reason": "manual pages carry no licence grant in the file and the repository has no top-level licence"
+  },
+  {
+   "deny": [],
+   "glob": "man/**",
+   "path": "man/launchd.plist.5",
+   "reason": "manual pages carry no licence grant in the file and the repository has no top-level licence"
+  },
+  {
+   "deny": [],
+   "glob": "man/**",
+   "path": "man/launchproxy.8",
+   "reason": "manual pages carry no licence grant in the file and the repository has no top-level licence"
+  },
+  {
+   "deny": [],
+   "glob": "man/**",
+   "path": "man/rc.8",
+   "reason": "manual pages carry no licence grant in the file and the repository has no top-level licence"
+  },
+  {
+   "deny": [],
+   "glob": "man/**",
+   "path": "man/wait4path.1",
+   "reason": "manual pages carry no licence grant in the file and the repository has no top-level licence"
+  },
+  {
+   "deny": [],
+   "glob": "rc/**",
+   "path": "rc/rc.common",
+   "reason": "rc scripts carry no licence grant and are out of Y01's scope"
+  },
+  {
+   "deny": [],
+   "glob": "rc/**",
+   "path": "rc/rc.netboot",
+   "reason": "rc scripts carry no licence grant and are out of Y01's scope"
+  },
+  {
+   "deny": [],
+   "glob": "src/config.h",
+   "path": "src/config.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "deny": [],
+   "glob": "src/helper.defs",
+   "path": "src/helper.defs",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "deny": [],
+   "glob": "src/ktrace.c",
+   "path": "src/ktrace.c",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "deny": [],
+   "glob": "src/ktrace.h",
+   "path": "src/ktrace.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "deny": [],
+   "glob": "src/log.c",
+   "path": "src/log.c",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "deny": [],
+   "glob": "src/log.h",
+   "path": "src/log.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "deny": [],
+   "glob": "xcconfigs/**",
+   "path": "xcconfigs/common.xcconfig",
+   "reason": "Xcode build settings, no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "xcconfigs/**",
+   "path": "xcconfigs/launchctl.xcconfig",
+   "reason": "Xcode build settings, no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "xcconfigs/**",
+   "path": "xcconfigs/launchd.xcconfig",
+   "reason": "Xcode build settings, no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "xcconfigs/**",
+   "path": "xcconfigs/liblaunch.xcconfig",
+   "reason": "Xcode build settings, no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "xcscripts/**",
+   "path": "xcscripts/SystemStarter-postflight.sh",
+   "reason": "Xcode install scripts, no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "xcscripts/**",
+   "path": "xcscripts/launchctl-postflight.sh",
+   "reason": "Xcode install scripts, no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "xcscripts/**",
+   "path": "xcscripts/launchd-postflight.sh",
+   "reason": "Xcode install scripts, no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "xcscripts/**",
+   "path": "xcscripts/liblaunch-postflight.sh",
+   "reason": "Xcode install scripts, no licence grant"
+  }
+ ],
+ "files": [
+  {
+   "evidence": "licence text fetched",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "LICENSES/Apache-2.0.txt",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/bootstrap.h",
+   "sha256": "09df12bc837869eb13f5520407448d3d9a6037142dd1e6fdccdc9aa890c57fef"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/bootstrap_priv.h",
+   "sha256": "df5b6a900d6311938cce770323aab3ced8abaa99c3637cd9cccc0337faff5926"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/launch.h",
+   "sha256": "31954bc3ac8661f84ce585baf27ad97ae28cf6791aa083a2f39335858a048db3"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/launch_internal.h",
+   "sha256": "67841a02740cc2d306f8902b3b8b8b038353a2fe2f19287ccc76231191a536a8"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/launch_priv.h",
+   "sha256": "6061d8fac49260813d817f791c0b7064a8b62b5657084260f3dd56f82288f562"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/libbootstrap.c",
+   "sha256": "32594d8a7b5c9a300e27763f8cf3d418ec4684140ab6c45ea42adf814ab0cbaa"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/liblaunch.c",
+   "sha256": "0bb13b507f92fd0f12c63e7268adde413c020b5a371110d009808994ce865479"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/libvproc.c",
+   "sha256": "d9aa5b4d9f94c977b1376c222881bfbca0b8fd446dd471e218121b6b246ffc41"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/reboot2.h",
+   "sha256": "3544eb1cd3b0b66abe1f361c3467aa74898ec112fd8509d528b001d538ff9d1e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/vproc.h",
+   "sha256": "fe085e10ca796d8959714cc9edac49adce2b555c4d4591aa6b86708647661330"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/vproc_internal.h",
+   "sha256": "09984bb11d583608ae4172c10355a4f0854107eb09f171187a85ac676ed06b20"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "liblaunch/vproc_priv.h",
+   "sha256": "73491cfaca7468931d0545e6c0a2ffd3e47cc65e09b01c5db651415d6d3998e6"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/core.c",
+   "sha256": "d0da11ade28473a74b327adcb08d7646baaa6d130156fdf1fb2dbefcd9c1f22f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/core.h",
+   "sha256": "540b710c7906a0cc1266226bfe53f1198cecb8dddff70e5c98768a2fea179395"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/internal.defs",
+   "sha256": "6fd1705670b2e945eff93a73b2a95f321900c6d743f7e7ff220cdd1bc1197561"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/ipc.c",
+   "sha256": "48676b7fabcc8bf0fbe6e5096134f2ef4cc3ce6aa22d37b06248dc14a8b9ad3f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/ipc.h",
+   "sha256": "986ffff7853fb011126ab5e8cde6d079103e307c12d21a4651d49f4753092660"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/job.defs",
+   "sha256": "a177ddb03afbe5ef4483ff4c6173759bdff055327b03d3a186944c78a08d245f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/job_forward.defs",
+   "sha256": "2bd47cfe7106459ee2755b3ef61f964de904dc622cab46ebb4c873f6965097ff"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/job_reply.defs",
+   "sha256": "42154c9726940e74b872d2baf39cbb75bdfaa07ac9fa88758c1ba206ad47b392"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/job_types.defs",
+   "sha256": "4f0913150edc5a4fc41f51f63ffcfc64c65723769253fa39437f8698975f861b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/kill2.c",
+   "sha256": "ddfcbdea662dab1e1d6f64b7c4ae81f0db801dc5daa83d6c1251573413871a51"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/kill2.h",
+   "sha256": "7e7ae803e4edeed62ccedb35716ec0142a0191732732784ccba2ecb45124a3c6"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/launchd.c",
+   "sha256": "9188bc3d826eb36ab07f7db7f172fca885b6596fc7d2448b751b9496f660826e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/launchd.h",
+   "sha256": "e3428a552e4e9ebcb2196b5c791d2e0048b50c2878d5cd143a0bb2d529bf52b7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/protocol_jobmgr.defs",
+   "sha256": "65993526c0a8fa5da6385418136c404a0338957af2d7da4970084ca34d4ce196"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/runtime.c",
+   "sha256": "41dd4cee3be55c6f99a7ee4ad5dea891ad3159f6ef8535b12ec3ffaef7c5911d"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "src/runtime.h",
+   "sha256": "e5fb4c682eec55e1d9293767fe32741d3e5471b4314767aa3ab181636e6f2f19"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "support/launchctl.c",
+   "sha256": "ad74be667fc7246b670618c2bb7a51cf78e6a5d8b9fc569f9cb306d86883e442"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "support/launchproxy.c",
+   "sha256": "1c32cdc3931815f6df48be366acdafcad7c6abad69813e71ebcc9b28fc66c807"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "support/wait4path.c",
+   "sha256": "c6ed7a934454a6e7e1c6728a963817f6b79b4f58c06e86c50fe1734e1037842d"
+  }
+ ],
+ "name": "launchd-842",
+ "revision": "49a9c79b2949192dfca697b1054245cdfb645788",
+ "tool": "policy/imports/imports.py v0",
+ "tree_sha256": "9153d6fd737882122df67d866a2de066bb461e00b6f94859cd9e5d0b6fdc53fe",
+ "upstream": "https://github.com/apple-oss-distributions/launchd",
+ "v": 0
+}

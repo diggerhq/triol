@@ -1,0 +1,73 @@
+{
+ "name": "launchd-842",
+ "type": "git",
+ "url": "https://github.com/apple-oss-distributions/launchd",
+ "revision": "49a9c79b2949192dfca697b1054245cdfb645788",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); Y01 in planning/tasks.json names Apple launchd-842 (Apache-2.0) as the base",
+ "authors": [
+  "Apple Inc."
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [
+  {
+   "glob": "SystemStarter/**",
+   "reason": "SystemStarter (legacy StartupItems) is out of Y01's scope and its files carry no licence grant"
+  },
+  {
+   "glob": "launchd.xcodeproj/**",
+   "reason": "Xcode build glue, no licence grant; Tirol builds with its own scripts"
+  },
+  {
+   "glob": "xcconfigs/**",
+   "reason": "Xcode build settings, no licence grant"
+  },
+  {
+   "glob": "xcscripts/**",
+   "reason": "Xcode install scripts, no licence grant"
+  },
+  {
+   "glob": "man/**",
+   "reason": "manual pages carry no licence grant in the file and the repository has no top-level licence"
+  },
+  {
+   "glob": "rc/**",
+   "reason": "rc scripts carry no licence grant and are out of Y01's scope"
+  },
+  {
+   "glob": "liblaunch/launchd.ops",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "glob": "src/config.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "glob": "src/helper.defs",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "glob": "src/ktrace.c",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "glob": "src/ktrace.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "glob": "src/log.c",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  },
+  {
+   "glob": "src/log.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed Apache-2.0"
+  }
+ ],
+ "overrides": [],
+ "license_texts": {
+  "Apache-2.0": {
+   "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+ },
+ "modifications": []
+}
