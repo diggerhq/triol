@@ -84,6 +84,7 @@ jobs:
           - { name: "P02 pilot/executor QEMU", run: "pilot/executor/check.sh" }
           - { name: "H03 desktop/packages QEMU", run: "desktop/packages/check.sh", apt: "7zip clang" }
           - { name: "AZ03 kernel/acpi QEMU", run: "kernel/acpi/check.sh --qemu", apt: "acpica-tools qemu-efi-aarch64 mtools" }
+          - { name: "EC03 drivers/ena", run: "drivers/ena/check.sh" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
