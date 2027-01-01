@@ -26,7 +26,11 @@ CONTROLS = {  # content-area frames, as the real app lays them out
 
 
 class Model:
-    def __init__(self, ok_delay_polls=2, animate=True):
+    def __init__(self, ok_delay_polls=2, animate=True, activate_works=True, unicode_works=True):
+        # activate_works=False: activation requests are ignored (macOS 14+ cooperative activation from a
+        # background app); a click in the window still activates it, as the window server does.
+        # unicode_works=False: text events carrying only a unicode payload are dropped.
+        self.activate_works, self.unicode_works, self.active = activate_works, unicode_works, False
         self.text, self.focus, self.save, self.progress = "", False, False, 40
         self.status = "Ready"
         self.pending = None  # polls left before OK lands
@@ -64,6 +68,10 @@ class Model:
             f.write(s)
 
     def click(self, gx, gy):
+        if WIN[0] <= gx < WIN[0] + WIN[2] and WIN[1] <= gy < WIN[1] + WIN[3]:
+            self.active = True
+            if gy < WIN[1] + TITLE:
+                return
         cid = self._hit(*self._content(gx, gy))
         self.dirty = True
         if cid == "name.field":
@@ -75,7 +83,7 @@ class Model:
             self.pending = self.ok_delay
 
     def type(self, s):
-        if self.focus:
+        if self.focus and self.active:
             self.text += s
             self.dirty = True
 
@@ -197,7 +205,15 @@ class FakeProbe:
             m.running = False
             return {"ok": True, "sent": True}
         if op == "activate":
-            return {"ok": True, "activated": True}
+            if not r.get("check_only") and m.activate_works:
+                m.active = True
+            return {"ok": True, "activated": not r.get("check_only"), "active": m.active}
+        if op == "front":
+            return {"ok": True, "front_pid": self.PID if m.active else 1, "front_bundle":
+                    "dev.tirol.e02.standin" if m.active else "com.example.terminal",
+                    "target_active": m.active,
+                    "target_focused": {"role": "AXTextField", "identifier": "name.field", "value": m.text}
+                    if m.focus else None}
         if op == "windows":
             return {"ok": True, "windows": [{"id": 77, "layer": 0, "bounds": list(WIN)}] if m.running else []}
         if op == "ax":
@@ -207,7 +223,8 @@ class FakeProbe:
                 m.click(r["x"], r["y"])
             return {"ok": True}
         if op == "text":
-            m.type(r["text"])
+            if r.get("mode", "unicode") == "keys" or m.unicode_works:
+                m.type(r["text"])
             return {"ok": True}
         if op == "key":
             if r["key"] == "Space":

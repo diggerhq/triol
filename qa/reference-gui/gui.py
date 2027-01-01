@@ -53,6 +53,7 @@ APP_NAMES = {"standin": "TirolStandin.app", "guiprobe": "GuiProbe.app"}
 CHROME_SUBROLES = {"AXCloseButton", "AXMinimizeButton", "AXZoomButton", "AXFullScreenButton"}
 MAX_STREAM = 1 << 20
 SETTLE_MS = 3000
+TEXT_MODES = ("unicode", "keys")
 
 
 class HarnessError(Exception):
@@ -206,8 +207,11 @@ def start_probe(probe_app: str, sock_path: str) -> None:
 class ProbeBackend(inputscript.Backend):
     """Replays a tirol-input script on a real macOS window through the probe."""
 
-    def __init__(self, probe: Probe, pid: int, window: dict, viewport: dict, hello: dict):
+    def __init__(self, probe: Probe, pid: int, window: dict, viewport: dict, hello: dict, text_mode="unicode"):
         self.p, self.pid, self.win, self.hello = probe, pid, window, hello
+        if text_mode not in TEXT_MODES:
+            raise HarnessError(f"text mode must be one of {TEXT_MODES}")
+        self.text_mode = text_mode
         bx, by, bw, bh = window["bounds"]
         vw, vh = viewport["w"], viewport["h"]
         if viewport.get("scale", 1) != 1:
@@ -224,7 +228,7 @@ class ProbeBackend(inputscript.Backend):
     def describe(self):
         return {"backend": "GuiProbe", "probe_version": self.hello.get("probe_version"),
                 "window_bounds": self.win["bounds"], "viewport_origin": list(self.origin),
-                "screen": self.hello.get("screen"), "settle": self.settle}
+                "screen": self.hello.get("screen"), "text_mode": self.text_mode, "settle": self.settle}
 
     def _pt(self, x, y):
         return self.origin[0] + x, self.origin[1] + y
@@ -233,7 +237,7 @@ class ProbeBackend(inputscript.Backend):
         self.p.call("key", key=key, mods=mods)
 
     def text(self, text):
-        self.p.call("text", text=text)
+        self.p.call("text", text=text, mode=self.text_mode)
 
     def pointer(self, action, x, y, button, count):
         gx, gy = self._pt(x, y)
@@ -287,6 +291,33 @@ class ProbeBackend(inputscript.Backend):
 
 # ----------------------------------------------------------------- scripts
 
+def activate(probe: Probe, backend: "ProbeBackend") -> dict:
+    """Make the target the active app, so key events reach it. Since macOS 14 an activation request
+    from a background app (the probe) can be ignored; then click the middle of the title bar, which
+    the window server honours and which changes nothing in the app. Fails loudly if neither works."""
+    r = probe.call("activate", pid=backend.pid)
+    if r.get("active"):
+        return {"method": "request", "active": True}
+    bx, by, bw, _ = backend.win["bounds"]
+    probe.call("pointer", action="click", x=bx + bw / 2, y=by + max(backend.crop_y, 2) / 2, button="left", count=1)
+    r = probe.call("activate", pid=backend.pid, check_only=True)
+    if r.get("active"):
+        return {"method": "title-click", "active": True}
+    front = probe.call("front", pid=backend.pid)
+    raise HarnessError(f"target app is not active after a request and a title-bar click; front: {front}")
+
+
+def diagnose(probe: Probe, pid: int) -> dict:
+    """What a failed run needs explained: who has keyboard focus, and the target's full AX tree."""
+    out = {}
+    for op in ("front", "ax"):
+        try:
+            out[op] = probe.call(op, pid=pid)
+        except HarnessError as e:
+            out[op] = {"error": str(e)}
+    return out
+
+
 def skip_click(script: dict, k: int) -> tuple[dict, dict]:
     """Negative control: drop the k-th (1-based) pointer click and the wait that guards it."""
     s = copy.deepcopy(script)
@@ -314,7 +345,7 @@ def _read_capped(path):
 
 
 def capture(script_path, app, out_dir, *, probe_app=None, probe_socket=None, skip=None,
-            launch_timeout_s=20.0, host=None):
+            launch_timeout_s=20.0, host=None, text_mode="unicode"):
     """One fresh launch of `app`, one replay, one record. Returns the record."""
     out = Path(out_dir)
     if out.exists() and any(out.iterdir()):
@@ -353,9 +384,11 @@ def capture(script_path, app, out_dir, *, probe_app=None, probe_socket=None, ski
                          stdout=str(streams["stdout"]), stderr=str(streams["stderr"]))["pid"]
         try:
             win = _wait_window(probe, pid, script["viewport"], launch_timeout_s)
-            probe.call("activate", pid=pid)
-            backend = ProbeBackend(probe, pid, win, script["viewport"], hello)
+            backend = ProbeBackend(probe, pid, win, script["viewport"], hello, text_mode)
+            activation = activate(probe, backend)
             transcript = inputscript.replay(script, backend, str(out))
+            if transcript["status"] != "pass":
+                _dump(out / "diagnosis.json", diagnose(probe, pid))
         finally:
             ended = _quit(probe, pid)
         after = a09.snapshot(case_dir)
@@ -393,7 +426,8 @@ def capture(script_path, app, out_dir, *, probe_app=None, probe_socket=None, ski
                     "file_effects": effects, "file_bytes_hex": kept},
         "capture": {"host": info, "native_status": a09.native_status(info), "kind": "gui-reference",
                     "probe": {k: hello.get(k) for k in ("probe_version", "os_version", "appearance", "screen",
-                                                        "accessibility", "screen_recording")}},
+                                                        "accessibility", "screen_recording")},
+                    "activation": activation, "text_mode": text_mode},
     }
     validate(rec)
     _dump(out / "record.json", rec)
@@ -490,8 +524,9 @@ def publish(run_dir, out_dir) -> dict:
     if out.exists() and any(out.iterdir()):
         raise HarnessError(f"refusing to overwrite {out}")
     (out / "captures").mkdir(parents=True)
-    for name in ("record.json", "transcript.json"):
-        shutil.copyfile(run / name, out / name)
+    for name in ("record.json", "transcript.json", "diagnosis.json"):
+        if name != "diagnosis.json" or (run / name).exists():
+            shutil.copyfile(run / name, out / name)
     private = []
     for c in rec["captures"]:
         shutil.copyfile(run / "captures" / f"{c['name']}.ax.json", out / "captures" / f"{c['name']}.ax.json")
@@ -527,6 +562,8 @@ def main(argv=None) -> int:
     g.add_argument("--probe-app")
     g.add_argument("--probe-socket")
     c.add_argument("--skip-click", type=int, help="negative control: drop the k-th click and its wait")
+    c.add_argument("--text-mode", choices=TEXT_MODES, default="unicode",
+                   help="unicode: text as key-event payloads (layout independent); keys: ANSI key codes")
     m = sub.add_parser("compare")
     m.add_argument("a")
     m.add_argument("b")
@@ -548,7 +585,7 @@ def main(argv=None) -> int:
             return 0
         if a.cmd == "capture":
             rec = capture(a.script, a.app, a.out, probe_app=a.probe_app, probe_socket=a.probe_socket,
-                          skip=a.skip_click)
+                          skip=a.skip_click, text_mode=a.text_mode)
             print(f"{rec['transcript']['status'].upper()} {len(rec['captures'])} checkpoint(s), "
                   f"native_status {rec['capture']['native_status']}")
             return 0 if rec["transcript"]["status"] == "pass" else 1

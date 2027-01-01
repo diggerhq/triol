@@ -64,16 +64,31 @@ static NSDictionary *opQuit(NSDictionary *req) {
     return @{@"ok": @YES, @"sent": @(sent)};
 }
 
-static NSDictionary *opActivate(NSDictionary *req) {
-    pid_t pid = [req[@"pid"] intValue];
-    __block BOOL done = NO;
+static BOOL isActive(pid_t pid) {
+    __block BOOL on = NO;
     dispatch_sync(dispatch_get_main_queue(), ^{
-        NSRunningApplication *a = [NSRunningApplication runningApplicationWithProcessIdentifier:pid];
-        done = [a activateWithOptions:NSApplicationActivateAllWindows];
+        on = [NSRunningApplication runningApplicationWithProcessIdentifier:pid].isActive;
     });
-    return @{@"ok": @YES, @"activated": @(done)};
+    return on;
 }
 
+// Ask for activation, then watch for up to wait_ms: since macOS 14 a request from a
+// background app may be ignored, and the harness needs to know.
+static NSDictionary *opActivate(NSDictionary *req) {
+    pid_t pid = [req[@"pid"] intValue];
+    int wait_ms = req[@"wait_ms"] ? [req[@"wait_ms"] intValue] : 1500;
+    __block BOOL asked = NO;
+    if (![req[@"check_only"] boolValue])
+        dispatch_sync(dispatch_get_main_queue(), ^{
+            NSRunningApplication *a = [NSRunningApplication runningApplicationWithProcessIdentifier:pid];
+            asked = [a activateWithOptions:NSApplicationActivateAllWindows];
+        });
+    BOOL on = isActive(pid);
+    for (int t = 0; !on && t < wait_ms; t += 50) { usleep(50000); on = isActive(pid); }
+    return @{@"ok": @YES, @"activated": @(asked), @"active": @(on)};
+}
+
+// ------------------------------------------------------------------ keyboard focus (diagnostics)
 // ------------------------------------------------------------------ windows
 
 static NSDictionary *opWindows(NSDictionary *req) {
@@ -189,6 +204,35 @@ static NSDictionary *opPointer(NSDictionary *req) {
     return @{@"ok": @YES};
 }
 
+static NSDictionary *opFront(NSDictionary *req) {
+    pid_t pid = [req[@"pid"] intValue];
+    __block NSMutableDictionary *r = [@{@"ok": @YES} mutableCopy];
+    dispatch_sync(dispatch_get_main_queue(), ^{
+        NSRunningApplication *f = NSWorkspace.sharedWorkspace.frontmostApplication;
+        r[@"front_pid"] = @(f.processIdentifier);
+        r[@"front_bundle"] = f.bundleIdentifier ?: @"";
+        r[@"target_active"] = @([NSRunningApplication runningApplicationWithProcessIdentifier:pid].isActive);
+    });
+    AXUIElementRef sys = AXUIElementCreateSystemWide();
+    CFTypeRef app = NULL;
+    if (AXUIElementCopyAttributeValue(sys, kAXFocusedApplicationAttribute, &app) == kAXErrorSuccess && app) {
+        pid_t fp = 0;
+        AXUIElementGetPid((AXUIElementRef)app, &fp);
+        r[@"ax_focused_app_pid"] = @(fp);
+        CFRelease(app);
+    }
+    CFRelease(sys);
+    AXUIElementRef t = AXUIElementCreateApplication(pid);
+    CFTypeRef el = NULL;
+    if (AXUIElementCopyAttributeValue(t, kAXFocusedUIElementAttribute, &el) == kAXErrorSuccess && el) {
+        int budget = 50;
+        r[@"target_focused"] = axNode((AXUIElementRef)el, 0, &budget) ?: [NSNull null];
+        CFRelease(el);
+    }
+    CFRelease(t);
+    return r;
+}
+
 // ANSI virtual key codes (Carbon HIToolbox Events.h values are public interface facts).
 static int keyCode(NSString *k) {
     static NSDictionary *m;
@@ -222,18 +266,32 @@ static NSDictionary *opKey(NSDictionary *req) {
 
 static NSDictionary *opText(NSDictionary *req) {
     NSString *s = req[@"text"];
-    // One character per key event pair: delivered as text, independent of the layout.
+    BOOL keys = [req[@"mode"] isEqual:@"keys"];
+    // unicode: one key event pair per character carrying the text, independent of the layout.
+    // keys: real ANSI key codes (letters, digits, space; shift for capitals), for hosts where the
+    // unicode payload is dropped.
     for (NSUInteger i = 0; i < s.length;) {
         NSRange r = [s rangeOfComposedCharacterSequenceAtIndex:i];
         unichar buf[8];
         NSUInteger n = MIN(r.length, (NSUInteger)8);
         [s getCharacters:buf range:NSMakeRange(r.location, n)];
+        int code = 0;
+        CGEventFlags f = 0;
+        if (keys) {
+            NSString *ch = [s substringWithRange:r];
+            NSString *lo = ch.lowercaseString;
+            code = [ch isEqual:@" "] ? 49 : keyCode(lo);
+            if (code < 0 || lo.length != 1) return fail([NSString stringWithFormat:@"no key for %@", ch]);
+            if (![lo isEqual:ch]) f = kCGEventFlagMaskShift;
+        }
+        if (f) { CGEventRef e = CGEventCreateKeyboardEvent(NULL, 56, true); CGEventSetFlags(e, f); post(e); }
         for (int d = 1; d >= 0; d--) {
-            CGEventRef e = CGEventCreateKeyboardEvent(NULL, 0, d);
-            CGEventSetFlags(e, 0);
-            CGEventKeyboardSetUnicodeString(e, n, buf);
+            CGEventRef e = CGEventCreateKeyboardEvent(NULL, (CGKeyCode)code, d);
+            CGEventSetFlags(e, f);
+            if (!keys) CGEventKeyboardSetUnicodeString(e, n, buf);
             post(e);
         }
+        if (f) { CGEventRef e = CGEventCreateKeyboardEvent(NULL, 56, false); CGEventSetFlags(e, 0); post(e); }
         i = NSMaxRange(r);
     }
     return @{@"ok": @YES};
@@ -345,6 +403,7 @@ static NSDictionary *dispatchReq(NSDictionary *req) {
     if ([op isEqual:@"status"]) return opStatus(req);
     if ([op isEqual:@"quit"]) return opQuit(req);
     if ([op isEqual:@"activate"]) return opActivate(req);
+    if ([op isEqual:@"front"]) return opFront(req);
     if ([op isEqual:@"windows"]) return opWindows(req);
     if ([op isEqual:@"ax"]) return opAX(req);
     if ([op isEqual:@"pointer"]) return opPointer(req);

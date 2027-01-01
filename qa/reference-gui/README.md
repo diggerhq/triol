@@ -14,6 +14,9 @@ Two runs are graded with the E03 comparator plus a byte comparison of streams an
 - `probe/` — **GuiProbe.app**, our background agent app (LSUIElement). The harness starts it with `open -g` so it runs in the GUI session and the TCC grants (Accessibility, post events, Screen Recording) attach to it. It speaks JSON lines over a Unix socket: launch the target, list windows, read the AX tree, post pointer/key/text/scroll events, capture a window (ScreenCaptureKit on macOS 14+, CGWindowList before), quit.
 - `standin/` — **TirolStandin.app**, a 320×200 window with a text field, checkbox, progress bar, status label and OK button, built from our own source. It prints `ready`/`ok …`/`bye` and writes `result.txt` into `$TIROL_GUI_OUT` when Save is checked.
 - Screenshots are the window's content area (title bar cropped) at 1 pixel per point; the capture repeats until two consecutive frames are identical. AX trees drop title-bar chrome and use viewport-point frames.
+- Before replay the harness makes the target the active app: a probe activation request, then (macOS 14+ may ignore requests from a background app) a click in the middle of the title bar. The record says which worked (`capture.activation`).
+- Text goes in as key events carrying the text (`--text-mode unicode`, layout independent) or as ANSI key codes with shift for capitals (`--text-mode keys`, letters, digits, space). `mac.sh` tries unicode first and falls back to keys; the record says which (`capture.text_mode`).
+- A run that fails leaves `diagnosis.json`: the frontmost app, whether the target is active, its focused element, and its full AX tree.
 - `--skip-click k` is the negative control: it drops the k-th click and the wait right after it.
 
 ## Commands
