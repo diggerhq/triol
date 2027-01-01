@@ -74,3 +74,14 @@ driver, and checks the private provider on each import. Removing nanosleep
 must restore exactly its diagnostic in libsystem_c. Logs remain under
 /out/compat-*/. The existing flat libsystem_blocks link stays flat. This
 does not test dyld loading, runtime behavior or an integrated guest gate.
+
+## Worker result
+
+On Debian trixie with LLVM 19.1.7 the pinned build produced 67 arm64
+images. I02-1 verified both tables. L04-2 alone reproduced gaps.json
+SHA-256 `f3370bb05f51101e395d07dfc11e7ca18809635f841d1e7bc80f80d8d031efd1`.
+The compat dylib SHA-256 was
+`81546f1b243fb87b58b9dc5df5ab3183cef9ef7db86b4f657f4a982bba388381`.
+[Replay output](replay.txt) includes all eleven results and both negative
+controls. All 38 previously missing references bound to this provider.
+No unresolved link remains in this sample. Merge depends on #372.
