@@ -19,7 +19,9 @@ use tirol_traps::TrapFrame;
 /// indirect symbol table of stubs, and A12 resolves every bind from the dyld info
 /// opcodes, so no loading step reads it. Filed for C03 to measure and adopt; until then
 /// C05 drops it from the plan's ignored list before calling `load`, and nothing else.
-pub const C05_EXTRA_IGNORED: &[u32] = &[0xb];
+/// LC_CODE_SIGNATURE (0x1d): K08 (kernel/codesign) parses and verifies the signature
+/// and checks page hashes on map; loading only needs the bytes to stay in __LINKEDIT.
+pub const C05_EXTRA_IGNORED: &[u32] = &[0xb, 0x1d];
 
 pub const EXIT_IMAGE: &str = "/usr/lib/libSystem.B.dylib";
 pub const EXIT_SYMBOL: &str = "_exit";
