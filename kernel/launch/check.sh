@@ -4,6 +4,8 @@
 # The C05 part (c05/: dynamic program on the host and in QEMU at EL0) also needs runtime/start
 # (C05, PR 41), clang and ld64.lld (LLVM >= 18), qemu-system-aarch64 and python3; it prints
 # NOT RUN when runtime/start is absent. Optional: MUTATE=1 runs the planted-bug sweep.
+# The F08-4 part (qemu/: TPIDRRO_EL0 TSD and EL0 counter access seen from EL0 in QEMU) needs
+# qemu-system-aarch64, python3 and LLVM (llvm-mc, llvm-objcopy, llvm-readobj).
 set -euo pipefail
 cd "$(dirname "$0")"
 cargo fmt --check
@@ -15,6 +17,7 @@ else
   echo "FAIL aarch64-unknown-none-softfloat target not installed"; exit 1
 fi
 if [ -n "${MUTATE:-}" ]; then bash tools/mutants.sh; fi
+qemu/check.sh
 if [ -f ../../runtime/start/Cargo.toml ]; then
   (cd c05 && cargo fmt --check && cargo test --locked -q)
   echo "PASS B07 with C05 host tests"
