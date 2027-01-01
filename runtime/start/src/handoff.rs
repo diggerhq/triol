@@ -59,7 +59,10 @@ impl Handoff<'_> {
         if calls.len() > self.images.len() {
             return None;
         }
-        if self.inits.len() > MAX_INIT || self.images.is_empty() || self.images.len() > 32 {
+        if self.inits.len() > MAX_INIT
+            || self.images.is_empty()
+            || self.images.len() > tirol_linker::MAX_IMAGES
+        {
             return None;
         }
         let mut o = alloc::vec![0u8; HEADER_SIZE];

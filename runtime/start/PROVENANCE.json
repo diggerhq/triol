@@ -9,7 +9,7 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer C05 worker thread", "Codex via OpenComputer A12-1-2"],
+   "authors": ["Claude via OpenComputer C05 worker thread", "Codex via OpenComputer A12-1-2", "Codex via OpenComputer C03 and C05 image capacity"],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer C05 worker thread), 2027-01-01",
    "upstream": {},

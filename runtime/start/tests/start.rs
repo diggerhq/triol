@@ -252,6 +252,29 @@ fn handoff_encoding_and_bounds() {
     }
     .encode()
     .is_none());
+    let table: Vec<_> = (0..65)
+        .map(|i| (h.main_header + i * PAGE, i * PAGE))
+        .collect();
+    for count in [32, 33, 39, 63, 64] {
+        let bytes = Handoff {
+            images: &table[..count],
+            ..h.clone()
+        }
+        .encode()
+        .unwrap();
+        assert_eq!(u32_at(&bytes, 84) as usize, count);
+        let last = u64_at(&bytes, 112) as usize + (count - 1) * 16;
+        assert_eq!(
+            (u64_at(&bytes, last), u64_at(&bytes, last + 8)),
+            table[count - 1]
+        );
+    }
+    assert!(Handoff {
+        images: &table,
+        ..h.clone()
+    }
+    .encode()
+    .is_none());
     assert!(Handoff { images: &[], ..h }.encode().is_none());
 }
 
