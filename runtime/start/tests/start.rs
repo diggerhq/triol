@@ -147,6 +147,24 @@ fn store_paths_and_bounds() {
 }
 
 #[test]
+fn large_store_retains_aggregate_bound() {
+    use tirol_start::store::LARGE_STORE_BYTES;
+    let mut s = GuestStore::large();
+    s.add("/app", Kind::Executable, vec![1; 21 << 20]).unwrap();
+    let rest = LARGE_STORE_BYTES - (21 << 20) - 16 - 2 * 32 - 512 - 8;
+    assert!(matches!(
+        s.add("/lib", Kind::Dylib, vec![0; rest + 1]),
+        Err(StartError::Store {
+            why: "store size bound exceeded",
+            ..
+        })
+    ));
+    assert_eq!(s.entries().len(), 1);
+    s.add("/lib", Kind::Dylib, vec![0; rest]).unwrap();
+    assert!(s.blob().len() <= LARGE_STORE_BYTES);
+}
+
+#[test]
 fn store_padding_counts_toward_byte_limit() {
     let mut s = GuestStore::new();
     // Nine-byte paths and one-byte payloads each need seven padding bytes.

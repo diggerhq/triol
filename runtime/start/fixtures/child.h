@@ -1,7 +1,33 @@
 /* Signed EL0 single-child probe. No host-side process substitution. */
 static volatile u64 private_word = 47;
 
+static long query(u64 mib, u64 count, u64 dst, u64 len, u64 newp) {
+  register u64 x0 __asm__("x0") = mib, x1 __asm__("x1") = count;
+  register u64 x2 __asm__("x2") = dst, x3 __asm__("x3") = len;
+  register u64 x4 __asm__("x4") = newp, x5 __asm__("x5") = newp ? 4 : 0;
+  register long nr __asm__("x16") = 202;
+  __asm__ volatile("svc #0x80\n\tcneg %0, %0, cs" : "+r"(x0), "+r"(x1)
+                   : "r"(x2), "r"(x3), "r"(x4), "r"(x5), "r"(nr) : "memory", "cc");
+  return (long)x0;
+}
+
 static int redirect_probe(void) {
+  int mib[2] = {6, 7};
+  u64 len = 0;
+  int out[2] = {-1, 91};
+  if (query((u64)mib, 2, 0, (u64)&len, 0) || len != 4 ||
+      query((u64)mib, 2, (u64)out, (u64)&len, 0) || out[0] != 16384 ||
+      out[1] != 91 || len != 4 || query(1, 2, 0, 0, 0) != -14 ||
+      query((u64)mib, 13, 0, 0, 0) != -22 ||
+      query((u64)mib, 2, 1, (u64)&len, 0) != -14 ||
+      query((u64)mib, 2, 0, 1, 0) != -14 ||
+      query((u64)mib, 2, 0, 0, (u64)out) != -1) return 188;
+  len = 3;
+  out[0] = 17;
+  if (query((u64)mib, 2, (u64)out, (u64)&len, 0) != -12 ||
+      out[0] != 17 || len != 3) return 189;
+  mib[1] = 2;
+  if (query((u64)mib, 2, 0, 0, 0) != -78) return 190;
   if (file_call(12, (u64)"sample", 0, 0, 0) ||
       file_call(12, (u64)"message", 0, 0, 0) != -20 ||
       file_call(12, (u64)"missing", 0, 0, 0) != -2 ||

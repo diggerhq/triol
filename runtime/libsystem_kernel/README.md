@@ -28,14 +28,17 @@ library's sha256.
 | MIG routines | 159 of 203 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
 
-790 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+791 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
 table slots, 61 user trap prototypes, 203 MIG routines and 30 constants, recorded from
 xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
 
 **Naming** follows the rules of Libsyscall's `create-syscalls.pl`, recorded as facts and
 not copied: `NO_SYSCALL_STUB` rows, `__` prefixes, `$NOCANCEL` variants and
 alias takeover. The literal result includes oddities such as `_____sigwait_nocancel`, which
-matches the perl.
+matches the perl. Tirol also exports the public `_gethostuuid` at the existing
+`___gethostuuid` stub for CoreFoundation. Both pointers (UUID buffer and timeout)
+pass through to BSD selector 142. C05 returns ENOSYS until the guest has an
+identity provider. The stub neither supplies a UUID nor reads the host identity.
 
 **Errno.** A02 records the stub as `... b.cc ok; bl cerror`. The generated stub branches on
 `b.hs` to a local trampoline, `b _cerror`, because Mach-O has no relocation for an

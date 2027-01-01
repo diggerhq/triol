@@ -18,7 +18,11 @@ typedef unsigned char u8;
 #define DESC_PA 0x47ff0000ul
 #define DESC_MAGIC 0x3048434e55414c54ul /* "TLAUNCH0" */
 #define ENT 2048u
+#ifdef C05_EXT2
+#define NTAB 49u /* one extra L3 table for the virtio-mmio window */
+#else
 #define NTAB 48u
+#endif
 #define MAX_PAGES 1536u
 _Static_assert((16 + 3 * MAX_PAGES) * sizeof(u64) <= 0x48000000ul - DESC_PA,
                "launch descriptor must fit before guest frames");
@@ -172,6 +176,11 @@ static void install_initial_thread(u64 tsd) {
   if (!port) die("thread right allocation failed");
   slots[3] = port;
   if (c05_seed && c05_seed(&C05_FILES)) die("guest seed failed");
+#ifdef C05_EXT2
+  extern u32 c05_mount(struct files *);
+  if (c05_mount(&C05_FILES)) die("ext2 mount failed");
+  puts_("C05 K ext2 ready\n");
+#endif
   thread_ready = 1;
   SYSREG_W(TPIDRRO_EL0, tsd);
   __asm__ volatile("isb" ::: "memory");
@@ -181,6 +190,12 @@ static void map_kernel(void) {
   u64 *l2 = next_table(l1, 0);
   /* 32 MiB blocks: UART region (device) and RAM 0x40000000..0x60000000 (normal). */
   l2[UART >> 25] = (UART & ~((1ul << 25) - 1)) | VALID | AF | ATTR_DEV | AP_EL1RW | UXN | PXN;
+#ifdef C05_EXT2
+  /* Reserve only the 32 QEMU virtio-mmio slots. map_user rejects
+   * collisions with this leaf in both initial and exec address spaces. */
+  u64 *io = next_table(l2, 0x0a000000ul >> 25);
+  io[0] = 0x0a000000ul | PAGE | AF | ATTR_DEV | AP_EL1RW | UXN | PXN;
+#endif
   for (u64 a = 0x40000000ul; a < 0x60000000ul; a += 1ul << 25)
     l2[a >> 25] = a | VALID | AF | SH_INNER | ATTR_MEM | AP_EL1RW | UXN;
 }
@@ -371,6 +386,23 @@ static void fini(const char *what) {
 
 #ifdef C05_SINGLE_CHILD
 #include "child.h"
+
+extern u32 c05_sysctl(const int *, const u64 *, u64, u64, u64);
+static u32 sysctl_call(const u64 *f) {
+  int mib[12] = {0};
+  u32 count = (u32)f[1];
+  if (count < 2 || count > 12) return 22;
+  u64 len = 0;
+  if (f[0] >= (1ul << 47) || !user_readable(f[0], count*4)) return 14;
+  for (u32 i = 0; i < count*4; ++i)
+    ((u8 *)mib)[i] = ((const volatile u8 *)f[0])[i];
+  if (f[3]) {
+    if (f[3] >= (1ul << 47) || !user_readable(f[3], 8)) return 14;
+    for (u32 i = 0; i < 8; ++i)
+      ((u8 *)&len)[i] = ((const volatile u8 *)f[3])[i];
+  }
+  return c05_sysctl(mib, f, len, SYSREG_R(CTR_EL0), hz);
+}
 #endif
 
 static void serve(u64 kind, u64 *f) {
@@ -403,6 +435,11 @@ static void serve(u64 kind, u64 *f) {
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
 #ifdef C05_SINGLE_CHILD
+    if (thread_ready && nr == 202) {
+      f[0] = sysctl_call(f);
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
     if (thread_ready && child_call(nr, f)) return;
 #endif
     if (thread_ready && signing_status && nr == 169 && (u32)f[1] == 0) {
@@ -458,6 +495,14 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     if (nr == 1) {
+#ifdef C05_EXT2
+      if (thread_ready) {
+        extern u32 c05_save(struct files *, u32);
+        if (c05_save(&C05_FILES, *(volatile const u32 *)0x09010000ul))
+          die("ext2 save failed");
+        puts_("C05 K ext2 saved\n");
+      }
+#endif
       puts_("C05 K EXIT status=");
       putdec(f[0] & 0xff);
       puts_(" via=");
