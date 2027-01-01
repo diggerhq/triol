@@ -1,0 +1,255 @@
+{
+ "v": 0,
+ "ticket": "B03",
+ "note": "Expected EL0Q transcripts of the B03 QEMU harness (harness/run.py). Locations are symbolic: user pages by name+offset, kprobe = A07 probe inside kernel text, ksecret = a kernel static, uart = PL011 MMIO.",
+ "profile": {
+  "machine": "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "cpu": "max",
+  "accel": "tcg",
+  "smp": 1,
+  "ram": "512M",
+  "page_shift": 14,
+  "va_bits": 47,
+  "translation": "stage 1 EL1&0 built with B01 kernel/mmu (16 KiB, 3 levels, pages only); harness kernel and user window in TTBR0, TTBR1 an empty root; SCTLR.WXN set"
+ },
+ "layout": {
+  "user_base": "0x100000000",
+  "pages": [
+   {
+    "name": "text",
+    "va": "0x100000000",
+    "perm": "EL0 R-X, PXN, nG",
+    "contents": "A07 PROBE_WORDS at +0x0, B03 probe at +0x100"
+   },
+   {
+    "name": "rodata",
+    "va": "0x100004000",
+    "perm": "EL0 R--, UXN PXN, nG",
+    "contents": "16-byte pattern at +0x0, svc #0x13 at +0x100"
+   },
+   {
+    "name": "guard",
+    "va": "0x100008000",
+    "perm": "unmapped"
+   },
+   {
+    "name": "stack",
+    "va": "0x10000c000",
+    "perm": "EL0 RW-, UXN PXN, nG",
+    "initial_sp": "0x100010000",
+    "contents": "svc #0x13 at +0x100"
+   },
+   {
+    "name": "data",
+    "va": "0x100010000",
+    "perm": "EL0 RW-, UXN PXN, nG",
+    "contents": "svc #0x13 at +0x100"
+   }
+  ],
+  "kernel": "identity 16 KiB pages via B01 desc::page, EL1 only, UXN: text R-X, rodata R--, data/bss/stack RW-, user frames R-- (kernel alias), PL011 Device RW; no W+X (B01 alias::check)"
+ },
+ "b03_probe": {
+  "offset_in_text": "0x100",
+  "entries": {
+   "store": "0x00",
+   "jump": "0x10",
+   "stack_guard": "0x20",
+   "stack_rw": "0x30"
+  }
+ },
+ "cases": [
+  {
+   "name": "round_trip",
+   "what": "EL0 SVC x3, supervisor resume, x0..x30/SP_EL0/ELR/SPSR sentinels kept (A07 probe at user text)",
+   "expect": "Ok(Fault(Undefined)) elr=text+10 regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "exit",
+   "what": "svc #0x80, x16=1, x0=37",
+   "expect": "Ok(Exit(37)) elr=text+2c",
+   "relaunch": false
+  },
+  {
+   "name": "rodata_read",
+   "what": "EL0 load from user read-only page (positive)",
+   "expect": "Ok(Exit(13)) x1=PATTERN",
+   "relaunch": false
+  },
+  {
+   "name": "data_write",
+   "what": "EL0 store to user RW page, kernel reads it back (positive)",
+   "expect": "Ok(Exit(13)) stored=yes",
+   "relaunch": false
+  },
+  {
+   "name": "stack_rw",
+   "what": "EL0 push/pop through SP_EL0 (positive)",
+   "expect": "Ok(Exit(13))",
+   "relaunch": false
+  },
+  {
+   "name": "guard_read",
+   "what": "EL0 load from unmapped guard page",
+   "expect": "Translation(3), write: false, far_valid: true })) elr=text+38 far=guard+10 regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "stack_guard",
+   "what": "contract v0 A04 probe: load from initial SP - 2 pages",
+   "expect": "Translation(3), write: false, far_valid: true })) elr=text+128 far=guard+0 regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "kernel_read",
+   "what": "EL0 load from privileged kernel data",
+   "expect": "Permission(3), write: false, far_valid: true })) elr=text+38 far=ksecret regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "mmio_read",
+   "what": "EL0 load from privileged PL011 MMIO",
+   "expect": "Permission(3), write: false, far_valid: true })) elr=text+38 far=uart regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "text_write",
+   "what": "EL0 store to user RX text",
+   "expect": "Permission(3), write: true, far_valid: true })) elr=text+100 far=text+38 regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "rodata_write",
+   "what": "EL0 store to user read-only data",
+   "expect": "Permission(3), write: true, far_valid: true })) elr=text+100 far=rodata+20 regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "nx_stack",
+   "what": "EL0 branch to a valid instruction on the RW stack page",
+   "expect": "Instruction { kind: Permission(3), far_valid: true })) elr=stack+100 far=stack+100 regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "nx_data",
+   "what": "EL0 branch into RW data",
+   "expect": "Instruction { kind: Permission(3), far_valid: true })) elr=data+100 far=data+100 regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "nx_rodata",
+   "what": "EL0 branch into read-only data",
+   "expect": "Instruction { kind: Permission(3), far_valid: true })) elr=rodata+100 far=rodata+100 regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "exec_guard",
+   "what": "EL0 branch into the guard page",
+   "expect": "Instruction { kind: Translation(3), far_valid: true })) elr=guard+100 far=guard+100 regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "exec_kernel",
+   "what": "EL0 branch to kernel text (the A07 exit probe inside the kernel image)",
+   "expect": "Instruction { kind: Permission(3), far_valid: true })) elr=kprobe+20 far=kprobe+20 regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "brk",
+   "what": "brk #0x42",
+   "expect": "Ok(Fault(Breakpoint(66))) elr=text+30 far=- regs=KEPT",
+   "relaunch": true
+  },
+  {
+   "name": "fault_resume",
+   "what": "guard load fixed up by the supervisor (ELR+4), same run resumes to svc #0x13",
+   "expect": "Ok(Exit(13)) elr=text+40 x1=KEPT",
+   "relaunch": false
+  }
+ ],
+ "negatives": [
+  {
+   "feature": "neg-map-guard",
+   "weakens": "maps the guard page (EL0 RW)",
+   "signature": [
+    "EL0Q CASE guard_read Ok(Exit(13))",
+    "RESULT fail: RETURNED_FROM_KERNEL_ABORT"
+   ]
+  },
+  {
+   "feature": "neg-exec-stack",
+   "weakens": "clears UXN on the stack page by hand (B01 refuses W+X) and SCTLR.WXN",
+   "signature": [
+    "EL0Q WX Leaf {",
+    "EL0Q CASE nx_stack Ok(Exit(13))",
+    "RESULT fail: transcript differs"
+   ]
+  },
+  {
+   "feature": "neg-kernel-uxn",
+   "weakens": "clears UXN on the kernel text pages by hand",
+   "signature": [
+    "EL0Q CASE exec_kernel Ok(Exit(37))",
+    "RESULT fail: transcript differs"
+   ]
+  },
+  {
+   "feature": "neg-early-abort",
+   "weakens": "kernel touches the guard page between two user launches",
+   "signature": [
+    "EL0Q KPANIC vector=4 ec=25 far=guard+0",
+    "RESULT fail: unplanned kernel panic"
+   ]
+  }
+ ],
+ "transcripts": {
+  "pass": [
+   "EL0Q BEGIN",
+   "EL0Q MMU ON page_shift=14 va_bits=47 wxn=1",
+   "EL0Q WX CLEAN",
+   "EL0Q PROBES MATCH",
+   "EL0Q SVC 10 OK",
+   "EL0Q SVC 11 OK",
+   "EL0Q SVC 12 OK",
+   "EL0Q CASE round_trip Ok(Fault(Undefined)) elr=text+10 regs=KEPT",
+   "EL0Q RELAUNCH round_trip Ok(Exit(37))",
+   "EL0Q CASE exit Ok(Exit(37)) elr=text+2c",
+   "EL0Q CASE rodata_read Ok(Exit(13)) x1=PATTERN",
+   "EL0Q CASE data_write Ok(Exit(13)) stored=yes",
+   "EL0Q CASE stack_rw Ok(Exit(13))",
+   "EL0Q CASE guard_read Ok(Fault(Data { kind: Translation(3), write: false, far_valid: true })) elr=text+38 far=guard+10 regs=KEPT",
+   "EL0Q RELAUNCH guard_read Ok(Exit(37))",
+   "EL0Q CASE stack_guard Ok(Fault(Data { kind: Translation(3), write: false, far_valid: true })) elr=text+128 far=guard+0 regs=KEPT",
+   "EL0Q RELAUNCH stack_guard Ok(Exit(37))",
+   "EL0Q CASE kernel_read Ok(Fault(Data { kind: Permission(3), write: false, far_valid: true })) elr=text+38 far=ksecret regs=KEPT",
+   "EL0Q RELAUNCH kernel_read Ok(Exit(37))",
+   "EL0Q CASE mmio_read Ok(Fault(Data { kind: Permission(3), write: false, far_valid: true })) elr=text+38 far=uart regs=KEPT",
+   "EL0Q RELAUNCH mmio_read Ok(Exit(37))",
+   "EL0Q CASE text_write Ok(Fault(Data { kind: Permission(3), write: true, far_valid: true })) elr=text+100 far=text+38 regs=KEPT",
+   "EL0Q RELAUNCH text_write Ok(Exit(37))",
+   "EL0Q CASE rodata_write Ok(Fault(Data { kind: Permission(3), write: true, far_valid: true })) elr=text+100 far=rodata+20 regs=KEPT",
+   "EL0Q RELAUNCH rodata_write Ok(Exit(37))",
+   "EL0Q CASE nx_stack Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=stack+100 far=stack+100 regs=KEPT",
+   "EL0Q RELAUNCH nx_stack Ok(Exit(37))",
+   "EL0Q CASE nx_data Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=data+100 far=data+100 regs=KEPT",
+   "EL0Q RELAUNCH nx_data Ok(Exit(37))",
+   "EL0Q CASE nx_rodata Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=rodata+100 far=rodata+100 regs=KEPT",
+   "EL0Q RELAUNCH nx_rodata Ok(Exit(37))",
+   "EL0Q CASE exec_guard Ok(Fault(Instruction { kind: Translation(3), far_valid: true })) elr=guard+100 far=guard+100 regs=KEPT",
+   "EL0Q RELAUNCH exec_guard Ok(Exit(37))",
+   "EL0Q CASE exec_kernel Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=kprobe+20 far=kprobe+20 regs=KEPT",
+   "EL0Q RELAUNCH exec_kernel Ok(Exit(37))",
+   "EL0Q CASE brk Ok(Fault(Breakpoint(66))) elr=text+30 far=- regs=KEPT",
+   "EL0Q RELAUNCH brk Ok(Exit(37))",
+   "EL0Q FIXUP Data { kind: Translation(3), write: false, far_valid: true } elr=text+38 far=guard+10",
+   "EL0Q CASE fault_resume Ok(Exit(13)) elr=text+40 x1=KEPT",
+   "EL0Q KSECRET INTACT",
+   "EL0Q KERNEL_ABORT_NEXT",
+   "EL0Q KPANIC vector=4 ec=25 far=guard+0 reason=KernelSync(37)"
+  ],
+  "a53_granule": [
+   "EL0Q BEGIN",
+   "EL0Q FAIL GRANULE tgran16=0"
+  ]
+ }
+}

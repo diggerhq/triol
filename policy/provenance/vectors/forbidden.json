@@ -390,7 +390,7 @@
     "url": "https://example.invalid/lib",
     "revision": "0123456789abcdef0123456789abcdef01234567"
    },
-   "license": "APSL-2.0",
+   "license": "LicenseRef-Vendor-EULA",
    "license_evidence": "https://example.invalid/lib/LICENSE",
    "redistribution": "allowed-with-notices",
    "service_use": "none",
@@ -402,7 +402,7 @@
    "status": "approved",
    "approved_by": "Mohamed Habib",
    "unknowns": [],
-   "id": "f-apsl-userspace",
+   "id": "f-licenseref-userspace",
    "expect": "LICENSE_ESCALATE"
   },
   {
@@ -421,7 +421,7 @@
     "url": "https://example.invalid/lib",
     "revision": "0123456789abcdef0123456789abcdef01234567"
    },
-   "license": "GPL-3.0-only",
+   "license": "LicenseRef-Vendor-EULA AND GPL-3.0-only",
    "license_evidence": "https://example.invalid/lib/LICENSE",
    "redistribution": "allowed-with-notices",
    "service_use": "none",
@@ -433,7 +433,7 @@
    "status": "approved",
    "approved_by": "Mohamed Habib",
    "unknowns": [],
-   "id": "f-gpl-userspace",
+   "id": "f-licenseref-or-userspace",
    "expect": "LICENSE_ESCALATE"
   },
   {

@@ -1,0 +1,63 @@
+tee: build/b01-evidence/check-sh.log: No such file or directory
+== fmt
+== clippy
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.31s
+== host tests
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (build/b01-host/debug/deps/tirol_mmu-a32ab5cf0f756a5d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/host.rs (build/b01-host/debug/deps/host-f3d010e7f9821325)
+
+running 19 tests
+test descriptor_negative ... ok
+test descriptor_encoding ... ok
+test geometry_and_tcr ... ok
+test kernel_map_rejects_bad_layouts ... ok
+test ensure_rolls_back_its_own_tables ... ok
+test kernel_map_rollback_on_table_exhaustion ... ok
+test kernel_cannot_write_through_read_only_alias ... ok
+test protect_invalidates_before_returning ... ok
+test map_refuses_remap_and_unknown_space ... ok
+test free_tree_refuses_live_pages ... ok
+test kernel_map_from_boot_info ... ok
+test unmap_invalidates_before_frames_are_released ... ok
+test destroy_returns_every_frame_and_table ... ok
+test protect_to_exec_makes_alias_read_only_first ... ok
+test alias_checker_catches_a_writable_alias_of_user_text ... ok
+test user_pages_and_aliases ... ok
+test kernel_write_to_user_text_flips_alias_and_syncs ... ok
+test alias_checker_catches_user_user_and_nonlinear_aliases ... ok
+test rollback_at_every_allocation ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+   Doc-tests tirol_mmu
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_mutations_fail (__main__.Transcript.test_mutations_fail) ... ok
+test_negative_builds_are_not_clean (__main__.Transcript.test_negative_builds_are_not_clean) ... ok
+test_recorded_runs_pass (__main__.Transcript.test_recorded_runs_pass) ... ok
+test_wrong_symbols_fail (__main__.Transcript.test_wrong_symbols_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.010s
+
+OK
+== guest builds
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.60s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.61s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.63s
+== QEMU guest cases
+PASS clean-256
+PASS clean-512
+PASS negative-skip-tlbi
+PASS negative-keep-alias
+CHECK PASS

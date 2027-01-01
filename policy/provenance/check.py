@@ -228,7 +228,7 @@ def check_license(rec, pol, res, w):
     lp = pol["third_party_licenses"]
     verdict = []
     for t in tokens:
-        if t in lp["allowed"]:
+        if t in lp["allowed"] or any(t.startswith(p) for p in lp.get("allowed_prefixes", [])):
             verdict.append("allowed")
         elif t in lp["escalate"] or any(t.startswith(p) for p in lp["escalate_prefixes"]):
             verdict.append("escalate")

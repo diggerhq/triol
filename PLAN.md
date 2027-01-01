@@ -652,6 +652,16 @@ Write the final link harness using real boot, memory, trap, image, syscall and t
 
 **Acceptance** — Run guest and runner together with binary challenges, different PIDs across distinct live tasks where applicable, terminal records and frame counts. Add unmapped buffer and unknown-call cases. No host-side execution of the payload.
 
+### V01 · Show a Tirol boot screen under QEMU
+
+**Needs** A01
+
+**Owns** `kernel/bootscreen/`
+
+Bring up a QEMU virt graphical display from the kernel (ramfb via fw_cfg, or virtio-gpu), with no firmware GUI. Draw an original Tirol wordmark or logo and mirror the boot console text onto it. Keep it a standalone crate and harness that uses the real kernel/boot; do not edit other owners' paths. Capture the screen with the QEMU monitor screendump and convert it to PNG. Original artwork only, nothing resembling Apple marks or look.
+
+**Acceptance** — `kernel/bootscreen/check.sh --qemu` boots headless on the CI image, captures the display, and checks the framebuffer for the logo (pixel or hash probes) and the expected console lines. A negative control (display init skipped, or wrong stride) fails the check. The captured PNG is committed as evidence and stays under 200 KiB.
+
 ### G1 · Audit synthetic execution
 
 **Needs** B06
