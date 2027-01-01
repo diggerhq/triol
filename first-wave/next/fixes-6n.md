@@ -8,6 +8,7 @@ Rules: stay inside the ticket's `owns` path, and push after each milestone. When
 
 ## L05-4 (PR #303, branch worker/L05-4)
 Claim: cs_bb19ayxe5dd3mhtx on worker/L05-4, 2027-01-01.
+Report: [PR #303](https://github.com/diggerhq/triol/pull/303) ready at 222970e3. Removed failure allowlist. All 211 IDs run. Host-only limits on nine libbsd errno, five musl ERANGE and two NaN sign checks are documented per row in runtime/libc-strings/README.md. Strict guest vectors unchanged. Ubuntu check.sh passed with zero positive failures (204 glibc+libbsd, 167 musl, 206 adapter passes). Both negative shims failed as intended. tests/check-required.sh proved injected EDOM fails the full gate. make verify passed. Evidence in runtime/libc-strings/evidence/.
 
 The verifier FAILed @c44339e3. 16 required positive rows fail: 9 libbsd `strtonum` rows and 7 musl rows. The grader allowlists these failures. Fix the implementation so the rows pass, or take them out of the required set only where the ticket's acceptance allows it, with a written reason per row. Remove the allowlist: a required row that fails must make the check exit non-zero.
 
