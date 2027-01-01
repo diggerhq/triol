@@ -36,6 +36,9 @@ MUTANTS = [
     ("33 symlink hops allowed", V, "if hops > MAXSYMLINKS {", "if hops > MAXSYMLINKS + 1 {"),
     ("path of PATH_MAX bytes accepted", V, "if path.len() >= PATH_MAX {\n            return err(Errno::ENAMETOOLONG);", "if path.len() > PATH_MAX {\n            return err(Errno::ENAMETOOLONG);"),
     ("O_EXCL follows a symlink", V, "let follow = flags & (O_NOFOLLOW | O_SYMLINK) == 0 && !excl;", "let follow = flags & (O_NOFOLLOW | O_SYMLINK) == 0;"),
+    ("premature pipe EOF", "src/vfs/pipe.rs", "node.size == 0 && node.refs == 2", "node.size == 0 && node.refs == 1"),
+    ("ignore final reader close", "src/vfs/pipe.rs", "if node.refs == 1 {", "if node.refs == 0 {"),
+    ("partial atomic pipe write", "src/vfs/pipe.rs", "src.len() <= PIPE_BUF", "src.len() < PIPE_BUF"),
     # Descriptors and bytes.
     ("read does not advance the shared offset", V, "self.ofds[i].offset += k as u64;", ""),
     ("dup keeps FD_CLOEXEC", V, "let to = Self::free_fd(p, 0)?;\n        self.dup_into(p, fd, to, false)", "let to = Self::free_fd(p, 0)?;\n        self.dup_into(p, fd, to, true)"),

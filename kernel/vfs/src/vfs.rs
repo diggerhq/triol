@@ -2,6 +2,8 @@
 //! per-process descriptor tables. Fixed capacities, no allocation, no host access: every path
 //! resolves inside this tree, and `..` at the root stays at the root.
 
+mod pipe;
+
 use crate::consts::*;
 use crate::errno::{Errno, Error, Result};
 use crate::stat::{Stat, Timespec};
@@ -37,6 +39,8 @@ struct Node {
     /// Dirent of the name last used to reach it (F_GETPATH), NONE once that name is gone.
     name: u16,
     blocks: [u16; FILE_BLOCKS],
+    /// Only anonymous pipes have a ring head. Their size is the queued byte count.
+    pipe_head: Option<u16>,
     mtime: u64,
     ctime: u64,
     birth: u64,
@@ -54,6 +58,7 @@ impl Node {
         parent: NONE,
         name: NONE,
         blocks: [NONE; FILE_BLOCKS],
+        pipe_head: None,
         mtime: 0,
         ctime: 0,
         birth: 0,
@@ -123,6 +128,8 @@ pub enum Slot {
 /// [`Vfs::exit_proc`] when the task ends.
 pub struct Proc {
     fds: [Slot; FDS],
+    // Console slots identify the stream. Exec flags belong to the descriptor.
+    console_cloexec: [bool; FDS],
     cwd: NodeId,
     umask: u16,
 }
@@ -242,6 +249,7 @@ impl Vfs {
         self.nodes[ROOT as usize].refs += 1;
         Proc {
             fds,
+            console_cloexec: [false; FDS],
             cwd: ROOT,
             umask: 0o022,
         }
@@ -268,6 +276,7 @@ impl Vfs {
         self.nodes[parent.cwd as usize].refs += 1;
         Ok(Proc {
             fds: parent.fds,
+            console_cloexec: parent.console_cloexec,
             cwd: parent.cwd,
             umask: parent.umask,
         })
@@ -293,7 +302,7 @@ impl Vfs {
     pub fn close_on_exec(&mut self, p: &mut Proc) -> usize {
         let mut n = 0;
         for i in 0..FDS {
-            if let Slot::File { cloexec: true, .. } = p.fds[i] {
+            if matches!(p.fds[i], Slot::File { cloexec: true, .. }) || p.console_cloexec[i] {
                 let _ = self.close(p, i as i32);
                 n += 1;
             }
@@ -701,22 +710,6 @@ impl Vfs {
             .ok_or(Error::Errno(Errno::EMFILE))
     }
 
-    fn new_ofd(&mut self, node: NodeId, flags: u32) -> Result<u16> {
-        let i = self
-            .ofds
-            .iter()
-            .position(|o| o.refs == 0)
-            .ok_or(Error::Errno(Errno::ENFILE))?;
-        self.ofds[i] = Ofd {
-            node,
-            flags,
-            offset: 0,
-            refs: 1,
-        };
-        self.nodes[node as usize].refs += 1;
-        Ok(i as u16)
-    }
-
     // ----- calls
 
     /// `open(2)` / `openat(2)`. Returns the lowest free descriptor.
@@ -736,6 +729,12 @@ impl Vfs {
         }
         // The descriptor is reserved before the lookup, so a full table wins over ENOENT.
         let fd = Self::free_fd(p, 0)?;
+        // Reserve both slots before O_CREAT or O_TRUNC can mutate the tree.
+        let i = self
+            .ofds
+            .iter()
+            .position(|o| o.refs == 0)
+            .ok_or(Error::Errno(Errno::ENFILE))?;
         let excl = flags & (O_CREAT | O_EXCL) == O_CREAT | O_EXCL;
         let follow = flags & (O_NOFOLLOW | O_SYMLINK) == 0 && !excl;
         let l = self.lookup_at(p, dirfd, path, follow)?;
@@ -779,7 +778,14 @@ impl Vfs {
                 n
             }
         };
-        let ofd = self.new_ofd(node, flags & (O_ACCMODE | STATUS_FLAGS))?;
+        self.ofds[i] = Ofd {
+            node,
+            flags: flags & (O_ACCMODE | STATUS_FLAGS),
+            offset: 0,
+            refs: 1,
+        };
+        self.nodes[node as usize].refs += 1;
+        let ofd = i as u16;
         p.fds[fd] = Slot::File {
             ofd,
             cloexec: flags & O_CLOEXEC != 0,
@@ -793,6 +799,7 @@ impl Vfs {
             return err(Errno::EBADF);
         }
         p.fds[fd as usize] = Slot::Free;
+        p.console_cloexec[fd as usize] = false;
         if let Slot::File { ofd, .. } = slot {
             let o = &mut self.ofds[ofd as usize];
             o.refs -= 1;
@@ -809,7 +816,10 @@ impl Vfs {
         let slot = p.slot(fd);
         match slot {
             Slot::Free => return err(Errno::EBADF),
-            Slot::Console(_) => p.fds[to] = slot,
+            Slot::Console(_) => {
+                p.fds[to] = slot;
+                p.console_cloexec[to] = cloexec;
+            }
             Slot::File { ofd, .. } => {
                 self.ofds[ofd as usize].refs += 1;
                 p.fds[to] = Slot::File { ofd, cloexec };
@@ -860,6 +870,7 @@ impl Vfs {
             }
             F_GETFD => Ok(match slot {
                 Slot::File { cloexec: true, .. } => FD_CLOEXEC as u64,
+                Slot::Console(_) if p.console_cloexec[fd as usize] => FD_CLOEXEC as u64,
                 _ => 0,
             }),
             F_SETFD => {
@@ -870,7 +881,8 @@ impl Vfs {
                     };
                     Ok(0)
                 } else {
-                    Err(Error::Unsupported("fcntl_console"))
+                    p.console_cloexec[fd as usize] = arg as u32 & FD_CLOEXEC != 0;
+                    Ok(0)
                 }
             }
             F_GETFL => {
@@ -927,6 +939,11 @@ impl Vfs {
     pub fn read(&mut self, p: &mut Proc, fd: i32, buf: &mut [u8]) -> Result<usize> {
         let i = self.ofd_index(p, fd)?;
         let o = self.ofds[i];
+        if self.node(o.node).pipe_head.is_some() {
+            let count = self.pipe_peek(p, fd, buf)?;
+            self.pipe_consume(p, fd, count)?;
+            return Ok(count);
+        }
         let n = self.io_check(o, false, buf.len())?;
         let k = self.read_at(n, o.offset, buf);
         self.ofds[i].offset += k as u64;
@@ -935,6 +952,9 @@ impl Vfs {
 
     pub fn pread(&mut self, p: &mut Proc, fd: i32, buf: &mut [u8], off: i64) -> Result<usize> {
         let i = self.ofd_index(p, fd)?;
+        if self.node(self.ofds[i].node).pipe_head.is_some() {
+            return err(Errno::ESPIPE);
+        }
         let n = self.io_check(self.ofds[i], false, buf.len())?;
         let off = u64::try_from(off).map_err(|_| Error::Errno(Errno::EINVAL))?;
         Ok(self.read_at(n, off, buf))
@@ -943,6 +963,9 @@ impl Vfs {
     pub fn write(&mut self, p: &mut Proc, fd: i32, src: &[u8]) -> Result<usize> {
         let i = self.ofd_index(p, fd)?;
         let o = self.ofds[i];
+        if self.node(o.node).pipe_head.is_some() {
+            return self.pipe_write(o, src);
+        }
         let n = self.io_check(o, true, src.len())?;
         let off = if o.flags & O_APPEND != 0 {
             self.node(n).size
@@ -957,6 +980,9 @@ impl Vfs {
     /// Darwin `pwrite` writes at `off` even on an O_APPEND descriptor (observed, darwin.out).
     pub fn pwrite(&mut self, p: &mut Proc, fd: i32, src: &[u8], off: i64) -> Result<usize> {
         let i = self.ofd_index(p, fd)?;
+        if self.node(self.ofds[i].node).pipe_head.is_some() {
+            return err(Errno::ESPIPE);
+        }
         let n = self.io_check(self.ofds[i], true, src.len())?;
         let off = u64::try_from(off).map_err(|_| Error::Errno(Errno::EINVAL))?;
         self.write_at(n, off, src)?;
@@ -982,6 +1008,9 @@ impl Vfs {
     pub fn lseek(&mut self, p: &mut Proc, fd: i32, off: i64, whence: i32) -> Result<i64> {
         let i = self.ofd_index(p, fd)?;
         let o = self.ofds[i];
+        if self.node(o.node).pipe_head.is_some() {
+            return err(Errno::ESPIPE);
+        }
         let base: i64 = match whence {
             SEEK_SET => 0,
             SEEK_CUR => o.offset as i64,
@@ -1001,6 +1030,9 @@ impl Vfs {
     pub fn ftruncate(&mut self, p: &mut Proc, fd: i32, len: i64) -> Result<()> {
         let i = self.ofd_index(p, fd)?;
         let o = self.ofds[i];
+        if self.node(o.node).pipe_head.is_some() {
+            return err(Errno::EINVAL);
+        }
         if len < 0 || !o.writable() || self.kind(o.node) != Kind::File {
             return err(Errno::EINVAL);
         }
@@ -1015,6 +1047,7 @@ impl Vfs {
                 let e = node.entries as i64;
                 (S_IFDIR, (e + 2) as u16, 32 * (e + 2), 0)
             }
+            Kind::File if node.pipe_head.is_some() => (S_IFIFO, 0, node.size as i64, 0),
             Kind::Symlink => (S_IFLNK, node.links, node.size as i64, 0),
             // 512-byte units of the 4096-byte allocation units holding written data; holes
             // are not counted (observed: 20001 bytes with one byte written at 20000 is 8).
