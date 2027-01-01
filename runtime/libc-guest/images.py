@@ -12,7 +12,7 @@ out = Path("images")
 out.mkdir(exist_ok=True)
 sdk = "Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include"
 target = ["clang", "--target=arm64-apple-macos14", "-O1", "-ffreestanding", "-fno-builtin",
-          "-fno-stack-protector", "-fno-unwind-tables", "-nostdinc", "-Iimages",
+          "-fno-stack-protector", "-fno-unwind-tables", "-nostdinc", "-D_FORTIFY_SOURCE=0", "-Iimages",
           "-isystem", sp.check_output(["clang", "-print-resource-dir"], text=True).strip()+"/include",
           "-isystem", "/src/"+sdk, "-isystem", "/bld/"+sdk, "-w"]
 
@@ -49,18 +49,18 @@ def nm(*args):
 
 def link(name, objects, libs):
     image = out/name
-    cmd = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
+    cmd = ["/usr/lib/llvm-19/bin/ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
            "-e", "_start", "-dead_strip", "-no_fixup_chains", "-no_uuid",
            "-no_adhoc_codesign", "-o", image, *objects, *libs]
     # Ask the linker which imports survived archive extraction and dead stripping.
-    trial = sp.run([*cmd, "-undefined", "dynamic_lookup"], check=True)
+    sp.run([*cmd, "-undefined", "dynamic_lookup"], check=True)
     missing = sorted(set(nm("-uj", image)) - {"dyld_stub_binder"})
     assert missing and all(re.fullmatch(r"[a-zA-Z0-9_.$]+", x) for x in missing)
     asm = out/(name+".s")
 
     def traps(symbols):
-        asm.write_text(".text\n.p2align 2\n.subsections_via_symbols\n" +
-                       "".join(f".globl {x}\n{x}:\n brk #0x506\n" for x in symbols))
+        asm.write_text(".section __MISSING,__traps,regular,pure_instructions\n.p2align 12\n" +
+                       "".join(f".globl {x}\n{x}:\n brk #0x506\n .space 4092\n" for x in symbols))
         return compile_one(asm, name+"-traps")
 
     omit = "_libSystem_atfork_child"
@@ -72,6 +72,12 @@ def link(name, objects, libs):
     assert not nm("-uj", image)
     symbols = {s: int(addr, 16) for addr, kind, s in
                (line.split()[:3] for line in nm("-gU", image) if len(line.split()) >= 3)}
+    required = {"__libc_initializer", "_main", "_write", "_exit", "_malloc"}
+    if name != "diagnostic":
+        required.add("___pthread_init")
+    if name in ("stdio", "mutant"):
+        required.add("_snprintf")
+    assert required <= symbols.keys() - set(missing), required - (symbols.keys() - set(missing))
     hits = {symbols[s]: s for s in missing}
     assert len(hits) == len(missing)
     image.with_suffix(".json").write_text(json.dumps(
@@ -90,10 +96,13 @@ def build():
     malloc = archive("malloc", [compile_one(Path("runtime/libmalloc/src")/(n+".c"), n)
                                 for n in ["zone", "scalable", "nano"]])
     platform = archive("platform", [compile_one(here/"platform.c", "platform")])
-    objs = sorted(Path("/bld/src/external/libc").rglob("*.o"))
-    assert len(objs) > 500
+    # Only the inputs to the final link, in Ninja order (exclude dyld variants).
+    rule = next(line for line in Path("/bld/build.ninja").open()
+                if line.startswith("build src/external/libc/libsystem_c.dylib "))
+    objs = [Path("/bld")/x for x in rule.split() if x.endswith(".o")]
+    assert len(objs) == 593, len(objs)
     libc = archive("system_c", objs)
-    libs = [libc, malloc, pthread, k, platform]
+    libs = [malloc, pthread, k, libc, platform]
     st = adapt(stdio/"runner.c", "stdio.c", "    int fd = open(argv[1]", "    o_s(\"{",
                "    strcpy(vec, argv[1]);\n")
     std = compile_one(st, "stdio", "-DTIROL_DARWIN", '-DRUNNER_LABEL="L05"')
@@ -113,6 +122,11 @@ def build():
                          for x in ["conversions", "strings", "ctype", "sort"]])]),
         ("probe", [probe], [c["argv"] for c in json.loads((native/"cases.json").read_text())["cases"]]),
     ]:
+        if name == "probe":
+            ids = [c["id"] for c in json.loads((native/"cases.json").read_text())["cases"]]
+        else:
+            ids = [a[-1].split("\t")[0] for a in cases]
+        (out/(name+".cases")).write_text(json.dumps(ids))
         assert all(len(a[-1].encode()) < 8192 for a in cases)
         (out/"args.h").write_text("static char *cases[]["+str(max(map(len,cases))+1)+"]={\n"+
             "".join("{"+",".join(json.dumps(arg, ensure_ascii=False) for arg in args)+",0},\n"

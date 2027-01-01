@@ -24,7 +24,7 @@ for _ in range(struct.unpack_from("<I", data, 16)[0]):
     assert size >= 8 and off + size <= len(data)
     if cmd == 0x19:
         name, va, length, pos, count, _, perm = struct.unpack_from("<16s4QII", data, off+8)
-        if name.rstrip(b"\0") not in (b"__PAGEZERO", b"__LINKEDIT"):
+        if name.rstrip(b"\0") not in (b"__PAGEZERO", b"__LINKEDIT", b"__MISSING"):
             assert perm in (1, 3, 5) and count <= length and pos+count <= len(data)
             assert va % 16384 == length % 16384 == 0
             maps.append((va, length, pos, pos+count, perm))
@@ -55,6 +55,7 @@ splice("        Prepared::Task(task)", "        let pid = Pid", """
     fn run(&mut self, n: u32, mut task: Task<SLOTS>) -> usize {
         out!("T0 START {n}");
 """)
+splice("use tirol_mmu::Mmu;", "use tirol_mmu::{", "")
 splice("use tirol_start::", "use tirol_tasks::", "")
 s = s.replace("use tirol_launch::{from_prepared, Task};", "use tirol_launch::Task;")
 
@@ -82,10 +83,16 @@ s = s.replace("let outcome = unsafe { traps::run_user", """
         unsafe { tirol_launch::arch::install(&task.el0_regs()) };
         let outcome = unsafe { traps::run_user""")
 s = s.replace("r.fault = fault_name", f"""
-    if info.esr_el1 >> 26 == 0x3c {{
-        match frame.elr_el1 {{ {traps} _ => () }}
+    // Stub slots are deliberately unmapped, including reads of imported data.
+    let address = match info.esr_el1 >> 26 {{
+        0x3c => frame.elr_el1,
+        0x20 | 0x24 => info.far_el1 & !4095,
+        _ => 0,
+    }};
+    match address {{ {traps} _ => () }}
+    if info.esr_el1 & 0xffff == 0x4c06 && info.esr_el1 >> 26 == 0x3c {{
+        out!("T0 UNSUPPORTED 1 l06_{{}}", frame.x[16]);
     }}
-    out!("TIROL FAULT pc={{:#x}} far={{:#x}}", frame.elr_el1, info.far_el1);
     r.fault = fault_name""")
 splice("    let second = if cfg!", "    let frames = k.live()", """
     let p = k.prepare(1);

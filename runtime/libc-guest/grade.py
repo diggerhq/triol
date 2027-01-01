@@ -33,8 +33,6 @@ def parse(lines):
     for line in lines[2:-3]:
         if line.startswith("T0 UNSUPPORTED 1 "):
             unsupported.append(line)
-        elif line.startswith("TIROL FAULT ") and lines[-3].startswith("T0 FAULT 1 "):
-            continue
         else:
             m = re.fullmatch(r"T0 DATA 1 ([12]) ([a-f0-9]+)", line)
             assert m, line
@@ -69,7 +67,7 @@ def compare(name, key, ref, stdout, stderr, terminal):
     if name == "strings":
         return terminal == "T0 EXIT 1 0" and stdout.split()[:2] == [b"PASS", key.encode()]
     head, row, summary = map(json.loads, stdout.splitlines())
-    assert row["id"] == key
+    assert row["id"] == key and head["label"] == "L05"
     if name == "mutant":
         return (key == "pf.trunc" and terminal == "T0 EXIT 1 1" and row["status"] == "fail"
                 and row["got"] == "3:123" and row["expect"] == "5:123")
@@ -82,6 +80,9 @@ def run(name):
     rows = list(cases(name))
     if name in ("mutant", "diagnostic"):
         rows = rows[:1]
+    assert len(rows) == {"stdio":111, "strings":211, "probe":20, "mutant":1, "diagnostic":1}[name]
+    if name in ("stdio", "strings", "probe"):
+        assert [r[0] for r in rows] == json.loads((out/(name+".cases")).read_text())
     report = []
     blocked = None
     for i, (key, tag, ref) in enumerate(rows):
@@ -92,16 +93,21 @@ def run(name):
             continue
         started, stdout, stderr, terminal, unsupported = boot(name, i)
         item.update(terminal=terminal, unsupported=unsupported)
-        if unsupported or not started or name == "diagnostic":
+        if unsupported or not started or name == "diagnostic" or terminal.startswith("T0 FAULT"):
             item["status"] = "unsupported" if unsupported else "failed"
             if not started:
                 blocked = (unsupported or [terminal])[0]
         else:
             ok = compare(name, key, ref, stdout, stderr, terminal)
             item["status"] = "pass" if ok else "failed"
+            if not ok:
+                item.update(stdout_hex=stdout.hex(), stderr_hex=stderr.hex())
+            if name in ("strings", "stdio"):
+                item["matches_host"] = item["status"] == ref.lower()
     result = dict(v=0, image=hashlib.sha256(image.read_bytes()).hexdigest(), rows=report)
     (out/(name+".report.json")).write_text(json.dumps(result, indent=2))
-    print(name, len(report), "first divergence", next((r for r in report if r["status"] != "pass"), None),
+    print(name, len(report), "first divergence", next(({k:v for k,v in r.items() if k != "host"}
+          for r in report if r["status"] != "pass"), None),
           flush=True)
     return all(r["status"] == "pass" for r in report)
 
