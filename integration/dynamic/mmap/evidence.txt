@@ -1,0 +1,55 @@
+Linux x86_64, Debian clang 19, Rust 1.90.0, QEMU 10.0.13 virt-8.2 TCG
+EL0 probe and controls
+raw empty-stdin-ignored 8 T0 EXIT 1 0
+raw normal-open-fixture 768 T0 EXIT 1 0
+raw normal-open-fixture 0 T0 EXIT 1 2
+mmap a29b748fbf552eed6657bc2d6aef006df92f7b14e49aceb29fd5cac8277d7fba
+0 (False, b'A', b'', 'T0 EXIT 1 37', [])
+1 (False, b'A', b'', 'T0 FAULT 1 PROTECTION', [])
+2 (False, b'', b'', 'T0 EXIT 1 45', ['T0 UNSUPPORTED 1 vm_map_file_00000002'])
+3 (False, b'', b'', 'T0 EXIT 1 22', [])
+leak rejected ['T0 PANIC mmap_pages_1', 'T0 EXIT 1 37', 'T0 CLEAN 0 0', 'T0 END']
+
+stdio row 0 pf.trunc, same input for baseline and both strict replays
+a2aed4ead3155327ea35b67ef9faeaff059d370f1c5a775ef8a5c991e032d16c  images/stdio
+b67b35354d592ec029d38def8a64ab22d6a022ddffbce6ee18936be025ccd809  runtime/libc-stdio/vectors.tsv
+(False, b'', b'', 'T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 bsd_197'])
+(False, b'', b'', 'T0 FAULT 1 UNMAPPED', ['T0 UNSUPPORTED 1 _mach_host_self'])
+(False, b'', b'', 'T0 FAULT 1 UNMAPPED', ['T0 UNSUPPORTED 1 _mach_host_self'])
+Diagnostic boot
+T0 BOOT 14
+TIROL DIAG BASELINE frames=0 tables=0
+TIROL DIAG LAUNCH pid=1 asid=1 pc=0x100000670 sp=0x6fffffff0 pages=46 frames=46 tables=5 heap=32
+T0 START 1
+T0 UNSUPPORTED 1 _mach_host_self
+TIROL DIAG FAULT launch=1 esr=0x82000007 far=0x100089000 elr=0x100089000 sp_el0=0x6ffffff90 name=UNMAPPED
+TIROL DIAG MMAP mapped=1 unmapped=1 left=0
+T0 FAULT 1 UNMAPPED
+TIROL DIAG FILES launch=1 open=0
+TIROL DIAG END launch=1 pid=1 asid=1 svcs=4 released=46 closed=3 left=0 frames=0 tables=0
+T0 CLEAN 0 0
+T0 END
+
+C06, B06 and C06-1 regression excerpts
+dynamic run 1: pass pass 13 records
+dynamic run 2: pass pass 13 records
+diag dynamic: ok (challenge f0f840e3c43ea1286d85dc0c7a0228e5, main at 0x100004000 and 0x723404000, libc06 at 0x210000000 and 0x800008000)
+PASS protected normal at both libSystem slides
+PASS protected corrupt at both libSystem slides
+PASS REJECT both slides, clean teardown and healthy successor
+PASS EXIT134 both slides, clean teardown and healthy successor
+PASS RETURN both slides, clean teardown and healthy successor
+PASS TRAP both slides, clean teardown and healthy successor
+PASS SIGNAL both slides, clean teardown and healthy successor
+PASS missing _abort rejected before entry at both slides
+CHECK PASS: B06
+CHECK PASS: C06
+pthread 91449acf8bcb7c8c24d420efe76a45dffb4e517317998d3dcc605e84a9193273
+baseline (False, b'', b'', 'T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 mach_27', 'T0 UNSUPPORTED 1 bsd_372', 'T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'])
+thread-fixed (False, b'', b'', 'T0 FAULT 1 BREAKPOINT', [])
+pthread (False, b'', b'', 'T0 EXIT 1 37', [])
+unknown (False, b'', b'', 'T0 EXIT 1 37', ['T0 UNSUPPORTED 1 bsd_999'])
+terminate (False, b'', b'', 'T0 EXIT 1 0', [])
+blocked (False, b'', b'', 'T0 FAULT 1 UNSUPPORTED', ['T0 UNSUPPORTED 1 pthread_blocked'])
+workq (False, b'', b'', 'T0 EXIT 1 37', ['T0 UNSUPPORTED 1 workq_stack'])
+drop366 (False, b'', b'', 'T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'])
