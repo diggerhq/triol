@@ -1,0 +1,188 @@
+{
+ "delta_vs_n01_2": {
+  "subsystems": {
+   "other": {
+    "classes_defined": 2,
+    "files_fixed": [
+     "AppKit/DarlingDisplay.m"
+    ],
+    "files_ok": 1
+   },
+   "text": {
+    "classes_defined": 4,
+    "demanded_app_cells_defined": 41,
+    "demanded_classes_defined": 3,
+    "demanded_gained": [
+     {
+      "apps": 25,
+      "class": "NSFont"
+     },
+     {
+      "apps": 13,
+      "class": "NSFontManager"
+     },
+     {
+      "apps": 3,
+      "class": "NSFontDescriptor"
+     }
+    ],
+    "files_fixed": [
+     "AppKit/NSFont.m",
+     "AppKit/NSFontDescriptor.m",
+     "AppKit/NSFontFamily.m",
+     "AppKit/NSFontManager.m"
+    ],
+    "files_ok": 4
+   }
+  },
+  "total": {
+   "classes_defined": 6,
+   "demanded_app_cells": 0,
+   "demanded_app_cells_defined": 41,
+   "demanded_classes": 0,
+   "demanded_classes_defined": 3,
+   "files": 0,
+   "files_ok": 5
+  }
+ },
+ "inputs": {
+  "e04_matrix_sha256": "46eba7f43a14e430221053bb96cfeae2b6b4a50b35271b530edf5775720b028c"
+ },
+ "shim": {
+  "hooks": [
+   "__NSInitializeProcess"
+  ],
+  "undefined_in": {
+   "__NSInitializeProcess": [
+    "AppKit/NSApplication.m"
+   ]
+  }
+ },
+ "subsystems": {
+  "app_event": {
+   "classes_defined": 36,
+   "demanded_app_cells": 160,
+   "demanded_app_cells_defined": 160,
+   "demanded_classes": 17,
+   "demanded_classes_defined": 17,
+   "demanded_missing": [],
+   "files": 28,
+   "files_failed": [],
+   "files_ok": 28
+  },
+  "controls": {
+   "classes_defined": 80,
+   "demanded_app_cells": 292,
+   "demanded_app_cells_defined": 290,
+   "demanded_classes": 49,
+   "demanded_classes_defined": 48,
+   "demanded_missing": [
+    "NSCollectionViewFlowLayout"
+   ],
+   "files": 66,
+   "files_failed": [],
+   "files_ok": 66
+  },
+  "menus": {
+   "classes_defined": 16,
+   "demanded_app_cells": 72,
+   "demanded_app_cells_defined": 72,
+   "demanded_classes": 6,
+   "demanded_classes_defined": 6,
+   "demanded_missing": [],
+   "files": 16,
+   "files_failed": [
+    "AppKit/NSDBusMenu.m",
+    "AppKit/NSStatusItemNotifier.m"
+   ],
+   "files_ok": 14
+  },
+  "other": {
+   "classes_defined": 278,
+   "demanded_app_cells": 423,
+   "demanded_app_cells_defined": 364,
+   "demanded_classes": 53,
+   "demanded_classes_defined": 45,
+   "demanded_missing": [
+    "NSImage",
+    "NSImageSymbolConfiguration",
+    "NSShadow",
+    "NSImageRep",
+    "NSNib",
+    "NSDataAsset",
+    "NSRefreshController",
+    "NSSpeechRecognizer"
+   ],
+   "files": 228,
+   "files_failed": [
+    "AppKit/DarlingPortalFileChooser.m",
+    "AppKit/NSAccessibilityServer.m",
+    "AppKit/NSImage.m",
+    "AppKit/NSImageRep.m",
+    "AppKit/NSSVGDocumentImageRep.m",
+    "AppKit/Wayland.backend/WaylandAppMenu.m",
+    "AppKit/Wayland.backend/WaylandCursor.m",
+    "AppKit/Wayland.backend/WaylandDisplay.m",
+    "AppKit/Wayland.backend/WaylandSubWindow.m",
+    "AppKit/Wayland.backend/WaylandToplevelIcon.m",
+    "AppKit/Wayland.backend/WaylandWindow.m",
+    "AppKit/X11.backend/X11AppMenu.m",
+    "AppKit/X11.backend/X11Display.m",
+    "AppKit/X11.backend/X11Event.m",
+    "AppKit/X11.backend/X11SubWindow.m",
+    "AppKit/X11.backend/X11Window.m",
+    "AppKit/nib.subproj/NSNib.m",
+    "AppKit/nib.subproj/NSNibLoading.m"
+   ],
+   "files_ok": 210
+  },
+  "text": {
+   "classes_defined": 28,
+   "demanded_app_cells": 181,
+   "demanded_app_cells_defined": 81,
+   "demanded_classes": 27,
+   "demanded_classes_defined": 12,
+   "demanded_missing": [
+    "NSMutableParagraphStyle",
+    "NSTextContainer",
+    "NSTextContentStorage",
+    "NSTextLayoutManager",
+    "NSParagraphStyle",
+    "NSTextAttachment",
+    "NSTextStorage",
+    "NSTextTab",
+    "NSLayoutManager",
+    "NSTextTable",
+    "NSTextTableBlock",
+    "NSATSTypesetter",
+    "NSFontCollection",
+    "NSGlyphInfo",
+    "NSTextBlock"
+   ],
+   "files": 35,
+   "files_failed": [],
+   "files_ok": 35
+  },
+  "windows_views": {
+   "classes_defined": 85,
+   "demanded_app_cells": 377,
+   "demanded_app_cells_defined": 377,
+   "demanded_classes": 34,
+   "demanded_classes_defined": 34,
+   "demanded_missing": [],
+   "files": 64,
+   "files_failed": [],
+   "files_ok": 64
+  }
+ },
+ "total": {
+  "classes_defined": 523,
+  "demanded_app_cells": 1505,
+  "demanded_app_cells_defined": 1344,
+  "demanded_classes": 186,
+  "demanded_classes_defined": 162,
+  "files": 437,
+  "files_ok": 417
+ },
+ "v": 0
+}

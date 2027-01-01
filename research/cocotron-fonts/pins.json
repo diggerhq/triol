@@ -1,0 +1,25 @@
+{
+ "v": 0,
+ "note": "N01-2 (PR #310) pinned read-only. base/ holds byte copies of three of its files so the recount runs offline; check.py full refetches the pin and requires them byte-equal. N01-2's own pins.json then pins the upstream inputs (darling-cocotron 28b9a60, objc4-951.7, Darling 2e20fd3).",
+ "n01_2": {
+  "repo": "https://github.com/diggerhq/triol",
+  "branch": "worker/N01-2",
+  "pr": 310,
+  "rev": "a055d0f6849615e965acb1d847ae039b065ceb78",
+  "path": "research/cocotron-appkit",
+  "copied": {
+   "base/build-files.tsv": {
+    "from": "results/build-files.tsv",
+    "sha256": "4a958f1b82b5f1c0b215ffa3227d3d9e8ef25636bcf06e82c722da709a5cf263"
+   },
+   "base/summary.json": {
+    "from": "results/summary.json",
+    "sha256": "c897dd9f3bff27c1c552d6a0cdf00a544d708e83acadd782c504afe6a73d7eef"
+   },
+   "base/subsystems.json": {
+    "from": "subsystems.json",
+    "sha256": "67d6b433162544ededabdab3fdf3c863c56e2336536287f70f083e852653a186"
+   }
+  }
+ }
+}

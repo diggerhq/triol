@@ -1,0 +1,19 @@
+{
+ "v": 0,
+ "note": "Project choice (N01-2): class-name rules for the five subsystems the ticket names; first full match wins, anything unmatched is 'other'. Applied the same way to E04-demanded classes and to classes the objects define. A file belongs to the subsystem of its basename (NSWindow.m -> NSWindow) unless a path rule matches first.",
+ "order": ["menus", "app_event", "controls", "text", "windows_views"],
+ "class_rules": {
+  "menus": "NS(.*Menu.*|StatusBar.*|StatusItem.*)",
+  "app_event": "NS(Application|Event.*|Responder|Touch|TouchBar|.*TouchBarItem|TrackingArea|Cursor|.*GestureRecognizer|HapticFeedbackManager)",
+  "controls": "NS(Control|Cell|ActionCell|.*Button|.*ButtonCell|Slider.*|Stepper.*|Switch|Segmented.*|ProgressIndicator|LevelIndicator.*|ColorWell|PathControl.*|PathCell|Matrix|Image(View|Cell)|.*TextField|.*TextFieldCell|SearchField.*|TokenField.*|ComboBox.*|DatePicker.*|Scroller|Browser.*|Table.*|OutlineView|CollectionView.*|Form|FormCell|RuleEditor|PredicateEditor.*|Scrubber.*)",
+  "text": "NS(Text.*|.*Typesetter|Glyph.*|Font.*|.*ParagraphStyle|LayoutManager|SpellChecker|KeyBindingManager|Ruler.*)",
+  "windows_views": "NS(Window.*|.*Window|.*Panel|View|.*View|.*ViewController|.*ViewItem|Screen|ThemeFrame|Box|Popover|Drawer.*|Toolbar.*|.*ToolbarItem|LayoutGuide|LayoutConstraint|Grid.*|Tab(View.*|ViewItem))"
+ },
+ "path_rules": [
+  ["/NSEvent\\.subproj/", "app_event"],
+  ["/NSMenu\\.subproj/", "menus"],
+  ["/NSTextView\\.subproj/", "text"],
+  ["/NSToolbar\\.subproj/", "windows_views"],
+  ["/NSDrawer\\.subproj/", "windows_views"]
+ ]
+}
