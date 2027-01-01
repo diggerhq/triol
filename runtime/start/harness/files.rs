@@ -35,6 +35,14 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
     let (fs, p) = files.task();
     let fd = a as i32;
     let stat = match nr {
+        60 => return Ok(i64::from(p.set_umask(a as u16))),
+        136 => return fs.mkdir(p, AT_FDCWD, path, b as u32).map(|()| 0),
+        199 => {
+            if matches!(p.slot(fd), Slot::Console(_)) {
+                return Ok(-29); // ESPIPE
+            }
+            return fs.lseek(p, fd, b as i64, c as i32);
+        }
         54 => {
             use tirol_tty::{consts::FIONREAD, errno::ENOTTY};
             // Raw serial input and captured streams have no line discipline. In
@@ -129,7 +137,7 @@ pub extern "C" fn c05_file(
     }
 }
 
-// The namespace is immutable during execution. Use creation-order indices
+// New directories append to the namespace. Use creation-order indices
 // as seek cookies and the open description's offset as the next index.
 fn entries(
     fs: &mut tirol_vfs::Vfs,
@@ -207,7 +215,7 @@ fn entries(
     Ok(used as i64)
 }
 
-// K05 bulk wire format over the same immutable F01 tree as getdirentries64.
+// K05 bulk wire format over the same F01 tree as getdirentries64.
 // Support returned attributes, name, device, vnode type, file ID and
 // optional file link count. Directory records omit the file group.
 fn bulk(
