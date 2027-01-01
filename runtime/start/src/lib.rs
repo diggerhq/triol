@@ -22,6 +22,7 @@ pub use store::{GuestStore, Kind};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum StartError {
+    EntropyUnavailable,
     /// The executable names no interpreter (static executables are outside v0).
     NoInterpreter,
     /// The interpreter path is not recognized, or the store has no interpreter there.
@@ -54,7 +55,7 @@ pub enum StartError {
 impl StartError {
     pub fn status(&self) -> &'static str {
         match self {
-            StartError::NoInterpreter => "unsupported",
+            StartError::NoInterpreter | StartError::EntropyUnavailable => "unsupported",
             StartError::Load(l) => l.status(),
             _ => "fail",
         }
@@ -62,6 +63,7 @@ impl StartError {
     pub fn reason(&self) -> &'static str {
         match self {
             StartError::NoInterpreter => "no_interpreter",
+            StartError::EntropyUnavailable => "entropy_source",
             StartError::UnknownInterpreter { .. } => "unknown_interpreter",
             StartError::InterpreterShape { .. } => "interpreter_shape",
             StartError::Store { .. } => "store",

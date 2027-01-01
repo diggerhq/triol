@@ -66,6 +66,9 @@ PY
 echo "== QEMU: diag evidence (own driver; the T0 runner rejects these builds)"
 python3 tools/diag.py dynamic "$(elf diag)" --log "$LOGS/diag-dynamic.txt" || fail "diag dynamic"
 
+echo "== QEMU: compiler-protected returns through shared startup"
+python3 -I tools/protected.py
+
 echo "== QEMU: negative controls (each must be rejected, with its own reason)"
 python3 - "$V" <<'PY' > build/negs.txt
 import json, sys
