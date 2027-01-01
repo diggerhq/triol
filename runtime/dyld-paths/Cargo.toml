@@ -1,0 +1,18 @@
+[package]
+name = "tirol-dyld-paths"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+description = "L02-2: pure dyld image search-path resolver (no mapping, no host file system in the library)"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "dpaths"
+path = "src/bin/dpaths.rs"
+
+# Standalone until the coordinator links crates.
+[workspace]
