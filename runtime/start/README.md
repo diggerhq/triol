@@ -220,8 +220,16 @@ The replacement gets fresh frames at 0x4a000000, a private 32 MiB VM
 arena at 0x4c000000, a new Mach namespace, reset TLS and FP state, and the
 selected image's signing status and Apple strings. Open descriptions
 survive except for close-on-exec slots. The parent resumes on normal exit.
-The catalog is separate from F01. No PATH search, shell scripts, disk
-loading or second exec in the same child is implemented here.
+In the single-child profile, stat64, lstat64, fstatat64 and access
+expose exact catalog paths as execute-only regular entries on device 3.
+Their inode is the one-based catalog slot. They have no readable byte
+stream and report zero size. F01 still handles ordinary file metadata.
+Bash performs PATH search in user space. Set `PATH=/bin:/usr/bin` in
+the guest or supply `--env PATH=/bin:/usr/bin` at launch. With a catalog
+containing /bin/ls, try `ls sample`, then `PATH=/usr/bin` and repeat
+to check that a missing candidate is rejected. No basename fallback,
+directory enumeration of the catalog, shell scripts, disk loading or
+second exec in the same child is implemented here.
 
 For nonlocal jumps, sigreturn (184) supports only UC_SET_ALT_STACK and
 UC_RESET_ALT_STACK. These update the initial thread's on-stack bit without

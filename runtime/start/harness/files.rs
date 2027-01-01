@@ -19,6 +19,8 @@ pub extern "C" fn c05_seed(files: &mut Files) -> u32 {
 }
 
 extern "C" {
+    #[cfg(feature = "single-child")]
+    fn c05_catalog_id(path: *const u8, len: usize) -> i64;
     #[cfg(feature = "serial-stdin")]
     fn c05_serial_read(dst: u64) -> i64;
     fn c05_copyout(dst: u64, src: *const u8, len: usize) -> u32;
@@ -34,7 +36,47 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
     let [nr, a, b, c, d, opts] = *args;
     let (fs, p) = files.task();
     let fd = a as i32;
+    #[cfg(feature = "single-child")]
+    if matches!(nr, 33 | 338 | 340 | 470) && path.starts_with(b"/") {
+        // SAFETY: path is the checked kernel copy. Lookup reads only len bytes
+        // synchronously and retains no pointer. Catalog slots are immutable.
+        let id = unsafe { c05_catalog_id(path.as_ptr(), path.len()) };
+        if id > 0 {
+            if nr == 33 {
+                return Ok(match b as u32 {
+                    0 | 1 => 0,   // F_OK, X_OK
+                    2..=7 => -13, // no byte stream or writable inode
+                    _ => -22,
+                });
+            }
+            if nr == 470 && d as u32 & !AT_SYMLINK_NOFOLLOW != 0 {
+                return Err(Error::Unsupported("stat_flags"));
+            }
+            let stat = tirol_vfs::Stat {
+                dev: 3,
+                ino: id as u64,
+                mode: S_IFREG | 0o111,
+                nlink: 1,
+                blksize: 4096,
+                ..Default::default()
+            };
+            return Ok(if copy(if nr == 470 { c } else { b }, &stat.encode()) {
+                0
+            } else {
+                -14
+            });
+        }
+    }
     let stat = match nr {
+        #[cfg(feature = "single-child")]
+        33 => {
+            fs.exists(p, path)?;
+            return Ok(match b as u32 {
+                0 => 0,
+                1 => -13,
+                _ => -78,
+            });
+        }
         60 => return Ok(i64::from(p.set_umask(a as u16))),
         136 => return fs.mkdir(p, AT_FDCWD, path, b as u32).map(|()| 0),
         199 => {
