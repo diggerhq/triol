@@ -4,9 +4,10 @@
 use core::arch::{asm, global_asm};
 use core::fmt::{self, Write};
 use core::ptr::{read_volatile, write_volatile};
+use tirol_boot::uefi::{self, Phys, Source};
 use tirol_boot::{
-    is_pl011, parse_virt, plan, supports_16k, CpuFeatures, ImageSpans, Span, DTB_CAP, INPUT_BASE,
-    INPUT_LEN, RAM_BASE, UART_BASE,
+    is_pl011, parse_virt, plan, supports_16k, BootInfo, CpuFeatures, ImageSpans, Span, DTB_CAP,
+    INPUT_BASE, INPUT_LEN, RAM_BASE, UART_BASE,
 };
 
 global_asm!(include_str!("entry.S"));
@@ -83,8 +84,48 @@ extern "C" fn boot_fault() -> ! {
     fail("EXCEPTION")
 }
 
+/// Physical memory with the MMU off (virtual equals physical).
+struct Direct;
+
+impl Phys for Direct {
+    fn read(&self, addr: u64, len: usize) -> Option<&[u8]> {
+        addr.checked_add(len as u64)?;
+        if addr == 0 {
+            return None;
+        }
+        // SAFETY: uefi::accept only asks for the header at a page-aligned RAM
+        // address inside the CPU's physical range, then only for ranges the
+        // map it has already validated describes as RAM (block, system table,
+        // RSDP). Nothing writes them while the single vCPU runs masked.
+        Some(unsafe { core::slice::from_raw_parts(addr as *const u8, len) })
+    }
+}
+
+/// Test builds only: corrupt the real block before it is checked, so the
+/// negative controls exercise the same path as a real bad hand-off.
+fn tamper(block: u64) {
+    let flip = |addr: u64| {
+        // SAFETY: test-only features; the address is inside the stub's
+        // block, the RSDP or the system table (RAM, MMU off, single vCPU).
+        unsafe { write_volatile(addr as *mut u8, read_volatile(addr as *const u8) ^ 0x20) }
+    };
+    let field = |off: u64| {
+        // SAFETY: as above, an 8-byte header field of the block.
+        unsafe { read_volatile((block + off) as *const u64) }
+    };
+    if cfg!(feature = "uefi-tamper-magic") {
+        flip(block);
+    }
+    if cfg!(feature = "uefi-tamper-rsdp") {
+        flip(field(32) + 9); // first OEMID byte: the 20-byte checksum fails
+    }
+    if cfg!(feature = "uefi-tamper-st") {
+        flip(field(24) + 32); // FirmwareRevision: the header CRC fails
+    }
+}
+
 #[no_mangle]
-extern "C" fn boot() -> ! {
+extern "C" fn boot(x0: u64) -> ! {
     let _ = Console.write_str("TIROL BOOT\n");
 
     let current: u64;
@@ -95,18 +136,31 @@ extern "C" fn boot() -> ! {
     }
     let _ = Console.write_str("TIROL EL 1\n");
 
-    // SAFETY: one vCPU, no DMA and no allocator. RAM starts at RAM_BASE.
-    // This range is reserved for QEMU's DTB, below the first ELF load segment.
-    let dtb = unsafe { core::slice::from_raw_parts(RAM_BASE as *const u8, DTB_CAP) };
-    let facts = parse_virt(dtb).unwrap_or_else(|| fail("DTB"));
-    if !is_pl011(console_ids()) {
-        fail("CONSOLE");
-    }
-    let _ = writeln!(Console, "TIROL RAM_MIB {}", facts.ram_bytes >> 20);
-
     let mmfr0: u64;
     // SAFETY: the EL1 check above precedes this identification register read.
     unsafe { asm!("mrs {}, ID_AA64MMFR0_EL1", out(reg) mmfr0, options(nomem, nostack)) }
+
+    // Err: the A01 device tree path. Ok: a trusted AZ02 block.
+    let (ram_bytes, handoff) = match uefi::source(x0) {
+        Source::Dtb => {
+            // SAFETY: one vCPU, no DMA and no allocator. RAM starts at RAM_BASE.
+            // This range is reserved for QEMU's DTB, below the first ELF load segment.
+            let dtb = unsafe { core::slice::from_raw_parts(RAM_BASE as *const u8, DTB_CAP) };
+            let facts = parse_virt(dtb).unwrap_or_else(|| fail("DTB"));
+            (facts.ram_bytes, Err(facts))
+        }
+        Source::Uefi(block) => {
+            tamper(block);
+            let h = uefi::accept(block, &Direct, mmfr0).unwrap_or_else(|e| fail(e.name()));
+            let _ = writeln!(Console, "TIROL UEFI RSDP 0x{:x}", h.rsdp);
+            (h.ram.len(), Ok(h))
+        }
+    };
+    if !is_pl011(console_ids()) {
+        fail("CONSOLE");
+    }
+    let _ = writeln!(Console, "TIROL RAM_MIB {}", ram_bytes >> 20);
+
     if !supports_16k(mmfr0) {
         fail("GRANULE");
     }
@@ -123,8 +177,17 @@ extern "C" fn boot() -> ! {
         asm!("mrs {}, ID_AA64PFR0_EL1", out(reg) pfr0, options(nomem, nostack));
     }
     let cpu = CpuFeatures { midr, mmfr0, pfr0 };
-    let info = plan(&facts, &image_spans(), 1, cpu).unwrap_or_else(|e| fail(e.name()));
+    let info: BootInfo = match handoff {
+        Err(facts) => plan(&facts, &image_spans(), 1, cpu).unwrap_or_else(|e| fail(e.name())),
+        Ok(h) => {
+            let map = h.memory_map(&Direct).unwrap_or_else(|| fail("UEFI_MAP"));
+            uefi::plan_uefi(&h, &map, &image_spans(), 1, cpu).unwrap_or_else(|e| fail(e.name()))
+        }
+    };
     if cfg!(feature = "layout-record") {
+        if let Ok(h) = handoff {
+            let _ = uefi::write_records(&h, &mut Console);
+        }
         let mut input = [0u8; INPUT_LEN];
         // SAFETY: plan() verified the input page lies inside RAM and outside
         // every image, stack and DTB span. Nothing else writes it after the
