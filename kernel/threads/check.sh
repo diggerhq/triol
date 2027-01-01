@@ -3,7 +3,8 @@
 # recorded vector, the bare-metal library and harness builds.
 #   --qemu     also boot the harness kernel: the pass transcript (wall-clock
 #              timer x10 and icount x1) and three negative controls that must
-#              be caught (GPR, FP/SIMD, TLS restore skipped/corrupted).
+#              be caught (GPR, FP/SIMD, TLS restore skipped/corrupted), and
+#              qemu/planted.py: one planted bug per scenario.
 #   --mutants  also run mutants.py (scheduler mutants must all be killed).
 # Run from anywhere.
 set -eu
@@ -54,6 +55,8 @@ if [ $QEMU_RUN = 1 ]; then
             echo "negative $f: wrong failure" >&2; cat /tmp/f03-$f.txt >&2; exit 1; }
         echo "negative $f: caught (preserve exit=$code)"
     done
+    # One planted bug per scenario, each caught first in its own scenario.
+    python3 -I qemu/planted.py
 fi
 
 if [ $MUTANTS = 1 ]; then

@@ -63,11 +63,20 @@ Negative controls are cargo features of the harness: `break-gpr` (corrupt x19
 on resume), `break-fp` (skip FP/SIMD restore), `break-tls` (skip TLS restore).
 Each must fail `preserve` with its class (100, 200, 300).
 
+`qemu/planted.py` plants one bug per scenario in a temporary copy (the shipped
+code has no bug hooks) and requires the transcript's first difference to fall
+in that scenario: FP not saved on switch (`preserve`), wake wakes nobody
+(`handoff`), unpark leaves no permit (`wake_before_wait`), cancel does not
+interrupt a blocked thread (`cancel`), failed spawn keeps its stack
+(`capacity`), a fault kills only the faulting thread (`teardown_on_fault`),
+detach frees a live thread (`last_thread_exit`), all-blocked reported as a
+normal exit (`deadlock`).
+
 ## Check
 
 ```sh
 ./check.sh                  # fmt, clippy, tests, explorer vector, builds
-./check.sh --qemu           # + harness: 10 wall-clock runs, 1 icount run, 3 negatives
+./check.sh --qemu           # + harness: 10 wall-clock runs, 1 icount run, 3 negatives, 8 planted bugs
 ./check.sh --qemu --mutants # + 12 scheduler mutants
 ```
 
