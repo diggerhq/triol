@@ -1,0 +1,34 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSSerializer.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/NSSerializer.m
++++ b/Source/NSSerializer.m
+@@ -309 +309 @@
+-      while ((k = (*nxtImp)(e, @selector(nextObject))) != nil)
++      while ((k = ((id (*)(id, SEL))nxtImp)(e, @selector(nextObject))) != nil)
+@@ -311 +311 @@
+-	  id o = (*objImp)(object, @selector(objectForKey:), k);
++	  id o = ((id (*)(id, SEL, id))objImp)(object, @selector(objectForKey:), k);
+@@ -629 +629 @@
+-	  a = (*maInitImp)(a, maInitSel, size);
++	  a = ((id (*)(id, SEL, NSUInteger))maInitImp)(a, maInitSel, size);
+@@ -643 +643 @@
+-		  (*maAddImp)(a, maAddSel, o);
++		  ((void (*)(id, SEL, id))maAddImp)(a, maAddSel, o);
+@@ -661 +661 @@
+-	  d = (*mdInitImp)(d, mdInitSel, size);
++	  d = ((id (*)(id, SEL, NSUInteger))mdInitImp)(d, mdInitSel, size);
+@@ -687 +687 @@
+-			  (*mdSetImp)(d, mdSetSel, o, k);
++			  ((void (*)(id, SEL, id, id))mdSetImp)(d, mdSetSel, o, k);
+@@ -718 +718 @@
+-	      d = (*dInitImp)(d, dInitSel, b, size);
++	      d = ((id (*)(id, SEL, void*, NSUInteger))dInitImp)(d, dInitSel, b, size);
+@@ -722 +722 @@
+-	      d = (*dInitImp)(d, dInitSel, 0, 0);
++	      d = ((id (*)(id, SEL, void*, NSUInteger))dInitImp)(d, dInitSel, 0, 0);
