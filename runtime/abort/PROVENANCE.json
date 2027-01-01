@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-f06-1-abort",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Codex via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Codex, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": [],
+    "notes": "Original self-abort implementation and public controls. Interface facts from A02, L04 and spec/dynamic. Test-only Unicorn runs locally. No SDK, private captures or external code included."
+  }]
+}
