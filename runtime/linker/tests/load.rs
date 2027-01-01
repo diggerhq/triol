@@ -20,19 +20,24 @@ const SLIDES_B: [(&str, u64); 3] = [
 
 static OUTCOMES: Mutex<BTreeMap<String, String>> = Mutex::new(BTreeMap::new());
 
-/// Record `status reason` for a vector case and rewrite target/c03-outcomes.json.
+/// Record a load outcome for a vector case.
 fn record(case: &str, r: &Result<Program, LoadError>) {
-    let v = match r {
-        Ok(_) => "ok ok".to_string(),
-        Err(e) => format!("{} {}", e.status(), e.reason()),
-    };
+    match r {
+        Ok(_) => record_raw(case, "ok", "ok", ""),
+        Err(e) => record_raw(case, e.status(), e.reason(), ""),
+    }
+}
+
+/// Record `status reason detail` for a vector case and rewrite target/c03-outcomes.json.
+fn record_raw(case: &str, status: &str, reason: &str, detail: &str) {
     let mut m = OUTCOMES.lock().unwrap();
-    m.insert(case.to_string(), v);
+    m.insert(case.to_string(), format!("{status} {reason} {detail}"));
     let body: Vec<String> = m
         .iter()
         .map(|(k, v)| {
-            let (s, r) = v.split_once(' ').unwrap();
-            format!("  \"{k}\": {{\"status\": \"{s}\", \"reason\": \"{r}\"}}")
+            let mut it = v.splitn(3, ' ');
+            let (s, r, d) = (it.next().unwrap(), it.next().unwrap(), it.next().unwrap());
+            format!("  \"{k}\": {{\"status\": \"{s}\", \"reason\": \"{r}\", \"detail\": \"{d}\"}}")
         })
         .collect();
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/c03-outcomes.json");
@@ -156,8 +161,16 @@ fn two_slides_same_logical_result() {
     assert_eq!(a.tl_get_100, 101);
     assert_eq!(a.two_get_5, 6);
     assert_eq!(a.fixups.len(), 6);
-    let mut o = OUTCOMES.lock().unwrap();
-    o.insert("base_two_slides".into(), "ok ok".into());
+    let d = format!(
+        "main={} tl_get(100)={} two_get(5)={} counter={} seen={} inits={}",
+        a.main,
+        a.tl_get_100,
+        a.two_get_5,
+        a.counter,
+        a.seen,
+        a.inits.len()
+    );
+    record_raw("base_two_slides", "ok", "ok", &d);
 }
 
 #[test]
@@ -338,7 +351,8 @@ fn fixups_cannot_escape_mapped_objects() {
         .position(|f| matches!(&f.action, Action::Bind { symbol, .. } if symbol == "_tl_counter"))
         .unwrap();
 
-    let cases: Vec<(&str, Box<dyn Fn(&mut LinkPlan)>, &str)> = vec![
+    type Tamper = Box<dyn Fn(&mut LinkPlan)>;
+    let cases: Vec<(&str, Tamper, &str)> = vec![
         (
             "into own text",
             Box::new(move |p| p.fixups[rebase].addr = exe + 0x1000),
@@ -572,4 +586,37 @@ fn test_cpu_honours_permissions() {
     assert!(p
         .lookup(&st[..], "/usr/lib/libother.dylib", "_tl_get")
         .is_err());
+}
+
+/// Move image `i` to `slide`, keeping the plan consistent with its bytes.
+fn reslide(p: &mut LinkPlan, i: usize, slide: u64) {
+    let im = &mut p.images[i];
+    for s in &mut im.segments {
+        s.va = s.va - im.slide + slide;
+    }
+    im.base = im.base - im.slide + slide;
+    im.slide = slide;
+}
+
+#[test]
+fn overlapping_images_reject() {
+    let mut p = base_plan();
+    reslide(&mut p, 2, 0x3_0000_0000); // onto libtwo
+    let (r, pages, _) = load_plan(&p);
+    assert_eq!(r.unwrap_err().reason(), "overlap");
+    assert_eq!(pages, 0);
+    let mut p = base_plan();
+    reslide(&mut p, 2, 0x8000_0000); // inside the executable's __PAGEZERO reserve
+    assert_eq!(load_plan(&p).0.unwrap_err().reason(), "overlap");
+}
+
+#[test]
+fn unaligned_segment_rejects() {
+    let mut p = base_plan();
+    reslide(&mut p, 2, 0x2_0000_1000); // 4 KiB aligned only
+    let e = load_plan(&p).0.unwrap_err();
+    assert_eq!(
+        (e.status(), e.reason()),
+        ("unsupported", "unsupported_segment")
+    );
 }
