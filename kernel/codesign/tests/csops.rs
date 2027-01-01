@@ -32,7 +32,9 @@ fn status_cdhash_and_blobs() {
         CsProcess::exec(100, 7, &a, Mode::Enforce).unwrap(),
         CsProcess::exec(101, 3, &b, Mode::Enforce).unwrap(),
     ];
-    let fa = CS_VALID | CS_SIGNED | CS_ADHOC | CS_GET_TASK_ALLOW;
+    // macOS 27.2.1: signed binaries carry CS_KILL and 0x0200_0000, and no CS_ADHOC.
+    let fa = CS_VALID | CS_SIGNED | CS_KILL | CS_NO_UNTRUSTED_HELPERS | CS_GET_TASK_ALLOW;
+    assert!(procs[0].signature().unwrap().is_adhoc());
     assert_eq!(status(&mut procs, 100, 0), Ok(fa));
     assert_eq!(
         status(&mut procs, 101, 100),
@@ -56,7 +58,8 @@ fn status_cdhash_and_blobs() {
     assert_eq!(h, procs[0].cdhash().unwrap());
     assert_eq!(
         csops(&mut procs, 100, 0, CS_OPS_CDHASH, &mut h[..19]),
-        Err(CsopsError::Errno(ERANGE))
+        Err(CsopsError::Errno(EINVAL)),
+        "macOS 27.2.1: 19-byte buffer gives EINVAL"
     );
 
     // Entitlements: short buffer gets the header with the real length, then the full blob.
@@ -120,7 +123,7 @@ fn status_cdhash_and_blobs() {
 fn mutators_self_only_and_kill() {
     let (a, _) = files();
     let mut procs = [
-        CsProcess::exec(200, 1, &a, Mode::Warn).unwrap(),
+        CsProcess::exec(200, 1, &a, Mode::Enforce).unwrap(),
         CsProcess::exec(201, 1, &a, Mode::Warn).unwrap(),
     ];
     let mut b = [0u8; 4];
@@ -175,7 +178,8 @@ fn mutators_self_only_and_kill() {
         csops(&mut procs, 201, 200, CS_OPS_ENTITLEMENTS_BLOB, &mut e),
         Err(CsopsError::Errno(EINVAL))
     );
-    // Without CS_KILL: flag cleared, no kill.
+    // Warn mode (CS_KILL still set, as on the Mac): flag cleared, no kill.
+    assert_ne!(status(&mut procs, 201, 0).unwrap() & CS_KILL, 0);
     assert_eq!(
         csops(&mut procs, 201, 0, CS_OPS_MARKINVALID, &mut b)
             .unwrap()

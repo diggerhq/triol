@@ -136,8 +136,9 @@ fn csops_internal(
             let Some(h) = p.cdhash() else {
                 return err(EINVAL);
             };
+            // Short buffer: EINVAL, not ERANGE (macOS 27.2.1 capture, 19-byte buffer).
             if buf.len() < h.len() {
-                return err(ERANGE);
+                return err(EINVAL);
             }
             buf[..20].copy_from_slice(&h);
             ok(20)

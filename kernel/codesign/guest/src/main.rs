@@ -117,7 +117,7 @@ extern "C" fn k08_main() -> ! {
         let mut p = CsProcess::exec(1, 1, f, Mode::Enforce).unwrap();
         assert_eq!(map_all(&mut p, f, limit), PageVerdict::Valid, "{name}");
         assert!(
-            p.flags() & CS_VALID != 0 && p.flags() & CS_ADHOC != 0,
+            sig.is_adhoc() && p.flags() & CS_EXEC_DEFAULT == CS_EXEC_DEFAULT,
             "{name}"
         );
 

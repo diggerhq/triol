@@ -32,7 +32,11 @@ fn positive_all_modes() {
         let mut p = CsProcess::exec(10, 1, &f, mode).unwrap();
         assert_eq!(map_text(&mut p, &f, 3), PageVerdict::Valid);
         assert_eq!(p.pages_checked, 12);
-        assert_eq!(p.flags(), CS_VALID | CS_SIGNED | CS_ADHOC);
+        assert_eq!(
+            p.flags(),
+            0x2200_0201,
+            "macOS 27.2.1 `codesign -s -` STATUS"
+        );
         assert!(p.killed().is_none());
         assert_eq!(p.events().count(), 0);
     }
@@ -154,10 +158,7 @@ fn exec_flags_from_code_directory_and_entitlements() {
         ..Spec::default()
     });
     let p = CsProcess::exec(20, 1, &linker, Mode::Enforce).unwrap();
-    assert_eq!(
-        p.flags(),
-        CS_VALID | CS_SIGNED | CS_ADHOC | CS_LINKER_SIGNED
-    );
+    assert_eq!(p.flags(), 0x2202_0201, "macOS 27.2.1 linker-signed STATUS");
 
     let rt = build(&Spec {
         cd_flags: CS_ADHOC | CS_RUNTIME | 0x8000_0000,
@@ -168,8 +169,8 @@ fn exec_flags_from_code_directory_and_entitlements() {
     let p = CsProcess::exec(21, 1, &rt, Mode::Enforce).unwrap();
     assert_eq!(
         p.flags(),
-        CS_VALID | CS_SIGNED | CS_ADHOC | CS_RUNTIME | CS_GET_TASK_ALLOW,
-        "unknown CD bits masked"
+        0x2201_1311 | CS_GET_TASK_ALLOW,
+        "macOS 27.2.1 `-o runtime` STATUS, plus get-task-allow; unknown CD bits masked"
     );
 
     // get-task-allow present but false: no flag.
@@ -191,20 +192,21 @@ fn exec_flags_from_code_directory_and_entitlements() {
         ..Spec::default()
     });
     let p = CsProcess::exec(22, 1, &cms, Mode::Enforce).unwrap();
-    assert_eq!(p.flags(), CS_VALID | CS_SIGNED);
+    assert_eq!(
+        p.flags(),
+        CS_EXEC_DEFAULT,
+        "Developer-ID STATUS not yet observed on a Mac"
+    );
+    assert!(!p.signature().unwrap().is_adhoc());
     // ldid style: no ADHOC flag, no CMS blob.
     let ldid = build(&Spec {
         cd_flags: 0,
         cms: None,
         ..Spec::default()
     });
-    assert_ne!(
-        CsProcess::exec(23, 1, &ldid, Mode::Enforce)
-            .unwrap()
-            .flags()
-            & CS_ADHOC,
-        0
-    );
+    let p = CsProcess::exec(23, 1, &ldid, Mode::Enforce).unwrap();
+    assert!(p.signature().unwrap().is_adhoc());
+    assert_eq!(p.flags() & CS_ADHOC, 0, "macOS reports no CS_ADHOC");
 }
 
 #[test]

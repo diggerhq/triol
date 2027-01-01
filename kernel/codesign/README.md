@@ -30,21 +30,21 @@ MUTATE=1 kernel/codesign/check.sh   # also the mutation sweep (23 planted bugs, 
 - `vectors/v0.json`: five deterministic fixtures with cdhash, exec flags and flipped-byte verdict per mode (rewrite with `TIROL_WRITE_VECTOR=1`).
 - `mutants.py`: 23 planted bugs, all caught.
 
-## Pending a Mac capture (hypotheses until then)
+## Mac-observed facts (macOS 27.2.1 26B131, Apple clang 21.0.0, `probe/run-mac.sh`)
 
-`probe/run-mac.sh` builds `probe/csprobe.c` on a Mac, signs it four ways (linker, `codesign -s -`, with entitlements, with runtime; a Developer-ID binary via `DEVID=path`), prints each one's csops answers and the flipped-byte exit status and crash-report termination fields. Not yet run. Until it is, these are unverified:
+Short facts only (A11); the full output stays on the coordinator's computer.
 
-- exec `csflags` on macOS (whether the kernel adds `CS_KILL`/`CS_HARD`/`CS_ENFORCEMENT`, platform or `CS_DEV_CODE` bits for ad-hoc and Developer-ID binaries);
-- the kill reason's namespace/code (`CODESIGNING` / 2 "Invalid Page" is the commonly reported form) and `KILL_MARKED_INVALID`'s code;
-- the errno for short STATUS/CDHASH buffers, TEAMID without a team (`ENOENT` here), and empty-entitlement answers.
-
-A real Developer-ID signature now parses and verifies (GitHub CLI, above); what macOS reports for it (flags, kill reason) still needs that capture. The coordinator can pass the same gh binary to `probe/run-mac.sh` as `DEVID=path`.
+- `csops` STATUS: linker-signed `0x22020201`, `codesign -s -` `0x22000201`, `-o runtime` `0x22011311`; by own pid the same. So every signed binary carries `CS_VALID|CS_KILL|0x02000000|CS_SIGNED`, the runtime adds `CS_HARD|CS_ENFORCEMENT|CS_FORCED_LV`, and `CS_ADHOC` is **not** reported. Implemented (`CS_EXEC_DEFAULT`, `CS_RUNTIME_IMPLIES`); tests pin these values.
+- errno: CDHASH with a 19-byte buffer `EINVAL` (implemented, was `ERANGE`); TEAMID on ad hoc `ENOENT`; BLOB with an 8-byte buffer `ERANGE`; MARKHARD on pid 1 `EPERM`; unknown op `EINVAL` (all match).
+- One flipped byte in `__text`: SIGKILL (exit 137), crash report namespace `CODESIGNING`, code 2, "Invalid Page" (matches `KILL_INVALID_PAGE`).
+- Ad hoc with entitlements (`get-task-allow` + `org.tirol.name`): SIGKILL at launch, exit 137. **Not modelled**: which entitlement triggers it and the kill reason were not captured, so K08 loads such binaries; listed as a gap.
+- Not yet observed: Developer-ID STATUS (no sample on the VM; the GitHub CLI binary above can be passed as `DEVID=path`), `KILL_MARKED_INVALID`'s code, get-task-allow's flag.
 
 ## Stubs
 
 - Guest load of signed Mac binaries through C05: **BLOCKED outside this path.** `c05/` wires K08 around `runtime/start`'s `launch`: `CsProcess::exec` before launch, `on_map` on every EL0-executable page read back from guest RAM, `csops` STATUS/CDHASH after, then the launched program runs in C05's EL1 QEMU harness. C03 (`runtime/linker`) and C05 refuse the signature's load command (`UnsupportedCommand { cmd: 29 }`), so `check.sh` reports BLOCKED. The fix is one line outside `kernel/codesign`: add `0x1d` to `C05_EXTRA_IGNORED` in `runtime/start/src/launch.rs` (or to C03's `MEASURED_IGNORED`). With that line applied locally, the run passes: `evidence/c05-patched.log`.
 - Still not wired (owned by other tickets): `on_map` in the pager's file-fault path (B01/B05) and `csops`/`csops_audittoken` in the BSD syscall table (169/170). `c05/` and the QEMU guest drive the same entry points directly.
-- Mac-observed facts: flags, errno values and kill reason below are hypotheses until one macOS VM capture with `probe/run-mac.sh`.
+- Ad hoc binaries with entitlements: macOS kills them at launch; K08 does not (trigger and reason not captured). Developer-ID STATUS on a Mac not yet observed.
 
 ## Limits
 

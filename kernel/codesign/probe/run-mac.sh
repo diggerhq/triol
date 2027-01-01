@@ -16,7 +16,9 @@ cp "$out/linker" "$out/adhoc-runtime"; codesign -f -s - -o runtime "$out/adhoc-r
 sw_vers | tr '\n' ' '; echo; clang --version | head -1
 for b in linker adhoc adhoc-ent adhoc-runtime ${DEVID:+devid}; do
   [ "$b" = devid ] && cp "$DEVID" "$out/devid"
-  printf '%s ' "$b"; "$out/$b"
+  # A binary the Mac kills at launch (ad hoc with entitlements on macOS 27.2.1) must not
+  # stop the run: print its exit status instead.
+  printf '%s ' "$b"; "$out/$b" || echo "exit=$?"
 done
 # Negative control: flip one byte inside __text (offset of _main + 4) of the linker-signed copy.
 off=$(python3 -c "import subprocess,re;t=subprocess.check_output(['otool','-l','$out/linker']).decode();m=re.search(r'sectname __text\s+segname __TEXT\s+addr \S+\s+size \S+\s+offset (\d+)',t);print(int(m.group(1))+4)")

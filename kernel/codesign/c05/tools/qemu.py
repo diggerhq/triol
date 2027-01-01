@@ -139,7 +139,7 @@ def main():
                 return 2
             fl = int(r.stdout.split("status=")[1].split()[0], 16) if "status=" in r.stdout else 0
             step("%s_%s_enforce_pages_valid" % (name, prog), r.returncode == 0 and "verdict=Valid" in r.stdout, r.stdout[-300:])
-            step("%s_%s_csops_valid_adhoc" % (name, prog), fl & 0x3 == 0x3 and fl & 0x2000_0000 != 0, hex(fl))
+            step("%s_%s_csops_valid_adhoc" % (name, prog), fl == 0x2200_0201, hex(fl))  # macOS 27.2.1 `codesign -s -` STATUS
             step("%s_%s_csops_cdhash_eq_independent" % (name, prog), ("cdhash=%s (ok)" % ind[prog]) in r.stdout)
             if r.returncode == 0:
                 g = qemu(d, kernel)

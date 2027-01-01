@@ -130,9 +130,9 @@ impl<'s> CsProcess<'s> {
         };
         match find_signature(macho).and_then(|r| Signature::parse(macho, r)) {
             Ok(sig) => {
-                p.flags = CS_VALID | CS_SIGNED | (sig.cd.flags & CS_ALLOWED_MACHO);
-                if sig.is_adhoc() {
-                    p.flags |= CS_ADHOC;
+                p.flags = CS_EXEC_DEFAULT | (sig.cd.flags & CS_ALLOWED_MACHO);
+                if p.flags & CS_RUNTIME != 0 {
+                    p.flags |= CS_RUNTIME_IMPLIES;
                 }
                 if get_task_allow(&sig) {
                     p.flags |= CS_GET_TASK_ALLOW;
@@ -255,7 +255,8 @@ impl<'s> CsProcess<'s> {
     pub(crate) fn mark_invalid(&mut self) -> Option<KillReason> {
         self.log(Event::MarkedInvalid);
         self.flags &= !CS_VALID;
-        if self.flags & CS_KILL != 0 {
+        // Every signed process carries CS_KILL (Mac capture); record and warn never kill.
+        if self.flags & CS_KILL != 0 && self.mode == Mode::Enforce {
             self.kill(KILL_MARKED_INVALID);
             return Some(KILL_MARKED_INVALID);
         }

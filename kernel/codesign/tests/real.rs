@@ -62,7 +62,10 @@ fn independently_signed() {
             );
         }
         assert_ne!(p.flags() & CS_VALID, 0);
-        assert_ne!(p.flags() & CS_ADHOC, 0, "{name}: ad-hoc");
+        assert!(sig.is_adhoc(), "{name}: ad-hoc");
+        // macOS 27.2.1 capture: VALID|KILL|0x0200_0000|SIGNED on every signed binary, no CS_ADHOC.
+        assert_eq!(p.flags() & CS_EXEC_DEFAULT, CS_EXEC_DEFAULT, "{name}");
+        assert_eq!(p.flags() & CS_ADHOC, 0, "{name}");
         let exec_flags = p.flags();
 
         // Negative control: one flipped byte in the code kills it.

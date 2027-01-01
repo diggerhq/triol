@@ -29,9 +29,10 @@ pub const CS_DEBUGGED: u32 = 0x1000_0000;
 pub const CS_SIGNED: u32 = 0x2000_0000;
 pub const CS_DEV_CODE: u32 = 0x4000_0000;
 
-/// CodeDirectory flags honoured from a Mach-O main binary.
-pub const CS_ALLOWED_MACHO: u32 = CS_ADHOC
-    | CS_HARD
+/// CodeDirectory flags honoured from a Mach-O main binary. `CS_ADHOC` is not among them:
+/// macOS 27.2.1 reports no `CS_ADHOC` in `csops` STATUS for `codesign -s -` binaries
+/// (Mac capture, README); ad-hoc-ness stays readable from the signature.
+pub const CS_ALLOWED_MACHO: u32 = CS_HARD
     | CS_KILL
     | CS_CHECK_EXPIRATION
     | CS_RESTRICT
@@ -39,6 +40,13 @@ pub const CS_ALLOWED_MACHO: u32 = CS_ADHOC
     | CS_REQUIRE_LV
     | CS_RUNTIME
     | CS_LINKER_SIGNED;
+
+/// Added at exec to every signed main binary (macOS 27.2.1 capture: linker-signed,
+/// ad-hoc and hardened-runtime binaries all report these).
+pub const CS_EXEC_DEFAULT: u32 = CS_VALID | CS_SIGNED | CS_KILL | CS_NO_UNTRUSTED_HELPERS;
+
+/// Added at exec when the CodeDirectory asks for the hardened runtime (same capture).
+pub const CS_RUNTIME_IMPLIES: u32 = CS_HARD | CS_ENFORCEMENT | CS_FORCED_LV;
 
 /// Flags a process may add to itself with `CS_OPS_SET_STATUS`.
 pub const CS_SET_STATUS_ALLOWED: u32 =
