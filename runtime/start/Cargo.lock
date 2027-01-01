@@ -25,4 +25,9 @@ dependencies = [
  "tirol-link-plan",
  "tirol-linker",
  "tirol-memory",
+ "tirol-traps",
 ]
+
+[[package]]
+name = "tirol-traps"
+version = "0.1.0"

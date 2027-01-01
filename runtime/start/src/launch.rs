@@ -12,6 +12,7 @@ use alloc::vec::Vec;
 use tirol_link_plan::Request;
 use tirol_linker::{LoadError, Mapped, Program};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
+use tirol_traps::TrapFrame;
 
 /// Load commands C05 accepts on top of C03's measured list: LC_DYSYMTAB (0xb). ld64.lld
 /// emits it in every image; it only indexes LC_SYMTAB for symbolication and for the
@@ -23,7 +24,7 @@ pub const C05_EXTRA_IGNORED: &[u32] = &[0xb];
 pub const EXIT_IMAGE: &str = "/usr/lib/libSystem.B.dylib";
 pub const EXIT_SYMBOL: &str = "_exit";
 /// SPSR for the first entry: EL0t, interrupts unmasked, flags clear.
-pub const ENTRY_SPSR: u64 = 0;
+pub const ENTRY_SPSR: u64 = tirol_traps::frame::USER_SPSR;
 
 pub struct LaunchRequest<'a> {
     pub main: &'a str,
@@ -47,6 +48,17 @@ pub struct Entry {
     pub sp: u64,
     pub x0: u64,
     pub spsr: u64,
+}
+
+impl Entry {
+    /// The A07 frame the kernel (B05) installs for the first `eret`: pc, sp and x0 from
+    /// the launch, every other general register zero, EL0t.
+    pub fn frame(&self) -> TrapFrame {
+        let mut f = TrapFrame::new_user(self.pc, self.sp);
+        f.x[0] = self.x0;
+        f.spsr_el1 = self.spsr;
+        f
+    }
 }
 
 #[derive(Debug)]

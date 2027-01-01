@@ -379,6 +379,17 @@ fn launch_two_slides_read_only_store_lookup() {
             // Entry state: interpreter entry, handoff in x0, EL0t.
             assert_eq!(l.entry.x0, 0x5_8000_0000 + slide);
             assert_eq!(l.entry.spsr, 0);
+            // The A07 frame handed to B05: x0 = handoff, everything else zero, EL0t.
+            let f = l.entry.frame();
+            assert_eq!(
+                (f.elr_el1, f.sp_el0, f.spsr_el1),
+                (l.entry.pc, l.entry.sp, 0)
+            );
+            assert_eq!(f.x[0], l.entry.x0);
+            assert!(
+                f.x[1..].iter().all(|&r| r == 0),
+                "x1..x30 zero (x18 reserved)"
+            );
             assert_eq!(l.entry.sp % 16, 0);
             assert_eq!(l.interp_base, 0x3_0000_0000 + slide);
             assert_eq!(

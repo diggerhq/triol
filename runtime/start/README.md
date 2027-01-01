@@ -25,13 +25,23 @@ Run `./check.sh` (host tests, no_std build, QEMU EL0 run at two slide sets).
 
 ## Entry state (the contract with B05)
 
-At the first EL0 instruction: `pc` = interpreter `__tirol_start`, `sp` = argument block
+`Launched.entry.frame()` returns this as an A07 `tirol_traps::TrapFrame` for the
+kernel to install. At the first EL0 instruction: `pc` = interpreter `__tirol_start`, `sp` = argument block
 (16-aligned), `x0` = handoff page, all other general registers 0 (x18 included, reserved
 and never written by startup), `SPSR_EL1 = 0` (EL0t, DAIF clear). FP/SIMD must be enabled
 for EL0 (`CPACR_EL1.FPEN = 0b11`) before entry and V registers preserved across traps:
 ordinary compiled code uses them (the fixture's `main` does), and with FPEN off the first
 FP instruction traps (`ec=0x7`, covered by `neg_fp_disabled`). `main` returns into startup,
 which calls libSystem `_exit(status)`.
+
+## B05 pre-integration (worker/B05 @ PR 33)
+
+B05's `launch` builds a task from an A05 `SegmentPlan`, and A05 accepts only static
+executables (flags other than `MH_NOUNDEFS` → `Error::Header`); C05's dynamic `c05prog`
+is refused there. B05 also fixes one 16 KiB stack page, x0 = challenge, x1 = 16. So C05
+does its own mapping through A06 and needs from B05 an entry that takes a prepared
+address space plus this frame (e.g. `Task::from_prepared(pid, space, frame)`), keeping
+B05's handles and `exit`. Until then `stubs/b05_task.S` stands in.
 
 ## Known gaps worked around here (reported in the PR)
 
