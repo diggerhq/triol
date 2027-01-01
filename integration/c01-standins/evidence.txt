@@ -1,0 +1,10 @@
+runtime/caller.c:92: forbidden stand-in install name
+PASS planted runtime reference rejected
+TIROL DIAG REFUSED launch=1 status=unsupported pages=0 Load(Plan(PlanError { image: "/bin/c06prog", kind: Unsupported(RelativeDylibPath), detail: "@rpath/libtirol_c01_standin.dylib" }))
+standin-PROBE.log both slides ('EXIT', 0, b'ok -2147483648 4294967295 abcd Z %\nABC\x00DE', b'0')
+file-io-MISSING.log both slides ('EXIT', 2, b'', b'open missing.txt: errno 2:')
+c-strings-MISSING.log both slides ('EXIT', 2, b'', b'open missing.txt: errno 2: No such file or directory\n')
+file-io-DIRECTORY.log both slides ('EXIT', 2, b'', b'read .: errno 21:')
+c-strings-DIRECTORY.log both slides ('EXIT', 2, b'', b'read .: errno 21: Is a directory\n')
+file-io-SIGNAL.log both slides ('EXIT', 86, b'', b'T0 STANDIN abort\n')
+PASS signal 6 required, stand-in rejected
