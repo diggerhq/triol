@@ -3367,19 +3367,19 @@
 "APSL-2.0",
 "licence-text"
 ],
-"dyld3/shared-cache/dyld_shared_cache_builder.mm": [
+"dyld3/shared-cache/dyld_shared_cache\u005fbuilder.mm": [
 "APSL-2.0",
 "licence-text"
 ],
-"dyld3/shared-cache/dyld_shared_cache_builder.mm-strings": [
+"dyld3/shared-cache/dyld_shared_cache\u005fbuilder.mm-strings": [
 "NOASSERTION",
 "none"
 ],
-"dyld3/shared-cache/dyld_shared_cache_util.cpp": [
+"dyld3/shared-cache/dyld_shared_cache\u005futil.cpp": [
 "APSL-2.0",
 "licence-text"
 ],
-"dyld3/shared-cache/dyld_shared_cache_util.cpp-strings": [
+"dyld3/shared-cache/dyld_shared_cache\u005futil.cpp-strings": [
 "NOASSERTION",
 "none"
 ],
@@ -3411,7 +3411,7 @@
 "APSL-2.0",
 "licence-text"
 ],
-"dyld3/shared-cache/update_dyld_shared_cache_entitlements.plist": [
+"dyld3/shared-cache/update_dyld_shared_cache\u005fentitlements.plist": [
 "NOASSERTION",
 "none"
 ],
@@ -3479,7 +3479,7 @@
 "APSL-2.0",
 "licence-text"
 ],
-"interlinked-dylibs/update_dyld_shared_cache_compat.cpp": [
+"interlinked-dylibs/update_dyld_shared_cache\u005fcompat.cpp": [
 "APSL-2.0",
 "licence-text"
 ],
@@ -7119,15 +7119,15 @@
 "NOASSERTION",
 "none"
 ],
-"testing/test-cases/_dyld_shared_cache_contains_path.dtest/main.c": [
+"testing/test-cases/_dyld_shared_cache\u005fcontains_path.dtest/main.c": [
 "NOASSERTION",
 "none"
 ],
-"testing/test-cases/_dyld_shared_cache_is_locally_built.dtest/main.c": [
+"testing/test-cases/_dyld_shared_cache\u005fis_locally_built.dtest/main.c": [
 "NOASSERTION",
 "none"
 ],
-"testing/test-cases/_dyld_shared_cache_real_path.dtest/main.c": [
+"testing/test-cases/_dyld_shared_cache\u005freal_path.dtest/main.c": [
 "NOASSERTION",
 "none"
 ],
@@ -7819,23 +7819,23 @@
 "NOASSERTION",
 "none"
 ],
-"testing/test-cases/dyld_shared_cache_some_image_overridden.dtest-strings": [
+"testing/test-cases/dyld_shared_cache\u005fsome_image_overridden.dtest-strings": [
 "NOASSERTION",
 "none"
 ],
-"testing/test-cases/dyld_shared_cache_some_image_overridden.dtest/main.c": [
+"testing/test-cases/dyld_shared_cache\u005fsome_image_overridden.dtest/main.c": [
 "NOASSERTION",
 "none"
 ],
-"testing/test-cases/dyld_shared_cache_some_image_overridden.dtest/myzlib.c": [
+"testing/test-cases/dyld_shared_cache\u005fsome_image_overridden.dtest/myzlib.c": [
 "NOASSERTION",
 "none"
 ],
-"testing/test-cases/dyld_shared_cache_some_image_overridden.dtest/reexported-myzlib.c": [
+"testing/test-cases/dyld_shared_cache\u005fsome_image_overridden.dtest/reexported-myzlib.c": [
 "NOASSERTION",
 "none"
 ],
-"testing/test-cases/dyld_shared_cache_some_image_overridden.dtest/reexporter.c": [
+"testing/test-cases/dyld_shared_cache\u005fsome_image_overridden.dtest/reexporter.c": [
 "NOASSERTION",
 "none"
 ],
@@ -10355,15 +10355,15 @@
 "APSL-2.0",
 "licence-text"
 ],
-"unit-tests/test-cases/dyld_shared_cache_iterate_text-strings": [
+"unit-tests/test-cases/dyld_shared_cache\u005fiterate_text-strings": [
 "NOASSERTION",
 "none"
 ],
-"unit-tests/test-cases/dyld_shared_cache_iterate_text/Makefile": [
+"unit-tests/test-cases/dyld_shared_cache\u005fiterate_text/Makefile": [
 "APSL-2.0",
 "licence-text"
 ],
-"unit-tests/test-cases/dyld_shared_cache_iterate_text/main.c": [
+"unit-tests/test-cases/dyld_shared_cache\u005fiterate_text/main.c": [
 "APSL-2.0",
 "licence-text"
 ],
