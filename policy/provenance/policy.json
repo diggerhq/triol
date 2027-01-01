@@ -1,0 +1,155 @@
+{
+ "v": 0,
+ "status": "proposed: engineering control drafted by A11, not legal advice; every 'proposed' item awaits Mohamed Habib",
+ "project_license": "LicenseRef-Tirol-Unselected",
+ "enums": {
+  "location": [
+   "repo",
+   "external"
+  ],
+  "kind": [
+   "source",
+   "doc",
+   "config",
+   "data",
+   "fixture",
+   "binary",
+   "tool",
+   "service",
+   "reference"
+  ],
+  "lane": [
+   "original-kernel",
+   "original-support",
+   "external-oss",
+   "authorized-reference",
+   "host-tool"
+  ],
+  "origin": [
+   "original",
+   "observation",
+   "third-party"
+  ],
+  "generated": [
+   "no",
+   "yes",
+   "mixed",
+   "unconfirmed"
+  ],
+  "redistribution": [
+   "not-distributed",
+   "allowed-with-notices",
+   "forbidden",
+   "owner-decision"
+  ],
+  "sdk_access": [
+   "none",
+   "public-docs",
+   "authorized-host-only"
+  ],
+  "status": [
+   "recorded",
+   "approved",
+   "pending",
+   "rejected"
+  ]
+ },
+ "third_party_licenses": {
+  "status": "proposed",
+  "allowed": [
+   "MIT",
+   "Apache-2.0",
+   "BSD-2-Clause",
+   "BSD-3-Clause",
+   "ISC",
+   "Zlib",
+   "0BSD",
+   "Unicode-3.0",
+   "Apache-2.0+WITH+LLVM-exception"
+  ],
+  "escalate": [
+   "APSL-1.0",
+   "APSL-1.1",
+   "APSL-1.2",
+   "APSL-2.0",
+   "MPL-2.0",
+   "EPL-2.0",
+   "CDDL-1.0",
+   "PSF-2.0"
+  ],
+  "escalate_prefixes": [
+   "GPL-",
+   "LGPL-",
+   "AGPL-",
+   "LicenseRef-"
+  ]
+ },
+ "known_classes": [
+  "apple-interface-facts",
+  "apple-oss-source",
+  "permissive-oss-source",
+  "copyleft-tool",
+  "rust-sysroot",
+  "ci-service",
+  "build-service",
+  "model-generated",
+  "comparator-runtime",
+  "mac-cli-candidate"
+ ],
+ "forbidden_classes": {
+  "apple-sdk": "Apple SDK headers, stubs or libraries (Xcode and Apple SDKs Agreement)",
+  "apple-framework": "proprietary Apple frameworks or system libraries",
+  "shared-cache": "dyld shared cache contents or extracts",
+  "leaked-source": "leaked, confidential or internal source",
+  "app-store-app": "App Store applications or their payloads (Apple Media Services terms)",
+  "internal-test-harness": "DarwinTest or macosx.internal material",
+  "verbatim-port": "verbatim or translated port of third-party source into an original lane",
+  "customer-secret": "customer data or secrets (outside this trusted offline pilot)"
+ },
+ "forbidden_markers": [
+  {
+   "id": "apple-license-header",
+   "hex": "4150504c455f4c4943454e53455f4845414445525f5354415254"
+  },
+  {
+   "id": "apple-osreference-header",
+   "hex": "4150504c455f4f535245464552454e43455f4c4943454e53455f4845414445525f5354415254"
+  },
+  {
+   "id": "apsl-name",
+   "hex": "4170706c65205075626c696320536f75726365204c6963656e7365"
+  },
+  {
+   "id": "apple-copyright",
+   "hex": "4170706c6520496e632e20416c6c20726967687473207265736572766564"
+  },
+  {
+   "id": "apple-confidential",
+   "hex": "4170706c6520436f6e666964656e7469616c"
+  },
+  {
+   "id": "gpl-name",
+   "hex": "474e552047656e6572616c205075626c6963204c6963656e7365"
+  },
+  {
+   "id": "lgpl-name",
+   "hex": "474e55204c65737365722047656e6572616c205075626c6963204c6963656e7365"
+  },
+  {
+   "id": "spdx-gpl",
+   "hex": "535044582d4c6963656e73652d4964656e7469666965723a2047504c"
+  },
+  {
+   "id": "spdx-lgpl",
+   "hex": "535044582d4c6963656e73652d4964656e7469666965723a204c47504c"
+  },
+  {
+   "id": "spdx-apsl",
+   "hex": "535044582d4c6963656e73652d4964656e7469666965723a204150534c"
+  },
+  {
+   "id": "dyld-shared-cache",
+   "hex": "64796c645f7368617265645f63616368655f"
+  }
+ ]
+}

@@ -1,0 +1,693 @@
+{
+ "v": 0,
+ "note": "A11 inventory. Engineering record, not legal clearance. Every pending item awaits Mohamed Habib.",
+ "records": [
+  {
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "starter upload (commit 5013c74, 2026-12-31): not recorded whether written by hand or generated, and with which tool",
+    "kernel/image layout constants were cross-read against APSL-2.0 XNU headers and Apache-2.0 LLVM MachO.h; no independence review of those interface facts yet"
+   ],
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "sdk_access": "public-docs",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "generated": "unconfirmed",
+   "id": "tirol-kernel",
+   "location": "repo",
+   "paths": [
+    "kernel/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Mohamed Habib (starter upload)"
+   ],
+   "license": "LicenseRef-Tirol-Unselected",
+   "status": "recorded",
+   "notes": "Boot crate and synthetic Mach-O validator. No external crates (Cargo.lock lists only the local packages)."
+  },
+  {
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "starter upload (commit 5013c74, 2026-12-31): not recorded whether written by hand or generated, and with which tool"
+   ],
+   "classes": [],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "generated": "mixed",
+   "id": "tirol-support",
+   "location": "repo",
+   "paths": [
+    "qa/**",
+    "tools/**",
+    "planning/**",
+    "dispatch.py",
+    "Makefile",
+    "rust-toolchain.toml",
+    ".gitignore",
+    ".github/**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Mohamed Habib (starter upload)",
+    "Claude via OpenComputer coordinator thread"
+   ],
+   "generated_by": "Claude (OpenComputer threads) for commits from 1b20479; starter unconfirmed",
+   "license": "LicenseRef-Tirol-Unselected",
+   "status": "recorded"
+  },
+  {
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "starter upload (commit 5013c74, 2026-12-31): not recorded whether written by hand or generated, and with which tool"
+   ],
+   "classes": [],
+   "sdk_access": "public-docs",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "generated": "mixed",
+   "id": "tirol-docs",
+   "location": "repo",
+   "paths": [
+    "*.md",
+    "docs/*.md",
+    "first-wave/**",
+    "examples/**"
+   ],
+   "kind": "doc",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Mohamed Habib (starter upload)",
+    "Claude via OpenComputer coordinator thread"
+   ],
+   "generated_by": "Claude (OpenComputer threads) for commits from 1b20479; starter unconfirmed",
+   "license": "LicenseRef-Tirol-Unselected",
+   "status": "recorded",
+   "notes": "Cites public references; carries no third-party text beyond short citations."
+  },
+  {
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "generated": "no",
+   "id": "tirol-evidence",
+   "location": "repo",
+   "paths": [
+    "docs/evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": [
+    "Mohamed Habib (starter runs)"
+   ],
+   "license": "LicenseRef-Tirol-Unselected",
+   "status": "recorded",
+   "notes": "Transcripts and timings from make smoke and make bench on Linux QEMU TCG."
+  },
+  {
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "generated": "yes",
+   "id": "a11-provenance",
+   "location": "repo",
+   "paths": [
+    "policy/provenance/**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude Opus 5.5 for Mohamed Habib (ticket A11)"
+   ],
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_h75vxfx8a4vm2dme",
+   "license": "LicenseRef-Tirol-Unselected",
+   "status": "recorded",
+   "notes": "Policy, inventory, checker, vectors. Forbidden markers are stored hex-encoded so this tree contains none literally."
+  },
+  {
+   "upstream": {
+    "url": "https://github.com/rust-lang/rust/releases/tag/1.90.0",
+    "revision": "1.90.0"
+   },
+   "notices": [
+    "A kernel ELF links Rust core and compiler_builtins object code (MIT OR Apache-2.0). Any future distribution of a built kernel must carry their notices."
+   ],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [
+    "rust-sysroot"
+   ],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "generated": "no",
+   "id": "rust-1.90.0",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "The Rust Project"
+   ],
+   "license": "MIT OR Apache-2.0",
+   "license_evidence": "https://github.com/rust-lang/rust/blob/1.90.0/COPYRIGHT",
+   "status": "approved",
+   "approved_by": "Mohamed Habib (starter README and rust-toolchain.toml)"
+  },
+  {
+   "upstream": {
+    "url": "https://packages.ubuntu.com/noble/qemu-system-arm",
+    "revision": "Ubuntu 24.04 apt, unpinned (local profile 10.0.13 Debian)"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [
+    "copyleft-tool"
+   ],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "generated": "no",
+   "id": "qemu-system-arm",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "QEMU project"
+   ],
+   "license": "GPL-2.0-only",
+   "license_evidence": "https://gitlab.com/qemu-project/qemu/-/blob/master/COPYING",
+   "status": "approved",
+   "approved_by": "Mohamed Habib (starter README)",
+   "notes": "Run as a separate host process; nothing of QEMU is linked into or shipped with Tirol."
+  },
+  {
+   "upstream": {
+    "url": "https://www.python.org/",
+    "revision": "3.10+ host package, unpinned"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "generated": "no",
+   "id": "python3",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "Python Software Foundation"
+   ],
+   "license": "PSF-2.0",
+   "license_evidence": "https://docs.python.org/3/license.html",
+   "status": "approved",
+   "approved_by": "Mohamed Habib (starter README)"
+  },
+  {
+   "upstream": {
+    "url": "https://packages.ubuntu.com/noble/build-essential",
+    "revision": "Ubuntu 24.04 apt, unpinned"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [
+    "copyleft-tool"
+   ],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "generated": "no",
+   "id": "gnu-make-build-essential",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "GNU project and Ubuntu"
+   ],
+   "license": "GPL-3.0-or-later",
+   "license_evidence": "https://www.gnu.org/software/make/",
+   "status": "approved",
+   "approved_by": "Mohamed Habib (starter README)"
+  },
+  {
+   "upstream": {
+    "url": "https://github.com/actions/checkout",
+    "revision": "v4 (tag; resolved to 11d5960a326750d5838078e36cf38b85af677262 on 2027-01-01)"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [
+    "ci-service"
+   ],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "generated": "no",
+   "id": "actions-checkout-v4",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "GitHub"
+   ],
+   "license": "MIT",
+   "license_evidence": "https://github.com/actions/checkout/blob/main/LICENSE",
+   "status": "approved",
+   "approved_by": "Mohamed Habib (commit 2e80b49)",
+   "notes": "Coordinator may pin the commit SHA in .github/workflows/ci.yml."
+  },
+  {
+   "upstream": {
+    "url": "https://github.com/diggerhq/triol",
+    "revision": "service"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [
+    "ci-service"
+   ],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "private repository hosting and Actions CI on ubuntu-24.04 hosted runners",
+   "generated": "no",
+   "id": "github",
+   "location": "external",
+   "paths": [],
+   "kind": "service",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "GitHub"
+   ],
+   "license": "LicenseRef-GitHub-Terms",
+   "license_evidence": "https://docs.github.com/en/site-policy/github-terms",
+   "status": "approved",
+   "approved_by": "Mohamed Habib (repository owner)"
+  },
+  {
+   "upstream": {
+    "url": "https://modal.com/",
+    "revision": "service"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [
+    "build-service"
+   ],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "worktree source is uploaded to Modal sandboxes for builds and QEMU runs; logs come back as evidence",
+   "generated": "no",
+   "id": "modal",
+   "location": "external",
+   "paths": [],
+   "kind": "service",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "Modal Labs"
+   ],
+   "license": "LicenseRef-Modal-Terms",
+   "license_evidence": "https://modal.com/legal/terms",
+   "status": "approved",
+   "approved_by": "Mohamed Habib (project instruction, memory/projects/tirol.md, 2027-01-01)"
+  },
+  {
+   "upstream": {
+    "url": "https://www.anthropic.com/legal",
+    "revision": "service"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "owner to confirm that model-generated code may enter every lane and counts as original for the outbound licence he will pick"
+   ],
+   "classes": [
+    "model-generated"
+   ],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "repository content is sent to Claude models in OpenComputer threads, which write most project code",
+   "generated": "no",
+   "id": "opencomputer-claude",
+   "location": "external",
+   "paths": [],
+   "kind": "service",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "Anthropic via OpenComputer"
+   ],
+   "license": "LicenseRef-Anthropic-Terms",
+   "license_evidence": "https://www.anthropic.com/legal/commercial-terms",
+   "status": "pending"
+  },
+  {
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/xnu",
+    "revision": "f6217f891ac0bb64f3d375211650a4c1ff8ca1ea"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "may implementation workers read XNU source (syscalls.master, thread_status.h) or only a curated facts list; is a clean-room split required",
+    "per-file licences other than APSL inside the tree are not inventoried"
+   ],
+   "classes": [
+    "apple-oss-source"
+   ],
+   "sdk_access": "public-docs",
+   "redistribution": "forbidden",
+   "service_use": "APSL 2.0 sections 1.4, 2.2, 2.3: external deployment of covered code, including some network services, triggers source obligations",
+   "generated": "no",
+   "id": "xnu-source",
+   "location": "external",
+   "paths": [],
+   "kind": "reference",
+   "lane": "authorized-reference",
+   "origin": "third-party",
+   "authors": [
+    "Apple Inc."
+   ],
+   "license": "APSL-2.0",
+   "license_evidence": "https://github.com/apple-oss-distributions/xnu/blob/main/APPLE_LICENSE",
+   "status": "pending"
+  },
+  {
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/dyld",
+    "revision": "fd8d0c4d52320ebf64db34f3cb280310d905c5ae"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "same reading question as xnu-source, for A12 and C03 loader work"
+   ],
+   "classes": [
+    "apple-oss-source"
+   ],
+   "sdk_access": "public-docs",
+   "redistribution": "forbidden",
+   "service_use": "same APSL 2.0 obligations as xnu-source",
+   "generated": "no",
+   "id": "dyld-source",
+   "location": "external",
+   "paths": [],
+   "kind": "reference",
+   "lane": "authorized-reference",
+   "origin": "third-party",
+   "authors": [
+    "Apple Inc."
+   ],
+   "license": "APSL-2.0",
+   "license_evidence": "https://github.com/apple-oss-distributions/dyld/blob/main/APPLE_LICENSE",
+   "status": "pending"
+  },
+  {
+   "upstream": {
+    "url": "https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms",
+    "revision": "web page, unversioned (read 2026-12-31)"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "sdk_access": "public-docs",
+   "redistribution": "forbidden",
+   "service_use": "none",
+   "generated": "no",
+   "id": "apple-arm64-docs",
+   "location": "external",
+   "paths": [],
+   "kind": "reference",
+   "lane": "authorized-reference",
+   "origin": "third-party",
+   "authors": [
+    "Apple Inc."
+   ],
+   "license": "LicenseRef-Apple-Website-Terms",
+   "license_evidence": "https://www.apple.com/legal/internet-services/terms/site.html",
+   "status": "approved",
+   "approved_by": "Mohamed Habib (docs/sources.md)",
+   "notes": "Interface facts only; no text or code copied."
+  },
+  {
+   "upstream": {
+    "url": "https://github.com/llvm/llvm-project/blob/main/llvm/include/llvm/BinaryFormat/MachO.h",
+    "revision": "main, unpinned"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [
+    "permissive-oss-source"
+   ],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "generated": "no",
+   "id": "llvm-macho-h",
+   "location": "external",
+   "paths": [],
+   "kind": "reference",
+   "lane": "authorized-reference",
+   "origin": "third-party",
+   "authors": [
+    "LLVM project"
+   ],
+   "license": "Apache-2.0 WITH LLVM-exception",
+   "license_evidence": "https://github.com/llvm/llvm-project/blob/main/LICENSE.TXT",
+   "status": "approved",
+   "approved_by": "Mohamed Habib (kernel/image/README.md)"
+  },
+  {
+   "upstream": {
+    "url": "https://developer.apple.com/xcode/",
+    "revision": "not selected"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "no authorized reference Mac exists for this project (A09 native, C01, G2 blocked)",
+    "who holds the Apple developer account and accepts the agreement"
+   ],
+   "classes": [
+    "apple-sdk"
+   ],
+   "sdk_access": "authorized-host-only",
+   "redistribution": "forbidden",
+   "service_use": "none",
+   "generated": "no",
+   "id": "xcode-apple-sdk",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "authorized-reference",
+   "origin": "third-party",
+   "authors": [
+    "Apple Inc."
+   ],
+   "license": "LicenseRef-Apple-Xcode-SDK-Agreement",
+   "license_evidence": "https://www.apple.com/legal/sla/docs/xcode.pdf",
+   "status": "pending"
+  },
+  {
+   "upstream": {
+    "url": "none yet",
+    "revision": "none"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "no Mac available; macOS licence terms for virtualisation and automated capture not reviewed"
+   ],
+   "classes": [],
+   "sdk_access": "authorized-host-only",
+   "redistribution": "forbidden",
+   "service_use": "native captures only; results leave as observation data, never binaries or system files",
+   "generated": "no",
+   "id": "reference-mac",
+   "location": "external",
+   "paths": [],
+   "kind": "service",
+   "lane": "authorized-reference",
+   "origin": "third-party",
+   "authors": [
+    "owner-provided host"
+   ],
+   "license": "LicenseRef-Apple-macOS-SLA",
+   "license_evidence": "https://www.apple.com/legal/sla/",
+   "status": "pending"
+  },
+  {
+   "upstream": {
+    "url": "https://github.com/jqlang/jq/releases/tag/jq-1.8.2",
+    "revision": "jq-macos-arm64@sha256:2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+    "asset": "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-arm64"
+   },
+   "notices": [],
+   "object_only": true,
+   "unknowns": [
+    "COPYING bundles other notices (e.g. decNumber); per-component licences unverified",
+    "GitHub reports NOASSERTION for the repository",
+    "asset digest is GitHub's release metadata (read 2027-01-01), not yet re-hashed from a download"
+   ],
+   "classes": [
+    "mac-cli-candidate"
+   ],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "generated": "no",
+   "id": "jq-candidate",
+   "location": "external",
+   "paths": [],
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "jq contributors"
+   ],
+   "license": "MIT",
+   "license_evidence": "https://github.com/jqlang/jq/blob/master/COPYING",
+   "status": "pending",
+   "notes": "Metadata and a lawful acquisition recipe only; the binary is never committed."
+  },
+  {
+   "upstream": {
+    "url": "https://puredarwin.org/handbook/targets/arm64-virt.html",
+    "revision": "2026.12 release notes, image digest not recorded"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "mixed APSL and other licences per component",
+    "whether any PureDarwin userspace may be packaged in a Tirol guest (A10 comparator only until decided)"
+   ],
+   "classes": [
+    "comparator-runtime",
+    "apple-oss-source"
+   ],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "generated": "no",
+   "id": "puredarwin",
+   "location": "external",
+   "paths": [],
+   "kind": "reference",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "PureDarwin project"
+   ],
+   "license": "NOASSERTION",
+   "status": "pending"
+  },
+  {
+   "upstream": {
+    "url": "https://github.com/darlinghq/darling",
+    "revision": "4ca758cba7572977cb943d4817c287e0b03c0b68"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "GPL-3.0 exact variant and submodule licences unverified; comparator use only, never a source for Tirol code"
+   ],
+   "classes": [
+    "comparator-runtime"
+   ],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "generated": "no",
+   "id": "darling",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "Darling project"
+   ],
+   "license": "GPL-3.0-only",
+   "license_evidence": "https://github.com/darlinghq/darling/blob/master/LICENSE",
+   "status": "pending"
+  },
+  {
+   "upstream": {
+    "url": "https://github.com/inigo99/scion",
+    "revision": "21f78c4d0a162bf5e9978763d25795e7e8263dc2"
+   },
+   "notices": [],
+   "object_only": false,
+   "unknowns": [
+    "GitHub-detected MIT only; supported architecture and bundled components unverified"
+   ],
+   "classes": [
+    "comparator-runtime"
+   ],
+   "sdk_access": "none",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "generated": "no",
+   "id": "scion",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "inigo99"
+   ],
+   "license": "MIT",
+   "license_evidence": "https://github.com/inigo99/scion",
+   "status": "pending"
+  }
+ ]
+}
