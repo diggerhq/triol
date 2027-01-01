@@ -1,0 +1,27 @@
+{
+ "kind": "tirol-e07-index",
+ "rows": [
+  {
+   "a08": "pass pass",
+   "at": "2027-01-01T02:37:38+00:00",
+   "bundle": "r1-96af1fe7",
+   "cast": "demo.cast",
+   "challenge": "09518bacbeb6f823be18f4f475393a14",
+   "echoed": true,
+   "evaluator": "v01-1-selftest (not an evaluator)",
+   "grade": "pending",
+   "note": "self-check only",
+   "ran_under": "r1-96af1fe7",
+   "reason": "",
+   "rung": 1,
+   "screens": [
+    "screen-1.png"
+   ],
+   "stand_in": null,
+   "status": "accepted",
+   "ticket": "r1-96af1fe7",
+   "title": "Tirol boots with a logo"
+  }
+ ],
+ "v": 0
+}
