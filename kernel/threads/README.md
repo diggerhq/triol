@@ -94,11 +94,14 @@ Needs Rust 1.90.0 with `aarch64-unknown-none-softfloat`, and
   cancel; misaligned is refused); process end reaps blocked, parked, zombie
   and runnable threads and drains their resources before `Task::exit`, all
   frames come back and the ASID relaunches;
-- 5 glue mutants, all must be killed;
-- `b05/blocked/second_stack.rs`, which must still fail to compile: B05 gives
-  no way to map or unmap a second thread's stack and guard in a task
-  (`Task::space` is shared-only; `Backend` has no unmap or map-guard).
-  Until it does, extra threads' stacks cannot live in the task.
+- second thread stacks (F03-2, on B05-1 `Task::space_mut` + `Backend::unmap`):
+  `map_thread_stack` maps one RW stack page below `top` and a guard page
+  under it; `unmap_thread_stack` returns both when the thread's resources
+  are released (the first thread's stack belongs to the task and is left
+  alone). Tests: a second stack is its own frame, its guard faults, and the
+  frames come back; an overlapping or misaligned stack is refused without
+  a leak;
+- 7 glue mutants, all must be killed.
 
 ## Stubs
 
@@ -106,7 +109,6 @@ Needs Rust 1.90.0 with `aarch64-unknown-none-softfloat`, and
 |---|---|
 | `stubs/vectors.S`: vector table and entry that deliver EL0 IRQs to the handler and let it rewrite the frame | A07 (`kernel/traps`) IRQ classification + B03 (`integration/el0`) |
 | Harness-only call numbers and `Resources { stack, tls }` in `qemu/` | kernel/bsd Darwin mapping (child ticket), B05 (`kernel/tasks`) task/VM ownership |
-| Thread stacks for threads after the first (`b05/blocked/second_stack.rs`) | B05 follow-up: mutable space or Backend unmap/map-guard |
 
 ## Limits
 

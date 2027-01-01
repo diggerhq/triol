@@ -70,3 +70,46 @@ pub fn end_process<const P: usize, const N: usize>(
         task,
     })
 }
+
+/// B05-1: give a thread after the first its own stack in the task. Maps one
+/// zeroed RW page below `top` (the thread's initial SP) and an unbacked guard
+/// page below that, through the task's own backend. On failure nothing new
+/// stays mapped. The returned record goes to `Scheduler::spawn`; hand it back
+/// to [`unmap_thread_stack`] when the ledger releases it.
+pub fn map_thread_stack<const P: usize>(
+    task: &mut Task<P>,
+    be: &mut impl Backend,
+    top: u64,
+) -> Result<Resources, tirol_memory::Error> {
+    let page = be.granule().size();
+    if top == 0 || top % page != 0 {
+        return Err(tirol_memory::Error::Range);
+    }
+    be.map_zeroed(
+        task.space_mut(),
+        top - page,
+        page,
+        tirol_memory::Perm::RW,
+        tirol_memory::Perm::RW,
+    )?;
+    if let Err(e) = task.space_mut().map_guard(top - 2 * page, page) {
+        be.unmap(task.space_mut(), top - page, page)?;
+        return Err(e);
+    }
+    Ok(Resources { stack: top, tls: 0 })
+}
+
+/// Return a released thread's stack and guard (B05-1 `Backend::unmap`: the
+/// translation is invalidated before the frame goes back). The first thread's
+/// record ([`FIRST_THREAD`]) owns no stack of its own and unmaps nothing.
+pub fn unmap_thread_stack<const P: usize>(
+    task: &mut Task<P>,
+    be: &mut impl Backend,
+    r: Resources,
+) -> Result<(), tirol_memory::Error> {
+    if r.stack == 0 {
+        return Ok(());
+    }
+    let page = be.granule().size();
+    be.unmap(task.space_mut(), r.stack - 2 * page, 2 * page)
+}
