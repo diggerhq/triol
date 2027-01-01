@@ -1,0 +1,36 @@
+{
+  "v": 0,
+  "note": "L15-5 engineering provenance.",
+  "records": [
+    {
+      "id": "tirol-l15-5-swift-hello",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenAI Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Mac reference pending I06. No guest execution of Swift code yet."
+      ],
+      "notes": "Original Swift source, vector and checks. Evidence from local builds and QEMU. Scratch adapter uses C06 and A08. Relink procedure follows L15-4 relink.py. See README for L15 and L15-4 pins. No upstream binaries or headers included."
+    }
+  ]
+}

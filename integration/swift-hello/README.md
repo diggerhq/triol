@@ -50,3 +50,24 @@ repository's C06 and A08. The negative link follows L15-4's relink.py.
 See the pinned runtime/swift/pins.tsv and both runtime PROVENANCE.json
 files for source pins and licenses. Swift 6.4.4 is open source under
 Apache-2.0 with Swift Runtime Library Exception. No SDK or binaries here.
+
+## First stop · C06
+
+[Recorded output](evidence.txt) shows a 9,536,672-byte allocation failure
+before START. C06's `store` copies each image with `b.to_vec()` into a
+4 MiB arena. The allocation matches the entire installed Core. The panic
+halts the CPU, so the verifier times out after 15 seconds and saves serial.
+No guest binding, print or exit has been observed.
+
+With `EMBED_CORE=1 integration/swift-hello/check.sh "$D"`, the embedded
+kernel already exceeds C06's bootstrap limit before QEMU starts. The
+default diagnostic therefore supplies the unchanged Core as a second
+QEMU raw loader input at physical 0x50000000. Only the scratch kernel
+reads it via the existing free-RAM linear map. It checks that the bytes
+lie above both frame pools and within the mapping. The single vCPU
+only borrows them after that check and no device writes them after boot.
+The input page, store copy, heap limit and launch path are unchanged.
+
+Proposed C06 child L15-5-1 in integration/dynamic: support large guest
+images outside the bootstrap ELF and size the store, heap and mappings
+for Swift. Re-run against the real L15, C04, L08 and R01 providers.

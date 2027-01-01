@@ -14,9 +14,10 @@ sys.path.insert(0, str(ROOT))
 from qa.runner.t0 import PLACEHOLDER, qemu_command
 
 TARGET = "aarch64-unknown-none-softfloat"
+CORE_PA = 0x50000000
 
 
-def stage(out):
+def stage(out, core_size=None):
     kernel = out / "integration/dynamic/kernel"
     shutil.copytree(ROOT / "integration/dynamic/kernel", kernel)
     for name in ("kernel", "runtime"):
@@ -34,12 +35,33 @@ def stage(out):
         if source.count(old) != 1:
             sys.exit(f"C06 adapter needs review at {old!r}")
         source = source.replace(old, new)
+    if core_size is not None:
+        if not 0 < core_size <= 16 << 20:
+            sys.exit("Core exceeds C05 store capacity")
+        old = 'static LIBC06: &[u8] = include_bytes!(env!("TIROL_C06_LIBC06"));'
+        if source.count(old) != 1 or source.count("        LIBC06\n") != 1:
+            sys.exit("C06 fixture slot changed")
+        source = source.replace(old, f"""
+const CORE_PA: u64 = {CORE_PA};
+const CORE_LEN: usize = {core_size};
+
+fn swift_core() -> &'static [u8] {{
+    // SAFETY: kmain checked the linear KOFF mapping and disjoint frame pools.
+    // QEMU populated this range before boot. No CPU or device writes it again.
+    unsafe {{ core::slice::from_raw_parts((KOFF + CORE_PA) as *const u8, CORE_LEN) }}
+}}""").replace("        LIBC06\n", "        swift_core()\n")
+        anchor = "    let uf = USER_FRAMES as u64 * PAGE;"
+        if source.count(anchor) != 1:
+            sys.exit("review C06 frame pools")
+        source = source.replace(anchor, anchor + """
+    assert!(free + uf + TABLE_FRAMES as u64 * PAGE <= CORE_PA);
+    assert!(CORE_PA + CORE_LEN as u64 <= info.free.end);""")
     guest.write_text(source)
     return kernel
 
 
-def build(out):
-    kernel = stage(out)
+def build(out, size):
+    kernel = stage(out, size)
     subprocess.run(["rustup", "run", "1.90.0", "cargo", "build", "--locked",
                     "--offline", "--release", "--features", "diag", "--target", TARGET],
                    cwd=kernel, check=True,
@@ -70,9 +92,14 @@ def verify(serial, vector):
 
 
 def main(out):
-    elf = build(out)
+    core = out / "images/libc06.dylib"
+    embedded = os.environ.get("EMBED_CORE") == "1"
+    elf = build(out, None if embedded else core.stat().st_size)
     vector = json.loads((HERE / "vector.json").read_text())
     command, profile = qemu_command(elf, 0x41000000)
+    if not embedded:
+        command += ["-device", f"loader,file={core},addr={CORE_PA:#x},force-raw=on"]
+        profile["core_pa"] = hex(CORE_PA)
     (out / "profile.json").write_text(json.dumps(profile, indent=2))
     for n in range(1, vector["boots"] + 1):
         challenge = out / f"challenge-{n}"

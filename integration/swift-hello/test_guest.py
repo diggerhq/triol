@@ -9,6 +9,13 @@ from guest import HERE, stage, verify
 
 
 class Adapter(unittest.TestCase):
+    def test_external_core(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = (stage(Path(tmp), 9536672) / "src/guest.rs").read_text()
+            self.assertIn("const CORE_LEN: usize = 9536672;", source)
+            self.assertIn("CORE_PA + CORE_LEN as u64 <= info.free.end", source)
+            self.assertNotIn('env!("TIROL_C06_LIBC06")', source)
+
     def test_c06_slots(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = (stage(Path(tmp)) / "src/guest.rs").read_text()

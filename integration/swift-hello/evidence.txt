@@ -1,0 +1,30 @@
+L15-5 | Ubuntu 24.04 x86_64 | Rust 1.90.0 | Swift 6.4.4 | LLD 21.1.8 | QEMU 11.1.2
+Base 35ebb413c9e67e5af17850e8b3a31b47de945bee. Commands and pins in README.md.
+SHA-256 (this run only)
+fcda572f7fc5094e022285836d98cb4447558eb54f3af7ffaf8b965bab8c52f7  main.swift
+afa1b1d1696130164c98138c821c507cc316e2f225b2608f6b2b92fc48449e14  hello
+1ef145c380f95c015d5752392121c5c25938b0b42596c138f63061e92677702b  libswiftCore.dylib
+18da3f9f49ba8b5399a52b9e7830b4258f30498a24c01941ace9749701299aa5  tirol-dynamic
+
+hello:
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 1.0.0, current version 6.4.4)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)
+                 (undefined) external _swift_retain (from libswiftCore)
+
+Negative link (only _swift_retain removed)
+ld64.lld: error: undefined symbol: _swift_retain
+>>> referenced by hello.o:(symbol _main+0x5c)
+>>> referenced by hello.o:(symbol _$sSD17dictionaryLiteralSDyxq_Gx_q_td_tcfCSS_SiTt0g5Tf4g_n+0x4c)
+>>> did you mean: __swift_retain
+>>> defined in: libswiftCore.dylib
+
+Embedded C06 kernel link (excerpt)
+  = note: rust-lld: error: kernel exceeds the bootstrap memory budget
+
+External Core, boot 1, full serial (host timeout after panic)
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+TIROL DIAG BASELINE frames=0 tables=0
+T0 PANIC rust memory allocation of 9536672 bytes failed
