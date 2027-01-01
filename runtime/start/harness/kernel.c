@@ -3,9 +3,12 @@
  * Reads the launch descriptor written by `tstart`, builds AArch64 stage-1 tables with the
  * 16 KiB granule (identity blocks for itself and the UART, EL1-only; the task's pages
  * from the A06 page list, EL0 permissions), enables the MMU, optionally enables FP/SIMD
- * for EL0 (CPACR_EL1.FPEN), enters EL0 through the B05 stub and serves the A02 BSD raw
- * calls exit(1), write(4), getpid(20). Built with -mgeneral-regs-only: it never touches
- * FP/SIMD registers, so a task's FP/SIMD state survives every trap untouched. */
+ * for EL0 through B08 (kernel/fpsimd), enters EL0 with the A07 frame B07 accepts and
+ * serves the A02 BSD raw calls exit(1), write(4), getpid(20). Every EL0 trap saves and
+ * restores the task's FP/SIMD state with B08's routines (its `preserve` pattern); the
+ * kernel itself is built with -mgeneral-regs-only. */
+#include "tirol_fpsimd.h"
+
 typedef unsigned long u64;
 typedef unsigned int u32;
 typedef unsigned char u8;
@@ -18,7 +21,10 @@ typedef unsigned char u8;
 #define MAX_PAGES 1024u
 
 void power_off(void) __attribute__((noreturn));
-void b05_enter_el0(u64 pc, u64 sp, u64 x0, u64 spsr) __attribute__((noreturn));
+void c05_enter_el0(const u64 *frame) __attribute__((noreturn));
+
+static struct tirol_fp_state task_fp; /* zero: B08 FpState::INITIAL */
+static u64 entry_frame[34] __attribute__((aligned(16)));
 
 static u64 l1[ENT] __attribute__((aligned(16384)));
 static u64 tabs[NTAB][ENT] __attribute__((aligned(16384)));
@@ -140,7 +146,7 @@ static void fini(const char *what) {
   power_off();
 }
 
-void trap(u64 kind, u64 *f) {
+static void serve(u64 kind, u64 *f) {
   u64 esr = SYSREG_R(ESR_EL1), ec = esr >> 26, elr = f[31], spsr = f[32];
   if (kind != 8 || (spsr & 0xf) != 0) {
     el1_traps++;
@@ -198,6 +204,12 @@ void trap(u64 kind, u64 *f) {
   fini("fault");
 }
 
+void trap(u64 kind, u64 *f) {
+  tirol_fpsimd_save(&task_fp);
+  serve(kind, f);
+  tirol_fpsimd_restore(&task_fp);
+}
+
 void kmain(void) {
   const u64 *d = (const u64 *)DESC_PA;
   puts_("C05 K BOOT\n");
@@ -220,11 +232,19 @@ void kmain(void) {
               (1ul << 3) /* SA */ | (1ul << 4) /* SA0 */;
   SYSREG_W(SCTLR_EL1, sctlr);
   __asm__ volatile("isb");
-  /* FP/SIMD for EL0 and EL1 (FPEN = 0b11) unless the negative control asks otherwise. */
-  SYSREG_W(CPACR_EL1, (flags & 1) ? 0ul : (3ul << 20));
-  __asm__ volatile("isb");
+  /* B08: FP/SIMD for EL0 (FPEN = 0b11), or EL1 only for the negative control; then the
+   * task starts from the initial FP state (B08 start_task). */
+  if (flags & 1)
+    tirol_fpsimd_set_fpen(TIROL_FPEN_EL1_ONLY);
+  else
+    tirol_fpsimd_enable_el0();
+  tirol_fpsimd_restore(&task_fp);
   puts_("C05 K ENTER pages=");
   putdec(n);
   puts_(flags & 1 ? " fp=off\n" : " fp=on\n");
-  b05_enter_el0(pc, sp, x0, spsr);
+  entry_frame[0] = x0; /* x1..x30 zero */
+  entry_frame[31] = sp;
+  entry_frame[32] = pc;
+  entry_frame[33] = spsr;
+  c05_enter_el0(entry_frame);
 }

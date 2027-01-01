@@ -18,31 +18,31 @@ Run `./check.sh` (host tests, no_std build, QEMU EL0 run at two slide sets).
 | `src/launch.rs` | `launch()`: plan → resolve interpreter → C03 load → map interpreter → bind `_exit` → map store (R), guard + stack (RW), handoff (R). Returns the EL0 entry state. |
 | `src/bin/tstart.rs` | Host CLI producing a RAM image + launch descriptor for the QEMU harness. |
 | `guest/` | The interpreter (`/usr/lib/dyld`): `__tirol_start` checks handoff, argument block and read-only store lookups, runs initializers, calls `main`, exits with its result. No x18, no FP/SIMD. |
-| `harness/` | Minimal EL1 test kernel for QEMU `virt`: 16 KiB granule, user pages per descriptor, serves `exit`/`write`/`getpid`, reports faults. Test double, not B05. |
+| `harness/` | Minimal EL1 test kernel for QEMU `virt`: 16 KiB granule, user pages per descriptor, serves `exit`/`write`/`getpid`, reports faults. FP/SIMD through B08 (`kernel/fpsimd`: enable, initial state, save/restore around every trap). `enter_el0.S` installs an A07 `TrapFrame` and `eret`s. Test double for the kernel, not a stand-in for B05/B07/B08. |
 | `b05/` | Test-only C05 → B05 adapter crate (needs `kernel/tasks`). |
-| `stubs/b05_task.S` | **Stub** for B05: zeroes x1–x30 and `eret`s to EL0. |
 | `fixtures/` | Test program, one dylib with a constructor, and a libSystem built from C04. |
 | `tools/run.py` | Builds everything, runs guest and refusal cases, compares against `vectors/v0.json`. |
 
-## Entry state (the contract with B05)
+## Entry state (the contract with B05/B07)
 
 `Launched.entry.frame()` returns this as an A07 `tirol_traps::TrapFrame` for the
 kernel to install. At the first EL0 instruction: `pc` = interpreter `__tirol_start`, `sp` = argument block
 (16-aligned), `x0` = handoff page, all other general registers 0 (x18 included, reserved
 and never written by startup), `SPSR_EL1 = 0` (EL0t, DAIF clear). FP/SIMD must be enabled
-for EL0 (`CPACR_EL1.FPEN = 0b11`) before entry and V registers preserved across traps:
+for EL0 (`CPACR_EL1.FPEN = 0b11`, B08) before entry and V registers preserved across traps:
 ordinary compiled code uses them (the fixture's `main` does), and with FPEN off the first
 FP instruction traps (`ec=0x7`, covered by `neg_fp_disabled`). `main` returns into startup,
 which calls libSystem `_exit(status)`.
 
-## B05 pre-integration (worker/B05 @ PR 33)
+## Launch through B05/B07, FP/SIMD through B08
 
-B05's `launch` builds a task from an A05 `SegmentPlan`, and A05 accepts only static
-executables (flags other than `MH_NOUNDEFS` → `Error::Header`); C05's dynamic `c05prog`
-is refused there. B05 also fixes one 16 KiB stack page, x0 = challenge, x1 = 16. So C05
-does its own mapping through A06 and needs from B05 an entry that takes a prepared
-address space plus this frame (e.g. `Task::from_prepared(pid, space, frame)`), keeping
-B05's handles and `exit`. Until then `stubs/b05_task.S` stands in.
+B05's `launch` takes static A05 images only (C05's dynamic `c05prog` is refused there:
+`MH_DYLDLINK`/`MH_PIE` → `Error::Header`), so C05's prepared space and frame start through
+B07's `from_prepared` (`kernel/launch`), which reuses B05's handles, exit and teardown.
+`kernel/launch/c05/` runs this package's program through B07 in QEMU at EL0 on both slide
+sets (`kernel/launch/check.sh`). The harness uses B08's C API (`kernel/fpsimd`); a planted
+corruption of the restored FP state fails 6 of the 25 `run.py` steps (`trap_changed_regs`),
+so the fixture's `main` depends on it. No stubs remain.
 
 `b05/` shows C05's layout feeding B05 today, within B05's v0 limits: after B05's real
 `launch` of a static image, `seed()` writes C05's argument block into B05's stack page
