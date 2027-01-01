@@ -80,7 +80,7 @@ def tstart(out, files, s, extra=(), images=None, interp=None, main=MAIN, args=AR
 
 
 def qemu(out, kernel, timeout):
-    cmd = ["qemu-system-aarch64", "-M", "virt", "-cpu", "max", "-m", "512", "-nographic",
+    cmd = ["qemu-system-aarch64", "-accel", "tcg", "-M", "virt", "-cpu", "max", "-m", "512", "-nographic",
            "-monitor", "none", "-serial", "stdio", "-nic", "none", "-no-reboot", "-kernel", kernel,
            "-device", "loader,file=%s,addr=0x%x,force-raw=on" % (os.path.join(out, "launch.bin"), DESC_PA),
            "-device", "loader,file=%s,addr=0x%x,force-raw=on" % (os.path.join(out, "ram.bin"), RAM_PA)]

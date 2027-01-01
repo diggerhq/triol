@@ -79,3 +79,31 @@ capture the enforcement outcome and cleanup on both layouts.
 - C03 requires page-rounded `__LINKEDIT` vmsize; ld64.lld emits unrounded → `tools/round_linkedit.py`.
 - A12 rejects `__init_offsets`, empty classic bind streams and lld's lazy rebase+bind pair
   → fixtures use `-no_fixup_chains` and call imports through bound pointers.
+
+## TLV registration (A12-1-2)
+
+After C03 applies fixups, C05 visits dependencies in A12 ordinal postorder,
+including images with no constructor. For each loaded image with a
+`tlv_v0` descriptor array, it resolves `_tirol_tlv_register` in the image
+that supplied `__tlv_bootstrap`. This requires the two exports to live
+together. Only an aligned executable address qualifies.
+
+TSH0 flag bit 1 enables a table at the byte offset stored in header word
+120. It contains a little-endian u64 count followed by seven u64s per
+image (provider PC, template VA, initial bytes, total bytes, log2 alignment,
+descriptor VA, descriptor count). Without TLVs the offset and flag stay zero
+and the existing page layout is unchanged.
+
+At EL0 on the main thread, the interpreter validates the table bounds, then
+calls L01 once per row **before the first initializer**. The same thread
+runs the constructors and main. A missing registration export or negative
+L01 result stops immediately via L01-1. The harness reports
+`T0 UNSUPPORTED 1 tlv_unregistered_image`. A missing bootstrap bind itself
+is still a planning error.
+
+`check.sh` builds a synthetic C04 + L01 provider and two TLV images.
+The host replays the guest dispatch loop against native callbacks and checks
+arguments against Mach-O symbols. In TCG both constructors read initialized
+and zero-fill storage and increment the initialized values. Main checks both
+images for those increments and zero-fill. Three controls hide the export,
+move registration after constructors or remove it in temporary builds.
