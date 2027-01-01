@@ -386,23 +386,6 @@ static void fini(const char *what) {
 
 #ifdef C05_SINGLE_CHILD
 #include "child.h"
-
-extern u32 c05_sysctl(const int *, const u64 *, u64, u64, u64);
-static u32 sysctl_call(const u64 *f) {
-  int mib[12] = {0};
-  u32 count = (u32)f[1];
-  if (count < 2 || count > 12) return 22;
-  u64 len = 0;
-  if (f[0] >= (1ul << 47) || !user_readable(f[0], count*4)) return 14;
-  for (u32 i = 0; i < count*4; ++i)
-    ((u8 *)mib)[i] = ((const volatile u8 *)f[0])[i];
-  if (f[3]) {
-    if (f[3] >= (1ul << 47) || !user_readable(f[3], 8)) return 14;
-    for (u32 i = 0; i < 8; ++i)
-      ((u8 *)&len)[i] = ((const volatile u8 *)f[3])[i];
-  }
-  return c05_sysctl(mib, f, len, SYSREG_R(CTR_EL0), hz);
-}
 #endif
 
 static void serve(u64 kind, u64 *f) {
@@ -435,11 +418,6 @@ static void serve(u64 kind, u64 *f) {
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
 #ifdef C05_SINGLE_CHILD
-    if (thread_ready && nr == 202) {
-      f[0] = sysctl_call(f);
-      if (f[0]) f[32] |= 1ul << 29;
-      return;
-    }
     if (thread_ready && child_call(nr, f)) return;
 #endif
     if (thread_ready && signing_status && nr == 169 && (u32)f[1] == 0) {

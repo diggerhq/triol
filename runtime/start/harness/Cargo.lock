@@ -15,7 +15,6 @@ dependencies = [
  "tirol-tty",
  "tirol-vfs",
  "tirol-virt-disk",
- "tirol-vmapi",
 ]
 
 [[package]]

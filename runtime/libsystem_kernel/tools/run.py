@@ -189,6 +189,10 @@ def main():
         if ad is None:
             bad.append(sym + ":unexported")
             continue
+        if sym in ("___pipe", "_pipe"):
+            if word(ad) != 0xaa0003e9:  # save the int[2] pointer in x9
+                bad.append(sym + ":pointer")
+            ad += 4
         if sym == "___gettimeofday":
             if dec(ad) != {"op": "movz", "rd": 2, "imm": 0}:
                 bad.append(sym + ":x2")
@@ -212,6 +216,9 @@ def main():
                 tramp = ad + 8 + d2["offset"] if "offset" in d2 else None
                 ok = tramp is not None and b_target(tramp) == trie.get(row["cerror"])
             ret = ad + 12
+            if sym in ("___pipe", "_pipe"):
+                ok = ok and word(ret) == 0x29000520 and word(ret + 4) == 0xd2800000
+                ret += 8
             if sym == "___fork":
                 # cmp x1, #0 then csel x0, x0, xzr, eq
                 ok = ok and word(ret) == 0xf100003f and word(ret + 4) == 0x9a9f0000

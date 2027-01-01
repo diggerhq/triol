@@ -127,6 +127,13 @@ object as a provider behind a separate umbrella. Both slides must reject
 the default launch and missing provider, then run the provider initializer
 and exit through libSystem under QEMU with opt-in.
 
+For larger inputs, `tstart --aliases --verify-signatures --large-store`
+raises the aggregate store input limit from 16 to 64 MiB, including the
+entry table, paths and padding allowance. It keeps signature enforcement
+and the 64-entry limit. This allows planning and diagnostics for images
+larger than the default store. Successful launch still requires the
+mapped images, read-only store copy and startup state to fit in guest RAM.
+
 The C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
 additional virtual slot for the stack guard. Its QEMU harness allows 48
 translation tables and 1,536 mapped pages. A full descriptor occupies
@@ -246,12 +253,6 @@ UC_RESET_ALT_STACK. These update the initial thread's on-stack bit without
 reading a context. A read-only sigaltstack (53) query reports this bit and
 SS_DISABLE. Installing an alternate stack or restoring a signal frame
 returns ENOSYS. The harness does not deliver signals.
-
-The single-child profile routes numeric sysctl (202) to F02's guest
-platform table. The harness checks the MIB and length pointers with
-the active EL0 mappings. CTL_HW/HW_PAGESIZE returns a four-byte integer
-(16384). Size-only queries, short buffers and denied writes use F02
-negotiation. Unknown MIBs and unsupported identity queries return ENOSYS.
 
 The test kernel serves read-only csops (169) STATUS (0) for
 PID zero or its own PID. It copies exactly four bytes, rejecting unknown

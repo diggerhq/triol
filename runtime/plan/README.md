@@ -314,3 +314,35 @@ after the full plan succeeds. Absolute exports, thread-local exports and
 out-of-range or overflowing virtual addresses fail. The consumer must
 verify the returned plan against the loaded plan and check the provider's
 actual mapping and permissions for the intended code or data access.
+
+### Chained weak lookup in a main executable
+
+Under `--aliases`, a two-level executable with MH_BINDS_TO_WEAK and
+chained fixups can bind a zero-addend ordinal −3 import to a direct
+definition. The first weak definition in load order wins unless there is
+one strong definition. Multiple strong definitions, aliases, absolute
+symbols, thread-local exports and unmapped targets are refused. Missing
+definitions fail unless the import itself is optional. Classic weak
+overlays and the strict survey keep their previous behavior.
+
+### Initializer offsets in the aliases profile
+
+A read-only executable segment may contain up to 64 little-endian
+32-bit initializer offsets per S_INIT_FUNC_OFFSETS section. The table
+must be file backed at the matching segment offset. Each entry is relative
+to the slid Mach header and must land on an aligned instruction within
+the same image's file-backed executable __TEXT,__text. Dependency order
+and table order are preserved. Combining offset and pointer initializer
+sections in one image is unsupported. The strict survey still flags the
+section type. Planning alone does not demonstrate initializer execution.
+
+### Main executable run paths
+
+In the aliases profile, a main executable can name a dependency with
+`@rpath/` and supply LC_RPATH directories in search order. Absolute
+directories and main-relative `@executable_path/` and `@loader_path/`
+prefixes expand within the guest store. Parent traversal above root is
+rejected. The first present image must have the requested install name.
+The plan records its absolute store path and preserves the load command
+name on the dependency edge. No host search, environment overrides,
+symlink handling or inherited dylib run paths are provided here.
