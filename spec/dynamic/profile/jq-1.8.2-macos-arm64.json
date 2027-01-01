@@ -329,7 +329,7 @@
    },
    {
     "path": "planning/tasks.json",
-    "sha256": "d3d1ac277440c806c63111e633fe2c104bcea625857d1be8f9db376090c75fcf"
+    "sha256": "6edf622397f97ff1e2b597b273c0b9857e4d1614eb84f2937001a2f1061ecbc9"
    },
    {
     "path": "spec/dynamic/evidence/real-jq.json",

@@ -3179,6 +3179,26 @@ From L05 (PR #229). The guest run of L05's Darling libsystem_c is blocked on dyl
 
 **Acceptance** — Positive: Under QEMU, the guest image passes every iso and posix row of the pinned L05-3 and L05-4 vector files, and the C01 probe output matches its reference profile lines. Any row that reaches a stub is reported as T0 UNSUPPORTED with the symbol name, not as pass. check.sh rebuilds the image reproducibly from the pins. Negative control: Relinking with a libsystem_c whose snprintf returns the truncated length fails the named L05-3 row in the guest. Removing one stub makes the link step name the missing symbol.
 
+### N01-2-2-1 · Open AppKit headers for the seven Darling UIFoundation text classes stopped at AppKitIvarLayout.h
+
+**Needs** N01-2-2, I01
+
+**Owns** `research/uifoundation-headers/`
+
+From N01-2-2 (#343, proposed child). Seven Darling UIFoundation text classes stop compiling at AppKitIvarLayout.h, and NSTextStorage also needs Foundation/NSRangeEntries.h. Import the matching Cocotron AppKit headers (MIT) through the I01 scanner, or write original headers from public interface facts where no open header exists, under research/uifoundation-headers with PROVENANCE.json. Then rerun N01-2-2's measurement (pinned worker/N01-2-2 by commit, not copied) with these headers on the include path, and report per class and per cell which of the seven classes now compile and which cells remain missing. No Apple SDK headers, dumps or binaries.
+
+**Acceptance** — Positive: with research/uifoundation-headers on the include path, N01-2-2's check reruns reproducibly and the seven classes that stopped at AppKitIvarLayout.h get past that header; the per-class table is regenerated from the build and shows the new compiled and missing cells, and the I01 scan passes on every imported file. Negative control: removing one imported ivar-layout header makes the rerun name that header as the first failure for the affected classes, and a table row with a hand-edited compiled count is rejected by the verifier.
+
+### B02-1 · Blocking outcome in B02's BSD trap layer and K04-1's kevent router on the real trap path
+
+**Needs** B02, K04-1
+
+**Owns** `kernel/bsd/`
+
+From K04-1 (#339, proposed child K04-1-1). B02's Outcome has no blocking variant, so K04-1's router defines its own Outcome::Block(Parked) and is not chained into B02's real trap path. Add a Block(Parked) outcome to B02's Outcome (with the wake/resume contract K04-1 uses: re-read the eventlist on resume), and route BSD syscalls 369 (kevent), 374 (kevent_qos) and 375 (kevent_id) from B02's dispatch to kernel/kevent-syscalls. Keep every existing B02 syscall result unchanged. Update B02's README, tests, vectors and mutants. Do not edit kernel/kevent-syscalls or kernel/kevent-ext; pin them by worker-branch commit while K04 #200 and K04-1 #339 are unmerged.
+
+**Acceptance** — Positive: B02's check.sh and existing vectors pass unchanged; K04-1's six EL0 QEMU cases pass through B02's real dispatch (not the harness router) on 5 runs plus one -icount run, with the same T0 transcript as K04's expect/pass.txt; unrouted numbers still return B02's existing result. Negative control: a mutant that maps Block to an immediate return fails the named blocking cases (timeout reported, not pass); a mutant that routes 374 to the 369 decoder fails named cases.
+
 ---
 
 # Reference index and evidence policy
