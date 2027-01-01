@@ -69,6 +69,7 @@ jobs:
           - { name: "F07 kernel/events", run: "kernel/events/check.sh" }
           - { name: "F07 kernel/events QEMU", run: "kernel/events/check.sh --qemu" }
           - { name: "K10 kernel/commpage QEMU", run: "kernel/commpage/check.sh --qemu" }
+          - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
           - { name: "L04 runtime/libsystem_kernel", run: "runtime/libsystem_kernel/check.sh", apt: "clang" }
           - { name: "E01 research/v2-targets", run: "research/v2-targets/check.sh", apt: "7zip bzip2" }
           - { name: "E04 research/v2-demand", run: "research/v2-demand/check.sh", apt: "7zip bzip2" }
@@ -94,6 +95,7 @@ jobs:
           - { name: "L12 runtime/libm", run: "runtime/libm/check.sh", apt: "clang lld llvm qemu-system-aarch64 python3-gmpy2" }
           - { name: "EC04 cloud/aws/image QEMU", run: "cloud/aws/image/check.sh", apt: "qemu-efi-aarch64 mtools gdisk dosfstools" }
           - { name: "E02 qa/reference-gui", run: "qa/reference-gui/check.sh" }
+          - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

@@ -1,0 +1,4 @@
+# Deliberately unimplemented entry points: each must trap as T0 UNSUPPORTED.
+umask 022
+mkdir /d 0755
+clone /d /d2 0
