@@ -27,6 +27,10 @@
     "apple-interface-facts"
    ],
    "status": "recorded",
+   "unknowns": [
+    "Behaviour (delivery order, signal frame placement, handler entry registers, exception triage, EXC_CRASH code, si_code/si_pid for kill) is modelled from the author's knowledge of public xnu sources, not fetched or captured on a Mac in this session.",
+    "reference/mac-el0.txt is a hand-written model profile, not a Mac capture."
+   ],
    "interface_sources": {
     "note": "Numbers (syscall selectors, signal numbers, SA_/SS_/SIG_ flags, errno, EXC_*/EXC_MASK_*, behaviors, KERN_*, MIG ids, message bits) are checked by tools/facts.py against runtime/libsystem_kernel/facts/xnu-l04.json (apple-oss-distributions/xnu tag xnu-12377.121.6, APSL-2.0). Behaviour (delivery order, frame layout, sendsig/sigreturn register contract, exception triage, exception-to-signal mapping, EXC_CRASH code) comes from the author's knowledge of the public xnu sources and Darwin headers (bsd/kern/kern_sig.c, bsd/dev/arm/unix_signal.c, osfmk/kern/exception.c, bsd/uxkern/ux_exception.c, osfmk/mach/arm/_structs.h, bsd/sys/signal.h); those files were not fetched or copied in this session. No code or comment text was copied. Nothing was captured on a Mac.",
     "license": "APSL-2.0",
