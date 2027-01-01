@@ -101,6 +101,34 @@
     "apple-interface-facts"
    ],
    "notes": "Scripts and *.expect.json are hand-written from public AppKit behaviour (NSWindow levels, sheets, NSApplication activation policy, menu bar ownership). expected/*.ax.json is output of model/stacking.py. macho-imports.json is output of tools/check_macho.py --write over this build; it is a regression vector, not a Mac observation. darwin-facts.json: public interface facts, status unconfirmed-on-mac."
+  },
+  {
+   "id": "tirol-x02-evidence",
+   "location": "repo",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer X02 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "output of desktop/wayland-client/check.sh, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "classes": [
+    "model-generated"
+   ],
+   "notes": "Log of check.sh run on the result commit's tree; no credentials."
   }
  ]
 }
