@@ -1,0 +1,33 @@
+[package]
+name = "tirol-pthread"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+# Host-only: the seeded model runner and its CLI.
+std = []
+# NEGATIVE CONTROL ONLY: ulock_wake reports success but wakes nobody. The
+# model runner must then report `timeout` for the 8-thread program.
+drop-waiter = []
+
+[[bin]]
+name = "model"
+path = "src/bin/model.rs"
+required-features = ["std"]
+
+[dependencies]
+tirol-traps = { path = "../traps" }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+# Standalone until the coordinator links crates.
+[workspace]

@@ -1,0 +1,11 @@
+register features=0x4000001f
+thread 0 tsd=0xa000
+thread 1 tsd=0xa001
+thread 2 tsd=0xa002
+thread 3 tsd=0xa003
+thread 4 tsd=0xa004
+thread 5 tsd=0xa005
+thread 6 tsd=0xa006
+thread 7 tsd=0xa007
+joined=8 counter=400
+main tsd=0xb00

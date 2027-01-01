@@ -1,0 +1,41 @@
+{
+  "ticket": "K01",
+  "component": "kernel/pthread",
+  "contract": "v0",
+  "calls": {
+    "served": {
+      "bsdthread_create": 360, "bsdthread_terminate": 361, "bsdthread_register": 366,
+      "workq_open": 367, "workq_kernreturn": 368, "thread_selfid": 372,
+      "ulock_wait": 515, "ulock_wake": 516, "ulock_wait2": 544
+    },
+    "unsupported": {
+      "pthread_kill": 328, "pthread_sigmask": 329, "disable_threadsignal": 331,
+      "pthread_markcancel": 332, "pthread_canceled": 333, "semwait_signal": 334,
+      "bsdthread_ctl": 478
+    },
+    "unsupported_paths": [
+      "bsdthread_suspended", "bsdthread_terminate_sem", "ulock_timeout", "ulock_shared",
+      "workq_reqthreads2", "workq_kevent_return", "workq_workloop_return", "workq_setup_dispatch"
+    ]
+  },
+  "register_features": "0x4000001f",
+  "scenarios": {
+    "pthread8": {
+      "what": "8 threads: unfair-lock mutex counter (50 each), condvar turnstile, TSD at TPIDRRO_EL0, join via ulock",
+      "expected": "pthread8.expected",
+      "sha256": "8c3d871171a5a338bed9c8b6e0289cdfa60f6928e17c718023a21a834d0cd9b4",
+      "seeds": "1..=100"
+    },
+    "workq": {
+      "what": "REQTHREADS 6 with a pool of 4: spawn, THREAD_RETURN reuse, park",
+      "expected": "workq.expected",
+      "sha256": "a929ee8287630848e37f4620077dd63b40eba8fa8c36bd953bb905a973e6be59",
+      "seeds": "1..=100"
+    }
+  },
+  "negative": {
+    "feature": "drop-waiter",
+    "scenario": "pthread8",
+    "expect": "RESULT timeout, exit 2"
+  }
+}
