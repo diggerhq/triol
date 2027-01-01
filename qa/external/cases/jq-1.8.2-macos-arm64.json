@@ -1,0 +1,253 @@
+{
+ "v": 0,
+ "corpus": "primary",
+ "about": "D01 primary corpus: jq 1.8.2 jq-macos-arm64 as released (A03). Original inputs; every input explicit.",
+ "artifact": {
+  "name": "jq-macos-arm64",
+  "sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+  "manifest": "research/targets/manifests/jq-1.8.2-macos-arm64.json",
+  "provenance": "jq 1.8.2 release asset jq-macos-arm64, fetched by research/targets/acquire.sh, unmodified"
+ },
+ "allowed_differences": [],
+ "cases": [
+  {
+   "id": "normal-add",
+   "expect": "valid",
+   "class": "arith",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    ".a | add"
+   ],
+   "stdin_hex": "7b2261223a5b312c322c335d7d",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "A03 primary case"
+  },
+  {
+   "id": "select-map",
+   "expect": "valid",
+   "class": "filter",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    "map(select(.n > 1) | .k)"
+   ],
+   "stdin_hex": "5b7b226b223a2261222c226e223a317d2c7b226b223a2262222c226e223a327d2c7b226b223a2263222c226e223a337d5d",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "group-count",
+   "expect": "valid",
+   "class": "aggregate",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    "group_by(.t) | map({t: .[0].t, c: length})"
+   ],
+   "stdin_hex": "5b7b2274223a2278227d2c7b2274223a2279227d2c7b2274223a2278227d5d",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "raw-csv",
+   "expect": "valid",
+   "class": "format",
+   "argv": [
+    "jq",
+    "-M",
+    "-r",
+    ".[] | @csv"
+   ],
+   "stdin_hex": "5b5b312c22612c62225d2c5b322c22715c2274225d5d",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "arg-null-input",
+   "expect": "valid",
+   "class": "args",
+   "argv": [
+    "jq",
+    "-M",
+    "-n",
+    "-c",
+    "--arg",
+    "v",
+    "hi",
+    "{v: $v, n: ($v | length)}"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "unicode-explode",
+   "expect": "valid",
+   "class": "unicode",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    "explode, (explode | implode)"
+   ],
+   "stdin_hex": "22c3a9f09f988022",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "slurp-file",
+   "expect": "valid",
+   "class": "file-input",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    "-s",
+    "map(.x) | add",
+    "in.json"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [
+    {
+     "path": "in.json",
+     "hex": "7b2278223a327d0a7b2278223a34307d0a"
+    }
+   ],
+   "timeout_s": 10,
+   "note": "reads a fixture by relative path; no file effects"
+  },
+  {
+   "id": "fail-truncated-json",
+   "expect": "invalid",
+   "class": "parse-error",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    ".a | add"
+   ],
+   "stdin_hex": "7b2261223a",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "A03 primary case"
+  },
+  {
+   "id": "fail-filter-syntax",
+   "expect": "invalid",
+   "class": "compile-error",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    ".a |"
+   ],
+   "stdin_hex": "7b7d",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "fail-type-error",
+   "expect": "invalid",
+   "class": "runtime-error",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    ".a + 1"
+   ],
+   "stdin_hex": "7b2261223a2278227d",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "fail-error-builtin",
+   "expect": "invalid",
+   "class": "runtime-error",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    "error(\"boom\")"
+   ],
+   "stdin_hex": "6e756c6c",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "fail-missing-file",
+   "expect": "invalid",
+   "class": "io-error",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    ".",
+    "absent.json"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "fail-exit-status-null",
+   "expect": "invalid",
+   "class": "exit-status",
+   "argv": [
+    "jq",
+    "-M",
+    "-e",
+    ".missing"
+   ],
+   "stdin_hex": "7b7d",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "fail-halt-error-7",
+   "expect": "invalid",
+   "class": "halt",
+   "argv": [
+    "jq",
+    "-M",
+    "-n",
+    "\"bye\\n\" | halt_error(7)"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  },
+  {
+   "id": "fail-unknown-option",
+   "expect": "invalid",
+   "class": "usage",
+   "argv": [
+    "jq",
+    "--definitely-not-an-option",
+    "."
+   ],
+   "stdin_hex": "7b7d",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10
+  }
+ ]
+}
