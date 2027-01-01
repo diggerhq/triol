@@ -34,6 +34,10 @@
 "kind": "darling-tree",
 "path": "src/quarantine",
 "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"stock_counts": {
+"LGPL-3.0-only": 4
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "LGPL-3.0-only": 4
