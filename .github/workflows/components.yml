@@ -36,7 +36,7 @@ jobs:
           - { name: "B04 qa/images",         run: "qa/images/check.sh", apt: "binutils-aarch64-linux-gnu" }
           - { name: "B02 kernel/bsd",         run: "kernel/bsd/check.sh" }
           - { name: "C02 spec/dynamic",       run: "spec/dynamic/check.sh" }
-          - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh" }
+          - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh", apt: "clang" }
           - { name: "C04 runtime/libsystem",  run: "runtime/libsystem/check.sh", apt: "clang qemu-user" }
           - { name: "C04-2 stack protector QEMU", run: "runtime/stack-protector/check.sh", apt: "clang" }
           - { name: "C04-3 stdio QEMU", run: "runtime/stdio/check.sh", apt: "clang" }
