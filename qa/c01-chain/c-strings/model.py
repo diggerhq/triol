@@ -3,7 +3,6 @@
 import random
 import re
 
-SEED = 0x10511
 INITIAL = 42
 ERANGE = 34
 SPACE = b" \t\n\v\f\r"
@@ -42,7 +41,7 @@ def strings(a, b):
     return (a > b) - (a < b), len(a)
 
 
-def vectors():
+def vectors(seed):
     yield "empty", b"", b""
     yield "prefix", b"a", b"ab"
     yield "high-byte", b"\xff", b"\x7f"
@@ -60,7 +59,7 @@ def vectors():
             if fmt == "o":
                 s = ("-0" if limit < 0 else "0") + s.lstrip("-")
             yield f"limit-{limit}-{fmt}", s.encode() + b"!", b""
-    rng = random.Random(SEED)
+    rng = random.Random(seed)
     for i in range(10_000):
         a = rng.randbytes(rng.randrange(48))
         if i % 4:
