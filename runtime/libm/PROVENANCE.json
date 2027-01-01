@@ -1,0 +1,46 @@
+{
+  "v": 0,
+  "note": "L12 sidecar for the original files. The imported musl sources carry their own record in third_party/musl/PROVENANCE.json (I01). Engineering record, not legal clearance.",
+  "records": [
+    {
+      "id": "tirol-l12-libm",
+      "location": "repo",
+      "paths": [
+        ".gitignore",
+        "README.md",
+        "check.sh",
+        "facts/**",
+        "harness/**",
+        "import/**",
+        "src/**",
+        "tools/**",
+        "vectors/**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer L12 worker thread"
+      ],
+      "generated": "yes",
+      "generated_by": "claude-opus-5-5 (OpenComputer L12 worker thread), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "facts/exports.json (Darwin libsystem_m export names, aliases, FP_*/FE_* values, fenv_t layout) is written from recalled public interface facts, not read from a Mac or an SDK; it has not been compared with a Mac (I03/A09 pending).",
+        "facts/ulp.json bounds are measured on this build against MPFR, not Apple's documented or measured errors."
+      ],
+      "notes": "Darwin glue (src/darwin.c: __sinpi/__cospi/__tanpi, __sincos_stret, Darwin FP_* classification, acosh domain fix), fenv (src/fenv.c), build, MPFR oracle, QEMU harness (test configuration only), facts and vector pins. The dylib is built under build/ and never committed."
+    }
+  ]
+}

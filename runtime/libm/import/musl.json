@@ -1,0 +1,1066 @@
+{
+ "name": "musl-libm",
+ "type": "git",
+ "url": "https://git.musl-libc.org/git/musl",
+ "revision": "0784374d561435f7c787a555aeab8ede699ed298",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); L12 brief from the coordinator (cs_39jnw55nwwd2dts8) names musl or FreeBSD msun",
+ "authors": [
+  "Rich Felker and musl contributors",
+  "FreeBSD msun authors (Sun Microsystems, Inc. and others, via musl)",
+  "Arm Limited (optimized-routines, via musl)"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [
+  {
+   "glob": "arch/arm/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/i386/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/loongarch64/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/m68k/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/microblaze/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/mips/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/mips64/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/mipsn32/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/or1k/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/powerpc/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/powerpc64/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/riscv32/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/riscv64/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/s390x/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/sh/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/x32/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/x86_64/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "compat/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "crt/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "dist/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/arpa/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/net/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/netinet/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/netpacket/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/scsi/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/sys/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "ldso/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/aio/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/complex/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/conf/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/crypt/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/ctype/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/dirent/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/env/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/errno/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/exit/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/fcntl/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/fenv/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/arpa/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/sys/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/i386/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/sh/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/ipc/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/ldso/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/legacy/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/linux/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/locale/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/malloc/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/arm/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/i386/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/m68k/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/mips/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/powerpc/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/powerpc64/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/riscv32/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/riscv64/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/s390x/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/x32/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/math/x86_64/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/misc/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/mman/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/mq/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/multibyte/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/network/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/passwd/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/prng/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/process/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/regex/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/sched/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/search/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/select/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/setjmp/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/signal/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/stat/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/stdio/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/stdlib/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/string/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/temp/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/termios/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/thread/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/time/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/unistd/**",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": ".gitignore",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": ".mailmap",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "INSTALL",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "Makefile",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/fcntl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/float.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/hwcap.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/mman.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/posix.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/reg.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/setjmp.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/signal.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/stat.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/syscall.h.in",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/bits/user.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/crt_arch.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/kstat.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/pthread_arch.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/reloc.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/aarch64/syscall_arch.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/dirent.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/errno.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/fcntl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/fenv.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/hwcap.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/io.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/ioctl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/ioctl_fix.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/ipc.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/ipcstat.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/kd.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/link.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/mman.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/msg.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/poll.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/ptrace.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/resource.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/sem.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/shm.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/socket.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/soundcard.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/statfs.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/termios.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/bits/vt.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "arch/generic/fp_arch.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "configure",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "dynamic.list",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/aio.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/alloca.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/ar.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/assert.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/byteswap.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/complex.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/cpio.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/crypt.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/ctype.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/dirent.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/dlfcn.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/elf.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/err.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/errno.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/fcntl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/fmtmsg.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/fnmatch.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/ftw.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/getopt.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/glob.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/grp.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/iconv.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/ifaddrs.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/inttypes.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/iso646.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/langinfo.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/lastlog.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/libgen.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/libintl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/link.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/locale.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/malloc.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/memory.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/mntent.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/monetary.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/mqueue.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/netdb.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/nl_types.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/paths.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/poll.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/pthread.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/pty.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/pwd.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/regex.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/resolv.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/sched.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/search.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/semaphore.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/setjmp.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/shadow.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/signal.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/spawn.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/stdalign.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/stdarg.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/stdbool.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/stdc-predef.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/stddef.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/stdio.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/stdio_ext.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/stdlib.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/stdnoreturn.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/string.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/strings.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/stropts.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/syscall.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/sysexits.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/syslog.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/tar.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/termios.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/tgmath.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/threads.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/time.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/uchar.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/ucontext.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/ulimit.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/unistd.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/utime.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/utmp.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/utmpx.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/values.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/wait.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/wchar.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/wctype.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "include/wordexp.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/crypt.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/errno.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/langinfo.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/pthread.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/resolv.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/signal.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/stdio.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/stdlib.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/string.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/time.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/unistd.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/include/wchar.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/aio_impl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/complex_impl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/defsysinfo.c",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/dynlink.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/emulate_wait4.c",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/fdpic_crt.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/floatscan.c",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/floatscan.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/fork_impl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/futex.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/intscan.c",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/intscan.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/ksigaction.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/libc.c",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/libc.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/locale_impl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/lock.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/procfdname.c",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/pthread_impl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/shgetc.c",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/shgetc.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/stdio_impl.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/syscall.h",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/syscall_ret.c",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/vdso.c",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "src/internal/version.c",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "tools/add-cfi.common.awk",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "tools/add-cfi.i386.awk",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "tools/add-cfi.x86_64.awk",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "tools/install.sh",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "tools/ld.musl-clang.in",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "tools/musl-clang.in",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "tools/musl-gcc.specs.sh",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  },
+  {
+   "glob": "tools/version.sh",
+   "reason": "not part of libm: L12 imports only musl's math sources and the headers they include"
+  }
+ ],
+ "overrides": [
+  {
+   "glob": "**",
+   "license": "MIT",
+   "evidence": "COPYRIGHT lines 1-25: 'musl as a whole is licensed under the following standard MIT license'; lines 120-128: the math code (Sun Microsystems, David Schultz, Steven G. Kargl, Bruce D. Evans, Arm Limited) is 'licensed under extremely permissive terms' compatible with it. Per-file Sun notices ('Permission to use, copy, modify, and distribute this software is freely granted, provided that this notice is preserved', SPDX SunPro) are kept unmodified in the files."
+  }
+ ],
+ "license_texts": {
+  "MIT": {
+   "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/MIT.txt",
+   "sha256": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0"
+  }
+ },
+ "modifications": [],
+ "note": "musl v1.2.5 (tag v1.2.5 = commit 0784374d). The release tarball musl-1.2.5.tar.gz (sha256 a9a118bb...75e4) has the same files."
+}
