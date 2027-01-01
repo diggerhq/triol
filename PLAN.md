@@ -3209,6 +3209,46 @@ From U04-2-1 (#347, proposed child U04-2-1-1). I01's importer cannot take a zip 
 
 **Acceptance** — Positive: policy/imports/check.sh and all existing vectors pass unchanged; a spec of type zip for UCD 15.1.0 (sha256-pinned) reproduces the same tree hash c30b0717… that U04-2-1's fetch.py produces; a sha256: revision is accepted by both I01 and A11's check. Negative control: a zip with a `../` entry, a symlink entry, or a wrong archive sha256 is rejected with a named error; a tampered extracted file changes the tree hash and fails the lock check.
 
+### L03-1 · Route abort_with_payload and terminate_with_payload from the BSD trap layer
+
+**Needs** B02, A06, A08
+
+**Owns** `kernel/abort-payload/`
+
+From L03 #241 (Stubs: the guest run waits on the kernel handling abort_with_payload, BSD 521) and L02 #218, whose dyld ends every missing-image, missing-symbol and malformed-image error in abort_with_payload (namespace 6, dyld codes 1/4/7). Today only L02's test-only runtime/dyld/harness/kernel.c and L02-3's standalone kernel serve 521. The real trap path does not. Build a no_std crate that decodes BSD 521 abort_with_payload(namespace, code, payload, payload_size, reason_string, flags) and 520 terminate_with_payload(pid, namespace, code, payload, payload_size, reason_string, flags) from kernel/bsd's TrapFrame. It returns Option<Outcome> for the numbers it owns, so the B02 owner can chain it the way K04-1 and K11-3 do. Read the payload and the reason string with A06/B02 checked user reads, capped at Darwin's payload and reason-string limits (cite xnu, as decisions row 1 allows). Neither call returns to user mode. 521 ends the task with SIGABRT and 520 on the caller's own pid ends it with SIGKILL. Report the end with the termination record C06 already uses (`T0 SIGNAL <launch> <sig>`), plus one diagnostic line with the namespace, code and reason. Namespace 6 (OS_REASON_DYLD) with code 0x7f is the trapping-stub convention shared by L02 and L03. It also emits `T0 UNSUPPORTED <launch> dyld_stub` first. A bad payload or reason pointer still kills the task with the same signal and the reason marked absent. It never panics the kernel. terminate_with_payload on a missing pid returns ESRCH. On another live pid it reports `T0 UNSUPPORTED <launch> terminate_with_payload_other`. If B02's Outcome cannot express termination by signal, define this crate's own Terminate variant, as K04-1 did for Block, and report the interface gap with a minimal example. Run an EL0 guest under QEMU on A07's vectors, built the way K04-1's qemu/ is built. Do not edit kernel/bsd, runtime/dyld, runtime/layout or integration/dynamic.
+
+**Acceptance** — Positive: Under QEMU, over 5 runs plus one -icount run, a guest that runs L03's trapping-stub sequence (write, abort_with_payload(6, 0x7f, "stub"), exit(134)) prints `T0 UNSUPPORTED n dyld_stub` and then `T0 SIGNAL n 6`, and never `T0 EXIT n 134`. A dyld-style missing-symbol abort (namespace 6, code 4, with a reason string) ends with `T0 SIGNAL n 6` and its reason on the diagnostic line. A bad reason pointer still ends with SIGABRT and no PANIC. terminate_with_payload on the caller's own pid ends with SIGKILL. The launch after each case starts fresh and the run ends with `T0 CLEAN 0 0`. Host tests cover the decoding and the length caps. Negative control: A mutant that returns to user mode after 521 fails the stub case by name (the trailing exit(134) shows as `T0 EXIT n 134`). A mutant that maps every namespace to dyld_stub fails the non-dyld case. A mutant that ignores payload_size reads past the cap and fails the bounds test. Numbers the crate does not own return None with the frame untouched.
+
+### L06-4 · pthread_rwlock and thread names for libsystem_pthread over K01 ulocks
+
+**Needs** K01, L04
+
+**Owns** `runtime/pthread-rwlock/`
+
+From L06 #211 (proposed child L06-4, rwlocks). L06's libsystem_pthread traps `pthread_rwlock_*`, `pthread_setname_np` and `pthread_getname_np` as `UNSUPPORTED libpthread:<name>`. E04 demand (research/v2-demand/ranked/L06.tsv) ranks pthread_rwlock_unlock/wrlock/rdlock/destroy/init/tryrdlock/trywrlock at 9 to 29, used by up to 12 apps, and setname_np at 35. Write original C sources for pthread_rwlock_init/destroy/rdlock/wrlock/tryrdlock/trywrlock/unlock, pthread_rwlockattr_init/destroy/getpshared/setpshared and pthread_setname_np/getname_np. Compile them against L06's pinned public header and facts (runtime/libpthread/include/l06_pthread.h and facts/darwin-pthread.json at worker/L06 af35716). Keep Darwin's pthread_rwlock_t size and signature, and make PTHREAD_RWLOCK_INITIALIZER work without an init call. Block only on K01's existing untimed ulock_wait/ulock_wake. Apple's psynch_rw_* syscalls are not used. Record that divergence in the README. Keep Darwin's error returns: EBUSY from the try forms, EDEADLK for a write lock taken again by its writer, EINVAL for a bad signature. Store the thread name in the pthread_t and cap it at Darwin's 64 bytes. A build script in this directory links these objects with L06's pinned objects into a test libsystem_pthread.dylib, in which the names no longer trap. It runs L06's pinned QEMU harness read-only with a new tests/rwlock.c program. Do not edit runtime/libpthread. Folding the sources in is for L06's merge.
+
+**Acceptance** — Positive: Under QEMU over 100 seeds × 2 slides with seeded preemption, tests/rwlock.c passes with 4 readers and 2 writers on both a static and an init'd rwlock: no reader sees a writer in progress, writers are exclusive, final counters are exact, the try forms return EBUSY when contended, a writer's second wrlock returns EDEADLK, and a set thread name reads back. The test dylib exports every L06 name plus the new ones, L06's tests/prog.c still matches vectors/prog.expected, and the build is reproducible. Negative control: A mutant rdlock that skips the writer-held check fails the named reader-exclusion check within the 100 seeds. A mutant static signature constant makes the statically initialized rwlock return EINVAL and fails its named step.
+
+### C05-2 · Grow C05's image store past 32 entries for a full libSystem closure
+
+**Needs** C05, C05-1
+
+**Owns** `runtime/start/`
+
+From the I02 evaluation (#340): C05 refuses store slot 33 (runtime/start/src/store.rs MAX_STORE_ENTRIES = 32) when jq, dyld, the rebuilt libSystem and its 36 direct re-exports are staged; the minimum is 39. Replace the fixed 32-entry cap with a table that grows (bounded by a documented project limit), or at least a fixed cap of 64 entries, keeping the TST0 store format versioned (bump STORE_VERSION only if the wire format changes, with a migration vector). Keep every existing C05 and C05-1 behaviour and vector unchanged. Keep the diff small and rebase on main often: Codex's C07 probe also loads through C05; do not edit C07's paths.
+
+**Acceptance** — Positive: a 39-image store (jq, dyld, libSystem and 36 re-exports, as staged by I02's reproducer in #340, or synthetic images with the same count and sizes) loads under QEMU and reaches the launcher; C05's existing check.sh, vectors and QEMU rows pass unchanged. Negative control: a store one entry past the new documented limit is refused with the named store-full error (not a panic or silent truncation), and a mutant that keeps the old 32 cap fails the 39-image case by name.
+
+### C03-3 · Accept LC_CODE_SIGNATURE in the C03 loader without enforcing it
+
+**Needs** C03, C03-1, C03-2
+
+**Owns** `runtime/linker/`
+
+From the I02 evaluation (#340): even an empty executable linked only against L04's libsystem_kernel stops on command 29 (LC_CODE_SIGNATURE), which runtime/linker's load_profile refuses in both profiles as unsupported_command. Accept LC_CODE_SIGNATURE on the load path: validate only that it is well formed (cmdsize 16, dataoff/datasize inside __LINKEDIT and the file, no overlap with other link-edit ranges), then skip it and record it in the Program (e.g. a signature range field). Do not verify or enforce signatures. Update the README, the fixtures generator, tests and vectors; the existing refusal vectors for signatures become accept vectors, with new malformed-signature vectors. Keep every other refusal unchanged. Coordinate with C05-1, which already skips the command in the launcher.
+
+**Acceptance** — Positive: an executable and a dylib (including L04's libsystem_kernel.dylib as built on main) that carry a well-formed LC_CODE_SIGNATURE load through load and load_c05, the Program records the signature range, and C03, C03-1 and C03-2's other vectors pass unchanged. Negative control: a cmd 29 with cmdsize != 16, or with dataoff/datasize outside __LINKEDIT or past end of file, still fails with a named error; a mutant that skips cmd 29 without bounds checks fails those malformed vectors.
+
 ---
 
 # Reference index and evidence policy
