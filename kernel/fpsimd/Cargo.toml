@@ -1,0 +1,19 @@
+[package]
+name = "tirol-fpsimd"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+# Negative control only: the restore path skips V13, so a trap clobbers it.
+break-v13 = []
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"

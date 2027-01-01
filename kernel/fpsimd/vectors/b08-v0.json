@@ -1,0 +1,28 @@
+{
+ "v": 0,
+ "ticket": "B08",
+ "layout": {"size": 528, "align": 16, "off_v0": 0, "v_stride": 16, "off_fpcr": 512, "off_fpsr": 520},
+ "cpacr_fpen": {"shift": 20, "trap_all": 0, "el1_only": 1, "none": 3, "task_value": 3},
+ "initial_state": {"v": 0, "fpcr": 0, "fpsr": 0},
+ "symbols": ["tirol_fpsimd_save", "tirol_fpsimd_restore", "tirol_fpsimd_set_fpen", "tirol_fpsimd_get_fpen", "tirol_fpsimd_enable_el0"],
+ "patterns": {
+  "p0": {"fpcr": "0x07c00000", "fpsr": "0x0800009f"},
+  "p1": {"fpcr": "0x00400000", "fpsr": "0x00000011"},
+  "v_n": "hi = 0xf00d000000000000 | seed<<40 | n<<32 | 0x5a5aa5a5; lo = 0x0123456789ab0000 | seed<<8 | n"
+ },
+ "scribble": {"v": "0xa5 in every byte", "fpcr": 0, "fpsr": 0},
+ "cases": [
+  {"name": "regs_p0", "expect": "Ok(Exit(0))", "lines": ["FPQ SAVE OK", "FPQ KEPT all 34"]},
+  {"name": "regs_p1", "expect": "Ok(Exit(0))", "lines": ["FPQ SAVE OK", "FPQ KEPT all 34"]},
+  {"name": "c_main", "expect": "Ok(Exit(37))", "lines": [
+   "FPQ U fp_scalar=0x404c700000000000",
+   "FPQ U fpcr_rz=0x0000000000c00000 q=0x3fc9999999999999 rn=0x3fc999999999999a",
+   "FPQ U fpsr_ixc=0x0000000000000010",
+   "FPQ U status=37"]},
+  {"name": "fpen_el1_only", "expect": "Ok(Unsupported(FpSimd))", "lines": []}
+ ],
+ "negatives": [
+  {"feature": "break-v13", "weakens": "restore skips V13", "signature": ["FPQ LOST v13"]},
+  {"feature": "no-preserve", "weakens": "trap path scribbles FP/SIMD without save/restore", "signature": ["FPQ SAVE BAD v0", "FPQ LOST v0", "FPQ U status=1", "FPQ CASE c_main Ok(Exit(1))"]}
+ ]
+}

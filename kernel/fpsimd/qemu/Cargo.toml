@@ -1,0 +1,30 @@
+[package]
+name = "tirol-fpsimd-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone QEMU harness for kernel/fpsimd (B08). Not the Tirol kernel.
+[[bin]]
+name = "tirol-fpsimd-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-fpsimd = { path = ".." }
+tirol-traps = { path = "../../traps" }
+
+[features]
+# Negative controls (check.sh): each must be rejected against expect/pass.txt.
+break-v13 = ["tirol-fpsimd/break-v13"]   # restore skips V13
+no-preserve = []                        # trap path scribbles without save/restore
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
