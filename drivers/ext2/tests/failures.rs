@@ -1,4 +1,4 @@
-use tirol_ext2::{create_file, read_file, Error};
+use tirol_ext2::{create_file, load_file, read_file, replace_file, Error};
 use tirol_virtio::{blk::Error as Io, BlockIo, SECTOR};
 struct Disk {
     bytes: Vec<u8>,
@@ -91,5 +91,64 @@ fn interrupt_every_write_and_flush() {
                 assert_eq!(&buf, b"abc");
             }
         }
+    }
+    let now = 1798761600;
+    let mut disk = Disk {
+        bytes,
+        step: 0,
+        fail: 0,
+    };
+    create_file(&mut disk, b"empty", &[], now).unwrap();
+    let mut out = [0xcc; 8];
+    assert_eq!(load_file(&mut disk, b"empty", &mut out), Ok(0));
+    assert_eq!(out, [0xcc; 8]);
+    let original = disk.bytes.clone();
+    tirol_ext2::overwrite(&mut disk, b"empty", &[]).unwrap();
+    assert_eq!(
+        replace_file(&mut disk, b"empty", &[0; 4097], now),
+        Err(Error::Length)
+    );
+    assert_eq!(disk.bytes, original);
+    for (new, steps) in [(b"abcd".as_slice(), 9), (b"z", 7), (b"", 8), (b"", 6)] {
+        for fail in 1..=steps {
+            let mut interrupted = Disk {
+                bytes: disk.bytes.clone(),
+                step: 0,
+                fail,
+            };
+            assert_eq!(
+                replace_file(&mut interrupted, b"empty", new, now),
+                Err(Error::Device(Io::Timeout))
+            );
+            assert_eq!(interrupted.step, fail);
+            if fail == 1 {
+                assert_eq!(interrupted.bytes, disk.bytes);
+            } else if fail < steps {
+                assert_eq!(
+                    load_file(&mut interrupted, b"empty", &mut out),
+                    Err(Error::Layout)
+                );
+            } else {
+                assert_eq!(
+                    load_file(&mut interrupted, b"empty", &mut out),
+                    Ok(new.len())
+                );
+                assert_eq!(&out[..new.len()], new);
+            }
+        }
+        disk.step = 0;
+        replace_file(&mut disk, b"empty", new, now).unwrap();
+        assert_eq!(disk.step, steps);
+        out.fill(0xcc);
+        if !new.is_empty() {
+            assert_eq!(
+                load_file(&mut disk, b"empty", &mut out[..new.len() - 1]),
+                Err(Error::Length)
+            );
+            assert_eq!(out, [0xcc; 8]);
+        }
+        assert_eq!(load_file(&mut disk, b"empty", &mut out), Ok(new.len()));
+        assert_eq!(&out[..new.len()], new);
+        assert!(out[new.len()..].iter().all(|&x| x == 0xcc));
     }
 }
