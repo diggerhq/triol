@@ -22,7 +22,7 @@ typedef struct _NSRange { NSUInteger location, length; } NSRange;
 @end
 __attribute__((objc_root_class))
 @interface NSObject <NSObject> {
-    Class isa;
+    Class _isa;
 }
 + (Class)class;
 + (instancetype)alloc;
@@ -69,6 +69,7 @@ __attribute__((objc_root_class))
 - (NSUInteger)length;
 @end
 @interface NSDate : NSObject { double _seconds; }
+- (instancetype)initWithTimeIntervalSinceReferenceDate:(double)t;
 + (instancetype)dateWithTimeIntervalSinceReferenceDate:(double)t;
 - (double)timeIntervalSinceReferenceDate;
 - (double)timeIntervalSince1970;

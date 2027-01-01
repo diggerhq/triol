@@ -1,0 +1,12 @@
+{
+  "v": 0,
+  "profile": "linux-host-only",
+  "cases": [
+    ["", 0, "values and collections ok"],
+    ["good", 0, "equal key found"],
+    ["bad", 42, "equal key missed"],
+    ["raise", 78, "ns_raise"],
+    ["array", 78, "ns_array_range"],
+    ["index", 78, "ns_index_range"]
+  ]
+}

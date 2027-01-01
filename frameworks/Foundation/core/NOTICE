@@ -1,0 +1,4 @@
+Tirol Foundation core (N02), 2027. Original work under Apache-2.0.
+See the repository LICENSE. No third-party source or binaries included.
+The Linux harness dynamically links the host GNU Objective-C runtime
+(GCC libobjc, GPL-3.0-or-later with GCC Runtime Library Exception 3.1).
