@@ -18,7 +18,7 @@ python3 mutants.py    # 26 planted bugs (mostly the Linux behavior) must each fa
 2. `tools/host_model.py` ran it on the reference Mac (3 identical runs) → `vectors/darwin.out`;
    `tools/stat_layout.py` checked the `struct stat` offsets there. Details and hashes:
    `evidence/capture.md`. `vectors/linux.out` shows where a Linux model would have been wrong
-   (41 lines).
+   (51 result lines).
 3. `tests/scenario.rs` replays the same file on this crate and compares every line with
    `darwin.out`. Deliberate differences are pinned in `vectors/divergences.txt`; ops a host cannot
    run (leaving the case directory) are pinned in `vectors/escape.expect`.
