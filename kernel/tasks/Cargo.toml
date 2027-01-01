@@ -1,0 +1,16 @@
+[package]
+name = "tirol-tasks"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+tirol-image = { path = "../image" }
+tirol-memory = { path = "../memory" }
+tirol-traps = { path = "../traps" }
+# B01 machine: the real stage-1 tables behind the `B01` backend.
+tirol-mmu = { path = "../mmu" }
+
+# Standalone until the coordinator links crates.
+[workspace]
