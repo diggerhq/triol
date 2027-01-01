@@ -403,6 +403,11 @@ fn launch_two_slides_read_only_store_lookup() {
             // Entry state: interpreter entry, handoff in x0, EL0t.
             assert_eq!(l.entry.x0, 0x5_8000_0000 + slide);
             assert_eq!(l.entry.spsr, 0);
+            assert!(l
+                .program
+                .images
+                .iter()
+                .all(|image| image.signature.is_none()));
             // The A07 frame handed to B05: x0 = handoff, everything else zero, EL0t.
             let f = l.entry.frame();
             assert_eq!(
@@ -541,6 +546,19 @@ fn launch_refuses_unverified_and_out_of_range_signatures() {
         .status()
         .unwrap()
         .success());
+    let signed = d.join(signed);
+    check_signature_refusals(&signed);
+    assert!(Command::new("python3")
+        .args(["-I", "tools/round_linkedit.py"])
+        .arg(&signed)
+        .status()
+        .unwrap()
+        .success());
+    check_signature_refusals(&signed);
+}
+
+fn check_signature_refusals(signed: &std::path::Path) {
+    let d = built();
     let signature_command = |b: &[u8]| {
         let mut off = 32;
         for _ in 0..u32_at(b, 16) {
@@ -553,7 +571,7 @@ fn launch_refuses_unverified_and_out_of_range_signatures() {
         None
     };
     assert!(signature_command(&std::fs::read(d.join("c05prog")).unwrap()).is_none());
-    let mut exe = std::fs::read(d.join(signed)).unwrap();
+    let mut exe = std::fs::read(signed).unwrap();
     let cmd = signature_command(&exe).expect("signed fixture carries LC_CODE_SIGNATURE");
     let start = u64::from(u32_at(&exe, cmd + 8));
     let end = start + u64::from(u32_at(&exe, cmd + 12));
