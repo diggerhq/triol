@@ -102,7 +102,13 @@ fn err(image: &str, kind: ErrorKind, detail: impl Into<String>) -> PlanError {
 
 fn first_unsupported(path: &str, img: &Image<'_>) -> Result<(), PlanError> {
     match img.unsupported.first() {
-        Some(u) => Err(err(path, ErrorKind::Unsupported(u.clone()), "")),
+        Some(u) => {
+            let detail = match u {
+                Unsupported::RelativeDylibPath => img.deps.iter().map(|d| d.path).find(|p| macho::is_relative(p)).unwrap_or(""),
+                _ => "",
+            };
+            Err(err(path, ErrorKind::Unsupported(u.clone()), detail))
+        }
         None => Ok(()),
     }
 }

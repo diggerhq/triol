@@ -198,7 +198,7 @@ impl<'a> Image<'a> {
     }
 }
 
-fn is_relative(path: &str) -> bool {
+pub fn is_relative(path: &str) -> bool {
     path.starts_with('@') || !path.starts_with('/') || path.split('/').any(|c| c == ".." || c == ".")
 }
 
