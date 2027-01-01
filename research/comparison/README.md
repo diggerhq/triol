@@ -136,7 +136,6 @@ pinned hash, and only the artifact-sha field is exempt from comparison.
 - `tools/altrun.py`: runner, wrapper and per-sample stats. `tools/report.py`: table and `results.json`.
 - `tools/serialdrive.py`, `tools/pd_cmds.py`: drive a PureDarwin serial console.
 - `modal/`: stage scripts and the sandbox launcher.
-- `stubs/d01_record.py`: **stub** for D01's `qa/external/runner.py`, used only when D01 is absent.
-  `tests/test_altrun.py::test_stub_matches_real_d01` proves it equal to D01 when D01 is present.
+- No stubs: D01 (`qa/external/runner.py`) and A09 (`qa/reference/harness.py`) are imported directly from main.
   All recorded evidence used the real D01 module (`d01_record_source` in each summary).
 - `evidence/`: raw samples (`summary.json` holds every sample) and stage logs with no credentials.

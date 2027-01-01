@@ -5,11 +5,15 @@
   {
    "id": "tirol-d02-comparison",
    "location": "repo",
-   "paths": ["**"],
+   "paths": [
+    "**"
+   ],
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer D02 worker thread"],
+   "authors": [
+    "Claude via OpenComputer D02 worker thread"
+   ],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer D02 worker thread), 2027-01-01",
    "upstream": {},
@@ -24,7 +28,7 @@
    "unknowns": [
     "evidence/ logs quote jq 1.8.2 stdout/stderr and Scion, QEMU and Ubuntu tool version banners as observed on the sandbox; no third-party source or binary is committed"
    ],
-   "notes": "Original Python comparison runner, Modal stage scripts and tests. Third-party runtimes (Scion @21f78c4, qemu-user, jq 1.8.2 release assets) are fetched and run only on disposable Modal sandboxes; only hashes, timings and observed outputs enter Git. stubs/d01_record.py is an interface stub of D01's qa/external/runner.py (PR #22), replaced when D01 merges."
+   "notes": "Original Python comparison runner, serial-console driver, Modal and local stage scripts and tests. Third-party runtimes (Scion @21f78c4, qemu-user, PureDarwin @d475298 via A10-R's run_local.sh, jq 1.8.2 release assets) are fetched and run only on disposable Modal sandboxes or this thread's scratch directory; only hashes, timings and observed outputs enter Git. Uses D01's qa/external/runner.py and A09's harness directly; no stubs."
   }
  ]
 }
