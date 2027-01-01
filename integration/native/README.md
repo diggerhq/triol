@@ -38,7 +38,7 @@ build supplies `___error`, `__exit`, `_write`, `___chkstk_darwin`,
 | L04 / F01 | `_read`, `_close`, `_open` | L04 generates the first two in a separate dylib. It exports `___open` instead of `_open`. Check wrapper semantics, binding and file operations. |
 | L05 / L08 | `___udivti3` | Compiler runtime builtin needs the public libSystem binding. |
 | L05 | `_abort` | General libc termination semantics remain with L05. |
-| L05 | `___stderrp`, `___stdoutp`, `_fflush`, `_fprintf`, `_fputs`, `_fwrite`, `_printf`, `_putchar` | First observed blocker is `___stderrp`. Verify Darwin stdio data and functions. |
+| C04-3 | `___stderrp`, `___stdoutp`, `_fflush`, `_fprintf`, `_fputs`, `_fwrite`, `_printf`, `_putchar` | First observed blocker is `___stderrp`. Verify Darwin stdio data and functions. |
 | L05 | `_strcmp`, `_strerror`, `_strlen`, `_strtol`, `_strtoul` | String and conversion functions. |
 
 Before C04-2, the proposed E04 inventory assigned three of the 20 gaps to
@@ -46,3 +46,14 @@ L04 and 17 to L05. The protected provider now supplies two of those 17.
 Of the 18 remaining gaps, three are file calls and 15 are in the original
 L05 group, including the compiler builtin shared with L08. L04 exports
 still need to be exposed through C04's install name.
+
+### C04-3 output scope
+
+Only `___stderrp` has been observed as the current loader refusal. C04-3
+groups the other seven stream imports with it because they share the stream
+objects and calling convention. The adapter must support the frozen caller's
+signed and unsigned decimal, string, size and zero-padded hexadecimal formats
+(`%d`, `%lu`, `%s`, `%zu`, `%zd`, `%02x`, `%08x`). Check the long-output
+case with binary writes and an incomplete final block. The split case uses
+raw writes and by itself cannot establish stdio routing. L05 retains general
+FILE compatibility and I04 still owns the library choice.
