@@ -25,7 +25,10 @@ pub trait Output {
 /// What the trap layer must do next (the A07 v0 outcomes B02 can produce).
 #[must_use]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Outcome {
+pub enum Outcome<Parked = core::convert::Infallible> {
+    /// Keep the frame untouched. Park on the wait id and resume with the
+    /// saved token and fresh context on every wake (including spurious ones).
+    Block(Parked),
     /// Return to the guest with the frame as updated.
     Resume,
     /// The task called exit. Do not return to it. `code` is the wait status (rval & 0xff).
@@ -71,6 +74,25 @@ pub fn dispatch<const P: usize>(
     f: &mut TrapFrame,
     req: Request,
 ) -> Outcome {
+    dispatch_with(
+        task,
+        f,
+        req,
+        |task, f, fd, buf, len| write(task, space, mem, out, f, fd, buf, len),
+        |_| None,
+    )
+}
+
+/// Common dispatch for v0 and kernels with a K04-1 context. Keep the
+/// decoder's Unsupported::Bsd shape: K04-1 itself uses it to claim a trap.
+/// Pass the original frame and ESR to K04-1 only for the three exact selectors.
+pub fn dispatch_with<P>(
+    task: &mut Task,
+    f: &mut TrapFrame,
+    req: Request,
+    serve_write: impl FnOnce(&Task, &mut TrapFrame, i32, u64, u64) -> Outcome<P>,
+    kevent: impl FnOnce(&mut TrapFrame) -> Option<Outcome<P>>,
+) -> Outcome<P> {
     if task.state() != RunState::Running {
         return Outcome::KernelPanic(Panic::TaskNotRunning);
     }
@@ -86,18 +108,21 @@ pub fn dispatch<const P: usize>(
                 code: rval as u8,
             }
         }
-        Request::Write { fd, buf, len } => write(task, space, mem, out, f, fd, buf, len),
+        Request::Write { fd, buf, len } => serve_write(task, f, fd, buf, len),
+        Request::Unsupported(u @ Unsupported::Bsd(369 | 374 | 375)) => {
+            kevent(f).unwrap_or_else(|| unsupported(f, u))
+        }
         Request::Unsupported(u) => unsupported(f, u),
     }
 }
 
-fn unsupported(f: &mut TrapFrame, u: Unsupported) -> Outcome {
+fn unsupported<P>(f: &mut TrapFrame, u: Unsupported) -> Outcome<P> {
     f.set_err(ENOSYS);
     Outcome::Unsupported(u)
 }
 
 #[allow(clippy::too_many_arguments)]
-fn write<const P: usize>(
+pub fn write<const P: usize, Parked>(
     task: &Task,
     space: &AddressSpace<P>,
     mem: &impl PhysMem,
@@ -106,7 +131,7 @@ fn write<const P: usize>(
     fd: i32,
     buf: u64,
     len: u64,
-) -> Outcome {
+) -> Outcome<Parked> {
     // Order follows XNU write_internal: size limit, then descriptor, then the buffer.
     if len > WRITE_MAX {
         f.set_err(EINVAL);
