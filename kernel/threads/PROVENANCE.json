@@ -28,7 +28,7 @@
    "unknowns": [
     "AArch64 register, timer and GICv3 facts written from the model's knowledge of the public Arm architecture (DDI 0487) and GIC (IHI 0069) manuals; checked only by QEMU TCG behaviour"
    ],
-   "notes": "Original Rust scheduler, thread state, host schedule explorer, mutants script and a standalone QEMU harness kernel (qemu/) with an original EL0 register-check worker (qemu/src/worker.S, written by a throwaway generator script in the same thread and committed as source) and a stub IRQ-capable vector table (stubs/vectors.S, to be replaced by A07/B03). No external crates; path dependency on kernel/traps (A07) for TrapFrame. vectors/f03-explore-v0.json and qemu/expect/pass.txt are outputs of this code."
+   "notes": "Original Rust scheduler, thread state, host schedule explorer, mutants script and a standalone QEMU harness kernel (qemu/) with an original EL0 register-check worker (qemu/src/worker.S, written by a throwaway generator script in the same thread and committed as source) and a stub IRQ-capable vector table (stubs/vectors.S, to be replaced by A07/B03). No external crates; path dependency on kernel/traps (A07) for TrapFrame. vectors/f03-explore-v0.json and qemu/expect/pass.txt are outputs of this code. b05/ (glue, tests with an original minimal Mach-O builder, mutants, a blocked-interface example) is original; at check time it links against kernel/tasks from B05's branch, which is not copied here."
   }
  ]
 }
