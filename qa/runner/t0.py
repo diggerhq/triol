@@ -51,7 +51,7 @@ LIMITS = {
 
 PASS, BOOT, GUEST, HARNESS = "pass", "boot_failure", "guest_failure", "harness_failure"
 STOPS = ("end", "eof", "timeout")
-HARNESS_STOPS = ("launch_error", "challenge_error", "harness_error")
+HARNESS_STOPS = ("launch_error", "challenge_error", "harness_error", "profile_error")
 
 LAUNCH = r"[1-9][0-9]{0,8}"
 GRAMMAR = {
@@ -301,7 +301,7 @@ def write_record(path, record):
 
 
 def run(template, out, *, expected=G1_SUCCESS, profile=None, timeout=30.0, seed=None,
-        stale=(), limits=None, grace=0.25):
+        stale=(), limits=None, grace=0.25, preflight=None):
     """Launch `template` with {challenge} replaced by a fresh reserved file, write one record."""
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("timeout must be finite and positive")
@@ -328,6 +328,10 @@ def run(template, out, *, expected=G1_SUCCESS, profile=None, timeout=30.0, seed=
             command = [arg.replace(PLACEHOLDER, str(path)) for arg in template]
         except OSError as exc:
             stop, detail = "challenge_error", str(exc)
+        if stop is None and preflight:
+            problem = preflight()
+            if problem:
+                stop, detail = "profile_error", problem
         if stop is None:
             stop, detail, rc, after_end = _drive(command, judge, events, timeout, grace, start)
     finally:
@@ -439,11 +443,29 @@ def qemu_command(elf, input_addr, ram=512):
         "-nic", "none", "-no-reboot", "-kernel", str(elf),
         "-device", f"loader,file={PLACEHOLDER},addr={input_addr:#x},force-raw=on",
     ]
-    profile = {"name": "qemu-virt-tcg", "machine": machine, "cpu": "max", "ram_mib": ram,
+    profile = {"name": "qemu-virt-tcg", "qemu": command[0], "machine": machine, "cpu": "max", "ram_mib": ram,
                "input_addr": f"{input_addr:#x}", "elf": str(elf)}
     if Path(elf).is_file():
         profile["elf_sha256"] = hashlib.sha256(Path(elf).read_bytes()).hexdigest()
     return command, profile
+
+
+def qemu_preflight(qemu, machine):
+    """A missing emulator or board is a harness/profile failure, not a guest that failed to boot."""
+    def check():
+        try:
+            done = subprocess.run([qemu, "-machine", "help"], capture_output=True, timeout=10,
+                                  stdin=subprocess.DEVNULL)
+            version = subprocess.run([qemu, "--version"], capture_output=True, timeout=10,
+                                     stdin=subprocess.DEVNULL).stdout.decode(errors="replace")
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return f"cannot run {qemu}: {exc}"
+        boards = {line.split()[0] for line in done.stdout.decode(errors="replace").splitlines()
+                  if line.strip()}
+        if machine not in boards:
+            return f"board {machine} not offered by {version.splitlines()[:1]}"
+        return None
+    return check
 
 
 def _load_expected(args):
@@ -498,11 +520,13 @@ def main(argv=None):
         seed = bytes.fromhex(args.seed) if args.seed else None
         if args.cmd == "qemu":
             template, profile = qemu_command(args.elf, args.input_addr, args.ram)
+            preflight = qemu_preflight(template[0], profile["machine"])
         else:
             template = args.command[1:] if args.command[:1] == ["--"] else args.command
-            profile = {"name": "process"}
+            profile, preflight = {"name": "process"}, None
         record = run(template, args.out, expected=expected, profile=profile,
-                     timeout=args.timeout, seed=seed, stale=_stale(args.stale))
+                     timeout=args.timeout, seed=seed, stale=_stale(args.stale),
+                     preflight=preflight)
     except (HarnessError, ValueError, OSError, KeyError) as exc:
         print(f"harness_failure: {exc}", file=sys.stderr)
         return 2

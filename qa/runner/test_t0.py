@@ -135,6 +135,21 @@ class Harness(Base):
                          (t0.HARNESS, "launch_error"))
         self.assertReplays(rec)
 
+    def test_missing_board_is_profile_error(self):
+        fake = self.dir / "qemu"
+        fake.write_text("#!/bin/sh\n[ \"$1\" = --version ] && echo 'QEMU emulator version 7.2'\n"
+                        "[ \"$2\" = help ] && printf 'virt-7.2  QEMU 7.2 ARM Virtual Machine\\n'\n"
+                        "exit 1\n")
+        fake.chmod(0o755)
+        out = self.dir / "r.json"
+        rec = t0.run([str(fake), "{challenge}"], out, timeout=1, seed=SEED,
+                     preflight=t0.qemu_preflight(str(fake), "virt-8.2"))
+        self.assertEqual((rec["verdict"]["class"], rec["verdict"]["reason"]),
+                         (t0.HARNESS, "profile_error"))
+        self.assertReplays(rec)
+        ok = t0.qemu_preflight(str(fake), "virt-7.2")()
+        self.assertIsNone(ok)
+
     def test_stale_record_not_overwritten(self):
         out = self.dir / "r.json"
         out.write_text("old")

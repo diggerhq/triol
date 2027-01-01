@@ -54,7 +54,7 @@ The verdict is a pure function of the event list and the stop kind, so `replay` 
 | `bad_launch`, `duplicate_boot`, `duplicate_record`, `unexpected_record`, `missing_record`, `unsupported` | sequence or template mismatch |
 | `extra_after_end` | any serial byte after END |
 | `excessive_output`, `line_too_long` | serial, stderr, pre-BOOT chatter, DATA payload or a line over its limit |
-| `launch_error`, `challenge_error`, `harness_error` | harness failures |
+| `launch_error`, `challenge_error`, `harness_error`, `profile_error` | harness failures; `profile_error` = QEMU missing or the board (default `virt-8.2`) not offered, checked before launch |
 
 Firmware chatter is ignored only before the first record; chatter containing "panic" still fails boot.
 
@@ -64,7 +64,7 @@ Firmware chatter is ignored only before the first record; chatter containing "pa
 - `mock_guest.py` — scripted mock process that reads the challenge file (test configuration only)
 - `vectors/t0_cases.json` — machine-readable vectors: 45 recorded streams with the expected class and reason
 - `vectors/records/*.json` — example run records (fixed seed), replayed by the tests; `python3 -m qa.runner.vectors.make_records` regenerates them
-- `test_t0.py` — vectors live and on replay, 200 random fragmentations of the success stream, ~150 generated single-line mutations, tamper checks, harness failures
+- `test_t0.py` — vectors live and on replay, 200 random fragmentations of the success stream, 132 generated single-line mutations, tamper checks, harness failures
 
 ## Limits and open points
 
