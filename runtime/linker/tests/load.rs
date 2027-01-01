@@ -75,8 +75,11 @@ fn owner(p: &Program, v: u64) -> Option<(usize, u64)> {
 }
 
 fn run(slides: &[(&str, u64)]) -> Logical {
-    let c = case("base");
-    let st = store(&c);
+    run_case(&case("base"), slides)
+}
+
+fn run_case(c: &Case, slides: &[(&str, u64)]) -> Logical {
+    let st = store(c);
     let mut m = Machine::new();
     let mut space = m.space();
     let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
@@ -619,4 +622,193 @@ fn unaligned_segment_rejects() {
         (e.status(), e.reason()),
         ("unsupported", "unsupported_segment")
     );
+}
+
+mod commands {
+    use super::*;
+    use tirol_link_plan::macho::*;
+
+    fn word(b: &[u8], at: usize) -> u32 {
+        u32::from_le_bytes(b[at..at + 4].try_into().unwrap())
+    }
+
+    fn put(b: &mut [u8], at: usize, value: u32) {
+        b[at..at + 4].copy_from_slice(&value.to_le_bytes());
+    }
+
+    // Grow the command area into the original fixture's zero padding.
+    fn append(b: &mut [u8], cmd: u32, size: u32, fill: u8) -> usize {
+        let len = word(b, 20);
+        let at = 32 + len as usize;
+        let end = at + size as usize;
+        assert!(b[at..end].iter().all(|x| *x == 0));
+        put(b, 16, word(b, 16) + 1);
+        put(b, 20, len + size);
+        put(b, at, cmd);
+        put(b, at + 4, size);
+        b[at + 8..end].fill(fill);
+        at
+    }
+
+    fn planned(c: &Case) -> LinkPlan {
+        plan(
+            &store(c)[..],
+            &Request {
+                main: MAIN,
+                slides: &SLIDES_A,
+            },
+        )
+        .unwrap()
+    }
+
+    fn attempt(c: &Case, p: &LinkPlan, c05: bool) -> Result<(), LoadError> {
+        let mut m = Machine::new();
+        let mut space = m.space();
+        let before = m.frames.live_frames();
+        let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+        let loader = if c05 { tirol_linker::load_c05 } else { load };
+        let result = loader(
+            p,
+            &store(c)[..],
+            &mut space,
+            &mut m.frames,
+            &mut mem,
+            &mut m.hw,
+        );
+        if result.is_err() {
+            assert_eq!(space.mapped_pages(), 0);
+            assert_eq!(m.frames.live_frames(), before);
+            assert!(m.hw.0.is_empty());
+        }
+        space.destroy(&mut m.frames, &mut m.hw).unwrap();
+        assert_eq!(m.frames.live_frames(), 0);
+        result.map(|_| ())
+    }
+
+    #[test]
+    fn uuid_is_metadata_at_both_layouts() {
+        let mut c = case("base");
+        let expected = run(&SLIDES_A);
+        for (i, (_, b)) in c.iter_mut().enumerate() {
+            append(b, LC_UUID, 24, i as u8 + 1);
+        }
+        let p = planned(&c);
+        for slides in [&SLIDES_A, &SLIDES_B] {
+            assert_eq!(run_case(&c, slides), expected);
+        }
+        for (_, b) in &mut c {
+            let end = 32 + word(b, 20) as usize;
+            // Even a command-shaped payload is opaque.
+            put(b, end - 16, LC_UUID);
+            put(b, end - 12, 24);
+        }
+        attempt(&c, &p, false).unwrap();
+        for slides in [&SLIDES_A, &SLIDES_B] {
+            assert_eq!(run_case(&c, slides), expected);
+        }
+    }
+
+    #[test]
+    fn malformed_uuid_and_command_bounds() {
+        for size in [8, 16, 32] {
+            let mut c = case("base");
+            append(&mut c[0].1, LC_UUID, size, 1);
+            assert_eq!(
+                attempt(&c, &planned(&c), false).unwrap_err().reason(),
+                "image_mismatch"
+            );
+        }
+        let mut c = case("base");
+        let at = append(&mut c[1].1, LC_UUID, 24, 1);
+        let p = planned(&c);
+        let n = word(&c[1].1, 16);
+        let len = word(&c[1].1, 20);
+        for (offset, value) in [
+            (16, n - 1),
+            (16, n + 1),
+            (16, u32::MAX),
+            (20, len - 8),
+            (20, len + 8),
+            (20, u32::MAX),
+            (at + 4, u32::MAX),
+        ] {
+            let mut bad = c.clone();
+            put(&mut bad[1].1, offset, value);
+            assert_eq!(
+                attempt(&bad, &p, false).unwrap_err().reason(),
+                "image_mismatch"
+            );
+        }
+        let mut truncated = c.clone();
+        truncated[1].1.truncate(at + 23);
+        assert_eq!(
+            attempt(&truncated, &p, false).unwrap_err().reason(),
+            "image_mismatch"
+        );
+        append(&mut c[1].1, LC_UUID, 24, 2);
+        assert_eq!(
+            attempt(&c, &planned(&c), false).unwrap_err().reason(),
+            "image_mismatch"
+        );
+    }
+
+    #[test]
+    fn ordered_ids_and_multiplicity() {
+        let mut c = case("base");
+        append(&mut c[0].1, LC_UUID, 24, 0);
+        for change in 0..3 {
+            let mut p = planned(&c);
+            let ids = &mut p.images[0].ignored;
+            match change {
+                0 => {
+                    assert_eq!(ids.pop(), Some(LC_UUID));
+                }
+                1 => ids.push(LC_SYMTAB),
+                _ => ids.swap(0, 1),
+            }
+            for c05 in [false, true] {
+                assert_eq!(attempt(&c, &p, c05).unwrap_err().reason(), "image_mismatch");
+            }
+        }
+    }
+
+    #[test]
+    fn omission_cannot_hide_unsupported_commands() {
+        for cmd in [LC_CODE_SIGNATURE, LC_FUNCTION_STARTS, 0x7777, LC_RPATH] {
+            let mut c = case("base");
+            let p = planned(&c);
+            append(&mut c[2].1, cmd, 16, 0);
+            for c05 in [false, true] {
+                let e = attempt(&c, &p, c05).unwrap_err();
+                assert_eq!(e.status(), "unsupported");
+                if matches!(cmd, LC_CODE_SIGNATURE | LC_FUNCTION_STARTS) {
+                    assert_eq!(
+                        e,
+                        LoadError::UnsupportedCommand {
+                            image: c[2].0.clone(),
+                            cmd
+                        }
+                    );
+                    assert_eq!(attempt(&c, &planned(&c), c05).unwrap_err(), e);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn dysymtab_requires_c05_and_intact_plan() {
+        let mut c = case("base");
+        let stripped = planned(&c);
+        append(&mut c[0].1, LC_DYSYMTAB, 80, 0);
+        let p = planned(&c);
+        assert_eq!(
+            attempt(&c, &p, false).unwrap_err().reason(),
+            "unsupported_command"
+        );
+        assert_eq!(
+            attempt(&c, &stripped, true).unwrap_err().reason(),
+            "image_mismatch"
+        );
+        attempt(&c, &p, true).unwrap();
+    }
 }
