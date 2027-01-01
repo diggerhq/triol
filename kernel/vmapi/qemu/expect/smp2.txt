@@ -1,0 +1,66 @@
+F02Q BEGIN
+F02Q RAW tgran16=2 dminline=4 cntfrq=62500000 dt_cpus=2 dt_mem=0x20000000
+F02Q PLATFORM page=16384 ncpu=2 memsize=0x20000000 dcache_line=64 counter_hz=62500000
+F02Q CLOCK timebase=16/1
+F02Q CLOCK monotonic_10000 ok
+F02Q CLOCK wall_vs_rtc within_2s
+F02Q CLOCK backwards_counter Some("clock_not_monotonic")
+F02Q CLOCK no_rtc Some("clock_wall")
+F02Q SYSCTL hw.machine str arm64
+F02Q SYSCTL hw.model UNSUPPORTED sysctl_hw_model
+F02Q SYSCTL hw.ncpu int 2
+F02Q SYSCTL hw.byteorder int 1234
+F02Q SYSCTL hw.physmem UNSUPPORTED sysctl_hw_physmem
+F02Q SYSCTL hw.pagesize quad 16384
+F02Q SYSCTL hw.cachelinesize quad 64
+F02Q SYSCTL hw.tbfrequency quad 62500000
+F02Q SYSCTL hw.memsize quad 536870912
+F02Q SYSCTL hw.activecpu int 2
+F02Q SYSCTL hw.physicalcpu int 2
+F02Q SYSCTL hw.physicalcpu_max int 2
+F02Q SYSCTL hw.logicalcpu int 2
+F02Q SYSCTL hw.logicalcpu_max int 2
+F02Q SYSCTL hw.cputype int 16777228
+F02Q SYSCTL hw.cpusubtype int 0
+F02Q SYSCTL hw.cpufamily UNSUPPORTED sysctl_hw_cpufamily
+F02Q SYSCTL hw.cpusubfamily UNSUPPORTED sysctl_hw_cpufamily
+F02Q SYSCTL hw.target UNSUPPORTED sysctl_hw_target
+F02Q SYSCTL hw.product UNSUPPORTED sysctl_hw_product
+F02Q SYSCTL machdep.cpu.brand_string UNSUPPORTED sysctl_cpu_brand
+F02Q SYSCTL kern.ostype UNSUPPORTED sysctl_kern_ostype
+F02Q SYSCTL kern.osrelease UNSUPPORTED sysctl_kern_osrelease
+F02Q SYSCTL kern.version UNSUPPORTED sysctl_kern_version
+F02Q SYSCTL kern.hostname UNSUPPORTED sysctl_kern_hostname
+F02Q SYSCTL mib_6_7 Int(16384)
+F02Q VM tables_after_new=1
+F02Q VM mmap_anon ok 300000000
+F02Q VM table a=u-rw a+1=u-rw a+3=missing-l3 tables=3
+F02Q VM zero_fill ok
+F02Q VM mprotect_r ok ()
+F02Q VM table a_after_r=u-r
+F02Q VM write_after_r denied
+F02Q VM mprotect_none ok ()
+F02Q VM table a_after_none=k-r
+F02Q VM mprotect_rx_anon UNSUPPORTED vm_protect_wx errno=45
+F02Q VM mprotect_hole errno=12
+F02Q VM mmap_shared UNSUPPORTED vm_map_shared errno=45
+F02Q VM mmap_file UNSUPPORTED vm_map_file errno=45
+F02Q VM mmap_wx UNSUPPORTED vm_prot_wx errno=45
+F02Q VM mmap_badflag errno=22
+F02Q VM mmap_fixed_commpage errno=12
+F02Q VM table commpage=missing-l2
+F02Q VM mmap_hint_commpage ok 1000000000
+F02Q VM alias image_r=k-rw
+F02Q VM mprotect_image_rx ok ()
+F02Q VM alias image_rx=k-r table=u-rx icache_syncs=1
+F02Q VM wx_alias_check ok kernel_pages=32 user_pages=6
+F02Q VM mmap_fixed_over_image UNSUPPORTED vm_fixed_overlap errno=45
+F02Q VM mprotect_image_rw errno=13
+F02Q VM mmap_fixed_replace ok 300004000
+F02Q VM munmap_hole_span ok ()
+F02Q VM table after_munmap a=missing-l3 a+2=missing-l3 tlbi=3
+F02Q VM munmap_image UNSUPPORTED vm_unmap_fixed errno=45
+F02Q VM mmap_exhaust errno=12
+F02Q VM stats calls=18 ok=7 errno=5 unsupported=6 mapped=7 unmapped=4 protected=3
+F02Q VM destroy live_frames=0 live_tables=0 alias=k-rw
+F02Q END

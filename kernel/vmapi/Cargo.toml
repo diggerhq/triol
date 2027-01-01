@@ -1,0 +1,15 @@
+[package]
+name = "tirol-vmapi"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+tirol-memory = { path = "../memory" }
+# B01: real stage-1 tables, TLB maintenance and kernel aliases (merged).
+tirol-mmu = { path = "../mmu" }
+
+# Standalone until the coordinator links crates.
+[workspace]
+exclude = ["qemu"]
