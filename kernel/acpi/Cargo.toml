@@ -21,3 +21,11 @@ debug = 1
 [profile.release]
 panic = "abort"
 debug = 1
+
+[features]
+# Host-only: read `acpidump` text dumps (examples/report.rs, tests).
+std = []
+
+[[example]]
+name = "report"
+required-features = ["std"]

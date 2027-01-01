@@ -12,6 +12,8 @@
 //! table dumps.
 #![cfg_attr(not(test), no_std)]
 
+#[cfg(any(test, feature = "std"))]
+pub mod acpidump;
 pub mod aml;
 pub mod loader;
 mod parse;
