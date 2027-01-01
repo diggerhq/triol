@@ -1,0 +1,25 @@
+{
+  "disk_bytes": 67108864,
+  "disk_guid": "9a6aa635-eaa4-4063-b8f2-77a7c7242505",
+  "esp": {
+    "clusters": 124960,
+    "first_lba": 2048,
+    "last_lba": 129023
+  },
+  "kernel": {
+    "bytes": 1062672,
+    "e_machine": 183,
+    "path": "\\TIROL\\KERNEL.ELF",
+    "pt_load": 3,
+    "sha256": "1d3a03e6acaec8da478ad368296d1aa707818eaf63c338c2d6afde18e3b72e57"
+  },
+  "sha256": "03bcb1f8b9a38d6c0cdfdf08389f058eb283b5d4ce08752f31fa2047eba3c1d6",
+  "stub": {
+    "bytes": 41472,
+    "machine": "0xaa64",
+    "path": "\\EFI\\BOOT\\BOOTAA64.EFI",
+    "sha256": "496c9968f81dd13ffa8ed0bb8a58c2d5fe0de01b1f7af584c2ebf38395ff5aee",
+    "subsystem": 10
+  },
+  "v": 0
+}
