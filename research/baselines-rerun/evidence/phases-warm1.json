@@ -1,0 +1,25 @@
+{
+ "accel": "tcg",
+ "emulator_startup_s": 0.056,
+ "end": {
+  "rc": "0",
+  "reason": "stop",
+  "wall": 53.853
+ },
+ "first_output_s": 0.072,
+ "framing": "lf",
+ "guest_to_final_s": 52.916,
+ "host_isa": "x86_64",
+ "in_order": true,
+ "phases": {
+  "firmware": 0.072,
+  "kernel": 6.526,
+  "launchd": 39.07,
+  "userspace_prompt": 52.988
+ },
+ "profile": "puredarwin-arm64-virt-minimal-r",
+ "status": "pass",
+ "system": "puredarwin-d475298d49e98a2bcded2588d2fbe5bfbfacdb0a",
+ "target_isa": "arm64",
+ "v": 0
+}

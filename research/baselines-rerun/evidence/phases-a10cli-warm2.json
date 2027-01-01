@@ -1,0 +1,25 @@
+{
+ "accel": "tcg",
+ "end": {
+  "rc": "0",
+  "reason": "stop",
+  "wall": 52.095
+ },
+ "first_divergence": {
+  "missing": "userspace_prompt"
+ },
+ "first_output_s": 0.077,
+ "host_isa": "x86_64",
+ "in_order": true,
+ "phases": {
+  "firmware": 0.077,
+  "kernel": 6.487,
+  "launchd": 37.607,
+  "userspace_prompt": null
+ },
+ "profile": "puredarwin-arm64-virt-minimal-r",
+ "status": "fail",
+ "system": "puredarwin-d475298d49e98a2bcded2588d2fbe5bfbfacdb0a",
+ "target_isa": "arm64",
+ "v": 0
+}
