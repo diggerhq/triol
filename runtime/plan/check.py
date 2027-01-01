@@ -188,15 +188,15 @@ def reexport_cases():
         leaf: lib(install=leaf),
     }
 
-    def run(store, enabled=True):
-        args = (["--reexports"] if enabled else []) + ["--main", "/bin/tplan"]
+    def run(store, mode="--reexports"):
+        args = ([mode] if mode else []) + ["--main", "/bin/tplan"]
         for i, (path, data) in enumerate(store.items()):
             f = Path(OUT) / ("umbrella-%d" % i)
             f.write_bytes(data)
             args += ["--image", f"{path}={f}", "--slide", f"{path}={i * 0x200000000:#x}"]
         return tplan(args)
 
-    check(run(images, False)[1].get("reason") == "reexport_dylib", "default remains strict")
+    check(run(images, None)[1].get("reason") == "reexport_dylib", "default remains strict")
     for chained in (False, True):
         code, p = run({**images, "/bin/tplan": exe(chained=chained)})
         check(code == 0, "umbrella plan chained=%s %s" % (chained, p.get("reason")))
@@ -219,6 +219,64 @@ def reexport_cases():
     ]:
         code, p = run(store)
         check(code != 0 and p.get("reason") == reason, "umbrella control %s got %s" % (reason, p.get("reason")))
+
+    # The client imports through ordinal 2. The upward target also imports
+    # the client normally, so load order is cyclic but init precedence is not.
+    up = 0x80000023
+    for chained in (False, True):
+        client = lib(deps=[(load, other), (up, mid)], chained=chained,
+                     binds=[("got", 0, 2, "_tp_value", False, 8)])
+        target = lib(install=mid, deps=[(load, root), (reexport, leaf)], exports={})
+        store = {**images, root: client, mid: target}
+        for mode in (None, "--reexports"):
+            check(run(store, mode)[1].get("reason") == "upward_dylib", "upward requires opt-in")
+        code, p = run(store, "--upward")
+        check(code == 0, "upward plan chained=%s %s" % (chained, p.get("reason")))
+        if code:
+            continue
+        dep = p["images"][1]["deps"][1]
+        check(dep == dict(ordinal=2, kind="upward", path=mid, image=3), "upward dependency ordinal")
+        check([i["image"] for i in p["init_order"]] == [2, 1, 4, 3, 0],
+              "client before upward target, ordinary children first, each once")
+        bind, = [f for f in p["fixups"] if f["kind"] == "bind" and f["image"] == 1]
+        check((bind["ordinal"], bind["from"], int(bind["value"], 16)) == (2, 4, 0x800004108),
+              "upward bind selects final re-export provider")
+    for store, reason in [
+        ({**images, root: lib(deps=[(up, "/absent")])}, "missing_dylib"),
+        ({**images, root: lib(deps=[(up, mid)]), mid: lib(install=leaf)}, "install_name_mismatch"),
+        ({**images, root: lib(deps=[(up, mid)], exports={})}, "unresolved_symbol"),
+        ({**images, root: lib(deps=[(up, mid)]), mid: lib(install=mid, deps=[(up, root)])}, "dependency_cycle"),
+        ({**images, root: lib(deps=[(load, mid)]), mid: lib(install=mid, deps=[(load, root)])}, "dependency_cycle"),
+        ({**images, "/bin/tplan": exe(deps=[(up, root)])}, "upward_dylib"),
+    ]:
+        code, p = run(store, "--upward")
+        check(code != 0 and p.get("reason") == reason, "upward control %s got %s" % (reason, p.get("reason")))
+
+
+    # Both branches return to root. A constructor on the branch reached
+    # after the first back edge must disqualify the entire component.
+    def inert(path, edges):
+        return lib(install=path, deps=edges, init_ptrs=0)
+
+    edges = [(load, mid), (load, other)]
+    group = {**images, root: inert(root, edges),
+             mid: inert(mid, [(load, root), (load, leaf)]),
+             other: inert(other, [(load, root), (up, mid)])}
+    plain = {**group, other: inert(other, [(load, root)])}
+    for mode in (None, "--reexports"):
+        check(run(plain, mode)[1].get("reason") == "dependency_cycle", "ordinary cycle remains strict")
+    for store in (group, plain):
+        code, p = run(store, "--upward")
+        check(code == 0 and [x["image"] for x in p["init_order"]] == [4, 0],
+              "inert cycle retains external initializer before main")
+    for store in [
+        {**group, other: lib(install=other, deps=[(load, root)])},
+        {**group, root: inert(root, edges + [(load, root)])},
+        {**group, root: inert(root, edges + [(reexport, mid)])},
+        {**group, other: inert(other, []), mid: inert(mid, [(load, root), (up, other)])},
+    ]:
+        check(run(store, "--upward")[1].get("reason") == "dependency_cycle",
+              "reject unsafe cycle")
 
 
 def jq_case():
