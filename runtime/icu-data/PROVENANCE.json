@@ -1,0 +1,87 @@
+{
+  "v": 0,
+  "ticket": "R04-1",
+  "predecessor": "diggerhq/triol@daa04e363a3173081414337415f06ca440263bbc:runtime/icu/import/icu.json",
+  "upstream": "Unicode, Inc. and others, ICU4C 78.3",
+  "license": "Unicode-3.0 and third-party notices in icu/LICENSE from the sources tarball",
+  "inputs": [
+    {
+      "url": "https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz",
+      "sha256": "3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0"
+    },
+    {
+      "url": "https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-data.zip",
+      "sha256": "9d8b3899096aeb83e4e21ef8a40fec9e03b28db18c48452efac882ce25a91e27"
+    }
+  ],
+  "output": {
+    "name": "icudt78l.dat",
+    "bytes": 3630848,
+    "sha256": "d8cbb390dfd6c94d68b23f9f6054537edb248298cddc5cf00061df69b3663ff5",
+    "inventory": "contents.txt",
+    "generator": "ICU icutools.databuilder with filter.json, genrb and pkgdata in archive mode",
+    "excluded": "All break dictionaries including IPADIC-derived cjdict.dict"
+  },
+  "records": [
+    {
+      "id": "tirol-r04-1-tools",
+      "paths": [
+        "README.md",
+        "check.sh",
+        "filter.json",
+        "PROVENANCE.json"
+      ],
+      "kind": "tool",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer for Mohamed Habib"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex in OpenComputer cs_nfcnd943veprxgac with ICU 78.3 host tools",
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "GitHub",
+      "sdk_access": "none",
+      "classes": [
+        "model-generated"
+      ],
+      "unknowns": [],
+      "notes": "Original Linux build and verification harness. Pinned upstream inputs above remain outside Git.",
+      "location": "repo",
+      "object_only": false,
+      "status": "recorded",
+      "upstream": {},
+      "notices": []
+    },
+    {
+      "id": "tirol-r04-1-observations",
+      "paths": [
+        "contents.txt",
+        "evidence.txt"
+      ],
+      "kind": "data",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer for Mohamed Habib"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex in OpenComputer cs_nfcnd943veprxgac with ICU 78.3 host tools",
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "GitHub",
+      "sdk_access": "none",
+      "classes": [
+        "model-generated"
+      ],
+      "unknowns": [],
+      "notes": "Item names from icupkg -l and Linux test observations from check.sh with trailing whitespace stripped. No ICU payloads.",
+      "location": "repo",
+      "object_only": false,
+      "status": "recorded",
+      "upstream": {},
+      "notices": []
+    }
+  ]
+}
