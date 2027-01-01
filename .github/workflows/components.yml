@@ -68,6 +68,7 @@ jobs:
           - { name: "F07 kernel/events", run: "kernel/events/check.sh" }
           - { name: "F07 kernel/events QEMU", run: "kernel/events/check.sh --qemu" }
           - { name: "K10 kernel/commpage QEMU", run: "kernel/commpage/check.sh --qemu" }
+          - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu" }
           - { name: "L04 runtime/libsystem_kernel", run: "runtime/libsystem_kernel/check.sh", apt: "clang" }
           - { name: "E01 research/v2-targets", run: "research/v2-targets/check.sh", apt: "7zip bzip2" }
           - { name: "E04 research/v2-demand", run: "research/v2-demand/check.sh", apt: "7zip bzip2" }
