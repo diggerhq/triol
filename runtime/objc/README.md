@@ -10,8 +10,8 @@
 | `upstream/` | I01 output: 101 objc4 files, `APPLE_LICENSE`, `NOTICE`, `PROVENANCE.json`. Never edited. |
 | `port/include/` | Original shim headers: the Darwin interface facts objc4 needs to compile (mach-o, mach, os/lock, pthread TSD, ptrauth, libkern…). |
 | `port/libcxx/__config_site` | libc++ configuration for the host libc++ headers (19 and 21 layouts). |
-| `port/src/` | Port code linked into the dylib, all symbols hidden: `dyld_glue.c`, `lock.c`, `platform.c`, `unsupported.c`. |
-| `tools/build.py` | Compiles 33 objc4 sources + 5 port sources (two objc4 files through wrappers, see below), links with ld64.lld, writes `build/imports.json` and `build/exports.txt`. |
+| `port/src/` | Port code linked into the dylib, with hidden glue symbols: `dyld_glue.c`, `lock.c`, `platform.c`, `unsupported.c`. |
+| `tools/build.py` | Compiles 33 objc4 sources + 5 port sources (three objc4 files through wrappers, see below), links with ld64.lld, writes `build/imports.json` and `build/exports.txt`. |
 | `tools/inspect.py` | Checks MH_DYLIB, arm64 cpusubtype 0, install name, `vectors/required-exports.txt`, hidden port symbols, imports per owner vs `vectors/imports.json`, no `_dlopen`/`_dlsym`, block-trampoline page layout inside `__TEXT`. |
 | `tests/tagged/` | Tagged-pointer probe: runs objc4's own encoder with the table and obfuscator read from the built dylib. |
 | `tests/port/` | Port glue tests (aarch64-linux under qemu-aarch64) against real Mach-O fixtures. |
@@ -51,9 +51,31 @@ Test-only, never linked into the dylib:
 - Blocked: the guest run of a Mac-built ObjC tool. It needs merged L02/L06, malloc (L07), libc, libc++abi/libunwind, and a Mac reference capture.
 - Pending: `vectors/tagged.expected` comes from the arm64 macOS layout with the obfuscator off, not from a Mac capture.
 
+## Object and image registration exports
+
+[N01-3-4-1](../../first-wave/next/N01-3-4-1.md) claimed on `worker/N01-3-4-1`.
+The imported Object declaration lacks explicit default visibility. Only
+`Object.mm` gets `-fvisibility=default`. The linker hides its isa offset.
+Inspection checks the actual external definitions against `exports.txt`,
+requires both Object records in `__objc_data` and rejects the private offset.
+
+To reproduce the missing-metaclass control after `check.sh`, run from
+`runtime/objc`. Inspection must exit 1 naming `_OBJC_METACLASS_$_Object`.
+
+```sh
+cat >build/hide-meta <<'EOF'
+#!/bin/sh
+exec ld64.lld "$@" -unexported_symbol '_OBJC_METACLASS_$_Object'
+EOF
+chmod +x build/hide-meta
+python3 -I tools/build.py --ncsa-cache build/adt --ld build/hide-meta --out build/negative
+python3 -I tools/inspect.py build/negative
+```
+
 ## Wrappers
 
-Upstream stays pristine; two objc4 files compile through original wrappers in `port/src`:
+Upstream stays pristine; three objc4 files compile through original wrappers in `port/src`:
 
+- `image_exports.mm` gives the existing `_objc_map_images` and `_objc_load_image` implementations in `objc-runtime-new.mm` default visibility using their declared types. All other visibility settings in that unit stay unchanged.
 - `retain_release_helpers.S` includes `retain-release-helpers-arm64.s` with `ISA_MASK_NOSIG` set to the arm64 (non-e) `ISA_MASK` `0x0000000ffffffff8`; upstream's value is the arm64e mask. Test: `tests/port` `retain_release`, with a negative that patches the arm64e mask back.
 - `block_trampolines.mm` includes `objc-block-trampolines.mm` with dlopen/dlsym/image/segment lookups routed to `trampolines.c`, which serves the trampolines linked into libobjc itself. Tests: `trampoline`, plus a negative laid out from the whole `__TEXT`.
