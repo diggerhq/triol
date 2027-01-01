@@ -151,7 +151,14 @@
   },
   {
    "id": "dyld-shared-cache",
-   "hex": "64796c645f7368617265645f63616368655f"
+   "hex": "64796c645f7368617265645f63616368655f",
+   "allow": [
+    {
+     "identifier_hex": "64796c645f7368617265645f63616368655f736f6d655f696d6167655f6f76657272696464656e",
+     "paths": ["runtime/objc/port/include/mach-o/dyld_priv.h", "runtime/objc/port/src/dyld_glue.c"],
+     "reason": "dyld SPI symbol name that objc4 calls: a function name, not shared-cache content. Only this exact identifier is exempt, only in these two files; any other match still fails. A11 decision 2027-01-01 (docs/decisions.md, per R01 #255)."
+    }
+   ]
   }
  ]
 }

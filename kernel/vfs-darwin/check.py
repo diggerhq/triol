@@ -44,15 +44,22 @@ def read(name):
 
 
 def qemu_argv(elf, img):
+    # The temporary filename is data, not a device option. Keep it a single
+    # local file value in QEMU's comma-separated drive specification.
+    img = os.path.abspath(img)
+    if "," in img:
+        raise SystemExit("comma in QEMU image path")
+    drive = "if=none,id=d0,format=raw,file={},readonly=on"
     a = [QEMU, "-machine", f"{MACHINE},gic-version=3,virtualization=off,secure=off",
          "-accel", "tcg", "-cpu", "max", "-smp", "1", "-m", "256M", "-display", "none",
          "-nodefaults", "-nic", "none", "-no-reboot", "-serial", "stdio", "-monitor", "none",
          "-global", "virtio-mmio.force-legacy=false",
-         "-drive", f"if=none,id=d0,format=raw,file={img},readonly=on",
+         "-drive", drive,
          "-device", "virtio-blk-device,drive=d0", "-kernel", elf]
     joined = " ".join(a).replace("-nic none", "")
     if FORBIDDEN.search(joined):
         raise SystemExit(f"host mount or network in argv: {joined}")
+    a[a.index("-drive") + 1] = drive.format(img)
     return a
 
 

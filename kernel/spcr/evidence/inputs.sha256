@@ -1,0 +1,3 @@
+47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d  /nix/store/zyc5jzgjda77zk41vq2m9ay764m4x1kn-qemu-11.1.2/share/qemu/edk2-aarch64-code.fd
+5fa2517d1a9c7d0c14388af586af0041d986c8cebd8ef690cbbab0d6c4d595a0  build/spcr-stub/aarch64-unknown-uefi/debug/tirol-uefi-stub.efi
+3e9f4614cd0701eefd273a5a666576df4bd238aefef02a8d49a6ece006db13ba  build/spcr/aarch64-unknown-none-softfloat/debug/tirol-spcr-probe

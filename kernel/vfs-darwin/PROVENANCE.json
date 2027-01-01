@@ -12,10 +12,11 @@
    "lane": "original-support",
    "origin": "original",
    "authors": [
-    "Claude via OpenComputer K05 worker thread"
+    "Claude via OpenComputer K05 worker thread",
+    "Codex via OpenComputer (QEMU argument check and regression tests)"
    ],
    "generated": "yes",
-   "generated_by": "Claude (OpenComputer K05 worker thread), 2027-01-01",
+   "generated_by": "Claude (OpenComputer K05 worker thread) and Codex (QEMU argument checks), 2027-01-01",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",
