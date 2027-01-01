@@ -255,6 +255,45 @@ class Positive(Base):
         self.assertIn("MUTABLE_REVISION", str(cm.exception))
 
 
+class Zsh(Base):
+    def setUp(self):
+        super().setUp()
+        self.root = Path(self.repo)
+        self.grant = (
+            "Permission is hereby granted, without written agreement and without "
+            "licence or royalty fees, to use, copy, modify, and distribute this "
+            "software and to distribute modified versions of this software for any "
+            "purpose, provided that the above copyright notice and the following "
+            "two paragraphs appear in all copies of this software. "
+            "Zsh Development Group ... maintenance, support, updates, enhancements, "
+            "or modifications."
+        )
+        (self.root / "LICENCE").write_text(self.grant)
+
+    def scan(self, text, overrides=()):
+        (self.root / "file").write_text(text)
+        return imports.scan_licenses(self.repo, ["LICENCE", "file"], RULES, overrides)["file"]
+
+    def test_header_and_inheritance(self):
+        self.assertEqual(self.scan("plain text"),
+                         {"license": "LicenseRef-Zsh", "evidence": "directory: LICENCE"})
+        self.assertEqual(self.scan(self.grant.replace("licence", "license")),
+                         {"license": "LicenseRef-Zsh", "evidence": "licence-text"})
+        self.assertEqual(self.scan("/* Copyright Example. Proprietary terms. */")["license"],
+                         "NOASSERTION")
+        self.assertEqual(self.scan(self.grant[:160])["license"], "NOASSERTION")
+
+    def test_gpl_cannot_be_relabelled(self):
+        gpl = "# This file is released under the GPLv2."
+        self.assertEqual(self.scan(gpl)["license"], "GPL-2.0-only")
+        self.assertEqual(self.scan("# SPDX-License-Identifier: LicenseRef-Zsh\n" + gpl)
+                         ["license"], "NOASSERTION")
+        override = {"glob": "*", "license": "LicenseRef-Zsh", "evidence": "wrong"}
+        self.assertEqual(self.scan(gpl, [override])["license"], "NOASSERTION")
+        (self.root / "LICENCE").write_text("SPDX-License-Identifier: MIT")
+        self.assertEqual(self.scan(gpl)["license"], "MIT")
+
+
 class Negative(Base):
     def scan(self, rules=RULES):
         v = vector("negative.json")
