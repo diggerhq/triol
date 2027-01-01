@@ -19,3 +19,22 @@ ld64.lld and the runtime/start test prerequisites. The test checks the exact
 export, rejects a missing provider and calls through an independently compiled
 Swift declaration from a synthetic client. The two pointers are opaque inputs,
 not real protocol metadata. A true result exits 9 instead of 37.
+
+## Experimental projected value
+
+Use `./build.sh OUT --swift-core` to include IntentParameter.projectedValue.
+This version imports swift_retain from /usr/lib/swift/libswiftCore.dylib.
+The linker declaration supplies no code. The default build stays standalone.
+
+The public declaration returns IntentParameter<Value>. Returning the same
+instance is a compatibility assumption pending a native identity check.
+Ghostty's six calls through stub 0x1008ec1c0 pass self in x20. For example,
+0x100028b88 copies x1 to x20, and 0x10002a904 stores the returned x0.
+Swift 6.4.2 targeting ARM64 macOS 14 with library evolution emits the same
+symbol and a tail call to swift_retain for an original final generic class
+with a computed property returning self. The result owns one reference.
+
+The guest test gives x0 a distinct decoy and checks two objects, repeated
+projection and balanced counts. Only the test uses a counter in place of
+Swift core. A missing Swift core must stop loading. These checks do not
+establish native identity, Swift object allocation or Ghostty startup.

@@ -1,6 +1,6 @@
 {
   "v": 0,
-  "note": "AppIntents default foreground policy and guest test.",
+  "note": "AppIntents foreground policy and experimental projected value.",
   "records": [
     {
       "id": "tirol-appintents-default",
@@ -28,9 +28,10 @@
       ],
       "status": "recorded",
       "unknowns": [
-        "No native comparison of the default policy."
+        "No native comparison of the default policy.",
+        "Projected object identity has not been compared on a native Mac."
       ],
-      "notes": "Original Swift, C, Python, shell and documentation using the in-tree runtime/start harness. Interface facts from research/v2-demand/matrix.tsv, the Ghostty 1.4.0 ARM64 image pinned by integration/ghostty, LLVM disassembly, Swift demangling and https://developer.apple.com/documentation/appintents/appintent/openappwhenrun. No SDK or external implementation included."
+      "notes": "Original Swift, C, Python, shell and documentation using the in-tree runtime/start harness. Interface facts from research/v2-demand/matrix.tsv, the Ghostty 1.4.0 ARM64 image pinned by integration/ghostty, LLVM disassembly, Swift demangling and https://developer.apple.com/documentation/appintents/appintent/openappwhenrun. No SDK or external implementation included. Original ARM64 assembly and linker declaration based on the pinned Ghostty call sites, Swift 6.4.2 compilation of an original generic class and https://developer.apple.com/documentation/appintents/intentparameter/projectedvalue. Reference counter is test-only."
     }
   ]
 }
