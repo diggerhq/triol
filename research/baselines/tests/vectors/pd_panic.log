@@ -1,0 +1,4 @@
+0.412 BdsDxe: loading Boot0001
+5.900 Darwin Kernel Version 25.0.0: synthetic vector
+7.000 panic(cpu 0 caller 0xfffffe0000000000): synthetic
+# tsrun end reason=stop rc=-15 wall=7.100

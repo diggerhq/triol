@@ -1,0 +1,14 @@
+{
+ "v": 0,
+ "name": "puredarwin-arm64-virt-minimal",
+ "note": "Markers chosen before the first boot from public facts (EDK2/AAVMF firmware, XNU verbose boot, launchd as PID 1). Final phase is an interactive userspace prompt on the serial console. Do not weaken patterns to make a run pass.",
+ "guest_start": "firmware",
+ "phases": [
+  {"name": "firmware", "match": ["UEFI", "EDK II", "BdsDxe", "Tianocore", "AAVMF"]},
+  {"name": "kernel", "match": ["Darwin Kernel Version"]},
+  {"name": "launchd", "match": ["launchd"]},
+  {"name": "userspace_prompt", "match": ["login: *$", "(^|\\s)[#$%] *$"]}
+ ],
+ "fail": ["panic\\(cpu", "Kernel panic", "Synchronous Exception at", "ASSERT_EFI_ERROR", "Debugger called"],
+ "stop": ["login: *$", "(^|\\s)[#$%] *$", "panic\\(cpu", "Synchronous Exception at", "Debugger called"]
+}

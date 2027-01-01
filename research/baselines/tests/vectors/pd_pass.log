@@ -1,0 +1,6 @@
+0.412 BdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x1,0x0)
+2.100 xnu-loader: loading kernel collection
+5.900 Darwin Kernel Version 25.0.0: synthetic vector
+9.000 launchd[1]: starting
+11.500 puredarwin login: 
+# tsrun end reason=stop rc=-15 wall=11.600

@@ -1,0 +1,9 @@
+{"v": 0,
+ "profile": "profiles/puredarwin-arm64-virt-minimal.json",
+ "cases": {
+  "pd_pass.log": {"status": "pass", "guest_to_final_s": 11.088},
+  "pd_panic.log": {"status": "fail", "divergence_key": "pattern"},
+  "pd_timeout.log": {"status": "timeout", "missing": "launchd"},
+  "pd_out_of_order.log": {"status": "fail", "divergence_key": "out_of_order"},
+  "pd_early_exit.log": {"status": "fail", "missing": "firmware"}
+ }}

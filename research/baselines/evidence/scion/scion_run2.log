@@ -1,0 +1,182 @@
+# sandbox sb-01MB7AF7N4YBS0KCATGKHSHZ8F base=ubuntu24.04 cpu=16.0 mem=32768 created_in=0.5s
+== 2027-01-01T00:30:21.785Z STEP host
+Linux 4.19.0-gvisor x86_64
+32
+Mem:          634589           1      634587           0           0      634587
+Ubuntu 24.04.5 LTS
+ls: cannot access '/dev/kvm': No such file or directory
+== 2027-01-01T00:30:21.816Z STEP apt
+time: 57.296276711 s rc=0 :: sh -c apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates curl git bc file xz-utils build-essential pkg-config sudo \
+  clang-18 lld-18 llvm-18 clang-20 llvm-20 mingw-w64 cmake ninja-build libboost-dev python3 \
+  libsdl2-dev libfreetype-dev libfontconfig-dev libpng-dev libjpeg-turbo8-dev libcurl4-openssl-dev >/tmp/apt.log 2>&1
+Ubuntu clang version 18.1.3 (1ubuntu1)
+x86_64-w64-mingw32-g++-posix (GCC) 13-posix
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+== 2027-01-01T00:31:19.168Z STEP rust
+time: 9.756013880 s rc=0 :: sh -c curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal >/tmp/rust.log 2>&1
+rustc 1.101.0 (4fe83d837 2026-12-22)
+== 2027-01-01T00:31:28.953Z STEP clone
+time: 1.847898592 s rc=0 :: git clone -q https://github.com/inigo99/scion /work/scion
+21f78c4d0a162bf5e9978763d25795e7e8263dc2
+== 2027-01-01T00:31:31.037Z STEP fetch-deps
+196M	deps
+dynarmic/ a46601580d5512d324104f985b5f0209dc980ddc
+indium/ 43d793077e4ec9a74ab6f70b0fc77b9397f239a0
+llvm-runtimes/ 3b5b5c1ec4a3095ab096dd780e84d7ab81f3d7ff
+== 2027-01-01T00:31:47.017Z STEP build-dynarmic-win
+== 2027-01-01T00:32:19.435Z STEP build-dynarmic-linux
+== 2027-01-01T00:32:49.560Z STEP rust-targets
+== 2027-01-01T00:32:52.701Z STEP build-core
+listen.h:44:46: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+   44 |         if (keys) UnhookWindowsHookEx(keys); if (mouse) UnhookWindowsHookEx(mouse);
+      |                                              ^~
+OK -> ../bin
+time: 117.516936042 s rc=0 :: src/build.sh
+-rwxr-xr-x 1 root root 10747184 Jan  1 00:34 bin/scion
+bin/scion: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=c52d864639bc4a9a2e197dd28ef844c301db5bf9, for GNU/Linux 3.2.0, with debug_info, not stripped
+1a28bcacfbec9307e15f50267d03dcb215b75516e3ad528f839343bf00fd9ddb  bin/scion
+17
+2b5a8c130449d19b57190bc94357d0b5f44728427317d1d0ab4c83657a5487c2  bin/lib/libSystem.B.dylib
+== 2027-01-01T00:34:50.257Z STEP build-probes
+/work/p/notmacho:        ASCII text
+/work/p/probe_arm64:     Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
+/work/p/probe_arm64.o:   Mach-O 64-bit arm64 object, flags:<|SUBSECTIONS_VIA_SYMBOLS>
+/work/p/probe_x86_64:    Mach-O 64-bit x86_64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
+/work/p/probe_x86_64.o:  Mach-O 64-bit x86_64 object, flags:<|SUBSECTIONS_VIA_SYMBOLS>
+/work/p/raw_arm64:       Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
+/work/p/raw_arm64.o:     Mach-O 64-bit arm64 object
+/work/p/truncated_arm64: Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
+3c1ec51eeb3dd893151c1e63ff14c534a4346280920b7053db784fbeaec191c3  /work/p/notmacho
+37e321a40ba2a86602a068da841e84bfe38c636ad36f5214818592be590be83f  /work/p/probe_arm64
+249835e19f1347ea3caa53fa70700cf08b92d26e8b62c58d2aa9a36cd65190e4  /work/p/probe_arm64.o
+a4e45edaed7f265795be9e0ad01cfbb20c46787717e2485ddb8baea5bd78e203  /work/p/probe_x86_64
+d8ab151934c98d9e16de55bcee85a437b342d3c1ae6831edbc50672a20d9a77d  /work/p/probe_x86_64.o
+71b967474a82c7e2999ee1b49564da168484fbfabb5db8572e6caea24c01cbc7  /work/p/raw_arm64
+bd8325db679c8bca5298d7d9efe30d36909f439df9792eb1c0583e6de7eb6168  /work/p/raw_arm64.o
+a5f7be3056f14cbd7687fb6d9fa2dacd11c199c5df54fd2b52098a09d1a1237e  /work/p/truncated_arm64
+== 2027-01-01T00:34:50.520Z STEP acquire-jq
+2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e  /work/p/jq-macos-arm64
+/work/p/jq-macos-arm64: Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE|HAS_TLV_DESCRIPTORS>
+== 2027-01-01T00:34:50.790Z STEP runs
+RESULT name=scion-version expected_rc=0 rc=0 wall_s=.024809584 status=pass stdout_sha256=9aca86b99db2c7959b254b2003b72888205a9f6b6abe6d4417103b7514291fdf
+  stdout: scion 0.6.3|
+  stderr: 
+RESULT name=probe-arm64-cold expected_rc=37 rc=37 wall_s=.036645216 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-cold expected_rc=37 rc=37 wall_s=.024487149 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-arm64-warm-1 expected_rc=37 rc=37 wall_s=.027845350 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-arm64-warm-2 expected_rc=37 rc=37 wall_s=.028187422 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-arm64-warm-3 expected_rc=37 rc=37 wall_s=.027249165 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-arm64-warm-4 expected_rc=37 rc=37 wall_s=.028005448 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-arm64-warm-5 expected_rc=37 rc=37 wall_s=.028079883 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-arm64-warm-6 expected_rc=37 rc=37 wall_s=.027657522 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-arm64-warm-7 expected_rc=37 rc=37 wall_s=.027945318 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-arm64-warm-8 expected_rc=37 rc=37 wall_s=.026478065 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-arm64-warm-9 expected_rc=37 rc=37 wall_s=.028143803 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-arm64-warm-10 expected_rc=37 rc=37 wall_s=.027231021 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-warm-1 expected_rc=37 rc=37 wall_s=.024508546 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-warm-2 expected_rc=37 rc=37 wall_s=.030004183 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-warm-3 expected_rc=37 rc=37 wall_s=.023755849 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-warm-4 expected_rc=37 rc=37 wall_s=.025258991 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-warm-5 expected_rc=37 rc=37 wall_s=.024288822 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-warm-6 expected_rc=37 rc=37 wall_s=.023825044 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-warm-7 expected_rc=37 rc=37 wall_s=.023339356 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-warm-8 expected_rc=37 rc=37 wall_s=.023436170 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-warm-9 expected_rc=37 rc=37 wall_s=.023800217 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=probe-x86_64-warm-10 expected_rc=37 rc=37 wall_s=.023751114 status=pass stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=raw-arm64 expected_rc=37 rc=1 wall_s=.034275267 status=fail stdout_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  stdout: 
+  stderr: 
+RESULT name=probe-wrong-expect-ctl expected_rc=0 rc=37 wall_s=.025881436 status=fail stdout_sha256=a364687ae978ef6f493ce5090ad8c496d2d1c766abca69f813e8f56fccb7e45e
+  stdout: A10 PROBE OK|
+  stderr: 
+RESULT name=neg-truncated expected_rc=nz:truncated rc=70 wall_s=.021529630 status=pass stdout_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  stdout: 
+  stderr: scion: "/work/p/truncated_arm64" cannot run here: truncated load commands.|
+RESULT name=neg-notmacho expected_rc=nz:no Mach-O slice rc=70 wall_s=.021594481 status=pass stdout_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  stdout: 
+  stderr: scion: "/work/p/notmacho" cannot run here: no Mach-O slice.|
+RESULT name=neg-missing expected_rc=nz:does not exist rc=70 wall_s=.023091245 status=pass stdout_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  stdout: 
+  stderr: scion: "/work/p/does-not-exist" does not exist. Give scion a macOS program or an App.app folder.|
+RESULT name=jq-version expected_rc=0 rc=0 wall_s=.043021790 status=pass stdout_sha256=9d939c0dd57c143b75bfb81de08cde3052d26284b6cbc420a4732507a7373ae9
+  stdout: jq-1.8.2|
+  stderr: 
+RESULT name=jq-filter expected_rc=0 rc=0 wall_s=.128559025 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+RESULT name=jq-filter-warm-1 expected_rc=0 rc=0 wall_s=.068146527 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+RESULT name=jq-filter-warm-2 expected_rc=0 rc=0 wall_s=.069517387 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+RESULT name=jq-filter-warm-3 expected_rc=0 rc=0 wall_s=.069754291 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+RESULT name=jq-filter-warm-4 expected_rc=0 rc=0 wall_s=.069224983 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+RESULT name=jq-filter-warm-5 expected_rc=0 rc=0 wall_s=.070847316 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+RESULT name=jq-filter-warm-6 expected_rc=0 rc=0 wall_s=.071461612 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+RESULT name=jq-filter-warm-7 expected_rc=0 rc=0 wall_s=.070214761 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+RESULT name=jq-filter-warm-8 expected_rc=0 rc=0 wall_s=.072018376 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+RESULT name=jq-filter-warm-9 expected_rc=0 rc=0 wall_s=.069221527 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+RESULT name=jq-filter-warm-10 expected_rc=0 rc=0 wall_s=.070360223 status=pass stdout_sha256=6a4c0e007cce6222a511353d06e1059adb8df51096f14cd7f14f21dc5e0be18a
+  stdout: [2,4,6]|
+  stderr: 
+== 2027-01-01T00:34:53.024Z STEP done
+# stage exit 0 wall=272.2s

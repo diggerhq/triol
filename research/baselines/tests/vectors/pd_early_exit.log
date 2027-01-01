@@ -1,0 +1,2 @@
+0.050 qemu-system-aarch64: -drive file=missing.img: Could not open
+# tsrun end reason=exit rc=1 wall=0.060

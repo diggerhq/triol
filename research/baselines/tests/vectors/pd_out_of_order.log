@@ -1,0 +1,5 @@
+0.100 # 
+0.412 BdsDxe: loading Boot0001
+5.900 Darwin Kernel Version 25.0.0: synthetic vector
+9.000 launchd[1]: starting
+# tsrun end reason=exit rc=0 wall=9.100
