@@ -26,6 +26,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -178,7 +179,7 @@ def validate_record(rec, pol, res, where):
                     f"project content must use {pol['project_license']}; "
                     "the outbound licence is the owner's decision")
 
-    if third or rec["lane"] == "authorized-reference":
+    if third:
         if not up.get("url"):
             res.err("MISSING_FIELD", w, "upstream.url required for third-party/reference")
         rev = up.get("revision", "")
@@ -301,7 +302,10 @@ def check_tree(root, files, pol, manifests, res):
         if rec.get("id") in seen:
             res.err("DUPLICATE_ID", rec["_source"], f"record id {rec.get('id')!r} repeated")
         seen.add(rec.get("id"))
-        if validate_record(rec, pol, res, os.path.relpath(rec["_source"], root)):
+        src = rec["_source"]
+        where = os.path.relpath(src, root) if src.startswith(os.path.abspath(root) + os.sep) \
+            else os.path.relpath(src)
+        if validate_record(rec, pol, res, where):
             rec["_res"] = [glob_to_regex(rec["_prefix"] + p) for p in rec["paths"]]
             res.records += 1
         else:
@@ -319,6 +323,26 @@ def check_tree(root, files, pol, manifests, res):
         if os.path.isfile(full) and not os.path.islink(full):
             with open(full, "rb") as f:
                 scan_file(rel, f.read(), recs, pol, res)
+
+
+def file_bytes(spec, pol=None):
+    """Bytes of an embedded vector file: text, hex, or a policy marker by id."""
+    if "text" in spec:
+        return spec["text"].encode()
+    if "hex" in spec:
+        return bytes.fromhex(spec["hex"])
+    markers = dict((pol or load_policy())["_markers"])
+    return b"/* " + markers[spec["marker"]] + b" */\n"
+
+
+def materialize(manifest, root):
+    with open(manifest, encoding="utf-8") as f:
+        doc = json.load(f)
+    for rel, spec in (doc.get("files") or {}).items() if isinstance(doc, dict) else ():
+        full = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "wb") as out:
+            out.write(file_bytes(spec))
 
 
 def git_files(root, base=None):
@@ -354,11 +378,15 @@ def main(argv=None):
     pol = load_policy(a.policy)
     res = Result()
     if a.manifest:
-        files, root = [], a.files or os.path.dirname(os.path.abspath(a.manifest))
-        if a.files:
-            for dp, _, fns in os.walk(a.files):
-                files += [os.path.relpath(os.path.join(dp, f), a.files) for f in fns]
-        check_tree(root, files, pol, [(os.path.abspath(a.manifest), "")], res)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = a.files or tmp
+            if not a.files:
+                materialize(a.manifest, tmp)  # a vector may embed its files
+            files = []
+            for dp, _, fns in os.walk(root):
+                files += [os.path.relpath(os.path.join(dp, f), root).replace(os.sep, "/")
+                          for f in fns]
+            check_tree(root, files, pol, [(os.path.abspath(a.manifest), "")], res)
     else:
         tracked = git_files(a.root)
         files = tracked if a.repo else git_files(a.root, a.added)

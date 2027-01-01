@@ -1,0 +1,173 @@
+{
+ "v": 0,
+ "note": "A11 allowed vector: every record and file must pass under policy.json as committed.",
+ "records": [
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "a-kernel-source"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/y/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "yes",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "a-generated-source",
+   "generated_by": "claude-opus-5-5 in thread cs_example"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "fixtures/tiny.macho"
+   ],
+   "kind": "fixture",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "a-synthetic-fixture",
+   "sha256": {
+    "fixtures/tiny.macho": "sha256:6b21eecfd91353ad7522c02bf52b6977ec0dd0288aa41ac83df4e5c3d6c813ef"
+   }
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "authorized-reference",
+   "origin": "observation",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "a-observation",
+   "notes": "native reference outputs only; no Apple bytes"
+  },
+  {
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "GPL-2.0-only",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "id": "a-host-tool"
+  },
+  {
+   "location": "external",
+   "paths": [],
+   "kind": "reference",
+   "lane": "authorized-reference",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "APSL-2.0",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "forbidden",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [
+    "reading policy not settled"
+   ],
+   "id": "a-pending-reference"
+  }
+ ],
+ "files": {
+  "kernel/x/mod.rs": {
+   "text": "// original\n"
+  },
+  "kernel/y/gen.rs": {
+   "text": "// generated, recorded\n"
+  },
+  "fixtures/tiny.macho": {
+   "hex": "cffaedfe2073796e74686574696320666978747572652062797465730a"
+  },
+  "evidence/run.json": {
+   "text": "{\"v\":0}\n"
+  }
+ }
+}
