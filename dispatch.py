@@ -114,7 +114,7 @@ def main():
             j=jobs[i]
             if i in done:return 'accepted'
             if i in active:return 'reserved'
-            if j['track']!='core' and i not in enabled:return 'opt-in'
+            if j['track'] not in ('core','v2-core','v2-gate') and i not in enabled:return 'opt-in'
             missing=[d for d in j['needs'] if d not in done]
             return 'waiting '+','.join(missing) if missing else 'ready'
         free=[i for i in jobs if why(i)=='ready']
