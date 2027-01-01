@@ -1,0 +1,28 @@
+EV A entry run=default allowed=default
+EV A beforeTimers run=default allowed=default
+EV A beforeSources run=default allowed=default
+EV E beforeSources run=default allowed=default
+EV K0 run=default allowed=default
+EV C beforeWaiting late=0 run=default allowed=common
+EV A beforeWaiting late=0 run=default allowed=default
+EV D beforeWaiting late=0 run=default allowed=default
+EV A afterWaiting run=default allowed=default
+EV A beforeTimers run=default allowed=default
+EV A beforeSources run=default allowed=default
+EV A invalidates E run=default allowed=default
+EV C beforeWaiting late=0 run=default allowed=common
+EV A beforeWaiting late=0 run=default allowed=default
+EV A afterWaiting run=default allowed=default
+EV T1 run=default allowed=default
+EV B entry run=tracking allowed=tracking
+EV K4 run=tracking allowed=tracking
+EV K1 run=tracking allowed=tracking
+EV C beforeWaiting late=0 run=tracking allowed=common
+EV B beforeWaiting late=0 run=tracking allowed=tracking
+EV B afterWaiting run=tracking allowed=tracking
+EV K3 run=tracking allowed=tracking
+EV B exit run=tracking allowed=tracking
+EV T1 nested=2 run=default allowed=default
+EV K2 run=default allowed=default
+EV A exit run=default allowed=default
+EV outer result=2 run=- allowed=any

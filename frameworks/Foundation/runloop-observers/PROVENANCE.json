@@ -1,0 +1,49 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-n03-1-runloop-observers",
+    "location": "repo",
+    "paths": ["README.md", "PROVENANCE.json", "check.sh", "include/**", "src/**", "tests/**", "engine/hooks.patch"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5), 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts", "model-generated"],
+    "status": "recorded",
+    "unknowns": [
+      "tests/expected/trace.txt is hand-derived; event order not observed on a Mac",
+      "CF sleep-after-poll and exit-reason precedence reasoned, not measured"
+    ],
+    "notes": "Original code written from public interface facts (Apple's CFRunLoopObserver, CFRunLoopActivity and CFRunLoopPerformBlock documentation) and from the model's background knowledge of swift-corelibs-foundation (Apache-2.0) CFRunLoop.c behaviour: observer order and repeats, DoBlocks mode matching, pass order. No source was fetched, vendored or translated. No SDK, headers or private inputs. Test builds link the system libBlocksRuntime (compiler-rt BlocksRuntime, Apache-2.0 WITH LLVM-exception / MIT-style) as a stand-in for L09; it is not redistributed."
+  }, {
+    "id": "tirol-n03-foundation-runloop-pinned",
+    "location": "repo",
+    "paths": ["engine/n03/**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5); copied from diggerhq/triol worker/N03 6bf3b23 frameworks/Foundation/runloop",
+    "upstream": {"repo": "diggerhq/triol", "ref": "worker/N03", "commit": "6bf3b23", "path": "frameworks/Foundation/runloop"},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts", "model-generated"],
+    "status": "recorded",
+    "unknowns": ["Stub until N03 lands; see engine/n03/PROVENANCE.json"],
+    "notes": "Verbatim copy (tests/mac omitted) pinned for a speculative build. Its own PROVENANCE.json applies. Changes are proposed only as engine/hooks.patch."
+  }]
+}
