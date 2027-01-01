@@ -79,4 +79,15 @@ impl ThreadContext {
             tls,
         }
     }
+
+    /// The first thread of a launched task: the launcher's entry frame taken
+    /// as is (B05 `Task::frame`), FP/SIMD zero, TLS zero until user space
+    /// sets its thread pointer.
+    pub fn from_entry(frame: TrapFrame) -> Self {
+        Self {
+            frame,
+            fp: FpState::ZERO,
+            tls: TlsState::default(),
+        }
+    }
 }

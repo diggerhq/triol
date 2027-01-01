@@ -8,6 +8,9 @@
 //!   wait/wake with an atomic value check, park permits, join, detach,
 //!   deferred cancellation, thread exit and whole-process teardown with a
 //!   resource ledger.
+//! - [`user`]: the ulock compare done through a user-memory reader (A06
+//!   `copy_in` in a task), so a bad address faults instead of reading
+//!   kernel memory.
 //! - `explore` (feature `std`, host only): a deterministic schedule explorer
 //!   that runs small thread programs against [`sched::Scheduler`] under every
 //!   timer-preemption placement up to a bound.
@@ -16,6 +19,7 @@
 
 pub mod sched;
 pub mod state;
+pub mod user;
 
 #[cfg(any(test, feature = "std"))]
 pub mod explore;

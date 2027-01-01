@@ -28,4 +28,4 @@ panic = "abort"
 
 # Standalone until the coordinator links crates.
 [workspace]
-exclude = ["qemu"]
+exclude = ["qemu", "b05"]
