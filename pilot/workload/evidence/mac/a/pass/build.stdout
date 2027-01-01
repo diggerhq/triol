@@ -1,0 +1,20 @@
+cc -O2 -DHAVE_HIDDEN -I. -c -o example.o test/example.c
+cc -O2 -DHAVE_HIDDEN  -c -o adler32.o adler32.c
+cc -O2 -DHAVE_HIDDEN  -c -o crc32.o crc32.c
+cc -O2 -DHAVE_HIDDEN  -c -o deflate.o deflate.c
+cc -O2 -DHAVE_HIDDEN  -c -o infback.o infback.c
+cc -O2 -DHAVE_HIDDEN  -c -o inffast.o inffast.c
+cc -O2 -DHAVE_HIDDEN  -c -o inflate.o inflate.c
+cc -O2 -DHAVE_HIDDEN  -c -o inftrees.o inftrees.c
+cc -O2 -DHAVE_HIDDEN  -c -o trees.o trees.c
+cc -O2 -DHAVE_HIDDEN  -c -o zutil.o zutil.c
+cc -O2 -DHAVE_HIDDEN  -c -o compress.o compress.c
+cc -O2 -DHAVE_HIDDEN  -c -o uncompr.o uncompr.c
+cc -O2 -DHAVE_HIDDEN  -c -o gzclose.o gzclose.c
+cc -O2 -DHAVE_HIDDEN  -c -o gzlib.o gzlib.c
+cc -O2 -DHAVE_HIDDEN  -c -o gzread.o gzread.c
+cc -O2 -DHAVE_HIDDEN  -c -o gzwrite.o gzwrite.c
+libtool -o libz.a adler32.o crc32.o deflate.o infback.o inffast.o inflate.o inftrees.o trees.o zutil.o compress.o uncompr.o gzclose.o gzlib.o gzread.o gzwrite.o 
+cc -O2 -DHAVE_HIDDEN  -o example example.o -L. libz.a
+cc -O2 -DHAVE_HIDDEN -I. -c -o minigzip.o test/minigzip.c
+cc -O2 -DHAVE_HIDDEN  -o minigzip minigzip.o -L. libz.a

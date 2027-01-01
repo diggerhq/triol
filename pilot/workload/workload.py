@@ -129,7 +129,10 @@ def safe_extract(tarball, dest):
                 raise JobError("refusing tar member %r" % name)
             if m.issym() and (m.linkname.startswith("/") or ".." in m.linkname.split("/")):
                 raise JobError("refusing symlink %r -> %r" % (name, m.linkname))
-        tf.extractall(dest)
+        if hasattr(tarfile, "tar_filter"):
+            tf.extractall(dest, filter="tar")  # members already vetted above; same result as Python 3.9
+        else:
+            tf.extractall(dest)
 
 
 def deny_network_prefix():
@@ -277,8 +280,8 @@ def check_expectation(result, variant):
 
 # ---------------------------------------------------------------- verify committed evidence
 
-def verify(evidence_dir):
-    job = load(JOB)
+def verify(evidence_dir, job=None):
+    job = job if job is not None else load(JOB)
     probs = []
     for field in ("id", "source", "env", "stages", "variants", "artifacts", "markers", "tools", "time_limits"):
         if field not in job:
