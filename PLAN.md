@@ -3709,6 +3709,26 @@ Drive milestone rung 5 end to end on the combined C05-2/C03-3/C03-3-1/C05-2-1/A1
 
 **Acceptance** — Positive: a script reproduces the image and the run; echo prints its argument, ls lists a known directory and cat prints a known file, or each failure is reduced to a first cause with an owner, reproducible by the verifier in QEMU. Negative controls: removing one dylib from the closure produces the expected loader error in the table; a table row whose cause is not reproducible is rejected.
 
+### C06-2 · Route BSD process, pipe, tty, signal and posix_spawn calls through the C06 guest path
+
+**Needs** C06, K03, K11, K11-3, K14, C06-1
+
+**Owns** `integration/dynamic/proc/`
+
+K11-4 (#439) found C06 answers posix_spawn (bsd_244) with T0 UNSUPPORTED, and I05-3 (#425) found every shell-relevant row ENOSYS because C05's stock guest kernel handles only exit, write and getpid. Route the BSD calls a shell needs through the C06 guest path to the kernel code already on main or pinned read-only from its PR: setsid, setpgid, getpgrp, tcsetpgrp/TIOCSPGRP, pipe, dup2, fcntl, wait4, kill, sigaction, sigprocmask, sigsuspend, posix_spawn (file actions and attributes, per K11's decision) and fork/execve, using K03, K11, K11-3 and K14. Each call is a table row: syscall number, route, first guest test. Do not edit kernel/ or integration/dynamic outside integration/dynamic/proc except the one dispatch-table hook, which you document.
+
+**Acceptance** — Positive: a Mac-format arm64 guest test in QEMU through the C05 launcher exercises every row and K11-4's spawn cases and I05-3's job-control rows reach the kernel code instead of T0 UNSUPPORTED or ENOSYS, reproducible by the verifier. Negative controls: a route that maps wait4 to the wrong syscall fails a named row; an unrouted call still traps T0 UNSUPPORTED with its number.
+
+### I07 · libSystem export gap table for guest binaries
+
+**Needs** L15-4, C05, L04
+
+**Owns** `research/libsystem-gaps/`
+
+Guest runs stop at C05 import resolution on exports main does not provide: L01-2 on __DefaultRuneLocale (jq) and _pthread_join, I05-4 (#434) on _malloc, K04-2 (#437) on dispatch_time, plus whatever I02-3 (#430) and K11-4 (#439) hit. Ship a script that reads a Mac-format binary's imports and checks each against main's TBDs and exports plus the pinned candidate PRs (L05 libc #229, L06 libpthread #211, L07 libmalloc #193, runtime/dispatch), and a table for jq, the chosen shells and each guest fixture: symbol, expected provider dylib, status (on main, in candidate PR N, missing), owner ticket. For each missing symbol with no owner, propose a child ticket. Research only: do not edit runtime/ or runtime/libsystem (Codex's).
+
+**Acceptance** — Positive: the verifier reruns the script on jq and two fixtures and gets the same table; every row's status is checkable against main or the named PR. Negative controls: deleting one export from a TBD turns its row to missing; a symbol attributed to the wrong dylib is flagged.
+
 ---
 
 # Reference index and evidence policy
