@@ -105,6 +105,8 @@ pub struct FakeLaunchd {
     /// (domain, label, program) for each start, in order.
     pub started: Vec<(Domain, String, String)>,
     pub fail_loads: bool,
+    /// Every load request, accepted or not.
+    pub attempts: Vec<JobSpec>,
 }
 
 impl FakeLaunchd {
@@ -125,6 +127,7 @@ impl FakeLaunchd {
 
 impl LaunchdJobs for FakeLaunchd {
     fn load(&mut self, job: &JobSpec) -> Result<(), LaunchdError> {
+        self.attempts.push(job.clone());
         if let Domain::Gui(uid) = job.domain {
             if !self.open_gui.contains(&uid) {
                 return Err(LaunchdError::NoDomain);

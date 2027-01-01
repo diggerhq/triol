@@ -1,4 +1,4 @@
-# frameworks/ServiceManagement/check.sh, 2027-01-01T11:14:27Z, rustc 1.90.0 (1159e78c4 2025-09-14), Linux x86_64
+# frameworks/ServiceManagement/check.sh, 2027-01-01T11:27:23Z, rustc 1.90.0 (1159e78c4 2025-09-14), Linux x86_64
 edf8b824a39955b250596dd95c4af37dabde255ceb9b5db636f271f4e3682b26  vectors/v0.txt
 running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -22,3 +22,4 @@ killed  failed launchd load kept
 killed  login replays other users
 killed  trap name not truncated
 11/11 killed
+check.sh exit 0

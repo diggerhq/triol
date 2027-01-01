@@ -6,7 +6,7 @@ mod stubs;
 use stubs::*;
 use tirol_servicemanagement::store;
 use tirol_servicemanagement::{
-    Domain, LaunchdJobs, Service, ServiceManagement, SmError, Status, DB_PATH,
+    Domain, LaunchdJobs, Replay, Service, ServiceManagement, SmError, Status, DB_PATH,
 };
 
 fn login() -> Service {
@@ -352,12 +352,19 @@ fn other_users_registrations_stay_in_their_session() {
     ServiceManagement::new(UID, 1, &bundles, &mut ld, &mut fs, &mut trap)
         .register(&agent())
         .unwrap();
+    // Both users' sessions are open: a cross-user load would succeed if attempted.
     let mut ld = FakeLaunchd::session(502);
+    ld.open_gui.push(UID);
     {
         let mut sm = ServiceManagement::new(502, 2, &bundles, &mut ld, &mut fs, &mut trap);
-        assert_eq!(sm.login().unwrap().loaded, 0);
+        assert_eq!(sm.login().unwrap(), Replay::default());
         assert_eq!(sm.status(&agent()), Ok(Status::NotRegistered));
     }
+    assert!(
+        ld.attempts.is_empty(),
+        "login of 502 touched {:?}",
+        ld.attempts
+    );
     assert!(ld.jobs.is_empty());
 }
 
