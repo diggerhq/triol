@@ -5,7 +5,14 @@
    the port answers are printed for tests/port/run.py to check against its
    own reading of the same files.
      test sections | sdk | callbacks | lock          positive scenarios
-     test callbacks_v3 | lock_foreign_unlock          negative: must trap */
+     test callbacks_v3 | lock_foreign_unlock          negative: must trap
+     test retain_release RETAIN RELEASE TEXTSIZE      objc_retain/objc_release fast
+                                                      paths, run from a copy of libobjc __TEXT
+     test trampoline IMPL START LAST TEXTSIZE         a block trampoline laid out from
+                                                      port/src/trampolines.c's answers
+     test trampoline_whole_text ...                   same, laid out from the whole
+                                                      __TEXT (upstream's answer): must fail
+   Offsets are hex, relative to the start of libobjc's __TEXT (file offset 0). */
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
@@ -19,6 +26,21 @@ static long sys3(long n, long a, long b, long c) {
                   x8 __asm__("x8") = n;
     __asm__ volatile("svc #0" : "+r"(x0) : "r"(x1), "r"(x2), "r"(x8) : "memory");
     return x0;
+}
+static long sys6(long n, long a, long b, long c, long d, long e, long f) {
+    register long x0 __asm__("x0") = a, x1 __asm__("x1") = b, x2 __asm__("x2") = c,
+                  x3 __asm__("x3") = d, x4 __asm__("x4") = e, x5 __asm__("x5") = f,
+                  x8 __asm__("x8") = n;
+    __asm__ volatile("svc #0" : "+r"(x0) : "r"(x1), "r"(x2), "r"(x3), "r"(x4), "r"(x5), "r"(x8)
+                     : "memory");
+    return x0;
+}
+/* Anonymous RWX mapping aligned to 16 KiB, the Darwin arm64 page (qemu-user
+   honours PROT_EXEC; its host pages may be 4 KiB). */
+static uint8_t *map_rwx(unsigned long len) {
+    long r = sys6(222, 0, (long)(len + 16384), 7, 0x22, -1, 0);
+    if (r < 0 && r > -4096) return 0;
+    return (uint8_t *)(((unsigned long)r + 16383) & ~16383UL);
 }
 static char obuf[1 << 16];
 static unsigned long opos;
@@ -46,6 +68,10 @@ void *memset(void *d, int c, size_t n) { char *a = d; while (n--) *a++ = (char)c
 int strncmp(const char *a, const char *b, size_t n) {
     for (; n; n--, a++, b++) { if (*a != *b) return (unsigned char)*a - (unsigned char)*b; if (!*a) return 0; }
     return 0;
+}
+int strcmp(const char *a, const char *b) {
+    for (; *a && *a == *b; a++, b++) {}
+    return (unsigned char)*a - (unsigned char)*b;
 }
 size_t strlen(const char *s) { size_t n = 0; while (s[n]) n++; return n; }
 void *_NSConcreteGlobalBlock[32];
@@ -196,10 +222,89 @@ static void lock(bool foreign_unlock) {
     out("lock done\n");
 }
 
+/* ---- retain/release fast paths ------------------------------------------ */
+/* Packed arm64 isa (upstream isa.h, non-ptrauth): class in bits 3..35, magic
+   0x1a in 36..41, has_sidetable_rc bit 44, extra_rc from bit 45. The class's
+   `bits` word (4th pointer) has FAST_HAS_DEFAULT_RR (bit 2). */
+#define T_MAGIC 0x000001a000000001ULL
+#define T_RC_ONE (1ULL << 45)
+static uint64_t fake_class[8] __attribute__((aligned(16)));
+static uint64_t fake_object[2] __attribute__((aligned(16)));
+static uint8_t *text_copy(unsigned long size) {
+    uint8_t *t = map_rwx(size);
+    if (!t) test_fail("mmap_text");
+    memcpy(t, img0, size);
+    return t;
+}
+static void retain_release(unsigned long retain, unsigned long release, unsigned long size) {
+    uint8_t *t = text_copy(size);
+    if ((uint64_t)fake_class & ~0x0000000ffffffff8ULL) test_fail("class_above_isa_mask");
+    fake_class[4] = 1u << 2;
+    fake_object[0] = (uint64_t)fake_class | T_MAGIC | T_RC_ONE;   /* extra_rc 1 */
+    void *(*rt)(void *) = (void *(*)(void *))(t + retain);
+    void (*rl)(void *) = (void (*)(void *))(t + release);
+    void *r = rt(fake_object);
+    out("retain "); out(r == fake_object ? "self" : "other"); out(" rc ");
+    outdec((long)(fake_object[0] >> 45)); out(" class ");
+    out((fake_object[0] & 0x0000000ffffffff8ULL) == (uint64_t)fake_class ? "ok" : "bad"); out("\n");
+    rl(fake_object);
+    out("release rc "); outdec((long)(fake_object[0] >> 45)); out("\n");
+}
+
+/* ---- block trampolines --------------------------------------------------- */
+const char *tirol_test_tramp_impl, *tirol_test_tramp_start, *tirol_test_tramp_last;
+void *tirol_tramp_dlopen(const char *, int);
+void *tirol_tramp_dlsym(void *, const char *);
+const struct mach_header *tirol_tramp_image(const void *);
+uint8_t *tirol_tramp_segment(const struct mach_header_64 *, const char *, unsigned long *);
+#define T_PAGE 16384UL
+struct fake_block { void *isa; int flags, reserved; void *(*invoke)(void *, void *); };
+static void *seen_block, *seen_self;
+static void *invoke(void *block, void *self) { seen_block = block; seen_self = self; return (void *)0x5a; }
+static void trampoline(unsigned long impl, unsigned long start, unsigned long last,
+                       unsigned long size, bool whole_text) {
+    uint8_t *t = text_copy(size);
+    tirol_test_tramp_impl = (const char *)t + impl;
+    tirol_test_tramp_start = (const char *)t + start;
+    tirol_test_tramp_last = (const char *)t + last;
+    /* objc-block-trampolines.mm's lookups, in its order */
+    void *h = tirol_tramp_dlopen("/usr/lib/libobjc-trampolines.dylib", 0);
+    const char *im = tirol_tramp_dlsym(h, "_objc_blockTrampolineImpl");
+    const char *st = tirol_tramp_dlsym(h, "_objc_blockTrampolineStart");
+    const char *la = tirol_tramp_dlsym(h, "_objc_blockTrampolineLast");
+    unsigned long segsize = 0;
+    uint8_t *seg = tirol_tramp_segment((const struct mach_header_64 *)tirol_tramp_image(im), "__TEXT", &segsize);
+    if (whole_text) { seg = t; segsize = size; }   /* what dlopen of a whole image gives */
+    out("segment "); outhex((uint64_t)(im - (const char *)seg)); out(" "); outhex(segsize); out("\n");
+    if (la + 8 != im + T_PAGE) test_fail("last_not_page_end");
+    /* _allocateTrampolinesAndData: data page, then the segment remapped */
+    uint8_t *d = map_rwx(T_PAGE + segsize);
+    if (!d) test_fail("mmap_group");
+    memcpy(d + T_PAGE, seg, segsize);
+    unsigned long first = (unsigned long)(st - im) / 8, end = T_PAGE / 8;
+    struct fake_block b = {0, 0, 0, invoke};
+    unsigned long idx[3] = {first, first + 1, end - 1};
+    for (int i = 0; i < 3; i++) {
+        seen_block = seen_self = 0;
+        ((void **)d)[idx[i]] = &b;                        /* payload(index) */
+        void *(*imp)(void *) = (void *(*)(void *))(d + 2 * T_PAGE + idx[i] * 8);  /* trampoline(0, index) */
+        void *r = imp((void *)0x1234);
+        out("tramp "); outdec((long)(idx[i] - first)); out(" ");
+        out(r == (void *)0x5a && seen_block == &b && seen_self == (void *)0x1234 ? "ok" : "bad"); out("\n");
+    }
+}
+
+static unsigned long hexarg(const char *s) {
+    unsigned long v = 0;
+    if (s[0] == '0' && s[1] == 'x') s += 2;
+    for (; *s; s++) v = v * 16 + (unsigned long)(*s <= '9' ? *s - '0' : (*s | 32) - 'a' + 10);
+    return v;
+}
+
 static bool eq(const char *a, const char *b) { return strlen(a) == strlen(b) && !strncmp(a, b, strlen(a)); }
 
 int main(int argc, char **argv) {
-    if (argc != 2) test_fail("usage");
+    if (argc < 2) test_fail("usage");
     mh[0] = map(0, img0, img0_end);
     mh[1] = map(1, img1, img1_end);
     mh[2] = map(2, img2, img2_end);
@@ -210,6 +315,11 @@ int main(int argc, char **argv) {
     else if (eq(s, "callbacks_v3")) callbacks(3);
     else if (eq(s, "lock")) lock(false);
     else if (eq(s, "lock_foreign_unlock")) lock(true);
+    else if (eq(s, "retain_release") && argc == 5)
+        retain_release(hexarg(argv[2]), hexarg(argv[3]), hexarg(argv[4]));
+    else if ((eq(s, "trampoline") || eq(s, "trampoline_whole_text")) && argc == 6)
+        trampoline(hexarg(argv[2]), hexarg(argv[3]), hexarg(argv[4]), hexarg(argv[5]),
+                   eq(s, "trampoline_whole_text"));
     else test_fail("unknown_scenario");
     out("end\n");
     finish(0);

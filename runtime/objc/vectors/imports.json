@@ -67,8 +67,6 @@
    "__dyld_objc_notify_register",
    "_dladdr",
    "_dlerror",
-   "_dlopen",
-   "_dlsym",
    "_dyld_image_header_containing_address",
    "_dyld_image_path_containing_address"
   ],
@@ -130,5 +128,5 @@
  },
  "dylib": "libobjc.A.dylib",
  "exports": 425,
- "imports": 111
+ "imports": 109
 }

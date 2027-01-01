@@ -7,7 +7,9 @@ of the same Mach-O files (tools/macho.py) or against exact expected text.
   run.py DYLIB            all positive scenarios and the trap scenarios
   run.py DYLIB --negative additionally: the section check run against a copy
                           of the fixture whose __objc_classlist was renamed
-                          must report a mismatch
+                          must report a mismatch; retain/release run against a
+                          copy of libobjc whose isa mask is patched back to the
+                          arm64e value must fail
 Prints one "PASS|FAIL <scenario>" line each; exit 0 only if all pass."""
 import argparse, os, shutil, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -110,7 +112,7 @@ def build_test(clang, imgs, out):
     srcs = [os.path.join(HERE, "tests", "port", "test.c"),
             os.path.join(HERE, "tests", "stubs", "dyld", "dyld_stub.c"),
             os.path.join(HERE, "tests", "stubs", "libpthread", "lock_stub.c")]
-    srcs += [os.path.join(HERE, "port", "src", s) for s in ("dyld_glue.c", "lock.c", "platform.c")]
+    srcs += [os.path.join(HERE, "port", "src", s) for s in ("dyld_glue.c", "lock.c", "platform.c", "trampolines.c")]
     run([clang, "--target=aarch64-linux-gnu", "-fuse-ld=lld", "-ffreestanding", "-nostdlib", "-static",
          "-nostdinc", "-fno-stack-protector", "-fblocks", "-O1", "-Wall", "-Werror",
          "-Wno-unused-function", "-DTIROL_PORT_TEST=1",
@@ -119,8 +121,18 @@ def build_test(clang, imgs, out):
          "-I", os.path.join(HERE, "port", "src")]
         + [f'-DIMG{i}="{p}"' for i, p in enumerate(imgs)] + ["-o", out] + srcs)
 
-def scenario(exe, name):
-    r = subprocess.run(["qemu-aarch64", exe, name], text=True, capture_output=True)
+RETAIN_RELEASE = "retain self rc 2 class ok\nrelease rc 1\nend\n"
+TRAMPOLINE = "segment 0x0000000000004000 0x0000000000008000\ntramp 0 ok\ntramp 1 ok\ntramp 2043 ok\nend\n"
+# and x17, x16, #0xffffffff8 (Tirol) / #0x7ffffffffff8 (isa.h's macOS arm64e value)
+AND_TIROL, AND_ARM64E = bytes.fromhex("11827d92"), bytes.fromhex("11ae7d92")  # llvm-mc -show-encoding
+
+def text_args(dylib, *names):
+    m = MachO(dylib)
+    text = next(s for s in m.segments if s[0] == "__TEXT")
+    return [hex(m.symbol(n) - text[1]) for n in names] + [hex(text[4])]
+
+def scenario(exe, name, *args):
+    r = subprocess.run(["qemu-aarch64", exe, name, *args], text=True, capture_output=True)
     return r.returncode, r.stdout
 
 def main():
@@ -158,7 +170,26 @@ def main():
         report("negative callbacks_v3 traps", rc == 3 and outp == CALLBACKS_V3, outp)
         rc, outp = scenario(exe, "lock_foreign_unlock")
         report("negative lock_foreign_unlock traps", rc == 3 and outp == LOCK_FOREIGN, outp)
+        rr = text_args(imgs[0], "_objc_retain", "_objc_release")
+        rc, outp = scenario(exe, "retain_release", *rr)
+        report("retain_release", rc == 0 and outp == RETAIN_RELEASE, outp or f"rc {rc}")
+        tr = text_args(imgs[0], "__objc_blockTrampolineImpl", "__objc_blockTrampolineStart",
+                       "__objc_blockTrampolineLast")
+        rc, outp = scenario(exe, "trampoline", *tr)
+        report("trampoline", rc == 0 and outp == TRAMPOLINE, outp or f"rc {rc}")
+        rc, outp = scenario(exe, "trampoline_whole_text", *tr)
+        report("negative trampoline laid out from the whole __TEXT fails",
+               not (rc == 0 and "tramp 0 ok" in outp), outp)
         if a.negative:
+            lib = open(imgs[0], "rb").read()
+            n = lib.count(AND_TIROL)
+            mutlib = os.path.join(tmp, "libobjc.mut.dylib")
+            open(mutlib, "wb").write(lib.replace(AND_TIROL, AND_ARM64E))
+            exe3 = os.path.join(tmp, "test-mutlib")
+            build_test(a.clang, [mutlib, f14, f1012], exe3)
+            rc, outp = scenario(exe3, "retain_release", *rr)
+            report(f"negative arm64e isa mask ({n} sites) breaks retain_release",
+                   n > 0 and not (rc == 0 and outp == RETAIN_RELEASE), outp)
             mut = os.path.join(tmp, "fixture14.mut.dylib")
             data = open(f14, "rb").read()
             assert data.count(b"__objc_classlist") == 1

@@ -36,7 +36,11 @@ objc-loadmethod.mm objc-lockdebug.mm objc-magicsel.m objc-opt.mm objc-os.mm objc
 objc-runtime-new.mm objc-runtime.mm objc-sel-table.s objc-sel.mm objc-sync.mm
 objc-typeencoding.mm objc-weak.mm objc-zalloc.mm retain-release-helpers-arm64.s
 Messengers.subproj/objc-msg-arm64.s""".split()
-PORT_SOURCES = ["dyld_glue.c", "lock.c", "platform.c", "unsupported.c"]
+PORT_SOURCES = ["dyld_glue.c", "lock.c", "platform.c", "trampolines.c", "unsupported.c"]
+# objc4 sources built through an original port/src wrapper that includes them
+# unchanged after adjusting a macro (see each wrapper's header comment).
+WRAPPED = {"objc-block-trampolines.mm": "block_trampolines.mm",
+           "retain-release-helpers-arm64.s": "retain_release_helpers.S"}
 
 # Owner of each import, by exact name or prefix (first match wins).
 OWNERS = [
@@ -115,7 +119,7 @@ def main():
               "-ffile-prefix-map=" + HERE + "=.", "-w"] + ["-D" + d for d in a.D]
     jobs = []
     for s in SOURCES:
-        src = os.path.join(UP, "runtime", s)
+        src = os.path.join(PORT, "src", WRAPPED[s]) if s in WRAPPED else os.path.join(UP, "runtime", s)
         ext = os.path.splitext(s)[1]
         lang = {".mm": ["-x", "objective-c++", "-std=gnu++20", "-nostdinc++"],
                 ".m": ["-x", "objective-c", "-std=gnu17"], ".s": ["-x", "assembler-with-cpp"]}[ext]
