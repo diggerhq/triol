@@ -4433,5 +4433,253 @@
     "positive": "Two pthreads create/join and ulock wait/wake complete in QEMU.",
     "negative": "Shared-stack mutant fails by name; unrouted syscall fails by name.",
     "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "A12-1-1",
+    "track": "core",
+    "title": "Map TLV ranges and apply the __tlv_bootstrap thunk binds in the C03 loader",
+    "needs": [
+      "A12-1",
+      "C03",
+      "C03-1",
+      "C03-2",
+      "C03-3",
+      "C03-3-1"
+    ],
+    "owns": "runtime/linker",
+    "work": "I02 rerun unblocker. The I02 evaluation (#340) found all 15 D01 jq argument lists stop in A12 on TLS before guest entry. A12-1 (#337, runtime/plan at dc336a85) now records each image's __thread_vars, __thread_data and __thread_bss ranges, template init/total size and alignment in the LinkPlan, and plans the descriptor thunk bind to __tlv_bootstrap; its proposed C03 child is this ticket. On top of C03-3-1 (#369 at 90ab96a7, stacked on C03-3 #367 at 038e3ef7), make runtime/linker map the TLV sections from the plan (keep __thread_data/__thread_bss as the per-image template, not as live storage), bind each descriptor's thunk slot to __tlv_bootstrap through the ordinary bind path, and expose the per-image descriptor array, count and template to C05 through the existing handoff record (a versioned field, not a new side channel). Keep A12-1's still-unsupported typed errors (tlv_variable_pointers, tlv_init_functions, tlv_alignment > 2^12, tlv_export) as load errors. Do not register with L01 here; that is A12-1-2.",
+    "accept": "Positive: runtime/linker's tests pass, including C03-3/C03-3-1's LC_CODE_SIGNATURE, LC_DYSYMTAB and unaligned __LINKEDIT cases; a synthetic dylib with two TLVs (one initialized, one zero-fill) loads, every descriptor's thunk resolves to the __tlv_bootstrap address, and the handoff record lists the descriptor range, count 2 and the template's init/total size; jq from the I02 recipe (#340 b2509fa6) gets past the TLS refusal in C03's loader on the host load path. Negative controls: a descriptor whose thunk bind is dropped fails a named test; a TLV image with __thread_vars outside its segment is refused with a typed error; A12-1's four unsupported forms still refuse with their typed names.",
+    "positive": "TLV ranges mapped, thunks bound to __tlv_bootstrap, descriptors handed to C05.",
+    "negative": "Dropped thunk bind, out-of-segment TLV and A12-1 unsupported forms all fail by name.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "A12-1-2",
+    "track": "core",
+    "title": "Register each image's TLVs with L01 before initializers in C05",
+    "needs": [
+      "A12-1",
+      "A12-1-1",
+      "L01",
+      "L01-1",
+      "C05",
+      "C05-1",
+      "C05-2",
+      "C05-2-1"
+    ],
+    "owns": "runtime/start",
+    "work": "I02 rerun unblocker, A12-1's (#337) proposed C05 child. Using the per-image TLV descriptors, count and template that A12-1-1 hands off from runtime/linker, make runtime/start call L01's tirol_tlv_register(image, descs, n, template...) for each image in dependency order, after fixups and before that image's initializers and before main, on the same thread that will run main. Build on C05-2-1 (#371 at 4aecf164, on C05-2 #364 at 6d582911): keep the grown store and the signed-fixture tests. A TLV image with no registered provider must stop with L01-1's T0 UNSUPPORTED reason rather than continue. Record the ordering in runtime/start's README.",
+    "accept": "Positive: runtime/start's tests pass, including C05-2's store growth and C05-2-1's signature cases; with a synthetic two-image TLV fixture, a host test sees tirol_tlv_register called once per TLV image with the exact descriptor range and count, before the first initializer; in the QEMU guest (C05's existing harness, TCG only) an initializer and main each read the initialized TLV value and a zero-fill TLV; jq from the I02 recipe passes C05 TLS setup and reports its next stop. Negative controls: registering after initializers makes the initializer-reads-TLV fixture fail by name; a TLV image with registration removed stops with L01-1's T0 UNSUPPORTED record, not a silent zero.",
+    "positive": "TLVs registered with L01 per image before initializers; guest reads both TLVs; jq passes TLS.",
+    "negative": "Late registration and missing registration both fail visibly.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "I02-2",
+    "track": "v2-core",
+    "layer": "eval",
+    "title": "Preflight the I02 rerun on the combined C05-2/C03-3/A12-1 stack",
+    "needs": [
+      "I02",
+      "C05-2",
+      "C05-2-1",
+      "C03-3",
+      "C03-3-1",
+      "A12-1"
+    ],
+    "owns": "research/darling-userland-preflight",
+    "work": "I02 (#340 at b2509fa6) failed with 0/398 loads. Its blockers were C05 store slot 33, L04 stopping on load command 29 and A12 refusing TLS; their fixes are C05-2 (#364), C05-2-1 (#371), C03-3 (#367), C03-3-1 (#369) and A12-1 (#337), all unmerged. Before the coordinator reruns I02, compose those branches at their pinned commits in scratch (git archive each owner's path onto main, no edits to them) and rerun I02-eval's recipe in three parts: the empty executable linked only against L04, jq with the rebuilt libSystem and its 36 direct re-exports, and a 20-row sample of the 398 G3 rows. Record per case the first stop (component, load command or trap, and the owning ticket), and whether it is a known open ticket (A12-1-1 map/binds, A12-1-2 registration, L01 TLS) or new. Write a preflight.sh that reproduces this from pins, and list any new blocker as a proposed child. Do not change the rerun's grading or I02's evidence.",
+    "accept": "Positive: preflight.sh reproduces from the pinned commits; the empty executable gets past command 29 and LC_DYSYMTAB, jq gets past store slot 33, and each of the three cases reports its next first stop with its owner; results.tsv covers all 20 sample rows. Negative controls: removing C05-2 from the composed stack brings back the slot 33 refusal and removing C03-3 brings back command 29, each named in the output.",
+    "positive": "Combined stack passes the three known I02 blockers; next stops named with owners.",
+    "negative": "Dropping C05-2 or C03-3 restores slot 33 or command 29 by name.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "L16-1-3",
+    "track": "v2-core",
+    "title": "Run an async main from libswift_Concurrency in the guest",
+    "needs": [
+      "L16-1",
+      "L16-1-2",
+      "L15",
+      "L16",
+      "R02",
+      "C06-1"
+    ],
+    "owns": "integration/swift-async",
+    "work": "L16-1 (#358 at 39a9b3a4) cross-built libswift_Concurrency.dylib for arm64-apple-macosx with no guest execution; its proposed L16-1-3 executes an async main in the guest after L15, R02 and L16 merge. In a new integration/swift-async, build a minimal Swift program (async main that awaits a child task and a Task.sleep, prints, exits 0) against L15's stdlib, L16's overlays, L16-1's Concurrency and R02's dispatch with L16-1-2's Swift job SPI, and run it in the QEMU guest through C06's dynamic path with C06-1's thread routing. Record the first stop if it does not reach exit 0, with its owner. Stage all Swift builds in scratch.",
+    "accept": "Positive: the program prints its expected lines in order and exits 0 in the guest over five boots; a trace shows the job ran through _dispatch_async_swift_job, not the dispatch_async_f fallback; check.sh reproduces from pins. Negative controls: an R02 export list without _dispatch_async_swift_job gives a named link or load failure; a program that awaits a never-completing task is stopped by the harness timeout and reported, not passed.",
+    "positive": "Async main runs to exit 0 in the guest through the Swift job SPI.",
+    "negative": "Missing SPI fails by name; a hang is reported as a timeout.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "K06-1-1",
+    "track": "v2-feature",
+    "layer": 0,
+    "title": "Dispatch nonlocal TCP stream sockets through a K06 protocol hook",
+    "needs": [
+      "K06",
+      "K06-1"
+    ],
+    "owns": "kernel/net",
+    "work": "K06-1 (#380 at e50de82e, kernel/net-tcp) implements TCP behind a local SocketProtocol stand-in because K06 has no en0 protocol hook: Net::connect returns Unsupported(\"tcp_segment\") before any TCP dispatch (tests/link.rs L48-69). K06 is merged (ver/K06 #385). In kernel/net, add the protocol hook K06-1 needs: dispatch nonlocal SOCK_STREAM sockets (connect, accept, send, recv, shutdown, close, poll readiness) to a registered protocol, share en0 demux (by IPv4 protocol and tuple) and K06's timers with it, and keep local and UDP sockets unchanged. Wire K06-1's crate through the hook by an adapter with a cargo path dependency at its pinned commit; do not edit kernel/net-tcp. Validate the socket calls from EL0 through K06's syscall path in the QEMU guest against a host-side peer on user-mode networking.",
+    "accept": "Positive: K06's existing tests pass; K06-1's tests/link.rs reproducer now reaches TCP dispatch and its host tests pass through the hook; an EL0 guest program connects to a host echo peer, sends and receives 64 KiB, shuts down and closes, with Darwin errno for refused (ECONNREFUSED) and reset (ECONNRESET). Negative controls: unregistering the hook brings back Unsupported(\"tcp_segment\") from connect; a demux mutant that ignores the port delivers to the wrong socket and fails a named test.",
+    "positive": "Nonlocal stream sockets reach K06-1 TCP; EL0 echo over en0 passes.",
+    "negative": "Without the hook connect is Unsupported; a bad demux fails by name.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "N01-1-1-2-1",
+    "track": "v2-core",
+    "title": "Type-check and patch the 233 IMP calls in the GNUstep archive/coder/data TUs",
+    "needs": [
+      "N01-1-1-2",
+      "N01-1-1",
+      "N01-1-1-1"
+    ],
+    "owns": "research/gnustep-archive-imp",
+    "work": "N01-1-1-2 (#383 at d542b3d1) proposed N01-1-1-2-1 after its encoding shim and #336: type-check and patch 233 IMP calls across the five archive/coder/data consumers of libs-base base-1_32_0 (15dd3752). arm64 objc4 sets OBJC_OLD_DISPATCH_PROTOTYPES 0 so IMP is void(*)(void); the minimal failure is `void f(IMP p, id x, SEL s) { p(x,s); }`. Write LGPL-2.0-or-later patches (SPDX line and notice preamble, as N01-1-1 and N01-1-1-1 did) that cast each call to the method's real type, derived from the selector's signature, layered after N01-1-1's and N01-1-1-1's patches. A check must compare every cast with the method type encoding using N01-1-1-2's walker, so a wrong cast is caught, not just compiled.",
+    "accept": "Positive: all 233 call sites are patched and listed in audit.tsv with selector, cast type and encoding; the five TUs compile to thin arm64 MH_OBJECTs with N01-1-1-2's shim and flags; the N01-1-1-1 count (239/280) does not regress. Negative controls: a patch casting one call to the wrong return type is caught by the encoding check by name; removing one cast brings back the IMP call error at its line.",
+    "positive": "233 casts audited against encodings; five TUs compile.",
+    "negative": "A wrong cast is caught; a removed cast fails at its line.",
+    "base": "original (Apache-2.0) harness; LGPL-2.0-or-later patches against GNUstep libs-base"
+  },
+  {
+    "id": "N01-1-1-2-2",
+    "track": "v2-core",
+    "title": "Resolve GNU dispatch, KVO and slot interfaces for the last three GNUstep TUs",
+    "needs": [
+      "N01-1-1-2",
+      "R01"
+    ],
+    "owns": "research/gnustep-dispatch-profile",
+    "work": "N01-1-1-2 (#383) proposed N01-1-1-2-2 after R01 and its shim: GSFFIInvocation.m first diverges at :110 on missing sel_get_any_typed_uid, `#include <objc/slot.h>` fails, and NSKVOSwizzling.m only builds with NSKVO_FORCE_PORTABLE. For those three TUs, decide per GNU runtime interface (typed selectors, forwarding hooks, slot-based method caching, KVO isa-swizzling install) whether to map it onto objc4/R01 public API, provide a compile-time shim, or switch to an existing portable path in libs-base, and record the decision. Measure what R01 (merged, 1a59ab4a) actually exports for each mapped call with llvm-nm.",
+    "accept": "Positive: decisions.tsv lists every GNU runtime interface these three TUs use with the chosen route and the R01 export it relies on; the three TUs compile to thin arm64 objects with the chosen profile; the routes that rely on R01 are confirmed present in R01's exports. Negative controls: removing the slot.h shim brings back the include failure; a route naming an R01 symbol that R01 does not export is flagged by the check.",
+    "positive": "Three TUs compile with recorded routes, checked against R01's exports.",
+    "negative": "Removing the slot shim fails; unexported R01 symbols flagged.",
+    "base": "original (Apache-2.0) harness; LGPL-2.0-or-later patches against GNUstep libs-base"
+  },
+  {
+    "id": "N01-3-1-1",
+    "track": "v2-core",
+    "title": "Compile the DNSServiceDiscovery and spnegoKrb units of Darling Foundation",
+    "needs": [
+      "N01-3-1",
+      "I01"
+    ],
+    "owns": "research/darling-netservices",
+    "work": "N01-3-1 (#373 at 434704e5) compiles 510/517 Darling Foundation units; of the seven left it proposes N01-3-1-1 for the two legacy DNSServiceDiscovery users and spnegoKrb, which need reviewed open DNS-SD and Kerberos/GSS interfaces. Import open headers through I01 into scratch: Apple's mDNSResponder dns_sd.h (Apache-2.0 / BSD-3-Clause, open source) and MIT krb5 or Heimdal GSS-API headers (BSD-style). Add them to N01-3-1's profile as a layered overlay and compile the three units. Leave JavaScriptGlue and SecureTransportPriv failed as N01-3-1 decided.",
+    "accept": "Positive: the three units compile to thin arm64 objects with the overlay; each header's licence and commit is recorded; N01-3-1's other 510 stay compiled and its unresolved count is re-reported. Negative controls: removing dns_sd.h from the overlay brings back the original first error for both DNSServiceDiscovery units; a header without an open licence is refused by I01.",
+    "positive": "Three network-service units compile with open DNS-SD and GSS headers.",
+    "negative": "Removing dns_sd.h restores the error; unlicensed header refused.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "N01-3-1-2",
+    "track": "v2-core",
+    "title": "Decide GSFFIInvocation's frame and cifframe ABI for Darling Foundation",
+    "needs": [
+      "N01-3-1",
+      "R01"
+    ],
+    "owns": "research/darling-invocation",
+    "work": "N01-3-1 (#373) proposed N01-3-1-2 for GNUstep GSFFIInvocation in Darling Foundation: it fails on a duplicate _frame and a missing cifframe, and needs a runtime ABI decision. Decide how NSInvocation forwarding works on arm64 against R01: libffi-based cifframe (libffi is MIT), or objc4's own forwarding (_objc_msgForward with __forwarding__-style frames). Record the decision with the arm64 AAPCS facts it relies on, implement the chosen profile as a compile overlay on N01-3-1's, and compile GSFFIInvocation and NSInvocation together. Add a host test that builds a cifframe (or frame) for a few method signatures (int, double, struct by value, variadic excluded) and checks argument offsets.",
+    "accept": "Positive: decision recorded; GSFFIInvocation compiles without the duplicate _frame; the offset test passes for the chosen signatures; N01-3-1's 510 other units stay compiled. Negative controls: a struct-by-value signature with the wrong HFA classification fails the offset test by name; dropping the overlay brings back the duplicate _frame error.",
+    "positive": "Invocation ABI decided; GSFFIInvocation compiles; offsets checked.",
+    "negative": "Wrong HFA classification and missing overlay fail by name.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "L15-4-1-1",
+    "track": "v2-core",
+    "title": "Propose C04's adoption of the libSystem provider map (research only)",
+    "needs": [
+      "L15-4-1",
+      "C04"
+    ],
+    "owns": "research/libsystem-adoption",
+    "work": "L15-4-1 (#379 at d9581748) mapped 1,080 names to providers and generated five LC_REEXPORT_DYLIB commands; #342's minimal link improved 12 to 9 undefined and the replay 94 to 61. It leaves adoption in runtime/libsystem to C04, including direct export conflicts. runtime/libsystem is Codex's to adopt, so this ticket changes nothing there. In research/libsystem-adoption, produce the adoption proposal as data: the exact re-export list per provider, every name that runtime/libsystem exports directly and a provider also exports (the conflicts), with a recommended owner for each, and a replay showing the link results if C04 adopted it. Apply the proposal to a scratch copy of runtime/libsystem only, and commit the proposal and the replay script, never a runtime/libsystem patch.",
+    "accept": "Positive: conflicts.tsv lists every duplicate export with both sources and a recommendation; the scratch replay reproduces L15-4-1's 9 and 61 undefined counts and reports what remains after the proposal; check.sh reproduces it from pins. Negative controls: a fabricated conflict row not present in either export list fails the check by name; a scratch replay that drops one re-export changes the undefined count by the expected names.",
+    "positive": "Adoption proposal and conflict list reproduced from pins.",
+    "negative": "Fabricated conflict rejected; a dropped re-export changes counts by name.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "U04-2-2-1",
+    "track": "v2-core",
+    "title": "Native cluster and line shaping hook for incremental typesetting",
+    "needs": [
+      "U04-2",
+      "U04-2-2"
+    ],
+    "owns": "frameworks/AppKit/typesetting",
+    "work": "U04-2-2 (#381 at e5df1ac5) wraps U04-2's unchanged breaker from outside: U04-2 passes the same scalar arguments for a woman emoji alone and at the start of a ZWJ sequence, can split a flag at width 1, rebuilds fully after edits, and isolating [0,4) of the mixed test changes Arabic joining from 25.89062 to 26.89453 pt. It proposes U04-2-2-1 in frameworks/AppKit/typesetting after #334 and the adapter. Add a native cluster/line shaping hook to U04-2's typesetter: break on grapheme clusters, shape each line with its surrounding context so soft wraps keep joining, lay out incrementally after an edit (reshape only the affected paragraph's lines), and apply kerning across line edges where the font requests it. Let U04-2-2's adapter switch to the hook.",
+    "accept": "Positive: U04-2's and U04-2-2's checks pass; the ZWJ and flag cases keep their clusters at every width; the mixed Latin/Arabic/emoji test gives the same starts 0, 4, 9, 15 and 25.89062 pt for the isolated range; after a one-character edit only the affected lines are reshaped (counted) and the result equals a full rebuild. Negative controls: a mutant that shapes lines without context gives 26.89453 pt and fails by name; a mutant that reshapes nothing after an edit differs from the full rebuild.",
+    "positive": "Clusters kept, context preserved across wraps, incremental layout equals full rebuild.",
+    "negative": "Context-free and stale-edit mutants fail by name.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "L05-6-2-1",
+    "track": "core",
+    "layer": 1,
+    "title": "Route anonymous mmap through F02 in C06's guest path",
+    "needs": [
+      "C06",
+      "C06-1",
+      "F02",
+      "L05-6-2"
+    ],
+    "owns": "integration/dynamic/mmap",
+    "work": "L05-6-2 (#384 at 18b056e7) ran its first libc row in EL0: stdio row 0 pf.trunc stopped at T0 UNSUPPORTED 1 bsd_197 (mmap) and blocked all 341 rows. It proposes L05-6-2-1 for the C06 owner in integration/dynamic. In integration/dynamic/mmap, wired from C06-1's guest glue through a narrow hook as C06-1-1 does for threads, route BSD 197 (mmap) for MAP_ANON|MAP_PRIVATE with PROT_READ/WRITE through F02's VM API, plus munmap (73) and mprotect (74) for those regions, with teardown at process exit. Return Darwin errno for unsupported flags (file-backed maps stay UNSUPPORTED with their flags in the record). Then replay L05-6-2's first row per its README.",
+    "accept": "Positive: C06, C06-1 and B06 rows still pass; a guest fixture maps, writes, reads, mprotects read-only (a write then faults as expected) and unmaps anonymous memory; L05-6-2's pf.trunc row gets past bsd_197 and reports its next result; teardown leaves no mapped pages (F02 count). Negative controls: a file-backed mmap still stops with UNSUPPORTED and its flags; a mutant that skips teardown is caught by the page count.",
+    "positive": "Anonymous mmap/munmap/mprotect through F02; pf.trunc passes bsd_197.",
+    "negative": "File-backed maps stay UNSUPPORTED; missing teardown caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "U10-4-2-1",
+    "track": "v2-core",
+    "title": "Follow ObjC-method wrappers, csel ternaries and iterm2's picker table in symbol demand",
+    "needs": [
+      "U10-4-2"
+    ],
+    "owns": "research/symbol-demand/wrappers",
+    "work": "U10-4-2 (#363 at 5318f77b) scans call sites with a linear constant propagator that misses ternaries (csel), name tables (iterm2's symbol picker, 49 dynamic sites), ObjC-method wrappers and more than one wrapper level. It proposes U10-4-2-1 for these. In research/symbol-demand/wrappers, extend the scan (as a layered pass over U10-4-2's outputs, not by editing its scanner) to follow ObjC-method wrappers through objc_msgSend selector refs, both arms of csel, multi-level wrappers, and the iterm2 picker table, and add the names found to a separate names-wrappers.tsv with provenance per site.",
+    "accept": "Positive: each of the four cases has a synthetic arm64 fixture that the pass resolves; iterm2's 49 dynamic picker sites are resolved or listed with the reason; the pass adds names without changing U10-4-2's names.tsv. Negative controls: a fixture whose csel arm is a non-constant register yields no invented name; a wrapper chain deeper than the configured limit is reported as unresolved, not guessed.",
+    "positive": "Wrappers, csel and picker table resolved into a separate TSV.",
+    "negative": "No names invented for non-constants; deep chains reported unresolved.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "U10-4-2-2",
+    "track": "v2-core",
+    "title": "Collect symbol names from AppIntents, NSImage(named:) and plists",
+    "needs": [
+      "U10-4-2"
+    ],
+    "owns": "research/symbol-demand/apis",
+    "work": "U10-4-2 (#363) proposes U10-4-2-2 for other name-taking APIs: AppIntents systemImageName, NSImage(named:) with SF Symbol names, and names in plists. In research/symbol-demand/apis, add a pass over the same pinned app set that extracts names from these sources (static call sites with constant strings, Info.plist and other bundled plists, AppIntents metadata), keeps only names that exist in the symbol catalogue U10-4-2 uses, and writes names-apis.tsv with provenance per site, kept separate from U10-4-2's names.tsv and custom.tsv.",
+    "accept": "Positive: each source has a fixture the pass resolves; the real app set produces names-apis.tsv with provenance; NSImage(named:) names that are app assets go to a custom list, not names. Negative controls: a non-symbol image name (an asset catalogue image) is not counted as a symbol; a plist key with a non-string value is skipped with a note.",
+    "positive": "Names from AppIntents, NSImage(named:) and plists collected with provenance.",
+    "negative": "Asset names and non-string plist values are not counted.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "L06-4-1",
+    "track": "v2-core",
+    "layer": 1,
+    "title": "Integrate the rwlock and thread-name functions into L06's libsystem_pthread",
+    "needs": [
+      "L06",
+      "L06-4"
+    ],
+    "owns": "runtime/libpthread",
+    "work": "L06-4 (#365 at 62a0e13d) implemented seven pthread_rwlock functions, four attribute functions and pthread_setname_np/getname_np in a test dylib under runtime/pthread-rwlock and says integration belongs to L06. L06's libsystem_pthread (#211 at af357169) still traps these as UNSUPPORTED libpthread:<name>. In runtime/libpthread, replace those traps with L06-4's implementations (built from runtime/pthread-rwlock at its pin, not copied by hand), store the thread name in L06's pthread_t layout instead of L06-4's local table, and keep process-shared init returning ENOTSUP. Rerun L06-4's tests against the integrated dylib.",
+    "accept": "Positive: L06's checks pass; L06-4's tests/rwlock.c gives its expected output against libsystem_pthread; the exports include the eleven rwlock names and both name functions; no UNSUPPORTED libpthread:pthread_rwlock_* traps remain. Negative controls: a build with one rwlock function still trapped fails the L06-4 test naming it; getname_np on another thread reads that thread's name from the pthread_t, and a mutant using a global name fails.",
+    "positive": "Rwlocks and thread names served by L06's libsystem_pthread; L06-4 tests pass.",
+    "negative": "A leftover trap or a global name store fails by name.",
+    "base": "original (Apache-2.0)"
   }
 ]
