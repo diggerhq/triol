@@ -14,22 +14,25 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     container: debian:trixie-slim
+    env:
+      HOME: /root
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: "A04 fixtures/static",    run: "fixtures/static/check.sh" }
+          - { name: "A04 fixtures/static",    run: "fixtures/static/check.sh", apt: "binutils-aarch64-linux-gnu" }
           - { name: "A05 kernel/image",       run: "kernel/image/check.sh" }
           - { name: "A06 kernel/memory",      run: "kernel/memory/check.sh" }
           - { name: "A07 kernel/traps",       run: "kernel/traps/check.sh" }
           - { name: "A07 kernel/traps QEMU",  run: "kernel/traps/check.sh --qemu" }
           - { name: "A02 spec/arm64",         run: "python3 spec/arm64/check.py --llvm" }
-          - { name: "A03 research/targets",   run: "research/targets/check.sh" }
+          - { name: "A03 research/targets",   run: "research/targets/check.sh", apt: "radare2" }
           - { name: "A08 qa/runner",          run: "qa/runner/check.sh" }
           - { name: "A09 qa/reference",       run: "qa/reference/check.sh" }
           - { name: "A11 provenance",         run: "python3 policy/provenance/test_check.py && python3 policy/provenance/check.py --repo" }
           - { name: "A12 runtime/plan",       run: "runtime/plan/check.sh" }
+          - { name: "B04 qa/images",         run: "qa/images/check.sh", apt: "binutils-aarch64-linux-gnu" }
           - { name: "B02 kernel/bsd",         run: "kernel/bsd/check.sh" }
           - { name: "C02 spec/dynamic",       run: "spec/dynamic/check.sh" }
           - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh" }
@@ -38,7 +41,8 @@ jobs:
       - name: Install tools (QEMU 10, LLVM, Python)
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates curl git build-essential python3 qemu-system-arm llvm lld
+          apt-get install -y --no-install-recommends ca-certificates curl git build-essential python3 qemu-system-arm llvm lld ${{ matrix.apt }}
+          git config --global --add safe.directory "*"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -48,6 +52,10 @@ jobs:
             --component rustfmt --component clippy --component llvm-tools --target aarch64-unknown-none-softfloat
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           echo "/usr/lib/llvm-19/bin" >> "$GITHUB_PATH"
+          # fixtures/static expects the aarch64-unknown-linux-gnu- prefix; Debian ships aarch64-linux-gnu-.
+          if command -v aarch64-linux-gnu-as >/dev/null; then
+            for t in as ld objcopy objdump readelf; do ln -sf "$(command -v aarch64-linux-gnu-$t)" /usr/local/bin/aarch64-unknown-linux-gnu-$t; done
+          fi
       - name: Versions
         run: rustc -V; qemu-system-aarch64 --version | head -1; llvm-objdump --version | head -2; python3 --version
       - name: Check
