@@ -4,7 +4,7 @@ Open-source work we could build on, layer by layer. Every license below was read
 
 Column meanings:
 
-- **Allowlist** is against `docs/decisions.md` today (MIT, Apache-2.0, Apache-2.0 WITH LLVM-exception, BSD-2/3, ISC, Zlib, 0BSD, Unicode-3.0). Letters name the option in `licensing-options.md` that would admit it: **e** widen the permissive list, **f** MPL-2.0 file-level, **b** LGPL separately linked, **c** APSL-2.0, **d** GPL.
+- **Allowlist** records where each license stood against the v1 allowlist in `docs/decisions.md`. Since Mohamed's 2027-01-01 01:41 decision, any open-source license may enter, so this column now only shows which obligations come with the code (see `licensing-options.md`). Letters name the earlier options: **e** wider permissive set, **f** MPL-2.0, **b** LGPL, **c** APSL-2.0, **d** GPL. "Never" still means never: proprietary or restricted.
 - **Saved** is an estimate in person-weeks (pw) of implementation avoided if the source were usable, assuming Tirol still owns integration and ABI. These are judgment figures, not measurements; use them to rank, not to schedule.
 - **Risk** is integration risk: how likely the code fights our ABI, build or architecture.
 
@@ -12,7 +12,7 @@ Claims in projects' READMEs ("runs Firefox", "runs Hex Fiend") are quoted as cla
 
 ## 1. Whole-system comparators
 
-These projects attempt what Tirol attempts. They are comparators and references; only their permissively licensed pieces could enter.
+These projects attempt what Tirol attempts. With any open-source license allowed, Darling's and PureDarwin's open code is now a direct source (I02, I03); their Linux- or XNU-specific parts are not needed on Tirol's kernel.
 
 | Project | License (verified) | What it is | Maturity | Use for Tirol |
 |---|---|---|---|---|
@@ -206,14 +206,12 @@ Darling submodules (each verified separately):
 
 ## 3. What changed the plan
 
-- **Indium (0BSD) covers most of the Metal runtime and the AIR translator.** This is the largest saving in the survey and moves G10 from "research" to "integration". M04 and M05 now start from it.
-- **swift-corelibs-foundation ships Apple's CF under Apache-2.0 WITH Swift-exception.** That exception ID is not on our allowlist; widening it (option e) gives R03 a clean CF without APSL.
-- **WebKit has no permissive subset.** WebCore, JavaScriptCore and WTF each contain LGPL files. WKWebView compatibility under option (a) means a shim over Ladybird, which is weeks-to-months more work and lower fidelity. This is the clearest cost of declining option (b).
-- **launchd-842 is Apache-2.0**, so Y01 needs no license decision, but its behavior predates modern XPC.
-- **Mozilla's root store is MPL-2.0.** Shipping it needs option (f); without it the guest loads the host's CA bundle at runtime.
-- **GNUstep is LGPL and ABI-incompatible.** Even under (b) it must be rebuilt against our Apple-ABI runtime; its value is coverage, not drop-in use. Cocotron (MIT) is the (a) path for AppKit and Foundation.
-- **Fonts are OFL-1.1.** No open font family is on today's allowlist; shipping any needs option (e) for fonts as data.
-- **xnu's OSREFERENCE clause** is a field-of-use restriction on top of APSL; it excludes copying xnu even under option (c).
+- **Darling already builds a Darwin userland as Mach-O dylibs**, on Apple's objc4, dyld and Libc forks. Tirol's shortest path is to run that userland on Tirol's own `libsystem_kernel`, in place of Darling's Linux-facing bottom (I02). Apple's own releases, built the way PureDarwin builds them, are the comparison (I03), and I04 picks per library. This turns L05–L07, R01 and R03 from write-from-scratch into import-and-fit. Darling's arm64 status is unverified and is the first thing I02 measures.
+- **Indium (0BSD) covers most of the Metal runtime and the AIR translator**, and darling-metal (MPL-2.0) supplies the Objective-C layer. G10 moves from research to integration.
+- **WebKit is usable**, since LGPL is allowed, so WKWebView fidelity no longer depends on a Ladybird shim. The remaining work is WebKit's platform layer on our CG, CoreText and QuartzCore, plus JIT on Tirol.
+- **Foundation and AppKit come from darling-foundation, GNUstep or Cocotron**, chosen in N01 against measured demand. All of them must be rebuilt against Apple's objc4; GNUstep's own runtime ABI does not load Apple metadata.
+- **launchd-842 (Apache-2.0) and Darling's libxpc (GPL-3)** give Y01 and L14 working code to start from.
+- **Still excluded:** xnu code (OSREFERENCE clause), corecrypto (proprietary), libclosure (no license terms), PureDarwin's `APPLE_DRIVER_LICENSE` files, and every Apple binary, font and artwork file.
 
 ## 4. Could not verify
 
