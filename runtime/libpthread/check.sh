@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # L06 check: build the libpthread dylib, inspect it, compare its numbers with the Darwin
 # facts, run the test programs on the K01-based QEMU guest at two slides over 100 seeds,
-# then the negative control (wrong static mutex signature) must FAIL. Exit 0 = pass.
+# then require specific guest failures from each negative control. Exit 0 = pass.
 # Needs: python3, clang + ld64.lld + ld.lld + llvm-objdump + llvm-nm (LLVM 19 tested),
 # qemu-system-aarch64, rustup toolchain 1.90.0 with target aarch64-unknown-none-softfloat.
 set -euo pipefail
@@ -39,3 +39,5 @@ negative() {
 }
 negative trap-rdlock rwlock 'UNSUPPORTED libpthread:pthread_rwlock_rdlock'
 negative global-name names 'FAIL peer-name'
+negative reader rwlock 'FAIL reader-exclusion'
+negative signature rwlock 'FAIL static-signature EINVAL'

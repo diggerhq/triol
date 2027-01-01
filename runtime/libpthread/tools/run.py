@@ -2,7 +2,7 @@
 """L06 runner: build the libpthread dylib, inspect it, check it against the Darwin facts,
 then run the EL0 test programs on the QEMU guest at two slides over many seeds.
 
-  python3 -I tools/run.py [--out DIR] [--mutant mutex-sig] [--seeds N] [--slides ...]
+  python3 -I tools/run.py [--out DIR] [--mutant NAME] [--seeds N] [--slides ...]
 
 Without --mutant every step must pass (RESULT PASS, exit 0). With --mutant the library is
 built with the negative-control define; check.sh then requires the guest steps to FAIL.
@@ -24,7 +24,13 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 INSTALL_NAME = "/usr/lib/system/libsystem_pthread.dylib"
 TARGET = "arm64-apple-macos14"
 SLIDES = [0x48000000, 0x4C000000]
-MUTANTS = {"mutex-sig": ["-DL06_MUTANT_MUTEX_SIG"], "trap-rdlock": [], "global-name": []}
+MUTANTS = {
+    "mutex-sig": ["-DL06_MUTANT_MUTEX_SIG"],
+    "reader": ["-DMUTANT_READER"],
+    "signature": ["-DMUTANT_SIGNATURE"],
+    "trap-rdlock": [],
+    "global-name": [],
+}
 CFLAGS = ["-O2", "-march=armv8-a", "-ffreestanding", "-fno-builtin", "-nostdlib", "-fno-stack-protector",
           "-ffixed-x18", "-fno-exceptions", "-fno-unwind-tables", "-fno-asynchronous-unwind-tables",
           "-mgeneral-regs-only", "-mstrict-align", "-fvisibility=hidden", "-Wall", "-Wextra", "-Werror"]
@@ -269,6 +275,8 @@ def main():
             vectors = pinned / "tests" if name == "rwlock" else os.path.join(HERE, "vectors")
             expected = open(os.path.join(vectors, name + ".expected")).read().splitlines()
             problems, stats = judge(serial, timed_out, expected, seeds, end_code)
+            if name == "rwlock" and not a.mutant and any(int(s["blocks"]) == 0 for s in stats.values()):
+                problems.append("no blocking observed")
             sw = sum(int(s.get("switches", 0)) for s in stats.values())
             step("guest_%s_slide_0x%x" % (name, slide), not problems,
                  "; ".join(problems)[:600] or "%d seeds, %d switches" % (seeds, sw))
