@@ -355,6 +355,22 @@ def reexport_cases():
         bad = {"/bin/tplan": exe(helper=helper, binds=binds), root: lib()}
         check(run(bad, "--aliases")[1].get("reason") == "duplicate_fixup", "reject unchecked pair")
 
+    def descriptor(offset=0x4200, flags=1):
+        return {"/bin/tplan": exe(), root: lib(
+            deps=[(load, leaf)], exports=dict(g["LIB_EXPORTS"], _thread=(flags, offset)),
+            binds=[("tlv", 0, 1, "__tlv_bootstrap", False, 0)],
+            tlv=dict(offsets=[0], data=bytes(4), bss=0)),
+            leaf: lib(install=leaf, exports={"__tlv_bootstrap": (0, 0x1020)})}
+
+    check(run(descriptor(), "--aliases")[0] == 0, "unused descriptor export")
+    check(run(descriptor(), None)[1].get("reason") == "tlv_export", "strict descriptor refusal")
+    for bad in [descriptor(0x4208), descriptor(0x4280), descriptor(0x1000), descriptor(flags=5),
+                {**descriptor(), root: lib(exports=dict(g["LIB_EXPORTS"], _thread=(1, 0x4200)))},
+                {**descriptor(), "/bin/tplan": exe(binds=[("got", 0, 1, "_thread", False, 0)])},
+                {**descriptor(), "/bin/tplan": exe(binds=[("got", 0, 1, "_thread", True, 0)])},
+                {**descriptor(), "/bin/tplan": exe(exports={"_alias": (8, (1, "_thread"))})}]:
+        check(run(bad, "--aliases")[1].get("reason") == "tlv_export", "reject invalid or used TLV export")
+
     tag = 1 << 63
     table = "__ZTVN10__cxxabiv117__class_type_infoE"
 

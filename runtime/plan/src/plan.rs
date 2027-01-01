@@ -610,6 +610,13 @@ fn build<S: Store + ?Sized>(
                             .map(|idx| (j, idx))
                     })
                     .ok_or_else(|| err(path, ErrorKind::UnresolvedSymbol, symbol))?;
+                if exports[j][idx].thread_local {
+                    return Err(err(
+                        path,
+                        ErrorKind::Unsupported(Unsupported::TlvExport),
+                        symbol,
+                    ));
+                }
                 if exports[j][idx].alias.is_some() || j == i {
                     return Err(err(
                         path,
@@ -623,11 +630,8 @@ fn build<S: Store + ?Sized>(
     }
     let mut actions: Vec<FixupAction> = Vec::new();
     for (ii, l) in imgs.iter().enumerate() {
-        let raw = fixups::decode_profile(
-            &l.img,
-            profile == Profile::Aliases && l.img.kind == Kind::Dylib,
-        )
-        .map_err(|e| fixup_err(&l.path, e))?;
+        let raw = fixups::decode_profile(&l.img, profile == Profile::Aliases)
+            .map_err(|e| fixup_err(&l.path, e))?;
         let slide = planned[ii].slide;
         let flat = l.img.is_flat();
         let start = actions.len();
@@ -733,6 +737,13 @@ fn build<S: Store + ?Sized>(
                         })
                     });
                     match found {
+                        Some((_, e)) if e.thread_local => {
+                            return Err(err(
+                                &l.path,
+                                ErrorKind::Unsupported(Unsupported::TlvExport),
+                                symbol,
+                            ))
+                        }
                         Some((t, e)) => {
                             let v = if e.absolute {
                                 e.offset
@@ -883,6 +894,25 @@ fn build<S: Store + ?Sized>(
         }
         planned[ii].tlv = tlv::plan_image(&l.img, slide, &actions[start..], &addend_addrs)
             .map_err(|(kind, detail)| err(&l.path, kind, detail))?;
+        // Only unused dylib exports of actual descriptor starts are supported.
+        // Never let a normal pointer bind consume a thread-local symbol.
+        for e in exports[ii].iter().filter(|e| e.thread_local) {
+            let image = &planned[ii];
+            let descriptor = image.base.checked_add(e.offset).is_some_and(|addr| {
+                image.tlv.as_ref().is_some_and(|t| {
+                    t.descriptors
+                        .binary_search_by_key(&addr, |d| d.addr)
+                        .is_ok()
+                })
+            });
+            if l.img.kind != Kind::Dylib || !descriptor {
+                return Err(err(
+                    &l.path,
+                    ErrorKind::Unsupported(Unsupported::TlvExport),
+                    &e.name,
+                ));
+            }
+        }
     }
 
     let exec_va = |ii: usize, pc: u64| {
@@ -1044,7 +1074,7 @@ fn apply_weak(
             if e.alias.is_some() {
                 continue;
             }
-            if e.absolute {
+            if e.absolute || e.thread_local {
                 return Err(fail());
             }
             let value = planned[i].base.checked_add(e.offset).ok_or_else(fail)?;
