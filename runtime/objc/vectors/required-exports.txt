@@ -1,6 +1,10 @@
 # R01: entry points libobjc.A.dylib must export (brief: metadata, objc_msgSend
 # family, caches, ARC, autorelease pools, weak refs, tagged pointers, isa,
 # exceptions). Names are the Mach-O symbols (leading underscore).
+_OBJC_CLASS_$_Object
+_OBJC_METACLASS_$_Object
+__objc_map_images
+__objc_load_image
 _objc_msgSend
 _objc_msgSendSuper
 _objc_msgSendSuper2

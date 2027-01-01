@@ -7,9 +7,11 @@ import json, os, struct, sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "tools"))
 from macho import MachO
+from build import nm
 
-# Port definitions that must stay hidden inside libobjc.
-PORT_INTERNAL = ["__dyld_lookup_section_info", "__dyld_objc_register_callbacks", "_getsectiondata",
+# The legacy isa offset and port definitions must stay hidden.
+PRIVATE_NAMES = ["_OBJC_IVAR_$_Object.isa",
+                 "__dyld_lookup_section_info", "__dyld_objc_register_callbacks", "_getsectiondata",
                  "_getsegmentdata", "_dyld_program_sdk_at_least", "_os_unfair_recursive_lock_unlock",
                  "_os_unfair_lock_lock_with_options", "_sandbox_check", "_CRSetCrashLogMessage",
                  "_tirol_objc_unsupported", "_dispatch_queue_get_label", "_tirol_tramp_dlopen",
@@ -30,11 +32,19 @@ def main():
     if cpusub != 0: fails.append(f"cpusubtype {cpusub} (arm64e is 2; Tirol profile is arm64)")
     if b"/usr/lib/libobjc.A.dylib\0" not in bytes(m.data[:32 + struct.unpack_from('<I', m.data, 20)[0]]):
         fails.append("install name is not /usr/lib/libobjc.A.dylib")
-    exports = set(open(os.path.join(build, "exports.txt")).read().split())
+    exports = set(nm(dylib, "-gU"))
+    if exports != set(open(os.path.join(build, "exports.txt")).read().split()):
+        fails.append("exports.txt differs from dylib")
+    for name in ("_OBJC_CLASS_$_Object", "_OBJC_METACLASS_$_Object"):
+        if name in exports:
+            addr = m.symbol(name)
+            if not any(sec == "__objc_data" and start <= addr < start + size
+                       for _, sec, start, size in m.sections):
+                fails.append(f"{name} outside __objc_data")
     req = [l.strip() for l in open(os.path.join(HERE, "vectors", "required-exports.txt"))
            if l.strip() and not l.startswith("#")]
     fails += [f"missing export {s}" for s in req if s not in exports]
-    fails += [f"port symbol exported {s}" for s in PORT_INTERNAL if s in exports]
+    fails += [f"private symbol exported {s}" for s in PRIVATE_NAMES if s in exports]
     got = json.load(open(os.path.join(build, "imports.json")))
     imported = {x for v in got["by_owner"].values() for x in v}
     fails += [f"imports {s}: block trampolines must come from libobjc itself" for s in FORBIDDEN_IMPORTS

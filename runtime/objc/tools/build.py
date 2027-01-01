@@ -38,8 +38,9 @@ objc-typeencoding.mm objc-weak.mm objc-zalloc.mm retain-release-helpers-arm64.s
 Messengers.subproj/objc-msg-arm64.s""".split()
 PORT_SOURCES = ["dyld_glue.c", "lock.c", "platform.c", "trampolines.c", "unsupported.c"]
 # objc4 sources built through an original port/src wrapper that includes them
-# unchanged after adjusting a macro (see each wrapper's header comment).
+# unchanged after port adjustments (see each wrapper header).
 WRAPPED = {"objc-block-trampolines.mm": "block_trampolines.mm",
+           "objc-runtime-new.mm": "image_exports.mm",
            "retain-release-helpers-arm64.s": "retain_release_helpers.S"}
 
 # Owner of each import, by exact name or prefix (first match wins).
@@ -123,6 +124,10 @@ def main():
         ext = os.path.splitext(s)[1]
         lang = {".mm": ["-x", "objective-c++", "-std=gnu++20", "-nostdinc++"],
                 ".m": ["-x", "objective-c", "-std=gnu17"], ".s": ["-x", "assembler-with-cpp"]}[ext]
+        # Object lacks an explicit visibility attribute. Keep its isa offset
+        # private at link time while exposing both class records.
+        if s == "Object.mm":
+            lang.append("-fvisibility=default")
         jobs.append((common + lang, src, os.path.join(objdir, os.path.basename(s) + ".o")))
     for s in PORT_SOURCES:
         jobs.append((common + ["-x", "c", "-std=gnu17", "-Wall", "-Werror", "-Wno-unused-function"],
@@ -144,6 +149,7 @@ def main():
         "-install_name", "/usr/lib/libobjc.A.dylib", "-current_version", "228.0.0",
         "-compatibility_version", "1.0.0", "-o", dylib,
         "-sectalign", "__DATA", "__objc_data", "0x1000",
+        "-unexported_symbol", "_OBJC_IVAR_$_Object.isa",
         "-unexported_symbols_list", os.path.join(UP, "unexported_symbols"),
         "-undefined", "dynamic_lookup", "-no_uuid"] + [j[2] for j in jobs])
     write_imports(dylib, os.path.join(out, "imports.json"))
