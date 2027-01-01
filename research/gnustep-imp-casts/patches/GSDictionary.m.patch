@@ -1,0 +1,28 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/GSDictionary.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/GSDictionary.m
++++ b/Source/GSDictionary.m
+@@ -142,2 +142,2 @@
+-	  (*imp)(aCoder, sel, node->key.obj);
+-	  (*imp)(aCoder, sel, node->value.obj);
++	  ((void (*)(id, SEL, id))imp)(aCoder, sel, node->key.obj);
++	  ((void (*)(id, SEL, id))imp)(aCoder, sel, node->value.obj);
+@@ -236,2 +236,2 @@
+-	  (*imp)(aCoder, sel, type, &key);
+-	  (*imp)(aCoder, sel, type, &value);
++	  ((void (*)(id, SEL, const char*, void*))imp)(aCoder, sel, type, &key);
++	  ((void (*)(id, SEL, const char*, void*))imp)(aCoder, sel, type, &value);
+@@ -324,2 +324,2 @@
+-		  if (nil == (k = (*nxtObj)(e, nxtSel))) break;
+-		  o = (*otherObj)(other, objSel, k);
++		  if (nil == (k = ((id (*)(id, SEL))nxtObj)(e, nxtSel))) break;
++		  o = ((id (*)(id, SEL, id))otherObj)(other, objSel, k);
+@@ -377 +377 @@
+-	      id o2 = (*otherObj)(other, objSel, node->key.obj);
++	      id o2 = ((id (*)(id, SEL, id))otherObj)(other, objSel, node->key.obj);

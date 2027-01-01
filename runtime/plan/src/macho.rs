@@ -81,10 +81,10 @@ pub const VM_PROT_WRITE: u32 = 2;
 pub const VM_PROT_EXECUTE: u32 = 4;
 
 /// Project limits (conservative; overflow is reported, never truncated).
-pub const MAX_CMDS: u32 = 64;
+pub const MAX_CMDS: u32 = 128;
 pub const MAX_SEGMENTS: usize = 16;
 pub const MAX_SECTIONS: usize = 64;
-pub const MAX_DEPS: usize = 32;
+pub const MAX_DEPS: usize = 64;
 pub const MAX_IMAGE_BYTES: usize = 64 << 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -322,6 +322,7 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
         ignored: Vec::new(),
     };
 
+    let mut encryption_seen = false;
     let mut p = 32u64;
     for _ in 0..ncmds {
         let cmd = u32_at(bytes, p, "load command")?;
@@ -575,7 +576,22 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
             }
             LC_RPATH => img.unsupported.push(Unsupported::Rpath),
             LC_UNIXTHREAD => img.unsupported.push(Unsupported::UnixThreadEntry),
-            LC_ENCRYPTION_INFO_64 => img.unsupported.push(Unsupported::Encryption),
+            LC_ENCRYPTION_INFO_64 => {
+                let what = "LC_ENCRYPTION_INFO_64";
+                if encryption_seen || size != 24 {
+                    return Err(Malformed { what, at: p });
+                }
+                encryption_seen = true;
+                let off = u64::from(u32_at(bytes, p + 8, what)?);
+                let len = u64::from(u32_at(bytes, p + 12, what)?);
+                slice(bytes, off, len, what)?;
+                if u32_at(bytes, p + 20, what)? != 0 {
+                    return Err(Malformed { what, at: p + 20 });
+                }
+                if u32_at(bytes, p + 16, what)? != 0 {
+                    img.unsupported.push(Unsupported::Encryption);
+                }
+            }
             LC_SYMTAB
             | LC_DYSYMTAB
             | LC_UUID

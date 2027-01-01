@@ -191,6 +191,22 @@ pub fn decode_bind<'a>(
     lazy: bool,
     out: &mut Vec<RawFixup<'a>>,
 ) -> FR<()> {
+    bind_stream(img, b, lazy, false, out)
+}
+
+pub(crate) fn decode_weak<'a>(img: &Image<'a>, b: Blob) -> FR<Vec<RawFixup<'a>>> {
+    let mut out = Vec::new();
+    bind_stream(img, b, false, true, &mut out)?;
+    Ok(out)
+}
+
+fn bind_stream<'a>(
+    img: &Image<'a>,
+    b: Blob,
+    lazy: bool,
+    coalescing: bool,
+    out: &mut Vec<RawFixup<'a>>,
+) -> FR<()> {
     let s = blob(img, b);
     let w = "bind opcodes";
     let mut p = 0usize;
@@ -205,6 +221,13 @@ pub fn decode_bind<'a>(
         let byte = s[p];
         p += 1;
         let (op, imm) = (byte & 0xf0, byte & 0x0f);
+        // Classic pointer overlays only. No dylib ordinal, import flags,
+        // non-weak definition markers, addends or threaded binding.
+        if coalescing
+            && !matches!(byte, 0 | 0x40 | 0x51 | 0x70..=0x7f | 0x80 | 0x90 | 0xa0 | 0xb0..=0xbf | 0xc0)
+        {
+            return Err(FixupError::Unsupported(Unsupported::WeakCoalescing));
+        }
         let bind_here = |seg: Option<u64>, off: u64, out: &mut Vec<RawFixup<'a>>| -> FR<()> {
             let sg = seg.ok_or(FixupError::Malformed(Malformed {
                 what: "bind before segment set",
@@ -232,6 +255,12 @@ pub fn decode_bind<'a>(
         };
         match op {
             0x00 => {
+                if coalescing && (s[p..].iter().any(|&x| x != 0) || out.is_empty()) {
+                    return Err(FixupError::Malformed(Malformed {
+                        what: "invalid weak bind stream",
+                        at,
+                    }));
+                }
                 if !lazy {
                     return Ok(());
                 }

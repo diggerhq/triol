@@ -564,3 +564,120 @@ fn tlv_negatives() {
         ErrorKind::UnresolvedSymbol
     );
 }
+
+// Extend the original fixture's header padding without shifting any mapped bytes.
+fn add_command(b: &mut [u8], cmd: u32, size: usize) -> usize {
+    let word = |i| u32::from_le_bytes(b[i..i + 4].try_into().unwrap());
+    let (n, used) = (word(16), word(20));
+    let at = 32 + used as usize;
+    assert!(at + size <= 0x1000);
+    b[16..20].copy_from_slice(&(n + 1).to_le_bytes());
+    b[20..24].copy_from_slice(&(used + size as u32).to_le_bytes());
+    b[at..at + size].fill(0);
+    b[at..at + 4].copy_from_slice(&cmd.to_le_bytes());
+    b[at + 4..at + 8].copy_from_slice(&(size as u32).to_le_bytes());
+    at
+}
+
+#[test]
+fn inactive_encryption_info_is_checked() {
+    use tirol_link_plan::macho::LC_ENCRYPTION_INFO_64 as CMD;
+    let mut c = case("base");
+    let b = c.get_mut(MAIN).unwrap();
+    let len = b.len() as u32;
+    let at = add_command(b, CMD, 24);
+    for (off, n) in [(16384, 16384), (len, 0), (len - 1, 1)] {
+        let b = c.get_mut(MAIN).unwrap();
+        b[at + 8..at + 12].copy_from_slice(&off.to_le_bytes());
+        b[at + 12..at + 16].copy_from_slice(&u32::to_le_bytes(n));
+        run(&c, &std_slides()).unwrap();
+    }
+    for id in [1u32, u32::MAX] {
+        let mut active = c.clone();
+        active.get_mut(MAIN).unwrap()[at + 16..at + 20].copy_from_slice(&id.to_le_bytes());
+        assert_eq!(
+            run(&active, &std_slides()).unwrap_err().kind,
+            ErrorKind::Unsupported(Unsupported::Encryption)
+        );
+    }
+    for (offset, n, pad) in [(len, 1, 0), (len + 1, 0, 0), (u32::MAX, 2, 0), (0, 0, 1)] {
+        let mut bad = c[MAIN].clone();
+        for (field, v) in [(8, offset), (12, n), (20, pad)] {
+            bad[at + field..at + field + 4].copy_from_slice(&v.to_le_bytes());
+        }
+        assert!(survey(&bad).is_err());
+    }
+    for size in [8, 16, 24, 32] {
+        let mut bad = if size == 24 {
+            c[MAIN].clone()
+        } else {
+            case("base")[MAIN].clone()
+        };
+        add_command(&mut bad, CMD, size);
+        assert!(survey(&bad).is_err());
+    }
+}
+
+#[test]
+fn dependency_and_image_limits_are_independent() {
+    use tirol_link_plan::macho::{parse, LC_LOAD_DYLIB};
+    let mut c = case("base");
+    // The first dependency is already present. Give each copy a distinct ID.
+    for i in 2..=65u64 {
+        let path = format!("/usr/lib/lib{i:05}.dylib");
+        assert_eq!(path.len(), LIB.len());
+        let mut lib = c[LIB].clone();
+        let id = lib
+            .windows(LIB.len())
+            .position(|w| w == LIB.as_bytes())
+            .unwrap();
+        lib[id..id + LIB.len()].copy_from_slice(path.as_bytes());
+        c.insert(path.clone(), lib);
+        let b = c.get_mut(MAIN).unwrap();
+        let at = add_command(b, LC_LOAD_DYLIB, 48);
+        b[at + 8..at + 12].copy_from_slice(&24u32.to_le_bytes());
+        b[at + 24..at + 24 + path.len()].copy_from_slice(path.as_bytes());
+        if i == 65 {
+            assert_eq!(parse(b).err().unwrap().what, "too many dependencies");
+            break;
+        }
+        if ![36, 38, 63, 64].contains(&i) {
+            continue;
+        }
+        assert_eq!(parse(b).unwrap().deps.len(), i as usize);
+        let slides: Vec<_> = c
+            .keys()
+            .enumerate()
+            .map(|(j, p)| {
+                (
+                    p.as_str(),
+                    if p == MAIN {
+                        SLIDE_MAIN
+                    } else {
+                        SLIDE_LIB + (j as u64) * 0x100000
+                    },
+                )
+            })
+            .collect();
+        let result = run(&c, &slides);
+        if i == 64 {
+            assert_eq!(result.unwrap_err().kind, ErrorKind::TooManyImages);
+        } else {
+            assert_eq!(result.unwrap().images.len(), i as usize + 1);
+        }
+    }
+}
+
+#[test]
+fn command_capacity_includes_non_dependency_commands() {
+    use tirol_link_plan::macho::LC_UUID;
+    let mut b = case("base").remove(MAIN).unwrap();
+    let n = u32::from_le_bytes(b[16..20].try_into().unwrap());
+    // Survey checks command framing, not C03's UUID singleton constraint.
+    for _ in n..128 {
+        add_command(&mut b, LC_UUID, 24);
+    }
+    assert!(survey(&b).unwrap().is_empty());
+    add_command(&mut b, LC_UUID, 24);
+    assert_eq!(survey(&b).unwrap_err().what, "too many load commands");
+}

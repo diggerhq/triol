@@ -1,0 +1,2 @@
+clang version 21.1.8
+musl 1.2.6 (nixpkgs), libbsd 0.12.2 (nixpkgs), glibc 2.44 (nixpkgs)

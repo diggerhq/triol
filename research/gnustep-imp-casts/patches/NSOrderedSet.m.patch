@@ -1,0 +1,25 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSOrderedSet.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/NSOrderedSet.m
++++ b/Source/NSOrderedSet.m
+@@ -727 +727 @@
+-	if ((*eq)(anObject, eqSel, (*get)(self, oaiSel, i)) == YES)
++	if ((*eq)(anObject, eqSel, ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i)) == YES)
+@@ -1022 +1022 @@
+-      aBuffer[j++] = (*get)(self, oaiSel, i);
++      aBuffer[j++] = ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i);
+@@ -1484 +1484 @@
+-	  (*rem)(self, remSel, idx);
++	  ((void (*)(id, SEL, NSUInteger))rem)(self, remSel, idx);
+@@ -1500 +1500 @@
+-	(*rem)(self, @selector(removeObject:), (*get)(otherArray, oaiSel, i));
++	((void (*)(id, SEL, id))rem)(self, @selector(removeObject:), ((id (*)(id, SEL, NSUInteger))get)(otherArray, oaiSel, i));
+@@ -1523 +1523 @@
+-	  (*rem)(self, remSel, i);
++	  ((void (*)(id, SEL, NSUInteger))rem)(self, remSel, i);

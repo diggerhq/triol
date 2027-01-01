@@ -1,0 +1,12 @@
+name	app	source	file	site	detail
+battery.100	stats	plist	Stats/Stats.app/Contents/Frameworks/Battery.framework/Versions/A/Resources/config.plist	/Symbol	-
+character.textbox	markedit	AppIntents	MarkEdit.app/Contents/Resources/Metadata.appintents/extract.actionsdata	/autoShortcuts/3/systemImageName	-
+character.textbox	markedit	AppShortcut	MarkEdit.app/Contents/MacOS/MarkEdit	0x1001229ac	-
+cpu	stats	plist	Stats/Stats.app/Contents/Frameworks/CPU.framework/Versions/A/Resources/config.plist	/AlternativeSymbol	-
+doc.plaintext	markedit	AppIntents	MarkEdit.app/Contents/Resources/Metadata.appintents/extract.actionsdata	/autoShortcuts/2/systemImageName	-
+doc.plaintext	markedit	AppShortcut	MarkEdit.app/Contents/MacOS/MarkEdit	0x100122834	-
+memorychip	stats	plist	Stats/Stats.app/Contents/Frameworks/RAM.framework/Versions/A/Resources/config.plist	/Symbol	-
+network	stats	plist	Stats/Stats.app/Contents/Frameworks/Net.framework/Versions/A/Resources/config.plist	/Symbol	-
+network	stats	plist	Stats/Stats.app/Contents/PlugIns/WidgetsExtension.appex/Contents/Frameworks/Net.framework/Versions/A/Resources/config.plist	/Symbol	-
+point.3.filled.connected.trianglepath.dotted	stats	plist	Stats/Stats.app/Contents/Frameworks/Bluetooth.framework/Versions/A/Resources/config.plist	/Symbol	-
+tv	stats	plist	Stats/Stats.app/Contents/Frameworks/GPU.framework/Versions/A/Resources/config.plist	/Symbol	-

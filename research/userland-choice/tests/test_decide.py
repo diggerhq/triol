@@ -157,13 +157,13 @@ class CFLicence(unittest.TestCase):
         d = decide.inputs()
         self.assertEqual(decide.check_cf_licence(d["darling_files"], decide.committed()), [])
 
-    def test_negative_cf_single_licence(self):
+    def test_negative_cf_old_label(self):
         files = decide.committed()
         m = json.loads(files["license-map.json"])
-        m["map"][decide.CF]["licence"] = "APSL-2.0"
+        m["map"][decide.CF]["licence"] = "AGPL-3.0-only"
         files["license-map.json"] = json.dumps(m, indent=1, sort_keys=True) + "\n"
         bad = decide.check(files=files)
-        self.assertTrue(any(b.startswith("REJECT CF licence: label 'APSL-2.0' omits") and "GPL-3.0-or-later" in b for b in bad), bad)
+        self.assertTrue(any(b.startswith("REJECT CF licence: label 'AGPL-3.0-only' expected") and "GPL-3.0-or-later" in b for b in bad), bad)
 
     def test_negative_listed_gpl_file_relabelled(self):
         d = decide.inputs()

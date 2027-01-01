@@ -151,7 +151,11 @@ def build_trie(exports):
             out = uleb(0)
         else:
             flags, off = n.term
-            info = uleb(flags) + uleb(off)
+            if flags == 8:
+                ordinal, rename = off
+                info = uleb(flags) + uleb(ordinal) + rename.encode() + b"\0"
+            else:
+                info = uleb(flags) + uleb(off)
             out = uleb(len(info)) + info
         out += bytes([len(n.kids)])
         for edge, k in n.kids:
@@ -270,7 +274,7 @@ RET = 0xD65F03C0
 
 def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), rebases_data=(),
           init_ptrs=1, chained=False, extra_cmds=(), entry_off=0x1000, pie=True, twolevel=True,
-          extra_seg=None, tlv=None):
+          extra_seg=None, tlv=None, weak_stream=None):
     """Build one image. Layout (segment index: name):
     exe: 0 __PAGEZERO, 1 __TEXT, 2 __DATA, 3 __LINKEDIT  (base 0x100000000)
     dylib: 0 __TEXT, 1 __DATA, 2 __LINKEDIT               (base 0)
@@ -347,6 +351,7 @@ def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), re
         rb = add_blob(rebase_stream(rebases))
         bd = add_blob(bind_stream(nb))
         lz = add_blob(bind_stream(lb, lazy=True)) if lb else (0, 0)
+        wb = add_blob(weak_stream) if weak_stream else (0, 0)
         ex = add_blob(exp)
 
     link_len = len(link)
@@ -389,7 +394,7 @@ def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), re
         cmds.append(struct.pack("<IIII", LC_DYLD_CHAINED_FIXUPS, 16, cf_off, cf_len))
         cmds.append(struct.pack("<IIII", LC_DYLD_EXPORTS_TRIE, 16, ex_off, ex_len))
     else:
-        cmds.append(struct.pack("<II" + "I" * 10, LC_DYLD_INFO_ONLY, 48, rb[0], rb[1], bd[0], bd[1], 0, 0,
+        cmds.append(struct.pack("<II" + "I" * 10, LC_DYLD_INFO_ONLY, 48, rb[0], rb[1], bd[0], bd[1], wb[0], wb[1],
                                 lz[0], lz[1], ex[0], ex[1]))
     if exe:
         cmds.append(dylinker_cmd("/usr/lib/dyld"))
@@ -401,6 +406,8 @@ def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), re
     cmds.extend(extra_cmds)
 
     flags = MH_DYLDLINK | (MH_TWOLEVEL if twolevel else 0)
+    if weak_stream is not None:
+        flags |= 0x10000  # MH_BINDS_TO_WEAK
     if exe and pie:
         flags |= MH_PIE
     if tlv and tlv.get("flag", True):

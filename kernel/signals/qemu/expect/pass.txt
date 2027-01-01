@@ -1,0 +1,44 @@
+K03Q BEGIN page=16384
+K03Q LAYOUT probe=1232 target=0x100008000 alt=+0xc000
+K03Q K set_exception_ports target=0x103 kr=4
+K03Q EL0 task_set_exception_ports case=0 kr=4
+K03Q K set_exception_ports target=0x103 kr=0
+K03Q EL0 task_set_exception_ports case=1 kr=0
+K03Q K raise thread=0 level=task exc=1 code=0x1 subcode=0xdead0000
+K03Q EL0 server id=2405 exc=1 code=0x1 subcode=0xdead0000
+K03Q K reply thread=0 ret=Some(5)
+K03Q K unhandled thread=0 -> Posted(11)
+K03Q K deliver thread=0 first=11 last=11 count=1
+K03Q EL0 sigsegv signo=11 si_code=1 si_addr=0xdead0000 ss_flags=1
+K03Q EL0 mark 1
+K03Q K raise thread=0 level=task exc=1 code=0x2 subcode=0x100008000
+K03Q EL0 server id=2405 exc=1 code=0x2 subcode=0x100008000
+K03Q EL0 server mprotect ret=0 carry=0
+K03Q K reply thread=0 ret=Some(0)
+K03Q EL0 store retried value=0x77
+K03Q K clock 50000us timer_fired=true
+K03Q K deliver thread=0 first=14 last=14 count=1
+K03Q EL0 sigalrm signo=14
+K03Q EL0 sigsuspend errno=4 carry=1
+K03Q EL0 mark 2
+K03Q EL0 sigpending set=0x20000000
+K03Q K deliver thread=0 first=30 last=30 count=1
+K03Q EL0 sigusr signo=30 si_code=0 si_pid=0
+K03Q EL0 mark 3
+K03Q K deliver thread=0 first=31 last=31 count=1
+K03Q EL0 sigusr signo=31 si_code=0 si_pid=0
+K03Q EL0 mark 4
+T0 UNSUPPORTED 1 setitimer_virtual_prof
+K03Q EL0 setitimer_virtual errno=78 carry=1
+K03Q K raise thread=0 level=task exc=1 code=0x1 subcode=0xdead0000
+K03Q EL0 server id=2405 exc=1 code=0x1 subcode=0xdead0000
+K03Q K reply thread=0 ret=Some(5)
+K03Q K unhandled thread=0 -> Posted(11)
+K03Q CRASH pid=100 thread=0 sig=11 exc=1 code=0x1 subcode=0xdead0000 pc=0x1000002f0 sp=0x10001c000 lr=0x1000002ec
+K03Q K terminate signal=11 core=true
+K03Q K raise thread=0 level=task exc=10 code=0xb100001 subcode=0xdead0000
+K03Q EL0 server id=2405 exc=10 code=0xb100001 subcode=0xdead0000
+K03Q K reply thread=0 ret=Some(5)
+K03Q EXIT signal=11 server_blocked_in_receive=true
+K03Q TEARDOWN frames=0 tables=0 objects=0
+K03Q END
