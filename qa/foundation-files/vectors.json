@@ -1,0 +1,21 @@
+{
+  "v": 0,
+  "cases": {
+    "standardize": "folder/report.txt",
+    "reference_after_move": "renamed",
+    "resources": {"isDirectory": false, "fileSize": 4, "contentModificationDate": 1700000000},
+    "directory": {"isDirectory": true},
+    "attributes": {"NSFileType": "NSFileTypeRegular", "NSFileSize": 4, "NSFileModificationDate": 1700000000, "NSFilePosixPermissions": 416},
+    "copy": {"source": "data", "target": "data", "independent": true},
+    "move": {"target": "data"},
+    "replace": {"target": "data"},
+    "replace_keep_backup": {"target": "data", "backup": "old"},
+    "copy_collision": {"source": "data", "target": "old", "error": ["NSCocoaErrorDomain", 516]},
+    "move_collision": {"source": "data", "target": "old", "error": ["NSCocoaErrorDomain", 516]},
+    "read_missing": ["NSCocoaErrorDomain", 260],
+    "enumerate": [[], [".hidden", "Demo.app", "Demo.app/info", "alias", "dir", "dir/item"]],
+    "skip_packages_no_follow": [["packages"], [".hidden", "Demo.app", "alias", "dir", "dir/item"]],
+    "skip_hidden": [["hidden"], ["Demo.app", "Demo.app/info", "alias", "dir", "dir/item"]],
+    "shallow": [["descendants"], [".hidden", "Demo.app", "alias", "dir"]]
+  }
+}

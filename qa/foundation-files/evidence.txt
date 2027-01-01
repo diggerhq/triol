@@ -1,0 +1,43 @@
+N04 38c74c2dbc01c27262766b6b21fb1fa8eb2dede5
+
+running 2 tests
+test absolute_file_url ... ok
+test private_reference_round_trip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+UNSUPPORTED on N04: native references, standardization, metadata, transfers, Cocoa errors, enumeration
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.014s
+
+OK
+MODEL OK standardize
+MODEL OK reference_after_move
+MODEL OK resources
+MODEL OK directory
+MODEL OK attributes
+MODEL OK copy
+MODEL OK move
+MODEL OK replace
+MODEL OK replace_keep_backup
+MODEL OK copy_collision
+MODEL OK move_collision
+MODEL OK read_missing
+MODEL OK enumerate
+MODEL OK skip_packages_no_follow
+MODEL OK skip_hidden
+MODEL OK shallow
+FAIL: test_vectors (__main__.HostModel.test_vectors) (vector='skip_packages_no_follow')
+AssertionError: 'alias/leak' unexpectedly found in ['.hidden', 'Demo.app', 'alias', 'alias/leak', 'dir', 'dir/item']
+MODEL mutant rejected
+N04 38c74c2dbc01c27262766b6b21fb1fa8eb2dede5
+error[E0599]: no associated function or constant named `enumerator_at_url` found for struct `FileManager` in the current scope
+ --> missing.rs:5:26
+  |
+5 |     let _ = FileManager::enumerator_at_url(root, 2); // skipsPackageDescendants
+  |                          ^^^^^^^^^^^^^^^^^ associated function or constant not found in `FileManager`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
