@@ -95,3 +95,27 @@ The grader checks executable ranges, target and exact strings. It also
 checks fd 0 backing at launch including empty inputs. The probe itself
 is unchanged. This observes the call boundary, not an instruction trace
 inside main. It confers no K08 acceptance or identity claim.
+
+## Shared enforcement replay
+
+Use the same private handling as above. The full checkout must contain
+`f611ccee435f58467bc73b67c05532c97c60a4c3` from #267. Run locally only.
+
+```sh
+python3 -I -B integration/native/private.py --shared "$C01_PROBE"
+python3 -I -B integration/native/private.py --shared --observe "$C01_PROBE"
+```
+
+This mode exports that single revision and uses the ordinary C06 queue
+with `enforce-main`. It applies no lab patch and leaves the verifier,
+launcher and trap handlers intact in the baseline run. The adapter selects
+the probe, inputs, required libraries, slides and negative controls. The
+default build must still refuse the signature command before publication.
+
+In addition to the outcome checks, the grader requires linker-signed task
+status, a real EL0 instruction permission fault inside main text, matching
+page checks before RX, stale-generation rejection and teardown. Only
+fetched pages should regain execute access. The observation run also
+requires the dyld branch observation before the first main fetch.
+The two modes repeat the same cases. Neither establishes Developer-ID
+support, full K08 acceptance or independent Mac entitlement behavior.

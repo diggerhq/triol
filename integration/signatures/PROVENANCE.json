@@ -28,7 +28,7 @@
       ],
       "status": "recorded",
       "unknowns": [],
-      "notes": "Original build wrapper, fixture generator, host checks and documentation. reference/adhoc.json contains short interface observations reported from two runs of the self-only 90eb2b73 probe on one authorized Device Mac (27.2.1 build 26B131). The host comparison uses the in-repository K08 library at d0c7e3f3. Uses public Mach-O and CodeDirectory format facts and the in-tree integration/dynamic/fixtures builder. Tested with LLVM 21.1.8. Generated images stay outside Git. No SDK content, raw logs, private images or third-party source included."
+      "notes": "Original build wrapper, fixture generator, host checks, guest runner, graders and documentation. reference.json records published K08 summary facts at 49a6036. reference/adhoc.json contains short interface observations reported from two runs of the self-only 90eb2b73 probe on one authorized Device Mac (27.2.1 build 26B131). The host comparison uses the in-repository K08 library at d0c7e3f3. Uses public Mach-O and CodeDirectory format facts and the in-tree integration/dynamic/fixtures builder. Tested with LLVM 21.1.8. Generated images stay outside Git. No SDK content, raw logs, private images or third-party source included."
     }
   ]
 }

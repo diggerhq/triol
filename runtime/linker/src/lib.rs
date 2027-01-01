@@ -14,6 +14,11 @@
 #![forbid(unsafe_code)]
 
 extern crate alloc;
+mod enforce;
+pub use enforce::Report;
+mod lifecycle;
+pub use lifecycle::{Identity, Pending, TaskSlot};
+pub use tirol_codesign::{CsopsError, PageVerdict};
 
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -248,22 +253,29 @@ fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<()> {
 }
 
 /// Check the whole plan against the bytes and the subset before touching memory.
-fn validate<S: Store + ?Sized>(
+fn validate<'a, S: Store + ?Sized>(
     plan: &LinkPlan,
-    store: &S,
+    store: &'a S,
     page: u64,
     c05: bool,
-) -> Result<Vec<LoadedImage>, LoadError> {
+    verified: Option<&enforce::Verified<'a, '_>>,
+) -> Result<(Vec<LoadedImage>, Vec<&'a [u8]>), LoadError> {
     if plan.images.is_empty() || plan.images.len() > MAX_IMAGES {
         return Err(LoadError::TooMany { what: "images" });
     }
     if plan.fixups.len() > MAX_FIXUPS {
         return Err(LoadError::TooMany { what: "fixups" });
     }
+    let mut sources = Vec::new();
     let mut out: Vec<LoadedImage> = Vec::new();
     for (ii, im) in plan.images.iter().enumerate() {
         let p = im.path.as_str();
-        let bytes = store.get(p).ok_or_else(|| {
+        let bytes = if ii == 0 {
+            verified.map(|v| v.bytes()).or_else(|| store.get(p))
+        } else {
+            store.get(p)
+        }
+        .ok_or_else(|| {
             lerr(p, |image| LoadError::Image {
                 image,
                 why: "planned image absent from store",
@@ -285,6 +297,9 @@ fn validate<S: Store + ?Sized>(
         }
         // Check both sources so omitting a command cannot hide its diagnostic.
         for &cmd in img.ignored.iter().chain(&im.ignored) {
+            if ii == 0 && verified.is_some() && cmd == macho::LC_CODE_SIGNATURE {
+                continue;
+            }
             if !MEASURED_IGNORED.contains(&cmd) && !(c05 && cmd == macho::LC_DYSYMTAB) {
                 return Err(LoadError::UnsupportedCommand {
                     image: p.to_string(),
@@ -395,9 +410,10 @@ fn validate<S: Store + ?Sized>(
                 }
             }
         }
+        sources.push(bytes);
         out.push(li);
     }
-    Ok(out)
+    Ok((out, sources))
 }
 
 fn writable_slot(li: &LoadedImage, addr: u64) -> bool {
@@ -491,7 +507,7 @@ pub fn load<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
-    load_profile(plan, store, space, frames, mem, hw, false)
+    load_profile(plan, store, space, frames, mem, hw, false, None)
 }
 
 /// Like [`load`], with C05's measured LC_DYSYMTAB metadata. Pass the intact
@@ -504,7 +520,44 @@ pub fn load_c05<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
-    load_profile(plan, store, space, frames, mem, hw, true)
+    load_profile(plan, store, space, frames, mem, hw, true, None)
+}
+
+pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
+    plan: &LinkPlan,
+    store: &'a S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    report: &mut Report,
+) -> Result<(Program, Pending<'a>), LoadError> {
+    *report = Report::default();
+    let main = plan.images.first().ok_or(LoadError::TooMany {
+        what: "missing main",
+    })?;
+    let bytes = store.get(&main.path).ok_or_else(|| LoadError::Image {
+        image: main.path.clone(),
+        why: "missing main",
+    })?;
+    let mut verified = enforce::Verified::check(bytes, &main.path, report)?;
+    let program = load_profile(
+        plan,
+        store,
+        space,
+        frames,
+        mem,
+        hw,
+        true,
+        Some(&mut verified),
+    )?;
+    let text = main
+        .segments
+        .iter()
+        .filter(|s| s.initprot & 4 != 0)
+        .map(|s| (s.va, s.filesize, s.fileoff))
+        .collect();
+    Ok((program, lifecycle::Pending(verified.process, text)))
 }
 
 fn load_profile<S: Store + ?Sized, const P: usize>(
@@ -515,9 +568,10 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
     c05: bool,
+    mut verified: Option<&mut enforce::Verified<'_, '_>>,
 ) -> Result<Program, LoadError> {
     let page = space.granule().size();
-    let imgs = validate(plan, store, page, c05)?;
+    let (imgs, sources) = validate(plan, store, page, c05, verified.as_deref())?;
     check_fixups(plan, &imgs)?;
     for (ii, pi) in plan.init_order.iter().enumerate() {
         let (img, pc) = *pi;
@@ -536,8 +590,8 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
         }
     }
 
-    for (im, li) in plan.images.iter().zip(&imgs) {
-        let bytes = store.get(&im.path).unwrap_or_default();
+    for (i, (im, li)) in plan.images.iter().zip(&imgs).enumerate() {
+        let bytes = sources[i];
         let merr = |op, err| LoadError::Memory {
             image: li.path.clone(),
             op,
@@ -551,7 +605,19 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
             let perm = Perm::from_bits(s.initprot as u8).map_err(|e| merr("perm", e))?;
             let max = Perm::from_bits(s.maxprot as u8).map_err(|e| merr("perm", e))?;
             space
-                .map_zeroed(frames, mem, hw, s.va, s.vmsize, perm, max)
+                .map_zeroed(
+                    frames,
+                    mem,
+                    hw,
+                    s.va,
+                    s.vmsize,
+                    if verified.is_some() && perm.exec() {
+                        Perm::R
+                    } else {
+                        perm
+                    },
+                    max,
+                )
                 .map_err(|e| merr("map", e))?;
             let (off, n) = (s.fileoff as usize, s.filesize as usize);
             space
@@ -573,6 +639,24 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
                 err,
             })?;
         fixups.push((f.image, f.addr, value));
+    }
+    if let Some(v) = verified.as_mut() {
+        v.compare(plan, space, mem)?;
+        for im in &plan.images {
+            for s in im
+                .segments
+                .iter()
+                .filter(|s| s.initprot & 4 != 0 && s.vmsize != 0)
+            {
+                space
+                    .protect(hw, s.va, s.vmsize, Perm::RX)
+                    .map_err(|err| LoadError::Memory {
+                        image: im.path.clone(),
+                        op: "publish text",
+                        err,
+                    })?;
+            }
+        }
     }
     Ok(Program {
         images: imgs,

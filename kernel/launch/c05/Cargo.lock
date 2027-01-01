@@ -7,6 +7,10 @@ name = "tirol-boot"
 version = "0.1.0"
 
 [[package]]
+name = "tirol-codesign"
+version = "0.1.0"
+
+[[package]]
 name = "tirol-image"
 version = "0.1.0"
 
@@ -38,6 +42,7 @@ version = "0.1.0"
 name = "tirol-linker"
 version = "0.1.0"
 dependencies = [
+ "tirol-codesign",
  "tirol-link-plan",
  "tirol-memory",
 ]
