@@ -9,6 +9,7 @@ import tempfile
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("swift", type=Path, help="pinned runtime/swift directory with work/build-core")
 parser.add_argument("--drop-error", action="store_true", help="also omit ___error from C04")
+parser.add_argument("--minimal", action="store_true", help="link only L15's Stubs.cpp.o")
 args = parser.parse_args()
 swift = args.swift.resolve()
 build = swift / "work/build-core"
@@ -18,6 +19,11 @@ line = shlex.split(commands.splitlines()[-1])
 if line[:2] != [":", "&&"] or line[-2:] != ["&&", ":"]:
     parser.error("unexpected Ninja link rule")
 cmd = line[2:-2]
+if args.minimal:
+    obj = "stubs/CMakeFiles/swiftStdlibStubs.dir/Stubs.cpp.o"
+    if obj not in cmd:
+        parser.error("missing Stubs.cpp.o in link rule")
+    cmd = [arg for arg in cmd if not arg.endswith(".o") or arg == obj]
 here = Path(__file__).resolve().parent
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -32,7 +38,8 @@ with tempfile.TemporaryDirectory() as tmp:
                     text = text.replace("___error, ", "")
                 (root / path.name).write_text(text)
             directory = root
-        print(f"Linking Core against {directory}", flush=True)
+        label = "Stubs.cpp.o" if args.minimal else "Core"
+        print(f"Linking {label} against {directory}", flush=True)
         result = subprocess.run([*cmd, "-L" + str(directory), "-Wl,--error-limit=0"], cwd=build)
         if result.returncode:
             raise SystemExit(result.returncode)

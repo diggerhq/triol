@@ -71,3 +71,10 @@ Original Apache-2.0 tooling and tests. The text interfaces record facts from
 Tirol builds only. See vectors.json for input hashes, and the provider
 PROVENANCE.json records for original licenses and imports (including
 musl in L12, LLVM runtimes in L08 and objc4 in R01). LLVM is a host tool.
+
+For a smaller reproducer add `--minimal` to each relink command. This keeps
+only L15's Stubs.cpp.o, which links with the original stubs. The generated
+interfaces leave 12 unresolved imports there (including getline, stdin and
+pthread_self). Removing C04's `___error` adds exactly one more diagnostic,
+`__error` in swift_stdlib_readLine_stdin. The clang driver enables ld64
+demangling, which strips one leading underscore.

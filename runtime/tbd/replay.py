@@ -35,4 +35,4 @@ with tempfile.TemporaryDirectory() as tmp:
                                  "-L" + str(directory), obj, "-lSystem", "-lc++", "-lobjc", *extra,
                                  "-o", Path(tmp) / "probe.dylib"])
         if result.returncode:
-            sys.exit(result.returncode)
+            raise SystemExit(result.returncode)
