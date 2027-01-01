@@ -1,0 +1,39 @@
+{
+  "v": 0,
+  "rows": {
+    "before": {
+      "input": 0,
+      "terminal": "T0 EXIT 1 61",
+      "unsupported": [
+        "T0 UNSUPPORTED 1 bsd_197"
+      ]
+    },
+    "join-ulock": {
+      "input": 0,
+      "terminal": "T0 EXIT 1 37",
+      "unsupported": []
+    },
+    "unknown": {
+      "input": 1,
+      "terminal": "T0 EXIT 1 37",
+      "unsupported": [
+        "T0 UNSUPPORTED 1 bsd_999"
+      ]
+    },
+    "guard": {
+      "input": 2,
+      "terminal": "T0 FAULT 1 GUARD",
+      "unsupported": []
+    },
+    "workq": {
+      "input": 3,
+      "terminal": "T0 EXIT 1 37",
+      "unsupported": []
+    },
+    "shared-stack": {
+      "input": 0,
+      "terminal": "T0 EXIT 1 71",
+      "unsupported": []
+    }
+  }
+}
