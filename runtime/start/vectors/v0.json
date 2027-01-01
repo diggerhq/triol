@@ -3,42 +3,42 @@
   "neg_argv_unterminated": {
    "expect": [
     "C05 K BOOT",
-    "C05 K ENTER pages=38 fp=on",
-    "C05 K EXIT status=102 via=other pc=dyld:__TEXT+0x22c el0_traps=1 el1_traps=0 done"
+    "C05 K ENTER pages=40 fp=on",
+    "C05 K EXIT status=102 via=other pc=dyld:_tstart_raw_exit+0x4 el0_traps=1 el1_traps=0 done"
    ]
   },
   "neg_fp_disabled": {
    "expect": [
     "C05 K BOOT",
-    "C05 K ENTER pages=38 fp=off",
-    "C05 K FAULT ec=0x7 iss=0x1e00000 elr=c05prog:__TEXT+0x54c el0_traps=2 el1_traps=0 fault"
+    "C05 K ENTER pages=40 fp=off",
+    "C05 K FAULT ec=0x7 iss=0x1e00000 elr=c05prog:_main+0x14 el0_traps=2 el1_traps=0 fault"
    ]
   },
   "neg_handoff_main_path": {
    "expect": [
     "C05 K BOOT",
-    "C05 K ENTER pages=38 fp=on",
-    "C05 K EXIT status=103 via=other pc=dyld:__TEXT+0x22c el0_traps=1 el1_traps=0 done"
+    "C05 K ENTER pages=40 fp=on",
+    "C05 K EXIT status=103 via=other pc=dyld:_tstart_raw_exit+0x4 el0_traps=1 el1_traps=0 done"
    ]
   },
   "neg_handoff_version": {
    "expect": [
     "C05 K BOOT",
-    "C05 K ENTER pages=38 fp=on",
-    "C05 K EXIT status=101 via=other pc=dyld:__TEXT+0x22c el0_traps=1 el1_traps=0 done"
+    "C05 K ENTER pages=40 fp=on",
+    "C05 K EXIT status=101 via=other pc=dyld:_tstart_raw_exit+0x4 el0_traps=1 el1_traps=0 done"
    ]
   },
   "neg_sp_misaligned": {
    "expect": [
     "C05 K BOOT",
-    "C05 K ENTER pages=38 fp=on",
-    "C05 K EXIT status=109 via=other pc=dyld:__TEXT+0x220 el0_traps=1 el1_traps=0 done"
+    "C05 K ENTER pages=40 fp=on",
+    "C05 K EXIT status=109 via=other pc=dyld:__tirol_start+0x20 el0_traps=1 el1_traps=0 done"
    ]
   },
   "neg_store_write": {
    "expect": [
     "C05 K BOOT",
-    "C05 K ENTER pages=38 fp=on",
+    "C05 K ENTER pages=40 fp=on",
     "c05 start",
     "argc=2",
     "argv[0]=/bin/c05prog",
@@ -54,11 +54,11 @@
     "main_sp_mod16=0",
     "main_x18=0",
     "main_lr_nonzero=1",
-    "main_lr=dyld:__TEXT+0x66c",
-    "main_sp=stack_top-0x230",
+    "main_lr=dyld:_tstart_main_ret",
+    "main_sp_is_caller_frame=1",
     "argv0_at=stack_top-0x67",
-    "bound_write=libSystem.B.dylib:__TEXT+0x298",
-    "bound_fix_state=libc05fix.dylib:__TEXT+0x418",
+    "bound_write=libSystem.B.dylib:_write",
+    "bound_fix_state=libc05fix.dylib:_fix_state",
     "main_fpcr=0",
     "main_fpsr=0",
     "frame_chain_ends=1",
@@ -73,7 +73,7 @@
     "init_pid_matches=1",
     "status_candidate=0x25",
     "store-write",
-    "C05 K FAULT ec=0x24 iss=0x4f elr=c05prog:__TEXT+0x3990 far=store+0x0 el0_traps=7 el1_traps=0 fault"
+    "C05 K FAULT ec=0x24 iss=0x4f elr=c05prog:_store_write_probe far=store+0x0 el0_traps=7 el1_traps=0 fault"
    ]
   },
   "ref_interp_absent": {
@@ -133,7 +133,7 @@
   "run_s1": {
    "expect": [
     "C05 K BOOT",
-    "C05 K ENTER pages=38 fp=on",
+    "C05 K ENTER pages=40 fp=on",
     "c05 start",
     "argc=4",
     "argv[0]=/bin/c05prog",
@@ -151,11 +151,11 @@
     "main_sp_mod16=0",
     "main_x18=0",
     "main_lr_nonzero=1",
-    "main_lr=dyld:__TEXT+0x66c",
-    "main_sp=stack_top-0x250",
+    "main_lr=dyld:_tstart_main_ret",
+    "main_sp_is_caller_frame=1",
     "argv0_at=stack_top-0x71",
-    "bound_write=libSystem.B.dylib:__TEXT+0x298",
-    "bound_fix_state=libc05fix.dylib:__TEXT+0x418",
+    "bound_write=libSystem.B.dylib:_write",
+    "bound_fix_state=libc05fix.dylib:_fix_state",
     "main_fpcr=0",
     "main_fpsr=0",
     "frame_chain_ends=1",
@@ -169,13 +169,13 @@
     "getpid_stable_positive=1",
     "init_pid_matches=1",
     "status_candidate=0x25",
-    "C05 K EXIT status=37 via=libSystem pc=libSystem.B.dylib:__TEXT+0x2bc el0_traps=6 el1_traps=0 done"
+    "C05 K EXIT status=37 via=libSystem pc=libSystem.B.dylib:_exit+0x4 el0_traps=6 el1_traps=0 done"
    ]
   },
   "run_s2": {
    "expect": [
     "C05 K BOOT",
-    "C05 K ENTER pages=38 fp=on",
+    "C05 K ENTER pages=40 fp=on",
     "c05 start",
     "argc=4",
     "argv[0]=/bin/c05prog",
@@ -193,11 +193,11 @@
     "main_sp_mod16=0",
     "main_x18=0",
     "main_lr_nonzero=1",
-    "main_lr=dyld:__TEXT+0x66c",
-    "main_sp=stack_top-0x250",
+    "main_lr=dyld:_tstart_main_ret",
+    "main_sp_is_caller_frame=1",
     "argv0_at=stack_top-0x71",
-    "bound_write=libSystem.B.dylib:__TEXT+0x298",
-    "bound_fix_state=libc05fix.dylib:__TEXT+0x418",
+    "bound_write=libSystem.B.dylib:_write",
+    "bound_fix_state=libc05fix.dylib:_fix_state",
     "main_fpcr=0",
     "main_fpsr=0",
     "frame_chain_ends=1",
@@ -211,13 +211,13 @@
     "getpid_stable_positive=1",
     "init_pid_matches=1",
     "status_candidate=0x25",
-    "C05 K EXIT status=37 via=libSystem pc=libSystem.B.dylib:__TEXT+0x2bc el0_traps=6 el1_traps=0 done"
+    "C05 K EXIT status=37 via=libSystem pc=libSystem.B.dylib:_exit+0x4 el0_traps=6 el1_traps=0 done"
    ]
   },
   "status_5": {
    "expect": [
     "C05 K BOOT",
-    "C05 K ENTER pages=38 fp=on",
+    "C05 K ENTER pages=40 fp=on",
     "c05 start",
     "argc=2",
     "argv[0]=/bin/c05prog",
@@ -233,11 +233,11 @@
     "main_sp_mod16=0",
     "main_x18=0",
     "main_lr_nonzero=1",
-    "main_lr=dyld:__TEXT+0x66c",
-    "main_sp=stack_top-0x230",
+    "main_lr=dyld:_tstart_main_ret",
+    "main_sp_is_caller_frame=1",
     "argv0_at=stack_top-0x64",
-    "bound_write=libSystem.B.dylib:__TEXT+0x298",
-    "bound_fix_state=libc05fix.dylib:__TEXT+0x418",
+    "bound_write=libSystem.B.dylib:_write",
+    "bound_fix_state=libc05fix.dylib:_fix_state",
     "main_fpcr=0",
     "main_fpsr=0",
     "frame_chain_ends=1",
@@ -251,7 +251,7 @@
     "getpid_stable_positive=1",
     "init_pid_matches=1",
     "status_candidate=0x25",
-    "C05 K EXIT status=5 via=libSystem pc=libSystem.B.dylib:__TEXT+0x2bc el0_traps=6 el1_traps=0 done"
+    "C05 K EXIT status=5 via=libSystem pc=libSystem.B.dylib:_exit+0x4 el0_traps=6 el1_traps=0 done"
    ]
   }
  },

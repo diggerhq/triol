@@ -24,6 +24,7 @@ typedef unsigned char u8;
 #define FLAG_EXIT_PC 1u
 
 void tstart_raw_exit(u64 status) __attribute__((noreturn));
+int tstart_call_main(int, char **, char **, char **, u64 main_pc);
 
 static u32 rd32(const u8 *p) { return (u32)p[0] | (u32)p[1] << 8 | (u32)p[2] << 16 | (u32)p[3] << 24; }
 static u16 rd16(const u8 *p) { return (u16)(p[0] | p[1] << 8); }
@@ -72,7 +73,6 @@ struct tvars {
 };
 
 typedef void (*init_fn)(int, char **, char **, char **, const struct tvars *);
-typedef int (*main_fn)(int, char **, char **, char **);
 typedef void (*exit_fn)(int);
 
 void tstart_c(const u8 *h, u64 *block) __attribute__((noreturn));
@@ -131,7 +131,7 @@ void tstart_c(const u8 *h, u64 *block) {
     init_fn f = (init_fn)rd64(h + init_off + (u64)i * 8);
     f(iargc, argv, envp, apple, &vars);
   }
-  int r = ((main_fn)entry)(iargc, argv, envp, apple);
+  int r = tstart_call_main(iargc, argv, envp, apple, entry);
   if (exit_pc) ((exit_fn)exit_pc)(r);
   tstart_raw_exit((u64)(unsigned)r);
 }

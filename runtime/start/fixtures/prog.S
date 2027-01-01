@@ -49,3 +49,11 @@ _trap_probe:
         ldp     x18, x19, [sp, #16]
         ldp     x29, x30, [sp], #32
         ret
+
+// void store_write_probe(volatile void *p): one byte store to p. Kept in assembly so
+// the faulting pc is this symbol, not an offset inside compiled C.
+        .globl  _store_write_probe
+        .p2align 2
+_store_write_probe:
+        strb    wzr, [x0]
+        ret
