@@ -1,0 +1,36 @@
+{
+  "v": 0,
+  "note": "N02-1 draft",
+  "records": [
+    {
+      "id": "tirol-n02-1-rung7",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenComputer N02-1 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex, E07 and A08 under QEMU, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Reference and real framework pending"
+      ],
+      "notes": "Original Objective-C example and test provider. Build follows C06 and R01-1. Evidence generated from the test provider only."
+    }
+  ]
+}
