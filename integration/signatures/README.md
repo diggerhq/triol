@@ -97,3 +97,48 @@ No independent Mac capture is available. Absent XML and DER query success with
 unchanged buffers are guest regression expectations only. The original Mac
 summary omits these results. Launch refusal for a file carrying entitlements
 is a separate case. Developer-ID behavior and full K08 acceptance remain open.
+
+## Local Mac observations for absent entitlements
+
+Only on an authorized Apple silicon Mac with native Python 3 and the
+Command Line Tools installed, run from the checkout root outside CI.
+
+```sh
+python3 -I -B integration/signatures/reference/mac.py
+```
+
+This takes no arguments. It compiles, ad hoc signs and verifies its own
+temporary executable, checks the embedded signature for plain ad hoc flags
+and absence of XML and DER slots, then queries only its own PID. It never
+opens another process or changes an existing executable. The signing step
+uses no identity or timestamp service. Temporary files are removed on exit.
+No VM or external service is needed.
+
+Retain only the single JSON line with macOS version, build, profile and
+five query summaries. Operation 0 is STATUS (4 bytes), 7 is XML and 16
+is DER (each at 8 and 4096 bytes). Each call gets a fresh 0xa5 sentinel
+and cleared errno. Compare return code and saved errno separately. Errno
+is meaningful on failure. Only successful STATUS reports a flags word.
+`changed` counts bytes different from the sentinel, `zero` counts zeros,
+and bit i of `head_mask` marks a changed byte at index i within the first
+eight bytes. A write of the original sentinel is indistinguishable from
+no write. No raw buffers or process identifiers are emitted.
+
+Compare the 8-byte results to the guest expectations and record the
+4096-byte results separately. Keep the reference fields unknown until
+the facts have been independently reviewed. A present empty entitlement
+dictionary is a different case from an absent blob.
+
+For a synthetic check on a development host with a C compiler, run
+`python3 -I -B integration/signatures/reference/test_self.py`. This links
+the reporter to a test double. It produces no Mac evidence.
+
+### Developer ID remains separate
+
+An authorized Developer ID owner would need to sign a separate self-query
+build with a documented entitlement profile and verify the signature
+locally. Re-signing this probe ad hoc would discard that identity.
+Record only approved status and entitlement observations, then compare
+against a matching guest load with CMS and entitlement policy support.
+The current guest refuses those inputs. These checks make no claim about
+Apple trust, notarization or parity for Developer ID.
