@@ -1,0 +1,622 @@
+//! C03 evidence over the original fixtures in fixtures/gen.py (an implementation
+//! independent of this crate and of A12's generator). Outcomes are also written to
+//! target/c03-outcomes.json for check.py to compare with vectors/v0.json.
+
+mod common;
+
+use common::*;
+use std::collections::BTreeMap;
+use std::sync::Mutex;
+use tirol_link_plan::{plan, Action, LinkPlan, Request};
+use tirol_linker::{load, plan_and_load, Cpu, Fault, LoadError, Program};
+use tirol_memory::{AddressSpace, SliceMemory};
+
+const SLIDES_A: [(&str, u64); 3] = [(MAIN, 0), (TWO, 0x3_0000_0000), (LIB, 0x2_0000_0000)];
+const SLIDES_B: [(&str, u64); 3] = [
+    (MAIN, 0x1234_4000),
+    (TWO, 0x7_8000_c000),
+    (LIB, 0x5_0000_8000),
+];
+
+static OUTCOMES: Mutex<BTreeMap<String, String>> = Mutex::new(BTreeMap::new());
+
+/// Record a load outcome for a vector case.
+fn record(case: &str, r: &Result<Program, LoadError>) {
+    match r {
+        Ok(_) => record_raw(case, "ok", "ok", ""),
+        Err(e) => record_raw(case, e.status(), e.reason(), ""),
+    }
+}
+
+/// Record `status reason detail` for a vector case and rewrite target/c03-outcomes.json.
+fn record_raw(case: &str, status: &str, reason: &str, detail: &str) {
+    let mut m = OUTCOMES.lock().unwrap();
+    m.insert(case.to_string(), format!("{status} {reason} {detail}"));
+    let body: Vec<String> = m
+        .iter()
+        .map(|(k, v)| {
+            let mut it = v.splitn(3, ' ');
+            let (s, r, d) = (it.next().unwrap(), it.next().unwrap(), it.next().unwrap());
+            format!("  \"{k}\": {{\"status\": \"{s}\", \"reason\": \"{r}\", \"detail\": \"{d}\"}}")
+        })
+        .collect();
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/c03-outcomes.json");
+    std::fs::write(
+        path,
+        format!(
+            "{{\n \"v\": 0,\n \"cases\": {{\n{}\n }}\n}}\n",
+            body.join(",\n")
+        ),
+    )
+    .unwrap();
+}
+
+/// Everything observable about one run, with addresses made slide-independent.
+#[derive(Debug, PartialEq, Eq)]
+struct Logical {
+    main: u64,
+    tl_get_100: u64,
+    two_get_5: u64,
+    counter: u64,
+    seen: u64,
+    inits: Vec<(usize, u64)>,
+    /// (image, location offset from its base, target image, value offset from its base)
+    fixups: Vec<(usize, u64, Option<usize>, u64)>,
+    interp_calls_after_init: usize,
+}
+
+fn owner(p: &Program, v: u64) -> Option<(usize, u64)> {
+    p.images.iter().enumerate().find_map(|(i, li)| {
+        li.mapped
+            .iter()
+            .any(|m| v >= m.va && v < m.va + m.len)
+            .then(|| (i, v - li.base))
+    })
+}
+
+fn run(slides: &[(&str, u64)]) -> Logical {
+    let c = case("base");
+    let st = store(&c);
+    let mut m = Machine::new();
+    let mut space = m.space();
+    let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+    let req = Request { main: MAIN, slides };
+    let mut p = plan_and_load(
+        &st[..],
+        &req,
+        &mut space,
+        &mut m.frames,
+        &mut mem,
+        &mut m.hw,
+    )
+    .unwrap();
+    for li in &p.images {
+        let s = slides.iter().find(|(n, _)| *n == li.path).unwrap().1;
+        assert_eq!(li.slide, s, "slide applied to {}", li.path);
+    }
+    let lib = p.images.iter().position(|l| l.path == LIB).unwrap();
+    let mut cpu = Interp::new(&space, &mut mem);
+    let counter_va = p.lookup(&st[..], LIB, "_tl_counter").unwrap();
+    assert_eq!(cpu.read_u64(counter_va), Some(0), "counter starts at 0");
+    // Code cannot be called before initialization.
+    assert_eq!(
+        p.call(&mut cpu, p.entry_pc, &[]),
+        Err(LoadError::NotInitialized)
+    );
+    p.run_initializers(&mut cpu).unwrap();
+    let after_init = cpu.calls.len();
+    let main = p.call(&mut cpu, p.entry_pc, &[]).unwrap();
+    let tl_get = p.lookup(&st[..], LIB, "_tl_get").unwrap();
+    let two_get = p.lookup(&st[..], TWO, "_two_get").unwrap();
+    let tl_get_100 = p.call(&mut cpu, tl_get, &[100]).unwrap();
+    let two_get_5 = p.call(&mut cpu, two_get, &[5]).unwrap();
+    // A second initialization request runs nothing.
+    assert_eq!(
+        p.run_initializers(&mut cpu),
+        Err(LoadError::AlreadyInitialized)
+    );
+    let counter = cpu.read_u64(counter_va).unwrap();
+    let seen_va = p.images[0].base + 0x4010;
+    let seen = cpu.read_u64(seen_va).unwrap();
+    let inits = p
+        .inits_run
+        .iter()
+        .map(|&(i, pc)| (i, pc - p.images[i].base))
+        .collect();
+    let mut fixups = Vec::new();
+    for &(i, addr, value) in &p.fixups {
+        // The value in guest memory is exactly what the loader says it wrote.
+        assert_eq!(cpu.read_u64(addr), Some(value));
+        let t = owner(&p, value);
+        fixups.push((
+            i,
+            addr - p.images[i].base,
+            t.map(|t| t.0),
+            t.map_or(value, |t| t.1),
+        ));
+    }
+    let l = Logical {
+        main,
+        tl_get_100,
+        two_get_5,
+        counter,
+        seen,
+        inits,
+        fixups,
+        interp_calls_after_init: after_init,
+    };
+    assert_eq!(p.inits_run[0].0, lib, "libtlink initializes first");
+    drop(cpu);
+    space.destroy(&mut m.frames, &mut m.hw).unwrap();
+    assert_eq!(m.frames.live_frames(), 0, "no frame leaked");
+    l
+}
+
+#[test]
+fn two_slides_same_logical_result() {
+    let a = run(&SLIDES_A);
+    let b = run(&SLIDES_B);
+    assert_eq!(a, b);
+    assert_eq!(a.main, 42, "main = 40 + seen(1) + counter(1)");
+    assert_eq!(a.tl_get_100, 101);
+    assert_eq!(a.two_get_5, 6);
+    assert_eq!(a.fixups.len(), 6);
+    let d = format!(
+        "main={} tl_get(100)={} two_get(5)={} counter={} seen={} inits={}",
+        a.main,
+        a.tl_get_100,
+        a.two_get_5,
+        a.counter,
+        a.seen,
+        a.inits.len()
+    );
+    record_raw("base_two_slides", "ok", "ok", &d);
+}
+
+#[test]
+fn initialization_exactly_once_in_dependency_order() {
+    let l = run(&SLIDES_A);
+    // libtlink is a dependency of both the executable and libtwo, and still runs once.
+    assert_eq!(l.counter, 1);
+    assert_eq!(
+        l.seen, 1,
+        "executable initializer observed libtlink already initialized"
+    );
+    assert_eq!(l.inits, vec![(2, 0x1000), (0, 0x1000)]);
+    assert_eq!(l.interp_calls_after_init, 2);
+}
+
+fn try_case(name: &str, slides: &[(&str, u64)]) -> (Result<Program, LoadError>, usize, usize) {
+    let c = case(name);
+    let st = store(&c);
+    let mut m = Machine::new();
+    let mut space = m.space();
+    let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+    let req = Request { main: MAIN, slides };
+    let r = plan_and_load(
+        &st[..],
+        &req,
+        &mut space,
+        &mut m.frames,
+        &mut mem,
+        &mut m.hw,
+    );
+    let pages = space.mapped_pages();
+    let actions = m.hw.0.len();
+    record(name, &r);
+    (r, pages, actions)
+}
+
+#[test]
+fn base_case_loads() {
+    let (r, pages, _) = try_case("base", &SLIDES_A);
+    assert!(r.is_ok());
+    assert_eq!(
+        pages, 9,
+        "three pages per image; __PAGEZERO is never mapped"
+    );
+}
+
+#[test]
+fn missing_strong_symbol_rejects() {
+    let (r, pages, actions) = try_case("missing_symbol", &SLIDES_A);
+    let e = r.unwrap_err();
+    assert_eq!((e.status(), e.reason()), ("fail", "unresolved_symbol"));
+    match e {
+        LoadError::Plan(p) => assert_eq!(p.detail, "_tl_absent in /usr/lib/libtlink.dylib"),
+        e => panic!("{e:?}"),
+    }
+    assert_eq!((pages, actions), (0, 0), "nothing mapped");
+}
+
+#[test]
+fn missing_library_rejects() {
+    let (r, pages, actions) = try_case("missing_library", &SLIDES_A);
+    let e = r.unwrap_err();
+    assert_eq!((e.status(), e.reason()), ("fail", "missing_dylib"));
+    match e {
+        LoadError::Plan(p) => assert_eq!(p.detail, LIB),
+        e => panic!("{e:?}"),
+    }
+    assert_eq!((pages, actions), (0, 0));
+}
+
+#[test]
+fn unknown_command_fails_explicitly() {
+    let (r, pages, _) = try_case("unknown_command", &SLIDES_A);
+    let e = r.unwrap_err();
+    assert_eq!((e.status(), e.reason()), ("unsupported", "load_command"));
+    assert_eq!(pages, 0);
+}
+
+#[test]
+fn unmeasured_command_fails_explicitly() {
+    // The planner accepts LC_CODE_SIGNATURE as non-linking; the loader has not measured it.
+    let (r, pages, _) = try_case("unmeasured_command", &SLIDES_A);
+    let e = r.unwrap_err();
+    assert_eq!(
+        e,
+        LoadError::UnsupportedCommand {
+            image: MAIN.into(),
+            cmd: 0x1d
+        }
+    );
+    assert_eq!(e.status(), "unsupported");
+    assert_eq!(pages, 0);
+}
+
+#[test]
+fn elf_input_is_not_mach_o() {
+    let mut elf = vec![0u8; 0x100];
+    elf[..4].copy_from_slice(b"\x7fELF");
+    let c = case("base");
+    let mut st = store(&c);
+    st.retain(|(p, _)| *p != MAIN);
+    st.push((MAIN, &elf));
+    let mut m = Machine::new();
+    let mut space = m.space();
+    let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+    let req = Request {
+        main: MAIN,
+        slides: &SLIDES_A,
+    };
+    let e = plan_and_load(
+        &st[..],
+        &req,
+        &mut space,
+        &mut m.frames,
+        &mut mem,
+        &mut m.hw,
+    )
+    .unwrap_err();
+    assert_eq!(e.reason(), "malformed");
+    assert_eq!(space.mapped_pages(), 0);
+}
+
+// ---------------------------------------------------------------- tampered plans
+
+fn base_plan() -> LinkPlan {
+    let c = case("base");
+    let st = store(&c);
+    plan(
+        &st[..],
+        &Request {
+            main: MAIN,
+            slides: &SLIDES_A,
+        },
+    )
+    .unwrap()
+}
+
+fn load_plan(p: &LinkPlan) -> (Result<Program, LoadError>, usize, usize) {
+    let c = case("base");
+    let st = store(&c);
+    let mut m = Machine::new();
+    let mut space = m.space();
+    let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+    let r = load(p, &st[..], &mut space, &mut m.frames, &mut mem, &mut m.hw);
+    (r, space.mapped_pages(), m.hw.0.len())
+}
+
+fn escape(p: &LinkPlan) -> &'static str {
+    let (r, pages, actions) = load_plan(p);
+    assert_eq!((pages, actions), (0, 0), "rejected before any mapping");
+    match r {
+        Err(LoadError::FixupEscape { why, .. }) => why,
+        other => panic!("expected fixup_escape, got {other:?}"),
+    }
+}
+
+#[test]
+fn untampered_plan_loads() {
+    let (r, pages, _) = load_plan(&base_plan());
+    assert!(r.is_ok(), "{r:?}");
+    assert_eq!(pages, 9);
+}
+
+#[test]
+fn fixups_cannot_escape_mapped_objects() {
+    let p = base_plan();
+    let exe = p.images[0].base;
+    let lib = p.images[2].base;
+    // Index of the exe's first rebase and of the exe's bind of _tl_counter.
+    let rebase = p
+        .fixups
+        .iter()
+        .position(|f| f.image == 0 && matches!(f.action, Action::Rebase { .. }))
+        .unwrap();
+    let bind = p
+        .fixups
+        .iter()
+        .position(|f| matches!(&f.action, Action::Bind { symbol, .. } if symbol == "_tl_counter"))
+        .unwrap();
+
+    type Tamper = Box<dyn Fn(&mut LinkPlan)>;
+    let cases: Vec<(&str, Tamper, &str)> = vec![
+        (
+            "into own text",
+            Box::new(move |p| p.fixups[rebase].addr = exe + 0x1000),
+            "location outside a writable mapped segment of its image",
+        ),
+        (
+            "into own linkedit (read-only)",
+            Box::new(move |p| p.fixups[rebase].addr = exe + 0x8000),
+            "location outside a writable mapped segment of its image",
+        ),
+        (
+            "straddles end of __DATA",
+            Box::new(move |p| p.fixups[rebase].addr = exe + 0x8000 - 4),
+            "misaligned pointer",
+        ),
+        (
+            "into another image's data",
+            Box::new(move |p| p.fixups[rebase].addr = lib + 0x4008),
+            "location outside a writable mapped segment of its image",
+        ),
+        (
+            "into __PAGEZERO",
+            Box::new(move |p| p.fixups[rebase].addr = 0x1000),
+            "location outside a writable mapped segment of its image",
+        ),
+        (
+            "past user VA",
+            Box::new(move |p| p.fixups[rebase].addr = u64::MAX - 7),
+            "location outside a writable mapped segment of its image",
+        ),
+        (
+            "misaligned",
+            Box::new(move |p| p.fixups[rebase].addr += 4),
+            "misaligned pointer",
+        ),
+        (
+            "unknown image",
+            Box::new(move |p| p.fixups[rebase].image = 9),
+            "fixup names an image that is not loaded",
+        ),
+        (
+            "rebase value outside own image",
+            Box::new(move |p| {
+                p.fixups[rebase].action = Action::Rebase {
+                    value: lib + 0x1000,
+                }
+            }),
+            "rebase value outside its own mapped image",
+        ),
+        (
+            "rebase value one past the image",
+            Box::new(move |p| {
+                p.fixups[rebase].action = Action::Rebase {
+                    value: exe + 0xc000,
+                }
+            }),
+            "rebase value outside its own mapped image",
+        ),
+        (
+            "bind value in a different image than its source",
+            Box::new(move |p| {
+                if let Action::Bind { value, .. } = &mut p.fixups[bind].action {
+                    *value = exe + 0x1000
+                }
+            }),
+            "bind value outside its source image",
+        ),
+        (
+            "unresolved strong bind",
+            Box::new(move |p| {
+                if let Action::Bind {
+                    value, resolved, ..
+                } = &mut p.fixups[bind].action
+                {
+                    *value = 0;
+                    *resolved = false
+                }
+            }),
+            "unresolved bind that is not a weak import at 0",
+        ),
+        (
+            "bind source not loaded",
+            Box::new(move |p| {
+                if let Action::Bind { from, .. } = &mut p.fixups[bind].action {
+                    *from = Some(7)
+                }
+            }),
+            "bind source image is not loaded",
+        ),
+        (
+            "duplicate location",
+            Box::new(move |p| {
+                let f = p.fixups[rebase].clone();
+                p.fixups.push(f)
+            }),
+            "two fixups write the same location",
+        ),
+    ];
+    for (name, tamper, why) in cases {
+        let mut t = p.clone();
+        tamper(&mut t);
+        assert_eq!(escape(&t), why, "{name}");
+    }
+}
+
+#[test]
+fn last_data_slot_is_accepted() {
+    // Positive control for the boundary: the final 8 bytes of a writable segment.
+    let mut p = base_plan();
+    let exe = p.images[0].base;
+    let i = p
+        .fixups
+        .iter()
+        .position(|f| f.image == 0 && matches!(f.action, Action::Rebase { .. }))
+        .unwrap();
+    p.fixups[i].addr = exe + 0x8000 - 8;
+    p.init_order.retain(|&(img, _)| img != 0); // its slot no longer holds the initializer
+    let (r, _, _) = load_plan(&p);
+    assert!(r.is_ok(), "{r:?}");
+}
+
+#[test]
+fn plan_must_match_bytes() {
+    let mut p = base_plan();
+    p.images[1].segments[1].va += PAGE;
+    let (r, pages, _) = load_plan(&p);
+    assert_eq!(r.unwrap_err().reason(), "image_mismatch");
+    assert_eq!(pages, 0);
+    let mut p = base_plan();
+    p.images[0].ignored.push(0x1d);
+    let e = load_plan(&p).0.unwrap_err();
+    assert_eq!(
+        e,
+        LoadError::UnsupportedCommand {
+            image: MAIN.into(),
+            cmd: 0x1d
+        }
+    );
+}
+
+#[test]
+fn bad_initializer_rejects() {
+    let mut p = base_plan();
+    p.init_order[0].1 = p.images[2].base + 0x4000; // data page, not code
+    assert_eq!(load_plan(&p).0.unwrap_err().reason(), "image_mismatch");
+    let mut p = base_plan();
+    let first = p.init_order[0];
+    p.init_order.push(first); // listed twice
+    assert_eq!(load_plan(&p).0.unwrap_err().reason(), "image_mismatch");
+}
+
+// ---------------------------------------------------------------- initializer faults
+
+struct Failing(usize);
+impl Cpu for Failing {
+    fn call(&mut self, pc: u64, _: &[u64]) -> Result<u64, Fault> {
+        self.0 += 1;
+        Err(Fault {
+            pc,
+            why: "injected",
+        })
+    }
+}
+
+#[test]
+fn faulting_initializer_never_reruns() {
+    let (r, _, _) = load_plan(&base_plan());
+    let mut p = r.unwrap();
+    let mut cpu = Failing(0);
+    assert_eq!(
+        p.run_initializers(&mut cpu).unwrap_err().reason(),
+        "init_fault"
+    );
+    assert_eq!(
+        p.run_initializers(&mut cpu),
+        Err(LoadError::AlreadyInitialized)
+    );
+    assert_eq!(
+        p.call(&mut cpu, p.entry_pc, &[]),
+        Err(LoadError::NotInitialized)
+    );
+    assert_eq!(cpu.0, 1, "only the first initializer was attempted, once");
+    assert!(!p.initialized());
+}
+
+// ---------------------------------------------------------------- permissions in the double
+
+#[test]
+fn test_cpu_honours_permissions() {
+    let c = case("base");
+    let st = store(&c);
+    let mut m = Machine::new();
+    let mut space: AddressSpace<SLOTS> = m.space();
+    let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+    let req = Request {
+        main: MAIN,
+        slides: &SLIDES_A,
+    };
+    let mut p = plan_and_load(
+        &st[..],
+        &req,
+        &mut space,
+        &mut m.frames,
+        &mut mem,
+        &mut m.hw,
+    )
+    .unwrap();
+    let mut cpu = Interp::new(&space, &mut mem);
+    p.run_initializers(&mut cpu).unwrap();
+    let counter = p.lookup(&st[..], LIB, "_tl_counter").unwrap();
+    let e = p.call(&mut cpu, counter, &[]).unwrap_err();
+    assert!(
+        matches!(
+            e,
+            LoadError::CallFault {
+                fault: Fault {
+                    why: "instruction fetch without execute permission",
+                    ..
+                },
+                ..
+            }
+        ),
+        "{e:?}"
+    );
+    assert_eq!(
+        p.call(&mut cpu, 0x1000, &[]).unwrap_err().reason(),
+        "call_fault",
+        "__PAGEZERO unmapped"
+    );
+    assert!(p.lookup(&st[..], LIB, "_tl_absent").is_err());
+    assert!(p
+        .lookup(&st[..], "/usr/lib/libother.dylib", "_tl_get")
+        .is_err());
+}
+
+/// Move image `i` to `slide`, keeping the plan consistent with its bytes.
+fn reslide(p: &mut LinkPlan, i: usize, slide: u64) {
+    let im = &mut p.images[i];
+    for s in &mut im.segments {
+        s.va = s.va - im.slide + slide;
+    }
+    im.base = im.base - im.slide + slide;
+    im.slide = slide;
+}
+
+#[test]
+fn overlapping_images_reject() {
+    let mut p = base_plan();
+    reslide(&mut p, 2, 0x3_0000_0000); // onto libtwo
+    let (r, pages, _) = load_plan(&p);
+    assert_eq!(r.unwrap_err().reason(), "overlap");
+    assert_eq!(pages, 0);
+    let mut p = base_plan();
+    reslide(&mut p, 2, 0x8000_0000); // inside the executable's __PAGEZERO reserve
+    assert_eq!(load_plan(&p).0.unwrap_err().reason(), "overlap");
+}
+
+#[test]
+fn unaligned_segment_rejects() {
+    let mut p = base_plan();
+    reslide(&mut p, 2, 0x2_0000_1000); // 4 KiB aligned only
+    let e = load_plan(&p).0.unwrap_err();
+    assert_eq!(
+        (e.status(), e.reason()),
+        ("unsupported", "unsupported_segment")
+    );
+}

@@ -1,0 +1,171 @@
+{
+ "cases": {
+  "base": {
+   "detail": "",
+   "reason": "ok",
+   "status": "ok"
+  },
+  "base_two_slides": {
+   "detail": "main=42 tl_get(100)=101 two_get(5)=6 counter=1 seen=1 inits=2",
+   "reason": "ok",
+   "status": "ok"
+  },
+  "missing_library": {
+   "detail": "",
+   "reason": "missing_dylib",
+   "status": "fail"
+  },
+  "missing_symbol": {
+   "detail": "",
+   "reason": "unresolved_symbol",
+   "status": "fail"
+  },
+  "unknown_command": {
+   "detail": "",
+   "reason": "load_command",
+   "status": "unsupported"
+  },
+  "unmeasured_command": {
+   "detail": "",
+   "reason": "unsupported_command",
+   "status": "unsupported"
+  }
+ },
+ "fixtures": {
+  "base": {
+   "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "80853bbe215fe4d6184793c4c603045f4279ffdb6991e6a98be3024659dad481"
+  },
+  "missing_library": {
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "80853bbe215fe4d6184793c4c603045f4279ffdb6991e6a98be3024659dad481"
+  },
+  "missing_symbol": {
+   "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "35727d996675b1ece9fa7bdcedd3a1a33dbb585536a82269ae10c5a035f2eaa7"
+  },
+  "unknown_command": {
+   "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "23b16ef3c929e933d7555c018253261f59b682b1e17c3551d05b83515a93fcca"
+  },
+  "unmeasured_command": {
+   "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "2e2bb693d4c0a42805fa54315fd70dd8cbc9ab8c3cf28d8b0b9433d59064719f"
+  }
+ },
+ "note": "C03 vector. fixtures: sha256 of fixtures/gen.py output (never committed). cases: expected loader outcome; detail is checked when non-empty. objdump: what llvm-objdump must report for the base case.",
+ "objdump": {
+  "libtlink.dylib": {
+   "bind": [],
+   "exports": [
+    [
+     "0x00004008",
+     "_tl_counter"
+    ],
+    [
+     "0x00001020",
+     "_tl_get"
+    ]
+   ],
+   "rebase": [
+    [
+     "__mod_init_func",
+     "0x00004000"
+    ],
+    [
+     "__data",
+     "0x00004010"
+    ]
+   ],
+   "text": [
+    "adrp",
+    "ldr",
+    "add",
+    "str",
+    "ret",
+    "udf",
+    "udf",
+    "udf",
+    "adrp",
+    "ldr",
+    "ldr",
+    "add",
+    "ret"
+   ]
+  },
+  "libtwo.dylib": {
+   "bind": [
+    [
+     "0x00004000",
+     "libtlink",
+     "_tl_get"
+    ]
+   ],
+   "exports": [
+    [
+     "0x00001000",
+     "_two_get"
+    ]
+   ],
+   "rebase": [],
+   "text": [
+    "adrp",
+    "ldr",
+    "br"
+   ]
+  },
+  "tlink": {
+   "bind": [
+    [
+     "0x100004008",
+     "libtlink",
+     "_tl_counter"
+    ],
+    [
+     "0x100004018",
+     "libtwo",
+     "_two_get"
+    ]
+   ],
+   "exports": [],
+   "rebase": [
+    [
+     "__mod_init_func",
+     "0x100004000"
+    ]
+   ],
+   "text": [
+    "adrp",
+    "ldr",
+    "ldr",
+    "str",
+    "ret",
+    "udf",
+    "udf",
+    "udf",
+    "adrp",
+    "ldr",
+    "add",
+    "ldr",
+    "br"
+   ]
+  }
+ },
+ "slides": {
+  "A": {
+   "/bin/tlink": "0x0",
+   "/usr/lib/libtlink.dylib": "0x200000000",
+   "/usr/lib/libtwo.dylib": "0x300000000"
+  },
+  "B": {
+   "/bin/tlink": "0x12344000",
+   "/usr/lib/libtlink.dylib": "0x500008000",
+   "/usr/lib/libtwo.dylib": "0x78000c000"
+  }
+ },
+ "v": 0
+}

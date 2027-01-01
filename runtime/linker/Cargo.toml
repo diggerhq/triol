@@ -1,0 +1,15 @@
+[package]
+name = "tirol-linker"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+description = "C03: guest user-mode Mach-O loader subset over an A12 LinkPlan and an A06 address space"
+
+[dependencies]
+tirol-link-plan = { path = "../plan" }
+tirol-memory = { path = "../../kernel/memory" }
+
+# Standalone until the coordinator links crates.
+[workspace]

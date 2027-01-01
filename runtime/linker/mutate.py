@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Plant one bug at a time in a scratch copy of src/lib.rs and require `cargo test` to fail.
+
+Each mutant disables one loader check or step. A surviving mutant means a check has no
+negative control. Run: python3 -I mutate.py   (exit 0 = every mutant killed)
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MUTANTS = [
+    ("unmeasured command accepted",
+     "im.ignored.iter().find(|c| !MEASURED_IGNORED.contains(c))", "im.ignored.iter().find(|_| false)"),
+    ("plan not compared with bytes", "if !same || (ii == 0)", "if false && (ii == 0)"),
+    ("segment alignment unchecked", "if s.va % page != 0 || s.vmsize % page != 0 {", "if false {"),
+    ("overlap unchecked", "if va < ova.saturating_add(olen) && ova < va.saturating_add(len) {", "if false {"),
+    ("write into non-writable segment", "m.perm & 2 != 0 && addr >= m.va", "addr >= m.va"),
+    ("write past segment end", ".is_some_and(|e| e <= m.va + m.len)", ".is_some_and(|_| true)"),
+    ("misaligned location", "if f.addr % PTR != 0 {", "if false {"),
+    ("unknown image index", "let Some(li) = imgs.get(f.image) else", "let Some(li) = imgs.get(f.image).or(imgs.first()) else"),
+    ("rebase value unchecked", "if !points_into(li, *value) {", "if false {"),
+    ("bind value unchecked", "if !points_into(src, *value) {", "if false {"),
+    ("unresolved strong bind accepted", "if !weak_import || *value != 0 {", "if false {"),
+    ("duplicate location accepted", "seen.windows(2).any(|w| w[0] == w[1])", "false"),
+    ("initializer outside code accepted", "if !ok || plan.init_order[..ii].contains(pi) {", "if false {"),
+    ("segment bytes not copied", "&bytes[off..off + n]", "&bytes[off..off]"),
+    ("fixup value not written", "&value.to_le_bytes()", "&0u64.to_le_bytes()"),
+    ("initializers rerun", "if self.init != InitState::Pending {", "if false {"),
+    ("fault leaves init pending", "self.init = InitState::Started;", "self.init = InitState::Pending;"),
+    ("call before init", "if self.init != InitState::Done {\n            return Err(LoadError::NotInitialized);",
+     "if false {\n            return Err(LoadError::NotInitialized);"),
+    ("init order reversed", "for &(image, pc) in &self.init_order {", "for &(image, pc) in self.init_order.iter().rev() {"),
+]
+
+
+def main():
+    src = open(os.path.join(HERE, "src/lib.rs")).read()
+    repo = os.path.dirname(os.path.dirname(HERE))
+    target = os.path.join(HERE, "target", "mutants-target")
+    survivors = []
+    with tempfile.TemporaryDirectory() as tmp:
+        # Mirror the paths the manifest and tests use: runtime/linker, runtime/plan, kernel/memory.
+        os.makedirs(os.path.join(tmp, "runtime"))
+        os.makedirs(os.path.join(tmp, "kernel"))
+        os.symlink(os.path.join(repo, "runtime/plan"), os.path.join(tmp, "runtime/plan"))
+        os.symlink(os.path.join(repo, "kernel/memory"), os.path.join(tmp, "kernel/memory"))
+        work = os.path.join(tmp, "runtime/linker")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("target"))
+        env = dict(os.environ, CARGO_TARGET_DIR=target)
+        for name, old, new in MUTANTS:
+            if src.count(old) != 1:
+                print(f"ERROR mutant '{name}': pattern found {src.count(old)} times")
+                return 2
+            with open(os.path.join(work, "src/lib.rs"), "w") as f:
+                f.write(src.replace(old, new))
+            r = subprocess.run(["cargo", "test", "-q"], cwd=work, env=env,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            status = "killed" if r.returncode != 0 else "SURVIVED"
+            print(f"{status:8} {name}")
+            if r.returncode == 0:
+                survivors.append(name)
+    print(f"{len(MUTANTS) - len(survivors)}/{len(MUTANTS)} mutants killed")
+    return 1 if survivors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
