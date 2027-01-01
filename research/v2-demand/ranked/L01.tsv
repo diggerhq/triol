@@ -1,0 +1,3 @@
+rank	apps	kind	lib	symbol
+1	6	c	/usr/lib/libSystem.B.dylib	__tlv_bootstrap
+2	3	c	/usr/lib/libSystem.B.dylib	__tlv_atexit
