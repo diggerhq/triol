@@ -1,0 +1,32 @@
+[package]
+name = "tirol-pthread-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone QEMU guest for kernel/pthread only (K01). Not the Tirol kernel:
+# it runs one EL0 test program through tirol-pthread's dispatch on the stubs.
+[[bin]]
+name = "tirol-pthread-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-pthread = { path = ".." }
+tirol-traps = { path = "../../traps" }
+
+[features]
+# NEGATIVE CONTROL ONLY: ulock_wake wakes nobody; the run must hang.
+drop-waiter = ["tirol-pthread/drop-waiter"]
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]
