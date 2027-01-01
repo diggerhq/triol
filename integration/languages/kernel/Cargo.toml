@@ -1,0 +1,46 @@
+[package]
+name = "tirol-languages"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# F08-5: C06's controlled dynamic path (copied from integration/dynamic/kernel) with
+# F08-4's TSD launch, running the pinned F08 gofmt subject.
+[[bin]]
+name = "tirol-languages"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-file-io = { path = "../../../runtime/file-io" }
+tirol-stack-protector = { path = "../../../runtime/stack-protector" }
+tirol-commpage = { path = "../../../kernel/commpage" }
+tirol-boot = { path = "../../../kernel/boot" }
+tirol-memory = { path = "../../../kernel/memory" }
+tirol-mmu = { path = "../../../kernel/mmu" }
+tirol-traps = { path = "../../../kernel/traps" }
+tirol-bsd = { path = "../../../kernel/bsd" }
+tirol-tasks = { path = "../../../kernel/tasks" }
+tirol-launch = { path = "../../../kernel/launch" }
+tirol-fpsimd = { path = "../../../kernel/fpsimd" }
+tirol-start = { path = "../../../runtime/start" }
+
+[features]
+# Diagnostic build: extra untyped TIROL DIAG lines. The T0 runner must reject it.
+diag = []
+# Negative controls (see ../check.sh).
+neg-truncated = []   # the store holds half of the subject
+neg-no-entropy = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

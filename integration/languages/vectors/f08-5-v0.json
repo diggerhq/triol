@@ -1,0 +1,23 @@
+{
+  "v": 0,
+  "note": "F08-5: gofmt (F08 pin) on C06's dynamic path with F08-4's TSD launch, under QEMU. `expect` is either \"oracle\" (the launch must exit and match the F08 case byte for byte) or the T0 FAULT reason that is today's first divergence. When a divergence moves, update it here deliberately and route the new one.",
+  "subject_sha256": "c12f60a5053c83f508a0de9380f65fee05b114c6c1e23a7f63a39a14b557b10b",
+  "cases": "runtime/languages/tests/cases/cases.json",
+  "mac": "runtime/languages/reference/gofmt.mac.json",
+  "launches": [
+    {"launch": 1, "case": "format_ok", "store": "gofmt, C04 libSystem, C05 dyld (what Tirol ships)", "expect": {"fault": "MISSING_DYLIB"},
+     "route": "F08-2: libresolv.9 in the guest store, or an unused linked dylib tolerated"},
+    {"launch": 2, "case": "format_ok", "store": "as 1 plus an empty libresolv.9 stand-in (stub)", "expect": {"fault": "REBASE_TARGET_OUTSIDE_IMAGE"},
+     "route": "F08-1a: A12 accepts a rebase target one past the end of a segment (0x1002bd4a8, end of __DATA)"},
+    {"launch": 3, "case": "syntax_error", "store": "as 2", "expect": {"fault": "REBASE_TARGET_OUTSIDE_IMAGE"},
+     "route": "F08-1a"}
+  ],
+  "diag": [
+    {"launch": 1, "case": "format_ok", "detail": "kind: MissingDylib, detail: \"/usr/lib/libresolv.9.dylib\""},
+    {"launch": 2, "case": "format_ok", "detail": "kind: RebaseTarget { addr: 4297589368 }, detail: \"0x1002bd4a8\""},
+    {"launch": 3, "case": "syntax_error", "detail": "kind: RebaseTarget { addr: 4297589368 }, detail: \"0x1002bd4a8\""}
+  ],
+  "negatives": [
+    {"name": "neg-truncated", "features": "neg-truncated", "reason": "wrong_status", "got": "T0 FAULT 1 MALFORMED"}
+  ]
+}
