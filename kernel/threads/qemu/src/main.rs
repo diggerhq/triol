@@ -139,6 +139,9 @@ const SYS_UNPARK: u64 = 9;
 const SYS_DETACH: u64 = 10;
 const SYS_EXIT_PROCESS: u64 = 11;
 const SYS_TESTCANCEL: u64 = 12;
+/// Harness-only probe: x0 = 1 if the thread is blocked in a ulock wait. Lets a
+/// case order itself on scheduler state instead of on timer luck.
+const SYS_BLOCKED_IN_ULOCK: u64 = 13;
 
 fn err_code(e: Error) -> u64 {
     match e {
@@ -485,6 +488,11 @@ fn call(f: &mut TrapFrame) {
         SYS_UNPARK => unit(f, kk.s.unpark(tid)),
         SYS_DETACH => unit(f, kk.s.detach(tid)),
         SYS_TESTCANCEL => unit(f, kk.s.testcancel()),
+        SYS_BLOCKED_IN_ULOCK => {
+            let live = (tid.slot as usize) < N && kk.s.tid(tid.slot) == tid;
+            let b = live && matches!(kk.s.state(tid.slot), State::Blocked(Wait::Ulock(_)));
+            set(f, b as u64, 0, 0)
+        }
         SYS_EXIT_PROCESS => {
             let mut b = [0u8; 24];
             let s = fmt_exit(&mut b, a0);
@@ -820,7 +828,12 @@ extern "C" fn u_cancel(_: u64) -> ! {
     wr(2, 0);
     // Interrupt a blocked thread.
     let (t1, _) = spawn(u_blocker, 0, 0x6300_0000);
-    sys(SYS_YIELD, 0, 0, 0);
+    // Cancel only once t1 is blocked in its wait. A cancel that lands before
+    // the wait is seen at the wait's own cancellation point instead, which
+    // would hide a cancel that fails to interrupt a blocked thread.
+    while sys(SYS_BLOCKED_IN_ULOCK, t1, 0, 0).0 != 1 {
+        sys(SYS_YIELD, 0, 0, 0);
+    }
     sys(SYS_CANCEL, t1, 0, 0);
     if join(t1) != (0, 0, 1) {
         exit_process(1);
