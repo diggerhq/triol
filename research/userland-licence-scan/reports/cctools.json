@@ -2691,6 +2691,13 @@
 "kind": "submodule",
 "path": "src/external/cctools",
 "revision": "f5a265efb2b05d1fc14d0ad07f5de957febd3b02",
+"stock_counts": {
+"APSL-2.0": 226,
+"BSD-2-Clause-Patent": 2,
+"BSD-3-Clause": 37,
+"NOASSERTION": 367
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-2.0": 226,
