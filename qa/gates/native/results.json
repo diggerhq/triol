@@ -1,0 +1,63 @@
+{
+  "v": 0,
+  "gate": "G2",
+  "verdict": "pass",
+  "base": "138c158b97546df437fc69261965fa3b83f9cc59",
+  "native": {
+    "sha256": "ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b",
+    "macOS": "27.2.1",
+    "build": "26B131",
+    "sessions": 2,
+    "repeats": 3,
+    "cases": 20,
+    "inputs_sha256": "2becc4468bbe6edb13b55e6304800e97ba0c7668653ad4a818f2f4b25284888c",
+    "outcomes_sha256": "d120410902ff23b99ade84dedf9fb7aab1cc06e16cbc814f78c1295995f93ee1"
+  },
+  "guest": {
+    "sha256": "ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b",
+    "boots_per_case": 2,
+    "layouts": 2,
+    "comparisons": {
+      "isolated": 80,
+      "isolated_observed": 80,
+      "shared": 80,
+      "shared_observed": 80,
+      "main_observed": 80
+    },
+    "inputs_sha256": "2becc4468bbe6edb13b55e6304800e97ba0c7668653ad4a818f2f4b25284888c",
+    "outcomes_sha256": "d120410902ff23b99ade84dedf9fb7aab1cc06e16cbc814f78c1295995f93ee1",
+    "main_svc": 6992,
+    "main_fetch": 80,
+    "mismatches": 0
+  },
+  "held_out": {
+    "native_grade": "not-graded-native",
+    "guest_rule_matches": 20,
+    "input_outcome_sha256": [
+      [
+        "f74aa7c447d90fe3395f2610c414c720453dfc20188a02dd91f2c33a7810e4f5",
+        "6fa8a73cb7ab4c5000d0a868f59db41d0df4cd273b55dc7d1f098b4774264847"
+      ],
+      [
+        "f01b128dbe819628f7a246faeed61353303c4e803d799ed32099bbd5588096d1",
+        "5f92edd4ce3a1cb71ac05171bd14b711d441b7e0257ca83b4222d9e00bde6325"
+      ],
+      [
+        "4dba4673234533bbc87fd0b477c30a36928d3b9674a0395ed7c2d8ef6051dead",
+        "712e6d2232cbab54c1ad25b502e2615f298cbcba5da9ec7a2774ff581dcc2843"
+      ],
+      [
+        "287a4af25610e39a1f93905e1e85589fc9c32a1fc95806675b4a177d30cae67b",
+        "d0f32fd2086acd0f640f59918d7543263635ab00489f597cfe9dfd43e3d1b8da"
+      ],
+      [
+        "4f5c264fe8de028a59d411c12361b744992349e3bcdf39fcabc2cb26e8d2baad",
+        "16971d689772699717b4e7e25014550511a9161cac0aff1a409ec3658d87825f"
+      ]
+    ]
+  },
+  "e07": {
+    "ticket": "r3-b6e10b4b",
+    "cast_sha256": "c53e71865b698c263739af43538d55762a94492c4ecec8940268f62cc460c0c1"
+  }
+}
