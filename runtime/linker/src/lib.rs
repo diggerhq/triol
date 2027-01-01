@@ -767,10 +767,10 @@ fn check_fixups(
         seen.push(f.addr);
         match &f.action {
             Action::Rebase { value } => {
-                // Only aliases plans recomputed from the store admit marked
-                // C++ RTTI name rebases. Check the address without the marker
-                // but leave the stored value intact for libc++abi.
-                let target = if profile == LinkProfile::Aliases && f.image != 0 {
+                // The recomputed aliases plan validates C++ RTTI markers and
+                // executable chained data tags. Check the underlying address
+                // and preserve the original marker in guest memory.
+                let target = if profile == LinkProfile::Aliases {
                     *value & !(1u64 << 63)
                 } else {
                     *value
