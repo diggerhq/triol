@@ -123,7 +123,7 @@ jobs:
           - { name: "U04-2 AppKit typesetting", run: "frameworks/AppKit/typesetting/check.sh", apt: "clang" }
           - { name: "U10-4 AppKit symbols", run: "frameworks/AppKit/symbols/check.sh", apt: "clang" }
           - { name: "K03 kernel/signals QEMU", run: "kernel/signals/check.sh --qemu" }
-          - { name: "K08 kernel/codesign", run: "kernel/codesign/check.sh", apt: "clang" }
+          - { name: "K08 kernel/codesign", run: "kernel/codesign/check.sh", apt: "clang ipxe-qemu" }
           - { name: "N01-2 research/cocotron-appkit", run: "research/cocotron-appkit/check.sh" }
           - { name: "L05-3 stdio vectors", run: "runtime/libc-stdio/check.sh", apt: "clang musl-tools libbsd-dev pkg-config" }
           - { name: "Q01-1 CoreGraphics raster", run: "frameworks/CoreGraphics/raster/check.sh", apt: "gcc python3-cairo" }
