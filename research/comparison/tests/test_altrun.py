@@ -140,6 +140,15 @@ class AltRunTest(unittest.TestCase):
         with self.assertRaises(Exception):
             self.run_alt()
 
+    def test_report_row(self):
+        from research.comparison.tools import report
+        s = self.run_alt()
+        row = report.system_row(self.tmp / "out" / "summary.json")
+        self.assertEqual(row["counts"]["pass"], 10)
+        self.assertEqual(row["failures"], {})
+        self.assertIsNotNone(row["warm_median_s"])
+        self.assertEqual(row["first_exec_in_sandbox_s"], s["cases"]["ok"]["cold"]["wall_s"])
+
     def test_repeat_one_refused(self):
         with self.assertRaises(altrun.AltError):
             self.run_alt(repeat=1)
