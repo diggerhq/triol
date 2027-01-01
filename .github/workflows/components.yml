@@ -92,7 +92,7 @@ jobs:
           - { name: "AZ06 drivers/storvsc QEMU", run: "drivers/storvsc/check.sh --qemu", apt: "gdisk dosfstools mtools" }
           - { name: "A07-1 kernel/traps F03 QEMU", run: "kernel/traps/f03/run.sh" }
           - { name: "L12 runtime/libm", run: "runtime/libm/check.sh", apt: "clang lld llvm qemu-system-aarch64 python3-gmpy2" }
-          - { name: "EC01 kernel/pci", run: "kernel/pci/check.sh" }
+          - { name: "EC01 kernel/pci", run: "kernel/pci/check.sh", apt: "ipxe-qemu" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
