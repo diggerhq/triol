@@ -1,0 +1,23 @@
+[package]
+name = "tirol-process"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+[dependencies]
+# F01 open file descriptions, for descriptors that name files.
+tirol-vfs = { path = "../vfs" }
+
+[dev-dependencies]
+# Real B05 tasks, A05 images, A06 memory and F03 schedulers behind the process images in tests/real.rs.
+tirol-tasks = { path = "../tasks" }
+tirol-image = { path = "../image" }
+tirol-memory = { path = "../memory" }
+tirol-threads = { path = "../threads" }
+tirol-traps = { path = "../traps" }
+tirol-threads-b05 = { path = "../threads/b05" }
+
+# Standalone until the coordinator links crates.
+[workspace]
