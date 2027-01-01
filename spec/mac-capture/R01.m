@@ -1,9 +1,10 @@
 #include "probe.h"
 #ifdef __APPLE__
 #include <objc/runtime.h>
+#include <objc/NSObject.h>
 
 // Use libobjc alone. MRC makes the autorelease and weak-slot lifetime explicit.
-extern id objc_autorelease(id);
+
 extern id objc_initWeak(id *, id);
 extern void objc_destroyWeak(id *);
 
@@ -11,12 +12,7 @@ extern void objc_destroyWeak(id *);
 - (int)answer;
 @end
 
-__attribute__((objc_root_class))
-@interface Probe {
-    Class isa;
-}
-+ (BOOL)resolveInstanceMethod:(SEL)sel;
-- (void)dealloc;
+@interface Probe : NSObject
 @end
 
 @interface Probe (Dynamic)
@@ -39,7 +35,7 @@ static int resolved(id self, SEL cmd) {
 }
 - (void)dealloc {
     freed++;
-    object_dispose(self);
+    [super dealloc];
 }
 @end
 
@@ -52,10 +48,10 @@ int main(void) {
     @autoreleasepool {
         Class cls = objc_getClass("Probe");
         CHECK(class_conformsToProtocol(cls, @protocol(Answer)));
-        Probe *p = class_createInstance(cls, 0);
+        Probe *p = [[Probe alloc] init];
         CHECK(p && [p answer] == 41 && [p dynamicAnswer] == 42);
         CHECK(objc_initWeak(&weak, p) == p);
-        objc_autorelease(p);
+        [p autorelease];
         CHECK(weak == p && !freed);
     }
     CHECK(!weak && freed == 1);
