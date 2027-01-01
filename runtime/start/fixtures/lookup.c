@@ -39,13 +39,25 @@ static int valid_image(const void *mh, long slide, unsigned i) {
   return 0;
 }
 
+static int check_cache(void) {
+  int (*lookup)(const char *, void **) = (void *)slot[1];
+  void *fn = (void *)1;
+  if (lookup("__dyld_get_shared_cache_range_extra", &fn) || fn)
+    return 0;
+  if (!lookup("__dyld_get_shared_cache_range", &fn) || !fn)
+    return 0;
+  const void *(*range)(word *) = fn;
+  word length = 0x123456789abcdef0ul;
+  return !range(&length) && length == 0x123456789abcdef0ul && !range(0);
+}
+
 static void nested(const void *mh, long slide) {
   if (!valid_image(mh, slide, nested_count++))
     failed = 1;
 }
 
 static void outer(const void *mh, long slide) {
-  if (!valid_image(mh, slide, outer_count++))
+  if (!valid_image(mh, slide, outer_count++) || !check_cache())
     failed = 1;
   if (outer_count == 1) {
     add_image(nested);

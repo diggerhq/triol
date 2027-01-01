@@ -47,6 +47,12 @@ static void register_add_image(void (*notify)(const void *, long)) {
   }
 }
 
+/* TST0 maps individual files. Without a cache the ABI leaves length untouched. */
+static const void *shared_cache_range(__SIZE_TYPE__ *length) {
+  (void)length;
+  return 0;
+}
+
 static int matches(const char *name, const char *key) {
   while (*key && *key == *name) {
     key++;
@@ -67,6 +73,8 @@ static int lookup(const char *name, void **result) {
     *result = (void *)process_is_restricted;
   else if (matches(name, "__dyld_register_func_for_add_image"))
     *result = (void *)register_add_image;
+  else if (matches(name, "__dyld_get_shared_cache_range"))
+    *result = (void *)shared_cache_range;
   return *result != 0;
 }
 
