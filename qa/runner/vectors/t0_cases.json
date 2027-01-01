@@ -1,0 +1,631 @@
+{
+ "v": 0,
+ "kind": "tirol-t0-vectors",
+ "note": "Original synthetic streams for qa/runner/mock_guest.py. Each must give exactly this verdict class and reason, live and on replay.",
+ "cases": [
+  {
+   "name": "success",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "pass",
+    "reason": "pass"
+   }
+  },
+  {
+   "name": "success_crlf_fragmented_chatter",
+   "steps": [
+    {
+     "serial": "firmware banner v1\nTIROL BOOT\n"
+    },
+    {
+     "serial": "T0 BOOT 14\r\nT0 START 1\r\nT0 DATA 1 1 {CHALLENGE}\r\nT0 EXIT 1 37\r\nT0 START 2\r\nT0 FAULT 2 GUARD\r\nT0 START 3\r\nT0 DATA 3 1 {CHALLENGE}\r\nT0 EXIT 3 37\r\nT0 CLEAN 0 0\r\nT0 END\r\n"
+    }
+   ],
+   "chunk": 3,
+   "expect": {
+    "class": "pass",
+    "reason": "pass"
+   }
+  },
+  {
+   "name": "success_then_guest_exit",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    },
+    {
+     "exit": 0
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "pass",
+    "reason": "pass"
+   }
+  },
+  {
+   "name": "boot_only_starter_kernel",
+   "steps": [
+    {
+     "serial": "TIROL BOOT\nTIROL EL 1\nTIROL RAM_MIB 512\nTIROL GRANULE_KIB 16\nTIROL READY\n"
+    },
+    {
+     "sleep": 5
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "boot_failure",
+    "reason": "boot_timeout"
+   }
+  },
+  {
+   "name": "boot_eof",
+   "steps": [
+    {
+     "serial": "firmware banner v1\nTIROL BOOT\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "boot_failure",
+    "reason": "boot_eof"
+   }
+  },
+  {
+   "name": "boot_panic_chatter",
+   "steps": [
+    {
+     "serial": "TIROL BOOT\nTIROL PANIC\n"
+    },
+    {
+     "sleep": 5
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "boot_failure",
+    "reason": "panic"
+   }
+  },
+  {
+   "name": "boot_wrong_page_shift",
+   "steps": [
+    {
+     "serial": "T0 BOOT 12\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "boot_failure",
+    "reason": "page_shift"
+   }
+  },
+  {
+   "name": "record_before_boot",
+   "steps": [
+    {
+     "serial": "T0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "boot_failure",
+    "reason": "record_before_boot"
+   }
+  },
+  {
+   "name": "boot_chatter_flood",
+   "steps": [
+    {
+     "flood": 20000
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "boot_failure",
+    "reason": "line_too_long"
+   }
+  },
+  {
+   "name": "timeout_after_boot",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\n"
+    },
+    {
+     "sleep": 5
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "timeout"
+   }
+  },
+  {
+   "name": "missing_end",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "missing_end"
+   }
+  },
+  {
+   "name": "truncated_record",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\n"
+    },
+    {
+     "serial": "T0 FAULT 2 GU"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "truncated_record"
+   }
+  },
+  {
+   "name": "truncated_end",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\n"
+    },
+    {
+     "serial": "T0 END"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "truncated_record"
+   }
+  },
+  {
+   "name": "duplicate_exit",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "duplicate_terminal"
+   }
+  },
+  {
+   "name": "missing_exit",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "missing_terminal"
+   }
+  },
+  {
+   "name": "missing_exit_before_clean",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "missing_terminal"
+   }
+  },
+  {
+   "name": "duplicate_end",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "extra_after_end"
+   }
+  },
+  {
+   "name": "extra_after_end_partial",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    },
+    {
+     "serial": "x"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "extra_after_end"
+   }
+  },
+  {
+   "name": "wrong_challenge",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 ffeeddccbbaa99887766554433221100\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "wrong_challenge"
+   }
+  },
+  {
+   "name": "stale_challenge",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {STALE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "stale_challenge"
+   }
+  },
+  {
+   "name": "short_data",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {SHORT}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "short_data"
+   }
+  },
+  {
+   "name": "wrong_status",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 36\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "wrong_status"
+   }
+  },
+  {
+   "name": "exit_instead_of_fault",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 EXIT 2 0\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "wrong_status"
+   }
+  },
+  {
+   "name": "wrong_fault_reason",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 ALIGN\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "wrong_status"
+   }
+  },
+  {
+   "name": "cleanup_leak",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 1 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "cleanup_delta"
+   }
+  },
+  {
+   "name": "panic_record",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 PANIC data abort at el1\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "panic"
+   }
+  },
+  {
+   "name": "panic_untyped",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nkernel panic: oops\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "panic"
+   }
+  },
+  {
+   "name": "untyped_after_boot",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nhello from user\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "untyped_output"
+   }
+  },
+  {
+   "name": "spoof_mid_line",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}T0 EXIT 1 37\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "malformed_record"
+   }
+  },
+  {
+   "name": "spoof_uppercase_hex",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE_UPPER}\nT0 EXIT 1 37\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "malformed_record"
+   }
+  },
+  {
+   "name": "spoof_raw_nonascii",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\n"
+    },
+    {
+     "raw": "5430204441544120312031ff0a"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "malformed_record"
+   }
+  },
+  {
+   "name": "spoof_stderr_records",
+   "steps": [
+    {
+     "stderr": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "boot_failure",
+    "reason": "boot_eof"
+   }
+  },
+  {
+   "name": "spoof_data_other_launch",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 DATA 1 1 {CHALLENGE}\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "bad_launch"
+   }
+  },
+  {
+   "name": "spoof_wrong_fd",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 2 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "unexpected_record"
+   }
+  },
+  {
+   "name": "duplicate_data",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "duplicate_record"
+   }
+  },
+  {
+   "name": "duplicate_boot",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "duplicate_boot"
+   }
+  },
+  {
+   "name": "launch_out_of_order",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 4\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "bad_launch"
+   }
+  },
+  {
+   "name": "unsupported_call",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 UNSUPPORTED 1 sel_99\nT0 EXIT 1 37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "unsupported"
+   }
+  },
+  {
+   "name": "end_early",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 37\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "missing_record"
+   }
+  },
+  {
+   "name": "excessive_chatter",
+   "steps": [
+    {
+     "floodlines": 6000
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "boot_failure",
+    "reason": "excessive_output"
+   }
+  },
+  {
+   "name": "excessive_stderr",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\n"
+    },
+    {
+     "stderr": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+     "sleep": 5
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "excessive_output"
+   }
+  },
+  {
+   "name": "double_space",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1  37\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "malformed_record"
+   }
+  },
+  {
+   "name": "status_leading_zero",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 {CHALLENGE}\nT0 EXIT 1 037\nT0 START 2\nT0 FAULT 2 GUARD\nT0 START 3\nT0 DATA 3 1 {CHALLENGE}\nT0 EXIT 3 37\nT0 CLEAN 0 0\nT0 END\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "malformed_record"
+   }
+  },
+  {
+   "name": "excessive_data_payload",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab\n"
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "excessive_output"
+   }
+  },
+  {
+   "name": "line_too_long_after_boot",
+   "steps": [
+    {
+     "serial": "T0 BOOT 14\nT0 START 1\n"
+    },
+    {
+     "flood": 2000
+    },
+    {
+     "sleep": 5
+    }
+   ],
+   "chunk": 0,
+   "expect": {
+    "class": "guest_failure",
+    "reason": "line_too_long"
+   }
+  }
+ ]
+}

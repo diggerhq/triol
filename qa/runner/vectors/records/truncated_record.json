@@ -1,0 +1,70 @@
+{
+ "after_end": null,
+ "challenge": "7a5a66336b646dd594beca4b0984a243",
+ "command": [
+  "/usr/bin/python3",
+  "-I",
+  "qa/runner/mock_guest.py",
+  "qa/runner/vectors/records/.truncated_record.steps.json",
+  "/tmp/tirol-t0-080gw7ak/challenge.bin",
+  "0"
+ ],
+ "elapsed_s": 0.02,
+ "events": [
+  [
+   "serial",
+   0.017,
+   "543020424f4f542031340a543020535441525420310a54302044415441203120312037613561363633333662363436646435393462656361346230393834613234330a5430204558495420312033370a543020535441525420320a5430204641554c542032204755"
+  ]
+ ],
+ "expected": [
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 DATA 1 1 CHALLENGE",
+  "T0 EXIT 1 37",
+  "T0 START 2",
+  "T0 FAULT 2 GUARD",
+  "T0 START 3",
+  "T0 DATA 3 1 CHALLENGE",
+  "T0 EXIT 3 37",
+  "T0 CLEAN 0 0",
+  "T0 END"
+ ],
+ "kind": "tirol-t0-run",
+ "process_returncode": 0,
+ "profile": {
+  "case": "truncated_record",
+  "limits": {
+   "chatter_bytes": 16384,
+   "chatter_line": 1024,
+   "data_bytes": 512,
+   "record_line": 1100,
+   "serial_bytes": 65536,
+   "stderr_bytes": 16384
+  },
+  "name": "mock-guest"
+ },
+ "seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+ "serial_sha256": "c8e37d2cedc9c48dad4ef1a218e7fb571bc6a1d6bc0f36ae41ea9602d5ffc92e",
+ "stale": [
+  "00112233445566778899aabbccddeeff"
+ ],
+ "stop": "eof",
+ "stop_detail": "",
+ "template": [
+  "/usr/bin/python3",
+  "-I",
+  "qa/runner/mock_guest.py",
+  "qa/runner/vectors/records/.truncated_record.steps.json",
+  "{challenge}",
+  "0"
+ ],
+ "v": 0,
+ "verdict": {
+  "class": "guest_failure",
+  "detail": "b'T0 FAULT 2 GU'",
+  "line": 6,
+  "reason": "truncated_record",
+  "status": "fail"
+ }
+}
