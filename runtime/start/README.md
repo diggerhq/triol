@@ -247,6 +247,12 @@ reading a context. A read-only sigaltstack (53) query reports this bit and
 SS_DISABLE. Installing an alternate stack or restoring a signal frame
 returns ENOSYS. The harness does not deliver signals.
 
+The single-child profile routes numeric sysctl (202) to F02's guest
+platform table. The harness checks the MIB and length pointers with
+the active EL0 mappings. CTL_HW/HW_PAGESIZE returns a four-byte integer
+(16384). Size-only queries, short buffers and denied writes use F02
+negotiation. Unknown MIBs and unsupported identity queries return ENOSYS.
+
 The test kernel serves read-only csops (169) STATUS (0) for
 PID zero or its own PID. It copies exactly four bytes, rejecting unknown
 PIDs, short buffers and invalid memory. Other operations return ENOSYS.
