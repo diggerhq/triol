@@ -1,0 +1,23 @@
+[package]
+name = "tirol-stack-protector"
+version = "0.1.0"
+edition = "2021"
+publish = false
+autotests = false
+
+[lib]
+path = "guard.rs"
+
+[dependencies]
+tirol-commpage = { path = "../../kernel/commpage" }
+
+[workspace]
+
+[[example]]
+name = "seed"
+path = "tests/seed.rs"
+crate-type = ["staticlib"]
+required-features = ["guest"]
+
+[features]
+guest = []

@@ -33,7 +33,8 @@ use tirol_mmu::kmap::{self, Sections};
 use tirol_mmu::table;
 use tirol_mmu::Mmu;
 use tirol_mmu::{Arch, Machine, Memory, Phys};
-use tirol_start::{launch, GuestStore, Kind, LaunchRequest, StartError};
+use tirol_start::launch::launch_protected;
+use tirol_start::{GuestStore, Kind, LaunchRequest, StartError};
 use tirol_tasks::{Backend, B01};
 extern crate alloc;
 use alloc::string::String;
@@ -741,7 +742,32 @@ struct Kernel<'a> {
     arg: String,
 }
 
+struct Rndr;
+impl tirol_commpage::entropy::Source for Rndr {
+    fn next(&mut self) -> Option<u64> {
+        let (word, ok): (u64, u64);
+        // SAFETY: only called from EL1 after checking FEAT_RNG on this CPU.
+        unsafe {
+            asm!("mrs {word}, s3_3_c2_c4_0", "cset {ok}, ne",
+                word = out(reg) word, ok = out(reg) ok, options(nostack));
+        }
+        (ok != 0).then_some(word)
+    }
+}
+
+fn seed_guard(slot: &mut u64) -> core::result::Result<(), StartError> {
+    let isa: u64;
+    // SAFETY: ID_AA64ISAR0_EL1 is readable by the kernel at EL1.
+    unsafe {
+        asm!("mrs {}, id_aa64isar0_el1", out(reg) isa, options(nostack, nomem));
+    }
+    let present = isa >> 60 != 0 && !cfg!(feature = "neg-no-entropy");
+    tirol_stack_protector::initialize(slot, &mut Rndr, present)
+        .map_err(|_| StartError::EntropyUnavailable)
+}
+
 enum Prepared {
+    NoEntropy,
     Task(Task<SLOTS>),
     /// Refused before entry, with its T0 reason and the descriptors left (none).
     Refused(String),
@@ -796,13 +822,14 @@ impl Kernel<'_> {
                 cell: self.cell,
                 tables: &mut self.tables,
             };
-            launch(
+            launch_protected(
                 &store,
                 &req,
                 &mut space,
                 &mut self.frames,
                 &mut Phys(self.cell),
                 &mut hw,
+                seed_guard,
             )
         };
         if let Some(e) = self.cell.borrow_mut().error.take() {
@@ -818,6 +845,9 @@ impl Kernel<'_> {
                 } else {
                     Mmu::destroy(self.cell, space, &mut self.frames, &mut self.tables)
                         .unwrap_or_else(|e| panic_record(format_args!("destroy {e:?}")));
+                }
+                if matches!(e, StartError::EntropyUnavailable) {
+                    return Prepared::NoEntropy;
                 }
                 return Prepared::Refused(reason_name(&e));
             }
@@ -871,6 +901,10 @@ impl Kernel<'_> {
         out!("T0 START {n}");
         let mut task = match p {
             Prepared::Task(t) => t,
+            Prepared::NoEntropy => {
+                out!("T0 UNSUPPORTED {n} entropy_source");
+                return 0;
+            }
             Prepared::Refused(reason) => {
                 out!("T0 FAULT {n} {reason}");
                 return 0;

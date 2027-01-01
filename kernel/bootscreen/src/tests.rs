@@ -227,3 +227,33 @@ fn file_dir_lookup() {
     assert_eq!(find(&dir(&[], MAX_FILES + 1), b"etc/ramfb"), None);
     assert_eq!(find(&d, b""), None);
 }
+
+#[test]
+fn challenge_block_matches_e07_transcript() {
+    // Binary bytes, including control characters and 0xff, come out as hex.
+    let c = [
+        0x00, 0x0a, 0x0d, 0x1b, 0x7f, 0x80, 0xff, 0x41, 0x54, 0x30, 0x20, 0x45, 0x4e, 0x44, 0x01,
+        0xfe,
+    ];
+    let mut out = String::new();
+    write_challenge(&c, &mut out).unwrap();
+    assert_eq!(
+        out,
+        "T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 000a0d1b7f80ff41543020454e4401fe\nT0 EXIT 1 0\nT0 END\n"
+    );
+    let mut zeros = String::new();
+    write_challenge(&[0; 16], &mut zeros).unwrap();
+    assert_ne!(out, zeros);
+}
+
+#[test]
+fn full_transcript_fits_the_panel() {
+    // Six TIROL lines and the five-line T0 block: the last row must be drawn.
+    let mut px = scene();
+    let mut s = Screen::new(Canvas::new(&mut px, WIDTH, HEIGHT, WIDTH).unwrap());
+    for _ in 0..ROWS - 1 {
+        s.byte(b'\n');
+    }
+    s.write_str("T0 END").unwrap();
+    assert_eq!(px[(TEXT_Y + (ROWS - 1) * CELL_H) * WIDTH + TEXT_X], TEXT);
+}

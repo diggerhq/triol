@@ -36,7 +36,10 @@ jobs:
           - { name: "B02 kernel/bsd",         run: "kernel/bsd/check.sh" }
           - { name: "C02 spec/dynamic",       run: "spec/dynamic/check.sh" }
           - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh" }
-          - { name: "C04 runtime/libsystem",  run: "runtime/libsystem/check.sh", apt: "clang" }
+          - { name: "C04 runtime/libsystem",  run: "runtime/libsystem/check.sh", apt: "clang qemu-user" }
+          - { name: "C04-2 stack protector QEMU", run: "runtime/stack-protector/check.sh", apt: "clang" }
+          - { name: "C04-3 stdio QEMU", run: "runtime/stdio/check.sh", apt: "clang" }
+          - { name: "L08-1 division QEMU", run: "runtime/udivti3/check.sh", apt: "clang" }
           - { name: "D01 qa/external", run: "sh qa/external/check.sh" }
           - { name: "A01 kernel/boot QEMU", run: "kernel/boot/check.sh --qemu" }
           - { name: "C01 fixtures/native", run: "sh fixtures/native/check.sh" }
@@ -49,6 +52,7 @@ jobs:
           - { name: "F02 kernel/vmapi", run: "kernel/vmapi/check.sh --qemu" }
           - { name: "V01 kernel/bootscreen QEMU", run: "kernel/bootscreen/check.sh --qemu" }
           - { name: "F04 kernel/mach", run: "kernel/mach/check.sh" }
+          - { name: "K02 kernel/machvm QEMU", run: "kernel/machvm/check.sh --qemu" }
           - { name: "F01 kernel/vfs", run: "kernel/vfs/check.sh" }
           - { name: "B06 integration/raw", run: "integration/raw/check.sh" }
           - { name: "I01 imports", run: "policy/imports/check.sh" }

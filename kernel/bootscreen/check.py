@@ -7,7 +7,9 @@ shapes from vectors/font.txt, and decodes text off the screen block by block:
 every font cell must be a uniform SCALE x SCALE block of exactly the ink or
 the background colour. The decoded console must equal the serial transcript
 line for line, and the wordmark must decode to TIROL with the mountain probes
-and a golden hash of the logo band matching. See README.md.
+and a golden hash of the logo band matching. Each boot gets a fresh random
+16-byte challenge at A01's input page (0x41000000), which the guest must echo
+in the T0 block that ends the transcript (E07 rung 1). See README.md.
 """
 import argparse
 import hashlib
@@ -31,7 +33,7 @@ BG, SUN, PEAK_BACK, PEAK_FRONT, SNOW, PANEL, TEXT = (
 MARK = dict(x=255, y=270, scale=10, text="TIROL", ink=SNOW, bg=BG)
 LOGO_BAND = (0, 370)  # rows [0, 370): sky, sun, peaks, wordmark and bar
 PANEL_RECT = (24, 380, 752, 204)
-GRID = dict(x=40, y=396, scale=2, cols=60, rows=10)
+GRID = dict(x=40, y=386, scale=2, cols=60, rows=11)
 # (x, y, colour) spot checks, independent of the font decoder.
 PROBES = [
     (0, 0, BG), (W - 1, H - 1, BG), (W - 1, 0, BG), (0, H - 1, BG),
@@ -44,7 +46,8 @@ PROBES = [
     (256, 353, SUN),            # amber bar under the wordmark
     (30, 580, PANEL), (770, 386, PANEL),
 ]
-TERMINAL = re.compile(r"^TIROL (READY|PANIC|FAIL [A-Z_]+)\r?\n", re.M)
+TERMINAL = re.compile(r"^(T0 END|TIROL (PANIC|FAIL [A-Z_]+))\r?\n", re.M)
+INPUT_ADDR = 0x41000000  # A01 INPUT_BASE
 LIMIT = 8192
 
 
@@ -202,23 +205,26 @@ def analyze(img, serial_lines, expect_hash=None):
         lines = read_console(img)
     except CheckError as e:
         raise CheckError(f"CONSOLE: {e}") from None
-    if lines != serial_lines:
+    # The 5x7 font has no lower case: the guest draws hex a-f as A-F.
+    if lines != [line.upper() for line in serial_lines]:
         raise CheckError(f"CONSOLE: screen {lines} differs from serial {serial_lines}")
     return {"wordmark": mark, "logo_sha256": h, "console": lines}
 
 
-def expected_serial(ram):
+def expected_serial(ram, challenge):
     return ["TIROL BOOT", "TIROL EL 1", f"TIROL RAM_MIB {ram}", "TIROL GRANULE_KIB 16",
-            f"TIROL DISPLAY RAMFB {W}X{H}", "TIROL READY"]
+            f"TIROL DISPLAY RAMFB {W}X{H}", "TIROL READY",
+            "T0 BOOT 14", "T0 START 1", f"T0 DATA 1 1 {challenge}", "T0 EXIT 1 0", "T0 END"]
 
 
-def qemu_command(elf, ram, qmp):
+def qemu_command(elf, ram, qmp, challenge_file):
     return [os.environ.get("QEMU", "qemu-system-aarch64"),
             "-machine", os.environ.get("TIROL_MACHINE", "virt-8.2") + ",gic-version=3,virtualization=off,secure=off",
             "-accel", "tcg", "-cpu", "max", "-smp", "1", "-m", f"{ram}M",
             "-display", "none", "-monitor", "none", "-serial", "stdio",
             "-qmp", f"unix:{qmp},server=on,wait=off",
-            "-device", "ramfb", "-nic", "none", "-no-reboot", "-kernel", str(elf)]
+            "-device", "ramfb", "-nic", "none", "-no-reboot", "-kernel", str(elf),
+            "-device", f"loader,file={challenge_file},addr={INPUT_ADDR:#x},force-raw=on"]
 
 
 class Qmp:
@@ -257,15 +263,18 @@ class Qmp:
                 raise CheckError(f"QMP {name}: {msg['error'].get('desc')}")
 
 
-def boot_and_dump(elf, ram, workdir, timeout=30):
-    """Boot until a terminal serial record, then screendump. Returns (serial, ppm bytes or error)."""
+def boot_and_dump(elf, ram, workdir, challenge, timeout=30):
+    """Boot with `challenge` at the input page until a terminal serial record, then
+    screendump. Returns (serial, ppm bytes or error)."""
     qmp_path = Path(workdir) / "qmp.sock"
     ppm_path = Path(workdir) / "screen.ppm"
+    challenge_path = Path(workdir) / "challenge.bin"
     for p in (qmp_path, ppm_path):
         p.unlink(missing_ok=True)
+    challenge_path.write_bytes(challenge)
     deadline = time.monotonic() + timeout
     serial, err = bytearray(), bytearray()
-    with subprocess.Popen(qemu_command(elf, ram, qmp_path), stdin=subprocess.DEVNULL,
+    with subprocess.Popen(qemu_command(elf, ram, qmp_path, challenge_path), stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0) as proc:
         try:
             with selectors.DefaultSelector() as sel:
@@ -314,6 +323,7 @@ def main():
     ap.add_argument("clean")
     ap.add_argument("skip_display")
     ap.add_argument("wrong_stride")
+    ap.add_argument("skip_input")
     ap.add_argument("--out", required=True)
     ap.add_argument("--golden", default=str(HERE / "vectors" / "expect.json"))
     ap.add_argument("--update-golden", action="store_true",
@@ -324,17 +334,23 @@ def main():
     golden = json.loads(Path(a.golden).read_text())
     cases = [("clean-512", a.clean, 512, True), ("clean-256", a.clean, 256, True),
              ("negative-skip-display", a.skip_display, 512, False),
-             ("negative-wrong-stride", a.wrong_stride, 512, False)]
+             ("negative-wrong-stride", a.wrong_stride, 512, False),
+             ("negative-skip-input", a.skip_input, 512, False)]
     results, ok = [], True
     with tempfile.TemporaryDirectory(prefix="v01-") as tmp:
         for name, elf, ram, positive in cases:
-            serial, dump = boot_and_dump(elf, ram, tmp)
+            # Fresh per boot; never all zeros, so the skip-input echo cannot match it.
+            challenge = os.urandom(16)
+            while not any(challenge):
+                challenge = os.urandom(16)
+            serial, dump = boot_and_dump(elf, ram, tmp, challenge)
             (out / f"serial-{name}.txt").write_text(serial)
             lines = serial_lines(serial)
-            r = {"case": name, "ram_mib": ram, "serial": lines}
+            want = expected_serial(ram, challenge.hex())
+            r = {"case": name, "ram_mib": ram, "challenge": challenge.hex(), "serial": lines}
             try:
-                if lines != expected_serial(ram):
-                    raise CheckError(f"SERIAL: {lines} != {expected_serial(ram)}")
+                if lines != want:
+                    raise CheckError(f"SERIAL: {lines} != {want}")
                 if isinstance(dump, Exception):
                     raise CheckError(f"SCREENDUMP: {dump}")
                 img = parse_ppm(dump)
@@ -351,8 +367,10 @@ def main():
             expected = "pass" if positive else "fail"
             r["expected"] = expected
             good = r["verdict"] == expected
-            # A negative must fail on the screen, not on serial: its transcript is healthy.
-            if not positive and r.get("reason", "").startswith("SERIAL"):
+            # A display negative must fail on the screen, not on serial: its transcript
+            # is healthy. The input negative must fail on the echoed challenge.
+            fails_on = "SERIAL" if name == "negative-skip-input" else None
+            if not positive and r.get("reason", "").startswith("SERIAL") != (fails_on == "SERIAL"):
                 good = False
             if positive and r.get("png_bytes", 0) >= 200 * 1024:
                 good, r["reason"] = False, "PNG is not under 200 KiB"

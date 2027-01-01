@@ -6,6 +6,7 @@ no shared cache. It does no forwarding to a host library.
 
 | Export | Does |
 |---|---|
+| `___chkstk_darwin` | Touch the proposed stack span without changing SP |
 | `_write` | BSD 4 |
 | `_getpid` | BSD 20 |
 | `_exit` (C `exit`), `__exit` (POSIX `_exit`) | BSD 1, then `brk #0xc04` if the kernel ever resumes it |
@@ -21,8 +22,8 @@ python3 -I mutants.py                 # 20 planted bugs, each must fail
 python3 -I tools/run.py --out build --write-vectors   # re-pin (review the diff)
 ```
 
-Needs python3, clang, ld64.lld, ld.lld, llvm-objdump and llvm-nm (LLVM 21.1.8 tested),
-qemu-system-aarch64 (11.1.2 tested) and cargo (it builds `runtime/plan`'s `tplan`).
+Needs python3, clang, ld64.lld, ld.lld, llvm-objcopy, llvm-objdump and llvm-nm (LLVM 21.1.8 tested),
+qemu-aarch64, qemu-system-aarch64 (11.1.2 tested) and cargo (it builds `runtime/plan`'s `tplan`).
 
 ## Conventions
 
@@ -35,19 +36,33 @@ qemu-system-aarch64 (11.1.2 tested) and cargo (it builds `runtime/plan`'s `tplan
   the thread is the initial thread and `errno` is a private static word in `__DATA`.
   Otherwise `TPIDRRO_EL0` is the address of a 16-byte aligned thread block set by the
   kernel, and `errno` is the `int` at offset 8.
-- Leaf code only: no stack use, x18 untouched, and only x0, x9, x16 and the flags are
-  written.
+- The C01 arm64 caller supplies a byte count in x9 (0x1030 in the observed
+  frame) and adjusts SP after the call. The stack probe reads every 4096
+  bytes and the exact endpoint. It uses only x16, x17 and condition flags.
+  Zero length does no access. The other exports leave SP and x18 alone.
 
 ## What the check proves
 
 | Step | Evidence |
 |---|---|
 | build | Two links give identical bytes. A dylib with an undefined symbol (host forwarding) does not link. |
-| inspect | llvm-objdump and llvm-nm report an arm64 `ALL` dylib with ID `/usr/lib/libSystem.B.dylib`, no `LC_LOAD_*`, `LC_REEXPORT_DYLIB`, rpath or dylinker, `NOUNDEFS`, and exactly the five exports. |
+| inspect | llvm-objdump and llvm-nm report an arm64 `ALL` dylib with ID `/usr/lib/libSystem.B.dylib`, no `LC_LOAD_*`, `LC_REEXPORT_DYLIB`, rpath or dylinker, `NOUNDEFS`, and exactly the six exports. |
 | abi | A02's independent decoder (`spec/arm64/decode.py`) reads each stub's words: `movz x16,#n` with n from `spec/arm64/facts.json`, `svc #0x80`, then `b.hs` to the error tail and `ret`, or `brk` for exit. |
-| plan | A12's `tplan` binds the demo executable's five imports to this library by install name at slides 0x48000000 and 0x4c000000. A missing symbol (`_printf`), a wrong install name and an absent library each fail. |
-| guest | QEMU virt TCG (cortex-a57) loads the library's segments at the planned addresses. An EL0 driver calls the exports at the bound addresses, and each `svc #0x80` traps to a fake EL1 kernel. The serial transcript must equal `vectors/v0.txt` at both slides. |
+| plan | A12's `tplan` binds the demo executable's six imports to this library by install name at slides 0x48000000 and 0x4c000000. A missing symbol (`_printf`), a wrong install name and an absent library each fail. |
+| guest | QEMU virt TCG (cortex-a57) loads the library's segments at the planned addresses. An EL0 driver calls the original five exports at the bound addresses, and each `svc #0x80` traps to a fake EL1 kernel. The serial transcript must equal `vectors/v0.txt` at both slides. |
 | inventory | `inventory/jq-1.8.2-macos-arm64.unresolved.json`: A03's 135 jq imports against these exports, with C02's family and blockers. |
+
+The separate stack test extracts the linked probe instructions from the
+Mach-O text section. An original arm64 caller under QEMU user mode checks
+a zero request, the C01 frame size, three writable 16 KiB pages and register
+preservation. Crossing an unmapped 16 KiB guard between two mapped regions
+must fault at 0x807000 even though the endpoint is accessible. A no-op
+returns instead. A 0xc030-byte request reaches 0x808000 after all full
+strides and must fault at 0x807fd0 on its final 48-byte step. Rounding
+the size down to 0xc000 skips this read and returns. The runner checks
+both SIGSEGV and the exact guest si_addr from QEMU's -strace output.
+This checks the instruction sequence in isolation. The private C07 run
+reaches symbol binding only.
 
 The guest run covers the following (`vectors/v0.txt`):
 
@@ -70,7 +85,7 @@ The guest run covers the following (`vectors/v0.txt`):
 
 ## Limits
 
-- **Only five names.** jq needs 135 names, and 133 of them are unresolved here
+- **Only six names.** jq needs 135 names, and 132 of them are unresolved here
   (`inventory/`). Every missing strong import fails the whole load in A12. Nothing is
   stubbed, and nothing claims success.
 - `_exit` is C `exit`, but it does not run `atexit` handlers or flush stdio, because

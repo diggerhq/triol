@@ -9,7 +9,7 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer C04 worker thread"],
+   "authors": ["Claude via OpenComputer C04 worker thread", "Codex for C04-1"],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer C04 worker thread), 2027-01-01",
    "upstream": {},
@@ -24,7 +24,7 @@
    "unknowns": [
     "The raw call convention and C errno convention are taken from spec/arm64 (A02), which read XNU at 9b6e7590 (A11 decision 2); this thread opened no Apple source. The TPIDRRO_EL0 thread-block layout is a Tirol choice, not Darwin's."
    ],
-   "notes": "Hand-written arm64 assembly library, bare-metal QEMU test harness (test configuration only), Python build/check tools and test vectors. Library and harness binaries are built under build/ with LLVM 21.1.8 and never committed; vectors/v0.json pins the library sha256. The jq inventory is derived from research/targets (A03) and spec/dynamic (C02) metadata; no third-party binary is stored."
+   "notes": "C04-1 uses the calling convention observed in the project-owned C01 probe. Original implementation and guard test, no private input included. Hand-written arm64 assembly library, bare-metal QEMU test harness (test configuration only), Python build/check tools and test vectors. Library and harness binaries are built under build/ with LLVM 21.1.8 and never committed; vectors/v0.json pins the library sha256. The jq inventory is derived from research/targets (A03) and spec/dynamic (C02) metadata; no third-party binary is stored."
   }
  ]
 }

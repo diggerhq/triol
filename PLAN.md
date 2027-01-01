@@ -243,6 +243,19 @@ acceptance until the corresponding reviews and reproductions are recovered.
   tree from 7cbdd6f and review the fresh challenges and negative controls
   before acceptance. G2 still requires a separate native comparison.
 
+### 2027-01-01 integration update
+
+At 03:33 UTC the owner authorized ongoing reviewed merges. This supersedes
+the PR-only restriction above. Check current heads, prerequisites, component
+logs and failure controls before merging. Recheck the resulting main commit.
+Paid resources remain out of scope.
+
+- #133 landed as ecdf748 with the C06 guest from #107. Both fresh challenges,
+  seven negative controls and B06 passed in [main CI](https://github.com/diggerhq/triol/actions/runs/53082855702).
+- #126 landed as f36c0d7 with the boot screen from #109. The E07 test now
+  requires a captured fixed echo to be rejected as unbound. The demo grade
+  remains pending.
+
 ---
 
 # Rules for Tirol workers
@@ -798,6 +811,36 @@ Implement a guest-owned library with install-name resolution, arm64 exports, wra
 
 **Acceptance** — Cross-check symbols and calling convention with independent inspection. Show raw failures become expected C results. No forwarding to a host library or fake success. Produce an inventory of all unresolved imports.
 
+### C04-1 · Supply the Darwin arm64 stack probe
+
+**Needs** C04, C06, C01
+
+**Owns** `runtime/libsystem/`
+
+C07's frozen no-argument launch first fails to bind ___chkstk_darwin. Provide the real arm64 stack probe under C04's libSystem install name. Establish register, stack and page semantics from permitted ABI evidence. Keep the C01 bytes and compiler settings unchanged. See integration/native/README.md for the private regression.
+
+**Acceptance** — Independent inspection confirms the export and calling convention. An original guest caller probes a valid multi-page stack and preserves the required state. Crossing a guard page faults, and a no-op mutant fails this test. Keep C04 and C06 green. Privately rerun both C07 layouts with the exact frozen probe and record the next divergence or successful launch. No reference binary or derived image in Git or CI.
+
+### C04-2 · Initialize and enforce the Darwin stack protector
+
+**Needs** C04-1, C05, K10
+
+**Owns** `runtime/stack-protector/`
+
+Own an original Darwin arm64 stack protector adapter. C07 first refuses ___stack_chk_fail after C04-1. Supply that non-returning function and the ___stack_chk_guard data export under C04’s libSystem install name. Initialize a per-process guard from K10 entropy before any protected code. Fail closed without entropy. Coordinate startup and binding changes with C05 and C04 owners. Keep the frozen executable unchanged. L05 retains general abort and libc behavior.
+
+**Acceptance** — Independently check the data and function bindings and a real compiler-protected guest invocation at both slides. A normal call returns. Corrupting the saved guard terminates the process before a post-call marker, and a bypass mutant fails this test. Verify initialization order, fresh process guards and refusal with no entropy (T0 UNSUPPORTED). Keep C04 and C06 green. Privately rerun both C07 layouts and controls on the unchanged C01 binary and record the next divergence. No private artifacts in Git or CI.
+
+### C04-3 · Provide Darwin stdout and stderr for the native probe
+
+**Needs** C04-2, B02, C01
+
+**Owns** `runtime/stdio/`
+
+C07 first refuses ___stderrp on 67ddcdf. Build an original arm64 guest stdio adapter for the C01 output subset under the protected C04 libSystem install name. Supply the ___stderrp and ___stdoutp data exports, _fputs, _putchar, _fwrite, _fflush, _fprintf and _printf. Establish stream layout, indirection and variadic ABI from permitted evidence. Use real per-process streams backed by C04 write and errno. Derive the format requirements from fixtures/native/src. Coordinate C04 linking and C05 initialization with the coordinator. Preserve L05 ownership of general libc and reconcile the adapter with I04 before combining providers. Keep the frozen caller unchanged.
+
+**Acceptance** — Independently verify stream data bindings at both slides. Run a compiled caller through protected C05 startup and compare stdout and stderr separately against C01 reference bytes for echoed arguments, formatted output, error text and a partial final block. Check returns, flushing, short writes and errors. Swapping the streams or dropping the last byte must fail grading. Unsupported operations must report T0 UNSUPPORTED. Keep C04 and C06 green and privately replay the unchanged frozen C01 binary at both layouts with refusal controls. Record the next divergence without claiming C07 or L05. No private inputs or captures in Git or CI.
+
 ### C05 · Prepare user-mode startup
 
 **Needs** B05, C03
@@ -818,9 +861,29 @@ Combine a controlled dynamic fixture and real guest dylib with the new kernel. I
 
 **Acceptance** — Guest executes real bound code at EL0, two inputs differ, missing dylib and malformed fixup are rejected cleanly, previous raw gate stays green. This result requires no Mac and cannot certify Mac parity.
 
+### L08-1 · Supply unsigned 128-bit division for Darwin arm64
+
+**Needs** C04-3, C01, C06
+
+**Owns** `runtime/udivti3/`
+
+Implement the compiler-rt ABI subset for ___udivti3 under the protected C04 libSystem install name. Use original freestanding code or an I01-approved pinned source with notices. Prove that the helper has no recursive or unresolved runtime dependencies. Coordinate linking with C04 and reconcile with L08 before combining providers. Preserve the frozen caller and its compiler flags. Full LLVM dylibs and unwind support remain with L08.
+
+**Acceptance** — Show a compiled arm64 caller importing the helper and resolving it at both slides through shared startup. Compare exact quotient, remainder, output streams and status with C01 normal-divide-u128 and fail-divide-zero. Reject zero in the caller with stderr and status 66 before division. Check bad operands (65), zero dividend, divisor one, larger divisor, high halves and maximum values against independent integer arithmetic. A corrupted high quotient bit must fail grading. Removing the export must fail binding before entry. Keep C04 and C06 green. Independently replay private unchanged C01 at both layouts with refusal controls and record the next divergence. No private inputs or captures in Git or CI.
+
+### F06-1 · Terminate the native caller by default SIGABRT
+
+**Needs** L08-1, B02, C06, C01
+
+**Owns** `runtime/abort/`
+
+Implement the default-disposition self-abort subset of F06 svc.signals for a single guest task. Export _abort through protected C04 libSystem using an evidenced Darwin request. Provide the matching kernel-side handler as a separate freestanding module in this subtree. Validate the request against the current task and record typed signal termination. Coordinate shared kernel dispatch, teardown, diagnostic reporting and C04 linking with the coordinator. Keep general process lifecycle with F06, general signals with K03 and general libc with L05. Preserve the frozen caller. Do not special-case the probe or infer a signal from a fault or exit code.
+
+**Acceptance** — On both shared layouts run a compiled caller importing _abort. Match C01 fail-abort-signal with signal 6, null exit, empty stdout and stderr and no timeout. Verify kernel task termination, no return to the caller, zero leaked resources and a subsequent healthy launch. Reject a wrong target and unsupported signal without terminating an unrelated task. Require independent grading to reject exit 134, a trap and an ordinary return. Removing the export must fail before entry. Keep C04 and C06 green and replay frozen C01 privately at both layouts with refusal controls. Record the next divergence without claiming C07, F06, K03 or L05. No private inputs or captures in Git or CI.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1
 
 **Owns** `integration/native/`
 
@@ -2015,6 +2078,46 @@ Text, Button, Toggle, TextField, List, NavigationSplitView, Form, Picker, sheets
 NSPrintOperation to PDF, NSSharingService with no Apple services (only save-to-file), graceful refusal elsewhere.
 
 **Acceptance** — Positive: Print-to-PDF from a Mac-built app yields a PDF matching the Mac's within tolerance. Negative control: Sharing to an unsupported service reports unavailable, not success. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U18 · Carbon hotkeys and input sources
+
+**Needs** U01, X04, E04
+
+**Owns** `frameworks/Carbon/`
+
+Original implementation of the Carbon/HIToolbox subset Mac apps still link: RegisterEventHotKey/UnregisterEventHotKey, InstallEventHandler for hot-key events, and the TIS input-source calls (TISCopyCurrentKeyboardInputSource, TISGetInputSourceProperty). Scope is the E04-ranked symbols only; no Apple code.
+
+**Acceptance** — Positive: a guest test app registers a global hot key, receives it when X04 injects the chord while another window has focus, and reads the current input source ID. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
+### U19 · ServiceManagement login items
+
+**Needs** Y01, Y04
+
+**Owns** `frameworks/ServiceManagement/`
+
+SMAppService (mainApp, loginItem, agent, daemon: register, unregister, status) and the legacy SMLoginItemSetEnabled, backed by Y01 launchd jobs and Y04 bundle lookup. Registrations persist across a guest session restart.
+
+**Acceptance** — Positive: a guest app registers a login item and an agent; after a session restart launchd starts both and status reports enabled; unregister removes them. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
+### U20 · UserNotifications
+
+**Needs** X03, Y03
+
+**Owns** `frameworks/UserNotifications/`
+
+UNUserNotificationCenter: authorization (granted by default on Tirol), add/remove pending and delivered requests with time-interval triggers, categories and actions, and delegate callbacks; X03's shell shows the banner.
+
+**Acceptance** — Positive: a guest app posts a notification that appears in the X03 shell; clicking its action delivers didReceiveNotificationResponse with the action ID. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
+### U21 · Accessibility client and event taps
+
+**Needs** U01, X04
+
+**Owns** `frameworks/ApplicationServices/HIServices/`
+
+AXUIElement client API across processes (AXIsProcessTrusted, copy attribute values, perform actions on another app's windows), AXObserver notifications, and CGEventTapCreate/CGEventPost through X04. Trust is a per-app guest setting, off by default.
+
+**Acceptance** — Positive: an untrusted helper is refused; once trusted, it lists another guest app's window titles, presses its button via AXPress, and an event tap sees and rewrites a key event. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
 
 ### W01 · Build WebKit for Tirol
 

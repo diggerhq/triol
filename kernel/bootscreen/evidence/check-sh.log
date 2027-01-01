@@ -1,25 +1,27 @@
 == fmt
 == clippy
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
-    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
 == host tests
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
-     Running unittests src/lib.rs (build/v01-host/debug/deps/tirol_bootscreen-d2324805e81b3cf7)
+     Running unittests src/lib.rs (build/v01-host/debug/deps/tirol_bootscreen-a9a5d110940434aa)
 
-running 11 tests
+running 13 tests
+test tests::challenge_block_matches_e07_transcript ... ok
 test tests::canvas_clips_and_respects_stride ... ok
 test tests::canvas_rejects_short_buffers_and_small_stride ... ok
 test tests::file_dir_lookup ... ok
-test tests::glyph_blocks_are_scaled ... ok
 test tests::font_matches_vector ... ok
+test tests::glyph_blocks_are_scaled ... ok
 test tests::glyphs_are_distinct_and_lower_case_maps ... ok
 test tests::history_bounds ... ok
 test tests::ramfb_config_layout ... ok
 test tests::screen_mirrors_text_into_grid ... ok
+test tests::full_transcript_fits_the_panel ... ok
 test tests::screen_wraps_and_drops_after_last_row ... ok
 test tests::scene_has_logo_elements ... ok
 
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
 test_blank_screen (__main__.Check.test_blank_screen) ... ok
 test_colour_shift (__main__.Check.test_colour_shift) ... ok
@@ -30,17 +32,19 @@ test_ink_between_rows (__main__.Check.test_ink_between_rows) ... ok
 test_logo_pixel_changed (__main__.Check.test_logo_pixel_changed) ... ok
 test_png_round_trip (__main__.Check.test_png_round_trip) ... ok
 test_recorded_screen_passes (__main__.Check.test_recorded_screen_passes) ... ok
+test_screen_shows_a_different_challenge (__main__.Check.test_screen_shows_a_different_challenge) ... ok
 test_serial_and_screen_disagree (__main__.Check.test_serial_and_screen_disagree) ... ok
 test_wordmark_letter_changed (__main__.Check.test_wordmark_letter_changed) ... ok
 test_wrong_size (__main__.Check.test_wrong_size) ... ok
 test_wrong_stride_shear (__main__.Check.test_wrong_stride_shear) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 0.188s
+Ran 14 tests in 0.330s
 
 OK
 == guest builds
-    Finished `release` profile [optimized + debuginfo] target(s) in 0.05s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
     Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
     Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
 == QEMU screen cases
@@ -48,5 +52,6 @@ ok  clean-512: pass
 ok  clean-256: pass
 ok  negative-skip-display: fail (SIZE: display is 640x480, expected 800x600)
 ok  negative-wrong-stride: fail (PROBE: (799,599) is 0x000000, expected 0x0e1a2b)
+ok  negative-skip-input: fail (SERIAL: ['TIROL BOOT', 'TIROL EL 1', 'TIROL RAM_MIB 512', 'TIROL GRANULE_KIB 16', 'TIROL DISPLAY RAMFB 800X600', 'TIROL READY', 'T0 BOOT 14', 'T0 START 1', 'T0 DATA 1 1 00000000000000000000000000000000', 'T0 EXIT 1 0', 'T0 END'] != ['TIROL BOOT', 'TIROL EL 1', 'TIROL RAM_MIB 512', 'TIROL GRANULE_KIB 16', 'TIROL DISPLAY RAMFB 800X600', 'TIROL READY', 'T0 BOOT 14', 'T0 START 1', 'T0 DATA 1 1 10d5a164e6348b8857af59c49d90b044', 'T0 EXIT 1 0', 'T0 END'])
 V01 screen cases pass
 CHECK PASS

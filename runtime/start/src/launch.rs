@@ -276,3 +276,60 @@ pub fn launch<const P: usize>(
         },
     })
 }
+
+/// Prepare a protected launch. Resolve the guard in the actual slid libSystem,
+/// never from a caller-supplied address. On error the caller must destroy the
+/// unpublished address space, just as for a failed ordinary launch.
+pub fn launch_protected<const P: usize>(
+    store: &GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
+) -> Result<Launched, StartError> {
+    let task = launch(store, req, space, frames, mem, hw)?;
+    let va = task
+        .program
+        .lookup(store, EXIT_IMAGE, "___stack_chk_guard")
+        .map_err(StartError::Load)?;
+    let invalid = || StartError::Layout {
+        why: "invalid stack guard slot".to_string(),
+    };
+    let end = va.checked_add(8).ok_or_else(invalid)?;
+    if va % 8 != 0
+        || !task.program.images.iter().any(|image| {
+            image.path == EXIT_IMAGE
+                && image.mapped.iter().any(|seg| {
+                    seg.name == "__DATA"
+                        && seg.perm == Perm::RW.bits()
+                        && va >= seg.va
+                        && seg
+                            .va
+                            .checked_add(seg.len)
+                            .is_some_and(|limit| end <= limit)
+                })
+        })
+    {
+        return Err(invalid());
+    }
+    let mut bytes = [0; 8];
+    space.copy_in(mem, va, &mut bytes).map_err(|_| invalid())?;
+    if bytes != [0; 8] {
+        return Err(invalid());
+    }
+    let mut guard = 0;
+    initialize(&mut guard)?;
+    if guard == 0 {
+        return Err(invalid());
+    }
+    space
+        .copy_out(mem, va, &guard.to_le_bytes())
+        .map_err(|_| invalid())?;
+    space.copy_in(mem, va, &mut bytes).map_err(|_| invalid())?;
+    if bytes != guard.to_le_bytes() {
+        return Err(invalid());
+    }
+    Ok(task)
+}

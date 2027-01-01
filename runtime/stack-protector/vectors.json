@@ -1,0 +1,9 @@
+{
+  "v": 0,
+  "cases": [
+    ["probe", "ok", "return"],
+    ["probe", "x", "terminate"],
+    ["bypass", "x", "return"],
+    ["probe", "absent", "unsupported"]
+  ]
+}
