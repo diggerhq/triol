@@ -1,0 +1,20 @@
+{
+ "name": "darling-libc-rune",
+ "type": "files",
+ "url": "https://raw.githubusercontent.com/darlinghq/darling-libc/e3e74289b2435b4d8367765d21eac1c2a39220ed/",
+ "revision": "e3e74289b2435b4d8367765d21eac1c2a39220ed",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened; ticket L05-5 names the FreeBSD rune loader (BSD) as a host check, fetched, built on the host, never committed",
+ "authors": ["The Regents of the University of California (Paul Borman, Krystal Technologies)", "Ruslan Ermilov", "FreeBSD and Darwin Libc contributors, as carried by the Darling project"],
+ "class": "permissive-oss-source",
+ "files": {
+  "locale/FreeBSD/rune.c": "3398cc49811849a51a44d540ba4209ce235d655a4696e0dc059b0eca32ba4549",
+  "locale/FreeBSD/runetype.c": "43b619141308925f184094713ec3fa7754e14075657826984e28b573a57c6117",
+  "locale/FreeBSD/tolower.c": "5a998059634f707cd4c01d7853392847c867fca68ef2b4f377c0258057a8a026",
+  "locale/FreeBSD/toupper.c": "79fca11dd0b449dc84f460ecc1099612c0ad3a966d3876c5753360e4ca2fad86",
+  "locale/FreeBSD/runefile.h": "9f172978d414b9ea5d4d92ddfc4a61e63e42f5b8e66a8214afc6b52822297dff"
+ },
+ "exclude": [],
+ "overrides": [],
+ "license_texts": {},
+ "modifications": []
+}

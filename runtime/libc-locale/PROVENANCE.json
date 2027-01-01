@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-l05-5-libc-locale",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude Opus 5.5, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Darwin en_US.UTF-8 class/width answers not captured from a Mac; values follow the UCD policy in README.md"],
+    "notes": "Original generator, reader, oracle, tests and host shims. On-disk format facts (RuneMagA/RuneMagB layout, class bits, ldpart line counts) were read from darling-libc e3e74289 (locale/FreeBSD, stdtime/FreeBSD, include/_ctype.h); no code copied. UCD 16.0.0 (Unicode-3.0) and the five darling-libc loader files are fetched at check time through I01 (imports/*.json), built in a temp directory and never committed. No generated locale data or Apple SDK files are committed."
+  }]
+}
