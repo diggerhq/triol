@@ -1,0 +1,5 @@
+# U10-4 renderer this adapter is tested against (PR #328, branch worker/U10-4). Read-only; fetched by check.sh.
+commit 41d5830e7242b2643870bd6d0c9d1493f3bd9e74
+sha256 3e6ede97a6e0eab5922377b9d858df95f3166c1109a0f8495a2d5f1cc8c749b1 trsym.h
+sha256 de000f7d7225b106afca64a827d1f18829635dc0519a2c829f16ca51405b32bb trsym.c
+sha256 fbd3037b4f0c9169c42bfa472bdbcbb554e2cec8bd4ab50ea84087b7a1787a92 glyphs.inc

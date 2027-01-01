@@ -1,0 +1,28 @@
+{
+ "v": 0,
+ "note": "U10-4-3 sidecar for frameworks/AppKit/symbol-styles/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-u10-4-3-symbol-styles",
+   "location": "repo",
+   "paths": ["*.c", "*.h", "*.tsv", "*.sh", "*.md", "*.json", "*.pin", "tests/**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer U10-4-3 worker thread"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket U10-4-3 (worker/U10-4-3), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "classes": ["model-generated"],
+   "unknowns": ["Hierarchical opacities (1, 0.5, 0.25), palette fallback when fewer colours than levels, and text style versus point size precedence under configurationByApplyingConfiguration: are Tirol's choices, not measured on a Mac."],
+   "notes": "No imports and no copied text. Facts used: the NSImageSymbolConfiguration factory selectors (public API, demand from E04 research/v2-demand/ranked/selectors.tsv), the NSFontTextStyle names and the macOS built-in text style sizes and weights from Apple's Human Interface Guidelines (Typography), and the documented behaviour that applied values win and that multicolor falls back to monochrome for symbols without multicolor data. Layered symbols are Tirol's own compositions of U10-4 glyph names. u10-4.pin holds hashes of U10-4 files at their pinned commit; those files are read at check time and not copied here."
+  }
+ ]
+}
