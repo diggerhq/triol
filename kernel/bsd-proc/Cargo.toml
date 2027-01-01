@@ -1,0 +1,38 @@
+[package]
+name = "tirol-bsd-proc"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+description = "K11-3: routes Darwin process calls from the B02 trap layer to F06 and K11"
+
+[dependencies]
+# B02: trap frame, decoder constants and the Outcome type the chain returns.
+tirol-bsd = { path = "../bsd" }
+# F06 (unmerged, PR #166): process table, pipes, Exec.
+tirol-process = { path = "../process" }
+# K11 (unmerged, PR #323): spawn attributes, exec switch, groups, proc_info; and its
+# Lifecycle adapter over F06.
+tirol-spawn = { path = "../spawn" }
+tirol-spawn-f06 = { path = "../spawn/f06" }
+# F03: the scheduler whose threads park and wake.
+tirol-threads = { path = "../threads" }
+tirol-traps = { path = "../traps" }
+# F01: the files F06 and K11 read.
+tirol-vfs = { path = "../vfs" }
+
+[features]
+# Negative control: the router forgets to unpark a thread whose wait4 the child's exit
+# ended. The QEMU wait4 case must then time out by name.
+break-exit-wake = []
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+# Standalone until the coordinator links crates.
+[workspace]
+exclude = ["qemu"]
