@@ -1,0 +1,75 @@
+name: Components
+# One job per component check, in parallel. No secrets: safe for fork PRs.
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: components-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    container: debian:trixie-slim
+    env:
+      HOME: /root
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "A04 fixtures/static",    run: "fixtures/static/check.sh", apt: "binutils-aarch64-linux-gnu python3-venv", pip: "fixtures/static/requirements-test.txt" }
+          - { name: "A05 kernel/image",       run: "kernel/image/check.sh" }
+          - { name: "A06 kernel/memory",      run: "kernel/memory/check.sh" }
+          - { name: "A07 kernel/traps",       run: "kernel/traps/check.sh" }
+          - { name: "A07 kernel/traps QEMU",  run: "kernel/traps/check.sh --qemu" }
+          - { name: "A02 spec/arm64",         run: "python3 spec/arm64/check.py --llvm" }
+          - { name: "A03 research/targets",   run: "research/targets/check.sh", r2: "6.2.6" }
+          - { name: "A08 qa/runner",          run: "qa/runner/check.sh" }
+          - { name: "A09 qa/reference",       run: "qa/reference/check.sh" }
+          - { name: "A11 provenance",         run: "python3 policy/provenance/test_check.py && python3 policy/provenance/check.py --repo" }
+          - { name: "A12 runtime/plan",       run: "runtime/plan/check.sh" }
+          - { name: "B04 qa/images",         run: "qa/images/check.sh", apt: "binutils-aarch64-linux-gnu" }
+          - { name: "B02 kernel/bsd",         run: "kernel/bsd/check.sh" }
+          - { name: "C02 spec/dynamic",       run: "spec/dynamic/check.sh" }
+          - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh" }
+          - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
+    steps:
+      - name: Install tools (QEMU 10, LLVM, Python)
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git build-essential python3 qemu-system-arm llvm lld ${{ matrix.apt }}
+          git config --global --add safe.directory "*"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install the repository toolchain
+        run: |
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.90.0 \
+            --component rustfmt --component clippy --component llvm-tools --target aarch64-unknown-none-softfloat
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          echo "/usr/lib/llvm-19/bin" >> "$GITHUB_PATH"
+          # fixtures/static expects the aarch64-unknown-linux-gnu- prefix; Debian ships aarch64-linux-gnu-.
+          if command -v aarch64-linux-gnu-as >/dev/null; then
+            for t in as ld objcopy objdump readelf; do ln -sf "$(command -v aarch64-linux-gnu-$t)" /usr/local/bin/aarch64-unknown-linux-gnu-$t; done
+          fi
+      - name: Install radare2 (pinned release .deb, sha256-checked)
+        if: matrix.r2
+        run: |
+          curl -sSfL -o /tmp/r2.deb "https://github.com/radareorg/radare2/releases/download/${{ matrix.r2 }}/radare2_${{ matrix.r2 }}_amd64.deb"
+          echo "0dddf90e217e38a6a658881b9ec7e217198487c75b7f82a332b3cbd30834636f  /tmp/r2.deb" | sha256sum -c
+          apt-get install -y /tmp/r2.deb
+          rabin2 -v | head -1
+      - name: Install Python test dependencies (pinned)
+        if: matrix.pip
+        run: |
+          python3 -m venv /opt/venv
+          /opt/venv/bin/pip install -q -r ${{ matrix.pip }}
+          echo "/opt/venv/bin" >> "$GITHUB_PATH"
+      - name: Versions
+        run: rustc -V; qemu-system-aarch64 --version | head -1; llvm-objdump --version | head -2; python3 --version
+      - name: Check
+        run: ${{ matrix.run }}
