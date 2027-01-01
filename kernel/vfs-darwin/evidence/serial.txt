@@ -132,5 +132,5 @@ K5 OUT unsup 3 ok
 T0 UNSUPPORTED 1 clonefile_dir
 K5 OUT unsup 4 unsupported clonefile_dir
 K5 END unsup
-K5 STACK untouched=181792
+K5 STACK untouched=193040
 K5 OFF

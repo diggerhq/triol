@@ -10,6 +10,7 @@ pub struct Errno(pub u32);
 impl Errno {
     pub const EPERM: Errno = Errno(1);
     pub const ENOENT: Errno = Errno(2);
+    pub const EIO: Errno = Errno(5);
     pub const EBADF: Errno = Errno(9);
     pub const E2BIG: Errno = Errno(7);
     pub const EACCES: Errno = Errno(13);
@@ -20,16 +21,20 @@ impl Errno {
     pub const EISDIR: Errno = Errno(21);
     pub const EINVAL: Errno = Errno(22);
     pub const ENOSPC: Errno = Errno(28);
+    pub const EROFS: Errno = Errno(30);
     pub const ERANGE: Errno = Errno(34);
     pub const ENOTSUP: Errno = Errno(45);
     pub const ELOOP: Errno = Errno(62);
     pub const ENAMETOOLONG: Errno = Errno(63);
+    pub const ENOTEMPTY: Errno = Errno(66);
+    pub const ENOSYS: Errno = Errno(78);
     pub const ENOATTR: Errno = Errno(93);
 
     pub fn name(self) -> &'static str {
         match self.0 {
             1 => "EPERM",
             2 => "ENOENT",
+            5 => "EIO",
             7 => "E2BIG",
             9 => "EBADF",
             13 => "EACCES",
@@ -44,12 +49,14 @@ impl Errno {
             24 => "EMFILE",
             27 => "EFBIG",
             28 => "ENOSPC",
+            30 => "EROFS",
             31 => "EMLINK",
             34 => "ERANGE",
             45 => "ENOTSUP",
             62 => "ELOOP",
             63 => "ENAMETOOLONG",
             66 => "ENOTEMPTY",
+            78 => "ENOSYS",
             93 => "ENOATTR",
             _ => "E?",
         }

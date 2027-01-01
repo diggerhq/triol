@@ -8,11 +8,14 @@ pub mod attr;
 pub mod err;
 pub mod fold;
 pub mod fs;
+pub mod fuse;
 pub mod layout;
 pub mod nfd;
 pub mod run;
 pub mod script;
+pub mod share;
 pub mod statfs;
+pub mod virtiofs;
 pub mod xattr;
 
 pub use err::{Errno, Error, Result};

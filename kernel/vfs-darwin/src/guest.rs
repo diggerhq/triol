@@ -4,14 +4,19 @@
 //! staged from `vectors/`, runs each scenario script on its own fresh volume and prints every
 //! result line as `K5 OUT <scenario> <line>`; unimplemented entry points print
 //! `T0 UNSUPPORTED 1 <what>`. The host checker grades the lines (check.py).
+//!
+//! When the host also attaches a virtio-fs device (the opt-in share run, check_share.py),
+//! the share is mounted at `/Volumes/<tag>` and `share.txt` runs on it as `K5 OUT share`.
 use core::arch::{asm, global_asm};
 use core::fmt::{self, Write};
 use core::ptr::{addr_of_mut, read_volatile, write_volatile};
 use tirol_vfs_darwin::run::{run, Which};
 use tirol_vfs_darwin::script::{Interp, Sink};
-use tirol_vfs_darwin::DarwinFs;
+use tirol_vfs_darwin::share::{Share, ShareInterp};
+use tirol_vfs_darwin::virtiofs::{FsArea, VirtioFs, DEVICE_FS};
+use tirol_vfs_darwin::{Case, DarwinFs};
 use tirol_virtio::blk::{Blk, DmaArea};
-use tirol_virtio::mmio::{Mmio, Regs, DEVICE_ID, MAGIC, MAGIC_VALUE};
+use tirol_virtio::mmio::{Mmio, Regs, DEVICE_BLOCK, DEVICE_ID, MAGIC, MAGIC_VALUE};
 use tirol_virtio::volume::{self, Kind};
 
 global_asm!(include_str!("entry.S"));
@@ -30,6 +35,8 @@ static mut FS_CI: DarwinFs = Which::CaseCi.fresh();
 static mut FS_CS: DarwinFs = Which::CaseCs.fresh();
 static mut FS_UNSUP: DarwinFs = Which::Unsup.fresh();
 static mut INTERP: Interp = Interp::new();
+static mut FS_AREA: FsArea = FsArea::new();
+static mut SHARE_INTERP: ShareInterp = ShareInterp::new();
 
 extern "C" {
     static __stack_bottom: u8;
@@ -131,6 +138,7 @@ extern "C" fn harness_main() -> ! {
     say!("K5 BOOT");
     paint_stack();
     let mut input = None;
+    let mut share_dev = None;
     for slot in 0..VIRTIO_SLOTS {
         let base = VIRTIO_BASE + slot * VIRTIO_STRIDE;
         // SAFETY: QEMU virt maps 32 virtio-mmio windows of 0x200 bytes here; the harness is
@@ -139,7 +147,19 @@ extern "C" fn harness_main() -> ! {
         if regs.read(MAGIC) != MAGIC_VALUE || regs.read(DEVICE_ID) == 0 {
             continue;
         }
-        if input.is_some() {
+        if regs.read(DEVICE_ID) == DEVICE_FS {
+            if share_dev.is_some() {
+                stop("devices");
+            }
+            let area = addr_of_mut!(FS_AREA);
+            // SAFETY: the one static virtio-fs area, identity-mapped, used only by this device.
+            match unsafe { VirtioFs::init(regs, area, area as u64) } {
+                Ok(f) => share_dev = Some(f),
+                Err(_) => stop("virtiofs"),
+            }
+            continue;
+        }
+        if input.is_some() || regs.read(DEVICE_ID) != DEVICE_BLOCK {
             stop("devices");
         }
         let area = addr_of_mut!(AREA);
@@ -191,6 +211,29 @@ extern "C" fn harness_main() -> ! {
         say!("K5 RUN {tag}");
         run(fs, it, which, &script[..len], &mut Serial { tag });
         say!("K5 END {tag}");
+    }
+    if let Some(fsdev) = share_dev {
+        let e = match volume::find(&mut dev, &vol, b"share.txt") {
+            Ok(Some(e)) if e.len as usize <= SCRIPT_MAX => e,
+            _ => stop("share-script"),
+        };
+        let len = e.len as usize;
+        // SAFETY: single-threaded; the scenarios above are done with SCRIPT, and SHARE_INTERP
+        // is only touched here.
+        let (script, it) =
+            unsafe { (&mut *addr_of_mut!(SCRIPT), &mut *addr_of_mut!(SHARE_INTERP)) };
+        if volume::read_at(&mut dev, &e, 0, &mut script[..len]).is_err() {
+            stop("read");
+        }
+        let mut tag = [0u8; 36];
+        let tl = fsdev.tag().len();
+        tag[..tl].copy_from_slice(fsdev.tag());
+        say!("K5 RUN share");
+        match Share::mount(fsdev, &tag[..tl], Case::Insensitive) {
+            Ok(mut sh) => it.run(&mut sh, &script[..len], &mut Serial { tag: "share" }),
+            Err(_) => stop("mount"),
+        }
+        say!("K5 END share");
     }
     let left = stack_left();
     say!("K5 STACK untouched={left}");

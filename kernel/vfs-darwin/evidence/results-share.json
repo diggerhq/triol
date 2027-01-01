@@ -1,0 +1,64 @@
+{
+ "argv": [
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off,memory-backend=mem",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "256M",
+  "-display",
+  "none",
+  "-nodefaults",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-serial",
+  "stdio",
+  "-monitor",
+  "none",
+  "-global",
+  "virtio-mmio.force-legacy=false",
+  "-drive",
+  "if=none,id=d0,format=raw,file=/tmp/tmpgsq6cfb4/input.img,readonly=on",
+  "-device",
+  "virtio-blk-device,drive=d0",
+  "-object",
+  "memory-backend-memfd,id=mem,size=256M,share=on",
+  "-chardev",
+  "socket,id=fs0,path=/tmp/tmpgsq6cfb4/fs.sock",
+  "-device",
+  "vhost-user-fs-device,chardev=fs0,tag=host",
+  "-kernel",
+  "build/k05/aarch64-unknown-none-softfloat/release/tirol-vfs-darwin"
+ ],
+ "virtiofsd": [
+  "--socket-path=/tmp/tmpgsq6cfb4/fs.sock",
+  "--shared-dir=/tmp/tmpgsq6cfb4/share",
+  "--sandbox=none",
+  "--xattr",
+  "--cache=never",
+  "--log-level=error",
+  "--readonly"
+ ],
+ "results": [
+  {
+   "check": "share-boot",
+   "state": "PASS",
+   "detail": "rc=0 clean power-off"
+  },
+  {
+   "check": "share",
+   "state": "PASS",
+   "detail": "21 lines = share.expect"
+  },
+  {
+   "check": "share-host-untouched",
+   "state": "PASS",
+   "detail": "4 paths"
+  }
+ ]
+}

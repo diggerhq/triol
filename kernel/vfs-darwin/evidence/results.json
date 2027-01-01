@@ -30,7 +30,7 @@
   "-global",
   "virtio-mmio.force-legacy=false",
   "-drive",
-  "if=none,id=d0,format=raw,file=/tmp/tmpbi601kos/input.img,readonly=on",
+  "if=none,id=d0,format=raw,file=/tmp/tmpqsxz9kqu/input.img,readonly=on",
   "-device",
   "virtio-blk-device,drive=d0",
   "-kernel",
@@ -45,7 +45,7 @@
   {
    "check": "stack",
    "state": "PASS",
-   "detail": "untouched=181792"
+   "detail": "untouched=193040"
   },
   {
    "check": "ops",

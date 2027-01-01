@@ -47,6 +47,10 @@ impl Line {
     pub fn clear(&mut self) {
         self.n = 0;
     }
+    /// Drops everything after the first `n` bytes.
+    pub fn truncate(&mut self, n: usize) {
+        self.n = self.n.min(n);
+    }
     pub fn as_bytes(&self) -> &[u8] {
         &self.b[..self.n]
     }
@@ -277,7 +281,8 @@ impl Default for Interp {
     }
 }
 
-fn tokens<'a>(line: &'a [u8], out: &mut [&'a [u8]; 12]) -> usize {
+/// Splits a script line on spaces and tabs.
+pub fn tokens<'a>(line: &'a [u8], out: &mut [&'a [u8]; 12]) -> usize {
     let mut n = 0;
     for t in line.split(|c| *c == b' ' || *c == b'\t') {
         if !t.is_empty() && n < out.len() {
