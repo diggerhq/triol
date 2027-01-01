@@ -1,0 +1,24 @@
+[package]
+name = "tirol-quartzcore"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "M03: Tirol QuartzCore layer tree, transactions, CAMediaTiming animations and a CPU render server"
+
+# Standalone until the coordinator links crates into a root workspace.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+# Negative control: every CATransaction commit is delivered to the render server twice
+# (the second copy one run-loop turn later, as a fresh commit). The frame-count check must fail.
+double-commit = []
+
+[dependencies]
+
+[profile.release]
+panic = "abort"
