@@ -3,23 +3,14 @@
 Run `runtime/abort/check.sh` on Linux with rustc, Clang, ld64.lld, llvm-nm,
 llvm-objdump and Python with Unicorn 2.1.4. All builds use a temporary directory.
 
-## Coordinator integration
+## Shared integration
 
-* Compile `abort.S` as arm64-apple-macos14 and include its object in C04's
-  protected libSystem link. Keep the legacy ABI fixture unchanged. The check
-  relinks the protected objects locally. The unchanged shared build fails
-  the public caller link with undefined symbol `_abort`.
-* Include `handler.rs` as a module or build `lib.rs` as a freestanding library.
-  Give each new single-task launch a fresh `Record::default()`. At C06's
-  synchronous EL0 trap, before B02, call
-  `record.handle(task.pid(), esr, &frame.x)` with the same PID as getpid.
-  PassThrough continues existing dispatch. Reject WrongTarget, UnsupportedSignal
-  and UnsupportedMode without changing task state (e.g. ESRCH, EINVAL and
-  EINVAL with carry set). AlreadyTerminated is a kernel lifecycle error.
-* Terminate must never restore the caller. Carry the recorded signal through a
-  distinct terminal outcome, report signal 6 with null exit, then run common
-  task teardown. A07 v0 lacks this outcome. Do not encode it as exit 134 or a
-  fault. Check frame and descriptor deltas and launch a healthy task afterward.
+C04 links the abort object into protected libSystem. The local negative
+control omits that object. The shared C06 kernel keeps a fresh signal
+record per task. A07's Exit transition unwinds the EL0 runner only.
+The kernel takes the termination reason from the signal record or B02
+exit status, which must be mutually exclusive. Invalid targets get ESRCH
+and invalid signals or modes get EINVAL with carry set.
 
 ## Interface evidence and limits
 
@@ -38,7 +29,9 @@ fail, including any write. The instruction budget detects loops. Separate
 runs inject exit 134, ordinary return, getpid failure and resume after kill.
 The last two must reach BRK. Rust tests also cover refusal and record lifetime.
 
-This is component evidence only. The missing-export control is a static link
-failure. Guest loader refusal, kernel termination, cleanup, relaunch,
-independent grading and frozen replay remain unverified. No next private
-divergence is inferred from the public import inventory.
+The independent [C06 guest check](../../integration/dynamic/tools/abort.py)
+compares both layouts with the public signal reference. It checks the
+slid kill site, empty streams, no ordinary exit, release of task resources
+and a healthy successor. It also checks guest loader refusal without the
+export. See the [private replay procedure](../../integration/native/README.md)
+for the next C07 blocker.

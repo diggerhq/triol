@@ -397,10 +397,14 @@ fn panic(p: &core::panic::PanicInfo<'_>) -> ! {
 
 // ---------------------------------------------------------------- the running task
 
+#[path = "../../../../runtime/abort/handler.rs"]
+mod signals;
+
 /// What the trap callbacks need while a task runs at EL0.
 struct Running {
     launch: u32,
     bsd: tirol_bsd::Task,
+    signals: signals::Record,
     space: *const AddressSpace<SLOTS>,
     fault: &'static str,
     svcs: u32,
@@ -443,13 +447,36 @@ fn serve_svc(frame: &mut TrapFrame, imm: u16) -> Outcome {
     // The A07 callback passes the classified immediate, not ESR_EL1. For EC 0x15 the
     // ISS is exactly imm16, so this reconstructs the architectural syndrome (IL=1).
     let esr = (0x15u64 << 26) | (1 << 25) | u64::from(imm);
+    let pid = r.bsd.pid().get() as u32;
+    let rejected = match r.signals.handle(pid, esr, &frame.x) {
+        signals::Decision::Terminate(signal) => {
+            diag!(
+                "TIROL DIAG SIGNAL launch={} pid={pid} site={site:#x} signal={}",
+                r.launch,
+                signal as u8
+            );
+            // A07 Exit unwinds run_user. The task record carries the reason.
+            return Outcome::Exit(0);
+        }
+        signals::Decision::AlreadyTerminated => {
+            panic_record(format_args!("resumed terminated task"))
+        }
+        signals::Decision::WrongTarget => Some(3), // Darwin ESRCH
+        signals::Decision::UnsupportedSignal | signals::Decision::UnsupportedMode => {
+            Some(tirol_bsd::errno::EINVAL)
+        }
+        signals::Decision::PassThrough => None,
+    };
     let mut f = tirol_bsd::TrapFrame::default();
     f.w.copy_from_slice(&frame.words());
     let x16 = f.w[16];
     // SAFETY: both pointers were set by kmain to live locals for this run.
     let (space, machine) = unsafe { (&*r.space, &*MACHINE) };
     let mut console = Console;
-    let outcome = {
+    let outcome = if let Some(errno) = rejected {
+        f.set_err(errno);
+        tirol_bsd::Outcome::Resume
+    } else {
         let mut t0 = T0::new(&mut console, r.launch, STREAM_ROOM, STREAM_ROOM);
         handle_svc(
             &mut r.bsd,
@@ -916,6 +943,7 @@ impl Kernel<'_> {
             *addr_of_mut!(RUNNING) = Some(Running {
                 launch: n,
                 bsd: tirol_bsd::Task::new(pid),
+                signals: signals::Record::default(),
                 space: task.space() as *const _,
                 fault: "",
                 svcs: 0,
@@ -940,6 +968,12 @@ impl Kernel<'_> {
         // SAFETY: the run is over; nothing else references RUNNING.
         let r = unsafe { (*addr_of_mut!(RUNNING)).take() }.unwrap();
         match outcome {
+            Outcome::Exit(_) if r.signals.signal().is_some() => {
+                if r.bsd.exit_code().is_some() {
+                    panic_record(format_args!("both signal and exit"));
+                }
+                out!("T0 SIGNAL {n} {}", r.signals.signal().unwrap() as u8);
+            }
             Outcome::Exit(_) => match r.bsd.exit_code() {
                 Some(code) => exit_record(&mut Console, n, code),
                 None => panic_record(format_args!("exit without B02 exit")),

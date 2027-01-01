@@ -68,6 +68,7 @@ python3 tools/diag.py dynamic "$(elf diag)" --log "$LOGS/diag-dynamic.txt" || fa
 
 echo "== QEMU: compiler-protected returns through shared startup"
 python3 -I tools/protected.py
+python3 -I tools/abort.py
 
 echo "== QEMU: negative controls (each must be rejected, with its own reason)"
 python3 - "$V" <<'PY' > build/negs.txt
