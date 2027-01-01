@@ -1,0 +1,21 @@
+# Fix briefs: batch 6n (FAILed PRs)
+
+Each fix continues the existing branch and PR. Do not open a new PR. Read the ticket's full brief first: `first-wave/next/<ID>.md`, or `python3 dispatch.py prompt <ID>` when there is none. It carries the worker rules, the owned path and the acceptance test.
+
+Toolchain first: install what `make verify` and the ticket's check need with the deps_add tool (rustc cargo clang llvm lld qemu python3 …). Never use apt or curl|sh.
+
+Rules: stay inside the ticket's `owns` path, and push after each milestone. When the fix is done, mark the PR ready and end your final message with `HANDOVER: PR #N @<sha>`. The coordinator reads your thread; your tells to it may bounce. Requested by Mohamed Habib.
+
+## L05-4 (PR #303, branch worker/L05-4)
+The verifier FAILed @c44339e3. 16 required positive rows fail: 9 libbsd `strtonum` rows and 7 musl rows. The grader allowlists these failures. Fix the implementation so the rows pass, or take them out of the required set only where the ticket's acceptance allows it, with a written reason per row. Remove the allowlist: a required row that fails must make the check exit non-zero.
+
+## K08 (PR #267, branch worker/K08)
+The verifier FAILed @90eb2b73 for two reasons:
+- Scope: 36 of the 45 changed files are outside `kernel/codesign`. Drop them from this PR. If some are really needed elsewhere, list them in the PR body as a proposed child ticket with its own path.
+- Acceptance: Developer ID signature loading is unsupported, and XML/DER entitlements are refused. Implement both within `kernel/codesign`, with vectors, or report them as blocked with the smallest failing case.
+
+## L06 (PR #211, branch worker/L06)
+The verifier FAILed @af357169. The unsupported probe prints `L06 s=0 UNSUPPORTED ...`, but the contract requires the `T0 UNSUPPORTED <reason>` format. Emit the contract format, and add a test that fails on the old format.
+
+## L05 (PR #229, branch worker/L05)
+The verifier FAILed @4da6297. Changing the ABI evidence from PASS to FAIL still makes `check.sh` exit 0: the negated grep at `check.sh:16` needs an explicit failing exit. Fix it, and add a negative control showing the check exits non-zero on FAIL evidence.
