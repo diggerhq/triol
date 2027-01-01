@@ -7,6 +7,8 @@ Toolchain first: install what `make verify` and the ticket's check need with the
 Rules: stay inside the ticket's `owns` path, and push after each milestone. When the fix is done, mark the PR ready and end your final message with `HANDOVER: PR #N @<sha>`. The coordinator reads your thread; your tells to it may bounce. Requested by Mohamed Habib.
 
 ## L05-4 (PR #303, branch worker/L05-4)
+Claim: cs_bb19ayxe5dd3mhtx on worker/L05-4, 2027-01-01.
+
 The verifier FAILed @c44339e3. 16 required positive rows fail: 9 libbsd `strtonum` rows and 7 musl rows. The grader allowlists these failures. Fix the implementation so the rows pass, or take them out of the required set only where the ticket's acceptance allows it, with a written reason per row. Remove the allowlist: a required row that fails must make the check exit non-zero.
 
 ## K08 (PR #267, branch worker/K08)
