@@ -124,6 +124,10 @@
 "kind": "submodule",
 "path": "src/external/keymgr",
 "revision": "b54745f81ed0943ee0fa1197b21850d5570427bc",
+"stock_counts": {
+"LGPL-2.0-or-later": 27
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "LGPL-2.0-or-later": 27
