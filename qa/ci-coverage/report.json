@@ -1,0 +1,32 @@
+{
+  "v": 0,
+  "tasks": 329,
+  "rows": 95,
+  "checks": 119,
+  "uncovered": [
+    {
+      "script": "integration/signatures/check.py",
+      "row": {
+        "name": "K08-1 integration/signatures/check.py",
+        "run": "sh integration/signatures/build.sh \"$(mktemp -d)\"",
+        "apt": "clang"
+      }
+    },
+    {
+      "script": "kernel/kevent-ext/qemu/check-qemu.sh",
+      "row": {
+        "name": "K04 kernel/kevent-ext/qemu/check-qemu.sh",
+        "run": "kernel/kevent-ext/qemu/check-qemu.sh",
+        "apt": ""
+      }
+    },
+    {
+      "script": "research/baselines-rerun/check.sh",
+      "row": {
+        "name": "A10-R research/baselines-rerun/check.sh",
+        "run": "research/baselines-rerun/check.sh",
+        "apt": ""
+      }
+    }
+  ]
+}
