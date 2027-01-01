@@ -1,0 +1,116 @@
+"""Observe two independent host preflight paths for the pinned Ghostty main."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "research/v2-targets/tools"))
+sys.path.insert(0, str(ROOT / "runtime/plan/fixtures"))
+import acquire
+import gen
+import inventory
+import macho
+
+PLAN = ROOT / "runtime/plan/target/debug/tplan"
+START = ROOT / "runtime/start/target/debug/tstart"
+MAIN = "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+PIN = json.loads((HERE / "baseline.json").read_text())
+
+
+def run(*args):
+    proc = subprocess.run(args, stdout=subprocess.PIPE, text=True, timeout=60)
+    return {"exit": proc.returncode, "json": json.loads(proc.stdout)}
+
+
+def require_equal(label, actual, expected):
+    if actual != expected:
+        raise ValueError(f"{label} changed: {actual!r} != {expected!r}")
+
+
+def controls(tmp):
+    # Exercise the same planner with a complete, generated chained-fixup pair.
+    exe, lib = tmp / "main", tmp / "lib"
+    exe.write_bytes(gen.exe(chained=True))
+    lib.write_bytes(gen.lib(chained=True))
+    args = [PLAN, "--aliases", "--main", MAIN, "--image", f"{MAIN}={exe}"]
+    missing = run(*args)
+    require_equal("missing library", (missing["exit"], missing["json"].get("reason")), (1, "missing_dylib"))
+    result = run(*args, "--image", f"{gen.LIB}={lib}", "--slide", f"{gen.LIB}=0x200000000")
+    require_equal("control", (result["exit"], result["json"]["status"]), (0, "ok"))
+
+
+def linkage(arm, thin):
+    # Count import table entries, not bind sites or undefined nlist records.
+    buf = macho.Buf(arm)
+    pos = 32
+    imports = []
+    for _ in range(buf.u32(16)):
+        if buf.u32(pos) == macho.LC_DYLD_CHAINED_FIXUPS:
+            imports = macho.chained_imports(buf, buf.u32(pos + 8), buf.u32(pos + 12))
+        pos += buf.u32(pos + 4)
+    output = subprocess.check_output(
+        ["llvm-objdump", "--macho", "--exports-trie", thin], text=True, timeout=60)
+    exports = [line for line in output.splitlines() if line.startswith("0x")]
+    return {
+        "header_flags": f"0x{buf.u32(24):08x}",
+        "chained_imports": len(imports),
+        "ordinal_minus_3": sum(ordinal == -3 for _, ordinal, _ in imports),
+        "exports": len(exports),
+        "weak_exports": sum("[weak_def]" in line for line in exports),
+    }
+
+
+def probe(tmp, download):
+    corpus = json.loads(Path(acquire.CORPUS).read_text())
+    entry = next(e for e in corpus["apps"] if e["id"] == "ghostty")
+    require_equal("archive pin", entry["sha256"], PIN["archive_sha256"])
+    cache = acquire.default_cache()
+    acquire.check_cache(cache)
+    archive = acquire.archive_path(cache, entry)
+    if not download and not Path(archive).is_file():
+        sys.exit("Ghostty missing from cache. Run check.sh --download once.")
+    if download:
+        archive = acquire.fetch(entry, cache)
+    else:
+        acquire.verify(entry, archive)
+    unpack = tmp / "bundle"
+    unpack.mkdir()
+    inventory.extract(archive, unpack)
+    app = Path(inventory.find_bundle(unpack, entry))
+    binary = app / "Contents/MacOS/ghostty"
+    if not inventory.inside(app, binary):
+        sys.exit("Executable outside Ghostty.app")
+    data = binary.read_bytes()
+    (_, _, offset, size), _ = macho.pick_arm64(data)
+    arm = data[offset:offset + size]
+    require_equal("slice", [offset, len(arm), hashlib.sha256(arm).hexdigest()],
+                  [PIN["offset"], PIN["size"], PIN["sha256"]])
+    thin = tmp / "ghostty"
+    thin.write_bytes(arm)
+    args = ["--aliases", "--main", MAIN, "--image", f"{MAIN}={thin}"]
+    out = tmp / "out"
+    return {
+        "linkage": linkage(arm, thin),
+        "survey": run(PLAN, "--survey", thin),
+        "plan": run(PLAN, *args),
+        "start": run(START, "--verify-signatures", *args, "--out", out),
+        "launch_files": sorted(p.name for p in out.glob("*")),
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--download", action="store_true", help="fetch the pinned DMG if missing")
+    options = parser.parse_args()
+    with tempfile.TemporaryDirectory() as work:
+        acquire.check_cache(work)
+        controls(Path(work))
+        observed = probe(Path(work), options.download)
+    print(json.dumps(observed, indent=2))
+    require_equal("preflight", observed, PIN["observed"])
+    print("BLOCKED at host preflight (baseline reproduced). No guest execution.", file=sys.stderr)
