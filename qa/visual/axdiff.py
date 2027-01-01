@@ -20,6 +20,11 @@ import sys
 ATTRS = ("title", "value", "enabled", "focused")
 NODE_KEYS = {"role", "id", "title", "value", "frame", "enabled", "focused", "children", "attrs"}
 
+def _load(path):
+    with open(path) as f:
+        return json.load(f)
+
+
 
 class TreeError(ValueError):
     pass
@@ -110,7 +115,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out")
     a = ap.parse_args(argv)
     try:
-        d = diff(json.load(open(a.expected)), json.load(open(a.actual)), a.frame_tol)
+        d = diff(_load(a.expected), _load(a.actual), a.frame_tol)
     except (OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

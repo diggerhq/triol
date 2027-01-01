@@ -1,0 +1,273 @@
+{
+ "actual_png_sha256": {
+  "aa-clicked-grid8": "5908c79c1979aa154b16d153b007eb715e419c1a7190c388b5358344472e1b1a",
+  "aa-filled-rooks8": "3a42914dd0c6188942a55eefb3a16a4f9e428f7d5d17972e7c53cd6067438428",
+  "aa-grid4-vs-grid4": "6d2feb2a5c7bbd62d414ffdda6516321b2c327606d2dc40f2d608fba3d33effd",
+  "aa-grid4-vs-grid8": "530361669a9a3d399b8666662f50d2f8b2daa44d707df83e51ffa1bdae002ba7",
+  "aa-grid4-vs-rooks8": "4a587ea1fd5079ac2aa586b8b7239cce6e7697f972571b40de340de99d7dbbe9",
+  "glyph-swap-more-O-D": "a99c25ac8b7195dea9436845bb9327e98a89a7cb806c97a44b56a7076015acf0",
+  "glyph-swap-ok-O-Q": "f2732b758edd2372ed616022531f56487137ecaf448b385037ca4d988d0e4d91",
+  "glyph-swap-save-V-U": "ca0662bce32ba732e26cfd279d9026576720052b521b4f5d766df3d0e1cf6795",
+  "glyph-swap-status-E-F": "e4c5a5f2bd00c31eb98cd615894bcdc2291dc9bddc7eadda39917112ed5b954a",
+  "ignore-mask-hides-lamp": "7fbb1053d160d848a7fa8a5556b812350ed332505238088c7acd878e4c50d566",
+  "missing-checkbox": "3e296dd79a01fa2ed468f9eb7ed63c1fdaea811af0d64b8aa57dc8c2cf37c8a0",
+  "missing-lamp": "8fed41708200dde670d79c6c78d1793c640f1d25df4a7a000c3b66339126161e",
+  "missing-ok": "f37c90df904865d2319ff49eab275eb0c8565153d347d89c5590da475f3ed0f7",
+  "no-aa-mask-fails-positive": "4a587ea1fd5079ac2aa586b8b7239cce6e7697f972571b40de340de99d7dbbe9",
+  "row-deleted-y60": "4c96b0a5a1a54fcf4abd3678b5727bd541dc268822033f647d31caba8edbd879",
+  "row-shift-frame": "b5b4260d88c9090b159951031f3cc920f8fa1ad068aa981ba9a72d55cce0a32d",
+  "row-shift-ok-button": "1618f70231c0b29e1b4ad9b1422ccd6923dc15c0838ccc5d0a1c25c16a81b392",
+  "row-shift-save": "25596516a31b9fc34800ea97eb596a875059fa8046f8c619ddcc6f5cc8eddef6"
+ },
+ "reference_png_sha256": "6d2feb2a5c7bbd62d414ffdda6516321b2c327606d2dc40f2d608fba3d33effd",
+ "results": [
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [],
+   "group": "positive",
+   "id": "aa-grid4-vs-rooks8",
+   "ok": true,
+   "status": "pass",
+   "summary": "PASS"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [],
+   "group": "positive",
+   "id": "aa-grid4-vs-grid8",
+   "ok": true,
+   "status": "pass",
+   "summary": "PASS"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [],
+   "group": "positive",
+   "id": "aa-grid4-vs-grid4",
+   "ok": true,
+   "status": "pass",
+   "summary": "PASS"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [],
+   "group": "positive",
+   "id": "aa-filled-rooks8",
+   "ok": true,
+   "status": "pass",
+   "summary": "PASS"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [],
+   "group": "positive",
+   "id": "aa-clicked-grid8",
+   "ok": true,
+   "status": "pass",
+   "summary": "PASS"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [
+    "text:title",
+    "button:close",
+    "statictext:name.label",
+    "textfield:name.field",
+    "checkbox:save",
+    "text:save",
+    "image:lamp",
+    "progressindicator:progress",
+    "disclosure:more",
+    "text:more",
+    "statictext:status",
+    "button:ok",
+    "text:ok",
+    "button:cancel",
+    "text:cancel",
+    "(background)"
+   ],
+   "group": "negative",
+   "id": "row-shift-frame",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL text:title (142 px, max delta 53.99, first at [8, 6], shifted by [0, 1]); button:close (68 px, max delta 37.3, first at [221, 4], shifted by [0, 1]); statictext:name.label (66 px, max delta 65.63, first at [14, 31], shifted by [0, 1]); textfield:name.field (476 px, max delta 42.42, first at [50, 27], shifted by [0, 1]); checkbox:save (36 px, max delta 45.86, first at [10, 56], shifted by [0, 1]); text:save (80 px, max delta 65.63, first at [27, 57], shifted by [0, 1]); image:lamp (35 px, max delta 19.68, first at [199, 55], shifted by [0, 1]); progressindicator:progress (326 px, max delta 44.56, first at [12, 80], shifted by [0, 1]); disclosure:more (18 px, max delta 65.63, first at [178, 81], shifted by [0, 1]); text:more (81 px, max delta 65.63, first at [194, 80], shifted by [0, 1]); statictext:status (89 px, max delta 65.63, first at [10, 116], shifted by [0, 1]); button:ok (103 px, max delta 44.56, first at [122, 110], shifted by [0, 1]); text:ok (30 px, max delta 49.6, first at [140, 116], shifted by [0, 1]); button:cancel (99 px, max delta 3.59, first at [183, 110], shifted by [0, 1]); text:cancel (96 px, max delta 62.05, first at [187, 116], shifted by [0, 1]); (background) (264 px, max delta 50.79, first at [0, 20])"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [
+    "checkbox:save",
+    "text:save",
+    "image:lamp",
+    "progressindicator:progress",
+    "disclosure:more",
+    "text:more",
+    "statictext:status",
+    "button:ok",
+    "text:ok",
+    "button:cancel",
+    "text:cancel",
+    "(background)"
+   ],
+   "group": "negative",
+   "id": "row-deleted-y60",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL checkbox:save (18 px, max delta 45.86, first at [11, 64]); text:save (55 px, max delta 65.63, first at [25, 60]); image:lamp (18 px, max delta 19.61, first at [194, 64]); progressindicator:progress (328 px, max delta 44.56, first at [12, 79], shifted by [0, -1]); disclosure:more (33 px, max delta 65.63, first at [198, 79], shifted by [0, -1]); text:more (74 px, max delta 65.63, first at [190, 80], shifted by [0, -1]); statictext:status (93 px, max delta 65.63, first at [9, 116], shifted by [0, -1]); button:ok (105 px, max delta 44.56, first at [122, 109], shifted by [0, -1]); text:ok (30 px, max delta 49.6, first at [140, 115], shifted by [0, -1]); button:cancel (99 px, max delta 3.59, first at [183, 109], shifted by [0, -1]); text:cancel (94 px, max delta 62.05, first at [187, 115], shifted by [0, -1]); (background) (16 px, max delta 30.59, first at [9, 115])"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [
+    "button:ok",
+    "text:ok"
+   ],
+   "group": "negative",
+   "id": "row-shift-ok-button",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL button:ok (103 px, max delta 44.56, first at [122, 110], shifted by [0, 1]); text:ok (30 px, max delta 49.6, first at [140, 116], shifted by [0, 1])"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [
+    "checkbox:save",
+    "text:save",
+    "(background)"
+   ],
+   "group": "negative",
+   "id": "row-shift-save",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL checkbox:save (45 px, max delta 45.86, first at [10, 55], shifted by [0, -1]); text:save (74 px, max delta 65.63, first at [26, 57], shifted by [0, -1]); (background) (1 px, max delta 29.6, first at [51, 56])"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [
+    "text:ok"
+   ],
+   "group": "negative",
+   "id": "glyph-swap-ok-O-Q",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL text:ok (4 px, max delta 37.28, first at [141, 121])"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [
+    "text:save"
+   ],
+   "group": "negative",
+   "id": "glyph-swap-save-V-U",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL text:save (22 px, max delta 65.63, first at [40, 59])"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [
+    "text:more"
+   ],
+   "group": "negative",
+   "id": "glyph-swap-more-O-D",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL text:more (6 px, max delta 47.15, first at [200, 80])"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [
+    "statictext:status"
+   ],
+   "group": "negative",
+   "id": "glyph-swap-status-E-F",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL statictext:status (9 px, max delta 30.59, first at [18, 123])"
+  },
+  {
+   "ax_missing": [
+    "window[main]/button[ok]"
+   ],
+   "errors": [],
+   "failed": [
+    "button:ok",
+    "text:ok"
+   ],
+   "group": "negative",
+   "id": "missing-ok",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL button:ok (848 px, max delta 44.56, first at [122, 110]); text:ok (100 px, max delta 44.56, first at [138, 115])"
+  },
+  {
+   "ax_missing": [
+    "window[main]/image[lamp]"
+   ],
+   "errors": [],
+   "failed": [
+    "image:lamp"
+   ],
+   "group": "negative",
+   "id": "missing-lamp",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL image:lamp (140 px, max delta 20.89, first at [199, 55])"
+  },
+  {
+   "ax_missing": [
+    "window[main]/checkbox[save]"
+   ],
+   "errors": [],
+   "failed": [
+    "checkbox:save",
+    "text:save"
+   ],
+   "group": "negative",
+   "id": "missing-checkbox",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL checkbox:save (72 px, max delta 40.72, first at [10, 56]); text:save (115 px, max delta 65.63, first at [27, 57])"
+  },
+  {
+   "ax_missing": [],
+   "errors": [],
+   "failed": [
+    "button:close",
+    "image:lamp",
+    "progressindicator:progress",
+    "disclosure:more",
+    "button:ok"
+   ],
+   "group": "tolerance_controls",
+   "id": "no-aa-mask-fails-positive",
+   "ok": true,
+   "status": "fail",
+   "summary": "FAIL button:close (16 px, max delta 7.89, first at [224, 6]); image:lamp (7 px, max delta 2.72, first at [200, 55]); progressindicator:progress (20 px, max delta 3.32, first at [11, 80]); disclosure:more (16 px, max delta 4.75, first at [178, 81]); button:ok (10 px, max delta 5.73, first at [122, 110])"
+  },
+  {
+   "ax_missing": [
+    "window[main]/image[lamp]"
+   ],
+   "errors": [],
+   "failed": [],
+   "group": "tolerance_controls",
+   "id": "ignore-mask-hides-lamp",
+   "ok": true,
+   "status": "pass",
+   "summary": "PASS"
+  }
+ ],
+ "v": 0
+}

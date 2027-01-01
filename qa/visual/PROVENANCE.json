@@ -1,0 +1,48 @@
+{
+ "v": 0,
+ "note": "E03 sidecar: every file in qa/visual is original, written for Tirol.",
+ "records": [
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer E03 worker thread"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket E03 (2027-01-01)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "e03-visual-tools",
+   "kind": "source",
+   "paths": ["__init__.py", "png.py", "color.py", "compare.py", "axdiff.py", "inputscript.py", "raster.py", "demo.py", "fake_app.py", "selftest.py", "test_visual.py", "check.sh", "README.md"],
+   "note": "Oklab conversion written from its public definition (Ottosson 2020); stroke font, demo window and rasterizer are original"
+  },
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer E03 worker thread"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket E03 (2027-01-01); PNGs rendered by qa/visual/raster.py",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "e03-visual-vectors",
+   "kind": "data",
+   "paths": ["vectors/**", "evidence/**"],
+   "note": "synthetic vectors and images rendered by our own rasterizer; no screenshots, fonts or artwork from elsewhere"
+  }
+ ]
+}

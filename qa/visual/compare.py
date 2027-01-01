@@ -35,6 +35,11 @@ KINDS = {
 }
 KEYS = set(DEFAULTS) | {"name", "rect", "kind"}
 
+def _load(path):
+    with open(path) as f:
+        return json.load(f)
+
+
 
 class SpecError(ValueError):
     pass
@@ -230,7 +235,7 @@ def main(argv=None) -> int:
     ap.add_argument("--diff")
     a = ap.parse_args(argv)
     try:
-        spec = json.load(open(a.regions)) if a.regions else None
+        spec = _load(a.regions) if a.regions else None
         v = compare(png.read(a.expected), png.read(a.actual), spec, a.diff)
     except (OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
