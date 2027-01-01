@@ -1,0 +1,10 @@
+# libc++abi export lists, as libcxxabi/src/CMakeLists.txt applies on APPLE (exceptions, new/delete, arm64).
+-exported_symbols_list @SRC@/libcxxabi/lib/symbols-not-reexported.exp
+-exported_symbols_list @SRC@/libcxxabi/lib/cxxabiv1.exp
+-exported_symbols_list @SRC@/libcxxabi/lib/fundamental-types.exp
+-exported_symbols_list @SRC@/libcxxabi/lib/itanium-base.exp
+-exported_symbols_list @SRC@/libcxxabi/lib/std-misc.exp
+-exported_symbols_list @SRC@/libcxxabi/lib/new-delete.exp
+-exported_symbols_list @SRC@/libcxxabi/lib/std-exceptions.exp
+-exported_symbols_list @SRC@/libcxxabi/lib/itanium-exceptions.exp
+-exported_symbols_list @SRC@/libcxxabi/lib/personality-v0.exp

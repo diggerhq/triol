@@ -1,0 +1,31 @@
+{
+ "v": 0,
+ "llvm_version": "21.1.8",
+ "tag": "llvmorg-21.1.8",
+ "license": "Apache-2.0 WITH LLVM-exception",
+ "approved_by": "docs/decisions.md 2027-01-01 A11 question 3 (permissive allowlist includes Apache-2.0 WITH LLVM-exception)",
+ "tarball": {
+  "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.8/llvm-project-21.1.8.src.tar.xz",
+  "sha256": "4633a23617fa31a3ea51242586ea7fb1da7140e426bd62fc164261fe036aa142",
+  "top": "llvm-project-21.1.8.src"
+ },
+ "extract": [
+  "compiler-rt/lib/builtins/",
+  "third-party/siphash/",
+  "libunwind/",
+  "libcxxabi/",
+  "libcxx/include/",
+  "libcxx/src/",
+  "libcxx/lib/",
+  "libcxx/vendor/llvm/",
+  "libcxx/LICENSE.TXT",
+  "libc/shared/",
+  "libc/src/__support/",
+  "libc/hdr/",
+  "libc/include/llvm-libc-macros/",
+  "libc/include/llvm-libc-types/",
+  "libc/config/",
+  "libc/LICENSE.TXT",
+  "compiler-rt/LICENSE.TXT"
+ ]
+}
