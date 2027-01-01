@@ -172,12 +172,12 @@ def validate_record(rec, pol, res, where):
         else:
             res.warn("PENDING", w, "; ".join(rec["unknowns"]) or "licence unknown")
 
-    # Original work carries the owner's (unselected) licence marker, never a chosen one.
+    # Original work carries the project licence chosen by the owner (policy.json project_license).
     if rec["origin"] in ("original", "observation") and in_repo:
         if lic != pol["project_license"]:
             res.err("LICENSE_SELECTED", w,
                     f"project content must use {pol['project_license']}; "
-                    "the outbound licence is the owner's decision")
+                    "it is the owner's chosen outbound licence")
 
     if third:
         if not up.get("url"):

@@ -68,7 +68,7 @@
       "kind": "synthetic_convention",
       "path": "docs/contracts.md",
       "note": "Project choices; A02 checks them against the published facts.",
-      "license": "LicenseRef-Tirol-Unselected",
+      "license": "Apache-2.0",
       "revision": "5013c749167cfc58aa36754281fa62494e12864a"
     }
   }

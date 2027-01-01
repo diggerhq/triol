@@ -9,7 +9,7 @@
     "A03 worker (Claude via OpenComputer) for Mohamed Habib"
    ],
    "upstream": {},
-   "license": "LicenseRef-Tirol-Unselected",
+   "license": "Apache-2.0",
    "redistribution": "owner-decision",
    "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
    "notices": [],
@@ -39,7 +39,7 @@
     "A03 worker (Claude via OpenComputer) for Mohamed Habib"
    ],
    "upstream": {},
-   "license": "LicenseRef-Tirol-Unselected",
+   "license": "Apache-2.0",
    "redistribution": "owner-decision",
    "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
    "notices": [],
@@ -65,7 +65,7 @@
     "A03 worker (Claude via OpenComputer) for Mohamed Habib"
    ],
    "upstream": {},
-   "license": "LicenseRef-Tirol-Unselected",
+   "license": "Apache-2.0",
    "redistribution": "owner-decision",
    "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
    "notices": [],

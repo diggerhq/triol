@@ -13,7 +13,7 @@
    "generated": "yes",
    "generated_by": "Claude (OpenComputer A12 worker thread), 2027-01-01",
    "upstream": {},
-   "license": "LicenseRef-Tirol-Unselected",
+   "license": "Apache-2.0",
    "redistribution": "owner-decision",
    "service_use": "none",
    "notices": [],

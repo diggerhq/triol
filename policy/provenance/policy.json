@@ -1,7 +1,7 @@
 {
  "v": 0,
- "status": "proposed: engineering control drafted by A11, not legal advice; every 'proposed' item awaits Mohamed Habib",
- "project_license": "LicenseRef-Tirol-Unselected",
+ "status": "approved by Mohamed Habib 2027-01-01 (docs/decisions.md); engineering control drafted by A11, not legal advice",
+ "project_license": "Apache-2.0",
  "enums": {
   "location": [
    "repo",
@@ -55,7 +55,7 @@
   ]
  },
  "third_party_licenses": {
-  "status": "proposed",
+  "status": "approved",
   "allowed": [
    "MIT",
    "Apache-2.0",

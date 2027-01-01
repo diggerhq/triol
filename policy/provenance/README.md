@@ -39,7 +39,7 @@ Add `--json` for a machine-readable result (`{"v":0,"ok":…,"errors":[{"code","
 Every tracked file must match a record, in `inventory.json` or in a `PROVENANCE.json` sidecar. A sidecar covers only paths below its own directory, so each ticket owner records its own additions without touching this subtree. Records must carry all fields. Repository records fail on:
 
 - unknown licence or author, generated content without `generated_by`, or an unconfirmed generation status with no recorded unknown (`UNKNOWN_PROVENANCE`);
-- an outbound licence chosen for original work instead of `LicenseRef-Tirol-Unselected` (`LICENSE_SELECTED`);
+- an outbound licence chosen for original work instead of `Apache-2.0` (`LICENSE_SELECTED`);
 - forbidden classes: Apple SDK, proprietary frameworks, the shared cache, leaked or internal source, App Store apps, DarwinTest material, verbatim ports, customer secrets, and SDK material limited to authorized hosts (`FORBIDDEN_CLASS`);
 - third-party object code or binaries, and Mach-O, fat or shared-cache bytes without an original fixture record (`THIRD_PARTY_BINARY`);
 - third-party code in the kernel lane, code in the reference lane, committed host tools (`LANE_MISMATCH`);
@@ -59,11 +59,11 @@ External records may describe forbidden or unsettled inputs (that is the invento
 - Host tools are unpinned (Ubuntu apt QEMU and Make, Python, `actions/checkout@v4` as a tag). Pinning is the coordinator's call for CI.
 - No reference Mac, Xcode or Apple developer account exists. A09 native capture, C01 and G2 stay blocked.
 
-## Open decisions for the owner
+## Owner decisions
 
-These are escalated to Mohamed Habib, not decided here:
+All five were decided by Mohamed Habib on 2027-01-01; see docs/decisions.md. 1: Apache-2.0 (not dual). 3: allowlist approved as proposed. 4: model-generated code allowed in every lane, counts as original. 5: PureDarwin and other APSL userspace stay comparator-only. The original questions:
 
-1. Outbound licence for original Tirol code. Until chosen, original records use `LicenseRef-Tirol-Unselected`.
+1. Outbound licence for original Tirol code. Until chosen, original records use `Apache-2.0`.
 2. **Decided 2027-01-01 by Mohamed Habib: yes, direct reading allowed** (see docs/decisions.md). May implementation workers read APSL sources (XNU `syscalls.master`, `thread_status.h`, dyld) directly, or only a curated facts list prepared by someone else (a clean-room split)? This affects A02, A05, A12 and C03.
 3. Approve, change or reject the proposed permissive allowlist (MIT, Apache-2.0, BSD-2/3-Clause, ISC, Zlib, 0BSD, Unicode-3.0, Apache-2.0 WITH LLVM-exception) for the external-oss lane. Until then no third-party source enters the repository.
 4. Confirm that model-generated code (Claude via OpenComputer) may enter every lane and counts as original work for the outbound licence.

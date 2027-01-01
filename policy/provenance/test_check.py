@@ -52,6 +52,13 @@ def git(root, *args):
                         "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"})
 
 
+def unsettled():
+    """Policy as it was before the owner approved the allowlist (2027-01-01)."""
+    pol = check.load_policy()
+    pol["third_party_licenses"]["status"] = "proposed"
+    return pol
+
+
 class Vectors(unittest.TestCase):
     def test_allowed_manifest_passes(self):
         doc = load("allowed.json")
@@ -63,7 +70,7 @@ class Vectors(unittest.TestCase):
     def test_each_forbidden_record_fails_with_its_code(self):
         for rec in load("forbidden.json")["records"]:
             with self.subTest(rec["id"]):
-                res = run_tree([rec], {})
+                res = run_tree([rec], {}, unsettled() if rec["expect"] == "POLICY_UNSETTLED" else None)
                 self.assertIn(rec["expect"], codes(res, rec["id"]), res.errors)
 
     def test_forbidden_files_fail_with_their_code(self):
@@ -86,9 +93,9 @@ class Rules(unittest.TestCase):
     def test_permissive_import_passes_only_once_owner_approves_allowlist(self):
         rec = copy.deepcopy([r for r in load("forbidden.json")["records"]
                              if r["id"] == "f-mit-allowlist-unsettled"][0])
-        self.assertIn("POLICY_UNSETTLED", codes(run_tree([rec], {})))
+        self.assertIn("POLICY_UNSETTLED", codes(run_tree([rec], {}, unsettled())))
         pol = check.load_policy()
-        pol["third_party_licenses"]["status"] = "approved"
+        self.assertEqual(pol["third_party_licenses"]["status"], "approved")
         self.assertEqual(run_tree([rec], {}, pol).errors, [])
         rec["license"] = "APSL-2.0"
         self.assertIn("LICENSE_ESCALATE", codes(run_tree([rec], {}, pol)))

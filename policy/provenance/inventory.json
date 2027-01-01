@@ -28,7 +28,7 @@
    "authors": [
     "Mohamed Habib (starter upload)"
    ],
-   "license": "LicenseRef-Tirol-Unselected",
+   "license": "Apache-2.0",
    "status": "recorded",
    "notes": "Boot crate and synthetic Mach-O validator. No external crates (Cargo.lock lists only the local packages)."
   },
@@ -64,7 +64,7 @@
     "Claude via OpenComputer coordinator thread"
    ],
    "generated_by": "Claude (OpenComputer threads) for commits from 1b20479; starter unconfirmed",
-   "license": "LicenseRef-Tirol-Unselected",
+   "license": "Apache-2.0",
    "status": "recorded"
   },
   {
@@ -95,7 +95,7 @@
     "Claude via OpenComputer coordinator thread"
    ],
    "generated_by": "Claude (OpenComputer threads) for commits from 1b20479; starter unconfirmed",
-   "license": "LicenseRef-Tirol-Unselected",
+   "license": "Apache-2.0",
    "status": "recorded",
    "notes": "Cites public references; carries no third-party text beyond short citations."
   },
@@ -120,7 +120,7 @@
    "authors": [
     "Mohamed Habib (starter runs)"
    ],
-   "license": "LicenseRef-Tirol-Unselected",
+   "license": "Apache-2.0",
    "status": "recorded",
    "notes": "Transcripts and timings from make smoke and make bench on Linux QEMU TCG."
   },
@@ -146,7 +146,7 @@
     "Claude Opus 5.5 for Mohamed Habib (ticket A11)"
    ],
    "generated_by": "claude-opus-5-5 in OpenComputer thread cs_h75vxfx8a4vm2dme",
-   "license": "LicenseRef-Tirol-Unselected",
+   "license": "Apache-2.0",
    "status": "recorded",
    "notes": "Policy, inventory, checker, vectors. Forbidden markers are stored hex-encoded so this tree contains none literally."
   },
@@ -362,9 +362,7 @@
    },
    "notices": [],
    "object_only": false,
-   "unknowns": [
-    "owner to confirm that model-generated code may enter every lane and counts as original for the outbound licence he will pick"
-   ],
+   "unknowns": [],
    "classes": [
     "model-generated"
    ],
@@ -383,7 +381,8 @@
    ],
    "license": "LicenseRef-Anthropic-Terms",
    "license_evidence": "https://www.anthropic.com/legal/commercial-terms",
-   "status": "pending"
+   "status": "approved",
+   "approved_by": "Mohamed Habib (A11 decision 4, 2027-01-01): model-generated code may enter every lane and counts as original work under Apache-2.0"
   },
   {
    "upstream": {
@@ -604,7 +603,7 @@
    "object_only": false,
    "unknowns": [
     "mixed APSL and other licences per component",
-    "whether any PureDarwin userspace may be packaged in a Tirol guest (A10 comparator only until decided)"
+    "decided 2027-01-01 (Mohamed Habib): comparator only (A10), never packaged in a Tirol guest"
    ],
    "classes": [
     "comparator-runtime",
