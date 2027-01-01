@@ -24,14 +24,18 @@ Nothing upstream is committed. `work/` is git-ignored.
    gate that I01 lacks: every file whose header says "with Runtime Library
    Exception" must be recorded as `Apache-2.0 WITH Swift-exception`.
    Otherwise it reports `MISSING_RUNTIME_EXCEPTION`. The build then requires
-   every Concurrency source it compiles to be byte-identical to the import.
+   the synced Concurrency tree to be byte-identical to the import.
+   After verification, `tools/executor.py` creates a Clang file overlay for
+   DispatchGlobalExecutor.cpp. It omits only the unavailable Swift job fast
+   path and keeps Swift's own `dispatch_async_f` fallback. The checkout and
+   import stay untouched.
 3. `Runtimes/Core` is configured with L15's toolchain file and flags, plus
    `-DSwiftCore_ENABLE_CONCURRENCY=ON -DSwiftCore_CONCURRENCY_GLOBAL_EXECUTOR=dispatch`.
    The `swift_Concurrency` target is built, and the final link is redone
    against `libswiftCore.tbd` made from L15's dylib (`tools/tbd.py dylib`).
 4. System libraries come from the link stubs in `tests/stubs/tbd`, made by
    `tools/tbd.py system` from L15's stubs plus the Concurrency objects'
-   imports. `libdispatch.tbd` is R02's 45 exports plus the 8 names in
+   imports. `libdispatch.tbd` is R02's 45 exports plus the 7 names in
    `tests/stubs/dispatch-gap.txt` that R02 does not implement yet.
 
 ## Gates (`check.sh`)
@@ -46,7 +50,8 @@ Nothing upstream is committed. `work/` is git-ignored.
   /usr/lib/swift/libswift_Concurrency.dylib.
 - The stubs regenerate identically, and the R02 gap is unchanged.
 - `tests/job.c` proves R02 still lacks `dispatch_async_swift_job`; once R02
-  exports it, the gate fails so `dispatch-gap.txt` gets revisited.
+  exports it, revisit the overlay. The dylib must import `dispatch_async_f`
+  and must not import `dispatch_async_swift_job`.
 - L16's pinned minimal link (`executor.c` with its own clang/ld64.lld
   commands) resolves against this dylib's TBD and R02's exports. Negative:
   dropping each Concurrency name it uses makes the link fail, naming that
@@ -62,8 +67,8 @@ Nothing upstream is committed. `work/` is git-ignored.
   `--policy-stub`, and `check.sh` prints the unstubbed result as a known gap.
 - I01 fingerprints `LICENSE.txt` as plain `Apache-2.0` and drops the
   exception. The spec's override and the `import.py` gate compensate.
-- R02 lacks `dispatch_async_swift_job`, `dispatch_source_set_timer`,
+- R02 lacks `dispatch_source_set_timer`,
   `dispatch_source_set_event_handler_f`, `dispatch_walltime`,
   `_dispatch_source_type_timer`, `dispatch_assert_queue$V2`, `voucher_adopt`
-  and `voucher_copy`. The link uses stubs for them; at run time they need R02.
+  and `voucher_copy`. These seven link stubs still need R02 implementations.
 - Nothing has run on a guest yet; this is link-level evidence only.

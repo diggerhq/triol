@@ -83,7 +83,9 @@ cp "$root/tests/stubs/tbd/system/libdispatch.tbd" "$WORK/sysroot/usr/lib/system/
 # 6. Runtimes/Core with Concurrency on, dispatch global executor.
 B=$WORK/build-conc
 [ "${CLEAN:-0}" = 1 ] && rm -rf "$B"
-if [ ! -f "$B/build.ninja" ]; then
+mkdir -p "$B"
+python3 -I "$here/executor.py" "$SWIFT/Runtimes/Core/Concurrency" "$B"
+if [ ! -f "$B/build.ninja" ] || ! grep -Fq -- "-ivfsoverlay $B/executor.json" "$B/CMakeCache.txt"; then
   log "configure"
   cmake -G Ninja -S "$SWIFT/Runtimes/Core" -B "$B" \
     -DCMAKE_TOOLCHAIN_FILE="$L15/cmake/tirol-darwin-arm64.cmake" -DTIROL_SWIFT_TOOLCHAIN=$TC \
@@ -93,6 +95,7 @@ if [ ! -f "$B/build.ninja" ]; then
     -DSwiftCore_ENABLE_BACKTRACING=OFF -DSwiftCore_ENABLE_STDLIB_TRACING=OFF -DSwiftCore_OPTIMIZATION_REMARKS=OFF \
     -DSwiftCore_ENABLE_RUNTIME_FUNCTION_COUNTERS=OFF \
     -DSwiftCore_ENABLE_CONCURRENCY=ON -DSwiftCore_CONCURRENCY_GLOBAL_EXECUTOR=dispatch \
+    -DCMAKE_CXX_FLAGS="-ivfsoverlay $B/executor.json" \
     -DCMAKE_POLICY_DEFAULT_CMP0195=NEW -DCMAKE_INSTALL_NAME_DIR=/usr/lib/swift -DCMAKE_BUILD_WITH_INSTALL_NAME_DIR=ON \
     -DCMAKE_INSTALL_PREFIX="$WORK/install-conc" > "$WORK/logs/conc-cfg.log" 2>&1
 fi

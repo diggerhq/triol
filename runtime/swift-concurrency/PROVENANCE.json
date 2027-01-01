@@ -70,7 +70,7 @@
    "unknowns": [
     "current-version values (libSystem 1351, libc++ 1900, libobjc 228) are placeholders, not observed on the reference Mac.",
     "Compiler-rt builtins (___divti3, ___isPlatformVersionAtLeast, ...) are routed to libSystem; on the Mac some come from libclang_rt.osx.a (L08).",
-    "libdispatch.tbd exports 8 names R02 does not implement yet (dispatch-gap.txt), including the SPI dispatch_async_swift_job; current-version 1 is a placeholder."
+    "libdispatch.tbd exports 7 names R02 does not implement yet (dispatch-gap.txt). The Swift job SPI is excluded and current-version 1 is a placeholder."
    ],
    "notes": "Link-only stand-ins for libSystem.B, libc++.1, libobjc.A and /usr/lib/system/libdispatch. Names and install names only; no Apple .tbd was read. STUB until L15 and R02 merge."
   },
@@ -107,7 +107,7 @@
     "The Swift version of the reference profile (Xcode 27.2) is assumed to be 6.4.x; 6.4.4 is the newest release tag. Confirm with `swift --version` on the reference Mac.",
     "A11's allowlist does not list Apache-2.0 WITH Swift-exception yet; the import passes only with tools/import.py --policy-stub."
    ],
-   "notes": "stdlib/public/Concurrency and Runtimes/Core/Concurrency imported through I01 (import/swift-concurrency.json) into work/ and compiled unmodified into libswift_Concurrency.dylib with the dispatch global executor. Licence: Apache-2.0 WITH Swift-exception (Runtime Library Exception).",
+   "notes": "stdlib/public/Concurrency and Runtimes/Core/Concurrency imported through I01 (import/swift-concurrency.json) into work/ and compiled with tools/executor.py selecting the upstream dispatch_async_f fallback via a Clang overlay for DispatchGlobalExecutor.cpp into libswift_Concurrency.dylib with the dispatch global executor. Licence: Apache-2.0 WITH Swift-exception (Runtime Library Exception).",
    "license_evidence": "https://github.com/swiftlang/swift/blob/92e53ed5986fdf5c873876b5fb2ea6e0e4143eda/LICENSE.txt"
   },
   {

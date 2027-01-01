@@ -63,6 +63,10 @@ want_deps='/usr/lib/swift/libswift_Concurrency.dylib
 [ "$(sort "$T/deps")" = "$(echo "$want_deps" | sort)" ] && pass "load commands: $(tr '\n' ' ' < "$T/deps")" \
   || fail "load commands: $(tr '\n' ' ' < "$T/deps")"
 
+llvm-nm -uj "$out" > "$T/imports"
+grep -Fxq _dispatch_async_f "$T/imports" || fail "missing dispatch fallback"
+if grep -Fxq _dispatch_async_swift_job "$T/imports"; then fail "requires unavailable Swift job SPI"; fi
+
 # 4. Committed link stubs regenerate from the Concurrency objects and the pins,
 #    and the R02 dispatch gap is exactly tests/stubs/dispatch-gap.txt.
 objs=$(tr ' ' '\n' < "$WORK/logs/link.cmd" | grep '\.o$')

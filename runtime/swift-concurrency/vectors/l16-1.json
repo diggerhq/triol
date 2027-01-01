@@ -5,8 +5,6 @@
  "swift_tag": "swift-6.4.4-RELEASE",
  "swift_revision": "92e53ed5986fdf5c873876b5fb2ea6e0e4143eda",
  "global_executor": "dispatch",
- "observed_dylib_sha256": "f7dc7718a0d2c5e312933e61eb02dd33103fe02dc7134b9fc8734945665b304f",
- "observed_dylib_sha256_note": "host-toolchain dependent (swift.org 6.4.4 ubuntu24.04 clang, LLVM 19.1.7 ld64.lld); two clean builds matched; not a gate across hosts",
  "exports": {
   "count": 1345,
   "sorted_lf_sha256": "d8c6080b97f5cc043616d640b1af947b22622d5ffebf3a3bd30038f70ae0c2d1",
@@ -38,11 +36,14 @@
  "dispatch_gap": [
   "__dispatch_source_type_timer",
   "_dispatch_assert_queue$V2",
-  "_dispatch_async_swift_job",
   "_dispatch_source_set_event_handler_f",
   "_dispatch_source_set_timer",
   "_dispatch_walltime",
   "_voucher_adopt",
   "_voucher_copy"
- ]
+ ],
+ "executor_imports": {
+  "required": "_dispatch_async_f",
+  "forbidden": "_dispatch_async_swift_job"
+ }
 }

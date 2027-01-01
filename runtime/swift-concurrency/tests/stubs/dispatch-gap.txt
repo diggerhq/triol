@@ -4,7 +4,6 @@
 # list stops matching what is actually missing. Each needs an R02 child.
 __dispatch_source_type_timer
 _dispatch_assert_queue$V2
-_dispatch_async_swift_job
 _dispatch_source_set_event_handler_f
 _dispatch_source_set_timer
 _dispatch_walltime
