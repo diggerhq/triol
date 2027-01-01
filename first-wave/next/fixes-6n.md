@@ -18,6 +18,7 @@ The verifier FAILed @90eb2b73 for two reasons:
 
 ## L06 (PR #211, branch worker/L06)
 Claim: cs_680c8e4tdzhtycz9 on worker/L06, 2027-01-01.
+Report: PR #211 @73073538 ready. The v0 probe emits `T0 UNSUPPORTED 1 pthread_kill` for launch 1. The updated grader rejected af357169 on both slides. `runtime/libpthread/check.sh` passed 18/18 (100 seeds per slide, three unsupported launches each, legacy lines rejected), and the mutex mutant failed as expected. `make verify` passed. Mac comparison remains outside this rerun.
 
 The verifier FAILed @af357169. The unsupported probe prints `L06 s=0 UNSUPPORTED ...`, but the contract requires the `T0 UNSUPPORTED <reason>` format. Emit the contract format, and add a test that fails on the old format.
 
