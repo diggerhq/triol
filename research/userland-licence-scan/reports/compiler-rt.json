@@ -8009,6 +8009,13 @@
 "kind": "submodule",
 "path": "src/external/compiler-rt",
 "revision": "b9cde1220085b4c669d1aff700f2db4ada979008",
+"stock_counts": {
+"Apache-2.0": 1,
+"Apache-2.0 WITH LLVM-exception": 1,
+"BSD-3-Clause": 1,
+"MIT": 1956
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "Apache-2.0": 1,
