@@ -12,6 +12,6 @@ typedef struct {
 } Bidi;
 
 // Boundaries are UTF-16 offsets. Bidi indices are scalar offsets.
-bool graphemes(const char16_t *s, int n, bool *boundary);
-bool resolve(Bidi *b, const uint32_t *s, int n, FriBidiParType base);
-bool reorder(Bidi *b, int start, int count);
+bool ts_graphemes(const char16_t *s, int n, bool *boundary);
+bool ts_bidi_resolve(Bidi *b, const uint32_t *s, int n, FriBidiParType base);
+bool ts_bidi_reorder(Bidi *b, int start, int count);
