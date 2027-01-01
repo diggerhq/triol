@@ -1,0 +1,22 @@
+{
+  "v": 0,
+  "what": "Compile-time constant CFString (CFSTR) record as emitted into arm64 Mach-O objects",
+  "target": "arm64-apple-macos (thin, non-arm64e), little-endian, LP64",
+  "section": "__DATA,__cfstring",
+  "record_size": 32,
+  "record_align": 8,
+  "fields": [
+    {"name": "isa", "offset": 0, "size": 8, "reloc": {"type": "ARM64_RELOC_UNSIGNED", "length": 3, "extern": true, "symbol": "___CFConstantStringClassReference"}, "bytes": "0000000000000000"},
+    {"name": "info", "offset": 8, "size": 4},
+    {"name": "info_pad", "offset": 12, "size": 4, "bytes": "00000000"},
+    {"name": "data", "offset": 16, "size": 8, "reloc": {"type": "ARM64_RELOC_UNSIGNED", "length": 3, "extern": true}, "bytes": "0000000000000000"},
+    {"name": "length", "offset": 24, "size": 8}
+  ],
+  "encodings": [
+    {"name": "eight_bit", "info": "0x7c8", "data_section": "__TEXT,__cstring", "unit_bytes": 1, "charset": "ascii", "terminator": "00",
+     "derive": {"type": "CFString", "bits": ["__kCFHasNullByte"], "inline": "__kCFNotInlineContentsNoFree"}},
+    {"name": "utf16", "info": "0x7d0", "data_section": "__TEXT,__ustring", "unit_bytes": 2, "charset": "utf-16le", "terminator": "0000",
+     "derive": {"type": "CFString", "bits": ["__kCFIsUnicode"], "inline": "__kCFNotInlineContentsNoFree"}}
+  ],
+  "class_reference": {"symbol": "___CFConstantStringClassReference", "min_bytes": 96, "note": "On Darwin the isa is the __NSCFConstantString class (R01 objc runtime); CF exports storage of at least 96 bytes under this name for non-ObjC clients."}
+}
