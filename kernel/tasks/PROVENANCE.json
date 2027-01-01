@@ -1,0 +1,30 @@
+{
+ "v": 0,
+ "note": "B05 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-b05-task-launcher",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer B05 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer B05 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "The test Mach-O builder writes header, LC_SEGMENT_64 and LC_UNIXTHREAD/ARM_THREAD_STATE64 fields from public interface facts as already recorded for A05 (kernel/image/README.md); no Apple source or SDK was opened in this thread, and no independence review exists yet (A11 open decision 2)"
+   ],
+   "notes": "Rust task launcher over the merged A05 (kernel/image), A06 (kernel/memory) and A07 (kernel/traps) crates, no external crates. Tests build their Mach-O inputs in memory; no binaries are committed."
+  }
+ ]
+}

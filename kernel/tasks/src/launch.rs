@@ -1,0 +1,158 @@
+//! Building a task: map, load, protect, and the initial user frame.
+use crate::check::{check, perms, reserved};
+use crate::{Config, Error, Handles, Result, SegmentPlan, Step, TrapFrame, CHALLENGE_LEN, HANDLES};
+use tirol_memory::{AddressSpace, Asid, FrameSource, HwSink, Perm, PhysMem};
+
+/// A launched task: PID, its exclusively owned address space, the frame to enter EL0
+/// with, and its descriptor table. End it with [`Task::exit`]; dropping it leaks its
+/// frames (A06 reports them in `live_frames`).
+pub struct Task<const P: usize> {
+    pid: i32,
+    space: AddressSpace<P>,
+    frame: TrapFrame,
+    handles: Handles,
+}
+
+/// What ending a task released.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Exit {
+    pub pid: i32,
+    /// Descriptors closed, ascending; the first `closed_count` entries are valid.
+    pub closed: [i32; HANDLES],
+    pub closed_count: usize,
+    /// Frames the destroyed address space returned.
+    pub frames_released: usize,
+}
+
+/// Launch `plan`, parsed by A05 from exactly `image`, as task `pid` with address-space
+/// identifier `asid`.
+///
+/// Entry state is the kernel's alone: PC from the plan, SP = `cfg.stack_top`, x0 = the
+/// challenge VA, x1 = 16, every other general register zero, SPSR = EL0t with DAIF and
+/// flags clear. Nothing else from the file's thread state is used (A05 reads only its PC).
+///
+/// On error nothing stays allocated: checks run before the address space exists, and any
+/// later failure destroys it (returning every frame and the ASID) before returning.
+#[allow(clippy::too_many_arguments)]
+pub fn launch<const P: usize>(
+    image: &[u8],
+    plan: &SegmentPlan,
+    cfg: &Config,
+    challenge: &[u8; CHALLENGE_LEN],
+    pid: i32,
+    asid: Asid,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Task<P>> {
+    let g = frames.granule();
+    if pid <= 0 {
+        return Err(Error::Rejected(crate::Reject::Pid));
+    }
+    check(plan, image.len() as u64, cfg, g, P).map_err(Error::Rejected)?;
+    let [stack, guard, chal] = reserved(cfg, g).map_err(Error::Rejected)?;
+    let page = g.size();
+
+    let mut space =
+        AddressSpace::<P>::new(frames, asid, cfg.window).map_err(|err| Error::Memory {
+            step: Step::Space,
+            err,
+        })?;
+
+    let built = (|| -> core::result::Result<(), (Step, tirol_memory::Error)> {
+        for (i, s) in plan.segments().iter().enumerate() {
+            let n = i as u8;
+            // check() proved these convert; stage at R (or none) until every byte is in.
+            let (_, max) = perms(s).map_err(|_| (Step::Map(n), tirol_memory::Error::Protection))?;
+            let stage = if max.read() { Perm::R } else { Perm::NONE };
+            space
+                .map_zeroed(frames, mem, hw, s.va, s.memory_size, stage, max)
+                .map_err(|e| (Step::Map(n), e))?;
+            let bytes = &image[s.file_offset as usize..(s.file_offset + s.file_size) as usize];
+            space
+                .kernel_write(mem, hw, s.va, bytes)
+                .map_err(|e| (Step::Load(n), e))?;
+        }
+        space
+            .map_zeroed(frames, mem, hw, stack, page, Perm::RW, Perm::RW)
+            .map_err(|e| (Step::Stack, e))?;
+        space.map_guard(guard, page).map_err(|e| (Step::Guard, e))?;
+        space
+            .map_zeroed(frames, mem, hw, chal, page, Perm::R, Perm::R)
+            .map_err(|e| (Step::Challenge, e))?;
+        space
+            .kernel_write(mem, hw, chal, challenge)
+            .map_err(|e| (Step::Challenge, e))?;
+        // Final protections last, so a page becomes executable only after its bytes are
+        // written (A06 emits the instruction sync for it here).
+        for (i, s) in plan.segments().iter().enumerate() {
+            let n = i as u8;
+            let (init, max) =
+                perms(s).map_err(|_| (Step::Protect(n), tirol_memory::Error::Protection))?;
+            let stage = if max.read() { Perm::R } else { Perm::NONE };
+            if init != stage {
+                space
+                    .protect(hw, s.va, s.memory_size, init)
+                    .map_err(|e| (Step::Protect(n), e))?;
+            }
+        }
+        Ok(())
+    })();
+
+    if let Err((step, err)) = built {
+        return match space.destroy(frames, hw) {
+            Ok(()) => Err(Error::Memory { step, err }),
+            Err(err) => Err(Error::Rollback { step, err }),
+        };
+    }
+
+    let mut frame = TrapFrame::new_user(plan.pc(), cfg.stack_top);
+    frame.x[0] = chal;
+    frame.x[1] = CHALLENGE_LEN as u64;
+    Ok(Task {
+        pid,
+        space,
+        frame,
+        handles: Handles::v0(),
+    })
+}
+
+impl<const P: usize> Task<P> {
+    pub fn pid(&self) -> i32 {
+        self.pid
+    }
+    pub fn frame(&self) -> &TrapFrame {
+        &self.frame
+    }
+    pub fn frame_mut(&mut self) -> &mut TrapFrame {
+        &mut self.frame
+    }
+    pub fn space(&self) -> &AddressSpace<P> {
+        &self.space
+    }
+    pub fn handles(&self) -> &Handles {
+        &self.handles
+    }
+    pub fn handles_mut(&mut self) -> &mut Handles {
+        &mut self.handles
+    }
+
+    /// End the task, on exit or fault alike: close every descriptor in ascending order,
+    /// then destroy the address space. A destroy error means A06 found an ownership
+    /// violation; the caller must treat it as fatal.
+    pub fn exit(
+        mut self,
+        frames: &mut impl FrameSource,
+        hw: &mut impl HwSink,
+    ) -> core::result::Result<Exit, tirol_memory::Error> {
+        let (closed, closed_count) = self.handles.close_all();
+        let frames_released = self.space.mapped_pages();
+        self.space.destroy(frames, hw)?;
+        Ok(Exit {
+            pid: self.pid,
+            closed,
+            closed_count,
+            frames_released,
+        })
+    }
+}
