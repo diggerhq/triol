@@ -23,3 +23,4 @@ else
 fi
 out="${C05_OUT:-target/c05-run}"
 python3 -I tools/run.py --out "$out"
+python3 -I tools/tlv.py "$out"

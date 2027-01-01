@@ -235,7 +235,7 @@ pub fn launch<const P: usize>(
         main_path: req.main,
         interp_path: &ie.path,
     }
-    .encode()
+    .encode_with_tlv(&crate::tlv::registrations(&plan, &program, store)?)
     .ok_or(StartError::Layout {
         why: "handoff does not fit one page".to_string(),
     })?;

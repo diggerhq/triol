@@ -37,3 +37,12 @@ _tstart_call_main:
 _tstart_main_ret:
         ldp     x29, x30, [sp], #16
         ret
+
+// L01-1 stop for a missing registration export or a rejected batch.
+#include "../../tlv/guest/tlv.h"
+        .globl _tstart_unregistered
+        .p2align 2
+_tstart_unregistered:
+        mov     x16, #TLV_STOP_UNBOUND
+        brk     #TLV_BRK_STOP
+        b       _tstart_unregistered

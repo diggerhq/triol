@@ -1,3 +1,4 @@
+#include "../../tlv/guest/tlv.h"
 /* C05 test harness kernel (test configuration only). Original code, Apache-2.0.
  *
  * Reads the launch descriptor written by `tstart`, builds AArch64 stage-1 tables with the
@@ -159,6 +160,10 @@ static void serve(u64 kind, u64 *f) {
     fini("panic");
   }
   el0_traps++;
+  if (ec == 0x3c && (esr & 0xffff) == TLV_BRK_STOP && f[16] == TLV_STOP_UNBOUND) {
+    puts_("T0 UNSUPPORTED 1 tlv_unregistered_image\n");
+    power_off();
+  }
   if (ec == 0x15 && (esr & 0xffff) == 0x80) {
     u64 nr = f[16];
     f[32] &= ~(1ul << 29); /* carry clear: success */
