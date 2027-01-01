@@ -18,7 +18,6 @@ sys.path.insert(0, str(ROOT))
 
 from qa.reference import harness as A09  # noqa: E402
 from research.comparison.tools import altrun  # noqa: E402
-from research.comparison.stubs import d01_record as STUB  # noqa: E402
 
 FAKE = """#!/bin/sh
 # fake jq: echo stdin, add a marker from the argument, exit with the requested code
@@ -152,19 +151,6 @@ class AltRunTest(unittest.TestCase):
     def test_repeat_one_refused(self):
         with self.assertRaises(altrun.AltError):
             self.run_alt(repeat=1)
-
-    def test_stub_matches_real_d01(self):
-        """The D01 stub must build the same record as qa.external.runner (skipped until D01 is present)."""
-        try:
-            from qa.external import runner as real
-        except ImportError:
-            self.skipTest("qa.external.runner (D01) not merged")
-        info = A09.host_info()
-        outcome, raw, pids = A09.execute(self.exe, self.cases[0])
-        a = STUB.make_record(A09, self.doc, self.cases[0], self.sha, outcome, raw, pids, info, None)
-        b = real.make_record(self.doc, self.cases[0], self.sha, outcome, raw, pids, info, None)
-        self.assertEqual(a, b)
-        self.assertEqual(real.load_cases(self.cases_path)["cases"], STUB.load_cases_doc(self.doc)["cases"])
 
 
 if __name__ == "__main__":

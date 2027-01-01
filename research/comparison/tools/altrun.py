@@ -31,13 +31,8 @@ from pathlib import Path
 
 from qa.reference import harness as A09
 
-try:  # D01, once merged
-    from qa.external import runner as _D01
-    D01_SOURCE = "qa.external.runner"
-except ImportError:  # speculative start: stub listed in the PR body
-    _D01 = None
-    D01_SOURCE = "research/comparison/stubs/d01_record.py"
-from research.comparison.stubs import d01_record as STUB
+from qa.external import runner as D01
+D01_SOURCE = "qa.external.runner"
 
 V = 0
 
@@ -51,16 +46,11 @@ def sha256_file(path):
 
 
 def load_cases(path):
-    doc = json.loads(Path(path).read_text())
-    if _D01 is not None:
-        return _D01.load_cases(path)
-    return STUB.load_cases_doc(doc)
+    return D01.load_cases(path)
 
 
 def make_record(doc, case, exe_sha, outcome, raw, pids, info):
-    if _D01 is not None:
-        return _D01.make_record(doc, case, exe_sha, outcome, raw, pids, info, None)
-    return STUB.make_record(A09, doc, case, exe_sha, outcome, raw, pids, info, None)
+    return D01.make_record(doc, case, exe_sha, outcome, raw, pids, info, None)
 
 
 WRAPPER = r'''#!{python} -I
@@ -224,6 +214,6 @@ def main(argv=None):
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (AltError, STUB.EvalError) as e:
+    except (AltError, D01.EvalError) as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(2)
