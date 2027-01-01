@@ -1,0 +1,17 @@
+Q03 c199b3ef18ff07789f0c6bcba12c41439729f915
+hb-shape (HarfBuzz) 14.5.1
+14.5.1
+26.7.20
+78.3
+PASS hb-shape reproduces golden.json
+PASS CTLine latin 1 run(s)
+PASS CTLine arabic 1 run(s)
+PASS CTLine hebrew 1 run(s)
+PASS CTLine devanagari 1 run(s)
+PASS CTLine thai 1 run(s)
+PASS CTLine han 1 run(s)
+PASS CTLine hangul 1 run(s)
+PASS CTLine emoji 1 run(s)
+PASS CTLine marks 1 run(s)
+PASS CTLine bidi 3 run(s)
+PASS rejected kern=0: latin run 0 adv: expected [[1270, 0], [1401, 0], [651, 0], [1253, 0], [1980, 0], [1126, 0], [1260, 0]], got [[1401.0, 0.0], [1401.0, 0.0], [651.0, 0.0], [1253.0, 0.0], [1980.0, 0.0], [1126.0, 0.0], [1260.0, 0.0]]

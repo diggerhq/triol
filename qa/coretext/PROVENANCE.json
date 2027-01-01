@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-q03-1-coretext-qa",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenAI Codex via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "OpenAI Codex, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "none",
+    "classes": [],
+    "status": "recorded",
+    "unknowns": [],
+    "notes": "Original Linux harness and examples. Numeric golden.json observations from hb-shape 14.5.1 via verify.py --reference. Font URLs, licenses and digests in fonts.json, including Noto pins from Q03 #263. No third-party sources or fonts bundled."
+  }]
+}
