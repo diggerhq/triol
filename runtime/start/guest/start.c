@@ -18,7 +18,7 @@ typedef unsigned char u8;
 #define MAX_ARGS 256u
 #define MAX_ENV 256u
 #define MAX_APPLE 16u
-#define MAX_STORE 32u
+#define MAX_STORE 64u
 #define KIND_EXEC 1u
 #define KIND_INTERP 3u
 #define FLAG_EXIT_PC 1u
