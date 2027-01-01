@@ -1,0 +1,16 @@
+{
+ "name": "libwebp",
+ "type": "git",
+ "url": "https://github.com/webmproject/libwebp",
+ "revision": "4fa21912338357f89e4fd51cf2368325b59e9bd9",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); Q04 brief names this library as a codec base",
+ "authors": [
+  "Google Inc.",
+  "libwebp contributors"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [],
+ "overrides": [],
+ "license_texts": {},
+ "modifications": []
+}

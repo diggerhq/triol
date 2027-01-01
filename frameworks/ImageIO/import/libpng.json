@@ -1,0 +1,23 @@
+{
+ "name": "libpng",
+ "type": "git",
+ "url": "https://github.com/pnggroup/libpng",
+ "revision": "cd952f49f95bb27154ae77dbb103032d95f6e580",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); Q04 brief names this library as a codec base",
+ "authors": [
+  "Cosmin Truta",
+  "Glenn Randers-Pehrson",
+  "libpng contributors"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [],
+ "overrides": [
+  {
+   "glob": "**",
+   "license": "libpng-2.0",
+   "evidence": "top-level LICENSE is the PNG Reference Library License version 2 (SPDX libpng-2.0) and states it covers the distribution; applied only to files the scan could not decide"
+  }
+ ],
+ "license_texts": {},
+ "modifications": []
+}

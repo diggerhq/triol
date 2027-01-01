@@ -1,0 +1,38 @@
+{
+ "giflib": {
+  "revision": "44241952659c5db27da3d9db85d910c2b6904216",
+  "status": "imported",
+  "tree_sha256": "fbef211e2dd304b86132dfabf089a52742d025a5c20056ea778e17afbf1feba0"
+ },
+ "libjpeg-turbo": {
+  "revision": "1c00544ba99ec151c3f4aa3c93c099f9079950cc",
+  "status": "imported",
+  "tree_sha256": "e2a621ceaf0d93e77795320c9678ef7c5ee7c74045493e6e52cd3e865728f77d"
+ },
+ "libpng": {
+  "i01": {
+   "LICENSE_NOT_ALLOWED": 614
+  },
+  "revision": "cd952f49f95bb27154ae77dbb103032d95f6e580",
+  "status": "pending-allowlist",
+  "tree_sha256": "44e0682b6a9235f3eb05f00fca4485a3678d267b104247664457df25ed7b1f60"
+ },
+ "libtiff": {
+  "i01": {
+   "LICENSE_NOT_ALLOWED": 645
+  },
+  "revision": "5fe20d0e9aba49a6a350ed533459d1505203838f",
+  "status": "pending-allowlist",
+  "tree_sha256": "7dda984bf2898e39dcdb3054ed470235d95a3d6a90f646235fbcc8e860715d2e"
+ },
+ "libwebp": {
+  "revision": "4fa21912338357f89e4fd51cf2368325b59e9bd9",
+  "status": "imported",
+  "tree_sha256": "812dceffee5ec05db0801b074cf2193989eedcb66a2c81ce63346901d0e3826f"
+ },
+ "zlib": {
+  "revision": "99623ef7097352da7993ba614161fd6a311e046e",
+  "status": "imported",
+  "tree_sha256": "1c32cad6efcbafa401ebe5464794a9f04e981a0438080215a7433619302f4209"
+ }
+}

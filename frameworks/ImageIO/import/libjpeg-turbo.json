@@ -1,0 +1,22 @@
+{
+ "name": "libjpeg-turbo",
+ "type": "git",
+ "url": "https://github.com/libjpeg-turbo/libjpeg-turbo",
+ "revision": "1c00544ba99ec151c3f4aa3c93c099f9079950cc",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); Q04 brief names this library as a codec base",
+ "authors": [
+  "D. R. Commander",
+  "Independent JPEG Group",
+  "libjpeg-turbo contributors"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [
+  {
+   "glob": "src/spng/**",
+   "reason": "bundled libspng (BSD-2-Clause AND libpng-2.0) is only used by the TurboJPEG PNG load/save helpers; Q04 builds with WITH_TURBOJPEG=OFF and uses libpng through ImageIO instead"
+  }
+ ],
+ "overrides": [],
+ "license_texts": {},
+ "modifications": []
+}

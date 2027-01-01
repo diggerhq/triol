@@ -1,0 +1,8 @@
+{
+ "v": 0,
+ "note": "Licence ids the owner's widened policy (docs/decisions.md 2027-01-01) covers but policy/provenance/policy.json does not yet list, so I01 answers LICENSE_NOT_ALLOWED. Only the coordinator edits the allowlist. Until then tools/fetch.py fetches these pinned revisions into build/pending/ for host tests only; nothing is vendored or distributed.",
+ "pending": {
+  "libpng": {"licenses": ["libpng-2.0"], "ask": "add libpng-2.0 to third_party_licenses.allowed"},
+  "libtiff": {"licenses": ["libtiff"], "ask": "add libtiff to third_party_licenses.allowed"}
+ }
+}

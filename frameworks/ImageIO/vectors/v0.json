@@ -1,0 +1,1244 @@
+{
+ "alpha_info": {
+  "Last": 3,
+  "None": 0,
+  "NoneSkipLast": 5
+ },
+ "count_mismatch": [
+  {
+   "in": "png_rgba8.png",
+   "ok": false,
+   "uti": "public.png"
+  }
+ ],
+ "files": {
+  "bmp_16_565.bmp": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "exact",
+     "h": 7,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "DPIHeight": 72,
+      "DPIWidth": 72,
+      "Depth": 8,
+      "PixelHeight": 7,
+      "PixelWidth": 13
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 13
+    }
+   ],
+   "status": 0,
+   "type": "com.microsoft.bmp"
+  },
+  "bmp_24.bmp": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "exact",
+     "h": 7,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "DPIHeight": 72,
+      "DPIWidth": 72,
+      "Depth": 8,
+      "PixelHeight": 7,
+      "PixelWidth": 13
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 13
+    }
+   ],
+   "status": 0,
+   "type": "com.microsoft.bmp"
+  },
+  "bmp_32_v5_alpha.bmp": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 7,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "DPIHeight": 72,
+      "DPIWidth": 72,
+      "Depth": 8,
+      "HasAlpha": true,
+      "PixelHeight": 7,
+      "PixelWidth": 13
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 13
+    }
+   ],
+   "status": 0,
+   "type": "com.microsoft.bmp"
+  },
+  "bmp_4_topdown.bmp": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "exact",
+     "h": 7,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "DPIHeight": 72,
+      "DPIWidth": 72,
+      "Depth": 8,
+      "IsIndexed": true,
+      "PixelHeight": 7,
+      "PixelWidth": 13
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 13
+    }
+   ],
+   "status": 0,
+   "type": "com.microsoft.bmp"
+  },
+  "bmp_8.bmp": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "exact",
+     "h": 7,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "DPIHeight": 72,
+      "DPIWidth": 72,
+      "Depth": 8,
+      "IsIndexed": true,
+      "PixelHeight": 7,
+      "PixelWidth": 13
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 13
+    }
+   ],
+   "status": 0,
+   "type": "com.microsoft.bmp"
+  },
+  "bmp_rle8.bmp": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "exact",
+     "h": 7,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "DPIHeight": 72,
+      "DPIWidth": 72,
+      "Depth": 8,
+      "IsIndexed": true,
+      "PixelHeight": 7,
+      "PixelWidth": 13
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 13
+    }
+   ],
+   "status": 0,
+   "type": "com.microsoft.bmp"
+  },
+  "gif_anim.gif": {
+   "count": 3,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "Depth": 8,
+      "HasAlpha": true,
+      "PixelHeight": 12,
+      "PixelWidth": 16,
+      "{GIF}": {
+       "DelayTime": 0.1,
+       "UnclampedDelayTime": 0.1
+      }
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    },
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "Depth": 8,
+      "HasAlpha": true,
+      "PixelHeight": 12,
+      "PixelWidth": 16,
+      "{GIF}": {
+       "DelayTime": 0.2,
+       "UnclampedDelayTime": 0.2
+      }
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    },
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "Depth": 8,
+      "HasAlpha": true,
+      "PixelHeight": 12,
+      "PixelWidth": 16,
+      "{GIF}": {
+       "DelayTime": 0.1,
+       "UnclampedDelayTime": 0.01
+      }
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    }
+   ],
+   "props": {
+    "{GIF}": {
+     "CanvasPixelHeight": 12,
+     "CanvasPixelWidth": 16,
+     "HasGlobalColorMap": true,
+     "LoopCount": 0
+    }
+   },
+   "status": 0,
+   "type": "com.compuserve.gif"
+  },
+  "gif_interlaced.gif": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 9,
+     "model": 1,
+     "ref": "gen",
+     "status": 0,
+     "w": 10
+    }
+   ],
+   "status": 0,
+   "type": "com.compuserve.gif"
+  },
+  "heic_ftyp_only.heic": {
+   "count": 0,
+   "images": [],
+   "status": -3,
+   "t0": [
+    "imageio_heic"
+   ],
+   "type": null
+  },
+  "icns_mixed.icns": {
+   "count": 4,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 16,
+     "model": 1,
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    },
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 16,
+     "model": 1,
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    },
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 32,
+     "model": 1,
+     "ref": "gen",
+     "status": 0,
+     "w": 32
+    },
+    {
+     "image": null,
+     "props": {
+      "PixelWidth": 512
+     },
+     "status": 0
+    }
+   ],
+   "status": 0,
+   "t0": [
+    "imageio_icns_jpeg2000"
+   ],
+   "type": "com.apple.icns"
+  },
+  "ico_multi.ico": {
+   "count": 3,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 32,
+     "model": 1,
+     "ref": "gen",
+     "status": 0,
+     "w": 32
+    },
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 16,
+     "model": 1,
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    },
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 16,
+     "model": 1,
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    }
+   ],
+   "status": 0,
+   "type": "com.microsoft.ico"
+  },
+  "jpeg_cmyk.jpg": {
+   "count": 1,
+   "images": [
+    {
+     "image": null,
+     "props": {
+      "ColorModel": "CMYK"
+     },
+     "status": 0
+    }
+   ],
+   "status": 0,
+   "t0": [
+    "imageio_jpeg_cmyk"
+   ],
+   "type": "public.jpeg"
+  },
+  "jpeg_gray.jpg": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 0,
+     "cmp": "lossy",
+     "h": 9,
+     "model": 0,
+     "props": {
+      "ColorModel": "Gray",
+      "DPIWidth": 96
+     },
+     "ref": [
+      "gray",
+      17,
+      9
+     ],
+     "status": 0,
+     "w": 17
+    }
+   ],
+   "status": 0,
+   "type": "public.jpeg"
+  },
+  "jpeg_progressive.jpg": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "lossy",
+     "h": 16,
+     "model": 1,
+     "props": {
+      "DPIWidth": 300,
+      "{JFIF}": {
+       "IsProgressive": true
+      }
+     },
+     "ref": [
+      "pattern",
+      24,
+      16,
+      0,
+      0
+     ],
+     "status": 0,
+     "w": 24
+    }
+   ],
+   "status": 0,
+   "type": "public.jpeg"
+  },
+  "jpeg_rgb_exif6.jpg": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "lossy",
+     "h": 24,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "DPIWidth": 72,
+      "Depth": 8,
+      "Orientation": 6,
+      "{JFIF}": {
+       "DensityUnit": 1,
+       "IsProgressive": false,
+       "JFIFVersion": [
+        1,
+        0,
+        1
+       ],
+       "XDensity": 72,
+       "YDensity": 72
+      },
+      "{TIFF}": {
+       "Make": "Tirol",
+       "Orientation": 6
+      }
+     },
+     "ref": [
+      "pattern",
+      32,
+      24,
+      0,
+      0
+     ],
+     "status": 0,
+     "w": 32
+    }
+   ],
+   "status": 0,
+   "type": "public.jpeg"
+  },
+  "neg_bmp_truncated.bmp": {
+   "count": 1,
+   "images": [
+    {
+     "image": null,
+     "status": -5
+    }
+   ],
+   "status": -5,
+   "type": "com.microsoft.bmp"
+  },
+  "neg_empty.bin": {
+   "count": 0,
+   "images": [],
+   "status": -3,
+   "type": null
+  },
+  "neg_gif_truncated.gif": {
+   "count": 2,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    },
+    {
+     "image": null,
+     "status": -5
+    }
+   ],
+   "status": -5,
+   "type": "com.compuserve.gif"
+  },
+  "neg_jpeg_truncated.jpg": {
+   "count": 1,
+   "images": [
+    {
+     "image": null,
+     "props": {
+      "PixelWidth": 32
+     },
+     "status": -5
+    }
+   ],
+   "status": -5,
+   "type": "public.jpeg"
+  },
+  "neg_png_badcrc.png": {
+   "count": 0,
+   "images": [],
+   "status": -4,
+   "type": "public.png",
+   "why": "critical-chunk CRC error is fatal (libpng rule)"
+  },
+  "neg_png_no_ihdr.png": {
+   "count": 0,
+   "images": [],
+   "status": -4,
+   "type": "public.png"
+  },
+  "neg_png_truncated.png": {
+   "count": 1,
+   "images": [
+    {
+     "image": null,
+     "props": {
+      "PixelHeight": 12,
+      "PixelWidth": 16
+     },
+     "status": -5
+    }
+   ],
+   "status": -5,
+   "type": "public.png",
+   "why": "truncated mid-IDAT: UnexpectedEOF, never a partial image"
+  },
+  "neg_tiff_truncated.tif": {
+   "count": 2,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    },
+    {
+     "image": null,
+     "status": -5
+    }
+   ],
+   "status": -5,
+   "type": "public.tiff"
+  },
+  "neg_unknown.bin": {
+   "count": 0,
+   "images": [],
+   "status": -3,
+   "type": null
+  },
+  "neg_webp_truncated.webp": {
+   "count": 1,
+   "images": [
+    {
+     "image": null,
+     "status": -5
+    }
+   ],
+   "status": -5,
+   "type": "org.webmproject.webp"
+  },
+  "png_exif_orient6.png": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "Orientation": 6,
+      "{TIFF}": {
+       "Make": "Tirol",
+       "Orientation": 6
+      }
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    }
+   ],
+   "status": 0,
+   "type": "public.png"
+  },
+  "png_gray8.png": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 0,
+     "cmp": "exact",
+     "h": 7,
+     "model": 0,
+     "props": {
+      "ColorModel": "Gray",
+      "Depth": 8,
+      "PixelHeight": 7,
+      "PixelWidth": 9
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 9
+    }
+   ],
+   "status": 0,
+   "type": "public.png"
+  },
+  "png_gray_trns.png": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 7,
+     "model": 1,
+     "props": {
+      "ColorModel": "Gray",
+      "HasAlpha": true
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 9
+    }
+   ],
+   "status": 0,
+   "type": "public.png"
+  },
+  "png_palette_trns.png": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 6,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "Depth": 4,
+      "HasAlpha": true,
+      "IsIndexed": true
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 10
+    }
+   ],
+   "status": 0,
+   "type": "public.png"
+  },
+  "png_rgb_adam7.png": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "exact",
+     "h": 11,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "Depth": 8,
+      "PixelHeight": 11,
+      "PixelWidth": 13,
+      "{PNG}": {
+       "InterlaceType": 1
+      }
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 13
+    }
+   ],
+   "status": 0,
+   "type": "public.png"
+  },
+  "png_rgba16.png": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 6,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "Depth": 16,
+      "HasAlpha": true,
+      "PixelHeight": 6,
+      "PixelWidth": 8
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 8
+    }
+   ],
+   "status": 0,
+   "type": "public.png"
+  },
+  "png_rgba8.png": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "DPIHeight": 72,
+      "DPIWidth": 72,
+      "Depth": 8,
+      "HasAlpha": true,
+      "PixelHeight": 12,
+      "PixelWidth": 16,
+      "{PNG}": {
+       "Gamma": 0.45455,
+       "InterlaceType": 0,
+       "XPixelsPerMeter": 2835,
+       "YPixelsPerMeter": 2835,
+       "sRGBIntent": 0
+      }
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    }
+   ],
+   "status": 0,
+   "type": "public.png"
+  },
+  "tiff_packbits_gray.tif": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 0,
+     "cmp": "exact",
+     "h": 8,
+     "model": 0,
+     "props": {
+      "{TIFF}": {
+       "Compression": 32773
+      }
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    }
+   ],
+   "status": 0,
+   "type": "public.tiff"
+  },
+  "tiff_pages.tif": {
+   "count": 2,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "ColorModel": "RGB",
+      "DPIHeight": 300,
+      "DPIWidth": 300,
+      "Depth": 8,
+      "{TIFF}": {
+       "Compression": 1,
+       "DateTime": "2027:01:01 00:00:00",
+       "Make": "Tirol",
+       "Model": "Q04",
+       "PhotometricInterpretation": 2,
+       "ResolutionUnit": 2,
+       "Software": "gen.py",
+       "XResolution": 300,
+       "YResolution": 300
+      }
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 16
+    },
+    {
+     "alpha_info": 0,
+     "cmp": "exact",
+     "h": 8,
+     "model": 0,
+     "props": {
+      "ColorModel": "Gray",
+      "Orientation": 3,
+      "{TIFF}": {
+       "Orientation": 3
+      }
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 10
+    }
+   ],
+   "status": 0,
+   "type": "public.tiff"
+  },
+  "tiff_rgba_unassoc.tif": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "premul1",
+     "h": 10,
+     "model": 1,
+     "props": {
+      "HasAlpha": true
+     },
+     "ref": "gen",
+     "status": 0,
+     "w": 12
+    }
+   ],
+   "status": 0,
+   "type": "public.tiff"
+  },
+  "webp_anim.webp": {
+   "count": 3,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "{WebP}": {
+       "DelayTime": 0.1,
+       "UnclampedDelayTime": 0.1
+      }
+     },
+     "ref": [
+      "pattern",
+      16,
+      12,
+      0,
+      0
+     ],
+     "status": 0,
+     "w": 16
+    },
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "{WebP}": {
+       "DelayTime": 0.2,
+       "UnclampedDelayTime": 0.2
+      }
+     },
+     "ref": [
+      "pattern",
+      16,
+      12,
+      0,
+      60
+     ],
+     "status": 0,
+     "w": 16
+    },
+    {
+     "alpha_info": 3,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "{WebP}": {
+       "DelayTime": 0.05,
+       "UnclampedDelayTime": 0.05
+      }
+     },
+     "ref": [
+      "pattern",
+      16,
+      12,
+      0,
+      120
+     ],
+     "status": 0,
+     "w": 16
+    }
+   ],
+   "props": {
+    "{WebP}": {
+     "CanvasPixelHeight": 12,
+     "CanvasPixelWidth": 16,
+     "LoopCount": 0
+    }
+   },
+   "status": 0,
+   "type": "org.webmproject.webp"
+  },
+  "webp_exif3.webp": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "exact",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "Orientation": 3,
+      "{TIFF}": {
+       "Make": "Tirol"
+      }
+     },
+     "ref": [
+      "pattern",
+      16,
+      12,
+      0,
+      0
+     ],
+     "status": 0,
+     "w": 16
+    }
+   ],
+   "status": 0,
+   "type": "org.webmproject.webp"
+  },
+  "webp_lossless.webp": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 3,
+     "cmp": "exact_a0",
+     "h": 12,
+     "model": 1,
+     "props": {
+      "HasAlpha": true,
+      "PixelWidth": 16
+     },
+     "ref": [
+      "pattern",
+      16,
+      12,
+      1,
+      0
+     ],
+     "status": 0,
+     "w": 16
+    }
+   ],
+   "status": 0,
+   "type": "org.webmproject.webp"
+  },
+  "webp_lossy.webp": {
+   "count": 1,
+   "images": [
+    {
+     "alpha_info": 5,
+     "cmp": "lossy",
+     "h": 12,
+     "model": 1,
+     "ref": [
+      "pattern",
+      16,
+      12,
+      0,
+      0
+     ],
+     "status": 0,
+     "w": 16
+    }
+   ],
+   "status": 0,
+   "type": "org.webmproject.webp"
+  }
+ },
+ "incremental": [
+  {
+   "file": "png_rgba8.png",
+   "step": 97
+  },
+  {
+   "file": "gif_anim.gif",
+   "step": 41
+  },
+  {
+   "file": "jpeg_progressive.jpg",
+   "step": 113
+  },
+  {
+   "file": "tiff_pages.tif",
+   "step": 151
+  },
+  {
+   "file": "webp_anim.webp",
+   "step": 61
+  },
+  {
+   "file": "bmp_24.bmp",
+   "step": 50
+  }
+ ],
+ "lossy": {
+  "mae": 8.0,
+  "max": 100,
+  "note": "4:2:0 chroma subsampling of the high-frequency blue channel dominates (R/G mean error <= 3.5)"
+ },
+ "reference": "Derived from how each fixture is built (tests/gen.py, tests/gen_lossy.c) and public format specs. NOT yet captured on a Mac: every value here awaits a Mac reference run (child ticket).",
+ "sha256": {
+  "bmp_16_565.bmp": "fd5fa8c0bd5c9fa6f2f24ea24245cf45999c75f79652cdc9142d0ed880807d11",
+  "bmp_24.bmp": "09f536eb3bf85f3d1a78ad7492f852732a14efa94925e055675e3e838cbf743c",
+  "bmp_32_v5_alpha.bmp": "4a2ee35f6cea586acd0d0bbcc2503741464c084bba2583a581a0f2f87900b6cf",
+  "bmp_4_topdown.bmp": "7a1f5cab805326e1c41245726eeee1b63ba7ecb47c148333e1b11efbc64ed2c0",
+  "bmp_8.bmp": "171008468b2d176a8ba9c09633e85e952b5c74e32f59570bde07423579af135a",
+  "bmp_rle8.bmp": "f105bf494dc5a3344d02aa48dc938dfcb8b86faef01d5242fa67fdc6dec368a0",
+  "gif_anim.gif": "fcdc4843b5429a43225ef239411b5b11d2eaaded1cc050a6b91bd867eb2e49df",
+  "gif_interlaced.gif": "f81a8b82d5427ea5cd3dc4185f847781a16b31c70fcca58b4f9c47017252237a",
+  "heic_ftyp_only.heic": "99fa2182f97726a156cf1b7b591a8988b928f7f8c6e1f32c9e0182bbcfce36fc",
+  "icns_mixed.icns": "d841d78f9b1e85baa2b299bd0a68cbed7f80ce472bbaa4018c1113b96c5c8bf4",
+  "ico_multi.ico": "877abcee3836890fd7b52168bc82899e392357e0e55f6a6b2e815b30aa5b6c60",
+  "jpeg_cmyk.jpg": "31f82945f67740acfbbf0224aedc474dd26706ecc345607238c64fc3adcd1e77",
+  "jpeg_gray.jpg": "533b486d4af365f1da76c5c42678ee4da4cddea52e2e7db08f1e8eaba7d137bc",
+  "jpeg_progressive.jpg": "793459977694f097c2aed8986b8a44b15a171c83de6251c1b65b578f80ff5d26",
+  "jpeg_rgb_exif6.jpg": "388007141a6f6127e5012478564385ff92c21696c14dd8db5a01c8cd23c01cfa",
+  "neg_bmp_truncated.bmp": "0e7caf9852d21b8244c39f0714211a73b99f929e85356fb752267a34c15bd50c",
+  "neg_empty.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "neg_gif_truncated.gif": "0d48d2d7fa1c40dcaa058fa5d1509cca2879f4af3cdc1b39f63035aaaa56d064",
+  "neg_jpeg_truncated.jpg": "8c89abca5d4326dccb3a5b3ab370501a26f1db71be4cd725641ac6acee337a90",
+  "neg_png_badcrc.png": "e4c1b0682247609b63dc6233853fe021d521677fe091f6fc7543a75026d3fa5d",
+  "neg_png_no_ihdr.png": "8562cf8ce8afc8b06f7d56c270e925eb6fa1d48e4e3ccfa8ba51d3bb210a3a8d",
+  "neg_png_truncated.png": "3485e10a80fd63215ca9366437c2c2232778c07ad36a92757cf878e18ff18a5f",
+  "neg_tiff_truncated.tif": "1c1e4a6952b29e6edd4fad1ef643d2a31126211526a40f7e76264e0d24d1dfcb",
+  "neg_unknown.bin": "e7a3d053dfc43fd8091e7959c831230dd2c5dbab0f82357c8d1581effcda4ce6",
+  "neg_webp_truncated.webp": "46d3cf502a91102bdf8a3c72a9cc4bd634fd91770314df4b9cbc15fd294cd6c0",
+  "png_exif_orient6.png": "5e1b37761b80254df179a1cb8600ea7e08b3b7093f4cc18e88c050bfc4ed59e4",
+  "png_gray8.png": "e5f721682066d3af0ba54058838051747b4c999e2d6d72f92013fd047e63dd7b",
+  "png_gray_trns.png": "f63bb26fb062e2dee434dd9ff54abb13f9f2c22ab13d08a5b8a7862508950a3c",
+  "png_palette_trns.png": "9c0c6b755aa93640c7fa83f80ec540528a1badfdc120116dc95494a4f80747f7",
+  "png_rgb_adam7.png": "b3ef7401c73e4fcfe28f5e64f5a7227e4683395c454013e37b4bf3fe6efe604a",
+  "png_rgba16.png": "59ec0cffa597425c0aeefb81e12a699417d1026b7802ded136d57f7958f22d22",
+  "png_rgba8.png": "3ab1bfad08595cfada2850d6f55ee2c45149b687b6566818e9ab89f152d6597b",
+  "tiff_packbits_gray.tif": "6ff045d3d74c7e4504c5b17e7fdeb47b11cfaeb7b9aeeaaab097fbc140c799df",
+  "tiff_pages.tif": "6e5da40dfa1737467da3492ca34af0cb7bb79bf0da74ac097973db7d2062669a",
+  "tiff_rgba_unassoc.tif": "ede3199dd7367a2ecbd2587ed2813cb5a3f316afe066a8a36a3c4989983f0337",
+  "webp_anim.webp": "5444d01e09e6e7176e9dca18f302a9df030df279ec155298c3de7f2bb047fc71",
+  "webp_exif3.webp": "152f006c2479d564c982a9deac835a7ba5dc2993576d4a839f664a1abf3c5469",
+  "webp_lossless.webp": "78e4b39ac292ca00ef499b8d3a964740823788a261fdc08932d1aba40f216208",
+  "webp_lossy.webp": "98bc8e43f00b6d543de810777b9f64242798406dccf945172fac7d91dfdee2d0"
+ },
+ "status_codes": {
+  "Complete": 0,
+  "Incomplete": -1,
+  "InvalidData": -4,
+  "ReadingHeader": -2,
+  "UnexpectedEOF": -5,
+  "UnknownType": -3
+ },
+ "thumbs": [
+  {
+   "file": "png_exif_orient6.png",
+   "h": 16,
+   "max": 0,
+   "ref": [
+    "orient",
+    "png_exif_orient6.png",
+    0,
+    6
+   ],
+   "transform": true,
+   "w": 12
+  },
+  {
+   "file": "png_exif_orient6.png",
+   "h": 12,
+   "max": 0,
+   "ref": [
+    "gen",
+    "png_exif_orient6.png",
+    0
+   ],
+   "transform": false,
+   "w": 16
+  },
+  {
+   "file": "webp_exif3.webp",
+   "h": 12,
+   "max": 0,
+   "ref": [
+    "orientp",
+    [
+     16,
+     12,
+     0,
+     0
+    ],
+    3
+   ],
+   "transform": true,
+   "w": 16
+  },
+  {
+   "file": "png_rgba8.png",
+   "h": 6,
+   "max": 8,
+   "transform": false,
+   "w": 8
+  },
+  {
+   "file": "jpeg_rgb_exif6.jpg",
+   "h": 24,
+   "max": 0,
+   "t0": [
+    "imageio_embedded_thumbnail"
+   ],
+   "transform": false,
+   "w": 32
+  }
+ ],
+ "vector": "Q04 ImageIO v0",
+ "writes": [
+  {
+   "cmp": "exact",
+   "in": "png_rgba8.png",
+   "props": {
+    "HasAlpha": true
+   },
+   "uti": "public.png"
+  },
+  {
+   "cmp": "exact",
+   "in": "png_gray8.png",
+   "props": {
+    "ColorModel": "Gray"
+   },
+   "uti": "public.png"
+  },
+  {
+   "cmp": "exact",
+   "in": "png_exif_orient6.png",
+   "props": {
+    "Orientation": 6
+   },
+   "uti": "public.png"
+  },
+  {
+   "cmp": "lossy",
+   "in": "png_rgb_adam7.png",
+   "orient": 8,
+   "props": {
+    "Orientation": 8,
+    "{TIFF}": {
+     "Orientation": 8
+    }
+   },
+   "quality": 0.95,
+   "uti": "public.jpeg"
+  },
+  {
+   "cmp": "lossy2",
+   "in": "jpeg_gray.jpg",
+   "props": {
+    "ColorModel": "Gray"
+   },
+   "quality": 0.9,
+   "uti": "public.jpeg"
+  },
+  {
+   "cmp": "exact",
+   "count": 3,
+   "in": "gif_anim.gif",
+   "props": {},
+   "uti": "com.compuserve.gif"
+  },
+  {
+   "cmp": "exact",
+   "count": 2,
+   "in": "tiff_pages.tif",
+   "props": {
+    "DPIWidth": 300,
+    "{TIFF}": {
+     "Make": "Tirol"
+    }
+   },
+   "uti": "public.tiff"
+  },
+  {
+   "cmp": "exact",
+   "in": "tiff_rgba_unassoc.tif",
+   "props": {
+    "HasAlpha": true
+   },
+   "uti": "public.tiff"
+  },
+  {
+   "cmp": "exact",
+   "in": "bmp_24.bmp",
+   "props": {},
+   "uti": "com.microsoft.bmp"
+  },
+  {
+   "cmp": "exact",
+   "in": "png_rgba8.png",
+   "props": {
+    "HasAlpha": true
+   },
+   "uti": "com.microsoft.bmp"
+  },
+  {
+   "in": "png_rgba8.png",
+   "ok": false,
+   "t0": [
+    "imageio_write_webp"
+   ],
+   "uti": "org.webmproject.webp"
+  },
+  {
+   "in": "png_rgba8.png",
+   "ok": false,
+   "t0": [
+    "imageio_write_ico"
+   ],
+   "uti": "com.microsoft.ico"
+  },
+  {
+   "in": "png_rgba8.png",
+   "ok": false,
+   "t0": [
+    "imageio_write_icns"
+   ],
+   "uti": "com.apple.icns"
+  },
+  {
+   "in": "png_rgba8.png",
+   "ok": false,
+   "t0": [
+    "imageio_heic"
+   ],
+   "uti": "public.heic"
+  }
+ ]
+}
