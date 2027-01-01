@@ -318,15 +318,24 @@ For verified aliases with a legacy `/usr/lib/system/libdyld.dylib`
 lookup section, supply the `guest/build.sh` output `dyld-lookup` as
 `/usr/lib/dyld`. The ordinary interpreter retains the original page count
 and refuses this extension. TSH0 flag 4 appends a little-endian u64 slot
-address and u32 platform after the interpreter path terminator, followed
-by a byte count of Objective-C events, that many three-byte records (image
+address and u32 platform after the interpreter path terminator. Flag 8
+requires flag 4 and inserts four little-endian u64 addresses for libdyld
+program globals immediately after the platform. Next comes a byte count
+of Objective-C events, that many three-byte records (image
 index and constructor counts before and after the image), and one NUL-terminated
 path per planned image in header order. Rebuild the launcher and
 lookup interpreter together when regenerating snapshots.
 The launcher verifies the second pointer of the unique writable,
 file-backed `__DATA,__dyld` section is empty and free of fixups.
+If libdyld supplies any of `_NXArgc`, `_NXArgv`, `_environ` or `___progname`,
+all four must resolve to that image in the same plan, in that order. Each
+cell must be aligned, disjoint, initially zero and free of fixups in writable
+regular or zero-fill data. Startup populates these cells with the argument
+count, argument vector, guest environment vector and basename of argv[0].
+Initializers receive pointers to the same cells through their fifth argument.
+Providers without these exports retain the local startup variables.
 Before TLV registration and constructors the EL0 interpreter installs
-its lookup function there. The interpreter checks each image path, kind and Mach header against
+its lookup function in the second __dyld slot. The interpreter checks each image path, kind and Mach header against
 the store before exposing `__dyld_get_all_image_infos` and
 `__dyld_process_is_restricted`. The latter reports C05's store-only
 search policy. Environment variables cannot redirect library loading.

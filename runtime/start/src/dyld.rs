@@ -39,6 +39,8 @@ pub(crate) fn extend(
     plan: &LinkPlan,
     store: &GuestStore,
     page: u64,
+    request: &tirol_link_plan::Request<'_>,
+    mut empty: impl FnMut(u64, usize) -> bool,
 ) -> Result<Option<u64>, StartError> {
     let Some((index, provider)) = plan
         .images
@@ -88,6 +90,61 @@ pub(crate) fn extend(
     let platform = platform(&main.bytes).ok_or_else(bad)?;
     h.extend_from_slice(&slot.to_le_bytes());
     h.extend_from_slice(&platform.to_le_bytes());
+    // Old providers without program variables retain the local startup block.
+    // Resolve all four exports against the same immutable closure as the GOTs.
+    let mut globals = Vec::new();
+    for (name, width) in [
+        ("_NXArgc", 4u64),
+        ("_NXArgv", 8),
+        ("_environ", 8),
+        ("___progname", 8),
+    ] {
+        let (checked, result) =
+            tirol_link_plan::plan_with_lookup(store, request, PROVIDER, name).map_err(|_| bad())?;
+        if checked != *plan {
+            return Err(bad());
+        }
+        let Some((owner, va)) = result else { continue };
+        let addr = va.checked_sub(provider.slide).ok_or_else(bad)?;
+        let end = addr.checked_add(width).ok_or_else(bad)?;
+        let mut overlaps = image
+            .sections
+            .iter()
+            .filter(|s| s.size != 0 && s.addr < end && addr < s.addr + s.size);
+        let data = overlaps.next().ok_or_else(bad)?;
+        let seg = &image.segments[data.segment];
+        if owner != index
+            || va % width != 0
+            || overlaps.next().is_some()
+            || addr < data.addr
+            || end > data.addr + data.size
+            || seg.name() != "__DATA"
+            || seg.initprot != 3
+            || !matches!(
+                data.name().as_str(),
+                "__DATA,__data" | "__DATA,__bss" | "__DATA,__common"
+            )
+            || !matches!(data.ty, 0 | 1)
+            || plan
+                .fixups
+                .iter()
+                .any(|f| f.image == index && f.addr < va + width && va < f.addr + 8)
+            || globals.iter().any(|&(a, n)| a < va + width && va < a + n)
+            || !empty(va, width as usize)
+        {
+            return Err(bad());
+        }
+        globals.push((va, width));
+    }
+    if !globals.is_empty() {
+        if globals.len() != 4 {
+            return Err(bad());
+        }
+        h[12] |= 8;
+        for (va, _) in globals {
+            h.extend_from_slice(&va.to_le_bytes());
+        }
+    }
     let events = objc_events(plan, store)?;
     h.push((events.len() / 3) as u8);
     h.extend_from_slice(&events);

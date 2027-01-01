@@ -302,7 +302,9 @@ with tempfile.TemporaryDirectory() as tmp:
     # A competing store path must never redirect the sealed image closure.
     alternate = out / "alternate.dylib"
     alternate.write_bytes(b"invalid alternate library")
-    for initial in (0, 1):
+    for initial in (0, 1, 2, 3, 4):
+        if initial == 2:
+            subprocess.run(cc + ["-DGLOBALS", "-o", out / "client.o"], check=True)
         subprocess.run(cc + ["-DPROVIDER", f"-DINITIAL={initial}", "-o", obj], check=True)
         subprocess.run(ld + ["-dylib", "-install_name", provider, "-compatibility_version",
                              "1.0.0", "-current_version", "1.0.0", "-o", lib, obj,
@@ -317,7 +319,12 @@ with tempfile.TemporaryDirectory() as tmp:
                 interp=[(run["DYLD"], str(build / "dyld-lookup"))],
                 extra=opts + ["--slide", f"{provider}={slides['fix']:#x}",
                               "--env", "DYLD_LIBRARY_PATH=/alternate"])
-            if initial:
+            if initial in (3, 4):
+                if rc != 1 or "invalid libdyld lookup metadata" not in result.get("detail", ""):
+                    raise RuntimeError((result, err))
+                print("PASS refused incomplete or occupied program variables", label, initial)
+                continue
+            if initial == 1:
                 if rc != 1 or "occupied libdyld lookup slot" not in result.get("detail", ""):
                     raise RuntimeError((result, err))
                 print("PASS refused occupied libdyld slot", label)
@@ -327,6 +334,9 @@ with tempfile.TemporaryDirectory() as tmp:
             serial = run["qemu"](str(dest), files["kernel.elf"], 10)
             if "C05 K EXIT status=37 via=libSystem" not in serial:
                 raise RuntimeError((label, serial[-500:]))
+            if initial == 2:
+                print("PASS program variables shared by constructor and main", label)
+                continue
             print("PASS libdyld lookup before constructors", label)
             # Corrupt only the final handoff path in this disposable snapshot.
             ram = dest / "ram.bin"

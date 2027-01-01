@@ -12,7 +12,15 @@ static int (*volatile pid)(void) = getpid;
 #ifndef INITIAL
 #define INITIAL 0
 #endif
-__attribute__((section("__DATA,__dyld"))) static volatile word slot[] = {0, INITIAL};
+__attribute__((section("__DATA,__dyld"))) static volatile word slot[] = {0, INITIAL == 1};
+#if INITIAL >= 2
+int NXArgc = INITIAL == 4;
+char **NXArgv;
+char **environ;
+#if INITIAL != 3
+const char *__progname;
+#endif
+#endif
 static int checked;
 
 static int equal(const char *a, const char *b) {
@@ -169,10 +177,37 @@ static int verify(int initialized) {
     return 83;
   return 37;
 }
+#if INITIAL == 2
+struct vars {
+  const void *mh;
+  int *argc;
+  char ***argv, ***envp;
+  const char **name;
+};
+__attribute__((constructor)) static void init(int argc, char **argv, char **envp,
+                                               char **apple, const struct vars *v) {
+  (void)apple;
+  if (v->argc != &NXArgc || v->argv != &NXArgv || v->envp != &environ ||
+      v->name != &__progname || argc != 4 || NXArgc != argc || NXArgv != argv ||
+      environ != envp || !equal(environ[0], "A=1") || !equal(__progname, "c05prog")) {
+    checked = 84;
+    return;
+  }
+  checked = verify(0);
+}
+#else
 __attribute__((constructor)) static void init(void) { checked = verify(0); }
+#endif
 int check(void) { return checked == 37 ? verify(1) : checked; }
 #else
 extern int check(void);
 static int (*volatile test)(void) = check;
+#ifdef GLOBALS
+extern char **environ;
+int main(int argc, char **argv, char **envp) {
+  return environ == envp && envp[0] && envp[4] == 0 ? test() : 85;
+}
+#else
 int main(void) { return test(); }
+#endif
 #endif

@@ -158,12 +158,22 @@ static int lookup(const char *name, void **result) {
   return *result != 0;
 }
 
-static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count) {
+static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count, struct tvars *vars) {
   if (!inside(at, 13, end) || h[at] != 0)
     fail(1);
   u64 slot = rd64(h + at + 1);
   list.platform = rd32(h + at + 9);
   at += 13;
+  const u8 *globals = 0;
+  if (rd32(h + 12) & FLAG_VARS) {
+    if (!inside(at, 32, end)) fail(1);
+    globals = h + at;
+    at += 32;
+    for (unsigned i = 0; i < 4; i++) {
+      u64 va = rd64(globals + 8*i);
+      if (!va || (va & (i ? 7 : 3))) fail(1);
+    }
+  }
   if (at >= end || h[at] > count)
     fail(1);
   event_count = h[at++];
@@ -215,5 +225,17 @@ static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count)
   bound_images = h + img_off;
   bound_count = count;
   store_only = 1;
+  if (globals) {
+    struct tvars live = {vars->mh, (int *)rd64(globals), (char ***)rd64(globals + 8),
+                         (char ***)rd64(globals + 16), (const char **)rd64(globals + 24)};
+    const char *name = *vars->progname;
+    for (const char *p = name; *p; p++)
+      if (*p == '/') name = p + 1;
+    *live.argc = *vars->argc;
+    *live.argv = *vars->argv;
+    *live.envp = *vars->envp;
+    *live.progname = name;
+    *vars = live;
+  }
   *(volatile u64 *)slot = (u64)lookup;
 }

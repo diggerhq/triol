@@ -337,7 +337,12 @@ fn launch_inner<'a, const P: usize>(
         why: "handoff does not fit one page".to_string(),
     })?;
     if verified_aliases {
-        if let Some(slot) = crate::dyld::extend(&mut h, &plan, store, page)? {
+        if let Some(slot) =
+            crate::dyld::extend(&mut h, &plan, store, page, &request, |va, width| {
+                let mut bytes = [0; 8];
+                space.copy_in(mem, va, &mut bytes[..width]).is_ok() && bytes == [0; 8]
+            })?
+        {
             let mut current = [0; 8];
             space
                 .copy_in(mem, slot, &mut current)
