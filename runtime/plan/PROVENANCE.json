@@ -9,7 +9,7 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer A12 worker thread", "Codex for I02-2-1 and I02-2-2"],
+   "authors": ["Claude via OpenComputer A12 worker thread", "Codex for I02-2-1, I02-2-2 and A12 re-export analysis"],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer A12 worker thread), 2027-01-01; F08-1 changes by Claude (OpenComputer F08-1 worker thread), 2027-01-01; A12-1 TLV changes by Claude (OpenComputer A12-1 worker thread), 2027-01-01",
    "upstream": {},

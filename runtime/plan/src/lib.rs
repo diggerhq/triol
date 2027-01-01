@@ -18,8 +18,8 @@ pub mod tlv;
 pub mod trie;
 
 pub use plan::{
-    plan, survey, Action, FixupAction, LinkPlan, PlannedDep, PlannedImage, PlannedSegment, Request,
-    Store,
+    plan, plan_with_reexports, survey, Action, FixupAction, LinkPlan, PlannedDep, PlannedImage,
+    PlannedSegment, Request, Store,
 };
 pub use tlv::{PlannedTlv, TlvDescriptor, TlvRange, TlvTemplate, TlvThunk};
 

@@ -171,6 +171,56 @@ def plan_fixups(plan, image):
     return out
 
 
+def reexport_cases():
+    """An umbrella, a nested re-export and a second provider in ordinal order."""
+    import runpy
+    from pathlib import Path
+    g = runpy.run_path(os.path.join(HERE, "fixtures", "gen.py"))
+    lib, exe = g["lib"], g["exe"]
+    root, mid, leaf, other = g["LIB"], "/mid", "/leaf", "/other"
+    reexport, load = 0x8000001f, g["LC_LOAD_DYLIB"]
+    deps = [(reexport, mid), (reexport, other)]
+    images = {
+        "/bin/tplan": exe(),
+        root: lib(deps=deps, exports={"_tp_add": (0, 0x1020)}),
+        mid: lib(install=mid, deps=[(reexport, leaf)], exports={}),
+        other: lib(install=other),
+        leaf: lib(install=leaf),
+    }
+
+    def run(store, enabled=True):
+        args = (["--reexports"] if enabled else []) + ["--main", "/bin/tplan"]
+        for i, (path, data) in enumerate(store.items()):
+            f = Path(OUT) / ("umbrella-%d" % i)
+            f.write_bytes(data)
+            args += ["--image", f"{path}={f}", "--slide", f"{path}={i * 0x200000000:#x}"]
+        return tplan(args)
+
+    check(run(images, False)[1].get("reason") == "reexport_dylib", "default remains strict")
+    for chained in (False, True):
+        code, p = run({**images, "/bin/tplan": exe(chained=chained)})
+        check(code == 0, "umbrella plan chained=%s %s" % (chained, p.get("reason")))
+        if code:
+            continue
+        binds = {f["symbol"]: f for f in p["fixups"] if f["kind"] == "bind"}
+        for sym, src, value in [("_tp_add", 1, 0x200001020), ("_tp_sub", 4, 0x800001010),
+                                ("_tp_value", 4, 0x800004108)]:
+            f = binds[sym]
+            check((f["ordinal"], f["from"], int(f["value"], 16)) == (1, src, value),
+                  "original ordinal and final provider for " + sym)
+        check(not binds["_tp_maybe"]["resolved"] and int(binds["_tp_maybe"]["value"], 16) == 0,
+              "missing weak remains zero")
+    for store, reason in [
+        ({k: v for k, v in images.items() if k != mid}, "missing_dylib"),
+        ({**images, mid: lib(install=other)}, "install_name_mismatch"),
+        ({**images, root: lib(deps=[(load, mid), (load, other)], exports={})}, "unresolved_symbol"),
+        ({**images, mid: lib(install=mid, deps=[(reexport, root)])}, "dependency_cycle"),
+        ({**images, root: lib(deps=deps + [(0x80000023, leaf)])}, "upward_dylib"),
+    ]:
+        code, p = run(store)
+        check(code != 0 and p.get("reason") == reason, "umbrella control %s got %s" % (reason, p.get("reason")))
+
+
 def jq_case():
     """A12-1 positive: the untouched jq 1.8.2 (MH_HAS_TLV_DESCRIPTORS, one __thread_vars
     descriptor) plans ok. Its one dependency, libSystem, is not in Tirol's store, so a test-only
@@ -274,6 +324,8 @@ def main():
                 check(ll is None, "llvm also rejects %s: %s" % (case, err))
 
             jq_case()
+
+    reexport_cases()
 
     # 3. planner output against the vector
     for name, c in sorted(vec["cases"].items()):

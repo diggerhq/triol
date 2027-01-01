@@ -1,4 +1,4 @@
-//! Host CLI: `tplan --main PATH --image PATH=FILE ... [--slide PATH=0xHEX ...] [--survey FILE]`
+//! Host CLI: `tplan [--reexports] --main PATH --image PATH=FILE ... [--slide PATH=0xHEX ...] [--survey FILE]`
 //! Reads only the files named on the command line into an in-memory store keyed by
 //! install path. Prints v=0 JSON; exit 0 ok, 1 fail, 2 unsupported, 64 usage.
 
@@ -7,13 +7,17 @@ use tirol_link_plan::{json, plan, survey, Request};
 
 fn usage() -> ! {
     eprintln!(
-        "usage: tplan --main PATH --image PATH=FILE... [--slide PATH=0xHEX...] | --survey FILE"
+        "usage: tplan [--reexports] --main PATH --image PATH=FILE... [--slide PATH=0xHEX...] | --survey FILE"
     );
     exit(64)
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let (reexports, args) = match args.as_slice() {
+        [flag, rest @ ..] if flag == "--reexports" => (true, rest),
+        args => (false, args),
+    };
     let mut main_path = None;
     let mut images: Vec<(String, Vec<u8>)> = Vec::new();
     let mut slides: Vec<(String, u64)> = Vec::new();
@@ -60,13 +64,16 @@ fn main() {
         .map(|(p, b)| (p.as_str(), b.as_slice()))
         .collect();
     let sl: Vec<(&str, u64)> = slides.iter().map(|(p, s)| (p.as_str(), *s)).collect();
-    match plan(
-        store.as_slice(),
-        &Request {
-            main: &main_path,
-            slides: &sl,
-        },
-    ) {
+    let req = Request {
+        main: &main_path,
+        slides: &sl,
+    };
+    let result = if reexports {
+        tirol_link_plan::plan_with_reexports(store.as_slice(), &req)
+    } else {
+        plan(store.as_slice(), &req)
+    };
+    match result {
         Ok(p) => println!("{}", json::plan_json(&p)),
         Err(e) => {
             println!("{}", json::error_json(&e));
