@@ -41,7 +41,7 @@ tests/host.rs     7 cases; serial transcripts land in $EC03_OUT
 ## Commands
 
 ```
-drivers/ena/check.sh [out-dir]   # fmt, clippy (host, trust-device, aarch64), 7 host tests,
+drivers/ena/check.sh [out-dir]   # fmt, clippy (host, aarch64), 7 host tests,
                                  # trust-device negative control, no_std aarch64 build
 ```
 
@@ -58,7 +58,7 @@ Needs Rust 1.90.0 with `aarch64-unknown-none-softfloat`, rustfmt and clippy. CI 
 | wrap | 259 frames received in order and 259 sent: both rings wrap four times (phase flips) |
 | irq | MSI-X vectors 0 and 1 are raised, handled and re-armed |
 | refusals | wrong device id, LLQ-only device, stalled admin queue, one MSI-X vector, MTU 576, TCP RST: each a named error, no hang |
-| neg-trust-device | with `--features trust-device` (no completion checks) exactly the two malformed-input tests fail |
+| neg-trust-device | in a temporary host-only copy (no completion checks) exactly the two malformed-input tests fail |
 
 ## Stubs and limits
 
