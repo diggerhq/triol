@@ -1,0 +1,69 @@
+{
+ "artifact": {
+  "corpus": "primary",
+  "name": "jq-macos-arm64",
+  "provenance": "jq 1.8.2 release asset jq-macos-arm64, fetched by research/targets/acquire.sh, unmodified",
+  "sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e"
+ },
+ "capture": {
+  "host": {
+   "arch": "arm64",
+   "build_version": "26B131",
+   "cpu_brand": "Apple M4 (Virtual)",
+   "hw_model": "VirtualMac2,1",
+   "kernel": "27.2.0",
+   "kernel_version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE",
+   "os": "darwin",
+   "page_size": "16384",
+   "product_version": "27.2.1",
+   "python": "3.9.6",
+   "translated": "0"
+  },
+  "kind": "native-reference",
+  "native_status": "native",
+  "tools": {
+   "cc": null,
+   "harness_v": 0
+  }
+ },
+ "case_id": "fail-type-error",
+ "class": "runtime-error",
+ "expect": "invalid",
+ "input": {
+  "argv": [
+   "jq",
+   "-M",
+   "-c",
+   ".a + 1"
+  ],
+  "cwd": "$CASE_DIR",
+  "env": {},
+  "fixtures": [],
+  "stdin_hex": "7b2261223a2278227d",
+  "timeout_s": 10
+ },
+ "normalization": {
+  "pid_labels": [
+   "RUNNER",
+   "SELF"
+  ],
+  "rules": [
+   "pid-marker-v0"
+  ]
+ },
+ "outcome": {
+  "exit": 5,
+  "file_effects": [],
+  "signal": null,
+  "stderr_hex": "6a713a206572726f7220286174203c737464696e3e3a30293a20737472696e6720282278222920616e64206e756d626572202831292063616e6e6f742062652061646465640a",
+  "stdout_hex": "",
+  "timed_out": false
+ },
+ "raw": {
+  "stderr_bytes": 70,
+  "stderr_sha256": "4ff4c2a5ba73d765340b86acdc4ea8a7c59e9d64d097fabc63fba146dccc1cd6",
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "v": 0
+}

@@ -1,0 +1,7 @@
+{
+ "v": 0,
+ "sealed_id": "21a0f105e6dd8b354789aaf93c500bc22a763061aa29f357bdc9eed383538198",
+ "status": "blocked",
+ "blocked_on": "the holdout opening (identity, hashes, nonce) has not reached the D01 evaluator; research/targets/holdout/sealed.json names the project owner as the channel",
+ "disclosed": {}
+}

@@ -1,0 +1,73 @@
+{
+ "v": 0,
+ "note": "D01 sidecar for qa/external/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-d01-runner",
+   "location": "repo",
+   "paths": [
+    "qa/external/*.py",
+    "qa/external/*.sh",
+    "qa/external/*.md",
+    "qa/external/PROVENANCE.json",
+    "qa/external/cases/**",
+    "qa/external/holdout/**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer D01 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket D01 (worker/D01), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; cases executed on a Limrun macOS VM",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "model-generated"
+   ],
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Standard library only; reuses qa.reference.harness (A09) unchanged. jq filters and inputs are original test inputs written from the public jq manual."
+  },
+  {
+   "id": "tirol-d01-jq-observations",
+   "location": "repo",
+   "paths": [
+    "qa/external/expected/**"
+   ],
+   "kind": "data",
+   "lane": "authorized-reference",
+   "origin": "observation",
+   "authors": [
+    "Claude via OpenComputer D01 worker thread"
+   ],
+   "generated": "no",
+   "generated_by": "",
+   "upstream": {
+    "name": "jq",
+    "version": "1.8.2",
+    "artifact_sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e"
+   },
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Limrun macOS VM (owner-approved 2027-01-01)",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "mac-cli-candidate"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "short jq error messages are reproduced byte-exact in the records; A11 to confirm this is acceptable as observation data"
+   ],
+   "notes": "Observed output of jq 1.8.2 jq-macos-arm64 (MIT, A03 manifest) on a Limrun macOS 27.2.1 (26B131) VM. Binary never committed. Records hold only our inputs and jq's stdout/stderr bytes and exit status."
+  }
+ ]
+}
