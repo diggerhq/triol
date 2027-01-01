@@ -293,9 +293,7 @@ def refusal_controls(challenge, lines, payload, case):
 
 
 if __name__ == "__main__":
-    elf = Path(
-        "integration/dynamic/kernel/target/aarch64-unknown-none-softfloat/debug/tirol-dynamic"
-    )
+    elf = Path(sys.argv[1]) / "target/aarch64-unknown-none-softfloat/debug/tirol-dynamic"
     # Keep the original debug stack budget and the unmapped page below it.
     symbols = {}
     for line in subprocess.check_output(["llvm-nm", elf], text=True).splitlines():

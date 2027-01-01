@@ -3,6 +3,8 @@
 set -eu
 cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)
+tmp=$(cd "$tmp" && pwd)
+export CARGO_TARGET_DIR="$tmp/target"
 trap 'rm -rf "$tmp"' EXIT
 export TIROL_C06_FIXTURES="$tmp/images"
 C06_CSOPS=1 sh integration/signatures/build.sh "$TIROL_C06_FIXTURES"
@@ -11,7 +13,16 @@ python3 -I "$OLDPWD/integration/dynamic/tools/malform.py" libc06.dylib libc06-ba
 cp c06prog.signed c06prog
 cd "$OLDPWD"
 cargo test --manifest-path runtime/linker/Cargo.toml --locked --offline --test load \
-    signed_plan_omission -- --ignored --exact
+    signed_plan_omission -- --ignored --exact > "$tmp/plan.log" || {
+  cat "$tmp/plan.log"
+  exit 1
+}
+cat "$tmp/plan.log"
+# Cargo also exits successfully when the name filter selects no test.
+grep -Fxq 'test signed_plan_omission ... ok' "$tmp/plan.log" || {
+  echo 'Missing signed plan omission check' >&2
+  exit 1
+}
 for pair in signature-fixture:0 signature-bad-a:1 signature-bad-b:3; do
   cargo build --manifest-path integration/dynamic/kernel/Cargo.toml --locked --offline \
     --features "${pair%:*}" --target aarch64-unknown-none-softfloat

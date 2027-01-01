@@ -2,7 +2,8 @@
 # C06 check: controlled dynamic execution on the G1 kernel. Builds the guest images
 # (fixtures/build.sh) and every kernel variant, runs them under QEMU with the T0
 # runner (fresh challenge per run), checks the diag evidence, requires every negative
-# control to be rejected for its own reason, then reruns the B06 raw gate.
+# control to be rejected for its own reason, runs public signature checks and
+# reruns the B06 raw gate.
 # Needs rustup 1.90.0 with aarch64-unknown-none-softfloat, python3, clang and ld64.lld
 # (LLVM 19 or later), qemu-system-aarch64 (virt-8.2). No guest code runs on the host.
 # Logs land in integration/dynamic/build/logs/. C06_SKIP_RAW=1 skips the raw gate.
@@ -94,6 +95,9 @@ while IFS= read -r line; do
     fi
     echo "$name rejected: $out"
 done < build/negs.txt
+
+echo "== public signature enforcement and refusal controls"
+sh "$root/integration/signatures/guest.sh"
 
 if [ -z "${C06_SKIP_RAW:-}" ]; then
     echo "== previous gate: integration/raw (B06) unchanged"
