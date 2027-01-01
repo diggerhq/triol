@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u08-documents",
+    "location": "repo",
+    "paths": ["src/**", "tests/**", "README.md", "check.sh", "PROVENANCE.json"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Codex via OpenComputer U08"],
+    "generated": "yes",
+    "generated_by": "Codex via OpenComputer, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "none",
+    "classes": ["model-generated"],
+    "status": "recorded",
+    "unknowns": ["Guest and reference behavior unverified."],
+    "notes": "Original implementation and synthetic tests from U08 and v0 contracts. No imported code, SDK or artwork."
+  }]
+}

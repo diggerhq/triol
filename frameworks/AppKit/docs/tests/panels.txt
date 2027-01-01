@@ -1,0 +1,5 @@
+v=0
+open /note
+save /copy
+save /locked
+save cancel
