@@ -1,0 +1,345 @@
+{
+ "kernel_sha256": "e648e088c5b7386a289905825d49a588042c2d7c4d3dd851df4c4611cd85af7c",
+ "rows": [
+  {
+   "commit": "4e34d0559e3a1b081afeb8604d9e204a1f31321d",
+   "compiled": 327,
+   "excluded": 2,
+   "failed": 240,
+   "files": 1497,
+   "first_cause": {
+    "compile error (not a missing header)": 26,
+    "in set (libpthread), not exported": 1,
+    "in set, excluded by I01 (Libc)": 9,
+    "outside the pinned set": 30,
+    "xnu only (excluded)": 174
+   },
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (242 of 569 units did not compile)",
+   "name": "Libc",
+   "objects_sha256": "24e208165d072bf1bf9763cd84a1ec7179b9d312826279f4a098f4982b0d80cb",
+   "scan_excluded": {
+    "APPLE_NON_OPEN_TERMS": 22
+   },
+   "tag": "Libc-1752.120.2",
+   "tarball_sha256": "b5d2e89a8656178d7bb02d389ee528a8c518d539357350073165b37269758151",
+   "top_missing_headers": {
+    "math.h": 13,
+    "sys/queue.h": 27,
+    "sys/signal.h": 20,
+    "sys/socket.h": 13,
+    "sys/sysctl.h": 13
+   },
+   "units": 569,
+   "unsupported": 0
+  },
+  {
+   "commit": "1f4f5265b319111142f1bf3a27d4484ef5a98314",
+   "compiled": 2,
+   "excluded": 0,
+   "failed": 11,
+   "files": 206,
+   "first_cause": {
+    "in set, excluded by I01 (libpthread)": 11
+   },
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (11 of 13 units did not compile)",
+   "name": "libpthread",
+   "objects_sha256": "cbfd3f033d1d908c3f8c63b2832a185393288e7226e19f4f6941c844511141a3",
+   "scan_excluded": {
+    "APPLE_NON_OPEN_TERMS": 16,
+    "LICENSE_UNKNOWN": 101
+   },
+   "tag": "libpthread-539.100.4",
+   "tarball_sha256": "48b84991ace3ce5018103bda2c5566f6308cd468fff062027809ffe21b2652bf",
+   "top_missing_headers": {
+    "types_internal.h": 11
+   },
+   "units": 13,
+   "unsupported": 0
+  },
+  {
+   "commit": "c49dafa25f1efe8607701ae6014a663ad2ee437f",
+   "compiled": 1,
+   "excluded": 2,
+   "failed": 29,
+   "files": 218,
+   "first_cause": {
+    "compile error (not a missing header)": 1,
+    "in set (Libc), not exported": 27,
+    "xnu only (excluded)": 1
+   },
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (31 of 32 units did not compile)",
+   "name": "libmalloc",
+   "objects_sha256": "3c85f03adc8d95aa7a09d6eb1ac0c7cf0eaf1d3129abe6de4c3a3487788d04cd",
+   "scan_excluded": {
+    "LICENSE_UNKNOWN": 130
+   },
+   "tag": "libmalloc-812.100.31",
+   "tarball_sha256": "52371f7fa3f5bf1d5d11d59e0812196c8cb3eb45f58632d49042cfc65ca1a861",
+   "top_missing_headers": {
+    "execinfo.h": 27,
+    "mach/mach_time.h": 1
+   },
+   "units": 32,
+   "unsupported": 0
+  },
+  {
+   "commit": "b7ed7cf5cf7dd12b98672435db2225a860f199d8",
+   "compiled": 27,
+   "excluded": 1,
+   "failed": 22,
+   "files": 134,
+   "first_cause": {
+    "in set (libplatform), not exported": 4,
+    "outside the pinned set": 4,
+    "xnu only (excluded)": 14
+   },
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (23 of 50 units did not compile)",
+   "name": "libplatform",
+   "objects_sha256": "2826f2df4931035c2c744cbb69dea669a65478c54d819fd48e4c84e22ea703d2",
+   "scan_excluded": {
+    "APPLE_NON_OPEN_TERMS": 3
+   },
+   "tag": "libplatform-375.120.2",
+   "tarball_sha256": "3a97539c061b1696c5b27bb887f75364518e1a21f75c2e3d22c95f628e1a4e92",
+   "top_missing_headers": {
+    "AppleFeatures/AppleFeatures.h": 2,
+    "machine/cpu_capabilities.h": 3,
+    "os/internal.h": 4,
+    "sys/signal.h": 2,
+    "sys/ucontext.h": 5
+   },
+   "units": 50,
+   "unsupported": 0
+  },
+  {
+   "commit": "ebfe77e64331034c867285a95d3ac205203291d5",
+   "compiled": 10,
+   "excluded": 0,
+   "failed": 28,
+   "files": 410,
+   "first_cause": {
+    "outside the pinned set": 28
+   },
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (29 of 39 units did not compile)",
+   "name": "objc4",
+   "objects_sha256": "6b715be8771c027d56c2c8eb6cbf8d165aa7f2ff4dfcb8fad3dea14beb4db282",
+   "scan_excluded": {},
+   "tag": "objc4-951.7",
+   "tarball_sha256": "c44e03d30b5287c002f6cdc54923b73a7311d6537be20747e1bf37cec5179681",
+   "top_missing_headers": {
+    "cstddef": 23,
+    "cstdint": 1,
+    "os/feature_private.h": 1,
+    "utility": 3
+   },
+   "units": 39,
+   "unsupported": 1
+  },
+  {
+   "commit": "fd8d0c4d52320ebf64db34f3cb280310d905c5ae",
+   "compiled": 2,
+   "excluded": 0,
+   "failed": 36,
+   "files": 482,
+   "first_cause": {
+    "build-phase-generated": 1,
+    "in set (Libc), not exported": 3,
+    "outside the pinned set": 15,
+    "xnu only (excluded)": 17
+   },
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (36 of 38 units did not compile)",
+   "name": "dyld",
+   "objects_sha256": "fb5abad585be95e8261e02f301df9f4ef73a8fed3e7cb1766cad67970c59148b",
+   "scan_excluded": {},
+   "tag": "dyld-1378",
+   "tarball_sha256": "7e0d3fdbd89c60df9c03fc340987a0dc22f26dfff0551653824281e8321af10f",
+   "top_missing_headers": {
+    "array": 5,
+    "libc_private.h": 3,
+    "libproc.h": 2,
+    "mach-o/loader.h": 4,
+    "sys/mman.h": 4
+   },
+   "units": 38,
+   "unsupported": 0
+  },
+  {
+   "commit": "c23b51183e46e613375dc7639fb4bf11fbf59ba8",
+   "compiled": 0,
+   "excluded": 2,
+   "failed": 0,
+   "files": 20,
+   "first_cause": {},
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (2 of 2 units did not compile)",
+   "name": "Libsystem",
+   "objects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "scan_excluded": {
+    "APPLE_NON_OPEN_TERMS": 3
+   },
+   "tag": "Libsystem-1356",
+   "tarball_sha256": "52b7907545ca7a3da30c679dd1467a30f30ce19363933c1b4e2592b91c0be7c0",
+   "top_missing_headers": {},
+   "units": 2,
+   "unsupported": 0
+  },
+  {
+   "commit": "dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3",
+   "compiled": 2,
+   "excluded": 0,
+   "failed": 75,
+   "files": 166,
+   "first_cause": {
+    "compile error (not a missing header)": 12,
+    "in set (Libc), not exported": 1,
+    "xnu only (excluded)": 62
+   },
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (75 of 77 units did not compile)",
+   "name": "CF",
+   "objects_sha256": "568788b9ab711248b75f3d0512749f2f062a8411608b88e87a3cd69b121aed7a",
+   "scan_excluded": {},
+   "tag": "CF-1153.18",
+   "tarball_sha256": "233e123902341ef0fe97a7deeae33b0b71814d3f53180b9d6eb67449d3804d4e",
+   "top_missing_headers": {
+    "Block.h": 62,
+    "xlocale_private.h": 1
+   },
+   "units": 77,
+   "unsupported": 0
+  },
+  {
+   "commit": "97c3a4296c1ea06b0fe1877a7e616aa84450b5b2",
+   "compiled": 19,
+   "excluded": 0,
+   "failed": 532,
+   "files": 15707,
+   "first_cause": {
+    "compile error (not a missing header)": 12,
+    "in set (Libc), not exported": 26,
+    "in set (Security), not exported": 404,
+    "in set, excluded by I01 (Security)": 17,
+    "outside the pinned set": 41,
+    "xnu only (excluded)": 32
+   },
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (532 of 551 units did not compile)",
+   "name": "Security",
+   "objects_sha256": "51a58ffb2bac37e0cc1369e9a0b2023792ed7b91db84c7397c862ab900a56895",
+   "scan_excluded": {
+    "APPLE_NON_OPEN_TERMS": 20,
+    "LICENSE_UNKNOWN": 10105
+   },
+   "tag": "Security-61901.120.67",
+   "tarball_sha256": "16fa67939dda0cb2af426d0f0e779e8c71116d518cd0893e01e65a8561c7e4cd",
+   "top_missing_headers": {
+    "Block.h": 21,
+    "Security/cssmtype.h": 41,
+    "security_cdsa_plugin/CSPsession.h": 32,
+    "security_utilities/cfutilities.h": 32,
+    "xlocale_private.h": 26
+   },
+   "units": 551,
+   "unsupported": 0
+  },
+  {
+   "commit": "f6245c30f907567887bd7b4e1639dc3f3edea4f7",
+   "compiled": 3,
+   "excluded": 0,
+   "failed": 70,
+   "files": 409,
+   "first_cause": {
+    "in set (Libc), not exported": 29,
+    "outside the pinned set": 32,
+    "xnu only (excluded)": 9
+   },
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (73 of 76 units did not compile)",
+   "name": "configd",
+   "objects_sha256": "56d19bfe9bf70657338339ffdf979c2d254a7a70aab46802034098bed8c594b4",
+   "scan_excluded": {},
+   "tag": "configd-1405.120.5",
+   "tarball_sha256": "de582aed4147d8c1dd02b71d97bca1ffbebb49226daa1244ff66353f1de54d4c",
+   "top_missing_headers": {
+    "dispatch/dispatch.h": 29,
+    "netinet/in.h": 2,
+    "sys/paths.h": 2,
+    "sys/socket.h": 2,
+    "xlocale_private.h": 29
+   },
+   "units": 76,
+   "unsupported": 3
+  },
+  {
+   "commit": "49a9c79b2949192dfca697b1054245cdfb645788",
+   "compiled": 0,
+   "excluded": 3,
+   "failed": 9,
+   "files": 68,
+   "first_cause": {
+    "in set, excluded by I01 (launchd)": 8,
+    "xnu only (excluded)": 1
+   },
+   "g3_cli": "blocked: needs a linked libSystem closure (Libsystem, libsystem_c, libdyld)",
+   "link": {
+    "status": "not attempted"
+   },
+   "loads_on_tirol": "blocked: no dylib (16 of 16 units did not compile)",
+   "name": "launchd",
+   "objects_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "scan_excluded": {
+    "LICENSE_UNKNOWN": 30
+   },
+   "tag": "launchd-842.92.1",
+   "tarball_sha256": "b60f6a86e6c9e7faf10f10c9a62cad7aa16bc5fe7f709b994957bc2e65ac0074",
+   "top_missing_headers": {
+    "config.h": 8,
+    "sys/signal.h": 1
+   },
+   "units": 16,
+   "unsupported": 4
+  }
+ ],
+ "target": "arm64-apple-macos14.0",
+ "tools": {
+  "clang": "Debian clang version 19.1.7 (3+b1)",
+  "ld64.lld": "Debian LLD 19.1.7"
+ },
+ "v": 0
+}

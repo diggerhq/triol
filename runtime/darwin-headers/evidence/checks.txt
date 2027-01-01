@@ -1,0 +1,77 @@
+Debian trixie offline check.sh
+PASS A02 and L05-2 (211 asserts, runtime/libc-abi/ref-include)
+REJECT L05-2 off_t
+REJECT L05-2 ino_t
+REJECT A02 errno.EBADF
+PASS Mach trap and TSD assembly
+PASS isolated C and C++ header tree
+PASS L04 selectors and shared Mach constants
+
+JOBS=8 runtime/darwin-headers/sweep.sh "$out"
+Libc: 1497 files, 22 excluded by the I01 scan
+libpthread: 206 files, 117 excluded by the I01 scan
+libmalloc: 218 files, 130 excluded by the I01 scan
+libplatform: 134 files, 3 excluded by the I01 scan
+objc4: 410 files, 0 excluded by the I01 scan
+dyld: 482 files, 0 excluded by the I01 scan
+Libsystem: 20 files, 3 excluded by the I01 scan
+CF: 166 files, 0 excluded by the I01 scan
+Security: 15707 files, 10125 excluded by the I01 scan
+configd: 409 files, 0 excluded by the I01 scan
+launchd: 68 files, 30 excluded by the I01 scan
+Libc: 327/569 units compiled, link not attempted
+libpthread: 2/13 units compiled, link not attempted
+libmalloc: 1/32 units compiled, link not attempted
+libplatform: 27/50 units compiled, link not attempted
+objc4: 10/39 units compiled, link not attempted
+dyld: 2/38 units compiled, link not attempted
+Libsystem: 0/2 units compiled, link not attempted
+CF: 2/77 units compiled, link not attempted
+Security: 19/551 units compiled, link not attempted
+configd: 3/76 units compiled, link not attempted
+launchd: 0/16 units compiled, link not attempted
+RESULT PASS 22/22
+PASS A02 and L05-2 (211 asserts, $out/sdk/usr/include)
+REJECT L05-2 off_t
+REJECT L05-2 ino_t
+REJECT A02 errno.EBADF
+PASS Mach trap and TSD assembly
+PASS isolated C and C++ header tree
+PASS L04 selectors and shared Mach constants
+sweep verify: ok
+REJECT Libc: table counts 328 compiled units, artifact holds 327
+sweep verify: FAIL
+Libc: 327/569
+libpthread: 2/13
+libmalloc: 1/32
+libplatform: 27/50
+objc4: 10/39
+dyld: 2/38
+Libsystem: 0/2
+CF: 2/77
+Security: 19/551
+configd: 3/76
+launchd: 0/16
+BLOCKED: libpthread below compile target
+
+The verifier FAIL above is the expected inflated-table rejection.
+The final BLOCKED is the real threshold failure.
+
+libpthread src/types_internal.h excluded by I01 (APPLE_NON_OPEN_TERMS)
+src/pthread.c src/internal.h:69:10: fatal error: 'types_internal.h' file not found
+src/pthread_cancelable.c src/internal.h:69:10: fatal error: 'types_internal.h' file not found
+src/pthread_cond.c src/internal.h:69:10: fatal error: 'types_internal.h' file not found
+src/pthread_mutex.c src/internal.h:69:10: fatal error: 'types_internal.h' file not found
+src/qos.c src/internal.h:69:10: fatal error: 'types_internal.h' file not found
+src/pthread_rwlock.c src/internal.h:69:10: fatal error: 'types_internal.h' file not found
+src/pthread_cwd.c src/internal.h:69:10: fatal error: 'types_internal.h' file not found
+src/pthread_tsd.c src/internal.h:69:10: fatal error: 'types_internal.h' file not found
+src/variants/pthread_cancelable_cancel.c src/variants/../internal.h:69:10: fatal error: 'types_internal.h' file not found
+src/pthread_atfork.c src/internal.h:69:10: fatal error: 'types_internal.h' file not found
+src/pthread_dependency.c src/internal.h:69:10: fatal error: 'types_internal.h' file not found
+
+Run-specific SHA-256 digests
+fe4c904009f2e568f2ccc4a503d51d84b51ba29c2198744e914bb2e29e4cc450  table.json
+321e804b46ae62830d9ab90447cd667fe105e6c765f9c57ab9d45f2606bee331  inventory.json
+1536e8b52f9dcdaf2878932277c467e5dc5863b273741e6828c666b64a223a2a  logs/l04.log
+8762c5fea580c978a10370261380e4940bf8bbc8f4c19d36be35ec36345591a9  logs/scan-libpthread.json
