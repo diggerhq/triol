@@ -131,8 +131,9 @@ pub const PB_SERVICE_NAME: &[u8] = b"com.apple.pasteboard.1";
 pub const PB_CLEAR: i32 = 7200;
 /// Add data for a type. Body NDR, change count u64, flags u32, pasteboard name bytes,
 /// type bytes, data bytes (at most `PB_CHUNK`).
-/// Routine. Every pboard reply starts with a status u32. `PB_PROMISE` declares the type without data; otherwise the data is
-/// appended (eager write, possibly in several chunks).
+/// Routine. `PB_PROMISE` declares the type without data; otherwise the data is
+/// appended (eager write, possibly in several chunks). Every pboard reply starts
+/// with a status u32 and then the change count u64.
 pub const PB_ADD: i32 = 7201;
 /// The owner's answer to `PB_PROVIDE`: body as `PB_ADD`, `PB_LAST` on the final chunk.
 pub const PB_FULFILL: i32 = 7202;

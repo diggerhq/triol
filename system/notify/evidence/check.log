@@ -1,0 +1,93 @@
+    Checking tirol-notify v0.1.0 (/workspace/triol/system/notify)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+   Compiling tirol-notify v0.1.0 (/workspace/triol/system/notify)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.90s
+     Running unittests src/lib.rs (target/debug/deps/tirol_notify-26d964cd2397f59d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/distnoted.rs (target/debug/deps/distnoted-7208a13e881532a1)
+
+running 5 tests
+test post_to_unobserved_name_is_caught ... ok
+test suspension_behaviours ... ok
+test observer_ids_are_per_process_and_removal_works ... ok
+test dead_observer_is_dropped_and_unknown_ids_trap ... ok
+test post_reaches_matching_observers_in_other_processes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/notifyd.rs (target/debug/deps/notifyd-805287dee6f94212)
+
+running 11 tests
+test cancelled_token_gets_nothing_and_its_port_right_is_released ... ok
+test checkin_reports_version_and_server_pid ... ok
+test check_tokens_report_first_check_then_changes ... ok
+test registration_of_a_dead_process_is_dropped_on_delivery ... ok
+test post_to_unregistered_name_is_caught ... ok
+test malformed_requests_are_refused_without_leaks ... ok
+test tokens_are_per_process ... ok
+test unimplemented_routines_are_t0_unsupported ... ok
+test state_is_shared_per_name_and_freed_with_last_token ... ok
+test suspend_coalesces_posts_into_one_delivery_on_resume ... ok
+test post_reaches_registered_tokens_in_two_processes ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/pboard.rs (target/debug/deps/pboard-13fa799b64caa2a2)
+
+running 7 tests
+test clearing_releases_the_old_promise_port_and_its_promises ... ok
+test ownership_and_change_count_guard_writes ... ok
+test promise_is_kept_by_the_owner_on_first_read_only ... ok
+test promise_of_an_owner_that_quit_reads_nil ... ok
+test eager_data_survives_the_source_quitting ... ok
+test owner_quitting_while_a_read_waits_answers_nil ... ok
+test unprovided_type_and_bad_requests ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors.rs (target/debug/deps/vectors-35b1c79308411229)
+
+running 1 test
+test v0_vectors_replay_over_f04 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests tirol_notify
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling tirol-mig v0.1.0 (/workspace/triol/runtime/mig)
+   Compiling tirol-notify v0.1.0 (/workspace/triol/system/notify)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.85s
+model: 6/6 scenarios agree
+killed   post delivers to every name
+killed   unregistered name reported OK
+killed   suspend ignored
+killed   suspend not counted
+killed   tokens shared across processes
+killed   first check reports no change
+killed   dead registration kept
+killed   cancel leaks the port right
+killed   unsupported routine not reported
+killed   name outlives its last token
+killed   object filter ignored
+killed   suspension ignored
+killed   deliver-immediately post held
+killed   coalesce holds every post
+killed   held notes lost on resume
+killed   eager first chunk not kept
+killed   non-owner may write
+killed   stale change count accepted
+killed   clear keeps old types
+killed   waiting read never reaped
+killed   promise without provider accepted
+killed   old promise port leaked
+killed   size limit ignored
+23/23 mutants killed
+Y03 check: pass

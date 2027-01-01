@@ -1,0 +1,45 @@
+{
+ "v": 0,
+ "note": "Y03 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-y03-system-notify",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer Y03 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer Y03 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "interface_sources": [
+    {
+     "what": "Apple Libnotify-348.100.7 (APSL-2.0), github.com/apple-oss-distributions/Libnotify commit 715d461; read for interface facts only (MIG subsystem 1000 routine ids, status codes, NOTIFY_IPC_VERSION 3, port delivery message shape, NO_NID on unregistered post). No text or code copied.",
+     "files": {
+      "notify_ipc.defs": "0f081ed9d8b0bc6f9b6d8fe5ba34f9d95a69c7d3c5373164ae31163034f70db3",
+      "notify.h": "c7bf63e398effebe5e8895f4b89eace820437cfdd9735ffeb99ed69707dd5bb3",
+      "libnotify.h": "548c93fa143984b0b6a28c489442dc14696f74df1f7c3c7df97b9732f656f6f1",
+      "notify_internal.h": "ca2e09357d89a11eb40666c6a3ff50e4a51f6abbf0c5d386613ff22da88815cf",
+      "libnotify.c": "8bd83c18cd542b240a2771643aa895c880cf530b4911369644359c9697a0567c",
+      "notify_proc.c": "759940245a02da153267e04bae0ee08512648e40c6506854ac32638cb933cdd5"
+     }
+    }
+   ],
+   "unknowns": [
+    "The MIG c_string encoding (offset, count with NUL, bytes padded to 4) and the notify_ipc reply layouts are inferred from the .defs and not verified against a Mac.",
+    "distnoted and pboard wire protocols are closed on macOS; Tirol v0 protocols (msgh_id 7100.., 7200..) are original. The service names com.apple.distributed_notifications@Uv3 and com.apple.pasteboard.1 are unverified.",
+    "No reference profile or guest run exists yet; guest gates are blocked."
+   ],
+   "notes": "Original Rust no_std servers over F05 tirol-mig, host tests over F04 tirol-mach, an independent Python model with vectors (vectors/v0.json), and a planted-bug mutant script. The Y01 launchd interface is stubbed with F05's bootstrap server inside tests/. Build products stay under target/ and are not committed."
+  }
+ ]
+}
