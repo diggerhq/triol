@@ -1,0 +1,10 @@
+{
+ "v": 0,
+ "note": "Pinned outputs of tools/run.py. Library bytes are compared only when clang reports the same version; everything else on every run.",
+ "install_name": "/usr/lib/system/libsystem_kernel.dylib",
+ "clang": "clang version 21.1.8",
+ "lib_sha256": "8f72e41cf5fd7c6f1243c4bb94492580543dae7bda1014a173a72f16bae4206e",
+ "table_sha256": "d13e624d24cbf6b2cbe7be406e4d59480e29d3edb48143bdb66fa16bb1361ade",
+ "exports": 789,
+ "transcript_sha256": "75b9161de36f7ae736e6c55ad959461fce4bd38e7701e460b8b9bc03a1972e0a"
+}

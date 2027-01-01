@@ -1,0 +1,19 @@
+{
+ "v": 0,
+ "what": "Stand-in for E04 (the v2 entry-point list), which does not exist yet. Each symbol is a libsystem_kernel export that jq 1.8.2 (the v0 target) reaches through libSystem, grouped by the service in spec/dynamic/profile/jq-1.8.2-macos-arm64.json that needs it, plus the Mach entry points A02 settled. Replace with E04 when it lands.",
+ "sources": ["spec/dynamic/profile/jq-1.8.2-macos-arm64.json (services)", "runtime/libsystem/inventory/jq-1.8.2-macos-arm64.unresolved.json", "spec/arm64/facts.json"],
+ "services": {
+  "svc.exit": ["__exit"],
+  "svc.write": ["_write", "_write$NOCANCEL"],
+  "svc.read": ["_read", "_read$NOCANCEL"],
+  "svc.files": ["___open", "___open_nocancel", "___openat", "_close", "_close$NOCANCEL", "_fstat", "_stat", "_lstat", "_pathconf", "_fpathconf", "___fcntl", "___fcntl_nocancel", "_access", "___getdirentries64"],
+  "svc.anon_memory": ["___mmap", "___munmap", "___mprotect", "_mach_vm_allocate", "_mach_vm_deallocate", "__kernelrpc_mach_vm_allocate_trap", "__kernelrpc_mach_vm_deallocate_trap"],
+  "svc.clock": ["___gettimeofday", "_mach_absolute_time", "_mach_timebase_info_trap"],
+  "svc.entropy": ["_getentropy"],
+  "svc.signals": ["___kill", "___pthread_kill", "___sigaction", "_sigprocmask", "___pthread_sigmask", "_getpid"],
+  "svc.threads": ["___bsdthread_create", "___bsdthread_terminate", "___bsdthread_register", "___psynch_mutexwait", "___psynch_mutexdrop", "___psynch_cvwait", "___psynch_cvsignal"],
+  "svc.tty": ["___ioctl"],
+  "errno": ["___error", "_cerror", "_cerror_nocancel"],
+  "mach": ["_mach_reply_port", "_thread_self_trap", "_task_self_trap", "_host_self_trap", "_mach_msg_trap", "_mach_msg2_trap", "_mach_msg", "_mach_msg_overwrite", "_mig_get_reply_port", "_mig_dealloc_reply_port", "_task_info", "_host_info", "__host_page_size", "_thread_info", "__kernelrpc_mach_port_deallocate_trap", "__kernelrpc_mach_port_mod_refs_trap"]
+ }
+}
