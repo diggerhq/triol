@@ -1,0 +1,25 @@
+{
+  "commit": "a055d0f6849615e965acb1d847ae039b065ceb78",
+  "path": "research/cocotron-appkit/results/summary.json",
+  "matrix_sha256": "46eba7f43a14e430221053bb96cfeae2b6b4a50b35271b530edf5775720b028c",
+  "missing": [
+    "NSFont",
+    "NSMutableParagraphStyle",
+    "NSFontManager",
+    "NSTextContainer",
+    "NSTextContentStorage",
+    "NSTextLayoutManager",
+    "NSParagraphStyle",
+    "NSTextAttachment",
+    "NSTextStorage",
+    "NSTextTab",
+    "NSLayoutManager",
+    "NSFontDescriptor",
+    "NSTextTable",
+    "NSTextTableBlock",
+    "NSATSTypesetter",
+    "NSFontCollection",
+    "NSGlyphInfo",
+    "NSTextBlock"
+  ]
+}

@@ -21,6 +21,9 @@ muts = [
  ("W+X accepted", "src/vm.rs", "        return Err(Fail::Unsupported(\"vm_prot_wx\"));", "        return Ok(());"),
  ("user tag dropped", "src/vm.rs", "            tag: (flags >> 24) as u8,", "            tag: 0,"),
  ("region share mode lies", "src/vm.rs", "            shared: share_mode == SM_SHARED,", "            shared: false,"),
+ ("entry cap back to K02's 32", "src/vm.rs", "pub const MAX_ENTRIES: usize = 256;", "pub const MAX_ENTRIES: usize = 32;"),
+ ("vm_map/allocate skip the entry bound", "src/vm.rs", "        if self.free_entries() < need {", "        if false {"),
+ ("clip skips the entry bound", "src/vm.rs", "        if self.clips_needed(m, start, end) > self.free_entries() {", "        if false {"),
  ("kernelrpc acts on foreign task", "src/trap.rs", "    if ipc.task_of_name(task, a[0] as u32) != Some(task) {", "    if ipc.task_of_name(task, a[0] as u32).is_none() {"),
 ]
 missed = 0

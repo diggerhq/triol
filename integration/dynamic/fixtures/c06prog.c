@@ -27,13 +27,7 @@ static int hexval(char c) {
   return -1;
 }
 
-#ifdef C06_CSOPS
-#include "csops.h"
-#endif
 int main(int argc, char **argv) {
-#ifdef C06_CSOPS
-  if (!check_signing()) return 89;
-#endif
   unsigned char buf[16];
   if (argc != 2) return 90;
   const char *h = argv[1];

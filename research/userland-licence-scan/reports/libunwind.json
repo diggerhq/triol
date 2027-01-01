@@ -1,0 +1,490 @@
+{
+"compiled": [
+"libunwind/src/Unwind-EHABI.cpp",
+"libunwind/src/Unwind-seh.cpp",
+"libunwind/src/Unwind-sjlj.c",
+"libunwind/src/UnwindLevel1-gcc-ext.c",
+"libunwind/src/UnwindLevel1.c",
+"libunwind/src/UnwindRegistersRestore.S",
+"libunwind/src/UnwindRegistersSave.S",
+"libunwind/src/Unwind_AppleExtras.cpp",
+"libunwind/src/libunwind.cpp"
+],
+"compiled_counts": {
+"Apache-2.0 WITH LLVM-exception": 9
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libunwind.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"Makefile": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/Libcompiler_rt.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/clang.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/clang_compiler_rt.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/clang_compiler_rt_os.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/clang_device.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/clang_libs_osx.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/clang_shims.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/helpers/installsrc.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/helpers/train_detection.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/libcxx.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/libcxx_Sim.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/libcxx_driverkit.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/libcxx_dyld.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/libcxx_dyld_Sim.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/libunwind.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/libunwind_Sim.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/libunwind_dyld.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/libunwind_dyld_Sim.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/tapi.mk": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/Libcompiler_rt/installsrc.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/Makefile": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/clang/installsrc.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/clang/installsrc_variant.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/clang/shims.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/generic/missing-RC_ProjectName.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/generic/missing-SRCROOT.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/generic/train_detection.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/libcxx/install_libcxx.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/libcxx/install_libcxx_driverkit.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/libcxx/install_libcxx_dyld.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/libcxx/install_libcxx_missing_project_version.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/libcxx/installsrc.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/libcxx/per_tu_guarantee.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/libunwind/install.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/libunwind/installsrc.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/libunwind/installsrc_variant.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/lit.cfg": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/test/utils/find-clang-asan-version.test": [
+"NOASSERTION",
+"none"
+],
+"apple-xbs-support/utils/find-clang-asan-version": [
+"NOASSERTION",
+"none"
+],
+"darling/include/__libunwind_config.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"darling/include/libunwind.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"darling/include/unwind.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"known-issues.md": [
+"NOASSERTION",
+"none"
+],
+"libunwind/.clang-format": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/CMakeLists.txt": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/CMakeLists.txt.apple": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/LICENSE.TXT": [
+"Apache-2.0",
+"licence-text"
+],
+"libunwind/apple-install-libunwind.sh": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/cmake/Modules/HandleCompilerRT.cmake": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/cmake/Modules/HandleLibunwindFlags.cmake": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/cmake/caches/Apple-shared.cmake": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/cmake/caches/Apple-static.cmake": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/cmake/caches/Apple.cmake": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/cmake/config-ix.cmake": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/docs/AppleInternalTesting.md": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/docs/BuildingLibunwind.rst": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/docs/CMakeLists.txt": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/docs/README.txt": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/docs/conf.py": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/docs/index.rst": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/include/__libunwind_config.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/include/libunwind.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/include/mach-o/compact_unwind_encoding.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/include/mach-o/compact_unwind_encoding.modulemap": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/include/unwind.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/AddressSpace.hpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/CMakeLists.txt.apple": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/src/CompactUnwinder.hpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/DwarfInstructions.hpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/DwarfParser.hpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/EHHeaderParser.hpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/FrameHeaderCache.hpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/PtrAuth.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/RWMutex.hpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/Registers.hpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/Unwind-EHABI.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/Unwind-EHABI.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/Unwind-seh.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/Unwind-sjlj.c": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/UnwindCursor.hpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/UnwindLevel1-gcc-ext.c": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/UnwindLevel1.c": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/UnwindRegistersRestore.S": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/UnwindRegistersSave.S": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/Unwind_AppleExtras.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/assembly.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/config.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/dwarf2.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/libunwind.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/src/libunwind_ext.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/test/CMakeLists.txt": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/test/alignment.pass.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/test/cursor-reposition.md": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/test/cursor-reposition.pass.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/test/dwarf-ra-auth.pass.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/test/frameheadercache_test.pass.cpp": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/test/libunwind/__init__.py": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/test/libunwind/test/__init__.py": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/test/libunwind/test/config.py": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/test/libunwind_01.pass.cpp": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/test/libunwind_02.pass.cpp": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/test/lit.cfg.py": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/test/lit.site.cfg.in": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/test/ptrauth-callsites.pass.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/test/ptrauth.pass.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/test/remember_state_leak.pass.sh.s": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+],
+"libunwind/test/setip-auth.pass.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/test/signal_frame.pass.cpp": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"libunwind/test/unw_getcontext.pass.cpp": [
+"Apache-2.0",
+"directory: libunwind/LICENSE.TXT"
+]
+},
+"fork": "libunwind",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/libunwind",
+"revision": "827b26a1ee50a4331fd672ee5759fa453c775dea",
+"stock_counts": {
+"Apache-2.0": 30,
+"Apache-2.0 WITH LLVM-exception": 39,
+"NOASSERTION": 43
+},
+"stock_differences": {},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"Apache-2.0": 30,
+"Apache-2.0 WITH LLVM-exception": 39,
+"NOASSERTION": 43
+},
+"tree_sha256": "09caae7830019db2904a88faf40b1707bdb34b1dd8e50ebd4889b57c2bc03cf4",
+"url": "https://github.com/darlinghq/darling-libunwind",
+"v": 0
+}

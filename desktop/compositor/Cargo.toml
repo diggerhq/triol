@@ -1,0 +1,30 @@
+[package]
+name = "tirol-compositor"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "X01: Tirol guest Wayland compositor (CPU composition, damage tracking, HiDPI scale 2)"
+
+# Standalone until the coordinator links crates into a root workspace.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tirol-compositor-host"
+path = "src/bin/host.rs"
+required-features = ["host"]
+
+[features]
+default = []
+# Host adapter: Unix socket transport, SCM_RIGHTS fds and mmap'd wl_shm pools (Linux only).
+host = []
+# Negative control: the compositor drops wl_surface.damage_buffer rectangles.
+drop-damage = []
+
+[dependencies]
+
+[profile.release]
+panic = "abort"

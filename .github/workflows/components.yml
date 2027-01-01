@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 24
       matrix:
         include:
           - { name: "A04 fixtures/static",    run: "fixtures/static/check.sh", apt: "binutils-aarch64-linux-gnu python3-venv", pip: "fixtures/static/requirements-test.txt" }
@@ -69,7 +70,6 @@ jobs:
           - { name: "F07 kernel/events", run: "kernel/events/check.sh" }
           - { name: "F07 kernel/events QEMU", run: "kernel/events/check.sh --qemu" }
           - { name: "K10 kernel/commpage QEMU", run: "kernel/commpage/check.sh --qemu" }
-          - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
           - { name: "L04 runtime/libsystem_kernel", run: "runtime/libsystem_kernel/check.sh", apt: "clang" }
           - { name: "E01 research/v2-targets", run: "research/v2-targets/check.sh", apt: "7zip bzip2" }
           - { name: "E04 research/v2-demand", run: "research/v2-demand/check.sh", apt: "7zip bzip2" }
@@ -91,11 +91,31 @@ jobs:
           - { name: "A01-1 kernel/boot UEFI", run: "kernel/boot/check.sh --uefi", apt: "qemu-efi-aarch64 mtools" }
           - { name: "AZ05 drivers/vmbus", run: "drivers/vmbus/check.sh --qemu" }
           - { name: "AZ06 drivers/storvsc QEMU", run: "drivers/storvsc/check.sh --qemu", apt: "gdisk dosfstools mtools" }
-          - { name: "A07-1 kernel/traps F03 QEMU", run: "kernel/traps/f03/run.sh" }
+          - { name: "A07-1 kernel/traps F03 QEMU", run: "kernel/traps/f03/run.sh --no-f03-check" }
           - { name: "L12 runtime/libm", run: "runtime/libm/check.sh", apt: "clang lld llvm qemu-system-aarch64 python3-gmpy2" }
           - { name: "EC04 cloud/aws/image QEMU", run: "cloud/aws/image/check.sh", apt: "qemu-efi-aarch64 mtools gdisk dosfstools" }
           - { name: "E02 qa/reference-gui", run: "qa/reference-gui/check.sh" }
           - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
+          - { name: "AZ04 kernel/spcr QEMU", run: "kernel/spcr/check.sh --qemu", apt: "qemu-efi-aarch64 mtools" }
+          - { name: "AZ08 cloud/azure/image", run: "cloud/azure/image/check.sh", apt: "clang mtools dosfstools gdisk qemu-utils qemu-efi-aarch64" }
+          - { name: "AZ07 drivers/netvsc QEMU", run: "drivers/netvsc/check.sh --qemu" }
+          - { name: "X01-1 desktop/readback QEMU", run: "desktop/readback/check.sh --qemu" }
+          - { name: "L05-2 runtime/libc-abi", run: "runtime/libc-abi/check.sh", apt: "clang" }
+          - { name: "L02-2 runtime/dyld-paths", run: "runtime/dyld-paths/check.sh", apt: "clang" }
+          - { name: "I04 research/userland-choice", run: "sh research/userland-choice/check.sh" }
+          - { name: "F10 drivers/network QEMU", run: "drivers/network/check.sh --qemu" }
+          - { name: "R01 runtime/objc", run: "runtime/objc/check.sh", apt: "clang libc++-19-dev qemu-user" }
+          - { name: "X01 desktop/compositor QEMU", run: "desktop/compositor/check.sh --qemu", apt: "libwayland-dev wayland-protocols pkg-config" }
+          - { name: "Q01-2 frameworks/CoreGraphics/blend", run: "CGB_REQUIRE_PIXMAN=1 frameworks/CoreGraphics/blend/check.sh", apt: "clang pkg-config libpixman-1-dev" }
+          - { name: "K06 kernel/net", run: "kernel/net/check.sh --qemu" }
+          - { name: "I04-1 licence scan", run: "research/userland-licence-scan/check.sh" }
+          - { name: "F06 kernel/process", run: "kernel/process/check.sh" }
+          - { name: "N01-2-2 research/uifoundation", run: "python3 research/uifoundation/check.py", apt: "clang libgnustep-base-dev libgnustep-gui0.32" }
+          - { name: "K04 kernel/kevent-ext", run: "kernel/kevent-ext/check.sh" }
+          - { name: "K11 kernel/spawn", run: "kernel/spawn/check.sh" }
+          - { name: "K11-3 kernel/bsd-proc", run: "kernel/bsd-proc/tools/with-deps.sh --qemu" }
+          - { name: "U01-3 AppKit interface", run: "frameworks/AppKit/interface/check.sh", apt: "clang" }
+          - { name: "U12-1 AppKit/asset-codecs", run: "frameworks/AppKit/asset-codecs/check.sh", apt: "gcc liblzfse-dev" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

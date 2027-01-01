@@ -24,8 +24,10 @@ pub const MH_NO_REEXPORTED_DYLIBS: u32 = 0x10_0000;
 pub const MH_HAS_TLV_DESCRIPTORS: u32 = 0x80_0000;
 pub const MH_APP_EXTENSION_SAFE: u32 = 0x200_0000;
 pub const MH_SIM_SUPPORT: u32 = 0x800_0000;
-/// Flags that change nothing in this plan.
+/// Flags this plan accepts. MH_HAS_TLV_DESCRIPTORS is checked against the TLV sections
+/// when the plan is built (A12-1).
 const KNOWN_FLAGS: u32 = MH_NOUNDEFS
+    | MH_HAS_TLV_DESCRIPTORS
     | MH_DYLDLINK
     | MH_TWOLEVEL
     | MH_PIE
@@ -68,6 +70,8 @@ pub const S_ZEROFILL: u32 = 0x1;
 pub const S_MOD_INIT_FUNC_POINTERS: u32 = 0x9;
 pub const S_MOD_TERM_FUNC_POINTERS: u32 = 0xa;
 pub const S_THREAD_LOCAL_REGULAR: u32 = 0x11;
+pub const S_THREAD_LOCAL_ZEROFILL: u32 = 0x12;
+pub const S_THREAD_LOCAL_VARIABLES: u32 = 0x13;
 pub const S_THREAD_LOCAL_VARIABLE_POINTERS: u32 = 0x14;
 pub const S_THREAD_LOCAL_INIT_FUNCTION_POINTERS: u32 = 0x15;
 pub const S_INIT_FUNC_OFFSETS: u32 = 0x16;
@@ -115,9 +119,24 @@ impl Segment {
 #[derive(Clone, Debug)]
 pub struct Section {
     pub segment: usize,
+    pub segname: [u8; 16],
+    pub sectname: [u8; 16],
     pub addr: u64,
     pub size: u64,
+    /// log2 of the section alignment.
+    pub align: u32,
     pub ty: u32,
+}
+
+impl Section {
+    /// `SEGMENT,section`, as llvm-objdump and ld print it.
+    pub fn name(&self) -> alloc::string::String {
+        let n = |b: &[u8; 16]| {
+            let e = b.iter().position(|&c| c == 0).unwrap_or(16);
+            alloc::string::String::from(core::str::from_utf8(&b[..e]).unwrap_or("?"))
+        };
+        alloc::format!("{},{}", n(&self.segname), n(&self.sectname))
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -261,15 +280,12 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
             Kind::Dylib
         }
     };
-    if flags & MH_HAS_TLV_DESCRIPTORS != 0 {
-        unsupported.push(Unsupported::ThreadLocalVariables);
-    }
     if flags & MH_BINDS_TO_WEAK != 0 {
         unsupported.push(Unsupported::WeakCoalescing);
     }
-    if flags & !(KNOWN_FLAGS | MH_TWOLEVEL | MH_HAS_TLV_DESCRIPTORS | MH_BINDS_TO_WEAK) != 0 {
+    if flags & !(KNOWN_FLAGS | MH_BINDS_TO_WEAK) != 0 {
         unsupported.push(Unsupported::HeaderFlags(
-            flags & !(KNOWN_FLAGS | MH_HAS_TLV_DESCRIPTORS | MH_BINDS_TO_WEAK),
+            flags & !(KNOWN_FLAGS | MH_BINDS_TO_WEAK),
         ));
     }
     if ncmds > MAX_CMDS {
@@ -373,8 +389,11 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                     let q = p + 72 + 80 * s;
                     let sec = Section {
                         segment: si,
+                        sectname: name16(bytes, q, "section")?,
+                        segname: name16(bytes, q + 16, "section")?,
                         addr: u64_at(bytes, q + 32, "section")?,
                         size: u64_at(bytes, q + 40, "section")?,
+                        align: u32_at(bytes, q + 52, "section")?,
                         ty: u32_at(bytes, q + 64, "section")? & SECTION_TYPE,
                     };
                     if file_only {
@@ -406,8 +425,13 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                         });
                     }
                     match sec.ty {
-                        S_THREAD_LOCAL_REGULAR..=S_THREAD_LOCAL_INIT_FUNCTION_POINTERS => {
-                            img.unsupported.push(Unsupported::ThreadLocalVariables)
+                        // 0x11-0x13 (template data, zerofill, descriptors) are planned by
+                        // tlv.rs; variable pointers and TLV initializers are not.
+                        S_THREAD_LOCAL_VARIABLE_POINTERS => {
+                            img.unsupported.push(Unsupported::TlvVariablePointers)
+                        }
+                        S_THREAD_LOCAL_INIT_FUNCTION_POINTERS => {
+                            img.unsupported.push(Unsupported::TlvInitFunctions)
                         }
                         S_INIT_FUNC_OFFSETS => img.unsupported.push(Unsupported::InitFuncOffsets),
                         S_MOD_TERM_FUNC_POINTERS => img.unsupported.push(Unsupported::TermFuncs),

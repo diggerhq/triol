@@ -1,0 +1,1972 @@
+{
+ "c01_binds": 24,
+ "darling_rev": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+ "libsystem_demand": 990,
+ "rows": [
+  {
+   "apple": {
+    "available": false,
+    "commit": "c23b51183e46e613375dc7639fb4bf11fbf59ba8",
+    "compiled": 0,
+    "failed": 0,
+    "licence": "APSL-2.0",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (2 of 2 units did not compile)",
+    "provides": 0,
+    "release": "Libsystem-1356",
+    "scan_excluded": {
+     "APPLE_NON_OPEN_TERMS": 3
+    },
+    "top_cause": null,
+    "units": 2
+   },
+   "base": "Darling fork src/external/libsystem@1b0507057a4d",
+   "c01_binds": 24,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 24,
+    "exports": 12,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/libsystem/libSystem.B.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 2,
+     "NOASSERTION": 2
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 990,
+    "source": "src/external/libsystem",
+    "source_commit": "1b0507057a4d0fc820a55be0f2274589aa67be22",
+    "source_commit_date": "2026-12-30",
+    "units": 4
+   },
+   "demand": {
+    "apps": 34,
+    "bind_cells": 5968,
+    "symbols": 990
+   },
+   "gap": 0,
+   "lib": "/usr/lib/libSystem.B.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "C04"
+   ],
+   "tirol": {
+    "available": true,
+    "c01_provides": 4,
+    "exports": 6,
+    "licence": "Apache-2.0",
+    "path": "runtime/libsystem",
+    "provides": 6
+   },
+   "unattributed": [
+    "___chkstk_darwin"
+   ]
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Tirol runtime/libsystem_kernel",
+   "c01_binds": 6,
+   "choice": "tirol",
+   "darling": {
+    "arm64": "builds",
+    "available": false,
+    "c01_provides": 6,
+    "exports": 1454,
+    "host_bridge": true,
+    "image": "src/external/xnu/darling/src/libsystem_kernel/libsystem_kernel.dylib",
+    "licence": "AGPL-3.0-or-later",
+    "licence_class": "strong",
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 251,
+    "source": "src/external/xnu",
+    "source_commit": "45136fd13d19159d3486cddce2d354710b2456fb",
+    "source_commit_date": "2026-12-31",
+    "units": 987
+   },
+   "demand": {
+    "apps": 31,
+    "bind_cells": 1302,
+    "symbols": 251
+   },
+   "gap": 88,
+   "lib": "/usr/lib/system/libsystem_kernel.dylib",
+   "licence": "Apache-2.0",
+   "licence_class": "permissive",
+   "tickets": [
+    "L04"
+   ],
+   "tirol": {
+    "available": true,
+    "c01_provides": 5,
+    "exports": 789,
+    "licence": "Apache-2.0",
+    "path": "runtime/libsystem_kernel",
+    "provides": 163
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "commit": "4e34d0559e3a1b081afeb8604d9e204a1f31321d",
+    "compiled": 5,
+    "failed": 562,
+    "licence": "APSL-2.0",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (564 of 569 units did not compile)",
+    "provides": 0,
+    "release": "Libc-1752.120.2",
+    "scan_excluded": {
+     "APPLE_NON_OPEN_TERMS": 22
+    },
+    "top_cause": "build-phase-generated",
+    "units": 569
+   },
+   "base": "Darling fork src/external/libc@e3e74289b243",
+   "c01_binds": 16,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 16,
+    "exports": 1351,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/libc/libsystem_c.dylib",
+    "licence": "BSD-3-Clause AND BSD-2-Clause AND APSL-2.0 AND BSD-2-Clause-FreeBSD AND GPL-3.0-or-later AND MIT",
+    "licence_class": "strong",
+    "licence_files": {
+     "APSL-2.0": 104,
+     "BSD-2-Clause": 139,
+     "BSD-2-Clause-FreeBSD": 1,
+     "BSD-3-Clause": 257,
+     "GPL-3.0-or-later": 1,
+     "MIT": 1,
+     "NOASSERTION": 70
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 347,
+    "source": "src/external/libc",
+    "source_commit": "e3e74289b2435b4d8367765d21eac1c2a39220ed",
+    "source_commit_date": "2026-12-29",
+    "units": 593
+   },
+   "demand": {
+    "apps": 34,
+    "bind_cells": 2273,
+    "symbols": 347
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_c.dylib",
+   "licence": "BSD-3-Clause AND BSD-2-Clause AND APSL-2.0 AND BSD-2-Clause-FreeBSD AND GPL-3.0-or-later AND MIT",
+   "licence_class": "strong",
+   "tickets": [
+    "L05"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "commit": "1f4f5265b319111142f1bf3a27d4484ef5a98314",
+    "compiled": 1,
+    "failed": 12,
+    "licence": "per-file, no top-level licence",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (12 of 13 units did not compile)",
+    "provides": 0,
+    "release": "libpthread-539.100.4",
+    "scan_excluded": {
+     "APPLE_NON_OPEN_TERMS": 16,
+     "LICENSE_UNKNOWN": 101
+    },
+    "top_cause": "in set, excluded by I01 (libpthread)",
+    "units": 13
+   },
+   "base": "Darling fork src/external/libpthread@795d382b7187",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 195,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/libpthread/src/libsystem_pthread.dylib",
+    "licence": "APSL-2.0 AND Apache-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 13,
+     "Apache-2.0": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 63,
+    "source": "src/external/libpthread",
+    "source_commit": "795d382b718715fdac2e5c16ca3d5c11488fa6f9",
+    "source_commit_date": "2026-12-30",
+    "units": 14
+   },
+   "demand": {
+    "apps": 28,
+    "bind_cells": 413,
+    "symbols": 63
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_pthread.dylib",
+   "licence": "APSL-2.0 AND Apache-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "L06"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "commit": "b7ed7cf5cf7dd12b98672435db2225a860f199d8",
+    "compiled": 2,
+    "failed": 47,
+    "licence": "Apache-2.0",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (48 of 50 units did not compile)",
+    "provides": 0,
+    "release": "libplatform-375.120.2",
+    "scan_excluded": {
+     "APPLE_NON_OPEN_TERMS": 3
+    },
+    "top_cause": "xnu only (excluded)",
+    "units": 50
+   },
+   "base": "Darling fork src/external/libplatform@cbdffc071fcf",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 173,
+    "host_bridge": false,
+    "i02_licence": "Apache-2.0",
+    "image": "src/external/libplatform/libsystem_platform.dylib",
+    "licence": "APSL-2.0 AND BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 28,
+     "Apache-2.0": 7,
+     "BSD-2-Clause": 2,
+     "BSD-3-Clause": 9
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 17,
+    "source": "src/external/libplatform",
+    "source_commit": "cbdffc071fcf02f653068c6fa233b1af06b1622c",
+    "source_commit_date": "2026-12-28",
+    "units": 46
+   },
+   "demand": {
+    "apps": 30,
+    "bind_cells": 95,
+    "symbols": 17
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_platform.dylib",
+   "licence": "APSL-2.0 AND BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause",
+   "licence_class": "weak",
+   "tickets": [
+    "L06"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "commit": "c49dafa25f1efe8607701ae6014a663ad2ee437f",
+    "compiled": 1,
+    "failed": 29,
+    "licence": "per-file, no top-level licence",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (31 of 32 units did not compile)",
+    "provides": 0,
+    "release": "libmalloc-812.100.31",
+    "scan_excluded": {
+     "LICENSE_UNKNOWN": 130
+    },
+    "top_cause": "compile error (not a missing header)",
+    "units": 32
+   },
+   "base": "Darling fork src/external/libmalloc@b17e7381fa65",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 115,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/libmalloc/libsystem_malloc.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 19
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 16,
+    "source": "src/external/libmalloc",
+    "source_commit": "b17e7381fa65ced1a5fd044049185489a358a925",
+    "source_commit_date": "2026-12-27",
+    "units": 19
+   },
+   "demand": {
+    "apps": 34,
+    "bind_cells": 160,
+    "symbols": 16
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_malloc.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "L07"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "commit": "fd8d0c4d52320ebf64db34f3cb280310d905c5ae",
+    "compiled": 3,
+    "failed": 35,
+    "licence": "APSL-2.0",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (35 of 38 units did not compile)",
+    "provides": 0,
+    "release": "dyld-1378",
+    "scan_excluded": {},
+    "top_cause": "xnu only (excluded)",
+    "units": 38
+   },
+   "base": "Darling fork src/external/dyld@633acd5d6585",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 175,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/dyld/libdyld.dylib",
+    "licence": "APSL-2.0 AND GPL-3.0-or-later",
+    "licence_class": "strong",
+    "licence_files": {
+     "APSL-2.0": 28,
+     "GPL-3.0-or-later": 2
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 17,
+    "source": "src/external/dyld",
+    "source_commit": "633acd5d6585d6ce1102145a65bfe9ddc0214647",
+    "source_commit_date": "2026-12-31",
+    "units": 30
+   },
+   "demand": {
+    "apps": 33,
+    "bind_cells": 133,
+    "symbols": 17
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libdyld.dylib",
+   "licence": "APSL-2.0 AND GPL-3.0-or-later",
+   "licence_class": "strong",
+   "tickets": [
+    "L01",
+    "L02"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/libclosure@a66953bf8820",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 19,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/libclosure/libsystem_blocks.dylib",
+    "licence": "NOASSERTION",
+    "licence_class": "unknown",
+    "licence_files": {
+     "NOASSERTION": 4
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 6,
+    "source": "src/external/libclosure",
+    "source_commit": "a66953bf8820ab3e8ea241122a57fb58ce8f6c9e",
+    "source_commit_date": "2026-12-26",
+    "units": 4
+   },
+   "demand": {
+    "apps": 33,
+    "bind_cells": 162,
+    "symbols": 6
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_blocks.dylib",
+   "licence": "NOASSERTION",
+   "licence_class": "unknown",
+   "tickets": [
+    "L09"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/libtrace@ab7592a96756",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 150,
+    "host_bridge": false,
+    "i02_licence": "BSD-2-Clause",
+    "image": "src/external/libtrace/libsystem_trace.dylib",
+    "licence": "BSD-2-Clause AND GPL-3.0-or-later",
+    "licence_class": "strong",
+    "licence_files": {
+     "BSD-2-Clause": 12,
+     "GPL-3.0-or-later": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 12,
+    "source": "src/external/libtrace",
+    "source_commit": "ab7592a9675630cd65fd42eecc577ce6e600dcd2",
+    "source_commit_date": "2026-12-31",
+    "units": 13
+   },
+   "demand": {
+    "apps": 27,
+    "bind_cells": 116,
+    "symbols": 12
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_trace.dylib",
+   "licence": "BSD-2-Clause AND GPL-3.0-or-later",
+   "licence_class": "strong",
+   "tickets": [
+    "L10"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/Libinfo@74143a229546",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 537,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/Libinfo/libsystem_info.dylib",
+    "licence": "APSL-1.1 AND APSL-2.0 AND BSD-3-Clause AND LGPL-3.0-only",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-1.1": 76,
+     "APSL-2.0": 15,
+     "BSD-3-Clause": 8,
+     "LGPL-3.0-only": 1,
+     "NOASSERTION": 7
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 26,
+    "source": "src/external/Libinfo",
+    "source_commit": "74143a229546e9e1a6e1eba1d846b5fdba9ac9ed",
+    "source_commit_date": "2026-12-31",
+    "units": 107
+   },
+   "demand": {
+    "apps": 16,
+    "bind_cells": 88,
+    "symbols": 26
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_info.dylib",
+   "licence": "APSL-1.1 AND APSL-2.0 AND BSD-3-Clause AND LGPL-3.0-only",
+   "licence_class": "weak",
+   "tickets": [
+    "L11"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/libnotify@b01dce828341",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 87,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/libnotify/libsystem_notify.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 3
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 3,
+    "source": "src/external/libnotify",
+    "source_commit": "b01dce8283413efa50a7f6f672093254a656fd5d",
+    "source_commit_date": "2026-12-07",
+    "units": 4
+   },
+   "demand": {
+    "apps": 4,
+    "bind_cells": 6,
+    "symbols": 3
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_notify.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "L11"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/libm@2e20fd3dfb6c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 346,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/libm/libsystem_m.dylib",
+    "licence": "GPL-3.0-only AND GPL-3.0-or-later AND BSD-2-Clause AND APSL-1.1",
+    "licence_class": "strong",
+    "licence_files": {
+     "APSL-1.1": 2,
+     "BSD-2-Clause": 3,
+     "GPL-3.0-only": 92,
+     "GPL-3.0-or-later": 7
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 68,
+    "source": "src/libm",
+    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+    "source_commit_date": "2027-01-01",
+    "units": 104
+   },
+   "demand": {
+    "apps": 25,
+    "bind_cells": 214,
+    "symbols": 68
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_m.dylib",
+   "licence": "GPL-3.0-only AND GPL-3.0-or-later AND BSD-2-Clause AND APSL-1.1",
+   "licence_class": "strong",
+   "tickets": [
+    "L12"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/copyfile@c57f94f57f45",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 11,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/copyfile/libcopyfile.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 2
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 2,
+    "source": "src/external/copyfile",
+    "source_commit": "c57f94f57f457ce4106a856e908409e168a571fc",
+    "source_commit_date": "2026-12-27",
+    "units": 2
+   },
+   "demand": {
+    "apps": 3,
+    "bind_cells": 4,
+    "symbols": 2
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libcopyfile.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "L13"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/removefile@7d56598980f0",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 14,
+    "host_bridge": false,
+    "i02_licence": "MIT",
+    "image": "src/external/removefile/libremovefile.dylib",
+    "licence": "MIT",
+    "licence_class": "permissive",
+    "licence_files": {
+     "MIT": 5
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/external/removefile",
+    "source_commit": "7d56598980f0d16112d1950a9a116aac6e88a4c6",
+    "source_commit_date": "2026-12-24",
+    "units": 5
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libremovefile.dylib",
+   "licence": "MIT",
+   "licence_class": "permissive",
+   "tickets": [
+    "L13"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/libxpc@12de628b8d1c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 645,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/libxpc/libxpc.dylib",
+    "licence": "GPL-3.0-or-later AND BSD-3-Clause",
+    "licence_class": "strong",
+    "licence_files": {
+     "BSD-3-Clause": 1,
+     "GPL-3.0-or-later": 40
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 5,
+    "source": "src/external/libxpc",
+    "source_commit": "12de628b8d1c9a62cb705d3a1832ab2c65d7ce5d",
+    "source_commit_date": "2026-12-28",
+    "units": 41
+   },
+   "demand": {
+    "apps": 24,
+    "bind_cells": 26,
+    "symbols": 5
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libxpc.dylib",
+   "licence": "GPL-3.0-or-later AND BSD-3-Clause",
+   "licence_class": "strong",
+   "tickets": [
+    "L14"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/libdispatch@23f70bf520ed",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 665,
+    "host_bridge": false,
+    "i02_licence": "Apache-2.0",
+    "image": "src/external/libdispatch/libdispatch.dylib",
+    "licence": "Apache-2.0",
+    "licence_class": "permissive",
+    "licence_files": {
+     "Apache-2.0": 31
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 76,
+    "source": "src/external/libdispatch",
+    "source_commit": "23f70bf520ed11f567093fb18b57aeac9b63b567",
+    "source_commit_date": "2026-12-27",
+    "units": 33
+   },
+   "demand": {
+    "apps": 34,
+    "bind_cells": 695,
+    "symbols": 76
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libdispatch.dylib",
+   "licence": "Apache-2.0",
+   "licence_class": "permissive",
+   "tickets": [
+    "R02"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/commoncrypto@3883e4c12985",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 252,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/commoncrypto/libcommonCrypto.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 49,
+     "NOASSERTION": 4
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 43,
+    "source": "src/external/commoncrypto",
+    "source_commit": "3883e4c12985d8c21eef10b6d3831e378892d349",
+    "source_commit_date": "2026-12-23",
+    "units": 53
+   },
+   "demand": {
+    "apps": 26,
+    "bind_cells": 179,
+    "symbols": 43
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libcommonCrypto.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "S01"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/corecrypto@2031d479a0f0",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 504,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/corecrypto/libcorecrypto.dylib",
+    "licence": "GPL-3.0-only AND GPL-3.0-or-later AND ISC AND Unlicense",
+    "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-only": 111,
+     "GPL-3.0-or-later": 7,
+     "ISC": 2,
+     "Unlicense": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/external/corecrypto",
+    "source_commit": "2031d479a0f04cf20b8904860a7e16f54e12a83a",
+    "source_commit_date": "2026-12-26",
+    "units": 121
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libcorecrypto.dylib",
+   "licence": "GPL-3.0-only AND GPL-3.0-or-later AND ISC AND Unlicense",
+   "licence_class": "strong",
+   "tickets": [
+    "S01"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "commit": "f6245c30f907567887bd7b4e1639dc3f3edea4f7",
+    "compiled": 3,
+    "failed": 70,
+    "licence": "APSL-2.0",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (73 of 76 units did not compile)",
+    "provides": 0,
+    "release": "configd-1405.120.5",
+    "scan_excluded": {},
+    "top_cause": "outside the pinned set",
+    "units": 76
+   },
+   "base": "Darling fork src/external/configd@c647ae58a9d0",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 36,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/configd/libsystem_configuration.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 3,
+     "NOASSERTION": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/external/configd",
+    "source_commit": "c647ae58a9d0e1ebd8a3de19b5dff1473f5785de",
+    "source_commit_date": "2026-12-26",
+    "units": 4
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_configuration.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "S03"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/mDNSResponder@a318ce5d4cd0",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 82,
+    "host_bridge": false,
+    "i02_licence": "NOASSERTION",
+    "image": "src/external/mDNSResponder/libsystem_dnssd.dylib",
+    "licence": "BSD-3-Clause AND Apache-2.0",
+    "licence_class": "permissive",
+    "licence_files": {
+     "Apache-2.0": 2,
+     "BSD-3-Clause": 3
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/external/mDNSResponder",
+    "source_commit": "a318ce5d4cd0611c2a8d9c7a6c9ca4b9fa38ac19",
+    "source_commit_date": "2026-12-24",
+    "units": 5
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_dnssd.dylib",
+   "licence": "BSD-3-Clause AND Apache-2.0",
+   "licence_class": "permissive",
+   "tickets": [
+    "S03"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/sandbox@2e20fd3dfb6c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 56,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/sandbox/libsystem_sandbox.dylib",
+    "licence": "GPL-3.0-only",
+    "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-only": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/sandbox",
+    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+    "source_commit_date": "2027-01-01",
+    "units": 1
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_sandbox.dylib",
+   "licence": "GPL-3.0-only",
+   "licence_class": "strong",
+   "tickets": [
+    "K09"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "commit": "49a9c79b2949192dfca697b1054245cdfb645788",
+    "compiled": 0,
+    "failed": 9,
+    "licence": "per-file, no top-level licence",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (16 of 16 units did not compile)",
+    "provides": 0,
+    "release": "launchd-842.92.1",
+    "scan_excluded": {
+     "LICENSE_UNKNOWN": 30
+    },
+    "top_cause": "in set, excluded by I01 (launchd)",
+    "units": 16
+   },
+   "base": "Darling fork src/launchd@2e20fd3dfb6c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 155,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/launchd/liblaunch/liblaunch.dylib",
+    "licence": "Apache-2.0",
+    "licence_class": "permissive",
+    "licence_files": {
+     "Apache-2.0": 3
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 2,
+    "source": "src/launchd",
+    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+    "source_commit_date": "2027-01-01",
+    "units": 5
+   },
+   "demand": {
+    "apps": 2,
+    "bind_cells": 2,
+    "symbols": 2
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/liblaunch.dylib",
+   "licence": "Apache-2.0",
+   "licence_class": "permissive",
+   "tickets": [],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/compiler-rt@b9cde1220085",
+   "c01_binds": 1,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 1,
+    "exports": 505,
+    "host_bridge": false,
+    "i02_licence": "MIT",
+    "image": "src/external/compiler-rt/lib/builtins/libcompiler_rt.dylib",
+    "licence": "MIT",
+    "licence_class": "permissive",
+    "licence_files": {
+     "MIT": 158
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 4,
+    "source": "src/external/compiler-rt",
+    "source_commit": "b9cde1220085b4c669d1aff700f2db4ada979008",
+    "source_commit_date": "2026-12-04",
+    "units": 158
+   },
+   "demand": {
+    "apps": 3,
+    "bind_cells": 8,
+    "symbols": 4
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libcompiler_rt.dylib",
+   "licence": "MIT",
+   "licence_class": "permissive",
+   "tickets": [
+    "L08"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/libunwind@827b26a1ee50",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 37,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/libunwind/libunwind.dylib",
+    "licence": "Apache-2.0 WITH LLVM-exception",
+    "licence_class": "permissive",
+    "licence_files": {
+     "Apache-2.0 WITH LLVM-exception": 9
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 9,
+    "source": "src/external/libunwind",
+    "source_commit": "827b26a1ee50a4331fd672ee5759fa453c775dea",
+    "source_commit_date": "2026-12-26",
+    "units": 9
+   },
+   "demand": {
+    "apps": 24,
+    "bind_cells": 32,
+    "symbols": 9
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libunwind.dylib",
+   "licence": "Apache-2.0 WITH LLVM-exception",
+   "licence_class": "permissive",
+   "tickets": [
+    "L08"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/keymgr@b54745f81ed0",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 9,
+    "host_bridge": false,
+    "i02_licence": "LGPL-2.0-or-later",
+    "image": "src/external/keymgr/libkeymgr.dylib",
+    "licence": "LGPL-2.0-or-later",
+    "licence_class": "weak",
+    "licence_files": {
+     "LGPL-2.0-or-later": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/external/keymgr",
+    "source_commit": "b54745f81ed0943ee0fa1197b21850d5570427bc",
+    "source_commit_date": "2026-12-23",
+    "units": 1
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libkeymgr.dylib",
+   "licence": "LGPL-2.0-or-later",
+   "licence_class": "weak",
+   "tickets": [
+    "L08"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/cctools@f5a265efb2b0",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 90,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/cctools/libmacho/libmacho.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 7
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 7,
+    "source": "src/external/cctools",
+    "source_commit": "f5a265efb2b05d1fc14d0ad07f5de957febd3b02",
+    "source_commit_date": "2026-12-24",
+    "units": 7
+   },
+   "demand": {
+    "apps": 4,
+    "bind_cells": 8,
+    "symbols": 7
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libmacho.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "L02"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/syslog@8d4e8b85c7fa",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 256,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/syslog/libsystem_asl.tproj/libsystem_asl.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 16
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 17,
+    "source": "src/external/syslog",
+    "source_commit": "8d4e8b85c7fac62afb33daf69792fa94d3755790",
+    "source_commit_date": "2026-12-28",
+    "units": 17
+   },
+   "demand": {
+    "apps": 7,
+    "bind_cells": 27,
+    "symbols": 17
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_asl.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "L10"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "commit": "4e34d0559e3a1b081afeb8604d9e204a1f31321d",
+    "compiled": 5,
+    "failed": 562,
+    "licence": "APSL-2.0",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (564 of 569 units did not compile)",
+    "provides": 0,
+    "release": "Libc-1752.120.2",
+    "scan_excluded": {
+     "APPLE_NON_OPEN_TERMS": 22
+    },
+    "top_cause": "build-phase-generated",
+    "units": 569
+   },
+   "base": "Darling fork src/external/libc@e3e74289b243",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 75,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/libc/libdarwin/libsystem_darwin.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 11,
+     "NOASSERTION": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/external/libc",
+    "source_commit": "e3e74289b2435b4d8367765d21eac1c2a39220ed",
+    "source_commit_date": "2026-12-29",
+    "units": 12
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_darwin.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "L05"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/libcache@2e20fd3dfb6c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 32,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/libcache/libcache.dylib",
+    "licence": "GPL-3.0-or-later",
+    "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-or-later": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/libcache",
+    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+    "source_commit_date": "2027-01-01",
+    "units": 1
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libcache.dylib",
+   "licence": "GPL-3.0-or-later",
+   "licence_class": "strong",
+   "tickets": [],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/quarantine@2e20fd3dfb6c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 43,
+    "host_bridge": false,
+    "i02_licence": "LGPL-3.0-only",
+    "image": "src/quarantine/libquarantine.dylib",
+    "licence": "LGPL-3.0-only",
+    "licence_class": "weak",
+    "licence_files": {
+     "LGPL-3.0-only": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 1,
+    "source": "src/quarantine",
+    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+    "source_commit_date": "2027-01-01",
+    "units": 1
+   },
+   "demand": {
+    "apps": 1,
+    "bind_cells": 1,
+    "symbols": 1
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libquarantine.dylib",
+   "licence": "LGPL-3.0-only",
+   "licence_class": "weak",
+   "tickets": [],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/libsystem_coreservices@2e20fd3dfb6c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 9,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/libsystem_coreservices/libsystem_coreservices.dylib",
+    "licence": "GPL-3.0-only AND APSL-2.0",
+    "licence_class": "strong",
+    "licence_files": {
+     "APSL-2.0": 1,
+     "GPL-3.0-only": 2
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/libsystem_coreservices",
+    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+    "source_commit_date": "2027-01-01",
+    "units": 3
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_coreservices.dylib",
+   "licence": "GPL-3.0-only AND APSL-2.0",
+   "licence_class": "strong",
+   "tickets": [],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/libsystem@1b0507057a4d",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 17,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/libsystem/containermanager/libsystem_containermanager.dylib",
+    "licence": "GPL-3.0-only",
+    "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-only": 1,
+     "NOASSERTION": 3
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/external/libsystem",
+    "source_commit": "1b0507057a4d0fc820a55be0f2274589aa67be22",
+    "source_commit_date": "2026-12-30",
+    "units": 4
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_containermanager.dylib",
+   "licence": "GPL-3.0-only",
+   "licence_class": "strong",
+   "tickets": [],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/libsystem_featureflags@2e20fd3dfb6c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 1,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/libsystem_featureflags/libsystem_featureflags.dylib",
+    "licence": "GPL-3.0-or-later",
+    "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-or-later": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/libsystem_featureflags",
+    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+    "source_commit_date": "2027-01-01",
+    "units": 1
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_featureflags.dylib",
+   "licence": "GPL-3.0-or-later",
+   "licence_class": "strong",
+   "tickets": [],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/libsystem_eligibility@2e20fd3dfb6c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 1,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/libsystem_eligibility/libsystem_eligibility.dylib",
+    "licence": "GPL-3.0-or-later",
+    "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-or-later": 1
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/libsystem_eligibility",
+    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+    "source_commit_date": "2027-01-01",
+    "units": 1
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_eligibility.dylib",
+   "licence": "GPL-3.0-or-later",
+   "licence_class": "strong",
+   "tickets": [],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/coretls@e3ee97176d5b",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 300,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/coretls/libsystem_coretls.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 26,
+     "NOASSERTION": 5
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/external/coretls",
+    "source_commit": "e3ee97176d5b6f5c2cbc9a7bd704fafc757ef1f4",
+    "source_commit_date": "2026-12-26",
+    "units": 31
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_coretls.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/networkextension@2e20fd3dfb6c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 3,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/networkextension/libsystem_networkextension.dylib",
+    "licence": "GPL-3.0-only",
+    "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-only": 2
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 0,
+    "source": "src/networkextension",
+    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+    "source_commit_date": "2027-01-01",
+    "units": 2
+   },
+   "demand": {
+    "apps": 0,
+    "bind_cells": 0,
+    "symbols": 0
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_networkextension.dylib",
+   "licence": "GPL-3.0-only",
+   "licence_class": "strong",
+   "tickets": [],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/duct@2e20fd3dfb6c",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 12,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/duct/src/libsystem_duct.dylib",
+    "licence": "GPL-3.0-only",
+    "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-only": 7
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 1,
+    "source": "src/duct",
+    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+    "source_commit_date": "2027-01-01",
+    "units": 7
+   },
+   "demand": {
+    "apps": 7,
+    "bind_cells": 7,
+    "symbols": 1
+   },
+   "gap": 0,
+   "lib": "/usr/lib/system/libsystem_duct.dylib",
+   "licence": "GPL-3.0-only",
+   "licence_class": "strong",
+   "tickets": [],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "commit": "ebfe77e64331034c867285a95d3ac205203291d5",
+    "compiled": 9,
+    "failed": 29,
+    "licence": "APSL-2.0",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (30 of 39 units did not compile)",
+    "provides": 0,
+    "release": "objc4-951.7",
+    "scan_excluded": {},
+    "top_cause": "outside the pinned set",
+    "units": 39
+   },
+   "base": "Darling fork src/external/objc4@6817a92c8aef",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 776,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
+    "image": "src/external/objc4/runtime/libobjc.A.dylib",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 40,
+     "NOASSERTION": 4
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 110,
+    "source": "src/external/objc4",
+    "source_commit": "6817a92c8aefd69ee4baf3717bf3720c369b1147",
+    "source_commit_date": "2027-01-01",
+    "units": 44
+   },
+   "demand": {
+    "apps": 34,
+    "bind_cells": 1167,
+    "symbols": 110
+   },
+   "gap": 0,
+   "lib": "/usr/lib/libobjc.A.dylib",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
+   "tickets": [
+    "R01"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "commit": "dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3",
+    "compiled": 2,
+    "failed": 75,
+    "licence": "APSL-2.0",
+    "link": "not attempted",
+    "loads_on_tirol": "blocked: no dylib (75 of 77 units did not compile)",
+    "provides": 0,
+    "release": "CF-1153.18",
+    "scan_excluded": {},
+    "top_cause": "xnu only (excluded)",
+    "units": 77
+   },
+   "base": "Darling fork src/external/corefoundation@d11dc471e5d6",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 2655,
+    "host_bridge": false,
+    "i02_licence": "AGPL-3.0-only",
+    "image": "src/external/corefoundation/CoreFoundation",
+    "licence": "APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception",
+    "licence_class": "strong",
+    "licence_files": {
+     "APSL-2.0": 75,
+     "Apache-2.0 WITH Swift-exception": 2,
+     "GPL-3.0-or-later": 12,
+     "MPL-2.0": 56
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 425,
+    "source": "src/external/corefoundation",
+    "source_commit": "d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba",
+    "source_commit_date": "2026-12-31",
+    "units": 145
+   },
+   "demand": {
+    "apps": 34,
+    "bind_cells": 1977,
+    "symbols": 425
+   },
+   "gap": 0,
+   "lib": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+   "licence": "APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception",
+   "licence_class": "strong",
+   "tickets": [
+    "R03"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  },
+  {
+   "apple": {
+    "available": false,
+    "release": null
+   },
+   "base": "Darling fork src/external/foundation@4bca94ddd83b",
+   "c01_binds": 0,
+   "choice": "darling",
+   "darling": {
+    "arm64": "builds",
+    "available": true,
+    "c01_provides": 0,
+    "exports": 2402,
+    "host_bridge": false,
+    "i02_licence": "LGPL-2.1-only",
+    "image": "src/external/foundation/Foundation",
+    "licence": "LGPL-2.1-only AND GPL-3.0-or-later AND MIT AND LGPL-2.0-or-later",
+    "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-or-later": 84,
+     "LGPL-2.0-or-later": 11,
+     "LGPL-2.1-only": 170,
+     "MIT": 15
+    },
+    "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
+    "provides": 502,
+    "source": "src/external/foundation",
+    "source_commit": "4bca94ddd83b80e7e9b6f0b219d5790cabd7e1c3",
+    "source_commit_date": "2026-12-31",
+    "units": 280
+   },
+   "demand": {
+    "apps": 34,
+    "bind_cells": 7823,
+    "symbols": 1721
+   },
+   "gap": 1219,
+   "lib": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+   "licence": "LGPL-2.1-only AND GPL-3.0-or-later AND MIT AND LGPL-2.0-or-later",
+   "licence_class": "strong",
+   "tickets": [
+    "N01",
+    "N02"
+   ],
+   "tirol": {
+    "available": false,
+    "path": null
+   }
+  }
+ ],
+ "rule": "per library, the available candidate providing the most demanded names; ties Apple > Tirol > Darling; none available: original Tirol code",
+ "sources": {
+  "fixtures/native/evidence/facts.json": "6c1a6448e111fc600df4aa873470856c39005a5e91eeb1aecbaaefe1d751a3ef",
+  "research/darling-userland/table.json": "44e4b2319a90d369f0e36d273b2321178befc50764520b2830c7a5cd52cbc031",
+  "research/userland-choice/inputs/darling-measure.json": "096fca8020b14c0727aeb86f175d7d09a4c096e793afe8d7138b183f3e4c2f37",
+  "research/userland-choice/inputs/darling-source-licences.json": "9647107294110342d20fd72837617c6b1a2c5eedd4e7cdab51dd3ead9d66406b",
+  "research/userland-choice/inputs/i03-sweep-table.json": "fa7af21f3857d22df64e1668fb6c2aead96915b8927ca10713d80881f5503f3d",
+  "research/userland-choice/inputs/tirol-measure.json": "eccb48a0fd2c73852d115862f927fdb7ab758a36f8b23768f0881a49f1258c24",
+  "research/userland-choice/scope.json": "184540c0e3b11de28ca0f4be78746f32aa618c3ebdbb7f18a18cd6dd812bf00d",
+  "research/userland-licence-scan/labels.json": "1826994cc699ac24130f6431751c8078f1acfa54b49af9a35f20de17009eee8b",
+  "research/v2-demand/matrix.tsv": "46eba7f43a14e430221053bb96cfeae2b6b4a50b35271b530edf5775720b028c"
+ },
+ "v": 0
+}

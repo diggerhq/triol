@@ -55,34 +55,87 @@
    }
   },
   "plan_untouched": {
-   "exit": 2,
+   "exit": 1,
    "note": "first divergence of the untouched target; no provider in the store",
    "result": {
-    "detail": "",
+    "detail": "/usr/lib/libSystem.B.dylib",
     "image": "/usr/bin/jq",
-    "reason": "thread_local_variables",
-    "status": "unsupported",
+    "reason": "missing_dylib",
+    "status": "fail",
     "v": 0
    }
   },
   "plan_untouched_with_provider": {
-   "exit": 2,
-   "note": "untouched target with a synthetic flat provider: TLV still stops it",
+   "exit": 0,
+   "note": "untouched target with a synthetic flat provider, including __tlv_bootstrap",
    "result": {
-    "detail": "",
-    "image": "/usr/bin/jq",
-    "reason": "thread_local_variables",
-    "status": "unsupported",
-    "v": 0
+    "entry": {
+     "image": 0,
+     "pc": "0x1000088a8",
+     "stack_size": "0x0"
+    },
+    "ignored_commands": [
+     "0x2",
+     "0xb",
+     "0x1b",
+     "0x32",
+     "0x2a",
+     "0x26",
+     "0x29",
+     "0x1d"
+    ],
+    "init_order": [
+     {
+      "image": 1,
+      "pc": "0x200001008"
+     }
+    ],
+    "main_binds": 135,
+    "main_rebases": 1232,
+    "status": "ok",
+    "tlv": {
+     "bss": [
+      {
+       "section": "__DATA,__thread_bss",
+       "size": "0x4",
+       "va": "0x1000ccae0"
+      }
+     ],
+     "count": 1,
+     "data": [],
+     "descriptors": [
+      {
+       "addr": "0x1000ccac8",
+       "offset": "0x0",
+       "thunk": {
+        "from": 1,
+        "symbol": "__tlv_bootstrap",
+        "value": "0x200001000"
+       }
+      }
+     ],
+     "template": {
+      "align_log2": 2,
+      "init_size": "0x0",
+      "total_size": "0x4",
+      "va": "0x1000ccae0"
+     },
+     "vars": [
+      {
+       "section": "__DATA,__thread_vars",
+       "size": "0x18",
+       "va": "0x1000ccac8"
+      }
+     ]
+    },
+    "unresolved_binds": 0
    }
   },
   "survey_untouched": {
    "exit": 0,
    "note": "every unsupported mechanism in the untouched target",
    "result": {
-    "unsupported": [
-     "thread_local_variables"
-    ],
+    "unsupported": [],
     "v": 0
    }
   }

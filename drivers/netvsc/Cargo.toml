@@ -1,0 +1,41 @@
+[package]
+name = "tirol-netvsc"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tirol-netvsc"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: trust the data offset and length in a host RNDIS packet message. The
+# malformed-RNDIS tests must fail with this feature.
+no-rndis-check = []
+# Negative control: accept a DHCP reply for any transaction id or client address. The
+# foreign-offer test must fail with this feature.
+no-xid-check = []
+# Negative control: accept a SYN-ACK whatever it acknowledges. The wrong-ack test must fail
+# with this feature.
+no-ack-check = []
+
+# AZ05 VMBus core: `Region`, and `vmbus::VmbusTransport` runs netvsc over an open channel.
+[dependencies]
+tirol-vmbus = { path = "../vmbus" }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

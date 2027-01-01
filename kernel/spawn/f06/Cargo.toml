@@ -1,0 +1,16 @@
+[package]
+name = "tirol-spawn-f06"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+description = "K11 over the real F06 process table (needs kernel/process from F06)"
+
+[dependencies]
+tirol-spawn = { path = ".." }
+tirol-process = { path = "../../process" }
+tirol-vfs = { path = "../../vfs" }
+
+# Standalone until the coordinator links crates.
+[workspace]

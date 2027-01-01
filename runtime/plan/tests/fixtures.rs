@@ -482,3 +482,85 @@ fn flat_namespace_negatives() {
 fn expect_err_case(c: &Case) -> PlanError {
     run(c, &std_slides()).unwrap_err()
 }
+
+// ---------------------------------------------------------------- A12-1
+
+use tirol_link_plan::{PlannedTlv, TlvDescriptor, TlvRange, TlvTemplate, TlvThunk};
+
+fn want_tlv() -> PlannedTlv {
+    let d = 0x1_0000_0000 + SLIDE_MAIN + 0x4000; // main __DATA
+    let range = |section: &str, va: u64, size: u64| TlvRange {
+        section: section.to_string(),
+        va,
+        size,
+    };
+    let desc = |addr: u64, offset: u64| TlvDescriptor {
+        addr,
+        offset,
+        thunk: TlvThunk {
+            symbol: "__tlv_bootstrap".to_string(),
+            from: 1,
+            value: SLIDE_LIB + 0x1020,
+        },
+    };
+    PlannedTlv {
+        vars: vec![range("__DATA,__thread_vars", d + 0x200, 0x30)],
+        data: vec![range("__DATA,__thread_data", d + 0x280, 0x10)],
+        bss: vec![range("__DATA,__thread_bss", d + 0x290, 0x20)],
+        template: Some(TlvTemplate {
+            va: d + 0x280,
+            init_size: 0x10,
+            total_size: 0x30,
+            align_log2: 4,
+        }),
+        descriptors: vec![desc(d + 0x200, 0x8), desc(d + 0x218, 0x20)],
+    }
+}
+
+#[test]
+fn tlv_record_with_opcodes_and_chained_fixups() {
+    for name in ["tlv", "tlv_chained"] {
+        let p = run(&case(name), &std_slides()).unwrap();
+        assert_eq!(p.images[0].tlv.as_ref(), Some(&want_tlv()), "{name}");
+        assert_eq!(p.images[1].tlv, None, "{name}: lib has no TLV");
+        // the thunk binds are ordinary fixups too
+        let binds = p
+            .fixups
+            .iter()
+            .filter(
+                |f| matches!(&f.action, Action::Bind { symbol, .. } if symbol == "__tlv_bootstrap"),
+            )
+            .count();
+        assert_eq!(binds, 2, "{name}");
+        // the flag is no longer refused
+        assert_eq!(survey(&case(name)[MAIN]).unwrap(), vec![], "{name}");
+    }
+    // images without TLV carry none
+    let p = run(&case("base"), &std_slides()).unwrap();
+    assert!(p.images.iter().all(|i| i.tlv.is_none()));
+}
+
+#[test]
+fn tlv_negatives() {
+    let why = |name: &str| match expect_err(name, &std_slides()).kind {
+        ErrorKind::Tlv { why } => why,
+        k => panic!("{name}: {k:?}"),
+    };
+    assert_eq!(
+        why("tlv_no_flag"),
+        "descriptors without MH_HAS_TLV_DESCRIPTORS"
+    );
+    assert_eq!(why("tlv_wrong_thunk"), "thunk not bound to __tlv_bootstrap");
+    assert_eq!(
+        why("tlv_offset_past_template"),
+        "descriptor offset past template"
+    );
+    assert_eq!(
+        expect_err("tlv_init_funcs", &std_slides()).kind,
+        ErrorKind::Unsupported(Unsupported::TlvInitFunctions)
+    );
+    assert_eq!(
+        expect_err("tlv_no_bootstrap", &std_slides()).kind,
+        ErrorKind::UnresolvedSymbol
+    );
+}

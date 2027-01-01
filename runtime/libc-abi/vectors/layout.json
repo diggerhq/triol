@@ -1,0 +1,911 @@
+{
+ "v": 0,
+ "ticket": "L05-2",
+ "target": {
+  "triple": "arm64-apple-macos11",
+  "profile": "thin non-arm64e macOS arm64 Mach-O, LP64, little-endian",
+  "compile_mode": "-D_DARWIN_C_SOURCE"
+ },
+ "evidence": {
+  "pub-headers": "Public Darwin interface facts (stat(2), dir(5), stdio(3), select(2), xlocale(3) manual pages and the public structure definitions they describe), recalled by the author; no SDK was read or imported.",
+  "rust-libc-0.2.169": "rust-lang/libc 0.2.169 (MIT OR Apache-2.0), src/unix/mod.rs, src/unix/bsd/mod.rs, src/unix/bsd/apple/mod.rs; crate sha256 b5aba8db14291edd000dfcc4d620c7ebfb122c613afb886ca8803fa4e128a20a. Inspected as data, not imported. Its aarch64 link_name attributes and struct definitions.",
+  "mac-jq": "research/targets/inventory/jq-1.8.2-macos-arm64.json: imports of a Mac-built arm64 jq 1.8.2 (Mac-built binary evidence).",
+  "mac-c01": "fixtures/native/evidence/facts.json: imports of the Mac-built C01 probe (cc -D_POSIX_C_SOURCE=200809L, Apple clang 21, SDK 27.2).",
+  "l04-facts": "runtime/libsystem_kernel/facts/xnu-l04.json: L04 export list."
+ },
+ "suffix_rules": {
+  "arm64_never": [
+   "$UNIX2003",
+   "$INODE64",
+   "$1050"
+  ],
+  "arm64_per_symbol": [
+   "$DARWIN_EXTSN"
+  ],
+  "notes": "On arm64 Darwin every interface is UNIX-conformant, 64-bit-inode and post-10.5 only, so those suffixes are empty; only $DARWIN_EXTSN (and $NOCANCEL, out of scope) remain. jq's imports of plain _stat/_fstat/_fwrite/_strftime and Rust libc's x86-only $UNIX2003/$INODE64 link names agree."
+ },
+ "types": {
+  "stat": {
+   "size": 144,
+   "align": 8,
+   "fields": [
+    {
+     "name": "st_dev",
+     "offset": 0,
+     "size": 4,
+     "c_type": "dev_t",
+     "signed": true
+    },
+    {
+     "name": "st_mode",
+     "offset": 4,
+     "size": 2,
+     "c_type": "mode_t",
+     "signed": false
+    },
+    {
+     "name": "st_nlink",
+     "offset": 6,
+     "size": 2,
+     "c_type": "nlink_t",
+     "signed": false
+    },
+    {
+     "name": "st_ino",
+     "offset": 8,
+     "size": 8,
+     "c_type": "ino_t",
+     "signed": false
+    },
+    {
+     "name": "st_uid",
+     "offset": 16,
+     "size": 4,
+     "c_type": "uid_t",
+     "signed": false
+    },
+    {
+     "name": "st_gid",
+     "offset": 20,
+     "size": 4,
+     "c_type": "gid_t",
+     "signed": false
+    },
+    {
+     "name": "st_rdev",
+     "offset": 24,
+     "size": 4,
+     "c_type": "dev_t",
+     "signed": true
+    },
+    {
+     "name": "st_atimespec",
+     "offset": 32,
+     "size": 16,
+     "c_type": "struct timespec"
+    },
+    {
+     "name": "st_mtimespec",
+     "offset": 48,
+     "size": 16,
+     "c_type": "struct timespec"
+    },
+    {
+     "name": "st_ctimespec",
+     "offset": 64,
+     "size": 16,
+     "c_type": "struct timespec"
+    },
+    {
+     "name": "st_birthtimespec",
+     "offset": 80,
+     "size": 16,
+     "c_type": "struct timespec"
+    },
+    {
+     "name": "st_size",
+     "offset": 96,
+     "size": 8,
+     "c_type": "off_t",
+     "signed": true
+    },
+    {
+     "name": "st_blocks",
+     "offset": 104,
+     "size": 8,
+     "c_type": "blkcnt_t",
+     "signed": true
+    },
+    {
+     "name": "st_blksize",
+     "offset": 112,
+     "size": 4,
+     "c_type": "blksize_t",
+     "signed": true
+    },
+    {
+     "name": "st_flags",
+     "offset": 116,
+     "size": 4,
+     "c_type": "uint32_t",
+     "signed": false
+    },
+    {
+     "name": "st_gen",
+     "offset": 120,
+     "size": 4,
+     "c_type": "uint32_t",
+     "signed": false
+    },
+    {
+     "name": "st_lspare",
+     "offset": 124,
+     "size": 4,
+     "c_type": "int32_t",
+     "signed": true
+    },
+    {
+     "name": "st_qspare",
+     "offset": 128,
+     "size": 16,
+     "c_type": "int64_t[2]"
+    }
+   ],
+   "evidence": [
+    "pub-headers",
+    "rust-libc-0.2.169"
+   ],
+   "notes": "arm64 has only the 64-bit-inode layout (__DARWIN_64_BIT_INO_T). 4 bytes of padding at 28. Under strict POSIX the timespec members are spelled st_atime/st_atimensec etc. with the same offsets; the probe uses _DARWIN_C_SOURCE names."
+  },
+  "timespec": {
+   "size": 16,
+   "align": 8,
+   "fields": [
+    {
+     "name": "tv_sec",
+     "offset": 0,
+     "size": 8,
+     "c_type": "time_t",
+     "signed": true
+    },
+    {
+     "name": "tv_nsec",
+     "offset": 8,
+     "size": 8,
+     "c_type": "long",
+     "signed": true
+    }
+   ],
+   "evidence": [
+    "pub-headers",
+    "rust-libc-0.2.169"
+   ]
+  },
+  "dirent": {
+   "size": 1048,
+   "align": 8,
+   "fields": [
+    {
+     "name": "d_ino",
+     "offset": 0,
+     "size": 8,
+     "c_type": "uint64_t",
+     "signed": false
+    },
+    {
+     "name": "d_seekoff",
+     "offset": 8,
+     "size": 8,
+     "c_type": "uint64_t",
+     "signed": false
+    },
+    {
+     "name": "d_reclen",
+     "offset": 16,
+     "size": 2,
+     "c_type": "uint16_t",
+     "signed": false
+    },
+    {
+     "name": "d_namlen",
+     "offset": 18,
+     "size": 2,
+     "c_type": "uint16_t",
+     "signed": false
+    },
+    {
+     "name": "d_type",
+     "offset": 20,
+     "size": 1,
+     "c_type": "uint8_t",
+     "signed": false
+    },
+    {
+     "name": "d_name",
+     "offset": 21,
+     "size": 1024,
+     "c_type": "char[1024]"
+    }
+   ],
+   "evidence": [
+    "pub-headers",
+    "rust-libc-0.2.169"
+   ],
+   "notes": "64-bit-inode struct dirent; 3 bytes tail padding."
+  },
+  "__sbuf": {
+   "size": 16,
+   "align": 8,
+   "fields": [
+    {
+     "name": "_base",
+     "offset": 0,
+     "size": 8,
+     "c_type": "unsigned char *"
+    },
+    {
+     "name": "_size",
+     "offset": 8,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    }
+   ],
+   "evidence": [
+    "pub-headers"
+   ]
+  },
+  "FILE": {
+   "size": 152,
+   "align": 8,
+   "tag": "struct __sFILE",
+   "fields": [
+    {
+     "name": "_p",
+     "offset": 0,
+     "size": 8,
+     "c_type": "unsigned char *"
+    },
+    {
+     "name": "_r",
+     "offset": 8,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "_w",
+     "offset": 12,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "_flags",
+     "offset": 16,
+     "size": 2,
+     "c_type": "short",
+     "signed": true
+    },
+    {
+     "name": "_file",
+     "offset": 18,
+     "size": 2,
+     "c_type": "short",
+     "signed": true
+    },
+    {
+     "name": "_bf",
+     "offset": 24,
+     "size": 16,
+     "c_type": "struct __sbuf"
+    },
+    {
+     "name": "_lbfsize",
+     "offset": 40,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "_cookie",
+     "offset": 48,
+     "size": 8,
+     "c_type": "void *"
+    },
+    {
+     "name": "_close",
+     "offset": 56,
+     "size": 8,
+     "c_type": "int (*)(void *)"
+    },
+    {
+     "name": "_read",
+     "offset": 64,
+     "size": 8,
+     "c_type": "int (*)(void *, char *, int)"
+    },
+    {
+     "name": "_seek",
+     "offset": 72,
+     "size": 8,
+     "c_type": "fpos_t (*)(void *, fpos_t, int)"
+    },
+    {
+     "name": "_write",
+     "offset": 80,
+     "size": 8,
+     "c_type": "int (*)(void *, const char *, int)"
+    },
+    {
+     "name": "_ub",
+     "offset": 88,
+     "size": 16,
+     "c_type": "struct __sbuf"
+    },
+    {
+     "name": "_extra",
+     "offset": 104,
+     "size": 8,
+     "c_type": "struct __sFILEX *"
+    },
+    {
+     "name": "_ur",
+     "offset": 112,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "_ubuf",
+     "offset": 116,
+     "size": 3,
+     "c_type": "unsigned char[3]"
+    },
+    {
+     "name": "_nbuf",
+     "offset": 119,
+     "size": 1,
+     "c_type": "unsigned char[1]"
+    },
+    {
+     "name": "_lb",
+     "offset": 120,
+     "size": 16,
+     "c_type": "struct __sbuf"
+    },
+    {
+     "name": "_blksize",
+     "offset": 136,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "_offset",
+     "offset": 144,
+     "size": 8,
+     "c_type": "fpos_t",
+     "signed": true
+    }
+   ],
+   "evidence": [
+    "pub-headers"
+   ],
+   "notes": "BSD stdio struct __sFILE as exposed in Darwin's public stdio header. Inline getc/putc macros and the __srget/__swbuf paths read _p/_r/_w/_lbfsize directly, so these offsets are ABI. Rust libc treats FILE as opaque, so there is no second source yet: Mac PENDING."
+  },
+  "FILE_ptr": {
+   "size": 8,
+   "align": 8,
+   "fields": [],
+   "evidence": [
+    "pub-headers"
+   ]
+  },
+  "fd_set": {
+   "size": 128,
+   "align": 4,
+   "fields": [
+    {
+     "name": "fds_bits",
+     "offset": 0,
+     "size": 128,
+     "c_type": "int32_t[32]"
+    }
+   ],
+   "evidence": [
+    "pub-headers",
+    "rust-libc-0.2.169"
+   ],
+   "elem_size": 4,
+   "elem_signed": true,
+   "notes": "FD_SETSIZE 1024, 32-bit words; fd n is bit n%32 of word n/32 (dynamic check, Mac run only)."
+  },
+  "tm": {
+   "size": 56,
+   "align": 8,
+   "fields": [
+    {
+     "name": "tm_sec",
+     "offset": 0,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "tm_min",
+     "offset": 4,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "tm_hour",
+     "offset": 8,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "tm_mday",
+     "offset": 12,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "tm_mon",
+     "offset": 16,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "tm_year",
+     "offset": 20,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "tm_wday",
+     "offset": 24,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "tm_yday",
+     "offset": 28,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "tm_isdst",
+     "offset": 32,
+     "size": 4,
+     "c_type": "int",
+     "signed": true
+    },
+    {
+     "name": "tm_gmtoff",
+     "offset": 40,
+     "size": 8,
+     "c_type": "long",
+     "signed": true
+    },
+    {
+     "name": "tm_zone",
+     "offset": 48,
+     "size": 8,
+     "c_type": "char *"
+    }
+   ],
+   "evidence": [
+    "pub-headers",
+    "rust-libc-0.2.169"
+   ]
+  },
+  "locale_t": {
+   "size": 8,
+   "align": 8,
+   "fields": [],
+   "evidence": [
+    "pub-headers",
+    "rust-libc-0.2.169"
+   ],
+   "notes": "Pointer to an opaque struct _xlocale; handles below are sentinel values, not objects."
+  }
+ },
+ "consts": {
+  "DT_UNKNOWN": 0,
+  "DT_FIFO": 1,
+  "DT_CHR": 2,
+  "DT_DIR": 4,
+  "DT_BLK": 6,
+  "DT_REG": 8,
+  "DT_LNK": 10,
+  "DT_SOCK": 12,
+  "DT_WHT": 14,
+  "FD_SETSIZE": 1024,
+  "LC_C_LOCALE": 0,
+  "LC_GLOBAL_LOCALE": 18446744073709551615,
+  "LC_ALL": 0,
+  "LC_COLLATE": 1,
+  "LC_CTYPE": 2,
+  "LC_MONETARY": 3,
+  "LC_NUMERIC": 4,
+  "LC_TIME": 5,
+  "LC_MESSAGES": 6,
+  "LC_COLLATE_MASK": 1,
+  "LC_CTYPE_MASK": 2,
+  "LC_MESSAGES_MASK": 4,
+  "LC_MONETARY_MASK": 8,
+  "LC_NUMERIC_MASK": 16,
+  "LC_TIME_MASK": 32,
+  "LC_ALL_MASK": 63
+ },
+ "symbols": [
+  {
+   "name": "stat",
+   "kind": "function",
+   "link_name": "_stat",
+   "exports_required": [
+    "_stat"
+   ],
+   "evidence": [
+    "mac-jq",
+    "rust-libc-0.2.169",
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "fstat",
+   "kind": "function",
+   "link_name": "_fstat",
+   "exports_required": [
+    "_fstat"
+   ],
+   "evidence": [
+    "mac-jq",
+    "rust-libc-0.2.169",
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "lstat",
+   "kind": "function",
+   "link_name": "_lstat",
+   "exports_required": [
+    "_lstat"
+   ],
+   "evidence": [
+    "rust-libc-0.2.169",
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "opendir",
+   "kind": "function",
+   "link_name": "_opendir",
+   "exports_required": [
+    "_opendir"
+   ],
+   "evidence": [
+    "rust-libc-0.2.169",
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "readdir",
+   "kind": "function",
+   "link_name": "_readdir",
+   "exports_required": [
+    "_readdir"
+   ],
+   "evidence": [
+    "rust-libc-0.2.169",
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "closedir",
+   "kind": "function",
+   "link_name": "_closedir",
+   "exports_required": [
+    "_closedir"
+   ],
+   "evidence": [
+    "rust-libc-0.2.169",
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "fopen",
+   "kind": "function",
+   "link_name": "_fopen$DARWIN_EXTSN",
+   "exports_required": [
+    "_fopen$DARWIN_EXTSN",
+    "_fopen"
+   ],
+   "evidence": [
+    "mac-jq",
+    "rust-libc-0.2.169"
+   ],
+   "notes": "Rust libc on aarch64 binds plain _fopen, so both names must be exported."
+  },
+  {
+   "name": "fdopen",
+   "kind": "function",
+   "link_name": "_fdopen$DARWIN_EXTSN",
+   "exports_required": [
+    "_fdopen$DARWIN_EXTSN",
+    "_fdopen"
+   ],
+   "evidence": [
+    "mac-jq",
+    "rust-libc-0.2.169"
+   ],
+   "notes": "Rust libc on aarch64 binds plain _fdopen."
+  },
+  {
+   "name": "popen",
+   "kind": "function",
+   "link_name": null,
+   "exports_required": [
+    "_popen"
+   ],
+   "evidence": [
+    "rust-libc-0.2.169"
+   ],
+   "status": "pending",
+   "notes": "Expected _popen$DARWIN_EXTSN under _DARWIN_C_SOURCE by analogy with fopen; no Mac-built evidence yet. Rust libc binds plain _popen."
+  },
+  {
+   "name": "fputs",
+   "kind": "function",
+   "link_name": "_fputs",
+   "exports_required": [
+    "_fputs"
+   ],
+   "evidence": [
+    "mac-c01",
+    "mac-jq",
+    "rust-libc-0.2.169"
+   ]
+  },
+  {
+   "name": "fwrite",
+   "kind": "function",
+   "link_name": "_fwrite",
+   "exports_required": [
+    "_fwrite"
+   ],
+   "evidence": [
+    "mac-c01",
+    "mac-jq",
+    "rust-libc-0.2.169"
+   ]
+  },
+  {
+   "name": "__stdinp",
+   "kind": "data",
+   "link_name": "___stdinp",
+   "exports_required": [
+    "___stdinp"
+   ],
+   "evidence": [
+    "mac-jq"
+   ]
+  },
+  {
+   "name": "__stdoutp",
+   "kind": "data",
+   "link_name": "___stdoutp",
+   "exports_required": [
+    "___stdoutp"
+   ],
+   "evidence": [
+    "mac-jq",
+    "mac-c01"
+   ]
+  },
+  {
+   "name": "__stderrp",
+   "kind": "data",
+   "link_name": "___stderrp",
+   "exports_required": [
+    "___stderrp"
+   ],
+   "evidence": [
+    "mac-jq",
+    "mac-c01"
+   ]
+  },
+  {
+   "name": "stdin",
+   "kind": "macro",
+   "link_name": "___stdinp",
+   "exports_required": [],
+   "evidence": [
+    "pub-headers"
+   ],
+   "notes": "stdin expands to __stdinp"
+  },
+  {
+   "name": "stdout",
+   "kind": "macro",
+   "link_name": "___stdoutp",
+   "exports_required": [],
+   "evidence": [
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "stderr",
+   "kind": "macro",
+   "link_name": "___stderrp",
+   "exports_required": [],
+   "evidence": [
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "realpath",
+   "kind": "function",
+   "link_name": "_realpath$DARWIN_EXTSN",
+   "exports_required": [
+    "_realpath$DARWIN_EXTSN"
+   ],
+   "evidence": [
+    "mac-jq",
+    "rust-libc-0.2.169"
+   ]
+  },
+  {
+   "name": "setenv",
+   "kind": "function",
+   "link_name": "_setenv",
+   "exports_required": [
+    "_setenv"
+   ],
+   "evidence": [
+    "mac-jq"
+   ]
+  },
+  {
+   "name": "select",
+   "kind": "function",
+   "link_name": null,
+   "exports_required": [
+    "_select",
+    "_select$DARWIN_EXTSN"
+   ],
+   "evidence": [
+    "rust-libc-0.2.169",
+    "l04-facts"
+   ],
+   "status": "pending",
+   "notes": "Whether _DARWIN_C_SOURCE alone selects $DARWIN_EXTSN (unlimited select) is unverified; _DARWIN_UNLIMITED_SELECT does. Rust libc binds plain _select; L04 exports both."
+  },
+  {
+   "name": "strftime",
+   "kind": "function",
+   "link_name": "_strftime",
+   "exports_required": [
+    "_strftime"
+   ],
+   "evidence": [
+    "mac-jq"
+   ]
+  },
+  {
+   "name": "strptime",
+   "kind": "function",
+   "link_name": "_strptime",
+   "exports_required": [
+    "_strptime"
+   ],
+   "evidence": [
+    "mac-jq"
+   ]
+  },
+  {
+   "name": "mktime",
+   "kind": "function",
+   "link_name": "_mktime",
+   "exports_required": [
+    "_mktime"
+   ],
+   "evidence": [
+    "mac-jq"
+   ]
+  },
+  {
+   "name": "localtime_r",
+   "kind": "function",
+   "link_name": "_localtime_r",
+   "exports_required": [
+    "_localtime_r"
+   ],
+   "evidence": [
+    "mac-jq"
+   ]
+  },
+  {
+   "name": "setlocale",
+   "kind": "function",
+   "link_name": "_setlocale",
+   "exports_required": [
+    "_setlocale"
+   ],
+   "evidence": [
+    "mac-jq"
+   ]
+  },
+  {
+   "name": "newlocale",
+   "kind": "function",
+   "link_name": "_newlocale",
+   "exports_required": [
+    "_newlocale"
+   ],
+   "evidence": [
+    "rust-libc-0.2.169",
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "uselocale",
+   "kind": "function",
+   "link_name": "_uselocale",
+   "exports_required": [
+    "_uselocale"
+   ],
+   "evidence": [
+    "rust-libc-0.2.169",
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "freelocale",
+   "kind": "function",
+   "link_name": "_freelocale",
+   "exports_required": [
+    "_freelocale"
+   ],
+   "evidence": [
+    "rust-libc-0.2.169",
+    "pub-headers"
+   ]
+  },
+  {
+   "name": "syslog",
+   "kind": "function",
+   "link_name": "_syslog$DARWIN_EXTSN",
+   "exports_required": [
+    "_syslog$DARWIN_EXTSN"
+   ],
+   "evidence": [
+    "rust-libc-0.2.169"
+   ]
+  }
+ ],
+ "dynamic": {
+  "dyn.fd_set.fd33.word": 1,
+  "dyn.fd_set.fd33.mask": 2,
+  "dyn.stdin_is___stdinp": 1,
+  "dyn.stdout_is___stdoutp": 1,
+  "dyn.stderr_is___stderrp": 1,
+  "dyn.stderr_fileno": 2
+ },
+ "pending": {
+  "stat64": "Whether struct stat64 is declared on arm64 (expected not, since __DARWIN_ONLY_64_BIT_INO_T); if declared its layout must equal struct stat. The checker grades it only when a probe defines it.",
+  "mac": "No Mac capture in this PR. tools/mac-capture.sh produces one; every Mac column is PENDING for the coordinator.",
+  "posix_mode": "Link names under -D_POSIX_C_SOURCE=200809L without _DARWIN_C_SOURCE are captured on the Mac as observations only."
+ },
+ "mac": {
+  "status": "PENDING"
+ }
+}

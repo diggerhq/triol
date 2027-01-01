@@ -1,0 +1,17 @@
+headers: 7 x {host, arm64-apple-macos11} self-contained, idempotent
+required: ticket selectors declared with matching signatures
+enums: 74 values match vectors/enums.json
+demand: 103 selectors, 0 without E04 demand
+matrix U01@265783f: baseline ok; adopted ok: Core.m tests/chain.m tests/replay.m tests/ports.m tests/root.m
+matrix U03@6317855: baseline ok; adopted ok: Controls.m tests/replay.m
+matrix U07@c1519f9: baseline ok; adopted ok: Layout.m tests/layout.m
+matrix U10@be094f3: baseline ok; adopted ok: Appearance.m Image.m Png.m tests/View.m tests/root.m tests/scene.m tests/units.m
+U01 gap: 66 declared selectors not yet implemented (matrix/U01/gaps.txt)
+negative KeyDown=11 vs enum vector: rejected
+negative retyped setNeedsDisplay: vs required.m: rejected
+negative mouseDragged: removed vs required.m: rejected
+negative subviews removed vs U07 Layout.m: rejected
+negative subviews removed vs U03 Controls.m: rejected
+negative convertPoint:fromView: removed, per-row report: U01 ok U03 FAIL U07 ok U10 ok 
+negative U03 duplicate NSEvent enums vs interface: rejected
+U01-3 interface check: PASS (compile-only; no guest, no Mac reference)

@@ -4,13 +4,19 @@
 // (A02 facts: carry set on failure with a positive errno in x0). The stub branches here
 // without linking, so x30 still holds the stub's caller and `ret` returns straight to it.
 //
-// Per-thread storage (Tirol-defined, same layout as C04's runtime/libsystem):
-//   TPIDRRO_EL0 == 0  -> the initial thread; private static words in this image.
-//   TPIDRRO_EL0 != 0  -> a 16-byte aligned Tirol thread block set by the kernel:
-//                        errno is the 32-bit int at offset 8 (slot 1),
-//                        the MIG reply port is the 32-bit name at offset 16 (slot 2).
+// Per-thread errno follows Darwin's TSD layout (docs/decisions.md, 2027-01-01 TSD row, L04-1):
+//   TPIDRRO_EL0 points at the thread's TSD, an array of 64-bit words. Slot 1 (offset 8)
+//   holds an int* to the thread's errno, written by libpthread (L06). This library only
+//   reads the slot and stores through it; it never writes the slot itself.
+//   Fallback: when TPIDRRO_EL0 is 0 (a launch without a TSD) or slot 1 is still NULL (a
+//   launch TSD seeded before libpthread runs), errno is a private static word in this image.
+// The MIG reply port (slot 2, a value) is handled in mach_msg.c and is unchanged.
 //
-// _cerror and _cerror_nocancel are the same here: Tirol has no pthread cancellation yet.
+// Only x0 and x9 are clobbered (caller-saved). _cerror and _cerror_nocancel are the same
+// here: Tirol has no pthread cancellation yet.
+//
+// L04_MUTANT_ERRNO_IN_SLOT (negative control, tools/mutants.py only): store the errno value
+// into slot 1 itself and return the slot's address, the pre-L04-1 layout.
 
         .text
         .p2align 2
@@ -20,7 +26,12 @@ _cerror:
 _cerror_nocancel:
         mrs     x9, TPIDRRO_EL0
         cbz     x9, 1f
+#ifdef L04_MUTANT_ERRNO_IN_SLOT
         add     x9, x9, #8
+#else
+        ldr     x9, [x9, #8]            // slot 1: int *errno
+        cbz     x9, 1f
+#endif
         b       2f
 1:      adrp    x9, _l04_errno_main@PAGE
         add     x9, x9, _l04_errno_main@PAGEOFF
@@ -33,8 +44,14 @@ _cerror_nocancel:
 ___error:
         mrs     x0, TPIDRRO_EL0
         cbz     x0, 1f
+#ifdef L04_MUTANT_ERRNO_IN_SLOT
         add     x0, x0, #8
         ret
+#else
+        ldr     x0, [x0, #8]            // slot 1: int *errno
+        cbz     x0, 1f
+        ret
+#endif
 1:      adrp    x0, _l04_errno_main@PAGE
         add     x0, x0, _l04_errno_main@PAGEOFF
         ret

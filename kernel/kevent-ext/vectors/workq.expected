@@ -1,0 +1,45 @@
+kevent a = 0
+kevent b = 1
+  ev 1 user clear 0x0 0 21 17 0 0
+request wq
+kevent c = 1
+  ev 1 user clear 0x0 0 21 17 0 0
+request wq
+service wq = 0
+service wq = 0
+check ok kqueues=1 knotes=1 waits=0
+kevent d = 0
+request wq
+kevent e = 1
+  ev 2 timer 0 0x0 1 22 0 0 0
+request wq
+check ok kqueues=1 knotes=3 waits=0
+kevent f = 1
+  ev 3 timer 0 0x0 1 23 0 0 0
+kevent g = 0
+kevent h err EINVAL
+kevent i err EINVAL
+kevent j err EINVAL
+kevent k err EINVAL
+kevent l err EINVAL
+kevent m err ENOENT
+kevent n err EINVAL
+kevent o = 0
+kevent p err EEXIST
+kevent q = 1
+  ev 5 user dispatch 0x0 0 30 33 0 0
+request wl:77
+service wl:77 = 0
+service wl:77 = 0
+kevent r = 1
+  ev 5 user dispatch 0x0 0 30 33 0 0
+request wl:77
+check ok kqueues=2 knotes=2 waits=0
+kevent s = 0
+service wl:77 err ENOENT
+check ok kqueues=1 knotes=1 waits=0
+kevent t err ENOTSUP
+unsupported kevent_flag
+kevent u err ENOTSUP
+unsupported kevent_flag
+check ok kqueues=1 knotes=1 waits=0

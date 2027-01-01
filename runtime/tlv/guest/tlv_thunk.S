@@ -68,5 +68,6 @@ FUNC tlv_get_addr
 
 // A descriptor whose image was never registered. Never returns.
 FUNC _tlv_bootstrap
-        brk     #TLV_BRK_UNBOUND
+        mov     x16, #TLV_STOP_UNBOUND
+        brk     #TLV_BRK_STOP
         b       SYM(_tlv_bootstrap)

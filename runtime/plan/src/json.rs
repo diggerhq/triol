@@ -2,6 +2,7 @@
 //! Addresses and values are lower-case hex strings.
 
 use crate::plan::{Action, LinkPlan};
+use crate::tlv::{PlannedTlv, TlvRange};
 use crate::{ErrorKind, PlanError};
 use alloc::format;
 use alloc::string::String;
@@ -93,7 +94,12 @@ pub fn plan_json(p: &LinkPlan) -> String {
             }
             o.push_str(&h(*c as u64));
         }
-        o.push_str("]}");
+        o.push(']');
+        if let Some(t) = &im.tlv {
+            // Only images with TLV carry the key, so other plans are unchanged.
+            tlv_json(&mut o, t);
+        }
+        o.push('}');
     }
     o.push_str("],\"init_order\":[");
     for (k, (i, pc)) in p.init_order.iter().enumerate() {
@@ -144,6 +150,64 @@ pub fn plan_json(p: &LinkPlan) -> String {
     o
 }
 
+fn ranges(o: &mut String, key: &str, rs: &[TlvRange]) {
+    let _ = write!(o, ",\"{key}\":[");
+    for (k, r) in rs.iter().enumerate() {
+        if k > 0 {
+            o.push(',');
+        }
+        o.push_str("{\"section\":");
+        s(o, &r.section);
+        let _ = write!(o, ",\"va\":{},\"size\":{}}}", h(r.va), h(r.size));
+    }
+    o.push(']');
+}
+
+/// `"tlv":{"count":n,"template":{..}|null,"vars":[..],"data":[..],"bss":[..],"descriptors":[..]}`
+fn tlv_json(o: &mut String, t: &PlannedTlv) {
+    let _ = write!(
+        o,
+        ",\"tlv\":{{\"count\":{},\"template\":",
+        t.descriptors.len()
+    );
+    match &t.template {
+        Some(m) => {
+            let _ = write!(
+                o,
+                "{{\"va\":{},\"init_size\":{},\"total_size\":{},\"align_log2\":{}}}",
+                h(m.va),
+                h(m.init_size),
+                h(m.total_size),
+                m.align_log2
+            );
+        }
+        None => o.push_str("null"),
+    }
+    ranges(o, "vars", &t.vars);
+    ranges(o, "data", &t.data);
+    ranges(o, "bss", &t.bss);
+    o.push_str(",\"descriptors\":[");
+    for (k, d) in t.descriptors.iter().enumerate() {
+        if k > 0 {
+            o.push(',');
+        }
+        let _ = write!(
+            o,
+            "{{\"addr\":{},\"offset\":{},\"thunk\":{{\"symbol\":",
+            h(d.addr),
+            h(d.offset)
+        );
+        s(o, &d.thunk.symbol);
+        let _ = write!(
+            o,
+            ",\"from\":{},\"value\":{}}}}}",
+            d.thunk.from,
+            h(d.thunk.value)
+        );
+    }
+    o.push_str("]}");
+}
+
 pub fn error_json(e: &PlanError) -> String {
     let mut o = format!(
         "{{\"v\":0,\"status\":\"{}\",\"reason\":\"{}\",\"image\":",
@@ -166,6 +230,10 @@ pub fn error_json(e: &PlanError) -> String {
             segment, offset, ..
         } => {
             let _ = write!(o, ",\"segment\":{segment},\"offset\":{}", h(*offset));
+        }
+        ErrorKind::Tlv { why } => {
+            o.push_str(",\"why\":");
+            s(&mut o, why);
         }
         ErrorKind::BadOrdinal(v) => {
             let _ = write!(o, ",\"ordinal\":{v}");

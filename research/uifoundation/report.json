@@ -1,0 +1,319 @@
+{
+  "classes": {
+    "NSATSTypesetter": {
+      "apps": 1,
+      "blocker": "Missing AppKit/NSATSTypesetter.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 89,
+      "source": "ui/src/NSATSTypesetter.m"
+    },
+    "NSAttributedString": {
+      "apps": 25,
+      "blocker": "No NSAttributedString drawing category in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "owner": "N02",
+      "probe": "untested",
+      "rank": 5
+    },
+    "NSFont": {
+      "apps": 25,
+      "blocker": "No NSFont implementation; NSCTFont forwards to Darling stubs",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 2
+    },
+    "NSFontCollection": {
+      "apps": 1,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 90
+    },
+    "NSFontDescriptor": {
+      "apps": 3,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 45
+    },
+    "NSFontManager": {
+      "apps": 13,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 11
+    },
+    "NSFontPanel": {
+      "apps": 3,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": false,
+      "owner": "U08",
+      "probe": "untested",
+      "rank": 9
+    },
+    "NSGlyphInfo": {
+      "apps": 1,
+      "blocker": "Missing AppKit/AppKitIvarLayout.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 91,
+      "source": "ui/src/NSGlyphInfo.m"
+    },
+    "NSKeyBindingManager": {
+      "apps": 1,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": false,
+      "owner": "U01",
+      "probe": "untested",
+      "rank": 358
+    },
+    "NSLayoutManager": {
+      "apps": 6,
+      "blocker": "Missing AppKit/NSGlyphGenerator.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U07",
+      "probe": "untested",
+      "rank": 5,
+      "source": "ui/src/NSLayoutManager.m"
+    },
+    "NSMutableParagraphStyle": {
+      "apps": 20,
+      "blocker": "Missing AppKit/AppKitIvarLayout.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 8,
+      "source": "ui/src/NSMutableParagraphStyle.m"
+    },
+    "NSParagraphStyle": {
+      "apps": 8,
+      "blocker": "Missing AppKit/AppKitIvarLayout.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 23,
+      "source": "ui/src/NSParagraphStyle.m"
+    },
+    "NSRulerView": {
+      "apps": 1,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": false,
+      "owner": "U05",
+      "probe": "untested",
+      "rank": 35
+    },
+    "NSSpellChecker": {
+      "apps": 3,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": false,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 47
+    },
+    "NSText": {
+      "apps": 3,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": false,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 48
+    },
+    "NSTextAttachment": {
+      "apps": 7,
+      "blocker": "Missing AppKit/AppKitIvarLayout.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 26,
+      "source": "ui/src/NSTextAttachment.m"
+    },
+    "NSTextAttachmentCell": {
+      "apps": 4,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": false,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 39
+    },
+    "NSTextBlock": {
+      "apps": 1,
+      "blocker": "Missing AppKit/AppKitIvarLayout.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 92,
+      "source": "ui/src/NSTextBlock.m"
+    },
+    "NSTextContainer": {
+      "apps": 13,
+      "blocker": "Missing AppKit/NSLayoutManager.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 12,
+      "source": "ui/src/NSTextContainer.m"
+    },
+    "NSTextContentStorage": {
+      "apps": 12,
+      "blocker": "Missing AppKit/NSAttributedString.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 14,
+      "source": "ui/src/NSTextKit2.m"
+    },
+    "NSTextInputContext": {
+      "apps": 1,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": false,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 93
+    },
+    "NSTextInsertionIndicator": {
+      "apps": 1,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": false,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 94
+    },
+    "NSTextLayoutManager": {
+      "apps": 12,
+      "blocker": "Missing AppKit/NSAttributedString.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 15,
+      "source": "ui/src/NSTextKit2.m"
+    },
+    "NSTextStorage": {
+      "apps": 7,
+      "blocker": "Missing Foundation/NSRangeEntries.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 27,
+      "source": "ui/src/NSTextStorage.m"
+    },
+    "NSTextTab": {
+      "apps": 7,
+      "blocker": null,
+      "build": "pass",
+      "link": "pass",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "pass",
+      "rank": 28,
+      "source": "ui/src/NSTextTab.m"
+    },
+    "NSTextTable": {
+      "apps": 2,
+      "blocker": "Missing AppKit/AppKitIvarLayout.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 66,
+      "source": "ui/src/NSTextTable.m"
+    },
+    "NSTextTableBlock": {
+      "apps": 2,
+      "blocker": "Missing AppKit/AppKitIvarLayout.h",
+      "build": "fail",
+      "link": "untested",
+      "missing_in_310": true,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 67,
+      "source": "ui/src/NSTextTableBlock.m"
+    },
+    "NSTextView": {
+      "apps": 23,
+      "blocker": "No class implementation in imported sources",
+      "build": "blocked",
+      "link": "untested",
+      "missing_in_310": false,
+      "owner": "U04",
+      "probe": "untested",
+      "rank": 5
+    }
+  },
+  "host_probed_cells": 7,
+  "missing_cells_in_310": 141,
+  "scope": "Linux GNUstep host only",
+  "supporting_units": {
+    "NSFontAttributeName": {
+      "blocker": "Missing AppKit/NSAttributedString.h",
+      "build": "fail",
+      "link": "untested",
+      "probe": "untested",
+      "role": "supporting translation unit",
+      "source": "ui/src/NSTextAttributeKeys.m"
+    },
+    "NSStringDrawingContext": {
+      "blocker": "Missing AppKit/AppKitIvarLayout.h",
+      "build": "fail",
+      "link": "untested",
+      "probe": "untested",
+      "role": "supporting translation unit",
+      "source": "ui/src/NSStringDrawingContext.m"
+    }
+  },
+  "tree_sha256": "7196101247a3ba6335e7c5843a24f49d646be7d745f6c8f4a48b4d9280a74a4d"
+}

@@ -1,0 +1,38 @@
+{
+  "v": 0,
+  "note": "L02-2 sidecar. Engineering record, not legal clearance.",
+  "records": [
+    {
+      "id": "tirol-l02-2-dyld-paths",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer L02-2 worker thread"
+      ],
+      "generated": "yes",
+      "generated_by": "claude-opus-5-5 (OpenComputer L02-2 worker thread), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Search order, variable semantics, @-token expansion, compatibility-version rule and error wording follow the public dyld(1) and dlopen(3) manual pages and the public Mach-O load-command layout. No dyld, Darling or Apple source, header or binary is copied or consulted.",
+        "Every vector is source=documented: none has been recorded on a Mac yet (stub: Mac recording child job). Fixture images are built here with LLVM 19 clang and ld64.lld, not Apple ld."
+      ],
+      "notes": "Hand-written resolver, Mach-O load-command reader, test CLI, vector generator, fixture sources and check scripts. LLVM tools are used only as tools."
+    }
+  ]
+}

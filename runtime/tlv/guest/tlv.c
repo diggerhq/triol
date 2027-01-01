@@ -17,14 +17,9 @@ static void lock(void) {
 }
 static void unlock(void) { __atomic_store_n(&lock_word, 0u, __ATOMIC_RELEASE); }
 
-__attribute__((noreturn)) static void trap(int code) {
-  switch (code) {
-  case TLV_BRK_NOMEM: __asm__ volatile("brk %0" ::"i"(TLV_BRK_NOMEM)); break;
-  case TLV_BRK_BADKEY: __asm__ volatile("brk %0" ::"i"(TLV_BRK_BADKEY)); break;
-  default: __asm__ volatile("brk %0" ::"i"(TLV_BRK_ATEXIT)); break;
-  }
-  for (;;) {
-  }
+__attribute__((noreturn)) static void trap(u64 reason) {
+  register u64 x16 __asm__("x16") = reason;
+  for (;;) __asm__ volatile("brk %1" ::"r"(x16), "i"(TLV_BRK_STOP));
 }
 
 /* ---- arena: first-fit free list, address-ordered, coalescing --------------------- */
@@ -171,12 +166,12 @@ static const struct image *image_of(u64 key) {
 void *tlv_slow(struct tlv_descriptor *d) {
   u64 key = d->key;
   const struct image *im = image_of(key);
-  if (!im || d->offset >= im->size) trap(TLV_BRK_BADKEY);
+  if (!im || d->offset >= im->size) trap(TLV_STOP_BADKEY);
   u64 *t = tsd();
   u8 *b = (u8 *)t[key];
   if (!b) {
     b = block_alloc(im->size, im->align_log2);
-    if (!b) trap(TLV_BRK_NOMEM);
+    if (!b) trap(TLV_STOP_NOMEM);
     u64 i = 0;
     for (; i < im->init_size; i++) b[i] = im->init[i];
     for (; i < im->size; i++) b[i] = 0;
@@ -196,7 +191,7 @@ void _tlv_atexit(void (*fn)(void *), void *obj) {
   lock();
   struct dtor *e = arena_alloc(sizeof *e);
   unlock();
-  if (!e) trap(TLV_BRK_NOMEM);
+  if (!e) trap(TLV_STOP_NOMEM);
   u64 *t = tsd();
   e->fn = fn;
   e->obj = obj;
@@ -208,7 +203,7 @@ void _tlv_exit(void) {
   u64 *t = tsd();
   int rounds = 0;
   while (t[TLV_KEY_ATEXIT]) {
-    if (rounds++ == TLV_ATEXIT_ROUNDS) trap(TLV_BRK_ATEXIT);
+    if (rounds++ == TLV_ATEXIT_ROUNDS) trap(TLV_STOP_ATEXIT);
     struct dtor *e = (struct dtor *)t[TLV_KEY_ATEXIT];
     t[TLV_KEY_ATEXIT] = 0; /* destructors may register more: next round */
     while (e) {

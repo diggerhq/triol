@@ -1,0 +1,41 @@
+== fmt
+== host tests
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (build/spcr-host/debug/deps/tirol_spcr-7b897c96217733ca)
+
+running 6 tests
+test tests::pl011_ids ... ok
+test tests::refusals_are_named ... ok
+test tests::selects_the_pl011_spcr_names ... ok
+test tests::sbsa_needs_only_an_answering_window ... ok
+test tests::wrong_interface_type_is_named ... ok
+test tests::uart_writes_dr_with_32_bit_stores ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_good (__main__.Graders.test_good) ... ok
+test_guest_line_on_the_early_port_rejected (__main__.Graders.test_guest_line_on_the_early_port_rejected) ... ok
+test_missing_or_extra_lines_rejected (__main__.Graders.test_missing_or_extra_lines_rejected) ... ok
+test_not_through_the_stub_rejected (__main__.Graders.test_not_through_the_stub_rejected) ... ok
+test_silence_is_not_a_named_failure (__main__.Graders.test_silence_is_not_a_named_failure) ... ok
+test_wrong_base_rejected (__main__.Graders.test_wrong_base_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+== guest build
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+== AZ02 UEFI stub build
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+== QEMU cases (AAVMF /nix/store/zyc5jzgjda77zk41vq2m9ay764m4x1kn-qemu-11.1.2/share/qemu/edk2-aarch64-code.fd)
+PASS boot
+PASS uart1
+PASS wrong-interface
+PASS spcr-checksum
+PASS spcr-unmapped
+PASS spcr-not-uart
+PASS spcr-in-ram
+CHECK PASS
+CHECK PASS
+rc=0

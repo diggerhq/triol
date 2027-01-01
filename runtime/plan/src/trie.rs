@@ -77,7 +77,7 @@ pub fn exports(t: &[u8], base_off: u64) -> Result<Vec<Export>, TrieError> {
             }
             let kind = flags & EXPORT_SYMBOL_FLAGS_KIND_MASK;
             if kind == KIND_THREAD_LOCAL {
-                return Err(TrieError::Unsupported(Unsupported::ThreadLocalVariables));
+                return Err(TrieError::Unsupported(Unsupported::TlvExport));
             }
             if kind == 3 || flags & !0x1f != 0 {
                 return Err(TrieError::Unsupported(Unsupported::ExportFlags(flags)));

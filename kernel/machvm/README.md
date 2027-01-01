@@ -25,7 +25,15 @@ kernel/machvm/check.sh   # fmt, clippy -D warnings, host tests, vector, mutants,
 - `vm_region` reports the `VM_MEMORY_MALLOC_*` user tag, share mode and protections.
 - COW through `mach_vm_read` and copy entries, purgeable states, clipping, teardown returning
   every frame and table, and the kernel alias restored after an executable page is freed.
-- `mutants.py` plants 14 bugs; each must fail a test.
+- Map entry bound (L02-3-1): `MAX_ENTRIES` = 256 entries in one pool shared by every map of a
+  `Vm`, so a single map can hold all 256 (dyld leaves three per image: about 80 images).
+  `tests/entries.rs`: 40 dyld-shaped images plus dyld, store, handoff and stack (126 entries) map
+  into one map with the expected layout; past the bound `vm_allocate`, `vm_map` (anonymous or from
+  a memory entry), an overwrite and a clipping `vm_protect` give `KERN_RESOURCE_SHORTAGE` and leave
+  the map, and the other map sharing the pool, unchanged. The pool (not one table per map) keeps
+  `Vm` at about 17 KiB, which a 128 KiB debug kernel stack can still build by value; 4 maps × 256
+  per-map entries (54 KiB) overflowed it in `qemu/`. Entries are not coalesced (K02 never did).
+- `mutants.py` plants 17 bugs; each must fail a test.
 - `./check.sh --qemu` boots `qemu/` (debug build, QEMU virt, TCG) and runs real EL0 code:
   two tasks, a `mach_vm_allocate` kernelrpc trap, a shared memory entry read and written
   from both tasks, `vm_region`, a COW break, then the negative controls (store to read-only

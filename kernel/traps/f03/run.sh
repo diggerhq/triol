@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
-# A07-1 evidence: F03's QEMU harness (kernel/threads) run on A07's real
-# vectors and EL0 IRQ hook instead of kernel/threads/stubs/vectors.S.
-#
-# Works on a temporary copy of kernel/ with f03/threads-qemu.patch applied
-# (the swap F03's owner takes over; this tree never edits kernel/threads).
-#   1. the patched harness links A07's vector table and not the stub;
-#   2. F03's own `check.sh --qemu` passes unchanged in that copy (10 wall-clock
-#      runs, 1 icount run, F03's 3 negatives, 8 planted bugs);
+# A07-1 evidence: F03's QEMU harness (kernel/threads/qemu) on A07's real
+# vectors and EL0 IRQ hook. The harness uses A07 directly in the tree.
+#   1. the harness links A07's vector table and no stub vectors;
+#   2. F03's own `check.sh --qemu` passes (10 wall-clock runs, 1 icount run,
+#      F03's negatives, 8 planted bugs);
 #   3. A07-1 negatives: tirol-traps built with `break-irq-hook` (hook never
 #      called) or `break-irq-frame` (hook's frame replacement dropped before
 #      eret) must fail F03's transcript, first in the `preserve` case.
@@ -14,38 +11,35 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 kernel=$(cd "$here/../.." && pwd)
+q="$kernel/threads/qemu"
 T=aarch64-unknown-none-softfloat
 fail() { echo "A07-1 F03 FAIL: $*" >&2; exit 1; }
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-mkdir "$tmp/kernel"
-(cd "$kernel" && tar --exclude=target --exclude=build -cf - .) | (cd "$tmp/kernel" && tar -xf -)
-(cd "$tmp/kernel" && git apply -p2 "$here/threads-qemu.patch")
-q="$tmp/kernel/threads/qemu"
-grep -q 'stubs/vectors.S' "$q/src/main.rs" && fail "patched harness still includes the stub"
+tgt="$tmp/target"
 
 build() {  # target subdir, optional feature
-    (cd "$q" && CARGO_TARGET_DIR=target/$1 cargo build -q --offline --locked --target $T ${2:+--features $2})
-    echo "$q/target/$1/$T/debug/tirol-threads-qemu"
+    (cd "$q" && CARGO_TARGET_DIR="$tgt/$1" cargo build -q --offline --locked --target $T ${2:+--features $2})
+    echo "$tgt/$1/$T/debug/tirol-threads-qemu"
 }
 
-echo "== patched F03 harness links A07's vectors"
+echo "== F03 harness links A07's vectors"
 elf=$(build pass)
-syms=$(llvm-nm "$elf" 2>/dev/null || "$(rustc --print sysroot)"/lib/rustlib/*/bin/llvm-nm "$elf")
+syms=$(llvm-nm "$elf" 2>/dev/null || "$(rustc --print sysroot)"/lib/rustlib/*/bin/llvm-nm "$elf" 2>/dev/null || nm "$elf")
 grep -q ' T tirol_trap_vectors$' <<<"$syms" || fail "tirol_trap_vectors not linked"
 grep -qE ' f03_vectors$| f03_launch$' <<<"$syms" && fail "stub vectors linked"
 echo "tirol_trap_vectors linked, f03_vectors/f03_launch absent"
 
 if [ "${1:-}" != "--no-f03-check" ]; then
     echo "== F03 check.sh --qemu on A07 vectors"
-    CARGO_TARGET_DIR="$tmp/threads-target" "$tmp/kernel/threads/check.sh" --qemu
+    "$kernel/threads/check.sh" --qemu
 fi
 
 want="$q/expect/pass.txt"
 echo "== A07-1 positive under -icount (deterministic): F03's pass transcript on A07 vectors"
 python3 -I "$q/run.py" "$elf" --expect "$want" --icount --timeout 60 >"$tmp/pass-icount.txt" 2>&1 ||
-    { cat "$tmp/pass-icount.txt"; fail "patched harness does not match pass.txt under -icount"; }
+    { cat "$tmp/pass-icount.txt"; fail "harness does not match pass.txt under -icount"; }
 echo "icount pass: transcript matches pass.txt"
 
 echo "== A07-1 negatives under -icount (must fail F03's transcript in preserve)"

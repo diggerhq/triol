@@ -697,6 +697,641 @@
     "/usr/lib/libtplan.dylib": "0x200000000"
    }
   },
+  "tlv_chained_nonzero_slide": {
+   "expect": {
+    "entry": {
+     "image": 0,
+     "pc": "0x100009000",
+     "stack_size": "0x0"
+    },
+    "exit": 0,
+    "fixups": [
+     {
+      "addr": "0x10000c000",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_add",
+      "value": "0x200001000",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c008",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_value",
+      "value": "0x200004108",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c010",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": false,
+      "symbol": "_tp_maybe",
+      "value": "0x0",
+      "weak_import": true
+     },
+     {
+      "addr": "0x10000c040",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_sub",
+      "value": "0x200001010",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c060",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009008"
+     },
+     {
+      "addr": "0x10000c100",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009000"
+     },
+     {
+      "addr": "0x10000c108",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009010"
+     },
+     {
+      "addr": "0x10000c200",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "__tlv_bootstrap",
+      "value": "0x200001020",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c218",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "__tlv_bootstrap",
+      "value": "0x200001020",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c280",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009000"
+     },
+     {
+      "addr": "0x200004060",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001008"
+     },
+     {
+      "addr": "0x200004100",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001000"
+     }
+    ],
+    "images": [
+     {
+      "base": "0x100008000",
+      "deps": [
+       {
+        "image": 1,
+        "kind": "normal",
+        "ordinal": 1,
+        "path": "/usr/lib/libtplan.dylib"
+       }
+      ],
+      "ignored_commands": [
+       "0x32"
+      ],
+      "index": 0,
+      "kind": "executable",
+      "path": "/bin/tplan",
+      "segments": [
+       {
+        "fileoff": "0x0",
+        "filesize": "0x0",
+        "initprot": 0,
+        "maxprot": 0,
+        "name": "__PAGEZERO",
+        "va": "0x8000",
+        "vmsize": "0x100000000"
+       },
+       {
+        "fileoff": "0x0",
+        "filesize": "0x4000",
+        "initprot": 5,
+        "maxprot": 5,
+        "name": "__TEXT",
+        "va": "0x100008000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x4000",
+        "filesize": "0x4000",
+        "initprot": 3,
+        "maxprot": 3,
+        "name": "__DATA",
+        "va": "0x10000c000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x8000",
+        "filesize": "0xe0",
+        "initprot": 1,
+        "maxprot": 1,
+        "name": "__LINKEDIT",
+        "va": "0x100010000",
+        "vmsize": "0x4000"
+       }
+      ],
+      "slide": "0x8000",
+      "tlv": {
+       "bss": [
+        {
+         "section": "__DATA,__thread_bss",
+         "size": "0x20",
+         "va": "0x10000c290"
+        }
+       ],
+       "count": 2,
+       "data": [
+        {
+         "section": "__DATA,__thread_data",
+         "size": "0x10",
+         "va": "0x10000c280"
+        }
+       ],
+       "descriptors": [
+        {
+         "addr": "0x10000c200",
+         "offset": "0x8",
+         "thunk": {
+          "from": 1,
+          "symbol": "__tlv_bootstrap",
+          "value": "0x200001020"
+         }
+        },
+        {
+         "addr": "0x10000c218",
+         "offset": "0x20",
+         "thunk": {
+          "from": 1,
+          "symbol": "__tlv_bootstrap",
+          "value": "0x200001020"
+         }
+        }
+       ],
+       "template": {
+        "align_log2": 4,
+        "init_size": "0x10",
+        "total_size": "0x30",
+        "va": "0x10000c280"
+       },
+       "vars": [
+        {
+         "section": "__DATA,__thread_vars",
+         "size": "0x30",
+         "va": "0x10000c200"
+        }
+       ]
+      }
+     },
+     {
+      "base": "0x200000000",
+      "deps": [],
+      "ignored_commands": [
+       "0x32"
+      ],
+      "index": 1,
+      "kind": "dylib",
+      "path": "/usr/lib/libtplan.dylib",
+      "segments": [
+       {
+        "fileoff": "0x0",
+        "filesize": "0x4000",
+        "initprot": 5,
+        "maxprot": 5,
+        "name": "__TEXT",
+        "va": "0x200000000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x4000",
+        "filesize": "0x4000",
+        "initprot": 3,
+        "maxprot": 3,
+        "name": "__DATA",
+        "va": "0x200004000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x8000",
+        "filesize": "0xa8",
+        "initprot": 1,
+        "maxprot": 1,
+        "name": "__LINKEDIT",
+        "va": "0x200008000",
+        "vmsize": "0x4000"
+       }
+      ],
+      "slide": "0x200000000"
+     }
+    ],
+    "init_order": [
+     {
+      "image": 1,
+      "pc": "0x200001008"
+     },
+     {
+      "image": 0,
+      "pc": "0x100009008"
+     }
+    ],
+    "status": "ok"
+   },
+   "fixture": "tlv_chained",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "tlv_init_funcs": {
+   "expect": {
+    "exit": 2,
+    "reason": "tlv_init_functions",
+    "status": "unsupported"
+   },
+   "fixture": "tlv_init_funcs",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "tlv_no_bootstrap": {
+   "expect": {
+    "detail": "__tlv_bootstrap in /usr/lib/libtplan.dylib",
+    "exit": 1,
+    "reason": "unresolved_symbol",
+    "status": "fail"
+   },
+   "fixture": "tlv_no_bootstrap",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "tlv_no_flag": {
+   "expect": {
+    "detail": "__DATA,__thread_vars",
+    "exit": 1,
+    "reason": "bad_tlv",
+    "status": "fail",
+    "why": "descriptors without MH_HAS_TLV_DESCRIPTORS"
+   },
+   "fixture": "tlv_no_flag",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "tlv_nonzero_slide": {
+   "expect": {
+    "entry": {
+     "image": 0,
+     "pc": "0x100009000",
+     "stack_size": "0x0"
+    },
+    "exit": 0,
+    "fixups": [
+     {
+      "addr": "0x10000c000",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_add",
+      "value": "0x200001000",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c008",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_value",
+      "value": "0x200004108",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c010",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": false,
+      "symbol": "_tp_maybe",
+      "value": "0x0",
+      "weak_import": true
+     },
+     {
+      "addr": "0x10000c040",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": true,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_sub",
+      "value": "0x200001010",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c060",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009008"
+     },
+     {
+      "addr": "0x10000c100",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009000"
+     },
+     {
+      "addr": "0x10000c108",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009010"
+     },
+     {
+      "addr": "0x10000c200",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": true,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "__tlv_bootstrap",
+      "value": "0x200001020",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c218",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": true,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "__tlv_bootstrap",
+      "value": "0x200001020",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c280",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x8000"
+     },
+     {
+      "addr": "0x200004060",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001008"
+     },
+     {
+      "addr": "0x200004100",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001000"
+     }
+    ],
+    "images": [
+     {
+      "base": "0x100008000",
+      "deps": [
+       {
+        "image": 1,
+        "kind": "normal",
+        "ordinal": 1,
+        "path": "/usr/lib/libtplan.dylib"
+       }
+      ],
+      "ignored_commands": [
+       "0x32"
+      ],
+      "index": 0,
+      "kind": "executable",
+      "path": "/bin/tplan",
+      "segments": [
+       {
+        "fileoff": "0x0",
+        "filesize": "0x0",
+        "initprot": 0,
+        "maxprot": 0,
+        "name": "__PAGEZERO",
+        "va": "0x8000",
+        "vmsize": "0x100000000"
+       },
+       {
+        "fileoff": "0x0",
+        "filesize": "0x4000",
+        "initprot": 5,
+        "maxprot": 5,
+        "name": "__TEXT",
+        "va": "0x100008000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x4000",
+        "filesize": "0x4000",
+        "initprot": 3,
+        "maxprot": 3,
+        "name": "__DATA",
+        "va": "0x10000c000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x8000",
+        "filesize": "0xc0",
+        "initprot": 1,
+        "maxprot": 1,
+        "name": "__LINKEDIT",
+        "va": "0x100010000",
+        "vmsize": "0x4000"
+       }
+      ],
+      "slide": "0x8000",
+      "tlv": {
+       "bss": [
+        {
+         "section": "__DATA,__thread_bss",
+         "size": "0x20",
+         "va": "0x10000c290"
+        }
+       ],
+       "count": 2,
+       "data": [
+        {
+         "section": "__DATA,__thread_data",
+         "size": "0x10",
+         "va": "0x10000c280"
+        }
+       ],
+       "descriptors": [
+        {
+         "addr": "0x10000c200",
+         "offset": "0x8",
+         "thunk": {
+          "from": 1,
+          "symbol": "__tlv_bootstrap",
+          "value": "0x200001020"
+         }
+        },
+        {
+         "addr": "0x10000c218",
+         "offset": "0x20",
+         "thunk": {
+          "from": 1,
+          "symbol": "__tlv_bootstrap",
+          "value": "0x200001020"
+         }
+        }
+       ],
+       "template": {
+        "align_log2": 4,
+        "init_size": "0x10",
+        "total_size": "0x30",
+        "va": "0x10000c280"
+       },
+       "vars": [
+        {
+         "section": "__DATA,__thread_vars",
+         "size": "0x30",
+         "va": "0x10000c200"
+        }
+       ]
+      }
+     },
+     {
+      "base": "0x200000000",
+      "deps": [],
+      "ignored_commands": [
+       "0x32"
+      ],
+      "index": 1,
+      "kind": "dylib",
+      "path": "/usr/lib/libtplan.dylib",
+      "segments": [
+       {
+        "fileoff": "0x0",
+        "filesize": "0x4000",
+        "initprot": 5,
+        "maxprot": 5,
+        "name": "__TEXT",
+        "va": "0x200000000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x4000",
+        "filesize": "0x4000",
+        "initprot": 3,
+        "maxprot": 3,
+        "name": "__DATA",
+        "va": "0x200004000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x8000",
+        "filesize": "0x70",
+        "initprot": 1,
+        "maxprot": 1,
+        "name": "__LINKEDIT",
+        "va": "0x200008000",
+        "vmsize": "0x4000"
+       }
+      ],
+      "slide": "0x200000000"
+     }
+    ],
+    "init_order": [
+     {
+      "image": 1,
+      "pc": "0x200001008"
+     },
+     {
+      "image": 0,
+      "pc": "0x100009008"
+     }
+    ],
+    "status": "ok"
+   },
+   "fixture": "tlv",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "tlv_offset_past_template": {
+   "expect": {
+    "detail": "0x10000c218 0x30 size 0x30",
+    "exit": 1,
+    "reason": "bad_tlv",
+    "status": "fail",
+    "why": "descriptor offset past template"
+   },
+   "fixture": "tlv_offset_past_template",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "tlv_wrong_thunk": {
+   "expect": {
+    "detail": "0x10000c218 _tp_add",
+    "exit": 1,
+    "reason": "bad_tlv",
+    "status": "fail",
+    "why": "thunk not bound to __tlv_bootstrap"
+   },
+   "fixture": "tlv_wrong_thunk",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
   "unresolved_strong_import": {
    "expect": {
     "detail": "_tp_absent in /usr/lib/libtplan.dylib",
@@ -796,6 +1431,34 @@
   "strong_unresolved": {
    "/bin/tplan": "250929ad203589d3b110001215698d1303dcd5c62e4d87b57c40ca27adfb9a8c",
    "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "tlv": {
+   "/bin/tplan": "69395ffc90c9def1a6fccbf46df256d020425422ba3d9e012b3c169431c22f0b",
+   "/usr/lib/libtplan.dylib": "393b15ede77a2454a509a15290fdf36e76d014b4673ab504c9e4f39e11f4991a"
+  },
+  "tlv_chained": {
+   "/bin/tplan": "09aff9386d8a5b648cbafc78dada4002244a8741bbb55e6b2db631c9b2d0b656",
+   "/usr/lib/libtplan.dylib": "e05f34a085b08ba7ed932781d3ab50175bb47e967eb8310e4b1d6d8b23314fe9"
+  },
+  "tlv_init_funcs": {
+   "/bin/tplan": "f79cbe363f0cb6641547012cfd4924b4802d859d1cd2700a10936b08802dec54",
+   "/usr/lib/libtplan.dylib": "393b15ede77a2454a509a15290fdf36e76d014b4673ab504c9e4f39e11f4991a"
+  },
+  "tlv_no_bootstrap": {
+   "/bin/tplan": "69395ffc90c9def1a6fccbf46df256d020425422ba3d9e012b3c169431c22f0b",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "tlv_no_flag": {
+   "/bin/tplan": "444f5ec98f19d157f18bc4c4a5a409c96ca5b0f2dafb32a4da0716f000752f7e",
+   "/usr/lib/libtplan.dylib": "393b15ede77a2454a509a15290fdf36e76d014b4673ab504c9e4f39e11f4991a"
+  },
+  "tlv_offset_past_template": {
+   "/bin/tplan": "127b4c223f225212c774ba2b09ee1ba6570243f083d14b8674968dac5fae10e7",
+   "/usr/lib/libtplan.dylib": "393b15ede77a2454a509a15290fdf36e76d014b4673ab504c9e4f39e11f4991a"
+  },
+  "tlv_wrong_thunk": {
+   "/bin/tplan": "d1eb65b6ec406907ab73b7a32c6ee6be729dc5fd0854ac9ca69a0561a398b061",
+   "/usr/lib/libtplan.dylib": "393b15ede77a2454a509a15290fdf36e76d014b4673ab504c9e4f39e11f4991a"
   },
   "vmsize0_mapped": {
    "/bin/tplan": "768e21f8fa35ad8eac6b7e15a906a912860ca397dfbfdf5c4a412e1ba97dd2fa",
