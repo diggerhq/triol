@@ -1,0 +1,18 @@
+{
+  "overrides": [{"glob":"LICENSE","license":"MPL-2.0","evidence":"SPDX MPL-2.0 full text, section 1.12 mentions AGPL as a secondary license"}],
+  "name": "s02-nss",
+  "url": "https://github.com/mozilla/nss",
+  "type": "git",
+  "revision": "b6ab982fbe6e7c7716317371648bab5045c5e0ec",
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 open-source policy and S02 brief",
+  "files": {
+    "LICENSE": [
+      "spdx/license-list-data/v3.26.0/text/MPL-2.0.txt",
+      "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172"
+    ],
+    "certdata.txt": [
+      "mozilla/nss/b6ab982fbe6e7c7716317371648bab5045c5e0ec/lib/ckfw/builtins/certdata.txt",
+      "7feb7e5999cbe4a2d528ecfcc851f4e21f39ed86ea3f93bc1b0c149093944b3a"
+    ]
+  }
+}
