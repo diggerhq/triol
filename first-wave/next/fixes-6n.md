@@ -85,6 +85,7 @@ Report: [#399](https://github.com/diggerhq/triol/pull/399) @3aef1043 on main 951
 Codex landed #459 on main (15425b3f): protected libSystem now exports the real `__tlv_bootstrap` and image registration. Rebase the branch onto main, delete the `__tlv_bootstrap` stub and any stand-in registration, and bind to the real export. Re-run the check and both negatives with no stubs left. List any stub that remains, with its owner, in the PR body. A12-1-2 builds on A12-1-1: rebase onto #399's head if it has not merged.
 
 ## C03-3 (PR #367, branch worker/C03-3) and C05-2-1 (PR #371, branch worker/C05-2-1)
+Claim: cs_pnzmje8s9c4zdhjk on worker/C03-3 then worker/C05-2-1, 2027-01-01.
 
 #460 (G2, 3a5c6bdf) is on main and asks that #367, #371, #399 and #400 be coordinated with it before they land. Rebase onto main and resolve conflicts against #460's launcher.
 
