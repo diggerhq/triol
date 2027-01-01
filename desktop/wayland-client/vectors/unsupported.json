@@ -1,0 +1,10 @@
+{"format": "tirol-window-script", "v": 0, "name": "unsupported",
+ "note": "Negative coverage: NSWindow.collectionBehavior (Spaces) is not implemented; the compositor answers tirol_window_manager_v1.unsupported and the client must emit exactly one T0 UNSUPPORTED record.",
+ "output": {"w": 1280, "h": 800, "menubar_h": 24},
+ "apps": [{"id": "A", "name": "Probe", "policy": "regular", "menu": [["Probe", ["Quit Probe"]]]}],
+ "steps": [
+  {"op": "map", "app": "A", "win": "doc1", "title": "Document 1", "frame": [120, 80, 640, 420]},
+  {"op": "activate", "app": "A"},
+  {"op": "unsupported", "win": "doc1", "request": "set_collection_behavior"},
+  {"op": "checkpoint", "name": "u1"}
+ ]}

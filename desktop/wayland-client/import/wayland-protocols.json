@@ -1,0 +1,104 @@
+{
+ "name": "wayland-protocols",
+ "type": "git",
+ "url": "https://gitlab.freedesktop.org/wayland/wayland-protocols.git",
+ "revision": "0091197f5c1b1f2c131f1410e99f9c95d50646be",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); X02 brief allows the MIT Wayland protocol per component",
+ "authors": [
+  "Wayland protocols contributors"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [
+  {
+   "glob": "experimental/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "staging/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "unstable/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "tests/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "include/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "stable/linux-dmabuf/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "stable/presentation-time/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "stable/tablet/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "stable/viewporter/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "stable/xdg-shell/README",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "GOVERNANCE.md",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "MEMBERS.md",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "**/meson.build",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "meson_options.txt",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "*.pc.in",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "**/.gitignore",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": ".gitlab/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": ".gitlab-ci.yml",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": ".editorconfig",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": ".mailmap",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": ".gitlab-ci/**",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  },
+  {
+   "glob": "README.md",
+   "reason": "not used by X02 (only stable/xdg-shell is needed)"
+  }
+ ],
+ "overrides": [],
+ "license_texts": {},
+ "modifications": []
+}

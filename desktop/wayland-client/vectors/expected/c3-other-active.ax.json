@@ -1,0 +1,106 @@
+{
+ "attrs": {
+  "active": "B"
+ },
+ "children": [
+  {
+   "attrs": {
+    "owner": "B",
+    "visible": true
+   },
+   "children": [
+    {
+     "role": "menubaritem",
+     "title": "Other"
+    },
+    {
+     "role": "menubaritem",
+     "title": "File"
+    }
+   ],
+   "id": "menubar",
+   "role": "menubar"
+  },
+  {
+   "attrs": {
+    "app": "B",
+    "fullscreen": false,
+    "level": 0,
+    "main": true
+   },
+   "focused": true,
+   "frame": [
+    300,
+    200,
+    600,
+    400
+   ],
+   "id": "other",
+   "role": "window",
+   "title": "Other Window"
+  },
+  {
+   "attrs": {
+    "app": "A",
+    "fullscreen": false,
+    "level": 0,
+    "main": false,
+    "sheet_of": "doc1"
+   },
+   "focused": false,
+   "frame": [
+    220,
+    88,
+    400,
+    180
+   ],
+   "id": "sheet1",
+   "role": "window",
+   "title": "Save"
+  },
+  {
+   "attrs": {
+    "app": "A",
+    "fullscreen": false,
+    "level": 0,
+    "main": false
+   },
+   "focused": false,
+   "frame": [
+    100,
+    60,
+    640,
+    420
+   ],
+   "id": "doc1",
+   "role": "window",
+   "title": "Document 1"
+  },
+  {
+   "attrs": {
+    "app": "A",
+    "fullscreen": false,
+    "level": 0,
+    "main": false
+   },
+   "focused": false,
+   "frame": [
+    160,
+    120,
+    640,
+    420
+   ],
+   "id": "doc2",
+   "role": "window",
+   "title": "Document 2"
+  }
+ ],
+ "frame": [
+  0,
+  0,
+  1280,
+  800
+ ],
+ "id": "main",
+ "role": "screen"
+}

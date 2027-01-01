@@ -1,0 +1,97 @@
+{
+ "name": "wayland",
+ "type": "git",
+ "url": "https://gitlab.freedesktop.org/wayland/wayland.git",
+ "revision": "736d12ac67c20c60dc406dc49bb06be878501f86",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); X02 brief allows the MIT Wayland protocol per component",
+ "authors": [
+  "Kristian Høgsberg",
+  "Wayland contributors"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [
+  {
+   "glob": "doc/**",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "tests/**",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "cursor/**",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "egl/**",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": ".gitlab/**",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": ".gitlab-ci.yml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": ".triage-policies.yml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": ".mailmap",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": ".editorconfig",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "**/.gitignore",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "release.sh",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "releasing.txt",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "wayland-scanner.m4",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "wayland-scanner.mk",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "protocol/tests.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "protocol/generate-shm-formats.py",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "src/embed.py",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "**/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "meson_options.txt",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "glob": "CONTRIBUTING.md",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  }
+ ],
+ "overrides": [],
+ "license_texts": {},
+ "modifications": []
+}

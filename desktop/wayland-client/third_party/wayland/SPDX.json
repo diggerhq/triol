@@ -1,0 +1,976 @@
+{
+ "excluded": [
+  {
+   "deny": [],
+   "glob": ".editorconfig",
+   "path": ".editorconfig",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/.gitignore",
+   "path": ".gitignore",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": ".gitlab-ci.yml",
+   "path": ".gitlab-ci.yml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": ".gitlab/**",
+   "path": ".gitlab/issue_templates/default.md",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": ".mailmap",
+   "path": ".mailmap",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": ".triage-policies.yml",
+   "path": ".triage-policies.yml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "CONTRIBUTING.md",
+   "path": "CONTRIBUTING.md",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "cursor/**",
+   "path": "cursor/convert_font.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "cursor/**",
+   "path": "cursor/cursor-data.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "cursor/**",
+   "path": "cursor/cursor.pcf",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "cursor/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "cursor/**",
+   "path": "cursor/os-compatibility.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "cursor/**",
+   "path": "cursor/os-compatibility.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "cursor/**",
+   "path": "cursor/wayland-cursor.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "cursor/**",
+   "path": "cursor/wayland-cursor.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "cursor/**",
+   "path": "cursor/xcursor.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "cursor/**",
+   "path": "cursor/xcursor.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/.gitignore",
+   "path": "doc/doxygen/.gitignore",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/doxygen/dot/wayland-architecture.gv",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/doxygen/dot/x-architecture.gv",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/doxygen/gen-doxygen.py",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/doxygen/mainpage.dox",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "doc/doxygen/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/doxygen/wayland.doxygen.in",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "doc/doxygen/xml/Client/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "doc/doxygen/xml/Server/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "doc/doxygen/xml/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "doc/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/.gitignore",
+   "path": "doc/publican/.gitignore",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/doxygen-to-publican.xsl",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/merge-mapcoords.xsl",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "doc/publican/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/protocol-interfaces-to-docbook.xsl",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/protocol-to-docbook.xsl",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Architecture.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Author_Group.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Book_Info.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Client.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Compositors.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Foreword.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Introduction.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Preface.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Protocol.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Revision_History.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Server.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Wayland.ent",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Wayland.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/Xwayland.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/css/brand.css",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/css/common.css",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/css/default.css",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/css/epub.css",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/css/print.css",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/images/icon.svg",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/images/wayland.png",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "doc/**",
+   "path": "doc/publican/sources/images/xwayland-architecture.png",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "doc/publican/sources/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "egl/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "egl/**",
+   "path": "egl/wayland-egl-abi-check.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "egl/**",
+   "path": "egl/wayland-egl-backend.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "egl/**",
+   "path": "egl/wayland-egl-core.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "egl/**",
+   "path": "egl/wayland-egl-symbols-check",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "egl/**",
+   "path": "egl/wayland-egl.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "egl/**",
+   "path": "egl/wayland-egl.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "meson_options.txt",
+   "path": "meson_options.txt",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/.gitignore",
+   "path": "protocol/.gitignore",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "protocol/generate-shm-formats.py",
+   "path": "protocol/generate-shm-formats.py",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "protocol/tests.xml",
+   "path": "protocol/tests.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "release.sh",
+   "path": "release.sh",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "releasing.txt",
+   "path": "releasing.txt",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/.gitignore",
+   "path": "src/.gitignore",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "src/embed.py",
+   "path": "src/embed.py",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "src/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/array-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/client-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/compositor-introspection-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/connection-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/cpp-compile-test.cpp",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/README.md",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/bad-identifier-arg.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/bad-identifier-entry.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/bad-identifier-enum.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/bad-identifier-event.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/bad-identifier-interface.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/bad-identifier-protocol.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/bad-identifier-request.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/empty-client.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/empty-code.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/empty-server.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/empty.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/example-client.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/example-code.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/example-enum.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/example-server.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/example.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/small-client-core.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/small-client.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/small-code-core.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/small-code.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/small-private-code.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/small-server-core.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/small-server.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/data/small.xml",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/display-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/enum-validator-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/event-loop-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/exec-fd-leak-checker.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/fixed-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/headers-protocol-core-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/headers-protocol-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/headers-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/interface-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/list-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/map-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "**/meson.build",
+   "path": "tests/meson.build",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/message-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/newsignal-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/os-wrappers-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/protocol-logger-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/proxy-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/queue-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/resources-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/sanity-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/scanner-test-gen.sh",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/scanner-test.sh",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/signal-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/socket-test.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/test-compositor.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/test-compositor.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/test-helpers.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/test-runner.c",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "tests/**",
+   "path": "tests/test-runner.h",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "wayland-scanner.m4",
+   "path": "wayland-scanner.m4",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  },
+  {
+   "deny": [],
+   "glob": "wayland-scanner.mk",
+   "path": "wayland-scanner.mk",
+   "reason": "not used by X02 (client library, scanner and the host-only stub server need src/ and protocol/wayland.xml only)"
+  }
+ ],
+ "files": [
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "COPYING",
+   "sha256": "6eefcb023622a463168a5c20add95fd24a38c7482622a9254a23b99b7c153061"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "README.md",
+   "sha256": "147f133b07a9ea767e426944c7c5e3946d642cfbf392f63e28a37888b700fb54"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "protocol/wayland.dtd",
+   "sha256": "c19ff76e9340299524719ba49105ad83688427c9e830f4e05706e696cf23e39b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "protocol/wayland.xml",
+   "sha256": "60abb5864546288a660f3d8af0c838fc87c85bb386582da23e52cb8476e9adbf"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/connection.c",
+   "sha256": "6848ec9d4631e2e5025433590bcf5cb8c3ec939438d3aa10ab64b4d0b8300c5e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/event-loop.c",
+   "sha256": "eabcb4d685be84a2794166b1f394c5503d348bab17ebda6b00a9915ea78a71b7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/scanner.c",
+   "sha256": "fbd6da7af83a1652ea35587fab86de844de3d4a8f520f05b82cefc191b7159c1"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/timespec-util.h",
+   "sha256": "c723a4888d454614b7bb650f9d7480e03d41664a5a3251b2bbd02ca3f231eb9c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-client-core.h",
+   "sha256": "f744b2c9191bffe7580b7b3894d24f513f52e5dbc586404c4ea8b0f70952dfcd"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-client.c",
+   "sha256": "131b3cbf5b2fd19cce6a2f1adbdf5f006d43a756cd8e01b9d09d53cc024f21fa"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-client.h",
+   "sha256": "e9dd1fb014aa6ad848cb7d241cc223b1a70fc0b17fed5997262024e4c05532f7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-os.c",
+   "sha256": "5b0ff635a857a754156bacc5af2a42d11f9de895df8cd69c76c50ce4ac52899e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-os.h",
+   "sha256": "b24a1824f28dc19f496eaecfb74484cf84788f771c601a7fa39ca0480fd8f4ef"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-private.h",
+   "sha256": "1236baf7dca615e1808c48a15e0e52863f958ae4c12d08ef5302914424f10c7a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-server-core.h",
+   "sha256": "cf300f812c0ea603927b78417755e6054ab7510252cc399a491e65884420bfcf"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-server-private.h",
+   "sha256": "227d90fd139d661a5bda19429b55b521bc06e3f1414c84463c415e6a7b36fbd6"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-server.c",
+   "sha256": "67a415b08082408d722965a7cbb0ff5e82e06a157791efa04609e4ca7df2cef6"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-server.h",
+   "sha256": "b57f978e9c28c3f73f92362cc9b741d0b8f00824fb0afe66eaaac47f979cda28"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-shm.c",
+   "sha256": "ca4b42cfb57420cc4d6291199caa77c736077bd6dc7cc08a7e59c1741b0c2b81"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-util.c",
+   "sha256": "0dce86b288ccc3a6cdfb996a41c39990cc31c493f2cba8d3ed7ee000d220e765"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-util.h",
+   "sha256": "f336a00a03fcf442a59dc9e5fcce3fc94b2cbfcbcf0befba018be3657b7ea381"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/wayland-version.h.in",
+   "sha256": "3d66b4a1c0cc3d04cae23b3c4d4914d8107f9e9ef797ebe9554a846d38920b73"
+  }
+ ],
+ "name": "wayland",
+ "revision": "736d12ac67c20c60dc406dc49bb06be878501f86",
+ "tool": "policy/imports/imports.py v0",
+ "tree_sha256": "1eca4977ceaf22313c67515b7caebc42da702865f8c2b37cd454c1a8ac8c94c8",
+ "upstream": "https://gitlab.freedesktop.org/wayland/wayland.git",
+ "v": 0
+}

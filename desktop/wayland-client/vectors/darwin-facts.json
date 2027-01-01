@@ -1,0 +1,302 @@
+{
+ "v": 0,
+ "note": "X02 L05 stand-in: every numeric constant in tests/stubs/darwin-sdk/include with its public source. Interface facts only; not copied from SDK headers. To be confirmed by L05 (PR #229) or a Mac (E02). Checked by tools/check_darwin_facts.py, which also cross-reads kernel/vfs (main).",
+ "status": "unconfirmed-on-mac",
+ "facts": [
+  {
+   "name": "AF_UNIX",
+   "value": 1,
+   "header": "sys/socket.h",
+   "source": "socket(2)"
+  },
+  {
+   "name": "E2BIG",
+   "value": 7,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EAGAIN",
+   "value": 35,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EBADF",
+   "value": 9,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EEXIST",
+   "value": 17,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EFAULT",
+   "value": 14,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EINTR",
+   "value": 4,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EINVAL",
+   "value": 22,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "ENAMETOOLONG",
+   "value": 63,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "ENOENT",
+   "value": 2,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "ENOMEM",
+   "value": 12,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "ENOSPC",
+   "value": 28,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "ENOSYS",
+   "value": 78,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EOF",
+   "value": -1,
+   "header": "stdio.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EOVERFLOW",
+   "value": 84,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EPERM",
+   "value": 1,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EPIPE",
+   "value": 32,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "EPROTO",
+   "value": 100,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "ERANGE",
+   "value": 34,
+   "header": "errno.h",
+   "source": "errno(2) man page; Darwin <sys/errno.h> numbering (BSD)"
+  },
+  {
+   "name": "FD_CLOEXEC",
+   "value": 1,
+   "header": "fcntl.h",
+   "source": "fcntl(2)"
+  },
+  {
+   "name": "F_DUPFD",
+   "value": 0,
+   "header": "fcntl.h",
+   "source": "fcntl(2) man page; Darwin <sys/fcntl.h>"
+  },
+  {
+   "name": "F_DUPFD_CLOEXEC",
+   "value": 67,
+   "header": "fcntl.h",
+   "source": "fcntl(2) man page; Darwin <sys/fcntl.h>"
+  },
+  {
+   "name": "F_GETFD",
+   "value": 1,
+   "header": "fcntl.h",
+   "source": "fcntl(2) man page; Darwin <sys/fcntl.h>"
+  },
+  {
+   "name": "F_GETFL",
+   "value": 3,
+   "header": "fcntl.h",
+   "source": "fcntl(2) man page; Darwin <sys/fcntl.h>"
+  },
+  {
+   "name": "F_SETFD",
+   "value": 2,
+   "header": "fcntl.h",
+   "source": "fcntl(2) man page; Darwin <sys/fcntl.h>"
+  },
+  {
+   "name": "F_SETFL",
+   "value": 4,
+   "header": "fcntl.h",
+   "source": "fcntl(2) man page; Darwin <sys/fcntl.h>"
+  },
+  {
+   "name": "MSG_DONTWAIT",
+   "value": 128,
+   "header": "sys/socket.h",
+   "source": "send(2) BSD MSG_DONTWAIT 0x80"
+  },
+  {
+   "name": "O_CLOEXEC",
+   "value": 16777216,
+   "header": "fcntl.h",
+   "source": "open(2) man page; Darwin <sys/fcntl.h> flag values"
+  },
+  {
+   "name": "O_CREAT",
+   "value": 512,
+   "header": "fcntl.h",
+   "source": "open(2) man page; Darwin <sys/fcntl.h> flag values"
+  },
+  {
+   "name": "O_EXCL",
+   "value": 2048,
+   "header": "fcntl.h",
+   "source": "open(2) man page; Darwin <sys/fcntl.h> flag values"
+  },
+  {
+   "name": "O_NONBLOCK",
+   "value": 4,
+   "header": "fcntl.h",
+   "source": "open(2) man page; Darwin <sys/fcntl.h> flag values"
+  },
+  {
+   "name": "O_RDONLY",
+   "value": 0,
+   "header": "fcntl.h",
+   "source": "open(2) man page; Darwin <sys/fcntl.h> flag values"
+  },
+  {
+   "name": "O_RDWR",
+   "value": 2,
+   "header": "fcntl.h",
+   "source": "open(2) man page; Darwin <sys/fcntl.h> flag values"
+  },
+  {
+   "name": "O_TRUNC",
+   "value": 1024,
+   "header": "fcntl.h",
+   "source": "open(2) man page; Darwin <sys/fcntl.h> flag values"
+  },
+  {
+   "name": "O_WRONLY",
+   "value": 1,
+   "header": "fcntl.h",
+   "source": "open(2) man page; Darwin <sys/fcntl.h> flag values"
+  },
+  {
+   "name": "POLLERR",
+   "value": 8,
+   "header": "poll.h",
+   "source": "poll(2); values shared by BSD and Linux"
+  },
+  {
+   "name": "POLLHUP",
+   "value": 16,
+   "header": "poll.h",
+   "source": "poll(2); values shared by BSD and Linux"
+  },
+  {
+   "name": "POLLIN",
+   "value": 1,
+   "header": "poll.h",
+   "source": "poll(2); values shared by BSD and Linux"
+  },
+  {
+   "name": "POLLNVAL",
+   "value": 32,
+   "header": "poll.h",
+   "source": "poll(2); values shared by BSD and Linux"
+  },
+  {
+   "name": "POLLOUT",
+   "value": 4,
+   "header": "poll.h",
+   "source": "poll(2); values shared by BSD and Linux"
+  },
+  {
+   "name": "POLLPRI",
+   "value": 2,
+   "header": "poll.h",
+   "source": "poll(2); values shared by BSD and Linux"
+  },
+  {
+   "name": "SCM_RIGHTS",
+   "value": 1,
+   "header": "sys/socket.h",
+   "source": "recv(2) SCM_RIGHTS"
+  },
+  {
+   "name": "SOCK_STREAM",
+   "value": 1,
+   "header": "sys/socket.h",
+   "source": "socket(2)"
+  },
+  {
+   "name": "SOL_SOCKET",
+   "value": 65535,
+   "header": "sys/socket.h",
+   "source": "getsockopt(2); BSD SOL_SOCKET 0xffff"
+  },
+  {
+   "name": "SO_NOSIGPIPE",
+   "value": 4130,
+   "header": "sys/socket.h",
+   "source": "getsockopt(2) SO_NOSIGPIPE (Darwin/BSD)"
+  },
+  {
+   "name": "_IOFBF",
+   "value": 0,
+   "header": "stdio.h",
+   "source": "setvbuf(3)"
+  },
+  {
+   "name": "_IOLBF",
+   "value": 1,
+   "header": "stdio.h",
+   "source": "setvbuf(3)"
+  },
+  {
+   "name": "_IONBF",
+   "value": 2,
+   "header": "stdio.h",
+   "source": "setvbuf(3)"
+  }
+ ],
+ "layout": {
+  "struct msghdr": "msg_name, msg_namelen(u32), msg_iov, msg_iovlen(int), msg_control, msg_controllen(u32), msg_flags(int) — recv(2)",
+  "struct cmsghdr": "cmsg_len(u32), cmsg_level(int), cmsg_type(int); CMSG alignment 4 bytes — Darwin <sys/socket.h> __DARWIN_ALIGN32",
+  "sockaddr_un": "sun_len(u8), sun_family(u8), sun_path[104] — unix(4)",
+  "stdio": "stdout/stderr are __stdoutp/__stderrp — Darwin libc symbol names",
+  "assert": "__assert_rtn(func, file, line, expr) — Darwin libc symbol"
+ }
+}

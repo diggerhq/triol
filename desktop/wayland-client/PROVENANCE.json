@@ -1,0 +1,106 @@
+{
+ "v": 0,
+ "note": "X02 sidecar for desktop/wayland-client/ (own files; third_party/* carry their own I01 sidecars). Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-x02-source",
+   "location": "repo",
+   "paths": [
+    "README.md",
+    "PROVENANCE.json",
+    ".gitignore",
+    "check.sh",
+    "protocol/**",
+    "model/**",
+    "src/**",
+    "darwin/**",
+    "tools/**",
+    "import/**",
+    "tests/__init__.py",
+    "tests/probe.c",
+    "tests/minffi_test.c",
+    "tests/stub_compositor.py"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer X02 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_01jg9kxapjzv2fkb for ticket X02 (worker/X02), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; tests run locally, offline",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "classes": [
+    "model-generated",
+    "apple-interface-facts"
+   ],
+   "notes": "Original. tirol-window-v1 is a new protocol. darwin/wayland-os-darwin.c is a fresh implementation of libwayland's internal wayland-os.h interface (MIT upstream), not a copy of wayland-os.c. darwin/minffi.c implements a subset of the libffi API names from public libffi documentation; it contains no libffi code. The Darwin arm64 stack-argument rule is from Apple's public 'Writing ARM64 code for Apple platforms' document and is verified against clang output. CGWindowLevel numbers are public interface facts. tests/stub_compositor.py is the X01 stand-in (test configuration). import/*.json are I01 specs."
+  },
+  {
+   "id": "tirol-x02-darwin-stand-in",
+   "location": "repo",
+   "paths": [
+    "tests/stubs/**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer X02 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_01jg9kxapjzv2fkb for ticket X02 (worker/X02), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; tests run locally, offline",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "classes": [
+    "model-generated",
+    "apple-interface-facts"
+   ],
+   "notes": "L05 stand-in (test configuration only, never shipped). Original minimal declarations written from public man pages and POSIX; every numeric value is listed with its source in vectors/darwin-facts.json and cross-checked against kernel/vfs on main by tools/check_darwin_facts.py. Not Apple SDK headers and no .tbd from an SDK: the .tbd is generated at build time from libSystem.symbols."
+  },
+  {
+   "id": "tirol-x02-vectors",
+   "location": "repo",
+   "paths": [
+    "vectors/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer X02 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_01jg9kxapjzv2fkb for ticket X02 (worker/X02), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; tests run locally, offline",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "classes": [
+    "model-generated",
+    "apple-interface-facts"
+   ],
+   "notes": "Scripts and *.expect.json are hand-written from public AppKit behaviour (NSWindow levels, sheets, NSApplication activation policy, menu bar ownership). expected/*.ax.json is output of model/stacking.py. macho-imports.json is output of tools/check_macho.py --write over this build; it is a regression vector, not a Mac observation. darwin-facts.json: public interface facts, status unconfirmed-on-mac."
+  }
+ ]
+}
