@@ -1,0 +1,77 @@
+{
+ "artifact": {
+  "build_argv": [
+   "cc",
+   "-std=c11",
+   "-D_POSIX_C_SOURCE=200809L",
+   "-O1",
+   "-Wall",
+   "-Wextra",
+   "-Werror",
+   "-o",
+   "io",
+   "probes/io.c"
+  ],
+  "probe": "io",
+  "provenance": "original Tirol A09 probe source, built on the capture host",
+  "sha256": "119009a212313aace66b709c3637632e4d13edb29da48d13f663f8fb4472a22a",
+  "source_sha256": "9bca87446f4a858caab60a4fef06d7248ef7c1dee43cf52ff558d7728b82f43f"
+ },
+ "capture": {
+  "host": {
+   "arch": "x86_64",
+   "kernel": "7.0.0-1017-azure",
+   "kernel_version": "#17~24.04.1-Ubuntu SMP PREEMPT Thu Sep 24 18:46:57 UTC 2026",
+   "os": "linux",
+   "page_size": "4096",
+   "python": "3.12.3"
+  },
+  "kind": "host-self-test",
+  "native_status": "pending",
+  "tools": {
+   "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+   "harness_v": 0
+  }
+ },
+ "case_id": "io-argv-env-stdin",
+ "input": {
+  "argv": [
+   "io",
+   "alpha",
+   "two words",
+   ""
+  ],
+  "cwd": "$CASE_DIR",
+  "env": {
+   "LANG": "C",
+   "TIROL_CASE": "io"
+  },
+  "fixtures": [],
+  "stdin_hex": "6c696e65206f6e650a00ff2062696e6172790a",
+  "timeout_s": 10
+ },
+ "normalization": {
+  "pid_labels": [
+   "RUNNER",
+   "SELF"
+  ],
+  "rules": [
+   "pid-marker-v0"
+  ]
+ },
+ "outcome": {
+  "exit": 0,
+  "file_effects": [],
+  "signal": null,
+  "stderr_hex": "",
+  "stdout_hex": "6172676320340a61726720616c7068610a6172672074776f20776f7264730a617267200a656e76205449524f4c5f434153453d696f0a656e76204c414e473d430a6c696e65206f6e650a00ff2062696e6172790a0a737464696e2062797465732031390a",
+  "timed_out": false
+ },
+ "raw": {
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 100,
+  "stdout_sha256": "3712b029714a1229c9439964bebf2f8d5e9eb4411270cd4f15dce546aaf23fe7"
+ },
+ "v": 0
+}

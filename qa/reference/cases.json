@@ -1,0 +1,117 @@
+{
+ "v": 0,
+ "about": "A09 v0 case vector. Original probes only; every input is explicit.",
+ "cases": [
+  {
+   "id": "calls-basic",
+   "probe": "calls",
+   "argv": [
+    "calls"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "getpid twice, getppid, write 8 and 0 bytes, EBADF on fd -1 and closed fd 77, ENOENT on open, EBADF on close; exits 37 only if all hold"
+  },
+  {
+   "id": "io-argv-env-stdin",
+   "probe": "io",
+   "argv": [
+    "io",
+    "alpha",
+    "two words",
+    ""
+   ],
+   "stdin_hex": "6c696e65206f6e650a00ff2062696e6172790a",
+   "env": {
+    "TIROL_CASE": "io",
+    "LANG": "C"
+   },
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "explicit argv incl. empty arg, only the two listed env vars, stdin with NUL and 0xff copied byte-exact"
+  },
+  {
+   "id": "io-empty-env",
+   "probe": "io",
+   "argv": [
+    "io"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "clean environment: no env lines may appear"
+  },
+  {
+   "id": "proc-fork-wait",
+   "probe": "proc",
+   "argv": [
+    "proc"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "child PID and parent relationship, waitpid status 5, ECHILD afterwards"
+  },
+  {
+   "id": "files-effects",
+   "probe": "files",
+   "argv": [
+    "files"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [
+    {
+     "path": "remove.me",
+     "hex": "780a"
+    },
+    {
+     "path": "keep.txt",
+     "hex": "6b6565700a"
+    }
+   ],
+   "timeout_s": 10,
+   "note": "create (then EEXIST), unlink (then ENOENT), mkdir, append to a fixture"
+  },
+  {
+   "id": "signal-term",
+   "probe": "signal",
+   "argv": [
+    "signal"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "terminated by SIGTERM; exit is null and signal 15"
+  },
+  {
+   "id": "hang-timeout",
+   "probe": "hang",
+   "argv": [
+    "hang"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 1,
+   "note": "negative control for the runner: must end as timed_out"
+  },
+  {
+   "id": "symlink-o-symlink",
+   "probe": "symlink",
+   "argv": [
+    "symlink"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "original black-box probe for the behavior xnu tests/vfs/open_symlink.c checks; exit 77 = unsupported on this host"
+  }
+ ]
+}

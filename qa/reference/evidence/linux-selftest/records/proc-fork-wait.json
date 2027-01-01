@@ -1,0 +1,72 @@
+{
+ "artifact": {
+  "build_argv": [
+   "cc",
+   "-std=c11",
+   "-D_POSIX_C_SOURCE=200809L",
+   "-O1",
+   "-Wall",
+   "-Wextra",
+   "-Werror",
+   "-o",
+   "proc",
+   "probes/proc.c"
+  ],
+  "probe": "proc",
+  "provenance": "original Tirol A09 probe source, built on the capture host",
+  "sha256": "eb002b3f71bff82ec77761d8d464f516aede3ba9f6b3c306a88ae79ee6b4f97f",
+  "source_sha256": "4165c7f7b0e9c6c9fd463b416567240ffeb84b121c0999cc481791c01d8b9865"
+ },
+ "capture": {
+  "host": {
+   "arch": "x86_64",
+   "kernel": "7.0.0-1017-azure",
+   "kernel_version": "#17~24.04.1-Ubuntu SMP PREEMPT Thu Sep 24 18:46:57 UTC 2026",
+   "os": "linux",
+   "page_size": "4096",
+   "python": "3.12.3"
+  },
+  "kind": "host-self-test",
+  "native_status": "pending",
+  "tools": {
+   "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+   "harness_v": 0
+  }
+ },
+ "case_id": "proc-fork-wait",
+ "input": {
+  "argv": [
+   "proc"
+  ],
+  "cwd": "$CASE_DIR",
+  "env": {},
+  "fixtures": [],
+  "stdin_hex": "",
+  "timeout_s": 10
+ },
+ "normalization": {
+  "pid_labels": [
+   "P1",
+   "RUNNER",
+   "SELF"
+  ],
+  "rules": [
+   "pid-marker-v0"
+  ]
+ },
+ "outcome": {
+  "exit": 0,
+  "file_effects": [],
+  "signal": null,
+  "stderr_hex": "",
+  "stdout_hex": "6368696c64205b7069642050315d20706172656e74205b7069642053454c465d0a706172656e74205b7069642053454c465d20726561706564205b7069642050315d2065786974656420350a776169746e6f6e65202d3120454348494c442031300a",
+  "timed_out": false
+ },
+ "raw": {
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 102,
+  "stdout_sha256": "014481794cfb6c5a3e5099a187010e49c7bf568c861d28537de83f77262177a6"
+ },
+ "v": 0
+}
