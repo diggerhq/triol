@@ -20,6 +20,8 @@ INC = os.path.join(HERE, "include")
 STUB = os.path.join(HERE, "stub", "font_backend_stub.c")
 HEADERS = [os.path.join(INC, "tirol", "font_backend.h"), os.path.join(INC, "fontconfig", "fontconfig.h")]
 WHAT_RX = re.compile(r"[0-9a-z_]{1,32}")
+# Typedefs in include/tirol/font_backend.h that are pointers (no `*` in the declaration).
+POINTER_TYPEDEFS = {"TirolFontObject", "TirolFontRef"}
 DECL_RX = re.compile(r"^(?P<ret>[A-Za-z_][\w ]*?[\s*]+)(?P<name>[A-Za-z_]\w*)\((?P<args>[^)]*)\);\s*/\* (?P<kind>op|fc): (?P<tag>\w+) \*/")
 
 
@@ -45,7 +47,8 @@ def declarations():
                 args = m["args"].strip()
                 n = 0 if args in ("", "void") else args.count(",") + 1
                 ret = m["ret"].strip()
-                kind = "pointer" if ret.endswith("*") else "void" if ret == "void" else "value"
+                pointer = ret.endswith("*") or ret in POINTER_TYPEDEFS
+                kind = "pointer" if pointer else "void" if ret == "void" else "value"
                 what = m["tag"] if m["kind"] == "op" else snake(m["tag"])
                 if m["kind"] == "fc" and m["tag"] != m["name"]:
                     raise ValueError("fc marker %s on %s" % (m["tag"], m["name"]))
