@@ -17,6 +17,8 @@ The verifier FAILed @90eb2b73 for two reasons:
 - Acceptance: Developer ID signature loading is unsupported, and XML/DER entitlements are refused. Implement both within `kernel/codesign`, with vectors, or report them as blocked with the smallest failing case.
 
 ## L06 (PR #211, branch worker/L06)
+Claim: cs_680c8e4tdzhtycz9 on worker/L06, 2027-01-01.
+
 The verifier FAILed @af357169. The unsupported probe prints `L06 s=0 UNSUPPORTED ...`, but the contract requires the `T0 UNSUPPORTED <reason>` format. Emit the contract format, and add a test that fails on the old format.
 
 ## L05 (PR #229, branch worker/L05)
