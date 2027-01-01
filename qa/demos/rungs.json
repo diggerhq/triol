@@ -1,0 +1,27 @@
+{
+ "v": 0,
+ "source": "plan/v2/PLAN.md section 0 (milestone ladder), branch plan/v2; V01 replaces X09 for rung 1; rungs 19-20 from the Azure milestone (docs/decisions.md 2027-01-01, PLAN.md AZ01/GAZ)",
+ "note": "expect: an A08 built-in sequence name, a list of expected T0 lines (CHALLENGE = the fresh hex), or null while the rung's owner has not fixed its T0 transcript; capture then needs --expect-file. at: serial line prefixes where a screenshot rung takes QEMU screendumps.",
+ "rungs": [
+  {"rung": 1, "title": "Tirol boots with a logo", "artifact": "screenshot", "tickets": ["V01"], "gate": null, "expect": null, "at": ["T0 END"]},
+  {"rung": 2, "title": "G1: synthetic Mach-O at EL0, exit 37, a fault, a fresh process", "artifact": "recording", "tickets": ["B01", "B05", "B06"], "gate": "G1", "expect": "g1-success", "at": []},
+  {"rung": 3, "title": "G2: a Mac-built C program matches the Mac", "artifact": "recording", "tickets": ["C05", "D04"], "gate": "G2", "expect": null, "at": []},
+  {"rung": 4, "title": "G3: jq on Tirol", "artifact": "recording", "tickets": ["L01"], "gate": "G3", "expect": null, "at": []},
+  {"rung": 5, "title": "Darling's libSystem on Tirol", "artifact": "recording", "tickets": ["L04", "I01", "I02"], "gate": null, "expect": null, "at": []},
+  {"rung": 6, "title": "An interactive shell", "artifact": "recording", "tickets": ["K14", "K03", "K11", "I05"], "gate": null, "expect": null, "at": []},
+  {"rung": 7, "title": "Objective-C hello", "artifact": "recording", "tickets": ["I04", "R01", "R03", "N02"], "gate": null, "expect": null, "at": []},
+  {"rung": 8, "title": "Swift hello with async/await", "artifact": "recording", "tickets": ["L15", "L16", "R02", "K01", "K04"], "gate": null, "expect": null, "at": []},
+  {"rung": 9, "title": "G6: Foundation CLI", "artifact": "recording", "tickets": [], "gate": "G6", "expect": null, "at": []},
+  {"rung": 10, "title": "A window on screen", "artifact": "screenshot", "tickets": ["X01", "V01"], "gate": null, "expect": null, "at": ["T0 END"]},
+  {"rung": 11, "title": "Drawn by CoreGraphics", "artifact": "screenshot", "tickets": ["Q01", "Q03", "Q04"], "gate": "G7", "expect": null, "at": ["T0 END"]},
+  {"rung": 12, "title": "AppKit hello world", "artifact": "both", "tickets": ["N01", "U01", "U03", "X02", "X04"], "gate": null, "expect": null, "at": ["T0 END"]},
+  {"rung": 13, "title": "G8: our Xcode-built app", "artifact": "recording", "tickets": [], "gate": "G8", "expect": null, "at": []},
+  {"rung": 14, "title": "A real third-party Mac app shows its window", "artifact": "screenshot", "tickets": ["E01", "E04"], "gate": null, "expect": null, "at": ["T0 END"]},
+  {"rung": 15, "title": "G9: three third-party apps", "artifact": "recording", "tickets": [], "gate": "G9", "expect": null, "at": []},
+  {"rung": 16, "title": "A Metal triangle", "artifact": "screenshot", "tickets": ["M01", "M06"], "gate": "G10", "expect": null, "at": ["T0 END"]},
+  {"rung": 17, "title": "A web page in WKWebView", "artifact": "screenshot", "tickets": ["W01", "W03"], "gate": "G11", "expect": null, "at": ["T0 END"]},
+  {"rung": 18, "title": "G12: a desktop session", "artifact": "recording", "tickets": [], "gate": "G12", "expect": null, "at": []},
+  {"rung": 19, "title": "AZ01: the G1 image on an Azure Arm64 VM under QEMU", "artifact": "recording", "tickets": ["AZ01"], "gate": null, "expect": null, "at": []},
+  {"rung": 20, "title": "GAZ: Tirol boots natively on Azure", "artifact": "recording", "tickets": ["AZ02", "AZ03", "AZ04", "AZ05", "AZ06", "AZ07", "AZ08"], "gate": "GAZ", "expect": null, "at": []}
+ ]
+}

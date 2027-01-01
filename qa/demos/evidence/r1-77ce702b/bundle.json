@@ -1,0 +1,21 @@
+{
+ "cast": "demo.cast",
+ "cast_sha256": "0c687fd5d36da4ce22a0a5803ee3b8d6f2f89521747dda28cd51e064f37f52a3",
+ "created_at": "2027-01-01T02:06:46+00:00",
+ "kind": "tirol-e07-demo",
+ "record": "run.json",
+ "record_sha256": "c25f1d483715f588d9a5d1106dd269466504149125b638a211650ede26ebbe97",
+ "rung": 1,
+ "screens": [
+  {
+   "file": "screen-1.png",
+   "n": 1,
+   "pixel_sha256": "2b1f4d291ac46d1ee1ee9859725ddce64da0f314a94073d3a24d4ae6db6848bb",
+   "sha256": "191a15fcb6c48383e0fb3661424bb79d8261acd8b5dc1167b90b673bf255cf2e"
+  }
+ ],
+ "stand_in": null,
+ "ticket": "r1-77ce702b",
+ "transcript": "transcript.txt",
+ "v": 0
+}

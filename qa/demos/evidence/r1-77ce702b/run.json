@@ -1,0 +1,221 @@
+{
+ "after_end": null,
+ "challenge": "cb03dc24c4aa762bab2a1a8be90ebc95",
+ "command": [
+  "/usr/bin/python3",
+  "-I",
+  "/workspace/triol/qa/demos/tap.py",
+  "--qmp",
+  "/tmp/tirol-e07-faf0999a00be.qmp",
+  "--dir",
+  "/workspace/triol/qa/demos/evidence/r1-77ce702b",
+  "--at",
+  "TIROL READY",
+  "--",
+  "qemu-system-aarch64",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-device",
+  "ramfb",
+  "-qmp",
+  "unix:/tmp/tirol-e07-faf0999a00be.qmp,server=on,wait=off",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "build/v01/aarch64-unknown-none-softfloat/release/tirol-bootscreen",
+  "-device",
+  "loader,file=/tmp/tirol-t0-n4h8zybn/challenge.bin,addr=0x41000000,force-raw=on"
+ ],
+ "elapsed_s": 10.043,
+ "events": [
+  [
+   "serial",
+   0.4367,
+   "5449524f4c20424f4f54"
+  ],
+  [
+   "serial",
+   0.4367,
+   "0a"
+  ],
+  [
+   "serial",
+   0.4369,
+   "5449524f4c2045"
+  ],
+  [
+   "serial",
+   0.4369,
+   "4c"
+  ],
+  [
+   "serial",
+   0.4369,
+   "20"
+  ],
+  [
+   "serial",
+   0.437,
+   "310a"
+  ],
+  [
+   "serial",
+   0.4382,
+   "5449524f4c2052414d5f4d494220"
+  ],
+  [
+   "serial",
+   0.4383,
+   "353132"
+  ],
+  [
+   "serial",
+   0.4383,
+   "0a"
+  ],
+  [
+   "serial",
+   0.4383,
+   "5449524f4c204752414e554c455f4b"
+  ],
+  [
+   "serial",
+   0.4383,
+   "49422031360a"
+  ],
+  [
+   "serial",
+   0.4452,
+   "5449524f4c20444953504c41592052414d464220"
+  ],
+  [
+   "serial",
+   0.4452,
+   "383030583630"
+  ],
+  [
+   "serial",
+   0.4452,
+   "30"
+  ],
+  [
+   "serial",
+   0.4452,
+   "0a"
+  ],
+  [
+   "stderr",
+   0.4526,
+   "4530372053435245454e2031203839203830307836303020326231663464323931616334366431656531656539383539373235646463653634646130663331346139343037336433613234643461653664623638343862620a"
+  ],
+  [
+   "serial",
+   0.4527,
+   "5449524f4c2052454144590a"
+  ]
+ ],
+ "expected": [
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 DATA 1 1 CHALLENGE",
+  "T0 EXIT 1 0",
+  "T0 END"
+ ],
+ "kind": "tirol-t0-run",
+ "process_returncode": 143,
+ "profile": {
+  "at": [
+   "TIROL READY"
+  ],
+  "cpu": "max",
+  "e07_expect": "qa/demos/expect/boot-screen-proposed.json",
+  "e07_rung": 1,
+  "elf": "build/v01/aarch64-unknown-none-softfloat/release/tirol-bootscreen",
+  "elf_sha256": "3e5265dd166d84edb44fe1901074f7644fa2a782c79621aaf5210fee78ab32e9",
+  "input_addr": "0x41000000",
+  "limits": {
+   "chatter_bytes": 16384,
+   "chatter_line": 1024,
+   "data_bytes": 512,
+   "record_line": 1100,
+   "serial_bytes": 65536,
+   "stderr_bytes": 16384
+  },
+  "machine": "virt-8.2",
+  "name": "qemu-virt-tcg",
+  "qemu": "qemu-system-aarch64",
+  "ram_mib": 512,
+  "tap": "qa/demos/tap.py",
+  "tap_sha256": "f13d3f1a010f502417c1acbba1754eea00882bb5efa5ce0fa79217ec14fb0072"
+ },
+ "seed": "d4f55b0b3fce4972b4db33f8f30734e4f482795729917182135a258b018e0695",
+ "serial_sha256": "e71126ef98b66fea1cbd7e6ccb084fcdddbbd886cc1e1f6ce304b67d53f689eb",
+ "stale": [
+  "8fffd482bde986c8043bfb65205d43b9"
+ ],
+ "stop": "timeout",
+ "stop_detail": "",
+ "template": [
+  "/usr/bin/python3",
+  "-I",
+  "/workspace/triol/qa/demos/tap.py",
+  "--qmp",
+  "/tmp/tirol-e07-faf0999a00be.qmp",
+  "--dir",
+  "/workspace/triol/qa/demos/evidence/r1-77ce702b",
+  "--at",
+  "TIROL READY",
+  "--",
+  "qemu-system-aarch64",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-device",
+  "ramfb",
+  "-qmp",
+  "unix:/tmp/tirol-e07-faf0999a00be.qmp,server=on,wait=off",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "build/v01/aarch64-unknown-none-softfloat/release/tirol-bootscreen",
+  "-device",
+  "loader,file={challenge},addr=0x41000000,force-raw=on"
+ ],
+ "v": 0,
+ "verdict": {
+  "class": "boot_failure",
+  "detail": "no BOOT before deadline",
+  "line": 6,
+  "reason": "boot_timeout",
+  "status": "fail"
+ }
+}

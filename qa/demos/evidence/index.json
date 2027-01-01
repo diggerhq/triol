@@ -1,0 +1,65 @@
+{
+ "kind": "tirol-e07-index",
+ "rows": [
+  {
+   "a08": "pass pass",
+   "at": "2027-01-01T02:06:35+00:00",
+   "bundle": "r2-c2c64477",
+   "cast": "demo.cast",
+   "challenge": "8fffd482bde986c8043bfb65205d43b9",
+   "echoed": true,
+   "evaluator": "E07 worker",
+   "grade": "pending",
+   "note": "B06 kernel (integration/raw, main 3860379), QEMU virt-8.2 TCG. Pending until the G1 evaluator grades it.",
+   "ran_under": "r2-c2c64477",
+   "reason": "",
+   "rung": 2,
+   "screens": [],
+   "stand_in": null,
+   "status": "accepted",
+   "ticket": "r2-c2c64477",
+   "title": "G1: synthetic Mach-O at EL0, exit 37, a fault, a fresh process"
+  },
+  {
+   "a08": "boot_failure boot_timeout",
+   "at": "2027-01-01T02:06:46+00:00",
+   "bundle": "r1-77ce702b",
+   "cast": "demo.cast",
+   "challenge": "cb03dc24c4aa762bab2a1a8be90ebc95",
+   "echoed": false,
+   "evaluator": "E07 worker",
+   "grade": "-",
+   "note": "V01 boot screen (kernel/bootscreen, main 3860379): the real screen, but V01 does not read or print the challenge.",
+   "ran_under": "r1-77ce702b",
+   "reason": "unbound_challenge",
+   "rung": 1,
+   "screens": [
+    "screen-1.png"
+   ],
+   "stand_in": null,
+   "status": "rejected",
+   "ticket": "r1-77ce702b",
+   "title": "Tirol boots with a logo"
+  },
+  {
+   "a08": "pass pass",
+   "at": "2027-01-01T02:06:46+00:00",
+   "bundle": "r2-c2c64477",
+   "cast": "demo.cast",
+   "challenge": "8fffd482bde986c8043bfb65205d43b9",
+   "echoed": false,
+   "evaluator": "E07 worker",
+   "grade": "-",
+   "note": "Negative control: the accepted G1 cast resubmitted for a new round.",
+   "ran_under": "r2-c2c64477",
+   "reason": "stale_challenge",
+   "rung": 2,
+   "screens": [],
+   "stand_in": null,
+   "status": "rejected",
+   "ticket": "r2-991a3bb4",
+   "title": "G1: synthetic Mach-O at EL0, exit 37, a fault, a fresh process"
+  }
+ ],
+ "v": 0
+}
