@@ -14,16 +14,18 @@
     "tools/**",
     "import/**",
     "tests/required-exports.txt",
-    "tests/stubs/dispatch-gap.txt"
+    "tests/job.c",
+    "tests/stubs/dispatch-gap.txt",
+    "vectors/**"
    ],
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
    "authors": [
-    "Claude via OpenComputer L16-1 worker thread"
+    "Claude via OpenComputer L16-1 worker thread", "Codex via OpenComputer"
    ],
    "generated": "yes",
-   "generated_by": "Claude (OpenComputer L16-1 worker thread), 2027-01-01",
+   "generated_by": "Claude and Codex (OpenComputer), 2027-01-01",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",

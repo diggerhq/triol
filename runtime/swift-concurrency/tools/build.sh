@@ -106,6 +106,7 @@ out=$WORK/out/libswift_Concurrency.dylib
 case $cmd in *" Core/libswiftCore.dylib"*) ;; *) echo "link command has no Core/libswiftCore.dylib" >&2; exit 1;; esac
 cmd=${cmd/" Core/libswiftCore.dylib"/" $WORK/tbd/libswiftCore.tbd"}
 cmd=${cmd/"-o Concurrency/libswift_Concurrency.dylib"/"-o $out"}
+case $cmd in *"-o $out "*) ;; *) echo "unexpected Concurrency output path" >&2; exit 1;; esac
 printf '%s\n' "$cmd" > "$WORK/logs/link.cmd"
 log "link against L15 libswiftCore.tbd"
 (cd "$B" && sh -c "$cmd") > "$WORK/logs/link.log" 2>&1
