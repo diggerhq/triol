@@ -65,7 +65,24 @@ def linkage(arm, thin):
     }
 
 
-def framework_probe(tmp, app, arm, args):
+def provider_probe(tmp, provider, args):
+    # Snapshot once so both tools receive the bytes whose digest was checked.
+    source, digest = provider
+    data = Path(source).read_bytes()
+    signature = hashlib.sha256(data).hexdigest()
+    require_equal("local libc++ SHA-256", signature, digest)
+    path = tmp / "libc++.1.dylib"
+    path.write_bytes(data)
+    images = [*args, "--image", f"/usr/lib/libc++.1.dylib={path}"]
+    out = tmp / "darling"
+    return {
+        "plan": run(PLAN, *images),
+        "start": run(START, "--verify-signatures", "--large-store", *images, "--out", out),
+        "launch_files": sorted(p.name for p in out.glob("*")),
+    }
+
+
+def framework_probe(tmp, app, arm, args, provider):
     # The first direct dependency (libc++) can mask a broken @rpath lookup.
     # Isolate the second one using the real run paths and bundled framework.
     main = macho.read(arm)
@@ -88,8 +105,10 @@ def framework_probe(tmp, app, arm, args):
     paths = [gen.cstr_cmd(0x8000001c, [12], path) for path in main["rpaths"]]
     control.write_bytes(gen.exe(deps=[(gen.LC_LOAD_DYLIB, install)], extra_cmds=paths, chained=True))
     synthetic = ["--aliases", "--main", MAIN, "--image", f"{MAIN}={control}"]
+    local = {} if provider is None else {"darling": provider_probe(tmp, provider, [*args, *image])}
     out = tmp / "large"
     return {
+        **local,
         "large_start": run(START, "--verify-signatures", "--large-store", *args,
                            *image, "--out", out),
         "large_launch_files": sorted(p.name for p in out.glob("*")),
@@ -98,7 +117,7 @@ def framework_probe(tmp, app, arm, args):
     }
 
 
-def probe(tmp, download):
+def probe(tmp, download, provider=None):
     corpus = json.loads(Path(acquire.CORPUS).read_text())
     entry = next(e for e in corpus["apps"] if e["id"] == "ghostty")
     require_equal("archive pin", entry["sha256"], PIN["archive_sha256"])
@@ -128,7 +147,7 @@ def probe(tmp, download):
     args = ["--aliases", "--main", MAIN, "--image", f"{MAIN}={thin}"]
     out = tmp / "out"
     return {
-        **framework_probe(tmp, app, arm, args),
+        **framework_probe(tmp, app, arm, args, provider),
         "linkage": linkage(arm, thin),
         "survey": run(PLAN, "--survey", thin),
         "plan": run(PLAN, *args),
@@ -140,11 +159,16 @@ def probe(tmp, download):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--download", action="store_true", help="fetch the pinned DMG if missing")
+    parser.add_argument("--darling-libcxx", nargs=2, metavar=("FILE", "SHA256"),
+                        help="also check a locally built ARM64 Darling libc++")
     options = parser.parse_args()
+    expected = PIN["observed"].copy()
+    if options.darling_libcxx is not None:
+        expected["darling"] = PIN["darling"]["observed"]
     with tempfile.TemporaryDirectory() as work:
         acquire.check_cache(work)
         controls(Path(work))
-        observed = probe(Path(work), options.download)
+        observed = probe(Path(work), options.download, options.darling_libcxx)
     print(json.dumps(observed, indent=2))
-    require_equal("preflight", observed, PIN["observed"])
+    require_equal("preflight", observed, expected)
     print("BLOCKED at host preflight (baseline reproduced). No guest execution.", file=sys.stderr)

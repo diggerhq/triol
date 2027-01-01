@@ -1,5 +1,5 @@
 {
-  "revision": "74978e0561d899b59a36c2a9f5853ce52e4f831a",
+  "revision": "4e2c6265a93a10f2e5ebf35643d48d774c88ec80",
   "archive_sha256": "3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8",
   "sparkle_sha256": "88509b64a869e45bc02ffea26219caf3824c0003356cd0f8d0bb9798480b9148",
   "offset": 23134208,
@@ -77,5 +77,28 @@
       }
     }
   },
-  "startup_revision": "ece3ff48"
+  "darling": {
+    "observed": {
+      "plan": {
+        "exit": 1,
+        "json": {
+          "v": 0,
+          "status": "fail",
+          "reason": "missing_dylib",
+          "image": "/Applications/Ghostty.app/Contents/MacOS/ghostty",
+          "detail": "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon"
+        }
+      },
+      "start": {
+        "exit": 1,
+        "json": {
+          "v": 0,
+          "status": "fail",
+          "reason": "missing_dylib",
+          "detail": "Load(Plan(PlanError { image: \"/Applications/Ghostty.app/Contents/MacOS/ghostty\", kind: MissingDylib, detail: \"/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon\" }))"
+        }
+      },
+      "launch_files": []
+    }
+  }
 }

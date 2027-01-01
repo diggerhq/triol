@@ -4,8 +4,8 @@ The unchanged ARM64 main stops at its first dependency,
 `/usr/lib/libc++.1.dylib`, with the aliases planner and with verified
 large-store startup including the bundled Sparkle framework. The default
 16 MiB store still rejects the 22,031,024-byte executable. Neither startup
-mode writes launch files. These observations combine planner 74978e05
-with startup ece3ff48.
+mode writes launch files. These observations were reproduced
+on main at 4e2c6265.
 
 ## Reproduce
 
@@ -48,3 +48,21 @@ The main header has WEAK_DEFINES and BINDS_TO_WEAK set. Of 2,723 chained
 import table entries, 17 use ordinal -3 (weak lookup). These are table
 entries, independent of the number of bind sites. LLVM marks eight of
 3,478 exports as weak definitions. The counts concern the main image only.
+
+## Optional local Darling replay
+
+Use a thin ARM64 libc++ from a local open-source Darling build and its
+previously recorded SHA-256. The [I02 build](../../research/darling-userland/README.md)
+lists the output at src/external/libcxx/libc++.1.dylib. Keep it outside Git.
+The wrapper changes to the repository root, so use an absolute file path.
+
+```sh
+integration/ghostty/check.sh --darling-libcxx "$LIBCXX_FILE" "$LIBCXX_SHA256"
+```
+
+This adds a separate result under `darling`. Both tools receive Ghostty,
+Sparkle and the checked snapshot under /usr/lib/libc++.1.dylib. The observed
+next missing dependency is Carbon. The walk stops before symbol binding.
+The supplied hash checks file identity only. A generated test library can
+also advance dependency lookup and cannot establish C++ compatibility.
+The default invocation omits this result and needs no Darling files.
