@@ -1,0 +1,3 @@
+$ /usr/bin/lipo -info probe
+exit 0
+Non-fat file: probe is architecture: arm64

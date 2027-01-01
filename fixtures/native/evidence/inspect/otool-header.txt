@@ -1,0 +1,6 @@
+$ /usr/bin/otool -hv probe
+exit 0
+probe:
+Mach header
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    17       1136   NOUNDEFS DYLDLINK TWOLEVEL PIE

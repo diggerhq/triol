@@ -1,0 +1,72 @@
+{
+ "v": 0,
+ "note": "C01 sidecar for fixtures/native/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "location": "repo",
+   "authors": [
+    "Claude via OpenComputer C01 worker thread"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "notices": [],
+   "object_only": false,
+   "status": "recorded",
+   "id": "tirol-c01-probe-and-tools",
+   "paths": [
+    "src/**",
+    "*.py",
+    "*.sh",
+    "*.md",
+    "cases.json",
+    "manifest.json",
+    "PROVENANCE.json"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_sg3mhkyfjmaxatwz for ticket C01 (worker/C01), 2027-01-01",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; probe built and run on a Limrun macOS VM",
+   "sdk_access": "none",
+   "classes": [
+    "model-generated"
+   ],
+   "unknowns": [],
+   "notes": "Original C probe using only ISO C and POSIX interfaces (stdio, string, unistd, fcntl), built with the platform's default cc link. Runner reuses qa.reference.harness (A09) unchanged. The compiled probe is not committed; its sha256 is in manifest.json."
+  },
+  {
+   "location": "repo",
+   "authors": [
+    "Claude via OpenComputer C01 worker thread"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "notices": [],
+   "object_only": false,
+   "status": "recorded",
+   "id": "tirol-c01-native-observations",
+   "paths": [
+    "expected/**",
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "authorized-reference",
+   "origin": "observation",
+   "generated": "no",
+   "generated_by": "",
+   "service_use": "Limrun macOS VM (owner-approved 2027-01-01)",
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "unknowns": [
+    "evidence/inspect and evidence/build.log contain Apple tool output (otool, nm, dyld_info, codesign, clang -### driver plan) naming libSystem symbols, SDK and toolchain paths and version strings; no SDK file content. A11 to confirm these observations may stay in the repository",
+    "records reproduce libSystem strerror text byte-exact (e.g. 'No such file or directory', 'Is a directory')"
+   ],
+   "notes": "Outcomes of the C01 probe (sha256 in manifest.json) on macOS 27.2.1 (26B131), VirtualMac2,1, Apple M4 (Virtual), and Apple tool inspection of that binary. Binary and capture tarball are kept outside Git under /workspace/artifacts/C01/."
+  }
+ ]
+}

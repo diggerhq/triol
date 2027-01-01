@@ -1,0 +1,3 @@
+$ /usr/bin/file probe
+exit 0
+probe: Mach-O 64-bit executable arm64

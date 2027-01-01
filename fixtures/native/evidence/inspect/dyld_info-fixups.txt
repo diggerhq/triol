@@ -1,0 +1,29 @@
+$ /usr/bin/dyld_info -fixups probe
+exit 0
+probe [arm64]:
+    -fixups:
+        segment         section          address             type   target
+        __DATA_CONST    __got            0x100004000           bind  libSystem/___chkstk_darwin
+        __DATA_CONST    __got            0x100004008           bind  libSystem/___error
+        __DATA_CONST    __got            0x100004010           bind  libSystem/___stack_chk_fail
+        __DATA_CONST    __got            0x100004018           bind  libSystem/___stack_chk_guard
+        __DATA_CONST    __got            0x100004020           bind  libSystem/___stderrp
+        __DATA_CONST    __got            0x100004028           bind  libSystem/___stdoutp
+        __DATA_CONST    __got            0x100004030           bind  libSystem/___udivti3
+        __DATA_CONST    __got            0x100004038           bind  libSystem/__exit
+        __DATA_CONST    __got            0x100004040           bind  libSystem/_abort
+        __DATA_CONST    __got            0x100004048           bind  libSystem/_close
+        __DATA_CONST    __got            0x100004050           bind  libSystem/_fflush
+        __DATA_CONST    __got            0x100004058           bind  libSystem/_fprintf
+        __DATA_CONST    __got            0x100004060           bind  libSystem/_fputs
+        __DATA_CONST    __got            0x100004068           bind  libSystem/_fwrite
+        __DATA_CONST    __got            0x100004070           bind  libSystem/_open
+        __DATA_CONST    __got            0x100004078           bind  libSystem/_printf
+        __DATA_CONST    __got            0x100004080           bind  libSystem/_putchar
+        __DATA_CONST    __got            0x100004088           bind  libSystem/_read
+        __DATA_CONST    __got            0x100004090           bind  libSystem/_strcmp
+        __DATA_CONST    __got            0x100004098           bind  libSystem/_strerror
+        __DATA_CONST    __got            0x1000040A0           bind  libSystem/_strlen
+        __DATA_CONST    __got            0x1000040A8           bind  libSystem/_strtol
+        __DATA_CONST    __got            0x1000040B0           bind  libSystem/_strtoul
+        __DATA_CONST    __got            0x1000040B8           bind  libSystem/_write
