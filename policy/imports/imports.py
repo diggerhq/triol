@@ -109,9 +109,9 @@ def walk(root):
     return sorted(out)
 
 
-def read(root, rel):
+def read(root, rel, size=-1):
     with open(os.path.join(root, rel), "rb") as f:
-        return f.read()
+        return f.read(size)
 
 
 def normalize(data):
@@ -288,20 +288,83 @@ def deny_scan(root, files, rules):
     return sorted(out, key=lambda h: (h["file"], h["code"]))
 
 
+SWIFT_PAIR = ("Apache-2.0", "Swift-exception")
+SWIFT_LICENSE = " WITH ".join(SWIFT_PAIR)
+WITH_PAIR = re.compile(r"([A-Za-z0-9.-]+[+]?) WITH ([A-Za-z0-9.-]+)")
+
+
+def import_policy(pol):
+    """Use A11's token representation without changing its shared allowlist."""
+    lp = pol["third_party_licenses"]
+    allowed = [*lp["allowed"], "+WITH+".join(SWIFT_PAIR)]
+    return {**pol, "third_party_licenses": {**lp, "allowed": allowed}}
+
+
+def exception_errors(root, licenses, rules):
+    """Check actual licence grants independently of overrides and persisted labels."""
+    grants = set()
+    directories = {}
+    for rel in licenses:
+        if not (is_license_file(rel, rules) or rel.startswith("LICENSES/")):
+            continue
+        data = read(root, rel)
+        norm = normalize(data)
+        directory = os.path.dirname(rel)
+        if fingerprint(norm, rules) or spdx_tag(data):
+            directories.setdefault(directory, False)
+        if ("runtime library exception to the apache 2.0 license" in norm and
+                "you may redistribute such product without providing attribution" in norm
+                and "sections 4(a), 4(b) and 4(d)" in norm):
+            grants.add(rel)
+            directories[directory] = True
+
+    # A nearer component licence takes precedence over an enclosing grant.
+    fetched = f"LICENSES/{SWIFT_LICENSE}.txt" in grants
+    for rel, info in licenses.items():
+        expr = info["license"]
+        directory = os.path.dirname(rel)
+        while directory and directory not in directories:
+            directory = os.path.dirname(directory)
+        supported = directories.get(directory, fetched)
+        if expr == SWIFT_LICENSE:
+            if not supported:
+                yield {"code": "RUNTIME_EXCEPTION_TEXT_MISSING", "file": rel,
+                       "msg": "no Swift runtime exception grant in licence text"}
+        elif rel in grants or (expr == "Apache-2.0" and (
+                supported or b"with runtime library exception" in read(root, rel, 4096).lower())):
+            yield {"code": "MISSING_RUNTIME_EXCEPTION", "file": rel,
+                   "msg": f"runtime exception requires {SWIFT_LICENSE}, got {expr!r}"}
+
+
 def license_verdict(expr, pol):
     """A11's allowlist applied to one file's expression: None when allowed, else a code."""
     if expr == "NOASSERTION":
         return "LICENSE_UNKNOWN"
+    # A11 treats whitespace-separated tokens as alternatives. Reject malformed
+    # WITH clauses and internal token spellings before delegating to it.
+    if "WITH" in expr.upper():
+        for atom in re.split(r"\s+(?:AND|OR)\s+|[()]", expr):
+            if not re.search(r"\bWITH\b", atom, re.I):
+                continue
+            pair = WITH_PAIR.fullmatch(atom.strip())
+            if not pair:
+                return "LICENSE_NOT_ALLOWED"
+            if pair.groups() == SWIFT_PAIR and expr == SWIFT_LICENSE:
+                pol = import_policy(pol)
+            elif "+WITH+".join(pair.groups()) not in pol["third_party_licenses"]["allowed"]:
+                return "LICENSE_NOT_ALLOWED"
     r = a11.Result()
     a11.check_license({"license": expr}, pol, r, "")
     return r.errors[0]["code"] if r.errors else None
 
 
-def scan_tree(root, files, rules, pol, overrides=(), excludes=()):
+def scan_tree(root, files, rules, pol, overrides=(), excludes=(), extra_texts=None):
     """Deny + licence scan; excluded files are listed, not failed."""
     ex = {rel: e for rel in files for e in excludes if matches([e["glob"]], rel)}
     deny = deny_scan(root, files, rules)
     lic = scan_licenses(root, files, rules, overrides)
+    for lid, rel in (extra_texts or {}).items():
+        lic[rel] = {"license": lid, "evidence": "licence text fetched"}
     errors = []
     for h in deny:
         if h["file"] not in ex:
@@ -312,6 +375,7 @@ def scan_tree(root, files, rules, pol, overrides=(), excludes=()):
         v = license_verdict(info["license"], pol)
         if v:
             errors.append({"code": v, "file": rel, "msg": f"licence {info['license']!r}"})
+    errors.extend(exception_errors(root, {r: l for r, l in lic.items() if r not in ex}, rules))
     return {"deny": deny, "licenses": lic, "excluded": ex, "errors": errors}
 
 
@@ -455,8 +519,6 @@ def build_outputs(spec, stage, dest_rel, scan, rules, extra_texts):
     files = [r for r in walk(stage) if r not in GENERATED]
     digests = {r: sha256(read(stage, r)) for r in files}
     lic = scan["licenses"]
-    for r in files:  # fetched licence texts (LICENSES/*) are not in the scan
-        lic.setdefault(r, {"license": os.path.basename(r)[:-4], "evidence": "licence text fetched"})
     modified = set()
     for p in spec.get("modifications", []):
         modified.update(p.get("files", []))
@@ -570,13 +632,13 @@ def cmd_import(a, rules, pol):
             subprocess.run(["git", "apply", "--directory", ".", os.path.join(a.root, m["patch"])],
                            cwd=stage, check=True)
         files = walk(stage)
+        extra = {} if a.source else fetch_license_texts(spec, stage)
         scan = scan_tree(stage, files, rules, pol, spec.get("overrides", []),
-                         spec.get("exclude", []))
+                         spec.get("exclude", []), extra)
         if scan["errors"]:
             return {"ok": False, "errors": scan["errors"]}
         for rel in scan["excluded"]:
             os.remove(os.path.join(stage, rel))
-        extra = {} if a.source else fetch_license_texts(spec, stage)
         prov, report, notice = build_outputs(spec, stage, dest_rel, scan, rules, extra)
         write_outputs(stage, prov, report, notice)
         if os.path.exists(dest):
@@ -618,6 +680,10 @@ def check_dest(root, dest_rel, rules, pol):
         v = license_verdict(e["license"], pol)
         if v:
             errors.append({"code": v, "file": e["path"], "msg": f"licence {e['license']!r}"})
+    live = {r: recorded[r] for r in files if r in recorded}
+    errors.extend(exception_errors(d, live, rules))
+    if any(e["license"] == SWIFT_LICENSE for e in live.values()) and not errors:
+        pol = import_policy(pol)
     res = a11_check(root, dest_rel, pol)
     errors += [{"code": "A11_" + e["code"], "file": e["where"], "msg": e["msg"]}
                for e in res.errors]
