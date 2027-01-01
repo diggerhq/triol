@@ -163,14 +163,13 @@ static int check_files(int seeded) {
   char data[64];
   unsigned pending = 1;
   u64 terminal[10];
-  terminal[9] = 123;
+  terminal[0] = 123;
   if (file_call(54, 1, 0x4004667f, (u64)&pending, 0) || pending ||
-      file_call(54, 1, 0x40487413, (u64)terminal, 0) ||
-      (terminal[1] & 1) || (terminal[6] & 0xffff) ||
-      terminal[7] != 9600 || terminal[8] != 9600 || terminal[9] != 123 ||
-      file_call(54, 1, 0x40487413, 0, 0) != -14 ||
-      file_call(54, 1, 0x40487414, (u64)terminal, 0) != -25) return 111;
+      file_call(54, 1, 0x4004667f, 0, 0) != -14) return 111;
   for (unsigned stream = 0; stream < 3; ++stream) {
+    if (file_call(54, stream, 0x40487413, (u64)terminal, 0) != -25 ||
+        file_call(54, stream, 0x40087468, (u64)terminal, 0) != -25 ||
+        terminal[0] != 123) return 117;
     if (file_call(339, stream, (u64)stat, 0, 0) ||
         ((stat[0] >> 32) & 0170000) != 0020000 ||
         (unsigned)stat[14] != 4096 || file_call(13, stream, 0, 0, 0) != -20)

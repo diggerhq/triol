@@ -259,10 +259,9 @@ name, device, object type and file ID), optional file link count and options
 the open F01 directory, omit dot entries and use 8-byte alignment. A short
 first record returns ERANGE and failed copyout leaves the position unchanged.
 
-Console ioctl (54) exposes two read-only K14 queries on live F01 streams.
-FIONREAD reports an empty input queue. TIOCGETA describes direct raw serial
-with VMIN and VTIME zero. Closed slots return EBADF and unsupported device
-requests return ENOTTY. There is no interactive input or job control yet.
+The harness captures serial bytes without a terminal session. Its F01
+streams report zero queued input for FIONREAD. TIOCGETA and TIOCGWINSZ
+return ENOTTY without writing user memory. Closed slots return EBADF.
 
 BSD write (4) and write_nocancel (397) share the synchronous serial path.
 Both accept up to 4096 readable bytes on stdout or stderr. The harness

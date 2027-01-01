@@ -34,29 +34,16 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
     let fd = a as i32;
     let stat = match nr {
         54 => {
-            use tirol_tty::{
-                consts::{FIONREAD, TIOCGETA, VMIN},
-                errno::ENOTTY,
-                Termios,
-            };
-            match p.slot(fd) {
-                Slot::Free => return Err(Errno::EBADF.into()),
-                Slot::File { .. } => return Ok(-i64::from(ENOTTY)),
-                Slot::Console(_) => {}
-            }
-            // This boot profile has no input queue and writes bytes directly
-            // to serial. Raw VMIN=VTIME=0 matches the immediate empty read.
-            let copied = match b {
-                cmd if cmd == u64::from(FIONREAD) => copy(c, &0i32.to_le_bytes()),
-                cmd if cmd == u64::from(TIOCGETA) => {
-                    let mut settings = Termios::TTYDEF;
-                    settings.make_raw();
-                    settings.cc[VMIN] = 0;
-                    copy(c, &settings.to_bytes())
+            use tirol_tty::{consts::FIONREAD, errno::ENOTTY};
+            // Captured streams have no terminal or queued input. In
+            // particular, TIOCGETA must not make isatty report success.
+            return match p.slot(fd) {
+                Slot::Free => Err(Errno::EBADF.into()),
+                Slot::Console(_) if b == u64::from(FIONREAD) => {
+                    Ok(if copy(c, &0i32.to_le_bytes()) { 0 } else { -14 })
                 }
-                _ => return Ok(-i64::from(ENOTTY)),
+                _ => Ok(-i64::from(ENOTTY)),
             };
-            return Ok(if copied { 0 } else { -14 });
         }
         461 => return bulk(fs, p, fd, path, c, d, opts),
         344 => return entries(fs, p, fd, b, c, d),
