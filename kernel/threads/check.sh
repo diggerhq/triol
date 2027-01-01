@@ -1,7 +1,7 @@
 #!/bin/sh
 # F03 check. Host: format, lint, unit tests, the schedule explorer against its
 # recorded vector, the bare-metal library and harness builds, and b05/run.sh
-# (F03 joined to B05 tasks: glue tests, glue mutants, blocked interface).
+# (F03 joined to B05 tasks: glue tests, glue mutants, second thread stacks).
 #   --qemu     also boot the harness kernel: the pass transcript (wall-clock
 #              timer x10 and icount x1) and three negative controls that must
 #              be caught (GPR, FP/SIMD, TLS restore skipped/corrupted), and

@@ -5,7 +5,9 @@ use tirol_tasks::{launch, Config, Task, A06};
 use tirol_threads::sched::{Call, Error, Pick, Resources, Scheduler, State, Wait};
 use tirol_threads::state::{FpState, ThreadContext};
 use tirol_threads::user::{ulock_wait_user, WaitError};
-use tirol_threads_b05::{end_process, first_thread, TaskWords, FIRST_THREAD};
+use tirol_threads_b05::{
+    end_process, first_thread, map_thread_stack, unmap_thread_stack, TaskWords, FIRST_THREAD,
+};
 
 const PAGE: u64 = 0x4000;
 const RAM: u64 = 0x4000_0000;
@@ -283,4 +285,114 @@ fn process_end_reaps_threads_before_the_space() {
     let mut s = started(&again);
     w.end(&mut s, again, &mut rel);
     assert_eq!(w.frames.live_frames(), base);
+}
+
+// F03-2 / B05-1: a second thread on its own stack (was blocked/second_stack.rs).
+
+const TOP2: u64 = Config::V0.stack_top - 2 * PAGE;
+
+impl World {
+    fn be<R>(
+        &mut self,
+        f: impl FnOnce(&mut A06<'_, FrameAllocator<FRAMES>, SliceMemory<'_>, Log>) -> R,
+    ) -> R {
+        let mut mem = SliceMemory::new(RAM, &mut self.ram).unwrap();
+        f(&mut A06 {
+            frames: &mut self.frames,
+            mem: &mut mem,
+            hw: &mut self.hw,
+        })
+    }
+}
+
+#[test]
+fn second_thread_gets_its_own_stack_and_returns_it() {
+    let mut w = World::new();
+    let mut task = w.launch(3);
+    let base = w.frames.live_frames();
+    let r = w
+        .be(|be| map_thread_stack(&mut task, be, TOP2))
+        .expect("stack maps");
+    assert_eq!(
+        r,
+        Resources {
+            stack: TOP2,
+            tls: 0
+        }
+    );
+    assert_eq!(w.frames.live_frames(), base + 1);
+    let (pa2, perm) = task.space().translate(TOP2 - PAGE).unwrap();
+    assert_eq!(perm, tirol_memory::Perm::RW);
+    let (pa1, _) = task.space().translate(Config::V0.stack_top - PAGE).unwrap();
+    assert_ne!(pa1, pa2, "own frame, not the first thread's");
+    assert_eq!(
+        task.space().translate(TOP2 - 2 * PAGE),
+        None,
+        "guard unbacked"
+    );
+
+    let mut s = started(&task);
+    let mut ctx = ThreadContext::from_entry(*task.frame());
+    ctx.frame.sp_el0 = TOP2;
+    let t2 = s.spawn(ctx, r).unwrap();
+    assert_eq!(s.ctx(t2.slot).frame.sp_el0, TOP2);
+    s.teardown();
+    let mut n = 0;
+    while let Some(rel) = s.take_released() {
+        w.be(|be| unmap_thread_stack(&mut task, be, rel)).unwrap();
+        n += 1;
+    }
+    assert_eq!(n, 2, "main (no stack of its own) and the second thread");
+    assert_eq!(w.frames.live_frames(), base, "stack frame back by unmap");
+    assert_eq!(task.space().translate(TOP2 - PAGE), None);
+    assert_eq!(task.space().guard_pages(), 1, "only B05's guard is left");
+    let mut rel = Vec::new();
+    let end = w.end(&mut s, task, &mut rel);
+    assert_eq!(end.task.handles_left, 0);
+    assert_eq!(w.frames.live_frames(), 0);
+}
+
+#[test]
+fn overlapping_or_misaligned_stack_is_refused_without_a_leak() {
+    let mut w = World::new();
+    let mut task = w.launch(3);
+    let base = w.frames.live_frames();
+    let (mapped, guards) = (task.space().mapped_pages(), task.space().guard_pages());
+    // Top of B05's stack (overlaps it), guard landing on B05's stack page,
+    // over the challenge, misaligned, zero.
+    for top in [
+        Config::V0.stack_top,
+        Config::V0.stack_top + PAGE,
+        Config::V0.challenge_va + PAGE,
+        TOP2 - 8,
+        0,
+    ] {
+        assert_eq!(
+            w.be(|be| map_thread_stack(&mut task, be, top)),
+            Err(tirol_memory::Error::Range),
+            "{top:#x}"
+        );
+        assert_eq!(w.frames.live_frames(), base, "{top:#x}");
+        assert_eq!(
+            (task.space().mapped_pages(), task.space().guard_pages()),
+            (mapped, guards),
+            "{top:#x}"
+        );
+    }
+    // A stack that was never mapped cannot be unmapped.
+    assert_eq!(
+        w.be(|be| unmap_thread_stack(
+            &mut task,
+            be,
+            Resources {
+                stack: TOP2,
+                tls: 0
+            }
+        )),
+        Err(tirol_memory::Error::Range)
+    );
+    let mut s = started(&task);
+    let end = w.end(&mut s, task, &mut Vec::new());
+    assert_eq!(end.task.frames_released, base);
+    assert_eq!(w.frames.live_frames(), 0);
 }
