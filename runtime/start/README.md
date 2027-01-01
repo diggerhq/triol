@@ -228,7 +228,7 @@ inheritance. Placement starts at the page containing the hint or the arena
 base, whichever is higher, then retries from the base. Each candidate
 start must satisfy the next power of two at least as large as mask + 1,
 with a minimum of 16 KiB. Overflowing alignments are rejected. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
-from a 32 MiB pool at 0x4000000000. The launcher excludes the entire
+from a 32 MiB pool at 0x120000000. The launcher excludes the entire
 window, including the stack guard. Frames last until guest shutdown.
 LP64 vm_allocate (3801) and mach_vm_allocate (4800) share the same
 arena and accept tagged ANYWHERE requests. Zero-length allocation

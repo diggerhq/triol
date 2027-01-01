@@ -274,7 +274,7 @@ fn main() {
     }
     if verify {
         // Keep the full K10 nesting region clear, including the stack guard.
-        let arena = 0x0040_0000_0000..0x0040_0200_0000;
+        let arena = 0x0001_2000_0000..0x0001_2200_0000;
         if pages.range(arena.clone()).next().is_some() || arena.contains(&(l.stack.0 - PAGE)) {
             refuse(&StartError::Layout {
                 why: "Mach VM arena overlap".into(),

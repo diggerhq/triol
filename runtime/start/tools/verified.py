@@ -248,9 +248,9 @@ with tempfile.TemporaryDirectory() as tmp:
     reject("commpage-overlap", inputs, opts, "commpage nesting overlap")
     slides = dict(slides, handoff=0x7fffffe00000)
     reject("tsd-overlap", inputs, opts, "initial TSD")
-    slides = dict(slides, handoff=0x4000000000)
+    slides = dict(slides, handoff=0x120000000)
     reject("vm-arena-overlap", inputs, opts, "Mach VM arena overlap")
-    slides = dict(slides, handoff=0x4001ffc000)
+    slides = dict(slides, handoff=0x121ffc000)
     reject("vm-arena-last-page", inputs, opts, "Mach VM arena overlap")
 
     subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
@@ -260,10 +260,10 @@ with tempfile.TemporaryDirectory() as tmp:
                          files["libSystem.B.dylib"]], check=True)
     for label, slides in run["SLIDES"].items():
         for mode, expected in [("p", "C05 K EXIT status=37 via=libSystem"),
-                               ("x", "ec=0x20 iss=0xf elr=0x4000000000 far=0x4000000000"),
-                               ("r", "far=0x4000000000"),
-                               ("n", "far=0x4000004000"),
-                               ("u", "far=0x4000010000")]:
+                               ("x", "ec=0x20 iss=0xf elr=0x120000000 far=0x120000000"),
+                               ("r", "far=0x120000000"),
+                               ("n", "far=0x120004000"),
+                               ("u", "far=0x120010000")]:
             dest = out / ("rpc-" + label + mode)
             rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
                                            args=[run["MAIN"], mode])

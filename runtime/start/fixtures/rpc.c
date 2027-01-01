@@ -1,6 +1,11 @@
 /* Original synthetic arm64 task RPC client. Packed request in 32-bit words. */
 typedef unsigned long u64;
 typedef unsigned u32;
+#define ARENA 0x120000000ul
+
+static u64 mapping_address(const u32 *msg) {
+  return ((u64)msg[10] << 32) | msg[9];
+}
 extern int getpid(void);
 static int (*volatile current_pid)(void) = getpid;
 
@@ -66,7 +71,7 @@ static int services(u32 task, u32 reply) {
   for (int i = -4; i <= 9; i++) {
     u32 msg[14] = {0x1513, 40, task, reply, 0, 3418, 0, 1, i == -3, i == -2 ? ~0u : i == 1};
     if (i == -4) {
-      volatile u32 *edge = (void *)(0x4000010000ul - 44);
+      volatile u32 *edge = (void *)(ARENA + 0x10000 - 44);
       for (int j = 0; j < 10; j++)
         edge[j] = msg[j];
       if (trap(-31, (u64)edge, 3, 40, 56, reply) != 0x10004008)
@@ -117,7 +122,7 @@ static u64 protect(u64 addr, u64 len, u64 perm) {
 static int aligned_maps(u32 task, u32 reply) {
   // A partially occupied first MiB, a hint within the arena, an end-of-arena
   // retry, and a repeated hint must all preserve previous allocations.
-  const u64 hints[] = {0x160000000ul, 0x4000340000ul, 0x4001ffc000ul, 0x160000000ul};
+  const u64 hints[] = {0x160000000ul, ARENA + 0x340000, ARENA + 0x1ffc000, 0x160000000ul};
   const u32 offsets[] = {0x100000, 0x400000, 0x200000, 0x300000};
   for (unsigned i = 0; i < 6; i++) {
     u64 hint = i < 4 ? hints[i] : 0;
@@ -136,16 +141,16 @@ static int aligned_maps(u32 task, u32 reply) {
         return 134;
       continue;
     }
-    if (msg[1] != 44 || msg[8] || msg[9] != offsets[i] || msg[10] != 0x40)
+    if (msg[1] != 44 || msg[8] || mapping_address(msg) != ARENA + offsets[i])
       return 135;
-    volatile unsigned char *p = (void *)(0x4000000000ul + offsets[i]);
+    volatile unsigned char *p = (void *)(ARENA + offsets[i]);
     if (p[0] || p[0xfffff])
       return 136;
     p[0] = i + 1;
     p[0xfffff] = i + 5;
   }
   for (unsigned i = 0; i < 4; i++) {
-    volatile unsigned char *p = (void *)(0x4000000000ul + offsets[i]);
+    volatile unsigned char *p = (void *)(ARENA + offsets[i]);
     if (p[0] != i + 1 || p[0xfffff] != i + 5)
       return 137;
   }
@@ -161,15 +166,15 @@ static int aligned_maps(u32 task, u32 reply) {
         return 139;
       break;
     }
-    if (msg[1] != 44 || msg[8] || msg[9] != i * 0x100000 || msg[10] != 0x40)
+    if (msg[1] != 44 || msg[8] || mapping_address(msg) != ARENA + i * 0x100000)
       return 140;
-    volatile unsigned char *p = (void *)(0x4000000000ul + msg[9]);
+    volatile unsigned char *p = (void *)mapping_address(msg);
     if (p[0] || p[0xfffff])
       return 141;
     p[0] = i;
     p[0xfffff] = i + 1;
   }
-  volatile unsigned char *base = (void *)0x4000000000ul;
+  volatile unsigned char *base = (void *)ARENA;
   if (base[0x1000000] != 16 || base[0x1ffffff] != 32)
     return 142;
   return 37;
@@ -178,12 +183,12 @@ static int aligned_maps(u32 task, u32 reply) {
 /* Replay the observed startup requests with live task and reply names.
  * The preceding placement probes have populated [base, base+0x28000). */
 static int allocation_sequence(u32 task, u32 reply) {
-  const u64 base = 0x4000000000ul;
+  const u64 base = ARENA;
   const u32 guards[] = {0x10000, 0x18000, 0x1c000, 0x24000, 0x28000, 0x30000};
   volatile unsigned char *p = (void *)base;
   u32 reserve[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0, 0, 0xc000, 0, 1};
   if (trap(-31, (u64)reserve, 3, 52, 52, reply) || reserve[8] ||
-      reserve[9] != 0x28000 || reserve[10] != 0x40)
+      mapping_address(reserve) != base + 0x28000)
     return 126;
   p[0x8000] = 41;
   for (u32 i = 0; i < 8; i++) {
@@ -198,11 +203,11 @@ static int allocation_sequence(u32 task, u32 reply) {
     u32 msg[13] = {0x1513, 52, task, reply, 0, id, 0, 1, (u32)hint, (u32)(hint >> 32),
                    0x4000, 0, i == 6 ? 0x1000001 : 1};
     if (trap(-31, (u64)msg, 3, 52, 52, reply) || msg[1] != 44 || msg[5] != id + 100 ||
-        msg[8] || msg[9] != 0x34000 + i * 0x4000 || msg[10] != 0x40 || msg[12] != 8)
+        msg[8] || mapping_address(msg) != base + 0x34000 + i * 0x4000 || msg[12] != 8)
       return 129;
-    if (p[msg[9]] || p[msg[9] + 0x3fff])
+    if (p[mapping_address(msg) - base] || p[mapping_address(msg) - base + 0x3fff])
       return 130;
-    p[msg[9]] = 1 + i;
+    p[mapping_address(msg) - base] = 1 + i;
   }
   if (protect(base + 0x8000, 0x90, 3))
     return 131;
@@ -214,7 +219,7 @@ static int allocation_sequence(u32 task, u32 reply) {
 }
 
 static int memory(u32 task, u32 reply, char mode) {
-  const u64 base = 0x4000000000ul;
+  const u64 base = ARENA;
   volatile unsigned char *p = (void *)base;
   if (protect(base + 1, 1, 1) != 22 || protect(base, ~0ul, 1) != 22 || protect(base, 0, 3) ||
       protect(base, 1, 5) != 45 || protect(base, 1, 7) != 45 ||
@@ -233,7 +238,7 @@ static int memory(u32 task, u32 reply, char mode) {
     return p[0x4000];
   for (unsigned i = 0; i < 7; i++) {
     u32 id = i == 6 ? 4800 : 3801;
-    u32 msg[13] = {0x1513, 52, task, reply, 0, id, 0, 1, 0, 0x40, 0x4001, 0, 0x01000001};
+    u32 msg[13] = {0x1513, 52, task, reply, 0, id, 0, 1, (u32)base, base >> 32, 0x4001, 0, 0x01000001};
     if (i == 0)
       msg[12] = 0;
     if (i == 1)
@@ -255,7 +260,7 @@ static int memory(u32 task, u32 reply, char mode) {
         return 122;
       continue;
     }
-    u64 addr = ((u64)msg[10] << 32) | msg[9];
+    u64 addr = mapping_address(msg);
     if (msg[1] != 44 || msg[8] || msg[11] || msg[12] != 8 ||
         addr != (i == 3 ? 0 : base + (i == 5 ? 0x10000 : 0x18000)))
       return 123;
@@ -328,8 +333,8 @@ int main(int argc, char **argv) {
       if (trap(-31, (u64)fixed, 3, 100, 52, reply) || fixed[1] != 36 ||
           fixed[5] != 4911 || fixed[8] != 46) return 94;
     }
-    if (i == 7) { msg[12] = 0x20001; msg[13] = 0x40; }
-    if (i == 8) { msg[12] = 0x1ffc000; msg[13] = 0x40; }
+    if (i == 7) { msg[12] = (u32)ARENA + 0x20001; msg[13] = ARENA >> 32; }
+    if (i == 8) { msg[12] = (u32)ARENA + 0x1ffc000; msg[13] = ARENA >> 32; }
     u64 ret = trap(-31, (u64)msg, 3, 100, i == 2 ? 51 : 52, msg[3]);
     if (i < 3) {
       if (ret != (i == 0 ? 0x10000003 : i == 1 ? 0x10000009 : 0x10004004)) return 82;
@@ -342,8 +347,8 @@ int main(int argc, char **argv) {
       continue;
     }
     if (msg[1] != 44 || msg[8] || msg[11] || msg[12] != 8) return 85;
-    u64 addr = ((u64)msg[10] << 32) | msg[9];
-    if (addr != 0x4000000000ul + (i == 6 ? 0 : i == 7 ? 0x20000ul : 0x8000ul)) return 86;
+    u64 addr = mapping_address(msg);
+    if (addr != ARENA + (i == 6 ? 0 : i == 7 ? 0x20000ul : 0x8000ul)) return 86;
     volatile unsigned char *p = (void *)addr;
     for (unsigned j = 0; j < 0x8000; ++j) if (p[j]) return 87;
     p[0] = i;
