@@ -87,6 +87,7 @@ jobs:
           - { name: "AZ03 kernel/acpi QEMU", run: "kernel/acpi/check.sh --qemu", apt: "acpica-tools qemu-efi-aarch64 mtools" }
           - { name: "L10 runtime/oslog", run: "runtime/oslog/check.sh", apt: "clang" }
           - { name: "L01 runtime/tlv QEMU", run: "runtime/tlv/check.sh", apt: "clang" }
+          - { name: "A01-1 kernel/boot UEFI", run: "kernel/boot/check.sh --uefi", apt: "qemu-efi-aarch64 mtools" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

@@ -1,0 +1,130 @@
+{
+ "after_end": null,
+ "challenge": "00a291e4c6384f9873b8087ec9f0210a",
+ "command": [
+  "qemu-system-aarch64",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "1024M",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "integration/raw/build/k/-/aarch64-unknown-none-softfloat/debug/tirol-raw",
+  "-device",
+  "loader,file=/tmp/tirol-t0-rfybnmgw/challenge.bin,addr=0x41000000,force-raw=on"
+ ],
+ "elapsed_s": 30.037,
+ "events": [
+  [
+   "serial",
+   0.1789,
+   "5449524f4c20424f4f540a"
+  ],
+  [
+   "serial",
+   0.2633,
+   "5449524f4c204641494c20"
+  ],
+  [
+   "serial",
+   0.2634,
+   "4b4d41505f4255"
+  ],
+  [
+   "serial",
+   0.2634,
+   "494c44"
+  ],
+  [
+   "serial",
+   0.2634,
+   "0a"
+  ]
+ ],
+ "expected": [
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 DATA 1 1 CHALLENGE",
+  "T0 EXIT 1 37",
+  "T0 START 2",
+  "T0 FAULT 2 GUARD",
+  "T0 START 3",
+  "T0 DATA 3 1 CHALLENGE",
+  "T0 EXIT 3 37",
+  "T0 CLEAN 0 0",
+  "T0 END"
+ ],
+ "kind": "tirol-t0-run",
+ "process_returncode": 0,
+ "profile": {
+  "cpu": "max",
+  "elf": "integration/raw/build/k/-/aarch64-unknown-none-softfloat/debug/tirol-raw",
+  "elf_sha256": "0d7dc9a8edf5c6e10a8bd551315c7e2e2e2a343e3c72e5f9649d8bf01db0d4ae",
+  "input_addr": "0x41000000",
+  "limits": {
+   "chatter_bytes": 16384,
+   "chatter_line": 1024,
+   "data_bytes": 512,
+   "record_line": 1100,
+   "serial_bytes": 65536,
+   "stderr_bytes": 16384
+  },
+  "machine": "virt-8.2",
+  "name": "qemu-virt-tcg",
+  "qemu": "qemu-system-aarch64",
+  "ram_mib": 1024
+ },
+ "seed": "212cc8c5fa1a0fcd8d4e96d834e923548ba9c04c340d4bdaa47661e102e14bc4",
+ "serial_sha256": "8988ce179f861d1f85364b95efc8531fe5b9a9914a418f65bbb0cad84b9cf7df",
+ "stale": [],
+ "stop": "timeout",
+ "stop_detail": "",
+ "template": [
+  "qemu-system-aarch64",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "1024M",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "integration/raw/build/k/-/aarch64-unknown-none-softfloat/debug/tirol-raw",
+  "-device",
+  "loader,file={challenge},addr=0x41000000,force-raw=on"
+ ],
+ "v": 0,
+ "verdict": {
+  "class": "boot_failure",
+  "detail": "no BOOT before deadline",
+  "line": 2,
+  "reason": "boot_timeout",
+  "status": "fail"
+ }
+}

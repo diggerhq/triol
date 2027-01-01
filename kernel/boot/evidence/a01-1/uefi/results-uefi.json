@@ -1,0 +1,56 @@
+[
+  {
+    "case": "uefi-acpi-512",
+    "result": "pass",
+    "rsdp": "0x5cb43018",
+    "block": "0x5cb40000",
+    "st": "0x5ffd0018",
+    "free": [
+      "0x41004000",
+      "0x5c770000"
+    ],
+    "input": "f4e35a78e5d103b3634c8b16bb31fe7f"
+  },
+  {
+    "case": "uefi-acpi-1024",
+    "result": "pass",
+    "rsdp": "0x7cb43018",
+    "block": "0x7cb40000",
+    "st": "0x7ffd0018",
+    "free": [
+      "0x41004000",
+      "0x7c770000"
+    ],
+    "input": "216e5c383e5dba081089e8951bc4f649"
+  },
+  {
+    "case": "tamper-magic",
+    "result": "pass",
+    "terminal": "TIROL FAIL UEFI_MAGIC"
+  },
+  {
+    "case": "tamper-rsdp",
+    "result": "pass",
+    "terminal": "TIROL FAIL UEFI_RSDP"
+  },
+  {
+    "case": "tamper-st",
+    "result": "pass",
+    "terminal": "TIROL FAIL UEFI_SYSTEM_TABLE"
+  },
+  {
+    "case": "stub-skip-ebs",
+    "result": "pass",
+    "terminal": "TIROL FAIL UEFI_BOOT_SERVICES_LIVE"
+  },
+  {
+    "case": "stub-stale-key",
+    "result": "pass",
+    "terminal": "TIROL FAIL UEFI_BOOT_SERVICES_LIVE"
+  },
+  {
+    "case": "stub-stale-map",
+    "result": "pass",
+    "terminal": "TIROL FAIL UEFI_STALE_MAP"
+  }
+]
