@@ -8,6 +8,8 @@ version = "0.1.0"
 dependencies = [
  "tirol-commpage",
  "tirol-mach",
+ "tirol-machvm",
+ "tirol-mig",
 ]
 
 [[package]]
@@ -31,7 +33,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "tirol-machvm"
+version = "0.1.0"
+dependencies = [
+ "tirol-mach",
+ "tirol-memory",
+ "tirol-mmu",
+]
+
+[[package]]
 name = "tirol-memory"
+version = "0.1.0"
+
+[[package]]
+name = "tirol-mig"
 version = "0.1.0"
 
 [[package]]

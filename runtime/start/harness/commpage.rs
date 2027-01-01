@@ -4,6 +4,7 @@
 
 use tirol_commpage::{caps, layout, page};
 use tirol_mach::{Ipc, TaskId};
+mod rpc;
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -87,6 +88,7 @@ pub extern "C" fn c05_self_trap(ports: &mut Ports, selector: i64, x0: u32, x1: u
     };
     let ipc = &mut ports.ipc;
     match selector {
+        -26 => ipc.alloc_receive(task).unwrap_or(0),
         -27 => ipc.insert_send(owner, receive, task).unwrap_or(0),
         -28 => ipc.task_self(task).unwrap_or(0),
         -18 if ipc.task_of_name(task, x0) == Some(task) => ipc.deallocate(task, x1),

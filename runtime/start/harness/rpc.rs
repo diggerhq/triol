@@ -1,0 +1,111 @@
+//! Synchronous task RPC for the single-CPU C05 harness. Routine numbers and
+//! argument order from runtime/libsystem_kernel/facts/xnu-l04.json.
+use crate::Ports;
+use tirol_mach::{abi::*, msg::parse_send, MsgErr};
+use tirol_machvm::abi as vm;
+use tirol_mig::wire::{MIG_BAD_ARGUMENTS, MIG_BAD_ID, NDR, REPLY_ID_DELTA};
+
+fn word(data: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes(data[at..at + 4].try_into().unwrap())
+}
+
+fn wide(data: &[u8], at: usize) -> u64 {
+    u64::from_le_bytes(data[at..at + 8].try_into().unwrap())
+}
+
+// The harness provides an unused, aligned interval in its anonymous arena.
+// Validate every argument before returning any pages to install.
+fn anonymous(data: &[u8], available: u64) -> Result<u64, u32> {
+    let size = wide(data, 16);
+    let flags = word(data, 32);
+    let current = word(data, 48);
+    let maximum = word(data, 52);
+    if wide(data, 8) != 0
+        || wide(data, 24) != 0
+        || flags & !vm::VM_FLAGS_ALIAS_MASK != vm::VM_FLAGS_ANYWHERE
+        || wide(data, 36) != 0
+        || word(data, 44) != 0
+        || current != vm::VM_PROT_DEFAULT
+        || !matches!(maximum, vm::VM_PROT_DEFAULT | vm::VM_PROT_ALL)
+        || word(data, 56) != vm::VM_INHERIT_DEFAULT
+    {
+        return Err(vm::KERN_NOT_SUPPORTED);
+    }
+    if size == 0 {
+        return Err(vm::KERN_INVALID_ARGUMENT);
+    }
+    let bytes = size.checked_add(0x3fff).ok_or(vm::KERN_INVALID_ARGUMENT)? & !0x3fff;
+    if bytes > available {
+        return Err(vm::KERN_NO_SPACE);
+    }
+    Ok(bytes)
+}
+
+// The caller provides a private kernel copy and verifies both user ranges
+// before dispatch. No queued traffic can race this direct send-once reply.
+#[no_mangle]
+pub extern "C" fn c05_rpc(
+    ports: &Ports,
+    buf: &mut [u8; 100],
+    args: &[u64; 7],
+    next: u64,
+    available: u64,
+    out: &mut [u64; 2],
+) -> u32 {
+    let Some((_, _, task)) = ports.thread else {
+        return SEND_INVALID_DEST;
+    };
+    let len = args[2] as u32 as usize;
+    let Some(bytes) = buf.get(..len) else {
+        return SEND_TOO_LARGE;
+    };
+    let m = match parse_send(bytes) {
+        Ok(v) => v,
+        Err(MsgErr::Ret(e)) => return e,
+        Err(_) => return SEND_INVALID_HEADER,
+    };
+    if m.remote_disp != COPY_SEND || ports.ipc.task_of_name(task, m.remote) != Some(task) {
+        return SEND_INVALID_DEST;
+    }
+    if m.local_disp != MAKE_SEND_ONCE
+        || m.local != args[4] as u32
+        || ports.ipc.queued(task, m.local) != Some(0)
+    {
+        return SEND_INVALID_REPLY;
+    }
+    if m.voucher != 0 {
+        return SEND_INVALID_VOUCHER;
+    }
+    let d = &m.data;
+    let result = match m.id {
+        4811 if m.complex
+            && m.ndesc == 1
+            && m.len == 60
+            && d[..8] == NDR
+            && m.desc[0].name == PORT_NULL
+            && m.desc[0].disp == COPY_SEND =>
+        {
+            anonymous(d, available)
+        }
+        3409 if !m.complex && m.len == 12 && d[..8] == NDR => Err(vm::KERN_NOT_SUPPORTED),
+        4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
+        _ => Err(MIG_BAD_ID as u32),
+    };
+    let size: usize = if result.is_ok() { 44 } else { 36 };
+    if (args[3] as u32 as usize) < size + TRAILER_SIZE {
+        return RCV_TOO_LARGE;
+    }
+    buf.fill(0);
+    buf[0..4].copy_from_slice(&((PORT_SEND_ONCE as u32) << 8).to_le_bytes());
+    buf[4..8].copy_from_slice(&(size as u32).to_le_bytes());
+    buf[12..16].copy_from_slice(&m.local.to_le_bytes());
+    buf[20..24].copy_from_slice(&m.id.wrapping_add(REPLY_ID_DELTA).to_le_bytes());
+    buf[24..32].copy_from_slice(&NDR);
+    match result {
+        Ok(_) => buf[36..44].copy_from_slice(&next.to_le_bytes()),
+        Err(code) => buf[32..36].copy_from_slice(&code.to_le_bytes()),
+    }
+    buf[size + 4..size + 8].copy_from_slice(&(TRAILER_SIZE as u32).to_le_bytes());
+    *out = [(size + TRAILER_SIZE) as u64, result.unwrap_or(0)];
+    MSG_SUCCESS
+}

@@ -175,6 +175,47 @@ static int user_readable(u64 va, u64 len) {
   return 1;
 }
 
+/* The private, zero-initialized EL1 pool is mapped on demand, once per
+ * frame. One 32 MiB L3 table covers the complete 16 MiB virtual window. */
+#define VM_BASE 0x4000000000ul
+static u8 pool[16ul << 20] __attribute__((aligned(16384)));
+static u64 used;
+extern __attribute__((weak)) u32 c05_rpc(const struct ports *, u8 *, const u64 *, u64, u64, u64 *);
+
+static int user_writable(u64 va, u64 len) {
+  if (va >= (1ul << 47) || len > (1ul << 47) - va) return 0;
+  for (u64 p = va & ~0x3ffful; p < va + len; p += 0x4000) {
+    __asm__ volatile("at s1e0w, %0; isb" :: "r"(p) : "memory");
+    if (SYSREG_R(PAR_EL1) & 1) return 0;
+  }
+  return 1;
+}
+
+static u32 task_rpc(const u64 *f) {
+  u8 msg[100] = {0};
+  u64 out[2] = {0};
+  u64 addr = f[0];
+  u32 send = (u32)f[2], recv = (u32)f[3];
+  if (!c05_rpc || (u32)f[1] != 3) return 0x10000010; /* invalid header */
+  if (send > sizeof msg) return 0x1000000e;
+  if (addr >= (1ul << 47) || !user_readable(addr, send)) return 0x10000002;
+  if (!user_writable(addr, recv < 52 ? recv : 52)) return 0x10004008;
+  volatile u8 *user = (volatile u8 *)addr;
+  for (u32 i = 0; i < send; ++i) msg[i] = user[i];
+  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE + used, sizeof pool - used, out);
+  if (status) return status;
+  if (out[0] > recv || out[0] > 52 || out[1] > sizeof pool - used || (out[1] & 0x3fff))
+    die("invalid RPC result");
+  if (out[1]) {
+    u64 end = used + out[1];
+    for (; used < end; used += 0x4000)
+      map_user(VM_BASE + used, (u64)&pool[used], 3);
+    __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  }
+  for (u32 i = 0; i < out[0]; ++i) user[i] = msg[i];
+  return 0;
+}
+
 static void fini(const char *what) __attribute__((noreturn));
 static void fini(const char *what) {
   puts_(" el0_traps=");
@@ -206,7 +247,11 @@ static void serve(u64 kind, u64 *f) {
   }
   if (ec == 0x15 && (esr & 0xffff) == 0x80) {
     u64 nr = f[16];
-    if (thread_ready && (nr == (u64)-27 || nr == (u64)-28 || nr == (u64)-18)) {
+    if (thread_ready && nr == (u64)-31) {
+      f[0] = task_rpc(f);
+      return;
+    }
+    if (thread_ready && (nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 || nr == (u64)-18)) {
       f[0] = c05_self_trap(&C05_PORTS, (long)nr, (u32)f[0], (u32)f[1]);
       return;
     }
@@ -272,6 +317,12 @@ void kmain(void) {
   if (flags & 2) map_commpage();
   for (u64 i = 0; i < n; i++) map_user(d[16 + 3 * i], d[17 + 3 * i], d[18 + 3 * i]);
 
+  if (flags & 4) {
+    u64 *l2 = next_table(l1, VM_BASE >> 36);
+    u64 *l3 = next_table(l2, (VM_BASE >> 25) & (ENT - 1));
+    for (u32 i = 0; i < sizeof pool / 16384; i++)
+      if (l3[i] & VALID) die("VM arena overlap");
+  }
   SYSREG_W(MAIR_EL1, 0xff00ul); /* attr0 device nGnRnE, attr1 normal WB */
   u64 tcr = 17ul | (1ul << 8) | (1ul << 10) | (3ul << 12) | (2ul << 14) /* TG0 16K */
             | (17ul << 16) | (1ul << 23) /* EPD1 */ | (1ul << 30) /* TG1 16K */ | (2ul << 32);

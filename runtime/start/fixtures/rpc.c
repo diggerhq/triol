@@ -1,0 +1,64 @@
+/* Original synthetic arm64 task RPC client. Packed request in 32-bit words. */
+typedef unsigned long u64;
+typedef unsigned u32;
+extern int getpid(void);
+static int (*volatile current_pid)(void) = getpid;
+
+static u64 trap(long selector, u64 a, u64 b, u64 c, u64 d, u64 e) {
+  register u64 x0 __asm__("x0") = a;
+  register u64 x1 __asm__("x1") = b;
+  register u64 x2 __asm__("x2") = c;
+  register u64 x3 __asm__("x3") = d;
+  register u64 x4 __asm__("x4") = e;
+  register u64 x5 __asm__("x5") = 0;
+  register u64 x6 __asm__("x6") = 0;
+  register long nr __asm__("x16") = selector;
+  __asm__ volatile("svc #0x80" : "+r"(x0) : "r"(x1), "r"(x2), "r"(x3),
+                   "r"(x4), "r"(x5), "r"(x6), "r"(nr) : "memory", "cc");
+  return x0;
+}
+
+int main(int argc, char **argv) {
+  if (argc != 2 || current_pid() <= 0) return 80;
+  u32 task = trap(-28, 0, 0, 0, 0, 0);
+  u32 reply = trap(-26, 0, 0, 0, 0, 0);
+  if (!reply || !task || reply == task) return 81;
+  u32 special[14] = {0x1513,36,task,reply,0,3409,0,1,4};
+  if (trap(-31, (u64)special, 3, 36, 56, reply) || special[1] != 36 ||
+      special[5] != 3509 || special[8] != 46) return 89;
+  if (trap(-31, 0, 3, 100, 52, reply) != 0x10000002 ||
+      trap(-31, 0xfffffc000ul, 3, 100, 52, reply) != 0x10004008) return 90;
+  volatile unsigned char *first = 0;
+  for (unsigned i = 0; i < 8; ++i) {
+    u32 msg[25] = {0x80001513,100,task,reply,0,4811,1,0,0,19<<16,
+                   0,1,0,0,0x8000,0,0,0,0x49000001,0,0,0,3,7,1};
+    if (i == 0) msg[2] = reply;
+    if (i == 1) msg[3] = task;
+    if (i == 3) msg[22] = 7;
+    if (i == 4) msg[14] = 0x2000000;
+    if (i == 5) msg[11] = 0;
+    u64 ret = trap(-31, (u64)msg, 3, 100, i == 2 ? 51 : 52, msg[3]);
+    if (i < 3) {
+      if (ret != (i == 0 ? 0x10000003 : i == 1 ? 0x10000009 : 0x10004004)) return 82;
+      continue;
+    }
+    if (ret || msg[0] != 0x1200 || msg[2] || msg[3] != reply || msg[5] != 4911 ||
+        msg[6] || msg[7] != 1) return 83;
+    if (i < 6) {
+      if (msg[1] != 36 || msg[8] != (i == 3 ? 46u : i == 4 ? 3u : (u32)-304)) return 84;
+      continue;
+    }
+    if (msg[1] != 44 || msg[8] || msg[11] || msg[12] != 8) return 85;
+    u64 addr = ((u64)msg[10] << 32) | msg[9];
+    if (addr != 0x4000000000ul + (i-6) * 0x8000ul) return 86;
+    volatile unsigned char *p = (void *)addr;
+    for (unsigned j = 0; j < 0x8000; ++j) if (p[j]) return 87;
+    p[0] = i;
+    p[0x7fff] = i + 1;
+    if (!first) first = p;
+    if (p[0] != i || p[0x7fff] != i+1 || first[0] != 6 || first[0x7fff] != 7) return 88;
+  }
+  if (argv[1][0] == 'x') ((void (*)(void))first)();
+  if (argv[1][0] == 'u') return first[0x10000];
+  return 37;
+}

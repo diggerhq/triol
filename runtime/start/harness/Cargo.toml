@@ -12,6 +12,8 @@ crate-type = ["staticlib"]
 [dependencies]
 tirol-commpage = { path = "../../../kernel/commpage" }
 tirol-mach = { path = "../../../kernel/mach" }
+tirol-machvm = { path = "../../../kernel/machvm" }
+tirol-mig = { path = "../../mig" }
 
 [profile.release]
 panic = "abort"

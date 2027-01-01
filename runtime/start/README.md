@@ -216,3 +216,16 @@ separate space for this boot. Thread self (-27), task self (-28) and
 port deallocation (-18) use that same IPC state. This harness supports
 one thread and no thread-port messages. L01 uses the remaining TSD
 slots for registered TLS images. Rebuild the host tool and kernel together.
+
+The verified harness allocates Mach reply ports through F04 (-26). Its
+synchronous -31 path checks the task send right, empty reply receive right,
+message shape and user buffer permissions. It handles anonymous
+`mach_vm_map` (4811) with zero hint, mask, object, offset and copy,
+ANYWHERE plus an optional tag, current RW, maximum RW or ALL and default
+inheritance. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
+from a 16 MiB pool at 0x4000000000. The launcher excludes the entire
+window, including the stack guard. Frames last until guest shutdown.
+There is no protection upgrade, deallocation or general message server.
+Task special ports (3409) return KERN_NOT_SUPPORTED. The task RPC probe
+checks invalid rights, malformed input, short output, exhaustion, isolation,
+zero-fill and page permissions at two slides.
