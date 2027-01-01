@@ -1,0 +1,20 @@
+{
+ "name": "indium",
+ "type": "git",
+ "url": "https://github.com/darlinghq/indium",
+ "revision": "27ca5c6ce766a32d1ec32c130eda2654a2be89e5",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required)",
+ "authors": ["Ella Stanforth", "Darling developers", "Apple Inc. (MIT-licensed Metal sample shaders under test/)"],
+ "class": "permissive-oss-source",
+ "exclude": [
+  {"glob": "**/*.metallib", "reason": "compiled Metal libraries built with Apple's toolchain; binaries never enter the repo (A11)"},
+  {"glob": "**/*.spv", "reason": "prebuilt SPIR-V test fixtures; binaries never enter the repo (A11)"},
+  {"glob": "**/*.spvbin", "reason": "prebuilt SPIR-V test fixtures; binaries never enter the repo (A11)"},
+  {"glob": "**/*.spv.bin", "reason": "prebuilt SPIR-V test fixtures; binaries never enter the repo (A11)"}
+ ],
+ "overrides": [],
+ "license_texts": {
+  "MPL-2.0": {"url": "https://www.mozilla.org/media/MPL/2.0/index.txt", "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"}
+ },
+ "modifications": []
+}

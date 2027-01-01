@@ -1,0 +1,46 @@
+{
+ "note": "I01 positive vector: synthetic upstream tree, must import and pass the check. All text is synthetic except the short permissive licence grants used as fingerprints.",
+ "spec": {
+  "name": "example",
+  "type": "git",
+  "url": "https://example.invalid/upstream",
+  "revision": "0123456789abcdef0123456789abcdef01234567",
+  "approved_by": "vector approver (synthetic)",
+  "exclude": [
+   {
+    "glob": "**/*.metallib",
+    "reason": "compiled shader binary"
+   }
+  ],
+  "overrides": [],
+  "modifications": []
+ },
+ "files": {
+  "LICENSE": {
+   "text": "Copyright (C) 2027 Example Upstream\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted.\n"
+  },
+  "src/core.cpp": {
+   "text": "int core() { return 1; }\n"
+  },
+  "src/tagged.cpp": {
+   "text": "// SPDX-License-Identifier: MPL-2.0\nint tagged() { return 2; }\n"
+  },
+  "LICENSES/MPL-2.0.txt": {
+   "text": "Mozilla Public License Version 2.0\n(synthetic placeholder for the vector)\n"
+  },
+  "test/sample/shader.metal": {
+   "text": "/*\nCopyright © 2020 Apple Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction.\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND.\n*/\nkernel void add() {}\n"
+  },
+  "test/sample/out.metallib": {
+   "hex": "4d544c4201800100"
+  }
+ },
+ "expect": {
+  "ok": true,
+  "licenses": {
+   "0BSD": 2,
+   "MIT": 1,
+   "MPL-2.0": 2
+  }
+ }
+}

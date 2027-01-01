@@ -1,0 +1,16 @@
+indium
+Upstream: https://github.com/darlinghq/indium
+Revision: 27ca5c6ce766a32d1ec32c130eda2654a2be89e5
+Imported into third_party/indium by policy/imports/imports.py v0
+
+Licence 0BSD: 1032 files; text: LICENSE
+Licence MIT: 8 files; text: test/sampler/shadersrc/LICENSE.txt
+Licence MPL-2.0: 17 files; text: LICENSES/MPL-2.0.txt
+
+Copyright (C) 2022 by Ella Stanforth <ella@iglunix.org>
+Copyright (C) 2022 Darling developers
+Copyright (C) 2026 Lubos Dolezel
+Copyright (C) 2026 Darling Developers
+Copyright © 2020 Apple Inc.
+Copyright © 2021 Apple Inc.
+Copyright © 2022 Apple Inc.
