@@ -1,10 +1,10 @@
 {
  "inputs": {
   "ops.txt": "a591622fa83f57002be161cba27291b56ad08f3a30bc6d77113cce8321436d5b",
-  "case-ci.txt": "37a57010665ec0364689f92e94421824422603614a9e680a6ec3abe055e810a0",
-  "case-cs.txt": "8e5935c6e0160a3f645838ab918eec88b9fcf622a8782793832648171cb66d70",
+  "case-ci.txt": "c16f5713ee305b601942a253447ff1121c35af6627976a898fc6921e55e7c78c",
+  "case-cs.txt": "90ac606a7a77dad16ce5543a6f3f274869432c137699aa8b3ccd072b497ce9bc",
   "unsup.txt": "e844285c657483e576bf758695fe1506bf2ece7def857949af5d46dbeab3e179",
-  "input.img": "9160622ac2aa428e95aeeeb4344ef8973e393890a206b620eee3cfc0c6a6a7bd"
+  "input.img": "f055875da79eaf4e74ead7a690170a48d8abab84be1be51f837998fadc7a55d1"
  },
  "argv": [
   "-machine",
@@ -30,7 +30,7 @@
   "-global",
   "virtio-mmio.force-legacy=false",
   "-drive",
-  "if=none,id=d0,format=raw,file=/tmp/tmp10kykigv/input.img,readonly=on",
+  "if=none,id=d0,format=raw,file=/tmp/tmpbi601kos/input.img,readonly=on",
   "-device",
   "virtio-blk-device,drive=d0",
   "-kernel",
@@ -55,12 +55,12 @@
   {
    "check": "case-ci",
    "state": "PASS",
-   "detail": "10 lines = case-ci.expect"
+   "detail": "17 lines = case-ci.expect"
   },
   {
    "check": "case-cs",
    "state": "PASS",
-   "detail": "9 lines = case-cs.expect"
+   "detail": "16 lines = case-cs.expect"
   },
   {
    "check": "unsup",

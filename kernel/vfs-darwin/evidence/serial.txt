@@ -100,6 +100,13 @@ K5 OUT case-ci 8 err EEXIST
 K5 OUT case-ci 9 ok A
 K5 OUT case-ci 10 ok 0
 K5 OUT case-ci 11 ok cs=0 cp=1
+K5 OUT case-ci 13 ok
+K5 OUT case-ci 14 ok same
+K5 OUT case-ci 15 err EEXIST
+K5 OUT case-ci 16 ok same
+K5 OUT case-ci 17 ok
+K5 OUT case-ci 18 ok same
+K5 OUT case-ci 19 ok A,caf\xc3\xa9,\xe1\x84\x92\xe1\x85\xa1\xe1\x86\xab
 K5 END case-ci
 K5 RUN case-cs
 K5 OUT case-cs 2 ok
@@ -111,6 +118,13 @@ K5 OUT case-cs 7 ok diff
 K5 OUT case-cs 8 ok A,a
 K5 OUT case-cs 9 ok 1
 K5 OUT case-cs 10 ok cs=1 cp=1
+K5 OUT case-cs 12 ok
+K5 OUT case-cs 13 ok same
+K5 OUT case-cs 14 err EEXIST
+K5 OUT case-cs 15 err ENOENT
+K5 OUT case-cs 16 ok
+K5 OUT case-cs 17 ok same
+K5 OUT case-cs 18 ok A,a,caf\xc3\xa9,\xe1\x84\x92\xe1\x85\xa1\xe1\x86\xab
 K5 END case-cs
 K5 RUN unsup
 K5 OUT unsup 2 ok
