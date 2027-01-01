@@ -9,6 +9,7 @@ pub mod err;
 pub mod fold;
 pub mod fs;
 pub mod layout;
+pub mod nfd;
 pub mod run;
 pub mod script;
 pub mod statfs;

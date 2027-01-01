@@ -1,12 +1,17 @@
-//! Case folding for the case-insensitive, case-preserving namespace.
+//! Name equality for lookup.
 //!
-//! Two names are equal when their UTF-8 scalar values are equal after simple case folding of
-//! the ranges below. Names are stored and listed as created (case-preserving). Invalid UTF-8
-//! bytes compare exactly. Not modelled (documented divergence from APFS): Unicode
-//! normalization insensitivity (NFC vs NFD) and folds outside these ranges.
+//! On every volume two names are equal when their canonical decompositions (NFD, see
+//! [`crate::nfd`]) are equal, so NFC and NFD spellings name one entry, as on APFS. On a
+//! case-insensitive volume each code point of the decomposition is also simple-case-folded
+//! over the ranges below. Names are stored and listed as created (case- and
+//! normalization-preserving). Invalid UTF-8 bytes compare exactly. Not modelled (documented
+//! divergence from APFS): folds outside these ranges.
+
+use crate::nfd::{key, KEY_MAX};
 
 /// Simple case fold of one scalar value: ASCII, Latin-1, Latin Extended-A pairs, Greek and
-/// Cyrillic capitals map to their lower-case form.
+/// Cyrillic capitals map to their lower-case form. Applied after NFD, so accented capitals
+/// arrive here as their base letter.
 pub fn fold(c: u32) -> u32 {
     match c {
         0x41..=0x5a => c + 0x20,
@@ -25,44 +30,26 @@ pub fn fold(c: u32) -> u32 {
     }
 }
 
-/// Decodes one UTF-8 scalar at the front of `s`: (value, bytes). Invalid or truncated
-/// sequences yield the lead byte tagged above the Unicode range, so they only equal
-/// themselves.
-fn next(s: &[u8]) -> (u32, usize) {
-    let b0 = s[0] as u32;
-    let (len, init) = match s[0] {
-        0x00..=0x7f => return (b0, 1),
-        0xc2..=0xdf => (2, b0 & 0x1f),
-        0xe0..=0xef => (3, b0 & 0x0f),
-        0xf0..=0xf4 => (4, b0 & 0x07),
-        _ => return (0x11_0000 + b0, 1),
-    };
-    if s.len() < len {
-        return (0x11_0000 + b0, 1);
+/// True if `a` and `b` name the same entry; `ci` selects the case-insensitive volume.
+pub fn eq_name(a: &[u8], b: &[u8], ci: bool) -> bool {
+    if a == b {
+        return true;
     }
-    let mut v = init;
-    for &b in &s[1..len] {
-        if b & 0xc0 != 0x80 {
-            return (0x11_0000 + b0, 1);
-        }
-        v = (v << 6) | (b as u32 & 0x3f);
+    if a.is_ascii() && b.is_ascii() || cfg!(feature = "no-nfd") {
+        // `no-nfd` (negative control only) drops normalization: ASCII case folding alone.
+        return ci && a.eq_ignore_ascii_case(b);
     }
-    (v, len)
+    let map = |c: u32| if ci { fold(c) } else { c };
+    let (mut x, mut y) = ([0u32; KEY_MAX], [0u32; KEY_MAX]);
+    match (key(a, map, &mut x), key(b, map, &mut y)) {
+        (Some(n), Some(m)) => x[..n] == y[..m],
+        _ => false,
+    }
 }
 
 /// True if `a` and `b` name the same entry on a case-insensitive volume.
 pub fn eq_ci(a: &[u8], b: &[u8]) -> bool {
-    let (mut i, mut j) = (0, 0);
-    while i < a.len() && j < b.len() {
-        let (x, n) = next(&a[i..]);
-        let (y, m) = next(&b[j..]);
-        if fold(x) != fold(y) {
-            return false;
-        }
-        i += n;
-        j += m;
-    }
-    i == a.len() && j == b.len()
+    eq_name(a, b, true)
 }
 
 #[cfg(test)]
@@ -78,8 +65,18 @@ mod tests {
         assert!(!eq_ci(b"a", b"b"));
         assert!(!eq_ci(b"a", b"aa"));
         assert!(!eq_ci(b"\xff", b"\xfe"));
-        // NFD vs NFC is not folded (documented divergence).
-        assert!(!eq_ci("cafe\u{301}".as_bytes(), "café".as_bytes()));
+        // NFD and NFC spellings are one name in both modes; case still matters when sensitive.
+        assert!(eq_ci("cafe\u{301}".as_bytes(), "café".as_bytes()));
+        assert!(eq_ci("CAFE\u{301}".as_bytes(), "café".as_bytes()));
+        assert!(eq_name("cafe\u{301}".as_bytes(), "café".as_bytes(), false));
+        assert!(!eq_name("CAFÉ".as_bytes(), "café".as_bytes(), false));
+        assert!(eq_name(
+            "한".as_bytes(),
+            "\u{1112}\u{1161}\u{11ab}".as_bytes(),
+            false
+        ));
+        // Greek capital alpha with tonos folds through its decomposition.
+        assert!(eq_ci("\u{386}".as_bytes(), "ά".as_bytes()));
         // Multiplication sign is not a letter.
         assert!(!eq_ci("×".as_bytes(), "÷".as_bytes()));
     }

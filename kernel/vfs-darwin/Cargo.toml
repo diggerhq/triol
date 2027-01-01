@@ -24,6 +24,8 @@ tirol-virtio = { path = "../../drivers/virtio" }
 [features]
 # Negative control: every volume answers with the opposite case mode. The case tests must fail.
 swap-case = []
+# Negative control: compare names without normalization (must fail the NFD scenario lines).
+no-nfd = []
 
 [profile.dev]
 panic = "abort"

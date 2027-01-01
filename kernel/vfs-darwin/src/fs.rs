@@ -1,18 +1,18 @@
 //! `DarwinFs`: one volume with Darwin semantics over an F01 tree.
 //!
-//! F01 resolves names byte-exactly. On a case-insensitive volume this layer first rewrites a
-//! path into its canonical spelling: it resolves every symbolic link itself and replaces each
-//! existing component with the stored name that matches it under [`crate::fold::eq_ci`]. The
-//! result has no symbolic links except, when not following, the last component. F01 then
-//! sees only exact names, so every F01 errno rule still applies. A missing last component
-//! keeps the caller's spelling (case-preserving create). On a case-sensitive volume paths
-//! pass through unchanged, so behaviour is exactly F01's.
+//! F01 resolves names byte-exactly. This layer first rewrites a path into its canonical
+//! spelling: it resolves every symbolic link itself and replaces each existing component with
+//! the stored name that matches it under [`crate::fold::eq_name`] (normalization-insensitive
+//! on every volume, case-insensitive too on a case-insensitive one). The result has no
+//! symbolic links except, when not following, the last component. F01 then sees only exact
+//! names, so every F01 errno rule still applies. A missing last component keeps the caller's
+//! spelling (case- and normalization-preserving create).
 //!
 //! Metadata F01 does not store (mode changes, file flags, owner, settable times) lives in a
 //! per-inode side table; extended attributes live in [`Xattrs`].
 
 use crate::err::{err, Errno, Error, Result};
-use crate::fold::eq_ci;
+use crate::fold::eq_name;
 use crate::xattr::{self, Xattrs};
 use tirol_vfs::consts::{
     AT_FDCWD, MAXSYMLINKS, MAX_NODES, NAME_MAX, O_ACCMODE, O_CREAT, O_DIRECTORY, O_RDONLY,
@@ -439,13 +439,13 @@ impl DarwinFs {
             let mut stored = [0u8; NAME_MAX];
             let mut slen = comp.len();
             stored[..slen].copy_from_slice(comp);
-            if ci && is_dev_fd(out.as_bytes()).is_none() {
+            if is_dev_fd(out.as_bytes()).is_none() {
                 let (mut found, mut exact) = (false, false);
                 let listed = self.vfs.for_each_entry(&p.p, out.as_bytes(), |name, _| {
                     if exact {
                         return;
                     }
-                    if name == comp || (!found && eq_ci(name, comp)) {
+                    if name == comp || (!found && eq_name(name, comp, ci)) {
                         stored[..name.len()].copy_from_slice(name);
                         slen = name.len();
                         found = true;
