@@ -20,4 +20,5 @@ Missing runtime features by blocked steps:
 
 | Owner | Blocked steps | Capabilities |
 |---|---|---|
-| P02 | 20 | job_api (20) |
+| C06 | 20 | dynamic_exec (20) |
+| F09 | 20 | job_storage (20) |

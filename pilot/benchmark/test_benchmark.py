@@ -183,12 +183,14 @@ class Executors(unittest.TestCase):
         self.assertEqual(s["acceptance"], "not met")
         self.assertTrue(all(k.get("would_grade") == "pass" for k in s["detail"]))
 
-    def test_guest_without_executor_is_blocked_on_p02(self):
-        if os.path.exists(b.EXECUTOR):
-            self.skipTest("P02 executor present: the guest path is exercised for real")
+    def test_guest_path_reports_p02_refusal(self):
         s = self.run_cli("guest")
         self.assertEqual(s["steps"]["blocked"], 20)
-        self.assertEqual(s["blocked_by_owner"], [{"owner": "P02", "blocked_steps": 20}])
+        self.assertEqual(s["cases"]["pass"], 0)
+        if not os.path.exists(b.EXECUTOR):
+            self.assertEqual(s["blocked_by_owner"], [{"owner": "P02", "blocked_steps": 20}])
+        else:   # P02 on base refuses real programs until C06 and the F09 VFS mount land
+            self.assertEqual({o["owner"] for o in s["blocked_by_owner"]}, {"C06", "F09"})
 
     def test_stub_blocked_ranking(self):
         s = self.run_cli("stub-blocked")
@@ -205,6 +207,41 @@ class Executors(unittest.TestCase):
         self.assertNotIn("P02", owners)
         self.assertNotIn("F08", owners)
         self.assertIn("F06", owners)
+
+
+class FakeP02(unittest.TestCase):
+    """exec_guest against stand-in executors: each P02 outcome maps to blocked or unsupported,
+    never to pass."""
+    def setUp(self):
+        self.t = tempfile.mkdtemp(prefix="p03-fake-")
+        self.saved = b.EXECUTOR
+
+    def tearDown(self):
+        b.EXECUTOR = self.saved
+        shutil.rmtree(self.t)
+
+    def go(self, body):
+        b.EXECUTOR = os.path.join(self.t, "executor.py")
+        with open(b.EXECUTOR, "w") as f:
+            f.write("import json, os, sys\nout = sys.argv[sys.argv.index('--out') + 1]\n" + body)
+        req = b.request("pass", "cold", os.path.join(self.t, "cache"), os.path.join(self.t, "out"))
+        return b.grade_case(b.exec_guest(req), "pass", "cold"), req
+
+    def test_refusal_is_blocked_with_named_capabilities(self):
+        k, req = self.go("sys.stderr.write('executor: blocked: needs C06 (guest exec) and F09 mount')\nsys.exit(3)\n")
+        self.assertEqual(k["status"], "blocked")
+        self.assertEqual(k["steps"]["configure"]["missing"], ["dynamic_exec", "job_storage"])
+        sent = b.load(os.path.join(req["out"], "request.json"))
+        self.assertEqual(sent["argv"], b.JOB["stages"][0]["argv"])
+
+    def test_crash_without_result_is_blocked(self):
+        k, _ = self.go("sys.exit(1)\n")
+        self.assertEqual(k["status"], "blocked")
+
+    def test_raw_p02_success_is_unsupported_not_pass(self):
+        k, _ = self.go("os.makedirs(out, exist_ok=True)\n"
+                       "json.dump({'verdict': 'success'}, open(os.path.join(out, 'result.json'), 'w'))\n")
+        self.assertEqual(k["status"], "unsupported")
 
 
 if __name__ == "__main__":

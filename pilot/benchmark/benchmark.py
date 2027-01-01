@@ -21,6 +21,7 @@ between the cold and warm runs. Everything else is fail, unsupported, blocked or
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -89,22 +90,44 @@ def blocked_report(req, executor, missing_for, detail):
                         for s in steps_for(req["variant"])]}
 
 
+# P02 refusal wording -> capability ids (requirements.json). P02 exits BLOCKED (3) with no result.json
+# when a request needs a guest capability that is not accepted yet; its message names the tickets.
+P02_BLOCKED = 3
+P02_NAMES = {"C06": "dynamic_exec", "F09": "job_storage", "F06": "spawn_wait"}
+
+
+def p02_request(req):
+    """P02's request format (pilot/executor from_request): one argv per job. The first stage's
+    real argv goes in; the whole P03 request rides along for an executor that runs stages."""
+    stage = JOB["stages"][0]
+    return {"v": 0, "workspace": req["cache_dir"], "argv": stage["argv"], "artifacts": req["artifacts"],
+            "limits": {"timeout_s": stage["timeout_s"]}, "p03": req}
+
+
 def exec_guest(req):
-    """The real path. P02 owns the job API; until pilot/executor/executor.py is on the base the
-    observed first divergence is its absence, reported for every step."""
+    """The real path through P02's job API. A refusal (exit 3) is the observed first divergence,
+    recorded for every step with the capabilities P02 names."""
     if not os.path.exists(EXECUTOR):
         return blocked_report(req, GUEST, lambda s: ["job_api"],
                               "P02 job API (pilot/executor/executor.py) is not on this base")
     os.makedirs(req["out"], exist_ok=True)
     rpath = os.path.join(req["out"], "request.json")
-    dump(req, rpath)
+    dump(p02_request(req), rpath)
     p = subprocess.run([sys.executable, EXECUTOR, "run", "--request", rpath, "--out", req["out"]],
                        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=7200)
     res = os.path.join(req["out"], "result.json")
-    if p.returncode != 0 and not os.path.exists(res):
+    msg = " ".join(p.stderr.split())[-400:]
+    if p.returncode == P02_BLOCKED:
+        missing = [c for t, c in P02_NAMES.items() if re.search(r"\b%s\b" % t, msg)] or ["job_api"]
+        return blocked_report(req, GUEST, lambda s: missing, "P02 refused (exit 3): " + msg)
+    if not os.path.exists(res):
         return blocked_report(req, GUEST, lambda s: ["job_api"],
-                              "executor exited %d without a result: %s" % (p.returncode, p.stderr[-300:]))
-    return load(res)
+                              "P02 exited %d without a result: %s" % (p.returncode, msg))
+    r = load(res)
+    if "executor" not in r:   # a raw P02 verdict, not a P01-shaped build report
+        return {"v": 0, "variant": req["variant"], "executor": {"kind": GUEST},
+                "unsupported": "P02 returned verdict %s without a P01 build report" % r.get("verdict")}
+    return r
 
 
 def exec_stub_blocked(req, accepted):

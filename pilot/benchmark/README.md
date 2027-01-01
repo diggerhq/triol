@@ -5,10 +5,12 @@ Runs P01's offline zlib 1.3.1 job (configure, build, test, plus re-running the b
 recorded Mac reference (`pilot/workload/evidence/mac`), and the runtime features still missing
 are ranked by how many steps they block.
 
-**Status: harness and grading done; the guest run is blocked.** G3, P02 and F06 are not on the
-base, so no step has run in the guest yet. Today the real guest path reports all 20 steps
-blocked, with the first divergence being the missing P02 job API
-(`evidence/guest/grade.md`). Acceptance is **not met**. It can only be met by a guest run.
+**Status: harness and grading done; the guest run is blocked.** P02's job API is now on the
+base, and the guest path calls it for real. P02 refuses the job with exit 3 ("blocked"): the only
+guest profile it has is the F09 fixture, so running a real program needs C06 (guest exec) and an
+F09 VFS mount. That refusal is the observed first divergence, recorded for all 20 steps
+(`evidence/guest/grade.md`). F06 and G3 are still not on the base. Acceptance is **not met**; it
+can only be met by a guest run.
 
 ## What is graded
 
@@ -67,14 +69,15 @@ with only P01 accepted (`evidence/stub-blocked/grade.md`):
 These three needs were stubbed for this speculative start. When each one lands, re-run
 `check.sh` and `benchmark.py run --executor guest`.
 
-- **P02 `pilot/executor` (job API), not on base.** The assumed interface is
-  `python3 pilot/executor/executor.py run --request REQ.json --out DIR`, writing
-  `DIR/result.json`. REQ is what `benchmark.request()` builds: job, variant, condition,
-  cache_dir, argv, env, artifacts, probes and `network: deny`. The result is P01's
-  `result.json` plus `executor.kind: tirol-guest`, a guest `host` block and
-  `cache: {condition, hits}`. It may instead carry `blocked: [{step, missing, detail}]` or
-  `unsupported`. If P02 ships a different API, only `exec_guest` changes. Stand-ins are
-  `stub-blocked` and `stub-replay`, which are test configuration only.
+- **P02 `pilot/executor`: on the base, called for real.** `exec_guest` sends P02's request
+  format (`executor.py run --request REQ --out DIR`, one argv per job): the first stage's real
+  argv, the cache directory as the workspace, the artifacts, and the stage timeout. The full P03
+  request rides along under `p03`. Exit 3 becomes `blocked`, with the capabilities P02 names
+  (C06 maps to `dynamic_exec`, F09 to `job_storage`, F06 to `spawn_wait`). A crash with no
+  result becomes `blocked`. A bare P02 verdict without a P01-shaped build report becomes
+  `unsupported`. It still needs P02 (or a child ticket) to run all three stages and the probes in
+  one guest and return P01's `result.json` plus `executor`, a guest `host` block and
+  `cache: {condition, hits}`.
 - **F06 `kernel/process` (spawn, exec, wait, pipes), not on base.** Stubbed as the
   `spawn_wait` capability in `requirements.json`. Every step needs it.
 - **G3 `qa/gates/external` (graded transfer to a real CLI), not on base.** Stubbed as the
@@ -83,7 +86,7 @@ These three needs were stubbed for this speculative start. When each one lands, 
 ## Commands
 
 ```sh
-pilot/benchmark/check.sh                           # 22 tests, the guest path, stub ranking, evidence freshness
+pilot/benchmark/check.sh                           # 25 tests, the guest path, stub ranking, evidence freshness
 python3 pilot/benchmark/benchmark.py plan          # the 20 steps and what each needs
 python3 pilot/benchmark/benchmark.py run --executor guest --work W --out O
 python3 pilot/benchmark/benchmark.py run --executor stub-blocked --accepted P01,P02 --work W --out O

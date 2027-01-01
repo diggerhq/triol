@@ -4,8 +4,35 @@
  "blocked_by_capability": [
   {
    "blocked_steps": 20,
-   "capability": "job_api",
-   "owner": "P02",
+   "capability": "dynamic_exec",
+   "owner": "C06",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/pass/test",
+    "cold/pass/probe:gzip-bytes",
+    "cold/pass/probe:roundtrip",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-test/test",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/pass/test",
+    "warm/pass/probe:gzip-bytes",
+    "warm/pass/probe:roundtrip",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-test/test",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 20,
+   "capability": "job_storage",
+   "owner": "F09",
    "steps": [
     "cold/pass/configure",
     "cold/pass/build",
@@ -33,7 +60,11 @@
  "blocked_by_owner": [
   {
    "blocked_steps": 20,
-   "owner": "P02"
+   "owner": "C06"
+  },
+  {
+   "blocked_steps": 20,
+   "owner": "F09"
   }
  ],
  "cases": {
@@ -54,37 +85,42 @@
    "status": "blocked",
    "steps": {
     "build": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "configure": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "probe:gzip-bytes": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "probe:roundtrip": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "test": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     }
@@ -101,23 +137,26 @@
    "status": "blocked",
    "steps": {
     "build": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "configure": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "test": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     }
@@ -134,16 +173,18 @@
    "status": "blocked",
    "steps": {
     "build": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "configure": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     }
@@ -160,37 +201,42 @@
    "status": "blocked",
    "steps": {
     "build": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "configure": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "probe:gzip-bytes": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "probe:roundtrip": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "test": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     }
@@ -207,23 +253,26 @@
    "status": "blocked",
    "steps": {
     "build": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "configure": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "test": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     }
@@ -240,16 +289,18 @@
    "status": "blocked",
    "steps": {
     "build": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     },
     "configure": {
-     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "detail": "P02 refused (exit 3): executor: blocked: the request runs a real program; the only guest profile on this base is the F09 fixture (argv ['f9-script', ...]). Needs C06 (guest exec) and an F09 VFS mount child; network deny is enforced regardless.",
      "missing": [
-      "job_api"
+      "dynamic_exec",
+      "job_storage"
      ],
      "status": "blocked"
     }
