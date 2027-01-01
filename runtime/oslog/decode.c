@@ -1,8 +1,8 @@
-#include "oslog.h"
+#include "internal.h"
 _Static_assert(sizeof(uintptr_t) == 8, "LP64 only");
 
 bool append_char(struct line *out, char c) {
-  if (out->len == sizeof out->data)
+  if (out->len >= sizeof out->data)
     return false;
   out->data[out->len++] = c;
   return true;
