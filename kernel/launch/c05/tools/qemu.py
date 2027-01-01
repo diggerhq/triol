@@ -6,12 +6,12 @@ For each slide set, boots C05's EL1 test harness twice with identical addresses:
   b07  descriptor from examples/qemu_c05.rs (frame from the B07 task after its checks).
 Both serial transcripts must be byte-identical and end in exit 37 via libSystem with no
 EL1 trap. Refusals (bad sp, bad pc) must print REFUSED and write no descriptor.
-Needs ../../runtime/start (C05) and ../tasks (B05). Prints PASS/FAIL lines and RESULT.
+Needs ../../../runtime/start (C05) and ../../tasks (B05). Prints PASS/FAIL lines and RESULT.
 """
 import os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-START = os.path.normpath(os.path.join(HERE, "..", "..", "runtime", "start"))
+START = os.path.normpath(os.path.join(HERE, "..", "..", "..", "runtime", "start"))
 DESC_PA, RAM_PA = 0x47FF0000, 0x48000000
 SETS = {
     "s1": [0x1_0000_0000, 0x2_0000_0000, 0x2_1000_0000, 0x3_0000_0000, 0x5_0000_0000, 0x5_8000_0000, 0x6_0000_0000],

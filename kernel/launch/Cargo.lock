@@ -16,21 +16,8 @@ version = "0.1.0"
 dependencies = [
  "tirol-image",
  "tirol-memory",
- "tirol-start",
  "tirol-tasks",
  "tirol-traps",
-]
-
-[[package]]
-name = "tirol-link-plan"
-version = "0.1.0"
-
-[[package]]
-name = "tirol-linker"
-version = "0.1.0"
-dependencies = [
- "tirol-link-plan",
- "tirol-memory",
 ]
 
 [[package]]
@@ -43,16 +30,6 @@ version = "0.1.0"
 dependencies = [
  "tirol-boot",
  "tirol-memory",
-]
-
-[[package]]
-name = "tirol-start"
-version = "0.1.0"
-dependencies = [
- "tirol-link-plan",
- "tirol-linker",
- "tirol-memory",
- "tirol-traps",
 ]
 
 [[package]]

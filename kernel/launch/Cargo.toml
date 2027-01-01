@@ -13,8 +13,6 @@ tirol-traps = { path = "../traps" }
 
 [dev-dependencies]
 tirol-image = { path = "../image" }
-# C05's launch prepares the dynamic address space for the tests and the QEMU example.
-tirol-start = { path = "../../runtime/start" }
 
 # Standalone until the coordinator links crates.
 [workspace]
