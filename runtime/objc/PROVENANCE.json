@@ -1,0 +1,81 @@
+{
+ "v": 0,
+ "note": "R01 sidecar for everything under runtime/objc except upstream/, which carries its own I01 import record. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-r01-objc-port",
+   "location": "repo",
+   "paths": [".gitignore", "PROVENANCE.json", "README.md", "check.sh", "import/**", "port/**", "tests/**", "tools/**", "vectors/**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer R01 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer R01 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "port/include holds original shim headers that restate Darwin interface facts (type names, constants, load-command and section layouts, os_unfair_lock and TSD conventions) needed to compile the objc4 import; values were read from objc4-951.7, dyld and the L02/L06 branches under A11 decision 2 (direct reading allowed). No Apple header text was copied, but the independence review of these facts is open.",
+    "port/libcxx/__config_site is an original configuration header for the host libc++ headers; the built dylib contains libc++ inline code (Apache-2.0 WITH LLVM-exception) whose notice any distribution of the binary owes."
+   ],
+   "notes": "Tirol port layer for the objc4 import: shim headers, dyld/lock/platform glue (port/src), build and inspection tools, test stubs for L02/L06/L09, the tagged-pointer probe and vectors. Binaries are built under build/ and never committed."
+  },
+  {
+   "id": "r01-llvm-adt-headers",
+   "location": "external",
+   "paths": [],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": ["Apple Inc. (objc4 copies of LLVM ADT headers)", "LLVM project"],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/objc4",
+    "revision": "ebfe77e64331034c867285a95d3ac205203291d5"
+   },
+   "license": "NCSA",
+   "license_evidence": "runtime/llvm-*.h file headers in objc4 at the pinned commit (University of Illinois/NCSA Open Source License)",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": ["NCSA licence notice owed if a built libobjc is distributed"],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "NCSA is not on the A11 allowlist, so objc4's runtime/llvm-*.h were excluded from the I01 import. tools/build.py fetches them at the pinned objc4 commit into build/adt, checks each sha256 (listed in tools/build.py), and never commits them. Owner decision needed: allowlist NCSA so they can be imported, or keep the build-time fetch."
+   ]
+  },
+  {
+   "id": "r01-host-llvm",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": ["LLVM project"],
+   "generated": "no",
+   "upstream": {
+    "url": "https://llvm.org/",
+    "revision": "21.1.8 and 19.1.7 (nixpkgs; Debian trixie llvm-19 in CI), unpinned"
+   },
+   "license": "Apache-2.0 WITH LLVM-exception",
+   "license_evidence": "https://github.com/llvm/llvm-project/blob/main/llvm/LICENSE.TXT",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "owner approval of this host tool for R01 (clang, ld64.lld, llvm-nm and the libc++ headers to build and inspect libobjc and the tests; qemu-aarch64 user mode runs the aarch64-linux port tests; nothing committed)"
+   ]
+  }
+ ]
+}
