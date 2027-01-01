@@ -1,0 +1,630 @@
+{
+ "v": 0,
+ "note": "L15 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l15-original",
+   "location": "repo",
+   "paths": [
+    "README.md",
+    "check.sh",
+    "pins.tsv",
+    "tools/**",
+    "cmake/**",
+    "overlay/**",
+    "tests/cli/**",
+    "tests/abi-known-missing.tsv",
+    "tests/vector.json",
+    "tests/stubs/Foundation/**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer L15 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L15 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "overlay/TargetConditionals.h, overlay/AvailabilityTirolAliases.h, SDKSettings.json (in mksysroot.sh) and tests/stubs/Foundation/Foundation.h are written from public interface facts (macro names, ObjC selectors the Swift runtime sources use); no Apple SDK file was opened or copied."
+   ],
+   "notes": "Build scripts, CMake toolchain, overlay headers, check script, test CLI and vectors. Nothing upstream is committed; sources are fetched at build time at the commits in pins.tsv."
+  },
+  {
+   "id": "tirol-l15-tbd-stubs",
+   "location": "repo",
+   "paths": [
+    "tests/stubs/tbd/*.tbd"
+   ],
+   "kind": "generated",
+   "lane": "test-stub",
+   "origin": "generated",
+   "authors": [
+    "Claude via OpenComputer L15 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "tools/mktbd.py over the undefined symbols of this build's objects, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "current-version values (libSystem 1351, libc++ 1900, libobjc 228) are placeholders, not observed on the reference Mac.",
+    "Compiler-rt builtins (___divti3, ___isPlatformVersionAtLeast, ...) are routed to libSystem; on the Mac some come from libclang_rt.osx.a (L08)."
+   ],
+   "notes": "Link-only stand-ins for libSystem.B (libSystem owner), libc++.1 (L08) and libobjc.A (R01). Names and install names only; no Apple .tbd was read."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "tool",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "swift-org-toolchain",
+   "paths": [
+    "work/tc/**"
+   ],
+   "lane": "build-tool",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://download.swift.org/swift-6.4.4-release/ubuntu2404/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE-ubuntu24.04.tar.gz",
+    "sha256": "d43c5cd756284117b617ffc7a2bfa262073c2777eb13c26ef5f2fc68b6e28ef6",
+    "version": "swift-6.4.4-RELEASE (Ubuntu 24.04 x86_64)"
+   },
+   "license": "Apache-2.0 WITH Swift-exception / LLVM-exception",
+   "notices": [
+    "LICENSE.txt in the toolchain"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "host-tool"
+   ],
+   "unknowns": [
+    "The .sig PGP signature is not verified by build.sh; the sha256 is pinned."
+   ],
+   "notes": "Host compilers (clang 21, swiftc). Its Linux stdlib is not used; nothing from it ships."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "swift-swift",
+   "paths": [
+    "work/swift/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/swiftlang/swift",
+    "tag": "swift-6.4.4-RELEASE",
+    "commit": "92e53ed5986fdf5c873876b5fb2ea6e0e4143eda"
+   },
+   "license": "Apache-2.0 WITH Swift-exception (Runtime Library Exception)",
+   "notices": [
+    "LICENSE.txt",
+    "NOTICE.txt"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "runtime-source"
+   ],
+   "unknowns": [
+    "The Swift version of the reference profile (Xcode 27.2) is assumed to be 6.4.x; 6.4.4 is the newest release tag. Confirm with `swift --version` on the reference Mac.",
+    "Apple's shipped libswiftCore current_version is unknown; 6.4.4 is used (TIROL_SWIFT_DYLIB_CURRENT_VERSION)."
+   ],
+   "notes": "Compiled into libswiftCore/libswiftSwiftOnoneSupport unmodified (no patches). Deviations from the Apple vendor cache: backtracing, stdlib tracing, optimization remarks and runtime function counters OFF."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "llvm-llvm-project",
+   "paths": [
+    "work/llvm/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/llvm/llvm-project",
+    "tag": "llvmorg-21.1.8",
+    "commit": "2078da43e25a4623cab2d0d60decddf709aaea28"
+   },
+   "license": "Apache-2.0 WITH LLVM-exception",
+   "notices": [
+    "libcxx/LICENSE.TXT"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Only libc++/libc++abi headers are installed into the build sysroot (Apple.cmake cache); not linked, not shipped."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-AvailabilityVersions",
+   "paths": [
+    "work/oss/AvailabilityVersions/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/AvailabilityVersions",
+    "tag": "AvailabilityVersions-157.2",
+    "commit": "149b1777f3e8c2133042d8e188f72e3adf6a7110"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [
+    "AvailabilityVersions-157.2 only knows OS versions up to macOS 14.3; macOS 27 availability macros are absent."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. Patch P2: xros availability aliases appended to AvailabilityInternal.h (overlay/AvailabilityTirolAliases.h)."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-CF",
+   "paths": [
+    "work/oss/CF/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/CF",
+    "tag": "CF-1153.18",
+    "commit": "dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [
+    "CF-1153.18 (2016) is the newest CF release on apple-oss-distributions; its headers stand in for CoreFoundation and predate the reference OS."
+   ],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-CarbonHeaders",
+   "paths": [
+    "work/oss/CarbonHeaders/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/CarbonHeaders",
+    "tag": "CarbonHeaders-18.1",
+    "commit": "214a9ae7ab3c0c78ddb50328ca226e6313c4c782"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-Libc",
+   "paths": [
+    "work/oss/Libc/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/Libc",
+    "tag": "Libc-1752.120.2",
+    "commit": "4e34d0559e3a1b081afeb8604d9e204a1f31321d"
+   },
+   "license": "APSL-2.0 (some files BSD)",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-Libm",
+   "paths": [
+    "work/oss/Libm/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/Libm",
+    "tag": "Libm-2026",
+    "commit": "17a5f9daa3f5679f7536b26f133b40cc078753c3"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-cctools",
+   "paths": [
+    "work/oss/cctools/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/cctools",
+    "tag": "cctools-1035.1.102",
+    "commit": "e0d56624eca2a76c2ace4c21850df9e666de4ca5"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-dyld",
+   "paths": [
+    "work/oss/dyld/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/dyld",
+    "tag": "dyld-1378",
+    "commit": "fd8d0c4d52320ebf64db34f3cb280310d905c5ae"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. Patch P1: DYLD_EXCLAVEKIT_UNAVAILABLE defined empty in mach-o/dyld.h."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-libclosure",
+   "paths": [
+    "work/oss/libclosure/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/libclosure",
+    "tag": "libclosure-96",
+    "commit": "3668b0837f47be3cc1c404fb5e360f4ff178ca13"
+   },
+   "license": "Apple LLVM license header placeholder (@APPLE_LLVM_LICENSE_HEADER@); unconfirmed",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-libdispatch",
+   "paths": [
+    "work/oss/libdispatch/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/libdispatch",
+    "tag": "libdispatch-1542.100.32",
+    "commit": "701f4d1a24ae9c6863901bbbb22624b7d1b87321"
+   },
+   "license": "Apache-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-libmalloc",
+   "paths": [
+    "work/oss/libmalloc/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/libmalloc",
+    "tag": "libmalloc-812.100.31",
+    "commit": "c49dafa25f1efe8607701ae6014a663ad2ee437f"
+   },
+   "license": "APSL-2.0 (some files Apache-2.0)",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-libplatform",
+   "paths": [
+    "work/oss/libplatform/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/libplatform",
+    "tag": "libplatform-375.120.2",
+    "commit": "b7ed7cf5cf7dd12b98672435db2225a860f199d8"
+   },
+   "license": "Apache-2.0 (repo LICENSE; per-file APSL headers)",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-libpthread",
+   "paths": [
+    "work/oss/libpthread/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/libpthread",
+    "tag": "libpthread-539.100.4",
+    "commit": "1f4f5265b319111142f1bf3a27d4484ef5a98314"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-objc4",
+   "paths": [
+    "work/oss/objc4/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/objc4",
+    "tag": "objc4-951.7",
+    "commit": "ebfe77e64331034c867285a95d3ac205203291d5"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed. objc4 headers stand in for R01 (runtime/objc/) until it lands."
+  },
+  {
+   "location": "fetched-at-build",
+   "kind": "source",
+   "authors": [],
+   "generated": "no",
+   "generated_by": "",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "object_only": false,
+   "status": "recorded",
+   "id": "oss-xnu",
+   "paths": [
+    "work/oss/xnu/**"
+   ],
+   "lane": "build-input",
+   "origin": "upstream",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/xnu",
+    "tag": "xnu-12377.121.6",
+    "commit": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f"
+   },
+   "license": "APSL-2.0 (some files BSD/MIT)",
+   "notices": [
+    "APPLE_LICENSE or LICENSE in the release"
+   ],
+   "sdk_access": "apple-oss",
+   "classes": [
+    "headers"
+   ],
+   "unknowns": [],
+   "notes": "Public headers only, installed into the build sysroot by tools/mksysroot.sh the way the release's own install step does (unifdef / headers.sh). Not linked, not shipped, not committed."
+  }
+ ]
+}

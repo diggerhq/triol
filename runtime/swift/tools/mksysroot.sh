@@ -127,5 +127,11 @@ for l in libSystem:libSystem.B libc++:libc++.1 libobjc:libobjc.A; do
   cp "$here/../tests/stubs/tbd/${l%%:*}.tbd" "$out/usr/lib/${l%%:*}.tbd"
   cp "$here/../tests/stubs/tbd/${l%%:*}.tbd" "$out/usr/lib/${l#*:}.tbd"
 done
+# 8. SDKSettings.json (Tirol original, minimal): SDK version and the 1:1
+#    macOS <-> Mac Catalyst version map clang/swiftc read for zippered output.
+cat > "$out/SDKSettings.json" <<'JSON'
+{"CanonicalName":"macosx27.0","Version":"27.0","MaximumDeploymentTarget":"27.0.99",
+ "VersionMap":{"macOS_iOSMac":{"27.0":"27.0"},"iOSMac_macOS":{"27.0":"27.0"}}}
+JSON
 rm -rf "$work"
 echo "sysroot: $out ($(find "$inc" -name '*.h' | wc -l) headers)"
