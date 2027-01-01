@@ -637,3 +637,26 @@ fn kernel_write_loads_text_and_syncs() {
     s.copy_in(&m, VA + 2 * PAGE - 1, &mut b[..1]).unwrap();
     assert_eq!(b[0], 0);
 }
+
+#[test]
+fn wraparound_at_top_of_address_space() {
+    let (mut f, mut r, mut h) = (frames(), ram(), Rec::default());
+    let mut m = SliceMemory::new(BASE, &mut r).unwrap();
+    let hi = u64::MAX - PAGE + 1;
+    let mut s = Space::new(&mut f, 1, Layout { lo: PAGE, hi }).unwrap();
+    let last = hi - PAGE;
+    rw(&mut s, &mut f, &mut m, &mut h, last, 1).unwrap();
+    // last + 2 pages == 2^64: a wrapping end would be 0 and skip the per-page check.
+    let big = vec![0x77u8; 2 * PAGE as usize];
+    assert_eq!(s.copy_out(&mut m, last, &big), Err(Error::Range));
+    assert_eq!(
+        s.kernel_write(&mut m, &mut h, last, &big),
+        Err(Error::Range)
+    );
+    let mut b = [0xffu8; 4];
+    s.copy_in(&m, last, &mut b).unwrap();
+    assert_eq!(b, [0; 4], "bytes written before the wrap was detected");
+    let mut out = vec![0u8; 2 * PAGE as usize];
+    assert_eq!(s.copy_in(&m, last, &mut out), Err(Error::Range));
+    s.copy_out(&mut m, hi - 4, &[1, 2, 3, 4]).unwrap(); // last byte of the window is usable
+}

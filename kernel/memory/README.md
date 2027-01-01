@@ -43,6 +43,7 @@ The adapter receives `Action`s through `HwSink` and must apply them in order:
 
 - `tests/memory.rs`: reserved spans, wraparound, full-page and two-page boundaries, rollback at each allocation and each zero-fill, capacity, zero-fill on reuse across spaces, guard below a one-page stack (A04 probe at SP − 2 pages), alias protection (exclusive frames, unique ASIDs, no double map, W^X, max protection), action order, zero leaked frames after destruction, granule mismatch, 4 KiB profile.
 - `tests/vector.rs` replays a launch-shaped scenario and compares its JSON trace with `vectors/v0.json` (v=0, lower-case hex). It never rewrites the file unless `TIROL_WRITE_VECTOR=1` is set; review the diff if you do.
+- `mutants.py` plants ten bugs one at a time (no rollback, no zero-fill, release before invalidation, copy before check, W+X, reserved span not rounded, non-owner free, destroy leak, wrapping end, guard mappable) and fails if any survives the tests.
 - Test doubles (recording sink, failing frame source, failing zero-fill) live only in `tests/common`.
 
 ## Limits
