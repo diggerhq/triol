@@ -56,3 +56,4 @@ refuse _proc_get_dirty, 60112
 refuse _proc_set_dirty, 60113
 refuse _proc_track_dirty, 60114
 refuse _syscall, 60115
+refuse _utimensat, 60116

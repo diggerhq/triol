@@ -25,3 +25,4 @@ _rename
 _shm_open
 _syscall
 _unlinkat
+_utimensat

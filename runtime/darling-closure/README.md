@@ -26,9 +26,9 @@ python3 -I check.py
 The second command retains both the expanded provider and closure.dylib
 in the chosen scratch directory. Point the disposable store's existing
 /usr/lib/system/libsystem_kernel.dylib entry at closure.dylib. Do not
-change the frozen #430 archive. The test checks that all 27 import addresses
+change the frozen #430 archive. The test checks that all 28 import addresses
 are distinct, verifies branch destinations and refusal sequences in the
-linked Mach-O, links an address consumer, hides three providers individually
+linked Mach-O, links an address consumer, hides four providers individually
 and checks each corresponding link fails. The two string routines and both shm_open mode paths are
 executed by the freestanding arm64 unit test.
 
@@ -47,10 +47,19 @@ executed by the freestanding arm64 unit test.
   for spawn attributes, dirty tracking, special reply ports or other
   unimplemented services. #428's own host-only decisions still apply.
 
+## Indirect libSystem import
+
+The 28th name is a lazy import of libc++.1 via libSystem. llvm-objdump
+shows _utimensat at 0xb05e0 in __DATA_CONST,__la_symbol_ptr. Walking
+the 37 images in the umbrella and its re-exports left just this name
+unresolved in the fresh echo store. Selector 60116 explicitly refuses
+it. No file timestamp service is implemented. Hiding this export alone
+must also break the consumer link.
+
 With LLVM 21 here, the expanded provider digest was
 20a0d01afbc24e264d2ccfe1d1f89908eeb026703ac26298a9ced5cb3be61790 and
 the experimental closure digest was
-4a3e978a6f5efef9b039789089918a6d07a0975d45eda533ed41da8ba8c4a197.
-Using #504 85a26d09 tstart --aliases and the original 16 MiB spacing,
-echo, jq and cat advance to an empty bind stream in libsystem_featureflags.
+a9032a0739a776344937721301d835a744b709522a3c9e92d6c03c70673e28e3.
+Using #508 395a25e0 tstart --aliases with 16 MiB spacing, echo, jq and
+cat finish planning and stop at LC_CODE_SIGNATURE on each executable.
 ls stops at a TLV export in ncurses. No guest success is claimed.
