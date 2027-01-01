@@ -1,0 +1,14 @@
+L06 pthread v0
+static sigs mutex=32aaaba7 recursive=32aaaba2 errorcheck=32aaaba1 cond=3cb0b1bb once=30b1bcba
+sizes pthread=8192 attr=64 mutex=64 cond=48 once=16 rwlock=200
+main qos_main=0 qos_self=0
+workers counter=400 unfair=400 recursive=400 once_runs=1 joined_sum=140
+workers bad=0,0,0,0,0,0,0,0
+workers qos=19/-2,19/-2,19/-2,19/-2,15/0,15/0,15/0,15/0
+destructors runs=8 sum=5001c
+main after set_self qos_self=11 get=11/-5
+mutex checks done
+cancel result_is_canceled=1 cleanup_ran=1
+introspection create=9 start=9 terminate=9 destroy=9
+detached ran=7
+done fails=0
