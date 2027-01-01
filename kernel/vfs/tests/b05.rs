@@ -1,11 +1,8 @@
-//! Pre-integration with B05's task launcher (PR #33): a task owns B05's handle table and
-//! one F01 `Proc`; descriptor numbers must agree and task exit must leave nothing behind.
-//! B05 is stubbed by `stubs/b05_handles.rs` until it merges.
+//! Integration with B05's task launcher (`tirol-tasks`, merged in 66b378f): a task owns
+//! B05's handle table and one F01 `Proc`; descriptor numbers must agree and task exit must
+//! leave nothing behind.
 
-#[path = "../stubs/b05_handles.rs"]
-mod b05;
-
-use b05::{Handle, Handles, HANDLES};
+use tirol_tasks::{Handle, Handles, HANDLES};
 use tirol_vfs::consts::*;
 use tirol_vfs::{Proc, Slot, Vfs};
 

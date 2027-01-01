@@ -8,5 +8,9 @@ license = "Apache-2.0"
 
 [dependencies]
 
+[dev-dependencies]
+# B05's handle table, for the pre-integration test (tests/b05.rs) only.
+tirol-tasks = { path = "../tasks" }
+
 # Standalone until the coordinator links crates.
 [workspace]

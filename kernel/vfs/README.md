@@ -60,13 +60,11 @@ B02's task keeps a fixed 3-slot descriptor table for the console; the task owner
 `Proc` per task, routes fds ≥ 3 (and any `Error::Console`) accordingly, and calls `exit_proc` on task
 exit and `close_on_exec` on exec. Wiring the file syscalls (x16 selectors) belongs in `kernel/bsd`.
 
-### B05 pre-integration (`tests/b05.rs`)
+### B05 integration (`tests/b05.rs`)
 
-Against B05's handle table (PR #33, `worker/B05` at `f425c834`), stubbed in `stubs/b05_handles.rs`
-(test-only; replaced by `tirol_tasks::{Handle, Handles}` when B05 merges). The same six tests also pass
-with B05's real `handles.rs` substituted for the stub. They show: console fds 0-2 agree; both tables
-hand out the same lowest free fd; B05's ascending `close_all` followed by `exit_proc` closes the same
-descriptors and frees unlinked-open files; two tasks keep separate tables over shared files.
-Two gaps, pinned so they fail when fixed: B05's table has 8 slots, F01's has 64 (fd 8 has no B05
-slot), and B05 has no close-on-exec bit, so the owner must mirror `close_on_exec`. One table owner is
-B06 or coordinator work.
+Against B05's real handle table (`tirol-tasks`, merged in 66b378f; a dev-dependency only, the library
+still has no dependencies). The tests show: console fds 0-2 agree; both tables hand out the same lowest free fd; B05's
+ascending `close_all` followed by `exit_proc` closes the same descriptors and frees unlinked-open
+files; two tasks keep separate tables over shared files. Two gaps, pinned so they fail when fixed:
+B05's table has 8 slots, F01's has 64 (fd 8 has no B05 slot), and B05 has no close-on-exec bit, so the
+owner must mirror `close_on_exec`. One table owner is B06 or coordinator work.

@@ -53,8 +53,10 @@ MUTANTS = [
 def main():
     tmp = tempfile.mkdtemp(prefix="tirol-f01-mutants-")
     try:
-        crate = os.path.join(tmp, "vfs")
-        shutil.copytree(HERE, crate, ignore=shutil.ignore_patterns("target"))
+        # Copy the sibling crates too: tests/b05.rs uses ../tasks (and its path deps).
+        kernel = os.path.join(tmp, "kernel")
+        shutil.copytree(os.path.dirname(HERE), kernel, ignore=shutil.ignore_patterns("target"))
+        crate = os.path.join(kernel, "vfs")
         env = dict(os.environ, CARGO_TARGET_DIR=os.path.join(tmp, "target"))
         run = lambda: subprocess.run(["cargo", "test", "--quiet", "--locked"], cwd=crate, env=env,
                                      capture_output=True)
