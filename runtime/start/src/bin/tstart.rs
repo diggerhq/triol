@@ -168,7 +168,7 @@ fn main() {
         env: &envp,
     };
     let mut report = tirol_start::launch::Report::default();
-    let (l, _pending) = if verify {
+    let (l, pending) = if verify {
         if profile != LinkProfile::Aliases || !mutate.is_empty() {
             die(
                 "signature verification requires --aliases and no mutations",
@@ -315,6 +315,20 @@ fn main() {
         .map(|m| (m.va, m.va + m.len))
         .unwrap_or((0, 0));
 
+    // Snapshot the verified main's K08 status after successful loading.
+    // No live task or code-signing authority crosses into the test guest.
+    let status = if let Some(main) = pending {
+        let mut slot = tirol_start::launch::TaskSlot::default();
+        slot.publish(PID as i32, main)
+            .and_then(|key| slot.status(key))
+            .unwrap_or_else(|| {
+                refuse(&StartError::Layout {
+                    why: "missing verified task status".into(),
+                })
+            })
+    } else {
+        0
+    };
     let mut d: Vec<u64> = vec![
         DESC_MAGIC,
         entry.pc,
@@ -331,7 +345,7 @@ fn main() {
         ram_base,
         ram.len() as u64,
         tsd,
-        0,
+        u64::from(status),
     ];
     for (va, (pa, perm)) in &pages {
         d.extend_from_slice(&[*va, *pa, *perm as u64]);
