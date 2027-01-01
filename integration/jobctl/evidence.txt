@@ -1,0 +1,152 @@
+1c2b4905d3a45845c5940c3d77a0dce2ca79813cff42a71bea1fa08330c821bc  probe.c
+043e885d4f16ae3ddf03452279cc3ac33291c3fb51df012f0b657eac3b1b944d  probe
+6fb0cc3df8d953de8ee22516d027d69f84a50e566ceed8d410a219ddac8ac386  kernel.elf
+242a01f353e931adf301dbdb216d1980c57931b0961d5c144cbaa1fcd75768d9  dyld
+cc3c4edf6db01f29595eaf1ae7aaf7e80194ea8d3aa8cd5d70357d570732e88e  libSystem.B.dylib
+getpid C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=0 via=libSystem pc=0x2000002bc el0_traps=2 el1_traps=0 done
+a setsid C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 147 0
+b setpgid C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 82 0
+c getpgrp C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 81 0
+d tcsetpgrp C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 54 2147775606
+e tcgetpgrp/TIOCGPGRP C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 54 1074033783
+f TIOCSPGRP C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 54 2147775606
+g SIGCHLD C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 37 20
+h SIGTSTP C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 37 18
+i SIGTTIN C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 37 21
+j SIGTTOU C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 37 22
+k SIGCONT C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 37 19
+l SIGINT C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 37 2
+m waitpid(WUNTRACED) C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 7 3
+n waitpid(WCONTINUED) C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 7 17
+o wait4(WUNTRACED) C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 7 3
+p wait4(WCONTINUED) C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 7 17
+q sigsuspend C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 111 0
+r pipe C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 42 0
+s dup2 C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 90 9
+t fcntl(FD_CLOEXEC) C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 92 2
+u posix_spawn C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 244 4294988604
+v fork C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 2 0
+w execve C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=3 el1_traps=0 done
+MISS 59 25769803168
+Z foreground-^Z-fg C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=2 el1_traps=0 done
+MISS 42 0
+B background-read-SIGTTIN C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=2 el1_traps=0 done
+MISS 42 0
+P pipeline-status C05 K BOOT
+C05 K ENTER pages=33 fp=on
+C05 K EXIT status=178 via=libSystem pc=0x2000002bc el0_traps=2 el1_traps=0 done
+MISS 42 0
+Rejected ENOSYS and injected unsupported with successful exit
+
+running 12 tests
+test background_write_obeys_tostop ... ok
+test background_tcsetattr_stops_with_sigttou ... ok
+test background_read_stops_with_sigttin ... ok
+test session_leader_exit_hangs_up_foreground ... ok
+test dev_tty_and_tiocnotty ... ok
+test orphaned_background_group_gets_eio ... ok
+test ctrl_c_goes_to_the_foreground_job_only ... ok
+test setsid_setpgid_rules ... ok
+test tcsetpgrp_rules ... ok
+test tiocsctty_rules ... ok
+test unknown_ioctl_is_unsupported_not_silent ... ok
+test winsize_and_sigwinch ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test ctrl_c_goes_to_the_foreground_job_only ... FAILED
+
+failures:
+
+---- ctrl_c_goes_to_the_foreground_job_only stdout ----
+
+thread 'ctrl_c_goes_to_the_foreground_job_only' (5129) panicked at tests/jobs.rs:52:5:
+assertion `left == right` failed: SIGINT to the job's group, shell untouched
+  left: [('g', 10, 2)]
+ right: [('g', 20, 2)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ctrl_c_goes_to_the_foreground_job_only
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+Verified 26 gaps, getpid control and negative controls
