@@ -1,0 +1,173 @@
+{
+"compiled": [
+"copyfile.c",
+"xattr_flags.c"
+],
+"compiled_counts": {
+"APSL-2.0": 2
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libcopyfile.dylib"
+],
+"files": {
+"APPLE_LICENSE": [
+"APSL-2.0",
+"licence-text"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"copyfile.3": [
+"NOASSERTION",
+"none"
+],
+"copyfile.c": [
+"APSL-2.0",
+"licence-text"
+],
+"copyfile.h": [
+"APSL-2.0",
+"licence-text"
+],
+"copyfile.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"copyfile_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"copyfile_test/acl_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/bsize_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/clone_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/copyfile_test.entitlements": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/cprotect_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/ctype_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/identical_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/main.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/readonly_fd_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/recursive_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/revert_writable_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/sparse_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/stat_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/symlink_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/systemx.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/systemx.h": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/test_utils.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/test_utils.h": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/xattr_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_test/xdev_test.c": [
+"NOASSERTION",
+"none"
+],
+"copyfile_unpack_test.c": [
+"NOASSERTION",
+"none"
+],
+"xattr_flags.c": [
+"APSL-2.0",
+"licence-text"
+],
+"xattr_flags.h": [
+"APSL-2.0",
+"licence-text"
+],
+"xattr_name_with_flags.3": [
+"NOASSERTION",
+"none"
+],
+"xattr_properties.h": [
+"APSL-2.0",
+"licence-text"
+],
+"xcodescripts/copyfile.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/install_files.sh": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "copyfile",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/copyfile",
+"revision": "c57f94f57f457ce4106a856e908409e168a571fc",
+"stock_counts": {
+"APSL-2.0": 7,
+"NOASSERTION": 28
+},
+"stock_differences": {},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 7,
+"NOASSERTION": 28
+},
+"tree_sha256": "ae0184026d1adff2ce17cb84859273e15ae25ef389e50936f7fe595a18106b4d",
+"url": "https://github.com/darlinghq/darling-copyfile",
+"v": 0
+}

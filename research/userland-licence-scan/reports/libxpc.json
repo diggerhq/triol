@@ -1,0 +1,815 @@
+{
+"compiled": [
+"src/activity.m",
+"src/array.m",
+"src/base.m",
+"src/bool.m",
+"src/bsm_wrappers.c",
+"src/bundle.m",
+"src/coalition.m",
+"src/connection.m",
+"src/data.m",
+"src/date.m",
+"src/dictionary.m",
+"src/double.m",
+"src/endpoint.m",
+"src/error.m",
+"src/event.m",
+"src/fd.m",
+"src/file_transfer.m",
+"src/init.c",
+"src/int64.m",
+"src/launchd.m",
+"src/mach_recv.m",
+"src/mach_send.m",
+"src/misc.m",
+"src/null.m",
+"src/objc1.m",
+"src/peer_requirement.c",
+"src/pipe.m",
+"src/plist.m",
+"src/pointer.m",
+"src/reboot3.c",
+"src/runtime.m",
+"src/serialization.m",
+"src/service.m",
+"src/service_instance.m",
+"src/shmem.m",
+"src/string.m",
+"src/transaction.m",
+"src/type.m",
+"src/uint64.m",
+"src/util.m",
+"src/uuid.m"
+],
+"compiled_counts": {
+"BSD-3-Clause": 1,
+"GPL-3.0-or-later": 40
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libxpc.dylib"
+],
+"files": {
+".gitignore": [
+"NOASSERTION",
+"none"
+],
+".gitmodules": [
+"NOASSERTION",
+"none"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"include/os/transaction_private.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/activity.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/availability.h": [
+"NOASSERTION",
+"none"
+],
+"include/xpc/base.h": [
+"NOASSERTION",
+"none"
+],
+"include/xpc/connection.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/debug.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/endpoint.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/launchd.h": [
+"NOASSERTION",
+"none"
+],
+"include/xpc/launchd_defs.h": [
+"NOASSERTION",
+"none"
+],
+"include/xpc/private.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/private/bundle.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/private/date.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/private/endpoint.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/private/mach_recv.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/private/mach_send.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/private/pipe.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/private/plist.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/xpc/xpc.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/generic_array.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/internal.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/internal_base.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/launch-errors.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"internal-include/xpc/objc1.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/activity.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/array.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/base.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/bool.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/bundle.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/connection.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/data.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/date.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/deserializer.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/dictionary.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/double.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/endpoint.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/error.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/event_publisher.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/fd.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/file_transfer.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/int64.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/mach_recv.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/mach_send.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/null.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/pipe.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/plist_binary_v0_deserializer.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/plist_xml_element.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/pointer.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/serializer.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/service.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/service_instance.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/shmem.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/string.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/uint64.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/objects/uuid.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/plist.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/prefix.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/serialization.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc/util.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"internal-include/xpc_requirement.h": [
+"NOASSERTION",
+"none"
+],
+"scripts/bin2hdr.py": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"scripts/reexported-symbols.exp": [
+"NOASSERTION",
+"none"
+],
+"src/activity.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/array.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/base.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/bool.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/bsm_wrappers.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"src/bundle.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/coalition.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/connection.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/data.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/date.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/dictionary.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/double.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/endpoint.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/error.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/event.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/fd.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/file_transfer.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/init.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/int64.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/launchd.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/mach_recv.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/mach_send.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/misc.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/null.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/objc1.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/peer_requirement.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/pipe.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/plist.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/pointer.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/reboot3.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/runtime.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/serialization.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/service.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/service_instance.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/shmem.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/string.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/transaction.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/type.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/uint64.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/util.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/uuid.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"test/activate-lifetime.c": [
+"NOASSERTION",
+"none"
+],
+"test/array.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/base.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/bool.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/bs-named.c": [
+"NOASSERTION",
+"none"
+],
+"test/bundle.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/bundled-service/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"test/bundled-service/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"test/bundled-service/service.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/cancel-notifies-peer.c": [
+"NOASSERTION",
+"none"
+],
+"test/connection-cancel-checkin-race.c": [
+"NOASSERTION",
+"none"
+],
+"test/connection-cancel-queued-checkin.c": [
+"NOASSERTION",
+"none"
+],
+"test/ctest-plus.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/data.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/decode-lifetime.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"test/dictionary-dropped-reply.c": [
+"NOASSERTION",
+"none"
+],
+"test/dictionary-pipe-reply.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"test/dictionary-remove-value.c": [
+"NOASSERTION",
+"none"
+],
+"test/dictionary-reply.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"test/dictionary.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/endpoint-connection-end.c": [
+"NOASSERTION",
+"none"
+],
+"test/endpoint-listener-port.c": [
+"NOASSERTION",
+"none"
+],
+"test/entitlements-for-pid.c": [
+"NOASSERTION",
+"none"
+],
+"test/fixtures/binary-sample.plist": [
+"NOASSERTION",
+"none"
+],
+"test/fixtures/xml-sample.plist": [
+"NOASSERTION",
+"none"
+],
+"test/framework-service/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"test/framework-service/Framework-Info.plist": [
+"NOASSERTION",
+"none"
+],
+"test/framework-service/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"test/framework-service/Instance-Info.plist": [
+"NOASSERTION",
+"none"
+],
+"test/framework-service/User-Info.plist": [
+"NOASSERTION",
+"none"
+],
+"test/framework-service/framework.c": [
+"NOASSERTION",
+"none"
+],
+"test/framework-service/service.c": [
+"NOASSERTION",
+"none"
+],
+"test/framework-xpc-instances.c": [
+"NOASSERTION",
+"none"
+],
+"test/framework-xpc-services.c": [
+"NOASSERTION",
+"none"
+],
+"test/framework-xpc-user-service.c": [
+"NOASSERTION",
+"none"
+],
+"test/handle-subservice/build.sh": [
+"NOASSERTION",
+"none"
+],
+"test/handle-subservice/fixture.c": [
+"NOASSERTION",
+"none"
+],
+"test/handler-lifetime.m": [
+"NOASSERTION",
+"none"
+],
+"test/handler-race.m": [
+"NOASSERTION",
+"none"
+],
+"test/host/bplist-bounds-cases.h": [
+"NOASSERTION",
+"none"
+],
+"test/host/bplist-bounds.m": [
+"NOASSERTION",
+"none"
+],
+"test/host/bplist-stubs/xpc/objects/base.h": [
+"NOASSERTION",
+"none"
+],
+"test/host/entitlements-for-pid.c": [
+"NOASSERTION",
+"none"
+],
+"test/host/plist-xml-cases.h": [
+"NOASSERTION",
+"none"
+],
+"test/host/run-bplist-bounds.sh": [
+"NOASSERTION",
+"none"
+],
+"test/host/run-entitlements-for-pid.sh": [
+"NOASSERTION",
+"none"
+],
+"test/large-data-wire.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"test/launch-service-stats-denied.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"test/launchd-service/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"test/launchd-service/client.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/launchd-service/client_common.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/launchd-service/org.darlinghq.libxpc.test-service.plist": [
+"NOASSERTION",
+"none"
+],
+"test/launchd-service/pipe_client.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/launchd-service/server.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/launchd-service/server_common.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/launchd-service/service.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/listener-cancel-ends-peers.c": [
+"NOASSERTION",
+"none"
+],
+"test/main.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/nonexistent-mach-service.c": [
+"NOASSERTION",
+"none"
+],
+"test/null-mach-ctx.m": [
+"NOASSERTION",
+"none"
+],
+"test/peer-cancel-lifetime.c": [
+"NOASSERTION",
+"none"
+],
+"test/pending-reply-after-release.c": [
+"NOASSERTION",
+"none"
+],
+"test/plist.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/reply-remote-connection.c": [
+"NOASSERTION",
+"none"
+],
+"test/send-cancel-race.c": [
+"NOASSERTION",
+"none"
+],
+"test/service-name-ownership.c": [
+"NOASSERTION",
+"none"
+],
+"test/shmem-roundtrip.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"test/shmem-unaligned.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"test/sim2host-roundtrip.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"test/string-wire.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"test/string.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/suspend-before-activate.c": [
+"NOASSERTION",
+"none"
+],
+"test/sync-audit-token-entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"test/sync-audit-token.c": [
+"NOASSERTION",
+"none"
+],
+"test/test-util.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/type.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"test/uuid-value-equality.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"test/xpc-service-instance-sec-transition-shims.c": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "libxpc",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/libxpc",
+"revision": "12de628b8d1c9a62cb705d3a1832ab2c65d7ce5d",
+"stock_counts": {
+"BSD-3-Clause": 1,
+"GPL-3.0-or-later": 124,
+"NOASSERTION": 60
+},
+"stock_differences": {},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"BSD-3-Clause": 1,
+"GPL-3.0-or-later": 124,
+"NOASSERTION": 60
+},
+"tree_sha256": "3ee46333aa071880207216eafcbf1e959dc9eff17c1a234979d7ea3baa52dc56",
+"url": "https://github.com/darlinghq/darling-libxpc",
+"v": 0
+}

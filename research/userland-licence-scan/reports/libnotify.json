@@ -1,0 +1,360 @@
+{
+"compiled": [
+"libnotify.c",
+"notify_client.c",
+"table.c"
+],
+"compiled_counts": {
+"APSL-2.0": 3
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_notify.dylib"
+],
+"files": {
+"APPLE_LICENSE": [
+"APSL-1.1",
+"licence-text"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"Libnotify.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"Libnotify.xcodeproj/xcshareddata/xcschemes/xctests.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"darling/include/notify_probes.h": [
+"NOASSERTION",
+"none"
+],
+"darling/notes/UPDATE_SOURCE.md": [
+"NOASSERTION",
+"none"
+],
+"libnotify.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libnotify.h": [
+"APSL-2.0",
+"licence-text"
+],
+"notify.3": [
+"NOASSERTION",
+"none"
+],
+"notify.h": [
+"APSL-2.0",
+"licence-text"
+],
+"notify_cancel.3": [
+"NOASSERTION",
+"none"
+],
+"notify_check.3": [
+"NOASSERTION",
+"none"
+],
+"notify_client.c": [
+"APSL-2.0",
+"licence-text"
+],
+"notify_get_state.3": [
+"NOASSERTION",
+"none"
+],
+"notify_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"notify_ipc.defs": [
+"APSL-2.0",
+"licence-text"
+],
+"notify_is_valid_token.3": [
+"NOASSERTION",
+"none"
+],
+"notify_keys.h": [
+"APSL-2.0",
+"licence-text"
+],
+"notify_post.3": [
+"NOASSERTION",
+"none"
+],
+"notify_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"notify_probes.d": [
+"NOASSERTION",
+"none"
+],
+"notify_probes.h": [
+"NOASSERTION",
+"none"
+],
+"notify_register_check.3": [
+"NOASSERTION",
+"none"
+],
+"notify_register_dispatch.3": [
+"NOASSERTION",
+"none"
+],
+"notify_register_file_descriptor.3": [
+"NOASSERTION",
+"none"
+],
+"notify_register_mach_port.3": [
+"NOASSERTION",
+"none"
+],
+"notify_register_signal.3": [
+"NOASSERTION",
+"none"
+],
+"notify_set_state.3": [
+"NOASSERTION",
+"none"
+],
+"notifybench/notify_bench.c": [
+"NOASSERTION",
+"none"
+],
+"notifyd/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"notifyd/com.apple.notifyd.plist": [
+"NOASSERTION",
+"none"
+],
+"notifyd/com.apple.notifyd.sb": [
+"NOASSERTION",
+"none"
+],
+"notifyd/entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"notifyd/notify.conf.MacOSX": [
+"NOASSERTION",
+"none"
+],
+"notifyd/notify.conf.iOSSimulator": [
+"NOASSERTION",
+"none"
+],
+"notifyd/notify.conf.iPhone": [
+"NOASSERTION",
+"none"
+],
+"notifyd/notify_ipc.defs": [
+"APSL-2.0",
+"licence-text"
+],
+"notifyd/notify_proc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"notifyd/notifyd.8": [
+"NOASSERTION",
+"none"
+],
+"notifyd/notifyd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"notifyd/notifyd.h": [
+"APSL-2.0",
+"licence-text"
+],
+"notifyd/pathwatch.c": [
+"APSL-2.0",
+"licence-text"
+],
+"notifyd/pathwatch.h": [
+"APSL-2.0",
+"licence-text"
+],
+"notifyd/service.c": [
+"APSL-2.0",
+"licence-text"
+],
+"notifyd/service.h": [
+"APSL-2.0",
+"licence-text"
+],
+"notifyd/xcodescripts/mk_notify_conf.sh": [
+"NOASSERTION",
+"none"
+],
+"notifyutil/notifyutil.1": [
+"NOASSERTION",
+"none"
+],
+"notifyutil/notifyutil.c": [
+"APSL-2.0",
+"licence-text"
+],
+"notifyutil/notifyutil_entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"table.c": [
+"APSL-2.0",
+"licence-text"
+],
+"table.h": [
+"APSL-2.0",
+"licence-text"
+],
+"table.in.c": [
+"APSL-2.0",
+"licence-text"
+],
+"tests/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/dispatch_cancel_in_block.c": [
+"NOASSERTION",
+"none"
+],
+"tests/launchd_plists/com.apple.notifyd.test.matching.plist": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_benchmark.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_control.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_disable_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_exec.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_leaks.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_many_dups.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_matching.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_pathwatch.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_qos.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_regenerate.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_register_file_desc.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_register_mach_port.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_register_signal.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_sigusr.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_suspend.c": [
+"NOASSERTION",
+"none"
+],
+"tests/notify_test_helper.c": [
+"NOASSERTION",
+"none"
+],
+"tests/parallel_register_cancel.c": [
+"NOASSERTION",
+"none"
+],
+"tests/random_test.c": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/base.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/libnotify.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/notifyd.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/notifyutil.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/no-sim-man.sh": [
+"NOASSERTION",
+"none"
+],
+"xctests/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"xctests/RegisterTests.m": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "libnotify",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/libnotify",
+"revision": "b01dce8283413efa50a7f6f672093254a656fd5d",
+"stock_counts": {
+"APSL-1.1": 1,
+"APSL-2.0": 20,
+"NOASSERTION": 60
+},
+"stock_differences": {},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-1.1": 1,
+"APSL-2.0": 20,
+"NOASSERTION": 60
+},
+"tree_sha256": "e332ec6f1cdf5c5894804e8ce7d5021206136271e4c901a02779cae624a333ab",
+"url": "https://github.com/darlinghq/darling-Libnotify",
+"v": 0
+}
