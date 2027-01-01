@@ -101,6 +101,78 @@ static int services(u32 task, u32 reply) {
   return 37;
 }
 
+static u64 protect(u64 addr, u64 len, u64 perm) {
+  register u64 x0 __asm__("x0") = addr;
+  register u64 x1 __asm__("x1") = len;
+  register u64 x2 __asm__("x2") = perm;
+  register long nr __asm__("x16") = 74;
+  u64 failed;
+  __asm__ volatile("svc #0x80\n\tcset %1, cs"
+                   : "+r"(x0), "=r"(failed), "+r"(x1)
+                   : "r"(x2), "r"(nr)
+                   : "memory", "cc");
+  return !x1 && failed == (x0 != 0) ? x0 : ~0ul;
+}
+
+static int memory(u32 task, u32 reply, char mode) {
+  const u64 base = 0x4000000000ul;
+  volatile unsigned char *p = (void *)base;
+  if (protect(base + 1, 1, 1) != 22 || protect(base, ~0ul, 1) != 22 || protect(base, 0, 3) ||
+      protect(base, 1, 5) != 45 || protect(base, 1, 7) != 45 ||
+      protect(0xfffffc000ul, 1, 3) != 13 || protect((u64)memory & ~0x3ffful, 1, 3) != 13 ||
+      protect(base, 0x10001, 1) != 12)
+    return 117;
+  p[0] = 31; // The hole at +0x10000 must have prevented any partial protection.
+  if (protect(base, 1, 1) || p[0] != 31)
+    return 118;
+  if (mode == 'r')
+    p[0] = 2;
+  p[0x4000] = 17;
+  if (protect(base, 0x4001, 0))
+    return 119;
+  if (mode == 'n')
+    return p[0x4000];
+  for (unsigned i = 0; i < 7; i++) {
+    u32 id = i == 6 ? 4800 : 3801;
+    u32 msg[13] = {0x1513, 52, task, reply, 0, id, 0, 1, 0, 0x40, 0x4001, 0, 0x01000001};
+    if (i == 0)
+      msg[12] = 0;
+    if (i == 1)
+      msg[12] = 0x800001;
+    if (i == 2)
+      msg[10] = msg[11] = ~0u;
+    if (i == 3)
+      msg[10] = 0;
+    u64 ret = trap(-31, (u64)msg, 3, 52, i == 4 ? 51 : 52, reply);
+    if (i == 4) {
+      if (ret != 0x10004004)
+        return 120;
+      continue;
+    }
+    if (ret || msg[5] != id + 100 || msg[0] != 0x1200 || msg[3] != reply)
+      return 121;
+    if (i < 3) {
+      if (msg[1] != 36 || msg[8] != (i == 0 ? 46 : 4))
+        return 122;
+      continue;
+    }
+    u64 addr = ((u64)msg[10] << 32) | msg[9];
+    if (msg[1] != 44 || msg[8] || msg[11] || msg[12] != 8 ||
+        addr != (i == 3 ? 0 : base + (i == 5 ? 0x10000 : 0x18000)))
+      return 123;
+    if (addr) {
+      volatile unsigned char *q = (void *)addr;
+      if (q[0] || q[0x7fff])
+        return 124;
+      q[0x7fff] = 9;
+    }
+  }
+  if (protect(base, 0x8000, 3) || p[0] != 31 || p[0x4000] != 17)
+    return 125;
+  p[0] = 42;
+  return 37;
+}
+
 int main(int argc, char **argv) {
   if (argc != 2 || current_pid() <= 0) return 80;
   u32 task = trap(-28, 0, 0, 0, 0, 0);
@@ -182,5 +254,6 @@ int main(int argc, char **argv) {
   }
   if (argv[1][0] == 'x') ((void (*)(void))first)();
   if (argv[1][0] == 'u') return first[0x10000];
-  return services(task, reply);
+  int status = services(task, reply);
+  return status == 37 ? memory(task, reply, argv[1][0]) : status;
 }

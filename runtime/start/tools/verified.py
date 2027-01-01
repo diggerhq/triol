@@ -259,6 +259,8 @@ with tempfile.TemporaryDirectory() as tmp:
     for label, slides in run["SLIDES"].items():
         for mode, expected in [("p", "C05 K EXIT status=37 via=libSystem"),
                                ("x", "ec=0x20 iss=0xf elr=0x4000000000 far=0x4000000000"),
+                               ("r", "far=0x4000000000"),
+                               ("n", "far=0x4000004000"),
                                ("u", "far=0x4000010000")]:
             dest = out / ("rpc-" + label + mode)
             rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
@@ -268,6 +270,10 @@ with tempfile.TemporaryDirectory() as tmp:
             serial = run["qemu"](str(dest), files["kernel.elf"], 10)
             if expected not in serial:
                 raise RuntimeError((label, mode, serial[-500:]))
+            if mode in ("r", "n"):
+                iss = "4f" if mode == "r" else "f"
+                if f"C05 K FAULT ec=0x24 iss=0x{iss} " not in serial:
+                    raise RuntimeError((mode, serial[-500:]))
             print("PASS task RPC", label, mode)
 
     provider = "/usr/lib/system/libdyld.dylib"

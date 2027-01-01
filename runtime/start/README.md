@@ -228,7 +228,15 @@ inheritance. Placement starts at the page containing the hint or the arena
 base, whichever is higher, then retries from the base. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
 from a 16 MiB pool at 0x4000000000. The launcher excludes the entire
 window, including the stack guard. Frames last until guest shutdown.
-There is no protection upgrade, deallocation or general message server.
+LP64 vm_allocate (3801) and mach_vm_allocate (4800) share the same
+arena and accept tagged ANYWHERE requests. Zero-length allocation
+returns address zero. Fixed placement and deallocation remain unsupported.
+
+BSD mprotect (74) supports NONE, read and read/write on pages initially
+mapped RW/NX. Write implies read. EL1 checks the full page range before
+changing access bits and invalidating translations. PROT_NONE retains the
+frame and denies EL0 access. Neither text nor initially read-only pages
+can acquire write permission. There is no executable upgrade.
 For task_get_special_port (3409) the caller's bootstrap port (4) is unset,
 so the reply carries one null send-port descriptor. Other selectors return
 KERN_NOT_SUPPORTED. The task RPC probe

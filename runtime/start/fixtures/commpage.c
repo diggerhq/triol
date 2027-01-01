@@ -15,8 +15,8 @@ static u64 entropy(void *addr, u64 size) {
   register u64 x1 __asm__("x1") = size;
   register long nr __asm__("x16") = 500;
   u64 failed;
-  __asm__ volatile("svc #0x80\n\tcset %1, cs" : "+r"(x0), "=r"(failed)
-                   : "r"(x1), "r"(nr) : "memory", "cc");
+  __asm__ volatile("svc #0x80\n\tcset %1, cs" : "+r"(x0), "=r"(failed), "+r"(x1)
+                   : "r"(nr) : "memory", "cc");
   return failed == (x0 != 0) ? x0 : ~0ul;
 }
 

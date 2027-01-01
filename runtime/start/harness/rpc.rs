@@ -33,10 +33,14 @@ fn anonymous(data: &[u8], base: u64, pages: &[u64; 1024]) -> Result<(u64, u64), 
     if size == 0 {
         return Err(vm::KERN_INVALID_ARGUMENT);
     }
+    free_range(wide(data, 8), size, base, pages)
+}
+
+fn free_range(address: u64, size: u64, base: u64, pages: &[u64; 1024]) -> Result<(u64, u64), u32> {
     let bytes = size.checked_add(0x3fff).ok_or(vm::KERN_INVALID_ARGUMENT)? & !0x3fff;
     // K02 find_space searches from the truncated hint, then from the
     // bottom. Only the first half of this L3 table belongs to the arena.
-    let hint = wide(data, 8).saturating_sub(base) >> 14;
+    let hint = address.saturating_sub(base) >> 14;
     for start in [hint as usize, 0] {
         let mut run = 0;
         for (index, entry) in pages.iter().enumerate().skip(start) {
@@ -98,6 +102,22 @@ pub extern "C" fn c05_rpc(
         PriorityInfo,
     }
     let result = match m.id {
+        // Both vm_allocate and mach_vm_allocate use 64-bit address and size
+        // in L04. The 44-byte reply packs the address at byte 36.
+        3801 | 4800 if !m.complex && m.len == 28 && d[..8] == NDR => {
+            let flags = word(d, 24);
+            let size = wide(d, 16);
+            if flags & !vm::VM_FLAGS_USER_ALLOCATE != 0 {
+                Err(vm::KERN_INVALID_ARGUMENT)
+            } else if flags & !vm::VM_FLAGS_ALIAS_MASK != vm::VM_FLAGS_ANYWHERE {
+                Err(vm::KERN_NOT_SUPPORTED)
+            } else if size == 0 {
+                Ok(Reply::Mapping(0, 0))
+            } else {
+                free_range(wide(d, 8), size, base, pages)
+                    .map(|(offset, len)| Reply::Mapping(offset, len))
+            }
+        }
         4811 if m.complex
             && m.ndesc == 1
             && m.len == 60
@@ -165,7 +185,7 @@ pub extern "C" fn c05_rpc(
                 ))
             }
         }
-        200 | 206 | 1000 | 3418 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
+        200 | 206 | 1000 | 3418 | 3801 | 4800 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
         _ => Err(MIG_BAD_ID as u32),
     };
     let (size, flags) = match result {
@@ -209,7 +229,8 @@ pub extern "C" fn c05_rpc(
         }
         Ok(Reply::Mapping(offset, len)) => {
             buf[24..32].copy_from_slice(&NDR);
-            buf[36..44].copy_from_slice(&(base + offset).to_le_bytes());
+            let address = if len == 0 { 0 } else { base + offset };
+            buf[36..44].copy_from_slice(&address.to_le_bytes());
             (offset, len)
         }
         Err(code) => {

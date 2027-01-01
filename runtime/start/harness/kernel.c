@@ -89,6 +89,7 @@ static void die(const char *why) {
 #define NG (1ul << 11)
 #define PXN (1ul << 53)
 #define UXN (1ul << 54)
+#define ORIGINAL_RW (1ul << 55) /* software bit in a stage-1 page descriptor */
 #define OA_MASK 0x0000ffffffffc000ul
 
 static u64 *next_table(u64 *t, u32 i) {
@@ -111,7 +112,7 @@ static void map_user(u64 va, u64 pa, u64 perm) {
   u64 d = (pa & OA_MASK) | PAGE | AF | SH_INNER | ATTR_MEM | NG | PXN;
   switch (perm) {
     case 1: d |= AP_RO | UXN; break;          /* R   */
-    case 3: d |= AP_RW | UXN; break;          /* RW  */
+    case 3: d |= AP_RW | UXN | ORIGINAL_RW; break;          /* RW  */
     case 5: d |= AP_RO; break;                /* RX  */
     default: die("page permission outside R, RW, RX");
   }
@@ -193,6 +194,40 @@ static int user_writable(u64 va, u64 len) {
   return 1;
 }
 
+/* Walk only existing user leaves. Never allocate tables on a failed request. */
+static u64 *user_leaf(u64 va) {
+  u64 d = l1[va >> 36];
+  if ((d & 3) != TABLE) return 0;
+  d = ((u64 *)(d & OA_MASK))[(va >> 25) & (ENT - 1)];
+  if ((d & 3) != TABLE) return 0;
+  u64 *p = &((u64 *)(d & OA_MASK))[(va >> 14) & (ENT - 1)];
+  return (*p & 3) == PAGE ? p : 0;
+}
+
+/* Only change access bits on originally writable, non-executable pages.
+ * EL1-only leaves retain ownership when EL0 requests PROT_NONE. */
+static u32 protect_user(u64 addr, u64 len, u32 prot) {
+  if (addr & 0x3fff) return 22;
+  if (!len) return 0;
+  if (len > ~0ul - 0x3fff) return 22;
+  len = (len + 0x3fff) & ~0x3ffful;
+  if (addr > ~0ul - len) return 22;
+  if (addr + len > (1ul << 47)) return 12;
+  if (prot & ~3u) return 45; /* ENOTSUP, including execute */
+  for (u64 va = addr; va < addr + len; va += 0x4000) {
+    u64 *p = user_leaf(va);
+    if (!p) return 12; /* ENOMEM */
+    if ((*p & (ORIGINAL_RW | UXN)) != (ORIGINAL_RW | UXN)) return 13;
+  }
+  u64 access = prot & 2 ? AP_RW : prot & 1 ? AP_RO : AP_EL1RW;
+  for (u64 va = addr; va < addr + len; va += 0x4000) {
+    u64 *p = user_leaf(va);
+    *p = (*p & ~AP_RO) | access;
+  }
+  __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  return 0;
+}
+
 static u32 task_rpc(const u64 *f) {
   u8 msg[100] = {0};
   u64 out[3] = {0};
@@ -260,6 +295,12 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
+    if (thread_ready && nr == 74) {
+      f[0] = protect_user(f[0], f[1], (u32)f[2]);
+      f[1] = 0;
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
     if (thread_ready && nr == 500 && c05_entropy) {
       u8 data[256] = {0};
       u64 addr = f[0], len = f[1];
@@ -271,6 +312,7 @@ static void serve(u64 kind, u64 *f) {
         f[32] |= 1ul << 29;
       }
       f[0] = err;
+      f[1] = 0;
       return;
     }
     if (nr == 1) {
