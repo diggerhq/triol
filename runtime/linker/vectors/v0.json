@@ -20,14 +20,39 @@
    "reason": "unresolved_symbol",
    "status": "fail"
   },
+  "signature_before": {
+   "detail": "",
+   "reason": "image_mismatch",
+   "status": "fail"
+  },
+  "signature_overflow": {
+   "detail": "",
+   "reason": "image_mismatch",
+   "status": "fail"
+  },
+  "signature_overlap": {
+   "detail": "",
+   "reason": "image_mismatch",
+   "status": "fail"
+  },
+  "signature_past_eof": {
+   "detail": "",
+   "reason": "image_mismatch",
+   "status": "fail"
+  },
+  "signature_short": {
+   "detail": "",
+   "reason": "image_mismatch",
+   "status": "fail"
+  },
+  "signed": {
+   "detail": "",
+   "reason": "unsupported_command",
+   "status": "unsupported"
+  },
   "unknown_command": {
    "detail": "",
    "reason": "load_command",
-   "status": "unsupported"
-  },
-  "unmeasured_command": {
-   "detail": "",
-   "reason": "unsupported_command",
    "status": "unsupported"
   }
  },
@@ -46,15 +71,40 @@
    "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
    "tlink": "35727d996675b1ece9fa7bdcedd3a1a33dbb585536a82269ae10c5a035f2eaa7"
   },
+  "signature_before": {
+   "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "2e2bb693d4c0a42805fa54315fd70dd8cbc9ab8c3cf28d8b0b9433d59064719f"
+  },
+  "signature_overflow": {
+   "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "7d7b2960dca5339ba23d65180ab368e5da7e32ec8ab853c748b146c10bee787d"
+  },
+  "signature_overlap": {
+   "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "da35a1989cc217bff08bb7cbdd48675331d3b573830cfe3454b8df9c4b7e40e3"
+  },
+  "signature_past_eof": {
+   "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "d0292922b5f5dbb3e7d7d310d5ed56f92f03013fc9707d8199584c431c23808c"
+  },
+  "signature_short": {
+   "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "bf00f55b5f550a3ce1bb60447410a09a19971c308e8734e880f27252d9d00101"
+  },
+  "signed": {
+   "libtlink.dylib": "44cb729a23af1a6b564f6dac56206b15f79cffe36eb1e4c5a5f0ffd4efa40632",
+   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
+   "tlink": "a804fe0edaed034256991b9ceba5d6da7cdbb755e2651214d69b18b5b4ee9a91"
+  },
   "unknown_command": {
    "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
    "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
    "tlink": "23b16ef3c929e933d7555c018253261f59b682b1e17c3551d05b83515a93fcca"
-  },
-  "unmeasured_command": {
-   "libtlink.dylib": "311e9b7ee94ba9b4b0f7e7e05eda26dfca2b7b8151dba8d07553f5ed9d85b5aa",
-   "libtwo.dylib": "0b68ec4de71909ff4f341b8ee5a4fe6b89aecfb4f7ccd92b818baa814e1e4af2",
-   "tlink": "2e2bb693d4c0a42805fa54315fd70dd8cbc9ab8c3cf28d8b0b9433d59064719f"
   }
  },
  "note": "C03 vector. fixtures: sha256 of fixtures/gen.py output (never committed). cases: expected loader outcome; detail is checked when non-empty. objdump: what llvm-objdump must report for the base case.",
