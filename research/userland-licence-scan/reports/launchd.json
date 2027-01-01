@@ -1,0 +1,501 @@
+{
+"compiled": [
+"liblaunch/libbootstrap.c",
+"liblaunch/liblaunch.c",
+"liblaunch/libvproc.c"
+],
+"compiled_counts": {
+"Apache-2.0": 3
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/liblaunch.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"SystemStarter/IPC.c": [
+"Apache-2.0",
+"licence-text"
+],
+"SystemStarter/IPC.h": [
+"Apache-2.0",
+"licence-text"
+],
+"SystemStarter/StartupItemContext": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"SystemStarter/StartupItemContext.8": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"SystemStarter/StartupItems.c": [
+"Apache-2.0",
+"licence-text"
+],
+"SystemStarter/StartupItems.h": [
+"Apache-2.0",
+"licence-text"
+],
+"SystemStarter/SystemStarter.8": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"SystemStarter/SystemStarter.c": [
+"Apache-2.0",
+"licence-text"
+],
+"SystemStarter/SystemStarter.h": [
+"Apache-2.0",
+"licence-text"
+],
+"SystemStarter/SystemStarterIPC.h": [
+"Apache-2.0",
+"licence-text"
+],
+"SystemStarter/com.apple.SystemStarter.plist": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"SystemStarter/hostconfig": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"launchd.xcodeproj/project.pbxproj": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"liblaunch/CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"liblaunch/bootstrap.h": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/bootstrap_priv.h": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/helper.defs": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"liblaunch/job.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/launch.h": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/launch_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/launch_priv.h": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/launchd.ops": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"liblaunch/libbootstrap.c": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/liblaunch.c": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/libvproc.c": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/reboot2.h": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/vproc.h": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/vproc_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"liblaunch/vproc_priv.h": [
+"Apache-2.0",
+"licence-text"
+],
+"man/launchctl.1": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"man/launchd.8": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"man/launchd.conf.5": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"man/launchd.plist.5": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"man/launchproxy.8": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"man/rc.8": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"man/wait4path.1": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"rc/rc.common": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"rc/rc.netboot": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/config.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/core.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/core.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/darling_session_user.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/helper.defs": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/internal.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"src/ipc.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/ipc.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/job.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"src/job_forward.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"src/job_reply.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"src/job_types.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"src/kill2.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/kill2.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/ktrace.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ktrace.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/launchd.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/launchd.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/log.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/log.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/protocol_jobmgr.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"src/runtime.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/runtime.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/service_stats.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/service_stats.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"support/CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"support/empty_dir.h": [
+"Apache-2.0",
+"licence-text"
+],
+"support/launchctl.c": [
+"Apache-2.0",
+"licence-text"
+],
+"support/launchproxy.c": [
+"Apache-2.0",
+"licence-text"
+],
+"support/wait4path.c": [
+"Apache-2.0",
+"licence-text"
+],
+"xcconfigs/common.xcconfig": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"xcconfigs/launchctl.xcconfig": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"xcconfigs/launchd.xcconfig": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"xcconfigs/liblaunch.xcconfig": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"xcscripts/SystemStarter-postflight.sh": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"xcscripts/launchctl-postflight.sh": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"xcscripts/launchd-postflight.sh": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"xcscripts/liblaunch-postflight.sh": [
+"GPL-3.0-only",
+"directory: LICENSE"
+]
+},
+"fork": "launchd",
+"governing": {
+"LICENSE": "GPL-3.0-only"
+},
+"kind": "darling-tree",
+"path": "src/launchd",
+"revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"stock_counts": {
+"AGPL-3.0-or-later": 38,
+"Apache-2.0": 40
+},
+"stock_differences": {
+"CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"SystemStarter/StartupItemContext": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"SystemStarter/StartupItemContext.8": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"SystemStarter/SystemStarter.8": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"SystemStarter/com.apple.SystemStarter.plist": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"SystemStarter/hostconfig": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"launchd.xcodeproj/project.pbxproj": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"liblaunch/CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"liblaunch/helper.defs": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"liblaunch/launchd.ops": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/launchctl.1": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/launchd.8": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/launchd.conf.5": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/launchd.plist.5": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/launchproxy.8": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/rc.8": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/wait4path.1": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"rc/rc.common": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"rc/rc.netboot": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/config.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/darling_session_user.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/helper.defs": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ktrace.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ktrace.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/log.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/log.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/service_stats.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/service_stats.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"support/CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcconfigs/common.xcconfig": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcconfigs/launchctl.xcconfig": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcconfigs/launchd.xcconfig": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcconfigs/liblaunch.xcconfig": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcscripts/SystemStarter-postflight.sh": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcscripts/launchctl-postflight.sh": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcscripts/launchd-postflight.sh": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcscripts/liblaunch-postflight.sh": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+]
+},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"Apache-2.0": 40,
+"GPL-3.0-only": 38
+},
+"tree_sha256": "fe8e82b896d5f4be0f102a638a38294a035a704da28b1a27973244c2923e4f33",
+"url": "https://github.com/darlinghq/darling",
+"v": 0
+}

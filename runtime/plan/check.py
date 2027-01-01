@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """A12 check: regenerate fixtures, pin their hashes, cross-check against llvm-objdump,
-and compare the planner CLI's v=0 JSON with vectors/v0.json.
+and compare the planner CLI's v=0 JSON with vectors/v0.json. A12-1 adds the TLV record:
+llvm-objdump's sections, descriptor words and binds must give the same record as the plan,
+for the TLV fixtures and for the untouched jq 1.8.2 binary.
 
 Usage: python3 -I check.py [--update-hashes-report]   (run from anywhere)
 Env: TPLAN (path to the tplan binary; default target/debug/tplan),
+     JQ (path of the untouched jq-macos-arm64 1.8.2; check.sh fetches it, see README),
+     TIROL_PLAN_NO_JQ=1 reports the jq case as SKIPPED instead of failing when JQ is unset,
      LLVM_OBJDUMP (default llvm-objdump). A missing llvm-objdump is a FAIL unless
      TIROL_PLAN_NO_LLVM=1, which prints the cross-check as SKIPPED.
 Exit 0 only if every check passed.
@@ -79,6 +83,82 @@ def llvm_chained(path):
     return out, None
 
 
+TLV_TYPES = {"S_THREAD_LOCAL_VARIABLES": "vars", "S_THREAD_LOCAL_REGULAR": "data",
+             "S_THREAD_LOCAL_ZEROFILL": "bss"}
+
+
+def llvm_tlv(path, slide, binds):
+    """The TLV record as llvm-objdump reads it: section table from --private-headers,
+    descriptor words from --full-contents, thunk symbols from `binds` (addr -> symbol).
+    Same shape as the plan's "tlv" key (thunk without from/value). None without TLV."""
+    p = subprocess.run([OBJDUMP, "--macho", "--private-headers", path], capture_output=True, text=True)
+    if p.returncode != 0:
+        return "error: " + p.stderr.strip()
+    flag = "MH_HAS_TLV_DESCRIPTORS" in p.stdout.split("Load command")[0]
+    secs, cur = [], None
+    for line in p.stdout.splitlines():
+        f = line.split()
+        if f == ["Section"]:
+            cur = {}
+            secs.append(cur)
+        elif line.startswith("Load command"):
+            cur = None
+        elif cur is not None and len(f) >= 2:
+            if f[0] in ("sectname", "segname", "type"):
+                cur[f[0]] = f[1]
+            elif f[0] in ("addr", "size"):
+                cur[f[0]] = int(f[1], 16)
+            elif f[0] == "align":
+                cur["align"] = int(f[1].split("^")[1])
+    tl = [x for x in secs if x.get("type") in TLV_TYPES]
+    if not tl and not flag:
+        return None
+    rec = {k: [] for k in ("vars", "data", "bss")}
+    for x in tl:
+        rec[TLV_TYPES[x["type"]]].append({"section": "%s,%s" % (x["segname"], x["sectname"]),
+                                          "va": hex(x["addr"] + slide), "size": hex(x["size"])})
+    tmpl = sorted((x for x in tl if x["type"] != "S_THREAD_LOCAL_VARIABLES"), key=lambda x: x["addr"])
+    total = 0
+    rec["template"] = None
+    if tmpl:
+        start = tmpl[0]["addr"]
+        end = max(x["addr"] + x["size"] for x in tmpl)
+        init_end = max([x["addr"] + x["size"] for x in tmpl if x["type"] == "S_THREAD_LOCAL_REGULAR"] + [start])
+        total = end - start
+        rec["template"] = {"va": hex(start + slide), "init_size": hex(init_end - start), "total_size": hex(total),
+                           "align_log2": max(x["align"] for x in tmpl)}
+    descs = []
+    for x in tl:
+        if x["type"] != "S_THREAD_LOCAL_VARIABLES":
+            continue
+        q = subprocess.run([OBJDUMP, "--macho", "--section=%s,%s" % (x["segname"], x["sectname"]),
+                            "--full-contents", path], capture_output=True, text=True)
+        words = []  # little-endian u32 values, in address order
+        for line in q.stdout.splitlines():
+            f = line.split()
+            if f and re.fullmatch(r"[0-9a-f]{16}", f[0]):
+                words += [int(w, 16) for w in f[1:]]
+        words = words[:x["size"] // 4]
+        for k in range(x["size"] // 24):
+            w = [words[6 * k + 2 * j] | words[6 * k + 2 * j + 1] << 32 for j in range(3)]
+            addr = x["addr"] + 24 * k
+            descs.append({"addr": hex(addr + slide), "key": w[1], "offset": hex(w[2]), "symbol": binds.get(addr)})
+    rec["count"] = len(descs)
+    rec["descriptors"] = sorted(descs, key=lambda d: int(d["addr"], 16))
+    return rec
+
+
+def plan_tlv(im):
+    """The plan's record in llvm_tlv's shape (key 0 is what the planner requires)."""
+    t = im.get("tlv")
+    if t is None:
+        return None
+    t = dict(t)
+    t["descriptors"] = [{"addr": d["addr"], "key": 0, "offset": d["offset"], "symbol": d["thunk"]["symbol"]}
+                        for d in t["descriptors"]]
+    return t
+
+
 def plan_fixups(plan, image):
     out = set()
     for f in plan["fixups"]:
@@ -89,6 +169,57 @@ def plan_fixups(plan, image):
         else:
             out.add((int(f["addr"], 16), "bind", f["symbol"], None))
     return out
+
+
+def jq_case():
+    """A12-1 positive: the untouched jq 1.8.2 (MH_HAS_TLV_DESCRIPTORS, one __thread_vars
+    descriptor) plans ok. Its one dependency, libSystem, is not in Tirol's store, so a test-only
+    stand-in generated from the imports llvm-objdump lists exports exactly those names."""
+    jq = os.environ.get("JQ")
+    if not jq:
+        if os.environ.get("TIROL_PLAN_NO_JQ") == "1":
+            print("SKIPPED jq TLV case (TIROL_PLAN_NO_JQ=1)")
+            return
+        check(False, "jq binary available (set JQ=path or run check.sh)")
+        return
+    sha = hashlib.sha256(open(jq, "rb").read()).hexdigest()
+    check(sha == JQ_SHA256, "jq is the untouched vendor binary (%s)" % sha[:16])
+    ll, err = llvm_chained(jq)
+    check(ll is not None, "llvm reads jq %s" % (err or ""))
+    if ll is None:
+        return
+    d = os.path.join(OUT, "jq")
+    os.makedirs(d, exist_ok=True)
+    names = sorted({s for (a, k, s, _) in ll if k == "bind"})
+    with open(os.path.join(d, "names"), "w") as fh:
+        fh.write("\n".join(names) + "\n")
+    lib = os.path.join(d, "libSystem.B.dylib")
+    subprocess.run([sys.executable, "-I", os.path.join(HERE, "fixtures", "gen.py"), "--stub", lib, JQ_LIB,
+                    os.path.join(d, "names")], check=True)
+    # alone, jq is no longer refused for TLV: it stops at its absent dependency
+    code, p = tplan(["--main", "/usr/bin/jq", "--image", "/usr/bin/jq=" + jq])
+    check((code, p.get("status"), p.get("reason"), p.get("detail")) == (1, "fail", "missing_dylib", JQ_LIB),
+          "jq alone: %s %s %s" % (p.get("status"), p.get("reason"), p.get("detail")))
+    code, p = tplan(["--main", "/usr/bin/jq", "--image", "/usr/bin/jq=" + jq, "--image", "%s=%s" % (JQ_LIB, lib),
+                     "--slide", JQ_LIB + "=0x200000000"])
+    check(code == 0 and p.get("status") == "ok", "jq + stand-in libSystem plans ok: %s %s %s"
+          % (p.get("status"), p.get("reason", ""), p.get("detail", "")))
+    if code != 0:
+        return
+    mine = {(a, k, s) for (a, k, s, _) in plan_fixups(p, 0)}
+    check(mine == {(a, k, s) for (a, k, s, _) in ll}, "llvm fixups == plan fixups: jq (%d)" % len(mine))
+    binds = {a: s for (a, k, s, _) in ll if k == "bind"}
+    lt, pt = llvm_tlv(jq, 0, binds), plan_tlv(p["images"][0])
+    check(lt == pt and lt["count"] == 1, "llvm TLV == plan TLV: jq (%s descriptors)" % (lt or {}).get("count"))
+    if lt != pt:
+        print("     llvm %s\n     plan %s" % (json.dumps(lt), json.dumps(pt)))
+    with open(os.path.join(d, "plan.json"), "w") as fh:
+        json.dump(p["images"][0]["tlv"], fh, indent=1)
+    print("INFO jq TLV record: %s" % json.dumps(p["images"][0]["tlv"]))
+
+
+JQ_SHA256 = "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e"
+JQ_LIB = "/usr/lib/libSystem.B.dylib"
 
 
 def main():
@@ -113,12 +244,13 @@ def main():
             ver = subprocess.run([OBJDUMP, "--version"], capture_output=True, text=True).stdout
             m = re.search(r"LLVM version (\S+)", ver)
             print("INFO llvm-objdump %s" % (m.group(1) if m else "?"))
-            for case in ("base", "chained", "weak_dylib_absent", "file_only_segment", "flat_namespace"):
+            for case in ("base", "chained", "weak_dylib_absent", "file_only_segment", "flat_namespace", "tlv",
+                         "tlv_chained"):
                 code, p = tplan(store_args(case, manifest) + ["--slide", "/usr/lib/libtplan.dylib=0x200000000"])
                 check(code == 0, "%s plans at main slide 0" % case)
                 for i, im in enumerate(p.get("images", [])):
                     path = os.path.join(OUT, case, os.path.basename(im["path"]))
-                    if case == "chained":
+                    if case.endswith("chained"):
                         ll, err = llvm_chained(path)
                     else:
                         ll, err = llvm_fixups(path, 0)
@@ -130,10 +262,18 @@ def main():
                     mine = {(a - slide, k, s) for (a, k, s, _) in plan_fixups(p, i)}
                     theirs = {(a, k, s) for (a, k, s, _) in ll}
                     check(mine == theirs, "llvm fixups == plan fixups: %s %s (%d)" % (case, im["path"], len(mine)))
+                    binds = {a: s for (a, k, s, _) in ll if k == "bind"}
+                    lt, pt = llvm_tlv(path, slide, binds), plan_tlv(im)
+                    check(lt == pt, "llvm TLV == plan TLV: %s %s (%s descriptors)"
+                          % (case, im["path"], (lt or {}).get("count", "no") if isinstance(lt, dict) else lt))
+                    if lt != pt:
+                        print("     llvm %s\n     plan %s" % (json.dumps(lt), json.dumps(pt)))
             # the deliberately bad fixup and file-range cases are rejected by llvm too
             for case in ("bind_out_of_bounds", "rebase_into_text", "file_only_past_eof"):
                 ll, err = llvm_fixups(os.path.join(OUT, case, "tplan"), 0)
                 check(ll is None, "llvm also rejects %s: %s" % (case, err))
+
+            jq_case()
 
     # 3. planner output against the vector
     for name, c in sorted(vec["cases"].items()):

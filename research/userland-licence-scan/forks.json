@@ -1,0 +1,416 @@
+{
+ "v": 0,
+ "note": "Every fork I04 chose (research/userland-choice/license-map.json at worker/I04 7634d3ea), one row per source tree. path is relative to the Darling checkout at 2e20fd3 (kind submodule: its own repository at revision, pinned in research/darling-userland/submodules.lock; kind darling-tree: a directory of darlinghq/darling itself) or to the Tirol repo (kind tirol). dylibs are the install names I04 builds from it. swift-corelibs-foundation is CF's own submodule (pinned in corefoundation's tree at d11dc471); two of CF's compiled files come from it.",
+ "darling": {
+  "url": "https://github.com/darlinghq/darling",
+  "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0"
+ },
+ "forks": [
+  {
+   "fork": "cctools",
+   "path": "src/external/cctools",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-cctools",
+   "revision": "f5a265efb2b05d1fc14d0ad07f5de957febd3b02",
+   "dylibs": [
+    "/usr/lib/system/libmacho.dylib"
+   ]
+  },
+  {
+   "fork": "commoncrypto",
+   "path": "src/external/commoncrypto",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-commoncrypto",
+   "revision": "3883e4c12985d8c21eef10b6d3831e378892d349",
+   "dylibs": [
+    "/usr/lib/system/libcommonCrypto.dylib"
+   ]
+  },
+  {
+   "fork": "compiler-rt",
+   "path": "src/external/compiler-rt",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-compiler-rt",
+   "revision": "b9cde1220085b4c669d1aff700f2db4ada979008",
+   "dylibs": [
+    "/usr/lib/system/libcompiler_rt.dylib"
+   ]
+  },
+  {
+   "fork": "configd",
+   "path": "src/external/configd",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-configd",
+   "revision": "c647ae58a9d0e1ebd8a3de19b5dff1473f5785de",
+   "dylibs": [
+    "/usr/lib/system/libsystem_configuration.dylib"
+   ]
+  },
+  {
+   "fork": "copyfile",
+   "path": "src/external/copyfile",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-copyfile",
+   "revision": "c57f94f57f457ce4106a856e908409e168a571fc",
+   "dylibs": [
+    "/usr/lib/system/libcopyfile.dylib"
+   ]
+  },
+  {
+   "fork": "corecrypto",
+   "path": "src/external/corecrypto",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-corecrypto",
+   "revision": "2031d479a0f04cf20b8904860a7e16f54e12a83a",
+   "dylibs": [
+    "/usr/lib/system/libcorecrypto.dylib"
+   ]
+  },
+  {
+   "fork": "corefoundation",
+   "path": "src/external/corefoundation",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-corefoundation",
+   "revision": "d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba",
+   "dylibs": [
+    "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
+   ]
+  },
+  {
+   "fork": "coretls",
+   "path": "src/external/coretls",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-coretls",
+   "revision": "e3ee97176d5b6f5c2cbc9a7bd704fafc757ef1f4",
+   "dylibs": [
+    "/usr/lib/system/libsystem_coretls.dylib"
+   ]
+  },
+  {
+   "fork": "duct",
+   "path": "src/duct",
+   "kind": "darling-tree",
+   "url": "https://github.com/darlinghq/darling",
+   "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+   "dylibs": [
+    "/usr/lib/system/libsystem_duct.dylib"
+   ]
+  },
+  {
+   "fork": "dyld",
+   "path": "src/external/dyld",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-dyld",
+   "revision": "633acd5d6585d6ce1102145a65bfe9ddc0214647",
+   "dylibs": [
+    "/usr/lib/system/libdyld.dylib"
+   ]
+  },
+  {
+   "fork": "foundation",
+   "path": "src/external/foundation",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-foundation",
+   "revision": "4bca94ddd83b80e7e9b6f0b219d5790cabd7e1c3",
+   "dylibs": [
+    "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation"
+   ]
+  },
+  {
+   "fork": "keymgr",
+   "path": "src/external/keymgr",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-keymgr",
+   "revision": "b54745f81ed0943ee0fa1197b21850d5570427bc",
+   "dylibs": [
+    "/usr/lib/system/libkeymgr.dylib"
+   ]
+  },
+  {
+   "fork": "launchd",
+   "path": "src/launchd",
+   "kind": "darling-tree",
+   "url": "https://github.com/darlinghq/darling",
+   "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+   "dylibs": [
+    "/usr/lib/system/liblaunch.dylib"
+   ]
+  },
+  {
+   "fork": "libc",
+   "path": "src/external/libc",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-Libc",
+   "revision": "e3e74289b2435b4d8367765d21eac1c2a39220ed",
+   "dylibs": [
+    "/usr/lib/system/libsystem_c.dylib",
+    "/usr/lib/system/libsystem_darwin.dylib"
+   ]
+  },
+  {
+   "fork": "libcache",
+   "path": "src/libcache",
+   "kind": "darling-tree",
+   "url": "https://github.com/darlinghq/darling",
+   "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+   "dylibs": [
+    "/usr/lib/system/libcache.dylib"
+   ]
+  },
+  {
+   "fork": "libclosure",
+   "path": "src/external/libclosure",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-libclosure",
+   "revision": "a66953bf8820ab3e8ea241122a57fb58ce8f6c9e",
+   "dylibs": [
+    "/usr/lib/system/libsystem_blocks.dylib"
+   ]
+  },
+  {
+   "fork": "libdispatch",
+   "path": "src/external/libdispatch",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-libdispatch",
+   "revision": "23f70bf520ed11f567093fb18b57aeac9b63b567",
+   "dylibs": [
+    "/usr/lib/system/libdispatch.dylib"
+   ]
+  },
+  {
+   "fork": "Libinfo",
+   "path": "src/external/Libinfo",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-Libinfo",
+   "revision": "74143a229546e9e1a6e1eba1d846b5fdba9ac9ed",
+   "dylibs": [
+    "/usr/lib/system/libsystem_info.dylib"
+   ]
+  },
+  {
+   "fork": "libm",
+   "path": "src/libm",
+   "kind": "darling-tree",
+   "url": "https://github.com/darlinghq/darling",
+   "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+   "dylibs": [
+    "/usr/lib/system/libsystem_m.dylib"
+   ]
+  },
+  {
+   "fork": "libmalloc",
+   "path": "src/external/libmalloc",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-libmalloc",
+   "revision": "b17e7381fa65ced1a5fd044049185489a358a925",
+   "dylibs": [
+    "/usr/lib/system/libsystem_malloc.dylib"
+   ]
+  },
+  {
+   "fork": "libnotify",
+   "path": "src/external/libnotify",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-Libnotify",
+   "revision": "b01dce8283413efa50a7f6f672093254a656fd5d",
+   "dylibs": [
+    "/usr/lib/system/libsystem_notify.dylib"
+   ]
+  },
+  {
+   "fork": "libplatform",
+   "path": "src/external/libplatform",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-libplatform",
+   "revision": "cbdffc071fcf02f653068c6fa233b1af06b1622c",
+   "dylibs": [
+    "/usr/lib/system/libsystem_platform.dylib"
+   ]
+  },
+  {
+   "fork": "libpthread",
+   "path": "src/external/libpthread",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-libpthread",
+   "revision": "795d382b718715fdac2e5c16ca3d5c11488fa6f9",
+   "dylibs": [
+    "/usr/lib/system/libsystem_pthread.dylib"
+   ]
+  },
+  {
+   "fork": "libsystem",
+   "path": "src/external/libsystem",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-Libsystem",
+   "revision": "1b0507057a4d0fc820a55be0f2274589aa67be22",
+   "dylibs": [
+    "/usr/lib/libSystem.B.dylib",
+    "/usr/lib/system/libsystem_containermanager.dylib"
+   ]
+  },
+  {
+   "fork": "libsystem_coreservices",
+   "path": "src/libsystem_coreservices",
+   "kind": "darling-tree",
+   "url": "https://github.com/darlinghq/darling",
+   "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+   "dylibs": [
+    "/usr/lib/system/libsystem_coreservices.dylib"
+   ]
+  },
+  {
+   "fork": "libsystem_eligibility",
+   "path": "src/libsystem_eligibility",
+   "kind": "darling-tree",
+   "url": "https://github.com/darlinghq/darling",
+   "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+   "dylibs": [
+    "/usr/lib/system/libsystem_eligibility.dylib"
+   ]
+  },
+  {
+   "fork": "libsystem_featureflags",
+   "path": "src/libsystem_featureflags",
+   "kind": "darling-tree",
+   "url": "https://github.com/darlinghq/darling",
+   "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+   "dylibs": [
+    "/usr/lib/system/libsystem_featureflags.dylib"
+   ]
+  },
+  {
+   "fork": "libsystem_kernel",
+   "path": "runtime/libsystem_kernel",
+   "kind": "tirol",
+   "url": null,
+   "revision": null,
+   "dylibs": [
+    "/usr/lib/system/libsystem_kernel.dylib"
+   ]
+  },
+  {
+   "fork": "libtrace",
+   "path": "src/external/libtrace",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-libtrace",
+   "revision": "ab7592a9675630cd65fd42eecc577ce6e600dcd2",
+   "dylibs": [
+    "/usr/lib/system/libsystem_trace.dylib"
+   ]
+  },
+  {
+   "fork": "libunwind",
+   "path": "src/external/libunwind",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-libunwind",
+   "revision": "827b26a1ee50a4331fd672ee5759fa453c775dea",
+   "dylibs": [
+    "/usr/lib/system/libunwind.dylib"
+   ]
+  },
+  {
+   "fork": "libxpc",
+   "path": "src/external/libxpc",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-libxpc",
+   "revision": "12de628b8d1c9a62cb705d3a1832ab2c65d7ce5d",
+   "dylibs": [
+    "/usr/lib/system/libxpc.dylib"
+   ]
+  },
+  {
+   "fork": "mDNSResponder",
+   "path": "src/external/mDNSResponder",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-mDNSResponder",
+   "revision": "a318ce5d4cd0611c2a8d9c7a6c9ca4b9fa38ac19",
+   "dylibs": [
+    "/usr/lib/system/libsystem_dnssd.dylib"
+   ]
+  },
+  {
+   "fork": "networkextension",
+   "path": "src/networkextension",
+   "kind": "darling-tree",
+   "url": "https://github.com/darlinghq/darling",
+   "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+   "dylibs": [
+    "/usr/lib/system/libsystem_networkextension.dylib"
+   ]
+  },
+  {
+   "fork": "objc4",
+   "path": "src/external/objc4",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-objc4",
+   "revision": "6817a92c8aefd69ee4baf3717bf3720c369b1147",
+   "dylibs": [
+    "/usr/lib/libobjc.A.dylib"
+   ]
+  },
+  {
+   "fork": "quarantine",
+   "path": "src/quarantine",
+   "kind": "darling-tree",
+   "url": "https://github.com/darlinghq/darling",
+   "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+   "dylibs": [
+    "/usr/lib/system/libquarantine.dylib"
+   ]
+  },
+  {
+   "fork": "removefile",
+   "path": "src/external/removefile",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-removefile",
+   "revision": "7d56598980f0d16112d1950a9a116aac6e88a4c6",
+   "dylibs": [
+    "/usr/lib/system/libremovefile.dylib"
+   ]
+  },
+  {
+   "fork": "sandbox",
+   "path": "src/sandbox",
+   "kind": "darling-tree",
+   "url": "https://github.com/darlinghq/darling",
+   "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+   "dylibs": [
+    "/usr/lib/system/libsystem_sandbox.dylib"
+   ]
+  },
+  {
+   "fork": "swift-corelibs-foundation",
+   "path": "src/external/corefoundation/submodules/swift-corelibs-foundation",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-swift-corelibs-foundation",
+   "revision": "bec43f6507ca3f8373b51e97b1cfb80b58ce8845",
+   "dylibs": [
+    "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
+   ]
+  },
+  {
+   "fork": "syslog",
+   "path": "src/external/syslog",
+   "kind": "submodule",
+   "url": "https://github.com/darlinghq/darling-syslog",
+   "revision": "8d4e8b85c7fac62afb33daf69792fa94d3755790",
+   "dylibs": [
+    "/usr/lib/system/libsystem_asl.dylib"
+   ]
+  }
+ ],
+ "not_forks": [
+  {
+   "path": "src/external/xnu",
+   "why": "compiled into Darling's libsystem_kernel, a host bridge to Linux that Tirol replaces with original code (I04: runtime/libsystem_kernel, L04); not a fork I04 chose"
+  },
+  {
+   "path": "src/external/libkqueue",
+   "why": "compiled into Darling's libsystem_kernel, a host bridge to Linux that Tirol replaces with original code (I04: runtime/libsystem_kernel, L04); not a fork I04 chose"
+  },
+  {
+   "path": "src/external/darlingserver",
+   "why": "compiled into Darling's libsystem_kernel, a host bridge to Linux that Tirol replaces with original code (I04: runtime/libsystem_kernel, L04); not a fork I04 chose"
+  }
+ ]
+}

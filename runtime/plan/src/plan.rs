@@ -1,5 +1,6 @@
 use crate::fixups::{self, FixupError, RawKind};
 use crate::macho::{self, DepKind, Image, Kind, S_MOD_INIT_FUNC_POINTERS, VM_PROT_EXECUTE};
+use crate::tlv::{self, PlannedTlv};
 use crate::trie::{self, Export, TrieError};
 use crate::{ErrorKind, Malformed, PlanError, Unsupported};
 use alloc::format;
@@ -61,6 +62,8 @@ pub struct PlannedImage {
     pub segments: Vec<PlannedSegment>,
     /// Accepted but unused load commands (e.g. code signature, symbol table).
     pub ignored: Vec<u32>,
+    /// Thread-local variables (A12-1); None when the image has none.
+    pub tlv: Option<PlannedTlv>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -397,6 +400,7 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
             deps,
             segments: segs,
             ignored: l.img.ignored.clone(),
+            tlv: None,
         });
     }
     // No two images may overlap once slid.
@@ -423,6 +427,7 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
         let slide = planned[ii].slide;
         let flat = l.img.is_flat();
         let start = actions.len();
+        let mut addend_addrs = Vec::new();
         for f in raw {
             let addr = l.img.segments[f.segment].vmaddr + f.offset + slide;
             let action = match f.kind {
@@ -472,6 +477,9 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                         o if o > 0 && (o as usize) <= l.deps.len() => l.deps[o as usize - 1],
                         o => return Err(err(&l.path, ErrorKind::BadOrdinal(o), symbol)),
                     };
+                    if addend != 0 {
+                        addend_addrs.push(addr);
+                    }
                     let found = from.and_then(|t| {
                         let ex = &exports[t];
                         ex.binary_search_by(|e| e.name.as_str().cmp(symbol))
@@ -538,6 +546,8 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                 ));
             }
         }
+        planned[ii].tlv = tlv::plan_image(&l.img, slide, &actions[start..], &addend_addrs)
+            .map_err(|(kind, detail)| err(&l.path, kind, detail))?;
     }
 
     let exec_va = |ii: usize, pc: u64| {
