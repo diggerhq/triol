@@ -5,6 +5,7 @@
   "offset": 23134208,
   "size": 22031024,
   "sha256": "45580c2ba25c9c3d8ea5b900521af8364776b5c3f54c066137a6d10b440f3a80",
+  "swift_rows_sha256": "ea04b819a9eca2c042a9e53d331b98b4cd5a8e117f465182e9c63ec972abc0b2",
   "observed": {
     "linkage": {
       "header_flags": "0x00a18085",

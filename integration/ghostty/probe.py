@@ -44,7 +44,7 @@ def controls(tmp):
     require_equal("control", (result["exit"], result["json"]["status"]), (0, "ok"))
 
 
-def linkage(arm, thin):
+def chained(arm):
     # Count import table entries, not bind sites or undefined nlist records.
     buf = macho.Buf(arm)
     pos = 32
@@ -53,6 +53,26 @@ def linkage(arm, thin):
         if buf.u32(pos) == macho.LC_DYLD_CHAINED_FIXUPS:
             imports = macho.chained_imports(buf, buf.u32(pos + 8), buf.u32(pos + 12))
         pos += buf.u32(pos + 4)
+    return imports
+
+
+def swift_inventory(arm):
+    libraries = macho.read(arm)["dylibs"]
+    rows = []
+    for name, ordinal, weak in chained(arm):
+        if ordinal <= 0:
+            continue
+        library = libraries[ordinal - 1]
+        path = library["name"]
+        if (name.startswith("_$s") or Path(path).name.startswith("libswift")
+                or path.endswith("/AppIntents")):
+            rows.append((ordinal, path, library["kind"], "weak" if weak else "required", name))
+    return sorted(rows)
+
+
+def linkage(arm, thin):
+    buf = macho.Buf(arm)
+    imports = chained(arm)
     output = subprocess.check_output(
         ["llvm-objdump", "--macho", "--exports-trie", thin], text=True, timeout=60)
     exports = [line for line in output.splitlines() if line.startswith("0x")]
@@ -117,7 +137,7 @@ def framework_probe(tmp, app, arm, args, provider):
     }
 
 
-def probe(tmp, download, provider=None):
+def pinned_main(tmp, download):
     corpus = json.loads(Path(acquire.CORPUS).read_text())
     entry = next(e for e in corpus["apps"] if e["id"] == "ghostty")
     require_equal("archive pin", entry["sha256"], PIN["archive_sha256"])
@@ -142,6 +162,11 @@ def probe(tmp, download, provider=None):
     arm = data[offset:offset + size]
     require_equal("slice", [offset, len(arm), hashlib.sha256(arm).hexdigest()],
                   [PIN["offset"], PIN["size"], PIN["sha256"]])
+    return app, arm
+
+
+def probe(tmp, download, provider=None):
+    app, arm = pinned_main(tmp, download)
     thin = tmp / "ghostty"
     thin.write_bytes(arm)
     args = ["--aliases", "--main", MAIN, "--image", f"{MAIN}={thin}"]
@@ -159,14 +184,26 @@ def probe(tmp, download, provider=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--download", action="store_true", help="fetch the pinned DMG if missing")
-    parser.add_argument("--darling-libcxx", nargs=2, metavar=("FILE", "SHA256"),
-                        help="also check a locally built ARM64 Darling libc++")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--swift-imports", action="store_true",
+                      help="only print verified AppIntents and Swift chained imports as TSV")
+    mode.add_argument("--darling-libcxx", nargs=2, metavar=("FILE", "SHA256"),
+                      help="also check a locally built ARM64 Darling libc++")
     options = parser.parse_args()
     expected = PIN["observed"].copy()
     if options.darling_libcxx is not None:
         expected["darling"] = PIN["darling"]["observed"]
     with tempfile.TemporaryDirectory() as work:
         acquire.check_cache(work)
+        if options.swift_imports:
+            _, arm = pinned_main(Path(work), options.download)
+            rows = swift_inventory(arm)
+            table = "".join("\t".join(map(str, row)) + "\n" for row in rows)
+            require_equal("Swift inventory", hashlib.sha256(table.encode()).hexdigest(),
+                          PIN["swift_rows_sha256"])
+            print("ordinal\tlibrary\tload_kind\timport\tname")
+            sys.stdout.write(table)
+            sys.exit(0)
         controls(Path(work))
         observed = probe(Path(work), options.download, options.darling_libcxx)
     print(json.dumps(observed, indent=2))
