@@ -1,0 +1,17 @@
+[package]
+name = "tirol-launch-c05"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "B07 evidence with C05: the dynamic program through from_prepared, on the host and in QEMU"
+
+[dev-dependencies]
+tirol-launch = { path = ".." }
+tirol-tasks = { path = "../../tasks" }
+tirol-memory = { path = "../../memory" }
+tirol-traps = { path = "../../traps" }
+tirol-start = { path = "../../../runtime/start" }
+
+# Standalone until the coordinator links crates.
+[workspace]

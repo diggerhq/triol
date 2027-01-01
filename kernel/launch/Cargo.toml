@@ -1,0 +1,18 @@
+[package]
+name = "tirol-launch"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "B07: start a B05-style task from an address space and A07 frame prepared elsewhere (C05)"
+
+[dependencies]
+tirol-tasks = { path = "../tasks" }
+tirol-memory = { path = "../memory" }
+tirol-traps = { path = "../traps" }
+
+[dev-dependencies]
+tirol-image = { path = "../image" }
+
+# Standalone until the coordinator links crates.
+[workspace]

@@ -1,0 +1,32 @@
+{
+ "v": 0,
+ "note": "B07 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-b07-launch",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer C05/B07 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer C05/B07 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [],
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Original Rust crate (no external crates; depends on in-repo kernel/tasks (B05), kernel/memory (A06), kernel/traps (A07); dev-depends on kernel/image (A05) and runtime/start (C05)). The QEMU step reuses runtime/start's fixtures and EL1 test kernel; all binaries are built under target/ and never committed."
+  }
+ ]
+}
