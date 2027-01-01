@@ -102,6 +102,7 @@ jobs:
           - { name: "AZ07 drivers/netvsc QEMU", run: "drivers/netvsc/check.sh --qemu" }
           - { name: "X01-1 desktop/readback QEMU", run: "desktop/readback/check.sh --qemu" }
           - { name: "L05-2 runtime/libc-abi", run: "runtime/libc-abi/check.sh", apt: "clang" }
+          - { name: "L02-2 runtime/dyld-paths", run: "runtime/dyld-paths/check.sh", apt: "clang" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
