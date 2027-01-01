@@ -1,0 +1,21 @@
+[package]
+name = "tirol-uefi-stub"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[[bin]]
+name = "tirol-uefi-stub"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-uefi-handoff = { path = "../handoff" }
+
+[features]
+# Negative controls: each builds a broken stub that the probe kernel must catch.
+neg-skip-ebs = []
+neg-stale-key = []
+neg-stale-map = []
