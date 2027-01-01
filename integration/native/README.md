@@ -41,6 +41,8 @@ build supplies `___error`, `__exit`, `_write`, `___chkstk_darwin`,
 | L05 | `___stderrp`, `___stdoutp`, `_fflush`, `_fprintf`, `_fputs`, `_fwrite`, `_printf`, `_putchar` | First observed blocker is `___stderrp`. Verify Darwin stdio data and functions. |
 | L05 | `_strcmp`, `_strerror`, `_strlen`, `_strtol`, `_strtoul` | String and conversion functions. |
 
-The proposed E04 inventory assigns the three file calls to L04 and the
-remaining 17 to L05. C04-2 handles the two stack protector imports independently of the libc choice. L08 owns compiler runtime support. Generating an
-export in L04 does not automatically expose it through C04's install name.
+Before C04-2, the proposed E04 inventory assigned three of the 20 gaps to
+L04 and 17 to L05. The protected provider now supplies two of those 17.
+Of the 18 remaining gaps, three are file calls and 15 are in the original
+L05 group, including the compiler builtin shared with L08. L04 exports
+still need to be exposed through C04's install name.
