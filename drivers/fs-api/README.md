@@ -33,3 +33,9 @@ an I/O error on timeout or process death. After an interrupted write,
 require recovery before remounting. Test driver failure while another
 volume remains usable before claiming isolation. This crate provides no
 process isolation, extension loader or FSKit compatibility.
+
+`for_each_file` lists regular files in the root, including empty files.
+Copy each name into caller-owned storage before returning from the callback.
+A caller with no free slots can return `Error::NoSpace` to stop the scan.
+Discard staged names on any failure. After success, call `load` in a second
+pass, keeping exclusive access throughout.

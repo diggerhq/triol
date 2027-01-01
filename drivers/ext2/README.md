@@ -78,3 +78,11 @@ Use one disposable virtio-blk-device with virtio-mmio.force-legacy=false.
 No disk, two disks and a legacy transport are tested in separate boots.
 Writable devices must negotiate flush support. The missing-feature case
 is checked on the host because QEMU can still offer flush with caching off.
+
+The built-in driver validates one 4096-byte root directory before delivering
+any names to `RootFiles::for_each_file`. It checks duplicate names, both
+dot records, allocated inodes and regular file layout. It skips directories
+after checking inode type and deletion time, without reading their contents.
+Other live entry types are unsupported and fail enumeration. The scratch
+list holds at most 341 records, the maximum number of 12-byte live entries
+in one block. No heap or recursion is required.
