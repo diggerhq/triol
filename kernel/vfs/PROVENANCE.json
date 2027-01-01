@@ -19,7 +19,7 @@
    "notices": [],
    "object_only": false,
    "sdk_access": "public-docs",
-   "classes": ["apple-interface-facts", "apple-observations"],
+   "classes": ["apple-interface-facts", "model-generated"],
    "status": "recorded",
    "unknowns": [
     "Darwin flag, errno, fcntl and limit values and the struct stat field order were written from the model's knowledge of public interfaces; the stat offsets and all behavior in vectors/darwin.out were checked by our own probes on the reference Mac. No SDK header, man page or Apple source was opened or copied in this thread, but no independence review of those interface facts exists yet (A11 open decision 2)"
