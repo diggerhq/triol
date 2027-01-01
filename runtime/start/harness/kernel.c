@@ -205,7 +205,7 @@ static u32 task_rpc(const u64 *f) {
   for (u32 i = 0; i < send; ++i) msg[i] = user[i];
   u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, out);
   if (status) return status;
-  if (out[0] > recv || out[0] > 56 || out[2] > sizeof pool ||
+  if (out[0] > recv || out[0] > 80 || out[2] > sizeof pool ||
       out[1] > sizeof pool - out[2] || ((out[1] | out[2]) & 0x3fff))
     die("invalid RPC result");
   if (!user_writable(addr, out[0])) return 0x10004008;
@@ -253,7 +253,8 @@ static void serve(u64 kind, u64 *f) {
       f[0] = task_rpc(f);
       return;
     }
-    if (thread_ready && (nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 || nr == (u64)-18)) {
+    if (thread_ready && (nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 ||
+                         nr == (u64)-29 || nr == (u64)-18)) {
       f[0] = c05_self_trap(&C05_PORTS, (long)nr, (u32)f[0], (u32)f[1]);
       return;
     }

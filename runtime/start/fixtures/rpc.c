@@ -33,6 +33,29 @@ int main(int argc, char **argv) {
       special[5] != 3509 || special[8] != 46) return 89;
   if (trap(-31, 0, 3, 100, 52, reply) != 0x10000002 ||
       trap(-31, 0xfffffc000ul, 3, 100, 52, reply) != 0x10004008) return 90;
+  u32 host = trap(-29, 0, 0, 0, 0, 0);
+  if (!host || host == task || host == reply || trap(-29, 0, 0, 0, 0, 0) != host ||
+      trap(-18, task, host, 0, 0, 0)) return 95;
+  for (unsigned i = 0; i < 6; ++i) {
+    u32 info[80] = {0x1513,40,host,reply,0,200,0,1,5,8};
+    if (i == 0) info[2] = task;
+    if (i == 1) info[9] = 7;
+    if (i == 2) info[8] = 99;
+    if (i == 5 && trap(-18, task, host, 0, 0, 0)) return 96;
+    u64 ret = trap(-31, (u64)info, 3, 40, i == 3 ? 79 : 320, reply);
+    if (i == 0 || i == 5) {
+      if (ret != 0x10000003) return 97;
+    } else if (i < 3) {
+      if (ret || info[1] != 36 || info[5] != 300 || info[8] != (i == 1 ? 5 : 46)) return 98;
+    } else if (i == 3) {
+      if (ret != 0x10004004) return 99;
+    } else {
+      const u32 expected_info[20] = {0x1200,72,0,reply,0,300,0,1,0,8,
+                                     80,80,64,31,0,0,0,79,0,8};
+      if (ret) return 100;
+      for (unsigned j = 0; j < 20; j++) if (info[j] != expected_info[j]) return 101;
+    }
+  }
   volatile unsigned char *first = 0;
   for (unsigned i = 0; i < 9; ++i) {
     u32 msg[25] = {0x80001513,100,task,reply,0,4811,1,0,0,19<<16,

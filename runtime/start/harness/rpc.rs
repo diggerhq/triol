@@ -1,4 +1,4 @@
-//! Synchronous task RPC for the single-CPU C05 harness. Routine numbers and
+//! Synchronous task and host RPC for the single-CPU C05 harness. Routine numbers and
 //! argument order from runtime/libsystem_kernel/facts/xnu-l04.json.
 use crate::Ports;
 use tirol_mach::{abi::*, msg::parse_send, MsgErr};
@@ -72,7 +72,12 @@ pub extern "C" fn c05_rpc(
         Err(MsgErr::Ret(e)) => return e,
         Err(_) => return SEND_INVALID_HEADER,
     };
-    if m.remote_disp != COPY_SEND || ports.ipc.task_of_name(task, m.remote) != Some(task) {
+    let destination_ok = if m.id == 200 {
+        ports.host_refs != 0 && m.remote == ports.host_send
+    } else {
+        ports.ipc.task_of_name(task, m.remote) == Some(task)
+    };
+    if m.remote_disp != COPY_SEND || !destination_ok {
         return SEND_INVALID_DEST;
     }
     if m.local_disp != MAKE_SEND_ONCE
@@ -88,6 +93,7 @@ pub extern "C" fn c05_rpc(
     enum Reply {
         Mapping(u64, u64),
         NoBootstrap,
+        PriorityInfo,
     }
     let result = match m.id {
         4811 if m.complex
@@ -106,10 +112,16 @@ pub extern "C" fn c05_rpc(
                 _ => Err(vm::KERN_NOT_SUPPORTED),
             }
         }
-        4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
+        200 if !m.complex && m.len == 16 && d[..8] == NDR => match (word(d, 8), word(d, 12)) {
+            (5, 0..=7) => Err(vm::KERN_FAILURE),
+            (5, _) => Ok(Reply::PriorityInfo),
+            _ => Err(vm::KERN_NOT_SUPPORTED),
+        },
+        200 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
         _ => Err(MIG_BAD_ID as u32),
     };
     let (size, flags) = match result {
+        Ok(Reply::PriorityInfo) => (72, 0),
         Ok(Reply::NoBootstrap) => (48, BITS_COMPLEX),
         Ok(Reply::Mapping(..)) => (44, 0),
         Err(_) => (36, 0),
@@ -123,6 +135,17 @@ pub extern "C" fn c05_rpc(
     buf[12..16].copy_from_slice(&m.local.to_le_bytes());
     buf[20..24].copy_from_slice(&m.id.wrapping_add(REPLY_ID_DELTA).to_le_bytes());
     let (offset, bytes) = match result {
+        Ok(Reply::PriorityInfo) => {
+            // HOST_PRIORITY_INFO ABI levels, independent of run queue policy.
+            // Kernel, system, server, user, depressed, idle, minimum, maximum.
+            let levels = [80u32, 80, 64, 31, 0, 0, 0, 79];
+            buf[24..32].copy_from_slice(&NDR);
+            buf[36..40].copy_from_slice(&(levels.len() as u32).to_le_bytes());
+            for (dst, level) in buf[40..72].chunks_exact_mut(4).zip(levels) {
+                dst.copy_from_slice(&level.to_le_bytes());
+            }
+            (0, 0)
+        }
         Ok(Reply::NoBootstrap) => {
             // One null port descriptor, then NDR. No send right is created.
             buf[24..28].copy_from_slice(&1u32.to_le_bytes());

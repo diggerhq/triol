@@ -234,3 +234,10 @@ so the reply carries one null send-port descriptor. Other selectors return
 KERN_NOT_SUPPORTED. The task RPC probe
 checks invalid rights, malformed input, short output, exhaustion, isolation,
 zero-fill and page permissions at two slides.
+
+Host self (-29) supplies an F04 send right distinct from the task and
+thread rights. Only a live host right can query host_info (200) for
+HOST_PRIORITY_INFO (5). Its eight values describe Darwin priority levels.
+The single-thread harness has no priority scheduling. The client probe
+checks the full reply, undersized count and receive buffer, unknown flavor,
+wrong destination and the last send reference being released.
