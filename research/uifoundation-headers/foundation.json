@@ -1,0 +1,21 @@
+{
+  "name": "darling-foundation",
+  "type": "git",
+  "url": "https://github.com/darlinghq/darling-foundation",
+  "revision": "5bb4968096528bdcb31f76acd897828517fd7016",
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 Darling open parts via I01",
+  "files": [
+    "include/Foundation/NSLegacyIvarAccess.h",
+    "include/Foundation/NSLegacyIvarLayout.h",
+    "include/Foundation/NSRaise.h",
+    "include/Foundation/NSRangeEntries.h"
+  ],
+  "overrides": [
+    {
+      "glob": "LICENSES/COPYING",
+      "license": "GPL-3.0-or-later",
+      "evidence": "GPLv3 text from pinned Darling LICENSE for headers granting v3 or later"
+    }
+  ],
+  "class": "copyleft-oss-source"
+}
