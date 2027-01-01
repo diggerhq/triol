@@ -1,19 +1,25 @@
 #!/bin/sh
 # E07 check. Run from anywhere.
 #   qa/demos/check.sh          host only (~2 s): unit tests on the A08 mock guest, committed evidence re-verifies
-#   qa/demos/check.sh --qemu   also builds the B03 harness and runs real QEMU captures: a screendump through
-#                              the tap, a G1-rung cast accepted, and the same cast resubmitted and rejected
-# --qemu needs rustup 1.90.0 with aarch64-unknown-none-softfloat and qemu-system-aarch64 offering virt-8.2.
+#   qa/demos/check.sh --qemu   also builds B06 (integration/raw) and V01 (kernel/bootscreen) and runs real QEMU
+#                              captures: B06's G1 cast accepted, the same cast resubmitted and rejected, and V01's
+#                              screendump through the tap, rejected as unbound (V01 does not echo the challenge)
+# --qemu needs rustup 1.90.0 with aarch64-unknown-none-softfloat, qemu-system-aarch64 offering virt-8.2 with
+# ramfb, and LLVM (llvm-mc, llvm-objcopy) for B06's payloads.
 set -eu
 cd "$(dirname "$0")/../.."
 fail() { echo "CHECK FAIL: $*" >&2; exit 1; }
 
 if [ "${1:-}" = "--qemu" ]; then
-    echo "== build B03 harness (stand-in guest until B06/V01 emit T0)"
-    cargo build --offline --locked --manifest-path integration/el0/harness/Cargo.toml \
-        --target aarch64-unknown-none-softfloat --target-dir build/e07-b03
-    E07_ELF=build/e07-b03/aarch64-unknown-none-softfloat/debug/tirol-el0-harness
-    export E07_ELF
+    T=aarch64-unknown-none-softfloat
+    echo "== build B06 kernel (integration/raw, the G1 guest) and V01 boot screen (kernel/bootscreen)"
+    TIROL_PAYLOADS="$PWD/build/e07-payloads"; export TIROL_PAYLOADS
+    (cd integration/raw && OUT="$TIROL_PAYLOADS" sh payloads/build.sh >/dev/null)
+    cargo build --offline --locked --manifest-path integration/raw/kernel/Cargo.toml --target $T --target-dir build/e07-b06
+    cargo build --offline --locked --manifest-path kernel/bootscreen/Cargo.toml --release --target $T --target-dir build/e07-v01
+    E07_G1_ELF=build/e07-b06/$T/debug/tirol-raw
+    E07_V01_ELF=build/e07-v01/$T/release/tirol-bootscreen
+    export E07_G1_ELF E07_V01_ELF
 fi
 
 echo "== unit tests"
@@ -30,24 +36,31 @@ python3 - "$tmp/ev/index.json" <<'PY'
 import json, sys
 rows = json.load(open(sys.argv[1]))["rows"]
 got = [(r["status"], r["reason"]) for r in rows]
-want = [("accepted", ""), ("accepted", ""), ("rejected", "stale_challenge")]
+want = [("accepted", ""), ("rejected", "unbound_challenge"), ("rejected", "stale_challenge")]
 assert got == want, got
-print("evidence: 2 accepted (rung 2 cast, rung 1 screenshot), 1 replay rejected as stale_challenge")
+print("evidence: B06 G1 cast accepted, V01 screen rejected as unbound_challenge, G1 replay rejected as stale_challenge")
 PY
 
-if [ -n "${E07_ELF:-}" ]; then
-    echo "== real QEMU: fresh G1-rung cast, then the same cast replayed for the next round"
+if [ -n "${E07_G1_ELF:-}" ]; then
+    echo "== real QEMU: fresh B06 G1 cast, the same cast replayed for the next round, V01 screen"
     L="$tmp/q/ledger.jsonl"; mkdir -p "$tmp/q"
     d="python3 -m qa.demos.demo --ledger $L"
     t1=$($d issue --rung 2 --by check)
-    $d capture --ticket "$t1" --out "$tmp/q/$t1" --qemu "$E07_ELF" --timeout 30 --stand-in "B03 harness"
-    $d accept "$tmp/q/$t1" --ticket "$t1" --grade pending --evaluator check || fail "fresh capture not accepted"
+    $d capture --ticket "$t1" --out "$tmp/q/$t1" --qemu "$E07_G1_ELF" --input-addr 0x41000000 --timeout 60
+    $d accept "$tmp/q/$t1" --ticket "$t1" --grade pending --evaluator check || fail "fresh G1 capture not accepted"
     t2=$($d issue --rung 2 --by check)
     if $d accept "$tmp/q/$t1" --ticket "$t2" --grade pass --evaluator check; then
         fail "replayed capture accepted"
     fi
+    t3=$($d issue --rung 1 --by check)
+    $d capture --ticket "$t3" --out "$tmp/q/$t3" --qemu "$E07_V01_ELF" --input-addr 0x41000000 \
+        --at "TIROL READY" --expect-file qa/demos/expect/boot-screen-proposed.json --timeout 10
+    if $d accept "$tmp/q/$t3" --ticket "$t3" --grade pending --evaluator check; then
+        fail "V01 screen accepted without the challenge echoed"
+    fi
     $d index
     grep -q "| 2 | $t2 (ran under $t1) | rejected \`stale_challenge\`" "$tmp/q/INDEX.md" || fail "replay not listed as rejected"
-    echo "real QEMU: fresh cast accepted, replay rejected and listed"
+    grep -q "| 1 | $t3 | rejected \`unbound_challenge\`" "$tmp/q/INDEX.md" || fail "V01 screen not listed as unbound"
+    echo "real QEMU: G1 cast accepted, replay rejected, V01 screen listed as unbound"
 fi
 echo "CHECK PASS"

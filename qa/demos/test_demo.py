@@ -1,5 +1,5 @@
 """E07 tests. Host-only by default (mock guest, test configuration); the QEMU class runs when
-E07_ELF names a bootable kernel ELF and qemu-system-aarch64 is on PATH (check.sh --qemu)."""
+E07_G1_ELF (B06) or E07_V01_ELF (V01) names a kernel ELF and qemu-system-aarch64 is on PATH (check.sh --qemu)."""
 import json
 import os
 from pathlib import Path
@@ -34,8 +34,8 @@ class Base(unittest.TestCase):
         m, record = demo.capture(self.ledger, ticket, self.dir / name, command=cmd, timeout=10)
         return ticket, m, record
 
-    def reason(self, bundle, ticket=None):
-        return demo.verify(self.dir / bundle, demo.read_ledger(self.ledger), ticket=ticket)["reason"]
+    def reason(self, bundle, ticket=None, grade=None):
+        return demo.verify(self.dir / bundle, demo.read_ledger(self.ledger), ticket=ticket, grade=grade)["reason"]
 
 
 class Positive(Base):
@@ -150,6 +150,8 @@ class Negative(Base):
         bad.write_text(json.dumps([{"serial": G1_SCRIPT[0]["serial"].replace("{CHALLENGE}", "{STALE}")}]))
         t, _, record = self.g1("b", script=bad)
         self.assertEqual(record["verdict"]["reason"], "wrong_challenge")
+        self.assertEqual(demo.verify(self.dir / "b", demo.read_ledger(self.ledger), ticket=t, grade="pending")["reason"],
+                         "unbound_challenge")
         entry, r = demo.accept(self.dir / "b", self.ledger, t, "fail", "ev")
         self.assertEqual((entry["op"], r["challenge_echoed"]), ("accept", False))
 
@@ -164,22 +166,44 @@ class Tap(unittest.TestCase):
         self.assertEqual((out.returncode, out.stdout, out.stderr), (0, b"".join(data), b"err1\nerr2\n"))
 
 
-@unittest.skipUnless(os.environ.get("E07_ELF") and shutil.which("qemu-system-aarch64"), "needs E07_ELF and QEMU")
-class Qemu(Base):
-    """Real QEMU virt TCG run of a kernel ELF (B03 harness in CI) with a QMP screendump."""
+QEMU = shutil.which("qemu-system-aarch64")
 
-    def test_real_run_with_screendump(self):
+
+@unittest.skipUnless(os.environ.get("E07_G1_ELF") and QEMU, "needs E07_G1_ELF (B06 kernel) and QEMU")
+class QemuG1(Base):
+    """Real QEMU virt TCG run of B06's kernel (integration/raw): the G1 rung, bound and replayed."""
+
+    def test_b06_g1_cast_bound_then_replay_rejected(self):
+        t = demo.issue(self.ledger, 2, "ev")
+        m, record = demo.capture(self.ledger, t, self.dir / "g", qemu=Path(os.environ["E07_G1_ELF"]),
+                                 input_addr=0x41000000, timeout=60)
+        self.assertEqual(record["verdict"]["class"], "pass")
+        entry, r = demo.accept(self.dir / "g", self.ledger, t, "pending", "ev")
+        self.assertEqual((entry["op"], r["challenge_echoed"]), ("accept", True))
+        t2 = demo.issue(self.ledger, 2, "ev")
+        entry, _ = demo.accept(self.dir / "g", self.ledger, t2, "pass", "ev")
+        self.assertEqual((entry["op"], entry["reason"]), ("reject", "stale_challenge"))
+
+
+@unittest.skipUnless(os.environ.get("E07_V01_ELF") and QEMU, "needs E07_V01_ELF (V01 boot screen) and QEMU")
+class QemuV01(Base):
+    """Real QEMU run of V01's boot screen with a QMP screendump through the tap."""
+
+    def test_v01_screen_captured_but_unbound(self):
         t = demo.issue(self.ledger, 1, "ev")
-        m, record = demo.capture(self.ledger, t, self.dir / "q", qemu=Path(os.environ["E07_ELF"]),
-                                 at=[os.environ.get("E07_AT", "EL0Q KERNEL_ABORT_NEXT")], timeout=30,
-                                 expect_file=ROOT / "qa/demos/expect/boot-screen-proposed.json", stand_in="test")
+        m, record = demo.capture(self.ledger, t, self.dir / "q", qemu=Path(os.environ["E07_V01_ELF"]),
+                                 input_addr=0x41000000, at=["TIROL READY"], timeout=10,
+                                 expect_file=ROOT / "qa/demos/expect/boot-screen-proposed.json")
         self.assertEqual(len(m["screens"]), 1)
-        self.assertEqual(self.reason("q", t), "")
-        self.assertNotIn(".ppm", " ".join(os.listdir(self.dir / "q")))
-        # negative: one pixel changed in the PNG
         w, h, rgb = demo.png_decode((self.dir / "q" / "screen-1.png").read_bytes())
+        self.assertEqual((w, h), (800, 600))
+        self.assertNotIn(".ppm", " ".join(os.listdir(self.dir / "q")))
+        # V01 never echoes the challenge: it cannot be graded pass or pending, only fail
+        self.assertEqual(self.reason("q", t, grade="pending"), "unbound_challenge")
+        self.assertEqual(self.reason("q", t, grade="fail"), "")
+        # negative: one pixel changed in the PNG
         (self.dir / "q" / "screen-1.png").write_bytes(demo.png_encode(w, h, bytes([rgb[0] ^ 1]) + rgb[1:]))
-        self.assertEqual(self.reason("q", t), "tampered_screen")
+        self.assertEqual(self.reason("q", t, grade="fail"), "tampered_screen")
         out = subprocess.run(["pgrep", "-f", "tirol-e07-"], capture_output=True)
         self.assertEqual(out.stdout, b"", "QEMU outlived the capture")
 

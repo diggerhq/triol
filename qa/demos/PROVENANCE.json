@@ -56,7 +56,7 @@
    "paths": [
     "evidence/**"
    ],
-   "note": "real QEMU 11.1.2 virt-8.2 TCG runs of the B03 harness built from main 2939b99; screen-1.png is QEMU's own 'guest has not initialized the display' placeholder, no third-party artwork"
+   "note": "real QEMU 11.1.2 virt-8.2 TCG runs of B06 (integration/raw) and V01 (kernel/bootscreen) built from main 3860379; r1-*/screen-1.png is V01's original boot screen (see kernel/bootscreen/PROVENANCE.json), no third-party artwork"
   }
  ]
 }

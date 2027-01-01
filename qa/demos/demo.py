@@ -34,6 +34,7 @@ TAP = HERE / "tap.py"
 KIND = "tirol-e07-demo"
 V = 0
 GRADES = ("pass", "fail", "pending")
+BOUND_GRADES = ("pass", "pending")  # grades that claim a fresh run
 SCREEN_RE = re.compile(r"^E07 SCREEN ([1-9][0-9]{0,3}) (0|[1-9][0-9]*) ([1-9][0-9]{0,4})x([1-9][0-9]{0,4}) ([0-9a-f]{64})$")
 CAST_SIZE = (120, 40)
 
@@ -252,11 +253,14 @@ def reject(reason, detail=""):
     return {"status": "rejected", "reason": reason, "detail": detail}
 
 
-def verify(bundle, ledger, rungs=None, ticket=None, spent=None):
+def verify(bundle, ledger, rungs=None, ticket=None, spent=None, grade=None):
     """Pure check of one bundle directory against the ledger. Never writes.
 
     `ticket` is the ticket the evaluator issued for this grading round (None: the bundle's own).
     `spent` lists ledger entries that count as earlier submissions (default: the whole ledger).
+    `grade`: for pass or pending the guest must have echoed the challenge on serial, and before every
+    screendump, or nothing proves the run is fresh (unbound_challenge, screen_before_challenge). A fail
+    grade needs no such proof.
     """
     rungs = rungs or load_rungs()
     bundle = Path(bundle)
@@ -327,8 +331,10 @@ def verify(bundle, ledger, rungs=None, ticket=None, spent=None):
         if (pixel_sha256(w, h, rgb) != notes[n]["pixel_sha256"] or s["pixel_sha256"] != notes[n]["pixel_sha256"]
                 or (w, h) != (notes[n]["width"], notes[n]["height"])):
             return dict(reject("tampered_screen", f"screen {n} pixels differ from the dump taken in the run"), **info)
-        if verdict["class"] == t0.PASS and not 0 <= echo < notes[n]["offset"]:
+        if grade in BOUND_GRADES and 0 <= echo and not echo < notes[n]["offset"]:
             return dict(reject("screen_before_challenge", f"screen {n} taken before the guest echoed the challenge"), **info)
+    if grade in BOUND_GRADES and echo < 0:
+        return dict(reject("unbound_challenge", "the guest never echoed this ticket's challenge on serial"), **info)
     info["challenge_echoed"] = echo >= 0
     return dict({"status": "ok", "reason": "", "detail": ""}, **info)
 
@@ -337,7 +343,7 @@ def accept(bundle, ledger_path, ticket, grade, evaluator, note="", rungs=None):
     """Grade the capture submitted for `ticket` (this round's ticket); append accept or reject."""
     if grade not in GRADES:
         raise ValueError(f"grade must be one of {GRADES}")
-    result = verify(bundle, read_ledger(ledger_path), rungs, ticket=ticket)
+    result = verify(bundle, read_ledger(ledger_path), rungs, ticket=ticket, grade=grade)
     rel = os.path.relpath(Path(bundle).resolve(), Path(ledger_path).resolve().parent)
     entry = {"bundle": rel, "bundle_sha256": result.get("bundle_sha256"), "ticket": result.get("ticket"),
              "for_ticket": ticket, "rung": result.get("rung"), "evaluator": evaluator, "at": now()}
@@ -361,7 +367,7 @@ def build_index(ledger_path, rungs=None):
         if e["op"] not in ("accept", "reject"):
             continue
         path = Path(root) / e["bundle"]
-        now_ = verify(path, ledger, rungs, ticket=e["for_ticket"], spent=ledger[:i])
+        now_ = verify(path, ledger, rungs, ticket=e["for_ticket"], spent=ledger[:i], grade=e.get("grade"))
         if e["op"] == "accept":
             status = "accepted" if now_["status"] == "ok" and now_["bundle_sha256"] == e["bundle_sha256"] else "rejected"
             reason = "" if status == "accepted" else (now_["reason"] or "changed_after_acceptance")
@@ -457,8 +463,8 @@ def main(argv=None):
         s = sub.add_parser(name)
         s.add_argument("bundle", type=Path)
         s.add_argument("--ticket", required=name == "accept", help="the ticket issued for this round")
+        s.add_argument("--grade", required=name == "accept", choices=GRADES)
         if name == "accept":
-            s.add_argument("--grade", required=True, choices=GRADES)
             s.add_argument("--evaluator", required=True)
             s.add_argument("--note", default="")
     sub.add_parser("index", help="write INDEX.md and index.json next to the ledger")
@@ -476,7 +482,7 @@ def main(argv=None):
             v = record["verdict"]
             print(f"{a.out}: A08 {v['class']} {v['reason']}, {len(m['screens'])} screen(s)")
         elif a.cmd == "verify":
-            r = verify(a.bundle, read_ledger(a.ledger), ticket=a.ticket)
+            r = verify(a.bundle, read_ledger(a.ledger), ticket=a.ticket, grade=a.grade)
             print(f"{a.bundle}: {r['status']} {r['reason']} {r['detail']}".rstrip())
             return 0 if r["status"] == "ok" else 1
         elif a.cmd == "accept":
