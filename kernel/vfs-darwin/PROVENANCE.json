@@ -1,0 +1,94 @@
+{
+ "v": 0,
+ "note": "A12 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-k05-vfs-darwin",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer K05 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer K05 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts",
+    "model-generated"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "Attribute bit values and sizes, attribute record layout, xattr option values, fcntl numbers, struct statfs offsets, volume capability bits and errno values were written from the model's knowledge of public interfaces. No SDK header, man page or Apple source was opened or copied in this thread. None of it is checked on the reference Mac yet: vectors/darwin.out (the tools/attrprobe.c capture) is pending. No independence review of the interface facts exists yet (A11 open decision 2)",
+    "The FUSE 7.31 request/reply layouts (src/fuse.rs), the virtio-fs device id, queue numbering and configuration layout (src/virtiofs.rs), and the Linux errno values the daemon returns were written from the model's knowledge of those public protocol interfaces; no Linux or virtiofsd source was opened or copied. They are checked only by the QEMU run against virtiofsd (check_share.py)",
+    "vectors/darwin.out is tools/attrprobe.c output captured by the Tirol coordinator on macOS 27.2.1 (26B131), committed verbatim (sha256 71b62066e9c73593d2b5a34b7091ea13945f2d844279fcd7a61d1e326ffb41ca). It holds only this fixture's attribute records, xattr values and errno names as hex and text: observed facts, no Apple code, headers or binaries."
+   ],
+   "notes": "Rust crate with no external crates; depends on F01 (kernel/vfs) and F09 (drivers/virtio) by path. src/entry.S, link.ld, build.rs and parts of src/guest.rs are adapted from F09's harness in this repository (same licence). tools/attrprobe.c is original C that includes only the build machine's system headers; tools/shim/darwin.h is an original stand-in for a Linux syntax check. vectors/tirol.out is this crate's own output; vectors/*.expect are hand-written expectations. The NFD table is not committed: build.rs generates it from the build host's Python unicodedata (record tirol-k05-host-unicodedata). src/virtiofs.rs follows the structure of F09's drivers/virtio/src/blk.rs (same repository and licence). check_share.py runs the host's virtiofsd at test time only (record tirol-k05-host-virtiofsd)."
+  },
+  {
+   "id": "tirol-k05-host-unicodedata",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "Python Software Foundation",
+    "Unicode, Inc."
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://www.unicode.org/Public/15.0.0/ucd/UnicodeData.txt",
+    "revision": ""
+   },
+   "license": "PSF-2.0 AND Unicode-3.0",
+   "license_evidence": "https://docs.python.org/3/license.html; https://www.unicode.org/license.txt",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "host Python's unicodedata (UCD 15.0.0 on Python 3.12 here; the CI image's Python may ship another version) read by build.rs through tools/gen_nfd.py; the generated decomposition table is build output only and never committed. Whether Unicode data compiled into a distributed guest binary needs a notice is an owner decision (A11)"
+   ]
+  },
+  {
+   "id": "tirol-k05-host-virtiofsd",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "virtiofsd contributors"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://gitlab.com/virtio-fs/virtiofsd",
+    "revision": ""
+   },
+   "license": "Apache-2.0 AND BSD-3-Clause",
+   "license_evidence": "https://gitlab.com/virtio-fs/virtiofsd/-/blob/main/LICENSE-APACHE",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "host virtiofsd (1.14.0 here; Debian's package in CI) runs unprivileged during check_share.py only, exporting a temporary fixture; nothing from it is committed or linked into the guest"
+   ]
+  }
+ ]
+}
