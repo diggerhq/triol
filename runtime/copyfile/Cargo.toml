@@ -1,0 +1,32 @@
+[package]
+name = "tirol-copyfile"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# K05: the Darwin file-system layer the host tests (and, later, the guest) run against.
+tirol-vfs-darwin = { path = "../../kernel/vfs-darwin", optional = true }
+tirol-vfs = { path = "../../kernel/vfs", optional = true }
+
+[features]
+default = ["k05"]
+k05 = ["dep:tirol-vfs-darwin", "dep:tirol-vfs"]
+# Negative control: COPYFILE_EXCL is ignored. The EEXIST test must fail.
+no-excl = []
+# Negative control: xattr names are packed in listing order, not sorted. The pack vector must fail.
+no-sort = []
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+# Standalone until the coordinator links crates.
+[workspace]
