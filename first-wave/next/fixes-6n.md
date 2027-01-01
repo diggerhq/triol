@@ -47,6 +47,8 @@ The verifier FAILed @9c42d504: all 8 new files lack provenance coverage. Add pro
 
 ## I01-1-1 (PR #433, branch worker/I01-1-1)
 Claim: cs_t7fkfsdhbx8ncwjr on worker/I01-1-1, 2027-01-01.
+Report: [PR #433](https://github.com/diggerhq/triol/pull/433) ready at 13290a9b. Inline and wrapped “All rights reserved” notices without a grant inherited LicenseRef-Zsh at 1483a478. Both now give LICENSE_UNKNOWN, including the inline replacement in Src/main.c. policy/imports/check.sh passed 22 tests and both original vectors. python3 policy/imports/verify_zsh.py passed on 1,547 files with 20/20 spot checks under test policy. make verify passed. Production import still awaits A11 policy review.
+
 The verifier FAILed @1483a478. A restrictive "All rights reserved" header wrongly inherited LicenseRef-Zsh, with no error. Detect restrictive per-file notices and report them as an error instead of inheriting the package licence. Add that header as a negative vector that must fail.
 
 ## N01-1-1-2-2 (PR #406, branch worker/N01-1-1-2-2)
