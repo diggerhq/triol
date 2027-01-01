@@ -225,13 +225,11 @@
     {"id": "syn.entry_regs", "rev": 1, "layer": "entry", "key": "entry.sp_layout", "value": "x0 -> 16-byte read-only challenge, x1 = 16; stack contents unspecified",
      "claim": "Tirol v0 synthetic fixture only: entry registers carry the challenge. This is not the macOS exec contract.", "basis": "synthetic_convention", "source": {"doc": "tirol-contracts-v0", "revision": "5013c749167cfc58aa36754281fa62494e12864a", "license": "Apache-2.0", "anchor": "x0 points to a read-only 16-byte challenge in user memory, x1 is 16"},
      "confidence": "high", "status": "settled", "diverges_from": "entry.stack_layout"},
-    {"id": "syn.unknown_call", "rev": 1, "layer": "raw_bsd", "key": "bsd.nosys", "value": "ENOSYS, C=1, event recorded, no SIGSYS",
-     "claim": "Proposed for B02: an unimplemented BSD number returns ENOSYS with carry set and is recorded as an observable unsupported event. macOS also posts SIGSYS, which by default kills the process.", "basis": "synthetic_convention", "source": {"doc": "tirol-contracts-v0", "revision": "5013c749167cfc58aa36754281fa62494e12864a", "license": "Apache-2.0", "anchor": "An unknown call must remain observable even if the process handles its error."},
-     "confidence": "medium", "status": "unsettled", "diverges_from": "bsd.unsup.nosys",
-     "question": "Coordinator/B02: mirror macOS (SIGSYS, default termination) or keep the v0 ENOSYS return? Signals do not exist in v0."},
-    {"id": "syn.nr_width", "rev": 1, "layer": "raw_bsd", "key": "bsd.nr_width", "value": 64,
-     "claim": "Proposed for B02: reject any x16 that is not exactly a known number (no 16-bit truncation), so a stray high bit is visible as unsupported.", "basis": "synthetic_convention", "source": {"doc": "tirol-contracts-v0", "revision": "5013c749167cfc58aa36754281fa62494e12864a", "license": "Apache-2.0", "anchor": "Never assume this is the C ABI or a promise of raw syscall stability."},
-     "confidence": "medium", "status": "unsettled", "diverges_from": "bsd.nr.truncate",
-     "question": "Coordinator/B02: strict decode (proposed) or macOS-compatible truncation?"}
+    {"id": "syn.unknown_call", "rev": 2, "layer": "raw_bsd", "key": "bsd.nosys", "value": "ENOSYS, C=1, event recorded, no SIGSYS",
+     "claim": "Settled 2027-01-01 by coordinator with B02 (PR #13, de67c2c): an unimplemented BSD number returns ENOSYS with carry set and is recorded as an observable unsupported event. macOS also posts SIGSYS, which by default kills the process.", "basis": "synthetic_convention", "source": {"doc": "tirol-contracts-v0", "revision": "5013c749167cfc58aa36754281fa62494e12864a", "license": "Apache-2.0", "anchor": "An unknown call must remain observable even if the process handles its error."},
+     "confidence": "medium", "status": "settled", "diverges_from": "bsd.unsup.nosys"},
+    {"id": "syn.nr_width", "rev": 2, "layer": "raw_bsd", "key": "bsd.nr_width", "value": 64,
+     "claim": "Settled 2027-01-01 by coordinator with B02 (PR #13, de67c2c): reject any x16 that is not exactly a known number (no 16-bit truncation), so a stray high bit is visible as unsupported.", "basis": "synthetic_convention", "source": {"doc": "tirol-contracts-v0", "revision": "5013c749167cfc58aa36754281fa62494e12864a", "license": "Apache-2.0", "anchor": "Never assume this is the C ABI or a promise of raw syscall stability."},
+     "confidence": "medium", "status": "settled", "diverges_from": "bsd.nr.truncate"}
   ]
 }
