@@ -1,0 +1,22 @@
+{
+ "name": "OpenCombine",
+ "type": "git",
+ "url": "https://github.com/OpenSwiftUIProject/OpenCombine",
+ "revision": "4348b7071e198e75dd3dfde2d6a6762d0e16504a",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); ticket U13 names OpenCombine (MIT). Pinned to the OpenSwiftUIProject fork: a strict superset of OpenCombine/OpenCombine 1c6f02c (30 ahead, 0 behind on 2027-01-01) that adds Merge, CombineLatest and fixes; darlinghq/OpenCombine equals upstream 1c6f02c.",
+ "authors": [
+  "Sergej Jaskiewicz",
+  "OpenCombine contributors",
+  "Kyle-Ye and OpenSwiftUIProject contributors"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [],
+ "overrides": [],
+ "license_texts": {
+  "Apache-2.0": {
+   "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  }
+ },
+ "modifications": []
+}

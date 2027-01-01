@@ -1,0 +1,1894 @@
+{
+ "excluded": [],
+ "files": [
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".codecov.yml",
+   "sha256": "b255775cb13aab8324c6936ad54b1e8aec153d500cc0f6b3f9c0eacd4fa555a6"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".gitattributes",
+   "sha256": "cdbba962605bf549b6703433b5fa636f57da8cdabdd966eeead9f80889017ab6"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".github/workflows/android.yml",
+   "sha256": "cc06f96a3b35bb4bbd04fcddde9f90d2c3aa01a1335642a3e42e5cf9e7c6ec1f"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".github/workflows/compatibility_tests.yml",
+   "sha256": "a3aa5efa3d929fb9eae1962a0649ef1278f37b9a5734e301eceb1e5f593b1a98"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".github/workflows/macos.yml",
+   "sha256": "266b4deefd5d906caebc14d8716007718c4ebe04205a00ace9843d5a5269d879"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".github/workflows/swiftlint.yml",
+   "sha256": "2c17343e1ecad5970afa28218b8d09d62a549d1e8c754db5e627437cc9d98d06"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".github/workflows/ubuntu.yml",
+   "sha256": "ef12d05d19e88869a5e8f7644698a9b226dd3e69d5b922ea40dfa924825d74a7"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".github/workflows/wasm.yml",
+   "sha256": "4427844938e603acbddd9cc715b4608e4830c1291163d4a227acdb5fe73501ef"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".github/workflows/windows.yml",
+   "sha256": "f82553f8a453a4954c6d25bcb90a9eded13204c1d0763991f1910a4854a51d28"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".gitignore",
+   "sha256": "abdb06b33b7667942c97b2c2adb7a2c341b2efd7d86339067712efa5545505f6"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".spi.yml",
+   "sha256": "67810f4731affdb2598cd5f96f1abe8349b502c1614ca168e37dbc435a7be476"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": ".swiftlint.yml",
+   "sha256": "9a4ecdf303ff1d2a7a0c3da00831fc384a231f62d5cdfd5d9a3e8c6727700d5e"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "CHANGELOG.md",
+   "sha256": "099afadcf78d7819a74c8bb85d905c959b03091a475e35bb78a6979544075fe9"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "CONTRIBUTING.md",
+   "sha256": "6c65147044055dc5ea2c7ad52b14a8c85889dae8db661724f3e89b13781ffbfd"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "LICENSE",
+   "sha256": "f29ca6b64a81989df450975387db72344967360f66dd39a4274bdfd01d479d3f"
+  },
+  {
+   "evidence": "licence text fetched",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "LICENSES/Apache-2.0.txt",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Makefile",
+   "sha256": "50408420976f825a4ccfb08363c4f1d3cee79531dc3c59f733b410d66f4f6876"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Package.swift",
+   "sha256": "7e9cca61d1d17a0b44b8650bb9a4da28674670e6021fea6f135983be4eb44598"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "README.md",
+   "sha256": "6f09c0f7429260284f915ced7c9e9370049f74ee89f2cd7c297859a88d9699b0"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "RemainingCombineInterface.swift",
+   "sha256": "e9ba76eb03bef45b247c538b34ab7a593ba15a66f110c664386adae3d61d4d9d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/COpenCombineHelpers/COpenCombineHelpers.cpp",
+   "sha256": "28bbac50d6ae8d77a0b47c426ddf6aeec27d7c12d7d095bb1ead7dd8834e7427"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/COpenCombineHelpers/include/COpenCombineHelpers.h",
+   "sha256": "cbda434a0ceb3b4d3c871ec8348da71a82befee2f981400f68344bcadea60647"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "BSD-2-Clause",
+   "modified": false,
+   "path": "Sources/COpenCombineHelpers/include/Compiler.h",
+   "sha256": "46cce57dacb5c1674fec3b8d7c5d5891598ee42020083a15205e0be89c153dc3"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "Apache-2.0",
+   "modified": false,
+   "path": "Sources/COpenCombineHelpers/include/lock_private.h",
+   "sha256": "56d56d07e05d39c99202b9d87e63d06beb6b4e3a1318a5d953aa25116ad9cfbc"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/COpenCombineHelpers/include/module.modulemap",
+   "sha256": "d34fdd050111a8cbf5ced89a129088fcfeb2964eea76ad518fafe044966572d1"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/AnyCancellable.swift",
+   "sha256": "0b19cc39e1c3171d7a03abd7b4b73359e444505ec835a8ea7bbdfbc735a67857"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/AnyPublisher.swift",
+   "sha256": "64194bd5005fd9644c5c676aafc3fce52c4373633e180044cc4c82dae5447fd0"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/AnySubscriber.swift",
+   "sha256": "8c3293f1713bd73668dcfad6aa67f68f9951bded0c1f206c8ced0a02d2080ff2"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Cancellable.swift",
+   "sha256": "422a18f9906c6a23bd39ab8a0778f9c4641bb8d9bf5f640e64e3c79bb3adce03"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Codable.swift",
+   "sha256": "0056118d63026088975ebe533ebe322b7fc59fb4a3d53b922761515fb8409331"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/CombineIdentifier.swift",
+   "sha256": "c486ca1425fb6c2f74090f0b660775a185e8ec632857518d78cdff5c5c7c1750"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Concurrency/Future+Concurrency.swift",
+   "sha256": "48445ecfbbacc42fca915b0ced5901f1feb655dc72385a4bc295402892415271"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Concurrency/GENERATED-Publisher+Concurrency.swift",
+   "sha256": "33b7190cd8d4723c4b84ab7bfebf2d3db2ceca413c8740c1bd6c3cf22b9708b3"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Concurrency/Publisher+Concurrency.swift.gyb",
+   "sha256": "6e15cce1cdb9d35915dd76d9189b485f7bcd0f0e1660e978c1f7cf1858fe0495"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/CurrentValueSubject.swift",
+   "sha256": "f7fe48e4b5c981dc5c0a28a5ac18069decd98bf3c941425feec4937aa2932f97"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/CustomCombineIdentifierConvertible.swift",
+   "sha256": "9bbc5bcc90c1af9954e4f1949de16997b1478d0a274eab32ba1aa3de4aec989d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Future.swift",
+   "sha256": "684ca0fa50fd29145dd1b251ced96a370986104ca26519378c91ec40e19e931e"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/ConduitBase.swift",
+   "sha256": "838a9c967912cb927e59490a3841ca172143e6c7a8d04817c98c14ec35928194"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/ConduitList.swift",
+   "sha256": "b5745b46d1abb3e5c3df8a9402e83b50632ce7f9177bf1b67415590104a5a83f"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/DebugHook.swift",
+   "sha256": "40864a77aa4aa01c81650bf86e7f92894cf80c7f31b346f1e0ee5eded30bf040"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/FilterProducer.swift",
+   "sha256": "df02fb4dd5eedc8c856cc41e8e41307e97f0322a4d9dde2982ad461e1cfaf6af"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/Locking.swift",
+   "sha256": "f0d673a127cc416cdf040d42f94f9cebdaa42b4cc93bc7e7cc586b78afe81e40"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/PartialCompletion.swift",
+   "sha256": "1f9c30f67e820cac244d1a414afb03aedd75a00a4f8b6bc3e12d016e53a2a3e6"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/PublishedSubject.swift",
+   "sha256": "2df1496948f954dd6dd5113a64681892ed578ed035e0cdc777b3d2f90e7b73b4"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/PublishedSubscriber.swift",
+   "sha256": "9cc13445eb8852e9e6207d47237ecca34007b9f0ea8fe4c42efb8eca33b06b97"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/ReduceProducer.swift",
+   "sha256": "22bc926f308de0ab2b211b12134d7dfded8c8cd017adea0f1d14f9a77fda7f36"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/SubjectSubscriber.swift",
+   "sha256": "f6c1ebcc0a3303b8061b02b605ddd0ab902ff4bf151fa56e8cd7e1e8ed3f7d24"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/SubscriberTap.swift",
+   "sha256": "1d2b80aaecad8c2b83d41883a891d6ece4d8bc5c80cbf384dfb8762e6db91415"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/SubscriptionStatus.swift",
+   "sha256": "7efebc0de7ab017e8772e786624adfad953c98ec7f571bc7b4eabc9bda4492b4"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/SubscriptionTap.swift",
+   "sha256": "a8a36fda689e7543bf0405fd6b0c91ff3b523917505681ebdbc42d8d2e898d29"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/Utils.swift",
+   "sha256": "6a1fc23b84ddf081927e75e4d76251e42ab6bb45994b215ba9e1bd40e79ec5c9"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Helpers/Violations.swift",
+   "sha256": "a04c67ead114051fd0d3de0264ce2fbda1259100b01244ef425a58d7e44ba714"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/ImmediateScheduler.swift",
+   "sha256": "d6abd1b930e94c9e92b31bd0359b40dfc7b03536fc748719f42ad82e4014d5e5"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/ObservableObject.swift",
+   "sha256": "d63b8a6f63730e9549f996f42c6678b65dece5d77b48dc39edca64603cb1f131"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/OpenCombine.docc/Info.plist",
+   "sha256": "0ec7b042da7660b2b9bb4ecc845b4ec6e926bc4278b508ff41bfa6290ea8c074"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/OpenCombine.docc/OpenCombine.md",
+   "sha256": "6b5a36662297c77699944c5a47ad913f3ff33937880763def7c65ac4d7f71589"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/PassthroughSubject.swift",
+   "sha256": "b4d26339bcd60a77dad531f5b927b49e6571126b12623a4b82100e4e7ef6aaf7"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Published.swift",
+   "sha256": "5df474a99226f1b68fbd7c3e57d587a0a1300c559a34d2d5bfa123b1755ef809"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publisher+Subscribe.swift",
+   "sha256": "a6e95604146cacd5147e654afd15e4038a1762b55cbe6ba671fb009a56893baf"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Deferred.swift",
+   "sha256": "df3cd65b466ed1e976f0002021740de2a492fa1c46acf9363bcd39e9cb33c279"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Empty.swift",
+   "sha256": "e2e0fcf954da85fb3d023db1ba8a31bab3eab1006c669ed3aee23b9fe8eaf461"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Fail.swift",
+   "sha256": "45a28c7911a4091ad632edc1ebe98edc19d18fc5db420cc401de1c0e5f92fc81"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/GENERATED-Publishers.Catch.swift",
+   "sha256": "bcf4285ce5418b44afe16930cf6a680bf8dd1d0fd7b8991a36356d28851b3f57"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/GENERATED-Publishers.Encode.swift",
+   "sha256": "a5a489d471920a0cc850be818623fbff9e8440326f3244c893eaad16bb1b0546"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/GENERATED-Publishers.MapKeyPath.swift",
+   "sha256": "7e03247f346e01a38628912c0328dc23233c0c4794c486eea3bce18c3b64f7f4"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Just.swift",
+   "sha256": "bf9ae881b0488961bfc6a7cd6cb49d0fd681b729e70fd386949115bf2d452e88"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Optional.Publisher.swift",
+   "sha256": "3979456dc19833d53ce2f522bd3a43eb3f6d319f72a3c8b1129b6c270b7fecbf"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.AllSatisfy.swift",
+   "sha256": "2f42f70167d1f1af551c76b8bd92316e44d4e56108b2d3f2289a6165a334ba0b"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.AssertNoFailure.swift",
+   "sha256": "05d98cbf262ab30e5ec61f6351e5d180195f72dc93d14f14f28a512666c370c2"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Autoconnect.swift",
+   "sha256": "91d97f15ea50751aafccab88f36087cf6a6eed8e5faa73bb6a4036e71620abf7"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Breakpoint.swift",
+   "sha256": "cb5e8ed1170f1b7a9dbd292826ab9c02e0f78d8294c97c58033f5466e3f9ce66"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Buffer.swift",
+   "sha256": "4ebcab2ad7834158866e60b1ec750e8f29d99a4b1198e4dd464852ad9922de5c"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Catch.swift.gyb",
+   "sha256": "b8ef324d65bc2d6aa6e85809c46b3d8d8b48a6dcca1ad6d0f7cdb45725229f8b"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Collect.swift",
+   "sha256": "d80aed51eb60db1d0487f2f0173e16cc6f9a48aaa7bfcbc917b89c34fce247f3"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.CollectByCount.swift",
+   "sha256": "90d2fbb450be23fd14ac118e33995efb2b8f3b0ae98906fbcd85c63c5f949975"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.CombineLatest.swift",
+   "sha256": "65baef757d8411839d18fbdf877ce707ba5853a243ca698ea073336fea8e21d6"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.CompactMap.swift",
+   "sha256": "d3d36a805269644ad5caad1d475d268faf39e357a9cdf3fc3d95943b85dcf7f6"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Comparison.swift",
+   "sha256": "632dd7199eed485b5e899d317eb581a866b6ad9756c3bab46b025b1cc2648fc4"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Concatenate.swift",
+   "sha256": "10d4240d1b9dc70e4034586127ebc19bd75d741c99f39cd61feb992da151809f"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Contains.swift",
+   "sha256": "adde4d6a062bc30761e8eb2d0686fbe54a0fe1b1e9804f6151b4cf6de5ec7466"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Count.swift",
+   "sha256": "0a380436cd9f4461c1fdc77a6e8082b3379734e2dc8cc52cdc152e805bb04743"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Debounce.swift",
+   "sha256": "8ed04f1b86c03c8a4600b1fd5195f707ae5a0a4e98cb59b7dd014c482db1718f"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Delay.swift",
+   "sha256": "46f62bc69a61fe5e41ba684b52927c5aec71019d6b815b4961ebb5d7914c71f1"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Drop.swift",
+   "sha256": "6c8cbae52f68cb6fcb33055087a0be00c1a0336e7073fb160e46a3f25b0bd693"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.DropUntilOutput.swift",
+   "sha256": "cc14dc54b9eebfd170f79800e0df10c673c8793b180ed3d04e3b415309454c58"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.DropWhile.swift",
+   "sha256": "5158df4a322caf3732ca190b8482c7524e8795f7cc4648335cfdf5b7521accc4"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Encode.swift.gyb",
+   "sha256": "30bd0482c934899c8214bd16c38faecc10412f44df106fe1805931b4282c0001"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Filter.swift",
+   "sha256": "ae7e6926175c2f3fe30b2ec3d702521d7fea3271a133e82b56aae99b903f879c"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.First.swift",
+   "sha256": "b6b09c842507577db25382a248ca0fca42579d1231a7a895be21618e53a8e8eb"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.FlatMap.swift",
+   "sha256": "0272892002e2567b44c71d5b01b37eccb5c7ce4c2e3a5dfdd5c1799aaa0ba625"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.HandleEvents.swift",
+   "sha256": "786d8dc95ad67c0a5017f27979ecf3fd1fc69bad83ed295f21ff9bc000d640da"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.IgnoreOutput.swift",
+   "sha256": "41cde0f28c693da74718abaa86813a9ba745b55f7cec559767b1c0ec523ff453"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Last.swift",
+   "sha256": "91baec52859127a73948b4287a6be02555077e5df7783db72807fd4b2788d277"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.MakeConnectable.swift",
+   "sha256": "789fe90220cbc369f84ed576638eb156ce724ff8974b43b2feeaa0502296bee7"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Map.swift",
+   "sha256": "83e8ca8de01448b82319753d5e032c5967ad5ae6e628d5457d157f51a7162f04"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.MapError.swift",
+   "sha256": "198c2e14925ecabb4b7fc773c50d6be8dc4e7ed324a84aa99c5dffa68536621f"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.MapKeyPath.swift.gyb",
+   "sha256": "6034d4f040825d6e4cfc374f788cfa4dae531158e70df3147ca864480da3f423"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.MeasureInterval.swift",
+   "sha256": "48f5e5d3755bd5c87e5b5b7a44b5820d8dcf95ac29836b57b9d4b3c2864cdc5d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Merge.swift",
+   "sha256": "8e6058e4e963cf09b0f20c415d8d56b4a1b940f6d9684f8b1b46d4787e559fbd"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Multicast.swift",
+   "sha256": "28991654e6cfc15b956d7a0c19958d3a54ab924dfc2705675c2b58a8bd766848"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Output.swift",
+   "sha256": "0f6293be687fa9dc38adab9ddcf55ded228790cf86f2491d18b0499bb1cca38f"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.PrefixUntilOutput.swift",
+   "sha256": "bc81b1c771d7ff11fc30a61827eff2a26c55ef570e08ff42db1baefe68516233"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.PrefixWhile.swift",
+   "sha256": "03b2fadb8628c64c34eb113233f9db3514f81898803fc719d10044928022217d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Print.swift",
+   "sha256": "33b05e35a70079eef01bea9ce072b73e412633f726f072a8a73d5058baa9df1c"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.ReceiveOn.swift",
+   "sha256": "8572cb8b737c2fc77fa66ed92fc6b2112246c0c7766619c4ff69cb16a5dc7adc"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Reduce.swift",
+   "sha256": "bbe9ce88d870ecfd421415c5e9b56f7fcc9cfefc7c6e55ada71085c39b396a73"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.RemoveDuplicates.swift",
+   "sha256": "e2eef4b55a84f90b7bee4281ae47b2b71b6cb982723e61c7c4f1c4dd7f3459a2"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.ReplaceEmpty.swift",
+   "sha256": "0c0d8d26f42be9f1cbd114dc6ec323c01e8970811f43151637275f57da65dce2"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.ReplaceError.swift",
+   "sha256": "22f3d62b6d5d5178570a96cbc1620653645b17108acaab92e481c7bdf0b792b1"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Retry.swift",
+   "sha256": "09aa3047c8cdeea646ee20614531ead130da2602af015182e75907670aa32fb2"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Scan.swift",
+   "sha256": "5e56cfb390a19cd36cc38e3d5a2b0357d11d7a9642533413ef4587a65dca7ed9"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Sequence.swift",
+   "sha256": "695d605662f98fe866448aeba9cff24aab0ce0d4f6c2c5e1323f756d5f9455e0"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.SetFailureType.swift",
+   "sha256": "21a4eb7609a9270569ec7f1ec37ddb7af0626413f4f2dbb467b0c4db861e9df9"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Share.swift",
+   "sha256": "577c7c7b988fc4e300da8fefdb96fdad787f0079e9af0a8d2ff05c73fd70e6df"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.SubscribeOn.swift",
+   "sha256": "e09e13de0e910a41e53fb0afb49906695155cddcc76fdf7fc473e129a4ab72fc"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.SwitchToLatest.swift",
+   "sha256": "f9e4008bb00bd6f055e6adeb62c198ad2d8ca0c49868159aa2a3f189efa48ae2"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Throttle.swift",
+   "sha256": "3b2177f37ddb043ac3e8317978a3e29abe16bc438dfefd90bc3f75574cd984bd"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Timeout.swift",
+   "sha256": "824df7aa9ba5660157c9c4f05cf1671f72e43414e5e8ee78718d989bf0b58804"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.Zip.swift",
+   "sha256": "961226cd6919498ee737e36772c1ffbd3b159fb965cf9ea04d6294f952c6bc1e"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Publishers.swift",
+   "sha256": "f3e5079321b00b837afdfebcb858acd771562b575ba4fee3998a1704b74ec019"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Record.swift",
+   "sha256": "e3d0f42c2303dff85c70ceaf7b784b873a334a15ff56b452b32c134e1db93a2e"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Publishers/Result.Publisher.swift",
+   "sha256": "b96c2ffdbeccd77e38e6ddf6fe102eecca9f1ca388957a7a1787cb600576150f"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Result.swift",
+   "sha256": "89d4ca49567fc66fe2d6905a2a78c17ab64cf252e3e751715063a972c2b5c784"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/RootProtocols.swift",
+   "sha256": "889234c17e90710edb90d5f6c73e128aa8d588165557288fa390f33cad4dfac6"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Scheduler.swift",
+   "sha256": "df6753d946d69277825d274ce944f4d11cf81d9412c2d06e83de3d348497327b"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Subject+Void.swift",
+   "sha256": "d101b07b581ca16c7fad6a2a03d0977c72c0b040a90f60c18739b920e0818ba9"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Subscriber+Void.swift",
+   "sha256": "46651a1bbdd5c13ef368eba68d23a613337fef9c45bb0de437e9b8e656a27348"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Subscribers/Subscribers.Assign.swift",
+   "sha256": "f47118421fa230f66cb425e0a0319aab4541f5f9fdd99254ff392aef26d4bf59"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Subscribers/Subscribers.Completion.swift",
+   "sha256": "9e041cd21b2fcc44c6941a2cce83afda4e84074f50d4f8faab86923e3abe9399"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Subscribers/Subscribers.Demand.swift",
+   "sha256": "2eb662aab46833710ada6e8c7bcdf4a4efb2eca0d380108394c298eb02bcb683"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Subscribers/Subscribers.Sink.swift",
+   "sha256": "a28a630823c01dcd997511f4faceb46c338652e585b276ec21d0e88c62887027"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Subscribers/Subscribers.swift",
+   "sha256": "22a338ec185408f9edfdbb3b18f8115cd50e8ac0949982c61bbddcedb6d216ab"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Subscription.swift",
+   "sha256": "b21f89632f5155cac03ed4c28351b46cf3413797a03a46fd7ea97a099cc18014"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/Subscriptions.swift",
+   "sha256": "65e143d0efa2295e323a06b6fd81e0c1f34ae760e80ff91c456cf96083286948"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombine/_Introspection.swift",
+   "sha256": "aa298ae98f2b83e387081cd52ef3d9924b641008bd7938933dbb575808d2e2b6"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineDispatch/DispatchQueue+Scheduler.swift",
+   "sha256": "4cf7e3ba9bddd8381c7fb2d4d96ee7255dda9893289aafe795bdc6801788a214"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/Helpers/Locking.swift",
+   "sha256": "88a54bb3375c995cdc076ebab41eb776edf345a292dd4fa84a070e04db9d8cb1"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/Helpers/Portability.swift",
+   "sha256": "86556ce07e0c7f849d7fd12b6fc7b5619606fc8eeb4d6c5487d02495136b7516"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/Helpers/Utils.swift",
+   "sha256": "5bd0b285352632193b7190a610d3d0722a18d83468187ad4fa908c6dfc740724"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/Helpers/Violations.swift",
+   "sha256": "62ebe8ea14413b1beb0fedd949cb2b0abbd194f57f0fad15187ca84357ed4a1e"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/JSONEncoder.swift",
+   "sha256": "dd124dd04c4486605af7897a5e05383e997efd3d29f8a4fbf08d3f272a1e4726"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/NotificationCenter.swift",
+   "sha256": "c614d540eaa656a09c59eaacb9fa78e4bf843ad7381a6301bba2849657279e2e"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/OperationQueue+Scheduler.swift",
+   "sha256": "3d14bef200b83043fd6a82a09924a4940493282c519803f13d4f43a7c2c59002"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/PropertyListEncoder.swift",
+   "sha256": "b6c074592919a603dd0775541540ff1131bc730714565eade679d2d6adb43962"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/Publishers+KeyValueObserving.swift",
+   "sha256": "de623875103181967d1f24ca8086111bed4410a8d941b4957449dd0c94565cf2"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/RunLoop+Scheduler.swift",
+   "sha256": "ebe7fb655f1ed518b0afec963aa70e4d7abce25812d11ecb00d95f330ab00bb4"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/Timer+Publisher.swift",
+   "sha256": "d06395092533f77bac083141b48cd769f04b397da3405d93cbfc1d8e0014f086"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineFoundation/URLSession.swift",
+   "sha256": "dce040870bdf2a9b07c70d88bc11b954f779dab92eb3e34c2aafe3fb8ef63804"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Sources/OpenCombineShim/OpenCombineShim.swift",
+   "sha256": "e9b5a7963887198f7a445b06c693cb1d570500755a99c0a1e61a34989680f62a"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/.swiftlint.yml",
+   "sha256": "3c795250bd4e17daa3b170cadacd30d8ada0f939184c7a2b7bae49b50fd1bf07"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/AnyCancellableTests.swift",
+   "sha256": "651d1f7d9834e3b0a4d2e9824dc3f5521d4e90e38c3ad14a2de089d5eacd145a"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/AnyPublisherTests.swift",
+   "sha256": "8487de8501c0c95956d3f792dd6b059513224f44520442a6f1b90f3915981df5"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/AnySubscriberTests.swift",
+   "sha256": "6ccd08b36b69788fcec1a3c2a1eb7c818930c39623daa2bb34f37d46d36eb453"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/CombineIdentifierTests.swift",
+   "sha256": "0f611b1391d354db7481769411901f2f4239e370dcf92bd2d85a08c30071c467"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/ConcurrencyTests/FutureConcurrencyTests.swift",
+   "sha256": "0bedc6e788880c81841a96e460a01bb67ad80a4014334d1f31de3b54fde2149b"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/ConcurrencyTests/PublisherConcurrencyTests.swift",
+   "sha256": "963cacfde79e74e39fa15fd16a9e1b06058c00b57c770308bc4bb8e5cbd3d0f0"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/CurrentValueSubjectTests.swift",
+   "sha256": "c94354828d1e0e1f7263409b3076220fc90c31451dc4c856c9a5f414d16c580d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/DispatchTests/DispatchQueueSchedulerTests.swift",
+   "sha256": "ff877ddbdfa1c35da1d8c2ce01ddc394bf8743e9bc4552645ab3e1526391ea65"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/FoundationTests/JSONDecoderTests.swift",
+   "sha256": "0c4c16d5475642cbc9d313a66a9b2d739c197b75940d91d9d975fe8afecda66a"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/FoundationTests/JSONEncoderTests.swift",
+   "sha256": "5d652ffaad692525c6eeeba524adefdd0704d3a797d77fdff2201b71dae336da"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/FoundationTests/KeyValueObservingPublisherTests.swift",
+   "sha256": "eebf17ebc9868a2e8374a114f532cfca50ca48cf872bf50b0d93d1b680b1630e"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/FoundationTests/NotificationCenterTests.swift",
+   "sha256": "5e6077051acb927e9581a15b322ea18f1cb1edd8702b802e2851960bd6b2ece3"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/FoundationTests/OperationQueueSchedulerTests.swift",
+   "sha256": "119c75f6e304f557ee3abcdcf784d306ec29e294b66b2d4f736376c60874e4d1"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/FoundationTests/PropertyListDecoderTests.swift",
+   "sha256": "f03dd037fde4a32992d61c8c92e2f02363097de7f5c75f23d2a7eb6609695e99"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/FoundationTests/PropertyListEncoderTests.swift",
+   "sha256": "376ce160ce4c5e4c2302c6ea77f0c2578cf7e49012d552d45a6d0e5ea593c9fa"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/FoundationTests/RunLoopSchedulerTests.swift",
+   "sha256": "bd5e03f73116e5d0da562968851536a7f754167704b9479e1891fc8b54584ac1"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/FoundationTests/TimerPublisherTests.swift",
+   "sha256": "d8316072cf6c58f62e5410e3dd961836b706289e58d32f1dac78d5a3576353d9"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/FoundationTests/URLSessionTests.swift",
+   "sha256": "26b873d6cd84d085e5d09ce41fbf3bfbf5a0f1527e65ea2cff637ac48b355ad2"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/AssertCrashes.swift",
+   "sha256": "d9317587bb33ec4f1779e9f96e053aa7b01b4871873013ae707abd03f0927502"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/AutomaticallyFinish.swift",
+   "sha256": "f584b3bb1b185d2f4f1094e5c606ec16c8923498ddf28e5991b6b28afec2ff0a"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/CleaningUpSubscriber.swift",
+   "sha256": "89a1cb58ad76873df349a1753732bd08eb5842d08ab77440c76995fcda218391"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/CommonTests.swift",
+   "sha256": "afe3bb04663760d86e4dce0a6b6a4b1e876f5f4e84a2f38c3e438ac7d63a4b64"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/CustomPublisher.swift",
+   "sha256": "a12406c5a71c7224cc309a3d93d160ace6a1e16d0742e4eeb44a1423ddd31e8d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/CustomSubscription.swift",
+   "sha256": "c15c1668ce4be08a059ab600bbf35d62d42b3164d33dc57343275badc0644c91"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/ExecuteOnBackgroundThread.swift",
+   "sha256": "9fc2ed30e7499f47acda2dee1bb9abfaf798b8365624346ea964aa9742a7d8bd"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/FairPriorityQueue.swift",
+   "sha256": "8dbda3dcc8347a06bd8b48b454a0e8cb0bdab75ddbcef6b26f50d2259eb71769"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/OperatorTestHelper.swift",
+   "sha256": "d23dec0bc3aba7ef849bcff8a1dd08bb98363c90191242d6b4db58efc31d808f"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/TestCoders.swift",
+   "sha256": "169fae28ec3e42147200ac0291ba19b36cbb292ccbe4e2cf87cceecb6b72b72a"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/TestLifecycle.swift",
+   "sha256": "0484623ec4da402fcb19eb0605ebd3bf1c0b7e350099013467b6bda659935e58"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/TestReflection.swift",
+   "sha256": "2c42819d7aa14b920ab0ed19b160e7f74481b37543e242da88c6f23679fe532c"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/TestingError.swift",
+   "sha256": "e7a1581f8f6acb398e6054609c980bd7509159c4c95ade58f244813f4ada4b78"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/TestingThreadSafety.swift",
+   "sha256": "b44bc6b35aade9ddd9da0cf764628a6e9f0bfca4145e021bd4a3edfd428bd55a"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/TrackingCollection.swift",
+   "sha256": "810151975fa6037f5b31e300171d4134edaba6c28afa79da628d495d3d929554"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/TrackingEncoder.swift",
+   "sha256": "bb81684c246810c144046c179090258f1b991a5f28ef2078dd09d87edd1b2c91"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/TrackingIntrospection.swift",
+   "sha256": "c31965df2d95cd784ddc6eb2afd3fde65c24b853b2d95d2d2a3c46465fe8d733"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/TrackingSubscriber.swift",
+   "sha256": "7da81cdd88526b9d69ac8a856faf2242cbd103785fc38b3a7c36382960a58554"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Helpers/VirtualTimeScheduler.swift",
+   "sha256": "541e6c4cc96b15213de77c5415d21539db182c90b8a0665f657835b7370521f7"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/HelpersTests/ViolationsTests.swift",
+   "sha256": "3cba545dd990f629da55406e0ea7ab7cc3feaf382bd8e9626d0fdddf54e15cdd"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/ImmediateSchedulerTests.swift",
+   "sha256": "cffa2743c9b1940275e402b1bd1a0d827f8d9fa1911d28d70f80f79e58d4b90d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/IntrospectionTests.swift",
+   "sha256": "40da42273544aba168ff484cb0d1ee940eeffbaf7f304532ac8c302d91deeb13"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/ObservableObjectPublisherTests.swift",
+   "sha256": "c7de4bd2f943a04a998bd27b30c29a1f1e6621d59e533eeae58f8f5d8e6d0394"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/ObservableObjectTests.swift",
+   "sha256": "8a625ecf1a0670b2d92b0d8fb7841a6e694cd5f829cee3ddb44c4e13194673ed"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PassthroughSubjectTests.swift",
+   "sha256": "4bc7a6d9a6d72a81e01fa08ddffb688e1c9c760e3fd3ea1b960bcaf2b0fcd003"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublishedTests.swift",
+   "sha256": "96fb1be8c68b0fb03d50466317d1ff5ace65a4a91932cbab73e49b58210a8c49"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests.swift",
+   "sha256": "f171371e565d359c45b90394ff26b1afd192d2c27f7330e198a5a59acdd43b4c"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/AllSatisfyTests.swift",
+   "sha256": "0a223d47bb20244452891bb3709d9c28590018f5cd51f15ab55a99a4bb048082"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/AssertNoFailureTests.swift",
+   "sha256": "661f577aecdeb7193f82fa93bf0cc2e27e9898c8f0b5be22f662085a77ef9b73"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/AutoconnectTests.swift",
+   "sha256": "0d34286a2b888baebf3c45a872b0087cdd6724f39d816f7c0c7ac5bb8141fe0f"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/BreakpointTests.swift",
+   "sha256": "a8d906bd13630ff875166b25bee17364a5e4b5cb3f19d83a61481842e0497701"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/BufferTests.swift",
+   "sha256": "fae9ccd2b7af4378f53745e185f11e441fc7bcde5c526998cd9e1eab8f4de0fe"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/CatchTests.swift",
+   "sha256": "1584844f398ff0eea03b1d5504c724cee04f2f8a593e782bfa543584f3f19010"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/CollectByCountTests.swift",
+   "sha256": "ed3a9da86de327fecc0f8c106a115eaf09ab52184f8bebdd0b5a5469e3194554"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/CollectTests.swift",
+   "sha256": "ce65f1b64faa31668952a907d724a2cf02a30c414672d72c0e86e9313e7f2164"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/CombineLatestTests.swift",
+   "sha256": "58d782fa72153d13ee105f31296c1382a0d6e84bffb6e338668407d94880675b"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/CompactMapTests.swift",
+   "sha256": "e6526953c83be32211bacc0980c4710ef67bb890c0070e62ebc04ce8413137a0"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ComparisonTests.swift",
+   "sha256": "bf15e4b7f91634c16281c73c0bf427a0e7cde7a994e7ada1c1dba69050d54894"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ConcatenateTests.swift",
+   "sha256": "06dcd2ae469b3fed86971266273f5189f0bc564ca0a2d015368928f358b2140f"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ContainsTests.swift",
+   "sha256": "6e7802940c116c8788ebe5aeb914b88666cd534d64b2d9f2ef6c59f23669702e"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/CountTests.swift",
+   "sha256": "9c927ffb27191c9830369fd091dec94719ef1c996efd62772e85e4116167fe9b"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/DebounceTests.swift",
+   "sha256": "c6259cebeaba7d485ae40d2fffa5049369566534c9d2ada2649c4a2e27eb3040"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/DeferredTests.swift",
+   "sha256": "5cf73cd8dad084c347cd456f95d1c379f4a1a7abcd9be7a654c618c9ed5b27bb"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/DelayTests.swift",
+   "sha256": "4f3da873c34c550bf9fd7f4d7dba23208c78f0faa0459140654451c1e2731696"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/DropTests.swift",
+   "sha256": "889d7bc0bda018e146a0bf4b45d1da524f91cf22d91c8806a3df38eb3a84f1c9"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/DropUntilOutputTests.swift",
+   "sha256": "d928bb0b963fd1f824eaa89e053278a93f0bc49271e6d9d78ca3295f2a2bf6d1"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/DropWhileTests.swift",
+   "sha256": "7e59649da254c92d9bfca7c57ed518ae8081f73b94ee41788ceb5c702eb5d716"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/EmptyTests.swift",
+   "sha256": "42bb0aeb60104e9269b2cad28498ad93a863aa34fb1f3dfb1e130a1b9abf854a"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/EncodeTests.swift",
+   "sha256": "5c882278eb734b74ee6b6b7df46115885ac56698a033b4c27e2a20260687740e"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/FailTests.swift",
+   "sha256": "a6229d09447bb12b5a89370c3c1d40289bad94aa1cb0253e3d4775046cbe8f70"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/FilterTests.swift",
+   "sha256": "c5db20ce04f702697ea0bec61503d3f811b9f7b72374ce59e533efc592cb0240"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/FirstTests.swift",
+   "sha256": "fba9e6bd40394e3ea5dcf58928cbed2a91edfad6bc220d7558568c1448d63c02"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/FlatMapTests.swift",
+   "sha256": "0803532343819a22319f85e953b7252bc8561e941a58475b9540dcecc2da13f7"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/FutureTests.swift",
+   "sha256": "26d98a0e5382c75ee3154f1e76188a5591e15ae342ea281b17cf55cf942f2af1"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/HandleEventsTests.swift",
+   "sha256": "eb0e7a51caeb015ba1581642a79fb407555804e57df572eacd17d3bb15e7f483"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/IgnoreOutputTests.swift",
+   "sha256": "1f673c2d529fcc0c475b94d706f214f758c08d17d2e1412322243fcbda3d6ac0"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/JustTests.swift",
+   "sha256": "10128899c92078e3f5da275ab08740b7385e3ee2ac13b03970c01c54105faf23"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/LastTests.swift",
+   "sha256": "97cd481a6b87655408fc27506aa7abafb6f5be27dbe5d6136e3715964f9ec5b1"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/MakeConnectableTests.swift",
+   "sha256": "c37ceefcbcfe5660dd5de764e97729f86d88705d9ca5f83bb2f6b079e50ff8a7"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/MapErrorTests.swift",
+   "sha256": "d70cae08486e1125db09b39d389a192849f4ca39477aec85c7156e50b0e7dca9"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/MapKeyPathTests.swift",
+   "sha256": "d3b9c35f500aee2dfd06066bef14bb886d23378a90b84359ec8dee2feb31fb9d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/MapTests.swift",
+   "sha256": "19a5f9e3adf09b062e54845d3c67ff79735296699ac8238f1257101c215e6cc1"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/MeasureIntervalTests.swift",
+   "sha256": "494077bfd9828e8224c9d56aa8bd3ea24dcc1a81486bd45e2668f4e8c8a43073"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/MergeTests.swift",
+   "sha256": "35fbc58a1f80826a99b8d72004c5f6d7787dd8224455260747682fe34a298799"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/MulticastTests.swift",
+   "sha256": "c0072fa136c6320b6c19c12385812e55bd9154cddd2d91a0780e7e5ec5a0e37a"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/OptionalPublisherTests.swift",
+   "sha256": "e4307f7c1e1d1878a3f6f9bc0e1ff6e93b4678cc8b81494e5c4f8540da90f1de"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/OutputTests.swift",
+   "sha256": "aaed79a018f69b83da7fd8efc970aa0199c1aca6e1b32e2d5bacce3e3df295a4"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/PrefixUntilOutputTests.swift",
+   "sha256": "0f61d37655de6edaa2186768758d679ec6616aea7a4c45e6a0c56e17b17b771d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/PrefixWhileTests.swift",
+   "sha256": "039c500d53c984b307d7c6df0de03bd8c6cd9282875a200f84d59192a67ca8ee"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/PrintTests.swift",
+   "sha256": "e9fa244436b126a76dbb42a141504636b8f19721de14c18fb2824a593bbed870"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ReceiveOnTests.swift",
+   "sha256": "b26322a334f0f97a58f96fb7b0fa14bcc2d0fcd3229ec7687cab3cc2c0c6d96d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/RecordTests.swift",
+   "sha256": "ee61f65316601c7f58ff9b1b24e88ce7743e7566fdfe33f96355269d4be35283"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ReduceTests.swift",
+   "sha256": "25827d4494e882474cb6936f1a318496c2571727f522af5d627f2530f28e6765"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/RemoveDuplicatesTests.swift",
+   "sha256": "f72645ee504fb3ce355a772f57f5648415cf38360af96820fa7f440516da917c"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ReplaceEmptyTests.swift",
+   "sha256": "444751911e7f4aa8df2b153cfa11d51bdbb97f597a5a5f11ea76adc284d11805"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ReplaceErrorTests.swift",
+   "sha256": "61baaa2caa23232a826d30488c0b4449fab34be95509fcbe93ed08c65e912a36"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ReplaceNilTests.swift",
+   "sha256": "82d8d3b3657091247366283468791a90a593392b1c1eb2537b8b9192408b2d3e"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ResultPublisherTests.swift",
+   "sha256": "eeec42808f0396eda9bff299af2d2033acfe6ccee0ea96115609d72925315547"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/RetryTests.swift",
+   "sha256": "37278fe66fa800438ed88f9bf35eaee7fce1bf50997cb02c7eaae2279c1302ad"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ScanTests.swift",
+   "sha256": "2acfb247fd912c5111a78247af9335cc24d569de19134acc7f8b685d09be9424"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/SequenceTests.swift",
+   "sha256": "52d715da12c15cec600b110c00d8799df5d2337b0c02cb523a80c74c6f3be74c"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/SetFailureTypeTests.swift",
+   "sha256": "345bd6737b219a2bd1b848ca449b1d762a82e3bd9bc0a3ea3806068fdc40a8b6"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ShareTests.swift",
+   "sha256": "7856f636e8ca06173511081b1cabe4ffe1a85dfe940103ce03cc30fa75828078"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/SubscribeOnTests.swift",
+   "sha256": "0858282dbe270115853f19be69cce9fef806400703d323ced276f72942abd3d2"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/SwitchToLatestTests.swift",
+   "sha256": "04462245471d33f5b4c4d56c362e161e1b023dcae6d884bee7f2baed7c3e9051"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ThrottleTests.swift",
+   "sha256": "add7b6a5ab530c610740d0029c85cb13adef74d9522ef174cf67334d4662706d"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/TimeoutTests.swift",
+   "sha256": "49cb07f256981582bfe29552cb8602d342f9ddbeac991387a80deeff6831644b"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/PublisherTests/ZipTests.swift",
+   "sha256": "3e576ac4a93a11d5851511034584d9ac4b0c32e55a9f80e49adc7bc160d2681b"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/SubscribersTests/AssignTests.swift",
+   "sha256": "fb57be42e8f5703a4d1ae20f84d09d00994d2c4c8686372e62bcff0e80fbea57"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/SubscribersTests/CompletionTests.swift",
+   "sha256": "6886093c6c693a14e2503f3c1fd04187e5bba826614319761fce051fbaf4a6dc"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/SubscribersTests/SinkTests.swift",
+   "sha256": "f543984ab2b344069c9aba5d9149969a752ab6a588b0c13f524f6df5c214bdfb"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/SubscribersTests/SubscribersDemandTests.swift",
+   "sha256": "36c80e119ae69938e601aabb95525691441003e01a758d755e578e06bf4ee228"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/Subscriptions/EmptySubscriptionTests.swift",
+   "sha256": "0d94d2494662eb129c6db816e15bcf4a10469cc2954f415e9e3ca1f9b44494da"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "Tests/OpenCombineTests/VirtualTimeSchedulerTests.swift",
+   "sha256": "15f34ab2e66522e0f48b97bd17e15ab9cbd0d0e9ad9168168f39426d084cc972"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "opencombine_lldb.py",
+   "sha256": "923dd2bbd475612bd282fcecc7af607c62752392e60f301ffe7b3da880407447"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "utils/android_test.sh",
+   "sha256": "b4bb4b34eed967cb49133041be9e46baf2fbbae3fb448496f278f994c1b61bc4"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "utils/gyb.py",
+   "sha256": "567ef396a53e0615c2a1109816ebc72c85f54309ab447d431b20883bbbaee4f5"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "utils/gyb_opencombine_support.py",
+   "sha256": "483aaebc4b13d96b253a3ae9831aadf853f6f125c6b5677be0352273759df38a"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "utils/lint.sh",
+   "sha256": "35ae380cd44ced4a81271ad1195a3c59abecd069e67c54efe217973e7fd9579a"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "utils/recursively_gyb.sh",
+   "sha256": "77f7a63823dd102ebcf66d6d226a663f02f27cd9e0f513bc06db0ebc71b2ac81"
+  },
+  {
+   "evidence": "directory: LICENSE",
+   "license": "MIT",
+   "modified": false,
+   "path": "utils/template_header.txt",
+   "sha256": "de2348698bdb4de76d3f8e045deaf2cbaaaf9b179a03fc24a5511ec9627638ff"
+  }
+ ],
+ "name": "OpenCombine",
+ "revision": "4348b7071e198e75dd3dfde2d6a6762d0e16504a",
+ "tool": "policy/imports/imports.py v0",
+ "tree_sha256": "0df4aca1964731dca45155de42c55675d94011e32cc502e7ee58cb98be8cc5ff",
+ "upstream": "https://github.com/OpenSwiftUIProject/OpenCombine",
+ "v": 0
+}
