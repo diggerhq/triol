@@ -448,7 +448,7 @@ fn serve_svc(frame: &mut TrapFrame, imm: u16) -> Outcome {
     // ISS is exactly imm16, so this reconstructs the architectural syndrome (IL=1).
     let esr = (0x15u64 << 26) | (1 << 25) | u64::from(imm);
     let pid = r.bsd.pid().get() as u32;
-    match r.signals.handle(pid, esr, &frame.x) {
+    let rejected = match r.signals.handle(pid, esr, &frame.x) {
         signals::Decision::Terminate(signal) => {
             diag!(
                 "TIROL DIAG SIGNAL launch={} pid={pid} site={site:#x} signal={}",
@@ -461,16 +461,22 @@ fn serve_svc(frame: &mut TrapFrame, imm: u16) -> Outcome {
         signals::Decision::AlreadyTerminated => {
             panic_record(format_args!("resumed terminated task"))
         }
-        // Unsupported kill requests use B02's normal unsupported syscall path.
-        _ => {}
-    }
+        signals::Decision::WrongTarget => Some(3), // Darwin ESRCH
+        signals::Decision::UnsupportedSignal | signals::Decision::UnsupportedMode => {
+            Some(tirol_bsd::errno::EINVAL)
+        }
+        signals::Decision::PassThrough => None,
+    };
     let mut f = tirol_bsd::TrapFrame::default();
     f.w.copy_from_slice(&frame.words());
     let x16 = f.w[16];
     // SAFETY: both pointers were set by kmain to live locals for this run.
     let (space, machine) = unsafe { (&*r.space, &*MACHINE) };
     let mut console = Console;
-    let outcome = {
+    let outcome = if let Some(errno) = rejected {
+        f.set_err(errno);
+        tirol_bsd::Outcome::Resume
+    } else {
         let mut t0 = T0::new(&mut console, r.launch, STREAM_ROOM, STREAM_ROOM);
         handle_svc(
             &mut r.bsd,

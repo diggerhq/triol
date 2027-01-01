@@ -82,6 +82,15 @@ must emit DAMAGED and exit 127 from the slid failure handler before POST.
 The check also requires both loader refusals and clean teardown. It uses
 the shared C05 launch path without the standalone test wrapper.
 
+## Default SIGABRT
+
+The diagnostic build runs a compiled caller on both slides. The grader
+requires a kernel signal record at the slid kill SVC, signal 6, no exit
+or stream output, clean teardown and a third launch exiting 37. It checks
+wrong targets, signals and modes, exit 134, a breakpoint, an ordinary
+return and a provider without the export. The signal record is specific
+to this diagnostic check. The original T0 runner and C06 gate are unchanged.
+
 ## Limits
 
 - One task at a time. Both positive launches are the same program under two slide

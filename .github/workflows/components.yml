@@ -40,6 +40,7 @@ jobs:
           - { name: "C04-2 stack protector QEMU", run: "runtime/stack-protector/check.sh", apt: "clang" }
           - { name: "C04-3 stdio QEMU", run: "runtime/stdio/check.sh", apt: "clang" }
           - { name: "L08-1 division QEMU", run: "runtime/udivti3/check.sh", apt: "clang" }
+          - { name: "F06-1 default SIGABRT", run: "runtime/abort/check.sh", apt: "clang python3-venv", pip: "runtime/abort/requirements-test.txt" }
           - { name: "D01 qa/external", run: "sh qa/external/check.sh" }
           - { name: "A01 kernel/boot QEMU", run: "kernel/boot/check.sh --qemu" }
           - { name: "C01 fixtures/native", run: "sh fixtures/native/check.sh" }

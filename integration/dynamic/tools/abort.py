@@ -59,11 +59,22 @@ def transcript(lines, terminal):
 for name in ("libSystem.B.dylib", "libc06.dylib", "libc06-noinit.dylib", "libc06-badfixup.dylib", "dyld"):
     shutil.copyfile(fixtures / name, work / name)
 signal = "T0 SIGNAL {n} " + str(reference["signal"])
-for case, terminal in (("EXIT134", "T0 EXIT {n} 134"), ("RETURN", "T0 EXIT {n} 96"),
+symbols = subprocess.check_output(["llvm-nm", "-g", work / "libSystem.B.dylib"], text=True)
+offset = next(int(line.split()[0], 16) for line in symbols.splitlines() if line.endswith(" T _abort"))
+for case, terminal in (("REJECT", "T0 EXIT {n} 96"), ("EXIT134", "T0 EXIT {n} 134"), ("RETURN", "T0 EXIT {n} 96"),
                        ("TRAP", "T0 FAULT {n} BREAKPOINT"), ("SIGNAL", signal)):
     lines = boot(case)
     if not transcript(lines, terminal) or transcript(lines, signal) != (case == "SIGNAL"):
         sys.exit(f"{case}: unexpected abort result {[l for l in lines if l.startswith('T0 ')]}")
+    if case == "SIGNAL":
+        for n in (1, 2):
+            events = diag(lines, "SIGNAL", n)
+            # Return PC after the ninth instruction, the kill SVC.
+            site = images(lines, n)[0][LIBSYSTEM] + offset + 36
+            if len(events) != 1 or events[0]["pid"] != str(n) or events[0]["signal"] != "6" or int(events[0]["site"], 16) != site:
+                sys.exit(f"wrong termination source {events}")
+    elif diag(lines, "SIGNAL"):
+        sys.exit(f"{case} incorrectly signalled")
     print(f"PASS {case} both slides, clean teardown and healthy successor")
 
 # Reuse the positive executable. Remove only the new object from the provider.

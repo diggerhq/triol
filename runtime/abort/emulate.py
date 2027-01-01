@@ -14,7 +14,7 @@ from unicorn.arm64_const import (
 
 out = Path(sys.argv[1])
 caller = out / "caller"
-provider = out / "protected.dylib"
+provider = out / "libSystem.B.dylib"
 vectors = json.loads(Path("vectors.json").read_text())
 
 
