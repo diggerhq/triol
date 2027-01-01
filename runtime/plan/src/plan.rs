@@ -120,8 +120,66 @@ fn err(image: &str, kind: ErrorKind, detail: impl Into<String>) -> PlanError {
     }
 }
 
+fn chained_weak_main(img: &Image<'_>, profile: Profile) -> bool {
+    profile == Profile::Aliases
+        && img.kind == Kind::Executable
+        && !img.is_flat()
+        && img.chained.is_some()
+        && img.dyld_info.is_none()
+        && img.flags & macho::MH_BINDS_TO_WEAK != 0
+}
+
+// Unlike classic overlays, a chained weak lookup is the original bind.
+// Choose a direct definition in load order, allowing one strong override.
+// Do not follow an alias into a different lookup scope.
+fn chained_provider(
+    path: &str,
+    symbol: &str,
+    exports: &[Vec<Export>],
+    planned: &[PlannedImage],
+) -> Result<Option<usize>, PlanError> {
+    let reject = || {
+        err(
+            path,
+            ErrorKind::Unsupported(Unsupported::WeakLookup),
+            symbol,
+        )
+    };
+    let mut first_weak = None;
+    let mut strong = None;
+    for (i, list) in exports.iter().enumerate() {
+        let Ok(k) = list.binary_search_by(|e| e.name.as_str().cmp(symbol)) else {
+            continue;
+        };
+        let e = &list[k];
+        if e.alias.is_some() || e.absolute || e.thread_local {
+            return Err(reject());
+        }
+        let value = planned[i].base.checked_add(e.offset).ok_or_else(reject)?;
+        if !planned[i]
+            .segments
+            .iter()
+            .any(|s| s.initprot != 0 && value >= s.va && value - s.va < s.vmsize)
+        {
+            return Err(reject());
+        }
+        if e.weak_def {
+            first_weak.get_or_insert(i);
+        } else if strong.replace(i).is_some() {
+            return Err(reject());
+        }
+    }
+    Ok(strong.or(first_weak))
+}
+
 fn first_unsupported(path: &str, img: &Image<'_>, profile: Profile) -> Result<(), PlanError> {
     match img.unsupported.iter().find(|u| {
+        if matches!(u, Unsupported::InitFuncOffsets) && profile == Profile::Aliases {
+            return false;
+        }
+        if matches!(u, Unsupported::WeakCoalescing) && chained_weak_main(img, profile) {
+            return false;
+        }
         img.kind != Kind::Dylib
             || !match u {
                 Unsupported::ReexportDylib => profile != Profile::Strict,
@@ -323,11 +381,10 @@ fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<u64> {
             group & (1 << j) == 0
                 || (normal[j] & group == group
                     && !before[j].contains(&j)
-                    && !l
-                        .img
-                        .sections
-                        .iter()
-                        .any(|s| s.ty == S_MOD_INIT_FUNC_POINTERS && s.size != 0)
+                    && !l.img.sections.iter().any(|s| {
+                        matches!(s.ty, S_MOD_INIT_FUNC_POINTERS | macho::S_INIT_FUNC_OFFSETS)
+                            && s.size != 0
+                    })
                     && !l.img.deps.iter().zip(&l.deps).any(|(dep, link)| {
                         dep.kind == DepKind::Reexport && link.is_some_and(|k| group & (1 << k) != 0)
                     }))
@@ -737,6 +794,9 @@ fn build<S: Store + ?Sized>(
                                 symbol,
                             ))
                         }
+                        -3 if chained_weak_main(&l.img, profile) && addend == 0 => {
+                            chained_provider(&l.path, symbol, &exports, &planned)?
+                        }
                         -3 => {
                             return Err(err(
                                 &l.path,
@@ -789,6 +849,7 @@ fn build<S: Store + ?Sized>(
                         },
                         None => {
                             let dep = match from {
+                                _ if ordinal == -3 => "weak lookup",
                                 _ if flat => "flat namespace",
                                 Some(t) => imgs[t].path.as_str(),
                                 None => "absent weak dylib",
@@ -945,8 +1006,57 @@ fn build<S: Store + ?Sized>(
             .img
             .sections
             .iter()
-            .filter(|s| s.ty == S_MOD_INIT_FUNC_POINTERS)
+            .filter(|s| matches!(s.ty, S_MOD_INIT_FUNC_POINTERS | macho::S_INIT_FUNC_OFFSETS))
         {
+            if sec.ty == macho::S_INIT_FUNC_OFFSETS {
+                let seg = &l.img.segments[sec.segment];
+                let off = sec.addr - seg.vmaddr;
+                let fail = |why| {
+                    err(
+                        &l.path,
+                        ErrorKind::Initializer {
+                            addr: sec.addr,
+                            why,
+                        },
+                        "",
+                    )
+                };
+                if sec.addr % 4 != 0
+                    || sec.size % 4 != 0
+                    || sec.size > 64 * 4
+                    || off + sec.size > seg.filesize
+                    || seg.initprot != (macho::VM_PROT_READ | VM_PROT_EXECUTE)
+                    || seg.maxprot & macho::VM_PROT_WRITE != 0
+                    || l.img
+                        .sections
+                        .iter()
+                        .any(|s| s.ty == S_MOD_INIT_FUNC_POINTERS && s.size != 0)
+                {
+                    return Err(fail("invalid initializer offset section"));
+                }
+                let at = (seg.fileoff + off) as usize;
+                for word in l.img.bytes[at..at + sec.size as usize].chunks_exact(4) {
+                    let offset = u32::from_le_bytes(word.try_into().unwrap()) as u64;
+                    let pc = planned[ii]
+                        .base
+                        .checked_add(offset)
+                        .ok_or_else(|| fail("initializer offset overflow"))?;
+                    if pc % 4 != 0
+                        || !exec_va(ii, pc)
+                        || !l.img.sections.iter().any(|s| {
+                            s.ty == macho::S_REGULAR
+                                && s.name() == "__TEXT,__text"
+                                && s.size >= 4
+                                && pc >= s.addr + planned[ii].slide
+                                && pc - (s.addr + planned[ii].slide) <= s.size - 4
+                        })
+                    {
+                        return Err(fail("initializer offset outside text"));
+                    }
+                    inits.push((ii, pc));
+                }
+                continue;
+            }
             if sec.size % 8 != 0 {
                 return Err(err(
                     &l.path,

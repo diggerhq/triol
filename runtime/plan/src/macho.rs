@@ -434,7 +434,17 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                         S_THREAD_LOCAL_INIT_FUNCTION_POINTERS => {
                             img.unsupported.push(Unsupported::TlvInitFunctions)
                         }
-                        S_INIT_FUNC_OFFSETS => img.unsupported.push(Unsupported::InitFuncOffsets),
+                        S_INIT_FUNC_OFFSETS => {
+                            if Some(u32_at(bytes, q + 48, "initializer offset")? as u64)
+                                != seg.fileoff.checked_add(sec.addr - seg.vmaddr)
+                            {
+                                return Err(Malformed {
+                                    what: "initializer section file offset",
+                                    at: q,
+                                });
+                            }
+                            img.unsupported.push(Unsupported::InitFuncOffsets)
+                        }
                         S_MOD_TERM_FUNC_POINTERS => img.unsupported.push(Unsupported::TermFuncs),
                         _ => {}
                     }

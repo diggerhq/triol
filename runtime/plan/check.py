@@ -313,6 +313,63 @@ def reexport_cases():
         check(run(bad, "--weak")[0] != 0, "reject unverified weak overlay")
 
 
+    # An MH_BINDS_TO_WEAK executable with chained imports looks up
+    # ordinal -3 across the loaded images, independent of weak_import.
+    def chained_main(addend=0, optional=False, twolevel=True):
+        return exe(chained=True, weak_stream=b"", twolevel=twolevel,
+                   binds=[("got", 0, -3, "_candidate", optional, addend)])
+
+    def weak_graph(main, first, second):
+        return {"/bin/tplan": main, root: lib(deps=[(load, mid)], exports=first),
+                mid: lib(install=mid, exports=second)}
+    w1, w2 = {"_candidate": (4, 0x1010)}, {"_candidate": (4, 0x1018)}
+    strong = {"_candidate": (0, 0x1020)}
+    graph = weak_graph(chained_main(), w1, strong)
+    check(run(graph, "--weak")[1].get("reason") == "weak_definition_coalescing",
+          "chained executable requires aliases")
+    for other_def, source, value in [(w2, 1, 0x200001010), (strong, 2, 0x400001020)]:
+        code, plan = run(weak_graph(chained_main(), w1, other_def), "--aliases")
+        check(code == 0, "chained weak lookup " + str(plan.get("reason")))
+        if not code:
+            bind = next(f for f in plan["fixups"] if f["kind"] == "bind")
+            check((bind["ordinal"], bind["from"], int(bind["value"], 16)) == (-3, source, value),
+                  "chained load order and strong override")
+    local = exe(chained=True, weak_stream=b"", exports=w1,
+                binds=[("got", 0, -3, "_candidate", False, 0)])
+    code, plan = run(weak_graph(local, w2, {}), "--aliases")
+    check(code == 0 and any(f.get("ordinal") == -3 and f["from"] == 0
+                            and int(f["value"], 16) == 0x100001010 for f in plan["fixups"]),
+          "local weak definition precedes later weak exports")
+    for bad in [weak_graph(chained_main(), strong, strong),
+                weak_graph(chained_main(), {}, {}),
+                weak_graph(chained_main(1), w1, w2),
+                weak_graph(chained_main(twolevel=False), w1, w2),
+                weak_graph(chained_main(), {"_candidate": (0, 0x800000)}, {})]:
+        check(run(bad, "--aliases")[0] != 0, "reject unsupported chained weak lookup")
+    code, plan = run(weak_graph(chained_main(optional=True), {}, {}), "--aliases")
+    check(code == 0 and any(f.get("ordinal") == -3 and not f["resolved"]
+                            and int(f["value"], 16) == 0 for f in plan["fixups"]),
+          "absent optional chained weak lookup")
+
+    def offsets(values=(0x1010, 0x1000), size=8, fileoff=0x1080, mixed=False):
+        import struct
+        data = bytearray(exe(chained=True, init_ptrs=int(mixed), rtti=struct.pack("<II", *values)))
+        pos = data.index(b"__const\0")
+        data[pos:pos+16] = b"__init_offsets".ljust(16, b"\0")
+        struct.pack_into("<QII", data, pos+40, size, fileoff, 2)
+        struct.pack_into("<I", data, pos+64, 0x16)
+        return {"/bin/tplan": bytes(data), root: lib()}
+
+    check(run(offsets(), "--weak")[1].get("reason") == "init_func_offsets",
+          "initializer offsets require opt-in")
+    code, plan = run(offsets(), "--aliases")
+    check(code == 0 and [(i["image"], int(i["pc"], 16)) for i in plan["init_order"]][-2:]
+          == [(0, 0x100001010), (0, 0x100001000)], "initializer offsets in table order")
+    for malformed in [offsets(size=7), offsets(fileoff=0x1084), offsets(mixed=True),
+                      offsets((0x1002, 0x1000)), offsets((0x4000, 0x1000)),
+                      offsets((0xffffffff, 0x1000))]:
+        check(run(malformed, "--aliases")[0] != 0, "reject invalid initializer offsets")
+
     aliases = dict(g["LIB_EXPORTS"], _tp_add=(8, (1, "_forward")), _tp_value=(8, (1, "")))
     proxy = lib(deps=[(load, mid)], exports=aliases)
     end = lib(install=mid, exports={"_forward": (0, 0x1020), "_tp_value": (0, 0x4100)})
