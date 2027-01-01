@@ -1,0 +1,65 @@
+{
+  "v": 0,
+  "owner": "U10-4-2-1",
+  "records": [
+    {
+      "id": "u10-4-2-1-tools-and-tests",
+      "location": "repo",
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "generated": "yes",
+      "authors": [
+        "U10-4-2-1 worker (Codex via OpenComputer) for Mohamed Habib"
+      ],
+      "generated_by": "Codex, OpenComputer thread cs_e4kqh1yshbpmwdhy",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "OpenComputer Linux host, GitHub",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "status": "recorded",
+      "unknowns": [],
+      "paths": [
+        "scan.py",
+        "baseline.py",
+        "test_scan.py",
+        "README.md",
+        "check.sh",
+        "PROVENANCE.json"
+      ],
+      "notes": "Original pass and synthetic instruction fixtures using Arm A64 encodings, Objective-C relative method lists and the existing U10-4-2 and E01 readers. No SDK input."
+    },
+    {
+      "id": "u10-4-2-1-observations",
+      "location": "repo",
+      "kind": "data",
+      "lane": "authorized-reference",
+      "origin": "observation",
+      "generated": "yes",
+      "authors": [
+        "U10-4-2-1 worker (Codex via OpenComputer) for Mohamed Habib"
+      ],
+      "generated_by": "U10-4-2 dynamic site observations and scan.py over E01 archive pins",
+      "upstream": {
+        "corpus": "research/v2-targets/corpus.json"
+      },
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "OpenComputer Linux host, GitHub",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "status": "recorded",
+      "unknowns": [],
+      "paths": [
+        "dynamic.tsv",
+        "iterm2.tsv",
+        "names-wrappers.tsv"
+      ],
+      "notes": "Symbol identifiers, hashes, virtual addresses and static analysis observations only. Binary inputs stay outside Git."
+    }
+  ]
+}
