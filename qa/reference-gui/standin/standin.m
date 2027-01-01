@@ -134,6 +134,8 @@ static NSTextField *label(NSString *s, NSRect r, NSString *ident) {
 
 int main(int argc, const char **argv) {
     @autoreleasepool {
+        // No saved window state between runs, set in code (argument defaults get NSLogged).
+        [NSUserDefaults.standardUserDefaults registerDefaults:@{@"NSQuitAlwaysKeepsWindows": @NO}];
         NSApplication *app = [NSApplication sharedApplication];
         [app setActivationPolicy:NSApplicationActivationPolicyRegular];
         Delegate *d = [Delegate new];
