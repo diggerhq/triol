@@ -7,7 +7,7 @@ use tirol_memory::{
 };
 use tirol_start::handoff::Handoff;
 use tirol_start::stack::{self, MAX_APPLE, MAX_ARGS, MAX_ENV};
-use tirol_start::store::{valid_path, MAX_STORE_ENTRIES};
+use tirol_start::store::{valid_path, MAX_STORE_BYTES, MAX_STORE_ENTRIES};
 use tirol_start::{interp, launch, GuestStore, Kind, LaunchRequest, StartError};
 
 const PAGE: u64 = 0x4000;
@@ -144,6 +144,27 @@ fn store_paths_and_bounds() {
         t.add("/big", Kind::Dylib, vec![0; 17 << 20]),
         Err(StartError::Store { .. })
     ));
+}
+
+#[test]
+fn store_padding_counts_toward_byte_limit() {
+    let mut s = GuestStore::new();
+    // Nine-byte paths and one-byte payloads each need seven padding bytes.
+    for i in 0..63 {
+        s.add(&format!("/image{i:03}"), Kind::Dylib, vec![0])
+            .unwrap();
+    }
+    let remaining = MAX_STORE_BYTES - (16 + 64 * 32 + 64 * 16 + 63 * 8);
+    assert!(matches!(
+        s.add("/image063", Kind::Dylib, vec![0; remaining + 1]),
+        Err(StartError::Store {
+            why: "store size bound exceeded",
+            ..
+        })
+    ));
+    s.add("/image063", Kind::Dylib, vec![0; remaining - 7])
+        .unwrap();
+    assert_eq!(s.blob().len(), MAX_STORE_BYTES);
 }
 
 #[test]
