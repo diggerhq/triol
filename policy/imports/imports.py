@@ -19,15 +19,19 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
 import shutil
+import stat
 import struct
 import subprocess
 import sys
 import tempfile
 import urllib.request
+import zipfile
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -320,6 +324,64 @@ def git(*args, cwd=None):
     return r.stdout.strip()
 
 
+ZIP_DOWNLOAD = 64 << 20
+ZIP_FILE = 64 << 20
+ZIP_TOTAL = 256 << 20
+ZIP_ENTRIES = 10_000
+
+
+def extract_zip(data, spec, into):
+    """Validate the entire directory before writing selected regular files."""
+    strip = spec.get("strip", 0)
+    subset = spec.get("subset")
+    if type(strip) is not int or strip < 0:
+        raise SystemExit("ZIP_STRIP: expected a nonnegative integer")
+    if subset is not None and not (isinstance(subset, list) and subset
+                                   and all(isinstance(p, str) for p in subset)):
+        raise SystemExit("ZIP_SUBSET: expected a nonempty list of paths")
+    selected = None if subset is None else set(subset)
+    files = {}
+    total = 0
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        if len(archive.infolist()) > ZIP_ENTRIES:
+            raise SystemExit("ZIP_SIZE: too many entries")
+        for entry in archive.infolist():
+            name = entry.orig_filename
+            parts = name.removesuffix("/").split("/")
+            if (name != entry.filename or "\\" in name or ":" in name
+                    or any(p in ("", ".", "..", ".git") for p in parts)):
+                raise SystemExit(f"ZIP_PATH: {name!r}")
+            kind = stat.S_IFMT(entry.external_attr >> 16)
+            if kind == stat.S_IFLNK:
+                raise SystemExit(f"ZIP_SYMLINK: {name!r}")
+            if kind and kind != (stat.S_IFDIR if entry.is_dir() else stat.S_IFREG):
+                raise SystemExit(f"ZIP_TYPE: {name!r}")
+            # Only these codecs bound decompression output per read in ZipExtFile.
+            if entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                raise SystemExit(f"ZIP_COMPRESSION: {name!r}")
+            total += entry.file_size
+            if entry.file_size > ZIP_FILE or total > ZIP_TOTAL:
+                raise SystemExit(f"ZIP_SIZE: {name!r}")
+            if entry.is_dir() or len(parts) <= strip:
+                continue
+            rel = "/".join(parts[strip:])
+            if rel in files:
+                raise SystemExit(f"ZIP_DUPLICATE: {rel!r}")
+            files[rel] = entry
+
+        if selected is None:
+            selected = set(files)
+        if not selected or not selected <= files.keys():
+            raise SystemExit(f"ZIP_SUBSET: empty selection or missing {sorted(selected - files.keys())}")
+        for rel in sorted(selected):
+            path = os.path.join(into, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with archive.open(files[rel]) as src, open(path, "xb") as dst:
+                shutil.copyfileobj(src, dst)
+                if dst.tell() != files[rel].file_size:
+                    raise SystemExit(f"ZIP_SIZE: short entry {rel!r}")
+
+
 def fetch(spec, into):
     """Materialize the pinned upstream into `into`; returns the verified revision."""
     rev = spec["revision"]
@@ -334,12 +396,25 @@ def fetch(spec, into):
             raise SystemExit(f"REVISION_MISMATCH: wanted {rev}, fetched {got}")
         shutil.rmtree(os.path.join(into, ".git"))
         return rev
-    if spec["type"] == "tarball":
-        if not SHA256_RE.match(rev):
-            raise SystemExit("MUTABLE_REVISION: tarball revision must be its sha256")
-        data = urllib.request.urlopen(spec["url"], timeout=120).read()
-        if sha256(data) != rev:
-            raise SystemExit(f"DIGEST_MISMATCH: tarball sha256 {sha256(data)} != {rev}")
+    kind = spec["type"]
+    if kind in ("tarball", "zip"):
+        rev = rev.removeprefix("sha256:")
+        if not SHA256_RE.fullmatch(rev):
+            raise SystemExit(f"MUTABLE_REVISION: {kind} revision must be its sha256")
+        with urllib.request.urlopen(spec["url"], timeout=120) as response:
+            data = response.read(ZIP_DOWNLOAD + 1) if kind == "zip" else response.read()
+        if kind == "zip" and len(data) > ZIP_DOWNLOAD:
+            raise SystemExit("ZIP_SIZE: download too large")
+        got = sha256(data)
+        if got != rev:
+            raise SystemExit(f"DIGEST_MISMATCH: {kind} sha256 {got} != {rev}")
+        if kind == "zip":
+            try:
+                extract_zip(data, spec, into)
+            except (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError,
+                    FileExistsError, NotADirectoryError) as e:
+                raise SystemExit(f"ZIP_INVALID: {e}") from e
+            return "sha256:" + rev
         tf = os.path.join(into, ".tarball")
         os.makedirs(into, exist_ok=True)
         with open(tf, "wb") as f:
@@ -490,7 +565,7 @@ def cmd_import(a, rules, pol):
         if a.source:
             shutil.copytree(a.source, stage, ignore=shutil.ignore_patterns(".git"))
         else:
-            fetch(spec, stage)
+            spec["revision"] = fetch(spec, stage)
         for m in spec.get("modifications", []):
             subprocess.run(["git", "apply", "--directory", ".", os.path.join(a.root, m["patch"])],
                            cwd=stage, check=True)
@@ -523,10 +598,15 @@ def check_dest(root, dest_rel, rules, pol):
         report = json.load(f)
     files = [r for r in walk(d) if r not in GENERATED]
     recorded = {e["path"]: e for e in report["files"]}
+    actual = {r: sha256(read(d, r)) for r in files}
+    tree = tree_digest(actual)
+    if tree != report["tree_sha256"]:
+        errors.append({"code": "TREE_DIGEST_MISMATCH", "file": "SPDX.json",
+                       "msg": f"current tree sha256 {tree} differs from import"})
     for r in files:
         if r not in recorded:
             errors.append({"code": "UNRECORDED_FILE", "file": r, "msg": "not in SPDX.json"})
-        elif sha256(read(d, r)) != recorded[r]["sha256"] and not recorded[r]["modified"]:
+        elif actual[r] != recorded[r]["sha256"] and not recorded[r]["modified"]:
             errors.append({"code": "DIGEST_MISMATCH", "file": r,
                            "msg": "changed since import without a recorded modification"})
     for r in recorded:
@@ -545,7 +625,7 @@ def check_dest(root, dest_rel, rules, pol):
     for e in report["files"]:
         licenses[e["license"]] = licenses.get(e["license"], 0) + 1
     return {"ok": not errors, "errors": errors, "files": len(files), "licenses": licenses,
-            "tree_sha256": report["tree_sha256"], "a11_records": res.records}
+            "tree_sha256": tree, "a11_records": res.records}
 
 
 # ---------------------------------------------------------------- image and dylib report
