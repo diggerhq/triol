@@ -1,0 +1,48 @@
+{
+ "v": 0,
+ "note": "A01 additions under kernel/boot. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "a01-boot-source",
+   "location": "repo",
+   "paths": ["src/**", "check.py", "check.sh", "test_check.py", "vectors/**", "Cargo.toml", "README.md", "PROVENANCE.json"],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket A01", "Mohamed Habib (starter upload)"],
+   "generated": "mixed",
+   "generated_by": "claude-opus-5-5 in the A01 OpenComputer thread, from commit 9bcc1a1 on; starter lines unconfirmed",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, Modal sandboxes and GitHub Actions (builds, QEMU) and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from the Arm ARM register descriptions (MIDR_EL1, ID_AA64MMFR0_EL1, ID_AA64PFR0_EL1), the Arm PL011 TRM identification registers, the devicetree specification and the QEMU virt and generic-loader docs. No code copied."
+  },
+  {
+   "id": "a01-boot-evidence",
+   "location": "repo",
+   "paths": ["evidence/**"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": ["Claude via OpenComputer thread for ticket A01"],
+   "generated": "yes",
+   "generated_by": "kernel/boot/check.sh --qemu run in debian:trixie-slim (the Actions container image; QEMU 10.0.13, Rust 1.90.0), make-verify.log from an earlier Modal run; virt-*.dts are QEMU's generated device tree for virt-8.2, decompiled with dtc",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced in a local debian:trixie-slim container and earlier Modal sandboxes; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Serial transcripts, manifests, readelf output, tool versions and the QEMU device map. Observation data, not code."
+  }
+ ]
+}
