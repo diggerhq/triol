@@ -12,6 +12,8 @@ pub type Tid = u64;
 /// thread, inside one system call with interrupts masked, so a compare made
 /// by the caller and the block that follows are one step.
 pub trait Threads {
+    /// Remove one specific blocked wait, leaving no pending F03 cancellation.
+    fn interrupt_wait(&mut self, t: Tid);
     fn current(&self) -> Tid;
     /// A new runnable EL0 thread with this frame and TPIDRRO_EL0. It is
     /// detached from the kernel's point of view: Darwin joins in user space.
@@ -74,4 +76,13 @@ pub trait Vm {
     /// Unmap a range the task owns (bsdthread_terminate frees a stack).
     fn unmap(&mut self, va: u64, len: u64) -> bool;
     fn page_size(&self) -> u64;
+}
+
+/// Nanoseconds in the timer's monotonic domain. Absolute semaphore
+/// deadlines use wall time when the platform supplies it.
+pub trait Clock {
+    fn now_ns(&self) -> u64;
+    fn wall_ns(&self) -> u64 {
+        self.now_ns()
+    }
 }

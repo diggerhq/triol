@@ -38,7 +38,7 @@ pub struct Pthread(pub [u64; (PTHSIZE / 8) as usize]);
 struct Stack([u8; STACK]);
 
 pub struct User<T>(UnsafeCell<T>);
-// SAFETY: one vCPU; threads interleave only at system calls.
+// SAFETY: one vCPU. Shared data uses atomics, LOCK, or disjoint slots.
 unsafe impl<T> Sync for User<T> {}
 impl<T> User<T> {
     pub fn get(&self) -> *mut T {
@@ -225,6 +225,7 @@ fn lock(l: &AtomicU32) {
 fn unlock(l: &AtomicU32) {
     let old = l.swap(0, Release);
     if old == 0 {
+        Line::new().s("FAIL cancel expected EINTR").put();
         exit(82);
     }
     if old & 1 == 0 {
@@ -295,7 +296,99 @@ extern "C" fn wq_start() -> ! {
     exit(74);
 }
 
+// Harness observation only, to order markcancel after a real enqueue.
+pub const SYS_WAITERS: u64 = 0xffff_0001;
+static CANCEL: AtomicU32 = AtomicU32::new(0);
+static RACE: AtomicU32 = AtomicU32::new(0);
+static RESULT_RACE: AtomicU32 = AtomicU32::new(0);
+
+fn timed_probes() {
+    use tirol_pthread::abi::{ctl, errno::*};
+    let addr = &RACE as *const _ as u64;
+    if sys(sys::ULOCK_WAIT, [1, addr, 0, 100, 0, 0]) != (ETIMEDOUT, true)
+        || sys(
+            sys::ULOCK_WAIT2,
+            [1 | ULF_NO_ERRNO as u64, addr, 0, 100_000, 0, 0],
+        ) != (ETIMEDOUT.wrapping_neg(), false)
+        || sys(sys::SEMWAIT_SIGNAL, [7, 0, 1, 1, 0, 100_000]) != (ETIMEDOUT, true)
+    {
+        exit(80);
+    }
+    if sys(
+        sys::BSDTHREAD_CTL,
+        [ctl::SET_SELF, 0x4ff, 0, ctl::QOS, 0, 0],
+    ) != (0, false)
+        || sys(
+            sys::BSDTHREAD_CTL,
+            [ctl::GET_QOS, tsd_get(MTS_SLOT), 0, 0, 0, 0],
+        ) != (0x4ff, false)
+    {
+        exit(81);
+    }
+}
+
+fn peer_probes() {
+    use tirol_pthread::abi::errno::*;
+    if sys(
+        sys::ULOCK_WAIT,
+        [1, &CANCEL as *const _ as u64, 0, 100_000, 0, 0],
+    ) != (EINTR, true)
+        || sys(sys::PTHREAD_CANCELED, [0; 6]) != (0, false)
+    {
+        Line::new().s("FAIL cancel expected EINTR").put();
+        exit(82);
+    }
+    let result = match sys(
+        sys::ULOCK_WAIT2,
+        [1, &RACE as *const _ as u64, 0, 1_000_000, 0, 0],
+    ) {
+        (0, false) => 1,
+        (ETIMEDOUT, true) => 2,
+        _ => exit(83),
+    };
+    RESULT_RACE.store(result, Release);
+}
+
+fn compete(seed: u64) {
+    use tirol_pthread::abi::errno::*;
+    let waiting =
+        |word: &AtomicU32| sys(SYS_WAITERS, [word as *const _ as u64, 0, 0, 0, 0, 0]).0 != 0;
+    while !waiting(&CANCEL) {
+        yield_();
+    }
+    // SAFETY: thread 0 is blocked and its TSD port was installed by create.
+    let port = unsafe { read_volatile((pth_addr(0) + TSD_OFF + MTS_SLOT * 8) as *const u64) };
+    if sys(sys::PTHREAD_MARKCANCEL, [port, 0, 0, 0, 0, 0]) != (0, false) {
+        exit(84);
+    }
+    while !waiting(&RACE) && RESULT_RACE.load(Acquire) == 0 {
+        yield_();
+    }
+    if seed % 2 == 0 {
+        // No SVC: only timer preemption can run the expired waiter.
+        while RESULT_RACE.load(Acquire) == 0 {
+            core::hint::spin_loop();
+        }
+    }
+    let expect = match sys(sys::ULOCK_WAKE, [1, &RACE as *const _ as u64, 0, 0, 0, 0]) {
+        (0, false) => 1,
+        (ENOENT, true) => 2,
+        _ => exit(85),
+    };
+    while RESULT_RACE.load(Acquire) == 0 {
+        yield_();
+    }
+    if RESULT_RACE.load(Acquire) != expect
+        || sys(sys::ULOCK_WAKE, [1, &RACE as *const _ as u64, 0, 0, 0, 0]) != (ENOENT, true)
+    {
+        exit(86);
+    }
+}
+
 extern "C" fn worker(i: u64) {
+    if i == 0 {
+        peer_probes();
+    }
     tsd_set(KEY, 0xa000 + i);
     lock(&LOCK);
     // SAFETY: GO is only touched under LOCK.
@@ -349,7 +442,7 @@ fn register() {
 }
 
 /// EL0 entry for main; the kernel set up its pthread_t, TSD base and port.
-pub extern "C" fn main(_me: u64) -> ! {
+pub extern "C" fn main(_me: u64, seed: u64) -> ! {
     // A fresh run (the guest reruns this program once per seed).
     // SAFETY: no other thread exists yet.
     unsafe {
@@ -364,6 +457,8 @@ pub extern "C" fn main(_me: u64) -> ! {
     COND.store(0, Relaxed);
 
     register();
+    RESULT_RACE.store(0, Relaxed);
+    timed_probes();
     tsd_set(KEY, 0xb00);
     for i in 0..THREADS {
         let p = pth_addr(i);
@@ -372,6 +467,9 @@ pub extern "C" fn main(_me: u64) -> ! {
         let (r, c) = sys(sys::BSDTHREAD_CREATE, a);
         if c || r != p {
             exit(76);
+        }
+        if i == 0 {
+            compete(seed);
         }
         yield_();
     }

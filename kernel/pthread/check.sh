@@ -36,7 +36,7 @@ cargo build $F --target $T --target-dir build/metal
 
 echo "== positive: model, $SEEDS seeds per scenario, output must equal the vector"
 cargo build $F --release --features std --bin model --target-dir build/host
-for s in pthread8 workq; do
+for s in pthread8 workq timed cancel; do
     want=$(python3 -c "import json;print(json.load(open('vectors/k01-v0.json'))['scenarios']['$s']['sha256'])")
     got=$(sha256sum "vectors/$s.expected" | cut -d' ' -f1)
     [ "$want" = "$got" ] || fail "vectors/$s.expected hash $got, vector says $want"
@@ -77,4 +77,32 @@ echo "$out"
 [ "$(echo "$out" | tail -1)" = "RESULT timeout" ] || fail "qemu drop-waiter not reported as timeout"
 echo "negative qemu drop-waiter: reported timeout (exit 2), not pass"
 
+# Exercise both new faults in the host model and the real EL0 probe.
+for mutant in never-expire ignore-markcancel; do
+    scenario=timed
+    code=2
+    reason='timeout deadline did not fire'
+    opts=(--expect-overdue)
+    if [ "$mutant" = ignore-markcancel ]; then
+        scenario=cancel
+        code=1
+        reason='cancel: blocked waiter did not return EINTR'
+        opts=()
+    fi
+    cargo build $F --release --features "std,$mutant" --bin model --target-dir build/neg
+    rc=0
+    out=$(build/neg/release/model "$scenario" --seeds "$SEEDS") || rc=$?
+    echo "$out"
+    [ "$rc" = "$code" ] && grep -Fq "$reason" <<<"$out" || fail "model $mutant"
+
+    cargo build $F --manifest-path qemu/Cargo.toml --features "$mutant" --target "$T" --target-dir build/qemu-neg
+    log=build/logs/qemu-$mutant.txt
+    rc=0
+    python3 qemu/run.py build/qemu-neg/$T/debug/tirol-pthread-qemu --seeds "$SEEDS" \
+        --expect vectors/pthread8.expected --log "$log" "${opts[@]}" --timeout 5 || rc=$?
+    [ "$rc" = "$code" ] || fail "guest $mutant"
+    if [ "$scenario" = cancel ]; then
+        grep -Fxq 'PTHQ s=0 FAIL cancel expected EINTR' "$log" || fail "guest cancel reason"
+    fi
+done
 echo "CHECK PASS"

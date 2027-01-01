@@ -17,8 +17,6 @@ pub mod sys {
     pub const ULOCK_WAIT: u64 = 515;
     pub const ULOCK_WAKE: u64 = 516;
     pub const ULOCK_WAIT2: u64 = 544;
-    /// Neighbours libpthread also calls. K01 does not serve them: they reach
-    /// the caller as UNSUPPORTED so a run cannot pass through them silently.
     pub const PTHREAD_KILL: u64 = 328;
     pub const PTHREAD_SIGMASK: u64 = 329;
     pub const DISABLE_THREADSIGNAL: u64 = 331;
@@ -102,9 +100,7 @@ pub mod pth {
         | PTHREAD_FEATURE_QOS_DEFAULT;
 
     /// What Tirol advertises from `bsdthread_register`: the required set plus
-    /// new-SPI dispatch. BSDTHREADCTL is advertised because libpthread will
-    /// not start without it, but `bsdthread_ctl` itself is not served yet: each
-    /// call reaches the runner as UNSUPPORTED (`bsdthread_ctl`). No kevent or
+    /// new-SPI dispatch. No kevent or
     /// workloop delivery (K04), so those bits stay clear.
     pub const TIROL_FEATURES: u32 = PTHREAD_FEATURE_DISPATCHFUNC | LIBPTHREAD_REQUIRED;
 
@@ -146,4 +142,20 @@ pub mod errno {
     pub const ETIMEDOUT: u64 = 60;
     pub const EOWNERDEAD: u64 = 105;
     pub const ENOTSUP: u64 = 45;
+}
+
+/// XNU bsd/pthread/{bsdthread,priority}_private.h and libpthread qos_private.h.
+pub mod ctl {
+    pub const GET_QOS: u64 = 0x20;
+    pub const QOS_OVERRIDE_START: u64 = 0x40;
+    pub const QOS_OVERRIDE_END: u64 = 0x80;
+    pub const SET_SELF: u64 = 0x100;
+    pub const QOS_OVERRIDE_RESET: u64 = 0x200;
+    pub const QOS_MAX_PARALLELISM: u64 = 0x800;
+    pub const QOS: u64 = 1;
+    pub const VOUCHER: u64 = 2;
+    pub const FIXED: u64 = 4;
+    pub const TIMESHARE: u64 = 8;
+    /// THREAD_QOS_LEGACY (4), relative priority zero.
+    pub const DEFAULT: u32 = 0x8ff;
 }

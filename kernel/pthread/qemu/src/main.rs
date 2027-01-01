@@ -1,16 +1,16 @@
 //! Standalone QEMU guest for K01 (kernel/pthread). MMU off, one vCPU, EL1.
 //!
 //! Runs the EL0 program in `user.rs` once per seed through the real trap
-//! vectors (tirol-traps) and tirol-pthread's `Process::dispatch` on the F03/F04
-//! stubs. Threads switch inside the SVC callback: the live frame is saved to
-//! the stub thread table and the next thread's frame and TPIDRRO_EL0 are
+//! vectors (tirol-traps) and tirol-pthread's `Process::dispatch` on F03 with
+//! F04-shaped ports. SVC and timer callbacks save the live frame to
+//! the scheduler and the next thread's frame and TPIDRRO_EL0 are
 //! loaded before `eret`. Each seed picks a preemption rate; the kernel
 //! preempts after a call with probability 1/k and takes a `swtch_pri` yield
 //! with probability 1/2.
 //!
 //! Prints `PTHQ s=<seed> <line>` for each line the program writes and
 //! `PTHQ STAT s=<seed> ...` when a seed ends; `PTHQ END` after the last seed.
-//! When every thread is blocked the kernel hangs (as a deadlocked process
+//! When every thread is blocked without a deadline the kernel hangs (as a deadlocked process
 //! would); the runner reports that as a timeout.
 //! This is K01 evidence only, not the Tirol kernel.
 #![no_std]
@@ -56,6 +56,74 @@ const HALTED: u64 = 1;
 /// QEMU virt RAM (-m 512M); user copies must stay inside it.
 const RAM: core::ops::Range<u64> = 0x4000_0000..0x6000_0000;
 const UART: usize = 0x0900_0000;
+
+// GICv3 setup and physical timer from kernel/threads/qemu/src/main.rs.
+const GICD: usize = 0x0800_0000;
+const GICR_SGI: usize = 0x080A_0000 + 0x1_0000;
+const TIMER_INTID: u32 = 30;
+const TICK: u64 = 12500;
+
+fn mmio_w(a: usize, v: u32) {
+    // SAFETY: GIC registers of QEMU virt, device memory with the MMU off.
+    unsafe { write_volatile(a as *mut u32, v) }
+}
+fn mmio_r(a: usize) -> u32 {
+    // SAFETY: as above.
+    unsafe { read_volatile(a as *const u32) }
+}
+
+fn gic_init() {
+    mmio_w(GICD, (1 << 4) | (1 << 1) | 1); // ARE, EnableGrp1, EnableGrp0
+    let waker = 0x080A_0000 + 0x14;
+    mmio_w(waker, mmio_r(waker) & !(1 << 1));
+    while mmio_r(waker) & (1 << 2) != 0 {}
+    mmio_w(GICR_SGI + 0x80, mmio_r(GICR_SGI + 0x80) | 1 << TIMER_INTID); // group 1
+    let prio = GICR_SGI + 0x400 + TIMER_INTID as usize;
+    // SAFETY: byte-wide priority register.
+    unsafe { write_volatile(prio as *mut u8, 0x80) };
+    mmio_w(GICR_SGI + 0x100, 1 << TIMER_INTID); // ISENABLER0
+                                                // SAFETY: ICC_SRE_EL1, ICC_PMR_EL1, ICC_IGRPEN1_EL1 at EL1.
+    unsafe {
+        asm!(
+            "mrs {t}, S3_0_C12_C12_5", "orr {t}, {t}, #1", "msr S3_0_C12_C12_5, {t}", "isb",
+            "mov {t}, #0xff", "msr S3_0_C4_C6_0, {t}",
+            "mov {t}, #1", "msr S3_0_C12_C12_7, {t}", "isb",
+            t = out(reg) _, options(nostack)
+        );
+    }
+}
+
+fn timer_arm(on: bool) {
+    // SAFETY: EL1 physical timer registers.
+    unsafe {
+        asm!("msr cntp_tval_el0, {}", in(reg) TICK, options(nostack));
+        asm!("msr cntp_ctl_el0, {}", "isb", in(reg) u64::from(on), options(nostack));
+    }
+}
+
+struct Counter;
+impl tirol_pthread::env::Clock for Counter {
+    fn now_ns(&self) -> u64 {
+        let (ticks, hz): (u64, u64);
+        // SAFETY: read-only architectural counter and frequency at EL1.
+        unsafe {
+            asm!("isb","mrs {}, cntpct_el0","mrs {}, cntfrq_el0",out(reg)ticks,out(reg)hz,options(nostack));
+        }
+        ticks / hz * 1_000_000_000 + (ticks % hz) * 1_000_000_000 / hz
+    }
+}
+
+fn on_irq(f: &mut TrapFrame, intid: u32) -> Outcome {
+    if intid != TIMER_INTID {
+        return Outcome::Exit(97);
+    }
+    let k = k();
+    k.irqs += 1;
+    k.proc_.tick(&mut k.threads, &Counter);
+    timer_arm(k.proc_.next_deadline().is_some());
+    k.threads.preempt();
+    switch(k, f, true)
+}
 
 struct Console;
 
@@ -135,6 +203,9 @@ struct K {
     rng: u64,
     k: u64,
     main: Tid,
+    #[cfg(feature = "never-expire")]
+    reported: bool,
+    irqs: u64,
     calls: u64,
     blocks: u64,
     line: [u8; 128],
@@ -153,7 +224,7 @@ impl K {
 }
 
 struct Global(UnsafeCell<MaybeUninit<K>>);
-// SAFETY: one vCPU, interrupts masked; only the boot path and the SVC
+// SAFETY: one vCPU, interrupts masked; only the boot path and the SVC/IRQ
 // callback touch it, never at the same time.
 unsafe impl Sync for Global {}
 static G: Global = Global(UnsafeCell::new(MaybeUninit::uninit()));
@@ -179,7 +250,32 @@ fn switch(k: &mut K, f: &mut TrapFrame, save: bool) -> Outcome {
         let t = k.threads.current();
         *k.threads.frame_mut(t) = *f;
     }
-    match k.threads.schedule() {
+    let next = loop {
+        let next = k.threads.schedule();
+        if next != Next::AllBlocked || k.proc_.next_deadline().is_none() {
+            break next;
+        }
+        // No EL0 context to take an IRQ. WFI returns with the timer pending
+        // even under DAIF.I. Service it here before picking a saved frame.
+        timer_arm(true);
+        // SAFETY: single CPU, EL1 interrupts remain masked throughout.
+        unsafe {
+            asm!("wfi", options(nostack));
+        }
+        k.proc_.tick(&mut k.threads, &Counter);
+        timer_arm(k.proc_.next_deadline().is_some());
+        #[cfg(feature = "never-expire")]
+        if !k.reported
+            && k.proc_
+                .next_deadline()
+                .is_some_and(|d| d <= tirol_pthread::env::Clock::now_ns(&Counter))
+            && k.threads.runnable() == 0
+        {
+            out!("PTHQ TIMED overdue");
+            k.reported = true;
+        }
+    };
+    match next {
         Next::Run(t) => {
             *f = *k.threads.frame_mut(t);
             set_tpidrro(k.threads.tpidrro(t));
@@ -242,6 +338,10 @@ fn user_svc(f: &mut TrapFrame, imm: u16) -> Outcome {
             k.threads.block_current(HALTED);
             return switch(k, f, true);
         }
+        user::SYS_WAITERS => {
+            let n = k.threads.waiters(f.x[0]);
+            ok(f, n as u64);
+        }
         user::SYS_YIELD => {
             ok(f, 0);
             if k.next() % 2 == 0 {
@@ -252,8 +352,10 @@ fn user_svc(f: &mut TrapFrame, imm: u16) -> Outcome {
         }
         _ => {
             let t = k.threads.current();
+            let armed = k.proc_.next_deadline().is_some();
             let r = {
                 let mut env = Env {
+                    clock: &Counter,
                     threads: &mut k.threads,
                     ports: &mut k.ports,
                     mem: &mut RawMem,
@@ -265,6 +367,9 @@ fn user_svc(f: &mut TrapFrame, imm: u16) -> Outcome {
                 K01::Resume => {}
                 K01::Blocked => {
                     k.blocks += 1;
+                    if !armed && k.proc_.next_deadline().is_some() {
+                        timer_arm(true);
+                    }
                     return switch(k, f, true);
                 }
                 K01::ThreadExit => {
@@ -319,6 +424,9 @@ fn run_seed(seed: u64) -> bool {
             rng: seed,
             k: 0,
             main: 0,
+            #[cfg(feature = "never-expire")]
+            reported: false,
+            irqs: 0,
             calls: 0,
             blocks: 0,
             line: [0; 128],
@@ -333,6 +441,7 @@ fn run_seed(seed: u64) -> bool {
     let me = user::pth_addr(user::THREADS);
     let mut f = TrapFrame::new_user(user::main as usize as u64, user::main_stack_top());
     f.x[0] = me;
+    f.x[1] = seed;
     k.main = k.threads.adopt_main(f);
     let tsd = me + user::TSD_OFF;
     k.threads.set_tpidrro(k.main, tsd);
@@ -345,13 +454,15 @@ fn run_seed(seed: u64) -> bool {
     // SAFETY: MMU off, one vCPU; the program only touches its own statics
     // and the stacks it passes to bsdthread_create.
     let r = unsafe { run_user(&mut f) };
+    timer_arm(false);
     let k = self::k();
     out!(
-        "PTHQ STAT s={seed} k={} calls={} switches={} blocks={} result={:?}",
+        "PTHQ STAT s={seed} k={} calls={} switches={} blocks={} timer_irqs={} result={:?}",
         k.k,
         k.calls,
         k.threads.switches(),
         k.blocks,
+        k.irqs,
         r
     );
     matches!(r, Ok(Outcome::Exit(0)))
@@ -363,6 +474,8 @@ extern "C" fn guest_main() -> ! {
     // SAFETY: QEMU's ELF boot enters at EL1 (virtualization=off, secure=off).
     unsafe { install_vectors() };
     set_supervisor(&CALLBACKS);
+    tirol_traps::arch::set_irq_hook(on_irq);
+    gic_init();
     let mut pass = 0;
     for seed in 0..SEEDS {
         if run_seed(seed) {
