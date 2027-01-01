@@ -1,0 +1,134 @@
+signer ld64.lld: LLD 19.1.7
+signer apple-codesign 0.29.0
+signer ldid: present
+{"file": "ldid", "cdhash": "d29d12a06ac2f342c1e2fd8db0af3b7f46afcd2b", "hash_type": 2, "code_slots": 13, "pages_ok": true}
+{"file": "lld", "cdhash": "5d406340cad1c94b2bc684f11caae39e5b1e0f8c", "hash_type": 2, "code_slots": 13, "pages_ok": true}
+{"file": "rcodesign", "cdhash": "25c3f5406ffe304907d25fbc4e3d20eb9be45722", "hash_type": 2, "code_slots": 13, "pages_ok": true}
+{"file": "rcodesign-sha1", "cdhash": "0cd85232fef4f8e4c1dab465d7ef3076957b49a7", "hash_type": 2, "code_slots": 13, "pages_ok": true}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/deps/tirol_codesign-0e0b3f4fe1c5dc40)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/csops.rs (target/debug/deps/csops-455ab2fe8ae0c545)
+
+running 3 tests
+test mutators_self_only_and_kill ... ok
+test audittoken_and_unsupported ... ok
+test status_cdhash_and_blobs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/entitlements.rs (target/debug/deps/entitlements-143cf08258b54d68)
+
+running 3 tests
+test der_malformed ... ok
+test xml_malformed ... ok
+test xml_and_der_agree ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pages.rs (target/debug/deps/pages-d6b42abc3a1effd4)
+
+running 8 tests
+test executable_past_code_limit ... ok
+test partial_and_misaligned_maps ... ok
+test flipped_byte_in_warn_and_record ... ok
+test unsigned_and_malformed ... ok
+test short_last_page_on_map ... ok
+test flipped_byte_kills_in_enforce ... ok
+test exec_flags_from_code_directory_and_entitlements ... ok
+test positive_all_modes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/parse.rs (target/debug/deps/parse-0d314fa7cde7c01e)
+
+running 7 tests
+test covered_slot_without_blob ... ok
+test team_and_entitlements ... ok
+test hostile_signatures ... ok
+test adhoc_roundtrip ... ok
+test strongest_code_directory_wins ... ok
+test short_last_page_and_code_over_signature ... ok
+test every_version_and_hash ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/real.rs (target/debug/deps/real-b1e657ab9c3ffdc3)
+
+running 1 test
+test independently_signed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sha.rs (target/debug/deps/sha-63e4120426659a16)
+
+running 2 tests
+test padding_boundaries ... ok
+test known_answers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/vector.rs (target/debug/deps/vector-004b095cd00c4c29)
+
+running 1 test
+test vector ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests tirol_codesign
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+K08 real: ldid ok cdhash=d29d12a06ac2f342c1e2fd8db0af3b7f46afcd2b exec_flags=0x20000003 flip_flags=0x21000002
+K08 real: lld ok cdhash=5d406340cad1c94b2bc684f11caae39e5b1e0f8c exec_flags=0x20020003 flip_flags=0x21020002
+K08 real: rcodesign ok cdhash=25c3f5406ffe304907d25fbc4e3d20eb9be45722 exec_flags=0x20010007 flip_flags=0x21010006
+K08 real: rcodesign-sha1 ok cdhash=0cd85232fef4f8e4c1dab465d7ef3076957b49a7 exec_flags=0x20000003 flip_flags=0x21000002
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+    Finished `release` profile [optimized] target(s) in 0.06s
+qemu: QEMU emulator version 11.1.2
+K08 guest: ldid cdhash=d29d12a06ac2f342c1e2fd8db0af3b7f46afcd2b flags=0x20000003 flip=kill:9:CODESIGNING:2 flags=0x21000002
+K08 guest: lld cdhash=5d406340cad1c94b2bc684f11caae39e5b1e0f8c flags=0x20020003 flip=kill:9:CODESIGNING:2 flags=0x21020002
+K08 guest: rcodesign cdhash=25c3f5406ffe304907d25fbc4e3d20eb9be45722 flags=0x20010007 flip=kill:9:CODESIGNING:2 flags=0x21010006
+K08 guest: rcodesign-sha1 cdhash=0cd85232fef4f8e4c1dab465d7ef3076957b49a7 flags=0x20000003 flip=kill:9:CODESIGNING:2 flags=0x21000002
+K08 guest: 4 binaries pass
+guest cdhash == independent.py for 4 binaries
+guest negative control: tampered binary refused:
+K08 guest: FAIL panicked at src/main.rs:118:9:
+assertion `left == right` failed: tampered
+caught   page hash not checked
+caught   enforce does not kill
+caught   warn keeps CS_VALID
+caught   exec past code limit allowed
+caught   enforce runs unsigned
+caught   get-task-allow from any value
+caught   ldid-style ad-hoc not recognised
+caught   special slots unchecked
+caught   weakest CodeDirectory used
+caught   cdhash wrong bytes
+caught   last page not short
+caught   slot count unchecked
+caught   duplicate slots accepted
+caught   code over signature accepted
+caught   mutators on other processes
+caught   ERANGE without length
+caught   audit token pid version ignored
+caught   blobs from invalid process
+caught   SET_STATUS any flag
+caught   BER boolean accepted
+caught   bare SET accepted
+caught   SHA-256 constant
+caught   padding boundary
+mutants: 23/23 caught
+K08 check: pass

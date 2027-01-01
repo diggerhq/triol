@@ -1,0 +1,37 @@
+{
+ "v": 0,
+ "note": "K08 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-k08-codesign",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer K08 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer K08 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "Signature layouts, flag bits and csops numbers are written from public interface facts and checked against the output of open signers (LLVM lld 19, rcodesign 0.29.0, ldid 2.1.5); no Apple source or SDK was opened in this thread, and no independence review exists yet (A11 open decision 2)",
+    "Mac-observed flags, errno values and the kill reason are hypotheses until probe/run-mac.sh is run on a Mac"
+   ],
+   "notes": "Rust code-signing crate (parser, page verification, csflags, csops), no external crates. Tests build and sign Mach-O inputs in memory; check.sh signs fixtures/exit0.s with independent tools into a temp dir. A bare-metal QEMU harness (guest/) runs the same checks on aarch64. No binaries are committed."
+  }
+ ]
+}
