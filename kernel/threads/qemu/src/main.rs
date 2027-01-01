@@ -890,7 +890,12 @@ extern "C" fn u_teardown(_: u64) -> ! {
     exit_process(99)
 }
 
+/// Detached thread: blocks on word 6 until main has detached it, so it is
+/// live at detach whatever the timer does, then outlives main.
 extern "C" fn u_late(_: u64) -> ! {
+    if wait_until(6, 1).is_err() {
+        exit_canceled();
+    }
     for _ in 0..3 {
         sys(SYS_YIELD, 0, 0, 0);
     }
@@ -900,8 +905,12 @@ extern "C" fn u_late(_: u64) -> ! {
 
 extern "C" fn u_last_exit(_: u64) -> ! {
     wr(3, 0);
+    wr(6, 0);
     let (t, _) = spawn(u_late, 0, 0x6600_0000);
     sys(SYS_DETACH, t, 0, 0);
+    // Open the gate only after detach: the thread cannot have exited yet.
+    wr(6, 1);
+    sys(SYS_WAKE, word(6) as u64, 0, 0);
     exit_thread(3)
 }
 
