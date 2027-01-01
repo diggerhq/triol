@@ -1,0 +1,55 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-i03-1-1-pthread-headers",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer I03-1-1 worker"],
+    "generated": "yes",
+    "generated_by": "OpenAI Codex, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "none",
+    "classes": ["apple-interface-facts", "model-generated"],
+    "status": "recorded",
+    "unknowns": ["Private fields outside checked offsets and unresolved SPI constants have no runtime ABI claim."],
+    "notes": "Original declarations and tests. Sources below supply numerical interface facts and required identifiers only. evidence.json is replay.py output from Clang 19 and I01. No Apple source, binaries or SDK included."
+  }],
+  "facts": [
+    {
+      "source": "diggerhq/triol@af357169d3d8585817ec390da8c3783804ee28ca runtime/libpthread/facts/darwin-pthread.json, src/internal.h, src/pthread.c (Apache-2.0)",
+      "uses": [
+        "Thread bytes 8192, signature 0, cleanup 8, lock 16, TSD 224 with 768 slots. Static keys 10, dynamic range [256,768), self 0, errno 1, Mach self 3, destructor iterations 4.",
+        "Storage bytes attr/mutex 64, cond 48, rwlock 200, mutexattr/condattr/once 16. Static rwlock signature 0x2da8b3b4. Cancellation state/type bits 1/2.",
+        "Registration 56 bytes with offsets 24/32, start flags 0x01000000/0x08000000, ulock operations 1/2 and flags 0x100/0x01000000, page size 16384."
+      ]
+    },
+    {
+      "source": "apple-oss-distributions/libpthread@1f4f5265b319111142f1bf3a27d4484ef5a98314 (I01-allowed APSL-2.0 interface observations)",
+      "uses": [
+        "private/pthread/private.h and src/offsets_internal.h check TSD 224 and relative offsets -48 stackaddr, -40 stackbottom, -8 thread_id.",
+        "include/pthread/pthread.h and private/pthread/*.h identify type headers and SPI names. src/internal.h, inline_internal.h, imports_internal.h and prototypes_internal.h identify required OS imports, signatures and field accesses.",
+        "src/pthread.c, pthread_cancelable.c, pthread_atfork.c, pthread_tsd.c and pthread_dependency.c call sites constrain registration, list, join, callback and atomic operand types."
+      ]
+    },
+    {
+      "source": "apple-oss-distributions/libplatform libplatform-375.120.2 (I01-allowed APSL-2.0 header consumers)",
+      "uses": ["private/os/lock_private.h, crashlog_private.h and semaphore_private.h require annotations, crash barriers and direct TSD access."]
+    },
+    {
+      "source": "diggerhq/triol@0eb814dc7309fa4956501889b3a7ba9f78d47ba4 runtime/darwin-headers and @3010a01e763a7d060eab74551c2f4cd50710477c research/apple-oss-userland (Apache-2.0)",
+      "uses": ["Darwin arm64 scalar and Mach types, errno, direct TSD helper, target flags, pinned source hashes, scan and compilation recipes."]
+    },
+    {
+      "source": "Original compile profile, Apache-2.0",
+      "uses": ["Unasserted private placement, rwlockattr placeholder, pending/exiting bits, conformance values, atfork capacities, signal and VM shims are local choices. Extern constants intentionally require a provider. Atomics use Clang builtins."]
+    }
+  ]
+}
