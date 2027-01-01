@@ -1,8 +1,8 @@
 /* L01 test harness, EL0 side (test configuration only). Apache-2.0.
  * The guest program: registers images, reaches thread-local variables through
  * descriptors exactly as compiled Darwin code does (ldr thunk; blr; x0 in and out), runs
- * four preempted threads and checks every value per thread. Only the initial thread
- * prints; lines are "L01 T ..." and vectors/v0.txt pins them. */
+ * four preempted threads (made by bsdthread_create through K01, see el0.c) and checks
+ * every value per thread. Only the initial thread prints; lines are "L01 T ..." and vectors/v0.txt pins them. */
 #include "common.h"
 #include "../guest/tlv.h"
 
@@ -122,7 +122,6 @@ static void worker(u64 arg) {
   res[w].addr = (u64)cnt;
   res[w].ok = ok ? 1 : 2;
   if (mode != 1) _tlv_exit();
-  ctl(CTL_THREAD_EXIT, 0, 0, 0);
 }
 
 static void reuse_worker(u64 w) {
@@ -131,12 +130,9 @@ static void reuse_worker(u64 w) {
   for (int k = 0; k < 48; k++) ok &= b[k] == 0;
   res[w].ok = ok ? 1 : 2;
   _tlv_exit();
-  ctl(CTL_THREAD_EXIT, 0, 0, 0);
 }
 
-static void join(u64 tid) {
-  while (!ctl(CTL_DONE, tid, 0, 0)) ctl(CTL_YIELD, 0, 0, 0);
-}
+static void join(u64 tid) { ctl(CTL_JOIN, tid, 0, 0); }
 
 static int same(const struct tlv_descriptor *d, void *thunk, u64 key, u64 off) {
   return (void *)d->thunk == thunk && d->key == key && d->offset == off;
@@ -268,6 +264,12 @@ static void launch1(void) {
   join(b);
   check("negative control: a shared TLV block is caught by the per-thread value test",
         res[5].ok == 2 || res[6].ok == 2);
+  u64 bad_starts = 1, started = ctl(CTL_STARTS, (u64)&bad_starts, 0, 0);
+  add("K01 bsdthread_create started ");
+  adddec(started);
+  add(" threads, TSD base and thread port set");
+  add(bad_starts ? " FAIL" : " ok");
+  flush();
   ctl(CTL_END, 0, 0, 0);
 }
 
@@ -303,6 +305,10 @@ void el0_main(u64 launch) {
     say("destructor that re-registers itself");
     _tlv_atexit(again, 0);
     _tlv_exit();
+    break;
+  case 6: /* a K01 call it reports as unsupported: the same record, from the kernel */
+    say("bsdthread_ctl, which K01 does not support");
+    ctl(CTL_SYSCALL, 478, 0, 0);
     break;
   }
   say("not reached FAIL");

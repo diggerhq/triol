@@ -16,7 +16,9 @@ L01 T _tlv_exit freed every block and entry ok
 L01 T a new thread on reused memory starts from the template ok
 L01 T teardown of that thread freed it too ok
 L01 T negative control: a shared TLV block is caught by the per-thread value test ok
+L01 T K01 bsdthread_create started 7 threads, TSD base and thread port set ok
 L01 K END 1 0x0
+L01 K K01 1 bsdthread_register 1 bsdthread_create 7 bsdthread_terminate 7 live 1
 L01 K START 2
 L01 T unregistered descriptor
 T0 UNSUPPORTED 2 tlv_unregistered_image
@@ -33,5 +35,9 @@ L01 K START 5
 L01 T destructor that re-registers itself
 T0 UNSUPPORTED 5 tlv_atexit_rounds
 L01 K STOP 5 0x4
+L01 K START 6
+L01 T bsdthread_ctl, which K01 does not support
+T0 UNSUPPORTED 6 bsdthread_ctl
+L01 K UNSUPPORTED 6 0x1de
 L01 K PREEMPTED yes
 L01 K END

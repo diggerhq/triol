@@ -1,0 +1,33 @@
+[package]
+name = "tirol-tlv-k01"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "L01 test harness kernel: EL0 TLV threads on K01 Process::dispatch over F03 (test configuration only)"
+
+# Linked by harness/build.sh with the C guest and driver into one QEMU ELF.
+[lib]
+path = "src/lib.rs"
+crate-type = ["staticlib"]
+test = false
+bench = false
+
+[dependencies]
+tirol-pthread = { path = "../../../kernel/pthread" }
+tirol-threads = { path = "../../../kernel/threads" }
+tirol-traps = { path = "../../../kernel/traps" }
+
+[features]
+# NEGATIVE CONTROL ONLY (tools/qemu.py): threads share one FP/SIMD register file.
+break-fp-switch = []
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]
