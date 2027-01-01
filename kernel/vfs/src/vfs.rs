@@ -2,6 +2,8 @@
 //! per-process descriptor tables. Fixed capacities, no allocation, no host access: every path
 //! resolves inside this tree, and `..` at the root stays at the root.
 
+mod pipe;
+
 use crate::consts::*;
 use crate::errno::{Errno, Error, Result};
 use crate::stat::{Stat, Timespec};
@@ -37,6 +39,8 @@ struct Node {
     /// Dirent of the name last used to reach it (F_GETPATH), NONE once that name is gone.
     name: u16,
     blocks: [u16; FILE_BLOCKS],
+    /// Only anonymous pipes have a ring head. Their size is the queued byte count.
+    pipe_head: Option<u16>,
     mtime: u64,
     ctime: u64,
     birth: u64,
@@ -54,6 +58,7 @@ impl Node {
         parent: NONE,
         name: NONE,
         blocks: [NONE; FILE_BLOCKS],
+        pipe_head: None,
         mtime: 0,
         ctime: 0,
         birth: 0,
@@ -934,6 +939,11 @@ impl Vfs {
     pub fn read(&mut self, p: &mut Proc, fd: i32, buf: &mut [u8]) -> Result<usize> {
         let i = self.ofd_index(p, fd)?;
         let o = self.ofds[i];
+        if self.node(o.node).pipe_head.is_some() {
+            let count = self.pipe_peek(p, fd, buf)?;
+            self.pipe_consume(p, fd, count)?;
+            return Ok(count);
+        }
         let n = self.io_check(o, false, buf.len())?;
         let k = self.read_at(n, o.offset, buf);
         self.ofds[i].offset += k as u64;
@@ -942,6 +952,9 @@ impl Vfs {
 
     pub fn pread(&mut self, p: &mut Proc, fd: i32, buf: &mut [u8], off: i64) -> Result<usize> {
         let i = self.ofd_index(p, fd)?;
+        if self.node(self.ofds[i].node).pipe_head.is_some() {
+            return err(Errno::ESPIPE);
+        }
         let n = self.io_check(self.ofds[i], false, buf.len())?;
         let off = u64::try_from(off).map_err(|_| Error::Errno(Errno::EINVAL))?;
         Ok(self.read_at(n, off, buf))
@@ -950,6 +963,9 @@ impl Vfs {
     pub fn write(&mut self, p: &mut Proc, fd: i32, src: &[u8]) -> Result<usize> {
         let i = self.ofd_index(p, fd)?;
         let o = self.ofds[i];
+        if self.node(o.node).pipe_head.is_some() {
+            return self.pipe_write(o, src);
+        }
         let n = self.io_check(o, true, src.len())?;
         let off = if o.flags & O_APPEND != 0 {
             self.node(n).size
@@ -964,6 +980,9 @@ impl Vfs {
     /// Darwin `pwrite` writes at `off` even on an O_APPEND descriptor (observed, darwin.out).
     pub fn pwrite(&mut self, p: &mut Proc, fd: i32, src: &[u8], off: i64) -> Result<usize> {
         let i = self.ofd_index(p, fd)?;
+        if self.node(self.ofds[i].node).pipe_head.is_some() {
+            return err(Errno::ESPIPE);
+        }
         let n = self.io_check(self.ofds[i], true, src.len())?;
         let off = u64::try_from(off).map_err(|_| Error::Errno(Errno::EINVAL))?;
         self.write_at(n, off, src)?;
@@ -989,6 +1008,9 @@ impl Vfs {
     pub fn lseek(&mut self, p: &mut Proc, fd: i32, off: i64, whence: i32) -> Result<i64> {
         let i = self.ofd_index(p, fd)?;
         let o = self.ofds[i];
+        if self.node(o.node).pipe_head.is_some() {
+            return err(Errno::ESPIPE);
+        }
         let base: i64 = match whence {
             SEEK_SET => 0,
             SEEK_CUR => o.offset as i64,
@@ -1008,6 +1030,9 @@ impl Vfs {
     pub fn ftruncate(&mut self, p: &mut Proc, fd: i32, len: i64) -> Result<()> {
         let i = self.ofd_index(p, fd)?;
         let o = self.ofds[i];
+        if self.node(o.node).pipe_head.is_some() {
+            return err(Errno::EINVAL);
+        }
         if len < 0 || !o.writable() || self.kind(o.node) != Kind::File {
             return err(Errno::EINVAL);
         }
@@ -1022,6 +1047,7 @@ impl Vfs {
                 let e = node.entries as i64;
                 (S_IFDIR, (e + 2) as u16, 32 * (e + 2), 0)
             }
+            Kind::File if node.pipe_head.is_some() => (S_IFIFO, 0, node.size as i64, 0),
             Kind::Symlink => (S_IFLNK, node.links, node.size as i64, 0),
             // 512-byte units of the 4096-byte allocation units holding written data; holes
             // are not counted (observed: 20001 bytes with one byte written at 20000 is 8).
