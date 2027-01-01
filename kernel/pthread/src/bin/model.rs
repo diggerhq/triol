@@ -1,4 +1,4 @@
-//! `model <pthread8|workq> [--seeds N] [--first S] [--expect FILE] [-v]`
+//! `model <pthread8|workq|timed|cancel> [--seeds N] [--first S] [--expect FILE] [-v]`
 //!
 //! Runs a scenario over seeds S..S+N (default 1..=100) and compares each
 //! run's output with FILE (default: the built-in expectation). Prints one
@@ -9,7 +9,9 @@ use std::process::ExitCode;
 use tirol_pthread::model::{expected, run, Scenario, Verdict};
 
 fn usage() -> ExitCode {
-    eprintln!("usage: model <pthread8|workq> [--seeds N] [--first S] [--expect FILE] [-v]");
+    eprintln!(
+        "usage: model <pthread8|workq|timed|cancel> [--seeds N] [--first S] [--expect FILE] [-v]"
+    );
     ExitCode::from(64)
 }
 

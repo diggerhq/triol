@@ -20,6 +20,8 @@ tirol-traps = { path = "../../traps" }
 [features]
 # NEGATIVE CONTROL ONLY: ulock_wake wakes nobody; the run must hang.
 drop-waiter = ["tirol-pthread/drop-waiter"]
+never-expire = ["tirol-pthread/never-expire"]
+ignore-markcancel = ["tirol-pthread/ignore-markcancel"]
 
 [profile.dev]
 panic = "abort"

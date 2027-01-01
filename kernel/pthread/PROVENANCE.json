@@ -25,10 +25,11 @@
       "lane": "original-kernel",
       "origin": "original",
       "authors": [
-        "Claude via OpenComputer thread for ticket K01"
+        "Claude via OpenComputer thread for ticket K01",
+        "OpenAI Codex via OpenComputer for K01-1"
       ],
       "generated": "yes",
-      "generated_by": "claude-opus-5-5 in the K01 OpenComputer worker thread, 2027-01-01",
+      "generated_by": "claude-opus-5-5 in the K01 OpenComputer worker thread, 2027-01-01 and OpenAI Codex for K01-1",
       "upstream": {},
       "license": "Apache-2.0",
       "redistribution": "owner-decision",
@@ -38,7 +39,7 @@
       "sdk_access": "public-docs",
       "status": "recorded",
       "unknowns": [],
-      "notes": "Interface facts (system call numbers, flag values, the bsdthread_register struct layout, the thread-start and workqueue upcall register conventions, errno choices) were read from the public open-source XNU (bsd/kern/syscalls.master, bsd/sys/ulock.h, bsd/kern/sys_ulock.c, bsd/pthread/) and libpthread (kern/kern_internal.h, kern/kern_support.c, src/pthread.c) trees; the owner allows any open-source licence as a fact source (decision 48). Only numbers, names and behaviour were taken; no code or comment text was copied. The host model ISA, the F03 adapter and the port stand-in are original. No external crates; depends only on kernel/traps (A07) and kernel/threads (F03). qemu/ is an original standalone guest modelled on kernel/traps/qemu (same repo, same lane); its link.ld is copied from there, with a larger boot stack."
+      "notes": "Interface facts (system call numbers, flag values, the bsdthread_register struct layout, the thread-start and workqueue upcall register conventions, errno choices) were read from the public open-source XNU (bsd/kern/syscalls.master, bsd/sys/ulock.h, bsd/kern/sys_ulock.c, bsd/pthread/) and libpthread (kern/kern_internal.h, kern/kern_support.c, src/pthread.c) trees; the owner allows any open-source licence as a fact source (decision 48). Only numbers, names and behaviour were taken; no code or comment text was copied. The host model ISA, the F03 adapter and the port stand-in are original. No external crates; depends only on kernel/traps (A07) and kernel/threads (F03). qemu/ is an original standalone guest modelled on kernel/traps/qemu (same repo, same lane); its link.ld is copied from there, with a larger boot stack. K01-1 uses interface facts from public Apple XNU bsd/pthread/{bsdthread_private.h,priority_private.h,pthread_workqueue.c}, bsd/kern/kern_sig.c and libpthread private/pthread/qos_private.h, src/qos.c and kern/kern_support.c. No Apple code imported. GICv3 setup and timer helpers adapted from this repository’s kernel/threads/qemu/src/main.rs under Apache-2.0."
     },
     {
       "id": "k01-pthread-vectors",
@@ -50,10 +51,11 @@
       "lane": "original-support",
       "origin": "original",
       "authors": [
-        "Claude via OpenComputer thread for ticket K01"
+        "Claude via OpenComputer thread for ticket K01",
+        "OpenAI Codex via OpenComputer for K01-1"
       ],
       "generated": "yes",
-      "generated_by": "claude-opus-5-5, written from the K01 model programs' specification (kernel/pthread/src/model.rs expected()), 2027-01-01",
+      "generated_by": "claude-opus-5-5, written from the K01 model programs' specification (kernel/pthread/src/model.rs expected()), 2027-01-01 and OpenAI Codex for K01-1",
       "upstream": {},
       "license": "Apache-2.0",
       "redistribution": "owner-decision",

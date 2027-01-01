@@ -59,6 +59,7 @@ impl K {
         f.x[..args.len()].copy_from_slice(args);
         let (mut um, mut vm) = (Shared(&self.m), Shared(&self.m));
         let mut env = Env {
+            clock: &crate::model::VirtualClock(0),
             threads: &mut self.t,
             ports: &mut self.p,
             mem: &mut um,
@@ -158,7 +159,7 @@ fn register_returns_features_and_copies_out() {
         pth::TIROL_FEATURES & pth::LIBPTHREAD_REQUIRED,
         pth::LIBPTHREAD_REQUIRED
     );
-    assert_eq!(k.rd64(REG + pth::reg::MAIN_QOS), 0);
+    assert_eq!(k.rd64(REG + pth::reg::MAIN_QOS), 0x8ff);
     assert_eq!(k.rd32(REG + pth::reg::TSD_OFFSET), TSD_OFF as u32);
     // Once per process.
     assert_eq!(
@@ -429,18 +430,6 @@ fn ulock_refusals() {
         ),
         "ulock_shared"
     );
-    // A timeout is refused only when the call would block.
-    assert_eq!(
-        k.unsupported(sys::ULOCK_WAIT, &[UL_COMPARE_AND_WAIT as u64, WORD, 0, 100]),
-        "ulock_timeout"
-    );
-    assert_eq!(
-        k.unsupported(
-            sys::ULOCK_WAIT2,
-            &[UL_COMPARE_AND_WAIT as u64, WORD, 0, 1 << 40]
-        ),
-        "ulock_timeout"
-    );
     k.wr32(WORD, 1);
     assert_eq!(
         k.ok(sys::ULOCK_WAIT, &[UL_COMPARE_AND_WAIT as u64, WORD, 0, 100]),
@@ -663,13 +652,9 @@ fn workq_pool_cap_reuse_and_park() {
 fn unserved_neighbours_are_unsupported_and_others_not_mine() {
     let mut k = K::new();
     for (nr, w) in [
-        (sys::BSDTHREAD_CTL, "bsdthread_ctl"),
         (sys::PTHREAD_KILL, "pthread_kill"),
         (sys::PTHREAD_SIGMASK, "pthread_sigmask"),
         (sys::DISABLE_THREADSIGNAL, "disable_threadsignal"),
-        (sys::PTHREAD_MARKCANCEL, "pthread_markcancel"),
-        (sys::PTHREAD_CANCELED, "pthread_canceled"),
-        (sys::SEMWAIT_SIGNAL, "semwait_signal"),
     ] {
         assert_eq!(k.unsupported(nr, &[]), w);
     }
@@ -694,4 +679,161 @@ fn model_scenarios_pass_a_few_seeds() {
             }
         }
     }
+}
+
+#[test]
+fn deadlines_target_only_due_waiters() {
+    let mut k = K::new();
+    k.register();
+    let a = k.create(0);
+    let b = k.create(1);
+    k.run(a);
+    assert_eq!(
+        k.call(sys::ULOCK_WAIT, &[1, WORD, 0, 2]).0,
+        Outcome::Blocked
+    );
+    k.run(b);
+    assert_eq!(
+        k.call(sys::ULOCK_WAIT2, &[1 | ULF_NO_ERRNO as u64, WORD, 0, 1999])
+            .0,
+        Outcome::Blocked
+    );
+    k.run(k.main);
+    k.proc_.tick(&mut k.t, &crate::model::VirtualClock(1998));
+    assert_eq!(k.t.waiters(WORD), 2);
+    k.proc_.tick(&mut k.t, &crate::model::VirtualClock(1999));
+    assert_eq!(k.t.waiters(WORD), 1);
+    let f = k.t.frame_mut(b);
+    assert_eq!((f.x[0], f.spsr_el1 & SPSR_C), (ETIMEDOUT.wrapping_neg(), 0));
+    assert_eq!(k.ok(sys::ULOCK_WAKE, &[1, WORD, 0]), 0);
+    k.proc_.tick(&mut k.t, &crate::model::VirtualClock(2000));
+    assert_eq!(k.t.frame_mut(a).x[0], 0);
+    assert_eq!(k.proc_.next_deadline(), None);
+    assert_eq!(k.errno(sys::ULOCK_WAKE, &[1, WORD, 0]), ENOENT);
+}
+
+#[test]
+fn semwait_signal_credit_and_interrupt() {
+    let mut k = K::new();
+    k.register();
+    let a = k.create(0);
+    let port = k.t.frame_mut(a).x[1];
+    k.run(a);
+    assert_eq!(
+        k.call(sys::SEMWAIT_SIGNAL, &[8, 9, 0, 0, 0, 0]).0,
+        Outcome::Blocked
+    );
+    k.run(k.main);
+    assert_eq!(k.ok(sys::SEMWAIT_SIGNAL, &[9, 8, 0, 0, 0, 0]), 0);
+    assert_eq!(k.t.frame_mut(a).x[0], 0);
+    k.run(a);
+    assert_eq!(
+        k.call(sys::SEMWAIT_SIGNAL, &[8, 0, 1, 1, 1, 0]).0,
+        Outcome::Blocked
+    );
+    k.run(k.main);
+    k.ok(sys::PTHREAD_MARKCANCEL, &[port]);
+    assert_eq!(k.proc_.next_deadline(), None);
+    k.run(a);
+    let f = k.t.frame_mut(a);
+    assert_eq!((f.x[0], f.spsr_el1 & SPSR_C), (EINTR, SPSR_C));
+    k.ok(sys::PTHREAD_CANCELED, &[0]);
+    assert_eq!(k.errno(sys::PTHREAD_CANCELED, &[0]), EINVAL);
+    k.ok(sys::PTHREAD_CANCELED, &[2]);
+    k.ok(sys::PTHREAD_MARKCANCEL, &[port]);
+    assert_eq!(k.errno(sys::PTHREAD_CANCELED, &[0]), EINVAL);
+    k.ok(sys::PTHREAD_CANCELED, &[1]);
+    assert_eq!(k.errno(sys::ULOCK_WAIT, &[1, WORD, 0, 0]), EINTR);
+    k.ok(sys::PTHREAD_CANCELED, &[0]);
+    assert_eq!(
+        k.errno(sys::SEMWAIT_SIGNAL, &[9, 0, 1, 1, 0, 1_000_000_000]),
+        EINVAL
+    );
+}
+
+#[test]
+fn qos_overrides_and_workq_inheritance() {
+    use crate::abi::ctl::*;
+    let mut k = K::new();
+    k.register();
+    let port = k.p.thread_port(k.main).unwrap() as u64;
+    k.ok(
+        sys::BSDTHREAD_CTL,
+        &[SET_SELF, 0x4ff, 77, QOS | VOUCHER | FIXED],
+    );
+    assert!(k.proc_.fixed_priority(k.main));
+    for (q, r) in [(0x8ff, 42), (0x10ff, 43)] {
+        k.ok(sys::BSDTHREAD_CTL, &[QOS_OVERRIDE_START, port, q, r]);
+        assert_eq!(k.ok(sys::BSDTHREAD_CTL, &[GET_QOS, port]), q);
+    }
+    k.ok(sys::BSDTHREAD_CTL, &[QOS_OVERRIDE_END, port, 43, 0]);
+    assert_eq!(k.ok(sys::BSDTHREAD_CTL, &[GET_QOS, port]), 0x8ff);
+    k.ok(sys::WORKQ_OPEN, &[]);
+    k.ok(
+        sys::WORKQ_KERNRETURN,
+        &[WQOPS_QUEUE_REQTHREADS as u64, 0, 1, 0],
+    );
+    let w = k.t.last_spawned().unwrap();
+    assert_eq!(k.proc_.qos(w), 0x8ff);
+    assert_eq!(k.t.frame_mut(w).x[4] & 0xfff, 4);
+    k.ok(sys::BSDTHREAD_CTL, &[QOS_OVERRIDE_RESET, 0, 0, 0]);
+    k.ok(sys::BSDTHREAD_CTL, &[SET_SELF, 0, 0, TIMESHARE]);
+    assert!(!k.proc_.fixed_priority(k.main));
+    assert_eq!(k.proc_.qos(k.main), 0x4ff);
+    assert_eq!(k.ok(sys::BSDTHREAD_CTL, &[QOS_MAX_PARALLELISM, 0, 1, 0]), 1);
+    assert_eq!(
+        k.errno(sys::BSDTHREAD_CTL, &[SET_SELF, 0, 0, FIXED | TIMESHARE]),
+        EINVAL
+    );
+    assert_eq!(k.errno(sys::PTHREAD_MARKCANCEL, &[0]), ESRCH);
+}
+
+#[test]
+fn queued_requests_snapshot_priority() {
+    let mut k = K::new();
+    k.register();
+    k.ok(sys::WORKQ_OPEN, &[]);
+    for (n, priority) in [(3, 0x20ff), (1, 0x4ff)] {
+        k.ok(
+            sys::WORKQ_KERNRETURN,
+            &[WQOPS_QUEUE_REQTHREADS as u64, 0, n, priority],
+        );
+    }
+    let w = k.t.last_spawned().unwrap();
+    k.run(w);
+    for (tier, priority) in [(6, 0x20ff), (3, 0x4ff)] {
+        let (o, f) = k.call(
+            sys::WORKQ_KERNRETURN,
+            &[WQOPS_THREAD_RETURN as u64, 0, 0, 0],
+        );
+        assert_eq!(o, Outcome::Resume);
+        assert_eq!(f.x[4] & 0xfff, tier);
+        assert_eq!(k.proc_.qos(w), priority);
+    }
+}
+
+#[test]
+fn expiry_then_late_wake_does_not_replace_errno() {
+    let mut k = K::new();
+    k.register();
+    let a = k.create(0);
+    k.run(a);
+    assert_eq!(
+        k.call(sys::ULOCK_WAIT, &[1, WORD, 0, 7]).0,
+        Outcome::Blocked
+    );
+    k.run(k.main);
+    assert_eq!(k.proc_.next_deadline(), Some(7000));
+    k.proc_.tick(&mut k.t, &crate::model::VirtualClock(6999));
+    assert_eq!(k.t.waiters(WORD), 1);
+    k.proc_.tick(&mut k.t, &crate::model::VirtualClock(7000));
+    assert_eq!(k.errno(sys::ULOCK_WAKE, &[1, WORD, 0]), ENOENT);
+    let f = k.t.frame_mut(a);
+    assert_eq!((f.x[0], f.spsr_el1 & SPSR_C), (ETIMEDOUT, SPSR_C));
+    assert_eq!(k.t.runnable(), 1);
+    // Reuse the key immediately with a different opcode.
+    assert_eq!(
+        k.call(sys::ULOCK_WAIT2, &[5, WORD, 0, 1]).0,
+        Outcome::Blocked
+    );
 }

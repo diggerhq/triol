@@ -9,7 +9,7 @@ for each line it writes, `PTHQ STAT s=<n> ...` when a seed ends and
 
 Exit 0 and `RESULT pass` only when all N seeds match and end cleanly;
 1 and `RESULT fail` on any difference; 2 and `RESULT timeout` only for a live
-drop-waiter deadlock observed for the full timeout after its marker.
+mutant hang observed for the full timeout after its marker.
 """
 import argparse, os, re, selectors, subprocess, sys, time
 
@@ -18,7 +18,9 @@ p.add_argument("elf")
 p.add_argument("--expect", required=True)
 p.add_argument("--seeds", type=int, default=100)
 p.add_argument("--log")
-p.add_argument("--expect-drop", action="store_true")
+negative = p.add_mutually_exclusive_group()
+negative.add_argument("--expect-drop", action="store_true")
+negative.add_argument("--expect-overdue", action="store_true")
 p.add_argument("--timeout", type=float, default=60.0)
 a = p.parse_args()
 
@@ -32,7 +34,8 @@ proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 sel = selectors.DefaultSelector()
 sel.register(proc.stdout, selectors.EVENT_READ)
 buf, lines, done, deadline = b"", [], False, start + a.timeout
-marker = "PTHQ DROP_WAITER all_blocked"
+expect_hang = a.expect_drop or a.expect_overdue
+marker = "PTHQ TIMED overdue" if a.expect_overdue else "PTHQ DROP_WAITER all_blocked"
 observing = False
 eof = False
 while not done and time.monotonic() < deadline and len(buf) < 1 << 16:
@@ -50,7 +53,7 @@ while not done and time.monotonic() < deadline and len(buf) < 1 << 16:
         line = raw.decode("ascii", "replace").rstrip("\r")
         if line.startswith("PTHQ"):
             lines.append(line)
-            if (a.expect_drop and not observing and line == marker
+            if (expect_hang and not observing and line == marker
                     and lines[0] == f"PTHQ BEGIN seeds={a.seeds}"):
                 observing = True
                 deadline = time.monotonic() + a.timeout
@@ -87,10 +90,10 @@ def blocks(s):
     return int(m[1]) if m else 0
 
 ran = sorted(stats)
-print(f"qemu guest: {len(ran)} seeds ended, {sum(blocks(s) for s in ran)} ulock blocks, "
+print(f"qemu guest: {len(ran)} seeds ended, {sum(blocks(s) for s in ran)} blocks, "
       f"{elapsed:.1f}s")
 if not done and not hung:
-    print("guest exited early or failed to establish a live drop-waiter deadlock")
+    print("guest exited early or failed to establish a live mutant hang")
     if err.strip():
         sys.stderr.write(err.decode(errors="replace"))
     print("RESULT fail")
@@ -101,7 +104,7 @@ if hung:
           f"seeds finished: {len(ran)}")
     print("RESULT timeout")
     sys.exit(2)
-bad = ["expected drop-waiter deadlock"] if a.expect_drop else []
+bad = ["expected mutant hang"] if expect_hang else []
 for s in range(a.seeds):
     if s not in stats:
         bad.append(f"seed {s}: did not finish")
@@ -112,6 +115,9 @@ for s in range(a.seeds):
 if other != [f"PTHQ BEGIN seeds={a.seeds}", f"PTHQ END pass={a.seeds}"]:
     bad.append(f"framing: {other}")
 if bad:
+    for line in lines:
+        if " FAIL " in line:
+            print(line)
     print("\n".join(bad[:10]))
     if err.strip():
         sys.stderr.write(err.decode(errors="replace"))
