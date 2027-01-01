@@ -1,0 +1,21 @@
+{
+ "cast": "demo.cast",
+ "cast_sha256": "327d9027bfee96db070859a48e0349ed6e89335bff58c342654864b329b26811",
+ "created_at": "2027-01-01T01:54:50+00:00",
+ "kind": "tirol-e07-demo",
+ "record": "run.json",
+ "record_sha256": "6f091ae79b58ac4304067cfa6e22fc1b21d88324774e1096b0be8ffa14e6c8ba",
+ "rung": 1,
+ "screens": [
+  {
+   "file": "screen-1.png",
+   "n": 1,
+   "pixel_sha256": "cdcc56b79757bb794b0d4ecf54291028492788888d638fa261b42a457570655e",
+   "sha256": "7d30d7c2216a2c61729e08c6142661ea9a19e7d5de4dc9e5430d1ec56366a552"
+  }
+ ],
+ "stand_in": "B03 harness with ramfb, screendump at EL0Q KERNEL_ABORT_NEXT; stands in until V01",
+ "ticket": "r1-2f1cdf49",
+ "transcript": "transcript.txt",
+ "v": 0
+}

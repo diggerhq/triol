@@ -1,0 +1,62 @@
+{
+ "v": 0,
+ "note": "E07 sidecar: files added by ticket E07 in qa/demos.",
+ "records": [
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer E07 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket E07 (2027-01-01)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "e07-demo-capture",
+   "kind": "source",
+   "paths": [
+    "__init__.py",
+    "demo.py",
+    "tap.py",
+    "test_demo.py",
+    "check.sh",
+    "README.md",
+    "rungs.json",
+    "expect/*.json"
+   ]
+  },
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer E07 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket E07 (2027-01-01)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "e07-evidence",
+   "kind": "data",
+   "paths": [
+    "evidence/**"
+   ],
+   "note": "real QEMU 11.1.2 virt-8.2 TCG runs of the B03 harness built from main 2939b99; screen-1.png is QEMU's own 'guest has not initialized the display' placeholder, no third-party artwork"
+  }
+ ]
+}

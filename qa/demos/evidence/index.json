@@ -1,0 +1,65 @@
+{
+ "kind": "tirol-e07-index",
+ "rows": [
+  {
+   "a08": "boot_failure panic",
+   "at": "2027-01-01T01:54:50+00:00",
+   "bundle": "r2-bc728b9d",
+   "cast": "demo.cast",
+   "challenge": "79d05aaa910850aa971b0efa1762538e",
+   "echoed": false,
+   "evaluator": "E07 worker",
+   "grade": "pending",
+   "note": "Stand-in run, not the rung's guest: pending until its evaluator grades the real run",
+   "ran_under": "r2-bc728b9d",
+   "reason": "",
+   "rung": 2,
+   "screens": [],
+   "stand_in": "B03 integration/el0 harness (main 2939b99), QEMU virt-8.2 TCG; stands in until B06 emits T0",
+   "status": "accepted",
+   "ticket": "r2-bc728b9d",
+   "title": "G1: synthetic Mach-O at EL0, exit 37, a fault, a fresh process"
+  },
+  {
+   "a08": "boot_failure panic",
+   "at": "2027-01-01T01:54:50+00:00",
+   "bundle": "r1-2f1cdf49",
+   "cast": "demo.cast",
+   "challenge": "0a0fa9786006c54ba8fd7f1cd52af9d4",
+   "echoed": false,
+   "evaluator": "E07 worker",
+   "grade": "pending",
+   "note": "Stand-in run, not the rung's guest: pending until its evaluator grades the real run",
+   "ran_under": "r1-2f1cdf49",
+   "reason": "",
+   "rung": 1,
+   "screens": [
+    "screen-1.png"
+   ],
+   "stand_in": "B03 harness with ramfb, screendump at EL0Q KERNEL_ABORT_NEXT; stands in until V01",
+   "status": "accepted",
+   "ticket": "r1-2f1cdf49",
+   "title": "Tirol boots with a logo"
+  },
+  {
+   "a08": "boot_failure panic",
+   "at": "2027-01-01T01:54:50+00:00",
+   "bundle": "r2-bc728b9d",
+   "cast": "demo.cast",
+   "challenge": "79d05aaa910850aa971b0efa1762538e",
+   "echoed": false,
+   "evaluator": "E07 worker",
+   "grade": "-",
+   "note": "Negative control: the earlier run's recording resubmitted for a fresh round",
+   "ran_under": "r2-bc728b9d",
+   "reason": "stale_challenge",
+   "rung": 2,
+   "screens": [],
+   "stand_in": "B03 integration/el0 harness (main 2939b99), QEMU virt-8.2 TCG; stands in until B06 emits T0",
+   "status": "rejected",
+   "ticket": "r2-b593210e",
+   "title": "G1: synthetic Mach-O at EL0, exit 37, a fault, a fresh process"
+  }
+ ],
+ "v": 0
+}
