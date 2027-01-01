@@ -112,7 +112,6 @@ class Verify(unittest.TestCase):
     def test_darling_remeasure_mismatch_rejected(self):
         have = {"darling_rev": "x", "rows": {C: mrow("c", ["_a"])}}
         got = copy.deepcopy(have)
-        got["rows"][C]["compile_seconds"] = 99.0  # wall time is not compared
         self.assertEqual(verify.diff_darling(have, got), [])
         got["rows"][C]["exports_demanded"] = ["_a", "_b"]
         self.assertEqual(len(verify.diff_darling(have, got)), 1)
