@@ -116,6 +116,11 @@ jobs:
           - { name: "K11-3 kernel/bsd-proc", run: "kernel/bsd-proc/tools/with-deps.sh --qemu" }
           - { name: "U01-3 AppKit interface", run: "frameworks/AppKit/interface/check.sh", apt: "clang" }
           - { name: "U12-1 AppKit/asset-codecs", run: "frameworks/AppKit/asset-codecs/check.sh", apt: "gcc liblzfse-dev" }
+          - { name: "U10-4-2 research/symbol-demand", run: "research/symbol-demand/check.sh", apt: "7zip bzip2" }
+          - { name: "N01-1 research/gnustep-config", run: "research/gnustep-config/check.sh", apt: "clang" }
+          - { name: "N01-1-1 research/gnustep-objc4-compat", run: "research/gnustep-objc4-compat/check.sh --full", apt: "clang" }
+          - { name: "L06-1 libsystem_platform QEMU", run: "runtime/libplatform/check.sh", apt: "clang qemu-user" }
+          - { name: "U04-2 AppKit typesetting", run: "frameworks/AppKit/typesetting/check.sh", apt: "clang" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
