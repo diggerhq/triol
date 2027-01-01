@@ -1,0 +1,16 @@
+[package]
+name = "tirol-mach-b05"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Pre-integration of F04 against B05 (kernel/tasks, PR #33, not on main yet).
+# Built only when ../../tasks exists; see ../check.sh.
+[dev-dependencies]
+tirol-mach = { path = ".." }
+tirol-tasks = { path = "../../tasks" }
+tirol-image = { path = "../../image" }
+tirol-memory = { path = "../../memory" }
+
+[workspace]
