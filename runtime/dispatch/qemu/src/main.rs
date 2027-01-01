@@ -495,6 +495,8 @@ fn crash_name(id: u64) -> &'static str {
         7 => "out_of_memory",
         8 => "release_global_object",
         9 => "dispatch_sync_deadlock",
+        10 => "dispatch_assert_queue",
+        11 => "timer_missing_handler",
         _ => "?",
     }
 }

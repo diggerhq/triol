@@ -209,6 +209,7 @@ static void worker(pthread_priority_t prio) {
 /* ---- public queue API ---- */
 
 EXPORT dispatch_queue_global_t dispatch_get_global_queue(intptr_t id, uintptr_t flags) {
+  if (flags == 4) return 0; /* Swift probes for cooperative pools. */
   if (flags != 0) r02_unsupported(U_GLOBAL_QUEUE_FLAGS);
   switch (id) {
   case QOS_CLASS_USER_INTERACTIVE: return &r02_roots[0];
@@ -282,6 +283,45 @@ EXPORT void dispatch_barrier_async_f(dispatch_queue_t q, void *ctxt, dispatch_fu
   r02_queue_push(q, r02_dc(fn, ctxt, DC_BARRIER));
 }
 
+/* A synchronous caller still owns its outer queue. The thread-local chain
+ * borrows stack frames and queue references only until the call returns. */
+#define TSD_SYNC_FRAME 22
+struct sync_frame {
+  struct sync_frame *outer;
+  dispatch_queue_t queue;
+};
+
+static void call_sync(dispatch_queue_t q, void *ctxt, dispatch_function_t fn) {
+  u64 *slot = &r02_tsd()[TSD_SYNC_FRAME];
+  struct sync_frame frame = {(struct sync_frame *)*slot, r02_current()};
+  *slot = (u64)&frame;
+  r02_set_current(q);
+  fn(ctxt);
+  r02_set_current(frame.queue);
+  *slot = (u64)frame.outer;
+}
+
+static bool matches(dispatch_queue_t current, dispatch_queue_t expected) {
+  if (!current) return false;
+  if (current == expected) return true;
+  if (expected->qkind != Q_ROOT || current->qkind == Q_ROOT) return false;
+  r02_lock(&current->lock);
+  bool result = &r02_roots[current->root] == expected;
+  r02_unlock(&current->lock);
+  return result;
+}
+
+extern int pthread_main_np(void);
+EXPORT bool dispatch_verify_current_queue_4swiftonly(dispatch_queue_t q) {
+  if (!q) return false;
+  if (q == &_dispatch_main_q && pthread_main_np()) return true;
+  if (matches(r02_current(), q)) return true;
+  struct sync_frame *f = (struct sync_frame *)r02_tsd()[TSD_SYNC_FRAME];
+  for (; f; f = f->outer)
+    if (matches(f->queue, q)) return true;
+  return false;
+}
+
 static void sync_slow(struct dispatch_queue_s *q, void *ctxt, dispatch_function_t fn, u32 flags) {
   struct dc dc = {.fn = fn, .ctxt = ctxt, .flags = flags};
   if (q->qkind == Q_MAIN) {
@@ -303,20 +343,14 @@ static void sync_slow(struct dispatch_queue_s *q, void *ctxt, dispatch_function_
   }
   if (dc.flags & DC_SYNC) {
     /* Handed the queue: run on this thread, as Darwin does. */
-    struct dispatch_queue_s *prev = r02_current();
-    r02_set_current(q);
-    fn(ctxt);
-    r02_set_current(prev);
+    call_sync(q, ctxt, fn);
   }
   complete(q, &dc);
 }
 
 EXPORT void dispatch_sync_f(dispatch_queue_t q, void *ctxt, dispatch_function_t fn) {
   if (q->qkind == Q_ROOT) {
-    struct dispatch_queue_s *prev = r02_current();
-    r02_set_current(q);
-    fn(ctxt);
-    r02_set_current(prev);
+    call_sync(q, ctxt, fn);
     return;
   }
   /* A serial queue synced from its own item would wait for itself forever. */
@@ -362,12 +396,6 @@ EXPORT void dispatch_after_f(dispatch_time_t when, dispatch_queue_t q, void *ctx
                              dispatch_function_t fn) {
   (void)when, (void)q, (void)ctxt, (void)fn;
   r02_unsupported(U_DISPATCH_AFTER); /* timers need K04 EVFILT_TIMER: child ticket */
-}
-
-EXPORT dispatch_source_t dispatch_source_create(dispatch_source_type_t t, uintptr_t h, uintptr_t m,
-                                                dispatch_queue_t q) {
-  (void)t, (void)h, (void)m, (void)q;
-  r02_unsupported(U_SOURCE); /* sources need K04 kevent_qos: child ticket */
 }
 
 /* ---- apply ---- */

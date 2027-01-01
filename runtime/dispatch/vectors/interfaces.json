@@ -3,13 +3,16 @@
  "exports": [
   "__dispatch_main_q",
   "__dispatch_queue_attr_concurrent",
+  "__dispatch_source_type_timer",
   "_dispatch_activate",
   "_dispatch_after",
   "_dispatch_after_f",
   "_dispatch_apply",
   "_dispatch_apply_f",
+  "_dispatch_assert_queue$V2",
   "_dispatch_async",
   "_dispatch_async_f",
+  "_dispatch_async_swift_job",
   "_dispatch_barrier_async",
   "_dispatch_barrier_async_f",
   "_dispatch_barrier_sync",
@@ -42,10 +45,17 @@
   "_dispatch_set_finalizer_f",
   "_dispatch_set_target_queue",
   "_dispatch_source_create",
+  "_dispatch_source_set_event_handler_f",
+  "_dispatch_source_set_timer",
   "_dispatch_suspend",
+  "_dispatch_swift_job_should_yield",
   "_dispatch_sync",
   "_dispatch_sync_f",
-  "_dispatch_time"
+  "_dispatch_time",
+  "_dispatch_verify_current_queue_4swiftonly",
+  "_dispatch_walltime",
+  "_voucher_adopt",
+  "_voucher_copy"
  ],
  "imports": [
   "__Block_copy",
@@ -53,7 +63,13 @@
   "__pthread_workqueue_addthreads",
   "__pthread_workqueue_init",
   "_calloc",
-  "_free"
+  "_clock_gettime_nsec_np",
+  "_free",
+  "_mach_absolute_time",
+  "_mach_continuous_time",
+  "_nanosleep",
+  "_os_retain",
+  "_pthread_main_np"
  ],
  "kernel": [
   {
@@ -85,7 +101,7 @@
   },
   {
    "call": "TPIDRRO_EL0 read",
-   "what": "TSD base; slot 20 (__PTK_LIBDISPATCH_KEY0) = current queue",
+   "what": "TSD base; slot 20 (__PTK_LIBDISPATCH_KEY0) = current queue, slot 21 = local voucher, slot 22 = sync frame",
    "owner": "K01 (wq threads) / launch state (main)"
   }
  ],
@@ -116,7 +132,7 @@
  "not_touched_yet": [
   "kevent_qos 374 / kevent_id 375 (K04: sources, timers, workloops)",
   "workq_kernreturn WQOPS_THREAD_KEVENT_RETURN / WORKLOOP_RETURN / SETUP_DISPATCH",
-  "mach_absolute_time / clock (dispatch_time deltas)",
+  "dispatch_time deltas",
   "mach ports (main queue wakeup port; Tirol uses a ulock word)"
  ]
 }

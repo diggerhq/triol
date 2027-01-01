@@ -37,15 +37,53 @@ All blocking is `ulock_wait` / `ulock_wake` without timeouts. The current queue 
 TSD slot 20 (`__PTK_LIBDISPATCH_KEY0`), the offset given to `bsdthread_register`.
 
 Kernel interfaces touched are recorded in `vectors/interfaces.json`; `tools/run.py` checks
-the dylib's exports (45) and imports (6: `_pthread_workqueue_init`,
-`_pthread_workqueue_addthreads`, `calloc`, `free`, `_Block_copy`, `_Block_release`) against it.
+the dylib's 55 exports, symbol kinds and 12 imports against it and the expected data set.
+
+## Swift concurrency (L16-1-2)
+
+[Swift 6.4.4 DispatchGlobalExecutor.cpp](https://github.com/swiftlang/swift/blob/92e53ed5986fdf5c873876b5fb2ea6e0e4143eda/stdlib/public/Concurrency/DispatchGlobalExecutor.cpp)
+declares and calls `dispatch_async_swift_job` on Darwin from macOS 12.
+It stores the executor queue in the job before submission. The enqueuer keeps
+the job alive. R02 enqueues an ordinary continuation and calls the job's
+[metadata](https://github.com/swiftlang/swift/blob/92e53ed5986fdf5c873876b5fb2ea6e0e4143eda/include/swift/ABI/Metadata.h)
+invoke slot at byte 48 with null context and zero flags (arm64, ObjC interop,
+no pointer authentication). QoS comes from the queue. The cooperative probe
+(flag 4) returns null so Swift selects its normal global queue.
+
+The matching swift-corelibs-libdispatch tag (024805abec6daa9cdda569fd736b9c7686dfd735)
+has no Swift job declarations. Apple libdispatch
+[queue_private.h](https://github.com/apple-oss-distributions/libdispatch/blob/41962361ffb78a76f7ee488cd052eb0bc5c767118bf9/private/queue_private.h)
+also declares `dispatch_swift_job_should_yield` (false on noncooperative R02).
+`dispatch_enqueue_swift_job` appears only in a comment.
+[swift_concurrency_private.h](https://github.com/apple-oss-distributions/libdispatch/blob/41962361ffb78a76f7ee488cd052eb0bc5c767118bf9/private/swift_concurrency_private.h)
+declares `dispatch_verify_current_queue_4swiftonly`. It and `dispatch_assert_queue$V2`
+check current queue, root target, main thread and same-thread sync frames.
+Cross-thread sync ancestry and lock QoS overrides are outside this slice.
+
+`voucher_adopt` transfers ownership in and out of TSD slot 21.
+`voucher_copy` retains an opaque OS object. No Mach port adoption, automatic
+propagation to new continuations or thread-exit destructor. Slot 22 holds
+the synchronous caller chain. These slots are local to this R02 profile.
+
+Configure a timer before activation with interval DISPATCH_TIME_FOREVER.
+Each pending deadline occupies a worker during sleep, then submits the
+handler to the target. Wall deadlines use negative nanoseconds and Swift
+uptime/continuous deadlines use 24 MHz ticks. Leeway adds no delay.
+Finite intervals, rearming, suspension and other source types trap. A missing
+handler triggers the explicit R02 client diagnostic `timer_missing_handler`.
+This bounded test profile can starve workers under timer load. Production
+scheduling needs K04. The guest clock advances only on test nanosleep.
+
+After `./check.sh`, run `tools/job.sh` with L16-1 commit 39a9b3a4f6 available
+locally. It checks the pinned probe hash, links directly to the dylib, checks
+the import and repeats after hiding just the job symbol. See [return](L16-1-2.md).
 
 ## Unsupported (trap `brk #0x5202`, reported `UNSUPPORTED dispatch:<name>`)
 
 `dispatch_after[_f]` and `dispatch_time` with a delta (no clock or timers until K04),
-timed waits (K01 refuses timed ulock waits), every `dispatch_source_*` (K04 kevent),
+timed waits (K01 refuses timed ulock waits), sources beyond the one-shot subset,
 `dispatch_set_target_queue` to a non-global queue (queue hierarchies), queue attributes
-other than concurrent, global-queue flags, and any unexpected kernel error. Workloops,
+other than concurrent, global-queue flags except 4, and any unexpected kernel error. Workloops,
 `dispatch_io`, `dispatch_data`, `dispatch_block_create` and QoS overrides are not declared.
 Client bugs (over-release, unbalanced `group_leave`, over-resume, releasing a suspended
 queue or a semaphore in use, `dispatch_sync` onto the current serial queue) trap
@@ -53,7 +91,10 @@ queue or a semaphore in use, `dispatch_sync` onto the current serial queue) trap
 
 ## Stubs (test configuration only, `tests/stubs/`)
 
-Statically linked into each guest program because their owners are not on main:
+Statically linked into each guest program for the isolated guest profile:
+
+- `clock.c` supplies deterministic realtime, uptime, continuous time and sleep.
+- `voucher.c` supplies OS object reference counting. The pthread stub also identifies main.
 
 - `pthread.c` — L06's workqueue glue: `bsdthread_register` with a wqthread entry,
   `_pthread_workqueue_init` (`workq_open`), `_pthread_workqueue_addthreads`, and the
@@ -70,7 +111,7 @@ Statically linked into each guest program because their owners are not on main:
 
 1. Builds the Mach-O dylib (`ld64.lld`, `-undefined dynamic_lookup`) and checks exports and
    imports against `vectors/interfaces.json`.
-2. Runs 14 original tests, named after upstream libdispatch's (`dispatch_queue`,
+2. Runs four L16 tests (Swift job and voucher, timer, wrong queue, missing handler) plus 14 original tests, named after upstream libdispatch's (`dispatch_queue`,
    `dispatch_concur`, `dispatch_group`, `dispatch_sema`, `dispatch_apply`,
    `dispatch_barrier`, `dispatch_suspend`, `dispatch_sync`, `dispatch_main`,
    `dispatch_context`, `dispatch_blocks`, `dispatch_once`, `unsupported_after`,
@@ -86,7 +127,7 @@ Statically linked into each guest program because their owners are not on main:
    `sched_yield` (Mach trap `swtch_pri`, which the guest honours half the time; stand-in in
    `tests/stubs/crt.c`) inside the windows whose overlap they check.
 
-The tests build unchanged against the macOS SDK (`clang -fblocks tests/<t>.c`), so the same
+The original 14 tests build unchanged against the macOS SDK (`clang -fblocks tests/<t>.c`), so the same
 vectors can be compared on a Mac; that run is a child job (no Mac in this ticket). Expected
 divergences on a Mac: `unsupported_after` runs instead of trapping, and the crash test dies
 with SIGTRAP.
