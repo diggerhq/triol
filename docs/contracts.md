@@ -42,6 +42,8 @@ T0 END
 
 14 is the page shift. Task numbers here are launch sequence numbers. DATA fields identify launch, descriptor and payload. CLEAN contains signed deltas of live frames and descriptors against the prelaunch baseline. The good payload exits 37 only if both positive getpid results match, write returned 16 and an invalid descriptor correctly reported EBADF. Other tests have separate expected sequences. A panic line, malformed frame, short or stale data, extras, unsupported operation, bad status, timeout or missing END fails the success case. Require independent trap evidence in a diagnostic build as well. A clean guest shutdown or controlled host stop after END must be recorded. Never infer the guest exit code from QEMU's process code.
 
+Failure records (v0 addendum, 2027-01-01, from A08): `T0 PANIC <reason>` where reason is the rest of the line, printable ASCII, at most 120 bytes; any PANIC fails the run. `T0 UNSUPPORTED <launch> <what>` where `what` matches `[0-9a-z_]{1,32}`; for an unknown BSD call it is `bsd_<decimal x16>` (e.g. `bsd_337`). It is emitted even when the guest then handles the error, and it fails the success case. The input page reserved by A01 is at guest physical `0x41000000` (A01 layout manifest; runners pass `--input-addr 0x41000000`).
+
 ## Coordination
 
 For the first wave build against these data contracts with local examples. If exact Rust signatures are needed, the coordinator publishes the smallest adapter or shared types after the producers land. No agent owns the shared root. Later profiles may extend the protocol under a new version while retaining v0 regression tests. The synthetic convention and first gate do not require any macOS SDK, disk image, GUI or real Apple hardware.

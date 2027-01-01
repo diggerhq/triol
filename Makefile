@@ -27,6 +27,7 @@ test:
 	cargo test $(FLAGS) --manifest-path $(BOOT) --lib --target-dir build/kernel
 	cargo test $(FLAGS) --manifest-path $(IMAGE) --lib --target-dir build/image
 	python3 -m unittest -v qa.runner.test_boot
+	qa/runner/check.sh
 
 kernel:
 	cargo build $(FLAGS) --manifest-path $(BOOT) --target $(TARGET) --target-dir build/kernel
