@@ -27,3 +27,4 @@ codegen-units = 1
 [features]
 sample-files = []
 serial-stdin = []
+single-child = []

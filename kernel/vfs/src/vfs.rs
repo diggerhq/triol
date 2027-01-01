@@ -247,6 +247,32 @@ impl Vfs {
         }
     }
 
+    /// Copy descriptor slots, retaining shared open descriptions and cwd.
+    /// The parent must be live in this VFS. Check capacity before taking refs.
+    pub fn fork_proc(&mut self, parent: &Proc) -> Result<Proc> {
+        if parent.cwd == NONE || self.nodes[parent.cwd as usize].refs == u16::MAX {
+            return err(Errno::ENFILE);
+        }
+        for slot in parent.fds {
+            if let Slot::File { ofd, .. } = slot {
+                if self.ofds[ofd as usize].refs > u16::MAX - FDS as u16 {
+                    return err(Errno::ENFILE);
+                }
+            }
+        }
+        for slot in parent.fds {
+            if let Slot::File { ofd, .. } = slot {
+                self.ofds[ofd as usize].refs += 1;
+            }
+        }
+        self.nodes[parent.cwd as usize].refs += 1;
+        Ok(Proc {
+            fds: parent.fds,
+            cwd: parent.cwd,
+            umask: parent.umask,
+        })
+    }
+
     /// Task exit: closes every descriptor and drops the cwd. Returns descriptors closed.
     pub fn exit_proc(&mut self, p: &mut Proc) -> usize {
         let mut n = 0;

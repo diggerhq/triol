@@ -236,3 +236,42 @@ pub extern "C" fn c05_close(files: &mut Files, fd: i32) -> u32 {
 pub extern "C" fn c05_output(files: &mut Files, fd: i32) -> u32 {
     matches!(files.task().1.slot(fd), tirol_vfs::Slot::Console(1 | 2)) as u32
 }
+
+#[cfg(feature = "single-child")]
+mod child {
+    use super::*;
+    use core::{mem::MaybeUninit, ptr};
+
+    static mut PARENT: Option<tirol_vfs::Proc> = None;
+    static mut SNAPSHOT: MaybeUninit<Ports> = MaybeUninit::uninit();
+    const _: () = assert!(!core::mem::needs_drop::<Ports>());
+
+    // The EL1 dispatcher serializes entry and allows just one suspended
+    // parent. Ports is an inline table of values and indices, with no heap
+    // pointers or resource owners. Its child copy is a private namespace.
+    #[no_mangle]
+    pub extern "C" fn c05_suspend(files: &mut Files, ports: &mut Ports) -> u32 {
+        let (fs, proc) = files.task();
+        let Ok(child) = fs.fork_proc(proc) else {
+            return 23;
+        };
+        // SAFETY: Called once per fork with exclusive access to all state.
+        unsafe {
+            ptr::addr_of_mut!(PARENT).write(files.proc.replace(child));
+            ptr::copy_nonoverlapping(ports, ptr::addr_of_mut!(SNAPSHOT).cast::<Ports>(), 1);
+        }
+        0
+    }
+
+    #[no_mangle]
+    pub extern "C" fn c05_resume(files: &mut Files, ports: &mut Ports) {
+        let (fs, proc) = files.task();
+        fs.exit_proc(proc);
+        // SAFETY: A successful suspend precedes each resume. No other
+        // threads can observe the transition or access the saved values.
+        unsafe {
+            files.proc = ptr::replace(ptr::addr_of_mut!(PARENT), None);
+            ptr::copy_nonoverlapping(ptr::addr_of!(SNAPSHOT).cast::<Ports>(), ports, 1);
+        }
+    }
+}

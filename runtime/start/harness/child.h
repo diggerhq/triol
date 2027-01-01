@@ -1,0 +1,111 @@
+/* Opt-in, child-first C05 scheduling. Only one EL0 task runs at a time.
+ * Save private writable frames in EL1 memory, including protected pages.
+ * Read-only images remain shared. No host process or host syscalls. */
+extern u32 c05_suspend(struct files *, struct ports *);
+extern void c05_resume(struct files *, struct ports *);
+
+static struct {
+  u64 frame[34], tid, parent_pid, next_pid, zombie;
+  u32 on_stack, status;
+  struct tirol_fp_state fp;
+  u64 image[MAX_PAGES], arena[ENT];
+  u64 pages[MAX_PAGES + ENT][2048];
+} suspended;
+
+static void copy_words(void *dst, const void *src, u64 bytes) {
+  volatile u64 *to = dst;
+  const volatile u64 *from = src;
+  for (u64 i = 0; i < bytes / 8; i++) to[i] = from[i];
+}
+
+static void checkpoint_page(u64 *leaf, u64 *saved, u64 *data, int restore) {
+  if (!restore) {
+    *saved = *leaf;
+    if (*saved & ORIGINAL_RW)
+      copy_words(data, (const void *)(*saved & OA_MASK), 16384);
+    return;
+  }
+  if (*saved & ORIGINAL_RW)
+    copy_words((void *)(*saved & OA_MASK), data, 16384);
+  if (!*saved && (*leaf & ORIGINAL_RW)) {
+    // A child-only arena allocation must not leak into the next allocation.
+    volatile u64 *p = (volatile u64 *)(*leaf & OA_MASK);
+    for (unsigned i = 0; i < 2048; i++) p[i] = 0;
+  }
+  *leaf = *saved;
+}
+
+static void checkpoint_memory(int restore) {
+  const u64 *d = (const u64 *)DESC_PA;
+  for (u64 i = 0; i < d[5]; i++) {
+    if (d[18 + 3*i] != 3) continue;
+    u64 *leaf = user_leaf(d[16 + 3*i]);
+    if (!leaf || !(*leaf & ORIGINAL_RW)) die("missing private image page");
+    checkpoint_page(leaf, &suspended.image[i], suspended.pages[i], restore);
+  }
+  for (u32 i = 0; i < ENT; i++)
+    checkpoint_page(arena_entries+i, &suspended.arena[i], suspended.pages[MAX_PAGES+i], restore);
+  if (restore)
+    __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+}
+
+static u32 start_child(u64 *f) {
+  if (suspended.parent_pid || suspended.zombie) return 35; /* EAGAIN */
+  if (!pid || pid >= 0x7ffffffful || suspended.next_pid >= 0x7ffffffful) return 35;
+  u32 err = c05_suspend(&C05_FILES, &C05_PORTS);
+  if (err) return err;
+  checkpoint_memory(0);
+  suspended.parent_pid = pid;
+  suspended.tid = SYSREG_R(TPIDR_EL0);
+  suspended.on_stack = on_alt_stack;
+  copy_words(&suspended.fp, &task_fp, sizeof task_fp);
+  copy_words(suspended.frame, f, sizeof suspended.frame);
+  if (!suspended.next_pid) suspended.next_pid = pid;
+  pid = ++suspended.next_pid;
+  f[0] = suspended.parent_pid;
+  f[1] = 1;
+  return 0;
+}
+
+static void finish_child(u64 *f, u32 status) {
+  checkpoint_memory(1);
+  c05_resume(&C05_FILES, &C05_PORTS);
+  SYSREG_W(TPIDR_EL0, suspended.tid);
+  on_alt_stack = suspended.on_stack;
+  copy_words(&task_fp, &suspended.fp, sizeof task_fp);
+  copy_words(f, suspended.frame, sizeof suspended.frame);
+  suspended.status = status;
+  suspended.zombie = pid;
+  pid = suspended.parent_pid;
+  suspended.parent_pid = 0;
+  f[0] = suspended.zombie;
+  f[1] = 0;
+}
+
+static int child_call(u64 nr, u64 *f) {
+  u32 err = 0;
+  if (nr == 2) {
+    err = start_child(f);
+  } else if (nr == 1 && suspended.parent_pid) {
+    finish_child(f, (f[0] & 255) << 8);
+  } else if ((nr == 39 || nr == 81) && suspended.parent_pid) {
+    f[0] = suspended.parent_pid; /* getppid or inherited group */
+  } else if (nr == 7 || nr == 400) {
+    int target = (int)f[0];
+    if (!suspended.zombie || (target != -1 && target != (int)suspended.zombie &&
+        target != 0 && target != -(int)pid)) err = 10; /* ECHILD */
+    else if (f[3] || ((u32)f[2] & ~3u)) err = 78; /* no rusage or continued events */
+    else if (f[1] && c05_copyout(f[1], (const u8 *)&suspended.status, 4)) err = 14;
+    else {
+      f[0] = suspended.zombie;
+      f[1] = suspended.status;
+      suspended.zombie = 0;
+    }
+  } else return 0;
+  if (err) {
+    f[0] = err;
+    f[1] = 0;
+    f[32] |= 1ul << 29;
+  }
+  return 1;
+}
