@@ -14,6 +14,10 @@ integration/swift-async/check.sh --controls
 integration/swift-async/check.sh
 ```
 
+When swiftc is absent, both commands print a skip for the two host Swift
+cases and still run the arm64 links and executor checks. A compiler or
+runtime failure with Swift installed fails the check.
+
 The first command tests the Swift fixture on Linux, cross-links a strict
 arm64 Mach-O consumer and checks the pinned executor transformation. Zero
 means these controls reproduced. The default also replays C06-1's pthread

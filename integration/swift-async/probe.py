@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import runpy
+import shutil
 import subprocess as sp
 import sys
 
@@ -36,22 +37,25 @@ def unpack(pr, path):
 
 # Run both variants through the same bounded harness. Require evidence
 # that the child reached suspension before accepting the timeout control.
-run("swiftc", "--version")
-for never in (False, True):
-    exe = stage / ("never" if never else "positive")
-    flags = ["-DNEVER"] if never else []
-    run("swiftc", "-parse-as-library", "-module-cache-path", stage / "modules",
-        *flags, "Async.swift", "-o", exe)
-    try:
-        result = sp.run(["stdbuf", "-o0", exe], capture_output=True, timeout=3)
-    except sp.TimeoutExpired as exc:
-        require(never and exc.stdout == vector["never"].encode() and not exc.stderr,
-                f"unexpected timeout: {exc.stdout!r} {exc.stderr!r}")
-        print("HOST never: TIMEOUT after waiting (killed)")
-    else:
-        require(not never and result.returncode == vector["exit"] and not result.stderr
-                and result.stdout == vector["stdout"].encode(), str(result))
-        print("HOST positive:", result.stdout, result.returncode)
+if shutil.which("swiftc") is None:
+    print("SKIP host async and timeout controls: swiftc absent. Running arm64 checks.")
+else:
+    run("swiftc", "--version")
+    for never in (False, True):
+        exe = stage / ("never" if never else "positive")
+        flags = ["-DNEVER"] if never else []
+        run("swiftc", "-parse-as-library", "-module-cache-path", stage / "modules",
+            *flags, "Async.swift", "-o", exe)
+        try:
+            result = sp.run(["stdbuf", "-o0", exe], capture_output=True, timeout=3)
+        except sp.TimeoutExpired as exc:
+            require(never and exc.stdout == vector["never"].encode() and not exc.stderr,
+                    f"unexpected timeout: {exc.stdout!r} {exc.stderr!r}")
+            print("HOST never: TIMEOUT after waiting (killed)")
+        else:
+            require(not never and result.returncode == vector["exit"] and not result.stderr
+                    and result.stdout == vector["stdout"].encode(), str(result))
+            print("HOST positive:", result.stdout, result.returncode)
 
 dispatch = unpack("388", "runtime/dispatch")
 overlay = unpack("268", "runtime/swift-overlays")

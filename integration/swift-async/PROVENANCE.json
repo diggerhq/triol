@@ -1,0 +1,33 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-l16-1-3-swift-async",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original async Swift fixture, link controls, vectors and documentation. evidence.txt contains selected local check.sh output from the host compiler, linker and C06-1 TCG probe. The pinned Swift executor source is inspected in scratch only. No SDK, external source or binaries committed."
+    }
+  ]
+}
