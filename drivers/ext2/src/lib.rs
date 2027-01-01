@@ -195,3 +195,6 @@ pub fn overwrite(dev: &mut impl BlockIo, name: &[u8], bytes: &[u8]) -> Result<()
 
 mod create;
 pub use create::{create_file, replace_file};
+
+mod driver;
+pub use driver::Ext2;

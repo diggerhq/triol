@@ -3,6 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 export PATH="$PATH:/usr/sbin:/sbin"
 target=aarch64-unknown-none-softfloat
+(cd ../fs-api && cargo fmt --check && cargo test --locked)
 cargo fmt --check
 cargo test --locked --test failures
 cargo build --release --locked --target "$target"
