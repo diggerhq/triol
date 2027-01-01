@@ -135,6 +135,27 @@ static int matches(const char *name, const char *key) {
   return !*key && !*name;
 }
 
+/* The fixed image set has no per-image locks. Remember only the name
+ * of the thread entering fork, without retaining extra send rights. */
+static volatile u32 forking_thread;
+
+static u32 port_trap(long selector, u32 task, u32 name) {
+  register u64 x0 __asm__("x0") = task;
+  register u64 x1 __asm__("x1") = name;
+  register long x16 __asm__("x16") = selector;
+  __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x16) : "cc", "memory");
+  return (u32)x0;
+}
+
+static void fork_prepare(void) {
+  u32 task = port_trap(-28, 0, 0);
+  if (!task) fail(8);
+  u32 thread = port_trap(-27, 0, 0);
+  u32 error = thread ? port_trap(-18, task, thread) : 1;
+  if (port_trap(-18, task, task) || error) fail(8);
+  forking_thread = thread;
+}
+
 static int lookup(const char *name, void **result) {
   if (!result)
     return 0;
@@ -143,6 +164,8 @@ static int lookup(const char *name, void **result) {
     return 0;
   if (matches(name, "__dyld_get_all_image_infos"))
     *result = (void *)all_images;
+  else if (matches(name, "__dyld_darling_fork_prepare"))
+    *result = (void *)fork_prepare;
   else if (matches(name, "__dyld_dladdr"))
     *result = (void *)header_address;
   else if (matches(name, "__dyld_process_is_restricted"))
