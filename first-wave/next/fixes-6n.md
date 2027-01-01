@@ -86,6 +86,7 @@ Codex landed #459 on main (15425b3f): protected libSystem now exports the real `
 
 ## C03-3 (PR #367, branch worker/C03-3) and C05-2-1 (PR #371, branch worker/C05-2-1)
 Claim: cs_pnzmje8s9c4zdhjk on worker/C03-3 then worker/C05-2-1, 2027-01-01.
+Report: [#367](https://github.com/diggerhq/triol/pull/367) @0363492c on main b98ccfcb, then [#371](https://github.com/diggerhq/triol/pull/371) @0660d180 on #367. Both ready and targeting main. Merge #367 first. Per #460 only a K08-verified main records a signature range. Ordinary launches reject unverified signatures before mapping, and ranges past EOF give image_mismatch. Both check.sh suites and make verify passed, 30/30 mutants killed, 25/25 QEMU startup steps passed. integration/signatures/guest.sh passed verified, tamper and default cases. L04 metadata 139888..141152, unverified caller refused. No #364 changes included.
 
 #460 (G2, 3a5c6bdf) is on main and asks that #367, #371, #399 and #400 be coordinated with it before they land. Rebase onto main and resolve conflicts against #460's launcher.
 
