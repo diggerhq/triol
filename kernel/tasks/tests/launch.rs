@@ -572,12 +572,25 @@ fn close_on_exit_is_ascending_and_frees_everything() {
     assert_eq!(e.pid, 7);
     assert_eq!(&e.closed[..e.closed_count], &[0, 1, 2, 3, 4, 5, 6, 7]);
     assert_eq!(e.frames_released, THREE_FRAMES);
+    assert_eq!(e.handles_left, 0);
     assert_eq!((f.live_frames(), f.live_asids()), (0, 0));
     let released =
         hw.0.iter()
             .filter(|a| matches!(a, Action::FrameReleased { .. }))
             .count();
     assert_eq!(released, THREE_FRAMES);
+}
+
+#[test]
+fn close_all_leaves_nothing_open() {
+    let mut h = Handles::v0();
+    assert_eq!(h.open(Handle::Test(1)), Some(3));
+    assert!(h.close(1));
+    let (order, n) = h.close_all();
+    assert_eq!(&order[..n], &[0, 2, 3]);
+    assert_eq!(h.live(), 0);
+    assert_eq!(h.get(0), Handle::Closed);
+    assert_eq!(h.close_all().1, 0, "second close_all closes nothing");
 }
 
 #[test]

@@ -1,0 +1,81 @@
+rustc 1.90.0 (1159e78c4 2025-09-14)
+cargo 1.90.0 (840b83a10 2025-07-30)
+  LLVM version 21.1.8
+base 76e3adeb7620234d0acd3186fdccee9b9f590bb7
+277a8e31da4b8ef58d18f3fde42df5e7585cb87da2f616dbdb67d9b71876fdc2  success.macho
+55411797b27072359fe3553297653c2b6ae33299351149b9b4fc19849182619a  guard_fault.macho
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/deps/tirol_tasks-dbeca1d30288855e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/a04.rs (target/debug/deps/a04-257222506248f2d1)
+
+running 1 test
+test a04_sequence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/launch.rs (target/debug/deps/launch-5bd4381b4ff48696)
+
+running 12 tests
+test close_all_leaves_nothing_open ... ok
+test hostile_plans_a05_would_refuse ... ok
+test launches_with_kernel_owned_entry_state ... ok
+test close_on_exit_is_ascending_and_frees_everything ... ok
+test text_becomes_executable_only_after_its_bytes ... ok
+test memory_contents_and_permissions ... ok
+test file_thread_state_is_ignored ... ok
+test relaunch_after_exit_sees_fresh_memory ... ok
+test two_live_tasks_do_not_share_frames ... ok
+test rejects_before_allocating ... ok
+test rollback_after_every_zero_fill_and_write ... ok
+test rollback_after_every_allocation ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vector.rs (target/debug/deps/vector-79bf1377e04b3f0d)
+
+running 1 test
+test vector_v0 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tirol_tasks
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+A04 launch: success, guard_fault, success planned, mapped and released
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+CAUGHT | no rollback on failure | rollback_after_every_allocation, rollback_after_every_zero_fill_and_write
+CAUGHT | plan checks skipped | rejects_before_allocating
+CAUGHT | x1 not 16 | a04_sequence, launches_with_kernel_owned_entry_state, vector_v0
+CAUGHT | x0 not the challenge | a04_sequence, launches_with_kernel_owned_entry_state, vector_v0
+CAUGHT | SP misaligned | a04_sequence, launches_with_kernel_owned_entry_state, file_thread_state_is_ignored, vector_v0
+CAUGHT | user SPSR not kernel-owned | a04_sequence, launches_with_kernel_owned_entry_state, file_thread_state_is_ignored, vector_v0
+CAUGHT | mapped at final permission before load | text_becomes_executable_only_after_its_bytes, vector_v0
+CAUGHT | final protection skipped | a04_sequence, memory_contents_and_permissions, relaunch_after_exit_sees_fresh_memory, text_becomes_executable_only_after_its_bytes, vector_v0
+CAUGHT | no guard page | a04_sequence, launches_with_kernel_owned_entry_state, memory_contents_and_permissions
+CAUGHT | challenge not copied | a04_sequence, memory_contents_and_permissions, rollback_after_every_zero_fill_and_write
+CAUGHT | challenge writable | a04_sequence, memory_contents_and_permissions, vector_v0
+CAUGHT | file bytes not loaded | a04_sequence, memory_contents_and_permissions, rollback_after_every_zero_fill_and_write
+CAUGHT | reserved overlap unchecked | rejects_before_allocating
+CAUGHT | image length unchecked | hostile_plans_a05_would_refuse, rejects_before_allocating
+CAUGHT | entry permission unchecked | hostile_plans_a05_would_refuse
+CAUGHT | budget off by one | rejects_before_allocating
+CAUGHT | window unchecked | rejects_before_allocating
+CAUGHT | challenge may share the stack | rejects_before_allocating
+CAUGHT | close order not ascending | close_all_leaves_nothing_open, close_on_exit_is_ascending_and_frees_everything, vector_v0
+CAUGHT | exit keeps descriptors open | close_all_leaves_nothing_open, close_on_exit_is_ascending_and_frees_everything, vector_v0
+20/20 mutants caught
+B05 check: pass

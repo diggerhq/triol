@@ -22,6 +22,9 @@ pub struct Exit {
     pub closed_count: usize,
     /// Frames the destroyed address space returned.
     pub frames_released: usize,
+    /// Descriptors still open after closing; always 0 unless the table is broken.
+    /// B06 uses it for the T0 CLEAN descriptor delta.
+    pub handles_left: usize,
 }
 
 /// Launch `plan`, parsed by A05 from exactly `image`, as task `pid` with address-space
@@ -146,6 +149,7 @@ impl<const P: usize> Task<P> {
         hw: &mut impl HwSink,
     ) -> core::result::Result<Exit, tirol_memory::Error> {
         let (closed, closed_count) = self.handles.close_all();
+        let handles_left = self.handles.live();
         let frames_released = self.space.mapped_pages();
         self.space.destroy(frames, hw)?;
         Ok(Exit {
@@ -153,6 +157,7 @@ impl<const P: usize> Task<P> {
             closed,
             closed_count,
             frames_released,
+            handles_left,
         })
     }
 }
