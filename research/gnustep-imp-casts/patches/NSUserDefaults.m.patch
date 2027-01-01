@@ -1,0 +1,28 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSUserDefaults.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/NSUserDefaults.m
++++ b/Source/NSUserDefaults.m
+@@ -1530 +1530 @@
+-          pd = (*pImp)(_persDomains, objectForKeySel, dN);
++          pd = ((id (*)(id, SEL, id))pImp)(_persDomains, objectForKeySel, dN);
+@@ -1533 +1533 @@
+-          td = (*tImp)(_tempDomains, objectForKeySel, dN);
++          td = ((id (*)(id, SEL, id))tImp)(_tempDomains, objectForKeySel, dN);
+@@ -2314 +2314 @@
+-          while ((obj = (*nImp)(enumerator, nextObjectSel)) != nil)
++          while ((obj = ((id (*)(id, SEL))nImp)(enumerator, nextObjectSel)) != nil)
+@@ -2318 +2318 @@
+-	      pd = (*pImp)(_persDomains, objectForKeySel, obj);
++	      pd = ((id (*)(id, SEL, id))pImp)(_persDomains, objectForKeySel, obj);
+@@ -2325 +2325 @@
+-	          dict = (*tImp)(_tempDomains, objectForKeySel, obj);
++	          dict = ((id (*)(id, SEL, id))tImp)(_tempDomains, objectForKeySel, obj);
+@@ -2329 +2329 @@
+-                  (*addImp)(dictRep, addSel, dict);
++                  ((void (*)(id, SEL, id))addImp)(dictRep, addSel, dict);

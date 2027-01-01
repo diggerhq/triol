@@ -1,0 +1,21 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/GSAttributedString.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/GSAttributedString.m
++++ b/Source/GSAttributedString.m
+@@ -134,2 +134,2 @@
+-#define	ALOCK()	if (attrLock != nil) (*lockImp)(attrLock, lockSel)
+-#define	AUNLOCK() if (attrLock != nil) (*unlockImp)(attrLock, unlockSel)
++#define	ALOCK()	if (attrLock != nil) ((void (*)(id, SEL))lockImp)(attrLock, lockSel)
++#define	AUNLOCK() if (attrLock != nil) ((void (*)(id, SEL))unlockImp)(attrLock, unlockSel)
+@@ -321 +321 @@
+-#define	NEWINFO(Z,O,L)	((*infImp)(infCls, infSel, (Z), (O), (L)))
++#define	NEWINFO(Z,O,L)	(((id (*)(id, SEL, NSZone*, id, unsigned))infImp)(infCls, infSel, (Z), (O), (L)))
+@@ -324 +324 @@
+-#define	OBJECTAT(I)	((*oatImp)(_infoArray, oatSel, (I)))
++#define	OBJECTAT(I)	(((id (*)(id, SEL, NSUInteger))oatImp)(_infoArray, oatSel, (I)))
