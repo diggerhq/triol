@@ -526,3 +526,20 @@ fn not_mine() {
     let mut w = world();
     assert_eq!(w.sys(SYS_GETPID, &[]).0, Sys::NotMine);
 }
+
+#[test]
+fn sigreturn_mask_drops_kill_and_stop() {
+    // A handler that rewrites uc_sigmask to all ones cannot block SIGKILL or SIGSTOP.
+    let mut w = world();
+    w.catch(SIGUSR1, SA_SIGINFO, 0);
+    let _ = w.sys(SYS_KILL, &[100, SIGUSR1.into(), 1]);
+    assert!(matches!(w.deliver(), Delivery::Caught { .. }));
+    let (uctx, tok) = (w.r.x[4], w.r.x[5]);
+    w.m.put(uctx + UC_SIGMASK as u64, &u32::MAX.to_le_bytes());
+    assert!(matches!(
+        w.sys(SYS_SIGRETURN, &[uctx, 30, tok]).0,
+        Sys::Done
+    ));
+    assert_eq!(w.p.mask(0), !CANTMASK);
+    assert_eq!(w.p.mask(0) & (sigbit(SIGKILL) | sigbit(SIGSTOP)), 0);
+}
