@@ -1,0 +1,3401 @@
+{
+ "claim": "Plan only. No item is implemented or passing; 'modeled' means A12 plans it on target bytes (TLV-cleared diagnostic copy for fixups), not that a provider exists.",
+ "classes": [
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "load.format",
+   "kind": "class",
+   "providers": [
+    "C03"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "load",
+   "status": "modeled",
+   "what": "thin arm64 MH_EXECUTE, CPU_SUBTYPE_ARM64_ALL, PIE, twolevel"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "load.dylinker",
+   "kind": "class",
+   "providers": [
+    "C05",
+    "C03"
+   ],
+   "samples": [
+    "c.dylinker_path"
+   ],
+   "services": [],
+   "stage": "load",
+   "status": "planned",
+   "what": "LC_LOAD_DYLINKER /usr/lib/dyld must name Tirol's own loader in the guest store, never a host path"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "load.entry",
+   "kind": "class",
+   "providers": [
+    "C05"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "load",
+   "status": "modeled",
+   "what": "LC_MAIN entryoff 0x8a8, stacksize 0 (default stack)"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "load.fixups",
+   "kind": "class",
+   "providers": [
+    "C03"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "load",
+   "status": "modeled",
+   "what": "LC_DYLD_CHAINED_FIXUPS, pointer format 6 (DYLD_CHAINED_PTR_64_OFFSET), imports format 1, 1232 rebases, 135 binds, no lazy binds"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "load.exports",
+   "kind": "class",
+   "providers": [
+    "C03"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "load",
+   "status": "modeled",
+   "what": "LC_DYLD_EXPORTS_TRIE in the executable; provider image must export every import directly"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "load.dependency",
+   "kind": "class",
+   "providers": [
+    "C04",
+    "C03"
+   ],
+   "samples": [
+    "m.strong_export_missing"
+   ],
+   "services": [],
+   "stage": "load",
+   "status": "modeled",
+   "what": "LC_LOAD_DYLIB /usr/lib/libSystem.B.dylib compat 1.0.0, current 1345.120.2, ordinal 1 for all 135 imports"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "imports.weak",
+   "kind": "class",
+   "not_required": "nothing weak or lazy observed",
+   "providers": [],
+   "services": [],
+   "stage": "load",
+   "status": "not-required",
+   "what": "weak imports 0, weak dylibs 0, lazy binds 0: every import is strong and bound at load, so all 135 names must be exported before main runs, whether or not they are called"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [],
+   "id": "imports.stubs",
+   "kind": "class",
+   "providers": [
+    "C04"
+   ],
+   "samples": [
+    "c.stub_unsupported"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "what": "every exported name whose behavior is not implemented must stop the task with T0 UNSUPPORTED <launch> <name> (contracts v0 addendum), never return success"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "cache.none",
+   "kind": "class",
+   "providers": [
+    "C04"
+   ],
+   "samples": [
+    "m.no_guest_libsystem",
+    "m.umbrella_reexport"
+   ],
+   "services": [],
+   "stage": "load",
+   "status": "modeled",
+   "what": "On macOS the provider lives only in the shared cache and re-exports sub-libraries. Tirol must supply a flat guest-store image at the install path; A12 rejects reexport_dylib and never reads a cache"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "page.size",
+   "kind": "class",
+   "providers": [
+    "B01",
+    "A06"
+   ],
+   "samples": [
+    "c.page_16k"
+   ],
+   "services": [],
+   "stage": "load",
+   "status": "planned",
+   "what": "segments 16 KiB aligned in file and VM, chained fixup page_size 16384; needs a 16 KiB granule"
+  },
+  {
+   "basis": "observed",
+   "blockers": [
+    {
+     "kind": "a12-unsupported",
+     "reason": "thread_local_variables"
+    }
+   ],
+   "id": "tls.descriptors",
+   "kind": "class",
+   "providers": [
+    "C03",
+    "C04"
+   ],
+   "samples": [
+    "c.tlv_access",
+    "m.tlv_flag",
+    "m.tlv_section"
+   ],
+   "services": [
+    "svc.thread_pointer"
+   ],
+   "stage": "load",
+   "status": "unsupported",
+   "what": "MH_HAS_TLV_DESCRIPTORS, __thread_vars 24 bytes (one descriptor), __thread_bss 4 bytes, thunk bound to __tlv_bootstrap"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "init.image",
+   "kind": "class",
+   "not_required": "no initializer section in the image",
+   "providers": [],
+   "services": [],
+   "stage": "startup",
+   "status": "not-required",
+   "what": "no __mod_init_func or init offsets in the executable"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [],
+   "id": "init.order",
+   "kind": "class",
+   "providers": [
+    "C03"
+   ],
+   "samples": [
+    "c.init_order"
+   ],
+   "services": [],
+   "stage": "startup",
+   "status": "modeled",
+   "what": "provider initializers before main, dependencies first"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [
+    {
+     "kind": "no-provider",
+     "service": "svc.entropy"
+    }
+   ],
+   "id": "init.runtime",
+   "kind": "class",
+   "providers": [
+    "C05",
+    "C04"
+   ],
+   "samples": [
+    "c.runtime_init"
+   ],
+   "services": [
+    "svc.entropy"
+   ],
+   "stage": "startup",
+   "status": "unsupported",
+   "what": "libSystem state before main: stdio FILE objects behind ___stdinp/___stdoutp/___stderrp, malloc, environ, errno, atexit registry, TLV key, stack guard value"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [],
+   "id": "startup.args",
+   "kind": "class",
+   "providers": [
+    "C05"
+   ],
+   "samples": [
+    "c.args"
+   ],
+   "services": [],
+   "stage": "startup",
+   "status": "planned",
+   "what": "argc, argv, envp and apple strings, 16-byte aligned stack, return from main to exit"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "signature",
+   "kind": "class",
+   "not_required": "Tirol does not enforce code signing; A12 records the command as ignored (0x1d). The bytes stay untouched. Enforcing it would be a new decision.",
+   "providers": [],
+   "services": [],
+   "stage": "load",
+   "status": "not-required",
+   "what": "LC_CODE_SIGNATURE ad-hoc, linker-signed, no CMS, no team id, no hardened runtime"
+  },
+  {
+   "basis": "observed",
+   "blockers": [],
+   "id": "platform",
+   "kind": "class",
+   "not_required": "recorded only; no loader check is required to run",
+   "providers": [],
+   "services": [],
+   "stage": "load",
+   "status": "not-required",
+   "what": "LC_BUILD_VERSION macos minos 14.0 sdk 14.5"
+  }
+ ],
+ "counts": {
+  "class": {
+   "modeled": 7,
+   "needs-feature": 0,
+   "not-required": 4,
+   "planned": 4,
+   "unsupported": 2
+  },
+  "import": {
+   "modeled": 0,
+   "needs-feature": 43,
+   "not-required": 0,
+   "planned": 89,
+   "unsupported": 3
+  },
+  "service": {
+   "modeled": 0,
+   "needs-feature": 8,
+   "not-required": 0,
+   "planned": 3,
+   "unsupported": 1
+  }
+ },
+ "evidence": {
+  "a12_diagnostic_next": {
+   "detail": "/usr/lib/libSystem.B.dylib",
+   "image": "/usr/bin/jq",
+   "reason": "missing_dylib",
+   "status": "fail",
+   "v": 0
+  },
+  "a12_first_divergence": {
+   "detail": "",
+   "image": "/usr/bin/jq",
+   "reason": "thread_local_variables",
+   "status": "unsupported",
+   "v": 0
+  },
+  "inputs": [
+   {
+    "path": "research/targets/inventory/jq-1.8.2-macos-arm64.json",
+    "sha256": "055b5c22824be5a9b03a54649e9cc48060baf9ca0b676801bd3b0cab11f8d8f2"
+   },
+   {
+    "path": "research/targets/inventory/jq-1.8.2-macos-arm64.families.json",
+    "sha256": "1439f3bde62e0bc658064ea7c4f2ffb8eaab69dbcfab92414e9ed04021f72283"
+   },
+   {
+    "path": "research/targets/manifests/jq-1.8.2-macos-arm64.json",
+    "sha256": "f78040eedcb6f3a84a53d0a2bbdb2ad1bede4d0949e0eaa449c7327f6f72f911"
+   },
+   {
+    "path": "spec/dynamic/providers.json",
+    "sha256": "36cf5ea3f76b13424e2b9da95e8620628efa76721b89ddc9bd201956ad759ab4"
+   },
+   {
+    "path": "planning/tasks.json",
+    "sha256": "0007149fad05e4ead89d946eb487d9523a35cafa78ed81c084fadd1e98fedcfc"
+   },
+   {
+    "path": "spec/dynamic/evidence/real-jq.json",
+    "sha256": "357150e763d945313f6d7e2233531eff203abb137fee19f2de954652bd0f966c"
+   },
+   {
+    "path": "spec/dynamic/vectors/samples.json",
+    "sha256": "07380a7880f3b63919653defd3d442b12264ffbf6212a7c84f5c8f27637643a6"
+   },
+   {
+    "path": "runtime/plan/vectors/v0.json",
+    "sha256": "3953613530f4c9ec312017bfc7da3adca445e386730647b9b9d7e91437470605"
+   },
+   {
+    "path": "runtime/plan/src/**",
+    "sha256": "f520a36354fcf310a83d4e00c56793d78d305b77e825438e470c6b71847a1f3a"
+   }
+  ]
+ },
+ "imports": [
+  {
+   "blockers": [],
+   "family": "ctype-locale",
+   "id": "import:__DefaultRuneLocale",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "note": "data symbol whose table layout is read inline by ctype macros: a data ABI, not only a function",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "__DefaultRuneLocale",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F06",
+     "service": "svc.signals"
+    }
+   ],
+   "family": "hardening",
+   "id": "import:___assert_rtn",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.signals"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "___assert_rtn",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "hardening",
+   "id": "import:___chkstk_darwin",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "note": "stack probe; pure but relies on a mapped stack and guard page",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "___chkstk_darwin",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "process-env",
+   "id": "import:___error",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "note": "per-thread errno location",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "___error",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:___exp10",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "___exp10",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "ctype-locale",
+   "id": "import:___maskrune",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "___maskrune",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F06",
+     "service": "svc.signals"
+    }
+   ],
+   "family": "hardening",
+   "id": "import:___memcpy_chk",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.signals"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "___memcpy_chk",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F06",
+     "service": "svc.signals"
+    }
+   ],
+   "family": "hardening",
+   "id": "import:___stack_chk_fail",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.signals"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "___stack_chk_fail",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "no-provider",
+     "service": "svc.entropy"
+    }
+   ],
+   "family": "hardening",
+   "id": "import:___stack_chk_guard",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "note": "data symbol; value seeded before main",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.entropy"
+   ],
+   "stage": "call",
+   "status": "unsupported",
+   "symbol": "___stack_chk_guard",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "stdio",
+   "id": "import:___stderrp",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "note": "data symbol",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write"
+   ],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "___stderrp",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:___stdinp",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "note": "data symbol: FILE pointer initialised before main",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "___stdinp",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "stdio",
+   "id": "import:___stdoutp",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "note": "data symbol",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write"
+   ],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "___stdoutp",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F06",
+     "service": "svc.signals"
+    }
+   ],
+   "family": "process-env",
+   "id": "import:_abort",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.signals"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_abort",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_acos",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_acos",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_acosh",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_acosh",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "no-provider",
+     "service": "svc.entropy"
+    }
+   ],
+   "family": "process-env",
+   "id": "import:_arc4random",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.entropy"
+   ],
+   "stage": "call",
+   "status": "unsupported",
+   "symbol": "_arc4random",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_asin",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_asin",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_asinh",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_asinh",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_atan",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_atan",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_atan2",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_atan2",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_atanh",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_atanh",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "process-env",
+   "id": "import:_atexit",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_atexit",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_atoi",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_atoi",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "memory",
+   "id": "import:_bzero",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_bzero",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.anon_memory"
+    }
+   ],
+   "family": "memory",
+   "id": "import:_calloc",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.anon_memory"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_calloc",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_cbrt",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_cbrt",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_clearerr",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_clearerr",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    }
+   ],
+   "family": "filesystem",
+   "id": "import:_close",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.files"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_close",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_cos",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_cos",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_cosh",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_cosh",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "filesystem",
+   "id": "import:_dirname",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_dirname",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "process-env",
+   "id": "import:_environ",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "note": "data symbol filled from the startup stack",
+   "providers": [
+    "C04",
+    "C05"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_environ",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_erf",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_erf",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_erfc",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_erfc",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "process-env",
+   "id": "import:_exit",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "note": "runs atexit handlers and flushes stdio first",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.exit"
+   ],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_exit",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_exp",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_exp",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_exp2",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_exp2",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_expm1",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_expm1",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_fclose",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.files"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fclose",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_fdim",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_fdim",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_fdopen$DARWIN_EXTSN",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.files"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fdopen$DARWIN_EXTSN",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_feof",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_feof",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_ferror",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_ferror",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_fflush",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fflush",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_fgets",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fgets",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "stdio",
+   "id": "import:_fileno",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_fileno",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_fmod",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_fmod",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    },
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_fopen$DARWIN_EXTSN",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.files",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fopen$DARWIN_EXTSN",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_fprintf",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fprintf",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_fputc",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fputc",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_fputs",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fputs",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_fread",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fread",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.anon_memory"
+    }
+   ],
+   "family": "memory",
+   "id": "import:_free",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.anon_memory"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_free",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_frexp",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_frexp",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    }
+   ],
+   "family": "filesystem",
+   "id": "import:_fstat",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.files"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fstat",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_fwrite",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_fwrite",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_getc",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_getc",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "process-env",
+   "id": "import:_getenv",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_getenv",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.clock"
+    }
+   ],
+   "family": "time",
+   "id": "import:_gettimeofday",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.clock"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_gettimeofday",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "time",
+   "id": "import:_gmtime_r",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_gmtime_r",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_hypot",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_hypot",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.tty"
+    }
+   ],
+   "family": "process-env",
+   "id": "import:_isatty",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.tty"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_isatty",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_j0",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_j0",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_j1",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_j1",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_jn",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_jn",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_ldexp",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_ldexp",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_lgamma",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_lgamma",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_lgamma_r",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_lgamma_r",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.timezone"
+    }
+   ],
+   "family": "time",
+   "id": "import:_localtime_r",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.timezone"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_localtime_r",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_log",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_log",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_log10",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_log10",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_log1p",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_log1p",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_log2",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_log2",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_logb",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_logb",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.anon_memory"
+    }
+   ],
+   "family": "memory",
+   "id": "import:_malloc",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.anon_memory"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_malloc",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "memory",
+   "id": "import:_memchr",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_memchr",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "memory",
+   "id": "import:_memcmp",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_memcmp",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "memory",
+   "id": "import:_memcpy",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_memcpy",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "memory",
+   "id": "import:_memmem",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_memmem",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "memory",
+   "id": "import:_memmove",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_memmove",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "memory",
+   "id": "import:_memset",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_memset",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "memory",
+   "id": "import:_memset_pattern16",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_memset_pattern16",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.timezone"
+    }
+   ],
+   "family": "time",
+   "id": "import:_mktime",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.timezone"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_mktime",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_modf",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_modf",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_nextafter",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_nextafter",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_nexttoward",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_nexttoward",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    }
+   ],
+   "family": "filesystem",
+   "id": "import:_open",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.files"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_open",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    }
+   ],
+   "family": "filesystem",
+   "id": "import:_pathconf",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.files"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_pathconf",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "stdio",
+   "id": "import:_perror",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write"
+   ],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_perror",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_pow",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_pow",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_printf",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_printf",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F03",
+     "service": "svc.threads"
+    }
+   ],
+   "family": "pthread",
+   "id": "import:_pthread_create",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.threads"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_pthread_create",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "pthread",
+   "id": "import:_pthread_getspecific",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_pthread_getspecific",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F03",
+     "service": "svc.threads"
+    }
+   ],
+   "family": "pthread",
+   "id": "import:_pthread_join",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.threads"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_pthread_join",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "pthread",
+   "id": "import:_pthread_key_create",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_pthread_key_create",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "pthread",
+   "id": "import:_pthread_once",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_pthread_once",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "pthread",
+   "id": "import:_pthread_setspecific",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_pthread_setspecific",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_putchar",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_putchar",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_puts",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_puts",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_qsort",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_qsort",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F06",
+     "service": "svc.signals"
+    }
+   ],
+   "family": "process-env",
+   "id": "import:_raise",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.signals"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_raise",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.anon_memory"
+    }
+   ],
+   "family": "memory",
+   "id": "import:_realloc",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.anon_memory"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_realloc",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    }
+   ],
+   "family": "filesystem",
+   "id": "import:_realpath$DARWIN_EXTSN",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.files"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_realpath$DARWIN_EXTSN",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_remainder",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_remainder",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_scalb",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_scalb",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_scalbln",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_scalbln",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "process-env",
+   "id": "import:_setenv",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_setenv",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "ctype-locale",
+   "id": "import:_setlocale",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_setlocale",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_sin",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_sin",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_sinh",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_sinh",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_snprintf",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_snprintf",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    }
+   ],
+   "family": "filesystem",
+   "id": "import:_stat",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.files"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_stat",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_strchr",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strchr",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_strcmp",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strcmp",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_strcpy",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strcpy",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.anon_memory"
+    }
+   ],
+   "family": "string",
+   "id": "import:_strdup",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.anon_memory"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_strdup",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_strerror",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strerror",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "time",
+   "id": "import:_strftime",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strftime",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_strlen",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strlen",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_strncmp",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strncmp",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "time",
+   "id": "import:_strptime",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strptime",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_strrchr",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strrchr",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_strspn",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strspn",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "string",
+   "id": "import:_strtol",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_strtol",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_tan",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_tan",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_tanh",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_tanh",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_tgamma",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_tgamma",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.clock"
+    }
+   ],
+   "family": "time",
+   "id": "import:_time",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.clock"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_time",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "time",
+   "id": "import:_timegm",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_timegm",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "process-env",
+   "id": "import:_unsetenv",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_unsetenv",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "family": "stdio",
+   "id": "import:_vsnprintf",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ],
+   "stage": "call",
+   "status": "needs-feature",
+   "symbol": "_vsnprintf",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_y0",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_y0",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_y1",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_y1",
+   "weak": false
+  },
+  {
+   "blockers": [],
+   "family": "libm",
+   "id": "import:_yn",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "modeled",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "symbol": "_yn",
+   "weak": false
+  },
+  {
+   "blockers": [
+    {
+     "kind": "a12-unsupported",
+     "reason": "thread_local_variables"
+    }
+   ],
+   "family": "tlv",
+   "id": "import:__tlv_bootstrap",
+   "kind": "import",
+   "lib_ordinal": 1,
+   "link": "unsupported",
+   "providers": [
+    "C04"
+   ],
+   "samples": [],
+   "services": [
+    "svc.thread_pointer"
+   ],
+   "stage": "call",
+   "status": "unsupported",
+   "symbol": "__tlv_bootstrap",
+   "weak": false
+  }
+ ],
+ "services": [
+  {
+   "basis": "inferred",
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.anon_memory"
+    }
+   ],
+   "id": "svc.anon_memory",
+   "kind": "service",
+   "providers": [
+    "F02"
+   ],
+   "samples": [
+    "c.malloc_large"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "needs-feature",
+   "used_by": [
+    "import:_calloc",
+    "import:_free",
+    "import:_malloc",
+    "import:_realloc",
+    "import:_strdup"
+   ],
+   "what": "anonymous zeroed memory for malloc arenas (mmap/munmap) unless C04 uses a fixed in-image arena"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.clock"
+    }
+   ],
+   "id": "svc.clock",
+   "kind": "service",
+   "providers": [
+    "F02"
+   ],
+   "samples": [
+    "c.clock"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "needs-feature",
+   "used_by": [
+    "import:_gettimeofday",
+    "import:_time"
+   ],
+   "what": "wall clock for time and gettimeofday"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [
+    {
+     "kind": "no-provider",
+     "service": "svc.entropy"
+    }
+   ],
+   "id": "svc.entropy",
+   "kind": "service",
+   "providers": [],
+   "samples": [
+    "c.entropy"
+   ],
+   "services": [],
+   "stage": "startup",
+   "status": "unsupported",
+   "used_by": [
+    "import:___stack_chk_guard",
+    "import:_arc4random",
+    "init.runtime"
+   ],
+   "what": "random bytes for arc4random and the stack guard seed"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [],
+   "id": "svc.exit",
+   "kind": "service",
+   "providers": [
+    "B02"
+   ],
+   "samples": [
+    "c.exit"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "used_by": [
+    "import:_exit"
+   ],
+   "what": "terminate the task with a status"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    }
+   ],
+   "id": "svc.files",
+   "kind": "service",
+   "providers": [
+    "F01"
+   ],
+   "samples": [
+    "c.open_missing"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "needs-feature",
+   "used_by": [
+    "import:_close",
+    "import:_fclose",
+    "import:_fdopen$DARWIN_EXTSN",
+    "import:_fopen$DARWIN_EXTSN",
+    "import:_fstat",
+    "import:_open",
+    "import:_pathconf",
+    "import:_realpath$DARWIN_EXTSN",
+    "import:_stat"
+   ],
+   "what": "open, close, fstat, stat, pathconf, path resolution in the guest store"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "id": "svc.read",
+   "kind": "service",
+   "providers": [
+    "F01"
+   ],
+   "samples": [
+    "c.read_stdin"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "needs-feature",
+   "used_by": [
+    "import:___stdinp",
+    "import:_clearerr",
+    "import:_feof",
+    "import:_ferror",
+    "import:_fflush",
+    "import:_fgets",
+    "import:_fopen$DARWIN_EXTSN",
+    "import:_fprintf",
+    "import:_fputc",
+    "import:_fputs",
+    "import:_fread",
+    "import:_fwrite",
+    "import:_getc",
+    "import:_printf",
+    "import:_putchar",
+    "import:_puts",
+    "import:_snprintf",
+    "import:_vsnprintf"
+   ],
+   "what": "read bytes from a descriptor (stdin)"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F06",
+     "service": "svc.signals"
+    }
+   ],
+   "id": "svc.signals",
+   "kind": "service",
+   "providers": [
+    "F06"
+   ],
+   "samples": [
+    "c.abort"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "needs-feature",
+   "used_by": [
+    "import:___assert_rtn",
+    "import:___memcpy_chk",
+    "import:___stack_chk_fail",
+    "import:_abort",
+    "import:_raise"
+   ],
+   "what": "abnormal termination with a signal status for abort and raise"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [],
+   "id": "svc.thread_pointer",
+   "kind": "service",
+   "providers": [
+    "B05"
+   ],
+   "samples": [
+    "c.thread_pointer"
+   ],
+   "services": [],
+   "stage": "load",
+   "status": "planned",
+   "used_by": [
+    "import:__tlv_bootstrap",
+    "tls.descriptors"
+   ],
+   "what": "per-thread TPIDR_EL0/TPIDRRO_EL0 value set at launch and preserved across traps"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F03",
+     "service": "svc.threads"
+    }
+   ],
+   "id": "svc.threads",
+   "kind": "service",
+   "providers": [
+    "F03"
+   ],
+   "samples": [
+    "c.thread"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "needs-feature",
+   "used_by": [
+    "import:_pthread_create",
+    "import:_pthread_join"
+   ],
+   "what": "second thread creation and join"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.timezone"
+    }
+   ],
+   "id": "svc.timezone",
+   "kind": "service",
+   "providers": [
+    "F01"
+   ],
+   "samples": [
+    "c.localtime_utc"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "needs-feature",
+   "used_by": [
+    "import:_localtime_r",
+    "import:_mktime"
+   ],
+   "what": "local timezone data for localtime_r and mktime (file or fixed UTC policy)"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.tty"
+    }
+   ],
+   "id": "svc.tty",
+   "kind": "service",
+   "providers": [
+    "F01"
+   ],
+   "samples": [
+    "c.isatty_pipe"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "needs-feature",
+   "used_by": [
+    "import:_isatty"
+   ],
+   "what": "isatty: terminal query on a descriptor (ioctl)"
+  },
+  {
+   "basis": "inferred",
+   "blockers": [],
+   "id": "svc.write",
+   "kind": "service",
+   "providers": [
+    "B02"
+   ],
+   "samples": [
+    "c.write"
+   ],
+   "services": [],
+   "stage": "call",
+   "status": "planned",
+   "used_by": [
+    "import:___assert_rtn",
+    "import:___stack_chk_fail",
+    "import:___stderrp",
+    "import:___stdoutp",
+    "import:_clearerr",
+    "import:_exit",
+    "import:_feof",
+    "import:_ferror",
+    "import:_fflush",
+    "import:_fgets",
+    "import:_fprintf",
+    "import:_fputc",
+    "import:_fputs",
+    "import:_fread",
+    "import:_fwrite",
+    "import:_getc",
+    "import:_perror",
+    "import:_printf",
+    "import:_putchar",
+    "import:_puts",
+    "import:_snprintf",
+    "import:_vsnprintf"
+   ],
+   "what": "write bytes to a descriptor (stdout, stderr)"
+  }
+ ],
+ "sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+ "target": "jq-1.8.2-macos-arm64",
+ "v": 0
+}

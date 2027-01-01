@@ -1,0 +1,492 @@
+{
+ "v": 0,
+ "note": "Hand-written C02 input. Maps every observed requirement of the A03 target to the registry ticket that must provide it. basis: observed = read from target bytes by A03 readers or A12 tplan; inferred = libc/loader semantics from public interface knowledge, not yet observed on a reference Mac (A09 blocked). Status vocabulary is defined in README.md; no status here claims an implementation.",
+ "target": "jq-1.8.2-macos-arm64",
+ "services": {
+  "svc.write": {
+   "what": "write bytes to a descriptor (stdout, stderr)",
+   "provider": "B02",
+   "basis": "inferred"
+  },
+  "svc.exit": {
+   "what": "terminate the task with a status",
+   "provider": "B02",
+   "basis": "inferred"
+  },
+  "svc.read": {
+   "what": "read bytes from a descriptor (stdin)",
+   "provider": "F01",
+   "basis": "inferred"
+  },
+  "svc.files": {
+   "what": "open, close, fstat, stat, pathconf, path resolution in the guest store",
+   "provider": "F01",
+   "basis": "inferred"
+  },
+  "svc.tty": {
+   "what": "isatty: terminal query on a descriptor (ioctl)",
+   "provider": "F01",
+   "basis": "inferred"
+  },
+  "svc.anon_memory": {
+   "what": "anonymous zeroed memory for malloc arenas (mmap/munmap) unless C04 uses a fixed in-image arena",
+   "provider": "F02",
+   "basis": "inferred"
+  },
+  "svc.clock": {
+   "what": "wall clock for time and gettimeofday",
+   "provider": "F02",
+   "basis": "inferred"
+  },
+  "svc.timezone": {
+   "what": "local timezone data for localtime_r and mktime (file or fixed UTC policy)",
+   "provider": "F01",
+   "basis": "inferred"
+  },
+  "svc.entropy": {
+   "what": "random bytes for arc4random and the stack guard seed",
+   "provider": null,
+   "basis": "inferred"
+  },
+  "svc.signals": {
+   "what": "abnormal termination with a signal status for abort and raise",
+   "provider": "F06",
+   "basis": "inferred"
+  },
+  "svc.threads": {
+   "what": "second thread creation and join",
+   "provider": "F03",
+   "basis": "inferred"
+  },
+  "svc.thread_pointer": {
+   "what": "per-thread TPIDR_EL0/TPIDRRO_EL0 value set at launch and preserved across traps",
+   "provider": "B05",
+   "basis": "inferred"
+  }
+ },
+ "classes": [
+  {
+   "id": "load.format",
+   "stage": "load",
+   "what": "thin arm64 MH_EXECUTE, CPU_SUBTYPE_ARM64_ALL, PIE, twolevel",
+   "providers": [
+    "C03"
+   ],
+   "model": "A12",
+   "basis": "observed"
+  },
+  {
+   "id": "load.dylinker",
+   "stage": "load",
+   "what": "LC_LOAD_DYLINKER /usr/lib/dyld must name Tirol's own loader in the guest store, never a host path",
+   "providers": [
+    "C05",
+    "C03"
+   ],
+   "basis": "observed"
+  },
+  {
+   "id": "load.entry",
+   "stage": "load",
+   "what": "LC_MAIN entryoff 0x8a8, stacksize 0 (default stack)",
+   "providers": [
+    "C05"
+   ],
+   "model": "A12",
+   "basis": "observed"
+  },
+  {
+   "id": "load.fixups",
+   "stage": "load",
+   "what": "LC_DYLD_CHAINED_FIXUPS, pointer format 6 (DYLD_CHAINED_PTR_64_OFFSET), imports format 1, 1232 rebases, 135 binds, no lazy binds",
+   "providers": [
+    "C03"
+   ],
+   "model": "A12",
+   "basis": "observed"
+  },
+  {
+   "id": "load.exports",
+   "stage": "load",
+   "what": "LC_DYLD_EXPORTS_TRIE in the executable; provider image must export every import directly",
+   "providers": [
+    "C03"
+   ],
+   "model": "A12",
+   "basis": "observed"
+  },
+  {
+   "id": "load.dependency",
+   "stage": "load",
+   "what": "LC_LOAD_DYLIB /usr/lib/libSystem.B.dylib compat 1.0.0, current 1345.120.2, ordinal 1 for all 135 imports",
+   "providers": [
+    "C04",
+    "C03"
+   ],
+   "model": "A12",
+   "basis": "observed"
+  },
+  {
+   "id": "imports.weak",
+   "stage": "load",
+   "what": "weak imports 0, weak dylibs 0, lazy binds 0: every import is strong and bound at load, so all 135 names must be exported before main runs, whether or not they are called",
+   "providers": [],
+   "basis": "observed",
+   "not_required": "nothing weak or lazy observed"
+  },
+  {
+   "id": "imports.stubs",
+   "stage": "call",
+   "what": "every exported name whose behavior is not implemented must stop the task with T0 UNSUPPORTED <launch> <name> (contracts v0 addendum), never return success",
+   "providers": [
+    "C04"
+   ],
+   "basis": "inferred"
+  },
+  {
+   "id": "cache.none",
+   "stage": "load",
+   "what": "On macOS the provider lives only in the shared cache and re-exports sub-libraries. Tirol must supply a flat guest-store image at the install path; A12 rejects reexport_dylib and never reads a cache",
+   "providers": [
+    "C04"
+   ],
+   "model": "A12",
+   "basis": "observed"
+  },
+  {
+   "id": "page.size",
+   "stage": "load",
+   "what": "segments 16 KiB aligned in file and VM, chained fixup page_size 16384; needs a 16 KiB granule",
+   "providers": [
+    "B01",
+    "A06"
+   ],
+   "basis": "observed"
+  },
+  {
+   "id": "tls.descriptors",
+   "stage": "load",
+   "what": "MH_HAS_TLV_DESCRIPTORS, __thread_vars 24 bytes (one descriptor), __thread_bss 4 bytes, thunk bound to __tlv_bootstrap",
+   "providers": [
+    "C03",
+    "C04"
+   ],
+   "services": [
+    "svc.thread_pointer"
+   ],
+   "model": "A12",
+   "basis": "observed"
+  },
+  {
+   "id": "init.image",
+   "stage": "startup",
+   "what": "no __mod_init_func or init offsets in the executable",
+   "providers": [],
+   "basis": "observed",
+   "not_required": "no initializer section in the image"
+  },
+  {
+   "id": "init.order",
+   "stage": "startup",
+   "what": "provider initializers before main, dependencies first",
+   "providers": [
+    "C03"
+   ],
+   "model": "A12",
+   "basis": "inferred"
+  },
+  {
+   "id": "init.runtime",
+   "stage": "startup",
+   "what": "libSystem state before main: stdio FILE objects behind ___stdinp/___stdoutp/___stderrp, malloc, environ, errno, atexit registry, TLV key, stack guard value",
+   "providers": [
+    "C05",
+    "C04"
+   ],
+   "services": [
+    "svc.entropy"
+   ],
+   "basis": "inferred"
+  },
+  {
+   "id": "startup.args",
+   "stage": "startup",
+   "what": "argc, argv, envp and apple strings, 16-byte aligned stack, return from main to exit",
+   "providers": [
+    "C05"
+   ],
+   "basis": "inferred"
+  },
+  {
+   "id": "signature",
+   "stage": "load",
+   "what": "LC_CODE_SIGNATURE ad-hoc, linker-signed, no CMS, no team id, no hardened runtime",
+   "providers": [],
+   "basis": "observed",
+   "not_required": "Tirol does not enforce code signing; A12 records the command as ignored (0x1d). The bytes stay untouched. Enforcing it would be a new decision."
+  },
+  {
+   "id": "platform",
+   "stage": "load",
+   "what": "LC_BUILD_VERSION macos minos 14.0 sdk 14.5",
+   "providers": [],
+   "basis": "observed",
+   "not_required": "recorded only; no loader check is required to run"
+  }
+ ],
+ "families": {
+  "tlv": {
+   "providers": [
+    "C04"
+   ],
+   "services": [
+    "svc.thread_pointer"
+   ],
+   "class": "tls.descriptors"
+  },
+  "hardening": {
+   "providers": [
+    "C04"
+   ],
+   "services": [
+    "svc.signals"
+   ]
+  },
+  "stdio": {
+   "providers": [
+    "C04"
+   ],
+   "services": [
+    "svc.write",
+    "svc.read"
+   ]
+  },
+  "memory": {
+   "providers": [
+    "C04"
+   ],
+   "services": []
+  },
+  "string": {
+   "providers": [
+    "C04"
+   ],
+   "services": []
+  },
+  "ctype-locale": {
+   "providers": [
+    "C04"
+   ],
+   "services": []
+  },
+  "time": {
+   "providers": [
+    "C04"
+   ],
+   "services": []
+  },
+  "process-env": {
+   "providers": [
+    "C04"
+   ],
+   "services": []
+  },
+  "filesystem": {
+   "providers": [
+    "C04"
+   ],
+   "services": [
+    "svc.files"
+   ]
+  },
+  "pthread": {
+   "providers": [
+    "C04"
+   ],
+   "services": []
+  },
+  "libm": {
+   "providers": [
+    "C04"
+   ],
+   "services": []
+  }
+ },
+ "symbols": {
+  "___stack_chk_guard": {
+   "services": [
+    "svc.entropy"
+   ],
+   "note": "data symbol; value seeded before main"
+  },
+  "___chkstk_darwin": {
+   "services": [],
+   "note": "stack probe; pure but relies on a mapped stack and guard page"
+  },
+  "___memcpy_chk": {
+   "services": [
+    "svc.signals"
+   ]
+  },
+  "___stdinp": {
+   "services": [
+    "svc.read"
+   ],
+   "note": "data symbol: FILE pointer initialised before main"
+  },
+  "___stdoutp": {
+   "services": [
+    "svc.write"
+   ],
+   "note": "data symbol"
+  },
+  "___stderrp": {
+   "services": [
+    "svc.write"
+   ],
+   "note": "data symbol"
+  },
+  "_fopen$DARWIN_EXTSN": {
+   "services": [
+    "svc.files",
+    "svc.read"
+   ]
+  },
+  "_fdopen$DARWIN_EXTSN": {
+   "services": [
+    "svc.files"
+   ]
+  },
+  "_fclose": {
+   "services": [
+    "svc.files"
+   ]
+  },
+  "_fileno": {
+   "services": []
+  },
+  "_malloc": {
+   "services": [
+    "svc.anon_memory"
+   ]
+  },
+  "_calloc": {
+   "services": [
+    "svc.anon_memory"
+   ]
+  },
+  "_realloc": {
+   "services": [
+    "svc.anon_memory"
+   ]
+  },
+  "_free": {
+   "services": [
+    "svc.anon_memory"
+   ]
+  },
+  "_strdup": {
+   "services": [
+    "svc.anon_memory"
+   ]
+  },
+  "__DefaultRuneLocale": {
+   "services": [],
+   "note": "data symbol whose table layout is read inline by ctype macros: a data ABI, not only a function"
+  },
+  "_time": {
+   "services": [
+    "svc.clock"
+   ]
+  },
+  "_gettimeofday": {
+   "services": [
+    "svc.clock"
+   ]
+  },
+  "_localtime_r": {
+   "services": [
+    "svc.timezone"
+   ]
+  },
+  "_mktime": {
+   "services": [
+    "svc.timezone"
+   ]
+  },
+  "___error": {
+   "services": [],
+   "note": "per-thread errno location"
+  },
+  "_abort": {
+   "services": [
+    "svc.signals"
+   ]
+  },
+  "_raise": {
+   "services": [
+    "svc.signals"
+   ]
+  },
+  "_arc4random": {
+   "services": [
+    "svc.entropy"
+   ]
+  },
+  "_exit": {
+   "services": [
+    "svc.write",
+    "svc.exit"
+   ],
+   "note": "runs atexit handlers and flushes stdio first"
+  },
+  "_environ": {
+   "services": [],
+   "providers": [
+    "C04",
+    "C05"
+   ],
+   "note": "data symbol filled from the startup stack"
+  },
+  "_isatty": {
+   "services": [
+    "svc.tty"
+   ]
+  },
+  "_dirname": {
+   "services": []
+  },
+  "_realpath$DARWIN_EXTSN": {
+   "services": [
+    "svc.files"
+   ]
+  },
+  "_pthread_create": {
+   "services": [
+    "svc.threads"
+   ]
+  },
+  "_pthread_join": {
+   "services": [
+    "svc.threads"
+   ]
+  },
+  "___assert_rtn": {
+   "services": [
+    "svc.write",
+    "svc.signals"
+   ]
+  },
+  "___stack_chk_fail": {
+   "services": [
+    "svc.write",
+    "svc.signals"
+   ]
+  },
+  "_perror": {
+   "services": [
+    "svc.write"
+   ]
+  }
+ }
+}

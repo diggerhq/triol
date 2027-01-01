@@ -1,0 +1,851 @@
+{
+ "edges": [
+  [
+   "target",
+   "load.format",
+   "requires"
+  ],
+  [
+   "load.format",
+   "C03",
+   "provided_by"
+  ],
+  [
+   "target",
+   "load.dylinker",
+   "requires"
+  ],
+  [
+   "load.dylinker",
+   "C05",
+   "provided_by"
+  ],
+  [
+   "load.dylinker",
+   "C03",
+   "provided_by"
+  ],
+  [
+   "target",
+   "load.entry",
+   "requires"
+  ],
+  [
+   "load.entry",
+   "C05",
+   "provided_by"
+  ],
+  [
+   "target",
+   "load.fixups",
+   "requires"
+  ],
+  [
+   "load.fixups",
+   "C03",
+   "provided_by"
+  ],
+  [
+   "target",
+   "load.exports",
+   "requires"
+  ],
+  [
+   "load.exports",
+   "C03",
+   "provided_by"
+  ],
+  [
+   "target",
+   "load.dependency",
+   "requires"
+  ],
+  [
+   "load.dependency",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "load.dependency",
+   "C03",
+   "provided_by"
+  ],
+  [
+   "target",
+   "imports.stubs",
+   "requires"
+  ],
+  [
+   "imports.stubs",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "target",
+   "cache.none",
+   "requires"
+  ],
+  [
+   "cache.none",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "target",
+   "page.size",
+   "requires"
+  ],
+  [
+   "page.size",
+   "B01",
+   "provided_by"
+  ],
+  [
+   "page.size",
+   "A06",
+   "provided_by"
+  ],
+  [
+   "target",
+   "tls.descriptors",
+   "requires"
+  ],
+  [
+   "tls.descriptors",
+   "C03",
+   "provided_by"
+  ],
+  [
+   "tls.descriptors",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "tls.descriptors",
+   "svc.thread_pointer",
+   "uses"
+  ],
+  [
+   "target",
+   "init.order",
+   "requires"
+  ],
+  [
+   "init.order",
+   "C03",
+   "provided_by"
+  ],
+  [
+   "target",
+   "init.runtime",
+   "requires"
+  ],
+  [
+   "init.runtime",
+   "C05",
+   "provided_by"
+  ],
+  [
+   "init.runtime",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "init.runtime",
+   "svc.entropy",
+   "uses"
+  ],
+  [
+   "target",
+   "startup.args",
+   "requires"
+  ],
+  [
+   "startup.args",
+   "C05",
+   "provided_by"
+  ],
+  [
+   "svc.anon_memory",
+   "F02",
+   "provided_by"
+  ],
+  [
+   "svc.clock",
+   "F02",
+   "provided_by"
+  ],
+  [
+   "svc.exit",
+   "B02",
+   "provided_by"
+  ],
+  [
+   "svc.files",
+   "F01",
+   "provided_by"
+  ],
+  [
+   "svc.read",
+   "F01",
+   "provided_by"
+  ],
+  [
+   "svc.signals",
+   "F06",
+   "provided_by"
+  ],
+  [
+   "svc.thread_pointer",
+   "B05",
+   "provided_by"
+  ],
+  [
+   "svc.threads",
+   "F03",
+   "provided_by"
+  ],
+  [
+   "svc.timezone",
+   "F01",
+   "provided_by"
+  ],
+  [
+   "svc.tty",
+   "F01",
+   "provided_by"
+  ],
+  [
+   "svc.write",
+   "B02",
+   "provided_by"
+  ],
+  [
+   "family:ctype-locale",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:filesystem",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:filesystem",
+   "svc.files",
+   "uses"
+  ],
+  [
+   "family:hardening",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:hardening",
+   "svc.entropy",
+   "uses"
+  ],
+  [
+   "family:hardening",
+   "svc.signals",
+   "uses"
+  ],
+  [
+   "family:hardening",
+   "svc.write",
+   "uses"
+  ],
+  [
+   "family:libm",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:memory",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:memory",
+   "svc.anon_memory",
+   "uses"
+  ],
+  [
+   "family:process-env",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:process-env",
+   "C05",
+   "provided_by"
+  ],
+  [
+   "family:process-env",
+   "svc.entropy",
+   "uses"
+  ],
+  [
+   "family:process-env",
+   "svc.exit",
+   "uses"
+  ],
+  [
+   "family:process-env",
+   "svc.signals",
+   "uses"
+  ],
+  [
+   "family:process-env",
+   "svc.tty",
+   "uses"
+  ],
+  [
+   "family:process-env",
+   "svc.write",
+   "uses"
+  ],
+  [
+   "family:pthread",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:pthread",
+   "svc.threads",
+   "uses"
+  ],
+  [
+   "family:stdio",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:stdio",
+   "svc.files",
+   "uses"
+  ],
+  [
+   "family:stdio",
+   "svc.read",
+   "uses"
+  ],
+  [
+   "family:stdio",
+   "svc.write",
+   "uses"
+  ],
+  [
+   "family:string",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:string",
+   "svc.anon_memory",
+   "uses"
+  ],
+  [
+   "family:time",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:time",
+   "svc.clock",
+   "uses"
+  ],
+  [
+   "family:time",
+   "svc.timezone",
+   "uses"
+  ],
+  [
+   "family:tlv",
+   "C04",
+   "provided_by"
+  ],
+  [
+   "family:tlv",
+   "svc.thread_pointer",
+   "uses"
+  ],
+  [
+   "family:tlv",
+   "tls.descriptors",
+   "needs"
+  ],
+  [
+   "target",
+   "family:ctype-locale",
+   "imports"
+  ],
+  [
+   "target",
+   "family:filesystem",
+   "imports"
+  ],
+  [
+   "target",
+   "family:hardening",
+   "imports"
+  ],
+  [
+   "target",
+   "family:libm",
+   "imports"
+  ],
+  [
+   "target",
+   "family:memory",
+   "imports"
+  ],
+  [
+   "target",
+   "family:process-env",
+   "imports"
+  ],
+  [
+   "target",
+   "family:pthread",
+   "imports"
+  ],
+  [
+   "target",
+   "family:stdio",
+   "imports"
+  ],
+  [
+   "target",
+   "family:string",
+   "imports"
+  ],
+  [
+   "target",
+   "family:time",
+   "imports"
+  ],
+  [
+   "target",
+   "family:tlv",
+   "imports"
+  ]
+ ],
+ "rank_rule": "status (unsupported, needs-feature, planned, modeled), then stage (load, startup, call), then imports that depend on it (desc), then id",
+ "ranked": [
+  {
+   "blockers": [
+    {
+     "kind": "a12-unsupported",
+     "reason": "thread_local_variables"
+    }
+   ],
+   "dependents": 1,
+   "id": "tls.descriptors",
+   "providers": [
+    "C03",
+    "C04"
+   ],
+   "rank": 1,
+   "samples": [
+    "c.tlv_access",
+    "m.tlv_flag",
+    "m.tlv_section"
+   ],
+   "stage": "load",
+   "status": "unsupported"
+  },
+  {
+   "blockers": [
+    {
+     "kind": "no-provider",
+     "service": "svc.entropy"
+    }
+   ],
+   "dependents": 2,
+   "id": "svc.entropy",
+   "providers": [],
+   "rank": 2,
+   "samples": [
+    "c.entropy"
+   ],
+   "stage": "startup",
+   "status": "unsupported"
+  },
+  {
+   "blockers": [
+    {
+     "kind": "no-provider",
+     "service": "svc.entropy"
+    }
+   ],
+   "dependents": 0,
+   "id": "init.runtime",
+   "providers": [
+    "C05",
+    "C04"
+   ],
+   "rank": 3,
+   "samples": [
+    "c.runtime_init"
+   ],
+   "stage": "startup",
+   "status": "unsupported"
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.read"
+    }
+   ],
+   "dependents": 18,
+   "id": "svc.read",
+   "providers": [
+    "F01"
+   ],
+   "rank": 4,
+   "samples": [
+    "c.read_stdin"
+   ],
+   "stage": "call",
+   "status": "needs-feature"
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.files"
+    }
+   ],
+   "dependents": 9,
+   "id": "svc.files",
+   "providers": [
+    "F01"
+   ],
+   "rank": 5,
+   "samples": [
+    "c.open_missing"
+   ],
+   "stage": "call",
+   "status": "needs-feature"
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.anon_memory"
+    }
+   ],
+   "dependents": 5,
+   "id": "svc.anon_memory",
+   "providers": [
+    "F02"
+   ],
+   "rank": 6,
+   "samples": [
+    "c.malloc_large"
+   ],
+   "stage": "call",
+   "status": "needs-feature"
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F06",
+     "service": "svc.signals"
+    }
+   ],
+   "dependents": 5,
+   "id": "svc.signals",
+   "providers": [
+    "F06"
+   ],
+   "rank": 7,
+   "samples": [
+    "c.abort"
+   ],
+   "stage": "call",
+   "status": "needs-feature"
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F02",
+     "service": "svc.clock"
+    }
+   ],
+   "dependents": 2,
+   "id": "svc.clock",
+   "providers": [
+    "F02"
+   ],
+   "rank": 8,
+   "samples": [
+    "c.clock"
+   ],
+   "stage": "call",
+   "status": "needs-feature"
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F03",
+     "service": "svc.threads"
+    }
+   ],
+   "dependents": 2,
+   "id": "svc.threads",
+   "providers": [
+    "F03"
+   ],
+   "rank": 9,
+   "samples": [
+    "c.thread"
+   ],
+   "stage": "call",
+   "status": "needs-feature"
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.timezone"
+    }
+   ],
+   "dependents": 2,
+   "id": "svc.timezone",
+   "providers": [
+    "F01"
+   ],
+   "rank": 10,
+   "samples": [
+    "c.localtime_utc"
+   ],
+   "stage": "call",
+   "status": "needs-feature"
+  },
+  {
+   "blockers": [
+    {
+     "kind": "feature-track",
+     "provider": "F01",
+     "service": "svc.tty"
+    }
+   ],
+   "dependents": 1,
+   "id": "svc.tty",
+   "providers": [
+    "F01"
+   ],
+   "rank": 11,
+   "samples": [
+    "c.isatty_pipe"
+   ],
+   "stage": "call",
+   "status": "needs-feature"
+  },
+  {
+   "blockers": [],
+   "dependents": 1,
+   "id": "svc.thread_pointer",
+   "providers": [
+    "B05"
+   ],
+   "rank": 12,
+   "samples": [
+    "c.thread_pointer"
+   ],
+   "stage": "load",
+   "status": "planned"
+  },
+  {
+   "blockers": [],
+   "dependents": 0,
+   "id": "load.dylinker",
+   "providers": [
+    "C05",
+    "C03"
+   ],
+   "rank": 13,
+   "samples": [
+    "c.dylinker_path"
+   ],
+   "stage": "load",
+   "status": "planned"
+  },
+  {
+   "blockers": [],
+   "dependents": 0,
+   "id": "page.size",
+   "providers": [
+    "B01",
+    "A06"
+   ],
+   "rank": 14,
+   "samples": [
+    "c.page_16k"
+   ],
+   "stage": "load",
+   "status": "planned"
+  },
+  {
+   "blockers": [],
+   "dependents": 0,
+   "id": "startup.args",
+   "providers": [
+    "C05"
+   ],
+   "rank": 15,
+   "samples": [
+    "c.args"
+   ],
+   "stage": "startup",
+   "status": "planned"
+  },
+  {
+   "blockers": [],
+   "dependents": 22,
+   "id": "svc.write",
+   "providers": [
+    "B02"
+   ],
+   "rank": 16,
+   "samples": [
+    "c.write"
+   ],
+   "stage": "call",
+   "status": "planned"
+  },
+  {
+   "blockers": [],
+   "dependents": 1,
+   "id": "svc.exit",
+   "providers": [
+    "B02"
+   ],
+   "rank": 17,
+   "samples": [
+    "c.exit"
+   ],
+   "stage": "call",
+   "status": "planned"
+  },
+  {
+   "blockers": [],
+   "dependents": 0,
+   "id": "imports.stubs",
+   "providers": [
+    "C04"
+   ],
+   "rank": 18,
+   "samples": [
+    "c.stub_unsupported"
+   ],
+   "stage": "call",
+   "status": "planned"
+  },
+  {
+   "blockers": [],
+   "dependents": 135,
+   "id": "cache.none",
+   "providers": [
+    "C04"
+   ],
+   "rank": 19,
+   "samples": [
+    "m.no_guest_libsystem",
+    "m.umbrella_reexport"
+   ],
+   "stage": "load",
+   "status": "modeled"
+  },
+  {
+   "blockers": [],
+   "dependents": 135,
+   "id": "load.dependency",
+   "providers": [
+    "C04",
+    "C03"
+   ],
+   "rank": 20,
+   "samples": [
+    "m.strong_export_missing"
+   ],
+   "stage": "load",
+   "status": "modeled"
+  },
+  {
+   "blockers": [],
+   "dependents": 135,
+   "id": "load.exports",
+   "providers": [
+    "C03"
+   ],
+   "rank": 21,
+   "samples": [],
+   "stage": "load",
+   "status": "modeled"
+  },
+  {
+   "blockers": [],
+   "dependents": 0,
+   "id": "load.entry",
+   "providers": [
+    "C05"
+   ],
+   "rank": 22,
+   "samples": [],
+   "stage": "load",
+   "status": "modeled"
+  },
+  {
+   "blockers": [],
+   "dependents": 0,
+   "id": "load.fixups",
+   "providers": [
+    "C03"
+   ],
+   "rank": 23,
+   "samples": [],
+   "stage": "load",
+   "status": "modeled"
+  },
+  {
+   "blockers": [],
+   "dependents": 0,
+   "id": "load.format",
+   "providers": [
+    "C03"
+   ],
+   "rank": 24,
+   "samples": [],
+   "stage": "load",
+   "status": "modeled"
+  },
+  {
+   "blockers": [],
+   "dependents": 0,
+   "id": "init.order",
+   "providers": [
+    "C03"
+   ],
+   "rank": 25,
+   "samples": [
+    "c.init_order"
+   ],
+   "stage": "startup",
+   "status": "modeled"
+  }
+ ],
+ "sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+ "target": "jq-1.8.2-macos-arm64",
+ "v": 0
+}

@@ -1,0 +1,30 @@
+{
+ "v": 0,
+ "note": "C02 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "c02-dynamic-profile",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["C02 worker (Claude via OpenComputer) for Mohamed Habib"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread (C02 worker), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": ["apple-interface-facts", "model-generated"],
+   "status": "recorded",
+   "unknowns": [
+    "service assignments marked basis=inferred come from the model's knowledge of public libc and dyld behavior, not from a reference Mac observation (A09 native capture is blocked)"
+   ],
+   "notes": "Original planning tools, provider map, generated profile and graph, test vectors and logs. Observations of the jq 1.8.2 vendor binary are metadata only; the binary is fetched by research/targets/acquire.sh outside Git and never committed. Synthetic sample bytes come from runtime/plan/fixtures/gen.py (imported, not copied) at test time and are never committed. No APSL, Apple SDK or third-party source was opened or copied."
+  }
+ ]
+}
