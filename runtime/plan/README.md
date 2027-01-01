@@ -252,3 +252,19 @@ LLVM reports 42 weak writes in four fresh Darling libraries, including nine
 repeated slots in libc++.1. Four other images have the flag and no weak
 writes. Both full stores stop while parsing libquarantine's export trie,
 before applying overlays. This measurement does not establish guest support.
+
+### Export aliases and prefix terminals
+
+`tplan --aliases` / `plan_with_aliases` extends the weak profile. A branching
+nonterminal with a nonempty name may use its last edge to encode the prefix
+itself. Only a terminal child is accepted on that empty edge. Name uniqueness,
+node, offset and depth checks still apply. Explicit export aliases use their
+own 1-based dependency ordinal and optional renamed import. The target must
+resolve to a direct export, possibly through whole-dylib edges. Reject alias
+chains, self resolution, conflicting flags and missing providers.
+
+The fresh 43-file echo inventory contains 385 empty edges across 28 images
+and 134 aliases (22 in libsystem_c and 112 in libxpc). With the interpreter
+kept separate and 16 MiB slide spacing, echo stops at duplicate_fixup
+0x20000c000. LLVM lists both a rebase and lazy bind for that slot. The jq
+store stops at unresolved_symbol for _open. Neither reaches guest entry.

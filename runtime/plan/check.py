@@ -313,6 +313,26 @@ def reexport_cases():
         check(run(bad, "--weak")[0] != 0, "reject unverified weak overlay")
 
 
+    aliases = dict(g["LIB_EXPORTS"], _tp_add=(8, (1, "_forward")), _tp_value=(8, (1, "")))
+    proxy = lib(deps=[(load, mid)], exports=aliases)
+    end = lib(install=mid, exports={"_forward": (0, 0x1020), "_tp_value": (0, 0x4100)})
+    for chained in (False, True):
+        store = {"/bin/tplan": exe(chained=chained), root: proxy, mid: end}
+        check(run(store, "--weak")[1].get("reason") == "export_reexport", "alias requires opt-in")
+        code, p = run(store, "--aliases")
+        check(code == 0, "direct alias plan")
+        if not code:
+            binds = {x["symbol"]: x for x in p["fixups"] if x["kind"] == "bind"}
+            for sym, expected in [("_tp_add", 0x400001020), ("_tp_value", 0x400004108)]:
+                b = binds[sym]
+                check((b["ordinal"], b["from"], int(b["value"], 16)) == (1, 2, expected),
+                      "alias provider and addend for " + sym)
+    for ordinal, name, reason in [(0, "", "malformed"), (2, "", "bad_ordinal"),
+                                  (1, "_absent", "unresolved_symbol")]:
+        bad = lib(deps=[(load, mid)], exports=dict(aliases, _tp_add=(8, (ordinal, name))))
+        check(run({**store, root: bad}, "--aliases")[1].get("reason") == reason, "alias control " + reason)
+
+
 def jq_case():
     """A12-1 positive: the untouched jq 1.8.2 (MH_HAS_TLV_DESCRIPTORS, one __thread_vars
     descriptor) plans ok. Its one dependency, libSystem, is not in Tirol's store, so a test-only
