@@ -1,0 +1,18 @@
+{
+ "v": 0,
+ "note": "A10-R PureDarwin prompt rerun subtree. Original tools, profile and vectors, plus observation logs from comparator boots on the thread host. Reuses research/baselines/tools (A10) by path, unmodified. No PureDarwin source, image or APSL binary is committed (A11: comparator-only).",
+ "records": [
+  {"id": "a10r-rerun-tools", "location": "repo", "paths": ["**"], "kind": "source", "lane": "original-support",
+   "origin": "original", "authors": ["Claude Opus 5.5 for Mohamed Habib (ticket A10-R)"],
+   "generated": "yes", "generated_by": "claude-opus-5-5 in OpenComputer thread (ticket A10-R worker)",
+   "license": "Apache-2.0", "status": "recorded", "upstream": {}, "notices": [], "object_only": false,
+   "unknowns": [], "classes": [], "sdk_access": "none", "redistribution": "owner-decision",
+   "service_use": "PureDarwin sources and Hydra substitutes are fetched on the thread host into a Nix store outside Git, never committed",
+   "notes": "Boot profile (A10 profile plus one prompt pattern), LF-framing classifier wrapper, emulator-startup timer, build/boot scripts, marker vectors, results summary."},
+  {"id": "a10r-rerun-evidence", "location": "repo", "paths": ["evidence/**", "tests/vectors/a10_cold_replay.log"], "kind": "data", "lane": "original-support",
+   "origin": "observation", "authors": ["A10-R runs on the OpenComputer thread host", "A10 runs on Modal (a10_cold_replay.log, copied from research/baselines/evidence/puredarwin/pd_attempt2.log sha256 bec1bcd5af44477336f4ec355eca660ee186597149f37dff99ae1d0ad4c3bde5)"],
+   "generated": "no", "license": "Apache-2.0", "status": "recorded", "upstream": {}, "notices": [], "object_only": false,
+   "unknowns": [], "classes": [], "sdk_access": "none", "redistribution": "owner-decision", "service_use": "none",
+   "notes": "Timestamped serial and build transcripts observed from PureDarwin d475298 comparator boots, and classifier outputs. Observation data only; never a macOS reference."}
+ ]
+}

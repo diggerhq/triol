@@ -1,0 +1,54 @@
+{
+ "v": 0,
+ "name": "puredarwin-arm64-virt-minimal-r",
+ "derived_from": "../baselines/profiles/puredarwin-arm64-virt-minimal.json (A10, unchanged phases, fail patterns and A10 prompt patterns)",
+ "note": "A10-R: fixed and committed before the first A10-R boot. Adds one escape-tolerant prompt pattern: a prompt character and a space, then only CSI sequences or NUL padding, then the line editor's bracketed-paste enable (ESC[?2004h), which zsh and bash readline emit once they are ready to read a command. A prompt character without that enable (partial), a truncated or different escape, or an inverse-video PROMPT_SP mark does not match. Do not weaken patterns to make a run pass.",
+ "guest_start": "firmware",
+ "phases": [
+  {
+   "name": "firmware",
+   "match": [
+    "UEFI",
+    "EDK II",
+    "BdsDxe",
+    "Tianocore",
+    "AAVMF"
+   ]
+  },
+  {
+   "name": "kernel",
+   "match": [
+    "Darwin Kernel Version"
+   ]
+  },
+  {
+   "name": "launchd",
+   "match": [
+    "launchd"
+   ]
+  },
+  {
+   "name": "userspace_prompt",
+   "match": [
+    "login: *$",
+    "(^|\\s)[#$%] *$",
+    "(?:^|[\\s\\x00]|\\x1b\\[[0-9;]*[A-Za-z])[#$%] (?:\\x1b\\[[0-9;]*[A-Za-z]|\\x00)*\\x1b\\[\\?2004h"
+   ]
+  }
+ ],
+ "fail": [
+  "panic\\(cpu",
+  "Kernel panic",
+  "Synchronous Exception at",
+  "ASSERT_EFI_ERROR",
+  "Debugger called"
+ ],
+ "stop": [
+  "login: *$",
+  "(^|\\s)[#$%] *$",
+  "panic\\(cpu",
+  "Synchronous Exception at",
+  "Debugger called",
+  "(?:^|[\\s\\x00]|\\x1b\\[[0-9;]*[A-Za-z])[#$%] (?:\\x1b\\[[0-9;]*[A-Za-z]|\\x00)*\\x1b\\[\\?2004h"
+ ]
+}

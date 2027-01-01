@@ -1,0 +1,129 @@
+{
+ "v": 0,
+ "ticket": "A10-R",
+ "system": "PureDarwin d475298d49e98a2bcded2588d2fbe5bfbfacdb0a image-arm64-virt-minimal (comparator, never a macOS reference)",
+ "host": {
+  "isa": "x86_64",
+  "kernel": "Linux 7.0.0-1017-azure",
+  "vcpus": 16,
+  "kvm": false,
+  "where": "OpenComputer thread host, not Modal"
+ },
+ "target_isa": "arm64",
+ "accel": "tcg",
+ "emulator": "qemu-system-aarch64 10.2.4 (/nix/store/1gw9h1cydc2d1pxmcjpsqaacmy7swr7n-qemu-10.2.4), virt,gic-version=3, neoverse-n2, smp 4, 4096 MiB",
+ "image": {
+  "store_path": "/nix/store/rcxrsf8wdhcfyjwqfpvva2pggln1rkix-puredarwin-image-0.1",
+  "sha256": "921ba96c92f4435fd680d1a588bc1c573bb89055ccb8e5ce950de93730bbe3b8",
+  "bytes": 1358954496,
+  "note": "same store path as A10 but different bytes (A10 f248ea2b..., 1353711616 bytes): the image derivation is not bit-reproducible"
+ },
+ "nix": "2.35.6 (A10 used 2.28.3)",
+ "flake_lock_sha256": "4d4067741dccdd3a33618a3c135a0b0331d98bbc06bc625f5b884383c88308b8",
+ "profile": "profiles/puredarwin-arm64-virt-minimal-r.json",
+ "classifier": "A10 tools/phases.py classify() via tools/classify.py (LF framing)",
+ "capture": "A10 tools/tsrun.py, unmodified",
+ "runs": [
+  {
+   "run": "cold1",
+   "state_dir": "c1",
+   "kind": "cold",
+   "status": "pass",
+   "phases_s": {
+    "firmware": 0.164,
+    "kernel": 7.061,
+    "launchd": 40.815,
+    "userspace_prompt": 56.352
+   },
+   "first_output_s": 0.164,
+   "guest_to_final_s": 56.188,
+   "emulator_startup_s": null,
+   "emulator_startup_note": "not measured before this boot (runner argument bug, fixed before warm1); see startup-cold1-post.json and startup-matrix.jsonl",
+   "tsrun_end": {
+    "rc": "0",
+    "reason": "stop",
+    "wall": 57.267
+   },
+   "log": "evidence/boot-cold1.log",
+   "log_sha256": "1bee8d95f7bd5d5eb7f63c8d00c233953626b29c58d1c146a73b4b0d1f01c715",
+   "a10_cli_status": "fail",
+   "a10_cli_note": "A10 phases.py CLI splits records on CR; prompt dropped"
+  },
+  {
+   "run": "warm1",
+   "state_dir": "c1",
+   "kind": "warm",
+   "status": "pass",
+   "phases_s": {
+    "firmware": 0.072,
+    "kernel": 6.526,
+    "launchd": 39.07,
+    "userspace_prompt": 52.988
+   },
+   "first_output_s": 0.072,
+   "guest_to_final_s": 52.916,
+   "emulator_startup_s": 0.056,
+   "emulator_startup_note": null,
+   "tsrun_end": {
+    "rc": "0",
+    "reason": "stop",
+    "wall": 53.853
+   },
+   "log": "evidence/boot-warm1.log",
+   "log_sha256": "c960c32bc8304b3ce6ef599af1f98cb3990369f867fe7252d4f76dba81f0a644",
+   "a10_cli_status": "fail",
+   "a10_cli_note": "A10 phases.py CLI splits records on CR; prompt dropped"
+  },
+  {
+   "run": "cold2",
+   "state_dir": "c2",
+   "kind": "cold",
+   "status": "pass",
+   "phases_s": {
+    "firmware": 0.077,
+    "kernel": 6.548,
+    "launchd": 36.077,
+    "userspace_prompt": 50.812
+   },
+   "first_output_s": 0.077,
+   "guest_to_final_s": 50.735,
+   "emulator_startup_s": 0.057,
+   "emulator_startup_note": null,
+   "tsrun_end": {
+    "rc": "0",
+    "reason": "stop",
+    "wall": 51.676
+   },
+   "log": "evidence/boot-cold2.log",
+   "log_sha256": "cbe7477858489719673cfb5891301776a4ec94f24fb6c8110c5addf50c4a3c16",
+   "a10_cli_status": "fail",
+   "a10_cli_note": "A10 phases.py CLI splits records on CR; prompt dropped"
+  },
+  {
+   "run": "warm2",
+   "state_dir": "c2",
+   "kind": "warm",
+   "status": "pass",
+   "phases_s": {
+    "firmware": 0.077,
+    "kernel": 6.487,
+    "launchd": 37.607,
+    "userspace_prompt": 51.23
+   },
+   "first_output_s": 0.077,
+   "guest_to_final_s": 51.153,
+   "emulator_startup_s": 0.056,
+   "emulator_startup_note": null,
+   "tsrun_end": {
+    "rc": "0",
+    "reason": "stop",
+    "wall": 52.095
+   },
+   "log": "evidence/boot-warm2.log",
+   "log_sha256": "76ba3c3f6b9c5fd58e56452487e0046385ddc5447c94021f61ac233e541272bb",
+   "a10_cli_status": "fail",
+   "a10_cli_note": "A10 phases.py CLI splits records on CR; prompt dropped"
+  }
+ ],
+ "overall": "pass: userspace prompt observed in 4/4 runs"
+}

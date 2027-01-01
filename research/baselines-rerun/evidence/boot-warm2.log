@@ -1,0 +1,550 @@
+0.077 UEFI firmware (version  built at 00:00:00 on Jan  1 1980)
+5.753 [2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x1,0x0)
+5.755 BdsDxe: starting Boot0002 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x1,0x0)
+5.761 boot-args.txt: using "-v debug=0x218 -nogzalloc_mode keepsyms=1 serial=3 gopconsole=1 pdtrace=1 serial_video_mirror=1 no_interrupt_masked_debug=1"
+6.262 firmware clock: 2027-01-01 01:34:26, zone 2047
+6.263 XNU EFI loader start
+6.263 CPU ID_AA64MMFR0_EL1=0x22200101125 TGran4=0 TGran64=0 TGran16=1
+6.263 CPU ID_AA64ISAR0_EL1=0x1221111110212120 AES=2 SHA1=1 SHA2=2
+6.263 loader image base=0x13EFAF000 size=0x5B000
+6.315 kernel size: 40518538 bytes
+6.315 Mach-O 64-bit
+6.315   ncmds: 82
+6.315   sizeofcmds: 9040
+6.315   flags: 0x80200001
+6.315 segment           __TEXT vm=0xFFFFFE0007004000 vmsz=0x320000 fileoff=0x4000 filesz=0x174000
+6.316 segment     __DATA_CONST vm=0xFFFFFE0007178000 vmsz=0x1AC000 fileoff=0x178000 filesz=0x1AC000
+6.316 segment __LASTDATA_CONST vm=0xFFFFFE0007320000 vmsz=0x4000 fileoff=0x320000 filesz=0x4000
+6.316 segment __PLK_DATA_CONST vm=0xFFFFFE0007324000 vmsz=0x0 fileoff=0x320000 filesz=0x0
+6.316 segment      __TEXT_EXEC vm=0xFFFFFE0007324000 vmsz=0x104C000 fileoff=0x324000 filesz=0x104C000
+6.316 segment           __LAST vm=0xFFFFFE0008370000 vmsz=0x0 fileoff=0x0 filesz=0x0
+6.316 segment  __PLK_TEXT_EXEC vm=0xFFFFFE0008370000 vmsz=0x0 fileoff=0x136C000 filesz=0x0
+6.316 segment            __KLD vm=0xFFFFFE0008370000 vmsz=0x4000 fileoff=0x1370000 filesz=0x4000
+6.316 segment           __DATA vm=0xFFFFFE0008374000 vmsz=0x160000 fileoff=0x1374000 filesz=0x50000
+6.317 segment   __PRELINK_DATA vm=0xFFFFFE00084D4000 vmsz=0x0 fileoff=0x0 filesz=0x0
+6.317 segment       __BOOTDATA vm=0xFFFFFE00084D4000 vmsz=0xC0000 fileoff=0x13C4000 filesz=0xC0000
+6.317 segment        __KLDDATA vm=0xFFFFFE0008594000 vmsz=0x4000 fileoff=0x1484000 filesz=0x4000
+6.317 segment   __PLK_LLVM_COV vm=0xFFFFFE0008598000 vmsz=0x0 fileoff=0x1484000 filesz=0x0
+6.317 segment   __PLK_LINKEDIT vm=0xFFFFFE0008598000 vmsz=0x0 fileoff=0x1484000 filesz=0x0
+6.317 segment   __PRELINK_INFO vm=0xFFFFFE0006D90000 vmsz=0x29000 fileoff=0x2679000 filesz=0x28859
+6.317 segment   __PRELINK_TEXT vm=0xFFFFFE0006004000 vmsz=0xD8C000 fileoff=0x18ED000 filesz=0xD8C000
+6.317 segment       __LINKEDIT vm=0xFFFFFE0008598000 vmsz=0x121C38A fileoff=0x1488000 filesz=0x121C38A
+6.318 segment           __TEXT vm=0xFFFFFE0006000000 vmsz=0x4000 fileoff=0x0 filesz=0x4000
+6.318 KASLR: disabled, kslide=0
+6.318 phys_base=0x6000000 kslide=0x0 span=0x37B438A
+6.318 no trustcache.bin (Not Found); using an empty static trust cache
+6.319 xnu window: 0x40000000 - 0x140000000
+6.329 kernel staging: 0x4A000000 - 0x4D7B438A (14557 pages, low-RAM, virt_base rem 0x0)
+6.329 arm64 trustcache page=0x49FFC000 (below kernel)
+6.330 arm64 bootinfo base=0x4D7B8000 (after kernel image)
+6.330 boot-info guard: reserved 0x4D7B8000 - 0x4D8D8000
+6.331 loaded            __TEXT vm=0xFFFFFE0007004000 phys=0x4B004000 pages=800
+6.331 loaded      __DATA_CONST vm=0xFFFFFE0007178000 phys=0x4B178000 pages=428
+6.331 loaded  __LASTDATA_CONST vm=0xFFFFFE0007320000 phys=0x4B320000 pages=4
+6.335 loaded       __TEXT_EXEC vm=0xFFFFFE0007324000 phys=0x4B324000 pages=4172
+6.335 loaded             __KLD vm=0xFFFFFE0008370000 phys=0x4C370000 pages=4
+6.335 loaded            __DATA vm=0xFFFFFE0008374000 phys=0x4C374000 pages=352
+6.335 loaded        __BOOTDATA vm=0xFFFFFE00084D4000 phys=0x4C4D4000 pages=192
+6.336 loaded         __KLDDATA vm=0xFFFFFE0008594000 phys=0x4C594000 pages=4
+6.336 loaded    __PRELINK_INFO vm=0xFFFFFE0006D90000 phys=0x4AD90000 pages=41
+6.339 loaded    __PRELINK_TEXT vm=0xFFFFFE0006004000 phys=0x4A004000 pages=3468
+6.343 loaded        __LINKEDIT vm=0xFFFFFE0008598000 phys=0x4C598000 pages=4637
+6.343 loaded            __TEXT vm=0xFFFFFE0006000000 phys=0x4A000000 pages=4
+6.343 loaded image phys_base=0x4A000000 vm_low=0xFFFFFE0006000000 span=0x37B438A segments=12
+6.343 entry vm=0xFFFFFE000777C488 -> host=0x4B77C488
+6.344 no ramdisk.img found (Not Found); continuing without RAMDisk
+6.344 no firmware directory (Not Found); continuing without firmware
+6.344 boot-info guard: released for boot_build_args
+6.345 EFI config table: 7 entries copied to 0x4D7B9400
+6.345 EFI_SYSTEM_TABLE CRC32 recomputed: 0x500B5150
+6.345 EFI tables copied to 0x4D7B9000 (st) / 0x4D7B9200 (rt)
+6.355 DT: found ext4 boot UUID 0D2ECA75-E9A3-45BB-8561-1F96D425BDEE at GPT LBA 1574912
+6.356 DT: volume UUID 0D2ECA75-E9A3-45BB-8561-1F96D425BDEE found on boot disk
+6.357 DT: DRAM extent base=0x40000000 size=0x100000000
+6.357 DT: empty static TrustCache at 0x49FFC000
+6.417 TSC: initial=0x1768737C estimated frequency=62502200 Hz
+6.417 DT: config-table loop (7 entries)
+6.418 DT: config-table done
+6.418 DT: published 4 cpu node(s)
+6.419 DT: board uart 0x9000000 gic3 0x8000000/0x80A0000 timer INTID 0 arm-io 0x8000000+0x8000000
+6.419 DT: flattening into 1048576-byte buffer
+6.420 DT: built 14620 bytes
+6.420 MCFG: PCI base=0x4010000000 bus=0-255
+6.420 boot_probe_video: no usable GOP (Not Found), continuing headless
+6.421 boot_probe_video: no usable GOP (Not Found), continuing headless
+6.421 [EBS] attempt 0 (irqs enabled)
+6.423 [EBS] ExitBootServices returned SUCCESS
+6.423 [EBS] SVAM va_base    0x3200000
+6.423 [EBS] SVAM va_cursor  0x73D1000
+6.423 [EBS] SVAM new_kend   0x7400000
+6.423 [EBS] SVAM ksize      0x7300000
+6.424 [EBS] calling SetVirtualAddressMap
+6.424 [EBS] SetVirtualAddressMap returned  0x0
+6.425 [EBS] exit_boot_services returned
+6.425 [EBS] mmap src    0xFFFED000
+6.425 [EBS] mmap dst    0x4D7C8000
+6.425 [EBS] mmap bytes  0xFF0
+6.425 [EBS] mmap dsz    0x30
+6.425 [EBS] mmap in     0x55
+6.425 [EBS] mmap out    0xA
+6.425 [EBS] boot_args   0x4D7B8000
+6.425 [EBS] entry       0x4B77C488
+6.425 [EBS] stack_top   0xFFFFEFF0
+6.434 [EBS] jumping to kernel
+6.476 kprintf initialized
+6.479 Serial mode specified: 00000003
+6.480 initialize_screen: No video - forcing serial mode
+6.481 Root page table: Dynamic
+6.482 0xfffffdf0_00000000-0xfffffdff_ffffffff Dynamic
+6.482     0xfffffdf0_04000000-0xfffffdf0_f7ffffff Dynamic (3904MB)
+6.482 0xfffffe00_00000000-0xfffffe0f_ffffffff Dynamic
+6.482     0xfffffe00_00000000-0xfffffe00_01ffffff Dynamic (32MB)
+6.483     0xfffffe00_04000000-0xfffffe00_15ffffff Dynamic (288MB)
+6.483 0xfffffe10_00000000-0xfffffe1f_ffffffff Dynamic
+6.483 0xfffffe20_00000000-0xfffffe2f_ffffffff Dynamic
+6.483 0xfffffe30_00000000-0xfffffe3f_ffffffff Dynamic
+6.483 0xfffffe40_00000000-0xfffffe4f_ffffffff Dynamic
+6.483 0xfffffe50_00000000-0xfffffe5f_ffffffff Dynamic
+6.484 0xfffffe60_00000000-0xfffffe6f_ffffffff Dynamic
+6.484 0xfffffe70_00000000-0xfffffe7f_ffffffff Dynamic
+6.484 0xfffffe80_00000000-0xfffffe8f_ffffffff Dynamic
+6.484 0xfffffe90_00000000-0xfffffe9f_ffffffff Dynamic
+6.484 0xfffffea0_00000000-0xfffffeaf_ffffffff Dynamic
+6.484 0xfffffeb0_00000000-0xfffffebf_ffffffff Dynamic
+6.484 0xfffffec0_00000000-0xfffffecf_ffffffff Dynamic
+6.485 L2 Address space mapped: Static 0MB Dynamic 4224MB Total 4224MB
+6.485 Pages used: static 0 dynamic 186
+6.485 pe_arm_init_interrupts: args: 0xfffffe00083c0b00
+6.485 pe_arm_map_interrupt_controller: soc_phys:  0x8000000
+6.486 pe_arm_map_interrupt_controller: failed to find the interrupt-controller.
+6.486 pe_arm_init_debug: failed to find cpu-debug-interface
+6.487 Darwin Kernel Version 25.5.0: Thu Dec 31 21:16:21 UTC 2026; nixbld:xnu-12377.121.6~1/DEBUG_ARM64_VIRT
+6.541 Filling vm_pages with pattern: 0xdeb8f177
+24.042 pmap_startup() init/release time: 17501489 microsec
+24.043 vm_page_bootstrap: 247208 free pages, 4697 wired pages
+24.240 VM bootstrap: 73 maps, 128 entries and 64 nodes available
+24.241 Enable all vm_debug options with boot-arg vm_debug=1
+24.248 Maximum number of VM swap files: 100
+24.256 gIOKitPageableFixed     : 0xfffffe10003d8000 - 0xfffffe10603d8000 (1536M)
+24.256 ipc_kernel_copy_map     : 0xfffffe10603d8000 - 0xfffffe1060bd8000 (8M)
+24.257 zones                   : 0xfffffe1060bd8000 - 0xfffffe3060bd8000 (128G)
+24.257 kmem_data_private_range : 0xfffffe3060bd8000 - 0xfffffe6059ef8000 (191G)
+24.257 ipc_kernel_map          : 0xfffffe6059ef8000 - 0xfffffe605bef8000 (32M)
+24.257 compressor              : 0xfffffe605bef8000 - 0xfffffe6fbc570000 (61G)
+24.257 mb                      : 0xfffffe6fbc570000 - 0xfffffe6fc0570000 (64M)
+24.257 bsd_pageable            : 0xfffffe6fc0570000 - 0xfffffe6fc4878000 (67M)
+24.257 kmem_ptr_range_0        : 0xfffffe6fc4878000 - 0xfffffe9fbdb98000 (191G)
+24.258 bufferhdr               : 0xfffffe9fbdb98000 - 0xfffffe9fbde5c000 (2832K)
+24.258 kmem_io                 : 0xfffffe9fbde5c000 - 0xfffffe9ffde5c000 (1024M)
+24.258 zone_meta               : 0xfffffe9ffde5c000 - 0xfffffea0069dc000 (139M)
+24.258 kmem_data_shared_range  : 0xfffffea0069dc000 - 0xfffffecfffcfc000 (191G)
+24.259 vm: "vm_compressor_mode" is 4
+24.260 Unable to find vm tag  for btlog
+24.268 zone_init: map VM    0xfffffe1060bd8000:0xfffffe152d8a4000 (19G, 19G usable)
+24.270 zone_init: map RO    0xfffffe152d8a4000:0xfffffe16c7248000 (6G, 6G usable)
+24.271 zone_init: map GEN0  0xfffffe16c7248000:0xfffffe1b93f14000 (19G, 19G usable)
+24.272 zone_init: map GEN1  0xfffffe1b93f14000:0xfffffe2060be0000 (19G, 19G usable)
+24.273 zone_init: map GEN2  0xfffffe2060be0000:0xfffffe252d8ac000 (19G, 19G usable)
+24.273 zone_init: map GEN3  0xfffffe252d8ac000:0xfffffe29fa578000 (19G, 19G usable)
+24.275 zone_init: map DATA  0xfffffe29fa578000:0xfffffe3060bd8000 (25G, 25G usable)
+24.276 zone_init: metadata  0xfffffe9ffde6c000:0xfffffea005e6c000 (128M)
+24.276 zone_init: metabits  0xfffffea005e6c000:0xfffffea0069cc000 (11M)
+24.276 zone_init: extra     0:0 (0B)
+24.289 VM bootstrap done: 71 maps, 107 entries and 60 nodes left
+24.343 IOKit IOMD setownership ENABLED
+24.343 ATM subsystem is initialized
+24.359 standard timeslicing quantum is 10000 us
+24.359 standard background quantum is 2500 us
+24.360 Scheduler: Default of clutch
+24.360 Setting scheduler priority decay band limit 18
+24.362 [processor_init] processor 1 belongs to processor set 0 of type 0
+24.363 [processor_init] processor 2 belongs to processor set 0 of type 0
+24.363 [processor_init] processor 3 belongs to processor set 0 of type 0
+24.363 OSLog stream disabled: Logging disabled by ATM
+24.364 Long logs support disabled: Logging disabled by ATM
+24.364 Log queues disabled: Logging disabled by ATM
+24.364 Firehose disabled: Logging disabled by ATM
+24.364 [trap_telemetry] trap_telemetry_init
+24.368 mig_table_max_displ = 90 mach_kobj_count = 381
+24.369 BANK subsystem is initialized
+24.460 suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+24.461 kdp_core zlib memory 0x8000
+24.464 Registered coredump handler for kernel
+24.464 Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+24.464 Initializing serial KDP
+24.475 iBoot version: 
+24.475 iBoot Stage 2 version: 
+24.475 PD-IOK 0 pe_prepare_images
+24.475 PD-IOK 1 InitIOKit
+24.475 PD-IOK 10 IOLibInit
+24.477 PD-IOK 11 OSlibkernInit
+24.503 PD-IOK 20 IOCPUInitialize
+24.511 PD-IOK 21 IOPlatformActionsInitialize
+24.512 PD-IOK 22 IORegistryEntry::initialize
+24.519 PD-IOK 23 IOService::initialize
+24.534 PD-IOK 24 IOCatalogue::initialize
+24.540 PD-IOK 25 IOStatistics::initialize
+24.540 PD-IOK 26 OSKext::initialize
+24.545 PD-IOK 27 IOUserClient::initialize
+24.545 PD-IOK 28 IOMemoryDescriptor::initialize
+24.545 PD-IOK 29 IORootParent::initialize
+24.546 PD-IOK 30 IOReporter::initialize
+24.546 PD-IOK 31 IOPMinformeeList lock
+24.552 PD-IOK 12 IOMachPortInitialize
+24.552 PD-IOK 13 interruptAccountingInit
+24.552 PD-IOK 14 new IOPlatformExpertDevice
+24.552 PD-IOK 15 gRootNub->init
+24.564 PD-IOK 16 attach
+24.564 PD-IOK 17 record_startup_extensions
+24.657 corecrypto: neo-corecrypto (pd interim) loading
+24.657 CCPOST: BEGINNING PREFLIGHT TESTS.
+24.657 CCPOST: ccpost_aes_ecb_validate BEGIN
+24.658 CCPOST [ccpost_aes_ecb_validate_encrypt]: AES-128 encrypt
+24.659 CCPOST [ccpost_aes_ecb_validate_encrypt]: AES-192 encrypt validation
+24.659 CCPOST [ccpost_aes_ecb_validate_encrypt]: AES-256 encrypt validation
+24.659 CCPOST [ccpost_aes_ecb_validate_decrypt]: AES-128 decrypt validation
+24.660 CCPOST [ccpost_aes_ecb_validate_decrypt]: AES-192 decrypt validation
+24.660 CCPOST [ccpost_aes_ecb_validate_decrypt]: AES-256 decrypt validation
+24.660 CCPOST: ccpost_aes_ecb_validate PASS (in 2 ms)
+24.660 CCPOST: ccpost_aes_cbc_validate BEGIN
+24.660 CCPOST [ccpost_aes_cbc_validate_encrypt]: AES-128 encrypt validation
+24.661 CCPOST [ccpost_aes_cbc_validate_encrypt]: AES-192 encrypt validation
+24.662 CCPOST [ccpost_aes_cbc_validate_encrypt]: AES-256 encrypt validation
+24.663 CCPOST [ccpost_aes_cbc_validate_decrypt]: AES-128 decrypt validation
+24.664 CCPOST [ccpost_aes_cbc_validate_decrypt]: AES-192 decrypt validation
+24.665 CCPOST [ccpost_aes_cbc_validate_decrypt]: AES-256 decrypt validation
+24.666 CCPOST: ccpost_aes_cbc_validate PASS (in 5 ms)
+24.666 CCPOST: ccpost_aes_ctr_validate BEGIN
+24.666 CCPOST [ccpost_aes_ctr_validate_encrypt]: AES-128 encrypt validation
+24.666 CCPOST [ccpost_aes_ctr_validate_encrypt]: AES-192 encrypt validation
+24.667 CCPOST [ccpost_aes_ctr_validate_encrypt]: AES-256 encrypt validation
+24.667 CCPOST [ccpost_aes_ctr_validate_decrypt]: AES-128 decrypt validation
+24.667 CCPOST [ccpost_aes_ctr_validate_decrypt]: AES-192 decrypt validation
+24.667 CCPOST [ccpost_aes_ctr_validate_decrypt]: AES-256 decrypt validation
+24.667 CCPOST: ccpost_aes_ctr_validate PASS (in 1 ms)
+24.667 CCPOST: ccpost_ctr_drbg_validate BEGIN
+24.668 CCPOST [ccpost_ctr_drbg_validate_no_df_no_pr]: state size 1352
+24.668 CCPOST [ccpost_ctr_drbg_validate_no_df_no_pr]: ccdrbg_init
+24.668 CCPOST [ccpost_ctr_drbg_validate_no_df_no_pr]: ccdrbg_generate 1
+24.669 CCPOST [ccpost_ctr_drbg_validate_no_df_no_pr]: ccdrbg_generate 2
+24.669 CCPOST [ccpost_ctr_drbg_validate_no_df_no_pr]: ccdrbg_done
+24.669 CCPOST [ccpost_ctr_drbg_validate_no_df_no_pr]: passed lmao.
+24.669 CCPOST [ccpost_ctr_drbg_validate_no_df_pr]: state size 1352
+24.669 CCPOST [ccpost_ctr_drbg_validate_no_df_pr]: ccdrbg_init
+24.669 CCPOST [ccpost_ctr_drbg_validate_no_df_pr]: ccdrbg_reseed 1
+24.670 CCPOST [ccpost_ctr_drbg_validate_no_df_pr]: ccdrbg_generate 1
+24.670 CCPOST [ccpost_ctr_drbg_validate_no_df_pr]: ccdrbg_reseed 2
+24.670 CCPOST [ccpost_ctr_drbg_validate_no_df_pr]: ccdrbg_generate 2
+24.670 CCPOST [ccpost_ctr_drbg_validate_no_df_pr]: ccdrbg_done
+24.670 CCPOST [ccpost_ctr_drbg_validate_no_df_pr]: passed lmao.
+24.670 CCPOST [ccpost_ctr_drbg_validate_df_pr]: state size 1352
+24.670 CCPOST [ccpost_ctr_drbg_validate_df_pr]: ccdrbg_init
+24.671 CCPOST [ccpost_ctr_drbg_validate_df_pr]: ccdrbg_reseed 1
+24.671 CCPOST [ccpost_ctr_drbg_validate_df_pr]: ccdrbg_generate 1
+24.671 CCPOST [ccpost_ctr_drbg_validate_df_pr]: ccdrbg_reseed 2
+24.672 CCPOST [ccpost_ctr_drbg_validate_df_pr]: ccdrbg_generate 2
+24.672 CCPOST [ccpost_ctr_drbg_validate_df_pr]: ccdrbg_done
+24.672 CCPOST: ccpost_ctr_drbg_validate PASS (in 4 ms)
+24.672 CCPOST: ccpost_rsa_verify_validate BEGIN
+24.672 CCPOST [ccpost_rsa_verify_validate]: RSA-2048 make_pub
+24.676 CCPOST [ccpost_rsa_verify_validate]: RSA-2048 SHA-256 PKCS#1 v1.5 verify
+24.679 CCPOST: ccpost_rsa_verify_validate PASS (in 7 ms)
+24.680 CCPOST: ALL TESTS PASS
+24.680 corecrypto: self tests passed
+24.685 corecrypto: kernel prng registered
+24.691 AMFI: trust cache module v1, 0 entries
+24.691 calling mpo_policy_init for AMFI
+24.691 Security policy loaded: PureDarwin Apple Mobile File Integrity (AMFI)
+24.691 calling mpo_policy_init for Quarantine
+24.692 Security policy loaded: PureDarwin Quarantine (nothing quarantined) (Quarantine)
+24.692 amfi: permissive stub registered
+24.711 PD-IOK 2 ConfigureIOKit
+24.714 IONVRAM.cpp:start:1447 - ...
+24.719 IONVRAM.cpp:initImageFormat:1586 - NVRAM size is 8192 bytes
+24.720 IONVRAM.cpp:getNVRAMProperties:1340 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+24.721 IONVRAMCHRPHandler.cpp:unserializeImage:487 - NVRAM : commonPartitionOffset - 0x30, commonPartitionSize - 0x1fd0, systemPartitionOffset - 0xffffffff, systemPartitionSize - 0
+24.722 IONVRAMCHRPHandler.cpp:unserializeVariables:584 - _commonSize 0x1fd0, _systemSize 0
+24.722 AssertMacros: ephDM != 0,  file: /puredarwin/source/src/Kernel/xnu/iokit/Kernel/IONVRAM.cpp, line: 1373
+24.722 IONVRAM.cpp:handleEphDM:1373 - ephemeral-data-mode not supported
+24.730 PD-IOK 3 PE_init_iokit done
+24.731 ulock_initialize>thread_max=5120, ull_hash_buckets=2048
+24.733 vm: creating swapout thread
+24.734 vm: creating swapfile creation thread
+24.734 vm: creating swapfile GC thread
+24.737 lockdown_mode: lockdown mode in nvram is off
+24.743 calling mpo_policy_init for Sandbox
+24.743 Security policy loaded: PureDarwin Sandbox (Sandbox)
+24.743 Sandbox: policy registered (label slot 0)
+24.744 calling mpo_policy_init for vnguard
+24.745 Security policy loaded: Guarded vnode policy (vnguard)
+24.745 trust cache: image4/AMFI unavailable; disabled
+24.745 trust cache: no image4/AMFI provider; skipping static trust cache
+24.747 ml_static_mfree: Released 1 pages at VA 0xfffffe0008370000, size: 16384, last ppn: 0x130dc, 1 from kernelcache
+24.747 ml_static_mfree: Released 1 pages at VA 0xfffffe0008594000, size: 16384, last ppn: 0x13165, 1 from kernelcache
+24.747 keepsyms boot arg specified; keeping linkedit segment for symbols.
+24.748 ml_static_mfree: Released 0 pages at VA 0xfffffe0005ffc000, size: 0, last ppn: 0, 0 from kernelcache
+24.752 ml_static_mfree: Released 157 pages at VA 0xfffffe0006d90000, size: 2572288, last ppn: 0x12c00, 157 from kernelcache
+24.756 ml_static_mfree: Released 48 pages at VA 0xfffffe00084d4000, size: 786432, last ppn: 0x13164, 48 from kernelcache
+24.756 No POST boot-arg set.
+24.833 PDArmGIC: configured (GICD_CTLR=0x53 GICR_WAKER=0x0 timer PPI 27 Group0/masked)
+24.839 Copyright (c) 1982, 1986, 1989, 1991, 1993
+24.839 	The Regents of the University of California. All rights reserved.
+24.839 
+24.839 MAC Framework successfully initialized
+24.884 using 4965 buffer headers and 4530 cluster IO buffer headers
+24.916 00024842 [IOG]::IOGraphicsFamilyModuleStart iogdebg=0xffffffffffffffef builtin=0x1ff
+24.916 IOG flags 0x3 (0x51)
+24.916 00024843 [IOG]::IOGraphicsFamilyModuleStart notify timeout 90s
+24.925 IOMediaBSDClient: devsw major=1
+24.995 PDSerialHID: listening for SOH lines on the serial console
+25.020 PureDarwin PDArmPCI: probe provider=pci
+25.020 PureDarwin PDArmPCI: probe result=0xfffffe16c7325540 score=90000
+25.020 PureDarwin PDArmPCI: start provider=pci
+25.020 PureDarwin PDArmPCI: ECAM 0x4010000000, 256 buses (from the loader)
+25.068 PureDarwin PDArmPCI: configure
+25.069 pci (build 00:00:00 Jan  1 1980), flags 0x20c3008
+25.069 pci (build 00:00:00 Jan  1 1980), flags 0x20c3008
+25.070 [ PCI configuration begin ]
+25.102 PCI: keeping firmware MEM 0x8000008000:0x4000 for [i6]0:3:0(0x1b36:0xd)
+25.102 PCI: keeping firmware MEM 0x8000004000:0x4000 for [i5]0:2:0(0x1af4:0x1000)
+25.102 PCI: keeping firmware MEM 0x8000000000:0x4000 for [i4]0:1:0(0x1af4:0x1001)
+25.106 [ PCI configuration end, bridges 1, devices 4 ]
+25.111 PureDarwin PDArmPCI: scsi intx is gic intid 36
+25.113 PureDarwin PDArmPCI: ethernet intx is gic intid 37
+25.114 PureDarwin PDArmPCI: pci1b36,d intx is gic intid 38
+25.128 IOServicePH::kIOMessageSystemCapabilityChange: will 0xf->0xf
+25.130 IOServicePH::systemPowerChange to 0x30
+25.202 IOVirtIOTransport: vendor cap #1 at off=0x84 type=5 bar=0 regoff=0x0 len=0x0
+25.202 IOVirtIOTransport: vendor cap #2 at off=0x70 type=2 bar=4 regoff=0x3000 len=0x1000
+25.202 IOVirtIOTransport: vendor cap #3 at off=0x60 type=4 bar=4 regoff=0x2000 len=0x1000
+25.202 IOVirtIOTransport: vendor cap #4 at off=0x50 type=3 bar=4 regoff=0x1000 len=0x1000
+25.203 IOVirtIOTransport: vendor cap #5 at off=0x40 type=1 bar=4 regoff=0x0 len=0x1000
+25.203 IOVirtIOTransport: 5 vendor caps, common=1 notify=1 isr=1 device=1 shm=0
+25.217 IOVirtIONet: probe vendor=0x1af4 device=0x1000
+25.224 [RavynXHCIPort] start provider=0xfffffe29fa634f40 pci1b36,d pciclass,0c0330
+25.224 [RavynXHCIPort] caplen=64 maxslots=64 maxports=8 ctxsize=32 dboff=2000 rtsoff=1000
+25.224 [RavynXHCIPort] HCSPARAMS1=08001040 HCCPARAMS1=00087001 AC64=1 CSZ=0 xECP=8
+25.225 [RavynXHCIPort] HCSPARAMS2=0000000f HCSPARAMS3=00000000 HCCPARAMS2=00000000 PAGESIZE=00000001
+25.225 [RavynXHCIPort] checkpoint after resetController: USBCMD=00000000 USBSTS=00000001
+25.225 [RavynXHCIPort] Extended Cap: Supported Protocol major=2 ports=[5..8]
+25.226 [RavynXHCIPort] Extended Cap: Supported Protocol major=3 ports=[1..4]
+25.226 [RavynXHCIPort] Paired port 4 (USB2) <-> port 0 (USB3)
+25.226 [RavynXHCIPort] Paired port 5 (USB2) <-> port 1 (USB3)
+25.226 [RavynXHCIPort] Paired port 6 (USB2) <-> port 2 (USB3)
+25.226 [RavynXHCIPort] Paired port 7 (USB2) <-> port 3 (USB3)
+25.227 [RavynXHCIPort] DMA DCBAA              virt=0xfffffea017990000 phys=000000004f32c000 len=520
+25.227 [RavynXHCIPort] DCBAAP programmed=000000004f32c000 readback=000000004f32c000
+25.227 [RavynXHCIPort] HCSPARAMS2=0000000f maxScratchpadBufs=0
+25.228 [RavynXHCIPort] DMA cmdRing            virt=0xfffffea017994000 phys=000000004f328000 len=4096
+25.228 [RavynXHCIPort] CRCR programmed=000000004f328001 readback=000000004f328001 link[param=000000004f328000 control=00001803]
+25.229 [RavynXHCIPort] DMA eventRing          virt=0xfffffea017998000 phys=000000004f324000 len=16384
+25.229 [RavynXHCIPort] DMA ERST               virt=0xfffffea01799c000 phys=000000004f320000 len=16
+25.230 [RavynXHCIPort] ERST entry base=000000004f324000 size=1024 ERSTBA=000000004f320000 ERDP=000000004f324000
+25.230 [RavynXHCIPort] checkpoint after ring/DCBAA setup: USBCMD=00000000 USBSTS=00000001
+25.236 IOServicePH::kIOMessageSystemCapabilityChange: did 0xf->0xf
+25.244 00025170 [W]::setPowerState (4), pwr 1 open 0
+25.287 PDKeyStore: AppleKeyStore published
+25.304 HID: Legacy shim 2
+25.314 PD-CPU: interrupt controller for 4 cpu(s)
+25.315 cpu_start() cpu: 0
+25.316 PDArmGIC: delivery enabled (timer PPI 27 as Group0/FIQ)
+25.317 PD-CPU: startCommon begin
+25.317 PD-CPU: initCPU
+25.317 PDArmGIC: delivery enabled (timer PPI 27 as Group0/FIQ)
+25.317 PD-CPU: registerService
+25.318 PD-CPU: startCommon done
+25.322 cpu_start() cpu: 1
+25.322 PD-cpudata: cpu 1 va 0xfffffe000a00af80 pa 0x4dbc2f80 istack 0xfffffe6fc4880000
+25.323 PD-CPU: PSCI version 0x10001 (1.1) via hvc, from probe
+25.325 arm_cpu_init(): cpu 1 online
+25.327 PD-CPU: PSCI CPU_ON cpu 1 mpidr 0x1 tramp 0x4f44c000 entry 0x4b77e00c args 0x4b18ec90 data 0x4dbc2f80 -> 0
+25.327 PD-CPU: cpu 1 trampoline marker reached after 0 ms
+25.327 PD-CPU: cpu 1 xnu progress marker 3 after 0 ms
+25.328 PD-CPU: cpu 1 tramp target 0xfffffe000777e3dc lr 0xfffffe00077663b0 virtbase 0xfffffe0005ffc000 physbase 0x49ffc000; running bias 0xfffffdffbc000000
+25.328 PD-CPU: cpu 1 secondary sp 0xfffffe6fc4880000 cpudata 0x4dbc2f80 (handed 0x4dbc2f80)
+25.329 cpu_start() cpu: 2
+25.329 PD-cpudata: cpu 2 va 0xfffffe000a00ef80 pa 0x4dbc6f80 istack 0xfffffe6fc4898000
+25.330 PD-CPU: PSCI CPU_ON cpu 2 mpidr 0x2 tramp 0x4f444000 entry 0x4b77e00c args 0x4b18ec90 data 0x4dbc6f80 -> 0
+25.331 arm_cpu_init(): cpu 2 online
+25.343 PD-CPU: cpu 2 trampoline marker reached after 10 ms
+25.343 PD-CPU: cpu 2 xnu progress marker 3 after 0 ms
+25.343 PD-CPU: cpu 2 tramp target 0xfffffe000777e3dc lr 0xfffffe00077663b0 virtbase 0xfffffe0005ffc000 physbase 0x49ffc000; running bias 0xfffffdffbc000000
+25.343 PD-CPU: cpu 2 secondary sp 0xfffffe6fc4898000 cpudata 0x4dbc6f80 (handed 0x4dbc6f80)
+25.344 cpu_start() cpu: 3
+25.344 PD-cpudata: cpu 3 va 0xfffffe000a012f80 pa 0x4dbcaf80 istack 0xfffffe6fc48b0000
+25.345 PD-CPU: PSCI CPU_ON cpu 3 mpidr 0x3 tramp 0x4f43c000 entry 0x4b77e00c args 0x4b18ec90 data 0x4dbcaf80 -> 0
+25.346 arm_cpu_init(): cpu 3 online
+25.357 PD-CPU: cpu 3 trampoline marker reached after 10 ms
+25.357 PD-CPU: cpu 3 xnu progress marker 3 after 0 ms
+25.357 PD-CPU: cpu 3 tramp target 0xfffffe000777e3dc lr 0xfffffe00077663b0 virtbase 0xfffffe0005ffc000 physbase 0x49ffc000; running bias 0xfffffdffbc000000
+25.357 PD-CPU: cpu 3 secondary sp 0xfffffe6fc48b0000 cpudata 0x4dbcaf80 (handed 0x4dbcaf80)
+25.358 PDArmPlatformExpert: 4 processor(s)
+25.360 PDArmGIC: spi controller registered, 288 lines, routed to 0x0
+25.360 PDArmPlatformExpert: no boot framebuffer to publish
+25.360 PDArmGIC: spi controller up, 288 lines, routed to 0x0
+25.367 [RavynXHCIPort] Iusing IOVirtIOBlocNTx k: int26542erru08 blocks ofpt (s 51ource 02 byte typs (1296 MB), flush, ient 1)
+25.367 errupt driven
+25.367 [RavynXHCIPort] checkpoint after CONFIG write: USBCMD=00000004 USBSTS=00000001
+25.367 [RavynXHCIPort] checkpoint after RS write: USBCMD=00000005 USBSTS=00000000
+25.370 [RavynXHCIPort] checkpoint after port power-up loop: USBCMD=00000005 USBSTS=00000000
+25.392 [RavynXHCIPort] Port 4 connected, portsc=00020ee1 speed=3
+25.392 [RavynXHCIPort] Port 4 entry                    PORTSC=00020ee1 PMSC=00000000 LI=00000000 CCS=1 PED=0 PP=1 PLS=7 speed=3 rw1c=00020000
+25.392 [RavynXHCIPort] Port 4: clearing stale change bits before reset, portsc=00020ee1
+25.393 [RavynXHCIPort] Port 4 after stale clear        PORTSC=00000ee1 PMSC=00000000 LI=00000000 CCS=1 PED=0 PP=1 PLS=7 speed=3 rw1c=00000000
+25.393 [RavynXHCIPort] Port 4 after PR write           PORTSC=00200e03 PMSC=00000000 LI=00000000 CCS=1 PED=1 PP=1 PLS=0 speed=3 rw1c=00200000
+25.393 [RavynXHCIPort] Port 4: checkpoint right after PR write: USBCMD=00000005 USBSTS=00000000
+25.393 [RavynXHCIPort] port status change event, port 5
+25.394 [RavynXHCIPort] Port 4: checkpoint after enable-poll (enabled=1): USBCMD=00000005 USBSTS=00000000
+25.394 [RavynXHCIPort] Port 4 after enable poll        PORTSC=00200e03 PMSC=00000000 LI=00000000 CCS=1 PED=1 PP=1 PLS=0 speed=3 rw1c=00200000
+25.394 [RavynXHCIPort] Port 4 after post-reset clear   PORTSC=00000e03 PMSC=00000000 LI=00000000 CCS=1 PED=1 PP=1 PLS=0 speed=3 rw1c=00000000
+25.395 [RavynXHCIPort] Port 4 pre-enumerate            PORTSC=00000e03 PMSC=00000000 LI=00000000 CCS=1 PED=1 PP=1 PLS=0 speed=3 rw1c=00000000
+25.395 GPTSCHEME: created partition 1 name='EFI System Partition' UUID=583257CE-D091-4E33-9559-F41B2C86CF18 hint='C12A7328-F81F-11D2-BA4B-00A0C93EC93B'
+25.395 [RavynXHCIPort] Port 4 enabled, speed=3
+25.395 [RavynXHCIPort] Port 4: slot 1 enabled
+25.396 GPTSCHEME: created partition 2 name='Darwin ext4 Root' UUID=E5CAF9CA-99E7-41F6-8EAC-0941ECBF29B6 hint='0FC63DAF-8483-4772-8E79-3D69D8477DE4'
+25.397 [RavynXHCIPort] DMA deviceCtx          virt=0xfffffea0179bc000 phys=000000004f4dc000 len=1024
+25.397 [RavynXHCIPort] DMA inputCtx           virt=0xfffffea0179c0000 phys=000000004f4d8000 len=1056
+25.397 [RavynXHCIPort] DMA ep0Ring            virt=0xfffffea0179c4000 phys=000000004f4d4000 len=4096
+25.397 [RavynXHCIPort] DCBAA[1]=000000004f4dc000 DCBAAP=000000004f32c000
+25.400 IOFDiskPartitionScheme: scan found 1 partition(s)
+25.403 IOMediaBSDClient: start media=VirtIO Block Device Media whole=1 size=1358954496 block=512
+25.403 [RavynXHCIPort] slot 1 (route=00000): device class=00 subclass=00 proto=00 vid=0627 pid=0001 cfgs=1
+25.405 IOMediaBSDClient: media=VirtIO Block Device Media -> disk0 major=1 minor=0
+25.405 IOMediaBSDClient: devfs not ready, scheduling node retry for media=VirtIO Block Device Media
+25.407 [RavynXHCIPort] slot 1: no bulk-only mass storage interface found; publishing generic USB device
+25.409 IOMediaBSDClient: start media=EFI System Partition whole=0 size=805306368 block=512
+25.410 IOMediaBSDClient: media=EFI System Partition -> disk0s1 major=1 minor=1
+25.411 IOMediaBSDClient: start media=Darwin ext4 Root whole=0 size=551550976 bloc[k=512
+25.411 RIOMediaBSDavynXHCIPort] Port 5 connClient: deecvfs not ted, portsc=00020readee1y, s schedulpeed=3
+25.411 ing node retry for media=EFI System Partition
+25.412 [RavynXHIOMediaBSDCCIPort] liePort 5 entnt: mery      dia=Darwin           e    POxtRTSC=00020ee1 PMSC=04 R000oot 000->0 LI=00000000 CCS disk0s2 major=1 minor==1 PED=02 PP=1 PLS=7 sp
+25.412 eed=3 rw1c=00020000
+25.413 [RavynXHCIPort] Port 5: IOMclearediaBSDClient: devfs not ringea stale change bits before redy, schset,eduling nod porte retrsc=0y for media=0020Daee1
+25.413 rwin ext4 Root
+25.413 [RavynXHCIPort] Port 5 after stale clear        PORTSC=00000ee1 PMSC=00000000 LI=00000000 CCS=1 PED=0 PP=1 PLS=7 speed=3 rw1c=00000000
+25.413 [RavynXHCIPort] Port 5 after PR write           PORTSC=00200e03 PMSC=00000000 LI=00000000 CCS=1 PED=1 PP=1 PLS=0 speed=3 rw1c=00200000
+25.414 [RavynXHCIPort] port status change event, port 6
+25.414 [RavynXHCIPort] Port 5: checkpoint right after PR write: USBCMD=00000005 USBSTS=00000000
+25.414 [RavynXHCIPort] Port 5: checkpoint after enable-poll (enabled=1): USBCMD=00000005 USBSTS=00000000
+25.414 [RavynXHCIPort] Port 5 after enable poll        PORTSC=00200e03 PMSC=00000000 LI=00000000 CCS=1 PED=1 PP=1 PLS=0 speed=3 rw1c=00200000
+25.415 [RavynXHCIPort] Port 5 after post-reset clear   PORTSC=00000e03 PMSC=00000000 LI=00000000 CCS=1 PED=1 PP=1 PLS=0 speed=3 rw1c=00000000
+25.415 [RavynXHCIPort] Port 5 pre-enumerate            PORTSC=00000e03 PMSC=00000000 LI=00000000 CCS=1 PED=1 PP=1 PLS=0 speed=3 rw1c=00000000
+25.415 [RavynXHCIPort] Port 5 enabled, speed=3
+25.415 [RavynXHCIPort] Port 5: slot 2 enabled
+25.416 [RavynXHCIPort] DMA deviceCtx          virt=0xfffffea0179c8000 phys=000000004f498000 len=1024
+25.416 [RavynXHCIPort] DMA inputCtx           virt=0xfffffea0179cc000 phys=000000004f494000 len=1056
+25.417 [RavynXHCIPort] DMA ep0Ring            virt=0xfffffea0179d0000 phys=000000004f490000 len=4096
+25.417 [RavynXHCIPort] DCBAA[2]=000000004f498000 DCBAAP=000000004f32c000
+25.419 [RavynXHCIPort] slot 2 (route=00000): device class=00 subclass=00 proto=00 vid=0627 pid=0001 cfgs=1
+25.419 IOUSBPipe::ToEndpoint, obsolete method 3 called
+25.419 IOUSBPipe::ToEndpoint, obsolete method called
+25.422 [RavynXHCIPort] slot 2: no bulk-only mass storage interface found; publishing generic USB device
+25.423 [RavynXHCIPort] intr: slot=1 ep=1 in=1 maxPkt=8 ready
+25.424 IOUSBCompositeDriver[0xfffffe29fa678100]::start USB Generic Composite @ 1
+25.431 IOUSBPipe::ToEndpoint, obsolete method 3 called
+25.431 IOUSBPipe::ToEndpoint, obsolete method called
+25.432 [RavynXHCIPort] intr: slot=2 ep=1 in=1 maxPkt=4 ready
+25.433 IOUSBCompositeDriver[0xfffffe29fa679480]::start USB Generic Composite @ 2
+25.434 [RavynXHCIPort] control failed slot=1 req=6 type=81 value=2100 index=0000 cc=6 timeout=0 recovered=1
+25.437 [RavynXHCIPort] control failed slot=2 req=6 type=81 value=2100 index=0000 cc=6 timeout=0 recovered=1
+25.439 PDUSBHIDDevice: USB 0627:0001 interface 0 descriptor 63 bytes endpoint 1 packet 8
+25.440 PDUSBHIDDevice: USB 0627:0001 interface 0 descriptor 52 bytes endpoint 1 packet 4
+25.455 HID: Legacy shim 2
+25.456 HID: Legacy shim 2
+37.372 IOKitInitializeTime: still busy after 2 s: ACPI (IOPlatformExpertDevice) busy 1
+37.373 IOKitInitializeTime: still busy after 2 s: PDArmPlatformExpert (PDArmPlatformExpert) busy 1
+37.373 IOKitInitializeTime: still busy after 2 s: pci (IOPlatformDevice) busy 1
+37.373 IOKitInitializeTime: still busy after 2 s: PDArmPCI (PDArmPCI) busy 1
+37.374 IOKitInitializeTime: still busy after 2 s: ethernet (IOPCIDevice) busy 1
+37.383 MAC Framework enabling singlelabel support:  ->  ()
+37.385 ktriage_register_subsystem_strings: set subsystem 8 strings
+37.386 mbinit: done [64 MB total pool size, (42/21) split]
+37.388 New aio workqueue implementation selected
+37.390 SK: netagent is enabled by default for this platform
+37.404 DLIL: running SUM16 self-tests ... PASSED
+37.405 dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+37.406 dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+37.410 PDHIDEventQueue: published /dev/usb_hid_kbd
+37.410 PDHIDEventQueue: published /dev/usb_hid_mouse
+37.410 tcp_init: MPKL logging unavailable; continuing without TCP packet logging
+37.419 esp_init: MPKL logging unavailable; continuing without ESP packet logging
+37.423 IOMediaBSDClient: published /dev/disk0 and /dev/rdisk0
+37.426 IOMediaBSDClient: published /dev/disk0s1 and /dev/rdisk0s1
+37.428 IOMediaBSDClient: published /dev/disk0s2 and /dev/rdisk0s2
+37.445 Skywalk: running self-tests
+37.445 Skywalk: sk_copy64_8 ... PASSED
+37.445 Skywalk: sk_copy32_8 ... PASSED
+37.445 Skywalk: sk_copy64_16 ... PASSED
+37.446 Skywalk: sk_copy32_16 ... PASSED
+37.446 Skywalk: sk_copy64_20 ... PASSED
+37.446 Skywalk: sk_copy64_24 ... PASSED
+37.446 Skywalk: sk_copy64_32 ... PASSED
+37.446 Skywalk: sk_copy32_32 ... PASSED
+37.447 Skywalk: sk_copy64_40 ... PASSED
+37.447 Skywalk: sk_copy64_64x ... PASSED
+37.447 Skywalk: sk_copy64_32x ... PASSED
+37.447 Skywalk: sk_copy64_8x ... PASSED
+37.448 Skywalk: sk_copy64_4x ... PASSED
+37.448 Skywalk: sk_zero_16 ... PASSED
+37.448 Skywalk: sk_zero_32 ... PASSED
+37.448 Skywalk: sk_zero_48 ... PASSED
+37.448 Skywalk: sk_zero_128 ... PASSED
+37.453 Skywalk: memcmp mask ... PASSED
+37.458 bsd_autoconf: calling kminit
+37.489 lo0: set offload flags=0x29000ff
+37.489 ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+37.496 lo0: attached v2 protocol 2 (count = 1)
+37.498 skip attaching fsw to lo0 using legacy TX model
+37.501 ext4: registered ext4 filesystem
+37.504 apfs: registered apfs filesystem
+37.511 PDLifs: started, no LiveFS VFS, FSKit mounts are refused
+37.514 IOVirtIOTransport: vendor cap #1 at off=0x84 type=5 bar=0 regoff=0x0 len=0x0
+37.514 IOVirtIOTransport: vendor cap #2 at off=0x70 type=2 bar=4 regoff=0x3000 len=0x1000
+37.514 IOVirtIOTransport: vendor cap #3 at off=0x60 type=4 bar=4 regoff=0x2000 len=0x1000
+37.514 IOVirtIOTransport: vendor cap #4 at off=0x50 type=3 bar=4 regoff=0x1000 len=0x1000
+37.515 IOVirtIOTransport: vendor cap #5 at off=0x40 type=1 bar=4 regoff=0x0 len=0x1000
+37.515 IOVirtIOTransport: 5 vendor caps, common=1 notify=1 isr=1 device=1 shm=0
+37.515 IOVirtIONet: MAC 52:54:00:12:34:56
+37.519 rooting via boot-uuid from /chosen: 0D2ECA75-E9A3-45BB-8561-1F96D425BDEE
+37.522 Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOResources</string><key>IOResourceMatch</key><array ID="2"><string ID="3">IOBSD</string><string ID="4">boot-uuid-media</string></array></dict>
+37.531 AppleFileSystemDriver[0xfffffe29fa8b2200]::start
+37.532 AppleFileSystemDriver provider is 'IOResources'
+37.532 AppleFileSystemDriver: got UUID string '0D2ECA75-E9A3-45BB-8561-1F96D425BDEE'
+37.533 AppleFileSystemDriver[0xfffffe29fa8b2200]::start finishes TRUE
+37.536 Ext4FileSystemDriver: s_uuid matched on volume Darwin ext4 Root
+37.536 Ext4FileSystemDriver: publishing boot-uuid-media 'Darwin ext4 Root'
+37.538 Ext4FileSystemDriver: watching for ext4 boot volume (boot-uuid 0D2ECA75-E9A3-45BB-8561-1F96D425BDEE)
+37.542 Got boot device = IOService:/PDArmPlatformExpert/pci/PDArmPCI/scsi@1/IOVirtIOBlock/virtio-blk0@0/IOBlockStorageDriver/VirtIO Block Device Media/IOGUIDPartitionScheme/Darwin ext4 Root@2
+37.542 BSD root: disk0s2, major 1, minor 2
+37.548 spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x1), isssd is (0)
+37.549 MAC Framework enabling singlelabel support: root_device -> / (ext4)
+37.556 ext4: mounted: bs=4096 ipg=6736 bpg=32768 isize=256 groups=5 incompat=0x22c6 ro_compat=0x46b csum=1 blocks=134656
+37.563 ext4: journal: ino=8 len=4096 first=1 seq=18 features=0x0 csum3=0
+37.563 ext4: journal dirty (start=1 seq=18): replaying
+37.568 ext4: mounted: bs=4096 ipg=6736 bpg=32768 isize=256 groups=5 incompat=0x22c6 ro_compat=0x46b csum=1 blocks=134656
+37.572 ext4: mount ok, dev 0x1000002
+37.572 IOVirtIONet: no msi-x, receive is polled
+37.589 MAC Framework enabling multilabel support:  -> /dev (devfs)
+37.602 Serial keyboard started
+37.603 resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+37.605 No POST boot-arg set.
+37.607 load_init_program: attempting to load /usr/appleinternal/sbin/launchd.debug
+37.612 vm: initializing swap
+37.612 vm: starting swapout thread
+37.612 vm: starting swapfile creation thread
+37.612 vm: starting swapfile GC thread
+37.612 VM Swap Subsystem is ON
+37.614 **** DEBUG: protecting fake buckets [0xfffffe000a014000:0xfffffe000a114000]
+37.627 load_init_program: attempting to load /usr/appleinternal/sbin/launchd.development
+37.631 load_init_program: attempting to load /sbin/launchd
+41.748 com.apple.launchd                1        com.apple.launchd                                                1         *** launchd[1] has started up. ***
+41.749 com.apple.launchd                1        com.apple.launchd                                                1         *** Verbose boot, will log to /dev/console. ***
+41.750 com.apple.launchd                1        com.apple.launchd                                                1         *** Shutdown logging is enabled. ***
+42.846 lo0: attached v2 protocol 30 (count = 2)
+42.847 skip attaching fsw to lo0 using legacy TX model
+42.849 lo0: protocol 30 already attached
+47.327 
+47.327 Darwin/arm64 (localhost) (console)
+47.327 
+51.230 [1m  [7m  #[m  [1m  [0m                                                                                [0m[m  [m  [J                                                     # [K   [?2004h
+# tsrun end reason=stop rc=0 wall=52.095

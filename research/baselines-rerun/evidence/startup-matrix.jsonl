@@ -1,0 +1,4 @@
+{"state":"a","kind":"cold","result":{"v": 0, "status": "ok", "emulator_startup_s": 0.065, "rc": 0}}
+{"state":"a","kind":"warm","result":{"v": 0, "status": "ok", "emulator_startup_s": 0.056, "rc": 0}}
+{"state":"b","kind":"cold","result":{"v": 0, "status": "ok", "emulator_startup_s": 0.062, "rc": 0}}
+{"state":"b","kind":"warm","result":{"v": 0, "status": "ok", "emulator_startup_s": 0.056, "rc": 0}}

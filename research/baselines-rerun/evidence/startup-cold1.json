@@ -1,0 +1,1 @@
+{"v": 0, "status": "fail", "stderr": "qemu-system-aarch64: /nix/store/kzh9pfgfm2487qak2r5kpsinz82d0q9x-puredarwin-arm64-virt: 'file' driver requires '/nix/store/kzh9pfgfm2487qak2r5kpsinz82d0q9x-puredarwin-arm64-virt' to be a regular file\n", "rc": 1}
