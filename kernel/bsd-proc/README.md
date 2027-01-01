@@ -24,3 +24,26 @@ thread; `settle` (run after every routed call) unparks threads whose F06 block c
 `svc` re-executes after the wake. No spinning: a parked thread is not in F03's run queue.
 
 Check: `tools/with-deps.sh [--qemu]` (F06 and K11 are unmerged; see `tests/STUBS.md`).
+
+### EL0 evidence
+
+Run `kernel/bsd-proc/tools/with-deps.sh --qemu` from the repository root with
+Rust 1.90.0 (clippy, rustfmt, aarch64-unknown-none-softfloat), Python 3 and
+qemu-system-aarch64 supporting virt-8.2. The wrapper stages both pinned trees
+from local Git objects or fetches them from origin. A shallow private checkout
+needs read access to those commits.
+
+A07 returns the actual EL0 registers to the harness after each SVC. The harness
+passes ESR_EL1 and the converted frame to the router and enters the thread F03
+selects. The trusted integer-only programs share a 16 KiB RAM window at
+0x44000000 with the MMU off. The child writes A08's fresh 16 bytes into the
+inherited pipe. The parent checks the reaped PID and status, reads the pipe,
+writes the result to stdout and checks both error paths in assembly.
+
+This component uses a single T0 launch for the process tree. DATA fd 1 is
+parent stdout, fd 2 is the harness's hex-encoded syscall and event trace.
+The first wait4 retains its input registers on block. The judge requires
+exactly one retry after the child exits, then ECHILD on a separate wait.
+The dropped-wake build must reach F03 deadlock after child exit and time out
+there. A08 records both runs under evidence/run.*. This is a synthetic
+component test, with the limits in tests/STUBS.md. It does not exercise G1.

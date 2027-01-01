@@ -1,0 +1,40 @@
+[package]
+name = "tirol-bsd-proc-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+[dependencies]
+tirol-bsd-proc = { path = ".." }
+# B02: trap frame, decoder constants and the Outcome type the chain returns.
+tirol-bsd = { path = "../../bsd" }
+# F06 (unmerged, PR #166): process table, pipes, Exec.
+tirol-process = { path = "../../process" }
+tirol-spawn = { path = "../../spawn" }
+# F03: the scheduler whose threads park and wake.
+tirol-threads = { path = "../../threads" }
+tirol-traps = { path = "../../traps" }
+# F01: the files F06 and K11 read.
+tirol-vfs = { path = "../../vfs" }
+
+[features]
+# Negative control: the router forgets to unpark a thread whose wait4 the child's exit
+# ended. The QEMU wait4 case must then time out by name.
+break-exit-wake = ["tirol-bsd-proc/break-exit-wake"]
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+# Standalone until the coordinator links crates.
+[workspace]
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.dev.package.tirol-traps]
+opt-level = 0
