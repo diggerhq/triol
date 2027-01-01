@@ -1,0 +1,22 @@
+{
+ "v": 0,
+ "note": "Mutations of check.py GOOD (a real cortex-a76 capture shape). Each must yield exactly the expected code.",
+ "cases": [
+  {"name": "good", "expect": "pass"},
+  {"name": "good-a53-unsupported", "expect": "pass", "replace": [["0x0000000000101122", "0x0000000000001122"], ["TGRAN16 1", "TGRAN16 0"], ["granule16k_supported", "granule16k_unsupported"]]},
+  {"name": "no-probe", "expect": "NO_PROBE", "replace": [["H01 PROBE v=0", "Bad Linux ARM64 Image magic!"]]},
+  {"name": "wrong-media", "expect": "WRONG_MEDIA", "replace": [["U-Boot chatter", "H01 WRONG_MEDIA internal"]]},
+  {"name": "missing-end", "expect": "TRUNCATED", "replace": [["H01 END\n", ""]]},
+  {"name": "unterminated", "expect": "TRUNCATED", "replace": [["H01 END\n", "H01 END"]]},
+  {"name": "extra-after-end", "expect": "EXTRA", "append": "H01 END\n"},
+  {"name": "garbage-after-end", "expect": "EXTRA", "append": "panic\n"},
+  {"name": "crlf-after-probe", "expect": "MALFORMED", "replace": [["H01 EL 1\n", "H01 EL 1\r\n"]]},
+  {"name": "reordered", "expect": "MALFORMED", "replace": [["H01 EL 1\nH01 MIDR 0x00000000414fd0b1\n", "H01 MIDR 0x00000000414fd0b1\nH01 EL 1\n"]]},
+  {"name": "uppercase-hex", "expect": "MALFORMED", "replace": [["0x00000000414fd0b1", "0x00000000414FD0B1"]]},
+  {"name": "short-hex", "expect": "MALFORMED", "replace": [["0x00000000414fd0b1", "0x414fd0b1"]]},
+  {"name": "tgran-mismatch", "expect": "INCONSISTENT", "replace": [["TGRAN16 1", "TGRAN16 0"]]},
+  {"name": "forged-verdict", "expect": "INCONSISTENT", "replace": [["0x0000000000101122", "0x0000000000001122"], ["TGRAN16 1", "TGRAN16 0"]]},
+  {"name": "probe-mid-line", "expect": "MALFORMED", "replace": [["\r\n\r\nH01 PROBE", "\r\n\r\nxH01 PROBE"]]},
+  {"name": "non-ascii", "expect": "MALFORMED", "replace": [["H01 EL 1", "H01 EL \u00e9"]]}
+ ]
+}
