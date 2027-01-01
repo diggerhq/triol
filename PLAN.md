@@ -215,6 +215,10 @@ At each integration report the current gate, artifacts tested, native/guest resu
 - If a case requires a proprietary asset, suspend that case pending rights review. Preserve the blocker in evidence. A new eligible target gets a new ID. Missing Mac access limits claim strength. Missing KVM prevents native performance claims. A Linux runtime meeting the CI target is a reason to revisit the commercial goal, not a reason to falsify kernel progress.
 - No public launch or handling customer secrets under this plan. A separate security, operations and legal readiness decision is needed. This kit defines a trusted offline pilot.
 
+## Status (coordinator)
+
+- 2027-01-01 claimed by thread cs_39jnw55nwwd2dts8. Base `main` 2e80b49 clean, `dispatch.py check` valid (52 tasks, 12 roots). A01–A12 reserved. Access: Linux + Modal for builds/QEMU; no Mac (A09 native, C01, G2 pending), no ARM KVM (no native perf claims). Ledger in `.coord/ledger.md` on the coordinator machine.
+
 ---
 
 # Rules for Tirol workers
