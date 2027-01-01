@@ -4,7 +4,7 @@ use tirol_fs_api::{Error, Name, RootFiles, WriteMode};
 use tirol_vfs::{consts::*, Kind, Vfs};
 
 const DIR: &[u8] = b"/disk";
-const SIZE: usize = 4096;
+const SIZE: usize = MAX_FILE as usize;
 struct Names {
     bytes: [[u8; NAME_MAX]; MAX_NODES],
     lengths: [u8; MAX_NODES],
