@@ -1,6 +1,6 @@
 {
  "v": 0,
- "source": "plan/v2/PLAN.md section 0 (milestone ladder), branch plan/v2; V01 replaces X09 for rung 1",
+ "source": "plan/v2/PLAN.md section 0 (milestone ladder), branch plan/v2; V01 replaces X09 for rung 1; rungs 19-20 from the Azure milestone (docs/decisions.md 2027-01-01, PLAN.md AZ01/GAZ)",
  "note": "expect: an A08 built-in sequence name, a list of expected T0 lines (CHALLENGE = the fresh hex), or null while the rung's owner has not fixed its T0 transcript; capture then needs --expect-file. at: serial line prefixes where a screenshot rung takes QEMU screendumps.",
  "rungs": [
   {"rung": 1, "title": "Tirol boots with a logo", "artifact": "screenshot", "tickets": ["V01"], "gate": null, "expect": null, "at": ["T0 END"]},
@@ -20,6 +20,8 @@
   {"rung": 15, "title": "G9: three third-party apps", "artifact": "recording", "tickets": [], "gate": "G9", "expect": null, "at": []},
   {"rung": 16, "title": "A Metal triangle", "artifact": "screenshot", "tickets": ["M01", "M06"], "gate": "G10", "expect": null, "at": ["T0 END"]},
   {"rung": 17, "title": "A web page in WKWebView", "artifact": "screenshot", "tickets": ["W01", "W03"], "gate": "G11", "expect": null, "at": ["T0 END"]},
-  {"rung": 18, "title": "G12: a desktop session", "artifact": "recording", "tickets": [], "gate": "G12", "expect": null, "at": []}
+  {"rung": 18, "title": "G12: a desktop session", "artifact": "recording", "tickets": [], "gate": "G12", "expect": null, "at": []},
+  {"rung": 19, "title": "AZ01: the G1 image on an Azure Arm64 VM under QEMU", "artifact": "recording", "tickets": ["AZ01"], "gate": null, "expect": null, "at": []},
+  {"rung": 20, "title": "GAZ: Tirol boots natively on Azure", "artifact": "recording", "tickets": ["AZ02", "AZ03", "AZ04", "AZ05", "AZ06", "AZ07", "AZ08"], "gate": "GAZ", "expect": null, "at": []}
  ]
 }
