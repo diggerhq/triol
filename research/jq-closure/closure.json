@@ -1,0 +1,1373 @@
+{
+  "v": 0,
+  "target": "jq-1.8.2-macos-arm64",
+  "sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+  "dylibs": [
+    {
+      "compat_version": "1.0.0",
+      "current_version": "1345.120.2",
+      "kind": "LC_LOAD_DYLIB",
+      "path": "/usr/lib/libSystem.B.dylib",
+      "ordinal": 1,
+      "provider": "C04",
+      "build": "runtime/libsystem/build-protected.sh"
+    }
+  ],
+  "counts": {
+    "imports": 135,
+    "exported": 21,
+    "missing": 114
+  },
+  "imports": [
+    {
+      "index": 0,
+      "symbol": "__DefaultRuneLocale",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "ctype-locale",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 1,
+      "symbol": "___assert_rtn",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "hardening",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 2,
+      "symbol": "___chkstk_darwin",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "hardening",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 3,
+      "symbol": "___error",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 4,
+      "symbol": "___exp10",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 5,
+      "symbol": "___maskrune",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "ctype-locale",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 6,
+      "symbol": "___memcpy_chk",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "hardening",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 7,
+      "symbol": "___stack_chk_fail",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "hardening",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 8,
+      "symbol": "___stack_chk_guard",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "hardening",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 9,
+      "symbol": "___stderrp",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 10,
+      "symbol": "___stdinp",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 11,
+      "symbol": "___stdoutp",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 12,
+      "symbol": "_abort",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 13,
+      "symbol": "_acos",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 14,
+      "symbol": "_acosh",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 15,
+      "symbol": "_arc4random",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 16,
+      "symbol": "_asin",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 17,
+      "symbol": "_asinh",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 18,
+      "symbol": "_atan",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 19,
+      "symbol": "_atan2",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 20,
+      "symbol": "_atanh",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 21,
+      "symbol": "_atexit",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 22,
+      "symbol": "_atoi",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 23,
+      "symbol": "_bzero",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06-1"
+    },
+    {
+      "index": 24,
+      "symbol": "_calloc",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L07"
+    },
+    {
+      "index": 25,
+      "symbol": "_cbrt",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 26,
+      "symbol": "_clearerr",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 27,
+      "symbol": "_close",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "filesystem",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 28,
+      "symbol": "_cos",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 29,
+      "symbol": "_cosh",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 30,
+      "symbol": "_dirname",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "filesystem",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 31,
+      "symbol": "_environ",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 32,
+      "symbol": "_erf",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 33,
+      "symbol": "_erfc",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 34,
+      "symbol": "_exit",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 35,
+      "symbol": "_exp",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 36,
+      "symbol": "_exp2",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 37,
+      "symbol": "_expm1",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 38,
+      "symbol": "_fclose",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 39,
+      "symbol": "_fdim",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 40,
+      "symbol": "_fdopen$DARWIN_EXTSN",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 41,
+      "symbol": "_feof",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 42,
+      "symbol": "_ferror",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 43,
+      "symbol": "_fflush",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 44,
+      "symbol": "_fgets",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 45,
+      "symbol": "_fileno",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 46,
+      "symbol": "_fmod",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 47,
+      "symbol": "_fopen$DARWIN_EXTSN",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 48,
+      "symbol": "_fprintf",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 49,
+      "symbol": "_fputc",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 50,
+      "symbol": "_fputs",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 51,
+      "symbol": "_fread",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 52,
+      "symbol": "_free",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L07"
+    },
+    {
+      "index": 53,
+      "symbol": "_frexp",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 54,
+      "symbol": "_fstat",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "filesystem",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L04"
+    },
+    {
+      "index": 55,
+      "symbol": "_fwrite",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 56,
+      "symbol": "_getc",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 57,
+      "symbol": "_getenv",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 58,
+      "symbol": "_gettimeofday",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "time",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L04"
+    },
+    {
+      "index": 59,
+      "symbol": "_gmtime_r",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "time",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 60,
+      "symbol": "_hypot",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 61,
+      "symbol": "_isatty",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 62,
+      "symbol": "_j0",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 63,
+      "symbol": "_j1",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 64,
+      "symbol": "_jn",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 65,
+      "symbol": "_ldexp",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 66,
+      "symbol": "_lgamma",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 67,
+      "symbol": "_lgamma_r",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 68,
+      "symbol": "_localtime_r",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "time",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 69,
+      "symbol": "_log",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 70,
+      "symbol": "_log10",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 71,
+      "symbol": "_log1p",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 72,
+      "symbol": "_log2",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 73,
+      "symbol": "_logb",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 74,
+      "symbol": "_malloc",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L07"
+    },
+    {
+      "index": 75,
+      "symbol": "_memchr",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06-1"
+    },
+    {
+      "index": 76,
+      "symbol": "_memcmp",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06-1"
+    },
+    {
+      "index": 77,
+      "symbol": "_memcpy",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06-1"
+    },
+    {
+      "index": 78,
+      "symbol": "_memmem",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06-1"
+    },
+    {
+      "index": 79,
+      "symbol": "_memmove",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06-1"
+    },
+    {
+      "index": 80,
+      "symbol": "_memset",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06-1"
+    },
+    {
+      "index": 81,
+      "symbol": "_memset_pattern16",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06-1"
+    },
+    {
+      "index": 82,
+      "symbol": "_mktime",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "time",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 83,
+      "symbol": "_modf",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 84,
+      "symbol": "_nextafter",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 85,
+      "symbol": "_nexttoward",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 86,
+      "symbol": "_open",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "filesystem",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 87,
+      "symbol": "_pathconf",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "filesystem",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L04"
+    },
+    {
+      "index": 88,
+      "symbol": "_perror",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 89,
+      "symbol": "_pow",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 90,
+      "symbol": "_printf",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 91,
+      "symbol": "_pthread_create",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "pthread",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06"
+    },
+    {
+      "index": 92,
+      "symbol": "_pthread_getspecific",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "pthread",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06"
+    },
+    {
+      "index": 93,
+      "symbol": "_pthread_join",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "pthread",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06"
+    },
+    {
+      "index": 94,
+      "symbol": "_pthread_key_create",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "pthread",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06"
+    },
+    {
+      "index": 95,
+      "symbol": "_pthread_once",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "pthread",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06"
+    },
+    {
+      "index": 96,
+      "symbol": "_pthread_setspecific",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "pthread",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L06"
+    },
+    {
+      "index": 97,
+      "symbol": "_putchar",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 98,
+      "symbol": "_puts",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 99,
+      "symbol": "_qsort",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 100,
+      "symbol": "_raise",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 101,
+      "symbol": "_realloc",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "memory",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L07"
+    },
+    {
+      "index": 102,
+      "symbol": "_realpath$DARWIN_EXTSN",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "filesystem",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 103,
+      "symbol": "_remainder",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 104,
+      "symbol": "_scalb",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 105,
+      "symbol": "_scalbln",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 106,
+      "symbol": "_setenv",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 107,
+      "symbol": "_setlocale",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "ctype-locale",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 108,
+      "symbol": "_sin",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 109,
+      "symbol": "_sinh",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 110,
+      "symbol": "_snprintf",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 111,
+      "symbol": "_stat",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "filesystem",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L04"
+    },
+    {
+      "index": 112,
+      "symbol": "_strchr",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 113,
+      "symbol": "_strcmp",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 114,
+      "symbol": "_strcpy",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 115,
+      "symbol": "_strdup",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 116,
+      "symbol": "_strerror",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 117,
+      "symbol": "_strftime",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "time",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 118,
+      "symbol": "_strlen",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 119,
+      "symbol": "_strncmp",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 120,
+      "symbol": "_strptime",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "time",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 121,
+      "symbol": "_strrchr",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 122,
+      "symbol": "_strspn",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 123,
+      "symbol": "_strtol",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "string",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    },
+    {
+      "index": 124,
+      "symbol": "_tan",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 125,
+      "symbol": "_tanh",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 126,
+      "symbol": "_tgamma",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 127,
+      "symbol": "_time",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "time",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 128,
+      "symbol": "_timegm",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "time",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 129,
+      "symbol": "_unsetenv",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "process-env",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 130,
+      "symbol": "_vsnprintf",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "stdio",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L05"
+    },
+    {
+      "index": 131,
+      "symbol": "_y0",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 132,
+      "symbol": "_y1",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 133,
+      "symbol": "_yn",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "libm",
+      "provider": null,
+      "status": "missing",
+      "likely_owner": "L12"
+    },
+    {
+      "index": 134,
+      "symbol": "__tlv_bootstrap",
+      "lib_ordinal": 1,
+      "weak": false,
+      "family": "tlv",
+      "provider": "C04",
+      "status": "exported",
+      "likely_owner": null
+    }
+  ]
+}
