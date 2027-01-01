@@ -55,6 +55,8 @@ pub enum Error {
     ChannelBroken(RingError),
     RingFull,
     BufferTooSmall(usize),
+    /// A caller argument the driver refuses before touching the ring.
+    BadArgument(&'static str),
     /// A protocol entry point this ticket does not implement; the harness reports it as
     /// `T0 UNSUPPORTED vmbus <what>`.
     Unsupported(&'static str),
@@ -76,6 +78,7 @@ impl Error {
             Error::OfferNotFound => "offer_not_found",
             Error::GpadlFailed(_) => "gpadl_failed",
             Error::OpenFailed(_) => "open_failed",
+            Error::BadArgument(_) => "bad_argument",
             Error::Ring(_) => "ring_corrupt",
             Error::ChannelBroken(_) => "channel_broken",
             Error::RingFull => "ring_full",

@@ -20,7 +20,7 @@ capture is still to do (see Status).
 | `src/ring.rs` | Ring producer/consumer with index and descriptor validation. |
 | `src/guest.rs`, `src/entry.S`, `link.ld` | Bare-metal QEMU probe harness. |
 | `tests/model/` | Host model: the hypervisor and VMBus host side, written independently of `src/` from the same public layouts. Echo service per open channel; fault hooks. |
-| `tests/host.rs` | 23 tests. |
+| `tests/host.rs` | 26 tests. |
 | `vectors/` | Model offer set with the expected class per GUID; expected QEMU transcript. |
 
 ## Error model
@@ -36,20 +36,25 @@ capture is still to do (see Status).
   unaffected. A broken channel can still be closed and its GPADL torn down.
 - Protocol messages this ticket does not implement return `Unsupported(what)`; the harness
   prints `T0 UNSUPPORTED vmbus <what>`. Every poll loop is bounded (`POLL_LIMIT`).
+- `send_gpa_direct(ch, trans_id, byte_offset, byte_count, pfns, payload)` sends one type 9
+  packet with a single GPA range (at most 32 pages) and always requests a completion. A page
+  count that differs from the pages the range spans, an empty range or an offset of a page or
+  more is refused with `BadArgument` before the ring is touched.
 
 ## Commands
 
 ```
-drivers/vmbus/check.sh           # fmt, clippy host+guest, 23 host-model tests,
-                                 # 2 negative-control builds, guest build, W+X check
+drivers/vmbus/check.sh           # fmt, clippy host+guest, 26 host-model tests,
+                                 # 3 negative-control builds, guest build, W+X check
 drivers/vmbus/check.sh --qemu    # plus the QEMU probe graded against vectors/qemu-probe.expected
 ```
 
 Negative controls: building with `no-index-check` (ring trusts the write index) must fail
 exactly `negative_write_index_past_end` and `negative_write_index_unaligned`; building with
 `no-type-check` (SynIC message type not checked) must fail exactly
-`negative_unknown_hv_message_type`. `check.sh` fails if either build passes or fails anything
-else.
+`negative_unknown_hv_message_type`; building with `no-pfn-check` (page count trusted) must
+fail exactly `negative_gpa_direct_wrong_pfn_count`. `check.sh` fails if any of these builds
+passes or fails anything else.
 
 ## Guest run (QEMU)
 
