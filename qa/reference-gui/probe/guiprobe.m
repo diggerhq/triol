@@ -226,7 +226,8 @@ static NSDictionary *opFront(NSDictionary *req) {
     CFTypeRef el = NULL;
     if (AXUIElementCopyAttributeValue(t, kAXFocusedUIElementAttribute, &el) == kAXErrorSuccess && el) {
         int budget = 50;
-        r[@"target_focused"] = axNode((AXUIElementRef)el, 0, &budget) ?: [NSNull null];
+        NSDictionary *fd = axNode((AXUIElementRef)el, 0, &budget);
+        r[@"target_focused"] = fd ? (id)fd : (id)[NSNull null];
         CFRelease(el);
     }
     CFRelease(t);
