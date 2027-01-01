@@ -22,4 +22,6 @@ Claim: cs_680c8e4tdzhtycz9 on worker/L06, 2027-01-01.
 The verifier FAILed @af357169. The unsupported probe prints `L06 s=0 UNSUPPORTED ...`, but the contract requires the `T0 UNSUPPORTED <reason>` format. Emit the contract format, and add a test that fails on the old format.
 
 ## L05 (PR #229, branch worker/L05)
+Claim: cs_4a84hnckxsej35gn on worker/L05, 2027-01-01.
+
 The verifier FAILed @4da6297. Changing the ABI evidence from PASS to FAIL still makes `check.sh` exit 0: the negated grep at `check.sh:16` needs an explicit failing exit. Fix it, and add a negative control showing the check exits non-zero on FAIL evidence.
