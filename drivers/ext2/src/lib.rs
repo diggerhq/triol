@@ -12,6 +12,8 @@ pub enum Error {
     Inode,
     Directory,
     Missing,
+    Exists,
+    Full,
     Length,
     ReadOnly,
 }
@@ -174,3 +176,6 @@ pub fn overwrite(dev: &mut impl BlockIo, name: &[u8], bytes: &[u8]) -> Result<()
         .map_err(Error::Device)?;
     dev.flush().map_err(Error::Device)
 }
+
+mod create;
+pub use create::create_file;
