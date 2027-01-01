@@ -28,8 +28,8 @@ fn copy(dst: u64, data: &[u8]) -> bool {
     data.is_empty() || unsafe { c05_copyout(dst, data.as_ptr(), data.len()) == 0 }
 }
 
-fn serve(files: &mut Files, args: &[u64; 5], path: &[u8]) -> Result<i64> {
-    let [nr, a, b, c, d] = *args;
+fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
+    let [nr, a, b, c, d, opts] = *args;
     let (fs, p) = files.task();
     let fd = a as i32;
     let stat = match nr {
@@ -58,6 +58,7 @@ fn serve(files: &mut Files, args: &[u64; 5], path: &[u8]) -> Result<i64> {
             };
             return Ok(if copied { 0 } else { -14 });
         }
+        461 => return bulk(fs, p, fd, path, c, d, opts),
         344 => return entries(fs, p, fd, b, c, d),
         5 | 398 => {
             if b as u32 & !(O_CLOEXEC | O_DIRECTORY | O_NONBLOCK) != 0 {
@@ -117,7 +118,7 @@ fn serve(files: &mut Files, args: &[u64; 5], path: &[u8]) -> Result<i64> {
 #[no_mangle]
 pub extern "C" fn c05_file(
     files: &mut Files,
-    args: &[u64; 5],
+    args: &[u64; 6],
     path: &[u8; PATH_MAX],
     len: usize,
 ) -> i64 {
@@ -207,4 +208,98 @@ fn entries(
         fs.lseek(p, fd, next, SEEK_SET)?;
     }
     Ok(used as i64)
+}
+
+// K05 bulk wire format over the same immutable F01 tree as getdirentries64.
+// Support returned attributes, name, device, vnode type, file ID and
+// optional file link count. Directory records omit the file group.
+fn bulk(
+    fs: &mut tirol_vfs::Vfs,
+    p: &mut tirol_vfs::Proc,
+    fd: i32,
+    attrs: &[u8],
+    dst: u64,
+    size: u64,
+    opts: u64,
+) -> Result<i64> {
+    const COMMON: u32 = 0x80000000 | 1 | 2 | 8 | 0x02000000;
+    if attrs.len() != 24
+        || attrs[..2] != 5u16.to_le_bytes()
+        || attrs[8..16] != [0; 8]
+        || attrs[20..] != [0; 4]
+        || attrs[4..8] != COMMON.to_le_bytes()
+        || attrs[16] > 1
+        || attrs[17..20] != [0; 3]
+        || opts & !8 != 0
+    {
+        return Err(Errno::EINVAL.into());
+    }
+    if fs.fstat(p, fd)?.file_type() != S_IFDIR {
+        return Err(Errno::ENOTDIR.into());
+    }
+    let start = fs.lseek(p, fd, 0, SEEK_CUR)?;
+    let mut path = [0; PATH_MAX];
+    let len = fs.getpath(p, fd, &mut path)?;
+    let mut buf = [0u8; 8192];
+    let cap = buf.len().min(size as usize);
+    let mut used = 0;
+    let mut count = 0;
+    let mut idx = 0;
+    let mut full = false;
+    let mut error = None;
+    fs.for_each_entry(p, &path[..len], |name, kind| {
+        idx += 1;
+        if idx <= start || full || error.is_some() {
+            return;
+        }
+        let ty: u32 = match kind {
+            tirol_vfs::Kind::File => 1,
+            tirol_vfs::Kind::Dir => 2,
+            tirol_vfs::Kind::Symlink => 5,
+            tirol_vfs::Kind::Free => {
+                error = Some(Errno::EINVAL.into());
+                return;
+            }
+        };
+        let links = attrs[16] == 1 && ty != 2;
+        let fixed = if links { 52usize } else { 48 };
+        let length = (fixed + name.len() + 1 + 7) & !7;
+        if length > cap - used {
+            full = true;
+            return;
+        }
+        let st = match fs.stat(p, fd, name, false) {
+            Ok(st) => st,
+            Err(e) => {
+                error = Some(e);
+                return;
+            }
+        };
+        let row = &mut buf[used..used + length];
+        row[..4].copy_from_slice(&(length as u32).to_le_bytes());
+        row[4..8].copy_from_slice(&COMMON.to_le_bytes());
+        row[16] = u8::from(links);
+        row[24..28].copy_from_slice(&((fixed - 24) as u32).to_le_bytes());
+        row[28..32].copy_from_slice(&((name.len() + 1) as u32).to_le_bytes());
+        row[32..36].copy_from_slice(&st.dev.to_le_bytes());
+        row[36..40].copy_from_slice(&ty.to_le_bytes());
+        row[40..48].copy_from_slice(&st.ino.to_le_bytes());
+        if links {
+            row[48..52].copy_from_slice(&u32::from(st.nlink).to_le_bytes());
+        }
+        row[fixed..fixed + name.len()].copy_from_slice(name);
+        used += length;
+        count += 1;
+    })?;
+    if let Some(e) = error {
+        return Err(e);
+    }
+    if count == 0 {
+        return Ok(if full { -34 } else { 0 });
+    }
+    if !copy(dst, &buf[..used]) {
+        return Ok(-14);
+    }
+    fs.lseek(p, fd, count, SEEK_CUR)?;
+    Ok(count)
 }

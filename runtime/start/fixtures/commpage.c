@@ -99,6 +99,43 @@ static long file_call(long nr, u64 a, u64 b, u64 c, u64 d) {
   return (long)x0;
 }
 
+static long bulk(long fd, const unsigned *attrs, void *buf, u64 size, u64 options) {
+  register long x0 __asm__("x0") = fd;
+  register u64 x1 __asm__("x1") = (u64)attrs;
+  register u64 x2 __asm__("x2") = (u64)buf;
+  register u64 x3 __asm__("x3") = size;
+  register u64 x4 __asm__("x4") = options;
+  register long nr __asm__("x16") = 461;
+  __asm__ volatile("svc #0x80\n\tcneg %0, %0, cs" : "+r"(x0), "+r"(x1)
+                   : "r"(x2), "r"(x3), "r"(x4), "r"(nr) : "memory", "cc");
+  return x0;
+}
+
+static int check_bulk(const char *path, int regular) {
+  long fd = file_call(398, (u64)path, 0x1100004, 0, 0);
+  unsigned attrs[] = {5, 0x8200000b, 0, 0, 1, 0};
+  unsigned buf[18];
+  if (fd < 0 || bulk(fd, 0, buf, 64, 8) != -14 ||
+      bulk(fd, attrs, buf, 1, 8) != -34 ||
+      bulk(fd, attrs, 0, 64, 8) != -14) return 112;
+  attrs[2] = 1;
+  if (bulk(fd, attrs, buf, 64, 8) != -22) return 113;
+  attrs[2] = 0;
+  const char *name = regular ? "message" : "sample";
+  unsigned len = regular ? 8 : 7, size = regular ? 64 : 56;
+  buf[size/4] = 123;
+  if (bulk(fd, attrs, buf, size, 8) != 1 || buf[0] != size ||
+      buf[1] != attrs[1] || buf[2] || buf[3] || buf[4] != (unsigned)regular ||
+      buf[5] || buf[6] != (regular ? 28u : 24u) || buf[7] != len ||
+      buf[9] != (regular ? 1u : 2u) || !(buf[10] | buf[11]) ||
+      (regular && buf[12] != 1) || buf[size/4] != 123) return 114;
+  const char *actual = (const char *)&buf[6] + buf[6];
+  for (unsigned i = 0; i < len; ++i) if (actual[i] != name[i]) return 115;
+  if (bulk(fd, attrs, buf, size, 8) || file_call(6, fd, 0, 0, 0) ||
+      bulk(fd, attrs, buf, size, 8) != -9) return 116;
+  return 0;
+}
+
 static int check_directory(long fd) {
   u64 words[1024], base = 99;
   u64 buf = (u64)words, pos = (u64)&base;
@@ -159,6 +196,9 @@ static int check_files(int seeded) {
       file_call(397, 1, (u64)data, 15, 0) != 15 ||
       file_call(399, fd, 0, 0, 0) ||
       file_call(3, fd, (u64)data, 1, 0) != -9) return 103;
+  int status = check_bulk(".", 0);
+  if (!status) status = check_bulk("sample", 1);
+  if (status) return status;
   long dir = file_call(398, (u64)"sample", 0x1100004, 0, 0);
   if (dir != 2) return 110;
   int result = check_directory(dir);

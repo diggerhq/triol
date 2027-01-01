@@ -207,10 +207,14 @@ u32 c05_copyout(u64 dst, const u8 *src, u64 size) {
 }
 
 static long file_call(u64 nr, const u64 *f) {
-  u64 args[] = {nr, f[0], f[1], f[2], f[3]};
+  u64 args[] = {nr, f[0], f[1], f[2], f[3], f[4]};
   u8 path[1024] = {0};
   u64 len = 0;
-  if (nr == 5 || nr == 398 || nr == 338 || nr == 340 || nr == 470) {
+  if (nr == 461) {
+    len = 24; /* Darwin attrlist */
+    if (f[1] >= (1ul << 47) || !user_readable(f[1], len)) return -14;
+    for (u64 i = 0; i < len; ++i) path[i] = ((volatile const u8 *)f[1])[i];
+  } else if (nr == 5 || nr == 398 || nr == 338 || nr == 340 || nr == 470) {
     u64 addr = f[nr == 470];
     if (addr >= (1ul << 47)) return -14;
     for (; len < sizeof path; ++len) {
@@ -362,7 +366,7 @@ static void serve(u64 kind, u64 *f) {
     }
     if (thread_ready && c05_file && &C05_FILES &&
         (nr == 3 || nr == 396 || nr == 5 || nr == 398 || nr == 13 ||
-         nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 470)) {
+         nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 461 || nr == 470)) {
       long n = file_call(nr, f);
       if (n < 0) f[32] |= 1ul << 29;
       f[0] = n < 0 ? -n : n;

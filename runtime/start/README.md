@@ -253,6 +253,12 @@ and the immutable F01 entries in creation order. Each call stages at most
 for EOF flags. The open file offset advances only after copyout succeeds.
 Read-only open accepts O_DIRECTORY, O_NONBLOCK and O_CLOEXEC.
 
+Bulk reads (461) support the K05 common mask 0x8200000b (returned attributes,
+name, device, object type and file ID), optional file link count and options
+0 or FSOPT_PACK_INVAL_ATTRS. Other masks return EINVAL. Records come from
+the open F01 directory, omit dot entries and use 8-byte alignment. A short
+first record returns ERANGE and failed copyout leaves the position unchanged.
+
 Console ioctl (54) exposes two read-only K14 queries on live F01 streams.
 FIONREAD reports an empty input queue. TIOCGETA describes direct raw serial
 with VMIN and VTIME zero. Closed slots return EBADF and unsupported device
