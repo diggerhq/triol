@@ -1,0 +1,18 @@
+{
+ "cases": {
+  "disk-full": {
+   "result": "fail",
+   "why": "Bad: no terminator (sector 7)"
+  },
+  "staged-input-reproducible": {
+   "base": "2c74c195e35e05b259f24d99c4c404f1f6d037c2fbe624a6d877defac19db1b1",
+   "input": "0f032388c6e41b182582b0903429c652a241bd875830a1483b8292d0e400ddc7",
+   "result": "pass"
+  }
+ },
+ "environment": {
+  "elf_sha256": "5fb9737f929e39ce4fe68d7422c0815b1bf65470d60d79b418e7e6d5114d2234",
+  "machine": "virt-8.2",
+  "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+ }
+}

@@ -1,0 +1,7 @@
+F9 BOOT
+F9 DEV 29 scratch sectors=32 ro=0
+F9 DEV 30 unknown sectors=3 ro=1
+F9 DEV 30 volume Truncated { claims: 4, device: 3 }
+F9 DEV 31 base sectors=4 ro=1
+F9 JOB ERR roles
+F9 OFF

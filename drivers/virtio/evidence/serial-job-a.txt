@@ -1,0 +1,20 @@
+F9 BOOT
+F9 DEV 29 scratch sectors=256 ro=0
+F9 DEV 30 input sectors=4 ro=1
+F9 DEV 31 base sectors=4 ro=1
+F9 OP log job start
+F9 OP hash base:words.txt
+F9 OP hash in:greeting.txt
+F9 OP copy base:words.txt words.txt
+F9 OP upper in:greeting.txt greeting.upper
+F9 OP probe-base-write
+F9 OP probe-short
+F9 OP reset
+F9 OP fill 3000 pattern.bin
+F9 OP log job done
+F9 OP exit 0
+F9 JOB END status=0 records=10 resets=1
+F9 STATS base requests=22 recoveries=0 errors=1
+F9 STATS input requests=23 recoveries=0 errors=1
+F9 STATS scratch requests=23 recoveries=1 errors=0
+F9 OFF

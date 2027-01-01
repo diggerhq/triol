@@ -1,0 +1,48 @@
+{
+ "cases": {
+  "argv-guard": {
+   "result": "pass"
+  },
+  "disk-full": {
+   "result": "pass"
+  },
+  "job-a": {
+   "result": "pass",
+   "scratch_sha256": "bcbd79a9c2ffc85552e75988e3483c734f40bef7a02c47a45ddc70aef073eb93",
+   "seconds": 0.07
+  },
+  "job-b-independent-scratch": {
+   "result": "pass"
+  },
+  "neg-crash-no-terminator": {
+   "extract": "no terminator (sector 2)",
+   "result": "pass"
+  },
+  "neg-legacy-transport": {
+   "result": "pass"
+  },
+  "neg-stale-reuse": {
+   "extract": "stale: scratch belongs to another run",
+   "result": "pass"
+  },
+  "neg-truncated-input": {
+   "result": "pass"
+  },
+  "neg-writable-base": {
+   "result": "pass"
+  },
+  "staged-input-reproducible": {
+   "base": "2c74c195e35e05b259f24d99c4c404f1f6d037c2fbe624a6d877defac19db1b1",
+   "input": "0f032388c6e41b182582b0903429c652a241bd875830a1483b8292d0e400ddc7",
+   "result": "pass"
+  },
+  "teardown-a": {
+   "result": "pass"
+  }
+ },
+ "environment": {
+  "elf_sha256": "13e51927b583a3f0f125bdd75a47e79c7738e4e919ea9874c56fa9591e5207c2",
+  "machine": "virt-8.2",
+  "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+ }
+}

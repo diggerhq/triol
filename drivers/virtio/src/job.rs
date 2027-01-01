@@ -148,8 +148,16 @@ impl Writer {
         let need = total.div_ceil(SECTOR as u64);
         let terminal = kind == K_END || kind == K_FULL;
         // Data records must leave one sector for the terminator.
-        let room = self.limit - self.next - if terminal { 0 } else { 1 };
+        let reserve = if terminal || cfg!(feature = "no-full-reserve") {
+            0
+        } else {
+            1
+        };
+        let room = self.limit - self.next - reserve;
         if need > room {
+            if cfg!(feature = "no-full-reserve") {
+                return Err(JobError::Full);
+            }
             let refused = u32::try_from(total).unwrap_or(u32::MAX);
             self.terminate(dev, K_FULL, refused)?;
             return Err(JobError::Full);

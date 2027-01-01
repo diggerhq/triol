@@ -45,11 +45,15 @@ def header(kind, ident, sectors, entries, payload_digest):
     return bytes(h)
 
 
+def name_ok(n):
+    return 1 <= len(n) <= 39 and set(n) <= NAME_OK and n not in (b".", b"..")
+
+
 def build(kind, files):
     """files: dict name(bytes) -> data(bytes). Returns the image bytes."""
     names = sorted(files)
     for n in names:
-        if not (1 <= len(n) <= 39) or not set(n) <= NAME_OK:
+        if not name_ok(n):
             raise Bad(f"bad name {n!r}")
     table_len = -(-len(names) * ENTRY // SECTOR) * SECTOR
     off = SECTOR + table_len
@@ -163,7 +167,7 @@ def extract(img, nonce):
             return {"state": "end" if rkind == K_END else "full", "status": status,
                     "files": files, "logs": logs, "records": seq}
         if rkind == K_FILE:
-            if name in files or not (1 <= nlen <= 39) or not set(name) <= NAME_OK:
+            if name in files or not name_ok(name):
                 raise Bad("file name")
             files[name] = data
         elif rkind == K_LOG:

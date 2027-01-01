@@ -1,0 +1,12 @@
+F9 BOOT
+F9 DEV 29 scratch sectors=16 ro=0
+F9 DEV 30 input sectors=3 ro=1
+F9 DEV 31 base sectors=4 ro=1
+F9 OP log start
+F9 OP fill 2000 one.bin
+F9 OP fill 9000 two.bin
+F9 JOB FULL
+F9 STATS base requests=7 recoveries=0 errors=0
+F9 STATS input requests=7 recoveries=0 errors=0
+F9 STATS scratch requests=9 recoveries=0 errors=0
+F9 OFF

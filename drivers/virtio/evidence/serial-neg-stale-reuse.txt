@@ -1,0 +1,9 @@
+F9 BOOT
+F9 DEV 29 scratch sectors=256 ro=0
+F9 DEV 30 input sectors=4 ro=1
+F9 DEV 31 base sectors=4 ro=1
+F9 JOB ERR StaleScratch
+F9 STATS base requests=7 recoveries=0 errors=0
+F9 STATS input requests=7 recoveries=0 errors=0
+F9 STATS scratch requests=3 recoveries=0 errors=0
+F9 OFF

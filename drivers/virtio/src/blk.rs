@@ -477,26 +477,30 @@ impl<R: Regs> Blk<R> {
         if elem.id != 0 {
             return Err(self.broke(Error::Protocol));
         }
+        // The status byte decides first: a device may report an error with a short length.
+        match status {
+            ST_IOERR => {
+                self.stats.errors += 1;
+                return Err(Error::IoError);
+            }
+            ST_UNSUPP => {
+                self.stats.errors += 1;
+                return Err(Error::Unsupported);
+            }
+            ST_OK => {}
+            _ => return Err(self.broke(Error::Protocol)),
+        }
         let want = if device_writes { len as u32 + 1 } else { 1 };
-        if elem.len < want {
+        if elem.len < want && !cfg!(feature = "trust-length") {
             return Err(self.broke(Error::ShortIo {
                 got: elem.len,
                 want,
             }));
         }
-        match status {
-            ST_OK if elem.len == want => Ok(()),
-            ST_OK => Err(self.broke(Error::Protocol)),
-            ST_IOERR => {
-                self.stats.errors += 1;
-                Err(Error::IoError)
-            }
-            ST_UNSUPP => {
-                self.stats.errors += 1;
-                Err(Error::Unsupported)
-            }
-            _ => Err(self.broke(Error::Protocol)),
+        if elem.len > want {
+            return Err(self.broke(Error::Protocol));
         }
+        Ok(())
     }
 
     fn broke(&mut self, e: Error) -> Error {

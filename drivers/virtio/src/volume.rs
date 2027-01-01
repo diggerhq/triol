@@ -14,7 +14,7 @@
 //! | 480..512 | SHA-256 of bytes 0..480 |
 //!
 //! Entries (64 bytes each) start at sector 1: name (40 bytes, NUL padded, 1..=39 bytes of
-//! `[a-z0-9._-]`, strictly ascending), byte offset le64 (sector aligned), length le64, 8 zero
+//! `[a-z0-9._-]` other than `.` and `..`, strictly ascending), byte offset le64 (sector aligned), length le64, 8 zero
 //! bytes. File data follows the table in entry order, each file starting on a sector.
 
 use crate::blk::Error as IoErr;
@@ -93,6 +93,8 @@ fn le64(b: &[u8]) -> u64 {
 
 pub fn valid_name(n: &[u8]) -> bool {
     !n.is_empty()
+        && n != b"."
+        && n != b".."
         && n.len() <= NAME_MAX
         && n.iter()
             .all(|c| matches!(c, b'a'..=b'z' | b'0'..=b'9' | b'.' | b'_' | b'-'))
