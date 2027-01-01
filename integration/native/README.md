@@ -6,8 +6,8 @@
 `___stack_chk_fail`. C04-2 then exposed `___stderrp`. C04-3 exposed
 `___udivti3`. L08-1 exposed `_abort`. F06-1 exposed `_close`. F01-1 exposed
 `_strcmp`. With L05-1 all 24 imports resolve. C03 initially refused `LC_UUID` (command 27).
-With C03-1 and the intact C05 plan, validation now refuses
-`LC_SOURCE_VERSION` (command 42). Both non-overlapping layouts gave that same
+C03-1 exposed `LC_SOURCE_VERSION` (command 42). With C03-2 the first
+refusal is `LC_CODE_SIGNATURE` (command 29). Both non-overlapping layouts gave that same
 first refusal on two QEMU 11.1.2 TCG boots. No probe syscall ran. Binding alone does not establish runtime behavior.
 
 Run locally with the C06 toolchain, Rust 1.90.0 and a private copy of the
@@ -38,8 +38,11 @@ build supplies `___error`, `__exit`, `_write`, `___chkstk_darwin`,
 `_fflush`, `_fprintf`, `_fputs`, `_fwrite`, `_printf` and `_putchar`.
 L08-1 supplies `___udivti3`. F06-1 supplies `_abort`. F01-1 supplies `_open`,
 `_read` and `_close`. L05-1 supplies `_strcmp`, `_strerror`, `_strlen`,
-`_strtol` and `_strtoul`. The next step is to validate the metadata command
-subset in C03 before allowing it. Keep unknown commands fail-closed.
+`_strtol` and `_strtoul`. The loader refuses unsupported command IDs before checking
+metadata ranges. This replay therefore does not establish that the frozen
+image passes those range checks. Keep the plan intact. Signed execution
+requires K08 enforcement with valid and altered fixtures. Do not discard
+the signature command or modify the frozen executable.
 
 Before C04-2, the proposed E04 inventory assigned three of the 20 gaps to
 L04 and 17 to L05. C04-2, C04-3, L08-1 and F06-1 supply twelve of those 17.
