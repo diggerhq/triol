@@ -692,6 +692,16 @@ Bring up a QEMU virt graphical display from the kernel (ramfb via fw_cfg, or vir
 
 **Acceptance** — `kernel/bootscreen/check.sh --qemu` boots headless on the CI image, captures the display, and checks the framebuffer for the logo (pixel or hash probes) and the expected console lines. A negative control (display init skipped, or wrong stride) fails the check. The captured PNG is committed as evidence and stays under 200 KiB.
 
+### V01-1 · Echo the demo challenge on the boot screen
+
+**Needs** V01
+
+**Owns** `kernel/bootscreen/`
+
+Follow-up to V01 on its path. Before `TIROL READY`, read the 16 challenge bytes that E07 places at 0x41000000 and print them as a T0 line on serial. The console panel mirrors serial, so the challenge also shows on screen. The line format is the one in qa/demos/expect/boot-screen-proposed.json. V01's own acceptance must still pass.
+
+**Acceptance** — Positive: E07 captures V01 rung 1 (`python3 -m qa.demos.demo capture` with --input-addr 0x41000000) and it is listed as `pending` with the fresh challenge echoed on serial and visible in the screendump; `kernel/bootscreen/check.sh --qemu` still passes. Negative control: a build that prints a fixed challenge is listed as rejected (unbound_challenge or stale_challenge).
+
 ### G1 · Audit synthetic execution
 
 **Needs** B06
