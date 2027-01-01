@@ -1,5 +1,8 @@
 """Host-only grading controls. These do not count as guest outcomes."""
 import json
+from contextlib import redirect_stdout
+from io import StringIO
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest.mock import patch
 
@@ -47,4 +50,21 @@ assert run.classify("strings", *strings[1], good) == "fail"
 assert run.classify("strings", *strings[0], boot(good[1]+b"extra")) == "fail"
 with patch.object(run.grade, "boot", side_effect=[good, boot()]):
     assert run.measure("strings", 0, strings[0])["status"] == "flaky"
+
+# A startup failure must not trigger any later boot or inflate row failures.
+with TemporaryDirectory() as temp, patch.object(run, "out", Path(temp)):
+    for name, cases in zip(run.sizes, (stdio, strings, probe)):
+        (run.out/name).write_bytes(b"test only")
+        (run.out/(name+".cases")).write_text(json.dumps([c[0] for c in cases]))
+    stopped = False, b"", b"", "T0 FAULT 1 UNMAPPED", ["T0 UNSUPPORTED 1 _missing"]
+    with patch.object(run, "launch") as launch, patch.object(run.grade, "boot", return_value=stopped) as mock:
+        with redirect_stdout(StringIO()):
+            assert not run.run()
+        launch.assert_called_once_with("stdio")
+        mock.assert_called_once_with("stdio-a", 0)
+    report = json.loads((run.out/"report.json").read_text())
+    counts = [s["counts"] for s in report["suites"].values()]
+    assert sum(c["blocked"] for c in counts) == 341
+    assert counts[0]["unsupported"] == 1
+    assert all(c["status"] == "blocked" for c in report["controls"].values())
 print("Host grader controls passed")

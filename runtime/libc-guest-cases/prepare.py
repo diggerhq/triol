@@ -55,10 +55,17 @@ def prepare():
 
     images = (guest/"images.py").read_text()
     images = replace(images, '[compile_one(here/"platform.c", "platform")]',
-                     '''[compile_one(p, "platform-"+p.name, "-ffixed-x18", "-O2")
+                     '''[compile_one(p, "platform-"+p.name, "-ffixed-x18", "-O2",
+                         "-Dmemmem=platform_private_memmem", "-Dbcopy=platform_private_bcopy")
         for p in sorted(Path("runtime/libplatform/src").glob("*.[cS]"))]''')
+    # L06 predates the platform split. Keep its local definitions private
+    # so the public entry points resolve to L06-1 in the static link.
+    overlap = ("memset", "os_unfair_lock_lock", "os_unfair_lock_unlock", "os_unfair_lock_trylock")
+    flags = [f"-D{sym}=l06_private_{sym}" for sym in overlap]
     images = replace(images, '"-Iruntime/libpthread/include"',
-                     '"-Iruntime/libpthread/include", "-Dmemset=l06_private_memset"')
+                     f'"-Iruntime/libpthread/include", *{flags!r}')
+    images = replace(images, 'required = {"__libc_initializer",',
+                     'required = {"__os_alloc_once_table", "__libc_initializer",')
     Path("build_images.py").write_text(images)
 
     launch = (guest/"launch.py").read_text()

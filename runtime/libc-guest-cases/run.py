@@ -59,7 +59,10 @@ def control(name, key, boot):
         return (key == "normal-open-fixture" and end == "T0 EXIT 1 2" and not stdout
                 and stderr == b"open data.bin: errno 2: No such file or directory\n")
     try:
-        return grade.compare("mutant", key, None, stdout, stderr, end)
+        head, row, summary = map(json.loads, stdout.splitlines())
+        return (head["label"] == "L05" and row["id"] == key and row["tag"] == "iso"
+                and summary == {"summary": {"pass": 0, "fail": 1, "skip": 0, "error": 0}}
+                and grade.compare("mutant", key, None, stdout, stderr, end))
     except (ValueError, KeyError, TypeError, AssertionError):
         return False
 

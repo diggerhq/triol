@@ -10,7 +10,8 @@ D=runtime/libc-guest-cases
 "$D/check.sh" --test
 podman build -t l052run "$D"
 GUEST_CONTAINER=l052run "$D/check.sh" --smoke
-WORK=$(mktemp -d) JOBS=6 GUEST_CONTAINER=l052run "$D/check.sh"
+WORK=$(mktemp -d)
+WORK="$WORK" JOBS=6 GUEST_CONTAINER=l052run "$D/check.sh"
 ```
 
 Each invocation prints its empty scratch directory. The host tests check all
@@ -24,8 +25,10 @@ grades libc. No diagnostic startup can earn credit.
 The C06-1 archive supplies the kernel and K01 route. C01, L06-1 and L05-6
 come from pins.json. The remaining runtime trees come from L05-6's own pins.
 prepare.py derives two scripts in scratch from the archived harness. It links
-the L06-1 sources in place of the platform stand-in and renames L06's private
-memset to avoid a duplicate public definition. The launch adapter uses the
+the L06-1 sources in place of the platform stand-in and renames L06's overlapping
+memset and three os_unfair_lock functions to avoid duplicate definitions.
+L05 owns memmem and bcopy in this profile, so the platform copies also
+get private names. The launch adapter uses the
 same two-byte index as argv to select C01 stdin and seed the F01-1 VFS before
 entry. Every boot has a fresh VFS. File access is read-only and all pinned
 native outcomes require no file changes.
@@ -44,3 +47,25 @@ serial, images/*.json for trap maps and images/*.negative for link checks.
 The mutant must report 3:123 against 5:123 with exit 1. The missing-file
 control runs the same probe and argv without seeding data.bin and requires
 the ENOENT diagnostic and exit 2. Neither control adds a positive row.
+
+## First divergence
+
+[Recorded run](evidence.txt) stopped before the main marker at BSD 197
+(mmap in L04 facts), then BREAKPOINT. The earlier thread traps and missing
+allocation table no longer appear. The caller of mmap is unconfirmed.
+No libc result or mutant pass can be claimed. Only pf.trunc was attempted.
+
+For the C06 owner, the full command above stops on the first row. With
+the built scratch tree, the minimal replay is:
+
+```sh
+cd "$WORK"
+podman run --rm -v "$PWD:/w" -w /w l052run python3 -c '
+import run
+run.launch("stdio")
+print(run.grade.boot("stdio", 0))'
+```
+
+Proposed L05-6-2-1 for integration/dynamic: route anonymous mmap through
+F02 with real task mappings and teardown. Then repin C06 and rerun all
+rows and both controls. Later startup dependencies remain unknown.
