@@ -1,0 +1,144 @@
+{
+ "v": 0,
+ "owner": "A03",
+ "records": [
+  {
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_2pma91r7p2w3b7yb (A03 worker)",
+   "authors": [
+    "A03 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "a03-tools-and-tests",
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "paths": [
+    "tools/**",
+    "tests/**",
+    "acquire.sh",
+    "check.sh",
+    "README.md",
+    "PROVENANCE.json"
+   ],
+   "notes": "Original Mach-O reader and checks written from public format facts; no external source imported. Tests build synthetic byte layouts in memory; no fixture files."
+  },
+  {
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_2pma91r7p2w3b7yb (A03 worker)",
+   "authors": [
+    "A03 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "a03-observations",
+   "location": "repo",
+   "kind": "data",
+   "lane": "authorized-reference",
+   "origin": "observation",
+   "paths": [
+    "manifests/**",
+    "inventory/**"
+   ],
+   "notes": "Metadata observed from the public vendor jq-1.8.2 release (digests, load commands, imported symbol names, license file hashes and one-line summaries). No vendor bytes, code or license text copied."
+  },
+  {
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_2pma91r7p2w3b7yb (A03 worker)",
+   "authors": [
+    "A03 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "a03-holdout-seal",
+   "location": "repo",
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "paths": [
+    "holdout/**"
+   ],
+   "notes": "Only a SHA-256 commitment; the opening is held by the G evaluator outside Git."
+  },
+  {
+   "id": "a03-jq-1.8.2-macos-arm64",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "jq contributors (jqlang/jq)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-arm64",
+    "revision": "sha256:2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e"
+   },
+   "license": "MIT AND ICU AND BSD-2-Clause",
+   "license_evidence": "jq-1.8.2.tar.gz (sha256 71b8d6e8\u2026) COPYING sha256 ad2b4a26\u2026; vendor/oniguruma/COPYING sha256 70ba5469\u2026",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each user with research/targets/acquire.sh; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "A11 allowlist not settled; whether ICU and the Lucent dtoa notice are acceptable",
+    "licence expression of the Lucent notice not mapped to an SPDX id"
+   ],
+   "class": "mac-cli-candidate",
+   "paths": []
+  },
+  {
+   "id": "a03-host-readers",
+   "location": "external",
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "LLVM project",
+    "radare2 project"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "nixpkgs llvmPackages_19.bintools-unwrapped 19.1.7; radare2 6.2.6",
+    "revision": "19.1.7 / 6.2.6"
+   },
+   "license": "Apache-2.0 WITH LLVM-exception AND LGPL-3.0-only",
+   "license_evidence": "upstream project licences",
+   "redistribution": "not-distributed",
+   "service_use": "run locally on the build host to read metadata; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "host tool revisions are version numbers, not hashes"
+   ],
+   "paths": []
+  }
+ ]
+}
