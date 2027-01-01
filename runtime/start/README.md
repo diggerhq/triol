@@ -53,10 +53,14 @@ translation, handoff read-only to EL0, B05 `exit` still releases everything; ref
 frame nor memory; A05 refuses MH_DYLDLINK/MH_PIE. `check.sh` runs it when
 `kernel/tasks` exists and prints `NOT RUN` otherwise.
 
+C05 passes the intact A12 plan to `tirol_linker::load_c05`. The loader
+checks the recorded commands against each stored image. C05 permits one
+additional command, `LC_DYSYMTAB` (0xb), because A12 resolves binds from
+dyld information without reading the indirect symbol table. The launcher
+still refuses `LC_CODE_SIGNATURE` (0x1d) before mapping.
+
 ## Known gaps worked around here (reported in the PR)
 
-- C03 does not accept `LC_DYSYMTAB` (0xb) as measured-ignored → dropped from the plan's
-  ignored list before loading (`C05_EXTRA_IGNORED`).
 - C03 requires page-rounded `__LINKEDIT` vmsize; ld64.lld emits unrounded → `tools/round_linkedit.py`.
 - A12 rejects `__init_offsets`, empty classic bind streams and lld's lazy rebase+bind pair
   → fixtures use `-no_fixup_chains` and call imports through bound pointers.

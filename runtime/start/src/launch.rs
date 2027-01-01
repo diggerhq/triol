@@ -14,13 +14,6 @@ use tirol_linker::{LoadError, Mapped, Program};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
 use tirol_traps::TrapFrame;
 
-/// Load commands C05 accepts on top of C03's measured list: LC_DYSYMTAB (0xb). ld64.lld
-/// emits it in every image; it only indexes LC_SYMTAB for symbolication and for the
-/// indirect symbol table of stubs, and A12 resolves every bind from the dyld info
-/// opcodes, so no loading step reads it. Filed for C03 to measure and adopt; until then
-/// C05 drops it from the plan's ignored list before calling `load`, and nothing else.
-pub const C05_EXTRA_IGNORED: &[u32] = &[0xb];
-
 pub const EXIT_IMAGE: &str = "/usr/lib/libSystem.B.dylib";
 pub const EXIT_SYMBOL: &str = "_exit";
 /// SPSR for the first entry: EL0t, interrupts unmasked, flags clear.
@@ -106,7 +99,7 @@ pub fn launch<const P: usize>(
     }
 
     // 1. Plan; the interpreter is resolved before anything is mapped.
-    let mut plan = tirol_link_plan::plan(
+    let plan = tirol_link_plan::plan(
         store,
         &Request {
             main: req.main,
@@ -116,13 +109,9 @@ pub fn launch<const P: usize>(
     .map_err(|e| StartError::Load(LoadError::Plan(e)))?;
     let ie = interp::resolve(plan.dylinker.as_deref(), store)?;
     let shape = interp::shape(ie)?;
-    for im in plan.images.iter_mut() {
-        im.ignored.retain(|c| !C05_EXTRA_IGNORED.contains(c));
-    }
-
     // 2. Program images, fixups applied (C03).
     let program =
-        tirol_linker::load(&plan, store, space, frames, mem, hw).map_err(StartError::Load)?;
+        tirol_linker::load_c05(&plan, store, space, frames, mem, hw).map_err(StartError::Load)?;
 
     // 3. Interpreter, mapped on its own at its own slide.
     let mut interp_mapped = Vec::new();
