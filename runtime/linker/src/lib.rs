@@ -517,7 +517,13 @@ fn validate<'a, S: Store + ?Sized>(
                 why: "ignored commands differ or invalid metadata",
             });
         };
-        if metadata.signature.is_some() && !(ii == 0 && verified.is_some()) {
+        if metadata.signature.is_some()
+            && ii != 0
+            && verified.is_some()
+            && profile == LinkProfile::Aliases
+        {
+            enforce::Verified::check(bytes, p, &mut Report::default())?;
+        } else if metadata.signature.is_some() && !(ii == 0 && verified.is_some()) {
             return Err(LoadError::UnsupportedCommand {
                 image: p.to_string(),
                 cmd: macho::LC_CODE_SIGNATURE,
@@ -824,6 +830,31 @@ pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
     hw: &mut impl HwSink,
     report: &mut Report,
 ) -> Result<(Program, Pending<'a>), LoadError> {
+    load_c05_enforced_profile(
+        LinkProfile::Strict,
+        plan,
+        store,
+        space,
+        frames,
+        mem,
+        hw,
+        report,
+    )
+}
+
+/// Verify the signed main before mapping. Only the aliases profile also
+/// verifies signed dependencies, without granting them the main's identity.
+#[allow(clippy::too_many_arguments)]
+pub fn load_c05_enforced_profile<'a, S: Store + ?Sized, const P: usize>(
+    profile: LinkProfile,
+    plan: &LinkPlan,
+    store: &'a S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    report: &mut Report,
+) -> Result<(Program, Pending<'a>), LoadError> {
     *report = Report::default();
     let main = plan.images.first().ok_or(LoadError::TooMany {
         what: "missing main",
@@ -834,7 +865,7 @@ pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
     })?;
     let mut verified = enforce::Verified::check(bytes, &main.path, report)?;
     let program = load_profile(
-        LinkProfile::Strict,
+        profile,
         plan,
         store,
         space,
@@ -979,6 +1010,13 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
     }
     if let Some(v) = verified.as_mut() {
         v.compare(plan, space, mem)?;
+        if profile == LinkProfile::Aliases {
+            // Compare every dependency against the exact validated source
+            // before publishing any executable page.
+            for (image, bytes) in plan.images.iter().zip(&sources).skip(1) {
+                enforce::compare_text(image, bytes, space, mem)?;
+            }
+        }
         for im in &plan.images {
             for s in im
                 .segments

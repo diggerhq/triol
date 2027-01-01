@@ -108,6 +108,34 @@ pub fn launch_with_profile<const P: usize>(
     launch_inner(profile, store, req, space, frames, mem, hw, None).map(|(task, _)| task)
 }
 pub use tirol_linker::{CsopsError, Identity, PageVerdict, Pending, Report, TaskSlot};
+/// K08 preflight for the aliases profile. Retain main task state for the caller.
+pub fn launch_verified_aliases<'a, const P: usize>(
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    report: &mut Report,
+) -> Result<(Launched, Pending<'a>), StartError> {
+    *report = Report::default();
+    let (task, pending) = launch_inner(
+        LinkProfile::Aliases,
+        store,
+        req,
+        space,
+        frames,
+        mem,
+        hw,
+        Some(report),
+    )?;
+    Ok((
+        task,
+        pending.ok_or(StartError::Layout {
+            why: "missing enforcement state".to_string(),
+        })?,
+    ))
+}
 fn launch_inner<'a, const P: usize>(
     profile: LinkProfile,
     store: &'a GuestStore,
@@ -148,8 +176,10 @@ fn launch_inner<'a, const P: usize>(
     let shape = interp::shape(ie)?;
     // 2. Program images, fixups applied (C03).
     let (program, pending) = match report {
-        Some(out) => tirol_linker::load_c05_enforced(&plan, store, space, frames, mem, hw, out)
-            .map(|(program, pending)| (program, Some(pending))),
+        Some(out) => tirol_linker::load_c05_enforced_profile(
+            profile, &plan, store, space, frames, mem, hw, out,
+        )
+        .map(|(program, pending)| (program, Some(pending))),
         None => tirol_linker::load_c05_profile(profile, &plan, store, space, frames, mem, hw)
             .map(|program| (program, None)),
     }
