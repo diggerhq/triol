@@ -79,7 +79,7 @@ def tstart(out, files, s, extra=(), images=None, interp=None, main=MAIN, args=AR
     return p.returncode, json.loads(line), p.stderr
 
 
-def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None):
+def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None, serial_input=None):
     cmd = ["qemu-system-aarch64", "-accel", "tcg", "-M", "virt", "-cpu", "max", "-m", "512", "-nographic",
            "-monitor", "none", "-serial", "stdio", "-nic", "none", "-no-reboot", "-kernel", kernel,
            "-device", "loader,file=%s,addr=0x%x,force-raw=on" % (os.path.join(out, "launch.bin"), DESC_PA),
@@ -90,7 +90,7 @@ def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None):
         cmd += ["-d", "cpu,nochain", "-dfilter", ",".join(f"{pc:#x}+4" for pc in trace_pcs),
                 "-D", os.path.join(out, "calls.log")]
     try:
-        p = subprocess.run(cmd, capture_output=True, timeout=timeout)
+        p = subprocess.run(cmd, capture_output=True, timeout=timeout, input=serial_input)
         serial = p.stdout.decode("ascii", "replace")
     except subprocess.TimeoutExpired as e:
         serial = (e.stdout or b"").decode("ascii", "replace") + "C05 HOST TIMEOUT\n"

@@ -266,7 +266,7 @@ name, device, object type and file ID), optional file link count and options
 the open F01 directory, omit dot entries and use 8-byte alignment. A short
 first record returns ERANGE and failed copyout leaves the position unchanged.
 
-The harness captures serial bytes without a terminal session. Its F01
+The default harness captures serial bytes and returns EOF on stdin. Its F01
 streams report zero queued input for FIONREAD. TIOCGETA and TIOCGWINSZ
 return ENOTTY without writing user memory. Closed slots return EBADF.
 
@@ -276,7 +276,18 @@ returns EBADF for other descriptors and EFAULT for invalid or oversized buffers.
 With the initial thread installed, close (6) and close_nocancel (399)
 release F01 descriptor slots. Both write calls check that their stream
 is still live. Each boot starts with its own console descriptors.
-There is no cancellation or blocking in this single-threaded harness.
+There is no thread cancellation.
+
+For raw console input, build with `C05_SERIAL_STDIN=1 sh harness/build.sh OUT`
+and connect QEMU virt with `-monitor none -serial stdio`. This can be combined
+with `C05_SAMPLE_FILES=1`. A nonempty read or read_nocancel on live console
+stdin validates one writable byte before waiting for a PL011 receive byte.
+Each call returns at most one byte. A UART receive error yields EIO.
+FIONREAD on this input returns ENOTTY. There is no line editing, translation,
+echo or terminal job control. Closing the host input stream does not signal
+EOF to the guest. Send an explicit exit command and bound automated runs
+with a timeout. The verified probe sends two bytes through QEMU and checks
+both read calls, a zero-length request, failed copyout and closed stdin.
 
 BSD mprotect (74) supports NONE, read and read/write on pages initially
 mapped RW/NX. Write implies read. EL1 checks the full page range before

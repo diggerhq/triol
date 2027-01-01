@@ -200,6 +200,20 @@ static int user_writable(u64 va, u64 len) {
   return 1;
 }
 
+#ifdef C05_SERIAL_STDIN
+/* QEMU virt PL011. Check the byte destination before consuming input.
+ * This harness runs one task with a fixed mapping throughout the trap. */
+long c05_serial_read(u64 dst) {
+  if (!user_writable(dst, 1)) return -14;
+  volatile const u32 *fr = (volatile const u32 *)(UART + 0x18);
+  while (*fr & (1u << 4)) __asm__ volatile("yield"); /* RXFE */
+  u32 data = *(volatile const u32 *)UART;
+  if (data & 0xf00) return -5; /* receive error */
+  *(volatile u8 *)dst = (u8)data;
+  return 1;
+}
+#endif
+
 u32 c05_copyout(u64 dst, const u8 *src, u64 size) {
   if (!user_writable(dst, size)) return 14;
   for (u64 i = 0; i < size; i++) ((volatile u8 *)dst)[i] = src[i];
