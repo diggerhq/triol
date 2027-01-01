@@ -1,0 +1,10 @@
+M1 BOOT
+M1 TRANSPORT pci dev=1 hostmem=0
+M1 FEATURES 0x100000000 scanouts=1
+T0 UNSUPPORTED virtio-gpu.venus
+T0 UNSUPPORTED virtio-gpu.cross-domain
+T0 UNSUPPORTED virtio-gpu.resource-blob
+M1 DISPLAY 0 320x240 enabled=1
+M1 SCANOUT 0 res=1 320x240 stride=1280
+M1 STATS commands=6 device_errors=0
+M1 READY

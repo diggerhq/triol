@@ -1,0 +1,2 @@
+FAIL mmio-2d: readback: 76416 of 76800 pixels differ, first {'x': 0, 'y': 1, 'got': [0, 0, 0], 'want': [0, 1, 5]}
+FAIL pci-2d: readback: 76416 of 76800 pixels differ, first {'x': 0, 'y': 1, 'got': [0, 0, 0], 'want': [0, 1, 5]}

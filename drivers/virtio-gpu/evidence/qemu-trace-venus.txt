@@ -1,0 +1,10 @@
+virtio_gpu_features virgl 0
+virtio_gpu_features virgl 0
+virtio_gpu_features virgl 1
+virtio_gpu_features virgl 1
+virtio_gpu_cmd_ctx_create ctx 0x1, name tirol-m01-venus
+virtio_gpu_cmd_ctx_create ctx 0x2, name tirol-m01-bogus
+virtio_gpu_cmd_ctx_destroy ctx 0x2
+virtio_gpu_cmd_res_create_blob res 0xa, size 65536
+virtio_gpu_cmd_ctx_destroy ctx 0x1
+virtio_gpu_cmd_set_scanout id 0, res 0x1, w 320, h 240, x 0, y 0
