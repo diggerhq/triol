@@ -31,8 +31,8 @@ Needs python3, curl/tar (downloads the pinned Go archive unless go1.27.4 is on P
 
 | Surface | Observed | Tirol today | Route |
 |---|---|---|---|
-| Namespace | **flat**: no `MH_TWOLEVEL`; 68 binds, all with ordinal 1 | A12 plans flat binds as load-order lookups (F08-1); runtime lookup is L02's | F08-2 → L02 |
-| Segments | `__DWARF` is file-only: `vmsize 0`, `filesize 0x127ca8`, prot `---` | A12 accepts it as file-only, never mapped (F08-1) | C05 must not map a `vmsize 0` segment |
+| Namespace | **flat**: no `MH_TWOLEVEL`; 68 binds, all with ordinal 1 | A12: `unsupported flat_namespace` | F08-2 → A12 / L02 |
+| Segments | `__DWARF` is file-only: `vmsize 0`, `filesize 0x127ca8`, prot `---` | A12: `fail malformed "segment bounds"` | F08-1 → A12, then C05 |
 | Fixups | classic dyld-info opcodes, 12926 rebases, no lazy/weak binds, no chained fixups | supported by A12 | — |
 | Entry | `LC_MAIN`, `/usr/lib/dyld`, `LC_BUILD_VERSION` macos 13.0 / sdk 26.2, linker-signed ad hoc | — | — |
 | Dylibs | libSystem.B, libresolv.9 (linked, **no** binds) | libresolv absent from the guest store | must resolve or be ignored as unused, under F08-2 |
@@ -64,7 +64,7 @@ coordinator (F08-3).
 | Host oracle (same source, built for the check host) | `gofmt ok.go` | exit 0, formatted output pinned |
 | Host oracle | `gofmt bad.go` (error case) | exit 2, `bad.go:4:9: unexpected comma; expecting ]` |
 | Mac | both | **pending**: `reference/gofmt.mac.json` is a stub for the coordinator or A09 |
-| Guest | both | **blocked**. Since F08-1, `tplan --survey` finds nothing unsupported and the first divergence with gofmt alone in the store is `fail missing_dylib /usr/lib/libSystem.B.dylib`. Diagnostic only (not in check.sh): with C04's libSystem built from `runtime/libsystem/src/libsystem.S`, it is `missing_dylib /usr/lib/libresolv.9.dylib` (F08-2); with an empty stand-in libresolv and dylib slides 0x200000000 / 0x210000000, it is `fail rebase_target_outside_image 0x1002bd4a8`, a rebase whose target is the end of `__DATA` (0x100280000 + 0x3d4a8). Before F08-1 the planner refused `malformed segment bounds` at the `__DWARF` command (offset 0x5f0), and `unsupported flat_namespace` without DWARF. |
+| Guest | both | **blocked**. The first divergence is in A12 (the planner C05 runs): `tplan` fails `malformed segment bounds` at the `__DWARF` command (offset 0x5f0). With DWARF stripped (`-ldflags=-w`, a diagnostic build only, never the subject), the next refusal is `unsupported flat_namespace`. |
 
 No Go program ran on Tirol. The host oracle only fixes expected bytes. It is not Mac evidence.
 
@@ -77,18 +77,18 @@ Each mutant must be rejected:
 - a dropped route (UNROUTED)
 - tlsinit scan bound patched 512→256 (TLS_EVIDENCE)
 - a truncated image (reader refuses)
-- the survey answer used in place of the subject's link answer (PLAN_)
+- the diagnostic planner answer used in place of the subject's (PLAN_)
 - a changed exit or stderr in the oracle (ORACLE_)
 
-`check.py` also requires
+`check.py` also requires the two planner answers to differ (PLAN_NOT_DISCRIMINATING). It requires
 our bind reader and `llvm-objdump --bind` to agree on all 68 bind sites (READERS_DISAGREE).
 
 ## Proposed children
 
 | ID | Need | Owner |
 |---|---|---|
-| F08-1 | accept and skip file-only segments (`vmsize 0`, prot `---`); plan flat binds as load-order lookups | done in A12 runtime/plan; C05 must skip `vmsize 0` |
-| F08-2 | flat-namespace lookup at run time (planned by F08-1); tolerate a linked dylib with no binds | L02 runtime/dyld |
+| F08-1 | accept and skip file-only segments (`vmsize 0`, prot `---`) | A12 runtime/plan (reopen), then C05 |
+| F08-2 | flat-namespace binding across loaded images in load order; tolerate a linked dylib with no binds | A12 (reopen) or L02 runtime/dyld |
 | F08-3 | TSD: `pthread_key_create`/`setspecific` over the TPIDRRO_EL0 word array; reconcile with C04's errno word | L06 runtime/libpthread + C04 contract (coordinator) |
 | F08-4 | `TPIDRRO_EL0` set on the initial thread and every new thread; EL0 counter and DCZID access | B05/B07 (initial thread), K01 (new threads) |
 | F08-5 | once C06 merges and F08-1/2 land, add gofmt as a guest launch case; expect `FAULT n <reason>` until R1–R10 exist | C06 integration/dynamic |
@@ -98,7 +98,7 @@ K10, K11, L14/L11).
 
 ## Unsupported surfaces (exact)
 
-Everything in R1–R10, F08-2, F08-3 and F08-4. Which of these gofmt reaches at run time is
+Everything in R1–R10, F08-1, F08-2, F08-3 and F08-4. Which of these gofmt reaches at run time is
 unknown: the report's `import_users` list is static, and a Mac trace would be needed. DIT
 (`msr DIT`) is used only by `crypto/subtle` paths, which gofmt does not call; this has not been
 verified at run time.

@@ -92,8 +92,8 @@ def main(out):
     except gofacts.Bad as e:
         print(f"neg truncated: rejected {e}")
 
-    # 6. Planner: the survey answer (no refusal) must not satisfy the subject's link pin.
-    expect_reject("plan-swap", check.cmp_plan(pin["plan"]["subject_survey"], pin["plan"]["subject_link"], "x"), "PLAN_")
+    # 6. Planner: the diagnostic build's answer must not satisfy the subject's pin.
+    expect_reject("plan-swap", check.cmp_plan(pin["plan"]["diag_survey"], pin["plan"]["subject_survey"], "x"), "PLAN_")
 
     # 7. Oracle: a changed expected stderr or exit is caught.
     cases = check.load(os.path.join(check.CASES, "cases.json"))
