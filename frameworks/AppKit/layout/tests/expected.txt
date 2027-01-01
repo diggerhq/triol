@@ -1,0 +1,23 @@
+FRAME pin A 20 240 100 50
+FRAME pin_flipped A 20 10 100 50
+FRAME hugging label 20 40 80 20
+FRAME hugging field 108 40 172 20
+FRAME compression label 20 40 80 20
+FRAME compression field 108 40 22 20
+FRAME priority A 0 0 200 80
+FRAME multiplier B 100 120 200 60
+FRAME autoresizing C 10 20 30 40
+FRAME autoresizing D 45 20 10 40
+FRAME nested P 10 10 180 80
+FRAME nested Q 5 65 20 10
+FRAME stack_fill stack 0 0 300 50
+FRAME stack_fill L1 0 15 60 20
+FRAME stack_fill L2 68 10 232 30
+FRAME stack_equally V1 5 135 50 60
+FRAME stack_equally V2 5 70 50 60
+FRAME stack_equally V3 5 5 50 60
+SIZE stack_fitting fittingSize 88 20
+SIZE window proposed_100x100 240 140
+SIZE window proposed_1000x1000 1000 140
+FRAME unsatisfiable A 0 0 100 10
+BROKEN unsatisfiable width100=0 width120=1
