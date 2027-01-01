@@ -1,0 +1,692 @@
+{
+"compiled": [
+"src/atomics/common/MKGetTimeBaseInfo.c",
+"src/atomics/init.c",
+"src/cachecontrol/arm64/cache.S",
+"src/cachecontrol/generic/cache.c",
+"src/force_libplatform_to_build.c",
+"src/init.c",
+"src/os/alloc_once.c",
+"src/os/atomic.c",
+"src/os/lock.c",
+"src/os/semaphore.c",
+"src/os/wait_on_address.c",
+"src/setjmp/arm64/setjmp.S",
+"src/setjmp/generic/setjmperr.c",
+"src/setjmp/generic/sigaction.c",
+"src/setjmp/generic/sigtramp.c",
+"src/simple/asl.c",
+"src/simple/getenv.c",
+"src/simple/string_io.c",
+"src/string/arm64/static.c",
+"src/string/arm64/string.c",
+"src/string/generic/bzero.c",
+"src/string/generic/ffsll.c",
+"src/string/generic/flsll.c",
+"src/string/generic/memccpy.c",
+"src/string/generic/memchr.c",
+"src/string/generic/memcmp.c",
+"src/string/generic/memcmp_zero.c",
+"src/string/generic/memmove.c",
+"src/string/generic/memset_pattern.c",
+"src/string/generic/strchr.c",
+"src/string/generic/strcmp.c",
+"src/string/generic/strcpy.c",
+"src/string/generic/strlcat.c",
+"src/string/generic/strlcpy.c",
+"src/string/generic/strlen.c",
+"src/string/generic/strncmp.c",
+"src/string/generic/strncpy.c",
+"src/string/generic/strnlen.c",
+"src/string/generic/strstr.c",
+"src/ucontext/arm64/_ctx_start.S",
+"src/ucontext/arm64/_setcontext.S",
+"src/ucontext/arm64/getcontext.S",
+"src/ucontext/generic/getmcontext.c",
+"src/ucontext/generic/makecontext.c",
+"src/ucontext/generic/setcontext.c",
+"src/ucontext/generic/swapcontext.c"
+],
+"compiled_counts": {
+"APSL-2.0": 28,
+"Apache-2.0": 7,
+"BSD-2-Clause": 2,
+"BSD-3-Clause": 9
+},
+"deny": [
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "internal/os/internal_asm.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "private/os/alloc_once_impl.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "src/os/alloc_once.c",
+"why": "text: apple_osreference_license_header_start"
+}
+],
+"dylibs": [
+"/usr/lib/system/libsystem_platform.dylib"
+],
+"files": {
+".gitignore": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"LICENSE": [
+"Apache-2.0",
+"licence-text"
+],
+"README.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"empty.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"include/libkern/OSAtomic.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/libkern/OSAtomicDeprecated.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/libkern/OSAtomicQueue.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/libkern/OSCacheControl.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/libkern/OSSpinLockDeprecated.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/os/lock.h": [
+"Apache-2.0",
+"licence-text"
+],
+"include/os/os_sync_wait_on_address.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"include/setjmp.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/string_x86.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/ucontext.h": [
+"APSL-2.0",
+"licence-text"
+],
+"internal/os/internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"internal/os/internal_asm.h": [
+"APSL-2.0",
+"licence-text"
+],
+"internal/os/yield.h": [
+"Apache-2.0",
+"licence-text"
+],
+"man/atomic.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/atomic_deprecated.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/cache.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/ffs.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/getcontext.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/makecontext.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/manpages.lst": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/setjmp.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/spinlock_deprecated.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/stdatomic.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/ucontext.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"private/_simple.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/libkern/OSAtomic.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/libkern/module.modulemap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"private/os/alloc_once_impl.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/os/crashlog_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/os/lock.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/os/lock_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/os/once_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/os/semaphore_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/platform/compat.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/platform/introspection_private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"private/platform/string.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/platform/string_avx2.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/atomics/OSAtomicFifo.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/atomics/arm64/OSAtomic.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/atomics/common/MKGetTimeBaseInfo.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/atomics/i386/OSAtomic.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/atomics/i386/pfz.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/atomics/init.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/atomics/ppc/OSAtomic.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/atomics/ppc/atomic_8.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/atomics/x86_64/OSAtomic.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/atomics/x86_64/OSAtomicFifo.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/atomics/x86_64/pfz.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/cachecontrol/arm/cache.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/cachecontrol/arm64/cache.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/cachecontrol/generic/cache.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/cachecontrol/i386/cache.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/cachecontrol/ppc/cache.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/cachecontrol/x86_64/cache.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/force_libplatform_to_build.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/init.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/introspection/introspection.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/introspection/introspection_internal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/os/alloc_once.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/os/atomic.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/os/lock.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/os/lock_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/os/resolver.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/os/resolver/resolver.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/os/resolver/resolver_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/os/resolver_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/os/semaphore.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/os/wait_on_address.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/setjmp/arm/_longjmp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/arm/_setjmp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/arm/_setjmp.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/arm/longjmp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/arm/setjmp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/arm64/setjmp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/generic/setjmperr.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/generic/sigaction.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/generic/sigtramp.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/i386/_setjmp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/i386/_sigtramp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/i386/setjmp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/ppc/_longjmp.s": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/ppc/_setjmp.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/ppc/_setjmp.s": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/ppc/longjmp.s": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/ppc/setjmp.s": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/x86_64/_setjmp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/x86_64/_sigtramp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/setjmp/x86_64/setjmp.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/simple/asl.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/simple/getenv.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/simple/string_io.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/string/arm64/static.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/string/arm64/string.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/string/generic/bzero.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/string/generic/ffsll.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"src/string/generic/flsll.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"src/string/generic/memccpy.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/string/generic/memchr.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"src/string/generic/memcmp.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"src/string/generic/memcmp_zero.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/string/generic/memmove.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"src/string/generic/memset_pattern.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/string/generic/strchr.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"src/string/generic/strcmp.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"src/string/generic/strcpy.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/string/generic/strlcat.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/string/generic/strlcpy.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/string/generic/strlen.c": [
+"BSD-2-Clause",
+"licence-text"
+],
+"src/string/generic/strncmp.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"src/string/generic/strncpy.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/string/generic/strnlen.c": [
+"BSD-2-Clause",
+"licence-text"
+],
+"src/string/generic/strstr.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"src/string/ppc/string.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/string/x86_64/bzero.S": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/ucontext/arm64/_ctx_start.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/arm64/_setcontext.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/arm64/asm_help.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/arm64/getcontext.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/arm64/mcontext.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/ucontext/generic/getmcontext.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/generic/makecontext.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/generic/setcontext.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/generic/swapcontext.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/i386/_ctx_start.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/i386/_setcontext.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/i386/getcontext.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/ppc/_ctx_start.S": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/ucontext/ppc/_setcontext.S": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/ucontext/ppc/_ucontext_ppc.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/ucontext/ppc/getcontext.S": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/ucontext/x86_64/_ctx_start.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/x86_64/_setcontext.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/ucontext/x86_64/getcontext.S": [
+"APSL-2.0",
+"licence-text"
+],
+"tests/darling_bzero_return_regress.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/memcmp_zero_aligned8.c": [
+"Apache-2.0",
+"spdx-tag"
+],
+"tests/os_sync_wait_on_address.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"xcodeconfig/atomics.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"xcodeconfig/libplatform-ppc.aliases": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"xcodeconfig/libplatform.aliases": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"xcodeconfig/libplatform.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"xcodeconfig/os.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"xcodeconfig/perarch.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"xcodeconfig/static.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+]
+},
+"fork": "libplatform",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/libplatform",
+"revision": "cbdffc071fcf02f653068c6fa233b1af06b1622c",
+"stock_counts": {
+"APSL-2.0": 74,
+"Apache-2.0": 60,
+"BSD-2-Clause": 3,
+"BSD-3-Clause": 11
+},
+"stock_differences": {},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 74,
+"Apache-2.0": 60,
+"BSD-2-Clause": 3,
+"BSD-3-Clause": 11
+},
+"tree_sha256": "b9564ebe1a46b115057a328759f08e074b8817cd04ce9916b80dcfa861267694",
+"url": "https://github.com/darlinghq/darling-libplatform",
+"v": 0
+}

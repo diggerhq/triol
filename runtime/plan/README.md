@@ -8,6 +8,7 @@ guest image store, and produces a **pure link plan**. The plan covers:
 - a slide per image
 - every rebase and bind as a checked `(image, address, value)` action, with the symbol, ordinal, source image, and weak or lazy flags
 - initializer order (dependencies first, main last)
+- per image, its thread-local variables: sections, template and descriptors (A12-1, see below)
 
 It maps and executes nothing. When a mechanism is unsupported, the planner returns the first one it
 meets as a typed error that names the image and the detail. It never falls back to a host symbol,
@@ -30,7 +31,8 @@ tplan --survey FILE        # list every unsupported mechanism in one image
 
 `tplan` exits 0 for ok, 1 for fail, 2 for unsupported and 64 for a usage error. It prints v=0 JSON with
 lower-case hex strings. check.sh needs Rust 1.85 or later, python3, llvm-objdump and the
-`aarch64-unknown-none-softfloat` target. Tested with Rust 1.90.0 and LLVM 21.1.8.
+`aarch64-unknown-none-softfloat` target, and curl to fetch jq 1.8.2 (see the jq case). Tested with
+Rust 1.90.0 and LLVM 21.1.8.
 
 ## Fixtures and vector
 
@@ -56,6 +58,19 @@ bad-bounds fixtures too.
 | rpath_dependency | unsupported `relative_dylib_path` `@rpath/libtplan.dylib` |
 | flat_lookup_ordinal | unsupported `flat_lookup_ordinal` `_tp_add` |
 | misaligned_slide | fail `bad_slide` |
+| file_only_segment | ok: a `__DWARF` segment with vmsize 0, filesize 0x100 and prot `---` is listed with vmsize 0 and never mapped; the rest equals base_nonzero_slide |
+| file_only_past_eof | fail `malformed` `segment bounds`: the file-only segment's file range ends past the file |
+| vmsize0_mapped | fail `malformed` `segment bounds`: vmsize 0 with file bytes and `r--` access, vmaddr inside `__DATA` |
+| flat_namespace | ok: no `MH_TWOLEVEL`; every bind has `"lookup":"flat"`. `_main` and `_tp_add` (ordinal 1) come from the executable, which is first in load order |
+| flat_unresolved | fail `unresolved_symbol` `_tp_absent in flat namespace` |
+| flat_weak_lookup | unsupported `weak_lookup_ordinal` (ordinal -3 in a flat image) |
+| tlv_nonzero_slide | ok: two descriptors (offsets 0x8, 0x20), `__thread_data` 0x10 + `__thread_bss` 0x20, template init 0x10, total 0x30, align 2^4; thunks bound to the lib's `__tlv_bootstrap` |
+| tlv_chained_nonzero_slide | ok: the same TLV record through chained fixups, with a rebase inside `__thread_data` |
+| tlv_no_flag | fail `bad_tlv` `descriptors without MH_HAS_TLV_DESCRIPTORS` |
+| tlv_wrong_thunk | fail `bad_tlv` `thunk not bound to __tlv_bootstrap` (second thunk binds `_tp_add`) |
+| tlv_offset_past_template | fail `bad_tlv` `descriptor offset past template` (offset 0x30, size 0x30) |
+| tlv_init_funcs | unsupported `tlv_init_functions` |
+| tlv_no_bootstrap | fail `unresolved_symbol` `__tlv_bootstrap in /usr/lib/libtplan.dylib` |
 
 The Rust tests also cover these host cases:
 
@@ -66,20 +81,68 @@ The Rust tests also cover these host cases:
 - install name mismatch
 - survey output
 - truncation and byte flips, which never panic
+- any access bit on a vmsize-0 segment with file bytes, a file-only section outside its
+  segment's file range or of a type other than `S_REGULAR`, and a flat bind ordinal past the
+  dependency list
+
+## Thread-local variables (A12-1)
+
+An image with `MH_HAS_TLV_DESCRIPTORS` is planned, not refused. For each such image the plan holds
+`tlv` (JSON: `images[i].tlv`, absent for images without TLV), the contract for C03, C05 and L01:
+
+```json
+"tlv": {"count": 1,
+        "template": {"va": "0x…", "init_size": "0x…", "total_size": "0x…", "align_log2": 2},
+        "vars": [{"section": "__DATA,__thread_vars", "va": "0x…", "size": "0x18"}],
+        "data": [{"section": "__DATA,__thread_data", "va": "0x…", "size": "0x…"}],
+        "bss":  [{"section": "__DATA,__thread_bss",  "va": "0x…", "size": "0x…"}],
+        "descriptors": [{"addr": "0x…", "offset": "0x…",
+                         "thunk": {"symbol": "__tlv_bootstrap", "from": 1, "value": "0x…"}}]}
+```
+
+- All addresses are slid. `template` is null only when the image has no data or zerofill section.
+- `template.va..va+total_size` is the per-thread block's image, from the lowest `__thread_data` or
+  `__thread_bss` to the end of the highest. The first `init_size` bytes (through the end of the
+  last `S_THREAD_LOCAL_REGULAR` section) are copied, after this image's fixups are applied; the
+  rest is zeroed. `align_log2` is the largest section alignment (at most 12, else unsupported
+  `tlv_alignment`).
+- Every descriptor's thunk word is an ordinary bind in `fixups` to `__tlv_bootstrap`, with no
+  addend; `from` names the exporting image. Its key word is 0 and its offset is inside the template.
+- C03 maps these ranges like the rest of the image. C05 calls L01's
+  `tirol_tlv_register(template.va, init_size, total_size, align_log2, vars[0].va, count)`
+  once per image, after binding and before initializers (argument order as in
+  `runtime/tlv/guest/tlv.h`). Registration then replaces the thunk words. None of that is in this
+  crate.
+- `bad_tlv` (with a `why`) fails a misaligned, overlapping or cross-segment template, data outside
+  the file, a fixup in zerofill or on a descriptor's key or offset, a descriptor section that is
+  not a multiple of 24, misaligned or not writable, a key other than 0, an offset past the
+  template, and a thunk that is unbound or bound to another symbol.
+
+**jq.** check.py plans the jq 1.8.2 release binary (`research/targets/manifests/jq-1.8.2-macos-arm64.json`,
+fetched by check.sh into `target/` and never committed). jq alone fails `missing_dylib`
+`/usr/lib/libSystem.B.dylib`: the planner has no libSystem. With a **test-only stand-in** libSystem
+(generated by `gen.py --stub` exporting exactly the names llvm-objdump lists as jq's imports, slid
+to 0x200000000) the plan is ok, all 1367 fixups equal llvm-objdump's, and the TLV record equals
+one read independently from the load commands and section bytes: one descriptor at 0x1000c4ac8,
+offset 0, a 4-byte `__thread_bss` template with align 2^2.
+
+check.sh also builds three mutant planners (one descriptor dropped, total size +8, bss counted as
+initialised) and requires check.py to fail on each.
 
 ## Unsupported mechanisms (reported, never approximated)
 
-- **Header:** `cpu_subtype` (other than ARM64_ALL), `file_type`, `header_flags`, `flat_namespace`, `thread_local_variables`, `weak_definition_coalescing`, `encryption_info`, `non_pie_slide`
+- **Header:** `cpu_subtype` (other than ARM64_ALL), `file_type`, `header_flags`, `weak_definition_coalescing`, `encryption_info`, `non_pie_slide`
 - **Load commands:** `load_command` (unknown), `lc_unixthread_in_dynamic_profile`, `lc_rpath`, `relative_dylib_path` (@rpath, @loader_path, @executable_path, relative), `reexport_dylib`, `upward_dylib`, `lazy_load_dylib`
 - **Fixups:** `mixed_fixup_formats`, `rebase_type`, `bind_type`, `threaded_bind`, `flat_lookup_ordinal`, `weak_lookup_ordinal`, and `chained_fixups_version`, `chained_import_format`, `chained_symbols_format`, `chained_pointer_format`, `chained_multi_start`, `chained_high8`. Supported: DYLD_CHAINED_PTR_64 and 64_OFFSET, import format 1, no high8.
 - **Exports:** `export_reexport`, `export_stub_resolver`, `export_flags`
 - **Init and term:** `init_func_offsets`, `mod_term_funcs`
+- **Thread-local:** `tlv_variable_pointers` (S_THREAD_LOCAL_VARIABLE_POINTERS), `tlv_init_functions` (S_THREAD_LOCAL_INIT_FUNCTION_POINTERS), `tlv_alignment` (> 2^12), `tlv_export` (a thread-local export in a trie)
 - **Graph:** `dependency_cycle`
 
 Hard failures are `malformed`, `missing_dylib`, `not_a_dylib`, `not_an_executable`,
 `install_name_mismatch`, `too_many_images`, `unresolved_symbol`, `bad_ordinal`, `fixup_bounds`,
 `too_many_fixups`, `duplicate_fixup`, `rebase_target_outside_image`, `bad_slide`, `image_overlap`,
-`bad_initializer` and `bad_entry`.
+`bad_initializer`, `bad_entry` and `bad_tlv`.
 
 ## Limits
 
@@ -87,9 +150,22 @@ Hard failures are `malformed`, `missing_dylib`, `not_a_dylib`, `not_an_executabl
 - The caller chooses the slides. An unlisted image gets slide 0, and for a dylib that overlaps the
   executable's `__PAGEZERO`, so the plan fails with `image_overlap`.
 - Lazy binds are planned eagerly, with `lazy: true` kept as information.
+- **File-only segments** (F08-1). A segment with vmsize 0, filesize > 0 and no access in initprot
+  or maxprot, such as Go's `__DWARF`, must lie inside the file. Its sections must be `S_REGULAR`,
+  with their bytes inside the segment's file range; their addresses are ignored. It appears in the
+  plan with `vmsize` 0, and a loader must not map it. No fixup can land in it, since it is not
+  writable. Any other segment with filesize > vmsize is still `malformed segment bounds`.
+- **Flat namespace** (F08-1). In an image without `MH_TWOLEVEL`, each bind with ordinal 1..n, 0, -1
+  or -2 resolves to the first loaded image, in load order (the main executable, then
+  breadth-first), that exports the symbol. The ordinal is kept but does not choose the image.
+  The action carries `"lookup":"flat"`, and `from` names the image that won. Two-level plans have
+  no `lookup` key. Ordinal -3 is still `weak_lookup_ordinal`, and an ordinal past the
+  dependency list is still `bad_ordinal`. Ordinal -2 in a two-level image is still
+  `flat_lookup_ordinal`. The lookup at run time belongs to L02; this plan only says which
+  image the same search finds among the images it was given.
 - Code signatures, symtab, dysymtab and other non-linking commands are recorded under `ignored_commands` and not validated.
 - Dynamic entry still needs independent user-mode startup; the plan does not define a register convention.
-- No Mac or ARM KVM was available, so there is no comparison against native dyld. Every fixture is synthetic; no Apple-built binary was used.
+- No Mac or ARM KVM was available, so there is no comparison against native dyld. Every fixture is synthetic; no Apple-built binary was used. The jq case uses the public jq release binary as read-only data.
 
 ## Sources
 

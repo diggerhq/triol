@@ -1,0 +1,27 @@
+{
+ "v": 0,
+ "note": "E02 sidecar: every file in qa/reference-gui is original, written for Tirol.",
+ "records": [
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer E02 worker thread"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket E02 (2027-01-01)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "e02-reference-gui",
+   "kind": "source",
+   "paths": ["gui.py", "fake_probe.py", "test_gui.py", "check.sh", "mac.sh", "README.md", "probe/**", "standin/**", "scripts/**"],
+   "note": "probe and stand-in call public AppKit/ApplicationServices/ScreenCaptureKit APIs; no Apple source, headers or artwork copied; screenshots stay in the private store"
+  }
+ ]
+}

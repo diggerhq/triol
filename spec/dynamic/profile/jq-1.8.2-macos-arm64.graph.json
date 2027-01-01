@@ -436,28 +436,6 @@
   {
    "blockers": [
     {
-     "kind": "a12-unsupported",
-     "reason": "thread_local_variables"
-    }
-   ],
-   "dependents": 1,
-   "id": "tls.descriptors",
-   "providers": [
-    "C03",
-    "C04"
-   ],
-   "rank": 1,
-   "samples": [
-    "c.tlv_access",
-    "m.tlv_flag",
-    "m.tlv_section"
-   ],
-   "stage": "load",
-   "status": "unsupported"
-  },
-  {
-   "blockers": [
-    {
      "kind": "no-provider",
      "service": "svc.entropy"
     }
@@ -465,7 +443,7 @@
    "dependents": 2,
    "id": "svc.entropy",
    "providers": [],
-   "rank": 2,
+   "rank": 1,
    "samples": [
     "c.entropy"
    ],
@@ -485,7 +463,7 @@
     "C05",
     "C04"
    ],
-   "rank": 3,
+   "rank": 2,
    "samples": [
     "c.runtime_init"
    ],
@@ -505,7 +483,7 @@
    "providers": [
     "F01"
    ],
-   "rank": 4,
+   "rank": 3,
    "samples": [
     "c.read_stdin"
    ],
@@ -525,7 +503,7 @@
    "providers": [
     "F01"
    ],
-   "rank": 5,
+   "rank": 4,
    "samples": [
     "c.open_missing"
    ],
@@ -545,7 +523,7 @@
    "providers": [
     "F02"
    ],
-   "rank": 6,
+   "rank": 5,
    "samples": [
     "c.malloc_large"
    ],
@@ -565,7 +543,7 @@
    "providers": [
     "F06"
    ],
-   "rank": 7,
+   "rank": 6,
    "samples": [
     "c.abort"
    ],
@@ -585,7 +563,7 @@
    "providers": [
     "F02"
    ],
-   "rank": 8,
+   "rank": 7,
    "samples": [
     "c.clock"
    ],
@@ -605,7 +583,7 @@
    "providers": [
     "F03"
    ],
-   "rank": 9,
+   "rank": 8,
    "samples": [
     "c.thread"
    ],
@@ -625,7 +603,7 @@
    "providers": [
     "F01"
    ],
-   "rank": 10,
+   "rank": 9,
    "samples": [
     "c.localtime_utc"
    ],
@@ -645,7 +623,7 @@
    "providers": [
     "F01"
    ],
-   "rank": 11,
+   "rank": 10,
    "samples": [
     "c.isatty_pipe"
    ],
@@ -659,7 +637,7 @@
    "providers": [
     "B05"
    ],
-   "rank": 12,
+   "rank": 11,
    "samples": [
     "c.thread_pointer"
    ],
@@ -674,7 +652,7 @@
     "C05",
     "C03"
    ],
-   "rank": 13,
+   "rank": 12,
    "samples": [
     "c.dylinker_path"
    ],
@@ -689,7 +667,7 @@
     "B01",
     "A06"
    ],
-   "rank": 14,
+   "rank": 13,
    "samples": [
     "c.page_16k"
    ],
@@ -703,7 +681,7 @@
    "providers": [
     "C05"
    ],
-   "rank": 15,
+   "rank": 14,
    "samples": [
     "c.args"
    ],
@@ -717,7 +695,7 @@
    "providers": [
     "B02"
    ],
-   "rank": 16,
+   "rank": 15,
    "samples": [
     "c.write"
    ],
@@ -731,7 +709,7 @@
    "providers": [
     "B02"
    ],
-   "rank": 17,
+   "rank": 16,
    "samples": [
     "c.exit"
    ],
@@ -745,7 +723,7 @@
    "providers": [
     "C04"
    ],
-   "rank": 18,
+   "rank": 17,
    "samples": [
     "c.stub_unsupported"
    ],
@@ -759,7 +737,7 @@
    "providers": [
     "C04"
    ],
-   "rank": 19,
+   "rank": 18,
    "samples": [
     "m.no_guest_libsystem",
     "m.umbrella_reexport"
@@ -775,7 +753,7 @@
     "C04",
     "C03"
    ],
-   "rank": 20,
+   "rank": 19,
    "samples": [
     "m.strong_export_missing"
    ],
@@ -789,8 +767,25 @@
    "providers": [
     "C03"
    ],
-   "rank": 21,
+   "rank": 20,
    "samples": [],
+   "stage": "load",
+   "status": "modeled"
+  },
+  {
+   "blockers": [],
+   "dependents": 1,
+   "id": "tls.descriptors",
+   "providers": [
+    "C03",
+    "C04"
+   ],
+   "rank": 21,
+   "samples": [
+    "c.tlv_access",
+    "m.tlv_flag",
+    "m.tlv_section"
+   ],
    "stage": "load",
    "status": "modeled"
   },

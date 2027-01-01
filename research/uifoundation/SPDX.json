@@ -1,0 +1,1757 @@
+{
+ "excluded": [
+  {
+   "deny": [],
+   "glob": "CMakeLists.txt",
+   "path": "CMakeLists.txt",
+   "reason": "LICENSE_UNKNOWN in isolated subtree"
+  },
+  {
+   "deny": [],
+   "glob": "src/NSBidiHelper.h",
+   "path": "src/NSBidiHelper.h",
+   "reason": "LICENSE_UNKNOWN in isolated subtree"
+  },
+  {
+   "deny": [],
+   "glob": "src/NSTextAttachment-Private.h",
+   "path": "src/NSTextAttachment-Private.h",
+   "reason": "LICENSE_UNKNOWN in isolated subtree"
+  },
+  {
+   "deny": [],
+   "glob": "src/NSTypesetter.m",
+   "path": "src/NSTypesetter.m",
+   "reason": "LICENSE_UNKNOWN in isolated subtree"
+  },
+  {
+   "deny": [],
+   "glob": "src/UITextLineLimits.h",
+   "path": "src/UITextLineLimits.h",
+   "reason": "LICENSE_UNKNOWN in isolated subtree"
+  }
+ ],
+ "files": [
+  {
+   "evidence": "override: Root LICENSE supplies GPLv3 text for files explicitly granting v3 or later",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "LICENSES/COPYING",
+   "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSATSGlyphStorage.h",
+   "sha256": "77852d3f16bc7f7dc57f470c0e994354d387a9d37dcc6183d34d2a1e1fa1fa35"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSATSLineFragment.h",
+   "sha256": "642ccb934a4b19951ff3883367c7bd1e26dd7b6e4e4566b3c83a9567231c28da"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSAttributeDictionary.h",
+   "sha256": "995b09912a8800387c92347c1f22ea799b1e4799ccedfe9c4dc40f9821492796"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSAttributeDictionaryEnumerator.h",
+   "sha256": "db880be2cf90ea2bf42f9e503d767d6ab96869d06bb4b858b235b71b7f786621"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSCIDGlyphInfo.h",
+   "sha256": "55ecc10139acc43c645bf97c314392fe6d3a98fda2aad8e53e6dc434179a49fb"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSCTFont.h",
+   "sha256": "bb769018ffd21f2d0d8e499a5bd46a8b4c409515ac7e15b0ee7740b9fe733143"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSCTFontDescriptor.h",
+   "sha256": "288231cbaa007d8df906ca1e36c26f69aadc5b545496de643cda44d675d65b03"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSCTGlyphInfo.h",
+   "sha256": "6a5afd9e4278ea0fd31f2989ad06e8b9e6748d6645e3cdf8b64b8bd94d6b322b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSCollectionViewData.h",
+   "sha256": "2fc2aba42a4b502422896b5c2b9f72a356f4d503ad4ac5d9e8adb6108f56fa32"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSCollectionViewFlowLayoutInvalidationContext.h",
+   "sha256": "22760a67985ca27617f878baea695e71e6304af4269741704566ddb3951d94a0"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSCollectionViewTransitionLayout.h",
+   "sha256": "06d06e440225b425f7721152ed50be0fedc80be2d75bb41f1c790a170f9413ac"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSCollectionViewUpdate.h",
+   "sha256": "23a8e0cce8426fc6c382276532ac4a313e4e6f647e2578cbbdcc08d8fe921f9c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSCollectionViewUpdateItem.h",
+   "sha256": "f603758f5a9df131462daf463d272d020b1199be4fc6b96d36ac011653fa8b15"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSConcreteGlyphGenerator.h",
+   "sha256": "6a5872872ba6387c4a09a6b4396e0837d6b083067655248716a9a1b2d7767a97"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSConcreteNotifyingMutableAttributedString.h",
+   "sha256": "82eea445ab97cc1d3194ae6ab64982488caffabc4da0886a3e800df8feb99e17"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSConcreteTextStorage.h",
+   "sha256": "5c78cfe3b1ae3f41f877581f4fa489955ad6b10998b54858d05c8d98628df36d"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSCoreTypesetter.h",
+   "sha256": "47c876de40f43c1a06958a77f8b3c250c6e4a1add9a1f6ef3462fa03af57c273"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSDocFormatReader.h",
+   "sha256": "d2a70cb1daf0e99e96162756c9e1f3b0b11665e72a73037ca55af3750d5c79af"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSDocFormatWriter.h",
+   "sha256": "9ae5d6682155dc9dd589dc159962cd01c4b2c89bc5988bc736b820d097affc2a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSExtraLMData.h",
+   "sha256": "27abe781d3d02cd2c60c9b24747c2200659412d2f5746f254628d6bf3572105a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSFontAssetRequest.h",
+   "sha256": "7f5b4a83d0743da9f21cdcb2ca9beeb099de14412cc5f73f907ddb5a9f1e7723"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSGlyphNameGlyphInfo.h",
+   "sha256": "25cfd732d36d8316983abff8cb38815846929a466430f8f7b6e24d7ab364f991"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSHTMLReader.h",
+   "sha256": "b59d391dc6377a81fc2ba51e5682c79b1c20543ace9439f399ef6c3428c3b547"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSHTMLWebDelegate.h",
+   "sha256": "fc50d734c34c4cb70bc797e80d41bb83b30f1a88ff96b9d8b5e5b8cdab45ebae"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSHTMLWriter.h",
+   "sha256": "46ad956da2b53e886f0cebf35d5c629d03fbcee09143f9af5194065b9cd1f8f5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSIdRunStorage.h",
+   "sha256": "a2b2c71ed42f057713d5ca6e86e39f022be87ad1ba64403ad3a5ebef47c580fe"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSIdentityGlyphInfo.h",
+   "sha256": "bdcd0427068527f0ba5d36ed38e5b548546a1bea7ccf7ce1908a2c2b50f8ea23"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSInsertionPointHelper.h",
+   "sha256": "3a300ade878412238ca171a0dfe06886a64c1ea9765b8e41105807c5497b4056"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSLayoutManagerAdditions.h",
+   "sha256": "996b13115e4289099c42ce78aef7de95c50dd60cb4c14b9ecc74cec27912addc"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSLayoutManagerTextBlockHelper.h",
+   "sha256": "431b365e82cea9279535e70c056a62064d894577a5c3304c1df92d6c696df2c7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSLayoutManagerTextBlockRowArrayCache.h",
+   "sha256": "216a661540cee9da2151bed41bf6f5d3b9ce4dcc489f44e7e99dd88ff6b6be3e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSLineFragmentRenderingContext.h",
+   "sha256": "96d6aa55038bd25f179ced79e74758bc37725c7a365c8bce8447e416e3a32d42"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSMutableFontDescriptor.h",
+   "sha256": "4845d88fe54a7fadc546230240f28e11ca1b6f93734d3b58536c93aa2adb0147"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSMutableIndexPath.h",
+   "sha256": "5e117d0abd36d787b42192652a7547b0f75377b044053675301461e67b7b8e9f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSOpenDocumentReader.h",
+   "sha256": "b1db858423d5a5980c5634b35dffda26e0024c0d2f54af7a3b82e5f9ec901342"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSOpenDocumentWriter.h",
+   "sha256": "d14081c6af12eabbd2da6eeff7321083f72c45aad45aec3c1d0c007b757741fa"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSParagraphArbitrator.h",
+   "sha256": "7938a041a7856294d36b725eeb96b4799e60e2678f8abbb2ff62896030ebeb63"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSParagraphStyleExtraData.h",
+   "sha256": "1e68b8884de124ab3efdde7e6bf80b3da177c2cc49e347281f8a222ce678d891"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSRTFReader.h",
+   "sha256": "b84a9fed819f50eca0ce82fdb1be65ddb8aa5d912c86dff90647cf001ee5b873"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSRTFReaderTableState.h",
+   "sha256": "9ec408a66fffb25205138663e31ea5aee80cdab66f4b27f29ce2758312366ff2"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSRTFWriter.h",
+   "sha256": "71337d55627db43d710e8e9c69e0bfe63fc58f0f0769d669404ed8c0f36aaf20"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSRunStorage.h",
+   "sha256": "a689a6247ae790483a4b876dbbec1932fec9413dc8863fe68176779f54b0a077"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSSingleLineTypesetter.h",
+   "sha256": "3b089194a756a7a262d92aefdd62b3cc3add86c8decd19b4a379080501b840ea"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSStorage.h",
+   "sha256": "aeb1a4f86b983b106ff7c8ae4786ae9caa6b15c317c3b978a877fd8b20060fb2"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSStringDrawingContext.h",
+   "sha256": "dacb63cce6bbed9ce4dbd578ff320c7e64da555b7492e4babd3b25de3cad69b7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSStringDrawingTextStorage.h",
+   "sha256": "0e6a488068337a5ab07cfb16af9fc48ed74a661a268ea54f4e4b260682187b0c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSStringDrawingTextStorageSettings.h",
+   "sha256": "3a511455ad77693d611b796117ad16362ec0c61c6db7049e42759a83fb9d7453"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSSubstituteWebResource.h",
+   "sha256": "ed3157a203b34f6ff100a3006ffb1736f6764e34a18f41ebbc34ede6d52c547c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTempAttributeDictionary.h",
+   "sha256": "5aef280a85ba0a1427897b42d2098fc49d61bc4a4d6ad96ea2b3cffd00181a61"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextAlternatives.h",
+   "sha256": "1c678b9bd1da7f7e91ff3b7c9791165d7ef880bf633fffbb8ebca202b19610b0"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextAttachmentViewProvider.h",
+   "sha256": "c23c90ca431daa74d9872d98b719422f0af1f619ebacce3442a9a04bce209c7e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextBlockLayoutHelper.h",
+   "sha256": "77af8a070d0aa96f6d73477cb310731226a4cc32e5e6830df718c88f23362a9b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextElement.h",
+   "sha256": "607a23b7ab166f596c5d0e3a5bd448384e08b1075a4e298e73288e280eb411da"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextEncapsulation.h",
+   "sha256": "24d4c8b6e7a6a584ce2a2a5c901c60342e9a03d0fff4df1db4518c603ec5c4ee"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextGraphicsContext.h",
+   "sha256": "17a05f46b5bd3d402de98ebd07c18c13d4887181fb2b12d0f762f405db754bd8"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextGraphicsContextProvider.h",
+   "sha256": "d47f4f1a5f4e33901008804191630854287a09d6f4c5a468e1f6b7597fc20333"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextKit2Additions.h",
+   "sha256": "67aaefe055e2c0be08c745d37d34efb6df58afe1756555dab0fc89c9afbdfbbc"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextLayoutFragment.h",
+   "sha256": "d2b27606bc5ec0a38226de3129322f4cbfeb6de7afe4b1ae5582fca7e74369ba"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextLayoutManagerFragments.h",
+   "sha256": "bfc95a364ee9b0dd65fdf112703bc3a421da7f8153ec09d180f253dcd2185bf5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextLayoutManagerRenderingAttributes.h",
+   "sha256": "fc5923a8d279ce341b1762d029d8dd0d4ce00b58645adb5693158bded1463f36"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextLayoutManagerSegments.h",
+   "sha256": "2d97344d3ca43901a907ba03baeada4d6a777db0b0c2068a3a68fcd7f501fa72"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextLineFragment.h",
+   "sha256": "7e00776bb86fc1384befcfe4077caadca5d5e9a27d35887cd2079f5d3d1e5b8b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextListElement.h",
+   "sha256": "039c15b222eeb2c243d06bc809d9fe28a75d827684d17bffdfd3643657ef7f80"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextSelectionNavigation.h",
+   "sha256": "60b425867ad9b83c72ca613c9f1a2f8f9406eb7ee3018eb387349348f44c0afd"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSTextViewportLayoutController.h",
+   "sha256": "e50b8cbd4a89d7518094a77bfd61a8bcc3bf5d28cfab5ad334788384e6d8c821"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSWordMLReader.h",
+   "sha256": "f93c57a79e93e47363223171c20bc8aee084f05d3f94c70d50fc1334a55e706e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSWordMLWriter.h",
+   "sha256": "ea828c365c3a066ef71176eae260a57aa3e38ed525044831b4eb721ecc133438"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/NSZipTextReader.h",
+   "sha256": "1984ea5a4af0987a722e76ee75f85a89140c0a82c97bce3575bacf68b035dbb5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UIBoxcarFilterPointFIFO.h",
+   "sha256": "4e1dcf0cb1c3da00c919eb2e071e2168dc5582ef004c707864f5ecd9516b0a57"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UICollectionViewAnimation.h",
+   "sha256": "0f7ed49fbb23255747a1253e0931d5578a7dc7cdefee8cd72cdff3d2a9f9c268"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UICollectionViewFlowLayoutAuxiliary.h",
+   "sha256": "7a4fdcae20112c3927f878bdcd19461f5cc37b18884e41aec1d86cabe3b74fe7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UICollectionViewIndexMapper.h",
+   "sha256": "f54ed867f762aba7d01b88e2ebd74f7cccff43fc4af6cb78f6f77707f9466b3d"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UICollectionViewLayoutAttributesAuxiliary.h",
+   "sha256": "a47b0364f2f171b7d2cb8b3e4b6b28d0526bb6b23d1efff3f001d8a81549af84"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UIFoundation.h",
+   "sha256": "8cd68c3c8c91b5d7487c6e218bbbf78b2eb8e585d9fb81e597c912b4d28e964f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UIFoundationGraphicsContext.h",
+   "sha256": "3ce03bca103dd2812791a2db0234fedc47211bda722f9c98797bd1a54156ebf1"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UINibCoderValue.h",
+   "sha256": "f3078fcbfa530918b3b74d983f55061f6326946f344252a00c143fcb16dc9c38"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UINibDecoder.h",
+   "sha256": "bd66ddaeee59bc61042a60e722f512fbd3ea8d0b6a9f1a108bfd53d1e2693b0a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UINibEncoder.h",
+   "sha256": "86eb0e50dc4d22c165a9bb81a9361a91942519aaa0f1f86a5c597eada2ec5b50"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UINibStringIDTable.h",
+   "sha256": "41e3689a62a3f5ef1a9b495826aa7eace0ffe0f8158a38241c3e462fc46439e4"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UIPointFIFO.h",
+   "sha256": "81a42ef269e13b692ec6584023b630981d355d66b3614146bfd41d4342e37ea3"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UIQuadCurvePointFIFO.h",
+   "sha256": "0edb0f4ec445480f8162ac7254d1120898eb545275aa85d8e649da88634383b1"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/UIViewAnimationContext.h",
+   "sha256": "78138af78d33356f5f0823ac8d5fb6097aadf31b7c5544e99557c41e18bba661"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSATSTypesetterGuts.h",
+   "sha256": "796b7d5967ca053d49e215c4cb846af182f559e0ae102e8cac1c1d37ac364bca"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSCachedAttributedString.h",
+   "sha256": "a6f3c656861fcdaa147dc99f116a1713fb4996b165f2113f1120a856f1dcfabf"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSCollectionViewCore.h",
+   "sha256": "cde8af432a8dc27f01a8f3f04fe77f97ada18d5ff6edf5a523b479680821516a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSCollectionViewItemKey.h",
+   "sha256": "f0c65bbcb785b4f0f4f789b22906822bf5eab6f967bd362f983dcf07c75b8817"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSCollectionViewPrefetchingContext.h",
+   "sha256": "e8b6bc549f4d87334c89438ad63725ef97a8d55da3e7b9fc7e3fc81cbd7c0166"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSFlowLayoutInfo.h",
+   "sha256": "4b1a5b480e3ab3e89db53c67952a7459d82a6ac3f08a4ad085af9ac5572a84dd"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSFlowLayoutItem.h",
+   "sha256": "9fd601aa3c6500eb65a62ee31e4d0236c5d7aa6c92ae165e2b5f0f601aac6c26"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSFlowLayoutRow.h",
+   "sha256": "8881f280f5cc6a7ac19d7e10721a8632f49cd8532f70dfc3e2643f2b1fb3d0ec"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSFlowLayoutSection.h",
+   "sha256": "eb5c44742495be2b62db2e8560dd24b0db1eb7c0be44577e6100263d67cdeb97"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSTextStorageSideData.h",
+   "sha256": "b8d6f9af36bdb1b6705d3959c299966db6b9f006dfce611d2bc60925c2009d85"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_NSUIAnimator.h",
+   "sha256": "aa9330c304c50807ad277a3f56f3783de393d7ca0a14134d96359bac6780f011"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_UICollectionViewPrefetchItem.h",
+   "sha256": "2fd9dd7e51584662100f6b13300bda48030a6f77959cc16658c2a3331c18d764"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_UICollectionViewTrackedValue.h",
+   "sha256": "bf74f225016cc45de76f08683720673c441c3c2cdbd2626fda0dc89c80a3e33c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_UICollectionViewTrackedValueItem.h",
+   "sha256": "d24114f1b719803043298d0395075a7d5485695eb0801d639804b517019b4420"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/_UIPointVector.h",
+   "sha256": "0886dae8fd2cf04244ddd78105d1f24fa250c301b47a1e99d61cb62fa82f8e2e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/__NSATSStringSegment.h",
+   "sha256": "f899548cea38db69977c0481ac70dae55101f60f8b61a59573991b8fa5139c7a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/__NSFontTypefaceInfo.h",
+   "sha256": "4d86383d4768ca7412ed5377ac80ade7262999fb352b7a5002793519c0e9e70b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/UIFoundation/__NSSharedFontInstanceInfo.h",
+   "sha256": "fd292ac8f694ba1fd05a3d8ef2ec636acc8659c6d16951e1368ec093d0a8b972"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSATSGlyphStorage.m",
+   "sha256": "781f5658bb58af8a9477f4f637ddcac0dc83777e0789e22004a45bad2031cee5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSATSLineFragment.m",
+   "sha256": "1d71a816e52f8ff3ac9c18faaa699c7bb6506a79dc999ad0c56911e97a4819d1"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSATSTypesetter.m",
+   "sha256": "97e91c369da216238809cd84b314f33e374cbf40f1dcdd1ee43dd815eabc483c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSAttributeDictionary.m",
+   "sha256": "8ce23838425074085548aa032c27160efc94d18f89b4983541ef07e041f59d63"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSAttributeDictionaryEnumerator.m",
+   "sha256": "c342184a06764791991a75edf75a23f72a8460bec819a867a0acf812635b74fe"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSBidiHelper.m",
+   "sha256": "b013011cab5a65d765b0be8c90779d9a89d89122f0a881882a4ca8541a5b2cf0"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCIDGlyphInfo.m",
+   "sha256": "0446e62174c6f3c651657765ccaae58076d0ae6e15571282de93a097bd92be5a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCTFont.m",
+   "sha256": "7f2b4fa08e583051d79676c38d357ab1b491f051d5ca0180081ef8d849356f4e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCTFontDescriptor.m",
+   "sha256": "eb621222ff13070f43076436896c24fda93a639fc494469f01af8e3b1e5e62c7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCTGlyphInfo.m",
+   "sha256": "26fa2a133de8d7d86e76910a82302dd7b806d6e686041294e5b9cd2dc7e24486"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCollectionViewData.m",
+   "sha256": "d2dd3a4d94c2f79ba7aaabb640857331e13b333eada18555cfbd126170787ce2"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCollectionViewFlowLayout.m",
+   "sha256": "759aa135e78655286ecc053a6ce91ed483c03111918a2b881fd83eae0fa6480f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCollectionViewFlowLayoutInvalidationContext.m",
+   "sha256": "52e90d95daa684978315847420dbd448a8d2645ae81637d9eac6434d504c9dcb"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCollectionViewLayout.m",
+   "sha256": "d76c6f5f49d9a34ccdb008ea5517845085e52513cbbfe5edd0ba3f9d137f8f09"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCollectionViewLayoutAttributes.m",
+   "sha256": "efb6c1bf93e7353f912fa22817a9544f0ab3d53b50c37f99834c5970e973fe50"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCollectionViewLayoutInvalidationContext.m",
+   "sha256": "839dbd3ad94dc3be4b4f0c1bc38f4f073c03f173fc531176e03b5221b50d6624"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCollectionViewLayoutPrivate.h",
+   "sha256": "ba80b3f7a9589fddc8da952a81b1d6a99f9979de99633c416cab053a48aafbd9"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCollectionViewTransitionLayout.m",
+   "sha256": "8a27dd95dfa09857c26f2aafc51696e7a7329b292a9ee394d270ac8fd387c824"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCollectionViewUpdate.m",
+   "sha256": "66850806924f273630e91fd076f9f6718526e091c3ef8ff1885a9813d4f76f4b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCollectionViewUpdateItem.m",
+   "sha256": "fdc1b1e134d2427cb43053235f068e24691638bf858f69c14863ed35e6e1d8b6"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSConcreteGlyphGenerator.m",
+   "sha256": "0e3b26e5fc242dfb136e894e84358ee24872e9b80b66775f7ac05a6e2125e863"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSConcreteNotifyingMutableAttributedString.m",
+   "sha256": "25b7775715914fc6f32c5a0db47d097da38b9f0e07d71ec5d5745fe61b68e581"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSConcreteTextStorage.m",
+   "sha256": "3fce1cc2a287e3b47e09192f6c33a7475ecb484e0d7704aae9554b493ad3c519"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSCoreTypesetter.m",
+   "sha256": "9be32c4314a31ef08f746d2d1ef54a8bcc2c3e93a5e672da1d68cdc00a4eb344"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSDataAsset.m",
+   "sha256": "c777997afd332e13d3d942efd6324578104ef0c0b251756078c91376b9e903c2"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSDocFormatReader.m",
+   "sha256": "74696a84ff5797b5b0fd7fffde097b00217c6ef14c43770e52dde8e4e9a40141"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSDocFormatWriter.m",
+   "sha256": "069d882a155b5b63164efbd05dd44f9501413e21e13f7cea9159335df314dcca"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSExtraLMData.m",
+   "sha256": "39b2f118c8a38649a780f43da6c1c8a89a4c96166313e44944d96a69b60257af"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSFontAssetRequest.m",
+   "sha256": "72e19ada43649fcf6516fa763141c614279ee770c410f3c7db6df5f7f7029b5a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSGlyphGenerator.m",
+   "sha256": "2b93eca7f5de00e3a73196f6e8864c90bbc64ad4798baa2da86c146fb8891d1a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSGlyphInfo.m",
+   "sha256": "ea70c19771ce8b4a78f45e63331a95e89ed81f207e7b9c95565ffcb23033812d"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSGlyphNameGlyphInfo.m",
+   "sha256": "7b93cd0e2cc95a004e68f5aa235786d16f9f3c0b40479ee8ea0b4449eb45c60a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSGlyphPacking.m",
+   "sha256": "718de04e56c2aeb50d9cb29b2c171464c80a7777269d7f881037f8b1ad5b37b2"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSGlyphSequence.h",
+   "sha256": "23fb0faa1b1b3f9946a063e747ceff8863504f1de0d301625d2d5be487a489a5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSGlyphSequence.m",
+   "sha256": "b09cbac2043c40fa64e87c610ce2d54677856c2061013bff96f515e51eda69c5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSHTMLReader.m",
+   "sha256": "05b921437c158f3a777193e2b015243bb8216c3dda8ac2c885da901cd3ffb03c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSHTMLWebDelegate.m",
+   "sha256": "4f0d5b441db24113bb1585fe2b99ccf7a42a5d78ee2c7719f5ddc719cf9205f2"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSHTMLWriter.m",
+   "sha256": "277c8cd86f9bc7a4a1e5265213aca3faa7a51037cb4f2f39df8fc1a8b7681666"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSIdRunStorage.m",
+   "sha256": "9f5b8e1c715667cbc819a65e84868807aacb086b663ad52c870742ba12456a65"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSIdentityGlyphInfo.m",
+   "sha256": "5f1a720eb5e6ea48fe3c70a9e801d03f6092f19a37285f96fe0edd2e055ddbba"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSIndexPathCollectionViewAdditions.m",
+   "sha256": "dd91e5b38ad5761eec5eb3cda33e96f1b6efb5bb3066c0ccb9e3659ee188b175"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSInsertionPointHelper.m",
+   "sha256": "30b6363249bbdd90d0802e120a3a750058f15b90e9afd406fd4a4d774233c15c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSLayoutManager-Private.h",
+   "sha256": "a26b4d4b52dc911f40a4cc7ccbed0be5362703f8dd64f11e4900d8650f2e9f39"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSLayoutManager.m",
+   "sha256": "5d1ef55cd770e3005fadadf7535b9e3eb238013ff4ccc1ef63d5234707a34a9b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSLayoutManagerAdditions.m",
+   "sha256": "088399b0313c46542edc81b7c9054d2922c2420d95d389d198231c0a7ff3cbbf"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSLayoutManagerTextBlockHelper.m",
+   "sha256": "c754ae989125cbe372c7c41a8ef350b57a9531ae86d98871a9932f04fa51d9c4"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSLayoutManagerTextBlockRowArrayCache.m",
+   "sha256": "1a9e0efc65214b97eb706c4c7b342600c85e76eb677a2b2f4a92d88fd8f85de5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSLineFragmentRenderingContext.m",
+   "sha256": "869f06d61c74adb00c661b6a9352b4dfc9c10dd6284bfa624d98bf1a3bf7f82e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSMutableFontDescriptor.m",
+   "sha256": "8b7e89b9d5f215951912c0f7f4bd46879ee9f45d54104edea1396974f23fbec5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSMutableIndexPath.m",
+   "sha256": "52aabbea2a7320fe9cee31ef9dd8dfd72164c779e3499fad071b6fcb05113117"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSMutableParagraphStyle.m",
+   "sha256": "fa4bc962a15af94482d541838c6df34918a0a3234ea682b68bf7c0e2109a37bb"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSOpenDocumentReader.m",
+   "sha256": "6bb83ef81697a59cb65fc932a7e66e764cd79040513c83afb8687e5ce029f358"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSOpenDocumentWriter.m",
+   "sha256": "dc0c93827cd2ee140bd850745167c30e25d204b400125111481d0d0fc01b0f39"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSParagraphArbitrator.m",
+   "sha256": "2513276a8c19579df935da902512d7436200a81866d238fe4fe046ea58c2dd03"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSParagraphStyle-Private.h",
+   "sha256": "294b880c393686e61f23a91e1c484ac7817b4b76510845c6741625340f936bab"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSParagraphStyle.m",
+   "sha256": "71e353322ffbb396dfc3affcbb91ff68e35e3c83369154ae8e2299eadd397a24"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSParagraphStyleExtraData.m",
+   "sha256": "6f5b4bcef77917abbf9323b55c695440eb881279d3107842cb6069296b5de787"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSRTFReader.m",
+   "sha256": "e100c8bedeb4b6cc68ab716dd8acfee63f4a5b75595aa2e3cedb486a46211943"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSRTFReaderTableState.m",
+   "sha256": "e948251e4309cda53d628a51db4c34f1b524a8eae925a8eafeba3431f8f44afc"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSRTFWriter.m",
+   "sha256": "2393e0bbc85d14684d42182f14c3784af828a328439cd0b0f0762c5cf7966b3e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSRangeArray.h",
+   "sha256": "43be905f4eb066b9d1949c1da9f561bcbff8cbd1f67a438ebc94d78a8065de6b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSRangeArray.m",
+   "sha256": "73eb564b528358ecb739818d4926dad11b06007fff8bafa64ef86f2853190026"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSRunStorage.m",
+   "sha256": "dea38088fba5b40ac62db5041332405b2fa56fd030c0b52fb59c196eeee78b51"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSShadow.m",
+   "sha256": "28153ba32a6ac05282b3e5c52435d8490e280e6c35d4cfd31805a49564b7c938"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSSingleLineTypesetter.m",
+   "sha256": "0373fed54986032b077e913a717728ecf391a04ef69a77a0bc2df06e35af47e9"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSStorage.m",
+   "sha256": "940efa6c0ab6c7a480015932f3edaf5e29d86849cba704354e261145499d30bb"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSStringDrawingContext.m",
+   "sha256": "61455f5e4d84417b2fa219ae7c47ee465de8eba01498e12f62530fdd349a5186"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSStringDrawingTextStorage.m",
+   "sha256": "d8546b29cce9d0af341ff391a5a51a3a99585ee17fa64dbad7d99fba37d85df3"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSStringDrawingTextStorageSettings.m",
+   "sha256": "4051d7caa8f21631f66939c72bb2810ac0e8a66d6463e0e43de314ed068aa06e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSSubstituteWebResource.m",
+   "sha256": "357e351f8b55c5c81d58174a67f4c744ce1c3cc68ee84168f140e6455dbb3913"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTempAttributeDictionary.m",
+   "sha256": "5ee5c1c29c1ee36e4cbea512917f72793b029c7295fadba5790349694c761005"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextAlternatives.m",
+   "sha256": "2bf0321437262f8f63da986b2c82c000b127dfd137f4d75963fd0a21a26d1405"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextAttachment.m",
+   "sha256": "1926487dc47e81f1a40b39cf00a4e5ca034aca2d9f3c32143578bd3cd5467157"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextAttachmentViewProvider.m",
+   "sha256": "fb58f0d7b680e77a096fd2659e3671877e6d652f9709a7f35683a255712c0b41"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextAttributeKeys.m",
+   "sha256": "70a03cf34162aa231309471ab4211ba4acaccd5dee92e024f18d219f5c832b45"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextBlock.m",
+   "sha256": "3f236485c82c75c04917903dc6d895853f057879c486a7565ede3357691ae558"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextBlockLayoutHelper.m",
+   "sha256": "9c994d3403a5dec1ff44e8d6dda04a845274b68fd714c70231853897b3b399a0"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextContainer-Private.h",
+   "sha256": "4281ad23d142be6b66c3232c754d8b14631e57137f927b7e0ef817003a5670d5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextContainer.m",
+   "sha256": "4c836ef5ba1023d56b1300d4935490976f4de5078ac97563101deb21817b3741"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextElement.m",
+   "sha256": "1a68d34c385ca594d1a69736e076fd6c5e8fbaff1d297571fd5707d213f40b52"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextEncapsulation.m",
+   "sha256": "3e113ec4855fea01032674f807e16bce0908493cd875a9f25a3d1d16b5ae61dc"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextGraphicsContextProvider.m",
+   "sha256": "7ec1fe403d9e3bcc56b9e8f23dccf77cf23e1cce6623f6d487e8504e3fc71185"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextKit2-Private.h",
+   "sha256": "39ad258938184a2d31924147c878a23aebd7ee7de1ed5d849b9992eb0c71f14a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextKit2.m",
+   "sha256": "bc24f278f7181a2cba9500eadb0ea15c7656252144ad50fca66e9f399366f8fb"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextKit2Additions.m",
+   "sha256": "4939664a5ce604bf41d7f55585e06683a9434ee5132036b9f2a8a4f2ab988bac"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextLayoutFragment.m",
+   "sha256": "c29f77b3dc228d2142037c293ad9777e0ef2fdb306720dbfd1243535e6dfc994"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextLayoutManagerFragments.m",
+   "sha256": "c64ae66d9f774aaf3ae45d6a6476c47151589aeeb320dead17db6fe35e318631"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextLayoutManagerRenderingAttributes.m",
+   "sha256": "28c521f393385bf39bb4c6620e522aba24b6603e6991fcad7a629c64ae77b98c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextLayoutManagerSegments.m",
+   "sha256": "9621905f43ca75c0bf51f9db37c641cb6581f5ac32ce81c7592c0f6b9fd28521"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextLayoutManagerSelection.m",
+   "sha256": "55f696b753ff87c8acd6f0ef25eccc247b49c46888eddd26ab2275ce2b99a5f6"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextLineFragment.m",
+   "sha256": "d0be367340bd1556eeb0df84a9ec75ff48d72d0b5957c2492ca8a39e555ff5f3"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextList.m",
+   "sha256": "7bd6b361f1a3e6529d2413d4b2303bb2b8fcc8508967c6497ff0414a87fd8d3f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextListElement.m",
+   "sha256": "2610634ce28cddd4cd73cd8049ebfdce2187842b1a9c3c4615e4f9a191c92f79"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextSelection.m",
+   "sha256": "f2dda9d8b10a0dc3542f0630c204d6be55d88a0e5dd6f7f7ccecade0864b62f9"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextSelectionNavigation.m",
+   "sha256": "1d45881ffe3cbe670a3383cb59603d32803266bb4d92a8691882196aecbfc59d"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextStorage.m",
+   "sha256": "125513dea6ecf23082e4752b85165acc6ad98ad42235c817a5995e87eba9f4a9"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextStorage_concrete.h",
+   "sha256": "013deb4ac498f70fb8e5ba78c15d8550361b2df424a1aeb035e96515a0a3345f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextStorage_concrete.m",
+   "sha256": "87fcf93fa5dd0603fdddc5762e1b01b9184b8d31ef503918558ecb9766a18684"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextTab.m",
+   "sha256": "fddd5c2b4e360ae601dde08c6475c7e73dd08f2c831adb26a8dd7778e7e7f38a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextTable.m",
+   "sha256": "5dd44efc385b4b79f94eaac9ede7fe8715a516399190fcc152bba1ff9a5218ad"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTextTableBlock.m",
+   "sha256": "e0dfa92da85b0b8b7be371bebfea673b2dbfb43ba019d467d7d177deb678caf2"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSTextViewportLayoutController.m",
+   "sha256": "bb3ffc2b286576117116160aff3663d6a00d86dc143fb09817516060d55cfbe8"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTypesetter_concrete.h",
+   "sha256": "ca2666a1e845565eea3753aa9657928472f6ac88a4ee7bbce3f925fff1fdbbe7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "src/NSTypesetter_concrete.m",
+   "sha256": "4da9bca7b378cc611395bd8d18edffec10aa9455dba3bdf529e775d936d5c459"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSWordMLReader.m",
+   "sha256": "e93513229975df91a869e3f967dea73a9fde76b7b03959002f33568c486fff8e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSWordMLWriter.m",
+   "sha256": "36f40a9816cf9239345d08b02f74e06e75e4090508e360bb1a78a2b49e78aae3"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/NSZipTextReader.m",
+   "sha256": "5701aaa1efc6107922258cfcbfdafe649040f440115418c9934e4a9ebe2cd756"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UIBoxcarFilterPointFIFO.m",
+   "sha256": "98f93741e1b49bc76a814ada24a889a3f0a5450feeb045ff6d64512d0cae6c03"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UICollectionViewAnimation.m",
+   "sha256": "6e2b5ad4fcba5f8fe17862292e931968a9dfb90830a9d9b31e52549936bf743b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UICollectionViewFlowLayoutAuxiliary.m",
+   "sha256": "df3aec1772377f50e9d4295e667ae583ea273886f07bc209c789b972f1c667f5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UICollectionViewIndexMapper.m",
+   "sha256": "a05ababcc426e7954ab07281c8e637ba3539bbfc4fb903a0ce69428645b48238"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UICollectionViewLayoutAttributesAuxiliary.m",
+   "sha256": "91079a824fbd475feed6f0e7420910b13dded1100ed897381826df8091ebc7d3"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UIFontTextStyles.m",
+   "sha256": "9b2cd40da1a666e96ea388d034040f7ae985dd45d5af0b40befdb255a8693696"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UIFoundation-ExtraIvars.h",
+   "sha256": "e94b028e52306b9eec1e04efd6b600e3da4d59e28db16f61b5d6f4d884c3c9ab"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UIFoundation.m",
+   "sha256": "d34b3ab115a9ddeeaf2b8b2cbf2f365fb9769159c33f828a17f4b2f9d401a633"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UIFoundationAdditionalConstants.m",
+   "sha256": "151aca32970c4b9012a2358df3d292918edac2165ae8575a82a3b47557f9dbf1"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UIFoundationGraphicsContext.m",
+   "sha256": "6ad42ed274db9b720749cafa1efbb9d1d0c33a26e6ca2bd1c774998ddb3ce67a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UINibArchiveFormat.h",
+   "sha256": "2ce28d80523f5913cbc7cb88e1052cd568fb50ca6257e3dc36b9e4566a291407"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UINibCoderValue.m",
+   "sha256": "b3662395e07ad5f27f534948a3baa2a3e98af29f372d50b948342c54aca9068c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UINibDecoder.m",
+   "sha256": "03347087ac10b7aa51cc4891553d867cfa35c3dea8c58d5eec436c8e30b21e1a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UINibEncoder.m",
+   "sha256": "0a20890294346535340732a0a8b20334cd76860ee2df463ee08a1998a8678000"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UINibStringIDTable.m",
+   "sha256": "24ec4c1545dc67edaf0d7ac085b66ec646ad353c393069c58197a11eb49019dd"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UIPointFIFO.m",
+   "sha256": "78a8a156eb811942a7a5a95f85f8ee736e2cbfd5342d1b28f5ff26aeeedf6b52"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UIQuadCurvePointFIFO.m",
+   "sha256": "3d67068ca663bab841f952e2454482230bb6df2eb234a6a6d7db610f6c0e6a98"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UIRectScale.m",
+   "sha256": "cc6c6cc0d99ee9354725037787d99d0ec9bba92d30c9e731b44db560e2f8224f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/UIViewAnimationContext.m",
+   "sha256": "cbf24a9ff34fb6955d7506d392fb7e70b07ab10172648a652e45be79ee88ce62"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSATSTypesetterGuts.m",
+   "sha256": "57c591735c8f0ba4b30f1555c8e1cfed30189db766c314fd673510006907a78f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSCachedAttributedString.m",
+   "sha256": "a3902ed54bffc4f75b175b882d10b742f7261a6ce275a5ee3f477beae88ec572"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSCollectionViewCore.m",
+   "sha256": "354d12a8c7c720c8ecc167394f8d3902b07940653713955f08aa06b240cfd8af"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSCollectionViewItemKey.m",
+   "sha256": "8e3900372c8e6dda748acebc91c072ad1f77c130867af48510788394f586f720"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSCollectionViewPrefetchingContext.m",
+   "sha256": "2c21a384a81050761993663606350968b1c96ac27d14a1aa01a8e52c190703d5"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSFlowLayoutInfo.m",
+   "sha256": "10a22576df1defc0d71f9e352cc7822012e24bc11f024e73e3bfc2c17400b2dc"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSFlowLayoutItem.m",
+   "sha256": "ebb751127cd988860b4181e38538d4d5e0df7a2da404a534fa7086e48b2c5222"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSFlowLayoutRow.m",
+   "sha256": "85def59550cdef090433100fbb8b1c0a726c0e6509217c0afd14ff65b2dfe8db"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSFlowLayoutSection.m",
+   "sha256": "ea292e15765e7e35bbfa996982954fd87c90da35bc20a02947a6e3d17eca8164"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSTextStorageSideData.m",
+   "sha256": "b7d20efd3fcc9cb2fbf29eb28b701a380af006919a18be452029f2b24cd86051"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_NSUIAnimator.m",
+   "sha256": "42008d5c128cb847300832facb9879f4d2809210e018b3648123ebe3f2734da3"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_UICollectionViewPrefetchItem.m",
+   "sha256": "f3402c36c4c6d9e31705c1da73fc9f79695c88c89f999cb24cdb4a3f3e98fe57"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_UICollectionViewTrackedValue.m",
+   "sha256": "09cdbb21d729bb9e275b1883d810e192f2141b89d7e5928c1722764cbcc46943"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_UICollectionViewTrackedValueItem.m",
+   "sha256": "05d244e07049931226ce97eb567db85128dff1c765d82fd54c900046d28daa2a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/_UIPointVector.m",
+   "sha256": "a9cea1bfa19b7167c21627f1de356d9cfbaaf542ff4a1a99d60d0c77aa542b54"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/__NSATSStringSegment.m",
+   "sha256": "13319284776a2aeb1d7482fb9b0530db6152093e1b7302f3ff70c6d49ff1edbf"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/__NSFontTypefaceInfo.m",
+   "sha256": "566dc75966f2531ba5f96f9421906f46963e9581a42e78f2fa6a6bc45ab7bcdd"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/__NSSharedFontInstanceInfo.m",
+   "sha256": "efdf4c57dda9a666769df7d6ec9658f4c5549b2d02a05fac7c04e3219b174c6c"
+  }
+ ],
+ "name": "darling-uifoundation",
+ "revision": "f3e10bd76ad4880ac5bfaa94d96116fbb755cc6a",
+ "tool": "policy/imports/imports.py v0",
+ "tree_sha256": "7196101247a3ba6335e7c5843a24f49d646be7d745f6c8f4a48b4d9280a74a4d",
+ "upstream": "https://github.com/darlinghq/darling",
+ "v": 0
+}

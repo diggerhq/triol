@@ -11,7 +11,7 @@
    "origin": "original",
    "authors": ["Claude via OpenComputer A12 worker thread"],
    "generated": "yes",
-   "generated_by": "Claude (OpenComputer A12 worker thread), 2027-01-01",
+   "generated_by": "Claude (OpenComputer A12 worker thread), 2027-01-01; F08-1 changes by Claude (OpenComputer F08-1 worker thread), 2027-01-01; A12-1 TLV changes by Claude (OpenComputer A12-1 worker thread), 2027-01-01",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",
@@ -22,9 +22,10 @@
    "classes": ["apple-interface-facts"],
    "status": "recorded",
    "unknowns": [
-    "Mach-O, dyld-info opcode, export-trie and chained-fixup constants and field widths were written from the model's knowledge of the public format and checked against LLVM 21.1.8 llvm-objdump output (Apache-2.0 WITH LLVM-exception, host tool); no APSL source was opened in this thread, but no independence review of those interface facts exists yet (A11 open decision 2)"
+    "Mach-O, dyld-info opcode, export-trie and chained-fixup constants and field widths were written from the model's knowledge of the public format and checked against LLVM 21.1.8 llvm-objdump output (Apache-2.0 WITH LLVM-exception, host tool); no APSL source was opened in this thread, but no independence review of those interface facts exists yet (A11 open decision 2)",
+    "A12-1: TLV section types 0x11-0x15, the 24-byte descriptor and the __tlv_bootstrap thunk bind were written from the model's knowledge of the public format and checked against llvm-objdump 21.1.8 and L01's ttlv on the jq 1.8.2 release binary; no APSL source was opened"
    ],
-   "notes": "Rust link planner (no external crates), original Python fixture generator and test vector. Fixture Mach-O bytes are generated at test time under target/ and never committed; their sha256 values are pinned in vectors/v0.json."
+   "notes": "Rust link planner (no external crates), original Python fixture generator and test vector. Fixture Mach-O bytes are generated at test time under target/ and never committed; their sha256 values are pinned in vectors/v0.json. A12-1: check.sh fetches the jq 1.8.2 macOS arm64 release binary (MIT, research/targets/manifests/jq-1.8.2-macos-arm64.json, sha256 pinned) into target/ with research/targets/acquire.sh and reads it as data only; it is never committed. The stand-in libSystem used with it is generated at test time from jq's import list and is test-only."
   }
  ]
 }

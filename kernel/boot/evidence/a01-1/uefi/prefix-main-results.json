@@ -1,0 +1,7 @@
+[
+  {
+    "case": "uefi-acpi-512",
+    "result": "fail",
+    "error": "third kernel line is not the early RSDP line: 'TIROL RAM_MIB 512'"
+  }
+]

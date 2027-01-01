@@ -116,10 +116,12 @@ tirol_trap_entry:
     cbz     x1, tirol_trap_restore
     cmp     x1, #TT_PANIC
     b.eq    tirol_trap_halt
-    // A terminal user outcome is only legal for a lower-EL AArch64 sync trap.
+    // A terminal user outcome is only legal for a lower-EL AArch64 sync
+    // trap (slot 8) or IRQ (slot 9).
     ldr     x2, [sp, #TT_VEC]
-    cmp     x2, #8
-    b.ne    tirol_trap_halt
+    sub     x2, x2, #8
+    cmp     x2, #1
+    b.hi    tirol_trap_halt
     b       tirol_trap_leave
 
 tirol_trap_restore:
@@ -246,6 +248,7 @@ tirol_el0_probe:
     ldr     x1, [x0]
     svc     #0x13
 tirol_el0_probe_end:
-.if tirol_el0_probe_end - tirol_el0_probe != 64
-.error "probe size drifted"
-.endif
+// Size check that also assembles with optimisation (a label difference is not
+// an absolute expression for `.if` there): `.org` fails if the probe grew past
+// 64 bytes; a shorter probe fails check.sh's word-for-word comparison.
+.org tirol_el0_probe + 64

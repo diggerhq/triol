@@ -1,0 +1,13 @@
+# L01-1 fix: make the kernel_fp_not_switched mutant deterministic
+
+Take over PR #329 (branch `worker/L01-1`, head 28a200c7, ticket L01-1, owns `runtime/tlv`). The previous worker thread has ended.
+
+Coordinator verification FAILED on one point: the `kernel_fp_not_switched` negative-control mutant was caught in only 8 of 10 runs. A negative control that passes by chance is not a control.
+
+Do:
+1. Make the harness detect `kernel_fp_not_switched` every time. For example, force a context switch between the TLV write and read on every run (deterministic preemption point or `-icount` with a fixed shift), or have the two threads use different TPIDR/FP values so a missed switch always shows, rather than relying on timer timing.
+2. Run the mutant 10 times under QEMU and the pass build 10 times. Paste both 10/10 tallies in the PR body.
+3. Keep every other existing check and mutant green. Stay inside `runtime/tlv`.
+4. Push to `worker/L01-1` and keep #329 ready for review. Reply to the coordinator thread cs_39jnw55nwwd2dts8 with the tallies.
+
+Nothing that costs money or needs hardware. Requested by Mohamed Habib.

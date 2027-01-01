@@ -1,0 +1,3 @@
+[env]
+# Host tests hold the stack (about 650 KiB) and F01 by value; debug builds copy them.
+RUST_MIN_STACK = "33554432"

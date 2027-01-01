@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-l05-2-libc-abi",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5), 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Mac capture pending", "FILE layout has a single (public-facts) source until the Mac capture"],
+    "notes": "Oracle, probe, reference headers, checker and tests are original, written from public Darwin interface facts and Mac-built import evidence already in this repository (jq inventory, C01 facts). rust-lang/libc 0.2.169 (MIT OR Apache-2.0) was inspected as data and used unmodified, out of tree, for an independent compile-time cross-check; none of its code is included. No SDK, Apple source or binary was read or imported."
+  }]
+}

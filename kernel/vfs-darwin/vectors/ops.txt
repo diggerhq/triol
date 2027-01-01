@@ -1,0 +1,92 @@
+# K05 scenario. Tirol runs it on the case-insensitive root volume after the Darwin layout;
+# tools/attrprobe.c runs it unchanged on the Mac (fresh /private/tmp/k05, umask 022).
+# One call per line; see src/script.rs for the language and the masking rules.
+umask 022
+mkdir /private/tmp/k05 0755
+mkdir /private/tmp/k05/Docs 0755
+file /private/tmp/k05/Readme.txt 0644 hello\x0a
+file /private/tmp/k05/Docs/Report.md 0600 #\x20Report\x0a
+file /private/tmp/k05/Docs/caf\xc3\xa9.txt 0644 accent
+symlink Readme.txt /private/tmp/k05/link
+# Extended attributes: create, replace, positions, Finder info, quarantine.
+setx /private/tmp/k05/Readme.txt com.apple.quarantine 0 0 0083;65a1b2c3;Safari;
+setx /private/tmp/k05/Readme.txt com.example.note 0 2 first
+setx /private/tmp/k05/Readme.txt com.example.note 0 2 again
+setx /private/tmp/k05/Readme.txt com.example.note 0 4 second
+setx /private/tmp/k05/Readme.txt com.example.missing 0 4 x
+setx /private/tmp/k05/Readme.txt com.example.note 3 0 x
+setx /private/tmp/k05/Readme.txt com.apple.ResourceFork 0 0 rsrc-data
+setx /private/tmp/k05/Readme.txt com.apple.ResourceFork 4 0 XYZ
+setx /private/tmp/k05/Readme.txt com.apple.FinderInfo 0 0 short
+setfinder /private/tmp/k05/Readme.txt hex:5445585474747874000000000000000000000000000000000000000000000000
+setx /private/tmp/k05/link com.example.onlink 0 1 on-link
+setflags /private/tmp/k05/Docs/Report.md 0x8000
+setmode /private/tmp/k05/Docs/caf\xc3\xa9.txt 0640
+# Times last: nothing below changes them.
+settimes /private/tmp/k05/Readme.txt 150000000 150000100 150000200 150000300
+settimes /private/tmp/k05/Docs/Report.md 160000000 160000100 160000200 0
+settimes /private/tmp/k05/Docs 170000000 170000100 170000200 170000300
+getx /private/tmp/k05/Readme.txt com.apple.ResourceFork 0 0 0
+getx /private/tmp/k05/Readme.txt com.apple.ResourceFork 2 64 0
+getx /private/tmp/k05/Readme.txt com.example.note 0 3 0
+getx /private/tmp/k05/Readme.txt com.example.note 0 64 0
+getx /private/tmp/k05/Readme.txt com.apple.FinderInfo 0 64 0
+getx /private/tmp/k05/Readme.txt com.apple.quarantine 0 64 0
+getx /private/tmp/k05/Readme.txt com.example.none 0 64 0
+lsx /private/tmp/k05/Readme.txt 0
+rmx /private/tmp/k05/Readme.txt com.example.note 0
+rmx /private/tmp/k05/Readme.txt com.example.note 0
+lsx /private/tmp/k05/Readme.txt 0
+lsx /private/tmp/k05/link 1
+lsx /private/tmp/k05/Docs 0
+# getattrlist: file, directory, symlink without following, errors, truncation.
+gal /private/tmp/k05/Readme.txt 0 0x88066609 0 0x2 0x1203 4096
+gal /private/tmp/k05/Docs 0 0x88066609 0 0x2 0x1203 4096
+gal /private/tmp/k05/link 1 0x88066609 0 0 0x1203 4096
+gal /private/tmp/k05/link 0 0x80000009 0 0 0x1203 4096
+gal /private/tmp/k05/Docs/Report.md 8 0x88066609 0 0x2 0x1203 4096
+gal /private/tmp/k05/Readme.txt 4 0x88066609 0 0 0x1203 40
+gal /private/tmp/k05/Readme.txt 0 0x88066609 0 0 0x1203 40
+gal /private/tmp/k05/nothing 0 0x80000001 0 0 0 4096
+gal /private/tmp/k05/Readme.txt 0 0x80000001 0 0 0x800 4096
+# getattrlistbulk: one big buffer, a small one (several calls), zero-filled invalid attributes.
+bulk /private/tmp/k05 0 0x88066609 0x2 0x1203 4096
+bulk /private/tmp/k05/Docs 0 0x88066609 0x2 0x1203 200
+bulk /private/tmp/k05 8 0x80000009 0x2 0x1203 4096
+bulk /private/tmp/k05 0 0x00000009 0x2 0x1203 4096
+bulk /private/tmp/k05/Readme.txt 0 0x80000009 0 0 4096
+# Case-insensitive, case-preserving namespace on the root volume.
+same /private/tmp/k05/README.TXT /private/tmp/k05/Readme.txt
+same /private/tmp/K05/docs/REPORT.MD /private/tmp/k05/Docs/Report.md
+file /private/tmp/k05/readme.txt 0644 dup
+mkdir /private/tmp/k05/DOCS 0755
+stat /private/tmp/k05/LINK 1
+cat /private/tmp/k05/LINK
+rename /private/tmp/k05/link /private/tmp/k05/Link
+lsdir /private/tmp/k05
+pathconf /private/tmp/k05 11
+pathconf /private/tmp/k05 12
+volcaps /private/tmp/k05
+statfs /private/tmp/k05
+# clonefile: bytes, mode, flags, Finder info and attributes travel; EEXIST; NOFOLLOW.
+clone /private/tmp/k05/Readme.txt /private/tmp/k05/Copy.txt 0
+clone /private/tmp/k05/Readme.txt /private/tmp/k05/copy.TXT 0
+clone /private/tmp/k05/Link /private/tmp/k05/LinkCopy 1
+gal /private/tmp/k05/Copy.txt 0 0x80064009 0 0 0x1203 4096
+lsx /private/tmp/k05/Copy.txt 0
+cat /private/tmp/k05/Copy.txt
+stat /private/tmp/k05/LinkCopy 0
+same /private/tmp/k05/Copy.txt /private/tmp/k05/Readme.txt
+# Descriptors: F_GETPATH, F_FULLFSYNC, F_BARRIERFSYNC, /dev/fd.
+open h0 /private/tmp/k05/readme.TXT 0 0
+getpath h0 50
+fcntl h0 51 0
+fcntl h0 85 0
+open h1 /dev/fd/@h0 0 0
+sameh h1 /private/tmp/k05/Readme.txt
+getpath h1 50
+open h2 /dev/fd/@h0 1 0
+close h1
+close h0
+open h3 /dev/fd/@h0 0 0
+fcntl h0 51 0

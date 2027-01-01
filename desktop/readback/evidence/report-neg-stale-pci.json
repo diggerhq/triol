@@ -1,0 +1,165 @@
+{
+ "v": 0,
+ "ticket": "X01-1",
+ "case": "pci",
+ "elf": "build/x011-stale/aarch64-unknown-none-softfloat/release/tirol-readback-guest",
+ "checkpoints": [
+  {
+   "v": 0,
+   "checkpoint": "desktop",
+   "tolerance": {
+    "channel": 0,
+    "pixels": 0
+   },
+   "size": {
+    "got": [
+     320,
+     240
+    ],
+    "want": [
+     320,
+     240
+    ]
+   },
+   "mismatched": 0,
+   "by_element": {},
+   "first": null,
+   "verdict": "pass",
+   "capture": "neg-stale-pci-desktop.png"
+  },
+  {
+   "v": 0,
+   "checkpoint": "focus",
+   "tolerance": {
+    "channel": 0,
+    "pixels": 0
+   },
+   "size": {
+    "got": [
+     320,
+     240
+    ],
+    "want": [
+     320,
+     240
+    ]
+   },
+   "mismatched": 12288,
+   "by_element": {
+    "window-a": 12288
+   },
+   "first": {
+    "rect": {
+     "x": 16,
+     "y": 32,
+     "w": 128,
+     "h": 96
+    },
+    "pixels": 12288,
+    "first_pixel": [
+     16,
+     32
+    ],
+    "element": "window-a",
+    "element_rect": {
+     "x": 16,
+     "y": 32,
+     "w": 128,
+     "h": 96
+    },
+    "expected": "#7a8794",
+    "got": "#3a7bd5",
+    "stale_from": {
+     "checkpoint": "desktop",
+     "element": "window-a"
+    }
+   },
+   "verdict": "fail",
+   "why": "12288 pixels differ; first differing rectangle x=16 y=32 w=128 h=96 (12288 px) in 'window-a': expected #7a8794 got #3a7bd5; stale: matches 'window-a' of checkpoint 'desktop'",
+   "capture": "neg-stale-pci-focus.png"
+  },
+  {
+   "v": 0,
+   "checkpoint": "closed",
+   "tolerance": {
+    "channel": 0,
+    "pixels": 0
+   },
+   "size": {
+    "got": [
+     320,
+     240
+    ],
+    "want": [
+     320,
+     240
+    ]
+   },
+   "mismatched": 12288,
+   "by_element": {
+    "window-a": 12288
+   },
+   "first": {
+    "rect": {
+     "x": 16,
+     "y": 32,
+     "w": 128,
+     "h": 96
+    },
+    "pixels": 12288,
+    "first_pixel": [
+     16,
+     32
+    ],
+    "element": "window-a",
+    "element_rect": {
+     "x": 16,
+     "y": 32,
+     "w": 128,
+     "h": 96
+    },
+    "expected": "#7a8794",
+    "got": "#3a7bd5",
+    "stale_from": {
+     "checkpoint": "desktop",
+     "element": "window-a"
+    }
+   },
+   "verdict": "fail",
+   "why": "12288 pixels differ; first differing rectangle x=16 y=32 w=128 h=96 (12288 px) in 'window-a': expected #7a8794 got #3a7bd5; stale: matches 'window-a' of checkpoint 'desktop'",
+   "capture": "neg-stale-pci-closed.png"
+  }
+ ],
+ "elf_sha256": "33188afe8439e183717f35e41e786cd0ab618ebd8a5ced66a6d1749c5788e9f4",
+ "argv": [
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off,highmem=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "256M",
+  "-nodefaults",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-display",
+  "none",
+  "-serial",
+  "stdio",
+  "-monitor",
+  "none",
+  "-qmp",
+  "unix:/tmp/x011-wxubj12e/qmp.sock,server=on,wait=off",
+  "-device",
+  "virtio-gpu-pci,xres=320,yres=240",
+  "-kernel",
+  "build/x011-stale/aarch64-unknown-none-softfloat/release/tirol-readback-guest"
+ ],
+ "protocol": "ok",
+ "seconds": 0.12,
+ "verdict": "fail"
+}

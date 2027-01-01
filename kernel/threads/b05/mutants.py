@@ -23,6 +23,12 @@ MUTANTS = [
     ("task not ended",
      "let task = task.exit(be)?;",
      "let _ = be; let task = tirol_tasks::Exit { pid: task.pid(), closed: [0; tirol_tasks::HANDLES], closed_count: 0, frames_released: 0, handles_left: 0 }; core::mem::forget(task);"),
+    ("F03-2: second stack has no guard",
+     "if let Err(e) = task.space_mut().map_guard(top - 2 * page, page) {",
+     "if let Err(e) = Ok::<(), tirol_memory::Error>(()) {"),
+    ("F03-2: second stack never unmapped",
+     "be.unmap(task.space_mut(), r.stack - 2 * page, 2 * page)",
+     "{ let _ = (be, task); Ok(()) }"),
 ]
 
 orig = LIB.read_text()

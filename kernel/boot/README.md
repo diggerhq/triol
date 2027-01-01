@@ -84,6 +84,38 @@ It runs `cargo fmt --check`, the Rust host tests, `kernel/boot/test_check.py` an
 
 The default build is still covered by `make smoke`. `vectors/record-host.txt` is the expected record for a fixed host `BootInfo`, and `vectors/transcript-512.txt` is the checker's positive sample, mutated by `test_check.py` for its negative cases. `evidence/` holds one run: transcripts, manifests, `readelf` output, symbols, the QEMU device map (`virt-*.dts`) and tool versions.
 
+## UEFI boot-info handoff (A01-1)
+
+Under AZ02's UEFI stub (`kernel/uefi`) the kernel is entered at EL1, MMU off, with x0 pointing at a boot-info block (magic `TIROLUEF`, `kernel/uefi/handoff` layout v0: header, then the final UEFI memory map). Under QEMU's `-kernel` path x0 is 0 or the DTB at RAM base. `entry.S` keeps x0 in x19 and passes it to `boot(x0)`.
+
+- `uefi::source(x0)`: 0 or `RAM_BASE` is the DTB path, unchanged. Anything else is a block, and the kernel never falls back to the DTB window: after ExitBootServices, RAM base is firmware-owned memory and may hold a stale tree (the pre-A01-1 kernel reads QEMU's leftover DTB there under AAVMF and hands out the ACPI tables and runtime-services memory as free frames).
+- `uefi::accept(x0, phys, mmfr0)` trusts nothing it has not checked: pointer alignment and range, magic, version, header and block lengths, map inside the block, descriptor version and stride, every descriptor (known type, page-aligned, nonzero, no overflow, disjoint from the others), the block and the loaded kernel still typed `LoaderData`/`LoaderCode` in the map (stale map), the ExitBootServices flag, the system table (signature, header size, CRC32, ConIn/ConOut/StdErr/BootServices all NULL, in runtime memory), the RSDP (signature, 20-byte checksum, and for revision 2+ length and extended checksum; in ACPI or runtime memory) and one RAM bank from `RAM_BASE` that holds the block and the kernel.
+- `uefi::plan_uefi` builds the same `BootInfo` v0 from the map: `ram` is that bank, `dtb` is the block, `dtb_reserved` the block rounded out to 16 KiB, the console is the fixed PL011 window (no DTB to read it from), the input page must be conventional memory, and `free` is the longest run of usable memory (`Conventional`, `BootServicesCode/Data`) that avoids every reserved span.
+- Any failure prints `TIROL FAIL UEFI_<NAME>` (`UefiError::name`) right after `TIROL EL 1`, before any record; `UefiError::t0` gives the lower-case reason for a `T0 PANIC` line.
+
+A good block prints `TIROL UEFI RSDP 0x…` right after `TIROL EL 1`. The `layout-record` build also prints `TIROL UEFI BLOCK/RSDP/MAP` lines before `TIROL INFO`. `BootInfo`, `LayoutError` and the DTB path are unchanged, so existing consumers build as before (`tirol-uefi-handoff` is a dev-dependency only, for the host tests).
+
+Check, from the repository root, with mtools, AAVMF (Debian `qemu-efi-aarch64`, or `AAVMF_CODE=`) and the `aarch64-unknown-uefi` target added:
+
+```sh
+kernel/boot/check.sh --uefi build/a011-evidence
+```
+
+It builds AZ02's stub (unchanged) and its three negative stubs, three kernel tamper builds, and runs `check_uefi.py` (self-tested by `test_check_uefi.py`, which also runs in the plain host check):
+
+| Case | Expected |
+|---|---|
+| `uefi-acpi-512`, `uefi-acpi-1024` | ACPI-only boot (stub saw no DTB). The RSDP, system table and block the stub printed before ExitBootServices equal the kernel's; the kernel image equals the stub's load span and the ELF; the v0 record is consistent, its `free` range holds none of the RSDP, system table or block, and the input page holds the fresh bytes. |
+| `tamper-magic` (`uefi-tamper-magic`) | one magic byte flipped: `TIROL FAIL UEFI_MAGIC` |
+| `tamper-rsdp` (`uefi-tamper-rsdp`) | RSDP OEMID byte flipped, checksum now wrong: `TIROL FAIL UEFI_RSDP` |
+| `tamper-st` (`uefi-tamper-st`) | system-table FirmwareRevision flipped, CRC32 now wrong: `TIROL FAIL UEFI_SYSTEM_TABLE` |
+| `stub-skip-ebs`, `stub-stale-key` | AZ02 negative stubs: `TIROL FAIL UEFI_BOOT_SERVICES_LIVE` |
+| `stub-stale-map` | AZ02 negative stub: `TIROL FAIL UEFI_STALE_MAP` |
+
+No negative may print READY, LAYOUT, a SPAN or the RSDP line. `vectors/uefi-prefix-main-512.txt` is main's kernel before this change under the same stub: it reaches READY from the stale DTB and the checker rejects it. The tamper features only exist for these controls.
+
+`tools/g1_uefi.py` boots a G1 kernel ELF the same way and judges it with the unchanged T0 runner; `evidence/a01-1/` holds its records for a patched copy of `integration/raw` (`g1-uefi.patch`, not applied: `integration/raw` is B06's).
+
 ## References
 
 - [QEMU generic loader](https://www.qemu.org/docs/master/system/generic-loader.html)

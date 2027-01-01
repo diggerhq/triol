@@ -14,17 +14,26 @@
 #![forbid(unsafe_code)]
 
 extern crate alloc;
+mod enforce;
+pub use enforce::Report;
+mod lifecycle;
+pub use lifecycle::{Identity, Pending, TaskSlot};
+pub use tirol_codesign::{CsopsError, PageVerdict};
 
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use tirol_link_plan::{macho, trie, Action, LinkPlan, PlanError, Request, Store};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
 
-/// Non-linking load commands the planner records as ignored and that the loader has
-/// measured on its fixtures: LC_SYMTAB and LC_BUILD_VERSION. The loader does not act on
-/// them. Any other ignored command (code signature, function starts, split info, ...)
-/// is refused until someone measures what it needs.
-pub const MEASURED_IGNORED: &[u32] = &[0x2, 0x32];
+/// Metadata permitted in both profiles. Payloads confer no trust.
+pub const MEASURED_IGNORED: &[u32] = &[
+    macho::LC_SYMTAB,
+    macho::LC_BUILD_VERSION,
+    macho::LC_UUID,
+    macho::LC_SOURCE_VERSION,
+    macho::LC_FUNCTION_STARTS,
+    macho::LC_DATA_IN_CODE,
+];
 /// Largest number of images and fixups the loader accepts (matches A12's bounds).
 pub const MAX_IMAGES: usize = 32;
 pub const MAX_FIXUPS: usize = 1 << 16;
@@ -187,28 +196,86 @@ fn span_end(va: u64, len: u64) -> Option<u64> {
     va.checked_add(len)
 }
 
+/// A12 records IDs but discards command sizes. Walk only the declared command
+/// area of the parsed image. Never interpret a UUID payload as a command.
+fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<()> {
+    fn word(bytes: &[u8]) -> Option<u32> {
+        Some(u32::from_le_bytes(bytes.get(..4)?.try_into().ok()?))
+    }
+    let (header, rest) = bytes.split_at_checked(32)?;
+    let count = word(&header[16..])?;
+    let mut commands = rest.get(..word(&header[20..])? as usize)?;
+    let mut seen_source = false;
+    let mut seen_functions = false;
+    let mut seen_data = false;
+    let mut seen_uuid = false;
+    for _ in 0..count {
+        let cmd = word(commands)?;
+        let size = word(commands.get(4..)?)? as usize;
+        if size < 8 || size % 8 != 0 {
+            return None;
+        }
+        let (command, rest) = commands.split_at_checked(size)?;
+        commands = rest;
+        if cmd == macho::LC_UUID {
+            if seen_uuid || size != 24 {
+                return None;
+            }
+            seen_uuid = true;
+            continue;
+        }
+        let seen = match cmd {
+            macho::LC_SOURCE_VERSION => &mut seen_source,
+            macho::LC_FUNCTION_STARTS => &mut seen_functions,
+            macho::LC_DATA_IN_CODE => &mut seen_data,
+            _ => continue,
+        };
+        if *seen || size != 16 {
+            return None;
+        }
+        *seen = true;
+        if cmd != macho::LC_SOURCE_VERSION {
+            let offset = word(&command[8..])?;
+            let end = u64::from(offset.checked_add(word(&command[12..])?)?);
+            let mut matches = segments.iter().filter(|s| s.name() == "__LINKEDIT");
+            let segment = matches.next()?;
+            // Reject ambiguous intervals. Empty ranges can sit at either boundary.
+            if matches.next().is_some()
+                || u64::from(offset) < segment.fileoff
+                || end > segment.fileoff.checked_add(segment.filesize)?
+                || end > bytes.len() as u64
+            {
+                return None;
+            }
+        }
+    }
+    commands.is_empty().then_some(())
+}
+
 /// Check the whole plan against the bytes and the subset before touching memory.
-fn validate<S: Store + ?Sized>(
+fn validate<'a, S: Store + ?Sized>(
     plan: &LinkPlan,
-    store: &S,
+    store: &'a S,
     page: u64,
-) -> Result<Vec<LoadedImage>, LoadError> {
+    c05: bool,
+    verified: Option<&enforce::Verified<'a, '_>>,
+) -> Result<(Vec<LoadedImage>, Vec<&'a [u8]>), LoadError> {
     if plan.images.is_empty() || plan.images.len() > MAX_IMAGES {
         return Err(LoadError::TooMany { what: "images" });
     }
     if plan.fixups.len() > MAX_FIXUPS {
         return Err(LoadError::TooMany { what: "fixups" });
     }
+    let mut sources = Vec::new();
     let mut out: Vec<LoadedImage> = Vec::new();
     for (ii, im) in plan.images.iter().enumerate() {
         let p = im.path.as_str();
-        if let Some(&cmd) = im.ignored.iter().find(|c| !MEASURED_IGNORED.contains(c)) {
-            return Err(lerr(p, |image| LoadError::UnsupportedCommand {
-                image,
-                cmd,
-            }));
+        let bytes = if ii == 0 {
+            verified.map(|v| v.bytes()).or_else(|| store.get(p))
+        } else {
+            store.get(p)
         }
-        let bytes = store.get(p).ok_or_else(|| {
+        .ok_or_else(|| {
             lerr(p, |image| LoadError::Image {
                 image,
                 why: "planned image absent from store",
@@ -221,6 +288,31 @@ fn validate<S: Store + ?Sized>(
                 why: "bytes do not parse",
             })
         })?;
+        if let Some(reason) = img.unsupported.first() {
+            return Err(LoadError::Plan(PlanError {
+                image: p.to_string(),
+                kind: tirol_link_plan::ErrorKind::Unsupported(reason.clone()),
+                detail: String::new(),
+            }));
+        }
+        // Check both sources so omitting a command cannot hide its diagnostic.
+        for &cmd in img.ignored.iter().chain(&im.ignored) {
+            if ii == 0 && verified.is_some() && cmd == macho::LC_CODE_SIGNATURE {
+                continue;
+            }
+            if !MEASURED_IGNORED.contains(&cmd) && !(c05 && cmd == macho::LC_DYSYMTAB) {
+                return Err(LoadError::UnsupportedCommand {
+                    image: p.to_string(),
+                    cmd,
+                });
+            }
+        }
+        if img.ignored != im.ignored || valid_commands(bytes, &img.segments).is_none() {
+            return Err(LoadError::Image {
+                image: p.to_string(),
+                why: "ignored commands differ or invalid metadata",
+            });
+        }
         let same = img.segments.len() == im.segments.len()
             && img.segments.iter().zip(&im.segments).all(|(a, b)| {
                 a.vmaddr.checked_add(im.slide) == Some(b.va)
@@ -318,9 +410,10 @@ fn validate<S: Store + ?Sized>(
                 }
             }
         }
+        sources.push(bytes);
         out.push(li);
     }
-    Ok(out)
+    Ok((out, sources))
 }
 
 fn writable_slot(li: &LoadedImage, addr: u64) -> bool {
@@ -414,8 +507,71 @@ pub fn load<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
+    load_profile(plan, store, space, frames, mem, hw, false, None)
+}
+
+/// Like [`load`], with C05's measured LC_DYSYMTAB metadata. Pass the intact
+/// A12 plan. Both profiles refuse LC_CODE_SIGNATURE.
+pub fn load_c05<S: Store + ?Sized, const P: usize>(
+    plan: &LinkPlan,
+    store: &S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Program, LoadError> {
+    load_profile(plan, store, space, frames, mem, hw, true, None)
+}
+
+pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
+    plan: &LinkPlan,
+    store: &'a S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    report: &mut Report,
+) -> Result<(Program, Pending<'a>), LoadError> {
+    *report = Report::default();
+    let main = plan.images.first().ok_or(LoadError::TooMany {
+        what: "missing main",
+    })?;
+    let bytes = store.get(&main.path).ok_or_else(|| LoadError::Image {
+        image: main.path.clone(),
+        why: "missing main",
+    })?;
+    let mut verified = enforce::Verified::check(bytes, &main.path, report)?;
+    let program = load_profile(
+        plan,
+        store,
+        space,
+        frames,
+        mem,
+        hw,
+        true,
+        Some(&mut verified),
+    )?;
+    let text = main
+        .segments
+        .iter()
+        .filter(|s| s.initprot & 4 != 0)
+        .map(|s| (s.va, s.filesize, s.fileoff))
+        .collect();
+    Ok((program, lifecycle::Pending(verified.process, text)))
+}
+
+fn load_profile<S: Store + ?Sized, const P: usize>(
+    plan: &LinkPlan,
+    store: &S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    c05: bool,
+    mut verified: Option<&mut enforce::Verified<'_, '_>>,
+) -> Result<Program, LoadError> {
     let page = space.granule().size();
-    let imgs = validate(plan, store, page)?;
+    let (imgs, sources) = validate(plan, store, page, c05, verified.as_deref())?;
     check_fixups(plan, &imgs)?;
     for (ii, pi) in plan.init_order.iter().enumerate() {
         let (img, pc) = *pi;
@@ -434,8 +590,8 @@ pub fn load<S: Store + ?Sized, const P: usize>(
         }
     }
 
-    for (im, li) in plan.images.iter().zip(&imgs) {
-        let bytes = store.get(&im.path).unwrap_or_default();
+    for (i, (im, li)) in plan.images.iter().zip(&imgs).enumerate() {
+        let bytes = sources[i];
         let merr = |op, err| LoadError::Memory {
             image: li.path.clone(),
             op,
@@ -449,7 +605,19 @@ pub fn load<S: Store + ?Sized, const P: usize>(
             let perm = Perm::from_bits(s.initprot as u8).map_err(|e| merr("perm", e))?;
             let max = Perm::from_bits(s.maxprot as u8).map_err(|e| merr("perm", e))?;
             space
-                .map_zeroed(frames, mem, hw, s.va, s.vmsize, perm, max)
+                .map_zeroed(
+                    frames,
+                    mem,
+                    hw,
+                    s.va,
+                    s.vmsize,
+                    if verified.is_some() && perm.exec() {
+                        Perm::R
+                    } else {
+                        perm
+                    },
+                    max,
+                )
                 .map_err(|e| merr("map", e))?;
             let (off, n) = (s.fileoff as usize, s.filesize as usize);
             space
@@ -471,6 +639,24 @@ pub fn load<S: Store + ?Sized, const P: usize>(
                 err,
             })?;
         fixups.push((f.image, f.addr, value));
+    }
+    if let Some(v) = verified.as_mut() {
+        v.compare(plan, space, mem)?;
+        for im in &plan.images {
+            for s in im
+                .segments
+                .iter()
+                .filter(|s| s.initprot & 4 != 0 && s.vmsize != 0)
+            {
+                space
+                    .protect(hw, s.va, s.vmsize, Perm::RX)
+                    .map_err(|err| LoadError::Memory {
+                        image: im.path.clone(),
+                        op: "publish text",
+                        err,
+                    })?;
+            }
+        }
     }
     Ok(Program {
         images: imgs,

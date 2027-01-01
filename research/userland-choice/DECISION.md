@@ -6,45 +6,45 @@ Rule: per library, the available candidate providing the most demanded names; ti
 
 | Library | Demand (names / apps / cells) | C01 | Darling: provides, units, licence | Apple (I03): compiled/units, link | Tirol: provides | Choice | Gap |
 |---|---|---|---|---|---|---|---|
-| `libSystem.B.dylib` | 990 / 34 / 5968 | 24 | 990, 4, AGPL-3.0-or-later | 0/2, not attempted | 6 | **darling** | 0 |
+| `libSystem.B.dylib` | 990 / 34 / 5968 | 24 | 990, 4, APSL-2.0 | 0/2, not attempted | 6 | **darling** | 0 |
 | `libsystem_kernel.dylib` | 251 / 31 / 1302 | 6 | 251, 987, AGPL-3.0-or-later (host bridge) | - | 163 | **tirol** | 88 |
-| `libsystem_c.dylib` | 347 / 34 / 2273 | 16 | 347, 593, AGPL-3.0-or-later | 5/569, not attempted | - | **darling** | 0 |
-| `libsystem_pthread.dylib` | 63 / 28 / 413 | 0 | 63, 14, AGPL-3.0-or-later | 1/13, not attempted | - | **darling** | 0 |
-| `libsystem_platform.dylib` | 17 / 30 / 95 | 0 | 17, 46, Apache-2.0 | 2/50, not attempted | - | **darling** | 0 |
-| `libsystem_malloc.dylib` | 16 / 34 / 160 | 0 | 16, 19, AGPL-3.0-or-later | 1/32, not attempted | - | **darling** | 0 |
-| `libdyld.dylib` | 17 / 33 / 133 | 0 | 17, 30, AGPL-3.0-or-later | 3/38, not attempted | - | **darling** | 0 |
-| `libsystem_blocks.dylib` | 6 / 33 / 162 | 0 | 6, 4, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_trace.dylib` | 12 / 27 / 116 | 0 | 12, 13, BSD-2-Clause | - | - | **darling** | 0 |
-| `libsystem_info.dylib` | 26 / 16 / 88 | 0 | 26, 107, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_notify.dylib` | 3 / 4 / 6 | 0 | 3, 4, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_m.dylib` | 68 / 25 / 214 | 0 | 68, 104, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libcopyfile.dylib` | 2 / 3 / 4 | 0 | 2, 2, AGPL-3.0-or-later | - | - | **darling** | 0 |
+| `libsystem_c.dylib` | 347 / 34 / 2273 | 16 | 347, 593, BSD-3-Clause AND BSD-2-Clause AND APSL-2.0 AND BSD-2-Clause-FreeBSD AND GPL-3.0-or-later AND MIT | 5/569, not attempted | - | **darling** | 0 |
+| `libsystem_pthread.dylib` | 63 / 28 / 413 | 0 | 63, 14, APSL-2.0 AND Apache-2.0 | 1/13, not attempted | - | **darling** | 0 |
+| `libsystem_platform.dylib` | 17 / 30 / 95 | 0 | 17, 46, APSL-2.0 AND BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause | 2/50, not attempted | - | **darling** | 0 |
+| `libsystem_malloc.dylib` | 16 / 34 / 160 | 0 | 16, 19, APSL-2.0 | 1/32, not attempted | - | **darling** | 0 |
+| `libdyld.dylib` | 17 / 33 / 133 | 0 | 17, 30, APSL-2.0 AND GPL-3.0-or-later | 3/38, not attempted | - | **darling** | 0 |
+| `libsystem_blocks.dylib` | 6 / 33 / 162 | 0 | 6, 4, NOASSERTION | - | - | **darling** | 0 |
+| `libsystem_trace.dylib` | 12 / 27 / 116 | 0 | 12, 13, BSD-2-Clause AND GPL-3.0-or-later | - | - | **darling** | 0 |
+| `libsystem_info.dylib` | 26 / 16 / 88 | 0 | 26, 107, APSL-1.1 AND APSL-2.0 AND BSD-3-Clause AND LGPL-3.0-only | - | - | **darling** | 0 |
+| `libsystem_notify.dylib` | 3 / 4 / 6 | 0 | 3, 4, APSL-2.0 | - | - | **darling** | 0 |
+| `libsystem_m.dylib` | 68 / 25 / 214 | 0 | 68, 104, GPL-3.0-only AND GPL-3.0-or-later AND BSD-2-Clause AND APSL-1.1 | - | - | **darling** | 0 |
+| `libcopyfile.dylib` | 2 / 3 / 4 | 0 | 2, 2, APSL-2.0 | - | - | **darling** | 0 |
 | `libremovefile.dylib` | 0 / 0 / 0 | 0 | 0, 5, MIT | - | - | **darling** | 0 |
-| `libxpc.dylib` | 5 / 24 / 26 | 0 | 5, 41, AGPL-3.0-or-later | - | - | **darling** | 0 |
+| `libxpc.dylib` | 5 / 24 / 26 | 0 | 5, 41, GPL-3.0-or-later AND BSD-3-Clause | - | - | **darling** | 0 |
 | `libdispatch.dylib` | 76 / 34 / 695 | 0 | 76, 33, Apache-2.0 | - | - | **darling** | 0 |
-| `libcommonCrypto.dylib` | 43 / 26 / 179 | 0 | 43, 53, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libcorecrypto.dylib` | 0 / 0 / 0 | 0 | 0, 121, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_configuration.dylib` | 0 / 0 / 0 | 0 | 0, 4, AGPL-3.0-or-later | 3/76, not attempted | - | **darling** | 0 |
-| `libsystem_dnssd.dylib` | 0 / 0 / 0 | 0 | 0, 5, NOASSERTION | - | - | **darling** | 0 |
-| `libsystem_sandbox.dylib` | 0 / 0 / 0 | 0 | 0, 1, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `liblaunch.dylib` | 2 / 2 / 2 | 0 | 2, 5, AGPL-3.0-or-later | 0/16, not attempted | - | **darling** | 0 |
+| `libcommonCrypto.dylib` | 43 / 26 / 179 | 0 | 43, 53, APSL-2.0 | - | - | **darling** | 0 |
+| `libcorecrypto.dylib` | 0 / 0 / 0 | 0 | 0, 121, GPL-3.0-only AND GPL-3.0-or-later AND ISC AND Unlicense | - | - | **darling** | 0 |
+| `libsystem_configuration.dylib` | 0 / 0 / 0 | 0 | 0, 4, APSL-2.0 | 3/76, not attempted | - | **darling** | 0 |
+| `libsystem_dnssd.dylib` | 0 / 0 / 0 | 0 | 0, 5, BSD-3-Clause AND Apache-2.0 | - | - | **darling** | 0 |
+| `libsystem_sandbox.dylib` | 0 / 0 / 0 | 0 | 0, 1, GPL-3.0-only | - | - | **darling** | 0 |
+| `liblaunch.dylib` | 2 / 2 / 2 | 0 | 2, 5, Apache-2.0 | 0/16, not attempted | - | **darling** | 0 |
 | `libcompiler_rt.dylib` | 4 / 3 / 8 | 1 | 4, 158, MIT | - | - | **darling** | 0 |
-| `libunwind.dylib` | 9 / 24 / 32 | 0 | 9, 9, AGPL-3.0-or-later | - | - | **darling** | 0 |
+| `libunwind.dylib` | 9 / 24 / 32 | 0 | 9, 9, Apache-2.0 WITH LLVM-exception | - | - | **darling** | 0 |
 | `libkeymgr.dylib` | 0 / 0 / 0 | 0 | 0, 1, LGPL-2.0-or-later | - | - | **darling** | 0 |
-| `libmacho.dylib` | 7 / 4 / 8 | 0 | 7, 7, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_asl.dylib` | 17 / 7 / 27 | 0 | 17, 17, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_darwin.dylib` | 0 / 0 / 0 | 0 | 0, 12, AGPL-3.0-or-later | 5/569, not attempted | - | **darling** | 0 |
-| `libcache.dylib` | 0 / 0 / 0 | 0 | 0, 1, AGPL-3.0-or-later | - | - | **darling** | 0 |
+| `libmacho.dylib` | 7 / 4 / 8 | 0 | 7, 7, APSL-2.0 | - | - | **darling** | 0 |
+| `libsystem_asl.dylib` | 17 / 7 / 27 | 0 | 17, 17, APSL-2.0 | - | - | **darling** | 0 |
+| `libsystem_darwin.dylib` | 0 / 0 / 0 | 0 | 0, 12, APSL-2.0 | 5/569, not attempted | - | **darling** | 0 |
+| `libcache.dylib` | 0 / 0 / 0 | 0 | 0, 1, GPL-3.0-or-later | - | - | **darling** | 0 |
 | `libquarantine.dylib` | 1 / 1 / 1 | 0 | 1, 1, LGPL-3.0-only | - | - | **darling** | 0 |
-| `libsystem_coreservices.dylib` | 0 / 0 / 0 | 0 | 0, 3, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_containermanager.dylib` | 0 / 0 / 0 | 0 | 0, 4, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_featureflags.dylib` | 0 / 0 / 0 | 0 | 0, 1, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_eligibility.dylib` | 0 / 0 / 0 | 0 | 0, 1, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_coretls.dylib` | 0 / 0 / 0 | 0 | 0, 31, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_networkextension.dylib` | 0 / 0 / 0 | 0 | 0, 2, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libsystem_duct.dylib` | 1 / 7 / 7 | 0 | 1, 7, AGPL-3.0-or-later | - | - | **darling** | 0 |
-| `libobjc.A.dylib` | 110 / 34 / 1167 | 0 | 110, 44, AGPL-3.0-or-later | 9/39, not attempted | - | **darling** | 0 |
+| `libsystem_coreservices.dylib` | 0 / 0 / 0 | 0 | 0, 3, GPL-3.0-only AND APSL-2.0 | - | - | **darling** | 0 |
+| `libsystem_containermanager.dylib` | 0 / 0 / 0 | 0 | 0, 4, GPL-3.0-only | - | - | **darling** | 0 |
+| `libsystem_featureflags.dylib` | 0 / 0 / 0 | 0 | 0, 1, GPL-3.0-or-later | - | - | **darling** | 0 |
+| `libsystem_eligibility.dylib` | 0 / 0 / 0 | 0 | 0, 1, GPL-3.0-or-later | - | - | **darling** | 0 |
+| `libsystem_coretls.dylib` | 0 / 0 / 0 | 0 | 0, 31, APSL-2.0 | - | - | **darling** | 0 |
+| `libsystem_networkextension.dylib` | 0 / 0 / 0 | 0 | 0, 2, GPL-3.0-only | - | - | **darling** | 0 |
+| `libsystem_duct.dylib` | 1 / 7 / 7 | 0 | 1, 7, GPL-3.0-only | - | - | **darling** | 0 |
+| `libobjc.A.dylib` | 110 / 34 / 1167 | 0 | 110, 44, APSL-2.0 | 9/39, not attempted | - | **darling** | 0 |
 | `CoreFoundation` | 425 / 34 / 1977 | 0 | 425, 145, APSL-2.0 AND GPL-3.0-or-later | 2/77, not attempted | - | **darling** | 0 |
-| `Foundation` | 1721 / 34 / 7823 | 0 | 502, 280, LGPL-2.1-only | - | - | **darling** | 1219 |
+| `Foundation` | 1721 / 34 / 7823 | 0 | 502, 280, LGPL-2.1-only AND GPL-3.0-or-later AND MIT AND LGPL-2.0-or-later | - | - | **darling** | 1219 |
 
 libSystem names no Darling sub-library exports (1): `___chkstk_darwin`

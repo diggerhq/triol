@@ -39,12 +39,8 @@ measured.
   `compiled_licence` covers all 145 compiled files, including 75 APSL-2.0,
   56 MPL-2.0, 12 GPL-3.0-or-later and two Apache-2.0 WITH Swift-exception.
   I02 mistook an AGPL reference in the MPL text for a licence grant.
-  Every other Darling library keeps I02's top-level label (29
-  AGPL-3.0-or-later, plus LGPL, MIT, BSD-2-Clause, Apache-2.0; `libsystem_dnssd`
-  NOASSERTION), allowed by `docs/decisions.md` rows 16 to 18. Those labels are
-  likely wrong the same way: the per-file scan in
-  `inputs/darling-source-licences.json` finds no AGPL file in any of them.
-  Relabelling them is follow-up ticket I04-1 (#307).
+  I04-1 flags an APSL/GPL compatibility conflict. See
+  `research/userland-licence-scan/labels.json` for details and other libraries.
 - 14 sub-libraries have no E04 demand (`libcorecrypto`,
   `libsystem_configuration`, `libsystem_sandbox`, ...). They are chosen only
   because the umbrella re-exports them.
@@ -94,8 +90,7 @@ reproduce.
   load a re-exporting umbrella yet (A12 rejects `LC_REEXPORT_DYLIB`). Status
   for that evidence: **blocked**.
 
-- Licence labels for the 39 Darling libraries other than CF are I02's
-  top-level labels, not per file (follow-up ticket I04-1, #307). measure.py's
+- measure.py's
   scanner reads file headers, then the nearest directory LICENSE; it does not
   count headers (.h), and 26 MIG-generated build files are NOASSERTION.
 

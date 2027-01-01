@@ -1,0 +1,139 @@
+{
+ "format": "tirol-input-run",
+ "runner": {
+  "backend": "GuiProbe",
+  "probe_version": 0,
+  "screen": {
+   "backing_scale": 1,
+   "h": 1116,
+   "w": 1728
+  },
+  "settle": [
+   {
+    "frames": 2,
+    "ms": 150
+   },
+   {
+    "frames": 8,
+    "ms": 557
+   },
+   {
+    "frames": 2,
+    "ms": 89
+   }
+  ],
+  "text_mode": "keys",
+  "viewport_origin": [
+   80,
+   142
+  ],
+  "window_bounds": [
+   80,
+   110,
+   320,
+   232
+  ]
+ },
+ "script_name": "standin: type a name, tick Save, scroll the bar, press OK",
+ "script_sha256": "d8e81fdbb88da0f21c2a162e2ad7d84a823333c0fada5fa11d44fa46ae201985",
+ "status": "pass",
+ "steps": [
+  {
+   "i": 0,
+   "op": "wait",
+   "status": "ok",
+   "t_ms": 0,
+   "waited_ms": 31
+  },
+  {
+   "i": 1,
+   "name": "initial",
+   "op": "capture",
+   "png_sha256": "61b65a9662d1a24b154e4b528e7e2805fb798f9073cc920e8aee61bf6ac486d4",
+   "status": "ok",
+   "t_ms": 31
+  },
+  {
+   "i": 2,
+   "op": "pointer",
+   "status": "ok",
+   "t_ms": 201
+  },
+  {
+   "i": 3,
+   "op": "wait",
+   "status": "ok",
+   "t_ms": 264,
+   "waited_ms": 8
+  },
+  {
+   "i": 4,
+   "op": "text",
+   "status": "ok",
+   "t_ms": 272
+  },
+  {
+   "i": 5,
+   "op": "wait",
+   "status": "ok",
+   "t_ms": 820,
+   "waited_ms": 13
+  },
+  {
+   "i": 6,
+   "op": "pointer",
+   "status": "ok",
+   "t_ms": 834
+  },
+  {
+   "i": 7,
+   "op": "wait",
+   "status": "ok",
+   "t_ms": 890,
+   "waited_ms": 28
+  },
+  {
+   "i": 8,
+   "op": "scroll",
+   "status": "ok",
+   "t_ms": 918
+  },
+  {
+   "i": 9,
+   "op": "wait",
+   "status": "ok",
+   "t_ms": 958,
+   "waited_ms": 13
+  },
+  {
+   "i": 10,
+   "name": "filled",
+   "op": "capture",
+   "png_sha256": "38a55aae8b3d8e6fca6b9ab62060dbcec60973aa14b3df646a90dda0757fc61c",
+   "status": "ok",
+   "t_ms": 971
+  },
+  {
+   "i": 11,
+   "op": "pointer",
+   "status": "ok",
+   "t_ms": 1544
+  },
+  {
+   "i": 12,
+   "op": "wait",
+   "status": "ok",
+   "t_ms": 1604,
+   "waited_ms": 5
+  },
+  {
+   "i": 13,
+   "name": "done",
+   "op": "capture",
+   "png_sha256": "736562f593a76379aa0588ee386ca25f66899f4a46848be214ec81abee52758c",
+   "status": "ok",
+   "t_ms": 1609
+  }
+ ],
+ "v": 0
+}

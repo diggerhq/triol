@@ -130,6 +130,9 @@ def inputs(over=None):
             "research/darling-userland/table.json", i03_path,
             "research/v2-demand/matrix.tsv", "fixtures/native/evidence/facts.json")},
     }
+    scan = "research/userland-licence-scan/labels.json"
+    d["scanned"] = load(scan)["map"]
+    d["sources"][scan] = sha256_file(scan)
     d.update(over or {})
     return d
 
@@ -218,10 +221,15 @@ def decide(d):
             tir = {"available": True, "path": ent["tirol"], "exports": tm[lib]["exports"],
                    "provides": len(want & have), "c01_provides": len(want & have & c01),
                    "licence": "Apache-2.0"}
-        if lib == CF and dar.get("arm64"):
-            dar["licence"] = CF_LABEL
-            dar["compiled_licence"], dar["licence_class"] = per_file_licence(m["source_licences"])
-            dar["licence_files"] = m["source_licences"]
+        if dar.get("arm64") and lib in d.get("scanned", {}) and not ent.get("host_bridge"):
+            label = d["scanned"][lib]
+            if lib != CF:
+                dar["i02_licence"] = dar["licence"]
+            dar["licence"] = CF_LABEL if lib == CF else label["licence"]
+            if lib == CF:
+                dar["compiled_licence"] = label["licence"]
+            dar["licence_class"] = licence_class(dar["licence"])
+            dar["licence_files"] = label["files_by_licence"]
         row.update(darling=dar, apple=app, tirol=tir)
 
         # Rule: the available candidate that provides the most demanded names.
@@ -254,13 +262,14 @@ def decide(d):
         rows.append(row)
         lmap[lib] = {"base": base, "licence": lic, "licence_class": cls}
         if files is not None:
-            lmap[lib]["compiled_licence"] = dar["compiled_licence"]
+            if lib == CF:
+                lmap[lib]["compiled_licence"] = dar["compiled_licence"]
             lmap[lib]["files_by_licence"] = files
 
     dec = {"v": 0, "rule": "per library, the available candidate providing the most demanded names; ties Apple > Tirol > Darling; none available: original Tirol code",
            "sources": d["sources"], "darling_rev": d["darling"]["darling_rev"],
            "c01_binds": len(c01), "libsystem_demand": len(sysd), "rows": rows}
-    lic = {"v": 0, "note": "Per-dylib licence of the chosen base, for the coordinator. CoreFoundation uses the I04 fork label. cf-gpl-files.txt lists all 25 GPL paths from R03 PR #253. compiled_licence and files_by_licence describe only the compiled sources (inputs/darling-source-licences.json). Every other Darling library keeps I02's top-level label until I01's import scan.", "map": lmap}
+    lic = {"v": 0, "note": "Per-dylib licence of the chosen base, for the coordinator. CoreFoundation uses the I04 fork label. cf-gpl-files.txt lists all 25 GPL paths from R03 PR #253. compiled_licence and files_by_licence describe only the compiled sources (inputs/darling-source-licences.json). See research/userland-licence-scan/labels.json for I04-1 scan limitations and conflicts.", "map": lmap}
     return dec, lic
 
 

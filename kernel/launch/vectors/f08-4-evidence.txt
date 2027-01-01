@@ -1,0 +1,61 @@
+# F08-4 evidence, 2027-01-01, local (rustc 1.90.0, QEMU virt-8.2, LLVM 19). Payload sha256:
+277a8e31da4b8ef58d18f3fde42df5e7585cb87da2f616dbdb67d9b71876fdc2  success.macho
+cd60807677906950df09b023d299c9e37cf1e8a4ca74ce115102529472b254da  tsd.macho
+# MUTATE=1 kernel/launch/check.sh -> rc 0; F08-4 lines:
+CAUGHT s/let ok = tsd_va != 0/let ok = true/
+CAUGHT s/== Probe::Unmapped;/!= Probe::Guard;/
+CAUGHT s/map_zeroed(\&mut space, tsd_va, page, Perm::RW,/map_zeroed(\&mut space, tsd_va, page, Perm::R,/
+CAUGHT s/tpidrro_el0: self.tsd,/tpidrro_el0: 0,/
+CAUGHT s/cntkctl_el1: CNTKCTL_EL0VCTEN,/cntkctl_el1: 0,/
+PASS payload hashes match vectors/f08-4-v0.json
+PASS tsd_counter_el0 run 1: pass pass 12 records
+PASS tsd_counter_el0 run 2: pass pass 12 records
+PASS neg-no-tsd rejected: guest_failure unexpected_record got 'T0 EXIT 1 101', want 'T0 DATA 1 1 a35e3a1f7fbf1e4dedebdd8cc3fcb7cf'
+PASS neg-counter-trap rejected: guest_failure unexpected_record got 'T0 FAULT 1 UNDEFINED', want 'T0 DATA 1 1 d855ce1baa21cbfa0a4774e965569229'
+PASS F08-4 QEMU
+# diag builds (own QEMU run, runner's command, fresh challenge); T0 DATA/START lines dropped:
+== diag
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+TIROL DIAG BASELINE frames=0 tables=0
+TIROL DIAG LAUNCH pid=1 asid=1 pc=0x100000190 sp=0x7fffffff0000 pages=4 tpidrro=0x7fffffe00000 frames=4 tables=5
+TIROL DIAG SVC launch=1 imm=0x80 x16=4 x0=0x10 c=0 outcome=Resume
+TIROL DIAG SVC launch=1 imm=0x80 x16=1 x0=0x25 c=1 outcome=Exit { rval: 37, code: 37 }
+T0 EXIT 1 37
+TIROL DIAG END launch=1 pid=1 asid=1 svcs=2 released=4 closed=3 left=0 frames=0 tables=0
+TIROL DIAG LAUNCH pid=2 asid=2 pc=0x100000190 sp=0x7fffffff0000 pages=4 tpidrro=0x7fffffe00000 frames=4 tables=5
+TIROL DIAG SVC launch=2 imm=0x80 x16=20 x0=0x2 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=20 x0=0x2 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=4 x0=0x10 c=0 outcome=Resume
+== diag-neg-counter-trap
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+TIROL DIAG BASELINE frames=0 tables=0
+TIROL DIAG LAUNCH pid=1 asid=1 pc=0x100000190 sp=0x7fffffff0000 pages=4 tpidrro=0x7fffffe00000 frames=4 tables=5
+TIROL DIAG FAULT launch=1 esr=0x6230f961 far=0x0 elr=0x1000001fc sp_el0=0x7fffffff0000 name=UNDEFINED
+T0 FAULT 1 UNDEFINED
+TIROL DIAG END launch=1 pid=1 asid=1 svcs=0 released=4 closed=3 left=0 frames=0 tables=0
+TIROL DIAG LAUNCH pid=2 asid=2 pc=0x100000190 sp=0x7fffffff0000 pages=4 tpidrro=0x7fffffe00000 frames=4 tables=5
+TIROL DIAG SVC launch=2 imm=0x80 x16=20 x0=0x2 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=20 x0=0x2 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=4 x0=0x10 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=4 x0=0x9 c=1 outcome=Resume
+== diag-neg-no-tsd
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+TIROL DIAG BASELINE frames=0 tables=0
+TIROL DIAG LAUNCH pid=1 asid=1 pc=0x100000190 sp=0x7fffffff0000 pages=3 tpidrro=0x0 frames=3 tables=5
+TIROL DIAG SVC launch=1 imm=0x80 x16=1 x0=0x65 c=1 outcome=Exit { rval: 101, code: 101 }
+T0 EXIT 1 101
+TIROL DIAG END launch=1 pid=1 asid=1 svcs=1 released=3 closed=3 left=0 frames=0 tables=0
+TIROL DIAG LAUNCH pid=2 asid=2 pc=0x100000190 sp=0x7fffffff0000 pages=3 tpidrro=0x0 frames=3 tables=5
+TIROL DIAG SVC launch=2 imm=0x80 x16=20 x0=0x2 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=20 x0=0x2 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=4 x0=0x10 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=4 x0=0x9 c=1 outcome=Resume

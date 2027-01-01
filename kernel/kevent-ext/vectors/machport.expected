@@ -1,0 +1,60 @@
+kqueue 3
+port 259
+port 515
+kevent a blocked
+send 259 ok
+wake a
+kevent a = 1
+  ev 259 machport dispatch 0x0 1 11 0 0 0
+send 259 ok
+kevent b = 0
+kevent c = 1
+  ev 259 machport dispatch 0x0 2 11 0 0 0
+recv 259 24
+recv 259 24
+recv 259 empty
+kevent d = 0
+kevent e blocked
+send 515 ok
+wake e
+send 515 ok
+wake e
+kevent e = 1
+  ev 515 machport 0 0x0 0 12 4 4096 24
+kevent f = 1
+  ev 515 machport 0 0x10004004 0 12 4 4096 108
+send 515 ok
+kevent g = 1
+  ev 515 machport clear 0x10004004 0 12 4 4096 208
+send 515 ok
+kevent h = 1
+  ev 515 machport clear 0x10004004 0 12 4 4096 208
+kevent i = 1
+  ev 515 machport 0 0x10004004 0 12 4 4096 208
+kevent j = 1
+  ev 515 machport 0 0x0 0 12 4 4096 9
+recv 515 empty
+kevent k = 3
+  ev 259 machport error 0x0 45 1 0 0 0
+  ev 999 machport error 0x0 22 1 0 0 0
+  ev 259 machport error 0x0 45 1 0 0 0
+unsupported kevent_rcv_stack
+kevent l = 1
+  ev 259 machport error 0x0 22 14 0 0 0
+kevent m blocked
+destroy 259 ok
+wake m
+kevent m = 1
+  ev 259 machport udata_specific|vanished|eof 0x0 0 13 0 0 0
+kevent n = 0
+destroy 515 ok
+destroy 515 err EINVAL
+send 515 err EINVAL
+port 771
+kevent o = 0
+kevent p = 0
+send 771 ok
+kevent q = 2
+  ev 771 machport udata_specific 0x0 1 32 0 0 0
+  ev 771 machport udata_specific 0x0 1 33 0 0 0
+check ok kqueues=1 knotes=2 waits=0

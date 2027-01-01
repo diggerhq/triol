@@ -1,0 +1,32 @@
+[package]
+name = "tirol-net"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "K06: BSD sockets, PF_ROUTE and interface data for Tirol over F10's virtio-net"
+license = "Apache-2.0"
+
+[dependencies]
+# STUB path: F10 (PR #168) is not on main; tools/fetch-f10.sh materializes worker/F10 at a
+# pinned commit here. Becomes ../../drivers/network when F10 merges.
+tirol-network = { path = "build/f10/network" }
+tirol-vfs = { path = "../vfs" }
+
+[dev-dependencies]
+tirol-network = { path = "build/f10/network", features = ["fixtures"] }
+
+[features]
+# Negative control for the QEMU guest (qemu/check-qemu.sh): SIGPIPE and EPIPE swapped.
+# Host-side controls (mutants.py) are source edits.
+neg-swap-sigpipe = []
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+# Standalone until the coordinator links crates.
+[workspace]
+exclude = ["build", "qemu"]

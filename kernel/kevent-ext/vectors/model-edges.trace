@@ -1,0 +1,126 @@
+# Model-authored edge cases: keys, timers, receipts, flags, ports, close.
+kqueue
+pipe
+# --- udata-specific keys: one plain and two specific knotes on (7, user)
+kevent qos u1 3 0 - 0 user,7,add|clear,0,0,1 user,7,add|udata_specific|clear,0,0,10,5 user,7,add|udata_specific|clear,0,0,11,6
+# trigger the plain one (change udata ignored without ADD) and the udata 11 one
+kevent qos u2 3 8 - immediate user,7,0,trigger|ffcopy|0x5,0,11 user,7,udata_specific,trigger,0,11
+# a specific change with udata 12 matches nothing
+kevent qos u3 3 8 - immediate user,7,udata_specific,trigger,0,12
+# delete without UDATA_SPECIFIC matches the plain knote whatever the udata
+kevent qos u4 3 8 - immediate user,7,delete,0,0,99 user,7,delete|udata_specific,0,0,99 user,7,delete|udata_specific,0,0,10
+kevent qos u5 3 8 - immediate user,7,udata_specific,trigger,0,11 user,7,0,trigger,0,0
+# vanished without udata_specific, unknown change bit, unknown filter, known-unsupported filters
+kevent qos u6 3 8 - immediate user,8,add|vanished,0,0,1 user,8,add|0x400,0,0,1 -99,1,add,0,0,0 proc,1,add,0,0,0 workloop,1,add,0,0,0 -8,1,add,0,0,0
+kevent qos u7 3 8 - immediate user,7,delete|udata_specific,0,0,11
+check
+# --- timers: machtime relative (24000 ticks = 1 ms), absolute nseconds at 5 ms,
+# absolute continuous machtime at 0 (already due)
+kevent 64 t1 3 0 inf 0 timer,1,add,machtime,24000,1,7 timer,2,add|udata_specific,absolute|nseconds,5000000,2,3 timer,3,add,absolute|continuous|machtime,0,3
+kevent 64 t2 3 8 0 0
+clock 3
+kevent qos t3 3 8 - 0
+clock 5
+kevent qos t4 3 8 - 0
+clock 10
+kevent qos t5 3 8 - 0
+# bad specs: two units, negative, unknown bit; huge seconds saturates (never fires)
+kevent 64 t6 3 8 0 0 timer,4,add,seconds|useconds,1,0 timer,4,add,0,-1,0 timer,4,add,0x200,1,0 timer,4,add,seconds|leeway|critical|background,9223372036854775807,0,0,0,50
+# bad spec on an existing knote leaves it unchanged; re-ADD rearms the absolute one
+kevent 64 t7 3 8 0 0 timer,1,add,seconds|nseconds,1,99 timer,2,add|udata_specific,absolute|seconds,0,2
+clock 12
+kevent 64 t8 3 8 0 0
+# disabled periodic timer catches up on ENABLE
+kevent 64 t9 3 8 0 0 timer,1,disable,0,0,0
+clock 20
+kevent 64 t10 3 8 0 0 timer,1,enable,0,0,0
+kevent 64 t11 3 0 0 0 timer,1,delete,machtime,0,1 timer,2,delete|udata_specific,0,0,2 timer,3,delete,0,0,3 timer,4,delete,0,0,0
+check
+# --- receipts with no room, errors with no room
+kevent 64 r1 3 1 0 0 user,20,add|receipt,0,0,1 user,21,add|receipt,0,0,2
+kevent 64 r2 3 1 0 0 user,22,add,0,0,1 user,23,enable,0,0,2 user,24,add,0,0,3
+kevent 64 r3 3 0 0 0 user,25,add,0,0,1 user,26,delete,0,0,2 user,27,add,0,0,3
+kevent 64 r4 3 0 0 0 user,20,delete,0,0,0 user,21,delete,0,0,0 user,22,delete,0,0,0 user,24,delete,0,0,0 user,25,delete,0,0,0
+check
+# --- ERROR_EVENTS: no collect even with an active knote
+kevent qos e1 3 4 - error_events user,30,add,trigger,0,0
+kevent qos e2 3 4 - error_events|immediate user,99,delete,0,0,0
+kevent qos e3 3 4 - immediate user,30,delete,0,0,0
+kevent qos e4 3 4 - immediate
+# --- call-level errors
+kevent 64 c1 3 65 0 0
+kevent 64 c2 3 1 0 0x4
+kevent 64 c3 3 1 0 0x800|immediate
+kevent 64 c4 3 1 0 workq
+kevent 64 c5 4 1 0 0
+kevent 64 c6 9 1 0 workloop
+kevent qos c7 -1 1 - 0
+kevent qos c8 3 1 - workq
+kevent id c9 0 1 - workloop
+kevent id c10 5 1 - 0
+kevent id c11 5 1 - workloop|must_exist|must_not_exist
+kevent id c12 5 1 - workloop|workq
+# console descriptors have no direction; pipe ends only one
+kevent 64 c13 3 4 0 0 read,0,add|receipt,0,0,1 write,2,add|receipt,0,0,2 write,4,add,0,0,3 read,3,add,0x1,0,4
+# --- machport receive modes
+port
+port
+kevent qos m1 3 1 - 0 machport,259,add,rcv_msg,0,1,4,0,16
+kevent qos m2 3 8 - 0 machport,259,add,rcv_msg,0,1,4,4096,16 machport,1027,add,0,0,3 machport,4294967299,add,0,0,4 machport,259,add,0x1000,0,5 machport,515,add|clear,0,0,2
+send 259 4
+send 259 20
+send 515 1
+send 515 1
+kevent qos m3 3 8 - immediate
+# 20+8 > 16 without rcv_large: message destroyed; the next collect finds nothing
+kevent qos m4 3 8 - immediate
+kevent qos m5 3 8 - immediate
+# rcv_large keeps a too-large message; trailer bits accepted; dispatch disables
+kevent qos m6 3 0 - 0 machport,259,add|dispatch,rcv_msg|rcv_large|0x1000000,0,7,1,4096,8
+send 259 30
+kevent 64 m7 3 8 0 0
+kevent 64 m8 3 8 0 0 machport,259,enable,0,0,7
+recv 259
+kevent 64 m9 3 8 0 0 machport,259,enable,0,0,7
+send 259 0
+send 259 0
+send 259 0
+send 259 0
+send 259 0
+recv 259
+kevent qos m10 3 0 - 0 machport,259,delete,0,0,0 machport,515,delete,0,0,0
+# --- port death: vanished knotes report once, plain ones are removed
+kevent qos v1 3 0 - 0 machport,515,add|udata_specific|vanished,0,0,40,2 machport,515,add|udata_specific|vanished|disable,0,0,41 machport,515,add,0,0,42
+destroy 515
+destroy 515
+send 515 1
+recv 515
+kevent qos v2 3 8 - immediate
+kevent qos v3 3 8 - immediate machport,515,enable|udata_specific,0,0,41
+kevent qos v4 3 8 - immediate machport,515,delete|udata_specific,0,0,41
+port
+port
+port
+check
+# --- kqueue close while blocked: EBADF on resume; cancel; timeouts
+kqueue
+kevent 64 w1 6 4 inf 0
+kevent qos w2 6 4 - 0
+kevent 64 w3 3 4 100 0
+cancel w2
+close 6
+resume w1
+resume w2
+write 5 10
+resume w3
+kevent 64 w4 3 4 100 0 read,4,add|clear,0,0,1
+kevent 64 w5 3 4 100 0
+write 5 1
+resume w5
+clock 130
+kevent 64 w6 3 4 50 0
+clock 200
+resume w6
+cancel w6
+resume w3
+check

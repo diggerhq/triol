@@ -1,5 +1,6 @@
 use crate::fixups::{self, FixupError, RawKind};
 use crate::macho::{self, DepKind, Image, Kind, S_MOD_INIT_FUNC_POINTERS, VM_PROT_EXECUTE};
+use crate::tlv::{self, PlannedTlv};
 use crate::trie::{self, Export, TrieError};
 use crate::{ErrorKind, Malformed, PlanError, Unsupported};
 use alloc::format;
@@ -61,6 +62,8 @@ pub struct PlannedImage {
     pub segments: Vec<PlannedSegment>,
     /// Accepted but unused load commands (e.g. code signature, symbol table).
     pub ignored: Vec<u32>,
+    /// Thread-local variables (A12-1); None when the image has none.
+    pub tlv: Option<PlannedTlv>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -75,6 +78,9 @@ pub enum Action {
         weak_import: bool,
         resolved: bool,
         lazy: bool,
+        /// Resolved by a flat-namespace search (image has no MH_TWOLEVEL): every loaded
+        /// image in load order, first definition wins. `from` is the image that won.
+        flat: bool,
         value: u64,
     },
 }
@@ -307,6 +313,14 @@ fn init_order(imgs: &[Loaded<'_>]) -> Vec<usize> {
     out
 }
 
+/// First loaded image, in load order (main first, then breadth-first), that exports
+/// `symbol`. None when no image does.
+fn flat_lookup(exports: &[Vec<Export>], symbol: &str) -> Option<usize> {
+    exports
+        .iter()
+        .position(|ex| ex.binary_search_by(|e| e.name.as_str().cmp(symbol)).is_ok())
+}
+
 pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan, PlanError> {
     let imgs = load(store, req)?;
     check_cycles(&imgs)?;
@@ -386,6 +400,7 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
             deps,
             segments: segs,
             ignored: l.img.ignored.clone(),
+            tlv: None,
         });
     }
     // No two images may overlap once slid.
@@ -410,7 +425,9 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
     for (ii, l) in imgs.iter().enumerate() {
         let raw = fixups::decode(&l.img).map_err(|e| fixup_err(&l.path, e))?;
         let slide = planned[ii].slide;
+        let flat = l.img.is_flat();
         let start = actions.len();
+        let mut addend_addrs = Vec::new();
         for f in raw {
             let addr = l.img.segments[f.segment].vmaddr + f.offset + slide;
             let action = match f.kind {
@@ -434,6 +451,13 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                     lazy,
                 } => {
                     let from = match ordinal {
+                        // Flat namespace: the ordinal does not pick the source image. It is
+                        // still checked, and weak lookup (-3) stays outside the subset.
+                        o if flat && (-2..=0).contains(&o)
+                            || flat && o > 0 && (o as usize) <= l.deps.len() =>
+                        {
+                            flat_lookup(&exports, symbol)
+                        }
                         0 => Some(ii),
                         -1 => Some(0),
                         -2 => {
@@ -453,6 +477,9 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                         o if o > 0 && (o as usize) <= l.deps.len() => l.deps[o as usize - 1],
                         o => return Err(err(&l.path, ErrorKind::BadOrdinal(o), symbol)),
                     };
+                    if addend != 0 {
+                        addend_addrs.push(addr);
+                    }
                     let found = from.and_then(|t| {
                         let ex = &exports[t];
                         ex.binary_search_by(|e| e.name.as_str().cmp(symbol))
@@ -474,6 +501,7 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                                 weak_import,
                                 resolved: true,
                                 lazy,
+                                flat,
                                 value,
                             }
                         }
@@ -484,10 +512,12 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                             weak_import,
                             resolved: false,
                             lazy,
+                            flat,
                             value: 0,
                         },
                         None => {
                             let dep = match from {
+                                _ if flat => "flat namespace",
                                 Some(t) => imgs[t].path.as_str(),
                                 None => "absent weak dylib",
                             };
@@ -516,6 +546,8 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                 ));
             }
         }
+        planned[ii].tlv = tlv::plan_image(&l.img, slide, &actions[start..], &addend_addrs)
+            .map_err(|(kind, detail)| err(&l.path, kind, detail))?;
     }
 
     let exec_va = |ii: usize, pc: u64| {

@@ -14,13 +14,6 @@ use tirol_linker::{LoadError, Mapped, Program};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
 use tirol_traps::TrapFrame;
 
-/// Load commands C05 accepts on top of C03's measured list: LC_DYSYMTAB (0xb). ld64.lld
-/// emits it in every image; it only indexes LC_SYMTAB for symbolication and for the
-/// indirect symbol table of stubs, and A12 resolves every bind from the dyld info
-/// opcodes, so no loading step reads it. Filed for C03 to measure and adopt; until then
-/// C05 drops it from the plan's ignored list before calling `load`, and nothing else.
-pub const C05_EXTRA_IGNORED: &[u32] = &[0xb];
-
 pub const EXIT_IMAGE: &str = "/usr/lib/libSystem.B.dylib";
 pub const EXIT_SYMBOL: &str = "_exit";
 /// SPSR for the first entry: EL0t, interrupts unmasked, flags clear.
@@ -89,6 +82,18 @@ pub fn launch<const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Launched, StartError> {
+    launch_inner(store, req, space, frames, mem, hw, None).map(|(task, _)| task)
+}
+pub use tirol_linker::{CsopsError, Identity, PageVerdict, Pending, Report, TaskSlot};
+fn launch_inner<'a, const P: usize>(
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    report: Option<&mut Report>,
+) -> Result<(Launched, Option<Pending<'a>>), StartError> {
     let page = space.granule().size();
     let mem_err = |op: &'static str| move |e| StartError::Memory { op, err: e };
     for (what, va) in [
@@ -106,7 +111,7 @@ pub fn launch<const P: usize>(
     }
 
     // 1. Plan; the interpreter is resolved before anything is mapped.
-    let mut plan = tirol_link_plan::plan(
+    let plan = tirol_link_plan::plan(
         store,
         &Request {
             main: req.main,
@@ -116,13 +121,14 @@ pub fn launch<const P: usize>(
     .map_err(|e| StartError::Load(LoadError::Plan(e)))?;
     let ie = interp::resolve(plan.dylinker.as_deref(), store)?;
     let shape = interp::shape(ie)?;
-    for im in plan.images.iter_mut() {
-        im.ignored.retain(|c| !C05_EXTRA_IGNORED.contains(c));
-    }
-
     // 2. Program images, fixups applied (C03).
-    let program =
-        tirol_linker::load(&plan, store, space, frames, mem, hw).map_err(StartError::Load)?;
+    let (program, pending) = match report {
+        Some(out) => tirol_linker::load_c05_enforced(&plan, store, space, frames, mem, hw, out)
+            .map(|(program, pending)| (program, Some(pending))),
+        None => tirol_linker::load_c05(&plan, store, space, frames, mem, hw)
+            .map(|program| (program, None)),
+    }
+    .map_err(StartError::Load)?;
 
     // 3. Interpreter, mapped on its own at its own slide.
     let mut interp_mapped = Vec::new();
@@ -257,24 +263,27 @@ pub fn launch<const P: usize>(
         .kernel_write(mem, hw, req.handoff_va, &h)
         .map_err(mem_err("handoff copy"))?;
 
-    Ok(Launched {
-        program,
-        interp_path: ie.path.clone(),
-        interp_base,
-        interp_mapped,
-        exit_pc,
-        store: (req.store_va, blob.len() as u64),
-        handoff: (req.handoff_va, h.len() as u64),
-        stack: (stack_lo, req.stack_top),
-        guard,
-        apple,
-        entry: Entry {
-            pc: interp_entry,
-            sp: block.sp,
-            x0: req.handoff_va,
-            spsr: ENTRY_SPSR,
+    Ok((
+        Launched {
+            program,
+            interp_path: ie.path.clone(),
+            interp_base,
+            interp_mapped,
+            exit_pc,
+            store: (req.store_va, blob.len() as u64),
+            handoff: (req.handoff_va, h.len() as u64),
+            stack: (stack_lo, req.stack_top),
+            guard,
+            apple,
+            entry: Entry {
+                pc: interp_entry,
+                sp: block.sp,
+                x0: req.handoff_va,
+                spsr: ENTRY_SPSR,
+            },
         },
-    })
+        pending,
+    ))
 }
 
 /// Prepare a protected launch. Resolve the guard in the actual slid libSystem,
@@ -289,7 +298,39 @@ pub fn launch_protected<const P: usize>(
     hw: &mut impl HwSink,
     initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
 ) -> Result<Launched, StartError> {
-    let task = launch(store, req, space, frames, mem, hw)?;
+    protected_inner(store, req, space, frames, mem, hw, initialize, None).map(|(task, _)| task)
+}
+pub fn launch_protected_enforced<'a, const P: usize>(
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
+    report: &mut Report,
+) -> Result<(Launched, Pending<'a>), StartError> {
+    *report = Report::default();
+    let (task, pending) =
+        protected_inner(store, req, space, frames, mem, hw, initialize, Some(report))?;
+    Ok((
+        task,
+        pending.ok_or(StartError::Layout {
+            why: "missing enforcement state".to_string(),
+        })?,
+    ))
+}
+fn protected_inner<'a, const P: usize>(
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
+    report: Option<&mut Report>,
+) -> Result<(Launched, Option<Pending<'a>>), StartError> {
+    let (task, pending) = launch_inner(store, req, space, frames, mem, hw, report)?;
     let va = task
         .program
         .lookup(store, EXIT_IMAGE, "___stack_chk_guard")
@@ -331,5 +372,5 @@ pub fn launch_protected<const P: usize>(
     if bytes != guard.to_le_bytes() {
         return Err(invalid());
     }
-    Ok(task)
+    Ok((task, pending))
 }

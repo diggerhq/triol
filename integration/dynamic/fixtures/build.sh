@@ -25,6 +25,7 @@ clang $CF -DC06_NO_INIT -c "$here/libc06.c" -o "$out/libc06-noinit.o"
 for v in libc06 libc06-noinit; do
   ld64.lld $LF $DY -install_name /usr/lib/libc06.dylib -o "$out/$v.dylib" "$out/$v.o" "$out/libSystem.B.dylib"
 done
+if [ "${C06_CSOPS:-0}" = 1 ]; then CF="$CF -DC06_CSOPS"; fi
 clang $CF -c "$here/c06prog.c" -o "$out/c06prog.o"
 ld64.lld $LF -pagezero_size 0x4000 -o "$out/c06prog" "$out/c06prog.o" \
   "$out/libSystem.B.dylib" "$out/libc06.dylib"

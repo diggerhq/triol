@@ -1,0 +1,32 @@
+{
+ "v": 0,
+ "note": "L01 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l01-runtime-tlv",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer L01 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L01 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "Porting Apple dyld's APSL-2.0 TLV code was approved for this ticket (docs/decisions.md) but not used: no dyld source was opened or copied. The component is written from public Mach-O format facts (section types 0x11-0x15, MH_HAS_TLV_DESCRIPTORS, the 24-byte descriptor, the __tlv_bootstrap import, chained-fixup encodings) and from what the untouched jq binary and clang 21.1.8 output show.",
+    "The thunk's preserved-register set (all but x0, x16, x17, x30, flags) is observed from clang's arm64-apple-macos12 code generation (evidence/abi-probe.s), not from Apple documentation.",
+    "The TSD keys (0x70-0x7f for images, 0x80 for the destructor list) and the TLVB blob are Tirol choices, not Darwin's."
+   ],
+   "notes": "Rust planner (ttlv), freestanding C + arm64 assembly guest runtime, bare-metal QEMU test harness (test configuration only; k01/ links kernel/traps, kernel/pthread and kernel/threads by path, and its GICv3/timer setup follows kernel/threads/qemu), Python check tools, golden transcript and original synthetic Mach-O fixtures built in tests/plan.rs. evidence/abi-probe.s is clang output from evidence/abi-probe.c. jq-1.8.2-macos-arm64 (MIT) is fetched at check time by research/targets/acquire.sh into build/ and never committed."
+  }
+ ]
+}

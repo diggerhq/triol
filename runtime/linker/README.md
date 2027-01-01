@@ -10,8 +10,18 @@ The library is `no_std` + `alloc`, `forbid(unsafe_code)`, and has no external cr
 ## What it accepts
 
 - Only what A12 plans, plus a measured allowlist of ignored load commands: `LC_SYMTAB` (0x2) and
-  `LC_BUILD_VERSION` (0x32). Any other command the planner ignores (such as `LC_CODE_SIGNATURE`) fails
-  with `unsupported` / `unsupported_command`. Unknown commands fail in A12 as `unsupported` / `load_command`.
+  `LC_BUILD_VERSION` (0x32), plus optional `LC_UUID` (0x1b). Each image may have one 24-byte
+  UUID command. Its 16 payload bytes carry no identity or trust decision.
+- C03-2 permits one 16-byte command of each kind per image. `LC_SOURCE_VERSION` (0x2a)
+  is opaque. `LC_FUNCTION_STARTS` (0x26) and `LC_DATA_IN_CODE` (0x29) must each name
+  a range inside both the file and the single file-backed `__LINKEDIT` interval. Empty
+  ranges may start anywhere in that interval or at its exclusive end. The loader never
+  decodes these payloads or uses them to authorize execution.
+- Pass an intact A12 plan. Before mapping, the loader checks each stored image's ignored IDs
+  in order, including repeats, and walks the declared command area to check metadata sizes and bounds.
+  A12's unsupported mechanisms are refused even when a caller supplies a stale plan.
+- `load_c05` additionally allows C05's measured `LC_DYSYMTAB` (0xb). Both profiles refuse
+  `LC_CODE_SIGNATURE` as `unsupported_command`, even if the plan omits it.
 - Segments must be granule-aligned, inside the user VA range, with file bytes inside the image and
   valid protections. A zero-protection segment (`__PAGEZERO`) is reserved, not mapped. Images may
   not overlap each other or a reserved range.
@@ -25,7 +35,7 @@ The library is `no_std` + `alloc`, `forbid(unsafe_code)`, and has no external cr
 
 ```sh
 runtime/linker/check.sh           # fmt, tests, no_std build, no-ELF grep, check.py; exit 0 = pass
-MUTATE=1 runtime/linker/check.sh  # also run mutate.py (19 source mutants, all must be killed)
+MUTATE=1 runtime/linker/check.sh  # also run mutate.py (28 source mutants, all must be killed)
 cargo test --locked               # tests/load.rs and tests/a12.rs (host)
 python3 -I check.py               # fixture hashes, llvm-objdump cross-check, outcome vector
 python3 -I fixtures/gen.py OUT    # regenerate fixtures and OUT/manifest.json
@@ -42,6 +52,10 @@ check.sh needs Rust 1.85 or later, python3, llvm-objdump (skip with `TIROL_LINKE
 whose `_tl_get(x)` returns `x + counter` through a rebased pointer. The executable initializer
 records the counter, and `main` returns `_two_get(seen + 40)` = 42. Negative cases drop a library,
 add a strong bind to an absent symbol, or add an unknown or unmeasured load command.
+
+C03-1 and C03-2 tests in `tests/load.rs` extend the base images in memory, including distinct UUIDs at
+two layouts, all eight metadata combinations, boundary ranges, malformed headers and stale plans. Rejections must leave page
+and frame counts unchanged and emit no hardware actions.
 
 Bytes are generated under `target/` at test time and never committed; `vectors/v0.json` pins their
 sha256, the expected `llvm-objdump` view and the expected outcome of each case.

@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "tirol-boot"
 version = "0.1.0"
+dependencies = [
+ "tirol-uefi-handoff",
+]
+
+[[package]]
+name = "tirol-uefi-handoff"
+version = "0.1.0"

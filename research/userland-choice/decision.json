@@ -29,9 +29,14 @@
     "c01_provides": 24,
     "exports": 12,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/libsystem/libSystem.B.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 2,
+     "NOASSERTION": 2
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 990,
     "source": "src/external/libsystem",
@@ -46,8 +51,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/libSystem.B.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [
     "C04"
    ],
@@ -134,9 +139,19 @@
     "c01_provides": 16,
     "exports": 1351,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/libc/libsystem_c.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "BSD-3-Clause AND BSD-2-Clause AND APSL-2.0 AND BSD-2-Clause-FreeBSD AND GPL-3.0-or-later AND MIT",
     "licence_class": "strong",
+    "licence_files": {
+     "APSL-2.0": 104,
+     "BSD-2-Clause": 139,
+     "BSD-2-Clause-FreeBSD": 1,
+     "BSD-3-Clause": 257,
+     "GPL-3.0-or-later": 1,
+     "MIT": 1,
+     "NOASSERTION": 70
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 347,
     "source": "src/external/libc",
@@ -151,7 +166,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_c.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "BSD-3-Clause AND BSD-2-Clause AND APSL-2.0 AND BSD-2-Clause-FreeBSD AND GPL-3.0-or-later AND MIT",
    "licence_class": "strong",
    "tickets": [
     "L05"
@@ -188,9 +203,14 @@
     "c01_provides": 0,
     "exports": 195,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/libpthread/src/libsystem_pthread.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0 AND Apache-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 13,
+     "Apache-2.0": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 63,
     "source": "src/external/libpthread",
@@ -205,8 +225,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_pthread.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0 AND Apache-2.0",
+   "licence_class": "weak",
    "tickets": [
     "L06"
    ],
@@ -241,9 +261,16 @@
     "c01_provides": 0,
     "exports": 173,
     "host_bridge": false,
+    "i02_licence": "Apache-2.0",
     "image": "src/external/libplatform/libsystem_platform.dylib",
-    "licence": "Apache-2.0",
-    "licence_class": "permissive",
+    "licence": "APSL-2.0 AND BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 28,
+     "Apache-2.0": 7,
+     "BSD-2-Clause": 2,
+     "BSD-3-Clause": 9
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 17,
     "source": "src/external/libplatform",
@@ -258,8 +285,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_platform.dylib",
-   "licence": "Apache-2.0",
-   "licence_class": "permissive",
+   "licence": "APSL-2.0 AND BSD-3-Clause AND Apache-2.0 AND BSD-2-Clause",
+   "licence_class": "weak",
    "tickets": [
     "L06"
    ],
@@ -294,9 +321,13 @@
     "c01_provides": 0,
     "exports": 115,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/libmalloc/libsystem_malloc.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 19
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 16,
     "source": "src/external/libmalloc",
@@ -311,8 +342,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_malloc.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [
     "L07"
    ],
@@ -345,9 +376,14 @@
     "c01_provides": 0,
     "exports": 175,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/dyld/libdyld.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "APSL-2.0 AND GPL-3.0-or-later",
     "licence_class": "strong",
+    "licence_files": {
+     "APSL-2.0": 28,
+     "GPL-3.0-or-later": 2
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 17,
     "source": "src/external/dyld",
@@ -362,7 +398,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libdyld.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "APSL-2.0 AND GPL-3.0-or-later",
    "licence_class": "strong",
    "tickets": [
     "L01",
@@ -387,9 +423,13 @@
     "c01_provides": 0,
     "exports": 19,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/libclosure/libsystem_blocks.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "NOASSERTION",
+    "licence_class": "unknown",
+    "licence_files": {
+     "NOASSERTION": 4
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 6,
     "source": "src/external/libclosure",
@@ -404,8 +444,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_blocks.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "NOASSERTION",
+   "licence_class": "unknown",
    "tickets": [
     "L09"
    ],
@@ -428,9 +468,14 @@
     "c01_provides": 0,
     "exports": 150,
     "host_bridge": false,
+    "i02_licence": "BSD-2-Clause",
     "image": "src/external/libtrace/libsystem_trace.dylib",
-    "licence": "BSD-2-Clause",
-    "licence_class": "permissive",
+    "licence": "BSD-2-Clause AND GPL-3.0-or-later",
+    "licence_class": "strong",
+    "licence_files": {
+     "BSD-2-Clause": 12,
+     "GPL-3.0-or-later": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 12,
     "source": "src/external/libtrace",
@@ -445,8 +490,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_trace.dylib",
-   "licence": "BSD-2-Clause",
-   "licence_class": "permissive",
+   "licence": "BSD-2-Clause AND GPL-3.0-or-later",
+   "licence_class": "strong",
    "tickets": [
     "L10"
    ],
@@ -469,9 +514,17 @@
     "c01_provides": 0,
     "exports": 537,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/Libinfo/libsystem_info.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-1.1 AND APSL-2.0 AND BSD-3-Clause AND LGPL-3.0-only",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-1.1": 76,
+     "APSL-2.0": 15,
+     "BSD-3-Clause": 8,
+     "LGPL-3.0-only": 1,
+     "NOASSERTION": 7
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 26,
     "source": "src/external/Libinfo",
@@ -486,8 +539,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_info.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-1.1 AND APSL-2.0 AND BSD-3-Clause AND LGPL-3.0-only",
+   "licence_class": "weak",
    "tickets": [
     "L11"
    ],
@@ -510,9 +563,13 @@
     "c01_provides": 0,
     "exports": 87,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/libnotify/libsystem_notify.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 3
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 3,
     "source": "src/external/libnotify",
@@ -527,8 +584,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_notify.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [
     "L11"
    ],
@@ -551,9 +608,16 @@
     "c01_provides": 0,
     "exports": 346,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/libm/libsystem_m.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-only AND GPL-3.0-or-later AND BSD-2-Clause AND APSL-1.1",
     "licence_class": "strong",
+    "licence_files": {
+     "APSL-1.1": 2,
+     "BSD-2-Clause": 3,
+     "GPL-3.0-only": 92,
+     "GPL-3.0-or-later": 7
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 68,
     "source": "src/libm",
@@ -568,7 +632,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_m.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-only AND GPL-3.0-or-later AND BSD-2-Clause AND APSL-1.1",
    "licence_class": "strong",
    "tickets": [
     "L12"
@@ -592,9 +656,13 @@
     "c01_provides": 0,
     "exports": 11,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/copyfile/libcopyfile.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 2
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 2,
     "source": "src/external/copyfile",
@@ -609,8 +677,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libcopyfile.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [
     "L13"
    ],
@@ -633,9 +701,13 @@
     "c01_provides": 0,
     "exports": 14,
     "host_bridge": false,
+    "i02_licence": "MIT",
     "image": "src/external/removefile/libremovefile.dylib",
     "licence": "MIT",
     "licence_class": "permissive",
+    "licence_files": {
+     "MIT": 5
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/external/removefile",
@@ -674,9 +746,14 @@
     "c01_provides": 0,
     "exports": 645,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/libxpc/libxpc.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-or-later AND BSD-3-Clause",
     "licence_class": "strong",
+    "licence_files": {
+     "BSD-3-Clause": 1,
+     "GPL-3.0-or-later": 40
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 5,
     "source": "src/external/libxpc",
@@ -691,7 +768,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libxpc.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-or-later AND BSD-3-Clause",
    "licence_class": "strong",
    "tickets": [
     "L14"
@@ -715,9 +792,13 @@
     "c01_provides": 0,
     "exports": 665,
     "host_bridge": false,
+    "i02_licence": "Apache-2.0",
     "image": "src/external/libdispatch/libdispatch.dylib",
     "licence": "Apache-2.0",
     "licence_class": "permissive",
+    "licence_files": {
+     "Apache-2.0": 31
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 76,
     "source": "src/external/libdispatch",
@@ -756,9 +837,14 @@
     "c01_provides": 0,
     "exports": 252,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/commoncrypto/libcommonCrypto.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 49,
+     "NOASSERTION": 4
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 43,
     "source": "src/external/commoncrypto",
@@ -773,8 +859,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libcommonCrypto.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [
     "S01"
    ],
@@ -797,9 +883,16 @@
     "c01_provides": 0,
     "exports": 504,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/corecrypto/libcorecrypto.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-only AND GPL-3.0-or-later AND ISC AND Unlicense",
     "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-only": 111,
+     "GPL-3.0-or-later": 7,
+     "ISC": 2,
+     "Unlicense": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/external/corecrypto",
@@ -814,7 +907,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libcorecrypto.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-only AND GPL-3.0-or-later AND ISC AND Unlicense",
    "licence_class": "strong",
    "tickets": [
     "S01"
@@ -848,9 +941,14 @@
     "c01_provides": 0,
     "exports": 36,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/configd/libsystem_configuration.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 3,
+     "NOASSERTION": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/external/configd",
@@ -865,8 +963,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_configuration.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [
     "S03"
    ],
@@ -889,9 +987,14 @@
     "c01_provides": 0,
     "exports": 82,
     "host_bridge": false,
+    "i02_licence": "NOASSERTION",
     "image": "src/external/mDNSResponder/libsystem_dnssd.dylib",
-    "licence": "NOASSERTION",
+    "licence": "BSD-3-Clause AND Apache-2.0",
     "licence_class": "permissive",
+    "licence_files": {
+     "Apache-2.0": 2,
+     "BSD-3-Clause": 3
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/external/mDNSResponder",
@@ -906,7 +1009,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_dnssd.dylib",
-   "licence": "NOASSERTION",
+   "licence": "BSD-3-Clause AND Apache-2.0",
    "licence_class": "permissive",
    "tickets": [
     "S03"
@@ -930,9 +1033,13 @@
     "c01_provides": 0,
     "exports": 56,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/sandbox/libsystem_sandbox.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-only",
     "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-only": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/sandbox",
@@ -947,7 +1054,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_sandbox.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-only",
    "licence_class": "strong",
    "tickets": [
     "K09"
@@ -983,9 +1090,13 @@
     "c01_provides": 0,
     "exports": 155,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/launchd/liblaunch/liblaunch.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "Apache-2.0",
+    "licence_class": "permissive",
+    "licence_files": {
+     "Apache-2.0": 3
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 2,
     "source": "src/launchd",
@@ -1000,8 +1111,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/liblaunch.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "Apache-2.0",
+   "licence_class": "permissive",
    "tickets": [],
    "tirol": {
     "available": false,
@@ -1022,9 +1133,13 @@
     "c01_provides": 1,
     "exports": 505,
     "host_bridge": false,
+    "i02_licence": "MIT",
     "image": "src/external/compiler-rt/lib/builtins/libcompiler_rt.dylib",
     "licence": "MIT",
     "licence_class": "permissive",
+    "licence_files": {
+     "MIT": 158
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 4,
     "source": "src/external/compiler-rt",
@@ -1063,9 +1178,13 @@
     "c01_provides": 0,
     "exports": 37,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/libunwind/libunwind.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "Apache-2.0 WITH LLVM-exception",
+    "licence_class": "permissive",
+    "licence_files": {
+     "Apache-2.0 WITH LLVM-exception": 9
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 9,
     "source": "src/external/libunwind",
@@ -1080,8 +1199,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libunwind.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "Apache-2.0 WITH LLVM-exception",
+   "licence_class": "permissive",
    "tickets": [
     "L08"
    ],
@@ -1104,9 +1223,13 @@
     "c01_provides": 0,
     "exports": 9,
     "host_bridge": false,
+    "i02_licence": "LGPL-2.0-or-later",
     "image": "src/external/keymgr/libkeymgr.dylib",
     "licence": "LGPL-2.0-or-later",
-    "licence_class": "weak-library",
+    "licence_class": "weak",
+    "licence_files": {
+     "LGPL-2.0-or-later": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/external/keymgr",
@@ -1122,7 +1245,7 @@
    "gap": 0,
    "lib": "/usr/lib/system/libkeymgr.dylib",
    "licence": "LGPL-2.0-or-later",
-   "licence_class": "weak-library",
+   "licence_class": "weak",
    "tickets": [
     "L08"
    ],
@@ -1145,9 +1268,13 @@
     "c01_provides": 0,
     "exports": 90,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/cctools/libmacho/libmacho.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 7
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 7,
     "source": "src/external/cctools",
@@ -1162,8 +1289,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libmacho.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [
     "L02"
    ],
@@ -1186,9 +1313,13 @@
     "c01_provides": 0,
     "exports": 256,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/syslog/libsystem_asl.tproj/libsystem_asl.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 16
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 17,
     "source": "src/external/syslog",
@@ -1203,8 +1334,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_asl.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [
     "L10"
    ],
@@ -1239,9 +1370,14 @@
     "c01_provides": 0,
     "exports": 75,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/libc/libdarwin/libsystem_darwin.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 11,
+     "NOASSERTION": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/external/libc",
@@ -1256,8 +1392,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_darwin.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [
     "L05"
    ],
@@ -1280,9 +1416,13 @@
     "c01_provides": 0,
     "exports": 32,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/libcache/libcache.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-or-later",
     "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-or-later": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/libcache",
@@ -1297,7 +1437,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libcache.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-or-later",
    "licence_class": "strong",
    "tickets": [],
    "tirol": {
@@ -1319,9 +1459,13 @@
     "c01_provides": 0,
     "exports": 43,
     "host_bridge": false,
+    "i02_licence": "LGPL-3.0-only",
     "image": "src/quarantine/libquarantine.dylib",
     "licence": "LGPL-3.0-only",
-    "licence_class": "weak-library",
+    "licence_class": "weak",
+    "licence_files": {
+     "LGPL-3.0-only": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 1,
     "source": "src/quarantine",
@@ -1337,7 +1481,7 @@
    "gap": 0,
    "lib": "/usr/lib/system/libquarantine.dylib",
    "licence": "LGPL-3.0-only",
-   "licence_class": "weak-library",
+   "licence_class": "weak",
    "tickets": [],
    "tirol": {
     "available": false,
@@ -1358,9 +1502,14 @@
     "c01_provides": 0,
     "exports": 9,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/libsystem_coreservices/libsystem_coreservices.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-only AND APSL-2.0",
     "licence_class": "strong",
+    "licence_files": {
+     "APSL-2.0": 1,
+     "GPL-3.0-only": 2
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/libsystem_coreservices",
@@ -1375,7 +1524,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_coreservices.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-only AND APSL-2.0",
    "licence_class": "strong",
    "tickets": [],
    "tirol": {
@@ -1397,9 +1546,14 @@
     "c01_provides": 0,
     "exports": 17,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/libsystem/containermanager/libsystem_containermanager.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-only",
     "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-only": 1,
+     "NOASSERTION": 3
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/external/libsystem",
@@ -1414,7 +1568,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_containermanager.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-only",
    "licence_class": "strong",
    "tickets": [],
    "tirol": {
@@ -1436,9 +1590,13 @@
     "c01_provides": 0,
     "exports": 1,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/libsystem_featureflags/libsystem_featureflags.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-or-later",
     "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-or-later": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/libsystem_featureflags",
@@ -1453,7 +1611,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_featureflags.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-or-later",
    "licence_class": "strong",
    "tickets": [],
    "tirol": {
@@ -1475,9 +1633,13 @@
     "c01_provides": 0,
     "exports": 1,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/libsystem_eligibility/libsystem_eligibility.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-or-later",
     "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-or-later": 1
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/libsystem_eligibility",
@@ -1492,7 +1654,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_eligibility.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-or-later",
    "licence_class": "strong",
    "tickets": [],
    "tirol": {
@@ -1514,9 +1676,14 @@
     "c01_provides": 0,
     "exports": 300,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/coretls/libsystem_coretls.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 26,
+     "NOASSERTION": 5
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/external/coretls",
@@ -1531,8 +1698,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_coretls.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [],
    "tirol": {
     "available": false,
@@ -1553,9 +1720,13 @@
     "c01_provides": 0,
     "exports": 3,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/networkextension/libsystem_networkextension.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-only",
     "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-only": 2
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 0,
     "source": "src/networkextension",
@@ -1570,7 +1741,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_networkextension.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-only",
    "licence_class": "strong",
    "tickets": [],
    "tirol": {
@@ -1592,9 +1763,13 @@
     "c01_provides": 0,
     "exports": 12,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/duct/src/libsystem_duct.dylib",
-    "licence": "AGPL-3.0-or-later",
+    "licence": "GPL-3.0-only",
     "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-only": 7
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 1,
     "source": "src/duct",
@@ -1609,7 +1784,7 @@
    },
    "gap": 0,
    "lib": "/usr/lib/system/libsystem_duct.dylib",
-   "licence": "AGPL-3.0-or-later",
+   "licence": "GPL-3.0-only",
    "licence_class": "strong",
    "tickets": [],
    "tirol": {
@@ -1641,9 +1816,14 @@
     "c01_provides": 0,
     "exports": 776,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-or-later",
     "image": "src/external/objc4/runtime/libobjc.A.dylib",
-    "licence": "AGPL-3.0-or-later",
-    "licence_class": "strong",
+    "licence": "APSL-2.0",
+    "licence_class": "weak",
+    "licence_files": {
+     "APSL-2.0": 40,
+     "NOASSERTION": 4
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 110,
     "source": "src/external/objc4",
@@ -1658,8 +1838,8 @@
    },
    "gap": 0,
    "lib": "/usr/lib/libobjc.A.dylib",
-   "licence": "AGPL-3.0-or-later",
-   "licence_class": "strong",
+   "licence": "APSL-2.0",
+   "licence_class": "weak",
    "tickets": [
     "R01"
    ],
@@ -1740,9 +1920,16 @@
     "c01_provides": 0,
     "exports": 2402,
     "host_bridge": false,
+    "i02_licence": "LGPL-2.1-only",
     "image": "src/external/foundation/Foundation",
-    "licence": "LGPL-2.1-only",
-    "licence_class": "weak-library",
+    "licence": "LGPL-2.1-only AND GPL-3.0-or-later AND MIT AND LGPL-2.0-or-later",
+    "licence_class": "strong",
+    "licence_files": {
+     "GPL-3.0-or-later": 84,
+     "LGPL-2.0-or-later": 11,
+     "LGPL-2.1-only": 170,
+     "MIT": 15
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 502,
     "source": "src/external/foundation",
@@ -1757,8 +1944,8 @@
    },
    "gap": 1219,
    "lib": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
-   "licence": "LGPL-2.1-only",
-   "licence_class": "weak-library",
+   "licence": "LGPL-2.1-only AND GPL-3.0-or-later AND MIT AND LGPL-2.0-or-later",
+   "licence_class": "strong",
    "tickets": [
     "N01",
     "N02"
@@ -1778,6 +1965,7 @@
   "research/userland-choice/inputs/i03-sweep-table.json": "fa7af21f3857d22df64e1668fb6c2aead96915b8927ca10713d80881f5503f3d",
   "research/userland-choice/inputs/tirol-measure.json": "eccb48a0fd2c73852d115862f927fdb7ab758a36f8b23768f0881a49f1258c24",
   "research/userland-choice/scope.json": "184540c0e3b11de28ca0f4be78746f32aa618c3ebdbb7f18a18cd6dd812bf00d",
+  "research/userland-licence-scan/labels.json": "1826994cc699ac24130f6431751c8078f1acfa54b49af9a35f20de17009eee8b",
   "research/v2-demand/matrix.tsv": "46eba7f43a14e430221053bb96cfeae2b6b4a50b35271b530edf5775720b028c"
  },
  "v": 0

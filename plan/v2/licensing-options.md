@@ -44,6 +44,8 @@ If Mohamed wants a single copyleft license anyway, the choice would be GPL-3.0-o
 
 **Note 2, LGPL and code signing (ask a lawyer).** LGPL requires that users can replace the library with a modified version. S04 (code signing) and Z04 (signed updates) must therefore allow a user-replaced system dylib to load, for example through a documented developer mode. That is a design requirement for S04, not a reason to avoid LGPL.
 
+**Note 3, AGPL network use (ask a lawyer).** I04 chose Darling forks as the userland base, so about 30 system dylibs keep their upstream AGPL-3.0 licence (Mohamed, 2027-01-01 01:41: any licence allowed; Tirol's own code stays Apache-2.0). AGPL section 13 requires offering Corresponding Source to users who interact with a modified program over a network. Check with counsel how this applies to a hosted Tirol, such as the Azure (AZ*) and EC2 (EC*) images. It does not block development.
+
 **APSL external deployment.** APSL-2.0 treats using modified code to provide services to others as deployment, which triggers the duty to publish changes. OpenComputer running customers' jobs on Tirol counts. Because the repo is public and the rule is to keep changes upstream in Git, this is met by default. I01's per-dylib license report keeps it visible.
 
 ## Time saved versus permissive-only

@@ -8,6 +8,7 @@ license = "Apache-2.0"
 description = "C03: guest user-mode Mach-O loader subset over an A12 LinkPlan and an A06 address space"
 
 [dependencies]
+tirol-codesign = { path = "../../kernel/codesign" }
 tirol-link-plan = { path = "../plan" }
 tirol-memory = { path = "../../kernel/memory" }
 

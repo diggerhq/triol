@@ -19,7 +19,21 @@ int main(void) {
         CHECK(open("data.bin", 0) == 3);
         return 37;
     }
-#if defined(BADFD)
+#if defined(STDIN_READER)
+    CHECK(read(0, (void *)1, 0) == 0);
+    CHECK(read(0, (void *)1, 3) == -1 && errno == 14);
+    CHECK(read(0, buf, 3) == 3);
+    CHECK(read(0, buf + 3, sizeof buf - 3) == 5);
+    CHECK(read(0, buf, 1) == 0 && read(0, buf, 1) == 0);
+    CHECK(write(1, buf, 8) == 8);
+    CHECK(close(0) == 0);
+    CHECK(read(0, buf, 1) == -1 && errno == 9);
+    CHECK(open("data.bin", 0) == 0);
+    CHECK(read(0, buf, 2) == 2 && buf[0] == 0 && buf[1] == 1);
+    return 0;
+#elif defined(STDIN_IGNORE)
+    return write(1, "\n", 1) == 1 ? 0 : 1;
+#elif defined(BADFD)
     CHECK(close(9) == -1);
     errno = 0;
     long w = write(9, "x", 1);

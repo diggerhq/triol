@@ -34,11 +34,15 @@ flowchart TD
   C04-2["C04-2 Initialize and enforce the Darwin stack protector"]
   C04-3["C04-3 Provide Darwin stdout and stderr for the native probe"]
   C05["C05 Prepare user-mode startup"]
+  C05-1["C05-1 Refuse unverified signature commands before mapping"]
   C06["C06 Demonstrate controlled dynamic execution"]
   L08-1["L08-1 Supply unsigned 128-bit division for Darwin arm64"]
   F06-1["F06-1 Terminate the native caller by default SIGABRT"]
   F01-1["F01-1 Connect Darwin open, read and close to the guest VFS"]
   L05-1["L05-1 Supply the C01 string and numeric conversion subset"]
+  C03-1["C03-1 Validate LC_UUID against the stored Mach-O image"]
+  C03-2["C03-2 Validate source version and bounded link-edit metadata"]
+  K08-1["K08-1 Verify signed images through the guest launch path"]
   C07["C07 Close native probe gaps"]
   G2["G2 Audit same-binary parity"]
   D01["D01 Freeze third-party evaluation"]
@@ -215,6 +219,12 @@ flowchart TD
   EC03["EC03 ENA networking for EC2"]
   EC04["EC04 EC2 AMI build"]
   GEC["GEC Tirol boots natively on EC2 Graviton"]
+  L02-1["L02-1 Chained fixups, export tries and bind opcodes for dyld"]
+  L02-2["L02-2 dyld image search paths"]
+  L05-2["L05-2 Darwin libc layout and symbol-variant vectors"]
+  K07-1["K07-1 IOKit property serialization"]
+  X01-1["X01-1 Frame readback grader for the guest display"]
+  L04-1["L04-1 errno through the TSD slot 1 pointer"]
   A01 --> A01-1
   A07 --> A07-1
   A10 --> A10-R
@@ -258,6 +268,8 @@ flowchart TD
   C01 --> C04-3
   B05 --> C05
   C03 --> C05
+  C05 --> C05-1
+  C03-1 --> C05-1
   G1 --> C06
   C04 --> C06
   C05 --> C06
@@ -277,6 +289,18 @@ flowchart TD
   C04-3 --> L05-1
   C06 --> L05-1
   C01 --> L05-1
+  C03 --> C03-1
+  A12 --> C03-1
+  C06 --> C03-1
+  L05-1 --> C03-1
+  C03 --> C03-2
+  C03-1 --> C03-2
+  C06 --> C03-2
+  C01 --> C03-2
+  K08 --> K08-1
+  C03-2 --> K08-1
+  C05-1 --> K08-1
+  C06 --> K08-1
   C06 --> C07
   C01 --> C07
   C02 --> C07
@@ -287,6 +311,9 @@ flowchart TD
   F06-1 --> C07
   F01-1 --> C07
   L05-1 --> C07
+  C03-1 --> C07
+  C03-2 --> C07
+  K08-1 --> C07
   C07 --> G2
   A03 --> D01
   A09 --> D01
@@ -701,3 +728,10 @@ flowchart TD
   EC03 --> GEC
   EC04 --> GEC
   G1 --> GEC
+  C06 --> L02-1
+  C06 --> L02-2
+  L04 --> L05-2
+  K02 --> K07-1
+  V01 --> X01-1
+  M01 --> X01-1
+  L04 --> L04-1

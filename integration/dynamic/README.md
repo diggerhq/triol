@@ -10,6 +10,11 @@ integration/dynamic/check.sh        # everything below, then integration/raw/che
 C06_SKIP_RAW=1 integration/dynamic/check.sh   # without the raw gate
 ```
 
+The same entry point runs the [public signature suite](../signatures/README.md)
+before B06. It uses a temporary Cargo target directory and generated public
+images. The private native replay is a separate local command and never
+runs as part of this check.
+
 ## What runs
 
 | Launch | Store | Slides | T0 |
