@@ -1880,6 +1880,11 @@
 "kind": "submodule",
 "path": "src/external/configd",
 "revision": "c647ae58a9d0e1ebd8a3de19b5dff1473f5785de",
+"stock_counts": {
+"APSL-2.0": 347,
+"NOASSERTION": 118
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-2.0": 347,
