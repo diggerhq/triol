@@ -3139,6 +3139,46 @@ From K10-1 #344 (proposed child K10-1-2). Add a test-seed entropy Source to kern
 
 **Acceptance** — Positive: the K10-1 RFC vector passes in a QEMU guest built with the test-seed feature, and the default build has no test-seed symbol. Negative control: a build that enables the test seed without the feature (or a wrong seed) fails the vector; a default-build check that finds the test-seed symbol fails.
 
+### K01-1 · Timed ulock waits, bsdthread_ctl QoS and __pthread_markcancel in the kernel
+
+**Needs** K01
+
+**Owns** `kernel/pthread/`
+
+Follow-up to K01 requested by L06 (PR #211, proposed L06-2 and L06-3). K01 currently refuses these calls as UNSUPPORTED. (1) Timed waits: serve ulock_wait's timeout in microseconds and ulock_wait2's timeout in nanoseconds. A waiter that times out returns ETIMEDOUT, or -ETIMEDOUT with ULF_NO_ERRNO, and is removed from the wait queue. A wake that races a timeout is delivered exactly once. Also serve __semwait_signal (timed and untimed) for pthread_cond_timedwait and nanosleep. F03 has no timed block in v0, so keep a deadline list inside kernel/pthread that the existing timer-preemption tick drives, behind a Clock trait in env.rs. The host model uses a seeded virtual clock. (2) bsdthread_ctl: BSDTHREAD_CTL_QOS_OVERRIDE_START/END/RESET, BSDTHREAD_CTL_SET_SELF (QoS, voucher no-op, fixed-priority flags) and BSDTHREAD_CTL_QOS_MAX_PARALLELISM. Keep per-thread QoS and report it to workq thread requests. Report main_qos from bsdthread_register as the Darwin default. (3) __pthread_markcancel and __pthread_canceled (syscalls 332 and 333): mark the target thread. If it is blocked in ulock_wait or __semwait_signal, wake it with EINTR so libpthread's cancellation point can act. __disable_threadsignal may stay UNSUPPORTED. Update the README call table, abi.rs, the tests, the model scenarios and vectors/k01-v0.json. Do not touch kernel/threads or runtime/libpthread.
+
+**Acceptance** — Positive: The host model and the QEMU guest pass new seeded scenarios over 100 seeds. A timed ulock_wait with no wake returns ETIMEDOUT after the deadline. A wake that races a timeout is seen exactly once. __semwait_signal with a relative timeout returns ETIMEDOUT. bsdthread_ctl SET_SELF followed by a read-back gives the set QoS. A thread parked in ulock_wait returns EINTR after __pthread_markcancel. K01's existing check.sh and its QEMU row still pass, and the UNSUPPORTED list in the README shrinks by exactly the served calls. Negative control: A mutant that never fires the deadline makes the timed-wait scenario hang, and the runner reports timeout, not pass. A mutant that ignores markcancel on a blocked thread fails the cancel scenario by name.
+
+### I02-1 · Relink Darling's userland onto Tirol's L04 libsystem_kernel
+
+**Needs** I02, L04
+
+**Owns** `research/darling-l04/`
+
+Step two of I02 (research/darling-userland/README.md, Stubs). I02 built Darling 2e20fd3 as arm64 Mach-O, but every row links against Darling's own libsystem_kernel emulation (darlingserver). Reuse I02's pinned build.sh and submodules.lock by reference, without copying them. Replace Darling's libsystem_kernel with Tirol's L04 libsystem_kernel.dylib, either by swapping the link input or by giving ld64 an L04-generated .tbd under Darling's install name. Then relink the libSystem closure: libsystem_c, libsystem_pthread, libsystem_malloc, libsystem_platform, libdispatch, libdyld, libsystem_info, libsystem_blocks, libxpc, libobjc and libSystem.B. For each dylib, record which libsystem_kernel imports L04 does not export, and which Darling-only private calls (darlingserver, mldr, __linux_*) remain. Emit a per-dylib gap table as JSON and Markdown that joins E04 demand, and an original verifier that re-derives it from the build. Nothing from Darling is committed; licences come from the I01 scanner.
+
+**Acceptance** — Positive: run.sh reproduces the relinked closure, and the gap table lists, per dylib, link status against L04 plus every unresolved libsystem_kernel import and every Darling-only call, each ranked by E04 demand. The verifier reproduces every row from the build output, and the resulting lists become L04's and I04's next inputs. Negative control: The verifier rejects a row that claims a clean link when one L04 export is removed from the .tbd, and rejects a table in which a Darling darlingserver call has been hand-deleted.
+
+### I03-1 · Open Darwin base headers and build config for Apple OSS userland
+
+**Needs** A02, I01, L04
+
+**Owns** `runtime/darwin-headers/`
+
+Unblock the I03 sweep, where 35 of 1,463 units compiled and no library linked, and the Libc, libplatform, libpthread, libmalloc, objc4, dyld and CF builds behind L05, L06, L06-1, L07 and R02. The first causes are missing xnu and SDK base headers. Write original, SDK-free arm64 Darwin headers from A02 facts and public interface facts (decisions rows 5 and 16; no xnu source, no SDK files): sys/cdefs.h, sys/_types.h and sys/_types/*, sys/types.h, sys/param.h, sys/errno.h, sys/syscall.h (numbers from L04's A02 table), sys/fcntl.h, Availability.h, AvailabilityMacros.h, AvailabilityInternal.h, os/availability.h, TargetConditionals.h, mach/port.h, mach/arm/syscall_sw.h, mach/machine.h, mach/kern_return.h and mach/message.h. Also write an original generator for Libc's build-phase libc-features.h and an xcconfig-to-flags table for the pinned releases. Install as an -isystem tree with PROVENANCE.json. Include a probe that static-asserts every size and offset against A02 and the L05-2 oracle.
+
+**Acceptance** — Positive: Re-running I03's sweep.sh (pinned worker/I03) with -isystem runtime/darwin-headers and the generated libc-features.h clears every failure whose first cause is one of the header names above. Libc's compiled-unit count rises from 5 to at least 300, and libplatform and libpthread each compile at least half their units. The script reproduces the new per-library table. The probe passes its static asserts for arm64-apple-macos14. Negative control: A header with off_t or ino_t at 4 bytes, or with a changed errno value, fails the probe's A02 and L05-2 asserts by name. A sweep table with a hand-raised count is rejected by I03's sweep_table.py verify.
+
+### L05-6 · Run L05's libsystem_c in a QEMU guest without dyld
+
+**Needs** L04, C06, A02
+
+**Owns** `runtime/libc-guest/`
+
+From L05 (PR #229). The guest run of L05's Darling libsystem_c is blocked on dyld (L02) and 18 sibling dylibs. Bypass dyld the way L07 did: statically link L05's libsystem_c objects (pinned worker/L05 4da6297) into a C06-launched EL0 image, together with L04's libsystem_kernel objects. Use pinned worker branches for libsystem_malloc (L07), libsystem_pthread (L06) and libsystem_platform (L06-1). Back every other sibling import with a generated trapping stub (T0 UNSUPPORTED <launch> <sym>). Call libc's initializer where libSystem_initializer would. Build the L05-3 stdio runner and the L05-4 string and conversion runner for the guest, plus the C01 probe, and grade their iso and posix rows (and the darwin rows the build provides) against the host results. Record each first divergence and each missing sibling symbol hit at run time.
+
+**Acceptance** — Positive: Under QEMU, the guest image passes every iso and posix row of the pinned L05-3 and L05-4 vector files, and the C01 probe output matches its reference profile lines. Any row that reaches a stub is reported as T0 UNSUPPORTED with the symbol name, not as pass. check.sh rebuilds the image reproducibly from the pins. Negative control: Relinking with a libsystem_c whose snprintf returns the truncated length fails the named L05-3 row in the guest. Removing one stub makes the link step name the missing symbol.
+
 ---
 
 # Reference index and evidence policy
