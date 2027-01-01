@@ -5,6 +5,7 @@ from pathlib import Path
 import struct
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 UUID = 0x1b
@@ -35,9 +36,9 @@ def decrease(image, offset, amount):
 
 
 def generate(out, revision):
-    namespace = {"__name__": "c03_fixtures"}
-    exec(compile(source(revision), "runtime/linker/fixtures/gen.py", "exec"), namespace)
-    base = namespace["cases"]()["base"]
+    with tempfile.TemporaryDirectory() as scratch:
+        subprocess.run([sys.executable, "-I", "-", scratch], input=source(revision), check=True)
+        base = {p.name: p.read_bytes() for p in (Path(scratch) / "base").iterdir()}
     distinct = {k: append(v, i) for i, (k, v) in enumerate(sorted(base.items()), 1)}
     cases = {}
 
