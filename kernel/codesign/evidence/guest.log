@@ -1,0 +1,6 @@
+K08 guest: lld cdhash=ff7c543027689564c407fbb2874ce6d74f3c1b87 pages=13 xml=false der=false flags=0x22020201 flip=kill:9:CODESIGNING:2 flags=0x23020200
+K08 guest: devid cdhash=7272476faf9bd10419b8cdfaf8bc26ab4180dabf pages=2407 xml=false der=false flags=0x22011311 flip=kill:9:CODESIGNING:2 flags=0x23011310
+K08 guest: xml cdhash=e62d753fe27b70659f56c34f72e37e333ec4f6ff pages=4 xml=true der=false flags=0x22000205 flip=kill:9:CODESIGNING:2 flags=0x23000204
+K08 guest: der cdhash=aac1a9fad056431eef994b1fcd173e27c5c544d5 pages=4 xml=false der=true flags=0x22000205 flip=kill:9:CODESIGNING:2 flags=0x23000204
+K08 guest: both cdhash=31ddc32d57eddd4dbb222dbee37dbe3f1403c1a9 pages=4 xml=true der=true flags=0x22000205 flip=kill:9:CODESIGNING:2 flags=0x23000204
+K08 guest: 5 binaries pass
