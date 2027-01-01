@@ -63,6 +63,7 @@ pub const LC_DYLD_EXPORTS_TRIE: u32 = 0x33 | LC_REQ_DYLD;
 pub const LC_DYLD_CHAINED_FIXUPS: u32 = 0x34 | LC_REQ_DYLD;
 
 pub const SECTION_TYPE: u32 = 0xff;
+pub const S_REGULAR: u32 = 0x0;
 pub const S_ZEROFILL: u32 = 0x1;
 pub const S_MOD_INIT_FUNC_POINTERS: u32 = 0x9;
 pub const S_MOD_TERM_FUNC_POINTERS: u32 = 0xa;
@@ -100,6 +101,11 @@ pub struct Segment {
 }
 
 impl Segment {
+    /// Present in the file but not in memory: vmsize 0, filesize > 0, no access.
+    pub fn is_file_only(&self) -> bool {
+        self.vmsize == 0 && self.filesize != 0 && (self.initprot | self.maxprot) & 7 == 0
+    }
+
     pub fn name(&self) -> &str {
         let n = self.name.iter().position(|&c| c == 0).unwrap_or(16);
         core::str::from_utf8(&self.name[..n]).unwrap_or("?")
@@ -182,9 +188,14 @@ impl<'a> Image<'a> {
     pub fn base(&self) -> u64 {
         self.segments
             .iter()
-            .find(|s| s.fileoff == 0 && s.filesize != 0)
+            .find(|s| s.fileoff == 0 && s.filesize != 0 && s.vmsize != 0)
             .map(|s| s.vmaddr)
             .unwrap_or(0)
+    }
+
+    /// No MH_TWOLEVEL: binds are resolved by searching every loaded image in load order.
+    pub fn is_flat(&self) -> bool {
+        self.flags & MH_TWOLEVEL == 0
     }
 
     pub fn is_pie(&self) -> bool {
@@ -250,9 +261,6 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
             Kind::Dylib
         }
     };
-    if flags & MH_TWOLEVEL == 0 {
-        unsupported.push(Unsupported::FlatNamespace);
-    }
     if flags & MH_HAS_TLV_DESCRIPTORS != 0 {
         unsupported.push(Unsupported::ThreadLocalVariables);
     }
@@ -340,12 +348,19 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                     initprot: u32_at(bytes, p + 60, "segment")?,
                 };
                 let at = p;
+                // A file-only segment (vmsize 0, filesize > 0, no access, e.g. Go's
+                // __DWARF) is validated against the file and never mapped. Any other
+                // segment must fit its file bytes inside its VM range.
+                let file_only = seg.is_file_only();
                 if seg.vmaddr.checked_add(seg.vmsize).is_none()
                     || seg
                         .fileoff
                         .checked_add(seg.filesize)
                         .map_or(true, |e| e > bytes.len() as u64)
-                    || seg.filesize > seg.vmsize
+                    || (seg.filesize > seg.vmsize && !file_only)
+                    || (seg.vmsize == 0
+                        && seg.filesize != 0
+                        && (seg.initprot | seg.maxprot) & 7 != 0)
                     || seg.initprot & !seg.maxprot & 7 != 0
                 {
                     return Err(Malformed {
@@ -362,6 +377,23 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                         size: u64_at(bytes, q + 40, "section")?,
                         ty: u32_at(bytes, q + 64, "section")? & SECTION_TYPE,
                     };
+                    if file_only {
+                        // Never mapped: its sections' addresses mean nothing here, so
+                        // their bytes must lie in the segment's file range instead, and
+                        // only plain data can live there.
+                        let off = u32_at(bytes, q + 48, "section")? as u64;
+                        let inside = off >= seg.fileoff
+                            && off
+                                .checked_add(sec.size)
+                                .map_or(false, |e| e <= seg.fileoff + seg.filesize);
+                        if !inside || sec.ty != S_REGULAR {
+                            return Err(Malformed {
+                                what: "section in file-only segment",
+                                at: q,
+                            });
+                        }
+                        continue;
+                    }
                     let inside = sec.addr >= seg.vmaddr
                         && sec
                             .addr
@@ -591,7 +623,7 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
     if !img
         .segments
         .iter()
-        .any(|s| s.fileoff == 0 && s.filesize >= cmds_end)
+        .any(|s| s.fileoff == 0 && s.vmsize != 0 && s.filesize >= cmds_end)
     {
         return Err(Malformed {
             what: "header not covered by a segment",

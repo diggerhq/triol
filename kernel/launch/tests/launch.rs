@@ -88,6 +88,7 @@ fn prepare_static(w: &mut World, img: &[u8]) -> AddressSpace<SLOTS> {
         be.protect(&mut s, TEXT, PAGE, Perm::RX).unwrap();
         be.map_zeroed(&mut s, cfg.stack_top - PAGE, PAGE, Perm::RW, Perm::RW)
             .unwrap();
+        s.map_guard(cfg.stack_top - 2 * PAGE, PAGE).unwrap();
         be.map_zeroed(&mut s, cfg.challenge_va, PAGE, Perm::R, Perm::R)
             .unwrap();
         be.kernel_write(&s, cfg.challenge_va, &CHAL).unwrap();
@@ -263,4 +264,111 @@ fn refused_before_entry_and_torn_down() {
         assert_eq!(r.err(), Some(Error::Rejected(*want)), "{name}");
         assert!(w.clean(), "{name}: refused space torn down");
     }
+}
+
+// ---------------------------------------------------------------- F08-4: TSD and counter
+
+use tirol_launch::{launch, El0Regs, CNTKCTL_EL0VCTEN, TSD_WORDS};
+use tirol_memory::{Access, Probe};
+
+/// Below the challenge page, far from text and stack: unmapped in `prepare_static`.
+const TSD: u64 = 0x7fff_ffe0_0000;
+
+fn page_words(w: &World, space: &AddressSpace<SLOTS>, va: u64) -> Vec<u64> {
+    let Probe::Mapped { pa } = space.probe(va, Access::Read) else {
+        panic!("{va:#x} not mapped");
+    };
+    let o = (pa - RAM) as usize;
+    w.ram[o..o + PAGE as usize]
+        .chunks(8)
+        .map(|c| u64::from_le_bytes(c.try_into().unwrap()))
+        .collect()
+}
+
+#[test]
+fn launch_maps_zeroed_tsd_with_self_in_slot_0() {
+    let img = static_image();
+    let cfg = Config::V0;
+    let mut w = World::new(); // RAM starts 0xAA, so zeroing is observable
+    let space = prepare_static(&mut w, &img);
+    let before = space.mapped_pages();
+    let good = TrapFrame::new_user(TEXT + 0x800, cfg.stack_top);
+    let t = w.with(|be| launch(7, space, good, TSD, be)).unwrap();
+    assert_eq!(*t.frame(), good, "frame untouched");
+    assert_eq!(t.space().mapped_pages(), before + 1, "exactly one TSD page");
+    assert!(matches!(
+        t.space().probe(TSD, Access::Write),
+        Probe::Mapped { .. }
+    ));
+    assert!(
+        !matches!(t.space().probe(TSD, Access::Exec), Probe::Mapped { .. }),
+        "TSD not executable"
+    );
+    let words = page_words(&w, t.space(), TSD);
+    assert!(words.len() >= TSD_WORDS);
+    assert_eq!(words[0], TSD, "slot 0 is self");
+    assert!(words[1..].iter().all(|&x| x == 0), "slots 1.. zeroed");
+    assert_eq!(
+        t.el0_regs(),
+        El0Regs {
+            tpidrro_el0: TSD,
+            cntkctl_el1: CNTKCTL_EL0VCTEN
+        }
+    );
+    assert_eq!(CNTKCTL_EL0VCTEN, 0b10);
+    let x = w.with(|be| t.exit(be)).unwrap();
+    assert_eq!(x.frames_released, before + 1);
+    assert!(w.clean(), "TSD frame returned with the space");
+}
+
+#[test]
+fn from_prepared_has_no_tsd() {
+    let img = static_image();
+    let mut w = World::new();
+    let space = prepare_static(&mut w, &img);
+    let f = TrapFrame::new_user(TEXT + 0x800, Config::V0.stack_top);
+    let t = w.with(|be| from_prepared(7, space, f, be)).unwrap();
+    assert_eq!(t.el0_regs().tpidrro_el0, 0);
+    w.with(|be| t.exit(be)).unwrap();
+    assert!(w.clean());
+}
+
+#[test]
+fn tsd_refused_and_torn_down() {
+    let img = static_image();
+    let cfg = Config::V0;
+    let good = TrapFrame::new_user(TEXT + 0x800, cfg.stack_top);
+    let cases: &[(&str, u64)] = &[
+        ("zero", 0),
+        ("not page aligned", TSD + 0x1000),
+        ("not 8-aligned", TSD + 4),
+        ("on text", TEXT),
+        ("on stack", cfg.stack_top - PAGE),
+        ("on guard", cfg.stack_top - 2 * PAGE),
+        ("on challenge", cfg.challenge_va),
+    ];
+    for &(name, va) in cases {
+        let mut w = World::new();
+        let space = prepare_static(&mut w, &img);
+        let r = w.with(|be| launch(7, space, good, va, be));
+        assert_eq!(r.err(), Some(Error::Rejected(Reject::Tsd(va))), "{name}");
+        assert!(w.clean(), "{name}: torn down");
+    }
+    // Past the window: the page probes unmapped, A06 refuses the map, space destroyed.
+    let mut w = World::new();
+    let space = prepare_static(&mut w, &img);
+    let r = w.with(|be| launch(7, space, good, 1 << 47, be)).err();
+    assert!(matches!(r, Some(Error::TsdMemory(_, None))), "{r:?}");
+    assert!(w.clean());
+    // A bad frame is refused for its own reason before the TSD is looked at.
+    let mut w = World::new();
+    let space = prepare_static(&mut w, &img);
+    let mut f = good;
+    f.sp_el0 -= 8;
+    let r = w.with(|be| launch(7, space, f, 0, be));
+    assert_eq!(
+        r.err(),
+        Some(Error::Rejected(Reject::SpAlign(cfg.stack_top - 8)))
+    );
+    assert!(w.clean());
 }

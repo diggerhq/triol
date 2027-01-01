@@ -243,6 +243,236 @@
     "/usr/lib/libtplan.dylib": "0x200000000"
    }
   },
+  "file_only_past_eof": {
+   "expect": {
+    "at": "0x2d0",
+    "detail": "segment bounds",
+    "exit": 1,
+    "image": "/bin/tplan",
+    "reason": "malformed",
+    "status": "fail"
+   },
+   "fixture": "file_only_past_eof",
+   "note": "F08-1 negative: file-only segment whose file range runs 0x100 past EOF.",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "file_only_segment": {
+   "expect": {
+    "entry": {
+     "image": 0,
+     "pc": "0x100009000",
+     "stack_size": "0x0"
+    },
+    "exit": 0,
+    "fixups": [
+     {
+      "addr": "0x10000c000",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_add",
+      "value": "0x200001000",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c008",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_value",
+      "value": "0x200004108",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c010",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": false,
+      "symbol": "_tp_maybe",
+      "value": "0x0",
+      "weak_import": true
+     },
+     {
+      "addr": "0x10000c040",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": true,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_sub",
+      "value": "0x200001010",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c060",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009008"
+     },
+     {
+      "addr": "0x10000c100",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009000"
+     },
+     {
+      "addr": "0x10000c108",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009010"
+     },
+     {
+      "addr": "0x200004060",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001008"
+     },
+     {
+      "addr": "0x200004100",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001000"
+     }
+    ],
+    "images": [
+     {
+      "base": "0x100008000",
+      "deps": [
+       {
+        "image": 1,
+        "kind": "normal",
+        "ordinal": 1,
+        "path": "/usr/lib/libtplan.dylib"
+       }
+      ],
+      "ignored_commands": [
+       "0x32"
+      ],
+      "index": 0,
+      "kind": "executable",
+      "path": "/bin/tplan",
+      "segments": [
+       {
+        "fileoff": "0x0",
+        "filesize": "0x0",
+        "initprot": 0,
+        "maxprot": 0,
+        "name": "__PAGEZERO",
+        "va": "0x8000",
+        "vmsize": "0x100000000"
+       },
+       {
+        "fileoff": "0x0",
+        "filesize": "0x4000",
+        "initprot": 5,
+        "maxprot": 5,
+        "name": "__TEXT",
+        "va": "0x100008000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x4000",
+        "filesize": "0x4000",
+        "initprot": 3,
+        "maxprot": 3,
+        "name": "__DATA",
+        "va": "0x10000c000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x8000",
+        "filesize": "0x88",
+        "initprot": 1,
+        "maxprot": 1,
+        "name": "__LINKEDIT",
+        "va": "0x100010000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x8088",
+        "filesize": "0x100",
+        "initprot": 0,
+        "maxprot": 0,
+        "name": "__DWARF",
+        "va": "0x100010000",
+        "vmsize": "0x0"
+       }
+      ],
+      "slide": "0x8000"
+     },
+     {
+      "base": "0x200000000",
+      "deps": [],
+      "ignored_commands": [
+       "0x32"
+      ],
+      "index": 1,
+      "kind": "dylib",
+      "path": "/usr/lib/libtplan.dylib",
+      "segments": [
+       {
+        "fileoff": "0x0",
+        "filesize": "0x4000",
+        "initprot": 5,
+        "maxprot": 5,
+        "name": "__TEXT",
+        "va": "0x200000000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x4000",
+        "filesize": "0x4000",
+        "initprot": 3,
+        "maxprot": 3,
+        "name": "__DATA",
+        "va": "0x200004000",
+        "vmsize": "0x4000"
+       },
+       {
+        "fileoff": "0x8000",
+        "filesize": "0x58",
+        "initprot": 1,
+        "maxprot": 1,
+        "name": "__LINKEDIT",
+        "va": "0x200008000",
+        "vmsize": "0x4000"
+       }
+      ],
+      "slide": "0x200000000"
+     }
+    ],
+    "init_order": [
+     {
+      "image": 1,
+      "pc": "0x200001008"
+     },
+     {
+      "image": 0,
+      "pc": "0x100009008"
+     }
+    ],
+    "status": "ok"
+   },
+   "fixture": "file_only_segment",
+   "note": "F08-1: __DWARF vmsize 0, filesize 0x100, prot --- at __LINKEDIT's vmaddr (like Go). Planned, listed with vmsize 0, never mapped; fixups, entry and init order equal base_nonzero_slide.",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
   "flat_lookup_ordinal": {
    "expect": {
     "detail": "_tp_add",
@@ -252,6 +482,160 @@
     "status": "unsupported"
    },
    "fixture": "flat_lookup",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "flat_namespace": {
+   "expect": {
+    "entry": {
+     "image": 0,
+     "pc": "0x100009000",
+     "stack_size": "0x0"
+    },
+    "exit": 0,
+    "fixups": [
+     {
+      "addr": "0x10000c000",
+      "from": 0,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "lookup": "flat",
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_add",
+      "value": "0x100009010",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c008",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "lookup": "flat",
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_value",
+      "value": "0x200004108",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c010",
+      "from": null,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "lookup": "flat",
+      "ordinal": 1,
+      "resolved": false,
+      "symbol": "_tp_maybe",
+      "value": "0x0",
+      "weak_import": true
+     },
+     {
+      "addr": "0x10000c018",
+      "from": 0,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "lookup": "flat",
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_main",
+      "value": "0x100009000",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c040",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": true,
+      "lookup": "flat",
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_sub",
+      "value": "0x200001010",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c060",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009008"
+     },
+     {
+      "addr": "0x10000c100",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009000"
+     },
+     {
+      "addr": "0x10000c108",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009010"
+     },
+     {
+      "addr": "0x200004060",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001008"
+     },
+     {
+      "addr": "0x200004100",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001000"
+     }
+    ],
+    "init_order": [
+     {
+      "image": 1,
+      "pc": "0x200001008"
+     },
+     {
+      "image": 0,
+      "pc": "0x100009008"
+     }
+    ],
+    "status": "ok"
+   },
+   "fixture": "flat_namespace",
+   "note": "F08-1: no MH_TWOLEVEL. Every bind is a flat lookup in load order. _main and _tp_add (ordinal 1 = libtplan) resolve to the executable, first in load order (from 0: 0x100008000+0x1000 and +0x1010); two-level would fail on _main and bind _tp_add to the dylib. Weak _tp_maybe is found nowhere: from null, 0.",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "flat_unresolved": {
+   "expect": {
+    "detail": "_tp_absent in flat namespace",
+    "exit": 1,
+    "image": "/bin/tplan",
+    "reason": "unresolved_symbol",
+    "status": "fail"
+   },
+   "fixture": "flat_unresolved",
+   "note": "F08-1 negative: a strong flat import no loaded image exports.",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "flat_weak_lookup": {
+   "expect": {
+    "detail": "_tp_add",
+    "exit": 2,
+    "image": "/bin/tplan",
+    "reason": "weak_lookup_ordinal",
+    "status": "unsupported"
+   },
+   "fixture": "flat_weak_lookup",
+   "note": "F08-1: ordinal -3 in a flat image stays unsupported.",
    "slides": {
     "/bin/tplan": "0x8000",
     "/usr/lib/libtplan.dylib": "0x200000000"
@@ -327,6 +711,22 @@
     "/usr/lib/libtplan.dylib": "0x200000000"
    }
   },
+  "vmsize0_mapped": {
+   "expect": {
+    "at": "0x2d0",
+    "detail": "segment bounds",
+    "exit": 1,
+    "image": "/bin/tplan",
+    "reason": "malformed",
+    "status": "fail"
+   },
+   "fixture": "vmsize0_mapped",
+   "note": "F08-1 negative: vmsize 0 with file bytes and r-- access, vmaddr inside __DATA: not file-only, so filesize > vmsize.",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
   "weak_dylib_absent": {
    "expect": {
     "exit": 0,
@@ -357,8 +757,28 @@
    "/usr/lib/libtcycle.dylib": "8a65da38c109428f64025e1d9043826331924e0a02c73e80baaac2a3f9a2deec",
    "/usr/lib/libtplan.dylib": "96fec121bc599cda58e758776615b4a30d6c84ed3c7e37bfe2374e6a03b02590"
   },
+  "file_only_past_eof": {
+   "/bin/tplan": "7be963019a7e309fd4432514f8247582bbb8dda622387a814d36d74cff173058",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "file_only_segment": {
+   "/bin/tplan": "11622fd9bb75388637eda14a6462bb5c43f1ba200ba61b6fed2c2cae88caa821",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
   "flat_lookup": {
    "/bin/tplan": "a6507cc4924c0fbcff588aa573ff798e38964f54617d41326d331acab89011d9",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "flat_namespace": {
+   "/bin/tplan": "5f73463fc81ff6cf5c7a48a67d70c0c6c1d6126e079c2facab954056f6af58ce",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "flat_unresolved": {
+   "/bin/tplan": "772a0e4046ab2225e8a49ecacbc5cce0f6d89e871740da81aad4f2678e8db7ab",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "flat_weak_lookup": {
+   "/bin/tplan": "5d34e5e3c74c0ee3d6970222061a80aa47bb0999a577fcef7fb60172f24715e7",
    "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
   },
   "missing_dylib": {
@@ -375,6 +795,10 @@
   },
   "strong_unresolved": {
    "/bin/tplan": "250929ad203589d3b110001215698d1303dcd5c62e4d87b57c40ca27adfb9a8c",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "vmsize0_mapped": {
+   "/bin/tplan": "768e21f8fa35ad8eac6b7e15a906a912860ca397dfbfdf5c4a412e1ba97dd2fa",
    "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
   },
   "weak_dylib_absent": {

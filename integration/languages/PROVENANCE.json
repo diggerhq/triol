@@ -1,0 +1,38 @@
+{
+ "v": 0,
+ "note": "F08-5 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-f08-5-languages",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer F08-5 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer F08-5 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "kernel/ is copied from integration/dynamic/kernel (C06, same repository and licence); F08-5 changes the store (gofmt, libSystem, libresolv stub, dyld), moves the heap from .bss into free RAM, raises SLOTS/USER_FRAMES/stack, seeds the F08 case files and uses F08-4's launch/arch::install instead of from_prepared",
+    "The guest subject is F08's pinned gofmt (go1.27.4 official archive, BSD-3-Clause), built by runtime/languages/go/build.sh into build/ and hash-checked; it is never committed or distributed",
+    "Checked with LLVM 19.1.7 (clang, ld64.lld) and QEMU 11.1.2 virt; no Apple binary, header or source was opened in this thread"
+   ],
+   "notes": "QEMU kernel glue, an original empty C libresolv stand-in (fixtures/resolv-stub.c, a stub), Python comparator, diag driver and synthetic comparator tests. All guest images go to build/."
+  }
+ ]
+}
