@@ -1,0 +1,9 @@
+open
+idle
+app/header/total/plus
+app/list/a/plus
+reverse
+rename
+remove
+insert
+close
