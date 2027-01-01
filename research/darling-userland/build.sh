@@ -39,10 +39,17 @@ done
 # shellcheck disable=SC2086
 # Retried: dozens of parallel fetches hit transient network errors; a retry resumes.
 for try in 1 2 3 4 5; do
-  GIT_LFS_SKIP_SMUDGE=1 git -C "$SRC" -c protocol.file.allow=never submodule update --init --depth 1 --jobs 4 -- $want && break
+  GIT_LFS_SKIP_SMUDGE=1 git -C "$SRC" -c protocol.file.allow=never submodule update --init --force --depth 1 --jobs 4 -- $want && break
   [ "$try" = 5 ] && exit 1
   sleep 10
 done
+# An interrupted earlier run can leave a submodule registered at the right
+# commit but with an empty worktree; fail rather than configure against it.
+empty=""
+for p in $want; do
+  [ -n "$(ls -A "$SRC/$p" | grep -vx .git)" ] || empty="$empty $p"
+done
+[ -z "$empty" ] || { echo "EMPTY SUBMODULES:$empty"; exit 1; }
 git -C "$SRC" submodule status > "$OUT/logs/submodules.txt"
 
 # Host build dependencies, from Darling's own debian/control (as its CI does).
