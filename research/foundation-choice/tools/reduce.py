@@ -25,7 +25,7 @@ def main():
         for r in sorted(b["files"][cand], key=lambda r: r["file"]):
             syms = ",".join(s for s in r["syms"] if s in want)
             err = r["error"].replace("\t", " ").replace("\n", " ")
-            rows.append("\t".join([cand, r["file"], "ok" if r["ok"] else "fail", err, syms]))
+            rows.append("\t".join([cand, r["file"], "ok" if r["ok"] else "fail", err, syms or "-"]))
     with open(out, "w") as f:
         f.write("# clang: %s; target: %s\n" % (b["clang"], b["target"]))
         f.write("candidate\tfile\tstatus\tfirst_error\tdemanded_symbols\n")

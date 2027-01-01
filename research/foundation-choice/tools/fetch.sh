@@ -22,3 +22,25 @@ PY
   [ "$got" = "$rev" ] || { echo "PIN MISMATCH $name: $got != $rev"; exit 1; }
   echo "$name $rev"
 done
+
+# The nested headers are pinned by the parent gitlinks.
+cf="$DST/darling-corefoundation"
+git -C "$cf" -c remote.origin.url=https://github.com/darlinghq/darling-corefoundation.git submodule update --init --depth 1 -- submodules/swift-corelibs-foundation
+d="$DST/darling"
+field() {
+  python3 -I -c 'import json, sys; x=json.load(open(sys.argv[1]))["darling"][sys.argv[2]]; print(" ".join(x) if isinstance(x,list) else x)' "$HERE/candidates.json" "$1"
+}
+rev=$(field rev)
+git init -q "$d"
+git -C "$d" remote add origin "$(field repo).git"
+git -C "$d" fetch -q --depth 1 origin "$rev"
+git -C "$d" checkout -q FETCH_HEAD
+test "$(git -C "$d" rev-parse HEAD)" = "$rev"
+set --
+for module in $(field modules); do set -- "$@" "src/external/$module"; done
+GIT_LFS_SKIP_SMUDGE=1 git -C "$d" submodule update --init --depth 1 --jobs 8 -- "$@"
+git -C "$d/src/external/IOKitUser" submodule update --init --depth 1 -- darling/submodules/IOHIDFamily darling/submodules/IOGraphics
+for module in foundation corefoundation cocotron cfnetwork; do
+  test "$(git -C "$d" rev-parse "HEAD:src/external/$module")" = "$(git -C "$DST/darling-$module" rev-parse HEAD)"
+  cp -as "$DST/darling-$module/"* "$d/src/external/$module/"
+done

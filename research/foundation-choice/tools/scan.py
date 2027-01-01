@@ -14,8 +14,8 @@ CLASS_PREFIXES = ("_OBJC_CLASS_$_", "_OBJC_METACLASS_$_")
 HDR = (".h",)
 SRC = (".m", ".mm", ".c", ".cc", ".cpp")
 COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
-IFACE = re.compile(r"@interface\s+([A-Za-z_]\w*)\s*(?![\w\s]*\()")
-IMPL = re.compile(r"@implementation\s+([A-Za-z_]\w*)\s*(?![\w\s]*\()")
+IFACE = re.compile(r"@interface\s+([A-Za-z_]\w*)(?!\w|\s*\()")
+IMPL = re.compile(r"@implementation\s+([A-Za-z_]\w*)(?!\w|\s*\()")
 IDENT = re.compile(r"[A-Za-z_]\w*")
 
 
@@ -46,16 +46,18 @@ def demand(v2dir, framework):
                 continue
             kind, sym, apps = r[ix["kind"]], r[ix["symbol"]], int(r[ix["apps"]])
             name = class_name(sym) if kind == "objc_class" else sym[1:]
-            # class and metaclass binds of one class count once, at the higher demand
-            out[kind][name] = max(apps, out[kind].get(name, 0))
-    return out
+            ids = set(r[ix["app_ids"]].split(","))
+            if len(ids) != apps:
+                raise ValueError("inconsistent E04 count for " + sym)
+            out[kind].setdefault(name, set()).update(ids)
+    return {k: {n: len(ids) for n, ids in rows.items()} for k, rows in out.items()}
 
 
 def walk(root, subdirs, exts):
     for sd in subdirs:
         base = os.path.normpath(os.path.join(root, sd))
         for dp, dn, fn in os.walk(base):
-            dn[:] = sorted(d for d in dn if d not in (".git", "Tests", "tests", "test", "Examples", "examples"))
+            dn[:] = sorted(d for d in dn if d not in (".git", "submodules", "Tools", "tools", "services", "Tests", "tests", "test", "Examples", "examples"))
             for n in sorted(fn):
                 if n.endswith(exts) and os.path.isfile(os.path.join(dp, n)):
                     yield os.path.join(dp, n)

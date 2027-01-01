@@ -19,7 +19,7 @@ def build_table(path):
             if line.startswith("#") or line.startswith("candidate\t"):
                 continue
             c, fn, st, err, syms = line.rstrip("\n").split("\t")
-            t.setdefault(c, []).append((fn, st, err, [s for s in syms.split(",") if s]))
+            t.setdefault(c, []).append((fn, st, err, [s for s in syms.split(",") if s and s != "-"]))
     return t
 
 
@@ -38,6 +38,11 @@ def compute(cands, scanj, table, v2dir):
         cid, fw = cand["id"], cand["framework"]
         dem = scanmod.demand(v2dir, fw)
         rows = table.get(cid, [])
+        if not rows or len(rows) != sc[cid]["sources_scanned"] or len({r[0] for r in rows}) != len(rows):
+            raise ValueError("missing or duplicate translation units for " + cid)
+        for fn, status, error, symbols in rows:
+            if status not in ("ok", "fail") or (status == "fail" and symbols):
+                raise ValueError("invalid build evidence for " + fn)
         ok = [r for r in rows if r[1] == "ok"]
         syms = {s for r in ok for s in r[3]}
         comp_cls = {s[len("_OBJC_CLASS_$_"):] for s in syms if s.startswith("_OBJC_CLASS_$_")}
