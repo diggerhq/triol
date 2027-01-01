@@ -78,6 +78,7 @@ jobs:
           - { name: "I02 research/darling-userland", run: "research/darling-userland/check.sh" }
           - { name: "AZ02 kernel/uefi QEMU", run: "kernel/uefi/check.sh", apt: "qemu-efi-aarch64 mtools" }
           - { name: "F08 runtime/languages", run: "runtime/languages/check.sh", apt: "curl" }
+          - { name: "L01 runtime/tlv QEMU", run: "runtime/tlv/check.sh", apt: "clang" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
