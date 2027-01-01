@@ -232,16 +232,14 @@ def main(argv):
             return 2
         i += 2
     corpus = json.load(open(os.path.join(opts["--e01"], "corpus.json")))
-    ours, loose = {}, {}
+    ours = {}
     for e in corpus["apps"]:
         if e["id"] in exclude:
             continue
         inv = json.load(open(os.path.join(opts["--e01"], "inventory", f"{e['id']}.json")))
-        bound, unbound = recount_app(e, inv, opts["--cache"])
+        bound, _ = recount_app(e, inv, opts["--cache"])
         for k in bound:
             ours.setdefault(k, set()).add(e["id"])
-        for k in unbound:
-            loose.setdefault(k, set()).add(e["id"])
 
     theirs = {}
     with open(opts["--matrix"]) as f:
@@ -249,30 +247,23 @@ def main(argv):
         for line in f:
             n, _o, _k, lib, sym, ids = line.rstrip("\n").split("\t")
             s = set(ids.split(","))
-            if int(n) != len(s):
+            if (lib, sym) in theirs or int(n) != len(s) or len(ids.split(",")) != len(s):
                 print(f"MISMATCH count column {lib} {sym}: {n} vs {len(s)} ids")
                 return 1
             theirs[(lib, sym)] = s
     bad = 0
-    unbound_cells = 0
     for k in sorted(set(ours) | set(theirs)):
         a, b = ours.get(k, set()), theirs.get(k, set())
-        # A matrix cell the recount does not see bound is explained only when
-        # the symbol table leaves that symbol undefined in that app.
-        extra = b - a
-        explained = extra & loose.get(k, set())
-        unbound_cells += len(explained)
-        if a - b or extra - explained:
+        if a != b:
             bad += 1
             if bad <= int(os.environ.get("RECOUNT_SHOW", "20")):
                 print(f"MISMATCH {k[0]} {k[1]}: recount {len(a)} matrix {len(b)} "
-                      f"only-recount={sorted(a - b)} only-matrix={sorted(extra - explained)}")
+                      f"only-recount={sorted(a - b)} only-matrix={sorted(b - a)}")
     cells = sum(len(v) for v in ours.values())
     if bad:
         print(f"RECOUNT FAIL {bad} of {len(set(ours) | set(theirs))} symbols differ")
         return 1
-    print(f"RECOUNT OK {len(ours)} bound symbols, {cells} bound app-symbol cells agree with the matrix; "
-          f"{unbound_cells} matrix cells are undefined in the symbol table but never bound (listed by E01, not looked up by dyld)")
+    print(f"RECOUNT OK {len(ours)} bound symbols, {cells} bound app-symbol cells agree exactly with the matrix")
     return 0
 
 
