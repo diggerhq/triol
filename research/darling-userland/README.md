@@ -30,7 +30,8 @@ driver setup and ld64 (cctools-port); no Mac is involved.
 `src/external/swift` ships 36 prebuilt Swift runtime and overlay dylibs,
 unmodified from swift.org packages, through Git LFS. They are Apple-built
 binaries, which Tirol does not take, so `build.sh` deletes them from the
-scratch tree and skips their install step. There is no Swift toolchain in the
+scratch tree, skips their install step and lets configure go on with an
+empty Swift dylib map for ld64. There is no Swift toolchain in the
 build, so no Swift is compiled either. Anything that needs Swift shows up as
 not built.
 
