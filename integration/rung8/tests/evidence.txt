@@ -1,0 +1,9 @@
+ticket r8-7b70dccf ELF dbc6815e3c1496521db766966fff6acd435e6d6a4a8f413b689d8948e94c8f62
+verified r8-7b70dccf TEST ONLY: PL011 transport, no Tirol or Swift 689ac235f5be7d70025b45f55ebdecc799841fc5dc1bb416198c86645302f2b1
+ticket r8-4187514c ELF e37bd094872f2de343dc26f6d93df259d8d4994e450b9a3a8239bf72f9d93173
+early rejected: transcript mismatch: got 'T0 DATA 1 1 646f6e650a', want 'T0 DATA 1 1 6368696c640a'
+ticket r8-b76dc207 ELF 89d1ea13cf76fc91b5485b43ece17681a71c5f9026265e9def371b6ae901d00b
+status rejected: transcript mismatch: got 'T0 EXIT 1 1', want 'T0 EXIT 1 0'
+replay rejected: stale_challenge
+Linux Swift ordered b'start\nchild\ndone\n' 0
+Linux Swift early b'start\ndone\nchild\n' 0

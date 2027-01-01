@@ -1,0 +1,23 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "l16-1-3-1-rung8",
+    "kind": "source",
+    "location": "repo",
+    "origin": "original",
+    "authors": ["OpenComputer L16-1-3-1 worker"],
+    "generated": "yes",
+    "generated_by": "Codex for L16-1-3-1, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "source uploaded to GitHub",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "none",
+    "status": "recorded",
+    "unknowns": [],
+    "lane": "original-support",
+    "paths": ["README.md", "draft.py", "check.sh", "expect.json", "tests/**"]
+  }]
+}

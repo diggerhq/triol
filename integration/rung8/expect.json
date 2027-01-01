@@ -1,0 +1,11 @@
+[
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 DATA 1 1 CHALLENGE",
+  "T0 DATA 1 1 73746172740a",
+  "T0 DATA 1 1 6368696c640a",
+  "T0 DATA 1 1 646f6e650a",
+  "T0 EXIT 1 0",
+  "T0 CLEAN 0 0",
+  "T0 END"
+]
