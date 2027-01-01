@@ -2729,6 +2729,16 @@ Pure resolver L02 consumes: @rpath (LC_RPATH order across the loader chain), @lo
 
 **Acceptance** — Positive: A vector set of load chains (app, framework under @rpath, plugin, umbrella) resolves to the same paths and order as recorded Mac dyld behaviour. Negative control: A dylib whose compatibility version is too low fails with the Mac-equivalent error class.
 
+### L02-3 · Run dyld on the real kernel
+
+**Needs** C06, K02
+
+**Owns** `runtime/dyld-exec/`
+
+Launch shim that runs L02's dyld (PR #218, worker/L02) on the real Tirol kernel instead of runtime/dyld/harness: load dyld through the C06 controlled dynamic-execution path and back its mmap/mprotect/munmap with K02's Mach VM interface, in QEMU. Consumes L02, L02-1 and L02-2 by path and pinned commit; no edits to runtime/dyld or kernel paths. Any missing kernel call is reported as a minimal failing example with the owner named.
+
+**Acceptance** — Positive: L02's fixture vectors (vectors/v0.json: fixups, search paths, initializer order, missing-symbol errors) produce the same transcript on the real kernel in QEMU as on the harness. Negative control: With the shim's mprotect to read-only+exec skipped for one __TEXT segment, or one fixture dylib removed, the run fails with the named check (W^X violation or the Mac-equivalent missing-image error) and the grader reports FAIL.
+
 ### L05-2 · Darwin libc layout and symbol-variant vectors
 
 **Needs** L04

@@ -3324,5 +3324,20 @@
     "positive": "A guest thread calling a failing syscall through libsystem_kernel sees errno through the int* stored in TSD slot 1 (L06's per-thread err_no), and the TSD slot 1 word itself is not overwritten with the errno value.",
     "negative": "An __error() that writes the errno value into slot 1 instead of through the pointer fails the vector.",
     "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "L02-3",
+    "track": "v2-core",
+    "title": "Run dyld on the real kernel",
+    "needs": [
+      "C06",
+      "K02"
+    ],
+    "owns": "runtime/dyld-exec",
+    "work": "Launch shim that runs L02's dyld (PR #218, worker/L02) on the real Tirol kernel instead of runtime/dyld/harness: load dyld through the C06 controlled dynamic-execution path and back its mmap/mprotect/munmap with K02's Mach VM interface, in QEMU. Consumes L02, L02-1 and L02-2 by path and pinned commit; no edits to runtime/dyld or kernel paths. Any missing kernel call is reported as a minimal failing example with the owner named.",
+    "accept": "Positive: L02's fixture vectors (vectors/v0.json: fixups, search paths, initializer order, missing-symbol errors) produce the same transcript on the real kernel in QEMU as on the harness. Negative control: With the shim's mprotect to read-only+exec skipped for one __TEXT segment, or one fixture dylib removed, the run fails with the named check (W^X violation or the Mac-equivalent missing-image error) and the grader reports FAIL. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "L02's fixture vectors (vectors/v0.json: fixups, search paths, initializer order, missing-symbol errors) produce the same transcript on the real kernel in QEMU as on the harness.",
+    "negative": "With the shim's mprotect to read-only+exec skipped for one __TEXT segment, or one fixture dylib removed, the run fails with the named check (W^X violation or the Mac-equivalent missing-image error) and the grader reports FAIL.",
+    "base": "original (Apache-2.0)"
   }
 ]
