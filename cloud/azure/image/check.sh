@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # AZ08 check: reproducible Azure fixed VHD (GPT + FAT32 ESP), refusals before upload, a guest
-# boot of the image under QEMU virt + EDK2, and azure.sh against a fake `az` (never the real
-# one). Needs python3, qemu-system-aarch64 + EDK2 aarch64 firmware, qemu-img, sgdisk,
-# fsck.fat, mtools, clang + lld-link. Logs land in cloud/azure/image/build/logs/.
+# boot of the image (AZ02 stub + AZ03 kernel) under QEMU virt + EDK2, and azure.sh against a
+# fake `az` (never the real one). Needs python3, rustup 1.90.0 (adds aarch64-unknown-uefi),
+# qemu-system-aarch64 (virt-8.2) + EDK2 aarch64 firmware, qemu-img, sgdisk, fsck.fat, mtools. Logs land in cloud/azure/image/build/logs/.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../../.." && pwd)
 cd "$here"
 B=$here/build
 L=$B/logs
@@ -73,44 +74,71 @@ refuse no-footer vhd verify "$B/nofooter.vhd"
 refuse esp-too-small vhd build --out "$B/x.vhd" --size 32M --file A=/dev/null
 refuse bad-path vhd build --out "$B/x.vhd" --file efi/boot/bootaa64.efi=/dev/null
 
-echo "== guest: QEMU virt + EDK2 boots the placeholder EFI from the VHD"
-fw=${FW:-}
+echo "== guest: QEMU virt + EDK2 boots AZ02's stub and AZ03's kernel from the VHD"
+# Real inputs: AZ02's UEFI stub (kernel/uefi/stub) as \EFI\BOOT\BOOTAA64.EFI and AZ03's ACPI
+# guest (kernel/acpi, entered through AZ02's hand-off block) as \TIROL\KERNEL.ELF.
+rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-uefi || rustup target add aarch64-unknown-uefi
+cargo build --offline --locked --manifest-path "$root/kernel/uefi/Cargo.toml" -p tirol-uefi-stub \
+  --target aarch64-unknown-uefi --target-dir "$B/stub" 2> "$L/build-stub.txt" || { cat "$L/build-stub.txt"; fail "AZ02 stub build"; }
+cargo build --offline --locked --manifest-path "$root/kernel/acpi/Cargo.toml" \
+  --target aarch64-unknown-none-softfloat --target-dir "$B/kernel" 2> "$L/build-kernel.txt" || { cat "$L/build-kernel.txt"; fail "AZ03 kernel build"; }
+STUB=$B/stub/aarch64-unknown-uefi/debug/tirol-uefi-stub.efi
+KERNEL=$B/kernel/aarch64-unknown-none-softfloat/debug/tirol-acpi
+fw=${AAVMF_CODE:-}
 if [ -z "$fw" ]; then
   qdir=$(dirname "$(dirname "$(readlink -f "$(command -v qemu-system-aarch64)")")")
-  for c in /usr/share/qemu-efi-aarch64/QEMU_EFI.fd "$qdir/share/qemu/edk2-aarch64-code.fd" \
-           /usr/share/qemu/edk2-aarch64-code.fd /usr/share/AAVMF/AAVMF_CODE.fd; do
+  for c in /usr/share/AAVMF/AAVMF_CODE.fd /usr/share/qemu-efi-aarch64/QEMU_EFI.fd \
+           "$qdir/share/qemu/edk2-aarch64-code.fd"; do
     [ -f "$c" ] && { fw=$c; break; }
   done
 fi
-[ -n "$fw" ] || fail "no EDK2 aarch64 firmware (apt install qemu-efi-aarch64)"
+[ -n "$fw" ] || fail "no EDK2 aarch64 firmware (apt install qemu-efi-aarch64 or set AAVMF_CODE)"
 echo "firmware $fw"
-OUT="$B/probe" sh probe/build.sh
-boot() {  # vhd log
-  timeout 120 qemu-system-aarch64 -M virt -cpu cortex-a72 -m 256 -nographic -no-reboot -net none \
-    -bios "$fw" -device virtio-blk-pci,drive=d \
-    -drive if=none,id=d,driver=vpc,force_size_calc=current_size,read-only=on,file.driver=file,file.filename="$1" \
-    < /dev/null 2>&1 | tr -d '\r' > "$2" || true
-  grep -a "TIROL AZ08" "$2" || true
+cat "$fw" > "$B/code.fd"; truncate -s 64M "$B/code.fd"   # pflash wants exactly 64 MiB
+truncate -s 64M "$B/vars.fd"
+sha256sum "$fw" "$STUB" "$KERNEL" > "$L/inputs.sha256"
+real() {  # out stub kernel
+  vhd build --out "$1" --file EFI/BOOT/BOOTAA64.EFI="$2" ${3:+--file TIROL/KERNEL.ELF="$3"} >/dev/null
 }
-vhd build --out "$B/boot.vhd" --file EFI/BOOT/BOOTAA64.EFI="$B/probe/BOOTAA64.EFI" \
-  --file TIROL/KERNEL.ELF="$B/in1/kernel.elf" >/dev/null
-expect=$(python3 -I - "$B/in1/kernel.elf" <<'PY'
-import sys
-d = open(sys.argv[1], "rb").read(); h = 0xcbf29ce484222325
-for b in d: h = ((h ^ b) * 0x100000001b3) & (2**64 - 1)
-print(f"TIROL AZ08 PROBE KERNEL {len(d)} {h:016x}")
+boot() {  # vhd log [timeout]
+  rm -f "$B/vars.fd"; truncate -s 64M "$B/vars.fd"
+  timeout "${3:-120}" qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off \
+    -cpu max -accel tcg -m 512M -smp 1 -display none -monitor none -serial stdio -nic none -no-reboot \
+    -drive if=pflash,format=raw,readonly=on,file="$B/code.fd" -drive if=pflash,format=raw,file="$B/vars.fd" \
+    -drive if=none,id=d,driver=vpc,force_size_calc=current_size,read-only=on,file.driver=file,file.filename="$1" \
+    -device virtio-blk-pci,drive=d < /dev/null 2>&1 | tr -d '\r' | grep -a -E '^(TIROL|T0) ' > "$2" || true
+}
+real "$B/real.vhd" "$STUB" "$KERNEL"
+real "$B/real2.vhd" "$STUB" "$KERNEL"
+cmp "$B/real.vhd" "$B/real2.vhd" || fail "real inputs: two builds differ"
+vhd verify "$B/real.vhd" >/dev/null
+echo "real stub + kernel image: reproducible, $(sha "$B/real.vhd")"
+boot "$B/real.vhd" "$L/guest.txt"
+python3 -I - "$L/guest.txt" <<'PY' || fail "guest boot from the VHD (log: build/logs/guest.txt)"
+import re, sys
+rec = open(sys.argv[1]).read().splitlines()
+def need(cond, why):
+    if not cond:
+        print("\n".join(rec[-15:]), file=sys.stderr); sys.exit(f"guest: {why}")
+need(rec and rec[0] == "TIROL UEFI STUB v0", "no 'TIROL UEFI STUB v0' from AZ02's stub")
+stub = [r for r in rec if r.startswith("TIROL UEFI STUB RSDP ")]
+need(stub, "stub did not report the RSDP")
+rsdp = stub[0].split()[4]
+need(any(r.startswith("TIROL UEFI STUB KERNEL ") for r in rec), "stub did not load \\TIROL\\KERNEL.ELF")
+need(not any(" FAIL " in r or r.startswith("T0 PANIC") for r in rec), "a FAIL or PANIC record")
+hand = [r for r in rec if r.startswith("TIROL ACPI HANDOFF ")]
+need(hand and f"rsdp={rsdp}" in hand[0], f"kernel did not get the stub's RSDP {rsdp}")
+t0 = [r for r in rec if r.startswith("T0 ")]
+need(t0 == ["T0 BOOT 14", "T0 END"] and rec[-2:] == t0, f"T0 records {t0}, want T0 BOOT 14, T0 END last")
+print(f"guest: TIROL UEFI STUB v0 ... RSDP {rsdp} -> {hand[0].split()[2]} ... T0 BOOT 14, T0 END")
 PY
-)
-boot "$B/boot.vhd" "$L/guest.txt"
-grep -qx "$expect" "$L/guest.txt" || fail "guest did not read the kernel back: want '$expect'"
-grep -qx "TIROL AZ08 PROBE END" "$L/guest.txt" || fail "guest did not finish"
-echo "guest read the kernel from the ESP: $expect"
-# Negative: the same probe on an image without the kernel must report an error, not a hash.
-vhd build --out "$B/nokernel.vhd" --file EFI/BOOT/BOOTAA64.EFI="$B/probe/BOOTAA64.EFI" >/dev/null
-boot "$B/nokernel.vhd" "$L/guest-nokernel.txt"
-grep -q "^TIROL AZ08 PROBE ERROR " "$L/guest-nokernel.txt" || fail "missing kernel not reported"
-! grep -q "PROBE KERNEL" "$L/guest-nokernel.txt" || fail "missing kernel produced a hash"
-echo "guest without a kernel reports PROBE ERROR"
+# Negative: the same stub on an image without the kernel must fail by name and never boot.
+real "$B/nokernel.vhd" "$STUB" ""
+# After the stub fails, the firmware tries its other boot options until the timeout.
+boot "$B/nokernel.vhd" "$L/guest-nokernel.txt" 45
+grep -q "^TIROL UEFI STUB FAIL open_kernel " "$L/guest-nokernel.txt" || { cat "$L/guest-nokernel.txt"; fail "missing kernel not reported by the stub"; }
+! grep -q "^T0 BOOT" "$L/guest-nokernel.txt" || fail "image without a kernel reached T0 BOOT"
+echo "image without a kernel: $(grep '^TIROL UEFI STUB FAIL' "$L/guest-nokernel.txt"), no T0 BOOT"
 
 echo "== azure.sh against a fake az (no network, no credentials)"
 mkdir -p "$B/fakebin"; ln -sf "$here/tools/fakeaz.sh" "$B/fakebin/az"
@@ -122,6 +150,8 @@ az_run() {  # log fail-words args...
 }
 az_run "$L/az-ok.log" "" roundtrip "$B/a.vhd" > "$L/az-ok.out" 2>&1 || { cat "$L/az-ok.out"; fail "fake roundtrip"; }
 ! grep -q fake-secret-value "$L/az-ok.out" || fail "secret printed"
+! grep -q fake-secret-value "$L/az-ok.log" || fail "secret on an az command line"
+grep -qx "LOGIN SECRET VIA FILE" "$L/az-ok.log" || fail "secret not passed as a 0600 @file"
 ! grep -q fake-storage-key "$L/az-ok.out" || fail "storage key printed"
 grep -q '"accepted": true' "$B"/evidence/azure-*.json || fail "facts not recorded"
 creates=$(grep -cE '^(group|storage account|sig|sig image-definition|sig image-version) create' "$L/az-ok.log")

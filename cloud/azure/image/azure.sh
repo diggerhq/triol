@@ -13,7 +13,8 @@
 # for the minutes the run takes (cents); the run prints a ledger line for .coord/ledger.md.
 #
 # Credentials: AZURE_DEV_CLIENT_ID, AZURE_DEV_CLIENT_SECRET, AZURE_DEV_TENANT_ID,
-# AZURE_DEV_SUBSCRIPTION_ID from the environment, never printed or written. The az login
+# AZURE_DEV_SUBSCRIPTION_ID from the environment, never printed or put on a command line
+# (the secret reaches az as `@file`, a 0600 file deleted right after login). The az login
 # lives in a throwaway AZURE_CONFIG_DIR. Refuses to run in CI.
 # Optional: LOCATION (default eastus), EVIDENCE (dir for the facts JSON, default
 # cloud/azure/image/evidence), IMAGE_VERSION (default 0.8.0).
@@ -57,8 +58,13 @@ finish() {
 trap finish EXIT
 trap 'exit 130' INT TERM
 
-az login --service-principal --username "$AZURE_DEV_CLIENT_ID" --password "$AZURE_DEV_CLIENT_SECRET" \
+# The secret never goes on a command line (visible in ps): az expands an `@path` argument to
+# the file's contents, so it goes through a 0600 file inside the throwaway config dir.
+secret_file=$AZURE_CONFIG_DIR/sp-secret
+(umask 077; printf '%s' "$AZURE_DEV_CLIENT_SECRET" > "$secret_file")
+az login --service-principal --username "$AZURE_DEV_CLIENT_ID" --password "@$secret_file" \
   --tenant "$AZURE_DEV_TENANT_ID" --output none
+rm -f "$secret_file"
 az account set --subscription "$AZURE_DEV_SUBSCRIPTION_ID"
 
 if [ "$cmd" = delete ] || [ "$cmd" = cleanup ]; then

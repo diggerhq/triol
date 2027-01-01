@@ -12,7 +12,7 @@
   "virtual_size_default": 67108864,
   "gpt": "protective MBR, primary header LBA 1, 128 entries at LBA 2, backup at the end",
   "esp": "one EF00 partition, LBA 2048 to the last 1 MiB boundary, FAT32, 512-byte clusters, label TIROL ESP",
-  "files": {"EFI/BOOT/BOOTAA64.EFI": "AZ02 stub (placeholder until AZ02)", "TIROL/KERNEL.ELF": "kernel (name open until AZ02)"},
+  "files": {"EFI/BOOT/BOOTAA64.EFI": "AZ02 stub (kernel/uefi)", "TIROL/KERNEL.ELF": "kernel; the path AZ02's stub opens"},
   "vhd": "fixed (type 2), footer only, creator 'tirl', timestamp 0, ids derived from sha256 of the inputs"
  },
  "refusals": ["size-not-mib-aligned", "dynamic-vhd", "differencing-vhd", "bad-footer-checksum", "no-footer", "length-mismatch", "bad-gpt", "no-protective-mbr", "no-esp", "bad-esp", "esp-too-small", "bad-path"]
