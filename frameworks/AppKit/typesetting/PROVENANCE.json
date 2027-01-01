@@ -1,0 +1,35 @@
+{
+  "v": 0,
+  "note": "U04-2 engineering record, pending review.",
+  "records": [
+    {
+      "id": "tirol-u04-2-typesetting",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude (claude-opus-5-5) via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Claude (claude-opus-5-5) via OpenComputer, U04-2 worker, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [],
+      "status": "recorded",
+      "unknowns": [
+        "Line-break class table is a hand-written subset; UCD LineBreak.txt and LineBreakTest.txt (Unicode-3.0) not imported pending A11 review",
+        "Font metrics are a deterministic stub standing in for Q03; reference observations against AppKit pending"
+      ],
+      "notes": "Original C11 implementation, vectors and documentation written from the U04-2 assignment, the public UAX #14 rule descriptions and public NSParagraphStyle/NSLayoutManager interface concepts. No external source, data files, SDK, fonts or artwork imported."
+    }
+  ]
+}
