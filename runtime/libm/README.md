@@ -25,7 +25,7 @@ committed.
 |---|---|---|
 | Exports | 295 (`facts/exports.json`) | |
 | Implemented | 229 | musl `src/math` (+ aarch64 asm), `src/darwin.c`, `src/fenv.c` |
-| of which aliases | 66 `l` names and `__exp10` | ld64 `-alias`: long double is binary64 on Darwin arm64 |
+| of which aliases | 66: 64 `l` names, `__exp10`, `__exp10f` | ld64 `-alias` (long double is binary64 on Darwin arm64); `__exp10*` alias musl's internal `exp10*` |
 | Unsupported | 66 complex functions | `movz x16,#index; brk #0x4c12; ret`, reported as T0 UNSUPPORTED |
 
 `src/darwin.c` adds what musl lacks or does differently: `__sinpi`/`__cospi`/`__tanpi` (and
