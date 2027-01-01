@@ -1,0 +1,75 @@
+{
+ "v": 0,
+ "note": "Pins copied from N01 (PR #231, worker/N01 afc9315 research/foundation-choice/candidates.json), which takes them from I02 research/darling-userland/submodules.lock. Fetched into scratch; nothing is committed.",
+ "objc4": {
+  "repo": "https://github.com/apple-oss-distributions/objc4",
+  "ref": "refs/tags/objc4-951.7",
+  "rev": "ebfe77e64331034c867285a95d3ac205203291d5",
+  "license": "APSL-2.0",
+  "use": "runtime headers for compiling (R01 stand-in until runtime/objc lands)"
+ },
+ "repos": {
+  "darling-foundation": {
+   "repo": "https://github.com/darlinghq/darling-foundation",
+   "ref": "4bca94ddd83b80e7e9b6f0b219d5790cabd7e1c3",
+   "rev": "4bca94ddd83b80e7e9b6f0b219d5790cabd7e1c3",
+   "pinned_by": "I02 submodules.lock src/external/foundation"
+  },
+  "darling-cocotron": {
+   "repo": "https://github.com/darlinghq/darling-cocotron",
+   "ref": "28b9a60d5d16a137d6b40a1af7a3089982e2924c",
+   "rev": "28b9a60d5d16a137d6b40a1af7a3089982e2924c",
+   "pinned_by": "I02 submodules.lock src/external/cocotron"
+  },
+  "darling-corefoundation": {
+   "repo": "https://github.com/darlinghq/darling-corefoundation",
+   "ref": "d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba",
+   "rev": "d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba",
+   "pinned_by": "I02 submodules.lock src/external/corefoundation"
+  },
+  "darling-cfnetwork": {
+   "repo": "https://github.com/darlinghq/darling-cfnetwork",
+   "ref": "f8bde41101a3e58b636171ec137c46d89f20d4c9",
+   "rev": "f8bde41101a3e58b636171ec137c46d89f20d4c9",
+   "pinned_by": "I02 submodules.lock src/external/cfnetwork"
+  }
+ },
+ "darling": {
+  "repo": "https://github.com/darlinghq/darling",
+  "rev": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+  "modules": [
+   "libc",
+   "libdispatch",
+   "libplatform",
+   "libpthread",
+   "libmalloc",
+   "libclosure",
+   "xnu",
+   "libsystem",
+   "architecture",
+   "AvailabilityVersions",
+   "libxpc",
+   "libcxx",
+   "libcxxabi",
+   "icu",
+   "dyld",
+   "libauto",
+   "libxml2",
+   "libresolv",
+   "libnotify",
+   "objc4",
+   "cctools",
+   "commoncrypto",
+   "security",
+   "libffi",
+   "libiconv",
+   "libnetwork",
+   "configd",
+   "Libinfo",
+   "IOKitUser",
+   "darlingserver",
+   "zlib",
+   "copyfile"
+  ]
+ }
+}
