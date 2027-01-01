@@ -98,7 +98,7 @@ fn emfile_wins_over_enoent_and_consumes_nothing() {
 fn enfile_is_system_wide() {
     let (mut v, mut a) = fresh();
     let mut b = v.new_proc();
-    create(&mut v, &mut a, b"f", b"");
+    create(&mut v, &mut a, b"f", b"keep");
     for _ in 0..(FDS - 3) {
         v.open(&mut a, CWD, b"f", O_RDONLY, 0).unwrap();
     }
@@ -109,6 +109,16 @@ fn enfile_is_system_wide() {
         v.open(&mut b, CWD, b"f", O_RDONLY, 0),
         Err(e(Errno::ENFILE))
     );
+    assert_eq!(
+        v.open(&mut b, CWD, b"f", O_WRONLY | O_TRUNC, 0),
+        Err(e(Errno::ENFILE))
+    );
+    assert_eq!(v.fstat(&b, 3).unwrap().size, 4);
+    assert_eq!(
+        v.open(&mut b, CWD, b"new", O_CREAT | O_WRONLY, 0o600),
+        Err(e(Errno::ENFILE))
+    );
+    assert_eq!(v.stat(&b, CWD, b"new", true).unwrap_err(), e(Errno::ENOENT));
     // dup shares a description, so it still works.
     assert!(v.dup(&mut b, 3).is_ok());
     assert_eq!(v.exit_proc(&mut a), FDS);
@@ -493,4 +503,67 @@ fn exit_drops_a_removed_cwd() {
     );
     v.exit_proc(&mut p);
     assert_eq!(v.live_nodes(), n0);
+}
+
+#[test]
+fn child_redirects_and_parent_observes_shared_file() {
+    let (mut v, mut p) = fresh();
+    p.set_umask(0o027);
+    let mut child = v.fork_proc(&p).unwrap();
+    let fd = v
+        .open(
+            &mut child,
+            CWD,
+            b"log",
+            O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC,
+            0o666,
+        )
+        .unwrap();
+    v.dup2(&mut child, fd, 1).unwrap();
+    assert_eq!(v.close_on_exec(&mut child), 1);
+    assert_eq!(v.write(&mut child, 1, b"first\n"), Ok(6));
+    v.exit_proc(&mut child);
+    assert_eq!(p.slot(1), Slot::Console(1));
+    let fd = v.open(&mut p, CWD, b"log", O_RDWR | O_APPEND, 0).unwrap();
+    assert_eq!(v.fstat(&p, fd).unwrap().mode & 0o777, 0o640);
+    let mut child = v.fork_proc(&p).unwrap();
+    assert_eq!(v.write(&mut child, fd, b"second\n"), Ok(7));
+    assert_eq!(v.lseek(&mut p, fd, 0, SEEK_CUR), Ok(13));
+    let mut buf = [0; 16];
+    assert_eq!(v.pread(&mut p, fd, &mut buf, 0), Ok(13));
+    assert_eq!(&buf[..13], b"first\nsecond\n");
+    let out = v
+        .open(&mut child, CWD, b"log", O_WRONLY | O_TRUNC, 0)
+        .unwrap();
+    v.write(&mut child, out, b"x").unwrap();
+    v.exit_proc(&mut child);
+    v.write(&mut p, fd, b"y").unwrap();
+    assert_eq!(v.pread(&mut p, fd, &mut buf, 0), Ok(2));
+    assert_eq!(&buf[..2], b"xy");
+    v.exit_proc(&mut p);
+    assert_eq!(v.live_open_files(), 0);
+}
+
+#[test]
+fn saved_console_is_local_to_the_shell() {
+    let (mut v, mut p) = fresh();
+    let saved = v.fcntl(&mut p, 1, F_DUPFD_CLOEXEC, 10).unwrap() as i32;
+    assert_eq!(v.fcntl(&mut p, saved, F_GETFD, 0), Ok(1));
+    let mut child = v.fork_proc(&p).unwrap();
+    assert_eq!(v.close_on_exec(&mut child), 1);
+    assert_eq!(child.slot(saved), Slot::Free);
+    assert_eq!(child.slot(1), Slot::Console(1));
+    v.exit_proc(&mut child);
+    assert_eq!(v.fcntl(&mut p, saved, F_GETFD, 0), Ok(1));
+    v.fcntl(&mut p, saved, F_SETFD, 0).unwrap();
+    assert_eq!(v.fcntl(&mut p, saved, F_GETFD, 0), Ok(0));
+    v.fcntl(&mut p, saved, F_SETFD, 1).unwrap();
+    v.fcntl(&mut p, 1, F_SETFD, 1).unwrap();
+    v.dup2(&mut p, saved, 1).unwrap();
+    assert_eq!(v.fcntl(&mut p, 1, F_GETFD, 0), Ok(0));
+    v.close(&mut p, saved).unwrap();
+    assert_eq!(v.fcntl(&mut p, 1, F_DUPFD, 10), Ok(saved as u64));
+    assert_eq!(v.close_on_exec(&mut p), 0);
+    v.fcntl(&mut p, saved, F_SETFD, 1).unwrap();
+    assert_eq!(v.close_on_exec(&mut p), 1);
 }

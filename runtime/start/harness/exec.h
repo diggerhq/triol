@@ -64,28 +64,34 @@ static u32 vector_in(u64 addr) {
   return 7;
 }
 
-static u32 replace_child(u64 *f) {
-  const struct catalog *cat = (const struct catalog *)0x50000000ul;
-  if (replaced) return 78;
+/* EL1-only lookup shared by execve and the shell's metadata probes.
+ * The caller owns the checked path bytes for the duration of the call. */
+static const struct catalog *const cat = (const struct catalog *)0x50000000ul;
+long c05_catalog_id(const u8 *path, u64 len) {
   for (unsigned i = 0; i < 8; ++i)
-    if (cat->magic[i] != "C05EXEC1"[i]) return 78;
-  if (cat->count > 8) return 8;
-  u8 path[1024];
-  u64 len;
-  u32 err = string_in(f[0], path, sizeof path, &len, 63);
-  if (err) return err;
-  const u64 *d = 0;
+    if (cat->magic[i] != "C05EXEC1"[i]) return -78;
+  if (cat->count > 8 || len >= 1024) return -8;
   for (u64 i = 0; i < cat->count; ++i) {
     if (cat->item[i].len != len) continue;
     u64 j = 0;
     while (j < len && path[j] == cat->item[i].path[j]) ++j;
     if (j != len) continue;
     u64 off = cat->item[i].offset;
-    if (off < 16384 || off > 0xfff0000 || (off & 0x3fff)) return 8;
-    d = (const u64 *)((const u8 *)cat + off);
-    break;
+    if (off < 16384 || off > 0xfff0000 || (off & 0x3fff)) return -8;
+    return i + 1;
   }
-  if (!d) return 2;
+  return 0;
+}
+
+static u32 replace_child(u64 *f) {
+  if (replaced) return 78;
+  u8 path[1024];
+  u64 len;
+  u32 err = string_in(f[0], path, sizeof path, &len, 63);
+  if (err) return err;
+  long id = c05_catalog_id(path, len);
+  if (id <= 0) return id ? -id : 2;
+  const u64 *d = (const u64 *)((const u8 *)cat + cat->item[id-1].offset);
   if (d[0] != DESC_MAGIC || d[6] != 6 || d[4] || !d[15] || d[5] > MAX_PAGES ||
       (u64)d + 65536 + d[5]*16384 > 0x60000000ul) return 8;
   args.n = 1;

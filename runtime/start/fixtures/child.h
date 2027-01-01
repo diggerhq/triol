@@ -65,6 +65,16 @@ static int child_probe(void) {
 }
 
 static int exec_probe(void) {
+  u64 target = (u64)"/bin/c05prog";
+  unsigned short st[72];
+  if (file_call(338, target, (u64)st, 0, 0) || st[2] != 0100111 ||
+      file_call(340, target, 1, 0, 0) != -14 ||
+      file_call(470, -2, target, (u64)st, 0) || st[2] != 0100111 ||
+      file_call(33, target, 1, 0, 0) || file_call(33, target, 0, 0, 0) ||
+      file_call(33, target, 2, 0, 0) != -13 ||
+      file_call(33, (u64)"/other/c05prog", 1, 0, 0) != -2 ||
+      file_call(338, (u64)"c05prog", (u64)st, 0, 0) != -2 ||
+      file_call(33, (u64)"sample/message", 1, 0, 0) != -13) return 155;
   long parent = current_pid();
   for (int pass = 0; pass < 2; pass++) {
     long child = file_call(2, 0, 0, 0, 0);

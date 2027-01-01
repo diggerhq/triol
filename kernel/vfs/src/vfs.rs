@@ -123,6 +123,8 @@ pub enum Slot {
 /// [`Vfs::exit_proc`] when the task ends.
 pub struct Proc {
     fds: [Slot; FDS],
+    // Console slots identify the stream. Exec flags belong to the descriptor.
+    console_cloexec: [bool; FDS],
     cwd: NodeId,
     umask: u16,
 }
@@ -242,6 +244,7 @@ impl Vfs {
         self.nodes[ROOT as usize].refs += 1;
         Proc {
             fds,
+            console_cloexec: [false; FDS],
             cwd: ROOT,
             umask: 0o022,
         }
@@ -268,6 +271,7 @@ impl Vfs {
         self.nodes[parent.cwd as usize].refs += 1;
         Ok(Proc {
             fds: parent.fds,
+            console_cloexec: parent.console_cloexec,
             cwd: parent.cwd,
             umask: parent.umask,
         })
@@ -293,7 +297,7 @@ impl Vfs {
     pub fn close_on_exec(&mut self, p: &mut Proc) -> usize {
         let mut n = 0;
         for i in 0..FDS {
-            if let Slot::File { cloexec: true, .. } = p.fds[i] {
+            if matches!(p.fds[i], Slot::File { cloexec: true, .. }) || p.console_cloexec[i] {
                 let _ = self.close(p, i as i32);
                 n += 1;
             }
@@ -701,22 +705,6 @@ impl Vfs {
             .ok_or(Error::Errno(Errno::EMFILE))
     }
 
-    fn new_ofd(&mut self, node: NodeId, flags: u32) -> Result<u16> {
-        let i = self
-            .ofds
-            .iter()
-            .position(|o| o.refs == 0)
-            .ok_or(Error::Errno(Errno::ENFILE))?;
-        self.ofds[i] = Ofd {
-            node,
-            flags,
-            offset: 0,
-            refs: 1,
-        };
-        self.nodes[node as usize].refs += 1;
-        Ok(i as u16)
-    }
-
     // ----- calls
 
     /// `open(2)` / `openat(2)`. Returns the lowest free descriptor.
@@ -736,6 +724,12 @@ impl Vfs {
         }
         // The descriptor is reserved before the lookup, so a full table wins over ENOENT.
         let fd = Self::free_fd(p, 0)?;
+        // Reserve both slots before O_CREAT or O_TRUNC can mutate the tree.
+        let i = self
+            .ofds
+            .iter()
+            .position(|o| o.refs == 0)
+            .ok_or(Error::Errno(Errno::ENFILE))?;
         let excl = flags & (O_CREAT | O_EXCL) == O_CREAT | O_EXCL;
         let follow = flags & (O_NOFOLLOW | O_SYMLINK) == 0 && !excl;
         let l = self.lookup_at(p, dirfd, path, follow)?;
@@ -779,7 +773,14 @@ impl Vfs {
                 n
             }
         };
-        let ofd = self.new_ofd(node, flags & (O_ACCMODE | STATUS_FLAGS))?;
+        self.ofds[i] = Ofd {
+            node,
+            flags: flags & (O_ACCMODE | STATUS_FLAGS),
+            offset: 0,
+            refs: 1,
+        };
+        self.nodes[node as usize].refs += 1;
+        let ofd = i as u16;
         p.fds[fd] = Slot::File {
             ofd,
             cloexec: flags & O_CLOEXEC != 0,
@@ -793,6 +794,7 @@ impl Vfs {
             return err(Errno::EBADF);
         }
         p.fds[fd as usize] = Slot::Free;
+        p.console_cloexec[fd as usize] = false;
         if let Slot::File { ofd, .. } = slot {
             let o = &mut self.ofds[ofd as usize];
             o.refs -= 1;
@@ -809,7 +811,10 @@ impl Vfs {
         let slot = p.slot(fd);
         match slot {
             Slot::Free => return err(Errno::EBADF),
-            Slot::Console(_) => p.fds[to] = slot,
+            Slot::Console(_) => {
+                p.fds[to] = slot;
+                p.console_cloexec[to] = cloexec;
+            }
             Slot::File { ofd, .. } => {
                 self.ofds[ofd as usize].refs += 1;
                 p.fds[to] = Slot::File { ofd, cloexec };
@@ -860,6 +865,7 @@ impl Vfs {
             }
             F_GETFD => Ok(match slot {
                 Slot::File { cloexec: true, .. } => FD_CLOEXEC as u64,
+                Slot::Console(_) if p.console_cloexec[fd as usize] => FD_CLOEXEC as u64,
                 _ => 0,
             }),
             F_SETFD => {
@@ -870,7 +876,8 @@ impl Vfs {
                     };
                     Ok(0)
                 } else {
-                    Err(Error::Unsupported("fcntl_console"))
+                    p.console_cloexec[fd as usize] = arg as u32 & FD_CLOEXEC != 0;
+                    Ok(0)
                 }
             }
             F_GETFL => {
