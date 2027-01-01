@@ -18,6 +18,7 @@ mod enforce;
 pub use enforce::Report;
 mod lifecycle;
 pub use lifecycle::{Identity, Pending, TaskSlot};
+pub use tirol_codesign::CsopsError;
 
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;

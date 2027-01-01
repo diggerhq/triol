@@ -84,7 +84,7 @@ pub fn launch<const P: usize>(
 ) -> Result<Launched, StartError> {
     launch_inner(store, req, space, frames, mem, hw, None).map(|(task, _)| task)
 }
-pub use tirol_linker::{Identity, Pending, Report, TaskSlot};
+pub use tirol_linker::{CsopsError, Identity, Pending, Report, TaskSlot};
 fn launch_inner<'a, const P: usize>(
     store: &'a GuestStore,
     req: &LaunchRequest<'_>,

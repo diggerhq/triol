@@ -17,7 +17,6 @@ pub struct Identity {
 
 #[derive(Default)]
 pub struct TaskSlot<'s> {
-    generation: i32,
     active: Option<alloc::boxed::Box<CsProcess<'s>>>,
 }
 
@@ -26,12 +25,52 @@ impl<'s> TaskSlot<'s> {
         if pid <= 0 || self.active.is_some() {
             return None;
         }
-        let generation = self.generation.checked_add(1)?;
+        // One sequence across all slots, including newly created slots after PID reuse.
+        use core::sync::atomic::{AtomicI32, Ordering};
+        static LAST: AtomicI32 = AtomicI32::new(0);
+        let generation = LAST
+            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1))
+            .ok()?
+            + 1;
         verified.pid = pid;
         verified.pidversion = generation;
-        self.generation = generation;
+
         self.active = Some(verified);
         Some(Identity { pid, generation })
+    }
+
+    /// Only read-only operations are available on the guest query path.
+    pub fn query(
+        &mut self,
+        caller: i32,
+        pid: i32,
+        op: u32,
+        buf: &mut [u8],
+        token: Option<&[u32; 8]>,
+    ) -> Result<usize, CsopsError> {
+        use tirol_codesign::flags::*;
+        let p = self
+            .active
+            .as_deref_mut()
+            .filter(|p| p.pid == caller)
+            .ok_or(CsopsError::Errno(ESRCH))?;
+        match op {
+            CS_OPS_STATUS
+            | CS_OPS_CDHASH
+            | CS_OPS_ENTITLEMENTS_BLOB
+            | CS_OPS_DER_ENTITLEMENTS_BLOB
+            | CS_OPS_BLOB
+            | CS_OPS_IDENTITY
+            | CS_OPS_TEAMID => (),
+            0..=CS_OPS_VALIDATION_CATEGORY => return Err(CsopsError::Unsupported(op)),
+            _ => return Err(CsopsError::Errno(tirol_codesign::csops::EINVAL)),
+        }
+        let tasks = core::slice::from_mut(p);
+        let answer = match token {
+            Some(t) => csops_audittoken(tasks, caller, pid, op, buf, Some(t)),
+            None => tirol_codesign::csops(tasks, caller, pid, op, buf),
+        }?;
+        Ok(answer.written)
     }
 
     pub fn status(&mut self, key: Identity) -> Option<u32> {
