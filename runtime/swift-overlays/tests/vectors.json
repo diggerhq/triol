@@ -1,0 +1,9 @@
+{
+  "v": 0,
+  "ok": ["early", "late", "race"],
+  "SIGILL": ["double-early", "double-resume", "double-suspend", "delay", "deadline"],
+  "imports": ["__dispatch_main_q", "_dispatch_async_f", "_dispatch_get_global_queue",
+              "_swift_job_run", "_swift_task_getMainExecutor"],
+  "exports": ["_swift_task_enqueueGlobal", "_swift_task_enqueueMainExecutor",
+              "_swift_task_enqueueGlobalWithDelay", "_swift_task_enqueueGlobalWithDeadline"]
+}
