@@ -188,6 +188,9 @@ with tempfile.TemporaryDirectory() as tmp:
     reject_exit("unrelated-exit", images + [(other, str(decoy))], "NoSuchSymbol")
 
     # Both K10 frames are readable, read-only and non-executable at EL0.
+    sample = out / "sample-build"
+    sample.mkdir()
+    subprocess.run(["env", "C05_SAMPLE_FILES=1", "sh", root / "harness/build.sh", sample], check=True)
     probe = out / "commpage"
     subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
                     "-fno-stack-protector", "-c", root / "fixtures/commpage.c",
@@ -196,7 +199,7 @@ with tempfile.TemporaryDirectory() as tmp:
                          files["libSystem.B.dylib"]], check=True)
     inputs = dict(files, c05prog=str(probe))
     for label, slides in run["SLIDES"].items():
-        for mode, ec, far in [("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
+        for mode, ec, far in [("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),
                               ("t", None, None), ("z", "20", "7fffffe000e0")]:
@@ -205,7 +208,10 @@ with tempfile.TemporaryDirectory() as tmp:
                                            args=[run["MAIN"], mode])
             if rc:
                 raise RuntimeError((result, err))
-            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            kernel = str(sample / "kernel.elf") if mode == "f" else files["kernel.elf"]
+            serial = run["qemu"](str(dest), kernel, 10)
+            if mode == "f" and serial.count("Tirol guest file\n") != 1:
+                raise RuntimeError((label, mode, serial[-500:]))
             if mode == "o" and serial.count("C05-out:err\n") != 2:
                 raise RuntimeError((label, mode, serial[-500:]))
             if ec is None:

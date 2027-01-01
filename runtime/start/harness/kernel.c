@@ -143,6 +143,8 @@ extern __attribute__((weak)) u32 c05_entropy(u64, u64, u8 *);
 extern struct files C05_FILES __attribute__((weak));
 extern u32 c05_close(struct files *, int) __attribute__((weak));
 extern u32 c05_output(struct files *, int) __attribute__((weak));
+extern long c05_file(struct files *, const u64 *, const u8 *, u64) __attribute__((weak));
+extern u32 c05_seed(struct files *) __attribute__((weak));
 static int thread_ready;
 
 static void install_initial_thread(u64 tsd) {
@@ -157,6 +159,7 @@ static void install_initial_thread(u64 tsd) {
   u32 port = c05_thread_init(&C05_PORTS);
   if (!port) die("thread right allocation failed");
   slots[3] = port;
+  if (c05_seed && c05_seed(&C05_FILES)) die("guest seed failed");
   thread_ready = 1;
   SYSREG_W(TPIDRRO_EL0, tsd);
   __asm__ volatile("isb" ::: "memory");
@@ -195,6 +198,29 @@ static int user_writable(u64 va, u64 len) {
     if (SYSREG_R(PAR_EL1) & 1) return 0;
   }
   return 1;
+}
+
+u32 c05_copyout(u64 dst, const u8 *src, u64 size) {
+  if (!user_writable(dst, size)) return 14;
+  for (u64 i = 0; i < size; i++) ((volatile u8 *)dst)[i] = src[i];
+  return 0;
+}
+
+static long file_call(u64 nr, const u64 *f) {
+  u64 args[] = {nr, f[0], f[1], f[2], f[3]};
+  u8 path[1024] = {0};
+  u64 len = 0;
+  if (nr == 5 || nr == 398 || nr == 338 || nr == 340 || nr == 470) {
+    u64 addr = f[nr == 470];
+    if (addr >= (1ul << 47)) return -14;
+    for (; len < sizeof path; ++len) {
+      if (!user_readable(addr + len, 1)) return -14;
+      path[len] = *(volatile const u8 *)(addr + len);
+      if (!path[len]) break;
+    }
+    if (len == sizeof path) return -63;
+  }
+  return c05_file(&C05_FILES, args, path, len);
 }
 
 /* Walk only existing user leaves. Never allocate tables on a failed request. */
@@ -333,6 +359,14 @@ static void serve(u64 kind, u64 *f) {
       puts_(" pc=");
       puthex(elr - 4);
       fini("done");
+    }
+    if (thread_ready && c05_file && &C05_FILES &&
+        (nr == 3 || nr == 396 || nr == 5 || nr == 398 ||
+         nr == 338 || nr == 339 || nr == 340 || nr == 470)) {
+      long n = file_call(nr, f);
+      if (n < 0) f[32] |= 1ul << 29;
+      f[0] = n < 0 ? -n : n;
+      return;
     }
     if (thread_ready && (nr == 6 || nr == 399) && c05_close && &C05_FILES) {
       f[0] = c05_close(&C05_FILES, (int)f[0]);

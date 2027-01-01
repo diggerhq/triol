@@ -238,6 +238,13 @@ allowed. The harness invalidates translations and clears the backing before
 reuse. Requests crossing the arena boundary or releasing the synchronous
 reply buffer are unsupported, as is fixed placement.
 
+The initial thread uses F01 for read-only open (5, 398), read (3, 396),
+stat (338, 339, 340, 470) and close. Reads copy up to 4096 bytes per call
+and advance the offset only after successful user copyout. The ordinary
+filesystem starts empty. To seed the public test file at `sample/message`,
+run `C05_SAMPLE_FILES=1 sh harness/build.sh OUT` with an existing output
+directory. Guest paths never reach the host filesystem.
+
 BSD write (4) and write_nocancel (397) share the synchronous serial path.
 Both accept up to 4096 readable bytes on stdout or stderr. The harness
 returns EBADF for other descriptors and EFAULT for invalid or oversized buffers.

@@ -4,6 +4,7 @@
 
 use tirol_commpage::{caps, layout, page};
 use tirol_mach::{Ipc, TaskId};
+mod files;
 mod rpc;
 
 #[panic_handler]

@@ -14,7 +14,9 @@ target=aarch64-unknown-none-softfloat
 # Rust embeds source locations in panic paths, including in release .rodata.
 root=$(cd "$here/../../.." && pwd -P)
 export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$root=/triol"
-cargo build --locked --release --manifest-path "$here/Cargo.toml" --target "$target" \
+set --
+if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- --features sample-files; fi
+cargo build "$@" --locked --release --manifest-path "$here/Cargo.toml" --target "$target" \
   --target-dir "$out/el1"
 ld.lld --gc-sections -u c05_commpage -T "$here/link.ld" -o "$out/kernel.elf" "$out/boot.o" "$out/kernel.o" "$out/enter_el0.o" "$out/fpsimd.o" "$out/el1/$target/release/libc05_el1.a"
 # Retain the ELF for QEMU and symbols, compare its flat image across worktrees.

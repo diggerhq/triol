@@ -20,3 +20,6 @@ tirol-mig = { path = "../../mig" }
 panic = "abort"
 
 [workspace]
+
+[features]
+sample-files = []

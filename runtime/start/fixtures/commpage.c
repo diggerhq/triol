@@ -88,6 +88,42 @@ static int check_output(void) {
   return 37;
 }
 
+static long file_call(long nr, u64 a, u64 b, u64 c, u64 d) {
+  register u64 x0 __asm__("x0") = a;
+  register u64 x1 __asm__("x1") = b;
+  register u64 x2 __asm__("x2") = c;
+  register u64 x3 __asm__("x3") = d;
+  register long x16 __asm__("x16") = nr;
+  __asm__ volatile("svc #0x80\n\tcneg %0, %0, cs" : "+r"(x0), "+r"(x1)
+                   : "r"(x2), "r"(x3), "r"(x16) : "memory", "cc");
+  return (long)x0;
+}
+
+static int check_files(int seeded) {
+  u64 path = (u64)"sample/message";
+  u64 stat[18];
+  char data[64];
+  if (file_call(5, 0, 0, 0, 0) != -14 ||
+      file_call(5, (u64)"absent", 0, 0, 0) != -2 ||
+      file_call(5, path, 1, 0, 0) != -78 ||
+      file_call(338, (u64)".", (u64)stat, 0, 0) ||
+      file_call(338, (u64)"/", 0, 0, 0) != -14) return 101;
+  long fd = file_call(5, path, 0, 0, 0);
+  if (!seeded) return fd == -2 ? 37 : 102;
+  if (fd != 3 || file_call(339, fd, (u64)stat, 0, 0) ||
+      stat[12] != 17 || file_call(396, fd, 0, 3, 0) != -14 ||
+      file_call(3, fd, (u64)data, 3, 0) != 3 ||
+      file_call(396, fd, (u64)(data+3), 61, 0) != 14 ||
+      file_call(3, fd, 0, 10, 0) != 0 ||
+      file_call(397, 1, (u64)data, 17, 0) != 17 ||
+      file_call(399, fd, 0, 0, 0) ||
+      file_call(3, fd, (u64)data, 1, 0) != -9) return 103;
+  long dir = file_call(398, (u64)"sample", 0x1000000, 0, 0);
+  if (dir != 3 || file_call(470, dir, (u64)"message", (u64)stat, 32) ||
+      stat[12] != 17 || file_call(6, dir, 0, 0, 0)) return 104;
+  return 37;
+}
+
 int main(int argc, char **argv) {
   volatile unsigned char *rw = (void *)0xfffffc000ul;
   volatile unsigned char *ro = (void *)0xfffff4000ul;
@@ -107,6 +143,8 @@ int main(int argc, char **argv) {
     case 'y': ((void (*)(void))ro)(); break;
     case 't': return check_thread(0);
     case 'z': return check_thread(1);
+    case 'f': return check_files(1);
+    case 'n': return check_files(0);
     case 'o': return check_output();
     case 'p': return 37;
     case 'e': return check_entropy();
