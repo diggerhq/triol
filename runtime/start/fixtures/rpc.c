@@ -114,6 +114,44 @@ static u64 protect(u64 addr, u64 len, u64 perm) {
   return !x1 && failed == (x0 != 0) ? x0 : ~0ul;
 }
 
+/* Replay the observed startup requests with live task and reply names.
+ * The preceding placement probes have populated [base, base+0x28000). */
+static int allocation_sequence(u32 task, u32 reply) {
+  const u64 base = 0x4000000000ul;
+  const u32 guards[] = {0x10000, 0x18000, 0x1c000, 0x24000, 0x28000, 0x30000};
+  volatile unsigned char *p = (void *)base;
+  u32 reserve[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0, 0, 0xc000, 0, 1};
+  if (trap(-31, (u64)reserve, 3, 52, 52, reply) || reserve[8] ||
+      reserve[9] != 0x28000 || reserve[10] != 0x40)
+    return 126;
+  p[0x8000] = 41;
+  for (u32 i = 0; i < 8; i++) {
+    if (i < 6) {
+      p[guards[i]] = 10 + i;
+      if (protect(base + guards[i], 0x4000, 0))
+        return 127;
+    } else if (i == 6 && (protect(base + 0x8000, 0x90, 1) || p[0x8000] != 41))
+      return 128;
+    u32 id = i == 6 ? 4800 : 3801;
+    u64 hint = i < 6 ? 0x1000001 : i == 6 ? 0x4000 : 0x220006270ul;
+    u32 msg[13] = {0x1513, 52, task, reply, 0, id, 0, 1, (u32)hint, (u32)(hint >> 32),
+                   0x4000, 0, i == 6 ? 0x1000001 : 1};
+    if (trap(-31, (u64)msg, 3, 52, 52, reply) || msg[1] != 44 || msg[5] != id + 100 ||
+        msg[8] || msg[9] != 0x34000 + i * 0x4000 || msg[10] != 0x40 || msg[12] != 8)
+      return 129;
+    if (p[msg[9]] || p[msg[9] + 0x3fff])
+      return 130;
+    p[msg[9]] = 1 + i;
+  }
+  if (protect(base + 0x8000, 0x90, 3))
+    return 131;
+  p[0x8000] = 42;
+  for (u32 i = 0; i < 6; i++)
+    if (protect(base + guards[i], 0x4000, 3) || p[guards[i]] != 10 + i)
+      return 132;
+  return 37;
+}
+
 static int memory(u32 task, u32 reply, char mode) {
   const u64 base = 0x4000000000ul;
   volatile unsigned char *p = (void *)base;
@@ -170,7 +208,7 @@ static int memory(u32 task, u32 reply, char mode) {
   if (protect(base, 0x8000, 3) || p[0] != 31 || p[0x4000] != 17)
     return 125;
   p[0] = 42;
-  return 37;
+  return allocation_sequence(task, reply);
 }
 
 int main(int argc, char **argv) {
