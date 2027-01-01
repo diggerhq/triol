@@ -12,7 +12,8 @@
    "lane": "original-support",
    "origin": "original",
    "authors": [
-    "OpenAI Codex for Mohamed Habib"
+    "OpenAI Codex for Mohamed Habib",
+    "Claude (Anthropic) for Mohamed Habib"
    ],
    "generated": "yes",
    "generated_by": "OpenAI Codex, I03",
@@ -26,7 +27,7 @@
    "sdk_access": "none",
    "redistribution": "owner-decision",
    "service_use": "Pinned Apple OSS release files fetched into scratch storage for I01 checks and local compiler probes.",
-   "notes": "sources.json records upstream revisions and SHA-256. table.json records local measurements. include/ is original probe-only code."
+   "notes": "sources.json records upstream revisions and SHA-256. table.json records local measurements. include/ is original probe-only code. sweep.py, sweep.sh, sweep_table.py and pbx.py are original sweep tooling (Claude for Mohamed Habib); sweep.json pins, sweep-table.json and SWEEP.md are measurements. xnu is consulted by file name only."
   }
  ]
 }
