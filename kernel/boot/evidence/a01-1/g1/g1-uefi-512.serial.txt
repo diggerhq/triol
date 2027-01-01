@@ -1,0 +1,30 @@
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FD66000 start failed: Not Found
+Error: Image at 0005FC8E000 start failed: Unsupported
+Error: Image at 0005FC13000 start failed: Not Found
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+ConvertPages: failed to find range 140000000 - 14000BFFF
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+TIROL UEFI STUB v0
+TIROL UEFI STUB RSDP 0x5cb43018 DTB 0x0 ST 0x5ffd0018
+TIROL UEFI STUB KERNEL 0x40200000-0x402e8000 entry 0x40200000
+TIROL UEFI STUB BLOCK 0x5cb40000 pages 1
+TIROL BOOT
+TIROL UEFI RSDP 0x5cb43018
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+T0 START 1
+T0 DATA 1 1 2742b46351f03a12cd2685094a2edd16
+T0 EXIT 1 37
+T0 START 2
+T0 FAULT 2 GUARD
+T0 START 3
+T0 DATA 3 1 2742b46351f03a12cd2685094a2edd16
+T0 EXIT 3 37
+T0 CLEAN 0 0
+T0 END

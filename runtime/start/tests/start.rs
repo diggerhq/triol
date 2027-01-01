@@ -520,7 +520,18 @@ fn signature_command_is_refused_before_mapping() {
         .status()
         .unwrap()
         .success());
-    let s = store_with_program(std::fs::read(d.join(signed)).unwrap());
+    let has_cs = |b: &[u8]| {
+        let (ncmds, mut off) = (u32_at(b, 16), 32usize);
+        (0..ncmds).any(|_| {
+            let (cmd, size) = (u32_at(b, off), u32_at(b, off + 4));
+            off += size as usize;
+            cmd == 0x1d
+        })
+    };
+    let exe = std::fs::read(d.join(signed)).unwrap();
+    assert!(has_cs(&exe), "signed build carries LC_CODE_SIGNATURE");
+    assert!(!has_cs(&std::fs::read(d.join("c05prog")).unwrap()));
+    let s = store_with_program(exe);
     for slide in [0, 0x7_0000_c000] {
         run_launch(&s, slide, |space, _, result| {
             assert!(matches!(
