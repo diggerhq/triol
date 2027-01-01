@@ -1,0 +1,151 @@
+{
+ "format": "tirol-n08-wire-v0",
+ "note": "Tirol's own format, not the Mac's NSXPCCoder format. encode: typed value -> exact bytes. reject: bytes the decoder must refuse.",
+ "encode": [
+  {
+   "name": "nil",
+   "value": [
+    "nil"
+   ],
+   "hex": "00"
+  },
+  {
+   "name": "string",
+   "value": [
+    "string",
+    "hello"
+   ],
+   "hex": "040500000068656c6c6f"
+  },
+  {
+   "name": "number",
+   "value": [
+    "number_int",
+    -2
+   ],
+   "hex": "06feffffffffffffff"
+  },
+  {
+   "name": "double",
+   "value": [
+    "number_double",
+    0.5
+   ],
+   "hex": "07000000000000e03f"
+  },
+  {
+   "name": "sample",
+   "value": [
+    "array",
+    [
+     [
+      "string",
+      "a\"b"
+     ],
+     [
+      "number_int",
+      -7
+     ],
+     [
+      "data",
+      "00ff"
+     ],
+     [
+      "dict",
+      [
+       [
+        [
+         "string",
+         "k"
+        ],
+        [
+         "number_double",
+         1.5
+        ]
+       ],
+       [
+        [
+         "string",
+         "emoji"
+        ],
+        [
+         "string",
+         "café 🚀"
+        ]
+       ]
+      ]
+     ],
+     [
+      "object",
+      [
+       "Widget",
+       [
+        [
+         "name",
+         [
+          "string",
+          "w"
+         ]
+        ],
+        [
+         "size",
+         [
+          "number_int",
+          9
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   "hex": "0a05000000040300000061226206f9ffffffffffffff050200000000ff0b0200000004010000006b07000000000000f83f0405000000656d6f6a69040a000000636166c3a920f09f9a800c0600000057696467657402000000040000006e616d650401000000770400000073697a65060900000000000000"
+  }
+ ],
+ "reject": [
+  {
+   "name": "bad utf8 (overlong NUL)",
+   "hex": "0402000000c080"
+  },
+  {
+   "name": "nil inside array",
+   "hex": "0a0100000000"
+  },
+  {
+   "name": "scalar inside array",
+   "hex": "0a010000000101"
+  },
+  {
+   "name": "count beyond input",
+   "hex": "0affffffff09"
+  },
+  {
+   "name": "bool not 0 or 1",
+   "hex": "0102"
+  },
+  {
+   "name": "unknown tag",
+   "hex": "63"
+  },
+  {
+   "name": "empty class name",
+   "hex": "0c0000000000000000"
+  },
+  {
+   "name": "UTF-16 surrogate in UTF-8",
+   "hex": "0403000000eda080"
+  },
+  {
+   "name": "trailing byte",
+   "hex": "0900"
+  },
+  {
+   "name": "truncated int",
+   "hex": "06ffff"
+  },
+  {
+   "name": "33 nested arrays",
+   "hex": "0a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a010000000a0100000009"
+  }
+ ]
+}

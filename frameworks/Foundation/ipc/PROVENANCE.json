@@ -1,0 +1,32 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-n08-foundation-ipc",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5), 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts", "model-generated"],
+    "status": "recorded",
+    "unknowns": [
+      "Mac behaviour not observed: tests/expected/*.txt are hand-derived from public documentation",
+      "Default allowed classes for NSArray/NSDictionary-typed XPC slots (modelled as the plist classes)",
+      "Whether NSXPCConnection calls the interruption handler before or after failing pending replies",
+      "distnoted's Mach service name and wire protocol (modelled; Tirol's own)",
+      "Whether NSDistributedNotificationCenter raises or drops a non-plist userInfo (modelled as NSInvalidArgumentException)",
+      "Cocoa error codes for launch failures other than ENOENT and EACCES"
+    ],
+    "notes": "Original code written from public interface facts: Apple's NSTask, NSPipe, NSFileHandle, NSXPCConnection, NSXPCInterface, NSXPCListener, NSSecureCoding and NSDistributedNotificationCenter documentation and public error-code values (NSCocoaErrorDomain 4, 256, 257, 4097, 4099, 4101, 4864). The wire format is Tirol's own, not NSXPCCoder's. No swift-corelibs-foundation or GNUstep-base source was fetched, vendored or translated. No SDK, headers or private inputs. tests/mac/n08_probe.m imports the Mac's own Foundation only when built on a reference Mac."
+  }]
+}
