@@ -1,0 +1,30 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-y02-1-qa",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer Y02-1"],
+    "generated": "yes",
+    "generated_by": "OpenComputer Y02-1 cs_m329c1hbbdts256h, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "interface_sources": [
+      "https://developer.apple.com/documentation/corefoundation/preferences_utilities",
+      "https://developer.apple.com/library/archive/documentation/CoreFoundation/Conceptual/CFPreferences/",
+      "https://docs.python.org/3/library/plistlib.html"
+    ],
+    "unknowns": ["No reference Mac capture or independent compatibility grading."],
+    "notes": "Original QA code and vector based on Y02-1, pinned Y02 interfaces and its in-tree host harness. No external code imported."
+  }]
+}

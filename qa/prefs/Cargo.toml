@@ -1,0 +1,21 @@
+[package]
+name = "prefs-qa"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dev-dependencies]
+tirol-prefs = { path = "../../system/prefs", features = ["unix-fs"] }
+tirol-mach = { path = "../../kernel/mach" }
+tirol-memory = { path = "../../kernel/memory" }
+tirol-mig = { path = "../../runtime/mig" }
+
+[[test]]
+name = "preferences"
+path = "preferences.rs"
+
+[[test]]
+name = "queue"
+path = "../../system/prefs/tests/stress.rs"
