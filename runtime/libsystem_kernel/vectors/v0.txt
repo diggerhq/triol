@@ -16,12 +16,11 @@ L04 T PASS errno_tsd_vector_two_threads
 L04 T PASS errno_tsd_null_slot1_uses_static
 L04 T PASS errno_tsd_zero_tpidrro_uses_static
 L04 T PASS errno_tsd_registers_preserved
-L04 K UNSUPPORTED 1 bsd_2
 L04 K UNSUPPORTED 1 bsd_42
 L04 K UNSUPPORTED 1 bsd_26
 L04 K UNSUPPORTED 1 bsd_66
-L04 T PASS bsd_sweep stubs=441
-L04 T PASS bsd_sweep unsupported=4
+L04 T PASS bsd_sweep stubs=442
+L04 T PASS bsd_sweep unsupported=3
 L04 T PASS bsd_sweep_registers_preserved
 L04 T PASS mach_sweep traps=63
 L04 T PASS mach_sweep_registers_preserved
@@ -100,5 +99,5 @@ L04 K START 2
 L04 K EXIT 2 0x125
 L04 K START 3
 L04 K BRK 3 0xc04 lib
-L04 K SVC 1334 MSG 180 NOTES 0
+L04 K SVC 1337 MSG 180 NOTES 0
 L04 K END

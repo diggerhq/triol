@@ -22,6 +22,7 @@ FACTS = os.path.join(HERE, "facts/xnu-l04.json")
 A02 = os.path.join(ROOT, "spec/arm64/facts.json")
 
 MUTANTS = {
+    "fork_child": "return the parent PID in the child",
     "clock_x2": "the two-argument gettimeofday wrapper leaks x2 into the raw syscall",
     "no_carry": "write's stub drops the carry branch (returns raw errno as a value)",
     "wrong_nr": "getpid's stub loads 21 instead of its recorded number",
@@ -35,7 +36,6 @@ MUTANTS = {
 # Hand-written Libsyscall stubs (libsyscall/custom/__<name>.s) whose extra behaviour we do not
 # reproduce yet: they trap as T0 UNSUPPORTED instead of pretending to be plain calls.
 CUSTOM_UNSUPPORTED = {
-    "fork": "returns a child flag in x1 that the stub folds into x0",
     "vfork": "returns a child flag in x1 that the stub folds into x0",
     "pipe": "returns two descriptors in x0 and x1 that the stub stores",
     "syscall": "variadic indirect call; arguments come from the stack on Apple arm64",
@@ -43,7 +43,7 @@ CUSTOM_UNSUPPORTED = {
 }
 # Custom stubs that are a plain trap on arm64 as far as the recorded facts say.
 CUSTOM_PLAIN = {"getpid", "lseek", "kdebug_trace_string", "sigaltstack", "thread_selfid",
-                "thread_selfusage", "sigreturn"}
+                "thread_selfusage", "sigreturn", "fork"}
 
 # Tirol naming choices for the arm64 machine-dependent traps (Apple reads the commpage).
 MACHDEP_NAMES = {"MACH_ARM_TRAP_ABSTIME": "_mach_absolute_time",
@@ -121,7 +121,7 @@ def bsd_table(f):
         if name in syms:
             die("duplicate BSD name %s" % name)
         syms[name] = {"nr": r["nr"], "asm": asm, "private": private, "aliases": aliases,
-                      "cerror": "_cerror" if name in cancel or name == "sigreturn" else "_cerror_nocancel",
+                      "cerror": "_cerror" if name in cancel or name in ("sigreturn", "fork") else "_cerror_nocancel",
                       "custom": name in custom, "excepted": False}
     by_asm = {s["asm"]: k for k, s in syms.items()}
     for al in ls["aliases"]:
@@ -447,6 +447,9 @@ def gen_bsd(table, mutant):
         if not (mutant == "no_carry" and name == "write"):
             cond = "b.lo" if (mutant == "carry_inverted" and name == "close") else "b.hs"
             L.append("  %s L%s" % (cond, s["cerror"]))
+        if name == "fork" and mutant != "fork_child":
+            # L04 getpid always traps, so there is no PID cache to invalidate.
+            L += ["  cmp x1, #0", "  csel x0, x0, xzr, eq"]
         L += ["  ret", ""]
     # Mach-O has no conditional-branch relocation to another symbol, so each error branch
     # lands on a local trampoline that jumps to the shared tail in src/errno.S.

@@ -67,6 +67,7 @@ static void script(struct script *s, u64 x16, u64 carry, u64 x0) {
   s->check_args = 0;
   s->carry = carry;
   s->x0 = x0;
+  s->fork_child = 0;
   s->resume_after_exit = 0;
   s->armed = 1;
   ctl(CTL_SCRIPT, (u64)s, 0);
@@ -242,8 +243,17 @@ static void bsd_sweep(void) {
     r = call_checked(b->addr, 1, 2, 3, &fl);
     all |= fl;
     ok = ok && r == (0x100000000ul | (u64)b->nr) && *err == 555 && !s.armed;
+    u64 calls = 2;
+    if (b->nr == 2) {
+      script(&s, 2, 0, 1200);
+      s.fork_child = 1;
+      r = call_checked(b->addr, 0, 0, 0, &fl);
+      all |= fl;
+      ok = ok && !r && *err == 555 && !s.armed;
+      calls++;
+    }
     struct kstat k1 = kst();
-    ok = ok && k1.nsvc == k0.nsvc + 2 && k1.mismatches == k0.mismatches;
+    ok = ok && k1.nsvc == k0.nsvc + calls && k1.mismatches == k0.mismatches;
     if (!ok) { bad++; say("FAIL bsd ", b->name, ""); }
     nstub++;
   }
