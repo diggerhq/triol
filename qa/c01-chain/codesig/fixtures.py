@@ -34,8 +34,10 @@ def commands(data):
 
 def build(name, flag):
     subprocess.run(["ld64.lld", "-arch", "arm64", "-platform_version", "macos",
-                    "14.0", "14.0", "-no_uuid", "-no_fixup_chains",
+                    "14.0", "14.0", "-no_uuid", "-fixup_chains",
                     "-pagezero_size", "0x4000", flag, "main.o", "-o", name], check=True)
+    if name == "unsigned":
+        subprocess.run(["python3", "-I", "runtime/start/tools/round_linkedit.py", name], check=True)
     data = Path(name).read_bytes()
     ids = commands(data)
     print(name, hashlib.sha256(data).hexdigest(), "commands", *map(hex, ids))
