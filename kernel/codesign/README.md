@@ -40,7 +40,7 @@ The Developer-ID positive case needs that capture: this crate parses a CMS-wrapp
 
 ## Stubs
 
-- Guest load of Mac binaries: needs C05 (held on B07/B08). `CsProcess::exec` at exec, `on_map` in the pager's file-fault path (B01/B05 task memory) and `csops`/`csops_audittoken` in the BSD syscall table (169/170) are not wired; the QEMU guest drives the same entry points directly.
+- Guest load of Mac binaries: C05 (`runtime/start`) is now on main, but the hook-up lives outside `kernel/codesign`. `CsProcess::exec` at exec, `on_map` in the pager's file-fault path (B01/B05 task memory) and `csops`/`csops_audittoken` in the BSD syscall table (169/170) are not wired; the QEMU guest drives the same entry points directly.
 - Developer-ID positive case: no real Developer-ID binary has been loaded. Source to be an open-source signed release whose licence allows it, or the Modal Volume `tirol-reference` at `K08/<sha256>`; never Git.
 - Mac-observed facts: flags, errno values and kill reason below are hypotheses until one macOS VM capture with `probe/run-mac.sh`.
 
