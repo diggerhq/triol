@@ -378,7 +378,9 @@ def capture(script_path, app, out_dir, *, probe_app=None, probe_socket=None, ski
                                f"{probe_app or 'GuiProbe.app'} accessibility post-events screen-recording")
         env = {"HOME": os.environ.get("HOME", "/tmp"), "PATH": "/usr/bin:/bin",
                "TMPDIR": str(work), "TIROL_GUI_OUT": str(case_dir)}
-        args = ["-ApplePersistenceIgnoreState", "YES"]
+        # No saved window state: without it a run could restore the last run's windows. Not
+        # -ApplePersistenceIgnoreState, which makes AppKit NSLog a timestamped line to stderr.
+        args = ["-NSQuitAlwaysKeepsWindows", "NO"]
         before = a09.snapshot(case_dir)
         pid = probe.call("launch", exe=str(exe), args=args, env=env, cwd=str(case_dir),
                          stdout=str(streams["stdout"]), stderr=str(streams["stderr"]))["pid"]
