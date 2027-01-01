@@ -1,28 +1,10 @@
 {
 "compiled": [
-".gitignore",
-"PROVENANCE.json",
-"README.md",
-"check.sh",
-"facts/e04-standin.json",
-"facts/xnu-l04.json",
-"harness/common.h",
-"harness/driver.c",
-"harness/kernel.c",
-"harness/link.ld",
 "src/errno.S",
-"src/mach_msg.c",
-"src/mig_support.h",
-"tests/l06_tsd_stub.h",
-"tools/gen.py",
-"tools/mutants.py",
-"tools/record.py",
-"tools/run.py",
-"vectors/v0.json",
-"vectors/v0.txt"
+"src/mach_msg.c"
 ],
 "compiled_counts": {
-"Apache-2.0": 20
+"Apache-2.0": 2
 },
 "deny": [],
 "dylibs": [
