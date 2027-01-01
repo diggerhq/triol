@@ -13,7 +13,8 @@ static void *run(void *arg) {
     struct result *r = arg;
     if (words[0] != 0x4c30315f544c5631UL) return arg;
     for (unsigned i = 0; i < 20000; ++i) ++words[1];
-    r->value = words[1] + r->id;
+    words[1] += r->id;
+    r->value = words[1];
     return 0;
 }
 
