@@ -586,6 +586,8 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                 }
                 *slot = Some(b);
             }
+            // Only the executable profile consumes run paths. Keep dylib commands opaque.
+            LC_RPATH if img.kind != Kind::Executable => img.unsupported.push(Unsupported::Rpath),
             LC_RPATH => {
                 let off = u32_at(bytes, p + 8, "LC_RPATH")? as u64;
                 if size < 12 || off < 12 || off >= size {
