@@ -1,0 +1,2 @@
+fixtures/static/build/success.macho: Ok pc=0x100000190 segments=[Segment { file_offset: 0, file_size: 628, va: 4294967296, memory_size: 16384, initial: 5, maximum: 5 }]
+fixtures/static/build/guard_fault.macho: Ok pc=0x100000190 segments=[Segment { file_offset: 0, file_size: 440, va: 4294967296, memory_size: 16384, initial: 5, maximum: 5 }]

@@ -1,0 +1,42 @@
+277a8e31da4b8ef58d18f3fde42df5e7585cb87da2f616dbdb67d9b71876fdc2  success.macho
+55411797b27072359fe3553297653c2b6ae33299351149b9b4fc19849182619a  guard_fault.macho
+OK build/success.macho: pc=0x100000190 code_offset=0x190 instructions=57 selectors=[1, 20, 4]
+OK build/guard_fault.macho: pc=0x100000190 code_offset=0x190 instructions=10 selectors=[1]
+test_build_is_repeatable (tests.test_fixtures.Build.test_build_is_repeatable) ... ok
+test_gnu_and_llvm_assemblers_agree_with_vectors (tests.test_fixtures.Build.test_gnu_and_llvm_assemblers_agree_with_vectors) ... ok
+test_sources_match_recorded_digests (tests.test_fixtures.Build.test_sources_match_recorded_digests) ... ok
+test_broken_kernels_never_exit_37 (tests.test_fixtures.Emulate.test_broken_kernels_never_exit_37) ... ok
+test_guard_fault (tests.test_fixtures.Emulate.test_guard_fault) ... ok
+test_guard_mapped_never_reports_success (tests.test_fixtures.Emulate.test_guard_mapped_never_reports_success) ... ok
+test_sequence_matches_expected_serial (tests.test_fixtures.Emulate.test_sequence_matches_expected_serial) ... ok
+test_success_does_not_fall_through_after_exit (tests.test_fixtures.Emulate.test_success_does_not_fall_through_after_exit) ... ok
+test_success_for_every_challenge (tests.test_fixtures.Emulate.test_success_for_every_challenge) ... ok
+test_extra_command_helper_control (tests.test_fixtures.Inspect.test_extra_command_helper_control) ... ok
+test_fields_match_vectors (tests.test_fixtures.Inspect.test_fields_match_vectors) ... ok
+test_guard_fixture_cannot_write (tests.test_fixtures.Inspect.test_guard_fixture_cannot_write) ... ok
+test_negative_mutations_are_rejected (tests.test_fixtures.Inspect.test_negative_mutations_are_rejected) ... ok
+test_well_formed_dynamic_commands_are_rejected (tests.test_fixtures.Inspect.test_well_formed_dynamic_commands_are_rejected) ... ok
+test_write_injected_into_guard_fixture_is_visible (tests.test_fixtures.Inspect.test_write_injected_into_guard_fixture_is_visible) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.717s
+
+OK
+
+    rejected x86_64 cputype: llvm-objdump rejected the file: llvm-objdump: error: '/tmp/tmpvn0wr9xc/mutant.macho': truncated or malformed object (load command 1 count not x86_EXCEPTION_STATE64_COUNT for flavor number 0 which is a x86_EXCEPTION_STATE64 flavor in
+    rejected arm64e subtype: header cpusubtype=E, want ALL
+    rejected MH_DYLIB filetype: llvm-objdump rejected the file: llvm-objdump: error: '/tmp/tmpvn0wr9xc/mutant.macho': truncated or malformed object (no LC_ID_DYLIB load command in dynamic library filetype)
+    rejected no MH_NOUNDEFS: header flags ['0x00000000']
+    rejected interpreter command: llvm-objdump rejected the file: llvm-objdump: error: '/tmp/tmpvn0wr9xc/mutant.macho': truncated or malformed object (load command 1 LC_LOAD_DYLINKER name.offset field too small, not past the end of the dylinker_command struct)
+    rejected LC_MAIN instead of thread: llvm-objdump rejected the file: llvm-objdump: error: '/tmp/tmpvn0wr9xc/mutant.macho': truncated or malformed object (LC_MAIN command 1 has incorrect cmdsize)
+    rejected rwx initprot: segment prot/sections r-x rwx 0
+    rejected rw- maxprot: segment prot/sections rw- r-x 0
+    rejected sp set in thread state: thread state sets ['sp']; only pc is allowed
+    rejected pc inside header: pc 0x100000020 not in code after the load commands
+    rejected svc #0x81: 0x1b0: svc	#0x81
+    rejected brk: 0x1b4: forbidden instruction brk	#0x0
+    rejected filesize beyond file: llvm-objdump rejected the file: llvm-objdump: error: '/tmp/tmpvn0wr9xc/mutant.macho': truncated or malformed object (load command 0 fileoff field plus filesize field in LC_SEGMENT_64 extends past the end of the file)
+    rejected LC_LOAD_DYLINKER: dynamic or unexpected commands: ['LC_LOAD_DYLINKER']
+    rejected LC_LOAD_DYLIB: dynamic or unexpected commands: ['LC_LOAD_DYLIB']
+    rejected LC_MAIN: dynamic or unexpected commands: ['LC_MAIN']
+    rejected LC_UUID: commands ['LC_SEGMENT_64', 'LC_UNIXTHREAD', 'LC_UUID'], want one LC_SEGMENT_64 and one LC_UNIXTHREAD
