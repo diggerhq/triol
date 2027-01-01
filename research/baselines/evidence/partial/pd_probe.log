@@ -1,0 +1,102 @@
+# sandbox sb-01MB79TDVMCW3PJSKDYV954NVW cpu=8 mem=32768 created_in=1.2s
+== 2027-01-01T00:19:00.043Z STEP host
+Linux modal 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 GNU/Linux
+24
+               total        used        free      shared  buff/cache   available
+Mem:          332905           1      332903           0           0      332903
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+none            512G  4.0K  512G   1% /
+none            512G  4.0K  512G   1% /
+model name	: unknown
+ls: cannot access '/dev/kvm': No such file or directory
+== 2027-01-01T00:19:00.085Z STEP nix-install
+85d1847d06d5d56167796d3f61cd992908de84584db3e700da031a782b59ea22  /tmp/nix.tar.xz
+variables are set, either log in again, or type
+
+  . /root/.nix-profile/etc/profile.d/nix.sh
+
+in your shell.
+nix (Nix) 2.28.3
+== 2027-01-01T00:19:02.926Z STEP clone
+Cloning into '/work/pd/external/corecrypto'...
+Submodule path 'external/corecrypto': checked out '4188956490b8a85cf5163ffc22c0e58b12f519b5'
+d475298d49e98a2bcded2588d2fbe5bfbfacdb0a
+ 4188956490b8a85cf5163ffc22c0e58b12f519b5 external/corecrypto (heads/master)
+596M	/work/pd
+== 2027-01-01T00:19:17.328Z STEP eval-attrs
+warning: could not read HEAD ref from repo at '/work/pd', using 'master'
+copying path '/nix/store/m0chqc0bmfxhjfpilx67cph63kn7gd11-source' from 'https://cache.nixos.org'...
+unpacking 'github:PureDarwin/xnu-loader/6571c6efb88341f5ddcf888654decc72352a71e8?narHash=sha256-oTDi93POYw%2BWnKaVSrfbNTTLkG3vzKb6TqA1K3d/uY4%3D' into the Git cache...
+copying path '/nix/store/xsdf4r7hl94n1a1kjj02ibs611jnmadn-source' from 'https://cache.nixos.org'...
+copying path '/nix/store/g8ymvnmh92binkp2kb8052vhacjzbg06-source' from 'https://hydra.lab004.dev'...
+copying path '/nix/store/dkxbk4sjs8p64vybnaby5mj3nl1rr31g-source' from 'https://cache.nixos.org'...
+copying path '/nix/store/smvq8016ginrmqa9qhdwnh8f25lq558l-source' from 'https://hydra.lab004.dev'...
+/nix/store/ygv1waw30g8ykf97pbwi2bsd435mwjim-puredarwin-image-0.1.drv	Command being timed: "nix eval --raw .#packages.x86_64-linux.image-arm64-virt-minimal.drvPath"
+	User time (seconds): 28.60
+	System time (seconds): 36.61
+	Percent of CPU this job got: 48%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:15.04
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 931916
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 0
+	Voluntary context switches: 0
+	Involuntary context switches: 0
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+warning: could not read HEAD ref from repo at '/work/pd', using 'master'
+error: flake 'git+file:///work/pd' does not provide attribute 'packages.x86_64-linux.packages.x86_64-linux.arm64-virt-runner.drvPath', 'legacyPackages.x86_64-linux.packages.x86_64-linux.arm64-virt-runner.drvPath' or 'packages.x86_64-linux.arm64-virt-runner.drvPath'
+
+== 2027-01-01T00:21:33.170Z STEP dry-run
+warning: could not read HEAD ref from repo at '/work/pd', using 'master'
+warning: could not read HEAD ref from repo at '/work/pd', using 'master'
+error: flake 'git+file:///work/pd' does not provide attribute 'packages.x86_64-linux.arm64-virt-runner', 'legacyPackages.x86_64-linux.arm64-virt-runner' or 'arm64-virt-runner'
+Command exited with non-zero status 1
+	Command being timed: "nix build --dry-run .#image-arm64-virt-minimal .#arm64-virt-runner"
+	User time (seconds): 1.00
+	System time (seconds): 0.42
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.43
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 447608
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 0
+	Voluntary context switches: 0
+	Involuntary context switches: 0
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1
+dry-run lines: 27
+0
+== 2027-01-01T00:21:34.625Z STEP out-path
+warning: could not read HEAD ref from repo at '/work/pd', using 'master'
+warning: error: unable to download 'https://hydra.lab004.dev/l3ji1j38j6q63xnkff3ng6jml9hsp8x1.narinfo': HTTP error 504; retrying in 299 ms
+warning: error: unable to download 'https://hydra.lab004.dev/w40i12wqwkf6dq7c05hgsljqkn66jrqd.narinfo': HTTP error 504; retrying in 257 ms
+warning: error: unable to download 'https://hydra.lab004.dev/f18sn52a7j6mw8c2zvpvf71wirpmj9ic.narinfo': HTTP error 504; retrying in 279 ms
+warning: error: unable to download 'https://hydra.lab004.dev/vbdk997m3ybglfsf2fp1qs47h8xssi1z.narinfo': HTTP error 504; retrying in 296 ms
+warning: could not read HEAD ref from repo at '/work/pd', using 'master'
+/nix/store/rcxrsf8wdhcfyjwqfpvva2pggln1rkix-puredarwin-image-0.1
+404
+does not exist
+== 2027-01-01T00:25:26.257Z STEP done
+# stage exit 0 wall=388.1s
