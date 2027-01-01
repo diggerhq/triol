@@ -27,6 +27,8 @@ muts = [
  ("exit keeps descriptors open", H, "                *s = Handle::Closed;\n                out[n]", "                out[n]"),
  ("B01: failed create leaks the space", B, "            let r = space.destroy(self.frames, &mut Hw(self.machine));", "            let r: Result<()> = { core::mem::forget(space); Ok(()) };"),
  ("B01: destroy leaves tables", B, "        Mmu::destroy(self.machine, space, self.frames, self.tables)", "        space.destroy(self.frames, &mut Hw(self.machine))"),
+ ("B05-1 B01: unmap leaks one frame", B, "        Mmu::unmap(self.machine, space, self.frames, va, len)", "        Mmu::unmap(self.machine, space, self.frames, va, len - self.frames.granule().size())"),
+ ("B05-1 A06: unmap does nothing", B, "        space.unmap(self.frames, self.hw, va, len)", "        { let _ = (space, va, len); Ok(()) }"),
  ("B01: map without building tables", B, "        Mmu::map_zeroed(\n            self.machine,\n            space,\n            self.frames,\n            self.tables,\n            va,\n            len,\n            perm,\n            max,\n        )", "        space.map_zeroed(self.frames, &mut tirol_mmu::Phys(self.machine), &mut Hw(self.machine), va, len, perm, max)"),
 ]
 work = tempfile.mkdtemp(prefix="b05-mutants-")

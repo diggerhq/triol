@@ -127,6 +127,16 @@ impl<const P: usize> Task<P> {
     pub fn space(&self) -> &AddressSpace<P> {
         &self.space
     }
+    /// The task's address space, for mappings made after launch (B05-1: a thread stack
+    /// and its guard for every thread after the first). Pass it to the same [`Backend`]
+    /// the task was launched with (`map_zeroed`, `unmap`, `protect`) or to A06
+    /// `map_guard`. The launch mappings (segments, stack, guard, challenge) are the
+    /// caller's to leave alone; A06 refuses an overlapping mapping. [`Task::exit`]
+    /// still destroys the whole space, so anything mapped here and not unmapped is
+    /// returned there.
+    pub fn space_mut(&mut self) -> &mut AddressSpace<P> {
+        &mut self.space
+    }
     pub fn handles(&self) -> &Handles {
         &self.handles
     }
