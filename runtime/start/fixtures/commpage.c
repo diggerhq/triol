@@ -223,6 +223,22 @@ int main(int argc, char **argv) {
   __asm__ volatile("mrs %0, cntvct_el0" : "=r"(counter));
   if (!counter || argc != 2 || current_pid() <= 0) return 84;
   switch (argv[1][0]) {
+    case 's': {
+      unsigned out[2] = {0, 0x12345678};
+      u64 dst = (u64)out, self = current_pid();
+      long result = file_call(169, 0, 0, dst, 4);
+      if (result == -78 && !out[0]) return 126;
+      if (result || out[0] != 0x22020201) return 123;
+      out[0] = 0;
+      if (file_call(169, self, 0, dst, 8) || out[0] != 0x22020201 ||
+          out[1] != 0x12345678) return 124;
+      out[0] = 0;
+      if (file_call(169, self + 1, 0, dst, 4) != -3 ||
+          file_call(169, self, 0, dst, 3) != -22 ||
+          file_call(169, 0, 0, (u64)ro, 4) != -14 ||
+          file_call(169, self, 1, dst, 4) != -78 || out[0]) return 125;
+      return 37;
+    }
     case 'c': {
       u64 tv[2] = {0, ~0ul}, zone = ~0ul, ticks = 0, after;
       if (file_call(116, (u64)tv, (u64)&zone, (u64)&ticks, 0)) return 114;

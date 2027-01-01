@@ -203,7 +203,7 @@ with tempfile.TemporaryDirectory() as tmp:
                          files["libSystem.B.dylib"]], check=True)
     inputs = dict(files, c05prog=str(probe))
     for label, slides in run["SLIDES"].items():
-        for mode, ec, far in [("i", None, None), ("c", None, None), ("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
+        for mode, ec, far in [("s", None, None), ("i", None, None), ("c", None, None), ("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),
                               ("t", None, None), ("z", "20", "7fffffe000e0")]:
@@ -231,6 +231,17 @@ with tempfile.TemporaryDirectory() as tmp:
             if not passed:
                 raise RuntimeError((label, mode, serial[-500:]))
             print("PASS startup probe", label, mode)
+            if mode == "s":
+                desc = dest / "launch.bin"
+                data = bytearray(desc.read_bytes())
+                if struct.unpack_from("<Q", data, 15 * 8)[0] != 0x22020201:
+                    raise RuntimeError("wrong linker-signed K08 status")
+                struct.pack_into("<Q", data, 15 * 8, 0)
+                desc.write_bytes(data)
+                serial = run["qemu"](str(dest), kernel, 10)
+                if "C05 K EXIT status=126 via=libSystem" not in serial:
+                    raise RuntimeError(("missing status must return ENOSYS", serial[-500:]))
+                print("PASS missing signing status unavailable", label)
             if mode == "t":
                 desc = dest / "launch.bin"
                 data = bytearray(desc.read_bytes())

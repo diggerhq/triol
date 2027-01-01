@@ -34,6 +34,7 @@ static u64 tabs[NTAB][ENT] __attribute__((aligned(16384)));
 static u32 ntab;
 static u64 el0_traps, el1_traps, writes;
 static u64 exit_lo, exit_hi, pid;
+static u32 signing_status;
 
 static void putc_(char c) {
   volatile u32 *dr = (volatile u32 *)UART;
@@ -372,6 +373,16 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
+    if (thread_ready && signing_status && nr == 169 && (u32)f[1] == 0) {
+      /* CS_OPS_STATUS for the only task in this snapshot. */
+      u32 target = (u32)f[0];
+      if (target && target != pid) f[0] = 3; /* ESRCH */
+      else if (f[3] < sizeof signing_status) f[0] = 22; /* EINVAL */
+      else f[0] = c05_copyout(f[2], (const u8 *)&signing_status, sizeof signing_status);
+      f[1] = 0;
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
     if (thread_ready && nr == 116) {
       f[0] = time_of_day(f[0], f[1], f[2]);
       f[1] = 0;
@@ -493,6 +504,8 @@ void kmain(void) {
   __asm__ volatile("isb");
   if (flags & 4) {
     install_initial_thread(d[14]);
+    if (d[15] > 0xfffffffful) die("invalid signing status");
+    signing_status = (u32)d[15];
     hz = SYSREG_R(CNTFRQ_EL0);
     wall_seconds = *(volatile const u32 *)0x09010000ul;
     wall_ticks = ticks_now();

@@ -171,8 +171,14 @@ profiles and guest mutations cannot be combined with this verification flag.
 
 The launch JSON reports main signing slots and compared text bytes.
 `launch_verified_aliases` returns pending main task state to its caller.
-The host harness writes a snapshot only. It does not transfer that state
-into the guest or provide ongoing instruction-fetch checks. This test
+After successful loading, tstart publishes the verified main in a temporary
+K08 task slot and queries its status using the assigned PID and generation.
+Descriptor word 15 holds the resulting 32-bit flags. Zero means unavailable.
+The single-task test kernel serves read-only csops (169) STATUS (0) for
+PID zero or its own PID. It copies exactly four bytes, rejecting unknown
+PIDs, short buffers and invalid memory. Other operations return ENOSYS.
+The trusted test snapshot carries only launch-time flags. It provides
+no ongoing instruction-fetch checks or live signing state. This test
 does not establish signer trust or a production signing policy.
 
 `tools/verified.py` links a signed main and fixture dylib, runs them at
