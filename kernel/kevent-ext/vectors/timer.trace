@@ -1,0 +1,33 @@
+# EVFILT_TIMER: units, leeway, Mach time, absolute, periodic catch-up.
+kqueue
+# 10 ms periodic with leeway 5 ms: fires at its deadline, not later/earlier.
+kevent 64 a 3 4 0 0 timer,1,add,leeway,10,7,0,0,5000000
+clock 9
+kevent 64 b 3 4 0 0
+clock 10
+kevent 64 c 3 4 0 0
+# catch-up: three periods pass at once
+clock 40
+kevent 64 d 3 4 0 0
+# Mach time: 240 ticks * 125/3 = 10000 ns
+kevent qos e 3 4 - immediate timer,2,add|oneshot,machtime|critical,240000,8,21
+clock 49
+kevent qos f 3 4 - immediate
+clock 50
+kevent qos g 3 4 - immediate
+# absolute deadline in ns: fires once, then disarmed
+kevent 64 h 3 4 0 0 timer,1,delete,0,0,0 timer,3,add,absolute|nseconds,60000000,9
+clock 100
+kevent 64 i 3 4 0 0
+clock 200
+kevent 64 j 3 4 0 0
+# blocked waiter woken by the timer
+kevent 64 k 3 4 inf 0 timer,4,add|oneshot,seconds,1,10
+clock 1199
+resume k
+clock 1200
+resume k
+# bad specs
+kevent 64 l 3 4 0 0 timer,5,add,seconds|useconds,1,0 timer,5,add,0,-1,0 timer,5,add,0x200,1,0 timer,5,add,background|continuous,0,0
+kevent 64 m 3 4 0 0
+check

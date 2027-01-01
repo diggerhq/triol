@@ -1,0 +1,8 @@
+# EV_UDATA_SPECIFIC: one (ident, filter) with several knotes.
+kqueue
+kevent 64 a 3 8 0 0 user,1,add|clear,0,0,0 user,1,add|udata_specific|clear,0,0,100 user,1,add|udata_specific|clear,0,0,200
+kevent 64 b 3 8 0 0 user,1,0,trigger,0,200
+kevent 64 c 3 8 0 0 user,1,udata_specific,trigger,0,100 user,1,0,trigger,0,0
+kevent 64 d 3 8 0 0 user,1,delete|udata_specific,0,0,300 user,1,delete|udata_specific,0,0,200 user,1,udata_specific|receipt,ffcopy|0x5,0,100
+kevent 64 e 3 8 0 0 user,1,vanished,0,0,0 user,1,add|0x400,0,0,0
+check

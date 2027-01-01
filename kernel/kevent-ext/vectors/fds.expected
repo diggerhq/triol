@@ -1,0 +1,32 @@
+kqueue 3
+pipe 4 5
+kevent a blocked
+write 5 10
+wake a
+kevent a = 1
+  ev 4 read 0 0x0 10 1 0 0 0
+kevent b = 2
+  ev 4 read clear 0x0 10 3 0 0 0
+  ev 5 write oneshot 0x0 54 2 9 0 0
+kevent c = 0
+write 5 54
+kevent d = 1
+  ev 4 read clear 0x0 64 3 0 0 0
+kevent e = 4
+  ev 5 read error 0x0 22 0 0 0 0
+  ev 12 read error 0x0 9 0 0 0 0
+  ev 4 write error 0x0 22 0 0 0 0
+  ev 4 read error 0x0 45 0 0 0 0
+kevent f blocked
+close 5 ok
+wake f
+kevent f = 1
+  ev 4 read clear|eof 0x0 64 3 0 0 0
+close 4 ok
+kevent g = 0
+kevent h blocked
+close 3 ok
+wake h
+kevent h err EBADF
+kevent i err EBADF
+check ok kqueues=0 knotes=0 waits=0
