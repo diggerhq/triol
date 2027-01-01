@@ -57,7 +57,7 @@ in dyld's order (map both, then `load_images` for libobjc, then for the tests af
   and pthread TLS (L06), Mach/`task_*` (L07), blocks runtime `_Block_copy/_release` (L09),
   and the libc/malloc subset libobjc needs. Not the real implementations.
 - Text rewrites at load: `mrs TPIDRRO_EL0` → `TPIDR_EL0`, `svc #0x80` → `brk`.
-- No `dlopen`; libc++abi/libunwind (`__cxa_*`, `_Unwind_*`, `std::terminate`),
+- `dlopen` always fails; libc++abi/libunwind (`__cxa_*`, `_Unwind_*`, `std::terminate`),
   `pthread_create` and `swift_*` are unprovided, so the 4 exception tests are `UNSUPPORTED`.
 - R01 is not on main: `check.sh` takes `$R01_SRC`, else `runtime/objc` in the tree, else
   fetches `origin/worker/R01`.
