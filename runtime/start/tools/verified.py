@@ -251,7 +251,8 @@ with tempfile.TemporaryDirectory() as tmp:
                     or "C05 K EXIT status=37 via=libSystem" not in serial):
                 raise RuntimeError(serial[-1000:])
             subprocess.run(["e2fsck", "-fn", image], check=True)
-            for name, expected in [("neighbor", b"unchanged"), ("new", b"persisted"), ("original", b"ok")]:
+            large = b"".join(bytes([65+i])*1024 for i in range(32))
+            for name, expected in [("large", large), ("neighbor", b"unchanged"), ("new", b"persisted"), ("original", b"ok")]:
                 if subprocess.check_output(["debugfs", "-R", "cat /" + name, image]) != expected:
                     raise RuntimeError(name)
             if mode == "R" and before != image.read_bytes():
