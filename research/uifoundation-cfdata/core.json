@@ -1,0 +1,9 @@
+{
+  "name": "swift-corelibs-foundation",
+  "type": "git",
+  "revision": "26a599c5a1b90f351cfef4f20b59983305afdcc5",
+  "url": "https://github.com/swiftlang/swift-corelibs-foundation",
+  "approved_by": "N01-2-2-1-1 brief, scratch-only CFData probe",
+  "files": ["CFData.h", "CFBase.h", "CFAvailability.h", "CFTargetConditionals.h"],
+  "exception": "Swift Runtime Library Exception (see upstream LICENSE)"
+}
