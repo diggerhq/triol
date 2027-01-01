@@ -31,7 +31,8 @@ static bool hanging(const char16_t *u, uint32_t n, uint32_t i) {
 }
 
 // True when a line may start at i (0 < i < n) without splitting a cluster.
-static bool boundary(const char16_t *u, uint32_t n, uint32_t i) {
+static bool boundary(const TsLayout *L, const char16_t *u, uint32_t n, uint32_t i) {
+    if (L->shaper.prepare) return L->clusters[i];
     if (i == 0 || i >= n) return true;
     if (trail(u[i]) && lead(u[i - 1])) return false;
     if (u[i - 1] == 0x200D || (u[i - 1] == 0x0D && u[i] == 0x0A)) return false;
@@ -39,13 +40,13 @@ static bool boundary(const char16_t *u, uint32_t n, uint32_t i) {
     return c != TS_LB_CM && c != TS_LB_ZWJ;
 }
 
-static uint32_t next_boundary(const char16_t *u, uint32_t n, uint32_t i) {
-    do i++; while (i < n && !boundary(u, n, i));
+static uint32_t next_boundary(const TsLayout *L, const char16_t *u, uint32_t n, uint32_t i) {
+    do i++; while (i < n && !boundary(L, u, n, i));
     return i;
 }
 
-static uint32_t prev_boundary(const char16_t *u, uint32_t n, uint32_t i) {
-    do i--; while (i > 0 && !boundary(u, n, i));
+static uint32_t prev_boundary(const TsLayout *L, const char16_t *u, uint32_t n, uint32_t i) {
+    do i--; while (i > 0 && !boundary(L, u, n, i));
     return i;
 }
 
@@ -77,13 +78,14 @@ static uint32_t fit(const TsLayout *L, const char16_t *u, uint32_t n, uint32_t s
     int64_t w = 0;
     uint32_t last = 0;
     for (uint32_t i = s; i < hard; i++) {
+        if (L->shaper.prepare && !L->clusters[i]) continue;
         if (i > s && word && L->breaks[i] == TS_BREAK_ALLOWED) last = i;
-        if (hanging(u, n, i)) { w += adv[i]; continue; }
+        if (hanging(u, n, i) && (!L->shaper.prepare || L->clusters[i + 1])) { w += adv[i]; continue; }
         if (i > s && w + adv[i] > avail) {
             if (word && last > s) return last;
             uint32_t c = i;
-            while (c > s && !boundary(u, n, c)) c--;
-            if (c == s) c = next_boundary(u, n, i);
+            while (c > s && !boundary(L, u, n, c)) c--;
+            if (c == s) c = next_boundary(L, u, n, i);
             if (c > hard) c = hard;
             *emergency = word;
             return c;
@@ -105,6 +107,16 @@ static void grow(TsLineMetrics *m, TsLineMetrics x) {
     if (x.leading > m->leading) m->leading = x.leading;
 }
 
+static TsStatus validate_advances(const TsLayout *L, uint32_t start, uint32_t end) {
+    int64_t total = 0;
+    for (uint32_t i = start; i < end; i++) {
+        int32_t a = L->advances[i];
+        if (a < 0 || (a && !L->clusters[i])) return TS_INVALID;
+        total += a;
+    }
+    return total > INT32_MAX ? TS_OVERFLOW : TS_OK;
+}
+
 static TsStatus lay_para(TsLayout *L, const TsText *t, uint32_t ps, uint32_t pe,
                          bool lone_cr, TsParagraph *P, Sink *k) {
     const uint32_t n = pe - ps;
@@ -124,11 +136,26 @@ static TsStatus lay_para(TsLayout *L, const TsText *t, uint32_t ps, uint32_t pe,
         uint16_t a = t->runs[run].attrs;
         L->unit_attrs[i] = a;
         L->advances[i] = 0;
+        if (L->shaper.prepare) continue;
         if (trail(u[i]) && i > 0 && lead(u[i - 1])) continue;
         TsBreakClass c = cls_at(u, n, i);
         if (c == TS_LB_BK || c == TS_LB_CR || c == TS_LB_LF || c == TS_LB_NL) continue;
         int32_t adv = m->advance(m->context, t->attrs[a].font, t->attrs[a].size, scalar_at(u, n, i));
         L->advances[i] = adv < 0 ? 0 : adv;
+    }
+    if (L->shaper.prepare && n) {
+        TsStatus status = L->shaper.prepare(L->shaper.context, t, (TsRange){ps, n},
+                                            L->clusters, L->advances);
+        if (status != TS_OK) return status;
+        if (!L->clusters[0] || !L->clusters[n]) return TS_INVALID;
+        for (uint32_t i = 1; i < n; i++) {
+            if (!L->clusters[i]) {
+                if (L->breaks[i] == TS_BREAK_MANDATORY) return TS_INVALID;
+                L->unit_attrs[i] = L->unit_attrs[i - 1];
+            } else if (trail(u[i]) && lead(u[i - 1])) return TS_INVALID;
+        }
+        status = validate_advances(L, 0, n);
+        if (status != TS_OK) return status;
     }
     const int32_t *adv = L->advances;
 
@@ -148,8 +175,22 @@ static TsStatus lay_para(TsLayout *L, const TsText *t, uint32_t ps, uint32_t pe,
         bool emergency = false;
         uint32_t e = wrap ? fit(L, u, n, s, hard, avail, st->mode == TS_WRAP_WORD, &emergency)
                           : hard;
+        if (L->shaper.line && e > s) {
+            TsStatus status = L->shaper.line(L->shaper.context, t, (TsRange){ps, n},
+                                             (TsRange){ps + s, e - s}, L->advances + s);
+            if (status != TS_OK) return status;
+            status = validate_advances(L, s, e);
+            if (status != TS_OK) return status;
+        }
         uint32_t ce = e;
-        while (ce > s && hanging(u, n, ce - 1)) ce--;
+        while (ce > s && hanging(u, n, ce - 1)) {
+            if (L->shaper.prepare && !L->clusters[ce - 1]) {
+                // CRLF is a single hanging cluster.
+                if (u[ce - 1] != '\n' || ce - s < 2 || u[ce - 2] != '\r') break;
+                ce--;
+            }
+            ce--;
+        }
         int32_t width = sum(adv, s, ce);
 
         TsLine line = {s, e - s, 0, y, 0, 0, 0, 0, 0, 0, *k->seg_count, 0};
@@ -167,7 +208,7 @@ static TsStatus lay_para(TsLayout *L, const TsText *t, uint32_t ps, uint32_t pe,
             int32_t front = st->mode == TS_TRUNCATE_TAIL ? budget
                           : st->mode == TS_TRUNCATE_MIDDLE ? budget / 2 : 0;
             while (st->mode != TS_TRUNCATE_HEAD && c1 < ce) {
-                uint32_t nb = next_boundary(u, n, c1);
+                uint32_t nb = next_boundary(L, u, n, c1);
                 int32_t cw = sum(adv, c1, nb);
                 if (w1 + cw > front) break;
                 w1 += cw;
@@ -176,7 +217,7 @@ static TsStatus lay_para(TsLayout *L, const TsText *t, uint32_t ps, uint32_t pe,
             if (st->mode != TS_TRUNCATE_TAIL) {
                 int32_t back = budget - w1;
                 while (c2 > c1) {
-                    uint32_t pb = prev_boundary(u, n, c2);
+                    uint32_t pb = prev_boundary(L, u, n, c2);
                     if (pb < c1) break;
                     int32_t cw = sum(adv, pb, c2);
                     if (w2 + cw > back) break;
@@ -185,7 +226,8 @@ static TsStatus lay_para(TsLayout *L, const TsText *t, uint32_t ps, uint32_t pe,
                 }
             }
             while (c1 > s && cls_at(u, n, c1 - 1) == TS_LB_SP) c1--;
-            while (c2 < ce && cls_at(u, n, c2) == TS_LB_SP) c2++;
+            while (c2 < ce && cls_at(u, n, c2) == TS_LB_SP &&
+                   (!L->shaper.prepare || L->clusters[c2 + 1])) c2++;
             line.elided_start = c1;
             line.elided_length = c2 - c1;
             if (c1 > s) pieces[npieces++] = (Piece){s, c1};
@@ -318,7 +360,13 @@ static void clear(TsLayout *L) {
 }
 
 TsStatus ts_layout(TsLayout *L, const TsText *t, int32_t width, TsMetrics m) {
+    return ts_layout_shaped(L, t, width, m, (TsShaper){0});
+}
+
+TsStatus ts_layout_shaped(TsLayout *L, const TsText *t, int32_t width, TsMetrics m, TsShaper shaper) {
     clear(L);
+    if (!!shaper.prepare != !!shaper.line) return TS_INVALID;
+    L->shaper = shaper;
     if (width <= 0 || !m.advance || !m.line) return TS_INVALID;
     L->width = width;
     L->metrics = m;

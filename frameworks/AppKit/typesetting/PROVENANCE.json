@@ -12,10 +12,11 @@
       "lane": "original-support",
       "origin": "original",
       "authors": [
-        "Claude (claude-opus-5-5) via OpenComputer"
+        "Claude (claude-opus-5-5) via OpenComputer",
+        "OpenAI Codex via OpenComputer"
       ],
       "generated": "yes",
-      "generated_by": "Claude (claude-opus-5-5) via OpenComputer, U04-2 worker, 2027-01-01",
+      "generated_by": "Claude (claude-opus-5-5) via OpenComputer, U04-2 worker, 2027-01-01; OpenAI Codex via OpenComputer, U04-2-2-1, 2027-01-01",
       "upstream": {},
       "license": "Apache-2.0",
       "redistribution": "owner-decision",
@@ -27,9 +28,9 @@
       "status": "recorded",
       "unknowns": [
         "Line-break class table is a hand-written subset; UCD LineBreak.txt and LineBreakTest.txt (Unicode-3.0) not imported pending A11 review",
-        "Font metrics are a deterministic stub standing in for Q03; reference observations against AppKit pending"
+        "Scalar baseline uses deterministic stubs. Q03 host bridge tested with Debian DejaVu Sans and CF/CG test shims. AppKit reference observations pending."
       ],
-      "notes": "Original C11 implementation, vectors and documentation written from the U04-2 assignment, the public UAX #14 rule descriptions and public NSParagraphStyle/NSLayoutManager interface concepts. No external source, data files, SDK, fonts or artwork imported."
+      "notes": "Original C11 implementation, vectors and documentation written from the U04-2 assignment, the public UAX #14 rule descriptions and public NSParagraphStyle/NSLayoutManager interface concepts. No external source, data files, SDK, fonts or artwork imported. U04-2-2-1 adds original C11 hooks, Q03 integration and host evidence using pinned Tirol inputs and system libraries. See README.md."
     }
   ]
 }

@@ -149,9 +149,22 @@ typedef struct {
     uint32_t reused;         // paragraphs kept from the previous layout
 } TsLayoutStats;
 
+// Borrowed for the layout lifetime. prepare writes paragraph-relative
+// cluster starts [0,n] (including both endpoints) and nonnegative advances
+// [0,n), zero off starts. Preserve mandatory breaks. line receives absolute
+// ranges and may refine the fitted advances in place (line-relative, same
+// clusters). Fitting uses prepare's widths, so include edge kerning there.
+typedef struct {
+    void *context;
+    TsStatus (*prepare)(void *, const TsText *, TsRange paragraph, bool *, int32_t *);
+    TsStatus (*line)(void *, const TsText *, TsRange paragraph, TsRange line, int32_t *);
+} TsShaper;
+
 typedef struct {
     int32_t width;           // container width (units), > 0
     TsMetrics metrics;
+    TsShaper shaper;
+    bool clusters[TS_TEXT_MAX + 1];
     TsParagraph paras[TS_PARA_MAX];
     uint32_t para_count;
     TsLine lines[TS_LINE_MAX];
@@ -172,6 +185,7 @@ typedef struct {
 
 // Full layout of `text` into a container `width` units wide.
 TsStatus ts_layout(TsLayout *, const TsText *text, int32_t width, TsMetrics metrics);
+TsStatus ts_layout_shaped(TsLayout *, const TsText *, int32_t width, TsMetrics, TsShaper);
 // Incremental layout after `edit` was applied to the text this layout was
 // built from. Only paragraphs the edit touched are laid out again; the
 // result equals ts_layout on the edited text. On failure the layout is
