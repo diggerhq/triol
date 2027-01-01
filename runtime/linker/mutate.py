@@ -12,6 +12,11 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MUTANTS = [
+    ("duplicate UUID accepted", "seen_uuid || size != 24", "size != 24"),
+    ("wrong UUID size accepted", "seen_uuid || size != 24", "seen_uuid"),
+    ("ignored sequence unchecked", "img.ignored != im.ignored || ", ""),
+    ("actual ignored IDs unchecked", "img.ignored.iter().chain(&im.ignored)", "im.ignored.iter()"),
+    ("unsupported mechanism omitted", "img.unsupported.first()", "img.unsupported.first().filter(|_| false)"),
     ("unmeasured command accepted",
      "!MEASURED_IGNORED.contains(&cmd)", "false"),
     ("plan not compared with bytes", "if !same || (ii == 0)", "if false && (ii == 0)"),
