@@ -4,10 +4,10 @@
 `empty-no-args` failed to bind `___chkstk_darwin` in
 `/usr/lib/libSystem.B.dylib`. C04-1 moved the first refusal to
 `___stack_chk_fail`. C04-2 then exposed `___stderrp`. C04-3 exposed
-`___udivti3`. L08-1 exposed `_abort`. F06-1 exposed `_close`. With F01-1 the first refusal is
-`_strcmp`. Both non-overlapping layouts gave that same
-first refusal on two QEMU 11.1.2 TCG boots. No probe syscall ran. The other
-imports below are static observations only.
+`___udivti3`. L08-1 exposed `_abort`. F06-1 exposed `_close`. F01-1 exposed
+`_strcmp`. With L05-1 all 24 imports resolve. C03 now refuses the executable’s
+`LC_UUID` (command 27) during validation. Both non-overlapping layouts gave that same
+first refusal on two QEMU 11.1.2 TCG boots. No probe syscall ran. Binding alone does not establish runtime behavior.
 
 Run locally with the C06 toolchain, Rust 1.90.0 and a private copy of the
 [manifest-pinned probe](../../fixtures/native/manifest.json).
@@ -36,11 +36,9 @@ build supplies `___error`, `__exit`, `_write`, `___chkstk_darwin`,
 `___stack_chk_guard` and `___stack_chk_fail`. C04-3 supplies `___stderrp`, `___stdoutp`,
 `_fflush`, `_fprintf`, `_fputs`, `_fwrite`, `_printf` and `_putchar`.
 L08-1 supplies `___udivti3`. F06-1 supplies `_abort`. F01-1 supplies `_open`,
-`_read` and `_close`. Five imports remain.
-
-| Owner | Imports absent from C04 | Evidence and next step |
-|---|---|---|
-| L05 | `_strcmp`, `_strerror`, `_strlen`, `_strtol`, `_strtoul` | First refusal is `_strcmp`. Check string operations, error text and integer conversion. |
+`_read` and `_close`. L05-1 supplies `_strcmp`, `_strerror`, `_strlen`,
+`_strtol` and `_strtoul`. The next step is to validate the metadata command
+subset in C03 before allowing it. Keep unknown commands fail-closed.
 
 Before C04-2, the proposed E04 inventory assigned three of the 20 gaps to
 L04 and 17 to L05. C04-2, C04-3, L08-1 and F06-1 supply twelve of those 17.
