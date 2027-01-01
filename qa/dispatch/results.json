@@ -1,0 +1,1 @@
+{"clock": {"passed": 0, "unsupported": 100}, "core": {"passed": 100, "unsupported": 0}, "mutant": {"caught": 100, "unsupported": 0}, "target": {"passed": 0, "unsupported": 100}, "timeout": {"passed": 0, "unsupported": 100}}
