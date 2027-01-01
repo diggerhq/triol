@@ -66,3 +66,28 @@ next missing dependency is Carbon. The walk stops before symbol binding.
 The supplied hash checks file identity only. A generated test library can
 also advance dependency lookup and cannot establish C++ compatibility.
 The default invocation omits this result and needs no Darling files.
+
+## AppIntents and Swift imports
+
+Run `integration/ghostty/check.sh --swift-imports > /tmp/ghostty-swift.tsv`
+with the pinned DMG cached. This reads the ARM64 main executable without
+loading providers. The SHA-256 covers sorted tab-separated rows with LF
+terminators, excluding the header. Each row gives the one-based library
+ordinal, install name, load command kind, import strength and symbol.
+
+The filter includes all AppIntents and libswift* imports plus names starting
+with `_$s` from any direct dependency. It captures Swift runtime entry points
+that lack Swift mangling. Only chained imports count here. The 19 additional
+weak FORCE_LOAD names in the symbol table are excluded.
+
+| Provider | Required | Weak |
+| --- | ---: | ---: |
+| AppIntents | 165 | 26 |
+| Foundation (Swift names) | 236 | 2 |
+| SwiftUI | 654 | 62 |
+| Other 15 libraries | 767 | 7 |
+| Total | 1822 | 97 |
+
+All 191 AppIntents names use Swift mangling. The framework has a required
+load command even though 26 imports are weak. These counts measure demand
+only. They do not establish which symbols a provider exports or executes.
