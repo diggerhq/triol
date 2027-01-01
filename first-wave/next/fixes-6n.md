@@ -68,6 +68,7 @@ Fix: no relaxed host expectations. For each of the 16 rows, do one of the follow
 Done when `check.sh` runs the committed vectors unmodified, exits 0 on glibc, musl and libbsd, and both ticket negatives still fail by row name. Put the row-by-row disposition table in the PR body.
 
 ## I04 (PR #191, branch worker/I04)
+Claim: cs_c02sq7c51w2tyvh2 on worker/I04, 2027-01-01.
 
 Small fix only, as the last step before accept. In `research/userland-choice/`, the CoreFoundation fork's top-level licence label reads "AGPL-3.0-only". Replace it with "APSL-2.0 AND GPL-3.0-or-later" and list the 25 GPL-3.0-or-later files by path. R03's PR (#253, `worker/R03`) already has that list; copy it with a citation.
 
