@@ -248,6 +248,15 @@ fn main() {
             _ => {}
         }
     }
+    if verify {
+        // Keep the full K10 nesting region clear, including the stack guard.
+        let nest = 0x000f_c000_0000..0x0010_0000_0000;
+        if pages.range(nest.clone()).next().is_some() || nest.contains(&(l.stack.0 - PAGE)) {
+            refuse(&StartError::Layout {
+                why: "commpage nesting overlap".into(),
+            });
+        }
+    }
     drop(mem);
 
     // Regions for the driver and the harness.
@@ -280,7 +289,7 @@ fn main() {
         entry.x0,
         entry.spsr,
         pages.len() as u64,
-        fp_off as u64,
+        fp_off as u64 | ((verify as u64) << 1),
         exit_text.0,
         exit_text.1,
         l.store.0,

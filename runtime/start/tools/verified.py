@@ -178,3 +178,43 @@ with tempfile.TemporaryDirectory() as tmp:
                             "-reexport_library", leaf, "-needed_library", decoy], check=True)
     flags = flags + ["--slide", f"{other}={base+0x100000:#x}"]
     reject_exit("unrelated-exit", images + [(other, str(decoy))], "NoSuchSymbol")
+
+    # Both K10 frames are readable, read-only and non-executable at EL0.
+    probe = out / "commpage"
+    subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
+                    "-fno-stack-protector", "-c", root / "fixtures/commpage.c",
+                    "-o", obj], check=True)
+    subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj,
+                         files["libSystem.B.dylib"]], check=True)
+    inputs = dict(files, c05prog=str(probe))
+    for label, slides in run["SLIDES"].items():
+        for mode, ec, far in [("p", None, None), ("w", "24", "fffffc100"),
+                              ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
+                              ("y", "20", "fffff4000")]:
+            dest = out / ("comm-" + label + mode)
+            rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
+                                           args=[run["MAIN"], mode])
+            if rc:
+                raise RuntimeError((result, err))
+            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            if ec is None:
+                passed = "C05 K EXIT status=37 via=libSystem" in serial
+            else:
+                iss = "4f" if ec == "24" else "f"
+                passed = (f"C05 K FAULT ec=0x{ec} iss=0x{iss} " in serial
+                          and f"far=0x{far} " in serial)
+            if not passed:
+                raise RuntimeError((label, mode, serial[-500:]))
+            print("PASS commpage", label, mode)
+            if mode == "p":
+                # Negative control on the temporary harness descriptor only.
+                desc = dest / "launch.bin"
+                data = bytearray(desc.read_bytes())
+                data[6 * 8] &= ~2
+                desc.write_bytes(data)
+                serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+                if "ec=0x24 iss=0x6 " not in serial or "far=0xfffffc100 " not in serial:
+                    raise RuntimeError(("missing commpage", serial[-500:]))
+                print("PASS absent commpage translation fault", label)
+    slides = dict(slides, handoff=0xfffffc000)
+    reject("commpage-overlap", inputs, opts, "commpage nesting overlap")

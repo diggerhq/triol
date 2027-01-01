@@ -118,6 +118,22 @@ static void map_user(u64 va, u64 pa, u64 perm) {
   l3[i] = d;
 }
 
+/* Standalone component kernels also include this file without the K10 bridge. */
+extern __attribute__((weak)) u32 c05_commpage(const u64 *regs, u8 *rw, u8 *ro, u64 *bases);
+static u8 comm[2][16384] __attribute__((aligned(16384)));
+
+static void map_commpage(void) {
+  const u64 regs[] = {SYSREG_R(ID_AA64ISAR0_EL1), SYSREG_R(ID_AA64ISAR1_EL1),
+                      SYSREG_R(ID_AA64PFR0_EL1), SYSREG_R(ID_AA64MMFR2_EL1),
+                      SYSREG_R(ID_AA64MMFR0_EL1), SYSREG_R(CTR_EL0)};
+  u64 bases[2];
+  if (!c05_commpage) die("commpage unavailable");
+  if (!c05_commpage(regs, comm[0], comm[1], bases)) die("invalid commpage facts");
+  for (u32 i = 0; i < 2; i++) map_user(bases[i], (u64)comm[i], 1);
+  /* K10 advertises the virtual counter to EL0. */
+  SYSREG_W(CNTKCTL_EL1, SYSREG_R(CNTKCTL_EL1) | 2ul);
+}
+
 static void map_kernel(void) {
   u64 *l2 = next_table(l1, 0);
   /* 32 MiB blocks: UART region (device) and RAM 0x40000000..0x60000000 (normal). */
@@ -227,6 +243,7 @@ void kmain(void) {
   pid = d[11];
   if (n > MAX_PAGES) die("too many pages");
   map_kernel();
+  if (flags & 2) map_commpage();
   for (u64 i = 0; i < n; i++) map_user(d[16 + 3 * i], d[17 + 3 * i], d[18 + 3 * i]);
 
   SYSREG_W(MAIR_EL1, 0xff00ul); /* attr0 device nGnRnE, attr1 normal WB */

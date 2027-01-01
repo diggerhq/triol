@@ -197,3 +197,12 @@ bootstrap provider using the same planner. The plan must match exactly.
 The registration function must lie in that provider's own executable
 mapping. Missing or foreign registrars leave a zero call target so the
 guest reports `tlv_unregistered_image` before running constructors.
+
+In the C05 QEMU harness, verified aliases launches set bit 1 of descriptor
+word 6. EL1 builds K10's two commpage frames from guest CPU registers and
+the single-CPU, 512 MiB virt configuration. It maps them read-only and
+non-executable at EL0, enables virtual counter reads and leaves tracing
+disabled. The harness has no RTC input and uses K10's zero boot time.
+The two kernel-owned frames are outside the descriptor page count.
+The launcher rejects user mappings and stack guards in K10's nesting
+region. Rebuild both tstart and harness/kernel.elf together.
