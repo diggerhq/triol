@@ -382,6 +382,11 @@ the main executable, zero timestamps for in-memory files and no shared
 cache. Calls to `__dyld_get_shared_cache_range` return null and leave the
 length untouched, including during image callbacks. With no cache there
 are no cached images to override, so the override query declared in the R01 shim returns false. The initialization byte becomes true after all initializers return.
+The exact `__dyld_darling_fork_prepare` lookup records the current thread
+port name before a fork attempt. The interpreter releases both temporary
+send rights. The fixed image set has no dynamic loader locks to transfer.
+The callback creates no child and provides no child-side reset hook.
+
 For an exact bound Mach header, `__dyld_dladdr` returns the verified
 store path, the header as both base and symbol address, and
 `__dso_handle`. Other addresses, including interior pointers and the
