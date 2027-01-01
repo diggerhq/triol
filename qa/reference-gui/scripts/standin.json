@@ -1,0 +1,22 @@
+{
+ "format": "tirol-input",
+ "v": 0,
+ "name": "standin: type a name, tick Save, scroll the bar, press OK",
+ "viewport": {"w": 320, "h": 200, "scale": 1},
+ "steps": [
+  {"op": "wait", "until": {"all": [{"exists": "window[main]/button[ok]"}, {"attr": "**/statictext[status]", "name": "value", "equals": "Ready"}]}, "timeout_ms": 10000},
+  {"op": "capture", "name": "initial"},
+  {"op": "pointer", "action": "click", "x": 195, "y": 31},
+  {"op": "wait", "until": {"focused": "window[main]/textfield[name.field]"}, "timeout_ms": 3000},
+  {"op": "text", "text": "Ada Lovelace"},
+  {"op": "wait", "until": {"attr": "window[main]/textfield[name.field]", "name": "value", "equals": "Ada Lovelace"}, "timeout_ms": 3000},
+  {"op": "pointer", "action": "click", "x": 28, "y": 69},
+  {"op": "wait", "until": {"all": [{"attr": "**/checkbox[save]", "name": "value", "equals": 1}, {"not": {"focused": "window[main]/textfield[name.field]"}}]}, "timeout_ms": 3000},
+  {"op": "scroll", "x": 160, "y": 110, "dx": 0, "dy": 1, "unit": "line"},
+  {"op": "wait", "until": {"attr": "**/statictext[progress.value]", "name": "value", "equals": "50 %"}, "timeout_ms": 3000},
+  {"op": "capture", "name": "filled"},
+  {"op": "pointer", "action": "click", "x": 260, "y": 170},
+  {"op": "wait", "until": {"attr": "**/statictext[status]", "name": "value", "equals": "Hello, Ada Lovelace"}, "timeout_ms": 3000},
+  {"op": "capture", "name": "done"}
+ ]
+}
