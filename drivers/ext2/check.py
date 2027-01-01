@@ -43,15 +43,26 @@ def check(folder):
     if original.count(before) != 1:
         raise RuntimeError("ambiguous input")
     if "--create" in sys.argv:
-        boot(folder, b"CREATED " + nonce)
-        boot(folder, b"FOUND " + nonce, ro=True)
         data = bytes(nonce[i % 16] ^ (i % 256) for i in range(4096))
-        for path, contents in [(nonce.decode(), data), ("test.txt", before),
-                               ("neighbor", b"leave me alone")]:
-            if run("debugfs", "-R", "cat /" + path, disk) != contents:
-                raise RuntimeError("wrong contents for " + path)
-        run("e2fsck", "-fn", disk)
-        print("PASS creation, neighbors and e2fsck")
+        inode = None
+        for change, state, expected in [(b"CREATED ", b"FOUND ", data),
+                                        (b"TRUNCATED ", b"EMPTY ", b""),
+                                        (b"REGROWN ", b"SHORT ", data[:17])]:
+            boot(folder, change + nonce)
+            image = disk.read_bytes()
+            boot(folder, state + nonce, ro=True)
+            if disk.read_bytes() != image:
+                raise RuntimeError("read-only reboot changed disk")
+            current = run("debugfs", "-R", "stat /" + nonce.decode(), disk).split()[1]
+            if inode is not None and current != inode:
+                raise RuntimeError("inode changed")
+            inode = current
+            for path, contents in [(nonce.decode(), expected), ("test.txt", before),
+                                   ("neighbor", b"leave me alone")]:
+                if run("debugfs", "-R", "cat /" + path, disk) != contents:
+                    raise RuntimeError("wrong contents for " + path)
+            run("e2fsck", "-fn", disk)
+        print("PASS creation, truncation, regrowth, neighbors and e2fsck")
         for offset, patch in [(1024 + 58, bytes(2)), (4096 + 12, bytes(2)),
                               (1024 + 16, bytes(4))]:
             damaged = bytearray(original)
@@ -78,6 +89,7 @@ def check(folder):
         (1024 + 56, bytes(2), b"BAD LAYOUT"),
         (1024 + 96, struct.pack("<I", 0x42), b"BAD LAYOUT"),
         (root_block * 4096 + 4, bytes(2), b"BAD DIRECTORY"),
+        (pointer - 36, bytes(4), b"BAD INODE"),
         (pointer, struct.pack("<I", 4), b"BAD INODE"),
         (pointer, struct.pack("<I", root_block), b"BAD INODE"),
         (pointer, struct.pack("<I", 2048), b"BAD INODE"),

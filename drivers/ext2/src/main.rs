@@ -43,7 +43,7 @@ mod guest {
     }
     #[cfg(feature = "create-probe")]
     fn exercise(d: &mut Blk<Mmio>) -> Result<(), Error> {
-        use tirol_ext2::create_file;
+        use tirol_ext2::{create_file, load_file, replace_file};
         let mut challenge = [0; 22];
         read_file(d, b"test.txt", &mut challenge)?;
         let name = &challenge[6..];
@@ -52,19 +52,42 @@ mod guest {
             *byte = name[i % 16] ^ (i as u8);
         }
         let now = 1798761600;
+        let mut actual = [0; 4096];
+        let current = load_file(d, name, &mut actual);
         if d.read_only() {
             assert_eq!(create_file(d, name, &data, now), Err(Error::ReadOnly));
-            let mut actual = [0; 4096];
-            read_file(d, name, &mut actual)?;
-            assert!(actual == data);
-            print(b"FOUND ");
+            assert_eq!(replace_file(d, name, &[], now), Err(Error::ReadOnly));
+            let len = current?;
+            assert!(actual[..len] == data[..len]);
+            print(match len {
+                4096 => b"FOUND ",
+                0 => b"EMPTY ",
+                17 => b"SHORT ",
+                _ => panic!(),
+            });
         } else {
             assert_ne!(d.features() & F_FLUSH, 0);
-            assert_eq!(create_file(d, b"../x", &data, now), Err(Error::Directory));
-            assert_eq!(create_file(d, name, &[], now), Err(Error::Length));
-            create_file(d, name, &data, now)?;
-            assert_eq!(create_file(d, name, b"x", now), Err(Error::Exists));
-            print(b"CREATED ");
+            match current {
+                Err(Error::Missing) => {
+                    assert_eq!(create_file(d, b"../x", &data, now), Err(Error::Directory));
+                    assert_eq!(create_file(d, name, &[0; 4097], now), Err(Error::Length));
+                    assert_eq!(replace_file(d, name, &[], now), Err(Error::Missing));
+                    create_file(d, name, &data, now)?;
+                    assert_eq!(create_file(d, name, b"x", now), Err(Error::Exists));
+                    print(b"CREATED ");
+                }
+                Ok(4096) => {
+                    assert!(actual == data);
+                    replace_file(d, name, &[], now)?;
+                    print(b"TRUNCATED ");
+                }
+                Ok(0) => {
+                    replace_file(d, name, &data[..17], now)?;
+                    print(b"REGROWN ");
+                }
+                Ok(_) => panic!(),
+                Err(e) => return Err(e),
+            }
         }
         print(name);
         Ok(())

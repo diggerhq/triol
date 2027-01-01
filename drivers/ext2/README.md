@@ -25,23 +25,33 @@ formatter, reader and consistency checker.
 Use only with trusted, disposable images under exclusive control. The probe
 supports one block group, 4096-byte blocks, 256-byte inodes, the filetype
 feature alone and the contiguous metadata layout created by this test.
-Root and file must each occupy one direct block. Writes preserve length,
-padding and metadata, including timestamps. No subdirectories, file growth,
+Root occupies one block. Regular files occupy zero or one direct block.
+The original overwrite API preserves length, padding and metadata,
+including timestamps. No subdirectories, multi-block files,
 permissions enforcement, general mount, shell integration or crash recovery.
 The checks do not detect arbitrary corruption such as cross-linked data
 blocks. Never attach real storage to this harness. Persistence here means
 survival across clean QEMU power cycles on a file-backed virtual disk.
 
 
-## File creation
+## File creation and replacement
 
 The second scenario starts on a fresh volume. It creates a root file with
 a randomized name, allocating one inode and one block. A read-only reboot
-verifies all 4096 bytes. The host checks the new file, both existing files
+verifies all 4096 bytes. Two more write and reboot pairs verify truncation
+to zero and growth to 17 bytes, keeping the same inode. The host checks the new file, both existing files
 and filesystem consistency. Incorrect free counts and dirty volumes must
 be rejected before writes.
 
-Creation supports 1–4096 bytes and requires directory slack. The test uses
+Use `load_file` with a 4096-byte buffer to read a root file of unknown
+length. It returns the number of bytes copied. A short buffer is rejected
+without changing it. `create_file` requires a new name and directory slack.
+`replace_file` requires an existing regular file and updates its contents,
+size, mtime and ctime. Both accept 0–4096 bytes. Empty files have no block.
+Truncating to zero frees the block without securely erasing it. Subsequent
+allocation writes the entire block with zero padding.
+
+The test uses
 a fixed timestamp, root ownership and mode 0600. Parent directory timestamps
 are unchanged. The writer flushes a dirty marker, then data and metadata,
 then the clean superblock. Host tests inject a timeout at each write and
