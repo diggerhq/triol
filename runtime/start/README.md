@@ -298,7 +298,8 @@ This does not imply SIP, a credential transition or entitlement support.
 The version 16 list describes this fixed launch, with platform from
 the main executable, zero timestamps for in-memory files and no shared
 cache. Calls to `__dyld_get_shared_cache_range` return null and leave the
-length untouched, including during image callbacks. The initialization byte becomes true after all initializers return.
+length untouched, including during image callbacks. With no cache there
+are no cached images to override, so the override query declared in the R01 shim returns false. The initialization byte becomes true after all initializers return.
 Registration via `__dyld_register_func_for_add_image` synchronously calls
 each observer once per bound image, in launch order, with its mapped header
 and slide. Nested registration has its own cursor. The interpreter is outside

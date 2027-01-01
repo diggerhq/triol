@@ -1,5 +1,9 @@
 /* Original, fixed-closure EL0 implementation of the legacy lookup interface.
  * LP64 dyld_all_image_infos v16 offsets. No shared cache or dynamic loading. */
+#define TIROL_DYLD_NAMES_ONLY
+#include "../../objc/port/include/mach-o/dyld_priv.h"
+#undef TIROL_DYLD_NAMES_ONLY
+
 struct image_info {
   const void *header;
   const char *path;
@@ -52,6 +56,10 @@ static const void *shared_cache_range(__SIZE_TYPE__ *length) {
   (void)length;
   return 0;
 }
+
+// An override replaces an image present in a shared cache. TST0 has no
+// such images, even when the environment names alternate library paths.
+static _Bool shared_cache_overridden(void) { return 0; }
 
 typedef void (*objc_event)(const char *, const void *);
 static objc_event objc_init;
@@ -116,6 +124,8 @@ static int lookup(const char *name, void **result) {
     *result = (void *)register_add_image;
   else if (matches(name, "__dyld_get_shared_cache_range"))
     *result = (void *)shared_cache_range;
+  else if (matches(name, TIROL_DYLD_CACHE_OVERRIDE_LOOKUP))
+    *result = (void *)shared_cache_overridden;
   else if (matches(name, "__dyld_objc_notify_register"))
     *result = (void *)objc_register;
   return *result != 0;

@@ -1,4 +1,8 @@
 /* Synthetic legacy libdyld provider and client. */
+#define TIROL_DYLD_NAMES_ONLY
+#include "../../objc/port/include/mach-o/dyld_priv.h"
+#undef TIROL_DYLD_NAMES_ONLY
+
 typedef unsigned long word;
 __attribute__((used, section("__DATA,__objc_imageinfo")))
 static const unsigned metadata[2] = {0, 64};
@@ -74,6 +78,12 @@ static unsigned phase;
 static int replay;
 
 static void mapped(unsigned count, const char **paths, const void **headers) {
+  int (*lookup)(const char *, void **) = (void *)slot[1];
+  void *fn = (void *)1;
+  if (lookup(TIROL_DYLD_CACHE_OVERRIDE_LOOKUP "_extra", &fn) || fn ||
+      !lookup(TIROL_DYLD_CACHE_OVERRIDE_LOOKUP, &fn) || !fn ||
+      ((_Bool (*)(void))fn)() || !check_cache())
+    failed = 1;
   if (phase || count != 2 || !equal(paths[0], "/usr/lib/system/libdyld.dylib") ||
       headers[0] != (const void *)images[6] || !equal(paths[1], "/bin/c05prog") ||
       headers[1] != (const void *)images[0])

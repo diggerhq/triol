@@ -75,6 +75,7 @@ for mode in ("late", "removed"):
     mutant = pair / mode
     guest = mutant / "start/guest"
     shutil.copytree(root / "guest", guest)
+    (mutant / "objc").symlink_to(root.parent / "objc")
     (mutant / "tlv").symlink_to(root.parent / "tlv")
     (guest.parent / "tools").symlink_to(root / "tools")
     source = guest / "start.c"
