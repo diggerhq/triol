@@ -1,0 +1,17 @@
+[package]
+name = "tirol-link-plan"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "A12: pure Mach-O dynamic link planner (no mapping, no host symbols)"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tplan"
+path = "src/bin/tplan.rs"
+
+# Standalone until the coordinator links crates.
+[workspace]

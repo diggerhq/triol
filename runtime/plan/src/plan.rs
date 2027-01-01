@@ -1,0 +1,405 @@
+use crate::fixups::{self, FixupError, RawKind};
+use crate::macho::{self, DepKind, Image, Kind, S_MOD_INIT_FUNC_POINTERS, VM_PROT_EXECUTE};
+use crate::trie::{self, Export, TrieError};
+use crate::{ErrorKind, Malformed, PlanError, Unsupported};
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+
+pub const PAGE: u64 = 0x4000;
+pub const MAX_IMAGES: usize = 32;
+/// Exclusive upper bound of user virtual addresses in this profile.
+pub const USER_VA_END: u64 = 1 << 47;
+
+/// The guest image store: exact install path -> immutable bytes. No search paths.
+pub trait Store {
+    fn get(&self, path: &str) -> Option<&[u8]>;
+}
+
+impl Store for [(&str, &[u8])] {
+    fn get(&self, path: &str) -> Option<&[u8]> {
+        self.iter().find(|(p, _)| *p == path).map(|(_, b)| *b)
+    }
+}
+
+pub struct Request<'r> {
+    /// Store path of the main executable.
+    pub main: &'r str,
+    /// Slide per store path; images not listed get slide 0.
+    pub slides: &'r [(&'r str, u64)],
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PlannedSegment {
+    pub name: String,
+    pub va: u64,
+    pub vmsize: u64,
+    pub fileoff: u64,
+    pub filesize: u64,
+    pub initprot: u32,
+    pub maxprot: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PlannedDep {
+    /// 1-based two-level-namespace ordinal.
+    pub ordinal: u32,
+    pub path: String,
+    pub kind: &'static str,
+    /// Index into `LinkPlan::images`; None only for an absent weak dylib.
+    pub image: Option<usize>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PlannedImage {
+    pub path: String,
+    pub kind: &'static str,
+    pub slide: u64,
+    /// Slid Mach header address.
+    pub base: u64,
+    pub deps: Vec<PlannedDep>,
+    pub segments: Vec<PlannedSegment>,
+    /// Accepted but unused load commands (e.g. code signature, symbol table).
+    pub ignored: Vec<u32>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Action {
+    Rebase { value: u64 },
+    Bind { symbol: String, ordinal: i64, from: Option<usize>, weak_import: bool, resolved: bool, lazy: bool, value: u64 },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FixupAction {
+    pub image: usize,
+    /// Slid address of the 8-byte location to store `value` into.
+    pub addr: u64,
+    pub action: Action,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LinkPlan {
+    /// images[0] is the main executable; the rest in breadth-first load order.
+    pub images: Vec<PlannedImage>,
+    pub dylinker: Option<String>,
+    pub entry_pc: u64,
+    pub stack_size: u64,
+    /// (image, slid initializer pc), dependencies before dependents.
+    pub init_order: Vec<(usize, u64)>,
+    /// Sorted by (image, addr).
+    pub fixups: Vec<FixupAction>,
+}
+
+struct Loaded<'a> {
+    path: String,
+    img: Image<'a>,
+    deps: Vec<Option<usize>>,
+}
+
+fn err(image: &str, kind: ErrorKind, detail: impl Into<String>) -> PlanError {
+    PlanError { image: image.to_string(), kind, detail: detail.into() }
+}
+
+fn first_unsupported(path: &str, img: &Image<'_>) -> Result<(), PlanError> {
+    match img.unsupported.first() {
+        Some(u) => Err(err(path, ErrorKind::Unsupported(u.clone()), "")),
+        None => Ok(()),
+    }
+}
+
+fn fixup_err(path: &str, e: FixupError) -> PlanError {
+    match e {
+        FixupError::Malformed(m) => err(path, ErrorKind::Malformed(m), m.what),
+        FixupError::Unsupported(u) => err(path, ErrorKind::Unsupported(u), ""),
+        FixupError::Bounds { segment, offset, why } => err(path, ErrorKind::FixupBounds { segment, offset, why }, why),
+        FixupError::TooMany => err(path, ErrorKind::TooManyFixups, ""),
+    }
+}
+
+fn trie_err(path: &str, e: TrieError) -> PlanError {
+    match e {
+        TrieError::Malformed(m) => err(path, ErrorKind::Malformed(m), m.what),
+        TrieError::Unsupported(u) => err(path, ErrorKind::Unsupported(u), ""),
+    }
+}
+
+fn exports_of(img: &Image<'_>) -> Result<Vec<Export>, TrieError> {
+    let b = img.dyld_info.map(|d| d.export).or(img.exports_trie).unwrap_or_default();
+    trie::exports(&img.bytes[b.off as usize..b.off as usize + b.size as usize], b.off as u64)
+}
+
+/// List every unsupported mechanism found in one image without stopping at the first.
+pub fn survey(bytes: &[u8]) -> Result<Vec<Unsupported>, Malformed> {
+    let img = macho::parse(bytes)?;
+    let mut out = img.unsupported.clone();
+    if let Err(TrieError::Unsupported(u)) = exports_of(&img) {
+        out.push(u);
+    }
+    if let Err(FixupError::Unsupported(u)) = fixups::decode(&img) {
+        out.push(u);
+    }
+    out.dedup();
+    Ok(out)
+}
+
+fn load<'a, S: Store + ?Sized>(store: &'a S, req: &Request<'_>) -> Result<Vec<Loaded<'a>>, PlanError> {
+    let bytes = store.get(req.main).ok_or_else(|| err(req.main, ErrorKind::MissingDylib, req.main))?;
+    let img = macho::parse(bytes).map_err(|m| err(req.main, ErrorKind::Malformed(m), m.what))?;
+    first_unsupported(req.main, &img)?;
+    if img.kind != Kind::Executable {
+        return Err(err(req.main, ErrorKind::NotAnExecutable, ""));
+    }
+    let mut imgs = alloc::vec![Loaded { path: req.main.to_string(), img, deps: Vec::new() }];
+    let mut i = 0;
+    while i < imgs.len() {
+        let deps: Vec<(DepKind, &'a str)> = imgs[i].img.deps.iter().map(|d| (d.kind, d.path)).collect();
+        let mut links = Vec::new();
+        for (kind, path) in deps {
+            if let Some(j) = imgs.iter().position(|l| l.path == path) {
+                links.push(Some(j));
+                continue;
+            }
+            let Some(bytes) = store.get(path) else {
+                if kind == DepKind::Weak {
+                    links.push(None);
+                    continue;
+                }
+                return Err(err(&imgs[i].path, ErrorKind::MissingDylib, path));
+            };
+            let img = macho::parse(bytes).map_err(|m| err(path, ErrorKind::Malformed(m), m.what))?;
+            first_unsupported(path, &img)?;
+            if img.kind != Kind::Dylib {
+                return Err(err(path, ErrorKind::NotADylib, path));
+            }
+            if img.id != Some(path) {
+                return Err(err(path, ErrorKind::IdMismatch, img.id.unwrap_or("")));
+            }
+            if imgs.len() >= MAX_IMAGES {
+                return Err(err(path, ErrorKind::TooManyImages, ""));
+            }
+            links.push(Some(imgs.len()));
+            imgs.push(Loaded { path: path.to_string(), img, deps: Vec::new() });
+        }
+        imgs[i].deps = links;
+        i += 1;
+    }
+    Ok(imgs)
+}
+
+/// Dependency cycles are outside the subset: dyld accepts them, but initializer order
+/// across a cycle is not defined by the file, so this planner refuses to guess.
+fn check_cycles(imgs: &[Loaded<'_>]) -> Result<(), PlanError> {
+    // 0 white, 1 on stack, 2 done
+    let mut color = alloc::vec![0u8; imgs.len()];
+    let mut stack: Vec<(usize, usize)> = alloc::vec![(0, 0)];
+    color[0] = 1;
+    while let Some(&mut (n, ref mut k)) = stack.last_mut() {
+        if let Some(&d) = imgs[n].deps.get(*k) {
+            *k += 1;
+            let Some(d) = d else { continue };
+            match color[d] {
+                0 => {
+                    color[d] = 1;
+                    stack.push((d, 0));
+                }
+                1 => {
+                    let from = stack.iter().position(|&(x, _)| x == d).unwrap_or(0);
+                    let mut path: Vec<&str> = stack[from..].iter().map(|&(x, _)| imgs[x].path.as_str()).collect();
+                    path.push(imgs[d].path.as_str());
+                    return Err(err(&imgs[n].path, ErrorKind::Unsupported(Unsupported::DependencyCycle), path.join(" -> ")));
+                }
+                _ => {}
+            }
+        } else {
+            color[n] = 2;
+            stack.pop();
+        }
+    }
+    Ok(())
+}
+
+fn init_order(imgs: &[Loaded<'_>]) -> Vec<usize> {
+    // post-order DFS over dependencies in ordinal order (acyclic by now)
+    let mut done = alloc::vec![false; imgs.len()];
+    let mut out = Vec::new();
+    let mut stack: Vec<(usize, usize)> = alloc::vec![(0, 0)];
+    done[0] = true;
+    while let Some(&mut (n, ref mut k)) = stack.last_mut() {
+        if let Some(&d) = imgs[n].deps.get(*k) {
+            *k += 1;
+            if let Some(d) = d {
+                if !done[d] {
+                    done[d] = true;
+                    stack.push((d, 0));
+                }
+            }
+        } else {
+            out.push(n);
+            stack.pop();
+        }
+    }
+    out
+}
+
+pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan, PlanError> {
+    let imgs = load(store, req)?;
+    check_cycles(&imgs)?;
+
+    // Slides and slid segment layout.
+    let mut planned = Vec::new();
+    for l in &imgs {
+        let slide = req.slides.iter().find(|(p, _)| *p == l.path).map(|&(_, s)| s).unwrap_or(0);
+        if slide % PAGE != 0 {
+            return Err(err(&l.path, ErrorKind::Slide { why: "slide is not a multiple of 16 KiB" }, format!("{slide:#x}")));
+        }
+        if slide != 0 && !l.img.is_pie() {
+            return Err(err(&l.path, ErrorKind::Unsupported(Unsupported::NonPieSlide), format!("{slide:#x}")));
+        }
+        let mut segs = Vec::new();
+        for s in &l.img.segments {
+            let va = s.vmaddr.checked_add(slide).filter(|v| v.checked_add(s.vmsize).map_or(false, |e| e <= USER_VA_END));
+            let va = va.ok_or_else(|| err(&l.path, ErrorKind::Slide { why: "slid segment outside user VA" }, s.name()))?;
+            segs.push(PlannedSegment {
+                name: s.name().to_string(),
+                va,
+                vmsize: s.vmsize,
+                fileoff: s.fileoff,
+                filesize: s.filesize,
+                initprot: s.initprot,
+                maxprot: s.maxprot,
+            });
+        }
+        let deps = l
+            .img
+            .deps
+            .iter()
+            .zip(&l.deps)
+            .enumerate()
+            .map(|(i, (d, &link))| PlannedDep { ordinal: i as u32 + 1, path: d.path.to_string(), kind: d.kind.as_str(), image: link })
+            .collect();
+        planned.push(PlannedImage {
+            path: l.path.clone(),
+            kind: if l.img.kind == Kind::Executable { "executable" } else { "dylib" },
+            slide,
+            base: l.img.base() + slide,
+            deps,
+            segments: segs,
+            ignored: l.img.ignored.clone(),
+        });
+    }
+    // No two images may overlap once slid.
+    for (i, a) in planned.iter().enumerate() {
+        for b in &planned[i + 1..] {
+            for x in a.segments.iter().filter(|s| s.vmsize != 0) {
+                for y in b.segments.iter().filter(|s| s.vmsize != 0) {
+                    if x.va < y.va + y.vmsize && y.va < x.va + x.vmsize {
+                        return Err(err(&b.path, ErrorKind::ImageOverlap, a.path.clone()));
+                    }
+                }
+            }
+        }
+    }
+
+    let mut exports = Vec::new();
+    for l in &imgs {
+        exports.push(exports_of(&l.img).map_err(|e| trie_err(&l.path, e))?);
+    }
+
+    let mut actions: Vec<FixupAction> = Vec::new();
+    for (ii, l) in imgs.iter().enumerate() {
+        let raw = fixups::decode(&l.img).map_err(|e| fixup_err(&l.path, e))?;
+        let slide = planned[ii].slide;
+        let start = actions.len();
+        for f in raw {
+            let addr = l.img.segments[f.segment].vmaddr + f.offset + slide;
+            let action = match f.kind {
+                RawKind::Rebase { target } => {
+                    if l.img.segment_of_va(target).is_none() {
+                        return Err(err(&l.path, ErrorKind::RebaseTarget { addr }, format!("{target:#x}")));
+                    }
+                    Action::Rebase { value: target + slide }
+                }
+                RawKind::Bind { ordinal, symbol, weak_import, addend, lazy } => {
+                    let from = match ordinal {
+                        0 => Some(ii),
+                        -1 => Some(0),
+                        -2 => return Err(err(&l.path, ErrorKind::Unsupported(Unsupported::FlatLookup), symbol)),
+                        -3 => return Err(err(&l.path, ErrorKind::Unsupported(Unsupported::WeakLookup), symbol)),
+                        o if o > 0 && (o as usize) <= l.deps.len() => l.deps[o as usize - 1],
+                        o => return Err(err(&l.path, ErrorKind::BadOrdinal(o), symbol)),
+                    };
+                    let found = from.and_then(|t| {
+                        let ex = &exports[t];
+                        ex.binary_search_by(|e| e.name.as_str().cmp(symbol)).ok().map(|k| (t, &ex[k]))
+                    });
+                    match found {
+                        Some((t, e)) => {
+                            let v = if e.absolute { e.offset } else { planned[t].base.wrapping_add(e.offset) };
+                            let value = v.wrapping_add(addend as u64);
+                            Action::Bind { symbol: symbol.to_string(), ordinal, from, weak_import, resolved: true, lazy, value }
+                        }
+                        None if weak_import => {
+                            Action::Bind { symbol: symbol.to_string(), ordinal, from, weak_import, resolved: false, lazy, value: 0 }
+                        }
+                        None => {
+                            let dep = match from {
+                                Some(t) => imgs[t].path.as_str(),
+                                None => "absent weak dylib",
+                            };
+                            return Err(err(&l.path, ErrorKind::UnresolvedSymbol, format!("{symbol} in {dep}")));
+                        }
+                    }
+                }
+            };
+            actions.push(FixupAction { image: ii, addr, action });
+        }
+        actions[start..].sort_by_key(|a| a.addr);
+        for w in actions[start..].windows(2) {
+            if w[0].addr == w[1].addr {
+                return Err(err(&l.path, ErrorKind::DuplicateFixup { addr: w[0].addr }, format!("{:#x}", w[0].addr)));
+            }
+        }
+    }
+
+    let exec_va = |ii: usize, pc: u64| {
+        planned[ii].segments.iter().any(|s| s.initprot & VM_PROT_EXECUTE != 0 && pc >= s.va && pc + 4 <= s.va + s.filesize.min(s.vmsize))
+    };
+
+    let mut inits = Vec::new();
+    for ii in init_order(&imgs) {
+        let l = &imgs[ii];
+        for sec in l.img.sections.iter().filter(|s| s.ty == S_MOD_INIT_FUNC_POINTERS) {
+            if sec.size % 8 != 0 {
+                return Err(err(&l.path, ErrorKind::Initializer { addr: sec.addr, why: "section size not a multiple of 8" }, ""));
+            }
+            for k in 0..sec.size / 8 {
+                let addr = sec.addr + 8 * k + planned[ii].slide;
+                let a = actions.iter().find(|a| a.image == ii && a.addr == addr);
+                let pc = match a.map(|a| &a.action) {
+                    Some(Action::Rebase { value }) => *value,
+                    _ => return Err(err(&l.path, ErrorKind::Initializer { addr, why: "initializer slot without rebase" }, format!("{addr:#x}"))),
+                };
+                if pc % 4 != 0 || !exec_va(ii, pc) {
+                    return Err(err(&l.path, ErrorKind::Initializer { addr, why: "initializer not in executable code" }, format!("{pc:#x}")));
+                }
+                inits.push((ii, pc));
+            }
+        }
+    }
+
+    let main = &imgs[0];
+    let (entryoff, stack_size) = main.img.main.ok_or_else(|| err(&main.path, ErrorKind::Entry { why: "no LC_MAIN" }, ""))?;
+    let entry_pc = planned[0].base.checked_add(entryoff).ok_or_else(|| err(&main.path, ErrorKind::Entry { why: "entry overflow" }, ""))?;
+    if entry_pc % 4 != 0 || !exec_va(0, entry_pc) {
+        return Err(err(&main.path, ErrorKind::Entry { why: "entry not in executable code" }, format!("{entry_pc:#x}")));
+    }
+
+    Ok(LinkPlan {
+        images: planned,
+        dylinker: main.img.dylinker.map(|s| s.to_string()),
+        entry_pc,
+        stack_size,
+        init_order: inits,
+        fixups: actions,
+    })
+}
