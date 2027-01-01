@@ -1,0 +1,47 @@
+[package]
+name = "tirol-raw"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# B06: the first kernel demonstration. Links the real A01 boot, A06 memory, B01 MMU,
+# A07 traps, A05 image, B02 calls and B05 task crates into one QEMU virt kernel.
+[[bin]]
+name = "tirol-raw"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-boot = { path = "../../../kernel/boot" }
+tirol-memory = { path = "../../../kernel/memory" }
+tirol-mmu = { path = "../../../kernel/mmu" }
+tirol-traps = { path = "../../../kernel/traps" }
+tirol-image = { path = "../../../kernel/image" }
+tirol-bsd = { path = "../../../kernel/bsd" }
+tirol-tasks = { path = "../../../kernel/tasks" }
+
+[features]
+# Scenario: launches 1 and 2 are the probe payload, both live before either runs;
+# launch 3 is A04 success. Default scenario is G1 (success, guard_fault, success).
+probes = []
+# Diagnostic build: extra untyped TIROL DIAG lines (traps, PIDs, ASIDs, frame counts).
+# The T0 runner must reject it; check.py reads it.
+diag = []
+# Negative controls, each must be rejected (see check.sh).
+neg-leak = []
+neg-zero-challenge = []
+neg-resume-fault = []
+neg-same-pid = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

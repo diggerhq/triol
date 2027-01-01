@@ -1,0 +1,49 @@
+# challenge 6e268944c48a3a2a59c3bcfd2fa49cd7
+# qemu rc 0
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+TIROL DIAG BASELINE frames=0 tables=0
+TIROL DIAG LAUNCH pid=1 asid=1 pc=0x100000190 sp=0x7fffffff0000 pages=3 frames=3 tables=5
+TIROL DIAG LAUNCH pid=2 asid=2 pc=0x100000190 sp=0x7fffffff0000 pages=3 frames=6 tables=10
+T0 START 1
+TIROL DIAG SVC launch=1 imm=0x80 x16=20 x0=0x1 c=0 outcome=Resume
+T0 DATA 1 1 01000000
+TIROL DIAG SVC launch=1 imm=0x80 x16=4 x0=0x4 c=0 outcome=Resume
+TIROL DIAG SVC launch=1 imm=0x80 x16=4 x0=0xe c=1 outcome=Resume
+TIROL DIAG SVC launch=1 imm=0x80 x16=4 x0=0xe c=1 outcome=Resume
+TIROL DIAG SVC launch=1 imm=0x80 x16=4 x0=0xe c=1 outcome=Resume
+TIROL DIAG SVC launch=1 imm=0x80 x16=4 x0=0x0 c=0 outcome=Resume
+TIROL DIAG SVC launch=1 imm=0x80 x16=999 x0=0x4e c=1 outcome=Unsupported(Bsd(999))
+T0 UNSUPPORTED 1 bsd_999
+TIROL DIAG SVC launch=1 imm=0x80 x16=20 x0=0x1 c=0 outcome=Resume
+TIROL DIAG SVC launch=1 imm=0x80 x16=1 x0=0x25 c=1 outcome=Exit { rval: 37, code: 37 }
+T0 EXIT 1 37
+TIROL DIAG END launch=1 pid=1 asid=1 svcs=9 released=3 closed=3 left=0 frames=3 tables=5
+T0 START 2
+TIROL DIAG SVC launch=2 imm=0x80 x16=20 x0=0x2 c=0 outcome=Resume
+T0 DATA 2 1 02000000
+TIROL DIAG SVC launch=2 imm=0x80 x16=4 x0=0x4 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=4 x0=0xe c=1 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=4 x0=0xe c=1 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=4 x0=0xe c=1 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=4 x0=0x0 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=999 x0=0x4e c=1 outcome=Unsupported(Bsd(999))
+T0 UNSUPPORTED 2 bsd_999
+TIROL DIAG SVC launch=2 imm=0x80 x16=20 x0=0x2 c=0 outcome=Resume
+TIROL DIAG SVC launch=2 imm=0x80 x16=1 x0=0x25 c=1 outcome=Exit { rval: 37, code: 37 }
+T0 EXIT 2 37
+TIROL DIAG END launch=2 pid=2 asid=2 svcs=9 released=3 closed=3 left=0 frames=0 tables=0
+TIROL DIAG LAUNCH pid=3 asid=3 pc=0x100000190 sp=0x7fffffff0000 pages=3 frames=3 tables=5
+T0 START 3
+TIROL DIAG SVC launch=3 imm=0x80 x16=20 x0=0x3 c=0 outcome=Resume
+TIROL DIAG SVC launch=3 imm=0x80 x16=20 x0=0x3 c=0 outcome=Resume
+T0 DATA 3 1 6e268944c48a3a2a59c3bcfd2fa49cd7
+TIROL DIAG SVC launch=3 imm=0x80 x16=4 x0=0x10 c=0 outcome=Resume
+TIROL DIAG SVC launch=3 imm=0x80 x16=4 x0=0x9 c=1 outcome=Resume
+TIROL DIAG SVC launch=3 imm=0x80 x16=1 x0=0x25 c=1 outcome=Exit { rval: 37, code: 37 }
+T0 EXIT 3 37
+TIROL DIAG END launch=3 pid=3 asid=3 svcs=5 released=3 closed=3 left=0 frames=0 tables=0
+T0 CLEAN 0 0
+T0 END

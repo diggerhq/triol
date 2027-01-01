@@ -1,0 +1,34 @@
+{
+ "v": 0,
+ "note": "B06 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-b06-raw-kernel",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer B06 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer B06 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [],
+   "status": "recorded",
+   "unknowns": [
+    "Architecture constants (ESR classes, PSCI function id, SCTLR bits) were written from the model's knowledge of the public Arm ARM DDI 0487 and PSCI DEN0022 and confirmed only by the QEMU 11.1.2 TCG behaviour recorded in evidence/"
+   ],
+   "notes": "B06 kernel glue and original probe payload. Uses kernel/{boot,mmu,memory,traps,image,bsd,tasks} unchanged as path dependencies and A04's fixtures/static build script and packer unchanged. link.ld and parts of entry.S/guest.rs are adapted from kernel/mmu (B01, same repository and licence). No external crates, no Apple material. Build products stay under build/ and kernel/target/ (git-ignored)."
+  }
+ ]
+}
