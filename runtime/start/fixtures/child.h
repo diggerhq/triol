@@ -3,6 +3,7 @@ static volatile u64 private_word = 47;
 
 static int child_probe(void) {
   long parent = current_pid();
+  long parent_tid = file_call(372, 0, 0, 0, 0);
   long fd = file_call(5, (u64)"sample/message", 0, 0, 0);
   if (fd < 0) return 132;
   volatile u64 local = 11;
@@ -20,6 +21,10 @@ static int child_probe(void) {
       if (x1 != 1 || x0 != (u64)parent || current_pid() == parent ||
           file_call(39, 0, 0, 0, 0) != parent || file_call(81, 0, 0, 0, 0) != parent ||
           file_call(2, 0, 0, 0, 0) != -35) return 134;
+      long child_tid = file_call(372, 0, 0, 0, 0);
+      if (child_tid <= 0 || child_tid == parent_tid ||
+          child_tid != ((1L << 32) | current_pid()) ||
+          file_call(372, 0, 0, 0, 0) != child_tid) return 143;
       if (private_word != 47 || local != 11) return 135;
       local = 22;
       private_word = 91;
@@ -31,6 +36,7 @@ static int child_probe(void) {
     long child = x0;
     if (child <= last || child == parent || current_pid() != parent ||
         private_word != 47 || local != 11 || file_call(2, 0, 0, 0, 0) != -35) return 138;
+    if (parent_tid <= 0 || file_call(372, 0, 0, 0, 0) != parent_tid) return 144;
     last = child;
     u64 alt[3] = {0};
     if (file_call(53, 0, (u64)alt, 0, 0) || alt[2] != 4) return 139;

@@ -184,7 +184,9 @@ the parent's trap frame, FP/SIMD, TLS, alternate stack flag, writable
 image pages, arena pages and permissions. The checkpoint reserves 56 MiB
 for pages in the QEMU virt kernel. The child runs first at the same
 virtual addresses, with a private copy of the Mach namespace and a new PID.
-It inherits descriptors referencing the same open file descriptions.
+Each process has one thread. In this profile, thread_selfid (372) returns
+a stable 64-bit ID with bit 32 set and the process ID in the low bits.
+The parent retains its ID across forks. The child inherits descriptors referencing the same open file descriptions.
 The child sees its parent through getppid (39). Normal exit (1) closes
 child descriptors, restores the suspended parent and leaves an exit status
 for wait4 (7 or 400). A failed status copy leaves that status available.

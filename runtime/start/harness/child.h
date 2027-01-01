@@ -86,6 +86,10 @@ static int child_call(u64 nr, u64 *f) {
   u32 err = 0;
   if (nr == 2) {
     err = start_child(f);
+  } else if (nr == 372) {
+    /* One thread per process, with monotonically allocated PIDs per boot.
+     * Use a separate 64-bit namespace, independent of TLS and port names. */
+    f[0] = (1ul << 32) | pid;
   } else if (nr == 1 && suspended.parent_pid) {
     finish_child(f, (f[0] & 255) << 8);
   } else if ((nr == 39 || nr == 81) && suspended.parent_pid) {
