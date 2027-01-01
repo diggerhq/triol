@@ -1,0 +1,1847 @@
+{
+ "v": 0,
+ "install_name": "/usr/lib/system/libsystem_m.dylib",
+ "source": "public macOS SDK math.h/fenv.h/complex.h declarations (arm64), written from the model's knowledge (decisions row 9); not copied from an SDK; unverified against a Mac export capture (I03/A09)",
+ "trap": {
+  "insn": "brk #0x4c12",
+  "selector": "x16 = index"
+ },
+ "exports": [
+  {
+   "sym": "__FE_DFL_ENV",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "___cospi",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___cospif",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___exp10",
+   "kind": "impl",
+   "by": "_exp10",
+   "group": "darwin"
+  },
+  {
+   "sym": "___exp10f",
+   "kind": "impl",
+   "by": "_exp10f",
+   "group": "darwin"
+  },
+  {
+   "sym": "___fpclassifyd",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___fpclassifyf",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___fpclassifyl",
+   "kind": "impl",
+   "by": "___fpclassifyd",
+   "group": "darwin"
+  },
+  {
+   "sym": "___isfinited",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___isfinitef",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___isfinitel",
+   "kind": "impl",
+   "by": "___isfinited",
+   "group": "darwin"
+  },
+  {
+   "sym": "___isinfd",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___isinff",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___isinfl",
+   "kind": "impl",
+   "by": "___isinfd",
+   "group": "darwin"
+  },
+  {
+   "sym": "___isnand",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___isnanf",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___isnanl",
+   "kind": "impl",
+   "by": "___isnand",
+   "group": "darwin"
+  },
+  {
+   "sym": "___isnormald",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___isnormalf",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___isnormall",
+   "kind": "impl",
+   "by": "___isnormald",
+   "group": "darwin"
+  },
+  {
+   "sym": "___math_errhandling",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___signbitd",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___signbitf",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___signbitl",
+   "kind": "impl",
+   "by": "___signbitd",
+   "group": "darwin"
+  },
+  {
+   "sym": "___sincos_stret",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___sincosf_stret",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___sincospi_stret",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___sincospif_stret",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___sinpi",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___sinpif",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___tanpi",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "___tanpif",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "_acos",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_acosf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_acosh",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_acoshf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_acoshl",
+   "kind": "impl",
+   "by": "_acosh",
+   "group": "c99"
+  },
+  {
+   "sym": "_acosl",
+   "kind": "impl",
+   "by": "_acos",
+   "group": "c99"
+  },
+  {
+   "sym": "_asin",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_asinf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_asinh",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_asinhf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_asinhl",
+   "kind": "impl",
+   "by": "_asinh",
+   "group": "c99"
+  },
+  {
+   "sym": "_asinl",
+   "kind": "impl",
+   "by": "_asin",
+   "group": "c99"
+  },
+  {
+   "sym": "_atan",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_atan2",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_atan2f",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_atan2l",
+   "kind": "impl",
+   "by": "_atan2",
+   "group": "c99"
+  },
+  {
+   "sym": "_atanf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_atanh",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_atanhf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_atanhl",
+   "kind": "impl",
+   "by": "_atanh",
+   "group": "c99"
+  },
+  {
+   "sym": "_atanl",
+   "kind": "impl",
+   "by": "_atan",
+   "group": "c99"
+  },
+  {
+   "sym": "_cabs",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 0
+  },
+  {
+   "sym": "_cabsf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 1
+  },
+  {
+   "sym": "_cabsl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 2
+  },
+  {
+   "sym": "_cacos",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 3
+  },
+  {
+   "sym": "_cacosf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 4
+  },
+  {
+   "sym": "_cacosh",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 5
+  },
+  {
+   "sym": "_cacoshf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 6
+  },
+  {
+   "sym": "_cacoshl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 7
+  },
+  {
+   "sym": "_cacosl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 8
+  },
+  {
+   "sym": "_carg",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 9
+  },
+  {
+   "sym": "_cargf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 10
+  },
+  {
+   "sym": "_cargl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 11
+  },
+  {
+   "sym": "_casin",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 12
+  },
+  {
+   "sym": "_casinf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 13
+  },
+  {
+   "sym": "_casinh",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 14
+  },
+  {
+   "sym": "_casinhf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 15
+  },
+  {
+   "sym": "_casinhl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 16
+  },
+  {
+   "sym": "_casinl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 17
+  },
+  {
+   "sym": "_catan",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 18
+  },
+  {
+   "sym": "_catanf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 19
+  },
+  {
+   "sym": "_catanh",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 20
+  },
+  {
+   "sym": "_catanhf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 21
+  },
+  {
+   "sym": "_catanhl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 22
+  },
+  {
+   "sym": "_catanl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 23
+  },
+  {
+   "sym": "_cbrt",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_cbrtf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_cbrtl",
+   "kind": "impl",
+   "by": "_cbrt",
+   "group": "c99"
+  },
+  {
+   "sym": "_ccos",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 24
+  },
+  {
+   "sym": "_ccosf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 25
+  },
+  {
+   "sym": "_ccosh",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 26
+  },
+  {
+   "sym": "_ccoshf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 27
+  },
+  {
+   "sym": "_ccoshl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 28
+  },
+  {
+   "sym": "_ccosl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 29
+  },
+  {
+   "sym": "_ceil",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_ceilf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_ceill",
+   "kind": "impl",
+   "by": "_ceil",
+   "group": "c99"
+  },
+  {
+   "sym": "_cexp",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 30
+  },
+  {
+   "sym": "_cexpf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 31
+  },
+  {
+   "sym": "_cexpl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 32
+  },
+  {
+   "sym": "_cimag",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 33
+  },
+  {
+   "sym": "_cimagf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 34
+  },
+  {
+   "sym": "_cimagl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 35
+  },
+  {
+   "sym": "_clog",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 36
+  },
+  {
+   "sym": "_clogf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 37
+  },
+  {
+   "sym": "_clogl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 38
+  },
+  {
+   "sym": "_conj",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 39
+  },
+  {
+   "sym": "_conjf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 40
+  },
+  {
+   "sym": "_conjl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 41
+  },
+  {
+   "sym": "_copysign",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_copysignf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_copysignl",
+   "kind": "impl",
+   "by": "_copysign",
+   "group": "c99"
+  },
+  {
+   "sym": "_cos",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_cosf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_cosh",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_coshf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_coshl",
+   "kind": "impl",
+   "by": "_cosh",
+   "group": "c99"
+  },
+  {
+   "sym": "_cosl",
+   "kind": "impl",
+   "by": "_cos",
+   "group": "c99"
+  },
+  {
+   "sym": "_cpow",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 42
+  },
+  {
+   "sym": "_cpowf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 43
+  },
+  {
+   "sym": "_cpowl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 44
+  },
+  {
+   "sym": "_cproj",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 45
+  },
+  {
+   "sym": "_cprojf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 46
+  },
+  {
+   "sym": "_cprojl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 47
+  },
+  {
+   "sym": "_creal",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 48
+  },
+  {
+   "sym": "_crealf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 49
+  },
+  {
+   "sym": "_creall",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 50
+  },
+  {
+   "sym": "_csin",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 51
+  },
+  {
+   "sym": "_csinf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 52
+  },
+  {
+   "sym": "_csinh",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 53
+  },
+  {
+   "sym": "_csinhf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 54
+  },
+  {
+   "sym": "_csinhl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 55
+  },
+  {
+   "sym": "_csinl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 56
+  },
+  {
+   "sym": "_csqrt",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 57
+  },
+  {
+   "sym": "_csqrtf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 58
+  },
+  {
+   "sym": "_csqrtl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 59
+  },
+  {
+   "sym": "_ctan",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 60
+  },
+  {
+   "sym": "_ctanf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 61
+  },
+  {
+   "sym": "_ctanh",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 62
+  },
+  {
+   "sym": "_ctanhf",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 63
+  },
+  {
+   "sym": "_ctanhl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 64
+  },
+  {
+   "sym": "_ctanl",
+   "kind": "unsupported",
+   "by": null,
+   "group": "complex",
+   "index": 65
+  },
+  {
+   "sym": "_erf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_erfc",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_erfcf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_erfcl",
+   "kind": "impl",
+   "by": "_erfc",
+   "group": "c99"
+  },
+  {
+   "sym": "_erff",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_erfl",
+   "kind": "impl",
+   "by": "_erf",
+   "group": "c99"
+  },
+  {
+   "sym": "_exp",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_exp2",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_exp2f",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_exp2l",
+   "kind": "impl",
+   "by": "_exp2",
+   "group": "c99"
+  },
+  {
+   "sym": "_expf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_expl",
+   "kind": "impl",
+   "by": "_exp",
+   "group": "c99"
+  },
+  {
+   "sym": "_expm1",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_expm1f",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_expm1l",
+   "kind": "impl",
+   "by": "_expm1",
+   "group": "c99"
+  },
+  {
+   "sym": "_fdim",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_fdimf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_fdiml",
+   "kind": "impl",
+   "by": "_fdim",
+   "group": "c99"
+  },
+  {
+   "sym": "_feclearexcept",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_fegetenv",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_fegetexceptflag",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_fegetround",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_feholdexcept",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_feraiseexcept",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_fesetenv",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_fesetexceptflag",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_fesetround",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_fetestexcept",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_feupdateenv",
+   "kind": "impl",
+   "by": null,
+   "group": "fenv"
+  },
+  {
+   "sym": "_floor",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_floorf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_floorl",
+   "kind": "impl",
+   "by": "_floor",
+   "group": "c99"
+  },
+  {
+   "sym": "_fma",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_fmaf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_fmal",
+   "kind": "impl",
+   "by": "_fma",
+   "group": "c99"
+  },
+  {
+   "sym": "_fmax",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_fmaxf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_fmaxl",
+   "kind": "impl",
+   "by": "_fmax",
+   "group": "c99"
+  },
+  {
+   "sym": "_fmin",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_fminf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_fminl",
+   "kind": "impl",
+   "by": "_fmin",
+   "group": "c99"
+  },
+  {
+   "sym": "_fmod",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_fmodf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_fmodl",
+   "kind": "impl",
+   "by": "_fmod",
+   "group": "c99"
+  },
+  {
+   "sym": "_frexp",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_frexpf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_frexpl",
+   "kind": "impl",
+   "by": "_frexp",
+   "group": "c99"
+  },
+  {
+   "sym": "_hypot",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_hypotf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_hypotl",
+   "kind": "impl",
+   "by": "_hypot",
+   "group": "c99"
+  },
+  {
+   "sym": "_ilogb",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_ilogbf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_ilogbl",
+   "kind": "impl",
+   "by": "_ilogb",
+   "group": "c99"
+  },
+  {
+   "sym": "_j0",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_j0f",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_j1",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_j1f",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_jn",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_jnf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_ldexp",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_ldexpf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_ldexpl",
+   "kind": "impl",
+   "by": "_ldexp",
+   "group": "c99"
+  },
+  {
+   "sym": "_lgamma",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_lgamma_r",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "_lgammaf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_lgammaf_r",
+   "kind": "impl",
+   "by": null,
+   "group": "darwin"
+  },
+  {
+   "sym": "_lgammal",
+   "kind": "impl",
+   "by": "_lgamma",
+   "group": "c99"
+  },
+  {
+   "sym": "_lgammal_r",
+   "kind": "impl",
+   "by": "_lgamma_r",
+   "group": "darwin"
+  },
+  {
+   "sym": "_llrint",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_llrintf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_llrintl",
+   "kind": "impl",
+   "by": "_llrint",
+   "group": "c99"
+  },
+  {
+   "sym": "_llround",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_llroundf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_llroundl",
+   "kind": "impl",
+   "by": "_llround",
+   "group": "c99"
+  },
+  {
+   "sym": "_log",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_log10",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_log10f",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_log10l",
+   "kind": "impl",
+   "by": "_log10",
+   "group": "c99"
+  },
+  {
+   "sym": "_log1p",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_log1pf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_log1pl",
+   "kind": "impl",
+   "by": "_log1p",
+   "group": "c99"
+  },
+  {
+   "sym": "_log2",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_log2f",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_log2l",
+   "kind": "impl",
+   "by": "_log2",
+   "group": "c99"
+  },
+  {
+   "sym": "_logb",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_logbf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_logbl",
+   "kind": "impl",
+   "by": "_logb",
+   "group": "c99"
+  },
+  {
+   "sym": "_logf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_logl",
+   "kind": "impl",
+   "by": "_log",
+   "group": "c99"
+  },
+  {
+   "sym": "_lrint",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_lrintf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_lrintl",
+   "kind": "impl",
+   "by": "_lrint",
+   "group": "c99"
+  },
+  {
+   "sym": "_lround",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_lroundf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_lroundl",
+   "kind": "impl",
+   "by": "_lround",
+   "group": "c99"
+  },
+  {
+   "sym": "_modf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_modff",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_modfl",
+   "kind": "impl",
+   "by": "_modf",
+   "group": "c99"
+  },
+  {
+   "sym": "_nan",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_nanf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_nanl",
+   "kind": "impl",
+   "by": "_nan",
+   "group": "c99"
+  },
+  {
+   "sym": "_nearbyint",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_nearbyintf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_nearbyintl",
+   "kind": "impl",
+   "by": "_nearbyint",
+   "group": "c99"
+  },
+  {
+   "sym": "_nextafter",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_nextafterf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_nextafterl",
+   "kind": "impl",
+   "by": "_nextafter",
+   "group": "c99"
+  },
+  {
+   "sym": "_nexttoward",
+   "kind": "impl",
+   "by": "_nextafter",
+   "group": "c99"
+  },
+  {
+   "sym": "_nexttowardf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_nexttowardl",
+   "kind": "impl",
+   "by": "_nextafter",
+   "group": "c99"
+  },
+  {
+   "sym": "_pow",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_powf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_powl",
+   "kind": "impl",
+   "by": "_pow",
+   "group": "c99"
+  },
+  {
+   "sym": "_remainder",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_remainderf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_remainderl",
+   "kind": "impl",
+   "by": "_remainder",
+   "group": "c99"
+  },
+  {
+   "sym": "_remquo",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_remquof",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_remquol",
+   "kind": "impl",
+   "by": "_remquo",
+   "group": "c99"
+  },
+  {
+   "sym": "_rint",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_rintf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_rintl",
+   "kind": "impl",
+   "by": "_rint",
+   "group": "c99"
+  },
+  {
+   "sym": "_round",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_roundf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_roundl",
+   "kind": "impl",
+   "by": "_round",
+   "group": "c99"
+  },
+  {
+   "sym": "_scalb",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_scalbf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_scalbln",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_scalblnf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_scalblnl",
+   "kind": "impl",
+   "by": "_scalbln",
+   "group": "c99"
+  },
+  {
+   "sym": "_scalbn",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_scalbnf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_scalbnl",
+   "kind": "impl",
+   "by": "_scalbn",
+   "group": "c99"
+  },
+  {
+   "sym": "_signgam",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_sin",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_sinf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_sinh",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_sinhf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_sinhl",
+   "kind": "impl",
+   "by": "_sinh",
+   "group": "c99"
+  },
+  {
+   "sym": "_sinl",
+   "kind": "impl",
+   "by": "_sin",
+   "group": "c99"
+  },
+  {
+   "sym": "_sqrt",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_sqrtf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_sqrtl",
+   "kind": "impl",
+   "by": "_sqrt",
+   "group": "c99"
+  },
+  {
+   "sym": "_tan",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_tanf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_tanh",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_tanhf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_tanhl",
+   "kind": "impl",
+   "by": "_tanh",
+   "group": "c99"
+  },
+  {
+   "sym": "_tanl",
+   "kind": "impl",
+   "by": "_tan",
+   "group": "c99"
+  },
+  {
+   "sym": "_tgamma",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_tgammaf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_tgammal",
+   "kind": "impl",
+   "by": "_tgamma",
+   "group": "c99"
+  },
+  {
+   "sym": "_trunc",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_truncf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99"
+  },
+  {
+   "sym": "_truncl",
+   "kind": "impl",
+   "by": "_trunc",
+   "group": "c99"
+  },
+  {
+   "sym": "_y0",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_y0f",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_y1",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_y1f",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_yn",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  },
+  {
+   "sym": "_ynf",
+   "kind": "impl",
+   "by": null,
+   "group": "c99-xsi"
+  }
+ ]
+}
