@@ -77,7 +77,8 @@
    "NCSA",
    "libpng-2.0",
    "libtiff",
-   "IJG"
+   "IJG",
+      "curl"
   ],
   "escalate": [],
   "escalate_prefixes": [
