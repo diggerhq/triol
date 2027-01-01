@@ -1,0 +1,14 @@
+TRAPQ BEGIN
+TRAPQ PROBE_WORDS MATCH
+TRAPQ SVC 10 OK
+TRAPQ SVC 11 BAD x7
+TRAPQ SVC 12 BAD x7
+TRAPQ CASE round_trip Ok(Fault(Undefined)) elr=+10 regs=LOST
+TRAPQ CASE exit Ok(Exit(37)) elr=+2c
+TRAPQ CASE brk Ok(Fault(Breakpoint(66))) elr=+30
+TRAPQ CASE load_odd Ok(Fault(Data { kind: Alignment, write: false, far_valid: true })) elr=+38
+TRAPQ CASE spsr_5 Err(BadSpsr)
+TRAPQ CASE spsr_10 Err(BadSpsr)
+TRAPQ CASE spsr_80 Err(BadSpsr)
+TRAPQ KERNEL_EXCEPTION_NEXT
+TRAPQ KPANIC vector=4 ec=00 reason=KernelSync(0)

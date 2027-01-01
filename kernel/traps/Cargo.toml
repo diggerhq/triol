@@ -1,0 +1,19 @@
+[package]
+name = "tirol-traps"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+# Negative control for the QEMU probe only: the restore path clobbers x7.
+break-restore = []
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"

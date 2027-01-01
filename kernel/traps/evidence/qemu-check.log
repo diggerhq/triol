@@ -1,0 +1,157 @@
+RESULT pass
+RESULT pass
+RESULT pass
+QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+rustc 1.90.0 (1159e78c4 2025-09-14)
+c76e12d8fd75afa70303427fe94fe9c8b36852ceed324d126d44e8ef0415b059  vectors/a07-v0.json
+2d2c7f7a62e8f676647835434bc07d8dda1fa862a2ee383ddc840083ca616496  qemu/expect/break-restore.txt
+8d52bbf4eea1cf263013379a2cd36ebd9167fbd21058aca7ff060afaab3f79ee  qemu/expect/el1-svc.txt
+d880dd8dfe156a54f9d64daded724d2acc3490f2a47232eaeee6c62c9b80bf6a  qemu/expect/pass.txt
+== fmt
+== host tests
+
+running 13 tests
+test tests::layout_matches_contract_v0 ... ok
+test tests::el0_svc_is_a_user_syscall ... ok
+test tests::el1_svc_is_a_kernel_panic_not_a_syscall ... ok
+test tests::probe_words_encode_what_they_claim ... ok
+test tests::privileged_aborts_panic ... ok
+test tests::every_vector_slot_round_trips ... ok
+test tests::outcome_encoding_is_exact ... ok
+test tests::resume_into_el1_or_masked_state_is_refused ... ok
+test tests::resume_keeps_registers_and_may_set_flags ... ok
+test tests::supervisor_may_resume_after_fault ... ok
+test tests::test_vector_json_agrees_with_code ... ok
+test tests::unsupported_is_labelled ... ok
+test tests::user_aborts_are_faults ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== bare-metal object
+offset ctx_size  object=304 vector=304 OK
+offset sp_el0    object=248 vector=248 OK
+offset elr_el1   object=256 vector=256 OK
+offset spsr_el1  object=264 vector=264 OK
+offset esr_el1   object=272 vector=272 OK
+offset far_el1   object=280 vector=280 OK
+offset vector    object=288 vector=288 OK
+probe words assembled = published
+vector slots at 0x80 strides, each 'sub sp, sp, #0x130': OK
+== negative: assembler must reject layout drift and slot overflow
+negative sp_el0_literal: rejected (layout drifted from contract v0)
+negative slot_overflow: rejected (org|backwards|overlap)
+negative probe_size: rejected (probe size drifted)
+== QEMU probe runs
+TRAPQ BEGIN
+TRAPQ PROBE_WORDS MATCH
+TRAPQ SVC 10 OK
+TRAPQ SVC 11 OK
+TRAPQ SVC 12 OK
+TRAPQ CASE round_trip Ok(Fault(Undefined)) elr=+10 regs=KEPT
+TRAPQ CASE exit Ok(Exit(37)) elr=+2c
+TRAPQ CASE brk Ok(Fault(Breakpoint(66))) elr=+30
+TRAPQ CASE load_odd Ok(Fault(Data { kind: Alignment, write: false, far_valid: true })) elr=+38
+TRAPQ CASE spsr_5 Err(BadSpsr)
+TRAPQ CASE spsr_10 Err(BadSpsr)
+TRAPQ CASE spsr_80 Err(BadSpsr)
+TRAPQ KERNEL_EXCEPTION_NEXT
+TRAPQ KPANIC vector=4 ec=00 reason=KernelSync(0)
+qemu pass: transcript matches qemu/expect/pass.txt
+TRAPQ BEGIN
+TRAPQ PROBE_WORDS MATCH
+TRAPQ SVC 10 OK
+TRAPQ SVC 11 BAD x7
+TRAPQ SVC 12 BAD x7
+TRAPQ CASE round_trip Ok(Fault(Undefined)) elr=+10 regs=LOST
+TRAPQ CASE exit Ok(Exit(37)) elr=+2c
+TRAPQ CASE brk Ok(Fault(Breakpoint(66))) elr=+30
+TRAPQ CASE load_odd Ok(Fault(Data { kind: Alignment, write: false, far_valid: true })) elr=+38
+TRAPQ CASE spsr_5 Err(BadSpsr)
+TRAPQ CASE spsr_10 Err(BadSpsr)
+TRAPQ CASE spsr_80 Err(BadSpsr)
+TRAPQ KERNEL_EXCEPTION_NEXT
+TRAPQ KPANIC vector=4 ec=00 reason=KernelSync(0)
+qemu break-restore: transcript matches qemu/expect/break-restore.txt
+TRAPQ BEGIN
+TRAPQ PROBE_WORDS MATCH
+TRAPQ SVC 10 OK
+TRAPQ SVC 11 OK
+TRAPQ SVC 12 OK
+TRAPQ CASE round_trip Ok(Fault(Undefined)) elr=+10 regs=KEPT
+TRAPQ CASE exit Ok(Exit(37)) elr=+2c
+TRAPQ CASE brk Ok(Fault(Breakpoint(66))) elr=+30
+TRAPQ CASE load_odd Ok(Fault(Data { kind: Alignment, write: false, far_valid: true })) elr=+38
+TRAPQ CASE spsr_5 Err(BadSpsr)
+TRAPQ CASE spsr_10 Err(BadSpsr)
+TRAPQ CASE spsr_80 Err(BadSpsr)
+TRAPQ KERNEL_EXCEPTION_NEXT
+TRAPQ KPANIC vector=4 ec=15 reason=KernelSync(21)
+qemu el1-svc: transcript matches qemu/expect/el1-svc.txt
+negative qemu: break-restore kernel rejected against pass.txt
+CHECK PASS
+RC=0
+### build/logs/break-restore.txt
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu max -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/break-restore/aarch64-unknown-none-softfloat/debug/tirol-traps-qemu
+TRAPQ BEGIN
+TRAPQ PROBE_WORDS MATCH
+TRAPQ SVC 10 OK
+TRAPQ SVC 11 BAD x7
+TRAPQ SVC 12 BAD x7
+TRAPQ CASE round_trip Ok(Fault(Undefined)) elr=+10 regs=LOST
+TRAPQ CASE exit Ok(Exit(37)) elr=+2c
+TRAPQ CASE brk Ok(Fault(Breakpoint(66))) elr=+30
+TRAPQ CASE load_odd Ok(Fault(Data { kind: Alignment, write: false, far_valid: true })) elr=+38
+TRAPQ CASE spsr_5 Err(BadSpsr)
+TRAPQ CASE spsr_10 Err(BadSpsr)
+TRAPQ CASE spsr_80 Err(BadSpsr)
+TRAPQ KERNEL_EXCEPTION_NEXT
+TRAPQ KPANIC vector=4 ec=00 reason=KernelSync(0)
+### build/logs/el1-svc.txt
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu max -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/el1-svc/aarch64-unknown-none-softfloat/debug/tirol-traps-qemu
+TRAPQ BEGIN
+TRAPQ PROBE_WORDS MATCH
+TRAPQ SVC 10 OK
+TRAPQ SVC 11 OK
+TRAPQ SVC 12 OK
+TRAPQ CASE round_trip Ok(Fault(Undefined)) elr=+10 regs=KEPT
+TRAPQ CASE exit Ok(Exit(37)) elr=+2c
+TRAPQ CASE brk Ok(Fault(Breakpoint(66))) elr=+30
+TRAPQ CASE load_odd Ok(Fault(Data { kind: Alignment, write: false, far_valid: true })) elr=+38
+TRAPQ CASE spsr_5 Err(BadSpsr)
+TRAPQ CASE spsr_10 Err(BadSpsr)
+TRAPQ CASE spsr_80 Err(BadSpsr)
+TRAPQ KERNEL_EXCEPTION_NEXT
+TRAPQ KPANIC vector=4 ec=15 reason=KernelSync(21)
+### build/logs/neg-break-restore-vs-pass.txt
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu max -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/break-restore/aarch64-unknown-none-softfloat/debug/tirol-traps-qemu
+TRAPQ BEGIN
+TRAPQ PROBE_WORDS MATCH
+TRAPQ SVC 10 OK
+TRAPQ SVC 11 BAD x7
+TRAPQ SVC 12 BAD x7
+TRAPQ CASE round_trip Ok(Fault(Undefined)) elr=+10 regs=LOST
+TRAPQ CASE exit Ok(Exit(37)) elr=+2c
+TRAPQ CASE brk Ok(Fault(Breakpoint(66))) elr=+30
+TRAPQ CASE load_odd Ok(Fault(Data { kind: Alignment, write: false, far_valid: true })) elr=+38
+TRAPQ CASE spsr_5 Err(BadSpsr)
+TRAPQ CASE spsr_10 Err(BadSpsr)
+TRAPQ CASE spsr_80 Err(BadSpsr)
+TRAPQ KERNEL_EXCEPTION_NEXT
+TRAPQ KPANIC vector=4 ec=00 reason=KernelSync(0)
+### build/logs/pass.txt
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu max -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/pass/aarch64-unknown-none-softfloat/debug/tirol-traps-qemu
+TRAPQ BEGIN
+TRAPQ PROBE_WORDS MATCH
+TRAPQ SVC 10 OK
+TRAPQ SVC 11 OK
+TRAPQ SVC 12 OK
+TRAPQ CASE round_trip Ok(Fault(Undefined)) elr=+10 regs=KEPT
+TRAPQ CASE exit Ok(Exit(37)) elr=+2c
+TRAPQ CASE brk Ok(Fault(Breakpoint(66))) elr=+30
+TRAPQ CASE load_odd Ok(Fault(Data { kind: Alignment, write: false, far_valid: true })) elr=+38
+TRAPQ CASE spsr_5 Err(BadSpsr)
+TRAPQ CASE spsr_10 Err(BadSpsr)
+TRAPQ CASE spsr_80 Err(BadSpsr)
+TRAPQ KERNEL_EXCEPTION_NEXT
+TRAPQ KPANIC vector=4 ec=00 reason=KernelSync(0)
+EXIT 0
