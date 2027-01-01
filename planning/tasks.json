@@ -2733,5 +2733,137 @@
     "positive": "A Mac-built program that switches to raw mode, reads keys and restores the terminal behaves as on the Mac under a scripted serial session.",
     "negative": "^C delivered to the wrong process group (the shell instead of the foreground job) is caught by the job-control test.",
     "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "AZ01",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "Run the G1 image on an Azure Arm64 VM under QEMU",
+    "needs": [
+      "B06"
+    ],
+    "owns": "cloud/azure/qemu",
+    "work": "On one small Azure Arm64 VM (Cobalt 100 or Ampere Altra D-series), install QEMU and run B06's G1 image exactly as integration/raw/check.sh does. Check, do not assume, whether nested virtualization (/dev/kvm) is available; record the accelerator actually used (KVM or TCG). Record the run with E07's capture (asciinema cast from the serial console, bound to a fresh A08 challenge). Script VM create/run/delete with `az`; the VM is deleted by the script even on failure. Azure spend rule: one VM at a time, smallest size that works, tagged `tirol`, deleted right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AZURE_DEV_* environment, never printed, committed or used in CI.",
+    "accept": "Positive: The G1 image's T0 transcript on the Azure VM matches the QEMU CI run (guest exit 37, the expected GUARD fault, recovery), and the E07 cast, VM size, region, accelerator, wall time and cost are committed. Negative control: A cast replayed from the CI run fails the challenge check, and the script proves the VM is gone after the run (resource group empty). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "The G1 image's T0 transcript on the Azure VM matches the QEMU CI run (guest exit 37, the expected GUARD fault, recovery), and the E07 cast, VM size, region, accelerator, wall time and cost are committed.",
+    "negative": "A cast replayed from the CI run fails the challenge check, and the script proves the VM is gone after the run (resource group empty)."
+  },
+  {
+    "id": "AZ02",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "UEFI boot stub",
+    "needs": [
+      "A01",
+      "B01"
+    ],
+    "owns": "kernel/uefi",
+    "work": "A PE/COFF AArch64 UEFI application that loads the Tirol kernel: get the memory map, find the ACPI RSDP in the config table, ExitBootServices, and hand off to the existing kernel/boot entry with a boot-info block. Develop and test under QEMU virt with EDK2 (AAVMF) firmware first.",
+    "accept": "Positive: QEMU virt with AAVMF boots the stub from a FAT ESP and the kernel prints its T0 BOOT line with the memory map and RSDP address passed through. Negative control: A stub that skips ExitBootServices or passes a stale memory map key is detected and fails the check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "QEMU virt with AAVMF boots the stub from a FAT ESP and the kernel prints its T0 BOOT line with the memory map and RSDP address passed through.",
+    "negative": "A stub that skips ExitBootServices or passes a stale memory map key is detected and fails the check."
+  },
+  {
+    "id": "AZ03",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "ACPI table parsing for Azure",
+    "needs": [
+      "AZ02"
+    ],
+    "owns": "kernel/acpi",
+    "work": "Parse RSDP/XSDT, MADT (GICv3 distributor/redistributors), GTDT (timer), SPCR (serial console) and enough DSDT/namespace discovery to find VMBus. Test on QEMU virt with ACPI (AAVMF) and on table dumps captured from the Azure VM in AZ01 (facts only, A11).",
+    "accept": "Positive: On QEMU and on the captured Azure tables the kernel reports the GIC, timer and SPCR UART it then uses, and the boot reaches T0 BOOT without a device tree. Negative control: A table with a corrupted checksum or an SPCR pointing at an unmapped address is refused with a named error, not a hang. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "On QEMU and on the captured Azure tables the kernel reports the GIC, timer and SPCR UART it then uses, and the boot reaches T0 BOOT without a device tree.",
+    "negative": "A table with a corrupted checksum or an SPCR pointing at an unmapped address is refused with a named error, not a hang."
+  },
+  {
+    "id": "AZ04",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "Azure serial console output",
+    "needs": [
+      "AZ03"
+    ],
+    "owns": "kernel/spcr",
+    "work": "Drive the console UART described by SPCR (PL011/SBSA UART on Azure Arm64) so the boot console appears in the Azure serial console and boot diagnostics. Test on QEMU with the SPCR path, then once on a real VM.",
+    "accept": "Positive: On QEMU the console is found through SPCR alone, and on the Azure VM the Tirol boot lines appear in the serial console log fetched with `az vm boot-diagnostics get-boot-log`. Negative control: An SPCR with the wrong interface type falls back to a named error line on the early console rather than silent loss. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "On QEMU the console is found through SPCR alone, and on the Azure VM the Tirol boot lines appear in the serial console log fetched with `az vm boot-diagnostics get-boot-log`.",
+    "negative": "An SPCR with the wrong interface type falls back to a named error line on the early console rather than silent loss."
+  },
+  {
+    "id": "AZ05",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "Hyper-V VMBus core",
+    "needs": [
+      "AZ03",
+      "F04"
+    ],
+    "owns": "drivers/vmbus",
+    "work": "Hyper-V synthetic interface for Arm64: hypercall setup through SMCCC/HVC, SynIC message and event pages, VMBus initiate-contact, channel offers, GPADL and ring buffers. QEMU has no Arm64 VMBus, so test against a host-side model of the ring-buffer and channel protocol written from the public Hyper-V TLFS and the MIT/BSD-licensed open implementations (I01), then capture real channel offers once on an Azure VM.",
+    "accept": "Positive: Against the host model and on one Azure VM, the kernel completes initiate-contact and lists the storage and network channel offers. Negative control: A ring buffer with a corrupted write index or an unknown message type is rejected without corrupting the other channel. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "Against the host model and on one Azure VM, the kernel completes initiate-contact and lists the storage and network channel offers.",
+    "negative": "A ring buffer with a corrupted write index or an unknown message type is rejected without corrupting the other channel."
+  },
+  {
+    "id": "AZ06",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "storvsc: Azure boot disk",
+    "needs": [
+      "AZ05"
+    ],
+    "owns": "drivers/storvsc",
+    "work": "VMBus storage (storvsc, SCSI over VMBus) read and write for the OS disk, exposed to F01's VFS as a block device. Test against the host model first, then read the Tirol image's own partition table on an Azure VM.",
+    "accept": "Positive: On one Azure VM the kernel reads its own disk's GPT and a known file from the image; the checksum matches the build. Negative control: A completion with a mismatched request id is rejected, and a short read is reported as an error, not returned as data. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "On one Azure VM the kernel reads its own disk's GPT and a known file from the image; the checksum matches the build.",
+    "negative": "A completion with a mismatched request id is rejected, and a short read is reported as an error, not returned as data."
+  },
+  {
+    "id": "AZ07",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "netvsc: Azure networking",
+    "needs": [
+      "AZ05"
+    ],
+    "owns": "drivers/netvsc",
+    "work": "VMBus network (netvsc/RNDIS) send and receive, with DHCP from the Azure fabric. Test against the host model first, then once on a VM.",
+    "accept": "Positive: On one Azure VM the kernel gets a DHCP lease and completes one outbound TCP handshake to a test endpoint, logged on the serial console. Negative control: A malformed RNDIS packet is dropped and counted, and the driver keeps receiving. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "On one Azure VM the kernel gets a DHCP lease and completes one outbound TCP handshake to a test endpoint, logged on the serial console.",
+    "negative": "A malformed RNDIS packet is dropped and counted, and the driver keeps receiving."
+  },
+  {
+    "id": "AZ08",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "Azure custom image (VHD) build",
+    "needs": [
+      "AZ02"
+    ],
+    "owns": "cloud/azure/image",
+    "work": "Reproducibly build a fixed-size VHD with a GPT disk, a FAT ESP holding the AZ02 stub and the kernel, upload it as a page blob, and create an Azure Compute Gallery image definition (Arm64, Gen2, trusted launch off). Script create and delete; keep storage costs logged. Azure spend rule: one VM at a time, smallest size that works, tagged `tirol`, deleted right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AZURE_DEV_* environment, never printed, committed or used in CI.",
+    "accept": "Positive: The same inputs give a byte-identical VHD, and `az` accepts it as an Arm64 Gen2 image version. Negative control: A VHD whose size is not 1 MiB-aligned, or a dynamic VHD, is refused by the build's own check before upload. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "The same inputs give a byte-identical VHD, and `az` accepts it as an Arm64 Gen2 image version.",
+    "negative": "A VHD whose size is not 1 MiB-aligned, or a dynamic VHD, is refused by the build's own check before upload."
+  },
+  {
+    "id": "GAZ",
+    "track": "v2-gate",
+    "layer": 10,
+    "title": "Tirol boots natively on Azure",
+    "needs": [
+      "AZ04",
+      "AZ06",
+      "AZ07",
+      "AZ08",
+      "G1"
+    ],
+    "owns": "qa/gates/azure",
+    "work": "Independent evaluator (not an author of AZ02-AZ08) boots the AZ08 image on one Azure Arm64 VM, no QEMU, and grades the run from the Azure serial console log: UEFI stub, ACPI discovery, VMBus offers, disk read, DHCP, and the G1 synthetic execution transcript. Record it with E07's capture as a rung of the milestone ladder. Azure spend rule: one VM at a time, smallest size that works, tagged `tirol`, deleted right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AZURE_DEV_* environment, never printed, committed or used in CI.",
+    "accept": "Positive: One fresh VM boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), a disk read and a DHCP lease, bound to a fresh A08 challenge. Negative control: A serial log from an earlier boot fails the challenge check, and a VM booted from an image with the storvsc driver removed fails the grade at the disk step. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "One fresh VM boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), a disk read and a DHCP lease, bound to a fresh A08 challenge.",
+    "negative": "A serial log from an earlier boot fails the challenge check, and a VM booted from an image with the storvsc driver removed fails the grade at the disk step."
   }
 ]
