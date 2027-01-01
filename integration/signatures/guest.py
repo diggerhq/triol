@@ -8,8 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path("integration/dynamic/tools").resolve()))
-from diag import run, diag, images, inside, text_of, MAIN, LIBSYSTEM
-
+from diag import LIBSYSTEM, MAIN, diag, images, inside, run, text_of
 
 REFERENCE = json.loads(Path(__file__).with_name("reference.json").read_text())
 STATUS = REFERENCE["plain_adhoc_status"]
@@ -46,6 +45,27 @@ def expected_payload(image):
     )
 
 
+def checked_fetch(lines, n, pid, gen):
+    _, segments = images(lines, n)
+    text = text_of(segments, MAIN)
+    ((va, stop),) = text
+    assert stop - va == 16384
+    (fetch,) = diag(lines, "FETCH", n)
+    esr = int(fetch["esr"], 16)
+    assert esr >> 26 == 0x20 and esr & 0x3F == 15
+    assert fetch["elr"] == fetch["far"] and inside(int(fetch["far"], 16), text)
+    fetch_index = next(
+        i
+        for i, line in enumerate(lines)
+        if line.startswith(f"TIROL DIAG FETCH launch={n} ")
+    )
+    check_index = lines.index(f"LIFE CHECK {n} {va:#x}")
+    assert (
+        lines.index(f"LIFE ACTIVE {n} {pid} {gen} {STATUS}") < fetch_index < check_index
+    )
+    return segments, text, va, fetch_index
+
+
 def grade(challenge, lines, payload, killed):
     launches = [(int(row["pid"]), int(row["asid"])) for row in diag(lines, "LAUNCH")]
     assert launches == [(41, 1), (41, 3), (42, 4)]
@@ -58,25 +78,7 @@ def grade(challenge, lines, payload, killed):
             expected.append(f"T0 FAULT {n} MISSING_DYLIB")
             assert not diag(lines, "SVC", n) and not diag(lines, "END", n)
         else:
-            _, segments = images(lines, n)
-            text = text_of(segments, MAIN)
-            ((va, stop),) = text
-            assert stop - va == 16384
-            (fetch,) = diag(lines, "FETCH", n)
-            esr = int(fetch["esr"], 16)
-            assert esr >> 26 == 0x20 and esr & 0x3F == 15
-            assert fetch["elr"] == fetch["far"] and inside(int(fetch["far"], 16), text)
-            fetch_index = next(
-                i
-                for i, line in enumerate(lines)
-                if line.startswith(f"TIROL DIAG FETCH launch={n} ")
-            )
-            check_index = lines.index(f"LIFE CHECK {n} {va:#x}")
-            assert (
-                lines.index(f"LIFE ACTIVE {n} {pid} {gen} {STATUS}")
-                < fetch_index
-                < check_index
-            )
+            segments, text, va, fetch_index = checked_fetch(lines, n, pid, gen)
             expected.append(f"LIFE NX {n} {va:#x}")
             if gen > 1:
                 expected.append(f"LIFE STALE {n} 41 {gen - 1}")
@@ -202,6 +204,19 @@ def grade_queue(challenge, lines, payload, case):
             reason = "MISSING_DYLIB" if n == 3 else "FIXUP_BOUNDS"
             expected.append(f"T0 FAULT {n} {reason}")
         else:
+            if not ordinary:
+                gen = n // 2
+                _, _, va, _ = checked_fetch(lines, n, n, gen)
+                expected.append(f"LIFE NX {n} {va:#x}")
+                if n == 4:
+                    expected.append("LIFE STALE 4 2 1")
+                expected.extend(
+                    [
+                        f"LIFE ACTIVE {n} {n} {gen} {STATUS}",
+                        f"LIFE CHECK {n} {va:#x}",
+                        f"LIFE RX {n} {va:#x}",
+                    ]
+                )
             expected.extend(
                 [
                     f"T0 DATA {n} 1 {payload.hex()}",
@@ -213,16 +228,62 @@ def grade_queue(challenge, lines, payload, case):
                 (end,) = diag(lines, "END", n)
                 assert all(end[k] == "0" for k in ("frames", "tables", "left"))
                 assert diag(lines, "FILES", n) == [{"launch": str(n), "open": "0"}]
-                assert f"LIFE CLEARED {n} {n} {n // 2}" in lines
+                assert int(end["pid"]) == int(end["asid"]) == n
+                assert int(end["released"]) > 0
+                expected.append(f"LIFE CLEARED {n} {n} {gen}")
         if not ordinary:
-            assert f"LIFE CLEAN {n} 0" in lines
+            expected.append(f"LIFE CLEAN {n} 0")
     expected.extend(["T0 CLEAN 0 0", "T0 END"])
     if ordinary:
         assert lines[lines.index("T0 BOOT 14") :] == expected
     else:
-        assert [x for x in lines if x.startswith("T0 ")] == expected
-        assert [x["asid"] for x in diag(lines, "LAUNCH")] == ["2", "4"]
+        assert [x for x in lines if x.startswith(("T0 ", "LIFE "))] == expected
+        assert [(x["pid"], x["asid"]) for x in diag(lines, "LAUNCH")] == [
+            ("2", "2"),
+            ("4", "4"),
+        ]
         assert images(lines, 2)[0][MAIN] != images(lines, 4)[0][MAIN]
+
+
+def refusal_controls(challenge, lines, payload, case):
+    # Mutate the actual boot one record at a time, keeping all other evidence.
+    def reject(label, altered):
+        try:
+            grade_queue(challenge, altered, payload, case)
+        except (AssertionError, ValueError, StopIteration):
+            return
+        raise SystemExit(f"{case} accepted {label}")
+
+    count = 0
+    for n in (1, 3):
+        at = lines.index(f"T0 START {n}") + 1
+        for record in (
+            f"LIFE ACTIVE {n} {n} 1 {STATUS}",
+            f"LIFE RX {n} 0x100000000",
+            f"LIFE CLEAN {n} 1",
+        ):
+            reject(f"extra {record}", lines[:at] + [record] + lines[at:])
+            count += 1
+    for i, record in enumerate(lines):
+        if record.startswith(
+            (
+                "T0 ",
+                "LIFE ",
+                "TIROL DIAG FETCH ",
+                "TIROL DIAG END ",
+                "TIROL DIAG FILES ",
+                "TIROL DIAG REFUSED ",
+                "TIROL DIAG LAUNCH ",
+            )
+        ):
+            reject(f"missing {record}", lines[:i] + lines[i + 1 :])
+            count += 1
+        if record.startswith("LIFE CHECK "):
+            swapped = lines.copy()
+            swapped[i], swapped[i + 1] = swapped[i + 1], swapped[i]
+            reject(f"late {record}", swapped)
+            count += 1
+    print(f"PASS {case} rejected {count} transcript controls")
 
 
 if __name__ == "__main__":
@@ -248,6 +309,8 @@ if __name__ == "__main__":
         case = sys.argv[2]
         challenge, lines = run(elf, str(Path(sys.argv[1]) / f"{case}.log"))
         grade_queue(challenge, lines, payload, case)
+        if case not in ("enforce-main", "default"):
+            refusal_controls(challenge, lines, payload, case)
         print(f"PASS queue {case}")
         sys.exit(0)
     killed = int(sys.argv[2])
