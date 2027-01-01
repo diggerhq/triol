@@ -56,6 +56,12 @@ bad-bounds fixtures too.
 | rpath_dependency | unsupported `relative_dylib_path` `@rpath/libtplan.dylib` |
 | flat_lookup_ordinal | unsupported `flat_lookup_ordinal` `_tp_add` |
 | misaligned_slide | fail `bad_slide` |
+| file_only_segment | ok: a `__DWARF` segment with vmsize 0, filesize 0x100 and prot `---` is listed with vmsize 0 and never mapped; the rest equals base_nonzero_slide |
+| file_only_past_eof | fail `malformed` `segment bounds`: the file-only segment's file range ends past the file |
+| vmsize0_mapped | fail `malformed` `segment bounds`: vmsize 0 with file bytes and `r--` access, vmaddr inside `__DATA` |
+| flat_namespace | ok: no `MH_TWOLEVEL`; every bind has `"lookup":"flat"`. `_main` and `_tp_add` (ordinal 1) come from the executable, which is first in load order |
+| flat_unresolved | fail `unresolved_symbol` `_tp_absent in flat namespace` |
+| flat_weak_lookup | unsupported `weak_lookup_ordinal` (ordinal -3 in a flat image) |
 
 The Rust tests also cover these host cases:
 
@@ -66,10 +72,13 @@ The Rust tests also cover these host cases:
 - install name mismatch
 - survey output
 - truncation and byte flips, which never panic
+- any access bit on a vmsize-0 segment with file bytes, a file-only section outside its
+  segment's file range or of a type other than `S_REGULAR`, and a flat bind ordinal past the
+  dependency list
 
 ## Unsupported mechanisms (reported, never approximated)
 
-- **Header:** `cpu_subtype` (other than ARM64_ALL), `file_type`, `header_flags`, `flat_namespace`, `thread_local_variables`, `weak_definition_coalescing`, `encryption_info`, `non_pie_slide`
+- **Header:** `cpu_subtype` (other than ARM64_ALL), `file_type`, `header_flags`, `thread_local_variables`, `weak_definition_coalescing`, `encryption_info`, `non_pie_slide`
 - **Load commands:** `load_command` (unknown), `lc_unixthread_in_dynamic_profile`, `lc_rpath`, `relative_dylib_path` (@rpath, @loader_path, @executable_path, relative), `reexport_dylib`, `upward_dylib`, `lazy_load_dylib`
 - **Fixups:** `mixed_fixup_formats`, `rebase_type`, `bind_type`, `threaded_bind`, `flat_lookup_ordinal`, `weak_lookup_ordinal`, and `chained_fixups_version`, `chained_import_format`, `chained_symbols_format`, `chained_pointer_format`, `chained_multi_start`, `chained_high8`. Supported: DYLD_CHAINED_PTR_64 and 64_OFFSET, import format 1, no high8.
 - **Exports:** `export_reexport`, `export_stub_resolver`, `export_flags`
@@ -87,6 +96,19 @@ Hard failures are `malformed`, `missing_dylib`, `not_a_dylib`, `not_an_executabl
 - The caller chooses the slides. An unlisted image gets slide 0, and for a dylib that overlaps the
   executable's `__PAGEZERO`, so the plan fails with `image_overlap`.
 - Lazy binds are planned eagerly, with `lazy: true` kept as information.
+- **File-only segments** (F08-1). A segment with vmsize 0, filesize > 0 and no access in initprot
+  or maxprot, such as Go's `__DWARF`, must lie inside the file. Its sections must be `S_REGULAR`,
+  with their bytes inside the segment's file range; their addresses are ignored. It appears in the
+  plan with `vmsize` 0, and a loader must not map it. No fixup can land in it, since it is not
+  writable. Any other segment with filesize > vmsize is still `malformed segment bounds`.
+- **Flat namespace** (F08-1). In an image without `MH_TWOLEVEL`, each bind with ordinal 1..n, 0, -1
+  or -2 resolves to the first loaded image, in load order (the main executable, then
+  breadth-first), that exports the symbol. The ordinal is kept but does not choose the image.
+  The action carries `"lookup":"flat"`, and `from` names the image that won. Two-level plans have
+  no `lookup` key. Ordinal -3 is still `weak_lookup_ordinal`, and an ordinal past the
+  dependency list is still `bad_ordinal`. Ordinal -2 in a two-level image is still
+  `flat_lookup_ordinal`. The lookup at run time belongs to L02; this plan only says which
+  image the same search finds among the images it was given.
 - Code signatures, symtab, dysymtab and other non-linking commands are recorded under `ignored_commands` and not validated.
 - Dynamic entry still needs independent user-mode startup; the plan does not define a register convention.
 - No Mac or ARM KVM was available, so there is no comparison against native dyld. Every fixture is synthetic; no Apple-built binary was used.
