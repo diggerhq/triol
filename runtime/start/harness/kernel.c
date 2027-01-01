@@ -200,32 +200,66 @@ static void map_kernel(void) {
     l2[a >> 25] = a | VALID | AF | SH_INNER | ATTR_MEM | AP_EL1RW | UXN;
 }
 
+#define VM_BASE 0x120000000ul
+static u8 pool[ENT * 16384ul] __attribute__((aligned(16384)));
+static u64 *arena_entries;
+#ifdef C05_SINGLE_CHILD
+/* Two exec banks with independent 256 MiB reservations. Invalid entries
+ * with ORIGINAL_RW carry intended access until first use. Each physical
+ * page is zeroed before publishing a valid translation. */
+#define EXEC_PAGES (8u * ENT)
+static u64 exec_pt[2][EXEC_PAGES] __attribute__((aligned(16384)));
+static u8 resident[2][ENT];
+#define ACTIVE_POOL (replaced == 2 ? (u8 *)0x4e000000ul : (u8 *)0x4c000000ul)
+#define ARENA_COUNT (replaced ? EXEC_PAGES : ENT)
+
+static u64 *reservation(u64 va) {
+  if (!replaced || va - VM_BASE >= EXEC_PAGES * 16384ul) return 0;
+  u64 *p = arena_entries + ((va - VM_BASE) >> 14);
+  return *p & ORIGINAL_RW ? p : 0;
+}
+
+static int demand_page(u64 va, int writing) {
+  u64 *p = reservation(va);
+  if (!p || (*p & VALID) || !(*p & AP_RW) || (writing && (*p & (1ul << 7)))) return 0;
+  u8 *used = resident[replaced-1];
+  for (u32 i = 0; i < ENT; ++i) {
+    if (used[i]) continue;
+    used[i] = 1;
+    volatile u64 *page = (volatile u64 *)(ACTIVE_POOL + i*16384ul);
+    for (u32 j = 0; j < 2048; ++j) page[j] = 0;
+    *p |= (u64)page | PAGE | AF | SH_INNER | ATTR_MEM | NG | PXN | UXN;
+    __asm__ volatile("dsb ishst; isb" ::: "memory");
+    return 1;
+  }
+  return 0;
+}
+#else
+#define ARENA_COUNT ENT
+#endif
+
 /* EL0 may read [va, va+len): checked with the MMU itself (AT S1E0R), page by page. */
 static int user_readable(u64 va, u64 len) {
   if (len == 0) return 1;
   if (va + len < va) return 0;
   for (u64 p = va & ~0x3ffful; p < va + len; p += 0x4000) {
+#ifdef C05_SINGLE_CHILD
+    demand_page(p, 0);
+#endif
     __asm__ volatile("at s1e0r, %0; isb" ::"r"(p));
     if (SYSREG_R(PAR_EL1) & 1) return 0;
   }
   return 1;
 }
 
-/* The private, zero-initialized EL1 pool is mapped on demand, once per
- * frame. One 32 MiB L3 table covers the complete 32 MiB virtual window. */
-#define VM_BASE 0x120000000ul
-static u8 pool[ENT * 16384ul] __attribute__((aligned(16384)));
-#ifdef C05_SINGLE_CHILD
-#define ACTIVE_POOL (replaced == 2 ? (u8 *)0x4e000000ul : replaced ? (u8 *)0x4c000000ul : pool)
-#else
-#define ACTIVE_POOL pool
-#endif
-static u64 *arena_entries;
-extern __attribute__((weak)) u32 c05_rpc(struct ports *, u8 *, const u64 *, u64, const u64 *, u64 *, u32);
+extern __attribute__((weak)) u32 c05_rpc(struct ports *, u8 *, const u64 *, u64, const u64 *, u64, u64 *, u32);
 
 static int user_writable(u64 va, u64 len) {
   if (va >= (1ul << 47) || len > (1ul << 47) - va) return 0;
   for (u64 p = va & ~0x3ffful; p < va + len; p += 0x4000) {
+#ifdef C05_SINGLE_CHILD
+    demand_page(p, 1);
+#endif
     __asm__ volatile("at s1e0w, %0; isb" :: "r"(p) : "memory");
     if (SYSREG_R(PAR_EL1) & 1) return 0;
   }
@@ -307,6 +341,10 @@ static long file_call(u64 nr, const u64 *f) {
 
 /* Walk only existing user leaves. Never allocate tables on a failed request. */
 static u64 *user_leaf(u64 va) {
+#ifdef C05_SINGLE_CHILD
+  u64 *reserved = reservation(va);
+  if (reserved) return reserved;
+#endif
   u64 d = l1[va >> 36];
   if ((d & 3) != TABLE) return 0;
   d = ((u64 *)(d & OA_MASK))[(va >> 25) & (ENT - 1)];
@@ -350,23 +388,31 @@ static u32 task_rpc(const u64 *f) {
   if (!user_writable(addr, recv < 44 ? recv : 44)) return 0x10004008;
   volatile u8 *user = (volatile u8 *)addr;
   for (u32 i = 0; i < send; ++i) msg[i] = user[i];
-  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, out, recv >= 56 && user_writable(addr, 56));
+  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, recv >= 56 && user_writable(addr, 56));
   if (status) return status;
-  if (out[0] > recv || out[0] > 80 || out[2] > sizeof pool ||
-      out[1] > sizeof pool - out[2] || ((out[1] | out[2]) & 0x3fff))
+  u64 capacity = ARENA_COUNT * 16384ul;
+  if (out[0] > recv || out[0] > 80 || out[2] > capacity ||
+      out[1] > capacity - out[2] || ((out[1] | out[2]) & 0x3fff))
     die("invalid RPC result");
   if (!user_writable(addr, out[0])) return 0x10004008;
-  if (out[1] && out[3]) {
-    // Drop translations before clearing the private backing for reuse.
-    for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000)
-      arena_entries[off >> 14] = 0;
+  if (out[1]) {
+    for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000) {
+      u64 *p = arena_entries + (off >> 14);
+#ifdef C05_SINGLE_CHILD
+      if (replaced) {
+        if (out[3] && (*p & VALID))
+          resident[replaced-1][((*p & OA_MASK) - (u64)ACTIVE_POOL) >> 14] = 0;
+        *p = out[3] ? 0 : ORIGINAL_RW | AP_RW | UXN;
+        continue;
+      }
+#endif
+      if (out[3]) *p = 0;
+      else map_user(VM_BASE + off, (u64)&pool[off], 3);
+    }
     __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
-    for (u64 off = out[2]; off < out[2] + out[1]; ++off)
-      ((volatile u8 *)ACTIVE_POOL)[off] = 0;
-  } else if (out[1]) {
-    for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000)
-      map_user(VM_BASE + off, (u64)&ACTIVE_POOL[off], 3);
-    __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+    if (out[3] && capacity == sizeof pool)
+      for (u64 off = out[2]; off < out[2] + out[1]; ++off)
+        ((volatile u8 *)pool)[off] = 0;
   }
   for (u32 i = 0; i < out[0]; ++i) user[i] = msg[i];
   return 0;
@@ -418,6 +464,11 @@ static void serve(u64 kind, u64 *f) {
     fini("panic");
   }
   el0_traps++;
+#ifdef C05_SINGLE_CHILD
+  /* Lower EL data abort, valid FAR, translation fault at L3 only. */
+  if (ec == 0x24 && (esr & 0x43f) == 7 &&
+      demand_page(SYSREG_R(FAR_EL1), esr & 64)) return;
+#endif
   if (ec == 0x3c && (esr & 0xffff) == TLV_BRK_STOP && f[16] == TLV_STOP_UNBOUND) {
     puts_("T0 UNSUPPORTED 1 tlv_unregistered_image\n");
     power_off();

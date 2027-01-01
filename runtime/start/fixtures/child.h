@@ -218,7 +218,44 @@ static int exec_probe(void) {
   return 37;
 }
 
+static int vm_rpc(unsigned *msg, unsigned size, unsigned reply) {
+  register u64 x0 __asm__("x0") = (u64)msg, x1 __asm__("x1") = 3;
+  register u64 x2 __asm__("x2") = size, x3 __asm__("x3") = 52;
+  register u64 x4 __asm__("x4") = reply, x5 __asm__("x5") = 0, x6 __asm__("x6") = 0;
+  register long nr __asm__("x16") = -31;
+  __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x3),
+                   "r"(x4), "r"(x5), "r"(x6), "r"(nr) : "memory", "cc");
+  return x0 || msg[8];
+}
+
+/* Exercise the malloc region shape in both live exec address spaces. */
+static int large_region(void) {
+  unsigned task = mach(-28, 0, 0), reply = mach(-26, 0, 0);
+  unsigned small[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0, 0, 1, 0, 1};
+  if (vm_rpc(small, 52, reply) || small[9] != 0x20000000 || small[10] != 1) return 217;
+  for (int round = 0; round < 2; ++round) {
+    unsigned region[25] = {0x80001513, 100, task, reply, 0, 4811, 1, 0, 0, 19 << 16,
+                           0, 1, 0x15600000, 1, 0x8000000, 0, 0x7ffffff, 0,
+                           0xc000001, 0, 0, 0, 3, 7, 1};
+    if (vm_rpc(region, 100, reply) || region[9] != 0x28000000 || region[10] != 1) return 218;
+    volatile unsigned char *p = (void *)0x128000000ul;
+    if (p[0] || p[0x7ffffff]) return 219;
+    p[0] = 61;
+    p[0x7ffffff] = 83;
+    if (p[0] != 61 || file_call(74, (u64)p + 0x4000000, 1, 0, 0) ||
+        file_call(116, (u64)p + 0x4000000, 0, 0, 0) != -14 ||
+        file_call(74, (u64)p + 0x4000000, 1, 3, 0) ||
+        file_call(116, (u64)p + 0x4000000, 0, 0, 0)) return 220;
+    if (round) break;
+    unsigned release[13] = {0x1513, 48, task, reply, 0, 4801, 0, 1, 0x28000000, 1, 0x8000000, 0};
+    if (vm_rpc(release, 48, reply) || file_call(116, (u64)p, 0, 0, 0) != -14) return 221;
+  }
+  return 0;
+}
+
 static int stream_stage(char mode) {
+  int err = large_region();
+  if (err) return err;
   char buf[1024];
   long me = current_pid();
   private_word = me;

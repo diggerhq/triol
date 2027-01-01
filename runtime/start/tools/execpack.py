@@ -26,7 +26,8 @@ def snapshot(folder):
         off = pa - d[12]
         if (va % PAGE or va >= 1 << 47 or va in pages or perm not in (1, 3, 5)
                 or off % PAGE or not 0 <= off <= len(ram) - PAGE
-                or 0x40000000 <= va < 0x60000000 or va >> 25 in (4, 0x120000000 >> 25)
+                or 0x40000000 <= va < 0x60000000 or va >> 25 == 4
+                or 0x120000000 <= va < 0x130000000
                 or va in (0x0a000000, 0xfffffc000, 0xfffff4000)):
             raise ValueError("invalid frame")
         tables.add(va >> 36)
@@ -44,6 +45,12 @@ def snapshot(folder):
         raise ValueError("expected absolute main path")
     # Leave the original Apple strings and vector intact above a new block.
     sp = d[2]
+    # A stack immediately above the arena would put its guard inside it.
+    bottom = sp & -PAGE
+    while bottom - PAGE in pages:
+        bottom -= PAGE
+    if bottom == 0x130000000:
+        raise ValueError("exec arena overlaps stack guard")
     for va in range((sp - 0x14000) & -PAGE, sp + 1, PAGE):
         if pages[va][0] != 3:
             raise ValueError("insufficient stack")

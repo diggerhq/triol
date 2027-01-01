@@ -230,8 +230,8 @@ Do not load untrusted snapshots.
 A fork child may execve (59) once. The kernel copies up to 256 arguments,
 256 environment entries and 64 KiB of combined strings before switching
 address spaces. Both vectors must be terminated and argv must be nonempty.
-The first exec uses frames at 0x4a000000 and a 32 MiB arena at 0x4c000000.
-The second uses frames at 0x5e800000 above the catalog and an arena at
+The first exec uses frames at 0x4a000000 and a 32 MiB pool at 0x4c000000.
+The second uses frames at 0x5e800000 above the catalog and a pool at
 0x4e000000. Each gets a new Mach namespace, reset TLS and FP state, and the
 selected image's signing status and Apple strings. Open descriptions
 survive except for close-on-exec slots. The parent resumes on normal exit.
@@ -319,8 +319,14 @@ inheritance. Placement starts at the page containing the hint or the arena
 base, whichever is higher, then retries from the base. Each candidate
 start must satisfy the next power of two at least as large as mask + 1,
 with a minimum of 16 KiB. Overflowing alignments are rejected. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
-from a 32 MiB pool at 0x120000000. The launcher excludes the entire
-window, including the stack guard. Unreleased frames last until guest shutdown.
+from a private 32 MiB pool. The initial process has a 32 MiB virtual
+window starting at 0x120000000. Each exec image instead has a 256 MiB
+window at that address, excluded from catalog frames and stack guards.
+Reservations occupy address space immediately. A first data access or
+checked user copy claims a zeroed frame, subject to mprotect. This lets
+malloc reserve a 128 MiB aligned region without consuming 128 MiB of RAM.
+There is no paging to disk. Exhausting the 32 MiB resident limit faults
+the guest on direct access or fails a checked user copy.
 LP64 vm_allocate (3801) and mach_vm_allocate (4800) share the same
 arena and accept tagged ANYWHERE requests. Zero-length allocation
 returns address zero. LP64 vm_deallocate (3802) and mach_vm_deallocate (4801)
