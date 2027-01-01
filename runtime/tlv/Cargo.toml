@@ -1,0 +1,17 @@
+[package]
+name = "tirol-tlv"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "L01: Mach-O thread-local variable plan (descriptors, template, thunk binding)"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "ttlv"
+path = "src/bin/ttlv.rs"
+
+# Standalone until the coordinator links crates.
+[workspace]
