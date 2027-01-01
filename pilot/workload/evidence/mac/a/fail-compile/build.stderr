@@ -1,0 +1,5 @@
+adler32.c:165:2: error: "tirol-p01-deliberate-compile-failure"
+  165 | #error "tirol-p01-deliberate-compile-failure"
+      |  ^
+1 error generated.
+make: *** [adler32.o] Error 1

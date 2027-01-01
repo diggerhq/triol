@@ -1,0 +1,100 @@
+{
+ "v": 0,
+ "note": "P01 sidecar for pilot/workload/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-p01-workload-harness",
+   "location": "repo",
+   "paths": [
+    "README.md",
+    "PROVENANCE.json",
+    "job.json",
+    "workload.py",
+    "test_workload.py",
+    "check.sh",
+    "mac-capture.sh"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer P01 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_gf22n341ca3xn4t8 for ticket P01 (worker/P01), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; job run on a Limrun macOS VM; Mac-built artifacts stored on the private Modal Volume tirol-reference",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "classes": [
+    "model-generated"
+   ],
+   "notes": "Original harness and job definition. The two mutations in job.json are original one-line edits applied at run time; no zlib source is committed."
+  },
+  {
+   "id": "tirol-p01-mac-observations",
+   "location": "repo",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "authorized-reference",
+   "origin": "observation",
+   "authors": [
+    "Claude via OpenComputer P01 worker thread"
+   ],
+   "generated": "no",
+   "generated_by": "",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Limrun macOS VM (owner-approved 2027-01-01)",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "notes": "Observed stdout, stderr, exit codes and hashes of the P01 job on macOS 27.2.1 (26B131), VirtualMac2,1; toolchain version lines. Contains a two-line Apple clang diagnostic for the deliberate #error and zlib's own test messages; no SDK content, no Apple binary. Built artifacts are on the Modal Volume tirol-reference under p01/<sha256>."
+  },
+  {
+   "id": "zlib-1.3.1",
+   "location": "external",
+   "paths": [],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Jean-loup Gailly",
+    "Mark Adler"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz",
+    "revision": "sha256:9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
+   },
+   "license": "Zlib",
+   "license_evidence": "https://github.com/madler/zlib/blob/51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf/LICENSE",
+   "redistribution": "not-distributed",
+   "service_use": "tarball fetched by hash onto the Limrun Mac and CI hosts; never committed",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "owner approval of this record (zlib as the P01 workload, fetched by hash, not vendored)"
+   ],
+   "classes": [
+    "permissive-oss-source"
+   ],
+   "notes": "Tag v1.3.1, commit 51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf; revision above is the release tarball digest. Fetch-by-hash only. Mac-built libz.a, example and minigzip are stored privately (Modal tirol-reference p01/<sha256>), not distributed."
+  }
+ ]
+}

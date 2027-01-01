@@ -1,0 +1,81 @@
+{
+ "build_version": "26B131",
+ "hw.model": "VirtualMac2,1",
+ "hw.ncpu": "8",
+ "hw.optional.arm64": "1",
+ "hw.pagesize": "16384",
+ "kern.osversion": "26B131",
+ "machdep.cpu.brand_string": "Apple M4 (Virtual)",
+ "machine": "arm64",
+ "native_reference": true,
+ "os": "darwin",
+ "product_name": "macOS",
+ "product_version": "27.2.1",
+ "python": "3.9.6",
+ "release": "27.2.0",
+ "sdk_version": "27.2",
+ "sysctl.proc_translated": "0",
+ "tools": {
+  "ar": {
+   "path": "/usr/bin/ar",
+   "version": null
+  },
+  "cat": {
+   "path": "/bin/cat",
+   "version": null
+  },
+  "cc": {
+   "path": "/usr/bin/cc",
+   "version": "Apple clang version 21.0.0 (clang-2100.4.1.1)"
+  },
+  "cp": {
+   "path": "/bin/cp",
+   "version": null
+  },
+  "grep": {
+   "path": "/usr/bin/grep",
+   "version": null
+  },
+  "libtool": {
+   "path": "/usr/bin/libtool",
+   "version": null
+  },
+  "make": {
+   "path": "/usr/bin/make",
+   "version": "GNU Make 3.81"
+  },
+  "mkdir": {
+   "path": "/bin/mkdir",
+   "version": null
+  },
+  "od": {
+   "path": "/usr/bin/od",
+   "version": null
+  },
+  "ranlib": {
+   "path": "/usr/bin/ranlib",
+   "version": null
+  },
+  "rm": {
+   "path": "/bin/rm",
+   "version": null
+  },
+  "sed": {
+   "path": "/usr/bin/sed",
+   "version": null
+  },
+  "sh": {
+   "path": "/bin/sh",
+   "version": null
+  },
+  "tr": {
+   "path": "/usr/bin/tr",
+   "version": null
+  },
+  "uname": {
+   "path": "/usr/bin/uname",
+   "version": null
+  }
+ },
+ "v": 0
+}
