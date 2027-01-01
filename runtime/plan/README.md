@@ -207,3 +207,31 @@ of echo. Both default plans stop at libSystem.B.dylib (reexport_dylib).
 Both opt-in plans stop at libsystem_malloc.dylib (upward_dylib).
 LLVM reports LC_LOAD_UPWARD_DYLIB targeting /usr/lib/system/libsystem_c.dylib.
 Neither plan reaches guest entry.
+
+### Experimental upward dependencies
+
+`tplan --upward --main ...` and `plan_with_upward(store, req)` extend the
+re-export profile for analysis only. A dylib's LC_LOAD_UPWARD_DYLIB is a
+required ordinal-bearing dependency. Bind lookup uses the target's exports
+and explicit re-exports. Upward edges do not publish symbols to other
+clients. Only initializer precedence reverses. The executable runs its
+initializers last. This is a bounded policy, without a native parity claim.
+
+The planner checks reachability on both the ordinary load graph and the
+initializer precedence graph (at most 64 nodes). It can schedule a cyclic
+group only when ordinary loads alone connect every member in both directions,
+no member has an initializer, and there are no self edges or internal
+re-exports. External prerequisites still run once. A back edge on one branch
+cannot hide an initializer on another. Default and re-export-only profiles
+continue to reject ordinary cycles and upward loads.
+
+For the fresh #430 build, include upward commands in the inventory. Three
+references to /usr/lib/libobjc.A.dylib require the final objc target
+(src/external/objc4/runtime/libobjc.A.dylib), plus libc++.1 and libc++abi.
+The 43-file store includes the interpreter. For tplan supply the other 42
+at the original 16 MiB slide spacing. An independent load-command walk found
+a 23-image ordinary component, unchanged by reversing upward edges, with no
+initializer slots. Only libSystem.B and libc++.1 have initializer slots.
+Both unmodified echo and jq stop earlier in parsing libsystem_c.dylib
+(weak_definition_coalescing). Thus the real graph measurement and synthetic
+cycle tests are separate evidence. No guest execution is implied.

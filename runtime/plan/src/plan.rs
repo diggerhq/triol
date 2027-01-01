@@ -120,9 +120,14 @@ fn err(image: &str, kind: ErrorKind, detail: impl Into<String>) -> PlanError {
     }
 }
 
-fn first_unsupported(path: &str, img: &Image<'_>, reexports: bool) -> Result<(), PlanError> {
+fn first_unsupported(path: &str, img: &Image<'_>, profile: Profile) -> Result<(), PlanError> {
     match img.unsupported.iter().find(|u| {
-        !(reexports && img.kind == Kind::Dylib && matches!(u, Unsupported::ReexportDylib))
+        img.kind != Kind::Dylib
+            || !match u {
+                Unsupported::ReexportDylib => profile != Profile::Strict,
+                Unsupported::UpwardDylib => profile == Profile::Upward,
+                _ => false,
+            }
     }) {
         Some(u) => {
             let detail = match u {
@@ -197,13 +202,13 @@ pub fn survey(bytes: &[u8]) -> Result<Vec<Unsupported>, Malformed> {
 fn load<'a, S: Store + ?Sized>(
     store: &'a S,
     req: &Request<'_>,
-    reexports: bool,
+    profile: Profile,
 ) -> Result<Vec<Loaded<'a>>, PlanError> {
     let bytes = store
         .get(req.main)
         .ok_or_else(|| err(req.main, ErrorKind::MissingDylib, req.main))?;
     let img = macho::parse(bytes).map_err(|m| err(req.main, ErrorKind::Malformed(m), m.what))?;
-    first_unsupported(req.main, &img, reexports)?;
+    first_unsupported(req.main, &img, profile)?;
     if img.kind != Kind::Executable {
         return Err(err(req.main, ErrorKind::NotAnExecutable, ""));
     }
@@ -231,7 +236,7 @@ fn load<'a, S: Store + ?Sized>(
             };
             let img =
                 macho::parse(bytes).map_err(|m| err(path, ErrorKind::Malformed(m), m.what))?;
-            first_unsupported(path, &img, reexports)?;
+            first_unsupported(path, &img, profile)?;
             if img.kind != Kind::Dylib {
                 return Err(err(path, ErrorKind::NotADylib, path));
             }
@@ -254,22 +259,113 @@ fn load<'a, S: Store + ?Sized>(
     Ok(imgs)
 }
 
-/// Dependency cycles are outside the subset: dyld accepts them, but initializer order
-/// across a cycle is not defined by the file, so this planner refuses to guess.
-fn check_cycles(imgs: &[Loaded<'_>]) -> Result<(), PlanError> {
+// Warshall closure on at most 64 images. A DFS back edge alone cannot
+// establish that another branch of the same component has no initializer.
+fn reachable(edges: &[Vec<usize>]) -> Vec<u64> {
+    const {
+        assert!(MAX_IMAGES <= u64::BITS as usize);
+    }
+    let mut reach: Vec<u64> = edges
+        .iter()
+        .map(|row| row.iter().fold(0, |mask, &j| mask | (1u64 << j)))
+        .collect();
+    for k in 0..edges.len() {
+        let targets = reach[k];
+        for row in &mut reach {
+            if *row & (1u64 << k) != 0 {
+                *row |= targets;
+            }
+        }
+    }
+    reach
+}
+
+// Only admit a nontrivial component already strongly connected by ordinary
+// loads. Upward constraints must not enlarge it. No member may carry
+// constructors, self edges or internal re-exports. Keep every outgoing edge.
+fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<u64> {
+    let ordinary: Vec<Vec<usize>> = imgs
+        .iter()
+        .map(|l| {
+            l.img
+                .deps
+                .iter()
+                .zip(&l.deps)
+                .filter_map(|(dep, &link)| {
+                    if dep.kind == DepKind::Normal {
+                        link
+                    } else {
+                        None
+                    }
+                })
+                .collect()
+        })
+        .collect();
+    let normal = reachable(&ordinary);
+    let full = reachable(before);
+    let mut safe = alloc::vec![0; imgs.len()];
+    for (i, row) in full.iter().enumerate() {
+        let group = (0..imgs.len())
+            .filter(|&j| row & (1 << j) != 0 && full[j] & (1 << i) != 0)
+            .fold(0u64, |bits, j| bits | (1 << j));
+        if group.count_ones() < 2 {
+            continue;
+        }
+        if imgs.iter().enumerate().all(|(j, l)| {
+            group & (1 << j) == 0
+                || (normal[j] & group == group
+                    && !before[j].contains(&j)
+                    && !l
+                        .img
+                        .sections
+                        .iter()
+                        .any(|s| s.ty == S_MOD_INIT_FUNC_POINTERS && s.size != 0)
+                    && !l.img.deps.iter().zip(&l.deps).any(|(dep, link)| {
+                        dep.kind == DepKind::Reexport && link.is_some_and(|k| group & (1 << k) != 0)
+                    }))
+        }) {
+            safe[i] = group;
+        }
+    }
+    safe
+}
+
+// Keep load ordinals untouched. Only initializer precedence reverses for
+// upward edges. An upward-only target may be unreachable in this graph,
+// so visit all remaining dylibs before finishing the executable.
+fn init_order(imgs: &[Loaded<'_>], profile: Profile) -> Result<Vec<usize>, PlanError> {
+    let mut before = alloc::vec![Vec::new(); imgs.len()];
+    for (i, image) in imgs.iter().enumerate() {
+        for (dep, link) in image.img.deps.iter().zip(&image.deps) {
+            let Some(j) = *link else { continue };
+            if dep.kind == DepKind::Upward {
+                before[j].push(i);
+            } else {
+                before[i].push(j);
+            }
+        }
+    }
+    let inert = if profile == Profile::Upward {
+        inert_components(imgs, &before)
+    } else {
+        alloc::vec![0; imgs.len()]
+    };
+    before[0].extend(1..imgs.len());
+    let mut order = Vec::new();
     // 0 white, 1 on stack, 2 done
     let mut color = alloc::vec![0u8; imgs.len()];
     let mut stack: Vec<(usize, usize)> = alloc::vec![(0, 0)];
     color[0] = 1;
     while let Some(&mut (n, ref mut k)) = stack.last_mut() {
-        if let Some(&d) = imgs[n].deps.get(*k) {
+        if let Some(&d) = before[n].get(*k) {
             *k += 1;
-            let Some(d) = d else { continue };
+
             match color[d] {
                 0 => {
                     color[d] = 1;
                     stack.push((d, 0));
                 }
+                1 if inert[n] & (1 << d) != 0 => continue,
                 1 => {
                     let from = stack.iter().position(|&(x, _)| x == d).unwrap_or(0);
                     let mut path: Vec<&str> = stack[from..]
@@ -286,34 +382,19 @@ fn check_cycles(imgs: &[Loaded<'_>]) -> Result<(), PlanError> {
                 _ => {}
             }
         } else {
+            order.push(n);
             color[n] = 2;
             stack.pop();
         }
     }
-    Ok(())
+    Ok(order)
 }
 
-fn init_order(imgs: &[Loaded<'_>]) -> Vec<usize> {
-    // post-order DFS over dependencies in ordinal order (acyclic by now)
-    let mut done = alloc::vec![false; imgs.len()];
-    let mut out = Vec::new();
-    let mut stack: Vec<(usize, usize)> = alloc::vec![(0, 0)];
-    done[0] = true;
-    while let Some(&mut (n, ref mut k)) = stack.last_mut() {
-        if let Some(&d) = imgs[n].deps.get(*k) {
-            *k += 1;
-            if let Some(d) = d {
-                if !done[d] {
-                    done[d] = true;
-                    stack.push((d, 0));
-                }
-            }
-        } else {
-            out.push(n);
-            stack.pop();
-        }
-    }
-    out
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Profile {
+    Strict,
+    Reexports,
+    Upward,
 }
 
 /// First loaded image, in load order (main first, then breadth-first), that exports
@@ -325,7 +406,7 @@ fn flat_lookup(exports: &[Vec<Export>], symbol: &str) -> Option<usize> {
 }
 
 pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan, PlanError> {
-    build(store, req, false)
+    build(store, req, Profile::Strict)
 }
 
 /// Plan whole-dylib re-exports for independent analysis. The default loader
@@ -334,7 +415,16 @@ pub fn plan_with_reexports<S: Store + ?Sized>(
     store: &S,
     req: &Request<'_>,
 ) -> Result<LinkPlan, PlanError> {
-    build(store, req, true)
+    build(store, req, Profile::Reexports)
+}
+
+/// Experimental whole-dylib re-exports plus required upward dependencies.
+/// Reject contradictory initializer precedence rather than breaking cycles.
+pub fn plan_with_upward<S: Store + ?Sized>(
+    store: &S,
+    req: &Request<'_>,
+) -> Result<LinkPlan, PlanError> {
+    build(store, req, Profile::Upward)
 }
 
 // Precompute local-first, depth-first search in load-command order. Visit
@@ -362,10 +452,10 @@ fn providers(imgs: &[Loaded<'_>], root: usize) -> Vec<usize> {
 fn build<S: Store + ?Sized>(
     store: &S,
     req: &Request<'_>,
-    reexports: bool,
+    profile: Profile,
 ) -> Result<LinkPlan, PlanError> {
-    let imgs = load(store, req, reexports)?;
-    check_cycles(&imgs)?;
+    let imgs = load(store, req, profile)?;
+    let order = init_order(&imgs, profile)?;
 
     // Slides and slid segment layout.
     let mut planned = Vec::new();
@@ -463,7 +553,7 @@ fn build<S: Store + ?Sized>(
         exports.push(exports_of(&l.img).map_err(|e| trie_err(&l.path, e))?);
     }
 
-    let search: Vec<_> = if reexports {
+    let search: Vec<_> = if profile != Profile::Strict {
         (0..imgs.len()).map(|i| providers(&imgs, i)).collect()
     } else {
         Vec::new()
@@ -612,7 +702,7 @@ fn build<S: Store + ?Sized>(
     };
 
     let mut inits = Vec::new();
-    for ii in init_order(&imgs) {
+    for ii in order {
         let l = &imgs[ii];
         for sec in l
             .img
