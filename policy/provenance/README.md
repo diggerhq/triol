@@ -64,7 +64,7 @@ External records may describe forbidden or unsettled inputs (that is the invento
 These are escalated to Mohamed Habib, not decided here:
 
 1. Outbound licence for original Tirol code. Until chosen, original records use `LicenseRef-Tirol-Unselected`.
-2. May implementation workers read APSL sources (XNU `syscalls.master`, `thread_status.h`, dyld) directly, or only a curated facts list prepared by someone else (a clean-room split)? This affects A02, A05, A12 and C03.
+2. **Decided 2027-01-01 by Mohamed Habib: yes, direct reading allowed** (see docs/decisions.md). May implementation workers read APSL sources (XNU `syscalls.master`, `thread_status.h`, dyld) directly, or only a curated facts list prepared by someone else (a clean-room split)? This affects A02, A05, A12 and C03.
 3. Approve, change or reject the proposed permissive allowlist (MIT, Apache-2.0, BSD-2/3-Clause, ISC, Zlib, 0BSD, Unicode-3.0, Apache-2.0 WITH LLVM-exception) for the external-oss lane. Until then no third-party source enters the repository.
 4. Confirm that model-generated code (Claude via OpenComputer) may enter every lane and counts as original work for the outbound licence.
 5. Whether PureDarwin or other APSL userspace may ever be packaged in a guest, or stays a comparator (A10).

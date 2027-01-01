@@ -392,10 +392,7 @@
    },
    "notices": [],
    "object_only": false,
-   "unknowns": [
-    "may implementation workers read XNU source (syscalls.master, thread_status.h) or only a curated facts list; is a clean-room split required",
-    "per-file licences other than APSL inside the tree are not inventoried"
-   ],
+   "unknowns": [],
    "classes": [
     "apple-oss-source"
    ],
@@ -414,7 +411,8 @@
    ],
    "license": "APSL-2.0",
    "license_evidence": "https://github.com/apple-oss-distributions/xnu/blob/main/APPLE_LICENSE",
-   "status": "pending"
+   "status": "approved",
+   "approved_by": "Mohamed Habib (A11 decision 2, 2027-01-01): workers may read APSL XNU/dyld sources directly for interface facts; no code or text copied. Reading only, so per-file licences inside the tree are not inventoried."
   },
   {
    "upstream": {
@@ -423,9 +421,7 @@
    },
    "notices": [],
    "object_only": false,
-   "unknowns": [
-    "same reading question as xnu-source, for A12 and C03 loader work"
-   ],
+   "unknowns": [],
    "classes": [
     "apple-oss-source"
    ],
@@ -444,7 +440,8 @@
    ],
    "license": "APSL-2.0",
    "license_evidence": "https://github.com/apple-oss-distributions/dyld/blob/main/APPLE_LICENSE",
-   "status": "pending"
+   "status": "approved",
+   "approved_by": "Mohamed Habib (A11 decision 2, 2027-01-01): workers may read APSL XNU/dyld sources directly for interface facts; no code or text copied. Reading only, so per-file licences inside the tree are not inventoried."
   },
   {
    "upstream": {
