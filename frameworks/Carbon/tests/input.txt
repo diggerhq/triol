@@ -1,0 +1,55 @@
+# U18 host scenario. Keyboard records use X04's NSEvent line grammar;
+# kVK_ANSI_K = 28, Command = 37, Shift = 38 (hex).
+register 28 cmd+shift TIRL 7   # the app claims Cmd+Shift+K
+register 28 cmd+shift TIRL 8   # same chord again: eventHotKeyExistsErr
+other 0e cmd+option            # the editor process claims Cmd+Option+E
+register 0e cmd+option TIRL 9  # taken system-wide: eventHotKeyExistsErr
+focus editor                   # another app's window has focus
+source                         # current input source
+t=10 k=28 f=100 c=6b i=6b      # plain K goes to the editor
+t=11 k=28 f=100 c=6b i=6b
+t=12 k=37 f=100108
+t=12 k=38 f=12010a
+t=10 k=28 f=12010a c=4b i=4b   # Cmd+Shift+K: hot key, not the editor
+t=11 k=28 f=12010a c=4b i=4b
+t=12 k=38 f=100108
+t=10 k=28 f=100108 c=6b i=6b   # Cmd+K alone: not the chord
+t=11 k=28 f=100108 c=6b i=6b
+t=12 k=37 f=100
+t=12 k=3a f=80120
+t=12 k=37 f=180128
+t=10 k=0e f=180128 c=b4 i=65   # the editor's own hot key
+t=11 k=0e f=180128 c=b4 i=65
+t=12 k=3a f=100108
+t=12 k=37 f=100
+t=12 k=39 f=10100
+t=12 k=37 f=110108
+t=12 k=38 f=13010a
+t=10 k=28 f=13010a c=4b i=4b   # Caps Lock does not break the chord
+t=11 k=28 f=13010a c=4b i=4b
+t=12 k=38 f=110108
+t=12 k=37 f=10100
+t=12 k=39 f=100
+save                           # keep the U.S. source
+layout 1                       # the user switches to German
+source
+saved                          # the U.S. source is no longer selected
+restore                        # TISSelectInputSource back to U.S.
+source
+secure on
+drop-dispatcher                # only the app target handler remains
+drop-released                  # and it no longer takes released
+t=12 k=37 f=100108
+t=12 k=38 f=12010a
+t=10 k=28 f=12010a c=4b i=4b   # pressed still handled
+t=11 k=28 f=12010a c=4b i=4b   # released now unhandled: nothing printed
+secure off
+secure off                     # unbalanced: paramErr
+unregister 7
+t=10 k=28 f=12010a c=4b i=4b   # unregistered: back to the editor
+t=11 k=28 f=12010a c=4b i=4b
+t=12 k=38 f=100108
+t=12 k=37 f=100
+focus app
+t=10 k=28 f=100 c=6b i=6b      # focus moves: plain keys follow it
+kbdtype
