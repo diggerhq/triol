@@ -168,6 +168,8 @@ impl Name {
     }
 }
 
+/// Lives only on the stack during one call; no heap in `no_std`, so the name stays inline.
+#[allow(clippy::large_enum_variant)]
 #[derive(Clone, Copy)]
 enum Last {
     Name(Name),
