@@ -315,6 +315,35 @@ fn escape(p: &LinkPlan) -> &'static str {
 }
 
 #[test]
+fn image_limit_precedes_mapping() {
+    // Exercise C03 independently of the planner's own graph limit.
+    let mut p = base_plan();
+    let template = p.images[1].clone();
+    while p.images.len() < 63 {
+        let mut next = template.clone();
+        let delta = (p.images.len() as u64) << 32;
+        next.slide += delta;
+        next.base += delta;
+        for seg in &mut next.segments {
+            seg.va += delta;
+        }
+        p.images.push(next);
+    }
+    let mut missing = template.clone();
+    missing.path = "/absent.dylib".into();
+    p.images.push(missing);
+    let (result, pages, actions) = load_plan(&p);
+    assert!(
+        matches!(result, Err(LoadError::Image { image, why: "planned image absent from store" }) if image == "/absent.dylib")
+    );
+    assert_eq!((pages, actions), (0, 0));
+    p.images.push(template);
+    let (result, pages, actions) = load_plan(&p);
+    assert!(matches!(result, Err(LoadError::TooMany { what: "images" })));
+    assert_eq!((pages, actions), (0, 0));
+}
+
+#[test]
 fn untampered_plan_loads() {
     let (r, pages, _) = load_plan(&base_plan());
     assert!(r.is_ok(), "{r:?}");

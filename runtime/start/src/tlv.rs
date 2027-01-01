@@ -12,7 +12,7 @@ pub(crate) fn registrations(
     store: &GuestStore,
 ) -> Result<Vec<Registration>, StartError> {
     // Match A12's postorder, including images without constructors. The linker
-    // bounds the loaded graph to 32 images and A12 rejects cycles.
+    // bounds the loaded graph to tirol_linker::MAX_IMAGES and A12 rejects cycles.
     fn visit(plan: &LinkPlan, i: usize, seen: &mut [bool], order: &mut Vec<usize>) {
         if seen[i] {
             return;

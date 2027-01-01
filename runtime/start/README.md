@@ -95,3 +95,19 @@ the six argument registers at each registration. In TCG both constructors read i
 and zero-fill storage and increment the initialized values. Main checks both
 images for those increments and zero-fill. Three controls hide the export,
 move registration after constructors or remove it in temporary builds.
+
+### Loaded image capacity
+
+The C03 loader and both sides of the TSH0 handoff accept 1–64 image
+records. The interpreter has its own header field and consumes a TST0
+store slot. A 64-entry store therefore fits at most 63 program images
+plus dyld. The one-page handoff, initializer, store byte and frame limits
+still apply independently.
+
+For the cross-stack regression use the expanded A12 planner (#491).
+From runtime/start run `bash check.sh` then
+`python3 -I tools/capacity.py target/c05-run`. The script links extra
+dylibs from the original C05 build objects under distinct install names,
+checks their mapped text regions and boots 39 and 63 program images with
+dyld at both slide sets. This exercises actual dependencies in addition
+to the existing store-only 65th-entry refusal. No Darling files are used.
