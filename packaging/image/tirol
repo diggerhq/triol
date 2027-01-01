@@ -49,19 +49,66 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
+STAGE_PROFILE = """[workspace]
+members = ["guest", "virtio"]
+resolver = "2"
+
+[profile.release]
+panic = "abort"
+debug = 0
+strip = true
+codegen-units = 1
+incremental = false
+"""
+
+
+def stage_sources(stage):
+    """Copy the boot checker and F09 into one throwaway Cargo workspace.
+
+    Cargo hashes a path dependency that lies outside the workspace by its absolute path, so
+    building guest/ in place would tie symbol hashes to the checkout location. As members of
+    one workspace both are hashed by their relative paths; the rustc wrapper then remaps the
+    stage path out of panic locations."""
+    skip = shutil.ignore_patterns("target", "build", "evidence", "__pycache__", "Cargo.lock")
+    shutil.copytree(os.path.join(HERE, "guest"), os.path.join(stage, "guest"), ignore=skip)
+    shutil.copytree(os.path.join(REPO, "drivers", "virtio"), os.path.join(stage, "virtio"), ignore=skip)
+    for name, old, new in (("guest", 'path = "../../../drivers/virtio"', 'path = "../virtio"'),
+                           ("virtio", None, None)):
+        p = os.path.join(stage, name, "Cargo.toml")
+        with open(p) as f:
+            t = f.read()
+        if old is not None:
+            if old not in t:
+                raise Bad(f"{name}/Cargo.toml: dependency path not found")
+            t = t.replace(old, new)
+        t = t.replace("\n[workspace]\n", "\n")
+        t = re.sub(r"\n\[profile\.[a-z]+\]\n(?:[^\[\n][^\n]*\n)*", "\n", t)
+        with open(p, "w") as f:
+            f.write(t)
+    with open(os.path.join(stage, "Cargo.toml"), "w") as f:
+        f.write(STAGE_PROFILE)
+    shutil.copy(os.path.join(HERE, "guest", "Cargo.lock"), os.path.join(stage, "Cargo.lock"))
+    shutil.copy(os.path.join(REPO, "rust-toolchain.toml"), os.path.join(stage, "rust-toolchain.toml"))
+
+
 def build_kernel(root, ver, target_dir, feature=None):
     """Build the boot checker with the manifest root compiled in, path-independently."""
-    flags = [f"--remap-path-prefix={REPO}=/tirol", f"--remap-path-prefix={target_dir}=/target"]
-    home = os.environ.get("CARGO_HOME", os.path.join(os.path.expanduser("~"), ".cargo"))
-    flags.append(f"--remap-path-prefix={home}=/cargo")
-    env = dict(os.environ, TIROL_IMAGE_ROOT=root, TIROL_IMAGE_VERSION=ver,
-               CARGO_ENCODED_RUSTFLAGS="\x1f".join(flags), SOURCE_DATE_EPOCH="0")
-    env.pop("RUSTFLAGS", None)
-    cmd = ["cargo", "build", "--offline", "--locked", "--release", "--target", TARGET,
-           "--manifest-path", os.path.join(HERE, "guest", "Cargo.toml"), "--target-dir", target_dir]
-    if feature:
-        cmd += ["--features", feature]
-    subprocess.run(cmd, env=env, check=True, stdout=sys.stderr)
+    with tempfile.TemporaryDirectory(prefix="tirol-stage-") as stage:
+        stage_sources(stage)
+        home = os.environ.get("CARGO_HOME", os.path.join(os.path.expanduser("~"), ".cargo"))
+        remap = [f"{stage}=/tirol", f"{target_dir}=/target", f"{home}=/cargo"]
+        # Remaps go through a rustc wrapper: Cargo hashes RUSTFLAGS into symbol names.
+        env = dict(os.environ, TIROL_IMAGE_ROOT=root, TIROL_IMAGE_VERSION=ver,
+                   RUSTC_WRAPPER=os.path.join(HERE, "tools", "rustc-remap"),
+                   TIROL_REMAP="\x1f".join(remap), SOURCE_DATE_EPOCH="0")
+        for k in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_BUILD_RUSTFLAGS",
+                  "RUSTC_WORKSPACE_WRAPPER"):
+            env.pop(k, None)
+        cmd = ["cargo", "build", "--offline", "--locked", "--release", "--target", TARGET,
+               "-p", "tirol-sysboot", "--target-dir", target_dir]
+        if feature:
+            cmd += ["--features", feature]
+        subprocess.run(cmd, env=env, check=True, stdout=sys.stderr, cwd=stage)
     with open(os.path.join(target_dir, TARGET, "release", "tirol-sysboot"), "rb") as f:
         return f.read()
 

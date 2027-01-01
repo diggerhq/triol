@@ -267,6 +267,39 @@ def verify_image(img, root=None):
     return parsed, sha256(e[b"manifest"])
 
 
+def tamper(img, path, mutate, update_manifest=False):
+    """Test helper: rewrite one file of an image's tree with `mutate(bytes) -> bytes` and
+    re-seal the TWV1 volume (valid header and payload digests), keeping the kernel. With
+    `update_manifest`, the manifest is regenerated to match, as a consistent attacker would."""
+    e = entries(img)
+    parsed = parse_manifest(e[b"manifest"])
+    off, found, parts = 0, False, []
+    for p, _, size, _ in parsed["files"]:
+        data = e[b"tree"][off:off + size]
+        if p == path.encode():
+            data, found = mutate(data), True
+        parts.append((p, data))
+        off += size
+    if not found:
+        raise Bad(f"no file {path}")
+    tree = b"".join(d for _, d in parts)
+    manifest = e[b"manifest"]
+    if update_manifest:
+        new = {p: d for p, d in parts}
+        lines = []
+        for ln in manifest.split(b"\n"):
+            f = ln.split(b" ")
+            if f[0] == b"file" and f[4] in new:
+                d = new[f[4]]
+                ln = b"file %s %d %s %s" % (sha256(d).encode(), len(d), f[3], f[4])
+            elif f[0] == b"end":
+                ln = b"end %s %s %d" % (f[1], f[2], len(tree))
+            lines.append(ln)
+        manifest = b"\n".join(lines)
+        parse_manifest(manifest)
+    return image(e[b"kernel"], manifest, tree)
+
+
 def main(argv):
     if len(argv) >= 4 and argv[1] == "tree":
         layout(argv[2], argv[3])

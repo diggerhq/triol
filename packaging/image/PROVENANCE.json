@@ -1,0 +1,95 @@
+{
+ "v": 0,
+ "note": "Z01 sidecar for packaging/image. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "z01-image-source",
+   "location": "repo",
+   "paths": [
+    "tirol",
+    "tools/**",
+    "guest/**",
+    "check.sh",
+    "VERSION",
+    "README.md",
+    "PROVENANCE.json",
+    ".gitignore",
+    "evidence/**",
+    "tests/scenarios.py"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket Z01"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the Z01 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions (builds, QEMU) and Claude via OpenComputer; built and run under QEMU on the OpenComputer Linux host",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "The TSM1 manifest format, image layout and tirol CLI are new to this ticket. guest/link.ld and guest/src/entry.S are adapted from this repository's drivers/virtio (F09, Apache-2.0, original). Mach-O header constants come from public documentation of the format. Uses drivers/virtio as a path dependency; no external crates; no code copied from other projects."
+  },
+  {
+   "id": "z01-image-stub-inputs",
+   "location": "repo",
+   "paths": [
+    "tests/stubs/**",
+    "tests/inputs.stub.json",
+    "tests/Hello.app/Contents/Info.plist"
+   ],
+   "kind": "data",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket Z01"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the Z01 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Sent to GitHub and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "tests/stubs holds one-line text placeholders named after the system paths they stand in for (no Apple code or data); each says which ticket replaces it. inputs.stub.json pins them by sha256; stub-provenance.json is the per-input record the image builder copies into usr/share/tirol."
+  },
+  {
+   "id": "z01-image-fixtures",
+   "location": "repo",
+   "paths": [
+    "tests/Hello.app/Contents/MacOS/Hello"
+   ],
+   "kind": "fixture",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket Z01"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the Z01 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Sent to GitHub and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "A 32-byte hand-written arm64 MH_EXECUTE header with no load commands, used only to exercise the bundle exec check. It cannot run.",
+   "sha256": {
+    "packaging/image/tests/Hello.app/Contents/MacOS/Hello": "sha256:79e4214b770ec982f202b553b1f70eaa9f1888135d7d4a341d378153fe193e6d"
+   }
+  }
+ ]
+}

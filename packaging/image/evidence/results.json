@@ -1,0 +1,57 @@
+{
+ "cases": [
+  {
+   "a": "c80bfc3fe7f5efcb7be1d3f590e0791cb9be9a45ee0a00df2b77f901831c1921",
+   "b": "c80bfc3fe7f5efcb7be1d3f590e0791cb9be9a45ee0a00df2b77f901831c1921",
+   "case": "repro-bit-identical",
+   "kernel_a": "3d215ec48305d1dfba397694163e6af935832f1f15940a378bf3f0773b2c5a76",
+   "kernel_b": "3d215ec48305d1dfba397694163e6af935832f1f15940a378bf3f0773b2c5a76",
+   "ok": true,
+   "root": "13242c27ed9035c7ca83c46fbc3e3c679bc0fa54772156a852852c2a3a2b9f36"
+  },
+  {
+   "case": "run-hello",
+   "detail": "app_launch",
+   "exit": 3,
+   "ok": true
+  },
+  {
+   "case": "neg-modified-framework",
+   "detail": "guest refused: system file System/Library/Frameworks/AppKit.framework/Versions/A/AppKit",
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "case": "neg-consistent-tamper",
+   "detail": "guest refused: system Root",
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "case": "neg-raw-flip",
+   "detail": "guest refused: system Volume(PayloadDigest)",
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "case": "neg-bundle-x86",
+   "detail": "guest refused: bundle exec Contents/MacOS/Hello CpuType",
+   "exit": 1,
+   "ok": true
+  },
+  {
+   "case": "neg-crosvm",
+   "exit": 2,
+   "ok": true
+  },
+  {
+   "case": "control-no-file-check",
+   "detail": "app_launch",
+   "exit": 3,
+   "note": "must NOT catch the modified framework",
+   "ok": true
+  }
+ ],
+ "qemu": "QEMU emulator version 11.1.2",
+ "v": 0
+}

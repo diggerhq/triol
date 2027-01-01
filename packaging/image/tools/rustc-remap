@@ -1,0 +1,15 @@
+#!/bin/sh
+# Z01: rustc wrapper for path-independent builds. Cargo hashes RUSTFLAGS into -C metadata
+# (symbol hashes), so path-specific --remap-path-prefix flags there make two checkouts at
+# different paths differ. Added here, they stay invisible to Cargo's hash.
+# Env: TIROL_REMAP = "from=to" pairs separated by ASCII unit separator (0x1f).
+rustc=$1
+shift
+set -f
+old_ifs=$IFS
+IFS=$(printf '\037')
+for pair in ${TIROL_REMAP:-}; do
+    set -- "$@" "--remap-path-prefix=$pair"
+done
+IFS=$old_ifs
+exec "$rustc" "$@"
