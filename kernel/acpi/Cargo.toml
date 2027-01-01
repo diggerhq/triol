@@ -1,0 +1,35 @@
+[package]
+name = "tirol-acpi"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tirol-acpi"
+path = "src/main.rs"
+test = false
+bench = false
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[features]
+# Host-only: read `acpidump` text dumps (examples/report.rs, tests).
+std = []
+
+[[example]]
+name = "report"
+required-features = ["std"]
+
+[dependencies]
+# AZ02's boot-info block v0 (kernel/uefi/handoff): header, map and checks.
+tirol-uefi-handoff = { path = "../uefi/handoff" }
