@@ -14,14 +14,20 @@ Darwin-only file-system surface programs expect:
 - `statfs` and `fstatfs` with the Darwin record
 - `/dev/fd`
 - a firmlinks-free root layout (`/System`, `/Applications`, `/Users`, …)
+- host shares over virtio-fs at `/Volumes/<tag>`: a FUSE client and a polled virtio-fs
+  transport, with Darwin case and normalization semantics over the host's names
 
 A guest binary runs the same scenarios on bare-metal arm64 in QEMU, reading them from an F09
 virtio-blk volume.
 
 ```sh
 ./check.sh                 # fmt, clippy -D warnings, host tests, swap-case negative, probe syntax, guest builds
-./check.sh --qemu [OUT]    # plus the QEMU guest run and its swap-case negative (default OUT build/k05-evidence)
+./check.sh --qemu [OUT]    # plus the QEMU guest runs, the host-share run and their negatives (default OUT build/k05-evidence)
 ```
+
+The normal QEMU run (`check.py`) attaches no host mount and refuses one in its argv. Only
+`check_share.py` does: it exports a fresh temporary fixture with `virtiofsd --sandbox=none
+--readonly --xattr` (unprivileged, no network) and checks afterwards that the host tree is unchanged.
 
 ## Claim boundary
 
@@ -31,6 +37,11 @@ virtio-blk volume.
   guest run fail on the case scenarios, which is the required negative control.
 - **The `no-nfd` feature** turns normalization off. With it, both case scenarios fail at their
   first normalization line (case-ci line 14, case-cs line 13), on the host and in the guest.
+- **Host shares** are proven in QEMU against a real `virtiofsd`: `vectors/share.txt` must match
+  `vectors/share.expect` (hand-written). It covers case- and normalization-insensitive lookup
+  over a case-sensitive host directory, reads, listing, xattrs mapped to the host's `user.`
+  namespace, and EROFS on a read-only export. Two negatives must fail it: a writable export
+  (line 22 succeeds instead of EROFS), and the `swap-case` guest (line 7, `hello.TXT`, is ENOENT).
 - **Not proven yet:** the positive acceptance, a Mac-built tool matching the Mac byte for byte.
   `tools/attrprobe.c` is that tool: a C port of the same script interpreter, built against the Mac's
   own headers. It has never run on a Mac. Until `vectors/darwin.out` is captured, `check.py` reports
@@ -63,6 +74,10 @@ prints `PASS mac` or the first differing line. Any difference is reported, not p
 | `src/layout.rs` | `populate`: the root layout |
 | `src/script.rs`, `src/run.rs` | the scenario interpreter shared by the tests and the guest |
 | `src/guest.rs`, `src/main.rs`, `src/entry.S`, `link.ld`, `build.rs` | the QEMU guest (adapted from F09's harness) |
+| `src/fuse.rs` | FUSE 7.31 request and reply layouts and a `Client` over any `Transport` |
+| `src/virtiofs.rs` | the polled virtio-fs transport (device 26, request queue 1) over F09's MMIO registers |
+| `src/share.rs` | `Share`: `/Volumes/<tag>` paths, the case/NFD lookup fallback, xattr name mapping; the `share` scenario |
+| `check_share.py` | the opt-in host-share run: fixture, `virtiofsd`, QEMU with `vhost-user-fs-device`, grading |
 | `check.py` | stages the scenarios on a TWV1 volume, runs QEMU and grades the serial output |
 | `tools/attrprobe.c` | the Mac-side probe; `tools/shim/darwin.h` holds original stand-ins used only for the Linux syntax check |
 | `vectors/` | scenarios, expectations and `tirol.out` |
@@ -80,6 +95,8 @@ prints `PASS mac` or the first differing line. Any difference is reported, not p
 - **Other calls:** `clonefile(src, dst, flags)`, `fcntl` and `getpath`, and `statfs` / `fstatfs`
   (record bytes).
 - **Passed through to F01:** `pathconf`, plus the F01 calls (`open`, `stat`, `rename`, …).
+- **Host shares:** `Share::mount(transport, tag, Case)`, then `resolve`, `stat`, `read_file`,
+  `list`, `getxattr`, `setxattr`, `listxattr`, `create` and `mkdir` on `/Volumes/<tag>/…` paths.
 - **Errors:** `Error::Errno` (positive Darwin errno), or `Error::Unsupported(what)`. For the
   latter, print `T0 UNSUPPORTED <launch> <what>` and return ENOSYS; it is never a success.
 
@@ -88,9 +105,13 @@ prints `PASS mac` or the first differing line. Any difference is reported, not p
 - **Mac capture:** `vectors/darwin.out` is pending (above).
 - **clonefile of a directory** returns `Unsupported("clonefile_dir")` and traps as T0 UNSUPPORTED.
   `vectors/unsup.txt` proves the trap.
-- **Host shares over virtio-fs:** not implemented. They need a virtio-fs (FUSE) transport in
-  `drivers/virtio`, which K05 does not own. Proposed child ticket. `/Volumes` exists as the mount
-  point.
+- **Host shares, not yet done:**
+  - The BSD calls do not route through `/Volumes/<tag>` into `Share`; it has its own API.
+  - No attribute lists or `statfs` record on shares.
+  - No file writes, only create, mkdir and setxattr.
+  - Symlinks on a share are not followed.
+  - `..` above the share root traps as `share_dotdot_root`.
+  - FORGET is never sent, so the daemon keeps every inode until power-off.
 - **No syscall wiring:** nothing in the BSD layer calls this crate yet.
 
 ## Different from the reference Mac (known or expected)
@@ -101,6 +122,10 @@ prints `PASS mac` or the first differing line. Any difference is reported, not p
   covers ASCII, Latin-1, Latin Extended-A, Greek and Cyrillic only. That case-sensitive APFS is
   normalization-insensitive too is from public documentation, not observed (the reference Mac's
   volume is case-insensitive).
+
+- **Host shares:** Darwin xattr `N` is host `user.N`; host attributes outside `user.` are not
+  shown. Modes, owners and times are the host's. A case-insensitive lookup that is not an exact
+  match scans the directory, and the first equal spelling wins if the host holds several.
 
 - **`F_GETPATH_NOFIRMLINK`** equals `F_GETPATH`. There are no firmlinks and no
   `/System/Volumes/Data`.
@@ -124,7 +149,7 @@ prints `PASS mac` or the first differing line. Any difference is reported, not p
 
 ```
 PASS boot rc=0 clean power-off
-PASS stack untouched=181792
+PASS stack untouched=193040
 PASS ops 88 lines = tirol.out
 PASS case-ci 17 lines = case-ci.expect
 PASS case-cs 16 lines = case-cs.expect
@@ -148,8 +173,24 @@ FAIL case-ci first difference: got '14 err ENOENT' want '14 ok same'
 FAIL case-cs first difference: got '13 err ENOENT' want '13 ok same'
 ```
 
+Host share (`check_share.py`, read-only `virtiofsd` export, tag `host`):
+
+```
+PASS share-boot rc=0 clean power-off
+PASS share 21 lines = share.expect
+PASS share-host-untouched 4 paths
+```
+
+Share negatives: a writable export, and the swap-case guest.
+
+```
+FAIL share first difference: got '22 ok' want '22 err EROFS'
+FAIL share first difference: got '7 err ENOENT' want '7 ok hello\\x20from\\x20the\\x20host\\x0a'
+```
+
 On the host, `case_insensitive_volume` and `case_sensitive_volume` both FAILED under each
 negative feature.
 
 Input hashes are in `evidence/results.json`; the guest's full serial output is in
-`evidence/serial.txt`.
+`evidence/serial.txt`; the share run's are `evidence/results-share.json` and
+`evidence/serial-share.txt`.

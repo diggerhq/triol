@@ -29,9 +29,10 @@
    ],
    "status": "recorded",
    "unknowns": [
-    "Attribute bit values and sizes, attribute record layout, xattr option values, fcntl numbers, struct statfs offsets, volume capability bits and errno values were written from the model's knowledge of public interfaces. No SDK header, man page or Apple source was opened or copied in this thread. None of it is checked on the reference Mac yet: vectors/darwin.out (the tools/attrprobe.c capture) is pending. No independence review of the interface facts exists yet (A11 open decision 2)"
+    "Attribute bit values and sizes, attribute record layout, xattr option values, fcntl numbers, struct statfs offsets, volume capability bits and errno values were written from the model's knowledge of public interfaces. No SDK header, man page or Apple source was opened or copied in this thread. None of it is checked on the reference Mac yet: vectors/darwin.out (the tools/attrprobe.c capture) is pending. No independence review of the interface facts exists yet (A11 open decision 2)",
+    "The FUSE 7.31 request/reply layouts (src/fuse.rs), the virtio-fs device id, queue numbering and configuration layout (src/virtiofs.rs), and the Linux errno values the daemon returns were written from the model's knowledge of those public protocol interfaces; no Linux or virtiofsd source was opened or copied. They are checked only by the QEMU run against virtiofsd (check_share.py)"
    ],
-   "notes": "Rust crate with no external crates; depends on F01 (kernel/vfs) and F09 (drivers/virtio) by path. src/entry.S, link.ld, build.rs and parts of src/guest.rs are adapted from F09's harness in this repository (same licence). tools/attrprobe.c is original C that includes only the build machine's system headers; tools/shim/darwin.h is an original stand-in for a Linux syntax check. vectors/tirol.out is this crate's own output; vectors/*.expect are hand-written expectations. The NFD table is not committed: build.rs generates it from the build host's Python unicodedata (record tirol-k05-host-unicodedata)."
+   "notes": "Rust crate with no external crates; depends on F01 (kernel/vfs) and F09 (drivers/virtio) by path. src/entry.S, link.ld, build.rs and parts of src/guest.rs are adapted from F09's harness in this repository (same licence). tools/attrprobe.c is original C that includes only the build machine's system headers; tools/shim/darwin.h is an original stand-in for a Linux syntax check. vectors/tirol.out is this crate's own output; vectors/*.expect are hand-written expectations. The NFD table is not committed: build.rs generates it from the build host's Python unicodedata (record tirol-k05-host-unicodedata). src/virtiofs.rs follows the structure of F09's drivers/virtio/src/blk.rs (same repository and licence). check_share.py runs the host's virtiofsd at test time only (record tirol-k05-host-virtiofsd)."
   },
   {
    "id": "tirol-k05-host-unicodedata",
@@ -59,6 +60,33 @@
    "status": "pending",
    "unknowns": [
     "host Python's unicodedata (UCD 15.0.0 on Python 3.12 here; the CI image's Python may ship another version) read by build.rs through tools/gen_nfd.py; the generated decomposition table is build output only and never committed. Whether Unicode data compiled into a distributed guest binary needs a notice is an owner decision (A11)"
+   ]
+  },
+  {
+   "id": "tirol-k05-host-virtiofsd",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "virtiofsd contributors"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://gitlab.com/virtio-fs/virtiofsd",
+    "revision": ""
+   },
+   "license": "Apache-2.0 AND BSD-3-Clause",
+   "license_evidence": "https://gitlab.com/virtio-fs/virtiofsd/-/blob/main/LICENSE-APACHE",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "host virtiofsd (1.14.0 here; Debian's package in CI) runs unprivileged during check_share.py only, exporting a temporary fixture; nothing from it is committed or linked into the guest"
    ]
   }
  ]

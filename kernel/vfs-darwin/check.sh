@@ -4,9 +4,11 @@
 # controls (the case tests must fail), a syntax check of the Mac probe,
 # the guest builds.
 # --qemu: the four scenarios in the QEMU guest (check.py), then the swap-case and no-nfd
-# guests, whose case scenarios must fail.
+# guests, whose case scenarios must fail; then the host-share run (check_share.py, with
+# virtiofsd on a fresh read-only fixture), a writable export and the swap-case guest, which
+# must fail it.
 # Needs python3 to build (the NFD table), rustup 1.90.0 with aarch64-unknown-none-softfloat, clippy, rustfmt, python3, a C
-# compiler (cc), and for --qemu qemu-system-aarch64 >= 8.2 listing virt-8.2.
+# compiler (cc), and for --qemu qemu-system-aarch64 >= 8.2 listing virt-8.2 and virtiofsd.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 QEMU_RUN=0
@@ -73,6 +75,26 @@ if [ $QEMU_RUN = 1 ]; then
     cat "$OUT/neg-no-nfd-qemu.log"
     grep -q "^FAIL case-ci first difference: got '14 " "$OUT/neg-no-nfd-qemu.log" || { echo "CHECK FAIL: case-ci did not fail at line 14"; exit 1; }
     grep -q "^FAIL case-cs first difference: got '13 " "$OUT/neg-no-nfd-qemu.log" || { echo "CHECK FAIL: case-cs did not fail at line 13"; exit 1; }
+    echo "negative control failed as required"
+    echo "== host share over virtio-fs (check_share.py: virtiofsd, read-only fixture, tag host)"
+    python3 -I $D/check_share.py "$G" --out "$OUT/share"
+    echo "== negative control: a writable export must fail the read-only lines"
+    if python3 -I $D/check_share.py "$G" --out "$OUT/neg-share-writable" --writable \
+        > "$OUT/neg-share-writable.log" 2>&1; then
+        echo "CHECK FAIL: share scenario passes on a writable export"; exit 1
+    fi
+    cat "$OUT/neg-share-writable.log"
+    grep -q "^FAIL share first difference: got '22 ok' want '22 err EROFS'" "$OUT/neg-share-writable.log" \
+        || { echo "CHECK FAIL: writable share did not fail at line 22"; exit 1; }
+    echo "negative control failed as required"
+    echo "== negative control: the swap-case guest must fail the case-insensitive share lookup"
+    if python3 -I $D/check_share.py build/k05-swap/$T/release/tirol-vfs-darwin --out "$OUT/neg-share-swap" \
+        > "$OUT/neg-share-swap.log" 2>&1; then
+        echo "CHECK FAIL: share scenario passes with the case modes swapped"; exit 1
+    fi
+    cat "$OUT/neg-share-swap.log"
+    grep -q "^FAIL share first difference: got '7 err ENOENT'" "$OUT/neg-share-swap.log" \
+        || { echo "CHECK FAIL: swap-case share did not fail at line 7"; exit 1; }
     echo "negative control failed as required"
 fi
 echo "CHECK PASS"
