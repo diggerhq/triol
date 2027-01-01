@@ -52,8 +52,16 @@ class Committed(unittest.TestCase):
         lay = json.loads(native.MANIFEST.read_text())["layout"]
         self.assertIn("___udivti3", lay["undefined"])
         self.assertIn("___chkstk_darwin", lay["undefined"])
-        fixups = (native.EVIDENCE / "inspect" / "dyld_info-fixups.txt").read_text()
-        self.assertIn("libSystem/___udivti3", fixups)
+        binds = {b["symbol"]: b["library"] for b in native.load_facts()["binds"]}
+        self.assertEqual(binds["___udivti3"], "libSystem")
+        self.assertEqual(binds["___chkstk_darwin"], "libSystem")
+
+    def test_no_raw_apple_tool_dumps(self):
+        self.assertFalse((native.EVIDENCE / "inspect").exists())
+        self.assertFalse((native.EVIDENCE / "build.log").exists())
+        for p in [*native.EVIDENCE.rglob("*.json"), *native.EXPECTED.rglob("*.json"), native.MANIFEST]:
+            self.assertNotIn("MacOSX.sdk", p.read_text(), p.name)
+            self.assertNotIn("-syslibroot", p.read_text(), p.name)
 
     def test_no_binaries_committed(self):
         for p in HERE.rglob("*"):
@@ -188,12 +196,47 @@ class VerifyDetects(unittest.TestCase):
         native.CASES.write_text(json.dumps(doc))
         self.assertTrue(any("argv differs" in e for e in native.verify()))
 
-    def test_arm64e_in_evidence(self):
-        p = native.EVIDENCE / "inspect" / "otool-header.txt"
-        p.write_text(p.read_text().replace("ARM64        ALL", "ARM64          E"))
-        errs = native.verify()
+    def edit_facts(self, change, repin=False):
+        p = native.EVIDENCE / "facts.json"
+        d = json.loads(p.read_text())
+        change(d)
+        p.write_text(json.dumps(d, indent=1, sort_keys=True) + "\n")
+        if repin:
+            m = json.loads(native.MANIFEST.read_text())
+            m["capture"]["facts_sha256"] = native.sha256(p.read_bytes())
+            native.MANIFEST.write_text(json.dumps(m, indent=1, sort_keys=True) + "\n")
+        return native.verify()
+
+    def test_facts_edited(self):
+        errs = self.edit_facts(lambda d: d["os"].update(page_size="4096"))
+        self.assertIn("facts.json does not match its sha256 in manifest.json", errs)
+
+    def test_arm64e_in_facts(self):
+        errs = self.edit_facts(lambda d: d["layout"].update(cpusubtype="E"), repin=True)
         self.assertTrue(any("cpusubtype" in e for e in errs))
-        self.assertIn("layout facts in manifest differ from evidence text", errs)
+        self.assertIn("layout facts in manifest differ from evidence/facts.json", errs)
+
+    def test_custom_entry_in_link_plan(self):
+        errs = self.edit_facts(lambda d: d["link_plan"].update(custom_entry=True), repin=True)
+        self.assertIn("link plan is not a normal dynamic arm64 link against libSystem", errs)
+
+    def test_extra_lib_in_link_plan(self):
+        errs = self.edit_facts(lambda d: d["link_plan"]["libs"].append("-lc++"), repin=True)
+        self.assertIn("link plan is not a normal dynamic arm64 link against libSystem", errs)
+
+    def test_bind_from_other_library(self):
+        def change(d):
+            next(b for b in d["binds"] if b["symbol"] == "___udivti3")["library"] = "libclang_rt"
+        errs = self.edit_facts(change, repin=True)
+        self.assertIn("binds are not exactly the undefined symbols, all from libSystem", errs)
+
+    def test_translated_host(self):
+        errs = self.edit_facts(lambda d: d["os"].update(translated="1"), repin=True)
+        self.assertIn("facts.json host is not untranslated with 16 KiB pages", errs)
+
+    def test_facts_for_other_binary(self):
+        errs = self.edit_facts(lambda d: d["build"].update(probe_sha256="0" * 64), repin=True)
+        self.assertIn("facts.json build differs from the frozen artifact", errs)
 
 
 class Layout(unittest.TestCase):

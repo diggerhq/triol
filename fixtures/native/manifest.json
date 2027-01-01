@@ -12,6 +12,7 @@
    "probe",
    "src/probe.c"
   ],
+  "build_command": "cd fixtures/native && cc -std=c11 -D_POSIX_C_SOURCE=200809L -O1 -Wall -Wextra -Werror -o probe src/probe.c",
   "build_cwd": "fixtures/native",
   "build_env": {
    "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"
@@ -24,10 +25,17 @@
   "size": 34632,
   "source": "src/probe.c",
   "source_sha256": "cbbb0af028091dd9017c358de6304e96eaa267a74f5b687cdd99cfd3440a75f7",
-  "store": "/workspace/artifacts/C01/out/build/probe in the C01 worker workspace (not an approved long-term store)"
+  "store": {
+   "build_log": "c01/ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b.build.log",
+   "capture_tarball": "c01/ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b.capture.tgz",
+   "kind": "Modal Volume (private)",
+   "probe": "c01/ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b",
+   "volume": "tirol-reference"
+  }
  },
  "capture": {
   "cases": 20,
+  "facts_sha256": "6c1a6448e111fc600df4aa873470856c39005a5e91eeb1aecbaaefe1d751a3ef",
   "flaky": [],
   "normalization": [
    "pid-marker-v0"
@@ -41,6 +49,7 @@
    "b": "cab89cd69185c8f59cfcd0702014d08c0dc2590d71a699f63f7e26113b849201"
   }
  },
+ "evidence": "evidence/facts.json holds facts derived from the raw Apple tool listings; the listings stay in the capture tarball on the volume (A11 decision 2027-01-01)",
  "layout": {
   "build_version": {
    "minos": "27.2",
@@ -175,8 +184,7 @@
   "sdk_build_version": "26B118",
   "sdk_version": "27.2",
   "translated": "0",
-  "xcode": "Xcode 27.2; Build version 27B52",
-  "xcode_select": "/Applications/Xcode.app/Contents/Developer"
+  "xcode": "Xcode 27.2 (27B52)"
  },
  "ticket": "C01",
  "v": 0

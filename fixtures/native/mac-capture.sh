@@ -1,5 +1,6 @@
 #!/bin/sh
 # C01 capture on the reference Mac. Output goes to ./out at the repo root; keep it out of Git.
+# Only out/facts.json, out/a09-host.json, the two summaries and the records are committed.
 set -u
 cd "$(dirname "$0")/../.."   # repo root (or the unpacked qa/ + fixtures/native/ subset)
 O=out
@@ -21,4 +22,6 @@ pkgutil --pkg-info=com.apple.pkg.CLTools_Executables; xcodebuild -version
 # a second, independent build: is the build itself reproducible?
 /usr/bin/python3 fixtures/native/native.py build --out $O/build2
 shasum -a 256 $O/build/probe $O/build2/probe
+# derived facts for Git (A11): raw listings above stay in out/, which goes to the private volume
+/usr/bin/python3 fixtures/native/native.py facts --from $O > $O/facts.json
 echo DONE

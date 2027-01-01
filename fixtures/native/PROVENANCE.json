@@ -63,10 +63,9 @@
     "apple-interface-facts"
    ],
    "unknowns": [
-    "evidence/inspect and evidence/build.log contain Apple tool output (otool, nm, dyld_info, codesign, clang -### driver plan) naming libSystem symbols, SDK and toolchain paths and version strings; no SDK file content. A11 to confirm these observations may stay in the repository",
-    "records reproduce libSystem strerror text byte-exact (e.g. 'No such file or directory', 'Is a directory')"
+    "records reproduce libSystem strerror text byte-exact (e.g. 'No such file or directory', 'Is a directory'); kept per A11 (docs/decisions.md)"
    ],
-   "notes": "Outcomes of the C01 probe (sha256 in manifest.json) on macOS 27.2.1 (26B131), VirtualMac2,1, Apple M4 (Virtual), and Apple tool inspection of that binary. Binary and capture tarball are kept outside Git under /workspace/artifacts/C01/."
+   "notes": "Outcomes of the C01 probe (sha256 in manifest.json) on macOS 27.2.1 (26B131), VirtualMac2,1, Apple M4 (Virtual), and facts derived from Apple tool inspection of that binary (evidence/facts.json). Per A11 the raw tool listings and the cc -### plan are not committed; they, the binary and the build log are on the private Modal Volume tirol-reference under c01/ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b."
   }
  ]
 }

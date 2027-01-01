@@ -9,6 +9,7 @@ it names the C01 probe and its exact build. Standard library only.
   python3 fixtures/native/native.py capture --exe DIR/probe --build DIR/build-record.json --out OUT [--repeat 3]
   python3 fixtures/native/native.py inspect --exe DIR/probe --out DIR/inspect
   python3 fixtures/native/native.py compare EXPECTED_DIR OBSERVED_DIR
+  python3 fixtures/native/native.py facts --from OUT  > fixtures/native/evidence/facts.json
   python3 fixtures/native/native.py verify                  # committed evidence, runs on Linux
 """
 import argparse
@@ -183,10 +184,16 @@ def compare_dirs(expected, observed):
     return div
 
 
-# --- Layout facts from the committed otool/nm text (no Mach-O parsing of binaries in Git) ---
+# --- Derived facts. Raw Apple tool listings stay outside Git (A11 decision, docs/decisions.md);
+# only the facts derived from them are committed, in evidence/facts.json. ---
 
-def layout_facts(evidence=None):
-    ev = Path(evidence) if evidence else EVIDENCE / "inspect"
+def first_line(text):
+    return text.strip().splitlines()[0] if text and text.strip() else None
+
+
+def derive_layout(inspect_dir):
+    """Parse the raw inspect listings of one capture (out of Git) into layout facts."""
+    ev = Path(inspect_dir)
     text = {n: (ev / f"{n}.txt").read_text() for n in ("otool-header", "otool-loadcmds", "otool-dylibs", "nm-um", "lipo-info")}
     facts = {}
     m = re.search(r"^\s*MH_MAGIC_64\s+(\S+)\s+(\S+)\s+\S+\s+(\S+)\s+\d+\s+\d+\s+(.*)$", text["otool-header"], re.M)
@@ -210,6 +217,55 @@ def layout_facts(evidence=None):
     facts["dylibs"] = [l.split(" (")[0].strip() for l in text["otool-dylibs"].splitlines()[3:] if l.startswith("\t")]
     facts["undefined"] = sorted(set(re.findall(r"external (_\S+)", text["nm-um"])))
     return facts
+
+
+def derive_facts(out):
+    """Build the committable facts document from one Mac capture directory (out of Git)."""
+    out = Path(out)
+    ev = out / "inspect"
+    br = json.loads((out / "build" / "build-record.json").read_text())
+    hx = br["host"]["extra"]
+    h = br["host"]["host"]
+    log = (out / "build" / "build.log").read_text()
+    link = next((l for l in log.splitlines() if re.search(r'/ld" ', l)), "")
+    words = re.findall(r'"([^"]*)"', link)
+    pv = words.index("-platform_version") if "-platform_version" in words else None
+    binds = re.findall(r"^\s+(\S+)\s+(\S+)\s+0x[0-9A-Fa-f]+\s+bind\s+(\S+)/(\S+)$",
+                       (ev / "dyld_info-fixups.txt").read_text(), re.M)
+    cs = (ev / "codesign.txt").read_text()
+    csflags = re.search(r"flags=0x[0-9a-f]+\(([^)]*)\)", cs)
+    pkg = re.search(r"^version: (\S+)$", hx.get("clt_pkg") or "", re.M)
+    ld = re.search(r"PROJECT:(ld-\S+)", hx.get("ld") or "")
+    return {
+        "v": V,
+        "os": {"product_name": hx.get("product_name"), "product_version": h.get("product_version"),
+               "build_version": h.get("build_version"), "kernel_release": h.get("kernel"),
+               "hw_model": h.get("hw_model"), "cpu_brand": h.get("cpu_brand"), "page_size": h.get("page_size"),
+               "translated": h.get("translated"), "hw_optional_arm64": hx.get("hw.optional.arm64"),
+               "feat_pauth": hx.get("hw.optional.arm.FEAT_PAuth"), "ncpu": hx.get("hw.ncpu")},
+        "toolchain": {"clang": first_line(hx.get("cc")), "ld": ld[1] if ld else None,
+                      "xcode": " ".join((hx.get("xcodebuild") or "").split()), "sdk_version": hx.get("sdk_version"),
+                      "sdk_build_version": hx.get("sdk_build_version"), "clt_pkg_version": pkg[1] if pkg else None,
+                      "python": h.get("python")},
+        "build": {k: br[k] for k in ("argv", "cwd", "env", "source_sha256", "probe_sha256", "probe_size", "build_log_sha256")},
+        "link_plan": {"dynamic": "-dynamic" in words, "arch": words[words.index("-arch") + 1] if "-arch" in words else None,
+                      "platform_version": words[pv + 1:pv + 4] if pv is not None else None,
+                      "libs": [w for w in words if w.startswith("-l") and w != "-lto_library"],
+                      "compiler_rt_archive": any(w.endswith("libclang_rt.osx.a") for w in words),
+                      "custom_entry": any(w in ("-e", "-nostdlib", "-static", "-nostartfiles") for w in words)},
+        "layout": derive_layout(ev),
+        "binds": [{"section": f"{a},{b}", "library": c, "symbol": d} for a, b, c, d in binds],
+        "signature": {"flags": csflags[1].split(",") if csflags else [],
+                      "format": first_line(re.search(r"Format=(.*)", cs)[1]) if "Format=" in cs else None},
+    }
+
+
+def load_facts():
+    return json.loads((EVIDENCE / "facts.json").read_text())
+
+
+def layout_facts():
+    return load_facts()["layout"]
 
 
 def check_layout(f):
@@ -290,10 +346,23 @@ def verify():
     for cid, r in recs.items():
         if sha256(json.dumps(r, sort_keys=True).encode()) != digests["a"].get(cid):
             errs.append(f"{cid}: record differs from the captured record (sha256 not in summaries)")
-    facts = layout_facts()
+    if sha256((EVIDENCE / "facts.json").read_bytes()) != man.get("capture", {}).get("facts_sha256"):
+        errs.append("facts.json does not match its sha256 in manifest.json")
+    doc = load_facts()
+    facts = doc["layout"]
     errs += [f"layout: {e}" for e in check_layout(facts)]
     if facts != man.get("layout"):
-        errs.append("layout facts in manifest differ from evidence text")
+        errs.append("layout facts in manifest differ from evidence/facts.json")
+    lp = doc.get("link_plan", {})
+    if not lp.get("dynamic") or lp.get("custom_entry") or lp.get("libs") != ["-lSystem"] or lp.get("arch") != "arm64":
+        errs.append("link plan is not a normal dynamic arm64 link against libSystem")
+    if doc.get("build", {}).get("probe_sha256") != art["sha256"] or doc["build"].get("argv") != BUILD_ARGV:
+        errs.append("facts.json build differs from the frozen artifact")
+    libs = {b["library"] for b in doc.get("binds", [])}
+    if libs != {"libSystem"} or sorted(b["symbol"] for b in doc["binds"]) != facts.get("undefined"):
+        errs.append("binds are not exactly the undefined symbols, all from libSystem")
+    if doc.get("os", {}).get("translated") != "0" or doc["os"].get("page_size") != "16384":
+        errs.append("facts.json host is not untranslated with 16 KiB pages")
     return errs
 
 
@@ -315,7 +384,8 @@ def main(argv=None):
     k.add_argument("expected")
     k.add_argument("observed")
     sub.add_parser("verify")
-    sub.add_parser("layout")
+    f = sub.add_parser("facts", help="derive evidence/facts.json content from a Mac capture dir (out of Git)")
+    f.add_argument("--from", dest="src", required=True)
     a = ap.parse_args(argv)
     try:
         if a.cmd == "host":
@@ -338,9 +408,11 @@ def main(argv=None):
             errs = verify()
             print("\n".join(errs) if errs else "OK native evidence consistent")
             return 1 if errs else 0
-        elif a.cmd == "layout":
-            f = layout_facts()
-            print(json.dumps({"facts": f, "errors": check_layout(f)}, indent=1))
+        elif a.cmd == "facts":
+            doc = derive_facts(a.src)
+            errs = check_layout(doc["layout"])
+            print(json.dumps(doc, indent=1, sort_keys=True))
+            return 1 if errs else 0
     except (NativeError, A09.HarnessError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
