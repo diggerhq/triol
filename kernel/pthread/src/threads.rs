@@ -167,6 +167,12 @@ impl<const N: usize> F03Threads<N> {
 }
 
 impl<const N: usize> Threads for F03Threads<N> {
+    fn interrupt_wait(&mut self, t: Tid) {
+        let slot = self.slot(t);
+        assert!(matches!(self.s.state(slot), State::Blocked(Wait::Ulock(_))));
+        // F03 consumes cancellation immediately for a blocked target.
+        self.s.cancel(self.s.tid(slot)).expect("live waiter");
+    }
     fn current(&self) -> Tid {
         self.s.current().expect("no current thread").raw()
     }
