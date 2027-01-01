@@ -2,10 +2,14 @@
 # AZ03 checks. Usage: kernel/acpi/check.sh [--qemu] [out-dir]   (from anywhere)
 # Host: fmt, Rust host tests (synthetic tables and the captured QEMU vector),
 # checker tests, host report over the vector, guest build.
-# --qemu: six QEMU guest cases through check.py, graded against QEMU's own DTB.
+# --qemu: six QEMU guest cases booted through AAVMF and AZ02's UEFI stub
+# (kernel/uefi/stub), run by the T0 runner and graded by check.py against
+# QEMU's own DTB.
 # Needs rustup 1.90.0 with aarch64-unknown-none-softfloat, python3 and, for
-# --qemu, qemu-system-aarch64 10+ listing virt-8.2. iasl (acpica-tools) is
-# optional: when present, its DSDT device count must match the AML walk.
+# --qemu, the aarch64-unknown-uefi target, qemu-system-aarch64 10+ listing
+# virt-8.2, mtools and AAVMF firmware (Debian: qemu-efi-aarch64; or set
+# AAVMF_CODE=/path/to/code.fd). iasl (acpica-tools) is optional: when
+# present, its DSDT device count must match the AML walk.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 QEMU_RUN=0
@@ -53,7 +57,23 @@ cargo build $F --manifest-path $M --target $T --target-dir build/az03
 G=build/az03/$T/debug/tirol-acpi
 
 if [ $QEMU_RUN = 1 ]; then
-    echo "== QEMU guest cases"
-    python3 -I kernel/acpi/check.py "$G" --out "$OUT" --report "$R"
+    echo "== AZ02 UEFI stub build"
+    rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-uefi \
+        || rustup target add aarch64-unknown-uefi
+    cargo build $F --manifest-path kernel/uefi/Cargo.toml -p tirol-uefi-stub \
+        --target aarch64-unknown-uefi --target-dir build/az03-stub
+    STUB=build/az03-stub/aarch64-unknown-uefi/debug/tirol-uefi-stub.efi
+    FW=${AAVMF_CODE:-}
+    if [ -z "$FW" ]; then
+        for c in /usr/share/AAVMF/AAVMF_CODE.fd /usr/share/qemu-efi-aarch64/QEMU_EFI.fd \
+                 "$(dirname "$(dirname "$(readlink -f "$(command -v qemu-system-aarch64)")")")/share/qemu/edk2-aarch64-code.fd"; do
+            [ -f "$c" ] && { FW=$c; break; }
+        done
+    fi
+    [ -n "$FW" ] && [ -f "$FW" ] || { echo "CHECK FAIL: no AAVMF firmware (install qemu-efi-aarch64 or set AAVMF_CODE)"; exit 1; }
+    echo "== QEMU guest cases (AAVMF $FW)"
+    sha256sum "$FW" "$STUB" "$G" > "$OUT/inputs.sha256"
+    qemu-system-aarch64 --version | head -1 > "$OUT/qemu-version.txt"
+    python3 -I kernel/acpi/check.py "$G" --stub "$STUB" --firmware "$FW" --out "$OUT" --report "$R"
 fi
 echo "CHECK PASS"

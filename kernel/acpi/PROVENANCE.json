@@ -21,7 +21,7 @@
    "sdk_access": "public-docs",
    "status": "recorded",
    "unknowns": [],
-   "notes": "Written from the ACPI 6.5 specification (RSDP, XSDT, FADT, MADT GIC structures, GTDT, AML grammar in chapter 20), the Microsoft SPCR specification, the Arm GICv3 architecture specification identification registers, the Arm PL011 TRM, the devicetree specification (FDT format, for the checker) and QEMU's documented fw_cfg and table-loader interfaces. No code copied from ACPICA, Linux, EDK2 or QEMU."
+   "notes": "Written from the ACPI 6.5 specification (RSDP, XSDT, FADT, MADT GIC structures, GTDT, AML grammar in chapter 20), the Microsoft SPCR specification, the Arm GICv3 architecture specification identification registers, the Arm PL011 TRM, the devicetree specification (FDT format, for the checker) and the UEFI 2.10 memory map types (boot-info block from kernel/uefi/handoff, AZ02). No code copied from ACPICA, Linux, EDK2 or QEMU."
   },
   {
    "id": "az03-acpi-build",
@@ -53,7 +53,7 @@
    "origin": "observation",
    "authors": ["Claude via OpenComputer thread for ticket AZ03"],
    "generated": "yes",
-   "generated_by": "kernel/acpi/check.sh --qemu on QEMU 11.1.2 (virt-8.2, GICv3, TCG), Rust 1.90.0; the acpidump vector is the ACPI tables QEMU generated for that machine, captured by the guest's dump mode",
+   "generated_by": "kernel/acpi/check.sh --qemu on QEMU 11.1.2 (virt-8.2, GICv3, TCG) with QEMU's bundled edk2-stable202408 AAVMF and the AZ02 UEFI stub, Rust 1.90.0; the acpidump vector is the ACPI tables that firmware published for that machine, captured by the guest's dump mode after the hand-off",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",

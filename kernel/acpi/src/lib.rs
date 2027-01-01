@@ -15,7 +15,6 @@
 #[cfg(any(test, feature = "std"))]
 pub mod acpidump;
 pub mod aml;
-pub mod loader;
 mod parse;
 pub mod report;
 

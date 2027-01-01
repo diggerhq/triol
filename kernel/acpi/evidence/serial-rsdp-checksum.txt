@@ -1,4 +1,18 @@
-TIROL DTB erased 0x40000000-0x40200000
-TIROL FIRMWARE fwcfg blobs=2 window=0x42000000-0x42020040 write_pointer_skipped=0
-TIROL ACPI FAIL RSDP_CHECKSUM ---- 0x42000000
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FD66000 start failed: Not Found
+Error: Image at 0005FC8E000 start failed: Unsupported
+Error: Image at 0005FC13000 start failed: Not Found
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+BdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+ConvertPages: failed to find range 140000000 - 14000BFFF
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+TIROL UEFI STUB v0
+TIROL UEFI STUB RSDP 0x5cb43018 DTB 0x0 ST 0x5ffd0018
+TIROL UEFI STUB KERNEL 0x40200000-0x40240000 entry 0x40200000
+TIROL UEFI STUB BLOCK 0x5cb40000 pages 1
+TIROL ACPI HANDOFF block=0x5cb40000 rsdp=0x5cb43018 dtb=0x0 descriptors=35 ram_spans=1 ram_kib=524288
+TIROL ACPI FAIL RSDP_CHECKSUM ---- 0x5cb43018
 T0 PANIC acpi RSDP_CHECKSUM

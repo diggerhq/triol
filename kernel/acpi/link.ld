@@ -9,7 +9,7 @@ PHDRS
 
 SECTIONS
 {
-    /* The first 2 MiB at the base of QEMU virt RAM are reserved for its DTB. */
+    /* Same physical placement as kernel/boot and kernel/uefi/probe: the stub loads PT_LOAD at p_paddr. */
     . = 0x40200000;
     __kernel_start = .;
     .text : {

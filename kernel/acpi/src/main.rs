@@ -1,20 +1,23 @@
-//! AZ03 guest: boot QEMU virt without reading its device tree. The stand-in
-//! firmware step runs QEMU's ACPI table-loader over fw_cfg (what AAVMF does
-//! before it publishes the RSDP); the kernel step then discovers the GIC,
-//! timer and console from ACPI alone, checks each device answers, moves its
-//! console to the SPCR UART and prints `T0 BOOT 14`.
+//! AZ03 guest: boot QEMU virt through AAVMF and AZ02's UEFI stub, with no
+//! device tree. The stub enters here with its boot-info block (`TIROLUEF`);
+//! the guest checks the block, takes the RSDP and the memory map from it,
+//! discovers the GIC, timer and console from ACPI alone, checks each device
+//! answers, moves its console to the SPCR UART and prints `T0 BOOT 14` and
+//! `T0 END`, then PSCI SYSTEM_OFF.
 //!
-//! STUB (until AZ02): the RSDP address and the RAM span come from the fw_cfg
-//! step below instead of AZ02's boot-info block, and the early console used
-//! for failures before SPCR is known is the virt board's fixed PL011.
+//! The parser may read only memory the UEFI map types as ACPI or runtime
+//! data; device windows named by the tables must lie outside the map's RAM.
+//!
+//! Remaining stub: refusals before SPCR is parsed print on the virt board's
+//! fixed PL011 (the one AAVMF also uses); AZ04 owns console selection.
 #![no_std]
 #![no_main]
 
 use core::arch::{asm, global_asm};
 use core::fmt::{self, Write};
 use core::ptr::{read_volatile, write_volatile};
-use tirol_acpi::loader::{self, Files};
 use tirol_acpi::{report, Error, Kind, Phys, SPCR_PL011};
+use tirol_uefi_handoff::{check_block, mem_type as mt, parse_header, Map, HEADER_LEN};
 
 global_asm!(include_str!("entry.S"));
 
@@ -22,22 +25,22 @@ extern "C" {
     fn probe_read32(addr: u64) -> u64;
 }
 
-/// QEMU virt board facts (docs/system/arm/virt.rst): the fw_cfg MMIO
-/// window and the first PL011. Only the stand-in firmware step and the
-/// early failure console use them.
-const FW_CFG: u64 = 0x0902_0000;
+/// QEMU virt's first PL011 (docs/system/arm/virt.rst): early failures only.
 const EARLY_UART: u64 = 0x0900_0000;
-const RAM_BASE: u64 = 0x4000_0000;
-/// link.ld keeps the first 2 MiB of RAM free for QEMU's DTB.
-const DTB_RESERVED: u64 = 0x20_0000;
-/// The host loads 16 bytes here (A01's input page) to pick a fault injection.
-const INPUT_BASE: u64 = 0x4100_0000;
-/// Where the stand-in firmware places the ACPI blobs: the only memory the
-/// parser may read (the UEFI memory map's ACPI regions play this part later).
-const WINDOW: u64 = 0x4200_0000;
-const WINDOW_END: u64 = 0x4400_0000;
 /// Unassigned on virt with secure=off (the secure UART slot).
 const HOLE: u64 = 0x0904_0000;
+/// Memory the tables may live in (ACPI 6.5 §15: reclaim and NVS; EDK2 also
+/// uses runtime data for some blobs).
+const TABLE_MEM: [u32; 3] = [mt::ACPI_RECLAIM, mt::ACPI_NVS, mt::RUNTIME_DATA];
+/// Descriptor types that are not RAM.
+const NOT_RAM: [u32; 4] = [mt::RESERVED, mt::MMIO, mt::MMIO_PORT, mt::UNUSABLE];
+const MAX_RAM: usize = 64;
+
+/// Fault injection for the negative controls. The host patches byte 8 of a
+/// copy of the ELF (`check.py`); the image built here always runs mode `n`.
+#[used]
+#[no_mangle]
+static ACPI_MODE: [u8; 16] = *b"ACPIMODEn\0\0\0\0\0\0\0";
 
 struct Uart(u64);
 
@@ -45,8 +48,8 @@ impl Write for Uart {
     fn write_str(&mut self, s: &str) -> fmt::Result {
         for b in s.bytes() {
             // SAFETY: self.0 is either the board's PL011 (early) or the SPCR
-            // base after probe() confirmed a PL011 or SBSA UART answers there.
-            // FR (+0x18) and DR (+0) are 32-bit MMIO registers.
+            // base after the probes below confirmed a PL011 answers there.
+            // FR (+0x18) and DR (+0) are 32-bit MMIO registers; MMU off.
             unsafe {
                 while read_volatile((self.0 + 0x18) as *const u32) & (1 << 5) != 0 {
                     core::hint::spin_loop();
@@ -58,16 +61,19 @@ impl Write for Uart {
     }
 }
 
-fn halt() -> ! {
+fn off() -> ! {
+    // SAFETY: PSCI SYSTEM_OFF over HVC (QEMU virt without EL2/EL3, as AZ02's
+    // probe does); QEMU exits with -no-reboot. Park if it returns.
+    unsafe { asm!("hvc #0", inout("x0") 0x8400_0008u64 => _, options(nostack)) };
     loop {
-        // SAFETY: interrupts stay masked; the host runner stops QEMU.
+        // SAFETY: interrupts stay masked; parks the CPU.
         unsafe { asm!("wfe", options(nostack, nomem, preserves_flags)) }
     }
 }
 
 fn panic_line(what: &str, detail: &str) -> ! {
     let _ = writeln!(Uart(EARLY_UART), "T0 PANIC {what} {detail}");
-    halt()
+    off()
 }
 
 fn refuse(e: Error) -> ! {
@@ -86,7 +92,7 @@ extern "C" fn boot_fault(esr: u64, elr: u64, far: u64) -> ! {
         Uart(EARLY_UART),
         "T0 PANIC exception esr={esr:#x} elr={elr:#x} far={far:#x}"
     );
-    halt()
+    off()
 }
 
 fn probe(addr: u64) -> Option<u32> {
@@ -97,151 +103,30 @@ fn probe(addr: u64) -> Option<u32> {
     (v != u64::MAX).then_some(v as u32)
 }
 
-// ---- stand-in firmware: fw_cfg and the table-loader (QEMU docs/specs/fw_cfg.rst)
-
-fn fwcfg_select(key: u16) {
-    // SAFETY: the fw_cfg selector is a 16-bit big-endian MMIO register at +8.
-    unsafe { write_volatile((FW_CFG + 8) as *mut u16, key.to_be()) }
+/// SAFETY: `[addr, addr + len)` must be RAM the firmware described; MMU off.
+unsafe fn phys<'a>(addr: u64, len: usize) -> &'a [u8] {
+    core::slice::from_raw_parts(addr as *const u8, len)
 }
 
-fn fwcfg_read(buf: &mut [u8]) {
-    for b in buf {
-        // SAFETY: byte reads of the fw_cfg data register stream the selected item.
-        *b = unsafe { read_volatile(FW_CFG as *const u8) };
-    }
-}
+/// The parser's view of memory: ACPI and runtime-data descriptors of the
+/// validated UEFI map, nothing else.
+struct GuestMem<'a>(Map<'a>);
 
-const MAX_FILES: usize = 4;
-
-struct Blobs {
-    name: [[u8; loader::NAME]; MAX_FILES],
-    key: [u16; MAX_FILES],
-    size: [usize; MAX_FILES],
-    addr: [u64; MAX_FILES],
-    n: usize,
-    next: u64,
-}
-
-impl Files for Blobs {
-    fn index(&self, name: &[u8]) -> Option<usize> {
-        (0..self.n).find(|&i| loader::file_name(&self.name[i]) == name && self.addr[i] != 0)
-    }
-    fn addr(&self, i: usize) -> u64 {
-        self.addr[i]
-    }
-    fn data(&mut self, i: usize) -> &mut [u8] {
-        // SAFETY: addr[i]..+size[i] was allocated inside WINDOW by alloc()
-        // for this blob alone; blobs never overlap and nothing else aliases it.
-        unsafe { core::slice::from_raw_parts_mut(self.addr[i] as *mut u8, self.size[i]) }
-    }
-}
-
-/// Look up a fw_cfg file by name in the directory (key 0x19).
-fn fwcfg_file(name: &[u8]) -> Option<(u16, usize)> {
-    fwcfg_select(0x19);
-    let mut n = [0u8; 4];
-    fwcfg_read(&mut n);
-    for _ in 0..u32::from_be_bytes(n) {
-        let mut e = [0u8; 64];
-        fwcfg_read(&mut e);
-        if loader::file_name(&e[8..]) == name {
-            let size = u32::from_be_bytes([e[0], e[1], e[2], e[3]]) as usize;
-            return Some((u16::from_be_bytes([e[4], e[5]]), size));
-        }
-    }
-    None
-}
-
-fn firmware() -> Result<u64, &'static str> {
-    fwcfg_select(0);
-    let mut sig = [0u8; 4];
-    fwcfg_read(&mut sig);
-    if &sig != b"QEMU" {
-        return Err("FWCFG_SIGNATURE");
-    }
-    let (lk, ls) = fwcfg_file(b"etc/table-loader").ok_or("FWCFG_NO_LOADER")?;
-    if ls > 0x4000 {
-        return Err("FWCFG_LOADER_SIZE");
-    }
-    let mut script = [0u8; 0x4000];
-    let script = &mut script[..ls];
-    fwcfg_select(lk);
-    fwcfg_read(script);
-    let mut b = Blobs {
-        name: [[0; loader::NAME]; MAX_FILES],
-        key: [0; MAX_FILES],
-        size: [0; MAX_FILES],
-        addr: [0; MAX_FILES],
-        n: 0,
-        next: WINDOW,
-    };
-    for (name, align) in loader::allocations(script) {
-        if b.n == MAX_FILES {
-            return Err("FWCFG_FILES");
-        }
-        let (key, size) = fwcfg_file(name).ok_or("FWCFG_NO_FILE")?;
-        let align = u64::from(align.max(16));
-        if !align.is_power_of_two() {
-            return Err("FWCFG_ALIGN");
-        }
-        let at = (b.next + align - 1) & !(align - 1);
-        let end = at + size as u64;
-        if end > WINDOW_END {
-            return Err("FWCFG_WINDOW");
-        }
-        b.name[b.n][..name.len()].copy_from_slice(name);
-        b.key[b.n] = key;
-        b.size[b.n] = size;
-        b.addr[b.n] = at;
-        b.n += 1;
-        b.next = end;
-        fwcfg_select(key);
-        let i = b.n - 1;
-        fwcfg_read(b.data(i));
-    }
-    let skipped = loader::link(script, &mut b).map_err(|e| e.name())?;
-    let rsdp = b.index(b"etc/acpi/rsdp").ok_or("FWCFG_NO_RSDP")?;
-    let _ = writeln!(
-        Uart(EARLY_UART),
-        "TIROL FIRMWARE fwcfg blobs={} window={:#x}-{:#x} write_pointer_skipped={}",
-        b.n,
-        WINDOW,
-        b.next,
-        skipped
-    );
-    // Record the end so GuestMem only exposes what was loaded.
-    // SAFETY: single-threaded boot; LOADED is read only after this store.
-    unsafe { LOADED_END = b.next };
-    Ok(b.addr(rsdp))
-}
-
-static mut LOADED_END: u64 = WINDOW;
-
-/// The parser's view of memory: the loaded window, nothing else.
-struct GuestMem;
-
-impl Phys for GuestMem {
+impl Phys for GuestMem<'_> {
     fn bytes(&self, addr: u64, len: usize) -> Option<&[u8]> {
-        // SAFETY: written once in firmware() before any parser call.
-        let end = unsafe { LOADED_END };
-        let last = addr.checked_add(len as u64)?;
-        if addr < WINDOW || last > end {
+        let end = addr.checked_add(len as u64)?;
+        if !self.0.covers(addr, end, &TABLE_MEM) {
             return None;
         }
-        // SAFETY: the range lies in RAM the stand-in firmware filled and that
-        // nothing writes while the parser holds the slice.
-        Some(unsafe { core::slice::from_raw_parts(addr as *const u8, len) })
+        // SAFETY: covered by table memory of the map; nothing writes it while
+        // the parser holds the slice (inject() runs before discovery).
+        Some(unsafe { phys(addr, len) })
     }
 }
 
-// ---- fault injection (negative controls), chosen by the host's input page
-
 fn mode() -> u8 {
-    let mut b = [0u8; 16];
-    for (i, x) in b.iter_mut().enumerate() {
-        // SAFETY: A01's input page, in RAM below WINDOW and outside the image.
-        *x = unsafe { read_volatile((INPUT_BASE + i as u64) as *const u8) };
-    }
+    // SAFETY: a static in the image; volatile so the host's patch is seen.
+    let b = unsafe { read_volatile(&ACPI_MODE) };
     if &b[..8] == b"ACPIMODE" {
         b[8]
     } else {
@@ -254,14 +139,15 @@ fn fix_checksum(t: &mut [u8]) {
     t[9] = 0u8.wrapping_sub(tirol_acpi::sum8(t));
 }
 
-/// Mutate a loaded table as a broken firmware would have left it.
-fn inject(rsdp: u64, mode: u8) {
-    let Ok(t) = tirol_acpi::tables(&GuestMem, rsdp) else {
+/// Mutate a firmware table as a broken firmware would have left it.
+fn inject(mem: &GuestMem<'_>, rsdp: u64, mode: u8) {
+    let Ok(t) = tirol_acpi::tables(mem, rsdp) else {
         return;
     };
     let table = |sig: &[u8; 4]| {
         let r = t.find(sig)?;
-        // SAFETY: the table lies in the loaded window (checked by tables()).
+        // SAFETY: tables() checked the table lies in table memory of the map;
+        // this runs before any parser slice over it exists.
         Some(unsafe { core::slice::from_raw_parts_mut(r.addr as *mut u8, r.len as usize) })
     };
     match mode {
@@ -293,8 +179,10 @@ fn inject(rsdp: u64, mode: u8) {
         }
         // RSDP checksum broken.
         b'r' => {
-            // SAFETY: the RSDP blob is in the loaded window.
-            unsafe { *((rsdp + 9) as *mut u8) ^= 0x20 };
+            if mem.bytes(rsdp, 20).is_some() {
+                // SAFETY: the RSDP lies in table memory of the map.
+                unsafe { *((rsdp + 9) as *mut u8) ^= 0x20 };
+            }
         }
         _ => {}
     }
@@ -311,35 +199,72 @@ fn dump(w: &mut Uart, sig: &str, b: &[u8]) {
     }
 }
 
+/// RAM spans of the map (every type but reserved, MMIO and unusable),
+/// adjacent descriptors merged.
+fn ram_spans(map: &Map<'_>, out: &mut [(u64, u64); MAX_RAM]) -> usize {
+    let mut n = 0;
+    for d in map.iter().filter(|d| !NOT_RAM.contains(&d.ty)) {
+        if let Some(i) = (0..n).find(|&i| out[i].1 == d.start) {
+            out[i].1 = d.end();
+        } else if let Some(i) = (0..n).find(|&i| out[i].0 == d.end()) {
+            out[i].0 = d.start;
+        } else if n == MAX_RAM {
+            panic_line("uefi", "ram_spans");
+        } else {
+            out[n] = (d.start, d.end());
+            n += 1;
+        }
+    }
+    n
+}
+
 #[no_mangle]
-extern "C" fn boot() -> ! {
+extern "C" fn boot(block: u64) -> ! {
     let el: u64;
     // SAFETY: reading CurrentEL has no side effects.
     unsafe { asm!("mrs {}, CurrentEL", out(reg) el, options(nomem, nostack)) }
     if el != 4 {
         panic_line("boot", "EL");
     }
-    // QEMU still places a device tree at the base of RAM for ELF kernels.
-    // Erase it first so nothing below can have used it.
-    for a in (RAM_BASE..RAM_BASE + DTB_RESERVED).step_by(8) {
-        // SAFETY: the 2 MiB below the image (link.ld) hold only QEMU's DTB.
-        unsafe { write_volatile(a as *mut u64, 0) };
+    // ---- AZ02 hand-off: the block, its map, the RSDP. Same checks as
+    // kernel/uefi/probe, minus the system-table CRC (AZ02's own gate).
+    if block == 0 || block % 8 != 0 {
+        panic_line("uefi", "no_block");
     }
+    // SAFETY: the stub passes a page-aligned LoaderData block of at least
+    // HEADER_LEN bytes; parse_header rejects anything without the magic.
+    let info = parse_header(unsafe { phys(block, HEADER_LEN) })
+        .unwrap_or_else(|e| panic_line("uefi", e.name()));
+    if info.block_len < HEADER_LEN as u64 || info.block_len > 16 << 20 {
+        panic_line("uefi", "header");
+    }
+    // SAFETY: block_len bounded above; the stub allocated that many bytes.
+    let whole = unsafe { phys(block, info.block_len as usize) };
+    let map = check_block(&info, whole, block).unwrap_or_else(|e| panic_line("uefi", e.name()));
+    let mut ram = [(0u64, 0u64); MAX_RAM];
+    let nram = ram_spans(&map, &mut ram);
+    let ram = &ram[..nram];
+    let ram_kib: u64 = ram.iter().map(|&(a, b)| (b - a) >> 10).sum();
     let _ = writeln!(
         Uart(EARLY_UART),
-        "TIROL DTB erased {:#x}-{:#x}",
-        RAM_BASE,
-        RAM_BASE + DTB_RESERVED
+        "TIROL ACPI HANDOFF block={:#x} rsdp={:#x} dtb={:#x} descriptors={} ram_spans={} ram_kib={}",
+        block,
+        info.rsdp,
+        info.dtb,
+        map.len(),
+        nram,
+        ram_kib
     );
+    if info.rsdp == 0 {
+        refuse(Error::new(Kind::RsdpUnmapped, *b"----", 0));
+    }
+    let rsdp = info.rsdp;
+    let mem = GuestMem(map);
     let mode = mode();
-    let rsdp = firmware().unwrap_or_else(|e| panic_line("firmware", e));
-    inject(rsdp, mode);
+    inject(&mem, rsdp, mode);
 
-    // ---- kernel step: ACPI only from here on.
-    // STUB (AZ02): the RAM span should come from the UEFI memory map; here it
-    // is the part of virt RAM this image and the firmware window occupy.
-    let ram = [(RAM_BASE, WINDOW_END)];
-    let p = tirol_acpi::discover(&GuestMem, rsdp, &ram).unwrap_or_else(|e| refuse(e));
+    // ---- ACPI only from here on. The DTB pointer is never dereferenced.
+    let p = tirol_acpi::discover(&mem, rsdp, ram).unwrap_or_else(|e| refuse(e));
 
     let s = p.spcr;
     let fr = probe(s.base + 0x18);
@@ -411,16 +336,15 @@ extern "C" fn boot() -> ! {
         freq
     );
     if mode == b'd' {
-        // SAFETY: RSDP blob in the loaded window, length checked by discover().
-        let r = GuestMem.bytes(rsdp, 36).unwrap_or(&[]);
+        let r = mem.bytes(rsdp, 36).unwrap_or(&[]);
         dump(&mut con, "RSDP", r);
         for t in core::iter::once(&p.tables.xsdt).chain(p.tables.iter()) {
-            let b = GuestMem.bytes(t.addr, t.len as usize).unwrap_or(&[]);
+            let b = mem.bytes(t.addr, t.len as usize).unwrap_or(&[]);
             let sig = core::str::from_utf8(&t.sig).unwrap_or("????");
             let _ = writeln!(con, "TIROL ACPI BLOB {sig} {:#x} {}", t.addr, t.len);
             dump(&mut con, sig, b);
         }
     }
-    let _ = con.write_str("T0 BOOT 14\n");
-    halt()
+    let _ = con.write_str("T0 BOOT 14\nT0 END\n");
+    off()
 }
