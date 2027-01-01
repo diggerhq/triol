@@ -6,7 +6,7 @@ rust-version = "1.85"
 publish = false
 
 # X01 guest harness: A01's boot path, V01's ramfb or M01's virtio-gpu, and the X01
-# compositor core driven by the in-memory client in src/script.rs.
+# compositor core; client and compositor are two F03 threads over a socket pair.
 [dependencies]
 tirol-boot = { path = "../../../kernel/boot" }
 tirol-bootscreen = { path = "../../../kernel/bootscreen" }
@@ -14,6 +14,8 @@ tirol-compositor = { path = ".." }
 # M01's virtio-gpu driver and F09's virtio-mmio registers, for virtio-gpu scanout.
 tirol-virtio = { path = "../../../drivers/virtio" }
 tirol-virtio-gpu = { path = "../../../drivers/virtio-gpu" }
+# F03's scheduler: the client and compositor run as two threads on it.
+tirol-threads = { path = "../../../kernel/threads" }
 
 [[bin]]
 name = "tirol-compositor-guest"

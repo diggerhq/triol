@@ -11,15 +11,27 @@
 //! the painted (damaged) rectangles are transferred to the host and flushed.
 //! Otherwise V01's ramfb shows the framebuffer directly.
 //!
-//! The Wayland client is the in-memory script (`tirol_compositor::script`)
-//! until the guest runtime can run a real one.
+//! The Wayland client and the compositor are two kernel threads on F03's
+//! scheduler (`threads.rs`). They share only a socket pair (`Socket`): bytes
+//! plus passed pool buffers each way, and each side blocks in F03's
+//! ulock wait until the other writes or hangs up. The client is
+//! `tirol_compositor::script` (the requests of `client/tirol-wl-test.c`);
+//! the compositor thread serves it, renders and presents. When the client
+//! is done it hangs up, the compositor joins it and exits, and the boot
+//! context checks F03's release ledger.
 //!
 //! Serial record: TIROL BOOT, TIROL DISPLAY {VIRTIO-GPU|RAMFB} 800X600, the
-//! compositor and client log, then `X01 GUEST DONE` or `TIROL FAIL X01 <reason>`.
+//! compositor and client log, the thread ledger, then `X01 GUEST DONE` or
+//! `TIROL FAIL X01 <reason>`.
 
 extern crate alloc;
 
+mod threads;
+
 use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::cell::{Cell, RefCell};
 
 use core::alloc::{GlobalAlloc, Layout};
 use core::arch::{asm, global_asm};
@@ -34,7 +46,7 @@ use tirol_bootscreen::{FW_CFG_FILE_DIR, FW_CFG_ID, FW_CFG_ID_DMA, FW_CFG_SIGNATU
 use tirol_bootscreen::{HEIGHT, WIDTH};
 use tirol_compositor::fb::FrameBuffer;
 use tirol_compositor::scene::Compositor;
-use tirol_compositor::script::{run_scene, ScriptMemory};
+use tirol_compositor::script::{run_client, serve, Buf, Conn, ScriptMemory};
 use tirol_compositor::server::Server;
 use tirol_virtio::mmio::{Mmio, Regs, DEVICE_ID, MAGIC, MAGIC_VALUE};
 use tirol_virtio_gpu::gpu::{DmaArea, Gpu, Surface};
@@ -57,6 +69,9 @@ const VIRTIO_GPU: u32 = 16;
 /// The virtio-gpu 2D resource that scans out the framebuffer.
 const RESOURCE: u32 = 1;
 
+/// Stack for each of the two threads.
+const THREAD_STACK: usize = 256 << 10;
+
 /// The M01 control queue and its message buffers (identity mapped, MMU off).
 static mut GPU_DMA: DmaArea = DmaArea::new();
 
@@ -67,7 +82,7 @@ extern "C" {
 }
 
 /// Bump allocator over one range of `BootInfo.free`; frees are ignored. The
-/// run is bounded (one scripted client), so the heap only grows.
+/// run is bounded (one client), so the heap only grows.
 struct Bump {
     next: AtomicUsize,
     end: AtomicUsize,
@@ -129,6 +144,174 @@ fn fail(reason: &str) -> ! {
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
     let _ = Uart.write_str("TIROL PANIC\n");
     halt()
+}
+
+/// One direction of the socket pair.
+#[derive(Default)]
+struct Pipe {
+    q: RefCell<Queue>,
+    /// Bumped on every write and on hangup; readers ulock-wait on it.
+    seq: Cell<u32>,
+}
+
+#[derive(Default)]
+struct Queue {
+    bytes: Vec<u8>,
+    fds: Vec<Buf>,
+    closed: bool,
+}
+
+impl Pipe {
+    fn write(&self, bytes: &[u8], fds: Vec<Buf>) {
+        let mut q = self.q.borrow_mut();
+        q.bytes.extend_from_slice(bytes);
+        q.fds.extend(fds);
+        drop(q);
+        self.bump();
+    }
+
+    fn close(&self) {
+        self.q.borrow_mut().closed = true;
+        self.bump();
+    }
+
+    fn bump(&self) {
+        self.seq.set(self.seq.get().wrapping_add(1));
+        threads::wake(&self.seq);
+    }
+
+    /// Blocks until there is data or the writer hung up; returns the data
+    /// and whether the writer hung up.
+    fn read(&self) -> (Vec<u8>, Vec<Buf>, bool) {
+        loop {
+            let seen = self.seq.get();
+            {
+                let mut q = self.q.borrow_mut();
+                if !q.bytes.is_empty() || !q.fds.is_empty() || q.closed {
+                    let bytes = core::mem::take(&mut q.bytes);
+                    let fds = core::mem::take(&mut q.fds);
+                    return (bytes, fds, q.closed);
+                }
+            }
+            if let Err(e) = threads::wait(&self.seq, seen) {
+                let _ = writeln!(Uart, "TIROL FAIL X01 THREADS wait {e:?}");
+                halt()
+            }
+        }
+    }
+}
+
+/// The client's connection: `up` to the compositor, `down` back.
+#[derive(Default)]
+struct Socket {
+    up: Pipe,
+    down: Pipe,
+}
+
+struct ClientEnd<'a>(&'a Socket);
+
+impl Conn for ClientEnd<'_> {
+    fn send(&mut self, bytes: &[u8], fds: Vec<Buf>) {
+        self.0.up.write(bytes, fds);
+    }
+    fn recv(&mut self) -> Result<Vec<u8>, String> {
+        let (bytes, _, closed) = self.0.down.read();
+        if bytes.is_empty() && closed {
+            return Err("compositor hung up".into());
+        }
+        Ok(bytes)
+    }
+}
+
+type ClientResult = Result<Vec<String>, (Vec<String>, String)>;
+
+/// Everything the two threads share, leaked for the run.
+#[derive(Default)]
+struct Session {
+    sock: Socket,
+    client: RefCell<Option<ClientResult>>,
+    server_log: RefCell<Vec<String>>,
+    client_tid: Cell<Option<tirol_threads::sched::Tid>>,
+    client_status: Cell<Option<u64>>,
+    comp: RefCell<Option<Comp>>,
+}
+
+/// The compositor thread's state.
+struct Comp {
+    server: Server<ScriptMemory>,
+    fb: &'static mut [u8],
+    display: Display,
+    w: i32,
+    h: i32,
+    frame: u32,
+}
+
+extern "C" fn client_main(arg: usize) -> ! {
+    // SAFETY: `arg` is the leaked `Session`, alive for the whole run.
+    let ss = unsafe { &*(arg as *const Session) };
+    let r = run_client(&mut ClientEnd(&ss.sock));
+    let code = r.is_err() as u64;
+    *ss.client.borrow_mut() = Some(r);
+    ss.sock.up.close();
+    threads::exit(code)
+}
+
+extern "C" fn compositor_main(arg: usize) -> ! {
+    // SAFETY: as in `client_main`.
+    let ss = unsafe { &*(arg as *const Session) };
+    let mut comp = ss.comp.borrow_mut().take().expect("compositor state");
+    let Comp {
+        server,
+        fb,
+        display,
+        w,
+        h,
+        frame,
+    } = &mut comp;
+    let (w, h) = (*w, *h);
+    let stride = w * 4;
+    let cid = server.add_client();
+    let mut input = Vec::new();
+    let mut render = |s: &mut Server<ScriptMemory>| {
+        *frame += 1;
+        let painted = s.render(&mut FrameBuffer::new(fb, w, h, stride), *frame);
+        display.present(painted.rects(), stride);
+        let b = painted.bounds();
+        let _ = writeln!(
+            Uart,
+            "RENDER rects {} area {} bounds {},{} {}x{}",
+            painted.rects().len(),
+            painted.area(),
+            b.x,
+            b.y,
+            b.w,
+            b.h
+        );
+    };
+    loop {
+        let (bytes, fds, closed) = ss.sock.up.read();
+        input.extend(bytes);
+        let events = serve(server, cid, &mut input, fds, &mut render);
+        if !events.is_empty() {
+            ss.sock.down.write(&events, Vec::new());
+        }
+        if closed {
+            break;
+        }
+    }
+    server.remove_client(cid);
+    ss.sock.down.close();
+    ss.server_log.borrow_mut().extend(server.take_log());
+    let tid = ss.client_tid.get().expect("client tid");
+    match threads::join(tid) {
+        Ok(tirol_threads::sched::ExitStatus::Value(v)) => ss.client_status.set(Some(v)),
+        r => {
+            let _ = writeln!(Uart, "TIROL FAIL X01 THREADS join {r:?}");
+            halt()
+        }
+    }
+    *ss.comp.borrow_mut() = Some(comp);
+    threads::exit(0)
 }
 
 #[no_mangle]
@@ -225,6 +408,11 @@ fn probe_gpu() -> Option<Gpu<MmioTransport<Mmio>>> {
 
 fn gpu_fail(what: &str, e: &dyn fmt::Debug) -> ! {
     let _ = writeln!(Uart, "TIROL FAIL X01 GPU {what} {e:?}");
+    halt()
+}
+
+fn thread_fail(what: &str, e: &dyn fmt::Debug) -> ! {
+    let _ = writeln!(Uart, "TIROL FAIL X01 THREADS {what} {e:?}");
     halt()
 }
 
@@ -346,7 +534,7 @@ extern "C" fn boot() -> ! {
     );
     // First frame (the background), then show the live buffer.
     server.render(&mut FrameBuffer::new(fbmem, w, h, stride), 0);
-    let mut display = match (gpu, ramfb) {
+    let display = match (gpu, ramfb) {
         (Some(mut g), _) => {
             let surface = match Surface::new(w as u32, h as u32, stride as u32) {
                 Ok(s) => s,
@@ -374,33 +562,49 @@ extern "C" fn boot() -> ! {
     };
     let _ = writeln!(Uart, "TIROL COMPOSITOR READY {w}x{h} scale {SCALE} guest");
 
-    let mut frame = 0u32;
-    let result = run_scene(&mut server, |s| {
-        frame += 1;
-        let painted = s.render(&mut FrameBuffer::new(fbmem, w, h, stride), frame);
-        display.present(painted.rects(), stride);
-        let b = painted.bounds();
-        let _ = writeln!(
-            Uart,
-            "RENDER rects {} area {} bounds {},{} {}x{}",
-            painted.rects().len(),
-            painted.area(),
-            b.x,
-            b.y,
-            b.w,
-            b.h
-        );
+    let ss: &'static Session = Box::leak(Box::default());
+    *ss.comp.borrow_mut() = Some(Comp {
+        server,
+        fb: fbmem,
+        display,
+        w,
+        h,
+        frame: 0,
     });
-    let (log, err) = match result {
-        Ok(log) => (log, None),
-        Err((log, e)) => (log, Some(e)),
+    let arg = ss as *const Session as usize;
+    let client = match threads::spawn(client_main, arg, THREAD_STACK) {
+        Ok(t) => t,
+        Err(e) => thread_fail("spawn client", &e),
     };
-    for line in &log {
+    ss.client_tid.set(Some(client));
+    if let Err(e) = threads::spawn(compositor_main, arg, THREAD_STACK) {
+        thread_fail("spawn compositor", &e)
+    }
+    let end = threads::run();
+    let (spawned, switches, reaped, released, held) = threads::finish();
+    let (log, err) = match ss.client.borrow_mut().take() {
+        Some(Ok(log)) => (log, None),
+        Some(Err((log, e))) => (log, Some(e)),
+        None => (Vec::new(), Some(String::from("client did not finish"))),
+    };
+    for line in log.iter().chain(ss.server_log.borrow().iter()) {
         let _ = writeln!(Uart, "{line}");
+    }
+    let _ = writeln!(
+        Uart,
+        "TIROL THREADS F03 end {end:?} spawned {spawned} switches {switches} client_exit {:?} reaped {reaped} released {released} held {held}",
+        ss.client_status.get()
+    );
+    if end != threads::End::ProcessExit || released != spawned || held != 0 {
+        fail("THREADS_LEDGER");
     }
     if let Some(e) = err {
         fail(&e);
     }
+    let display = match ss.comp.borrow_mut().take() {
+        Some(c) => c.display,
+        None => fail("COMPOSITOR_STATE"),
+    };
     // MMU and caches are off, so the stores are already visible to QEMU.
     // SAFETY: full-system barrier, no memory effects of its own.
     unsafe { asm!("dsb sy", options(nostack, preserves_flags)) }

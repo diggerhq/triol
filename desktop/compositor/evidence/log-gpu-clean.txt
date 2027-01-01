@@ -4,16 +4,18 @@ guest: TIROL COMPOSITOR READY 800x600 scale 2 guest
 guest: RENDER rects 1 area 120000 bounds 64,48 400x300
 guest: RENDER rects 1 area 38400 bounds 160,128 240x160
 guest: RENDER rects 2 area 13200 bounds 104,88 320x220
-guest: CLIENT 1 CONNECTED
 guest: OUTPUT SCALE 2
-guest: CLIENT 1 TOPLEVEL 9 title "tirol-wl-test A"
-guest: CLIENT 1 CONFIGURE surface 7 serial 1
-guest: CLIENT 1 MAP surface 7 at 64,48 size 400x300 (output px)
 guest: MAPPED A
-guest: CLIENT 1 TOPLEVEL 15 title "tirol-wl-test B"
-guest: CLIENT 1 CONFIGURE surface 13 serial 2
-guest: CLIENT 1 MAP surface 13 at 160,128 size 240x160 (output px)
 guest: MAPPED B
 guest: TIROL CLIENT DONE
+guest: CLIENT 1 CONNECTED
+guest: CLIENT 1 TOPLEVEL 11 title "tirol-wl-test A"
+guest: CLIENT 1 CONFIGURE surface 9 serial 3
+guest: CLIENT 1 MAP surface 9 at 64,48 size 400x300 (output px)
+guest: CLIENT 1 TOPLEVEL 18 title "tirol-wl-test B"
+guest: CLIENT 1 CONFIGURE surface 16 serial 5
+guest: CLIENT 1 MAP surface 16 at 160,128 size 240x160 (output px)
+guest: CLIENT 1 GONE
+guest: TIROL THREADS F03 end ProcessExit spawned 2 switches 16 client_exit Some(0) reaped 1 released 2 held 0
 guest: GPU commands 13 device_errors 0
 guest: X01 GUEST DONE
