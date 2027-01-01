@@ -20,7 +20,7 @@ pub struct World {
 }
 
 impl World {
-    pub fn new() -> World {
+    fn new() -> World {
         let mut g = Guest::new(3);
         let mut p = Port::new(&mut g, SRV);
         let bport = p.reply_port();
@@ -192,7 +192,8 @@ fn look_up_after_owner_exits_is_unknown() {
 fn undelivered_check_in_commits_nothing() {
     let mut w = World::new();
     let base_srv = w.g.names(SRV);
-    // The owner sends check_in, then its reply port dies before the server answers.
+    // The owner's reply port dies before the server answers: the reply right arrives
+    // dead, so the request is dropped and nothing changes.
     w.as_task(OWNER, |p, bp| {
         let ra = p.reply_port();
         let mut b = [0u8; MAX_MSG + TRAILER_SIZE];
@@ -201,16 +202,39 @@ fn undelivered_check_in_commits_nothing() {
         assert_eq!(p.mod_refs(ra, RIGHT_RECEIVE, -1), 0);
     });
     let s = w.serve();
-    assert!(
-        matches!(
-            s,
-            Served::Dropped { id: CHECK_IN2 } | Served::Undelivered { id: CHECK_IN2, .. }
-        ),
-        "{s:?}"
-    );
-    // The receive right stayed with the server and the service is still free.
+    assert_eq!(s, Served::Dropped { id: CHECK_IN2 });
     assert!(!w.srv().active(0));
     assert_eq!(w.g.names(SRV), base_srv);
+
+    // The owner's reply port is full: the server's send times out and is rolled back,
+    // so the server still holds the reply right, must drop it, and must not commit.
+    let ra = w.as_task(OWNER, |p, bp| {
+        let ra = p.reply_port();
+        for _ in 0..tirol_mach::abi::QLIMIT_DEFAULT {
+            let mut b = [0u8; MAX_MSG + TRAILER_SIZE];
+            b[0..4].copy_from_slice(&u32::from(MAKE_SEND).to_le_bytes());
+            b[4..8].copy_from_slice(&(HEADER_SIZE as u32).to_le_bytes());
+            b[8..12].copy_from_slice(&ra.to_le_bytes());
+            assert_eq!(p.msg(&mut b, SEND_MSG, HEADER_SIZE as u32, 0, 0, 0), 0);
+        }
+        let mut b = [0u8; MAX_MSG + TRAILER_SIZE];
+        let n = bootstrap::encode_check_in(&mut b, bp, ra, ECHO).unwrap();
+        assert_eq!(p.msg(&mut b, SEND_MSG, n as u32, 0, 0, 0), 0);
+        ra
+    });
+    let s = w.serve();
+    assert!(
+        matches!(s, Served::Undelivered { id: CHECK_IN2, .. }),
+        "{s:?}"
+    );
+    assert!(!w.srv().active(0));
+    assert_eq!(w.g.names(SRV), base_srv);
+    w.g.audit();
+    w.as_task(OWNER, |p, _| {
+        assert_eq!(p.mod_refs(ra, RIGHT_RECEIVE, -1), 0)
+    });
+
+    // The service is still free.
     let ra = w.as_task(OWNER, |p, _| p.reply_port());
     let svc = w
         .as_task(OWNER, |p, bp| bootstrap::check_in(p, bp, ra, ECHO))

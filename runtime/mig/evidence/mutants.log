@@ -1,0 +1,21 @@
+killed   local port not checked
+killed   local right type not checked
+killed   reply right type not checked
+killed   descriptor rights not released
+killed   dropped request keeps its rights
+killed   complex request accepted
+killed   NDR not checked
+killed   unterminated name accepted
+killed   look_up2 pid ignored
+killed   look_up2 flags ignored
+killed   second check-in allowed
+killed   check-in committed before delivery
+killed   undelivered reply right kept
+killed   dead service still looked up
+killed   receive rights released by deallocate
+killed   shutdown leaks idle receive rights
+killed   reply id not offset
+killed   client ignores reply id
+killed   client accepts wrong descriptor type
+killed   unaligned size accepted
+20/20 mutants killed
