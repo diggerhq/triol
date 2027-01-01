@@ -7,7 +7,7 @@ lines against the T0 records it also prints:
 
 - launches 1 and 2 place every image (main, libSystem, libc06, dyld) at a different
   address, and every bound pointer value differs between them;
-- every fixup value lands in an executable segment of an image of the same launch,
+- the two stream pointers rebase to their own data objects, all other fixups target code,
   and main has a bind into libc06's text (the imported function);
 - every system call comes from libSystem's text of the same launch (real C04 code
   at its slid address), the first getpid precedes the write (libc06's initializer
@@ -101,9 +101,24 @@ def check_launch(lines, n, challenge):
     fixups = diag(lines, "FIXUP", n)
     if not fixups:
         fail(f"launch {n}: no fixups")
+    # Only the two known stream rebases may point outside executable text.
+    lib = Path(os.environ["TIROL_C06_FIXTURES"]) / "libSystem.B.dylib"
+    nm = subprocess.check_output(["llvm-nm", "-an", lib], text=True)
+    data = {name: base[LIBSYSTEM] + int(off, 16)
+            for off, name in re.findall(r"^([0-9a-fA-F]+) [Dd] (\S+)$", nm, re.M)}
+    streams = {data["___stdoutp"]: data["_out"], data["___stderrp"]: data["_err"]}
+    writable = [(lo, hi) for p, lo, hi, perm in segs if p == LIBSYSTEM and perm == 3]
     for f in fixups:
+        slot, value = h(f["at"]), h(f["value"])
+        if slot in streams:
+            if (value != streams.pop(slot) or not inside(slot, writable)
+                    or not inside(value, writable)):
+                fail(f"launch {n}: wrong stream rebase at {slot:#x}")
+            continue
         if not inside(h(f["value"]), exec_spans):
             fail(f"launch {n}: fixup at {f['at']} = {f['value']} is outside every image's text")
+    if streams:
+        fail(f"launch {n}: missing stream rebases")
     main_text, c06_text = text_of(segs, MAIN), text_of(segs, LIBC06)
     main_data = [(lo, hi) for p, lo, hi, perm in segs if p == MAIN and not perm & 4]
     imported = [f for f in fixups if inside(h(f["at"]), main_data) and inside(h(f["value"]), c06_text)]

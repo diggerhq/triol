@@ -48,8 +48,8 @@ for corrupt in (False, True):
         base = images(lines, n)[0][LIBSYSTEM]
         bases.add(base)
         expected.append(f"T0 START {n}")
-        for marker in (b"READY", b"DAMAGED" if corrupt else b"POST"):
-            expected.append(f"T0 DATA {n} 1 {marker.hex()}")
+        for fd, marker in ((1, b"READY"), (2, b"ERR"), (1, b"DAMAGED" if corrupt else b"POST")):
+            expected.append(f"T0 DATA {n} {fd} {marker.hex()}")
         expected.append(f"T0 EXIT {n} {127 if corrupt else 37}")
         # ELR points immediately after the third instruction (exit SVC).
         svc = diag(lines, "SVC", n)[-1]
