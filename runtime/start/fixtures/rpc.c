@@ -42,7 +42,15 @@ int main(int argc, char **argv) {
     if (i == 3) msg[22] = 7;
     if (i == 4) msg[14] = 0x2000000;
     if (i == 5) msg[11] = 0;
-    if (i == 6) msg[12] = 0x4000;
+    if (i == 6) {
+      msg[12] = 0x4000;
+      // The same address is only a hint with VM_FLAGS_ANYWHERE.
+      u32 fixed[25];
+      for (unsigned j = 0; j < 25; ++j) fixed[j] = msg[j];
+      fixed[18] &= ~1u;
+      if (trap(-31, (u64)fixed, 3, 100, 52, reply) || fixed[1] != 36 ||
+          fixed[5] != 4911 || fixed[8] != 46) return 94;
+    }
     if (i == 7) { msg[12] = 0x20001; msg[13] = 0x40; }
     if (i == 8) { msg[12] = 0xffc000; msg[13] = 0x40; }
     u64 ret = trap(-31, (u64)msg, 3, 100, i == 2 ? 51 : 52, msg[3]);
