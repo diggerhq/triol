@@ -1,0 +1,4 @@
+# kind	name	branch	commit	path  (unmerged predecessors, read at these worker commits; see README "Stubs")
+worker	L15	worker/L15	20f4d7eaf8ef2b593d9cc6af6fe43fffb41209b3	runtime/swift
+worker	R02	worker/R02	198ffbc1de5a6904f4cc9e3dfd6e46e185133ed9	runtime/dispatch
+worker	L16	worker/L16	4eb5e8557d217ae25e4a6248441b41011fe1c894	runtime/swift-overlays
