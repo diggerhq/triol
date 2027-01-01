@@ -8,8 +8,8 @@ For each library in scope.json it records, from the built dylib:
   - which demanded names it exports (E04 matrix.tsv names for that install
     name, plus every libSystem.B name for sub-libraries, plus the C01 probe
     binds), so decide.py can attribute demand without the artifact;
-  - build cost: compile units linked directly into it (ninja graph) and the
-    summed compile seconds from .ninja_log (informational, not verified);
+  - build cost: compile units linked into it (ninja graph; frameworks via
+    their <image>_arm64 link step);
   - upkeep: the commit date of the pinned Darling source it came from.
 
 usage: measure.py darling I02_OUT OUT.json
@@ -76,25 +76,16 @@ def ninja_inputs(build, target):
 def units(build, image):
     """Objects linked into the image: direct .o inputs plus .o of direct static archives."""
     objs = set()
-    for i in ninja_inputs(build, image):
+    ins = ninja_inputs(build, image)
+    # Frameworks are a lipo of a per-arch link output (<image>_arm64): follow it.
+    if image + "_arm64" in ins:
+        ins = ninja_inputs(build, image + "_arm64")
+    for i in ins:
         if i.endswith(".o"):
             objs.add(i)
         elif i.endswith(".a"):
             objs.update(j for j in ninja_inputs(build, i) if j.endswith(".o"))
     return sorted(objs)
-
-
-def ninja_seconds(build, objs):
-    want, total = set(objs), 0
-    log = os.path.join(build, ".ninja_log")
-    if not os.path.exists(log):
-        return None
-    with open(log) as f:
-        for line in f:
-            p = line.rstrip("\n").split("\t")
-            if len(p) == 5 and p[3] in want:
-                total += int(p[1]) - int(p[0])
-    return round(total / 1000.0, 1)
 
 
 def commit_date(src_root, source):
@@ -155,7 +146,6 @@ def main():
             "exports_demanded": sorted(want & exs),
             "host_bridge_exports": sorted(s for s in ex if "darling" in s.lower() or "dserver" in s.lower() or "linux" in s.lower()),
             "units": len(objs),
-            "compile_seconds": ninja_seconds(build, objs),
             "source": row["source"],
             "source_commit": rev,
             "source_commit_date": date,

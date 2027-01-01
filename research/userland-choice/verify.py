@@ -12,8 +12,8 @@ Original code (Apache-2.0). Standard library only (measure.py needs llvm-nm, nin
                             and compare with the I03 table decide.py uses
 Each prints REJECT lines and exits 1 on any difference.
 
-Compared fields: everything decide.py reads. compile_seconds (wall time) is not
-compared. I03's objects_sha256 is not compared: CF's CFVersion.c embeds
+Compared fields: everything decide.py reads.
+I03's objects_sha256 is not compared: CF's CFVersion.c embeds
 __DATE__/__TIME__, so a rebuild never matches it (reported to the coordinator).
 """
 import json, os, subprocess, sys, tempfile
@@ -23,7 +23,6 @@ REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import decide  # noqa: E402
 
-DARLING_SKIP = {"compile_seconds"}
 I03_FIELDS = ("tag", "commit", "units", "compiled", "failed", "excluded", "unsupported",
               "first_cause", "link", "scan_excluded", "loads_on_tirol", "files")
 
@@ -38,7 +37,7 @@ def diff_darling(have, got):
             bad.append("REJECT %s: row only in %s" % (lib, "measured" if a is None else "committed"))
             continue
         for k in sorted(set(a) | set(b)):
-            if k not in DARLING_SKIP and a.get(k) != b.get(k):
+            if a.get(k) != b.get(k):
                 bad.append("REJECT %s %s: committed %s, measured %s" % (lib, k, str(a.get(k))[:80], str(b.get(k))[:80]))
     return bad
 

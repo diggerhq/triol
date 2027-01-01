@@ -232,7 +232,11 @@ def committed():
     out = {}
     for name in OUTPUTS:
         p = os.path.join(HERE, name)
-        out[name] = open(p).read() if os.path.exists(p) else None
+        if os.path.exists(p):
+            with open(p) as f:
+                out[name] = f.read()
+        else:
+            out[name] = None
     return out
 
 
