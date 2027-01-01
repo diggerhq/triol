@@ -25,6 +25,8 @@
 #define mbsrtowcs_l darwin_mbsrtowcs_l
 #define mbstowcs_l darwin_mbstowcs_l
 #define mbrtowc_l darwin_mbrtowc_l
+#define iswlower_l darwin_iswlower_l
+#define towlower_l darwin_towlower_l
 #define __FBSDID(x)
 #define __private_extern__
 #define __dead2 __attribute__((__noreturn__))
@@ -71,4 +73,12 @@ size_t mbsrtowcs_l(wchar_t *, const char **, size_t, mbstate_t *, tirol_locale_t
 size_t mbstowcs_l(wchar_t *, const char *, size_t, tirol_locale_t);
 size_t mbrtowc_l(wchar_t *, const char *, size_t, mbstate_t *, tirol_locale_t);
 int wcscoll_l(const wchar_t *, const wchar_t *, tirol_locale_t);
+/* Darwin libc functions collate.c calls with no header of its own here; all
+ * three are defined in host/darwin_harness.c. Without these prototypes C99+
+ * compilers treat them as implicit int (clang errors; gcc truncates the
+ * pointer reallocf returns). */
+#include <wctype.h>
+void *reallocf(void *, size_t);
+int iswlower_l(wint_t, tirol_locale_t);
+wint_t towlower_l(wint_t, tirol_locale_t);
 #endif

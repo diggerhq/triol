@@ -13,6 +13,7 @@ if [ -n "${L0551_WORK:-}" ]; then work=$L0551_WORK; mkdir -p "$work"
 else work=$(mktemp -d); trap 'rm -rf "$work"' EXIT; fi
 cache=${L0551_CACHE:-$work/cache}
 py() { python3 -I "$@"; }
+cc=${CC:-cc}
 fails=0
 result() {  # name status detail
   echo "RESULT $1 $2${3:+ $3}"
@@ -34,7 +35,7 @@ run() {  # name cmd...: the command must succeed
 
 echo "== build the original loader"
 t=$work/tcoll
-if cc -std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Werror -o "$t" \
+if $cc -std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Werror -o "$t" \
      "$here/src/tcoll.c" "$here/src/tcollate.c"; then result tcoll-build pass
 else result tcoll-build fail; echo "SUMMARY fail"; exit 1; fi
 
@@ -47,7 +48,7 @@ result fetch pass "$cldr $ucd $dl"
 
 echo "== build the Darwin-carried FreeBSD collation code for the host"
 h=$work/darwin-harness
-if cc -std=gnu11 -O1 -w -D__APPLE__ -D__LIBC__ '-D__FBSDID(x)=' -I"$here/host/shim" \
+if $cc -std=gnu11 -O1 -Werror=implicit-function-declaration -Werror=int-conversion -D__APPLE__ -D__LIBC__ '-D__FBSDID(x)=' -I"$here/host/shim" \
      -I"$dl/locale/FreeBSD" -o "$h" "$here/host/darwin_harness.c" "$dl/locale/FreeBSD/collate.c" \
      "$dl/string/FreeBSD/wcscoll.c" "$dl/string/FreeBSD/strcoll.c" "$dl/string/FreeBSD/strxfrm.c"
 then result harness-build pass
