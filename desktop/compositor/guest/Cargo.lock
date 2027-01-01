@@ -24,9 +24,21 @@ dependencies = [
  "tirol-boot",
  "tirol-bootscreen",
  "tirol-compositor",
+ "tirol-threads",
  "tirol-virtio",
  "tirol-virtio-gpu",
 ]
+
+[[package]]
+name = "tirol-threads"
+version = "0.1.0"
+dependencies = [
+ "tirol-traps",
+]
+
+[[package]]
+name = "tirol-traps"
+version = "0.1.0"
 
 [[package]]
 name = "tirol-virtio"

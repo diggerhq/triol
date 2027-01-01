@@ -35,6 +35,7 @@ import argparse
 import json
 import os
 import queue
+import re
 import socket
 import threading
 import struct
@@ -330,6 +331,20 @@ def grade(scene: dict, case: str, ppm: str, log: list) -> dict:
     return res
 
 
+THREADS_RE = re.compile(r"TIROL THREADS F03 end ProcessExit spawned 2 switches (\d+) client_exit Some\(0\) "
+                        r"reaped \d+ released 2 held 0$")
+
+
+def threads_errors(case: str, log: list) -> list:
+    """Guest cases run client and compositor as two F03 threads: the ledger line
+    must show a clean process exit, both stacks released and real switching."""
+    for line in log:
+        m = THREADS_RE.search(line)
+        if m:
+            return [] if int(m.group(1)) >= 4 else [f"{case}: only {m.group(1)} thread switches"]
+    return [f"{case}: no clean F03 thread ledger line"]
+
+
 def verdict(scene: dict, clean: dict, neg: dict) -> list:
     errors = []
     if clean["readback"] != "pass":
@@ -378,6 +393,8 @@ def main() -> int:
             else:
                 run_case(os.path.abspath(binary), os.path.abspath(a.client), ppm, log)
             results[case] = grade(scene, case, ppm, log)
+            if guest:
+                results[case]["log"] = [l for l in log if "TIROL THREADS" in l]
             _, _, got = read_ppm(ppm)
             write_png(os.path.join(a.out, f"readback-{case}.png"), o["width"], o["height"], got)
             os.remove(ppm)
@@ -392,6 +409,8 @@ def main() -> int:
     if a.guest_clean:
         errors += [f"guest {e}" for e in verdict(scene, results["guest-clean"], results["guest-negative-drop-damage"])]
         errors += [f"virtio-gpu {e}" for e in verdict(scene, results["gpu-clean"], results["gpu-negative-drop-damage"])]
+        for case in ("guest-clean", "guest-negative-drop-damage", "gpu-clean", "gpu-negative-drop-damage"):
+            errors += threads_errors(case, results[case].get("log", []))
     json.dump({"v": 0, "ticket": "X01", "cases": results, "errors": errors, "pass": not errors},
               open(os.path.join(a.out, "results.json"), "w"), indent=1)
     for e in errors:

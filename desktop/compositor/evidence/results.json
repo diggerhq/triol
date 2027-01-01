@@ -39,7 +39,10 @@
    "diff_pixels": 0,
    "bbox": null,
    "readback": "pass",
-   "matches_stale_model": false
+   "matches_stale_model": false,
+   "log": [
+    "guest: TIROL THREADS F03 end ProcessExit spawned 2 switches 16 client_exit Some(0) reaped 1 released 2 held 0"
+   ]
   },
   "guest-negative-drop-damage": {
    "case": "guest-negative-drop-damage",
@@ -60,7 +63,10 @@
    ],
    "readback": "fail",
    "reason": "READBACK: 8800 pixels differ in x=104 y=88 120x80",
-   "matches_stale_model": true
+   "matches_stale_model": true,
+   "log": [
+    "guest: TIROL THREADS F03 end ProcessExit spawned 2 switches 16 client_exit Some(0) reaped 1 released 2 held 0"
+   ]
   },
   "gpu-clean": {
    "case": "gpu-clean",
@@ -69,7 +75,10 @@
    "diff_pixels": 0,
    "bbox": null,
    "readback": "pass",
-   "matches_stale_model": false
+   "matches_stale_model": false,
+   "log": [
+    "guest: TIROL THREADS F03 end ProcessExit spawned 2 switches 16 client_exit Some(0) reaped 1 released 2 held 0"
+   ]
   },
   "gpu-negative-drop-damage": {
    "case": "gpu-negative-drop-damage",
@@ -90,7 +99,10 @@
    ],
    "readback": "fail",
    "reason": "READBACK: 8800 pixels differ in x=104 y=88 120x80",
-   "matches_stale_model": true
+   "matches_stale_model": true,
+   "log": [
+    "guest: TIROL THREADS F03 end ProcessExit spawned 2 switches 16 client_exit Some(0) reaped 1 released 2 held 0"
+   ]
   }
  },
  "errors": [],

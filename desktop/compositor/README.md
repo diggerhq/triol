@@ -20,7 +20,7 @@ Needs Rust 1.90.0 (clippy, rustfmt, target `aarch64-unknown-none-softfloat`), a 
 2. Builds the `no_std` core for `aarch64-unknown-none-softfloat`.
 3. Builds the host compositor twice, clean and with `--features drop-damage`, plus the libwayland test client `client/tirol-wl-test.c`.
 4. Builds the guest harness `guest/` twice, clean and with `drop-damage`.
-5. `check.py` runs the host compositor on a Unix socket and connects the real libwayland client. It then asks for a readback and compares the frame pixel for pixel with an expected frame computed independently in Python from `vectors/scene.json`. With `--qemu` it also boots each guest build, waits for `X01 GUEST DONE` on serial, and takes QMP `screendump` of the display: once with `ramfb`, once with `virtio-gpu-device` on virtio-mmio (no ramfb). The two verdicts below are then applied again to each pair.
+5. `check.py` runs the host compositor on a Unix socket and connects the real libwayland client. It then asks for a readback and compares the frame pixel for pixel with an expected frame computed independently in Python from `vectors/scene.json`. With `--qemu` it also boots each guest build, waits for `X01 GUEST DONE` on serial, checks the F03 thread ledger line, and takes QMP `screendump` of the display: once with `ramfb`, once with `virtio-gpu-device` on virtio-mmio (no ramfb). The two verdicts below are then applied again to each pair, and every guest case must also print `TIROL THREADS F03 end ProcessExit spawned 2 ... client_exit Some(0) ... released 2 held 0` with at least 4 switches.
 
 Cases and verdict:
 
@@ -53,7 +53,8 @@ Proposed CI row (the coordinator adds it):
 - `src/wire.rs`, `src/server.rs`: Wayland wire format and protocol server, transport-free. Bytes and fds go in; bytes go out. Memory comes through a `Memory` trait, so the guest can supply its own pool mapping.
 - `src/host.rs`, `src/bin/host.rs` (feature `host`): a Linux adapter with Unix socket, SCM_RIGHTS, mmap and poll, through a few local `extern "C"` declarations. It takes `readback PATH` and `quit` on stdin.
 
-- `src/script.rs`: an in-memory client for the guest. It sends the same wire requests as `client/tirol-wl-test.c`, decodes the events, and uses plain buffers as shm pools.
+- `src/script.rs`: the guest's Wayland client. It sends the same wire requests as `client/tirol-wl-test.c` over a `Conn` (a byte stream that carries pool buffers as SCM_RIGHTS carries fds), blocks on `wl_display.sync` and frame callbacks, and decodes the events. `serve()` is the compositor end of one connection; `Loopback` runs both ends in one flow for host tests.
+- `guest/src/threads.rs`: kernel threads on F03's `Scheduler` (`kernel/threads`). F03 owns the thread table, run queue, ulock wait/wake, join and release ledger; this file only saves and loads x19..x30 and sp on a switch (EL1, softfloat, no timer, so threads run until they block).
 - `guest/`: the bare-metal harness. It boots on A01's entry, link script and `plan()`. It places the framebuffer where V01 does (first free page, 800x600 XRGB8888, stride 3200) and puts a 16 MiB bump heap after it. The compositor renders damage-only straight into that memory. If QEMU offers a virtio-gpu on virtio-mmio, the guest uses M01's driver (`drivers/virtio-gpu`) to make that memory the backing of a 2D resource on scanout 0. After each frame it sends `TRANSFER_TO_HOST_2D` and `RESOURCE_FLUSH` for only the painted rectangles, so the host display shows exactly the tracked damage. Otherwise ramfb is pointed at the memory by fw_cfg DMA. The fw_cfg register code follows V01's `main.rs`, and V01's pure helpers (`find_file`, `ramfb_config`) are used as a library.
 
 The library is `no_std` + `alloc` and has no dependencies. Smithay and wlroots were not used. The Tirol guest presents a Darwin/XNU ABI with no Linux epoll, memfd, DRM or udev, and both of those stacks assume them. A small core that can be dropped into the guest was the shorter path, and it avoids importing external source before A11 review.
@@ -81,7 +82,7 @@ Subsurfaces, seats and input are not advertised.
 ## Stubs
 
 - **V01 (kernel/bootscreen, merged)**: used. The guest harness scans out to its ramfb layout, and `guest-clean` proves the frame on the display.
-- **F03 (merged)**: guest threads and the event loop. The guest harness does not use them yet. Until the guest runtime can run a real libwayland client over a socket, the guest cases use the in-memory script. It speaks the same protocol to the same server, but it is not a separate process.
+- **F03 (kernel/threads, accepted)**: used. The guest runs the client and the compositor as two threads on F03's scheduler, joined by a socket pair; each side blocks in F03's ulock wait until the other writes or hangs up. The compositor joins the client, and the boot context checks F03's release ledger (both stacks released, none held). Still not a separate process or a real libwayland client: the guest has no EL0 processes, Unix sockets or libc yet (kernel/bsd), and no timer preemption in this harness.
 - **M01 (drivers/virtio-gpu, merged)**: used. The virtio-gpu scanout uses 2D over virtio-mmio only. `gpu-clean` is the ticket's positive gate: the window appears on the virtio-gpu display, and the host readback matches. The guest does not use virtio-pci, Venus or blob scanout yet.
 - No MMU or caches in the guest harness yet. With caches on, the framebuffer needs cleaning to the point of coherency before scanout (see V01's notes).
 

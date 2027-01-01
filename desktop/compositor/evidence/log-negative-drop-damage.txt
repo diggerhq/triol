@@ -1,4 +1,4 @@
-compositor: TIROL COMPOSITOR READY 800x600 scale 2 socket /tmp/tmpbh0q1b_d/wayland-x01
+compositor: TIROL COMPOSITOR READY 800x600 scale 2 socket /tmp/tmpmhere8s0/wayland-x01
 client: OUTPUT Tirol / guest framebuffer
 client: OUTPUT MODE 800x600
 client: OUTPUT SCALE 2

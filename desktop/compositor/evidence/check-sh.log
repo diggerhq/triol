@@ -1,35 +1,40 @@
 == fmt
 == clippy
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
-    Finished `release` profile [optimized] target(s) in 0.06s
-   Compiling tirol-virtio v0.1.0 (/src/drivers/virtio)
+    Checking tirol-compositor v0.1.0 (/src/desktop/compositor)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.74s
+    Checking tirol-compositor v0.1.0 (/src/desktop/compositor)
+    Finished `release` profile [optimized] target(s) in 0.40s
    Compiling tirol-boot v0.1.0 (/src/kernel/boot)
+   Compiling tirol-virtio v0.1.0 (/src/drivers/virtio)
    Compiling tirol-virtio-gpu v0.1.0 (/src/drivers/virtio-gpu)
    Compiling tirol-bootscreen v0.1.0 (/src/kernel/bootscreen)
+    Checking tirol-traps v0.1.0 (/src/kernel/traps)
    Compiling tirol-compositor-guest v0.1.0 (/src/desktop/compositor/guest)
     Checking tirol-compositor v0.1.0 (/src/desktop/compositor)
-    Finished `release` profile [optimized + debuginfo] target(s) in 0.53s
+    Checking tirol-threads v0.1.0 (/src/kernel/threads)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.60s
 == unit tests
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
      Running unittests src/lib.rs (build/x01-host/debug/deps/tirol_compositor-0fc9bfd1da3ca46a)
 
 running 14 tests
-test fb::tests::stride_is_respected ... ok
 test fb::tests::blend_edges ... ok
-test scene::tests::bad_sizes_and_scales_are_refused ... ok
+test fb::tests::stride_is_respected ... ok
 test region::tests::intersect_and_bounds ... ok
+test scene::tests::bad_sizes_and_scales_are_refused ... ok
 test script::tests::pool_reads_are_bounded ... ok
 test wire::tests::malformed_messages_are_rejected ... ok
 test scene::tests::undamaged_change_stays_stale ... ok
-test wire::tests::round_trip ... ok
 test scene::tests::unmap_and_destroy_damage_old_area ... ok
-test scene::tests::scale2_maps_buffer_pixels_one_to_one ... ok
+test wire::tests::round_trip ... ok
 test scene::tests::scale1_buffer_is_upscaled_nearest ... ok
+test scene::tests::scale2_maps_buffer_pixels_one_to_one ... ok
 test script::tests::scene_maps_both_windows_without_errors ... ok
 test region::tests::region_matches_bitmap_model ... ok
 test scene::tests::incremental_equals_full_repaint ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
 
    Doc-tests tirol_compositor
 
@@ -37,51 +42,53 @@ running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+   Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
      Running unittests src/lib.rs (build/x01-neg/debug/deps/tirol_compositor-02c230fe61a41373)
 
 running 2 tests
 test script::tests::pool_reads_are_bounded ... ok
 test script::tests::scene_maps_both_windows_without_errors ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s
 
-test_good_passes (__main__.GradeTest.test_good_passes) ... /src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp37s4hxi2/r.ppm'>
+test_good_passes (__main__.GradeTest.test_good_passes) ... /src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpbz8n5z6q/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp91q8rb36/r.ppm'>
+/src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpc2n4440b/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpmt_50nfq/r.ppm'>
-  data = open(path, "rb").read()
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-ok
-test_mutations_fail (__main__.GradeTest.test_mutations_fail) ... /src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpu9315ins/r.ppm'>
-  data = open(path, "rb").read()
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmprmn5r9oo/r.ppm'>
-  data = open(path, "rb").read()
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpwg191q1s/r.ppm'>
-  data = open(path, "rb").read()
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpxzvik64q/r.ppm'>
+/src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpc_mdypyx/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
-test_verdict_rejects_bad_controls (__main__.GradeTest.test_verdict_rejects_bad_controls) ... /src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpnzg63n70/r.ppm'>
+test_mutations_fail (__main__.GradeTest.test_mutations_fail) ... /src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp1ecg1cu3/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp9w1xd05z/r.ppm'>
+/src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpijnnbke8/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphzmx7rw1/r.ppm'>
+/src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpv74y5tea/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpoirmydcm/r.ppm'>
+/src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpbmlf1ng3/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpwao3pd3f/r.ppm'>
+ok
+test_threads_ledger (__main__.GradeTest.test_threads_ledger) ... ok
+test_verdict_rejects_bad_controls (__main__.GradeTest.test_verdict_rejects_bad_controls) ... /src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpmnlpihrh/r.ppm'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpvo0b_mva/r.ppm'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpqx377una/r.ppm'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp3u4_neve/r.ppm'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/src/desktop/compositor/check.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpf5j32hyz/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
@@ -89,29 +96,36 @@ test_blend (__main__.ModelTest.test_blend) ... ok
 test_hand_probes (__main__.ModelTest.test_hand_probes) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 3.652s
+Ran 6 tests in 3.070s
 
 OK
 == guest-target core (no_std)
-    Finished `release` profile [optimized] target(s) in 0.05s
+   Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
+    Finished `release` profile [optimized] target(s) in 0.45s
 == guest harness builds (clean, drop-damage)
+   Compiling tirol-virtio v0.1.0 (/src/drivers/virtio)
+   Compiling tirol-boot v0.1.0 (/src/kernel/boot)
    Compiling tirol-compositor-guest v0.1.0 (/src/desktop/compositor/guest)
+   Compiling tirol-traps v0.1.0 (/src/kernel/traps)
    Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
+   Compiling tirol-threads v0.1.0 (/src/kernel/threads)
+   Compiling tirol-bootscreen v0.1.0 (/src/kernel/bootscreen)
+   Compiling tirol-virtio-gpu v0.1.0 (/src/drivers/virtio-gpu)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.09s
    Compiling tirol-boot v0.1.0 (/src/kernel/boot)
    Compiling tirol-virtio v0.1.0 (/src/drivers/virtio)
    Compiling tirol-bootscreen v0.1.0 (/src/kernel/bootscreen)
    Compiling tirol-virtio-gpu v0.1.0 (/src/drivers/virtio-gpu)
-    Finished `release` profile [optimized + debuginfo] target(s) in 1.38s
-   Compiling tirol-virtio v0.1.0 (/src/drivers/virtio)
-   Compiling tirol-boot v0.1.0 (/src/kernel/boot)
-   Compiling tirol-bootscreen v0.1.0 (/src/kernel/bootscreen)
-   Compiling tirol-virtio-gpu v0.1.0 (/src/drivers/virtio-gpu)
+   Compiling tirol-traps v0.1.0 (/src/kernel/traps)
    Compiling tirol-compositor-guest v0.1.0 (/src/desktop/compositor/guest)
    Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
-    Finished `release` profile [optimized + debuginfo] target(s) in 1.30s
+   Compiling tirol-threads v0.1.0 (/src/kernel/threads)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.20s
 == host compositor builds (clean, drop-damage)
-    Finished `release` profile [optimized] target(s) in 0.00s
-    Finished `release` profile [optimized] target(s) in 0.00s
+   Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
+    Finished `release` profile [optimized] target(s) in 0.87s
+   Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
+    Finished `release` profile [optimized] target(s) in 0.88s
 == libwayland test client
 libwayland-client 1.23.1
 QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)

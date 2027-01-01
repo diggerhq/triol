@@ -1,12 +1,14 @@
-//! In-memory Wayland client for guest runs.
+//! Wayland test client for guest runs, over a byte-stream connection.
 //!
-//! Until the Tirol runtime has sockets and threads for a real client (F03),
-//! the guest drives the protocol server with this script. It encodes the
-//! same wire requests as `client/tirol-wl-test.c` would send, in the same
+//! It sends the same wire requests as `client/tirol-wl-test.c`, in the same
 //! order (registry, binds, two xdg toplevels, the damaged update, frame
-//! callbacks), and decodes the events the server sends back. Shared-memory
-//! pools are plain buffers; an "fd" is an index into [`ScriptMemory`]. The
-//! scene is `vectors/scene.json`, which check.py renders independently.
+//! callbacks), and blocks on `wl_display.sync` and frame callbacks as a
+//! libwayland client does. [`Conn`] is the connection: in the guest it is a
+//! socket pair between two F03 threads (client and compositor); in host
+//! tests it is [`Loopback`]. Pool buffers travel with the bytes, as fds do
+//! with SCM_RIGHTS; on the compositor side an "fd" is an index into
+//! [`ScriptMemory`]. The scene is `vectors/scene.json`, which check.py
+//! renders independently.
 
 use alloc::boxed::Box;
 use alloc::format;
@@ -17,9 +19,10 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 
 use crate::server::{ClientId, Memory, PoolMem, Server};
-use crate::wire::{next_message, Args, Event};
+use crate::wire::{next_message, Args, Event, WireError};
 
-type Buf = Rc<RefCell<Vec<u8>>>;
+/// A shared-memory buffer, like the memfd behind a wl_shm pool.
+pub type Buf = Rc<RefCell<Vec<u8>>>;
 
 /// Pools backed by buffers the script keeps writing to, like a shared memfd.
 #[derive(Default)]
@@ -80,6 +83,7 @@ impl Memory for ScriptMemory {
 
 // Opcodes from wayland.xml and xdg-shell.xml (requests, then events).
 const DISPLAY: u32 = 1;
+const DISPLAY_SYNC: u16 = 0;
 const DISPLAY_GET_REGISTRY: u16 = 1;
 const REGISTRY_BIND: u16 = 0;
 const COMPOSITOR_CREATE_SURFACE: u16 = 0;
@@ -107,9 +111,81 @@ const EV_CALLBACK_DONE: u16 = 0;
 const XRGB8888: u32 = 1;
 const ARGB8888: u32 = 0;
 
+/// One client connection as the client sees it: a byte stream that also
+/// carries pool buffers, the way a Unix socket carries fds with SCM_RIGHTS.
+pub trait Conn {
+    /// Queues `bytes` for the compositor, with the buffers they pass.
+    fn send(&mut self, bytes: &[u8], fds: Vec<Buf>);
+    /// Blocks until the compositor has sent events and returns them. An
+    /// error means the compositor hung up.
+    fn recv(&mut self) -> Result<Vec<u8>, String>;
+}
+
+/// Compositor side of one connection: takes the passed buffers, dispatches
+/// every complete request, renders when the compositor wants to (as the host
+/// loop does after each read) and returns the events for the client.
+pub fn serve<R: FnMut(&mut Server<ScriptMemory>)>(
+    server: &mut Server<ScriptMemory>,
+    cid: ClientId,
+    input: &mut Vec<u8>,
+    fds: Vec<Buf>,
+    render: &mut R,
+) -> Vec<u8> {
+    for b in fds {
+        let fd = server.memory().add(b);
+        server.push_fd(cid, fd);
+    }
+    server.dispatch(cid, input);
+    if server.wants_render() {
+        render(server);
+    }
+    server.take_output(cid)
+}
+
+/// A connection served synchronously inside `send`, for host unit tests.
+pub struct Loopback<'a, R: FnMut(&mut Server<ScriptMemory>)> {
+    pub server: &'a mut Server<ScriptMemory>,
+    pub cid: ClientId,
+    pub render: R,
+    input: Vec<u8>,
+    events: Vec<u8>,
+}
+
+impl<'a, R: FnMut(&mut Server<ScriptMemory>)> Loopback<'a, R> {
+    pub fn new(server: &'a mut Server<ScriptMemory>, render: R) -> Self {
+        let cid = server.add_client();
+        Self {
+            server,
+            cid,
+            render,
+            input: Vec::new(),
+            events: Vec::new(),
+        }
+    }
+}
+
+impl<R: FnMut(&mut Server<ScriptMemory>)> Conn for Loopback<'_, R> {
+    fn send(&mut self, bytes: &[u8], fds: Vec<Buf>) {
+        self.input.extend_from_slice(bytes);
+        let ev = serve(
+            self.server,
+            self.cid,
+            &mut self.input,
+            fds,
+            &mut self.render,
+        );
+        self.events.extend(ev);
+    }
+    fn recv(&mut self) -> Result<Vec<u8>, String> {
+        if self.events.is_empty() {
+            return Err("compositor sent nothing".into());
+        }
+        Ok(core::mem::take(&mut self.events))
+    }
+}
+
 struct Win {
     surface: u32,
-    xdg: u32,
     buffer: u32,
     px: Buf,
     w: i32,
@@ -128,13 +204,17 @@ impl Win {
     }
 }
 
-struct Script<'a, R: FnMut(&mut Server<ScriptMemory>)> {
-    s: &'a mut Server<ScriptMemory>,
-    render: R,
-    cid: ClientId,
+struct Script<'a, C: Conn> {
+    conn: &'a mut C,
     out: Vec<u8>,
+    fds: Vec<Buf>,
+    input: Vec<u8>,
     next: u32,
+    registry: u32,
+    compositor: u32,
+    shm: u32,
     wm: u32,
+    output: u32,
     log: Vec<String>,
     globals: Vec<(u32, String)>,
     formats: Vec<u32>,
@@ -144,7 +224,7 @@ struct Script<'a, R: FnMut(&mut Server<ScriptMemory>)> {
     xdgs: Vec<u32>,
 }
 
-impl<R: FnMut(&mut Server<ScriptMemory>)> Script<'_, R> {
+impl<C: Conn> Script<'_, C> {
     fn id(&mut self) -> u32 {
         self.next += 1;
         self.next
@@ -154,19 +234,45 @@ impl<R: FnMut(&mut Server<ScriptMemory>)> Script<'_, R> {
         e.write(&mut self.out);
     }
 
-    /// Sends what is queued, lets the compositor render if it wants to (as
-    /// the host loop does after each read), and handles the events.
-    fn flush(&mut self) -> Result<(), String> {
-        let mut input = core::mem::take(&mut self.out);
-        self.s.dispatch(self.cid, &mut input);
-        if self.s.wants_render() {
-            (self.render)(self.s);
+    fn send(&mut self) {
+        let out = core::mem::take(&mut self.out);
+        let fds = core::mem::take(&mut self.fds);
+        self.conn.send(&out, fds);
+    }
+
+    /// Sends what is queued and reads events until callback `cb` is done.
+    fn wait_done(&mut self, cb: u32) -> Result<(), String> {
+        self.send();
+        while !self.done.contains(&cb) {
+            let ev = self.conn.recv()?;
+            self.input.extend(ev);
+            self.handle()?;
+            if !self.out.is_empty() {
+                self.send();
+            }
         }
-        self.log.extend(self.s.take_log());
-        let ev = self.s.take_output(self.cid);
+        Ok(())
+    }
+
+    /// `wl_display.sync`: sends what is queued and waits until the
+    /// compositor has handled all of it.
+    fn roundtrip(&mut self) -> Result<(), String> {
+        let cb = self.id();
+        self.req(Event::new(DISPLAY, DISPLAY_SYNC).uint(cb));
+        self.done.clear();
+        self.wait_done(cb)
+    }
+
+    /// Handles every complete event read so far.
+    fn handle(&mut self) -> Result<(), String> {
+        let input = core::mem::take(&mut self.input);
         let mut at = 0;
-        while at < ev.len() {
-            let (m, n) = next_message(&ev[at..]).map_err(|e| format!("bad event: {e:?}"))?;
+        while at < input.len() {
+            let (m, n) = match next_message(&input[at..]) {
+                Ok(x) => x,
+                Err(WireError::Incomplete) => break,
+                Err(e) => return Err(format!("bad event: {e:?}")),
+            };
             at += n;
             let mut a = Args::new(m.body);
             let bad = |e| format!("bad event args: {e:?}");
@@ -176,12 +282,12 @@ impl<R: FnMut(&mut Server<ScriptMemory>)> Script<'_, R> {
                     let msg = a.string().map_err(bad)?.unwrap_or_default();
                     return Err(format!("protocol error object {obj} code {code}: {msg}"));
                 }
-                (2, EV_REGISTRY_GLOBAL) => {
+                (o, EV_REGISTRY_GLOBAL) if o == self.registry => {
                     let name = a.uint().map_err(bad)?;
                     let iface = a.string().map_err(bad)?.unwrap_or_default();
                     self.globals.push((name, iface));
                 }
-                (o, _) if o == self.wm && m.opcode == EV_WM_PING => {
+                (o, EV_WM_PING) if o == self.wm => {
                     let serial = a.uint().map_err(bad)?;
                     let wm = self.wm;
                     self.req(Event::new(wm, WM_PONG).uint(serial));
@@ -189,26 +295,22 @@ impl<R: FnMut(&mut Server<ScriptMemory>)> Script<'_, R> {
                 (o, op) => self.other(o, op, &mut a).map_err(bad)?,
             }
         }
-        if !self.out.is_empty() {
-            return self.flush();
-        }
+        self.input = Vec::from(&input[at..]);
         Ok(())
     }
 
-    fn other(&mut self, o: u32, op: u16, a: &mut Args<'_>) -> Result<(), crate::wire::WireError> {
-        // Interpreted by which object sent it; ids are tracked by the caller.
+    fn other(&mut self, o: u32, op: u16, a: &mut Args<'_>) -> Result<(), WireError> {
+        // Interpreted by which object sent it.
         match op {
-            EV_SHM_FORMAT if o == 4 => self.formats.push(a.uint()?),
-            EV_OUTPUT_SCALE if o == 6 => self.scale = a.int()?,
-            EV_XDG_SURFACE_CONFIGURE if self.is_xdg(o) => self.configured = Some((o, a.uint()?)),
-            EV_CALLBACK_DONE => self.done.push(o),
+            EV_SHM_FORMAT if o == self.shm => self.formats.push(a.uint()?),
+            EV_OUTPUT_SCALE if o == self.output => self.scale = a.int()?,
+            EV_XDG_SURFACE_CONFIGURE if self.xdgs.contains(&o) => {
+                self.configured = Some((o, a.uint()?))
+            }
+            EV_CALLBACK_DONE if o != DISPLAY => self.done.push(o),
             _ => {}
         }
         Ok(())
-    }
-
-    fn is_xdg(&self, o: u32) -> bool {
-        self.xdgs.contains(&o)
     }
 
     fn bind(&mut self, iface: &str, version: u32) -> Result<u32, String> {
@@ -219,8 +321,9 @@ impl<R: FnMut(&mut Server<ScriptMemory>)> Script<'_, R> {
             .map(|g| g.0)
             .ok_or_else(|| format!("missing global {iface}"))?;
         let id = self.id();
+        let registry = self.registry;
         self.req(
-            Event::new(2, REGISTRY_BIND)
+            Event::new(registry, REGISTRY_BIND)
                 .uint(name)
                 .string(iface)
                 .uint(version)
@@ -231,7 +334,8 @@ impl<R: FnMut(&mut Server<ScriptMemory>)> Script<'_, R> {
 
     fn open(&mut self, title: &str, w: i32, h: i32, format: u32) -> Result<Win, String> {
         let surface = self.id();
-        self.req(Event::new(3, COMPOSITOR_CREATE_SURFACE).uint(surface));
+        let compositor = self.compositor;
+        self.req(Event::new(compositor, COMPOSITOR_CREATE_SURFACE).uint(surface));
         let xdg = self.id();
         self.xdgs.push(xdg);
         let wm = self.wm;
@@ -241,7 +345,7 @@ impl<R: FnMut(&mut Server<ScriptMemory>)> Script<'_, R> {
         self.req(Event::new(top, TOPLEVEL_SET_TITLE).string(title));
         self.req(Event::new(surface, SURFACE_COMMIT));
         self.configured = None;
-        self.flush()?;
+        self.roundtrip()?;
         let Some((x, serial)) = self.configured.filter(|c| c.0 == xdg) else {
             return Err(format!("{title}: no configure"));
         };
@@ -249,10 +353,10 @@ impl<R: FnMut(&mut Server<ScriptMemory>)> Script<'_, R> {
 
         let (stride, size) = (w * 4, w * h * 4);
         let px: Buf = Rc::new(RefCell::new(vec![0u8; size as usize]));
-        let fd = self.s.memory().add(px.clone());
-        self.s.push_fd(self.cid, fd);
+        self.fds.push(px.clone());
         let pool = self.id();
-        self.req(Event::new(4, SHM_CREATE_POOL).uint(pool).int(size));
+        let shm = self.shm;
+        self.req(Event::new(shm, SHM_CREATE_POOL).uint(pool).int(size));
         let buffer = self.id();
         self.req(
             Event::new(pool, POOL_CREATE_BUFFER)
@@ -266,7 +370,6 @@ impl<R: FnMut(&mut Server<ScriptMemory>)> Script<'_, R> {
         self.req(Event::new(pool, POOL_DESTROY));
         Ok(Win {
             surface,
-            xdg,
             buffer,
             px,
             w,
@@ -279,29 +382,25 @@ impl<R: FnMut(&mut Server<ScriptMemory>)> Script<'_, R> {
         self.req(Event::new(w.surface, SURFACE_FRAME).uint(cb));
         self.req(Event::new(w.surface, SURFACE_COMMIT));
         self.done.clear();
-        self.flush()?;
-        if !self.done.contains(&cb) {
-            return Err(format!("no frame callback for surface {}", w.surface));
-        }
-        Ok(())
+        self.wait_done(cb)
+            .map_err(|e| format!("surface {}: {e}", w.surface))
     }
 }
 
-/// Runs the scene against `server` as client 1 and returns the client's
-/// progress lines (the C client's stdout) followed by the server log.
-/// `render` is called whenever the compositor has damage or callbacks.
-pub fn run_scene<R: FnMut(&mut Server<ScriptMemory>)>(
-    server: &mut Server<ScriptMemory>,
-    render: R,
-) -> Result<Vec<String>, (Vec<String>, String)> {
-    let cid = server.add_client();
+/// Runs the scene as a client over `conn` and returns its progress lines
+/// (the C client's stdout), or those lines and the error.
+pub fn run_client<C: Conn>(conn: &mut C) -> Result<Vec<String>, (Vec<String>, String)> {
     let mut sc = Script {
-        s: server,
-        render,
-        cid,
+        conn,
         out: Vec::new(),
+        fds: Vec::new(),
+        input: Vec::new(),
         next: 1,
+        registry: 0,
+        compositor: 0,
+        shm: 0,
         wm: 0,
+        output: 0,
         log: Vec::new(),
         globals: Vec::new(),
         formats: Vec::new(),
@@ -312,29 +411,42 @@ pub fn run_scene<R: FnMut(&mut Server<ScriptMemory>)>(
     };
     match steps(&mut sc) {
         Ok(()) => Ok(sc.log),
-        Err(e) => {
-            sc.log.extend(sc.s.take_log());
-            Err((sc.log, e))
+        Err(e) => Err((sc.log, e)),
+    }
+}
+
+/// Runs the scene in process against `server` (client and compositor take
+/// turns in one flow) and returns the client's lines followed by the server
+/// log. Host tests use it; the guest runs the two on separate threads.
+pub fn run_scene<R: FnMut(&mut Server<ScriptMemory>)>(
+    server: &mut Server<ScriptMemory>,
+    render: R,
+) -> Result<Vec<String>, (Vec<String>, String)> {
+    let mut lb = Loopback::new(server, render);
+    let r = run_client(&mut lb);
+    let server_log = lb.server.take_log();
+    match r {
+        Ok(mut l) => {
+            l.extend(server_log);
+            Ok(l)
+        }
+        Err((mut l, e)) => {
+            l.extend(server_log);
+            Err((l, e))
         }
     }
 }
 
-fn steps<R: FnMut(&mut Server<ScriptMemory>)>(sc: &mut Script<'_, R>) -> Result<(), String> {
-    let registry = sc.id();
+fn steps<C: Conn>(sc: &mut Script<'_, C>) -> Result<(), String> {
+    sc.registry = sc.id();
+    let registry = sc.registry;
     sc.req(Event::new(DISPLAY, DISPLAY_GET_REGISTRY).uint(registry));
-    sc.flush()?;
-    // Fixed ids so events can be told apart: 3 compositor, 4 shm, 5 wm, 6 output.
-    let ids = [
-        sc.bind("wl_compositor", 4)?,
-        sc.bind("wl_shm", 1)?,
-        sc.bind("xdg_wm_base", 1)?,
-        sc.bind("wl_output", 2)?,
-    ];
-    if ids != [3, 4, 5, 6] {
-        return Err(format!("unexpected ids {ids:?}"));
-    }
-    sc.wm = 5;
-    sc.flush()?;
+    sc.roundtrip()?;
+    sc.compositor = sc.bind("wl_compositor", 4)?;
+    sc.shm = sc.bind("wl_shm", 1)?;
+    sc.wm = sc.bind("xdg_wm_base", 1)?;
+    sc.output = sc.bind("wl_output", 2)?;
+    sc.roundtrip()?;
     if !sc.formats.contains(&ARGB8888) || !sc.formats.contains(&XRGB8888) {
         return Err("wl_shm lacks argb8888/xrgb8888".into());
     }
@@ -421,7 +533,6 @@ fn steps<R: FnMut(&mut Server<ScriptMemory>)>(sc: &mut Script<'_, R>) -> Result<
             .int(60 / scale),
     );
     sc.commit_and_wait(&a)?;
-    let _ = a.xdg;
     sc.log.push("TIROL CLIENT DONE".into());
     Ok(())
 }
@@ -461,7 +572,7 @@ mod tests {
         assert!(!log
             .iter()
             .any(|l| l.contains("ERROR") || l.contains("UNSUPPORTED")));
-        assert_eq!(log.last().map(String::as_str), Some("TIROL CLIENT DONE"));
+        assert!(log.iter().any(|l| l == "TIROL CLIENT DONE"), "{log:?}");
         assert_eq!(px(&fb, 0, 0), 0x1d2b36);
         // A's buffer-damaged update at output 64+40, 48+40.
         let yellow = px(&fb, 104, 88);

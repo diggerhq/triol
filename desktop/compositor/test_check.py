@@ -93,6 +93,15 @@ class GradeTest(unittest.TestCase):
         bad = self.grade(check.expected_frame(SCENE), GOOD_LOG + ["x: T0 UNSUPPORTED a.b"])
         self.assertTrue(check.verdict(SCENE, bad, self.grade(check.expected_frame(SCENE, skip_buffer_damage=True))))
 
+    def test_threads_ledger(self):
+        ok = "guest: TIROL THREADS F03 end ProcessExit spawned 2 switches 12 client_exit Some(0) reaped 1 released 2 held 0"
+        self.assertEqual(check.threads_errors("g", [ok]), [])
+        self.assertTrue(check.threads_errors("g", []))
+        self.assertTrue(check.threads_errors("g", [ok.replace("released 2 held 0", "released 1 held 1")]))
+        self.assertTrue(check.threads_errors("g", [ok.replace("ProcessExit", "Deadlock")]))
+        self.assertTrue(check.threads_errors("g", [ok.replace("Some(0)", "Some(1)")]))
+        self.assertTrue(check.threads_errors("g", [ok.replace("switches 12", "switches 1")]))
+
 
 if __name__ == "__main__":
     unittest.main()
