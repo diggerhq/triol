@@ -672,6 +672,13 @@
 "kind": "submodule",
 "path": "src/external/libplatform",
 "revision": "cbdffc071fcf02f653068c6fa233b1af06b1622c",
+"stock_counts": {
+"APSL-2.0": 74,
+"Apache-2.0": 60,
+"BSD-2-Clause": 3,
+"BSD-3-Clause": 11
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-2.0": 74,
