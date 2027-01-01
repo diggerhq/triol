@@ -36,3 +36,15 @@ for variant in no-start no-link; do
         git archive "$base" runtime/linker | tar -x -C "$out/$variant"
     fi
 done
+cp "$here"/{run.sh,measure.py,boundary.py} "$out/"
+if [[ -n ${JQ_DIR:-} ]]; then
+    cp "$JQ_DIR/jq-macos-arm64" "$out/"
+fi
+"$out/research/targets/acquire.sh" jq-1.8.2-macos-arm64 "$out"
+if [[ ${COMPOSE_ONLY:-0} == 1 ]]; then exit 0; fi
+build=${BUILD:-$out/darling/build}
+if [[ ! -d $build ]]; then
+    [[ -z ${BUILD:-} ]] || exit 1
+    "$out/research/darling-userland/run.sh" "$out/darling"
+fi
+"$out/run.sh" "$build"

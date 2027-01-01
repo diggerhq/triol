@@ -1,0 +1,21 @@
+image	sha256	reason	stop	owner	classification
+src/sandbox/libsystem_sandbox.dylib	aad0700d1c6536c55a5c58cb3eabe1126d2423e38c833b612e153a5a91993f45	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/quarantine/libquarantine.dylib	18895e1268a9e4071b590cd0d32f609fb8dd65ab6e1e00da24de61d685d909a1	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/removefile/libremovefile.dylib	0f55af4ec943cc4f12ee4e3a91c0dde3c0745bc37017360fe148d1f26e8dc45a	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/copyfile/libcopyfile.dylib	2a1aa624bd65421831ec81ba5cc753ab0db62204c1077fd6dd6e5ef26915a0af	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/libsystem_coreservices/libsystem_coreservices.dylib	1f43c4b11bdb4595ea49e65aecfaa8b5c00c075326336f78a952f7b050b84768	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/libsystem/containermanager/libsystem_containermanager.dylib	a79deccf411ab41435530f8f27da534aefb76d0db37b457392cd5e463ea8548c	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/libsystem_featureflags/libsystem_featureflags.dylib	80b05f2e83a0313d09ea3c8dc12466b4ddb12564b597f6a0ed486576eb436aaa	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/libsystem_eligibility/libsystem_eligibility.dylib	1a21efa53a87d314a9e126c5da1e79bc2ff5a443f957fc5b23a360ee1cd12ad4	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/coretls/libsystem_coretls.dylib	e9a1fb0781c07071fb7e3787d496d8bf973ee7f9823d4c17bfbe58e2b28153a7	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/libmalloc/libsystem_malloc.dylib	890084a939e56450dbd54cd8979ab160f8ca5d3da3f5d0fe896439c938c2b54f	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/libc/libsystem_c.dylib	59132f0f7b79faf0d3ed25a2e79fecd2e2310a8edf41cd18c8fee3223a052882	weak_definition_coalescing	MH_BINDS_TO_WEAK	A12 / I02-2-3	new
+src/external/libtrace/libsystem_trace.dylib	330f2a9a7b35d711e8eca4df222e46a8e3fae87bc7cbf24d078de23d4b3d400b	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/keymgr/libkeymgr.dylib	893bcb647f776d36b36d43b189f088de33915ab74aa769ab6c125d305ff3e9be	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/libm/libsystem_m.dylib	4f22d43e1c69016be6b49a0ce0fe5079d9cb6c01771debc75312a07349032276	weak_definition_coalescing	MH_BINDS_TO_WEAK	A12 / I02-2-3	new
+src/external/Libinfo/libsystem_info.dylib	2395070badf586773ac761974013186e6ef4281ff66a339a67bd87c21b81a7f4	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/libnotify/libsystem_notify.dylib	7d3db2a727b353696e556f32cc2bda75c845bca51b2c618ca8bdb22be02c3e3e	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/libdispatch/libdispatch.dylib	ae8ed8f82526473d95a998f625ea66ad287e81c83657a43834e928d54d5853fd	weak_definition_coalescing	MH_BINDS_TO_WEAK	A12 / I02-2-3	new
+src/launchd/liblaunch/liblaunch.dylib	81986a048a51a401255a4a31d56142db622a8401ffb5fd7f597af509b7aaa8a2	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/compiler-rt/lib/builtins/libcompiler_rt.dylib	6976b71443e5d4c97cab0385ac46fa2ccb5cf960d684ac45219b94649e8a4765	encryption_info	LC_ENCRYPTION_INFO_64 cryptid=0	A12 / I02-2-2	new
+src/external/dyld/libdyld.dylib	1d4f58e11f84f5f625a9cf1e23fd9629579636d269e41fa079165b3dfb48cb89	weak_definition_coalescing	MH_BINDS_TO_WEAK	A12 / I02-2-3	new
