@@ -7,7 +7,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 out=${1:?out dir}; shift
 guest=${GUEST:-$here/../guest}
 mkdir -p "$out"
-T="--target=aarch64-none-elf -O2 -ffreestanding -fno-builtin -nostdlib -mstrict-align -mno-outline-atomics -ffixed-x18 -Wall -Wextra -Werror"
+T="--target=aarch64-none-elf -O2 -ffreestanding -fno-builtin -nostdlib -mstrict-align -mno-outline-atomics -ffixed-x18 -Wall -Wextra -Werror -Wno-unused-command-line-argument"
 clang $T -mgeneral-regs-only "$@" -c "$guest/tlv.c" -o "$out/tlv_c.o"
 clang $T -I"$guest" -c "$guest/tlv_thunk.S" -o "$out/tlv_thunk.o"
 clang $T -mgeneral-regs-only -c "$here/kernel.c" -o "$out/kernel.o"
