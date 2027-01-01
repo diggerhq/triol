@@ -74,8 +74,9 @@ grep -qx '_OBJC_CLASS_$__TtCs12_SwiftObject' "$tmp/exports" && grep -qx '_swift_
   && pass "P5 ObjC interop: SwiftObject ObjC class, unknownObject entry points, __objc_imageinfo" || fail "P5 objc interop"
 chk_abi "$tmp/exports" && pass "P6 exports match upstream macOS arm64 ABI baseline (known gaps listed)" || fail "P6 ABI"
 llvm-nm -m -u "$CLI" | grep 'from libswiftCore)' | awk '{print $(NF-2)}' > "$tmp/imports"
-[ -s "$tmp/imports" ] && grep -q 'ARM64 .*EXECUTE' <<<"$(llvm-otool -hv "$CLI")" && chk_imports "$tmp/imports" \
-  && pass "P7 test CLI is arm64 Mach-O; all $(wc -l < "$tmp/imports") libswiftCore imports resolve" || fail "P7 CLI imports"
+[ -s "$tmp/imports" ] && grep -q 'ARM64 .*EXECUTE' <<<"$(llvm-otool -hv "$CLI")" \
+  && grep -Eq 'sdk 27\.0$' <<<"$(llvm-objdump --macho --all-headers "$CLI" | grep -A4 LC_BUILD_VERSION)" && chk_imports "$tmp/imports" \
+  && pass "P7 test CLI is arm64 Mach-O, sdk 27.0; all $(wc -l < "$tmp/imports") libswiftCore imports resolve" || fail "P7 CLI imports"
 
 # -- negative controls: each check must reject a bad input --
 cp "$CORE" "$tmp/bad.dylib" && llvm-install-name-tool -id @rpath/libswiftCore.dylib "$tmp/bad.dylib" 2>/dev/null

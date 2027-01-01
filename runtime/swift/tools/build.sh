@@ -79,10 +79,11 @@ ninja -C build-core install > logs/core-install.log 2>&1
 
 # 5. Positive test CLI (compile + link only; running needs a guest or the Mac).
 log "test cli"
-rm -rf res && mkdir -p res out
+rm -rf res out && mkdir -p res out
 ln -s "$WORK/install-core/lib/swift" res/macosx
 ln -s "$WORK/install-core/lib/swift/shims" res/shims
 $TC/bin/swiftc -target arm64-apple-macosx27.0 -sdk sysroot -resource-dir res \
   -ld-path="$(command -v ld64.lld)" -Xclang-linker -mlinker-version=1115 -L sysroot/usr/lib \
+  -Xcc -fmodule-map-file=res/shims/module.modulemap \
   "$root/tests/cli/main.swift" -o out/l15cli > logs/cli.log 2>&1
 log "done: $WORK/install-core/lib/swift, $WORK/out/l15cli"

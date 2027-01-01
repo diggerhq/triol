@@ -49,6 +49,9 @@ and `libncursesw.so.6`. The swift.org toolchain's own lld has no Mach-O support.
 Backtracing off (its macOS crash handler needs MIG-generated mach headers),
 stdlib tracing off (os_signpost), optimization remarks off, runtime function
 counters off (the shipped baseline has none). CMake policy CMP0195 NEW (CMake 4).
+The test CLI passes `-Xcc -fmodule-map-file=<resource-dir>/shims/module.modulemap`:
+with an `SDKSettings.json` in the sysroot, clang turns off subdirectory
+module-map search, so `SwiftShims` is not found otherwise.
 
 ## Stubs (test configuration only)
 
