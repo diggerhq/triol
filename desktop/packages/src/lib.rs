@@ -18,3 +18,16 @@ pub mod udif;
 
 pub use bytes::{Crc32, Source};
 pub use error::{Error, Result};
+
+/// Open a UDIF image, its HFS+ volume and the application on it. `xml` is scratch for the
+/// UDIF resource plist, `info` for Info.plist; `exe` receives the executable file.
+pub fn open_image<'b>(
+    img: &[u8],
+    xml: &mut [u8],
+    info: &mut [u8],
+    exe: &'b mut [u8],
+) -> Result<bundle::App<'b>> {
+    let disk = udif::Udif::open(img, xml)?;
+    let vol = hfs::Volume::open(&disk)?;
+    bundle::open(&vol, info, exe)
+}
