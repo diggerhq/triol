@@ -1,0 +1,89 @@
+{
+ "v": 0,
+ "note": "A08 sidecar: files added by ticket A08 in qa/runner. boot.py and test_boot.py stay under tirol-support in the inventory.",
+ "records": [
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer A08 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket A08 (2027-01-01)",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub and to Modal sandboxes for QEMU runs",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "a08-t0-runner",
+   "kind": "source",
+   "paths": [
+    "t0.py",
+    "test_t0.py",
+    "mock_guest.py",
+    "check.sh",
+    "README.md",
+    "vectors/__init__.py",
+    "vectors/make_records.py",
+    "evidence/modal_run.py"
+   ]
+  },
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer A08 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket A08 (2027-01-01)",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub and to Modal sandboxes for QEMU runs",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "a08-t0-vectors",
+   "kind": "data",
+   "paths": [
+    "vectors/t0_cases.json",
+    "vectors/records/**"
+   ],
+   "note": "synthetic mock-guest streams and run records with a fixed seed; no real guest output"
+  },
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer A08 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket A08 (2027-01-01)",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub and to Modal sandboxes for QEMU runs",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "a08-qemu-evidence",
+   "kind": "data",
+   "paths": [
+    "evidence/qemu-starter-kernel.json",
+    "evidence/modal-qemu-run.log"
+   ],
+   "note": "real QEMU 10.0.13 run of the starter kernel (sha256 e639e91a\u2026) through the T0 runner on a Modal sandbox, 2027-01-01"
+  }
+ ]
+}

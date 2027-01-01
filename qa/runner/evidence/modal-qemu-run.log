@@ -1,0 +1,63 @@
+== doctor
+rustc -Vv
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-unknown-linux-gnu
+release: 1.90.0
+LLVM version: 20.1.8
+cargo --version
+cargo 1.90.0 (840b83a10 2025-07-30)
+python3 --version
+Python 3.12.1
+qemu-system-aarch64 --version
+QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+Copyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers
+== kernel
+cargo build --offline --locked --manifest-path kernel/boot/Cargo.toml --target aarch64-unknown-none-softfloat --target-dir build/kernel
+   Compiling tirol-boot v0.1.0 (/src/kernel/boot)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.64s
+e639e91ac174f3bf4f9a79efd55b65240d6e0516278be66c05c8012cd7b2f80e  build/kernel/aarch64-unknown-none-softfloat/debug/tirol-boot
+== host check
+
+----------------------------------------------------------------------
+Ran 24 tests in 5.007s
+
+OK
+qa/runner/vectors/records/boot_only_starter_kernel.json: reproduced boot_failure boot_timeout
+qa/runner/vectors/records/duplicate_exit.json: reproduced guest_failure duplicate_terminal
+qa/runner/vectors/records/excessive_chatter.json: reproduced boot_failure excessive_output
+qa/runner/vectors/records/panic_record.json: reproduced guest_failure panic
+qa/runner/vectors/records/stale_challenge.json: reproduced guest_failure stale_challenge
+qa/runner/vectors/records/success.json: reproduced pass pass
+qa/runner/vectors/records/truncated_record.json: reproduced guest_failure truncated_record
+qa/runner/vectors/records/wrong_challenge.json: reproduced guest_failure wrong_challenge
+== T0 runner on starter kernel (expect boot_failure boot_timeout)
+boot_failure boot_timeout no BOOT before deadline
+exit=1
+/tmp/qemu-starter.json: reproduced boot_failure boot_timeout
+replay exit=0
+stop timeout after_end None rc 0
+TIROL BOOT
+TIROL EL 1
+TIROL RAM_MIB 512
+TIROL GRANULE_KIB 16
+TIROL READY
+
+== missing board (expect harness_failure profile_error)
+harness_failure profile_error board virt-99.0 not offered by ['QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)']
+exit=2
+/tmp/qemu-noboard.json: reproduced harness_failure profile_error
+== generic loader places challenge at input page
+file:  cb 28 78 05 d1 bc 0d 94 c2 9a 46 ab 2b 94 6e 27
+-- with: -device loader,file=/tmp/ch.bin,addr=0x50000000,force-raw=on
+QEMU 10.0.13 monitor - type 'help' for more information
+0000000050000000: 0xcb 0x28 0x78 0x05 0xd1 0xbc 0x0d 0x94
+0000000050000008: 0xc2 0x9a 0x46 0xab 0x2b 0x94 0x6e 0x27
+-- with: no loader (negative control)
+QEMU 10.0.13 monitor - type 'help' for more information
+0000000050000000: 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+0000000050000008: 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+
+sandbox sb-01MB7A2M9VZD4P148QRJRHYRG2
