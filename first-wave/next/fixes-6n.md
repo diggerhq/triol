@@ -66,3 +66,11 @@ Fix: no relaxed host expectations. For each of the 16 rows, do one of the follow
 - If glibc or musl differs from an iso/posix requirement, the row is mis-specified. Correct the vector to what the standard requires, citing the clause.
 
 Done when `check.sh` runs the committed vectors unmodified, exits 0 on glibc, musl and libbsd, and both ticket negatives still fail by row name. Put the row-by-row disposition table in the PR body.
+
+## I04 (PR #191, branch worker/I04)
+
+Small fix only, as the last step before accept. In `research/userland-choice/`, the CoreFoundation fork's top-level licence label reads "AGPL-3.0-only". Replace it with "APSL-2.0 AND GPL-3.0-or-later" and list the 25 GPL-3.0-or-later files by path. R03's PR (#253, `worker/R03`) already has that list; copy it with a citation.
+
+Add a check to the existing `check.sh` that fails on the old label (the negative control) and passes on the new one. Show both runs in the PR body.
+
+Do not scan the other forks (Foundation, compiler-rt's false GPL-3.0 hit and so on). The coordinator is recording that as a follow-up ticket after I01's import scan.
