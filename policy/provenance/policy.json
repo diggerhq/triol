@@ -89,6 +89,7 @@
   "apple-interface-facts",
   "apple-oss-source",
   "permissive-oss-source",
+  "copyleft-oss-source",
   "copyleft-tool",
   "rust-sysroot",
   "ci-service",
