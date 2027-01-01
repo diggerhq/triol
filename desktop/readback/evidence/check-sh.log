@@ -1,0 +1,50 @@
+== grader tests
+...............PASS pci/desktop
+FAIL pci/focus: 28800 pixels differ; first differing rectangle x=16 y=32 w=128 h=96 (12288 px) in 'window-a': expected #7a8794 got #3a7bd5; stale: matches 'window-a' of checkpoint 'desktop'
+PASS pci/closed
+.PASS pci/desktop
+PASS pci/focus
+PASS pci/closed
+.PASS pci/desktop
+PASS pci/focus
+PASS pci/closed
+FAIL pci: QEMU closed the serial before RB DONE (rc 0)
+PASS pci/desktop
+FAIL pci: RB DONE before checkpoint 'focus'
+FAIL pci: checkpoint 'focus', want 'desktop'
+PASS pci/desktop
+PASS pci/focus
+PASS pci/closed
+FAIL pci: unexpected extra checkpoint 'closed'
+PASS pci/desktop
+FAIL pci: guest: RB FAIL transfer Timeout
+FAIL pci: guest: RB PANIC boom
+.PASS pci/desktop
+FAIL pci/focus: 12288 pixels differ; first differing rectangle x=16 y=32 w=128 h=96 (12288 px) in 'window-a': expected #7a8794 got #3a7bd5; stale: matches 'window-a' of checkpoint 'desktop'
+PASS pci/closed
+.PASS pci/desktop
+FAIL pci: timeout after 2s waiting for checkpoint 'focus'
+...
+----------------------------------------------------------------------
+Ran 22 tests in 3.474s
+
+OK
+== fmt
+== clippy
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+== guest builds
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+== positive: known rectangles through M01, read back at each checkpoint
+PASS pci/desktop
+PASS pci/focus
+PASS pci/closed
+PASS mmio/desktop
+PASS mmio/focus
+PASS mmio/closed
+== negative control: one stale rectangle must fail and be named
+PASS neg-stale-pci/desktop
+FAIL neg-stale-pci/focus: 12288 pixels differ; first differing rectangle x=16 y=32 w=128 h=96 (12288 px) in 'window-a': expected #7a8794 got #3a7bd5; stale: matches 'window-a' of checkpoint 'desktop'
+FAIL neg-stale-pci/closed: 12288 pixels differ; first differing rectangle x=16 y=32 w=128 h=96 (12288 px) in 'window-a': expected #7a8794 got #3a7bd5; stale: matches 'window-a' of checkpoint 'desktop'
+negative control failed as required: 12288 pixels differ; first differing rectangle x=16 y=32 w=128 h=96 (12288 px) in 'window-a': expected #7a8794 got #3a7bd5; stale: matches 'window-a' of checkpoint 'desktop'
+CHECK PASS

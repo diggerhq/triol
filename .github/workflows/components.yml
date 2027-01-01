@@ -99,6 +99,8 @@ jobs:
           - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
           - { name: "AZ04 kernel/spcr QEMU", run: "kernel/spcr/check.sh --qemu", apt: "qemu-efi-aarch64 mtools" }
           - { name: "AZ08 cloud/azure/image", run: "cloud/azure/image/check.sh", apt: "clang mtools dosfstools gdisk qemu-utils qemu-efi-aarch64" }
+          - { name: "AZ07 drivers/netvsc QEMU", run: "drivers/netvsc/check.sh --qemu" }
+          - { name: "X01-1 desktop/readback QEMU", run: "desktop/readback/check.sh --qemu" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

@@ -1,0 +1,64 @@
+{
+ "v": 0,
+ "note": "X01-1 sidecar for desktop/readback. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "x011-readback-source",
+   "location": "repo",
+   "paths": [
+    "readback.py",
+    "test_readback.py",
+    "tests/**",
+    "guest/**",
+    "vectors/**",
+    "check.sh",
+    ".gitignore",
+    "README.md",
+    "PROVENANCE.json"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket X01-1"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the X01-1 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions (builds, QEMU) and Claude via OpenComputer; built and run on the thread host",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from QEMU documentation (QMP screendump, virt board, virtio-gpu device options), the PNG specification (RFC 2083 / W3C PNG) and the Netpbm PPM format description. The guest depends on drivers/virtio-gpu (M01) and drivers/virtio (F09) by path and links with M01's entry.S and link.ld unmodified. Python standard library only; no external crates."
+  },
+  {
+   "id": "x011-readback-evidence",
+   "location": "repo",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": [
+    "Claude via OpenComputer thread for ticket X01-1"
+   ],
+   "generated": "yes",
+   "generated_by": "desktop/readback/check.sh --qemu desktop/readback/evidence on the thread host (see evidence/environment.json)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced on the thread host; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Screendumps converted to PNG, serial transcripts, JSON reports and the check log. Observation data, not code."
+  }
+ ]
+}
