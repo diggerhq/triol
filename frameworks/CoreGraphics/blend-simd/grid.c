@@ -48,7 +48,20 @@ static void one(int m, const uint8_t *s, const uint8_t *d, int ga, int cov) {
     memcpy(b->d[k], d, 4);
     b->cov[k] = cov;
     b->index[k] = count++;
+#if defined(BAD_COVERAGE) || defined(BAD_RECIP)
+    /* Preserve input order for the first failure while still executing
+     * a complete vector. Repeat this pixel in the other three lanes. */
+    for (int j = 1; j < 4; j++) {
+        memcpy(b->s[j], s, 4);
+        memcpy(b->d[j], d, 4);
+        b->cov[j] = cov;
+        b->index[j] = b->index[0];
+    }
+    b->n = 4;
+    flush(m, ga);
+#else
     if (b->n == N) flush(m, ga);
+#endif
 }
 static void fill(uint8_t p[4], int v, int a) {
     p[0] = (uint8_t)v; p[1] = (uint8_t)(a - v); p[2] = (uint8_t)((7 * v) % (a + 1)); p[3] = (uint8_t)a;

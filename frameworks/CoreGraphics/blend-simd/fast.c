@@ -19,6 +19,12 @@ static inline i64 ratio(uint64_t n, unsigned b) {
     return ((__uint128_t)(n + b/2) * reciprocal[b]) >> 48;
 }
 
+/* Valid premultiplied inputs give 0 <= R <= Q^2, so interpolation
+ * cannot require a clamp. Keep the oracle's single final rounding. */
+static inline uint8_t finish_byte(uint64_t R, uint64_t D, unsigned cov) {
+    return (R*cov + D*Q*(255-cov) + Q2/2) / Q2;
+}
+
 static inline __attribute__((always_inline))
 void blend(cgb_mode m, uint8_t *o, const uint8_t *s, const uint8_t *d, i64 ga, int cov) {
     i64 sa = s[3], da = d[3], A = sa * ga, B = da * 255;
@@ -36,15 +42,16 @@ void blend(cgb_mode m, uint8_t *o, const uint8_t *s, const uint8_t *d, i64 ga, i
         set_lum(t, l);
         for (int i = 0; i < 3; i++)
             f[i] = divr(product * mx(0, mn(FP, t[i])), FP);
-    } else if (product) {
+    } else if (m == CGB_COLOR_DODGE || m == CGB_COLOR_BURN || product) {
         for (int i = 0; i < 3; i++) {
             i64 u = s[i], v = d[i], D = v * 255;
+            /* Slot zero multiplies by 255. At a singular endpoint a
+             * zero numerator stays zero, otherwise even v=sa=1 gives
+             * v*sa*255 >= da, so the clamp returns product. */
             if (m == CGB_COLOR_DODGE)
-                f[i] = !v ? 0 : u == sa ? product :
-                    mn(product, ratio(D * A * sa, sa - u));
+                f[i] = mn(product, ratio(D * A * sa, sa - u));
             else if (m == CGB_COLOR_BURN)
-                f[i] = v == da ? product : !u ? 0 :
-                    product - mn(product, ratio((B-D) * A * sa, u));
+                f[i] = product - mn(product, ratio((B-D) * A * sa, u));
             else if (2*u <= sa)
                 f[i] = A * D - ratio((sa - 2*u) * ga * D * (da-v), da);
             else
@@ -54,9 +61,9 @@ void blend(cgb_mode m, uint8_t *o, const uint8_t *s, const uint8_t *d, i64 ga, i
     }
     for (int i = 0; i < 3; i++) {
         i64 D = d[i] * 255;
-        o[i] = finish(s[i] * ga * (Q-B) + D * (Q-A) + f[i], D, cov);
+        o[i] = finish_byte(s[i] * ga * (Q-B) + D * (Q-A) + f[i], D, cov);
     }
-    o[3] = finish(A*Q + B*Q - product, B, cov);
+    o[3] = finish_byte(A*Q + B*Q - product, B, cov);
 }
 
 void cgb_pixel(cgb_mode m, uint8_t o[4], const uint8_t s[4],

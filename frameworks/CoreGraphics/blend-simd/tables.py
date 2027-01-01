@@ -12,7 +12,7 @@ def delta(d, a):
     return (c * q + fp // 2) // fp
 
 
-print("static const uint64_t reciprocal[] = {0,")
+print("static const uint64_t reciprocal[] = {255ULL << 48,")
 for a in range(1, 256):
     print(f"{((1 << 48) + a - 1) // a}ULL,")
 print("};\nstatic const uint32_t soft_delta[] = {0,")

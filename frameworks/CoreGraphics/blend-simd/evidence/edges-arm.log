@@ -1,0 +1,7 @@
+../blend/include/cgblend.h: OK
+../blend/src/cgblend.c: OK
+../blend/tests/grid.c: OK
+aarch64 NEON QEMU user (non-native)
+PASS unaligned spans, tails, solid, in-place, invalid arguments
+FAIL ColorDodge index=71412 src=0,37,0,37 dst=18,182,126,200 alpha=255 cov=255 expected=12c17ed0 span=12c17fd0 pixel=12c17fd0
+FAIL Normal index=5311 src=0,1,0,1 dst=0,0,0,0 alpha=255 cov=100 expected=00000000 span=00010001 pixel=00000000

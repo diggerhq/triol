@@ -19,7 +19,22 @@ for arch in ${1:-x86_64 aarch64}; do
     $cc -c fast.c -o "$tmp/fast.o"
     ar rcs "$tmp/libblend-simd.a" "$tmp/fast.o"
     $cc grid.c "$tmp/oracle.o" "$tmp/libblend-simd.a" -o "$tmp/grid"
-    if [ "${BENCH_ONLY:-0}" = 0 ]; then $run "$tmp/grid"; fi
+    $run "$tmp/grid"
+    $cc edges.c "$tmp/oracle.o" "$tmp/libblend-simd.a" -o "$tmp/edges"
+    $run "$tmp/edges"
+    controls=BAD_RECIP
+    if [ "$arch" = aarch64 ]; then controls="$controls BAD_COVERAGE"; fi
+    for bug in $controls; do
+        $cc -D"$bug" grid.c fast.c "$tmp/oracle.o" -o "$tmp/mutant"
+        status=0
+        $run "$tmp/mutant" > "$tmp/negative" || status=$?
+        cat "$tmp/negative"
+        test "$status" = 1
+        case $bug in
+            BAD_RECIP) head -1 negative.txt | cmp - "$tmp/negative" ;;
+            BAD_COVERAGE) tail -1 negative.txt | cmp - "$tmp/negative" ;;
+        esac
+    done
     $cc bench.c "$tmp/oracle.o" "$tmp/libblend-simd.a" -o "$tmp/bench"
     $run "$tmp/bench"
 done

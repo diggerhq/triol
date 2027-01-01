@@ -20,10 +20,29 @@ static inline lanes widen4(const uint8_t *p) {
     return __builtin_convertvector(b, lanes);
 }
 
+/* Clear has no source term. Pair R/B and G/A in halfwords, with
+ * 255^2 + 128 + 254 < 65536 so carries cannot cross channels. */
+static inline lanes attenuate(lanes x, lanes factor) {
+    lanes t = (x & 0x00ff00ffu) * factor + 0x00800080u;
+    return ((t + ((t >> 8) & 0x00ff00ffu)) >> 8) & 0x00ff00ffu;
+}
+
 static size_t pd_span(cgb_mode m, uint8_t *d, const uint8_t *s, int step,
                       const uint8_t *c, unsigned a, size_t n) {
     const lanes zero = {0}, full = zero + 65025u;
     size_t i = 0;
+    if (m == CGB_CLEAR) {
+        for (; n-i >= 4; i += 4) {
+            lanes packed = zero;
+            if (c) {
+                lanes f = 255u - widen4(c+i);
+                __builtin_memcpy(&packed, d+4*i, 16);
+                packed = attenuate(packed, f) | (attenuate(packed >> 8, f) << 8);
+            }
+            __builtin_memcpy(d+4*i, &packed, 16);
+        }
+        return i;
+    }
     for (; n-i >= 4; i += 4) {
         lanes src[4], dst[4], out[4];
 #ifdef __ARM_NEON
@@ -47,26 +66,25 @@ static size_t pd_span(cgb_mode m, uint8_t *d, const uint8_t *s, int step,
             src[j] = (sv >> (8*j)) & 255;
             dst[j] = (dv >> (8*j)) & 255;
         }
-        lanes A = src[3]*a, B = dst[3]*255, fs = full, fd = full-A;
+        lanes A = src[3]*a, B = dst[3], fs = zero+255, fd = full-A;
         switch (m) {
-        case CGB_CLEAR: fs = fd = zero; break;
         case CGB_COPY: fd = zero; break;
         case CGB_SOURCE_IN: fs = B; fd = zero; break;
-        case CGB_SOURCE_OUT: fs = full-B; fd = zero; break;
+        case CGB_SOURCE_OUT: fs = 255u-B; fd = zero; break;
         case CGB_SOURCE_ATOP: fs = B; break;
-        case CGB_DESTINATION_OVER: fs = full-B; fd = full; break;
+        case CGB_DESTINATION_OVER: fs = 255u-B; fd = full; break;
         case CGB_DESTINATION_IN: fs = zero; fd = A; break;
         case CGB_DESTINATION_OUT: fs = zero; break;
-        case CGB_DESTINATION_ATOP: fs = full-B; fd = A; break;
-        case CGB_XOR: fs = full-B; break;
+        case CGB_DESTINATION_ATOP: fs = 255u-B; fd = A; break;
+        case CGB_XOR: fs = 255u-B; break;
         default: break;
         }
         lanes cov = c ? widen4(c+i) : zero + 255;
 #if defined(BAD_COVERAGE) && defined(__ARM_NEON)
         if (m == CGB_NORMAL) cov = zero + 255;
 #endif
-        /* fs is a multiple of 255. */
-        lanes sw = (fs / 255u) * a * cov;
+        /* fs is stored in byte units, fd in units of 1/65025. */
+        lanes sw = fs * a * cov;
         lanes dw = fd * cov + (255u-cov)*65025u;
         for (int j = 0; j < 4; j++) {
 #ifdef __ARM_NEON
