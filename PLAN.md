@@ -652,6 +652,26 @@ Write the final link harness using real boot, memory, trap, image, syscall and t
 
 **Acceptance** — Run guest and runner together with binary challenges, different PIDs across distinct live tasks where applicable, terminal records and frame counts. Add unmapped buffer and unknown-call cases. No host-side execution of the payload.
 
+### B07 · Launch a prepared address space
+
+**Needs** B05
+
+**Owns** `kernel/launch/`
+
+Add an entry that starts a task from an address space and A07 TrapFrame already prepared by C05 (for example Task::from_prepared(pid, space, frame)), reusing B05's handle table, exit and teardown through its public API. Do not edit kernel/tasks; if a hook is missing, return a minimal B05 amendment to the coordinator.
+
+**Acceptance** — Positive: C05's dynamic test program launches through B07 in QEMU at EL0 with the same exit, handles and teardown as a B05 static launch. Negative control: a frame whose stack pointer or PC lies outside the prepared space is rejected before entry.
+
+### B08 · Enable FP/SIMD for user code
+
+**Needs** B03
+
+**Owns** `kernel/fpsimd/`
+
+Enable FP/SIMD access for EL0 (CPACR_EL1.FPEN) and save and restore V0-V31, FPCR and FPSR across traps for a single task, so ordinary compiled code runs. Multi-thread switching stays with F03.
+
+**Acceptance** — Positive: C05's compiled main that uses floating point and SIMD runs under QEMU and matches its expected output. Negative control: a trap path that clobbers one vector register is caught by a register-preservation test.
+
 ### V01 · Show a Tirol boot screen under QEMU
 
 **Needs** A01
