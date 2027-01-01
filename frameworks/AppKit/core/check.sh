@@ -14,6 +14,10 @@ rc=0
 test "$rc" = 77
 grep -Fx 'T0 UNSUPPORTED 0 responder_cycle' "$out/error"
 build replay
+rc=0
+printf "0 99 0 0\n" | "$out/replay" >/dev/null 2>"$out/error" || rc=$?
+test "$rc" = 77
+grep -Fx "T0 UNSUPPORTED 0 appkit_event" "$out/error"
 "$out/replay" <tests/input.tsv >"$out/actual"
 diff -u tests/expected.txt "$out/actual"
 # Reverse only the window search. Exercise real dispatch and require the

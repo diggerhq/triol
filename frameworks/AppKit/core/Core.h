@@ -1,7 +1,11 @@
 #import <Foundation/Foundation.h>
 
 @class NSWindow;
-@interface NSEvent : NSObject {
+@interface U01Object : NSObject
+- (void)doesNotRecognizeSelector:(SEL)selector;
+@end
+
+@interface NSEvent : U01Object {
     NSPoint location;
     NSWindow *target;
     NSUInteger kind;
@@ -12,7 +16,7 @@
 - (NSWindow *)window;
 @end
 
-@interface NSResponder : NSObject {
+@interface NSResponder : U01Object {
     NSResponder *next;
 }
 - (NSResponder *)nextResponder;
@@ -37,12 +41,12 @@ void U01DropLayer(id owner);
 void U01Clear(NSRect damage);
 void U01Present(NSRect damage);
 
-@interface NSScreen : NSObject
+@interface NSScreen : U01Object
 + (NSScreen *)mainScreen;
 - (NSRect)frame;
 @end
 
-@interface NSCursor : NSObject {
+@interface NSCursor : U01Object {
     NSUInteger shape;
 }
 + (NSCursor *)arrowCursor;
@@ -50,7 +54,7 @@ void U01Present(NSRect damage);
 - (void)set;
 @end
 
-@interface NSGraphicsContext : NSObject {
+@interface NSGraphicsContext : U01Object {
     void *port;
 }
 + (NSGraphicsContext *)currentContext;

@@ -1,5 +1,12 @@
 #import "Core.h"
 
+@implementation U01Object
+- (void)doesNotRecognizeSelector:(SEL)selector {
+    (void)selector;
+    U01Unsupported("appkit_selector");
+}
+@end
+
 @implementation NSEvent
 - (id)initWithType:(NSUInteger)t window:(NSWindow *)w location:(NSPoint)p {
     if ((self = [super init])) {
