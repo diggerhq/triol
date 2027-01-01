@@ -69,7 +69,7 @@ The host loads the challenge with `-device loader,file=<16 bytes>,addr=0x4100000
 From the repository root, with the toolchain, QEMU 10 (`virt-8.2`), `readelf` and optionally `dtc`:
 
 ```sh
-sh kernel/boot/check.sh build/a01-evidence
+kernel/boot/check.sh --qemu build/a01-evidence
 ```
 
 It runs `cargo fmt --check`, the Rust host tests, `kernel/boot/test_check.py` and these guest cases through `kernel/boot/check.py`:

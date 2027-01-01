@@ -2,12 +2,12 @@
   {
     "case": "layout-256",
     "result": "pass",
-    "input": "5eeea33e95d89c2e776f204143dccb85"
+    "input": "e8b7367d817b3de43079fdba872cc740"
   },
   {
     "case": "layout-512",
     "result": "pass",
-    "input": "e8886d63be886736008c7db11e9a881f"
+    "input": "13a7b7be204ca4de160b09a32005a0e0"
   },
   {
     "case": "stale-input-rejected",
