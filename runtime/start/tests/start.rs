@@ -486,3 +486,68 @@ fn launch_refuses_before_mapping_unknown_interpreter() {
         assert_eq!(space.mapped_pages(), 0, "nothing mapped");
     });
 }
+
+/// Ad-hoc-signed main (LC_CODE_SIGNATURE, cmd 0x1d): the loader skips the command and
+/// K08 verifies the signature. Negative control: the unsigned build carries no 0x1d.
+#[test]
+fn launch_accepts_code_signature_command() {
+    let d = built();
+    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let signed = d.join("c05prog-signed");
+    let st = Command::new("ld64.lld")
+        .args([
+            "-arch",
+            "arm64",
+            "-platform_version",
+            "macos",
+            "14.0",
+            "14.0",
+            "-no_uuid",
+            "-adhoc_codesign",
+            "-no_function_starts",
+            "-no_data_in_code_info",
+            "-no_fixup_chains",
+            "-pagezero_size",
+            "0x4000",
+            "-o",
+        ])
+        .arg(&signed)
+        .args([d.join("prog_s.o"), d.join("prog.o")])
+        .args([d.join("libSystem.B.dylib"), d.join("libc05fix.dylib")])
+        .status()
+        .expect("ld64.lld");
+    assert!(st.success());
+    let st = Command::new("python3")
+        .arg("-I")
+        .arg(here.join("tools/round_linkedit.py"))
+        .arg(&signed)
+        .status()
+        .expect("python3");
+    assert!(st.success());
+    let has_cs = |b: &[u8]| {
+        let (ncmds, mut off) = (u32_at(b, 16), 32usize);
+        (0..ncmds).any(|_| {
+            let (cmd, size) = (u32_at(b, off), u32_at(b, off + 4));
+            off += size as usize;
+            cmd == 0x1d
+        })
+    };
+    let exe = std::fs::read(&signed).unwrap();
+    assert!(has_cs(&exe), "signed build carries LC_CODE_SIGNATURE");
+    assert!(!has_cs(&std::fs::read(d.join("c05prog")).unwrap()));
+    let mut s = GuestStore::new();
+    let rd = |n: &str| std::fs::read(d.join(n)).unwrap();
+    s.add("/bin/c05prog", Kind::Executable, exe).unwrap();
+    for (p, n) in [
+        ("/usr/lib/libSystem.B.dylib", "libSystem.B.dylib"),
+        ("/usr/lib/libc05fix.dylib", "libc05fix.dylib"),
+    ] {
+        s.add(p, Kind::Dylib, rd(n)).unwrap();
+    }
+    s.add("/usr/lib/dyld", Kind::Interpreter, rd("dyld"))
+        .unwrap();
+    run_launch(&s, 0, |_, _, r| {
+        let l = r.expect("signed main launches");
+        assert_eq!(l.entry.x0, 0x5_8000_0000);
+    });
+}
