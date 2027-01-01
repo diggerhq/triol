@@ -1,0 +1,34 @@
+[package]
+name = "tirol-mmu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+# A01 BootInfo (worker/A01, not merged yet) and A06 ownership model (merged).
+tirol-boot = { path = "../boot" }
+tirol-memory = { path = "../memory" }
+
+[[bin]]
+name = "tirol-mmu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: InvalidateVa becomes a no-op (diagnostic build only).
+skip-tlbi = []
+# Negative control: a user-executable frame keeps a writable kernel alias.
+keep-alias = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]
