@@ -1,0 +1,48 @@
+{
+ "v": 0,
+ "note": "EC04 under cloud/aws/image. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "ec04-image-source",
+   "location": "repo",
+   "paths": ["mkimage.py", "boot.py", "ami.py", "check.sh", "test/**", "README.md", "PROVENANCE.json"],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket EC04"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the EC04 OpenComputer thread",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub and Claude via OpenComputer; no AWS calls made",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from UEFI 2.10 sections 5.2-5.3 and 13.3 (protective MBR, GPT, ESP, removable-media path), the Microsoft FAT32 File System Specification 1.03, the PE/COFF specification (machine, subsystem fields only) and ELF-64 header layout, and the public AWS CLI reference for s3api and ec2 commands. No mkfs, mtools, sgdisk or AWS SDK code copied; those tools are only run as independent readers in check.sh. No external packages."
+  },
+  {
+   "id": "ec04-image-evidence",
+   "location": "repo",
+   "paths": ["evidence/**"],
+   "kind": "data",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket EC04"],
+   "generated": "yes",
+   "generated_by": "check.sh output (QEMU serial transcripts, tool reports)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Serial output includes EDK2 firmware chatter from the local AAVMF build."
+  }
+ ]
+}
