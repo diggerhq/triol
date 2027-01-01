@@ -1,0 +1,12 @@
+# R01 tagged-pointer reference: <name> <tag> <payload> <pointer> <decoded tag> <decoded payload>
+# Source: objc4-951.7 arm64 macOS split tagged-pointer layout (objc-internal.h:
+# tag mask bit 63, tag in bits 0-2, payload lshift 1 / rshift 4) with the
+# identity tag60 permutation and a zero obfuscator, i.e. the values a Mac
+# process shows with OBJC_DISABLE_TAG_OBFUSCATION=YES. Derived from the layout,
+# not yet captured on a Mac: qa/reference capture pending (see README).
+nsstring_a 0x0000000000000002 0x0000000000000611 0x800000000000308a 0x0000000000000002 0x0000000000000611
+nsstring_abc 0x0000000000000002 0x0000000006362613 0x8000000031b1309a 0x0000000000000002 0x0000000006362613
+nsnumber_42 0x0000000000000003 0x0000000000002a03 0x800000000001501b 0x0000000000000003 0x0000000000002a03
+nsnumber_m1 0x0000000000000003 0x0fffffffffffff03 0xfffffffffffff81b 0x0000000000000003 0x0fffffffffffff03
+nsindexpath_7 0x0000000000000004 0x0000000000000007 0x800000000000003c 0x0000000000000004 0x0000000000000007
+nsdate_1 0x0000000000000006 0x0000000000000001 0x800000000000000e 0x0000000000000006 0x0000000000000001

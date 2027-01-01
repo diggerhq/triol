@@ -1,0 +1,2166 @@
+{
+ "import": {
+  "excluded": [
+   {
+    "deny": [],
+    "glob": ".editorconfig",
+    "path": ".editorconfig",
+    "reason": "editor settings, not source"
+   },
+   {
+    "deny": [],
+    "glob": "ObjectiveC-swiftoverlay-Test-Dylib/**",
+    "path": "ObjectiveC-swiftoverlay-Test-Dylib/Trees.swift",
+    "reason": "Swift overlay test dylib; out of scope"
+   },
+   {
+    "deny": [],
+    "glob": "ObjectiveC.xctestplan",
+    "path": "ObjectiveC.xctestplan",
+    "reason": "Xcode test plan"
+   },
+   {
+    "deny": [],
+    "glob": "ObjectiveC/**",
+    "path": "ObjectiveC/ObjectiveC.swift",
+    "reason": "Swift overlay; Tirol has no Swift toolchain (out of R01 scope)"
+   },
+   {
+    "deny": [],
+    "glob": "ObjectiveC/**",
+    "path": "ObjectiveC/ObjectiveC.xcconfig",
+    "reason": "Swift overlay; Tirol has no Swift toolchain (out of R01 scope)"
+   },
+   {
+    "deny": [],
+    "glob": "ObjectiveC/**",
+    "path": "ObjectiveC/ObjectiveCRPathInstallName.c",
+    "reason": "Swift overlay; Tirol has no Swift toolchain (out of R01 scope)"
+   },
+   {
+    "deny": [],
+    "glob": "ObjectiveC/**",
+    "path": "ObjectiveC/ObjectiveCRPathInstallName.h",
+    "reason": "Swift overlay; Tirol has no Swift toolchain (out of R01 scope)"
+   },
+   {
+    "deny": [],
+    "glob": "ObjectiveCTests/**",
+    "path": "ObjectiveCTests/Creatures.swift",
+    "reason": "XCTest suite; needs Xcode"
+   },
+   {
+    "deny": [],
+    "glob": "ObjectiveCTests/**",
+    "path": "ObjectiveCTests/ObjectiveC.swift",
+    "reason": "XCTest suite; needs Xcode"
+   },
+   {
+    "deny": [],
+    "glob": "ObjectiveCTests/**",
+    "path": "ObjectiveCTests/StdlibUnittest-checkEquatable.swift",
+    "reason": "XCTest suite; needs Xcode"
+   },
+   {
+    "deny": [],
+    "glob": "ObjectiveCTests/**",
+    "path": "ObjectiveCTests/StdlibUnittest-checkHashable.swift",
+    "reason": "XCTest suite; needs Xcode"
+   },
+   {
+    "deny": [],
+    "glob": "ReleaseNotes.rtf",
+    "path": "ReleaseNotes.rtf",
+    "reason": "release notes, not source"
+   },
+   {
+    "deny": [],
+    "glob": "markgc.cpp",
+    "path": "markgc.cpp",
+    "reason": "Apple build-time tool; not needed by the Tirol build"
+   },
+   {
+    "deny": [],
+    "glob": "objc-vfs-overlay/**",
+    "path": "objc-vfs-overlay/write-vfs-overlay.sh",
+    "reason": "Xcode VFS overlay"
+   },
+   {
+    "deny": [],
+    "glob": "objc.sln",
+    "path": "objc.sln",
+    "reason": "Windows build"
+   },
+   {
+    "deny": [],
+    "glob": "objc.xcconfig",
+    "path": "objc.xcconfig",
+    "reason": "Xcode config"
+   },
+   {
+    "deny": [],
+    "glob": "objc.xcodeproj/**",
+    "path": "objc.xcodeproj/project.pbxproj",
+    "reason": "Xcode project; Tirol builds with tools/build.py"
+   },
+   {
+    "deny": [],
+    "glob": "objc.xcodeproj/**",
+    "path": "objc.xcodeproj/xcshareddata/xcschemes/ObjectiveC.xcscheme",
+    "reason": "Xcode project; Tirol builds with tools/build.py"
+   },
+   {
+    "deny": [],
+    "glob": "objc4.plist",
+    "path": "objc4.plist",
+    "reason": "Apple build-system metadata"
+   },
+   {
+    "deny": [],
+    "glob": "objcdt/**",
+    "path": "objcdt/json.h",
+    "reason": "objcdt debugging tool; not part of libobjc"
+   },
+   {
+    "deny": [],
+    "glob": "objcdt/**",
+    "path": "objcdt/json.mm",
+    "reason": "objcdt debugging tool; not part of libobjc"
+   },
+   {
+    "deny": [],
+    "glob": "objcdt/**",
+    "path": "objcdt/objcdt-entitlements.plist",
+    "reason": "objcdt debugging tool; not part of libobjc"
+   },
+   {
+    "deny": [],
+    "glob": "objcdt/**",
+    "path": "objcdt/objcdt.1",
+    "reason": "objcdt debugging tool; not part of libobjc"
+   },
+   {
+    "deny": [],
+    "glob": "objcdt/**",
+    "path": "objcdt/objcdt.mm",
+    "reason": "objcdt debugging tool; not part of libobjc"
+   },
+   {
+    "deny": [],
+    "glob": "objcrt/**",
+    "path": "objcrt/objcrt.vcproj",
+    "reason": "Windows build"
+   },
+   {
+    "deny": [],
+    "glob": "prebuild.bat",
+    "path": "prebuild.bat",
+    "reason": "Windows build"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/Messengers.subproj/objc-msg-win32.m",
+    "path": "runtime/Messengers.subproj/objc-msg-win32.m",
+    "reason": "Windows messenger; not built for arm64"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/Module/**",
+    "path": "runtime/Module/ObjectiveC.apinotes",
+    "reason": "Clang module maps and API notes; Tirol builds without modules"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/Module/**",
+    "path": "runtime/Module/ObjectiveC.modulemap",
+    "reason": "Clang module maps and API notes; Tirol builds without modules"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/ModulePrivate/**",
+    "path": "runtime/ModulePrivate/ObjectiveC_Private.apinotes",
+    "reason": "Clang module maps and API notes; Tirol builds without modules"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/ModulePrivate/**",
+    "path": "runtime/ModulePrivate/ObjectiveC_Private.modulemap",
+    "reason": "Clang module maps and API notes; Tirol builds without modules"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/dummy-library-mac-i386.c",
+    "path": "runtime/dummy-library-mac-i386.c",
+    "reason": "i386 placeholder; not built for arm64"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/llvm-*.h",
+    "path": "runtime/llvm-AlignOf.h",
+    "reason": "LLVM ADT copies under the University of Illinois/NCSA licence, which is not on the A11 allowlist yet (coordinator asked); tools/build.py fetches them at this pinned revision into build/ and checks their sha256"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/llvm-*.h",
+    "path": "runtime/llvm-DenseMap.h",
+    "reason": "LLVM ADT copies under the University of Illinois/NCSA licence, which is not on the A11 allowlist yet (coordinator asked); tools/build.py fetches them at this pinned revision into build/ and checks their sha256"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/llvm-*.h",
+    "path": "runtime/llvm-DenseMapInfo.h",
+    "reason": "LLVM ADT copies under the University of Illinois/NCSA licence, which is not on the A11 allowlist yet (coordinator asked); tools/build.py fetches them at this pinned revision into build/ and checks their sha256"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/llvm-*.h",
+    "path": "runtime/llvm-DenseSet.h",
+    "reason": "LLVM ADT copies under the University of Illinois/NCSA licence, which is not on the A11 allowlist yet (coordinator asked); tools/build.py fetches them at this pinned revision into build/ and checks their sha256"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/llvm-*.h",
+    "path": "runtime/llvm-MathExtras.h",
+    "reason": "LLVM ADT copies under the University of Illinois/NCSA licence, which is not on the A11 allowlist yet (coordinator asked); tools/build.py fetches them at this pinned revision into build/ and checks their sha256"
+   },
+   {
+    "deny": [],
+    "glob": "runtime/llvm-*.h",
+    "path": "runtime/llvm-type_traits.h",
+    "reason": "LLVM ADT copies under the University of Illinois/NCSA licence, which is not on the A11 allowlist yet (coordinator asked); tools/build.py fetches them at this pinned revision into build/ and checks their sha256"
+   },
+   {
+    "deny": [],
+    "glob": "scripts/**",
+    "path": "scripts/print-image-loading",
+    "reason": "Apple build scripts; Tirol builds with tools/build.py"
+   },
+   {
+    "deny": [],
+    "glob": "scripts/**",
+    "path": "scripts/time-startup",
+    "reason": "Apple build scripts; Tirol builds with tools/build.py"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/00-defines.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/01-headers.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/02-concurrentcat.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/03-load-parallel.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/04-load-image-notification.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/05-load-image-notification2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/06-ARCLayoutsWithoutWeak.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ARCBase.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ARCBase.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ARCLayouts.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ARCMRC.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ARCMRC.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/MRCARC.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/MRCARC.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/MRCBase.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/MRCBase.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/accessors.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/accessors2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/addMethod.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/addMethods.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/addProtocol.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/applescriptobjc.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/arr-cast.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/arr-weak-error.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/arr-weak.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/asm-placeholder.s",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/association.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/associationForbidden.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/associationForbidden.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/associationForbidden2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/associationForbidden3.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/associationForbidden4.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/atomicProperty.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badAltHandler.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badCache.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badPool.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badPoolCompat-ios-simulator.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badPoolCompat-ios.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badPoolCompat-macos.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badPoolCompat-tvos-simulator.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badPoolCompat-tvos.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badPoolCompat-watchos-simulator.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badPoolCompat-watchos.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badSuperclass.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badSuperclass2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badTagClass.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/badTagIndex.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/bigrc.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/blocksAsImps.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/bool.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/cache-sel-hash.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/cacheflush-constant.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/cacheflush.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/cacheflush.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/cacheflush0.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/cacheflush2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/cacheflush3.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/category.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/cdtors.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/class-structures.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/classgetclass.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/classname.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/classpair-stress.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/classpair.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/classpairAddMethod.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/classversion.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/concurrentcat_category.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/consolidatePoolPointers.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/copyFixupHandler.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/copyIvarList.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/copyMethodList.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/copyPropertyList.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/copyProtocolList.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/createInstance.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customDeallocInitiation.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customrr-cat1.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customrr-cat2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customrr-nsobject-awz.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customrr-nsobject-core.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customrr-nsobject-none.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customrr-nsobject-rr.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customrr-nsobject-rrawz.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customrr-nsobject.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customrr.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/customrr2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/debugScanWeakTables.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/default-entitlements-ios.plist",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/default-entitlements-macos.plist",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/defines.expected",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/defines.sh",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/definitions.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/designatedinit.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/duplicateClass.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/duplicateProtocols.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/duplicatedClasses.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/duplicatedClasses0.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/duplicatedClasses2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/duplicatedClasses3.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/enumClasses.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/enumClasses.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/enumClasses0.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/enumClasses1.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/enumDynamicClasses.swift",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/evil-class-def.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/exc.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/exchangeImp.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/fakeRealizedClass.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/fakeRealizedClass2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/faultLeaks.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/foreach.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/fork.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/forkInitialize.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/forkInitializeDisabled.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/forkInitializeSingleThreaded.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/forkSync.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/forward.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/forwardDefault.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/forwardDefaultStret.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/future.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/future.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/future0.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/future2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/gdb.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/getClassHook.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/getImageNameHook.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/getMethod.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/headers.sh",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/imageAPIs.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/imageorder.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/imageorder.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/imageorder1.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/imageorder2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/imageorder3.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/imports.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/include-warnings.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/includes-objc2.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/includes.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/initialize-autorelease.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/initialize.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/initializePriorityDonation.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/initializeVersusWeak.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/instanceSize.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/isaValidation.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ismeta.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ivar.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ivarSlide.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ivarSlide.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ivarSlide1.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/lazyClassName.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/lazyClassNameRace.swift",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/libraryPath.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/literals.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load-image-notification-dylib.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load-map-images.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load-order.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load-order1.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load-order2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load-order3.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load-parallel0.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load-parallel00.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load-reentrant.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load-reentrant2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/load.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/methodArgs.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/methodCacheLeaks.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/methodListSize.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/methodListSmall.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/methodListSmall.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/methodSetImplementationHook.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/msgSend-performance-macos.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/msgSend-performance.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/msgSend.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/nilAPIArgs.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/nonpointerisa.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/nopool.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/nscdtors.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/nsexc.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/nsobject.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/nsprotocol.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/objectCopy.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/osVersion.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/partiallyRealizedClass.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/patch-class-root.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/preAttachedCategories.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/preopt-caches.entitlements",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/preopt-caches.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/property.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/propertyDesc.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/protocol.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/protocolSmall.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/protocol_copyMethodList.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/protocol_copyPropertyList.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/ptrauth.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/rawisa.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/readClassPair.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/readClassPairIvarFixup.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/realizedClassGenerationCount.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/release-race.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/release-workaround.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/resolve.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/restartableRangesSynchronizeStress.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/restartableRangesSynchronizeStress2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/retain-release-helpers.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/rootMissingCategoryClass.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/rootMissingSuperclass.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/rr-autorelease-fast.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/rr-autorelease-fastarc.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/rr-autorelease-stacklogging.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/rr-autorelease.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/rr-autorelease2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/rr-nsautorelease.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/rr-sidetable.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/runtime.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/sel.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/setAssociatedObjectHook.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/setSuper.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/signedMethodSelectors.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/subscripting.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/super.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/supported-inline-refcnt.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/swift-allocateClassPair.swift",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/swift-class-def.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/swiftMetaMeta.swift",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/swiftMetadataInitializer.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/swiftMetadataInitializerRealloc-dylib1.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/swiftMetadataInitializerRealloc-dylib2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/swiftMetadataInitializerRealloc.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/swiftStubClassList.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/swiftobject-no-custom-core.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/sync-error-checking.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/synchronized-counter.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/synchronized-grid.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/synchronized.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/taggedNSPointers.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/taggedPointers.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/taggedPointersAllClasses.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/taggedPointersDisabled.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/taggedPointersTagObfuscationDisabled.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/tbi.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/test-defines.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/test.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/test.pl",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/testroot.i",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/timeout.pl",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/unexpectedBuildOutput.mm",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/uniquelyref.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/unload.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/unload.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/unload2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/unload3.c",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/unload4.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/unload5.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/unrealizedClassSafety.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/unwind.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weak-not-registered.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weak.h",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weak.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weak2.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weakReferenceHook.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weakcopy.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weakframework-missing.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weakframework-not-missing.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weakimport-missing.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weakimport-not-missing.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/weakrace.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/willInitializeClassFunc.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "test/**",
+    "path": "test/zone.m",
+    "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+   },
+   {
+    "deny": [],
+    "glob": "version.bat",
+    "path": "version.bat",
+    "reason": "Windows build"
+   },
+   {
+    "deny": [],
+    "glob": "version.rc",
+    "path": "version.rc",
+    "reason": "Windows build"
+   }
+  ],
+  "license_text_missing": [
+   "APSL-2.0"
+  ],
+  "modifications": [],
+  "name": "objc4",
+  "revision": "ebfe77e64331034c867285a95d3ac205203291d5",
+  "tool": "policy/imports/imports.py v0",
+  "tree_sha256": "1663a51c2107bceae7ea45a3cde70f4902bb312aded98a1236351fad599ae5f1",
+  "url": "https://github.com/apple-oss-distributions/objc4"
+ },
+ "note": "I01 import of https://github.com/apple-oss-distributions/objc4 at ebfe77e64331034c867285a95d3ac205203291d5. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (APSL allowed; pinned source, notices and PROVENANCE.json required); R01 brief: objc4 is APSL-2.0, reuse allowed",
+   "authors": [
+    "Apple Inc."
+   ],
+   "classes": [
+    "apple-oss-source"
+   ],
+   "generated": "no",
+   "id": "objc4-apsl-2.0",
+   "kind": "source",
+   "lane": "external-oss",
+   "license": "APSL-2.0",
+   "license_evidence": "per-file SPDX scan, see SPDX.json",
+   "location": "repo",
+   "notices": [
+    "NOTICE"
+   ],
+   "object_only": false,
+   "origin": "third-party",
+   "paths": [
+    "APPLE_LICENSE",
+    "runtime/DenseMapExtras.h",
+    "runtime/InitWrappers.h",
+    "runtime/Messengers.subproj/objc-msg-arm.s",
+    "runtime/Messengers.subproj/objc-msg-arm64.s",
+    "runtime/Messengers.subproj/objc-msg-i386.s",
+    "runtime/Messengers.subproj/objc-msg-simulator-i386.s",
+    "runtime/Messengers.subproj/objc-msg-simulator-x86_64.s",
+    "runtime/Messengers.subproj/objc-msg-x86_64.s",
+    "runtime/NSObjCRuntime.h",
+    "runtime/NSObject-internal.h",
+    "runtime/NSObject-private.h",
+    "runtime/NSObject.h",
+    "runtime/NSObject.mm",
+    "runtime/Object.h",
+    "runtime/Object.mm",
+    "runtime/OldClasses.subproj/List.h",
+    "runtime/PointerUnion.h",
+    "runtime/Protocol.h",
+    "runtime/Protocol.mm",
+    "runtime/Threading/c11threads.h",
+    "runtime/Threading/darwin.h",
+    "runtime/Threading/lockdebug.h",
+    "runtime/Threading/mixins.h",
+    "runtime/Threading/nothreads.h",
+    "runtime/Threading/pthreads.h",
+    "runtime/Threading/threading.h",
+    "runtime/Threading/tls.h",
+    "runtime/arm64-asm.h",
+    "runtime/hashtable.h",
+    "runtime/hashtable2.h",
+    "runtime/hashtable2.mm",
+    "runtime/isa.h",
+    "runtime/maptable.h",
+    "runtime/maptable.mm",
+    "runtime/message.h",
+    "runtime/objc-abi.h",
+    "runtime/objc-accessors.mm",
+    "runtime/objc-api.h",
+    "runtime/objc-auto.h",
+    "runtime/objc-auto.mm",
+    "runtime/objc-block-trampolines.h",
+    "runtime/objc-block-trampolines.mm",
+    "runtime/objc-blocktramps-arm.s",
+    "runtime/objc-blocktramps-arm64.s",
+    "runtime/objc-blocktramps-i386.s",
+    "runtime/objc-blocktramps-x86_64.s",
+    "runtime/objc-cache.mm",
+    "runtime/objc-class.h",
+    "runtime/objc-class.mm",
+    "runtime/objc-config.h",
+    "runtime/objc-env.h",
+    "runtime/objc-errors.mm",
+    "runtime/objc-exception.h",
+    "runtime/objc-exception.mm",
+    "runtime/objc-file.h",
+    "runtime/objc-file.mm",
+    "runtime/objc-gdb.h",
+    "runtime/objc-initialize.h",
+    "runtime/objc-initialize.mm",
+    "runtime/objc-internal.h",
+    "runtime/objc-layout.mm",
+    "runtime/objc-load.h",
+    "runtime/objc-load.mm",
+    "runtime/objc-loadmethod.h",
+    "runtime/objc-loadmethod.mm",
+    "runtime/objc-lockdebug.mm",
+    "runtime/objc-locks.h",
+    "runtime/objc-magicsel.m",
+    "runtime/objc-malloc-instance.h",
+    "runtime/objc-object.h",
+    "runtime/objc-opt.h",
+    "runtime/objc-opt.mm",
+    "runtime/objc-os.h",
+    "runtime/objc-os.mm",
+    "runtime/objc-private.h",
+    "runtime/objc-probes.d",
+    "runtime/objc-ptrauth.h",
+    "runtime/objc-references.h",
+    "runtime/objc-references.mm",
+    "runtime/objc-runtime-new.h",
+    "runtime/objc-runtime-new.mm",
+    "runtime/objc-runtime.h",
+    "runtime/objc-runtime.mm",
+    "runtime/objc-sel-table.s",
+    "runtime/objc-sel.mm",
+    "runtime/objc-sync.h",
+    "runtime/objc-sync.mm",
+    "runtime/objc-test-env.c",
+    "runtime/objc-test-env.h",
+    "runtime/objc-typeencoding.mm",
+    "runtime/objc-vm.h",
+    "runtime/objc-weak.h",
+    "runtime/objc-weak.mm",
+    "runtime/objc-zalloc.h",
+    "runtime/objc-zalloc.mm",
+    "runtime/objc.h",
+    "runtime/objcrt.h",
+    "runtime/retain-release-helpers-arm64.s",
+    "runtime/runtime.h",
+    "unexported_symbols"
+   ],
+   "redistribution": "allowed-with-notices",
+   "sdk_access": "none",
+   "service_use": "source fetched from upstream by the I01 pipeline",
+   "sha256": {
+    "runtime/objc/upstream/APPLE_LICENSE": "sha256:e5881019d8766c1e88a5fe1dbca4ba40c78011d41fcb18f6e9f50df60182685b",
+    "runtime/objc/upstream/runtime/DenseMapExtras.h": "sha256:5634f23cf1ec986e0bc6cbd8bb157bac67efffcb59aeb38bea27ddf410780617",
+    "runtime/objc/upstream/runtime/InitWrappers.h": "sha256:510339fd70ba4ca1951c94fc373cb5f2a446376fb1af311e33c6e942620e82f0",
+    "runtime/objc/upstream/runtime/Messengers.subproj/objc-msg-arm.s": "sha256:d8971207d855a11801334a81967de16f21ca267d50730eebafd3ebb4be46c025",
+    "runtime/objc/upstream/runtime/Messengers.subproj/objc-msg-arm64.s": "sha256:ab09092b97d6927cecb357c1478a3da31a5e5243473b30fd6f2de4bff85111ce",
+    "runtime/objc/upstream/runtime/Messengers.subproj/objc-msg-i386.s": "sha256:af79dc743db59f54991c6c05807220e757175030ec7924244076c196e60a82a0",
+    "runtime/objc/upstream/runtime/Messengers.subproj/objc-msg-simulator-i386.s": "sha256:c2cc97f4597ad40720824f34eb68f46b1044e981e222d9cd8e5054bd42f4dc7c",
+    "runtime/objc/upstream/runtime/Messengers.subproj/objc-msg-simulator-x86_64.s": "sha256:6e411ab04fd527133f2aa42657b327275b8f04f93e982d7673ef9b3321526929",
+    "runtime/objc/upstream/runtime/Messengers.subproj/objc-msg-x86_64.s": "sha256:28c343fd688a76655caf49f75ab54c73f9fc225d30365aaec9fa8aee655f58ac",
+    "runtime/objc/upstream/runtime/NSObjCRuntime.h": "sha256:7d8a9708e620c9cf1900bb2fd5206fc4e9861c3d0334a22af657dcdeab144fc8",
+    "runtime/objc/upstream/runtime/NSObject-internal.h": "sha256:afc58f24a47ba4eca7be6d79a630334c939bdf133c77162290c7e5d8b9e9b420",
+    "runtime/objc/upstream/runtime/NSObject-private.h": "sha256:40ca723131be50513e181ef95f816ac6fa549dd2db87c4331a8c55768831d989",
+    "runtime/objc/upstream/runtime/NSObject.h": "sha256:1b64bbe77a3840e3795222d160889d30052eb0a087d860d99e274a561b784e14",
+    "runtime/objc/upstream/runtime/NSObject.mm": "sha256:0488b064f8d2465317a849fa997d2fa3ab8e67e870fcca5674aeffce6026e289",
+    "runtime/objc/upstream/runtime/Object.h": "sha256:c0fe487278f8d0654dd4cc589fa558c228db4ac7480d04b5a6393befd68fa04b",
+    "runtime/objc/upstream/runtime/Object.mm": "sha256:29ca95eed5a35ddbabf9985633f795a23367eca327a33cc9b261a4ed49df44a2",
+    "runtime/objc/upstream/runtime/OldClasses.subproj/List.h": "sha256:bcd30bbb74dd293e3ad5f55bcefde71926af51fa1bc40c9fa8dc0d3525f93233",
+    "runtime/objc/upstream/runtime/PointerUnion.h": "sha256:60dca0321c340af7bdc96c47fe5fdf7437bc964ee57d9f85c8bbc8b6a82a8ebc",
+    "runtime/objc/upstream/runtime/Protocol.h": "sha256:6e8976d252c9b00c586600996d3561724d0593fc3ebe1e7a8b9307ef305e15b9",
+    "runtime/objc/upstream/runtime/Protocol.mm": "sha256:382a8b49a7529959e9a702ba23448ded9c25c730b29e06ed4090bd5a0d52043a",
+    "runtime/objc/upstream/runtime/Threading/c11threads.h": "sha256:368433ad6a8104033c86fb9fe5ded07248acb60123dd9c3d499a6455160049de",
+    "runtime/objc/upstream/runtime/Threading/darwin.h": "sha256:d7a7d8a1a1d1969bd148b283be0d2bf4a64ffa2e20243aaac7b4198a55cf2269",
+    "runtime/objc/upstream/runtime/Threading/lockdebug.h": "sha256:40a05b11ac33a42b9d45dea467e2853d33ab8d641681f2e4ceff670dfca0fb7e",
+    "runtime/objc/upstream/runtime/Threading/mixins.h": "sha256:4b657ce38ec6950cb1fab4467e01b241617012c4f489e7a623df49f500a83482",
+    "runtime/objc/upstream/runtime/Threading/nothreads.h": "sha256:3c90d9c861a20d1143447e718fd2929ea7c99367559c295dd94ea2ee0c79b4ac",
+    "runtime/objc/upstream/runtime/Threading/pthreads.h": "sha256:0d63c2a95767f86eefaf6e00edea12a280b85f5ead11546e84d369a6aad8db96",
+    "runtime/objc/upstream/runtime/Threading/threading.h": "sha256:04a344dba14d49d1fe12df6a2de7def78c03129752e6f8b1b473ee6cdca7ec78",
+    "runtime/objc/upstream/runtime/Threading/tls.h": "sha256:0fb5a5bf8e96a1a3fc1fef55f913a85a35f9d90afa0482b91b5df6b980eb8560",
+    "runtime/objc/upstream/runtime/arm64-asm.h": "sha256:69af74d9aa48b468fd995b71fd813b1cb228fe71b37826ba59e1e237908e8922",
+    "runtime/objc/upstream/runtime/hashtable.h": "sha256:e047f1e282c8a081f178f4b52374257c8ddaf571465aa46f04f4054ff3620992",
+    "runtime/objc/upstream/runtime/hashtable2.h": "sha256:148ccdca17ba08b7c690df7618e7c51f053c0f8a143d45beb4ae8f5e601d0a1e",
+    "runtime/objc/upstream/runtime/hashtable2.mm": "sha256:3c1747f848a624d90fc1a3f4b2dcefc50e84cd66a410f2437dff6c72819216e1",
+    "runtime/objc/upstream/runtime/isa.h": "sha256:2238a3c7009ec015024426085c6eccaa462c107c65988999f9a45b98e6dcbdd4",
+    "runtime/objc/upstream/runtime/maptable.h": "sha256:c2d7677aedb809783f14b070d7c2fd976c2b68263114de74dc7a05c9b5cd62c5",
+    "runtime/objc/upstream/runtime/maptable.mm": "sha256:b9898bdb0e92da9ecb54689b8f05beec135d0a9c30a31b6c6d17873839ccfff2",
+    "runtime/objc/upstream/runtime/message.h": "sha256:5c4fab7d5b0bc58e44a8767c0ec697f18ac45883ee552630949507a897635adc",
+    "runtime/objc/upstream/runtime/objc-abi.h": "sha256:595086246ac0a0634e8396464032c0c12a283c2f9d6c9d38c49fdb7744c37be2",
+    "runtime/objc/upstream/runtime/objc-accessors.mm": "sha256:2c3f516b5b77118737842ac7aac02e0b4a7e2907a8c9e18a5ae4b55e9a70ae66",
+    "runtime/objc/upstream/runtime/objc-api.h": "sha256:f1566ea8f5bb56cee97e5a33796e306a9813570363a61af6c64636bd7b43701e",
+    "runtime/objc/upstream/runtime/objc-auto.h": "sha256:182b9e9f3bc00d6677f58fd7684a424a346fe1ee501020af1e2b47ddc27c68da",
+    "runtime/objc/upstream/runtime/objc-auto.mm": "sha256:4d15b77d8817580128856be3b952786bb0b0917faf38fa5d763244064c48156f",
+    "runtime/objc/upstream/runtime/objc-block-trampolines.h": "sha256:12b72ccfed601dfba092171b826c845b108d4fb75dea13b1aab9f0bd9ee496cb",
+    "runtime/objc/upstream/runtime/objc-block-trampolines.mm": "sha256:29f73ca47e1a1d50b3615339be8a4e313b0d253d0e1d24404e58be81e760a479",
+    "runtime/objc/upstream/runtime/objc-blocktramps-arm.s": "sha256:130e0cc51245295152e7f8b687c50d1db1a121a2d3adcb96decd41630ab3a05e",
+    "runtime/objc/upstream/runtime/objc-blocktramps-arm64.s": "sha256:74b32053be2cac7848d8866512f0492631694285525712fdbb9c66ad30b1bb1d",
+    "runtime/objc/upstream/runtime/objc-blocktramps-i386.s": "sha256:3fb94910d643b4054cb3efb10fdbe7bad51e650c8fc6f50e217cf78270385557",
+    "runtime/objc/upstream/runtime/objc-blocktramps-x86_64.s": "sha256:1d548433752b02f6f4bb169a4da1f82d5abc5c1fb2093c5b98f0ca8993ec97f3",
+    "runtime/objc/upstream/runtime/objc-cache.mm": "sha256:fb116d3b9418dffaea12ecdd8f792b9277e500d75c9c1d325af0ccaaafb185c7",
+    "runtime/objc/upstream/runtime/objc-class.h": "sha256:8c863d53fc231ef4231dd9f3c6040cf75a176f0e701457d29a654ac7d064ca6a",
+    "runtime/objc/upstream/runtime/objc-class.mm": "sha256:a40fa5ce4dbf5b08da2731d16dd6619fc6b0b85680b9d9a09eca92026a6518e1",
+    "runtime/objc/upstream/runtime/objc-config.h": "sha256:37dafb420bb6213e32fffdd9fdb9b3fe9a0440cef85b907dd3685fca78a0db26",
+    "runtime/objc/upstream/runtime/objc-env.h": "sha256:5d83ce2841e1ae18f212d358bc5be68c65cec689ad10296e9d913f7892abebc9",
+    "runtime/objc/upstream/runtime/objc-errors.mm": "sha256:135a0c942a8e5fe30f20b518a1148fade570c6ebcc00522344604d9bceceedc5",
+    "runtime/objc/upstream/runtime/objc-exception.h": "sha256:5429560c15ba502830a03cd2f0014151e1e0abdecd0a0367851e1ab79803b98f",
+    "runtime/objc/upstream/runtime/objc-exception.mm": "sha256:6be803ce99bd8f9fde3d5acaaeb7301503d0a6549d42a68e839d7752bf58557e",
+    "runtime/objc/upstream/runtime/objc-file.h": "sha256:5ce13e99e9431f57960e91500c850cd8dd45e2c117bb06281d765027c752c740",
+    "runtime/objc/upstream/runtime/objc-file.mm": "sha256:f542a8e5380e8424dc1e18d974ce8bf9bd5e16b86487bb36d0788c4b4ff2f363",
+    "runtime/objc/upstream/runtime/objc-gdb.h": "sha256:5a39f37239390ac148bbf73a1625502c2e477f478216f2be840a47509a453810",
+    "runtime/objc/upstream/runtime/objc-initialize.h": "sha256:dd72163d264650f3fc1b302566ecacd1f7bc8749ee43e1bad216d5ca051cbf07",
+    "runtime/objc/upstream/runtime/objc-initialize.mm": "sha256:b0ef9105b4c4c17f0c491d4fb7936ced3127574a1efeafc57f5ffeab9d0851a7",
+    "runtime/objc/upstream/runtime/objc-internal.h": "sha256:806e12748386c7b655b7b6de14e13c98c668e827e7e2e9d6731a340e732c9a21",
+    "runtime/objc/upstream/runtime/objc-layout.mm": "sha256:036396b8bc83d470c004edd0c72c107f7aa67d1a997aec2d4824dcf7531bb698",
+    "runtime/objc/upstream/runtime/objc-load.h": "sha256:a14ed87aee696ecd3cac9d5746fdd788450b01d5adb5b82c1e7b90a87617e0e4",
+    "runtime/objc/upstream/runtime/objc-load.mm": "sha256:ed1aa5e4a0fe5f0f0e7ea00c0109da8b7c148e694240654d784a07577602f9d0",
+    "runtime/objc/upstream/runtime/objc-loadmethod.h": "sha256:2a90b47f1a0596fc6e78f0e30644a1c07c94f1b4d95187a66185fc7df6497c5c",
+    "runtime/objc/upstream/runtime/objc-loadmethod.mm": "sha256:475dd208ae201bc90c7b47ad5ce1a3eeefab3ede074c43a5e286b6ec47e46982",
+    "runtime/objc/upstream/runtime/objc-lockdebug.mm": "sha256:fbd363ac4d2ce6a302bf22c9a9fe6d79ed3ac2946ad6fe7cea65547a2d6397d2",
+    "runtime/objc/upstream/runtime/objc-locks.h": "sha256:ca8dbc668df3d9092082ad16cfb095c630c8313bda150ca810747141ecd2eae8",
+    "runtime/objc/upstream/runtime/objc-magicsel.m": "sha256:8e40a4a3bce67817b85213383530d2c21d86c43386c96210e0e7736d4ace4e06",
+    "runtime/objc/upstream/runtime/objc-malloc-instance.h": "sha256:575db37ff8fc510ca5ea71277d81190cfa1e94c1756618bd3f336be3b36d2791",
+    "runtime/objc/upstream/runtime/objc-object.h": "sha256:66d5b71adf82243b5dc78c75a67d6a31d6b632bbe000ac3d2aa9ca5214d72a95",
+    "runtime/objc/upstream/runtime/objc-opt.h": "sha256:31f5419f81b6f928a56f1a218d67efb1fc6e084ec008d1abeaa03627edc0c81c",
+    "runtime/objc/upstream/runtime/objc-opt.mm": "sha256:9a71d749e098f0d357ffe5ec915fbf9670f58a5de1fe9a8daff48c6f21b4169f",
+    "runtime/objc/upstream/runtime/objc-os.h": "sha256:ccf506063e87d96f57de37b834d4827187bc0a2fb7432f6e2faed70d93e75259",
+    "runtime/objc/upstream/runtime/objc-os.mm": "sha256:5f652514ba05747c8eaa2d26add1c2cc40f72f18e0adb5dc62d845dd3c814645",
+    "runtime/objc/upstream/runtime/objc-private.h": "sha256:8ca3e4aea8ecee0d4f34648e5001d70244b0019b16b33f35bfb30d22382ff49a",
+    "runtime/objc/upstream/runtime/objc-probes.d": "sha256:bb43c7b37622e66f16bd516cf13d4a0b578e8b65c346c9a4073d56e927e3ba14",
+    "runtime/objc/upstream/runtime/objc-ptrauth.h": "sha256:48e57c3713d650d6bd981d441b3f6d9aa519418a480ac94a49549b2e9eacd802",
+    "runtime/objc/upstream/runtime/objc-references.h": "sha256:c3f28973a9538d0d28cb65260f0f8201d238b9946343d4ed224eb4504dc14677",
+    "runtime/objc/upstream/runtime/objc-references.mm": "sha256:d670cdced37cf2a2ac8990db3bd8bc94a88098960f90753687383d7d3823acde",
+    "runtime/objc/upstream/runtime/objc-runtime-new.h": "sha256:6a27a1d709f81e7eb1383ca750650797e591896fbc101185ae674f08171659eb",
+    "runtime/objc/upstream/runtime/objc-runtime-new.mm": "sha256:d66a3665581da2a0a38cfad28628546e9c88e8b648f8648e72a4c4fe2e753cc5",
+    "runtime/objc/upstream/runtime/objc-runtime.h": "sha256:8c863d53fc231ef4231dd9f3c6040cf75a176f0e701457d29a654ac7d064ca6a",
+    "runtime/objc/upstream/runtime/objc-runtime.mm": "sha256:8001f8522e6d83814c75f220a97af55cfb83729e7e92b88429baa43d186449db",
+    "runtime/objc/upstream/runtime/objc-sel-table.s": "sha256:4175bffdcccf6f6d33ced896551fb90b77c5fd1613e0c9dc1e3633008ede2b74",
+    "runtime/objc/upstream/runtime/objc-sel.mm": "sha256:f00c261c695adb205720f365baf883e38d6f0460925a1875842ea023d846382f",
+    "runtime/objc/upstream/runtime/objc-sync.h": "sha256:31b032f2be170af8bc172a12419dd625b12fe074ead7e99d63bc526c36850e1e",
+    "runtime/objc/upstream/runtime/objc-sync.mm": "sha256:cf6648fc177850377de47746e0d86b9e31bbdb313dc0af37b1f5cfbc51d4e2d5",
+    "runtime/objc/upstream/runtime/objc-test-env.c": "sha256:fa101d0a69e5b11d6f6f6329249275c5583f6b66b0fbc75a956c41a99849902d",
+    "runtime/objc/upstream/runtime/objc-test-env.h": "sha256:eba4207afd62571abd50fee503447c2a9f02cfa29ed74ad77c8186fc68a201ef",
+    "runtime/objc/upstream/runtime/objc-typeencoding.mm": "sha256:1028f93ffe7536912f46a8c65a9045bfedf50e63c31917c368098fe7c67bc663",
+    "runtime/objc/upstream/runtime/objc-vm.h": "sha256:af1e932011877de4d8b939f8c184a767c5007a0f51b166fa8d39ccb8b5f5b851",
+    "runtime/objc/upstream/runtime/objc-weak.h": "sha256:0ef75b05ca169c073111a9f212490fe4ebf614ac33d58a2dffc88f76183a8335",
+    "runtime/objc/upstream/runtime/objc-weak.mm": "sha256:d3bc16a6756ea1231534ce17d6e68cb358ac581298663ac8e1c1e4f28f70ef58",
+    "runtime/objc/upstream/runtime/objc-zalloc.h": "sha256:0071c952524b20c2ee8c9c6af7fcb522c965a7b15fc54d98f23bdeaad3410d82",
+    "runtime/objc/upstream/runtime/objc-zalloc.mm": "sha256:1a21be9d15e73d4a88ad18f12af9482012c8556407b935cbe3dcc1fb94558837",
+    "runtime/objc/upstream/runtime/objc.h": "sha256:3e2df4da5c0cf68323e571f00291d84f6c6d06ae769d3a3e93d4a99b0d229f6c",
+    "runtime/objc/upstream/runtime/objcrt.h": "sha256:886e85dc7e8f6d0170d549a36ff5869b2950dc8c7bf8ea8404a744115ebdd06b",
+    "runtime/objc/upstream/runtime/retain-release-helpers-arm64.s": "sha256:fa8a8735213c1adffa0e4db599f4785c40c7a63942d6184eaa07c086224d0649",
+    "runtime/objc/upstream/runtime/runtime.h": "sha256:027d72cf0995dc1688d4fe0d1013ce1c81e0d7aadb9a18cff858e5f6c6d3592c",
+    "runtime/objc/upstream/unexported_symbols": "sha256:2e3ce3e5ce8c981b2c51f452f6741a27b260af1b8807162fa34d6616e6fe548f"
+   },
+   "status": "approved",
+   "unknowns": [
+    "no licence text in the tree for APSL-2.0"
+   ],
+   "upstream": {
+    "revision": "ebfe77e64331034c867285a95d3ac205203291d5",
+    "url": "https://github.com/apple-oss-distributions/objc4"
+   }
+  },
+  {
+   "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (APSL allowed; pinned source, notices and PROVENANCE.json required); R01 brief: objc4 is APSL-2.0, reuse allowed",
+   "authors": [
+    "Apple Inc."
+   ],
+   "classes": [
+    "apple-oss-source"
+   ],
+   "generated": "no",
+   "id": "objc4-notice",
+   "kind": "doc",
+   "lane": "external-oss",
+   "license": "APSL-2.0",
+   "license_evidence": "aggregated upstream notices",
+   "location": "repo",
+   "notices": [],
+   "object_only": false,
+   "origin": "third-party",
+   "paths": [
+    "NOTICE"
+   ],
+   "redistribution": "allowed-with-notices",
+   "sdk_access": "none",
+   "service_use": "source fetched from upstream by the I01 pipeline",
+   "status": "approved",
+   "unknowns": [],
+   "upstream": {
+    "revision": "ebfe77e64331034c867285a95d3ac205203291d5",
+    "url": "https://github.com/apple-oss-distributions/objc4"
+   }
+  },
+  {
+   "authors": [
+    "Tirol I01 import pipeline"
+   ],
+   "generated": "yes",
+   "generated_by": "policy/imports/imports.py v0",
+   "id": "objc4-import-report",
+   "kind": "data",
+   "lane": "original-support",
+   "license": "Apache-2.0",
+   "location": "repo",
+   "notices": [],
+   "object_only": false,
+   "origin": "original",
+   "paths": [
+    "SPDX.json"
+   ],
+   "redistribution": "owner-decision",
+   "sdk_access": "none",
+   "service_use": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "upstream": {}
+  }
+ ],
+ "v": 0
+}
