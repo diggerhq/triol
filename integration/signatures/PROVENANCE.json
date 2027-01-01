@@ -1,0 +1,34 @@
+{
+  "v": 0,
+  "note": "K08-1 public C06 signature fixtures. Engineering record only.",
+  "records": [
+    {
+      "id": "tirol-k08-1-signature-fixtures",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer K08-1 worker thread"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex (OpenComputer K08-1 worker thread), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original build wrapper, Python fixture generator and host checker, and documentation. Uses public Mach-O and CodeDirectory format facts and the in-tree integration/dynamic/fixtures builder. Tested with LLVM 21.1.8. Generated images stay outside Git. No Apple SDK, third-party source or private inputs used."
+    }
+  ]
+}

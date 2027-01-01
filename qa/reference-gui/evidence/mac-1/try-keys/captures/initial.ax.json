@@ -1,0 +1,116 @@
+{
+ "children": [
+  {
+   "enabled": true,
+   "focused": false,
+   "frame": [
+    21,
+    21,
+    58,
+    19
+   ],
+   "id": "name.label",
+   "role": "statictext",
+   "value": "Name"
+  },
+  {
+   "enabled": true,
+   "focused": false,
+   "frame": [
+    89,
+    19,
+    212,
+    24
+   ],
+   "id": "name.field",
+   "role": "textfield"
+  },
+  {
+   "enabled": true,
+   "focused": false,
+   "frame": [
+    17,
+    59,
+    102,
+    20
+   ],
+   "id": "save",
+   "role": "checkbox",
+   "title": "Save",
+   "value": 0
+  },
+  {
+   "focused": false,
+   "frame": [
+    20,
+    100,
+    280,
+    20
+   ],
+   "id": "progress",
+   "role": "progressindicator",
+   "value": 0.4
+  },
+  {
+   "enabled": true,
+   "focused": false,
+   "frame": [
+    21,
+    125,
+    98,
+    19
+   ],
+   "id": "progress.value",
+   "role": "statictext",
+   "value": "40 %"
+  },
+  {
+   "enabled": true,
+   "focused": false,
+   "frame": [
+    21,
+    159,
+    178,
+    19
+   ],
+   "id": "status",
+   "role": "statictext",
+   "value": "Ready"
+  },
+  {
+   "enabled": true,
+   "focused": false,
+   "frame": [
+    219,
+    153,
+    82,
+    34
+   ],
+   "id": "ok",
+   "role": "button",
+   "title": "OK"
+  },
+  {
+   "enabled": true,
+   "focused": false,
+   "frame": [
+    82,
+    -24,
+    93,
+    16
+   ],
+   "role": "statictext",
+   "value": "Tirol Stand-in"
+  }
+ ],
+ "focused": true,
+ "frame": [
+  0,
+  -32,
+  320,
+  232
+ ],
+ "id": "main",
+ "role": "window",
+ "title": "Tirol Stand-in"
+}

@@ -22,7 +22,7 @@ import twv  # noqa: E402
 
 QEMU = os.environ.get("QEMU", "qemu-system-aarch64")
 MACHINE = os.environ.get("TIROL_MACHINE", "virt-8.2")
-FORBIDDEN = re.compile(r"virtfs|fsdev|9p|vhost-user|virtiofs|netdev|-net\b|hostfwd|smb=|vvfat|fat:")
+FORBIDDEN = re.compile(r"virtfs|fsdev|(?<![A-Za-z0-9])9p(?![A-Za-z0-9])|vhost-user|virtiofs|netdev|-net\b|hostfwd|smb=|vvfat|fat:")
 
 
 class Fail(Exception):
@@ -50,7 +50,8 @@ def qemu_argv(elf, drives, modern=True):
         a += ["-drive", f"if=none,id=d{i},format=raw,file={path}" + (",readonly=on" if ro else ""),
               "-device", f"virtio-blk-device,drive=d{i}"]
     a += ["-kernel", elf]
-    joined = " ".join(a)
+    # Paths are random temp names (e.g. f09-xx829p); scan only option tokens, not file= values.
+    joined = " ".join(re.sub(r"file=[^,]*", "file=IMG", x) for x in a)
     need(not FORBIDDEN.search(joined.replace("-nic none", "")), f"host mount or network in argv: {joined}")
     return a
 

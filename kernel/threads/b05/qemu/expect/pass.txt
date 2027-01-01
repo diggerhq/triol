@@ -1,0 +1,32 @@
+F03S BEGIN page=0x4000 top=0x7fffffff0000 second=top-0x8000 pc=0x101000
+F03S CASE second_stack
+F03S SPAWN tid=0x101 top=top-0x8000 frames=+1 mapped=4 guards=2
+F03S EXIT sp=top-0x8000 value=top-0x8000 word=0xf030000574b leaf=u-rw own_frame=true guard=missing
+F03S USER 0x7ffffffe8000 0x0 0x1 0x0 frames=3 mapped=3 guards=1 released=1
+F03S DONE second_stack exit=0
+F03S TEARDOWN reaped=1 released=2 leaked_frames=0 mapped=3 guards=1
+F03S CLEAN frames=0 tables=0 spaces=0 handles_left=0
+F03S CASE guard
+F03S SPAWN tid=0x101 top=top-0x8000 frames=+1 mapped=4 guards=2
+F03S DONE guard fault far=top-0xc008
+F03S TEARDOWN reaped=2 released=2 leaked_frames=0 mapped=3 guards=1
+F03S CLEAN frames=0 tables=0 spaces=0 handles_left=0
+F03S CASE overlap
+F03S SPAWN tid=0x101 top=top-0x8000 frames=+1 mapped=4 guards=2
+F03S SPAWN refused top=top-0x8000 err=Range frames=0 tables=0 mapped=4 guards=2
+F03S SPAWN refused top=top err=Range frames=0 tables=0 mapped=4 guards=2
+F03S SPAWN refused top=top-0x4000 err=Range frames=0 tables=0 mapped=4 guards=2
+F03S USER 0x0 0x1 0x1 0x1 frames=4 mapped=4 guards=2 released=0
+F03S EXIT sp=top-0x8000 value=top-0x8000 word=0xf030000574b leaf=u-rw own_frame=true guard=missing
+F03S USER 0x7ffffffe8000 0x0 0x1 0x0 frames=3 mapped=3 guards=1 released=1
+F03S DONE overlap exit=0
+F03S TEARDOWN reaped=1 released=2 leaked_frames=0 mapped=3 guards=1
+F03S CLEAN frames=0 tables=0 spaces=0 handles_left=0
+F03S CASE stale
+F03S SPAWN tid=0x101 top=top-0x8000 frames=+1 mapped=4 guards=2
+F03S EXIT sp=top-0x8000 value=top-0x8000 word=0xf030000574b leaf=u-rw own_frame=true guard=missing
+F03S USER 0x7ffffffe8000 0x0 0x1 0x0 frames=3 mapped=3 guards=1 released=1
+F03S DONE stale fault far=top-0x8008
+F03S TEARDOWN reaped=1 released=2 leaked_frames=0 mapped=3 guards=1
+F03S CLEAN frames=0 tables=0 spaces=0 handles_left=0
+F03S END

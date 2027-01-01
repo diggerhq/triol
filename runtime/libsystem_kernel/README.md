@@ -9,7 +9,7 @@ copied: `tools/record.py` reads a public XNU tag once and writes facts, and
 ```sh
 runtime/libsystem_kernel/check.sh                 # everything; exit 0 = pass
 python3 -I tools/run.py --out build               # generate, build, inspect, round-trip, guest run
-python3 -I tools/mutants.py --out build/mutants   # 6 planted bugs, each must fail
+python3 -I tools/mutants.py --out build/mutants   # 7 planted bugs, each must fail
 python3 -I tools/run.py --out build --write-vectors   # re-pin (review the diff)
 python3 -I tools/record.py --xnu DIR --check      # re-record facts from an XNU checkout, compare
 ```
@@ -43,9 +43,14 @@ external conditional branch. It behaves the same: on carry set, `cerror` stores 
 bits of x0 in the thread's errno and returns -1. On carry clear, x0 is returned unchanged.
 Mach traps never look at the carry flag.
 
-**Per-thread state** (Tirol-defined, as in C04): if `TPIDRRO_EL0` is 0, errno and the MIG
-reply port are static words. Otherwise the register points to a thread block with errno at
-+8 and the reply port at +16.
+**Per-thread errno** follows Darwin's TSD layout (docs/decisions.md, 2027-01-01 TSD row;
+L04-1). `TPIDRRO_EL0` points at the thread's TSD, an array of 64-bit words. Slot 1 holds an
+`int *` to the thread's errno, set by libpthread (L06). `___error` returns that pointer and
+`cerror` stores through it; neither ever writes slot 1. If `TPIDRRO_EL0` is 0, or slot 1 is
+still NULL (a launch TSD seeded before libpthread runs), errno is a static word in this image.
+
+**MIG reply port** (Tirol-defined, as in C04): the 32-bit name at TSD offset 16 (slot 2), or a
+static word when `TPIDRRO_EL0` is 0.
 
 **Unsupported entry points trap.** BSD rows that need custom assembly (fork, vfork, pipe,
 gettimeofday, sigreturn, ptrace) become `movz x16,#n; brk #0x4c04`. MIG routines whose
@@ -69,6 +74,11 @@ data) become `movz x16,#id; brk #0x4c05`. The kernel reports these as T0 UNSUPPO
   covers:
   - an errno vector: 8 stubs × 7 raw results, including C=1 with errno 0x7fffffff, and
     C=0 with -1, -4095 and values above 32 bits;
+  - errno through TSD slot 1 (L04-1): two stub threads (`tests/l06_tsd_stub.h`) switched by
+    `TPIDRRO_EL0`, 8 stubs × 5 raw results each. `__error()` must be the slot 1 pointer,
+    errno lands in that thread's own word, slot 1 still holds the pointer afterwards, and the
+    other thread's errno and the static word do not move. A launch TSD with slot 1 NULL and
+    `TPIDRRO_EL0` = 0 both use the static word;
   - a sweep of all 446 BSD stubs and all 63 Mach stubs;
   - byte-exact MIG requests and replies for `task_info`, `host_info`, `_host_page_size` and
     `mach_vm_allocate`, with every `mach_msg` error path: reply mismatch, bad size, server
@@ -88,6 +98,7 @@ Negative controls (`tools/mutants.py`):
 | `mach_sign` | Mach shape round trip and the Mach sweep |
 | `mig_id` | byte-exact `task_info` |
 | `mig_reply_id` | `host_info` reply-mismatch test |
+| `errno_in_slot` (`src/errno.S` built with `-DL04_MUTANT_ERRNO_IN_SLOT`: errno stored into slot 1, the pre-L04-1 layout) | `errno_tsd_error_is_slot1_pointer`, `errno_tsd_slot1_word_kept` |
 
 ## Limits
 
@@ -101,6 +112,9 @@ Negative controls (`tools/mutants.py`):
   `mach_vm_map`, `vm_map_64` and the `*remap*` routines). The ELF driver passes stack
   arguments in AAPCS 8-byte slots, not Darwin's packed layout. The sweep passes only
   zeros, so no byte-exact test depends on this.
+- **L06 stub.** L06 (#211) is not on main, so `tests/l06_tsd_stub.h` models its thread:
+  slot 0 self, slot 1 `&err_no` in the thread structure. The threads are TSDs switched by
+  the fake kernel, not threads made by `pthread_create`. Replace with L06's header once it lands.
 - There is no `mach_port` subsystem, no `mach_task_self_` startup initialisation and no
   Libc wrappers (see the PR's Stubs).
 - The harness reuses C04's `runtime/libsystem/harness/boot.S` by path, and keeps its own

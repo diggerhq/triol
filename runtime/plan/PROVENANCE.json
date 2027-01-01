@@ -11,7 +11,7 @@
    "origin": "original",
    "authors": ["Claude via OpenComputer A12 worker thread"],
    "generated": "yes",
-   "generated_by": "Claude (OpenComputer A12 worker thread), 2027-01-01",
+   "generated_by": "Claude (OpenComputer A12 worker thread), 2027-01-01; F08-1 changes by Claude (OpenComputer F08-1 worker thread), 2027-01-01",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",

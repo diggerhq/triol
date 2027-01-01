@@ -1,0 +1,27 @@
+{
+ "v": 0,
+ "note": "AZ08 additions under cloud/azure/image. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "az08-image-source",
+   "location": "repo",
+   "paths": ["vhd.py", "azure.sh", "check.sh", "tools/**", "vectors/**", "README.md", "PROVENANCE.json"],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket AZ08"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the AZ08 OpenComputer thread",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer. azure.sh talks to Azure only when run by hand with AZURE_DEV_* credentials; never in CI.",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from the Microsoft VHD Image Format Specification (footer, CHS, checksum), the UEFI Specification (GPT, protective MBR, ESP GUID, system table and file protocols), the Microsoft FAT32 File System Specification and the public az CLI reference. No code copied. The guest test builds AZ02's stub and AZ03's guest from this repository."
+  }
+ ]
+}

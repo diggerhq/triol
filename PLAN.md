@@ -851,6 +851,16 @@ Define a versioned internal loader handoff, argument and environment layout and 
 
 **Acceptance** — Prove argument termination, stack alignment, reserved register discipline, return-to-exit and read-only image lookup under two slides. Unrecognized interpreter path cannot resolve to a host path.
 
+### C05-1 · Refuse unverified signature commands before mapping
+
+**Needs** C05, C03-1
+
+**Owns** `runtime/start/`
+
+Pass the complete immutable A12 plan to the C05 loader profile. LC_DYSYMTAB is the only extra metadata command. Supersede the filtering behavior from #209. Keep LC_CODE_SIGNATURE (0x1d) in the plan and refuse it before mapping unless a separately reviewed K08 enforcement path verifies the image. Keep the interpreter and ordinary loader fail-closed.
+
+**Acceptance** — Confirm the signed fixture carries 0x1d and the unsigned control lacks it. At both slides, launch the unsigned control and require the unverified signed image to return UnsupportedCommand for the correct image and 0x1d with zero pages mapped. Reject unknown commands and plan omissions. Run C05 and C06. K08-1 separately tests verified execution.
+
 ### C06 · Demonstrate controlled dynamic execution
 
 **Needs** G1, C04, C05
@@ -901,9 +911,39 @@ Implement original freestanding Darwin arm64 _strcmp, _strlen, _strtol, _strtoul
 
 **Acceptance** — At both slides exercise actual imports from a compiled guest. Verify empty, unequal, prefix, high-byte and UTF-8 strings, a NUL at a page boundary, signed and unsigned limits, signs, whitespace, suffixes, no digits and ERANGE with correct end pointers. Match C01 missing-file and directory stderr and status including strerror text. Reject wrong comparison, byte count, overflow, end pointer and error text. Removing _strcmp must prevent entry. Keep C04, F01-1 and C06 green. Independently replay private unchanged C01 at both layouts with refusal controls and record the first observable mismatch or actual guest outcome. No private inputs or captures in Git or CI. Do not infer C07 or L05 acceptance from import resolution.
 
+### C03-1 · Validate LC_UUID against the stored Mach-O image
+
+**Needs** C03, A12, C06, L05-1
+
+**Owns** `runtime/linker/`
+
+Before mapping or publication, parse each stored image and compare its ordered ignored command IDs, including multiplicity, with its A12 plan. Check the actual load command bytes within the declared header bounds using checked arithmetic. Permit at most one LC_UUID per image with cmdsize exactly 24. Treat its payload only as metadata. Preserve refusal of unhandled commands and leave code signatures and trust policy to K08. Do not alter A12 or specialize for any image name or UUID.
+
+**Acceptance** — At two slides load synthetic executables and dylibs with distinct UUIDs, a changed UUID payload and no UUID. Reject duplicates, short, oversized or truncated commands, invalid command counts or bounds, plan omissions, insertions and reordering, including an omitted unsupported command. Prove rejection before any mapping and preserve unsupported-command and signature controls. Run C03 mutation tests and C06 regressions. Independently replay unchanged C01 privately at both layouts with missing-library and overlap controls, verify cleanup and record the next divergence. Keep private material out of Git and CI. No C07 acceptance from metadata or binding alone.
+
+### C03-2 · Validate source version and bounded link-edit metadata
+
+**Needs** C03, C03-1, C06, C01
+
+**Owns** `runtime/linker/`
+
+Extend the C03 loader only for LC_SOURCE_VERSION, LC_FUNCTION_STARTS and LC_DATA_IN_CODE recorded in fixtures/native/evidence/facts.json. Check actual command bytes before mapping in both loader profiles. Require exactly 16 bytes per command and at most one of each per image. Treat source version as metadata. For each linkedit_data_command check dataoff and datasize with checked arithmetic against both the file and the file-backed __LINKEDIT interval. Permit empty ranges at valid boundaries including the exclusive end. Reject out-of-range offsets even when empty. Never interpret these payloads as executable instructions or trust evidence. Preserve ordered plan agreement, UUID validation, C05-only LC_DYSYMTAB and default refusal including LC_CODE_SIGNATURE. K08 owns signature policy.
+
+**Acceptance** — Use public synthetic executable and dylib fixtures at two slides. Exercise absent, separate and combined commands, varied source versions, valid nonempty ranges, empty ranges and exact boundaries. Reject duplicates, wrong sizes, truncation, offset and length overflow, missing __LINKEDIT for referenced data, before-start and past-end ranges, a range in the file but outside __LINKEDIT, plan omissions and unknown commands. Reject 0x1d even when omitted from the plan. Show unchanged mappings, live frames and hardware events on failure. Run the C03 mutation sweep and C05 and C06 regressions. Independently replay unchanged C01 privately on both layouts with missing-library and overlap controls and clean teardown. Record the next divergence without inferring execution or C07 acceptance. No private material in Git or CI.
+
+### K08-1 · Verify signed images through the guest launch path
+
+**Needs** K08, C03-2, C05-1, C06
+
+**Owns** `integration/signatures/`
+
+Exercise K08 enforcement through the real C05 and C06 guest launch path. Coordinate shared loader, launcher and kernel changes with their owners. Preserve the intact plan. Validate signature command and blob bounds before mapping and verify the exact covered bytes before executable access. Keep the unverified path closed, including interpreter and dylib loads. Use public project-owned fixtures only. Do not infer identity or Apple trust from a valid page hash.
+
+**Acceptance** — At both layouts, run a valid ad-hoc signed executable through the guest to observable entry and exact output and status. Compare flags and entitlements with the reference. Change one covered code byte without resigning, keep the command and signature identical and prove that the altered page never executes. Grade the actual enforcement result and reason against the reference. Reject malformed or duplicate commands, out-of-file blobs, missing verification and plan omissions. Verify cleanup and a healthy successor after each refusal. Preserve unsigned startup, unknown-command refusal and the original K08 requirements. Keep frozen C01 and its independent replay outside Git and CI.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1, C03-1, C03-2, K08-1
 
 **Owns** `integration/native/`
 
@@ -2668,6 +2708,146 @@ Reproducibly build a raw GPT disk with a FAT ESP holding the AZ02 UEFI stub and 
 Independent evaluator (not an author of AZ02-AZ04 or EC01-EC04) boots the EC04 AMI on one EC2 Graviton instance, no QEMU, and grades the run from the EC2 serial console (get-console-output or the serial console): UEFI stub, ACPI discovery, PCIe enumeration, NVMe disk read, ENA DHCP, and the G1 synthetic execution transcript. Record it with E07's capture as a rung of the milestone ladder. AWS spend rule: one instance at a time, smallest size that works (t4g/c7g/m7g family, smallest that boots), tagged `tirol`, terminated right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AWS_DEV_* environment, never printed, committed or used in CI. Boot path: standard (non-metal) Graviton instances boot an arm64 AMI through Nitro's UEFI firmware directly, so no .metal type should be needed; the ticket verifies this on the smallest type first (t4g.small, about $0.017/h in us-east-1; a test run is well under $1) and records the actual type and cost.
 
 **Acceptance** — Positive: One fresh instance boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), an NVMe disk read and a DHCP lease, bound to a fresh A08 challenge. Negative control: A serial log from an earlier boot fails the challenge check, and an instance booted from an AMI with the NVMe driver removed fails the grade at the disk step. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L02-1 · Chained fixups, export tries and bind opcodes for dyld
+
+**Needs** C06
+
+**Owns** `runtime/dyld-fixups/`
+
+no_std Rust library L02 consumes: decode LC_DYLD_CHAINED_FIXUPS (all arm64 pointer formats, non-arm64e), walk LC_DYLD_EXPORTS_TRIE with re-export and stub-and-resolver entries, and run classic rebase/bind/weak/lazy opcode streams. Output a portable fixup plan (v=0) and JSON vectors.
+
+**Acceptance** — Positive: For a corpus of Mac-built dylibs and executables (fixtures built with the project's cross toolchain), every fixup and export matches dyld_info/llvm-objdump output recorded in vectors. Negative control: A corrupted chain next-offset or an out-of-range ordinal is rejected with a named error, not applied.
+
+### L02-2 · dyld image search paths
+
+**Needs** C06
+
+**Owns** `runtime/dyld-paths/`
+
+Pure resolver L02 consumes: @rpath (LC_RPATH order across the loader chain), @loader_path, @executable_path, DYLD_* variables allowed by the profile, framework/versioned-framework lookup, and install-name compatibility-version checks, with Mac-equivalent error classes.
+
+**Acceptance** — Positive: A vector set of load chains (app, framework under @rpath, plugin, umbrella) resolves to the same paths and order as recorded Mac dyld behaviour. Negative control: A dylib whose compatibility version is too low fails with the Mac-equivalent error class.
+
+### L05-2 · Darwin libc layout and symbol-variant vectors
+
+**Needs** L04
+
+**Owns** `runtime/libc-abi/`
+
+Machine-readable oracle for L05: arm64 Darwin layouts of struct stat/stat64, dirent, FILE and __sFILE fields, __stdinp/__stdoutp/__stderrp, fd_set, struct tm, locale_t handles, and which symbols carry $UNIX2003/$INODE64/$DARWIN_EXTSN variants on arm64. Derived from public headers facts and Mac-built probes, with a checker any libc build can be run against.
+
+**Acceptance** — Positive: The checker passes against offsets and sizes compiled from the public SDK-free probe on a Mac capture and on a Tirol host build of the probe. Negative control: A stat layout with two fields swapped fails the checker by field name.
+
+### K07-1 · IOKit property serialization
+
+**Needs** K02
+
+**Owns** `kernel/iokit-serialize/`
+
+Library for K07 and IOKitLib: OSUnserializeXML-compatible XML and the binary OSSerialize format for OSDictionary/OSArray/OSString/OSData/OSNumber/OSBoolean/OSSet, with size limits and round-trip vectors.
+
+**Acceptance** — Positive: Property blobs produced for IORegistryEntryCreateCFProperties on a Mac (recorded as vectors) decode to the same typed values and re-encode byte for byte. Negative control: A truncated or over-deep blob is rejected with kIOReturnBadArgument-equivalent error, not partially decoded.
+
+### X01-1 · Frame readback grader for the guest display
+
+**Needs** V01, M01
+
+**Owns** `desktop/readback/`
+
+Host-side harness X01 and X03 use: capture the virtio-gpu scanout (QEMU screendump/QMP) at named checkpoints, compare with expected frames under a documented tolerance, and report the first differing rectangle.
+
+**Acceptance** — Positive: A QEMU guest drawing known rectangles through M01 is captured and matches the expected frame. Negative control: A frame with one stale rectangle fails and the report names that rectangle.
+
+### L04-1 · errno through the TSD slot 1 pointer
+
+**Needs** L04
+
+**Owns** `runtime/libsystem_kernel/`
+
+Align libsystem_kernel with Darwin's TSD layout (decisions 2027-01-01, L06 TSD row): slot 1 holds an int* to the thread's errno, set by libpthread; __error() returns it and cerror stores through it. Keep the TPIDRRO_EL0==0 fallback for pre-pthread launches. Update the errno vectors.
+
+**Acceptance** — Positive: A guest thread calling a failing syscall through libsystem_kernel sees errno through the int* stored in TSD slot 1 (L06's per-thread err_no), and the TSD slot 1 word itself is not overwritten with the errno value. Negative control: An __error() that writes the errno value into slot 1 instead of through the pointer fails the vector. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L05-3 · Darwin stdio behaviour vectors
+
+**Needs** A02
+
+**Owns** `runtime/libc-stdio/`
+
+Host-runnable oracle for L05's stdio slice: a vector file and an original C runner for the printf/scanf families (%a, %g, %e rounding, %n, %ls, positional args, truncation return values, long double = double on Darwin arm64 per A02), FILE buffering (setvbuf modes, ungetc across fseek, fflush on input, EOF/error flags, fmemopen/open_memstream) and the BSD extensions Darwin exports (fgetln, funopen, fpurge, fpurge-after-ungetc, asprintf). Each row is tagged iso, posix or darwin and cites its public source (C standard, POSIX, Darwin/FreeBSD man page). No Apple headers or captures committed. L05 later runs the same runner against its Darling libsystem_c in the guest; until L02 lands the darwin rows run against libbsd on the host as a stand-in.
+
+**Acceptance** — Positive: Built with clang on ubuntu, the runner passes every iso and posix row against glibc and musl (musl-gcc), and every darwin row that libbsd implements (fgetln, funopen, fpurge) against libbsd; the report lists per-row pass, skip and source. Negative control: An LD_PRELOAD shim whose snprintf returns the truncated length instead of the would-be length, or whose ungetc byte survives an fseek, fails the runner on the named rows with a non-zero exit.
+
+### L05-4 · Darwin string, ctype and conversion vectors
+
+**Needs** A02
+
+**Owns** `runtime/libc-strings/`
+
+Host-runnable oracle for L05's string and stdlib slice beyond L05-1's C01 subset: string.h/strings.h (memmem, strnstr, strlcpy/strlcat return values, strsep, strcasecmp in the C locale, ffs/fls), stdlib conversions (strtod/strtof hex floats, inf/nan spellings, denormals and ERANGE, strtoll/strtoull bases 0/2/16/36, strtonum), sorting with Darwin/BSD argument order (qsort_r thunk first, heapsort, mergesort) and ctype in the C locale for 0..255 and EOF. Vectors tagged iso, posix or darwin with a cited public source; original C runner. L05 consumes the runner for its guest gate; until then darwin rows run against libbsd on the host.
+
+**Acceptance** — Positive: Built with clang on ubuntu, the runner passes every iso and posix row against glibc and musl and every darwin row that libbsd provides (strlcpy, strlcat, strnstr, heapsort, mergesort, strtonum), with a per-row report. Negative control: A shim qsort_r that passes the thunk last (glibc order) fails the darwin qsort_r row by name, and a strtod that returns 0 instead of the nearest denormal fails the named ERANGE row; the runner exits non-zero.
+
+### L05-5 · Darwin locale data files for C and en_US.UTF-8
+
+**Needs** I01
+
+**Owns** `runtime/libc-locale/`
+
+Original generator and reader for the FreeBSD/Darwin on-disk locale formats L05's xlocale loads from /usr/share/locale: LC_CTYPE rune files (RuneMagi header, runetype/maplower/mapupper ranges, wcwidth bits), LC_NUMERIC, LC_MONETARY, LC_TIME, LC_MESSAGES and LC_COLLATE for C/POSIX and en_US.UTF-8. Character data comes from the Unicode Character Database (Unicode-3.0 licence) imported through I01 at a pinned version; format facts from FreeBSD/Darling Libc sources (BSD/APSL, read, not copied). Output is built in CI, not committed as Apple data. L05 installs these files in its guest image and points its loader at them.
+
+**Acceptance** — Positive: The generated en_US.UTF-8 LC_CTYPE, read back by the original reader and by a host build of FreeBSD's BSD-licensed rune loader (fetched through I01, not committed), gives the same class, case-mapping and width answers as the pinned UCD for every code point 0..0x10FFFF; the C locale files match POSIX-defined values. Negative control: A file with a corrupted magic or overlapping rune ranges is rejected by name by both readers, and a generator that drops one case mapping (U+00B5 or U+0130) fails the UCD comparison at that code point.
+
+### N01-1 · Generate GNUstep target config for arm64-apple-macosx
+
+**Needs** A02, E04
+
+**Owns** `research/gnustep-config/`
+
+Unblock GNUstep in N01's comparison: an original script that produces libs-base config.h and GSConfig.h (and libs-gui config.h) for arm64-apple-macosx without running target code, answering configure's size, alignment, endianness and feature questions from A02's ABI facts and a recorded answer table, each answer citing its source. Fetch libs-base/libs-gui at pinned commits through the N01 fetch method; do not commit upstream source. Report per-TU compile results with the R01 stand-in N01 used (public objc4 headers) until R01 lands. N01 consumes the generated headers and re-runs its ranking.
+
+**Acceptance** — Positive: With the generated headers, clang -target arm64-apple-macosx11 compiles libs-base's NSObject.m, NSString.m, NSArray.m and NSDictionary.m to arm64 objects, and a script reproduces the full per-TU compile count recorded in the result file. Negative control: A GSConfig.h with GS_SIZEOF_LONG or GS_SIZEOF_VOIDP set to 4 fails the checker's static asserts against A02 facts, and a hand-edited compile count not reproduced by the script is rejected.
+
+### N01-2 · Compile Darling's Cocotron AppKit core for arm64
+
+**Needs** E04
+
+**Owns** `research/cocotron-appkit/`
+
+Unblock N01's AppKit column: make Darling's Cocotron AppKit (MIT) core compile for arm64-apple-macosx with original shim declarations only (the missing __NSInitializeProcess and similar process-init hooks), fetched at a pinned commit, not committed. Measure per-subsystem compile and defined-class counts (application and event loop, windows and views, controls, text, menus) against E04 demand. Use public objc4 headers as the R01 stand-in until R01 lands. N01 consumes the counts and shim list in its decision record; U01 later takes the shim as its starting point.
+
+**Acceptance** — Positive: NSApplication.m, NSWindow.m, NSView.m and NSEvent.m compile to arm64 objects with the shim, llvm-nm shows _OBJC_CLASS_$_NSApplication defined, and a script reproduces the per-subsystem counts in the result file. Negative control: Removing the __NSInitializeProcess shim declaration makes NSApplication.m fail with the named undeclared-identifier error reported by the checker, and an edited class count not reproduced by the script is rejected.
+
+### N01-3 · Objective-C runtime link surface for the Foundation candidates
+
+**Needs** E04, I01
+
+**Owns** `research/objc-link-surface/`
+
+Replace N01's unresolved _objc_getClass dead end with a link closure: from the selected candidates' arm64 objects, list every undefined symbol and classify it as objc runtime ABI (from public objc4 headers and the documented objc ABI), libSystem (L05-2 names or E04's libSystem list), another candidate framework, or unresolved. Generate an original text-based stub library (.tbd) for the objc runtime surface so ld64.lld can link a minimal Foundation consumer for arm64-apple-macosx. Use the stub until R01 lands; R01 can then be graded against the same surface. N01 consumes the closure as its linked column.
+
+**Acceptance** — Positive: ld64.lld links a minimal consumer (NSObject alloc/init, NSString, NSArray) against darling-foundation objects and the generated stub, and the closure report classifies every undefined symbol with a reproducible count. Negative control: Removing _objc_msgSend (or _objc_getClass) from the stub makes the link fail, and the report names the symbol as unresolved; a report whose counts do not match the script's rerun is rejected.
+
+### Q01-1 · CoreGraphics path geometry and coverage rasterizer
+
+**Needs** I01
+
+**Owns** `frameworks/CoreGraphics/raster/`
+
+Standalone C library with no CF or Foundation dependency that Q01 will call behind its cg_rasterize boundary: flatten lines, quadratic and cubic Béziers and arcs under an affine transform, stroke with butt/round/square caps, miter/round/bevel joins, miter limit and dashes (closed-path dashes rejoin across the start), and rasterize to an A8 coverage mask with nonzero and even-odd rules and analytic-area anti-aliasing plus an aliased mode. Original code; Cairo runs only as a separate host-side oracle process. Q01 later swaps its internal rasterizer for this library.
+
+**Acceptance** — Positive: For a frozen set of path vectors (fills, strokes, dashes, joins, self-intersections), the library's A8 masks match Cairo-rendered masks within the recorded tolerance, and filled rect and circle coverage equals the analytic area within 0.5%. Negative control: Swapping nonzero and even-odd makes every fill-rule vector fail by name, and a dash that does not rejoin across a closed path's start fails the named dash vector.
+
+### Q01-2 · Fixed-point compositor for CG blend modes and layers
+
+**Needs** I01
+
+**Owns** `frameworks/CoreGraphics/blend/`
+
+Standalone C library that replaces Q01's per-pixel double-precision compositor: premultiplied RGBA8 span compositing with coverage and global alpha for all 28 CGBlendModes (Porter-Duff, separable, non-separable HSL, PlusLighter and PlusDarker) and transparency-layer group compositing, in integer arithmetic with an optional NEON/SSE path. An original double-precision reference built from the public PDF (ISO 32000) blend formulas is the oracle; pixman runs host-side for the modes it shares. Q01 later calls this library for every span it fills.
+
+**Acceptance** — Positive: For every mode, on an exhaustive 8-bit grid of source/destination values at several alphas, results are within 1/255 of the reference, agree with pixman for the shared modes, and a 512x512 span benchmark is recorded beside the double-precision reference. Negative control: Swapping Overlay and HardLight operands, or applying a blend to non-premultiplied values, fails the named mode vectors, and PlusDarker implemented as PlusLighter fails its vector.
 
 ---
 

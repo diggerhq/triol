@@ -21,6 +21,7 @@ impl From<Error> for Failure {
 pub struct Files<'a> {
     fs: &'a mut Vfs,
     proc: Proc,
+    stdin: &'a [u8],
 }
 
 impl Drop for Files<'_> {
@@ -31,8 +32,18 @@ impl Drop for Files<'_> {
 
 impl<'a> Files<'a> {
     pub fn new(fs: &'a mut Vfs) -> Self {
+        Self::with_stdin(fs, &[])
+    }
+
+    /// The backing bytes are immutable. Each task advances its own remaining slice.
+    pub fn with_stdin(fs: &'a mut Vfs, stdin: &'a [u8]) -> Self {
         let proc = fs.new_proc();
-        Self { fs, proc }
+        Self { fs, proc, stdin }
+    }
+
+    /// Inspect the same descriptor and unread bytes used by read(0).
+    pub fn stdin_remaining(&self) -> Option<&[u8]> {
+        matches!(self.proc.slot(0), Slot::Console(0)).then_some(self.stdin)
     }
 
     /// Trusted setup only, before entry. Never accept fixture data from EL0.
@@ -83,7 +94,6 @@ impl<'a> Files<'a> {
             Ok(n) => f.set_ok(n),
             Err(Failure::Fault) => f.set_err(EFAULT),
             Err(Failure::Vfs(Error::Errno(e))) => f.set_err(e.code() as u64),
-            Err(Failure::Vfs(Error::Console(0))) => f.set_ok(0), // empty stdin
             Err(Failure::Vfs(Error::Console(_))) => f.set_err(EBADF),
             Err(Failure::Vfs(Error::Unsupported(_))) => {
                 f.set_err(ENOSYS);
@@ -126,6 +136,18 @@ impl<'a> Files<'a> {
     ) -> Result<u64, Failure> {
         if count > i32::MAX as u64 {
             return Err(Error::from(Errno::EINVAL).into());
+        }
+        if fd == 0 {
+            if let Some(bytes) = self.stdin_remaining() {
+                let n = bytes.len().min(count as usize);
+                if n != 0 {
+                    space
+                        .copy_out(mem, addr, &bytes[..n])
+                        .map_err(|_| Failure::Fault)?;
+                    self.stdin = &self.stdin[n..];
+                }
+                return Ok(n as u64);
+            }
         }
         let mut buf = [0; 4096];
         let len = buf.len().min(count as usize);

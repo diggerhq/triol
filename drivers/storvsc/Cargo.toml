@@ -1,0 +1,42 @@
+[package]
+name = "tirol-storvsc"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tirol-storvsc"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: accept any completion, whatever its request id. The stray-completion
+# tests must fail with this feature.
+no-id-check = []
+# Negative control: trust a completion's SRB status and ignore the transfer length it
+# reports. The short-transfer tests must fail with this feature.
+no-length-check = []
+
+# AZ05 VMBus core: `vmbus::VmbusTransport` runs storvsc over an open channel.
+[dependencies]
+tirol-vmbus = { path = "../vmbus" }
+
+# The QEMU harness reads the test disk through F09's virtio-blk driver (guest only).
+[target.'cfg(target_os = "none")'.dependencies]
+tirol-virtio = { path = "../virtio" }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

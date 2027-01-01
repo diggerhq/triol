@@ -1,0 +1,65 @@
+{
+ "cc_version": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode-27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+ "guiprobe": {
+  "app": "/Users/limrun/e02out/build/GuiProbe.app",
+  "build_argv": [
+   "clang",
+   "-fobjc-arc",
+   "-O1",
+   "-Wall",
+   "-Werror",
+   "-mmacosx-version-min=12.0",
+   "-arch",
+   "arm64",
+   "-o",
+   "GuiProbe.app/Contents/MacOS/guiprobe",
+   "qa/reference-gui/probe/guiprobe.m",
+   "-framework",
+   "AppKit",
+   "-framework",
+   "ApplicationServices",
+   "-weak_framework",
+   "ScreenCaptureKit"
+  ],
+  "executable": "/Users/limrun/e02out/build/GuiProbe.app/Contents/MacOS/guiprobe",
+  "plist_sha256": "0a749124a4032cabd192de8dfdfe2b83b176b71dc0d4288d7e1d2f413c8292c7",
+  "sha256": "1c22e5f932f3ba02b62e67e2d90a26d86363b3e5da1efd8cf949ccfdb1af2f98",
+  "sign_argv": [
+   "codesign",
+   "--force",
+   "-s",
+   "-",
+   "GuiProbe.app"
+  ],
+  "source_sha256": "2bcf92350063f203c8d5e0729157407d6028b63467f24891cae07cab64c718b8"
+ },
+ "standin": {
+  "app": "/Users/limrun/e02out/build/TirolStandin.app",
+  "build_argv": [
+   "clang",
+   "-fobjc-arc",
+   "-O1",
+   "-Wall",
+   "-Werror",
+   "-mmacosx-version-min=12.0",
+   "-arch",
+   "arm64",
+   "-o",
+   "TirolStandin.app/Contents/MacOS/standin",
+   "qa/reference-gui/standin/standin.m",
+   "-framework",
+   "AppKit"
+  ],
+  "executable": "/Users/limrun/e02out/build/TirolStandin.app/Contents/MacOS/standin",
+  "plist_sha256": "1d5cf3e4d00cc757f9492ad1172e5fc0518769183cfea7aa1c787e1b8070bf56",
+  "sha256": "0c06c40afbc38c31baa7e3ed6c112934d079a0b200f9f0f102d5ee4e003d86c4",
+  "sign_argv": [
+   "codesign",
+   "--force",
+   "-s",
+   "-",
+   "TirolStandin.app"
+  ],
+  "source_sha256": "475f53d8e87ef7be180d41e218143c9940194c88774392d7fffd1116e03598d6"
+ }
+}

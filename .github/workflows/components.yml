@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 24
       matrix:
         include:
           - { name: "A04 fixtures/static",    run: "fixtures/static/check.sh", apt: "binutils-aarch64-linux-gnu python3-venv", pip: "fixtures/static/requirements-test.txt" }
@@ -42,6 +43,7 @@ jobs:
           - { name: "L08-1 division QEMU", run: "runtime/udivti3/check.sh", apt: "clang" }
           - { name: "F06-1 default SIGABRT", run: "runtime/abort/check.sh", apt: "clang python3-venv", pip: "runtime/abort/requirements-test.txt" }
           - { name: "F01-1 guest files QEMU", run: "runtime/file-io/check.sh", apt: "clang" }
+          - { name: "L05-1 strings QEMU", run: "runtime/c-strings/check.sh", apt: "clang" }
           - { name: "D01 qa/external", run: "sh qa/external/check.sh" }
           - { name: "A01 kernel/boot QEMU", run: "kernel/boot/check.sh --qemu" }
           - { name: "C01 fixtures/native", run: "sh fixtures/native/check.sh" }
@@ -68,6 +70,7 @@ jobs:
           - { name: "F07 kernel/events", run: "kernel/events/check.sh" }
           - { name: "F07 kernel/events QEMU", run: "kernel/events/check.sh --qemu" }
           - { name: "K10 kernel/commpage QEMU", run: "kernel/commpage/check.sh --qemu" }
+          - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
           - { name: "L04 runtime/libsystem_kernel", run: "runtime/libsystem_kernel/check.sh", apt: "clang" }
           - { name: "E01 research/v2-targets", run: "research/v2-targets/check.sh", apt: "7zip bzip2" }
           - { name: "E04 research/v2-demand", run: "research/v2-demand/check.sh", apt: "7zip bzip2" }
@@ -84,6 +87,23 @@ jobs:
           - { name: "P02 pilot/executor QEMU", run: "pilot/executor/check.sh" }
           - { name: "H03 desktop/packages QEMU", run: "desktop/packages/check.sh", apt: "7zip clang" }
           - { name: "AZ03 kernel/acpi QEMU", run: "kernel/acpi/check.sh --qemu", apt: "acpica-tools qemu-efi-aarch64 mtools" }
+          - { name: "L10 runtime/oslog", run: "runtime/oslog/check.sh", apt: "clang" }
+          - { name: "L01 runtime/tlv QEMU", run: "runtime/tlv/check.sh", apt: "clang" }
+          - { name: "A01-1 kernel/boot UEFI", run: "kernel/boot/check.sh --uefi", apt: "qemu-efi-aarch64 mtools" }
+          - { name: "AZ05 drivers/vmbus", run: "drivers/vmbus/check.sh --qemu" }
+          - { name: "AZ06 drivers/storvsc QEMU", run: "drivers/storvsc/check.sh --qemu", apt: "gdisk dosfstools mtools" }
+          - { name: "A07-1 kernel/traps F03 QEMU", run: "kernel/traps/f03/run.sh --no-f03-check" }
+          - { name: "L12 runtime/libm", run: "runtime/libm/check.sh", apt: "clang lld llvm qemu-system-aarch64 python3-gmpy2" }
+          - { name: "EC04 cloud/aws/image QEMU", run: "cloud/aws/image/check.sh", apt: "qemu-efi-aarch64 mtools gdisk dosfstools" }
+          - { name: "E02 qa/reference-gui", run: "qa/reference-gui/check.sh" }
+          - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
+          - { name: "AZ04 kernel/spcr QEMU", run: "kernel/spcr/check.sh --qemu", apt: "qemu-efi-aarch64 mtools" }
+          - { name: "AZ08 cloud/azure/image", run: "cloud/azure/image/check.sh", apt: "clang mtools dosfstools gdisk qemu-utils qemu-efi-aarch64" }
+          - { name: "AZ07 drivers/netvsc QEMU", run: "drivers/netvsc/check.sh --qemu" }
+          - { name: "X01-1 desktop/readback QEMU", run: "desktop/readback/check.sh --qemu" }
+          - { name: "L05-2 runtime/libc-abi", run: "runtime/libc-abi/check.sh", apt: "clang" }
+          - { name: "L02-2 runtime/dyld-paths", run: "runtime/dyld-paths/check.sh", apt: "clang" }
+          - { name: "I04 research/userland-choice", run: "sh research/userland-choice/check.sh" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

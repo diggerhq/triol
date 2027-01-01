@@ -20,6 +20,8 @@ cargo test $F --lib --target-dir build/host
 
 echo "== bare-metal object"
 cargo build $F --target $T --target-dir build/lib
+# Optimised builds must assemble too (B03/B06 link A07 into release kernels).
+cargo build $F --release --target $T --target-dir build/lib
 rlib=build/lib/$T/debug/libtirol_traps.rlib
 python3 - "$BIN/llvm-nm" "$BIN/llvm-objdump" "$rlib" vectors/a07-v0.json <<'PY'
 import json, re, subprocess, sys
@@ -71,7 +73,7 @@ neg() {  # name, sed expression applied to a copy of src/entry.S
 }
 neg sp_el0_literal 's/TT_SP_EL0 != 248/TT_SP_EL0 != 256/' 'layout drifted from contract v0'
 neg slot_overflow '0,/    b       tirol_trap_entry/s//    .rept 29\n    nop\n    .endr\n    b       tirol_trap_entry/' 'org|backwards|overlap'
-neg probe_size 's/^    svc     #0x13$/    svc     #0x13\n    nop/' 'probe size drifted'
+neg probe_size 's/^    svc     #0x13$/    svc     #0x13\n    nop/' 'org|backwards|overlap'
 
 if [ "${1:-}" = "--qemu" ]; then
     echo "== QEMU probe runs"

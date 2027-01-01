@@ -1,0 +1,204 @@
+{
+ "ax": {
+  "ok": true,
+  "windows": [
+   {
+    "children": [
+     {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+       101,
+       163,
+       58,
+       19
+      ],
+      "identifier": "name.label",
+      "role": "AXStaticText",
+      "value": "Name"
+     },
+     {
+      "enabled": true,
+      "focused": true,
+      "frame": [
+       169,
+       161,
+       212,
+       24
+      ],
+      "identifier": "name.field",
+      "role": "AXTextField",
+      "value": ""
+     },
+     {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+       97,
+       201,
+       102,
+       20
+      ],
+      "identifier": "save",
+      "role": "AXCheckBox",
+      "title": "Save",
+      "value": 0
+     },
+     {
+      "focused": false,
+      "frame": [
+       100,
+       242,
+       280,
+       20
+      ],
+      "identifier": "progress",
+      "role": "AXProgressIndicator",
+      "value": 0.4
+     },
+     {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+       101,
+       267,
+       98,
+       19
+      ],
+      "identifier": "progress.value",
+      "role": "AXStaticText",
+      "value": "40 %"
+     },
+     {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+       101,
+       301,
+       178,
+       19
+      ],
+      "identifier": "status",
+      "role": "AXStaticText",
+      "value": "Ready"
+     },
+     {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+       299,
+       295,
+       82,
+       34
+      ],
+      "identifier": "ok",
+      "role": "AXButton",
+      "title": "OK"
+     },
+     {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+       88,
+       118,
+       16,
+       16
+      ],
+      "role": "AXButton",
+      "subrole": "AXCloseButton"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "focused": false,
+          "frame": [
+           135,
+           119,
+           14,
+           14
+          ],
+          "role": "AXGroup"
+         }
+        ],
+        "focused": false,
+        "frame": [
+         135,
+         119,
+         14,
+         14
+        ],
+        "role": "AXGroup"
+       }
+      ],
+      "enabled": false,
+      "focused": false,
+      "frame": [
+       134,
+       118,
+       16,
+       16
+      ],
+      "role": "AXButton",
+      "subrole": "AXZoomButton"
+     },
+     {
+      "enabled": false,
+      "focused": false,
+      "frame": [
+       111,
+       118,
+       16,
+       16
+      ],
+      "role": "AXButton",
+      "subrole": "AXMinimizeButton"
+     },
+     {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+       162,
+       118,
+       93,
+       16
+      ],
+      "role": "AXStaticText",
+      "value": "Tirol Stand-in"
+     }
+    ],
+    "focused": false,
+    "frame": [
+     80,
+     110,
+     320,
+     232
+    ],
+    "identifier": "main",
+    "role": "AXWindow",
+    "subrole": "AXStandardWindow",
+    "title": "Tirol Stand-in"
+   }
+  ]
+ },
+ "front": {
+  "front_bundle": "com.apple.UserNotificationCenter",
+  "front_pid": 3604,
+  "ok": true,
+  "target_active": false,
+  "target_focused": {
+   "enabled": true,
+   "focused": true,
+   "frame": [
+    169,
+    161,
+    212,
+    24
+   ],
+   "identifier": "name.field",
+   "role": "AXTextField",
+   "value": ""
+  }
+ }
+}

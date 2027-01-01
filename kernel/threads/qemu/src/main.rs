@@ -23,9 +23,11 @@ use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
 use tirol_threads::arch::{enable_fp, restore_fp, restore_tls, save_fp, save_tls};
 use tirol_threads::sched::*;
 use tirol_threads::state::{ThreadContext, TlsState};
-use tirol_traps::TrapFrame;
+use tirol_traps::arch::{install_vectors, run_user, set_irq_hook, set_supervisor};
+use tirol_traps::{Callbacks, ExceptionInfo, Fault, Outcome, PanicReason, TrapContext, TrapFrame};
 
-global_asm!(include_str!("../../stubs/vectors.S"));
+// Vectors, entry and return are A07's (kernel/traps); this harness only
+// registers callbacks and the EL0 IRQ hook (A07-1).
 global_asm!(".set ITERATIONS, 3000", include_str!("worker.S"));
 
 global_asm!(
@@ -46,11 +48,9 @@ global_asm!(
 );
 
 unsafe extern "C" {
-    static f03_vectors: u8;
     static f03_worker: u8;
     static f03_worker_loop: u8;
     static f03_worker_loop_end: u8;
-    fn f03_launch(frame: *const TrapFrame) -> !;
 }
 
 // ---- console ---------------------------------------------------------------
@@ -529,65 +529,63 @@ impl Write for Buf<'_> {
     }
 }
 
-#[unsafe(no_mangle)]
-extern "C" fn f03_trap(frame: *mut TrapFrame, kind: u64, esr: u64) {
-    // SAFETY: the stub entry passes the frame it just built on the kernel
-    // stack; it is ours until we return.
-    let f = unsafe { &mut *frame };
-    match kind {
-        1 => {
-            let ec = esr >> 26;
-            if ec == 0x15 && esr & 0xffff == 0 {
-                call(f)
-            } else {
-                out!("F03Q FAULT ec={ec:02x}");
-                end_process("fault", f)
-            }
-        }
-        2 => {
-            let kk = k();
-            let intid: u64;
-            // SAFETY: ICC_IAR1_EL1 acknowledge.
-            unsafe { asm!("mrs {}, S3_0_C12_C12_0", out(reg) intid, options(nostack)) };
-            if intid == 1023 {
-                return;
-            }
-            if intid == u64::from(TIMER_INTID) {
-                kk.irqs += 1;
-                timer_arm(true);
-                let (lo, hi) = (
-                    addr_of!(f03_worker_loop) as u64,
-                    addr_of!(f03_worker_loop_end) as u64,
-                );
-                let preempt = kk.s.tick();
-                if preempt && (lo..hi).contains(&f.elr_el1) {
-                    kk.in_loop += 1;
-                }
-            }
-            // SAFETY: ICC_EOIR1_EL1 end of interrupt.
-            unsafe { asm!("msr S3_0_C12_C12_1, {}", in(reg) intid, options(nostack)) };
-            dispatch(f)
-        }
-        3 => end_process("fault=async", f),
-        _ => {
-            let (elr, far): (u64, u64);
-            // SAFETY: diagnostic reads.
-            unsafe {
-                asm!("mrs {}, elr_el1", out(reg) elr, options(nostack));
-                asm!("mrs {}, far_el1", out(reg) far, options(nostack));
-            }
-            out!("F03Q PANIC kernel exception esr={esr:x} elr={elr:x} far={far:x}");
-            halt()
+/// `svc #imm` from EL0 (A07 supervisor). Harness calls are `svc #0`.
+fn on_svc(f: &mut TrapFrame, imm: u16) -> Outcome {
+    if imm == 0 {
+        call(f)
+    } else {
+        user_fault(f, 0x15)
+    }
+    Outcome::Resume
+}
+
+fn on_fault(f: &mut TrapFrame, info: &ExceptionInfo, _: Fault) -> Outcome {
+    user_fault(f, info.esr_el1 >> 26);
+    Outcome::Resume
+}
+
+/// An EL0 exception (EC `ec`) that is not a harness call.
+fn user_fault(f: &mut TrapFrame, ec: u64) {
+    out!("F03Q FAULT ec={ec:02x}");
+    end_process("fault", f)
+}
+
+/// EL0 IRQ hook: A07 has acknowledged `intid` and ends it after we return.
+fn on_irq(f: &mut TrapFrame, intid: u32) -> Outcome {
+    let kk = k();
+    if intid == TIMER_INTID {
+        kk.irqs += 1;
+        timer_arm(true);
+        let (lo, hi) = (
+            addr_of!(f03_worker_loop) as u64,
+            addr_of!(f03_worker_loop_end) as u64,
+        );
+        let preempt = kk.s.tick();
+        if preempt && (lo..hi).contains(&f.elr_el1) {
+            kk.in_loop += 1;
         }
     }
+    dispatch(f);
+    Outcome::Resume
 }
+
+fn on_panic(ctx: &TrapContext, reason: PanicReason) {
+    let (esr, elr, far) = (ctx.info.esr_el1, ctx.frame.elr_el1, ctx.info.far_el1);
+    out!("F03Q PANIC kernel exception esr={esr:x} elr={elr:x} far={far:x} {reason:?}");
+}
+
+static CALLBACKS: Callbacks = Callbacks {
+    user_svc: on_svc,
+    user_fault: on_fault,
+    kernel_panic: on_panic,
+};
 
 #[unsafe(no_mangle)]
 extern "C" fn kmain() -> ! {
     out!("F03Q BEGIN");
     // SAFETY: QEMU enters at EL1; vectors are 2 KiB aligned by the stub.
     unsafe {
-        asm!("msr vbar_el1, {}", "isb", in(reg) addr_of!(f03_vectors) as u64, options(nostack));
+        install_vectors();
         enable_fp();
         (*addr_of_mut!(K)).write(Kernel {
             s: Scheduler::new(blank(), 1),
@@ -600,11 +598,26 @@ extern "C" fn kmain() -> ! {
             failed_spawns: 0,
         });
     }
+    set_supervisor(&CALLBACKS);
+    set_irq_hook(on_irq);
     gic_init();
     let mut frame = TrapFrame::new_user(0, 0);
     start_case(0, &mut frame);
-    // SAFETY: frame targets EL0t (kernel-owned SPSR) at a harness entry point.
-    unsafe { f03_launch(&frame) }
+    loop {
+        // SAFETY: frame targets EL0t (kernel-owned SPSR) at a harness entry
+        // point; MMU off, see the module limits. Every callback resumes, so
+        // run_user only returns for what A07 does not pass to a callback.
+        match unsafe { run_user(&mut frame) } {
+            Ok(Outcome::Unsupported(u)) => {
+                out!("F03Q UNSUPPORTED {u:?}");
+                end_process("fault=unsupported", &mut frame)
+            }
+            other => {
+                out!("F03Q PANIC run_user {other:?}");
+                halt()
+            }
+        }
+    }
 }
 
 #[panic_handler]
@@ -890,7 +903,12 @@ extern "C" fn u_teardown(_: u64) -> ! {
     exit_process(99)
 }
 
+/// Detached thread: blocks on word 6 until main has detached it, so it is
+/// live at detach whatever the timer does, then outlives main.
 extern "C" fn u_late(_: u64) -> ! {
+    if wait_until(6, 1).is_err() {
+        exit_canceled();
+    }
     for _ in 0..3 {
         sys(SYS_YIELD, 0, 0, 0);
     }
@@ -900,8 +918,12 @@ extern "C" fn u_late(_: u64) -> ! {
 
 extern "C" fn u_last_exit(_: u64) -> ! {
     wr(3, 0);
+    wr(6, 0);
     let (t, _) = spawn(u_late, 0, 0x6600_0000);
     sys(SYS_DETACH, t, 0, 0);
+    // Open the gate only after detach: the thread cannot have exited yet.
+    wr(6, 1);
+    sys(SYS_WAKE, word(6) as u64, 0, 0);
     exit_thread(3)
 }
 

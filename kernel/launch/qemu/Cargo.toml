@@ -1,0 +1,44 @@
+[package]
+name = "tirol-launch-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# F08-4 evidence kernel: integration/raw's B06 glue (A01, B01, A06, A07, A05, B02, B05)
+# with B07/F08-4 `launch` in place of B05's, so EL0 sees the TSD and the counter.
+[[bin]]
+name = "tirol-launch-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-boot = { path = "../../boot" }
+tirol-memory = { path = "../../memory" }
+tirol-mmu = { path = "../../mmu" }
+tirol-traps = { path = "../../traps" }
+tirol-image = { path = "../../image" }
+tirol-bsd = { path = "../../bsd" }
+tirol-tasks = { path = "../../tasks" }
+tirol-launch = { path = ".." }
+
+[features]
+# Diagnostic build: extra untyped TIROL DIAG lines; the T0 runner must reject it.
+diag = []
+# Negative controls, each must be rejected by the T0 runner with its own T0 line.
+# B07 from_prepared (no TSD): TPIDRRO_EL0 stays 0.
+neg-no-tsd = []
+# CNTKCTL_EL1 = 0: EL0 reads of CNTFRQ_EL0/CNTVCT_EL0 trap.
+neg-counter-trap = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]
