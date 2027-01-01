@@ -34,7 +34,7 @@ flowchart TD
   C04-2["C04-2 Initialize and enforce the Darwin stack protector"]
   C04-3["C04-3 Provide Darwin stdout and stderr for the native probe"]
   C05["C05 Prepare user-mode startup"]
-  C05-1["C05-1 Skip LC_CODE_SIGNATURE in the C05 launcher"]
+  C05-1["C05-1 Refuse unverified signature commands before mapping"]
   C06["C06 Demonstrate controlled dynamic execution"]
   L08-1["L08-1 Supply unsigned 128-bit division for Darwin arm64"]
   F06-1["F06-1 Terminate the native caller by default SIGABRT"]
@@ -42,6 +42,7 @@ flowchart TD
   L05-1["L05-1 Supply the C01 string and numeric conversion subset"]
   C03-1["C03-1 Validate LC_UUID against the stored Mach-O image"]
   C03-2["C03-2 Validate source version and bounded link-edit metadata"]
+  K08-1["K08-1 Verify signed images through the guest launch path"]
   C07["C07 Close native probe gaps"]
   G2["G2 Audit same-binary parity"]
   D01["D01 Freeze third-party evaluation"]
@@ -262,6 +263,7 @@ flowchart TD
   B05 --> C05
   C03 --> C05
   C05 --> C05-1
+  C03-1 --> C05-1
   G1 --> C06
   C04 --> C06
   C05 --> C06
@@ -289,6 +291,10 @@ flowchart TD
   C03-1 --> C03-2
   C06 --> C03-2
   C01 --> C03-2
+  K08 --> K08-1
+  C03-2 --> K08-1
+  C05-1 --> K08-1
+  C06 --> K08-1
   C06 --> C07
   C01 --> C07
   C02 --> C07
@@ -301,6 +307,7 @@ flowchart TD
   L05-1 --> C07
   C03-1 --> C07
   C03-2 --> C07
+  K08-1 --> C07
   C07 --> G2
   A03 --> D01
   A09 --> D01
