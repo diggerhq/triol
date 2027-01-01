@@ -44,9 +44,22 @@ def check(count, out):
         if "C05 K EXIT status=37 via=libSystem" not in serial:
             raise RuntimeError(serial[-500:])
         print("PASS", count, "loaded images plus dyld", label)
+        if count == 42:
+            # Match the complete closure's file count and page pressure together.
+            for pages in (1222, 1317):
+                stack = (16 + pages - launch["pages"]) * 0x4000
+                dest = str(out / f"{label}-{pages}")
+                rc, loaded, err = runner["tstart"](dest, files, slides, images=images,
+                    extra=extra + ["--stack-size", hex(stack)])
+                if rc or loaded["pages"] != pages:
+                    raise RuntimeError((loaded, err))
+                serial = runner["qemu"](dest, files["kernel.elf"], 10)
+                if f"C05 K ENTER pages={pages} fp=on" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
+                    raise RuntimeError(serial[-500:])
+                print("PASS 43 files", pages, "pages", label)
 
 
-for size in (39, 63):
+for size in (39, 42, 63):
     with tempfile.TemporaryDirectory() as directory:
         check(size, Path(directory))
 
@@ -58,11 +71,11 @@ def page_budget(out):
     rc, base, err = runner["tstart"](str(out / "base"), files, slides)
     if rc:
         raise RuntimeError((base, err))
-    for pages in (965, 1059, 1152, 1153):
+    for pages in (1536, 1537):
         dest = out / str(pages)
         stack = (16 + pages - base["pages"]) * 0x4000
         rc, launch, err = runner["tstart"](str(dest), files, slides, extra=["--stack-size", hex(stack)])
-        if pages > 1152:
+        if pages > 1536:
             if rc != 1 or launch.get("reason") != "memory" or (dest / "launch.bin").exists():
                 raise RuntimeError((launch, err))
             print("PASS rejected", pages, "pages before launch")
@@ -73,7 +86,7 @@ def page_budget(out):
         if f"C05 K ENTER pages={pages} fp=on" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
             raise RuntimeError(serial[-500:])
         print("PASS guest pages", pages)
-        if pages == 1152:
+        if pages == 1536:
             # A descriptor over the limit must stop before any table walk.
             desc = dest / "launch.bin"
             data = bytearray(desc.read_bytes())

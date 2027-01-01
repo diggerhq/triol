@@ -108,7 +108,7 @@ For the cross-stack regression use the expanded A12 planner (#491).
 From runtime/start run `bash check.sh` then
 `python3 -I tools/capacity.py target/c05-run`. The script links extra
 dylibs from the original C05 build objects under distinct install names,
-checks their mapped text regions and boots 39 and 63 program images with
+checks their mapped text regions and boots 39, 42 and 63 program images with
 dyld at both slide sets. This exercises actual dependencies in addition
 to the existing store-only 65th-entry refusal. No Darling files are used.
 
@@ -126,14 +126,14 @@ object as a provider behind a separate umbrella. Both slides must reject
 the default launch and missing provider, then run the provider initializer
 and exit through libSystem under QEMU with opt-in.
 
-The C05 test launcher reserves 1,152 frames of 16 KiB (18 MiB) and one
+The C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
 additional virtual slot for the stack guard. Its QEMU harness allows 48
-translation tables and 1,152 mapped pages. A full descriptor occupies
-27,776 bytes of the 64 KiB gap before the default RAM base. The table
+translation tables and 1,536 mapped pages. A full descriptor occupies
+36,992 bytes of the 64 KiB gap before the default RAM base. The table
 budget depends on virtual spacing as well as page count.
 
-The startup check runs capacity.py at 16 MiB library spacing. A separate
-stack-size sweep exercises 965, 1,059 and 1,152 total mapped pages and
-checks rejection at 1,153 by both launcher and harness. The first two
-counts model measured echo and jq page totals without reproducing their
-segment layouts or executing those binaries.
+The startup check runs capacity.py at 16 MiB library spacing. With 42
+images plus dyld it grows the stack to model the 1,222 and 1,317 mapped
+pages projected for echo and jq. These fixtures do not reproduce the exact
+segment layouts or run those binaries. A separate sweep checks 1,536 pages
+and rejection at 1,537 by both launcher and harness.
