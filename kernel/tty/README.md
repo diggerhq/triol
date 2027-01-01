@@ -17,7 +17,7 @@ Unknown ioctls return `Error::Unsupported`, whose `name()` is the T0 entry point
 ## Check
 
 `./check.sh` — fmt, clippy, host tests, `aarch64-unknown-none-softfloat` build, and
-`mutants.py` (15 planted bugs, each must fail a test).
+`mutants.py` (16 planted bugs, each must fail a test).
 
 - Positive: `tests/session.rs` replays `vectors/raw-session.txt`, a scripted serial
   session where a job switches to raw mode, reads keys (including ^C, ^Z, arrows) as
@@ -33,7 +33,12 @@ Evidence is host-only: no guest (QEMU) run and no Mac capture yet.
 - Process lifecycle (B05, F06): `Jobs::spawn`, `mark_exec`, `exit`, `set_stop_sigs`
   stand in for fork/exec/exit and signal dispositions.
 - Signal delivery (F06): the `Signals` trait.
-- VFS routing (F01): `Dev::lookup` and `Handle` stand in for a char-device hook.
+- VFS routing (F01, merged): bound where F01 has something to bind to. Descriptors 0-2
+  are F01 `Slot::Console(n)`; the BSD layer serves them through `Ttys::stdio(pid)`, and
+  `OpenFlags::from_open` reads F01's `open(2)` flag values (`tests/vfs.rs`). F01 has no
+  device nodes, so opening `/dev/tty`, `/dev/console`, `/dev/ptmx` or `/dev/ttysNNN` by
+  path still goes through `Dev::lookup`, and `Handle` is the terminal's open file
+  description until F01 can carry one.
 
 ## Divergences and unverified facts
 

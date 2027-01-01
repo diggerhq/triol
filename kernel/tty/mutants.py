@@ -33,6 +33,8 @@ MUTANTS = [
     ("src/ldisc.rs", "if lf & NOFLSH == 0 {\n                        self.flush(", "if false {\n                        self.flush(",
      "signal characters keep the partial line"),
     ("src/dev.rs", "if t.ws != ws {", "if true {", "SIGWINCH on every TIOCSWINSZ"),
+    ("src/dev.rs", "noctty: flags & tirol_vfs::consts::O_NOCTTY != 0,", "noctty: false,",
+     "O_NOCTTY in an open(2) flag word ignored"),
     ("src/jobs.rs", "if target.execd {", "if false {", "setpgid on an exec'd child allowed"),
 ]
 

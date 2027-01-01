@@ -8,6 +8,8 @@ description = "Tirol K14: console TTY, line discipline, job control and pseudo-t
 license = "Apache-2.0"
 
 [dependencies]
+# F01: open(2) flag values and the console descriptor slots this crate serves.
+tirol-vfs = { path = "../vfs" }
 
 # Standalone until the coordinator links crates.
 [workspace]

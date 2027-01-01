@@ -75,6 +75,16 @@ pub struct OpenFlags {
     pub noctty: bool,
 }
 
+impl OpenFlags {
+    /// The bits of an `open(2)` flags word (F01's `tirol_vfs::consts`) a terminal uses.
+    pub fn from_open(flags: u32) -> OpenFlags {
+        OpenFlags {
+            nonblock: flags & tirol_vfs::consts::O_NONBLOCK != 0,
+            noctty: flags & tirol_vfs::consts::O_NOCTTY != 0,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 struct Tty {
     ld: Ldisc,
@@ -176,6 +186,14 @@ impl Ttys {
     }
 
     // ------------------------------------------------------------- open / close
+
+    /// The console handle behind a process's standard streams. F01 gives a new process
+    /// descriptors 0-2 as `tirol_vfs::Slot::Console(n)` and answers `Error::Console(n)` for
+    /// them; the BSD layer serves those through this handle. It opens `/dev/console` like
+    /// init does, so a session leader without a terminal acquires the console.
+    pub fn stdio(&mut self, pid: Pid) -> Result<Handle> {
+        self.open(pid, Dev::Console, OpenFlags::default())
+    }
 
     pub fn open(&mut self, pid: Pid, dev: Dev, fl: OpenFlags) -> Result<Handle> {
         let p = *self.jobs.get(pid).ok_or(Error::Errno(ESRCH))?;
