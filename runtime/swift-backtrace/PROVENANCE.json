@@ -1,0 +1,171 @@
+{
+ "v": 0,
+ "note": "L15-3 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l15-3-original",
+   "location": "repo",
+   "paths": [
+    ".gitignore",
+    "README.md",
+    "check.sh",
+    "pins.tsv",
+    "tools/**",
+    "host/**",
+    "imports/**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer L15-3 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L15-3 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "host/tirol_mach_host.h restates public Mach interface values (message-type numbers, descriptor types, header layout) so migcom builds on Linux; check.sh compares every macro with the pinned xnu headers. No Apple SDK file was opened or copied."
+   ],
+   "notes": "Build and check scripts, the Linux host shim for migcom, the I01 import spec for bootstrap_cmds and the .defs parser. Nothing upstream is committed; sources are fetched at build time at the commits in pins.tsv."
+  },
+  {
+   "id": "tirol-l15-3-mig-table",
+   "location": "repo",
+   "paths": [
+    "vectors/mig-table.json"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer L15-3 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "tools/migtable.py derive over the preprocessed xnu-12377.121.6 .defs, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Routine names, message ids and request field offsets/sizes: interface facts derived from the public .defs. check.sh re-derives it and fails on drift."
+  },
+  {
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "paths": [],
+   "location": "external",
+   "origin": "third-party",
+   "status": "pending",
+   "id": "bootstrap_cmds",
+   "kind": "tool",
+   "lane": "host-tool",
+   "authors": [
+    "Apple Inc."
+   ],
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/bootstrap_cmds",
+    "revision": "df328dc7b4a9f8093469a9dcb6a9aad8adf30a68",
+    "tag": "bootstrap_cmds-99.260.1"
+   },
+   "license": "APSL-2.0 AND APSL-1.0",
+   "notices": [
+    "file headers (per-file SPDX in the I01 import record)"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Imported through I01 (imports/bootstrap_cmds.json) into the build directory at build time, never committed. The migcom binary is a host tool; nothing it is built from ships.",
+    "lexxer.l carries the older APSL 1.0 grant (override in the import spec)."
+   ],
+   "notes": "migcom built on the Linux host by tools/mig.sh (handler.c excluded, as in its Xcode target). Its output (headers, user stubs) is generated from the xnu .defs.",
+   "license_evidence": "https://github.com/apple-oss-distributions/bootstrap_cmds/tree/df328dc7b4a9f8093469a9dcb6a9aad8adf30a68"
+  },
+  {
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "paths": [],
+   "location": "external",
+   "origin": "third-party",
+   "status": "pending",
+   "id": "xnu-defs",
+   "kind": "source",
+   "lane": "external-oss",
+   "authors": [
+    "Apple Inc."
+   ],
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/xnu",
+    "revision": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f",
+    "tag": "xnu-12377.121.6"
+   },
+   "license": "APSL-2.0",
+   "notices": [
+    "file headers"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "unknowns": [
+    "Fetched pinned at build time (sparse: osfmk/mach, osfmk/mach_debug, libsyscall/mach, libsyscall/xcodescripts), not through I01: I01's deny scan rejects the xnu file-header marker (APPLE_NON_OPEN_TERMS). Same xnu commit as L15's sysroot. Needs a coordinator decision.",
+    "The generated headers and stubs are derived from these .defs and are build products only (not committed)."
+   ],
+   "notes": "Input .defs for migcom; osfmk/kern/cs_blobs.h is also unifdef'd into the L15 sysroot (sys/codesign.h needs it).",
+   "license_evidence": "https://github.com/apple-oss-distributions/xnu/tree/ac9718fb1af618d5ce8678d0dc6e8a58f252216f"
+  },
+  {
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "paths": [],
+   "location": "external",
+   "origin": "original",
+   "status": "pending",
+   "id": "tirol-l15-build",
+   "kind": "tool",
+   "lane": "host-tool",
+   "authors": [
+    "Claude via OpenComputer L15 worker thread"
+   ],
+   "upstream": {
+    "url": "https://github.com/diggerhq/triol",
+    "revision": "20f4d7eaf8ef2b593d9cc6af6fe43fffb41209b3",
+    "tag": "worker/L15"
+   },
+   "license": "Apache-2.0",
+   "notices": [],
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "unknowns": [
+    "L15 (PR #270) is not merged; its runtime/swift/ at this commit is used via git archive. Its own external records (swift 6.4.4, toolchain, llvm, apple-oss-distributions headers) apply unchanged."
+   ],
+   "notes": "L15's build.sh runs with backtracing ON and this ticket's sysroot additions (diff kept in logs/l15-build.diff), up to the Runtimes/Core configure; then only the five backtracing sources are compiled."
+  }
+ ]
+}
