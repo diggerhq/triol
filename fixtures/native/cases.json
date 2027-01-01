@@ -1,0 +1,298 @@
+{
+ "v": 0,
+ "about": "C01 v0 case vector for the native probe (A09 case format). argv[0] is 'probe'; env is empty.",
+ "cases": [
+  {
+   "id": "empty-no-args",
+   "probe": "probe",
+   "argv": [
+    "probe"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "no mode: writes nothing, exit 0"
+  },
+  {
+   "id": "empty-string-arg",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "echo",
+    ""
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "one empty argument: a bare newline"
+  },
+  {
+   "id": "empty-stdin-ignored",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "echo"
+   ],
+   "stdin_hex": "69676e6f7265640a",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "stdin bytes present but unread; echo with no words"
+  },
+  {
+   "id": "normal-echo",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "echo",
+    "hello",
+    "two words",
+    "tab\there"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "stdio output of three arguments"
+  },
+  {
+   "id": "normal-open-fixture",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "open",
+    "data.bin"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [
+    {
+     "path": "data.bin",
+     "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+    }
+   ],
+   "timeout_s": 10,
+   "note": "read a fixture file, print size and FNV-1a"
+  },
+  {
+   "id": "normal-divide-u128",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "divide",
+    "340282366920938463463374607431768211455",
+    "7"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "unsigned 128-bit divide and remainder (compiler runtime)"
+  },
+  {
+   "id": "long-100000",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "long",
+    "100000"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "100000 bytes through buffered stdio, several buffer flushes"
+  },
+  {
+   "id": "long-arg-4096",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "echo",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "one 4096-byte argument"
+  },
+  {
+   "id": "unicode-echo",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "echo",
+    "héllo",
+    "✓",
+    "😀",
+    "日本",
+    "é"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "UTF-8 arguments echoed byte-exact"
+  },
+  {
+   "id": "unicode-bytes",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "bytes",
+    "é",
+    "😀",
+    "é",
+    ""
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "per-argument byte length, code point count and hex"
+  },
+  {
+   "id": "fail-split-streams",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "split"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "interleaved unbuffered stdout/stderr writes, exit 3"
+  },
+  {
+   "id": "fail-code-9",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "fail",
+    "9",
+    "boom"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "message to stderr, exit 9"
+  },
+  {
+   "id": "fail-code-255",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "fail",
+    "255",
+    "max"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "exit 255"
+  },
+  {
+   "id": "fail-bad-code",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "fail",
+    "300",
+    "x"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "out-of-range code rejected, exit 65"
+  },
+  {
+   "id": "fail-open-missing",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "open",
+    "missing.txt"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "ENOENT errno and strerror text, exit 2"
+  },
+  {
+   "id": "fail-read-directory",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "open",
+    "."
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "open(.) succeeds, read fails (EISDIR expected), exit 2"
+  },
+  {
+   "id": "fail-badfd",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "badfd"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "write on closed fd 9 reports EBADF, exit 4"
+  },
+  {
+   "id": "fail-divide-zero",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "divide",
+    "1",
+    "0"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "division by zero refused, exit 66"
+  },
+  {
+   "id": "fail-unknown-mode",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "frobnicate"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "usage to stderr, exit 64"
+  },
+  {
+   "id": "fail-abort-signal",
+   "probe": "probe",
+   "argv": [
+    "probe",
+    "abort"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "abort(3): terminated by SIGABRT, no exit code"
+  }
+ ]
+}

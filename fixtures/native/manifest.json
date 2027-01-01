@@ -1,0 +1,191 @@
+{
+ "artifact": {
+  "build_argv": [
+   "cc",
+   "-std=c11",
+   "-D_POSIX_C_SOURCE=200809L",
+   "-O1",
+   "-Wall",
+   "-Wextra",
+   "-Werror",
+   "-o",
+   "probe",
+   "src/probe.c"
+  ],
+  "build_command": "cd fixtures/native && cc -std=c11 -D_POSIX_C_SOURCE=200809L -O1 -Wall -Wextra -Werror -o probe src/probe.c",
+  "build_cwd": "fixtures/native",
+  "build_env": {
+   "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"
+  },
+  "build_log_sha256": "98993638bcf91435df4eb574eb16ced45d38497ecbd25130d568682f074b76aa",
+  "capture_tarball_sha256": "f4db923caa1348dd262b6a6ac7209c8364c3318ee62717add526a69ca68128b7",
+  "name": "probe",
+  "reproducible_rebuild": "second build in the same session gave identical sha256",
+  "sha256": "ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b",
+  "size": 34632,
+  "source": "src/probe.c",
+  "source_sha256": "cbbb0af028091dd9017c358de6304e96eaa267a74f5b687cdd99cfd3440a75f7",
+  "store": {
+   "build_log": "c01/ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b.build.log",
+   "capture_tarball": "c01/ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b.capture.tgz",
+   "kind": "Modal Volume (private)",
+   "probe": "c01/ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b",
+   "volume": "tirol-reference"
+  }
+ },
+ "capture": {
+  "cases": 20,
+  "facts_sha256": "6c1a6448e111fc600df4aa873470856c39005a5e91eeb1aecbaaefe1d751a3ef",
+  "flaky": [],
+  "normalization": [
+   "pid-marker-v0"
+  ],
+  "records": "expected/",
+  "repeat_per_session": 3,
+  "sessions": 2,
+  "sessions_identical": true,
+  "summary_sha256": {
+   "a": "cab89cd69185c8f59cfcd0702014d08c0dc2590d71a699f63f7e26113b849201",
+   "b": "cab89cd69185c8f59cfcd0702014d08c0dc2590d71a699f63f7e26113b849201"
+  }
+ },
+ "evidence": "evidence/facts.json holds facts derived from the raw Apple tool listings; the listings stay in the capture tarball on the volume (A11 decision 2027-01-01)",
+ "layout": {
+  "build_version": {
+   "minos": "27.2",
+   "platform": 1,
+   "sdk": "27.2"
+  },
+  "cpusubtype": "ALL",
+  "cputype": "ARM64",
+  "dylibs": [
+   "/usr/lib/libSystem.B.dylib"
+  ],
+  "dylinker": [
+   "/usr/lib/dyld"
+  ],
+  "entryoff": 1200,
+  "filetype": "EXECUTE",
+  "flags": [
+   "NOUNDEFS",
+   "DYLDLINK",
+   "TWOLEVEL",
+   "PIE"
+  ],
+  "load_commands": [
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_DYLD_CHAINED_FIXUPS",
+   "LC_DYLD_EXPORTS_TRIE",
+   "LC_SYMTAB",
+   "LC_DYSYMTAB",
+   "LC_LOAD_DYLINKER",
+   "LC_UUID",
+   "LC_BUILD_VERSION",
+   "LC_SOURCE_VERSION",
+   "LC_MAIN",
+   "LC_LOAD_DYLIB",
+   "LC_FUNCTION_STARTS",
+   "LC_DATA_IN_CODE",
+   "LC_CODE_SIGNATURE"
+  ],
+  "sections": [
+   "__TEXT,__text",
+   "__TEXT,__stubs",
+   "__TEXT,__cstring",
+   "__TEXT,__const",
+   "__TEXT,__unwind_info",
+   "__DATA_CONST,__got"
+  ],
+  "segments": [
+   {
+    "fileoff": 0,
+    "filesize": 0,
+    "initprot": 0,
+    "maxprot": 0,
+    "name": "__PAGEZERO",
+    "vmaddr": "0",
+    "vmsize": "100000000"
+   },
+   {
+    "fileoff": 0,
+    "filesize": 16384,
+    "initprot": 5,
+    "maxprot": 5,
+    "name": "__TEXT",
+    "vmaddr": "100000000",
+    "vmsize": "4000"
+   },
+   {
+    "fileoff": 16384,
+    "filesize": 16384,
+    "initprot": 3,
+    "maxprot": 3,
+    "name": "__DATA_CONST",
+    "vmaddr": "100004000",
+    "vmsize": "4000"
+   },
+   {
+    "fileoff": 32768,
+    "filesize": 1864,
+    "initprot": 1,
+    "maxprot": 1,
+    "name": "__LINKEDIT",
+    "vmaddr": "100008000",
+    "vmsize": "4000"
+   }
+  ],
+  "thin": true,
+  "undefined": [
+   "___chkstk_darwin",
+   "___error",
+   "___stack_chk_fail",
+   "___stack_chk_guard",
+   "___stderrp",
+   "___stdoutp",
+   "___udivti3",
+   "__exit",
+   "_abort",
+   "_close",
+   "_fflush",
+   "_fprintf",
+   "_fputs",
+   "_fwrite",
+   "_open",
+   "_printf",
+   "_putchar",
+   "_read",
+   "_strcmp",
+   "_strerror",
+   "_strlen",
+   "_strtol",
+   "_strtoul",
+   "_write"
+  ]
+ },
+ "reference_host": {
+  "build_version": "26B131",
+  "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "clt_pkg_version": [
+   "27.3.0.0.1796019205"
+  ],
+  "cpu_brand": "Apple M4 (Virtual)",
+  "hw_model": "VirtualMac2,1",
+  "hw_optional_arm64": "1",
+  "kernel_version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE",
+  "kind": "Limrun macOS VM (owner-approved 2027-01-01), started through the thread device tool",
+  "ld": "@(#)PROGRAM:ld PROJECT:ld-27106.1",
+  "native_status": "native",
+  "page_size": "16384",
+  "product_version": "27.2.1",
+  "python": "3.9.6",
+  "sdk_build_version": "26B118",
+  "sdk_version": "27.2",
+  "translated": "0",
+  "xcode": "Xcode 27.2 (27B52)"
+ },
+ "ticket": "C01",
+ "v": 0
+}

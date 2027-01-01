@@ -1,0 +1,16 @@
+{
+ "host": {
+  "os": "darwin",
+  "arch": "arm64",
+  "kernel": "27.2.0",
+  "kernel_version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE",
+  "python": "3.9.6",
+  "product_version": "27.2.1",
+  "build_version": "26B131",
+  "hw_model": "VirtualMac2,1",
+  "cpu_brand": "Apple M4 (Virtual)",
+  "page_size": "16384",
+  "translated": "0"
+ },
+ "native_status": "native"
+}

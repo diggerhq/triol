@@ -1,0 +1,78 @@
+{
+ "artifact": {
+  "build_argv": [
+   "cc",
+   "-std=c11",
+   "-D_POSIX_C_SOURCE=200809L",
+   "-O1",
+   "-Wall",
+   "-Wextra",
+   "-Werror",
+   "-o",
+   "probe",
+   "src/probe.c"
+  ],
+  "probe": "probe",
+  "provenance": "original Tirol C01 probe (fixtures/native/src/probe.c), normal cc link, built on the capture host",
+  "sha256": "ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b",
+  "source_sha256": "cbbb0af028091dd9017c358de6304e96eaa267a74f5b687cdd99cfd3440a75f7"
+ },
+ "capture": {
+  "host": {
+   "arch": "arm64",
+   "build_version": "26B131",
+   "cpu_brand": "Apple M4 (Virtual)",
+   "hw_model": "VirtualMac2,1",
+   "kernel": "27.2.0",
+   "kernel_version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE",
+   "os": "darwin",
+   "page_size": "16384",
+   "product_version": "27.2.1",
+   "python": "3.9.6",
+   "translated": "0"
+  },
+  "kind": "native-reference",
+  "native_status": "native",
+  "tools": {
+   "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode-27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+   "harness_v": 0
+  }
+ },
+ "case_id": "fail-read-directory",
+ "input": {
+  "argv": [
+   "probe",
+   "open",
+   "."
+  ],
+  "cwd": "$CASE_DIR",
+  "env": {},
+  "fixtures": [],
+  "stdin_hex": "",
+  "timeout_s": 10
+ },
+ "normalization": {
+  "pid_labels": [
+   "RUNNER",
+   "SELF"
+  ],
+  "rules": [
+   "pid-marker-v0"
+  ]
+ },
+ "outcome": {
+  "exit": 2,
+  "file_effects": [],
+  "signal": null,
+  "stderr_hex": "72656164202e3a206572726e6f2032313a2049732061206469726563746f72790a",
+  "stdout_hex": "",
+  "timed_out": false
+ },
+ "raw": {
+  "stderr_bytes": 33,
+  "stderr_sha256": "33ca4c79ef3906f50af00f6cc068a96ae3c867460d4a2daf2e6f38da58125403",
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "v": 0
+}
