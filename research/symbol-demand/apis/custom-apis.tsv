@@ -1,0 +1,45 @@
+name	app	source	file	site	detail
+AppIconImage	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1001588f8	Sequel Ace.app/Contents/Resources/Assets.car
+Attention	macvim	NSImage(named:)	MacVim.app/Contents/MacOS/MacVim	0x100017504	MacVim.app/Contents/Resources/Attention.png
+CancelTemplate	vienna	NSImage(named:)	Vienna.app/Contents/MacOS/Vienna	0x100034870	Vienna.app/Contents/Resources/Assets.car
+Heart	lulu	NSImage(named:)	LuLu v4.6.0/LuLu.app/Contents/MacOS/LuLu	0x10001a3c4	LuLu v4.6.0/LuLu.app/Contents/Resources/Assets.car
+Icon	lulu	NSImage(named:)	LuLu v4.6.0/LuLu.app/Contents/MacOS/LuLu	0x100018504	LuLu v4.6.0/LuLu.app/Contents/Resources/Assets.car
+Icon	lulu	NSImage(named:)	LuLu v4.6.0/LuLu.app/Contents/MacOS/LuLu	0x10001e934	LuLu v4.6.0/LuLu.app/Contents/Resources/Assets.car
+LuLuText	lulu	NSImage(named:)	LuLu v4.6.0/LuLu.app/Contents/MacOS/LuLu	0x100018520	LuLu v4.6.0/LuLu.app/Contents/Resources/Assets.car
+RSSFeed	vienna	NSImage(named:)	Vienna.app/Contents/MacOS/Vienna	0x1000034d4	Vienna.app/Contents/Resources/Assets.car
+RSSFeed	vienna	NSImage(named:)	Vienna.app/Contents/MacOS/Vienna	0x10000365c	Vienna.app/Contents/Resources/Assets.car
+RulesAllow	lulu	NSImage(named:)	LuLu v4.6.0/LuLu.app/Contents/MacOS/LuLu	0x100011bbc	LuLu v4.6.0/LuLu.app/Contents/Resources/Assets.car
+SignedUnknown	lulu	NSImage(named:)	LuLu v4.6.0/LuLu.app/Contents/MacOS/LuLu	0x10001d1dc	LuLu v4.6.0/LuLu.app/Contents/Resources/Assets.car
+SyncTemplate	vienna	NSImage(named:)	Vienna.app/Contents/MacOS/Vienna	0x100034914	Vienna.app/Contents/Resources/Assets.car
+TouchBarNewTabTemplate	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000814c4	TextMate.app/Contents/Resources/TouchBarNewTabTemplate.png
+TouchBarQuickOpenTemplate	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000815d0	TextMate.app/Contents/Resources/TouchBarQuickOpenTemplate.png
+cancel	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1001509b4	Sequel Ace.app/Contents/Resources/cancel.png
+cancel-clicked	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1001509e4	Sequel Ace.app/Contents/Resources/cancel-clicked.png
+database-small	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1001184c8	Sequel Ace.app/Contents/Resources/database-small.tiff
+database-small	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x100130c30	Sequel Ace.app/Contents/Resources/database-small.tiff
+dummy-small	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x10011c318	Sequel Ace.app/Contents/Resources/dummy-small.png
+enclosure_header	vienna	NSImage(named:)	Vienna.app/Contents/MacOS/Vienna	0x100042378	Vienna.app/Contents/Resources/Assets.car
+field-small-square	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1001185a4	Sequel Ace.app/Contents/Resources/field-small-square.png
+flagged_header	vienna	NSImage(named:)	Vienna.app/Contents/MacOS/Vienna	0x100042338	Vienna.app/Contents/Resources/Assets.car
+func-small	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x100118578	Sequel Ace.app/Contents/Resources/func-small.png
+hideconsole	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x10002f938	Sequel Ace.app/Contents/Resources/hideconsole.png
+ibeam	macvim	NSImage(named:)	MacVim.app/Contents/MacOS/MacVim	0x100026814	MacVim.app/Contents/Resources/ibeam.png
+link-arrow	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000dbeb0	Sequel Ace.app/Contents/Resources/link-arrow.tiff
+link-arrow-clicked	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000dbee0	Sequel Ace.app/Contents/Resources/link-arrow-clicked.tiff
+link-arrow-highlighted	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000dc144	Sequel Ace.app/Contents/Resources/link-arrow-highlighted.tiff
+network-small	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x10011849c	Sequel Ace.app/Contents/Resources/network-small.png
+proc-small	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x10006acd8	Sequel Ace.app/Contents/Resources/proc-small.png
+proc-small	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x10011854c	Sequel Ace.app/Contents/Resources/proc-small.png
+showconsole	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x10002f95c	Sequel Ace.app/Contents/Resources/showconsole.png
+statusBarIconUnread	vienna	NSImage(named:)	Vienna.app/Contents/MacOS/Vienna	0x100033d20	Vienna.app/Contents/Resources/Assets.car
+statusicon	hammerspoon	NSImage(named:)	Hammerspoon.app/Contents/MacOS/Hammerspoon	0x10000b954	Hammerspoon.app/Contents/Resources/statusicon.pdf
+sync_arrows_01	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000b2018	Sequel Ace.app/Contents/Resources/sync_arrows_01.png
+sync_arrows_02	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000b2030	Sequel Ace.app/Contents/Resources/sync_arrows_02.png
+sync_arrows_03	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000b2048	Sequel Ace.app/Contents/Resources/sync_arrows_03.png
+sync_arrows_04	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000b2060	Sequel Ace.app/Contents/Resources/sync_arrows_04.png
+sync_arrows_05	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000b2078	Sequel Ace.app/Contents/Resources/sync_arrows_05.png
+sync_arrows_06	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000b2090	Sequel Ace.app/Contents/Resources/sync_arrows_06.png
+table-property	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x100062aa8	Sequel Ace.app/Contents/Resources/table-property.png
+table-small-square	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1001184f4	Sequel Ace.app/Contents/Resources/table-small-square.tiff
+table-view-small-square	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x100118520	Sequel Ace.app/Contents/Resources/table-view-small-square.png
+unread_header	vienna	NSImage(named:)	Vienna.app/Contents/MacOS/Vienna	0x1000422f8	Vienna.app/Contents/Resources/Assets.car
