@@ -1992,6 +1992,46 @@ NSPrintOperation to PDF, NSSharingService with no Apple services (only save-to-f
 
 **Acceptance** — Positive: Print-to-PDF from a Mac-built app yields a PDF matching the Mac's within tolerance. Negative control: Sharing to an unsupported service reports unavailable, not success. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
+### U18 · Carbon hotkeys and input sources
+
+**Needs** U01, X04, E04
+
+**Owns** `frameworks/Carbon/`
+
+Original implementation of the Carbon/HIToolbox subset Mac apps still link: RegisterEventHotKey/UnregisterEventHotKey, InstallEventHandler for hot-key events, and the TIS input-source calls (TISCopyCurrentKeyboardInputSource, TISGetInputSourceProperty). Scope is the E04-ranked symbols only; no Apple code.
+
+**Acceptance** — Positive: a guest test app registers a global hot key, receives it when X04 injects the chord while another window has focus, and reads the current input source ID. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
+### U19 · ServiceManagement login items
+
+**Needs** Y01, Y04
+
+**Owns** `frameworks/ServiceManagement/`
+
+SMAppService (mainApp, loginItem, agent, daemon: register, unregister, status) and the legacy SMLoginItemSetEnabled, backed by Y01 launchd jobs and Y04 bundle lookup. Registrations persist across a guest session restart.
+
+**Acceptance** — Positive: a guest app registers a login item and an agent; after a session restart launchd starts both and status reports enabled; unregister removes them. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
+### U20 · UserNotifications
+
+**Needs** X03, Y03
+
+**Owns** `frameworks/UserNotifications/`
+
+UNUserNotificationCenter: authorization (granted by default on Tirol), add/remove pending and delivered requests with time-interval triggers, categories and actions, and delegate callbacks; X03's shell shows the banner.
+
+**Acceptance** — Positive: a guest app posts a notification that appears in the X03 shell; clicking its action delivers didReceiveNotificationResponse with the action ID. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
+### U21 · Accessibility client and event taps
+
+**Needs** U01, X04
+
+**Owns** `frameworks/ApplicationServices/HIServices/`
+
+AXUIElement client API across processes (AXIsProcessTrusted, copy attribute values, perform actions on another app's windows), AXObserver notifications, and CGEventTapCreate/CGEventPost through X04. Trust is a per-app guest setting, off by default.
+
+**Acceptance** — Positive: an untrusted helper is refused; once trusted, it lists another guest app's window titles, presses its button via AXPress, and an event tap sees and rewrites a key event. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
 ### W01 · Build WebKit for Tirol
 
 **Needs** E04, L08, Q03, I01
