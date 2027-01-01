@@ -140,6 +140,9 @@ extern struct ports C05_PORTS __attribute__((weak));
 extern __attribute__((weak)) u32 c05_thread_init(struct ports *);
 extern __attribute__((weak)) u32 c05_self_trap(struct ports *, long, u32, u32);
 extern __attribute__((weak)) u32 c05_entropy(u64, u64, u8 *);
+extern struct files C05_FILES __attribute__((weak));
+extern u32 c05_close(struct files *, int) __attribute__((weak));
+extern u32 c05_output(struct files *, int) __attribute__((weak));
 static int thread_ready;
 
 static void install_initial_thread(u64 tsd) {
@@ -331,10 +334,17 @@ static void serve(u64 kind, u64 *f) {
       puthex(elr - 4);
       fini("done");
     }
+    if (thread_ready && (nr == 6 || nr == 399) && c05_close && &C05_FILES) {
+      f[0] = c05_close(&C05_FILES, (int)f[0]);
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
     if (nr == 4 || nr == 397) {
       u64 fd = f[0], buf = f[1], len = f[2];
-      if ((fd != 1 && fd != 2) || len > 4096 || !user_readable(buf, len)) {
-        f[0] = (fd != 1 && fd != 2) ? 9 : 14; /* EBADF or EFAULT */
+      int live = (fd == 1 || fd == 2) &&
+                 (!thread_ready || (c05_output && &C05_FILES && c05_output(&C05_FILES, (int)fd)));
+      if (!live || len > 4096 || !user_readable(buf, len)) {
+        f[0] = live ? 14 : 9; /* EBADF or EFAULT */
         f[32] |= 1ul << 29;
         return;
       }

@@ -200,3 +200,38 @@ pub extern "C" fn c05_entropy(isar0: u64, size: usize, out: &mut [u8; 256]) -> u
         Err(Fail::Errno(e) | Fail::Unsupported { errno: e, .. }) => e as u32,
     }
 }
+
+// One private F01 table per QEMU boot. EL1 lends it exclusively to each
+// synchronous trap. No descriptor or backing node survives power-off.
+pub struct Files {
+    fs: tirol_vfs::Vfs,
+    proc: Option<tirol_vfs::Proc>,
+}
+
+#[no_mangle]
+pub static mut C05_FILES: Files = Files {
+    fs: tirol_vfs::Vfs::new(),
+    proc: None,
+};
+
+impl Files {
+    fn task(&mut self) -> (&mut tirol_vfs::Vfs, &mut tirol_vfs::Proc) {
+        let proc = self.proc.get_or_insert_with(|| self.fs.new_proc());
+        (&mut self.fs, proc)
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn c05_close(files: &mut Files, fd: i32) -> u32 {
+    let (fs, proc) = files.task();
+    match fs.close(proc, fd) {
+        Ok(()) => 0,
+        Err(tirol_vfs::Error::Errno(e)) => e.code() as u32,
+        Err(_) => 78,
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn c05_output(files: &mut Files, fd: i32) -> u32 {
+    matches!(files.task().1.slot(fd), tirol_vfs::Slot::Console(1 | 2)) as u32
+}

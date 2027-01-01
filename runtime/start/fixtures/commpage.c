@@ -57,7 +57,7 @@ static int check_thread(int execute) {
   return 37;
 }
 
-static int check_write(long nr, u64 fd, const char *buf, u64 len, u64 error) {
+static int check_io(long nr, u64 fd, const char *buf, u64 len, u64 error) {
   register u64 x0 __asm__("x0") = fd;
   register u64 x1 __asm__("x1") = (u64)buf;
   register u64 x2 __asm__("x2") = len;
@@ -72,14 +72,19 @@ static int check_output(void) {
   const long calls[] = {4, 397};
   for (unsigned i = 0; i < 2; ++i) {
     long nr = calls[i];
-    if (!check_write(nr, 1, "C05-out:", 8, 0) ||
-        !check_write(nr, 2, "err\n", 4, 0) ||
-        !check_write(nr, 1, 0, 0, 0) ||
-        !check_write(nr, 3, "bad", 3, 9) ||
-        !check_write(nr, 1, 0, 1, 14) ||
-        !check_write(nr, 1, (const char *)~0ul, 2, 14) ||
-        !check_write(nr, 2, "bad", 4097, 14)) return 96;
+    if (!check_io(nr, 1, "C05-out:", 8, 0) ||
+        !check_io(nr, 2, "err\n", 4, 0) ||
+        !check_io(nr, 1, 0, 0, 0) ||
+        !check_io(nr, 3, "bad", 3, 9) ||
+        !check_io(nr, 1, 0, 1, 14) ||
+        !check_io(nr, 1, (const char *)~0ul, 2, 14) ||
+        !check_io(nr, 2, "bad", 4097, 14)) return 96;
   }
+  if (!check_io(399, 1, 0, 0, 0) || !check_io(6, 1, 0, 0, 9) ||
+      !check_io(4, 1, "bad", 3, 9) || !check_io(397, 1, "bad", 3, 9) ||
+      !check_io(397, 2, 0, 0, 0) || !check_io(6, 2, 0, 0, 0) ||
+      !check_io(399, 2, 0, 0, 9) || !check_io(4, 2, 0, 0, 9) ||
+      !check_io(399, ~0ul, 0, 0, 9)) return 97;
   return 37;
 }
 

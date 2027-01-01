@@ -241,6 +241,9 @@ reply buffer are unsupported, as is fixed placement.
 BSD write (4) and write_nocancel (397) share the synchronous serial path.
 Both accept up to 4096 readable bytes on stdout or stderr. The harness
 returns EBADF for other descriptors and EFAULT for invalid or oversized buffers.
+With the initial thread installed, close (6) and close_nocancel (399)
+release F01 descriptor slots. Both write calls check that their stream
+is still live. Each boot starts with its own console descriptors.
 There is no cancellation or blocking in this single-threaded harness.
 
 BSD mprotect (74) supports NONE, read and read/write on pages initially
