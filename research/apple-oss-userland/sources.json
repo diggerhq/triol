@@ -12,7 +12,8 @@
     "revision": "4e34d0559e3a1b081afeb8604d9e204a1f31321d",
     "files": {
       "APPLE_LICENSE": "e5881019d8766c1e88a5fe1dbca4ba40c78011d41fcb18f6e9f50df60182685b",
-      "collections/Source/collections_map.c": "3c6ff6a81cc53ac4a6b70cf941b01296a47f00c03ce6b3b0047ed7a419b3102a"
+      "collections/Source/collections_map.c": "3c6ff6a81cc53ac4a6b70cf941b01296a47f00c03ce6b3b0047ed7a419b3102a",
+      "stdlib/FreeBSD/bsearch.c": "1445a0bed376657786e3d18cc7f616358f07bbcbe5bebb1b395aa1499a9911b4"
     }
   },
   "Libsystem": {

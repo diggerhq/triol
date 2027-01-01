@@ -1,7 +1,7 @@
 # I03 · Apple OSS arm64 release probes
 
 Claimed for Mohamed by worker/I03 on 9f593cc. Partial, **blocked for guest evaluation**.
-Two clean Linux builds reproduced four libplatform objects and a probe dylib byte for
+Two clean Linux builds reproduced one Libc object, four libplatform objects and a probe dylib byte for
 byte. No complete library built. All 11 Tirol load and G3 results are blocked.
 No guest or reference run, T0 unsupported-path evidence or gate claim.
 
@@ -28,9 +28,15 @@ Licenses apply to sampled files only.
 
 The offline check compares actual thin arm64 objects, exports, load command,
 hashes and the regenerated table to this checkout. A different toolchain or
-L04 revision can change the hashes. Controls omit libplatform-getenv.o from both
-the artifact and its manifest, then restore it while claiming a full build.
-Both must fail.
+L04 revision can change the hashes. Controls omit Libc-bsearch.o and libplatform-getenv.o
+in turn from both artifact and manifest, then restore each while claiming
+a full build. Both mutations must fail for each library.
+
+Before fetching, the compiler search list for C, C++ and Objective-C++ must
+contain only Clang resource headers. The offline check injects a temporary
+stdlib.h via C_INCLUDE_PATH, which a C++-only preflight misses. To reproduce
+the rejection directly, run `C_INCLUDE_PATH=/usr/include python3 -IB spike.py build "$(mktemp -d)/bad"`
+on Linux with /usr/include present. Expect `Unexpected host include paths for c`.
 
 ## First divergence by release
 
@@ -39,7 +45,7 @@ the selected inputs, not necessarily absent from upstream.
 
 | Component | Build observation |
 |---|---|
-| Libc | collections_map.c needs os/collections_map.h |
+| Libc | BSD-3-Clause bsearch.c links. collections_map.c needs os/collections_map.h |
 | libpthread | pthread.c needs mach/port.h |
 | libmalloc | internal.h needs OS_ATOMIC_CONFIG_MEMORY_ORDER_DEPENDENCY and malloc/_ptrcheck.h |
 | libplatform | Four objects link. Startup needs AppleFeatures/AppleFeatures.h |
@@ -55,10 +61,13 @@ The [PureDarwin recipe](https://github.com/PureDarwin/PureDarwin/blob/d475298d49
 and [Darling recipe](https://github.com/darlinghq/darling-libplatform/blob/cbdffc071fcf02f653068c6fa233b1af06b1622c/CMakeLists.txt)
 supply port-specific arm64 string code. Here clang targets arm64-apple-macos14
 with freestanding, no-builtin compilation and Apple's generic C variants.
-Original include/ declarations apply only to these four units. They route
+Original include/ declarations apply only to the five linked units. For Libc
+bsearch.c, sys/cdefs.h suppresses the FreeBSD ID and stdlib.h includes
+Clang's freestanding stddef.h. Both _bsearch and the blocks variant _bsearch_b
+must be exported by the object and dylib. For libplatform the headers route
 _simple_getenv to _platform_strlen. The other exports are _platform_memcmp
 and _platform_strcmp. The link uses L04's real build function and forces a
-load command via -needed_library. None of the four functions calls L04.
+load command via -needed_library. None of the six exports calls L04.
 
 Next I03 work needs an audited open Darwin header set, build configuration
 and an independently licensed Libsystem initializer. A complete dependency

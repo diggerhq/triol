@@ -12,6 +12,7 @@ ROOT = HERE.parents[1]
 LOCK = json.loads((HERE / "sources.json").read_text())
 I01 = ROOT / "policy/imports/imports.py"
 L04 = ROOT / "runtime/libsystem_kernel/tools/run.py"
+LIBC_UNIT = "stdlib/FreeBSD/bsearch.c"
 STRINGS = ("memcmp", "strcmp", "strlen", "getenv")
 
 
@@ -54,16 +55,25 @@ def stage(out, name, pin):
     return out / "third_party" / name
 
 
-def build(out):
-    out.mkdir()
-    versions = [output(tool, "--version").splitlines()[0] for tool in ("clang", "ld64.lld")]
+def check_headers(language):
     search = subprocess.run(["clang", "-target", "arm64-apple-macos14", "-nostdlibinc",
-                             "-nostdinc++", "-E", "-v", "-x", "c++", "-"],
+                             "-nostdinc++", "-E", "-v", "-x", language, "-"],
                             input="", capture_output=True, text=True, check=True).stderr
     resource = Path(output("clang", "-print-resource-dir").strip()) / "include"
     paths = search.split("#include <...> search starts here:")[-1].split("End of search list.")[0]
     if [Path(p.strip()).resolve() for p in paths.splitlines() if p.strip()] != [resource.resolve()]:
-        raise ValueError("Use unwrapped clang without host include paths: " + paths)
+        raise ValueError("Unexpected host include paths for " + language + ": " + paths)
+
+
+def check_toolchain():
+    for language in ("c", "c++", "objective-c++"):
+        check_headers(language)
+
+
+def build(out):
+    out.mkdir()
+    versions = [output(tool, "--version").splitlines()[0] for tool in ("clang", "ld64.lld")]
+    check_toolchain()
     fetch(out)
     kernel = runpy.run_path(str(L04))["build"](str(out / "l04"), None)
     rows = []
@@ -84,7 +94,8 @@ def build(out):
             includes = []
             if name == "CF":
                 includes = ["-I", out / "headers"]
-            if name == "libplatform" and Path(rel).stem in STRINGS:
+            if ((name == "libplatform" and Path(rel).stem in STRINGS) or
+                    (name == "Libc" and rel == LIBC_UNIT)):
                 includes = ["-I", HERE / "include"]
             cmd = ["clang", "-target", "arm64-apple-macos14", "-ffreestanding",
                    "-fno-builtin", "-fno-stack-protector", "-nostdlibinc", "-nostdinc++",
@@ -97,6 +108,7 @@ def build(out):
                            if "error: " in line), "object" if not result.returncode else "failed")
             rows.append([name, rel, licenses[rel], status])
     objects = [out / f"libplatform-{fn}.o" for fn in STRINGS]
+    objects.append(out / "Libc-bsearch.o")
     subprocess.run(["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14.0",
                     "14.0", "-dylib", "-install_name", "@rpath/i03-probe.dylib",
                     "-o", out / "i03-probe.dylib", *objects, "-needed_library", kernel], check=True)
@@ -120,8 +132,9 @@ def artifacts(out):
     for fn in STRINGS:
         obj = out / f"libplatform-{fn}.o"
         files[obj.name] = (1, ["__simple_getenv" if fn == "getenv" else "__platform_" + fn])
+    files["Libc-bsearch.o"] = (1, ["_bsearch", "_bsearch_b"])
     dylib = "i03-probe.dylib"
-    files[dylib] = (6, [symbols[0] for _, symbols in files.values()])
+    files[dylib] = (6, [sym for _, symbols in files.values() for sym in symbols])
     files["l04/libsystem_kernel.dylib"] = (6, ["_getpid"])
     hashes = {}
     for rel, (kind, symbols) in files.items():
