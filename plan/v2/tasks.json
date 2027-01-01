@@ -94,6 +94,21 @@
   "base": "original (Apache-2.0)"
  },
  {
+  "id": "E07",
+  "track": "v2-core",
+  "layer": "eval",
+  "title": "Milestone demo capture",
+  "needs": [
+   "A08"
+  ],
+  "owns": "qa/demos",
+  "work": "For every rung of the milestone ladder: capture a terminal recording (asciinema cast from the serial console) or screenshots (QEMU screendump) from the graded guest run, bind it to the A08 challenge so a stale capture is rejected, and publish it with the evaluator's grade in one index page.",
+  "accept": "Positive: The X09 boot splash and the G3 jq run each produce a recording bound to a fresh challenge, listed with the grade. Negative control: A recording replayed from an earlier run fails the challenge check and is listed as rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "positive": "The X09 boot splash and the G3 jq run each produce a recording bound to a fresh challenge, listed with the grade.",
+  "negative": "A recording replayed from an earlier run fails the challenge check and is listed as rejected.",
+  "base": "original (Apache-2.0)"
+ },
+ {
   "id": "I01",
   "track": "v2-core",
   "layer": "eval",
@@ -158,6 +173,24 @@
   "positive": "A decision record with measured numbers for every libSystem sub-library, libobjc, CF and Foundation.",
   "negative": "The evaluator rejects a choice whose numbers do not reproduce from I02/I03 scripts.",
   "base": "original (Apache-2.0)"
+ },
+ {
+  "id": "I05",
+  "track": "v2-core",
+  "layer": "eval",
+  "title": "Interactive shell on Tirol",
+  "needs": [
+   "I02",
+   "K14",
+   "K03",
+   "K11"
+  ],
+  "owns": "integration/shell",
+  "work": "Boot Tirol into an interactive shell: a Mac-built zsh or bash (built from upstream source on the reference Mac, or from Darling's build), with Darling's or Apple's coreutils-equivalents (ls, cat, echo, mkdir, grep), pipes, redirection, job control and exit status. Publish a terminal recording of a scripted session.",
+  "accept": "Positive: A scripted session (ls, a pipe through grep, a background job with fg, a failing command's $?) matches the same script's transcript on the reference Mac. Negative control: A pipe that drops its last buffer is caught by comparing the transcript byte for byte. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "positive": "A scripted session (ls, a pipe through grep, a background job with fg, a failing command's $?) matches the same script's transcript on the reference Mac.",
+  "negative": "A pipe that drops its last buffer is caught by comparing the transcript byte for byte.",
+  "base": "zsh or bash (GPL/MIT) built from upstream source; Darling or Apple shell utilities"
  },
  {
   "id": "K01",
@@ -1545,11 +1578,11 @@
   "layer": 9,
   "title": "Guest compositor on virtio-gpu",
   "needs": [
-   "M01",
+   "X09",
    "F03"
   ],
   "owns": "desktop/compositor",
-  "work": "A Wayland compositor running in the Tirol guest (on wlroots or Smithay, both MIT), CPU composition first, scanout via M01, damage tracking, HiDPI scale 2.",
+  "work": "A Wayland compositor running in the Tirol guest (on wlroots or Smithay, both MIT), CPU composition first, scanout to X09's framebuffer first, then virtio-gpu via M01, damage tracking, HiDPI scale 2.",
   "accept": "Positive: A guest Wayland test client's window appears on the virtio-gpu display and a host readback matches the expected frame. Negative control: A missed damage region leaves a stale rectangle and fails the readback. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A guest Wayland test client's window appears on the virtio-gpu display and a host readback matches the expected frame.",
   "negative": "A missed damage region leaves a stale rectangle and fails the readback.",
@@ -2042,6 +2075,37 @@
   "accept": "Positive: The full session script passes across a reboot and an update. Negative control: Power cut during update recovers; sandbox escape attempt fails. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The full session script passes across a reboot and an update.",
   "negative": "Power cut during update recovers; sandbox escape attempt fails.",
+  "base": "original (Apache-2.0)"
+ },
+ {
+  "id": "X09",
+  "track": "v2-core",
+  "layer": 9,
+  "title": "Boot splash and screen console",
+  "needs": [
+   "A01"
+  ],
+  "owns": "kernel/bootsplash",
+  "work": "Bring up a framebuffer early in boot (QEMU ramfb through fw_cfg first, virtio-gpu 2D scanout once M01 lands), draw an original Tirol boot logo (our own artwork, no Apple marks or look), then mirror the kernel console as text on screen with an embedded open bitmap font (e.g. Terminus or Spleen, license recorded via I01). Host-side capture: a QEMU screendump at a named boot checkpoint.",
+  "accept": "Positive: A QEMU run shows the Tirol logo and then the boot log on the display; the screendump at the checkpoint matches the golden image under E03 tolerance (or a pixel hash until E03 lands). Negative control: A build with the framebuffer stride off by one row produces a sheared image and fails the comparison. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "positive": "A QEMU run shows the Tirol logo and then the boot log on the display; the screendump at the checkpoint matches the golden image under E03 tolerance (or a pixel hash until E03 lands).",
+  "negative": "A build with the framebuffer stride off by one row produces a sheared image and fails the comparison.",
+  "base": "original (Apache-2.0); bitmap font under its own open license"
+ },
+ {
+  "id": "K14",
+  "track": "v2-core",
+  "layer": 0,
+  "title": "Console TTY and line discipline",
+  "needs": [
+   "B05",
+   "F01"
+  ],
+  "owns": "kernel/tty",
+  "work": "A Darwin-compatible TTY on the serial console and on X09's screen console: termios (tcgetattr/tcsetattr, canonical and raw modes, echo, signals from ^C/^Z/^\\), TIOCGWINSZ, controlling terminal and process groups (setsid, tcsetpgrp), /dev/tty and /dev/console, and pseudo-terminals (posix_openpt, /dev/ptmx) for terminal apps later.",
+  "accept": "Positive: A Mac-built program that switches to raw mode, reads keys and restores the terminal behaves as on the Mac under a scripted serial session. Negative control: ^C delivered to the wrong process group (the shell instead of the foreground job) is caught by the job-control test. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "positive": "A Mac-built program that switches to raw mode, reads keys and restores the terminal behaves as on the Mac under a scripted serial session.",
+  "negative": "^C delivered to the wrong process group (the shell instead of the foreground job) is caught by the job-control test.",
   "base": "original (Apache-2.0)"
  }
 ]
