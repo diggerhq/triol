@@ -44,10 +44,22 @@ else
   echo "K08 check: real binaries NOT RUN (no llvm-mc / ld64.lld)"
 fi
 
+# Developer-ID sample: GitHub CLI 2.108.0 macOS arm64 (MIT), fetched and pinned, never in Git.
+devid_url=https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_arm64.zip
+devid_zip=1d64e18a3b08c9c22109179b4c7e71efee59851afdcf36a67f0dbedbb77dc509
+if [ -z "${K08_DEVID:-}" ] && command -v curl >/dev/null && command -v unzip >/dev/null &&
+   curl -fsSL --retry 3 -o "$real/devid.zip" "$devid_url" &&
+   echo "$devid_zip  $real/devid.zip" | sha256sum -c --quiet; then
+  unzip -q -d "$real/devid.d" "$real/devid.zip" gh_2.108.0_macOS_arm64/bin/gh
+  export K08_DEVID="$real/devid.d/gh_2.108.0_macOS_arm64/bin/gh"
+fi
+if [ -n "${K08_DEVID:-}" ]; then echo "Developer-ID sample: $K08_DEVID"; else echo "Developer-ID sample: NOT RUN (fetch failed)"; fi
+
 cargo fmt -- --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo test --locked --test real -q -- --nocapture
+cargo test --locked --test devid -q -- --nocapture
 cargo build --locked --target aarch64-unknown-none-softfloat
 
 # Guest: the same checks on aarch64 under QEMU virt, against the same signed binaries.
@@ -88,6 +100,18 @@ print("guest cdhash == independent.py for", len(got), "binaries")' "$real/indepe
   sed -n '/K08 guest: FAIL/,/right/p' "$real/bad.txt"
 else
   echo "K08 check: QEMU guest NOT RUN (no real binaries or no qemu-system-aarch64)"
+fi
+# C05 wiring: exec/on_map/csops around runtime/start's launch, then the launched program at EL0.
+(cd c05 && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings)
+if [ -d ../../runtime/start ] && command -v qemu-system-aarch64 >/dev/null && [ -n "${K08_REAL_DIR:-}" ]; then
+  set +e; (cd c05 && python3 -I tools/qemu.py "$real/c05"); rc=$?; set -e
+  case $rc in
+    0) echo "K08 check: C05 guest load pass" ;;
+    2) echo "K08 check: C05 guest load BLOCKED (loader refuses LC_CODE_SIGNATURE; see README Stubs)" ;;
+    *) echo "K08 check: C05 guest load FAIL"; exit 1 ;;
+  esac
+else
+  echo "K08 check: C05 guest load NOT RUN (no runtime/start, qemu or llvm tools)"
 fi
 if [ -n "${MUTATE:-}" ]; then python3 -I mutants.py; fi
 echo "K08 check: pass"

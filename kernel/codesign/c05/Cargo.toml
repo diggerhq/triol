@@ -1,0 +1,15 @@
+[package]
+name = "tirol-codesign-c05"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "K08 with C05: a signed Mac program launched by C05, pages checked as mapped, run at EL0 in QEMU"
+
+[dev-dependencies]
+tirol-codesign = { path = ".." }
+tirol-start = { path = "../../../runtime/start" }
+tirol-memory = { path = "../../memory" }
+
+# Standalone until the coordinator links crates.
+[workspace]

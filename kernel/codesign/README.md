@@ -22,6 +22,8 @@ MUTATE=1 kernel/codesign/check.sh   # also the mutation sweep (23 planted bugs, 
 
 - `tests/real.rs`: four binaries from three independent signers (lld linker-signed, rcodesign ad-hoc with XML+DER entitlements and runtime, rcodesign SHA-1+SHA-256, ldid SHA-1+SHA-256 without the ad-hoc flag) load in enforce mode, every 16 KiB page verifies, cdhash matches the Python reading; one flipped code byte kills each with the invalid-page reason. Log: `evidence/check.log`.
 - QEMU guest (aarch64, `qemu-system-aarch64` 11.1.2 here, CI's Debian QEMU in CI): the same four binaries pass and the flipped copies are killed; cdhashes equal the Python reading; the tampered-binary control fails the run as it must.
+- Developer-ID (`tests/devid.rs`): GitHub CLI 2.108.0 macOS arm64 (MIT, team `VEKTX9H2N7`, CMS, hardened runtime), fetched by `check.sh` from a pinned URL and sha256, never in Git. It loads in enforce, all 2407 pages verify, cdhash `7272476f…` matches the Python reading, it is not ad-hoc, and one flipped byte kills it.
+- C05 wiring (`c05/`, `c05/tools/qemu.py`): C05's fixture program signed by `tools/adhoc_sign.py` (stdlib) and by rcodesign. Per slide set: signed runs at EL0 in QEMU with exit 37 and the same serial output as the unsigned C05 reference; flipped in enforce is killed (9, CODESIGNING, 2) before launch; warn and record let it run; unsigned in enforce is denied. 36 steps pass with the one-line C05 patch (`evidence/c05-patched.log`); BLOCKED without it.
 - `tests/parse.rs`: all CodeDirectory versions × hash types × page sizes; 23 hostile signatures, each refused with the named error; covered slot without its blob; ld64-style short last page; code limit reaching into the signature.
 - `tests/pages.rs`: the negative control at seven offsets (header page, every signature page of two VM pages); warn and record behaviour; executable past the code limit; short and misaligned maps; unsigned and malformed files per mode; exec flags.
 - `tests/csops.rs`, `tests/entitlements.rs`, `tests/sha.rs` (FIPS 180-4 vectors plus 300 lengths against Python hashlib).
@@ -36,12 +38,12 @@ MUTATE=1 kernel/codesign/check.sh   # also the mutation sweep (23 planted bugs, 
 - the kill reason's namespace/code (`CODESIGNING` / 2 "Invalid Page" is the commonly reported form) and `KILL_MARKED_INVALID`'s code;
 - the errno for short STATUS/CDHASH buffers, TEAMID without a team (`ENOENT` here), and empty-entitlement answers.
 
-The Developer-ID positive case needs that capture: this crate parses a CMS-wrapped, team-id signature (tests use a synthetic one) but no real Developer-ID binary is in Git or has been run.
+A real Developer-ID signature now parses and verifies (GitHub CLI, above); what macOS reports for it (flags, kill reason) still needs that capture. The coordinator can pass the same gh binary to `probe/run-mac.sh` as `DEVID=path`.
 
 ## Stubs
 
-- Guest load of Mac binaries: C05 (`runtime/start`) is now on main, but the hook-up lives outside `kernel/codesign`. `CsProcess::exec` at exec, `on_map` in the pager's file-fault path (B01/B05 task memory) and `csops`/`csops_audittoken` in the BSD syscall table (169/170) are not wired; the QEMU guest drives the same entry points directly.
-- Developer-ID positive case: no real Developer-ID binary has been loaded. Source to be an open-source signed release whose licence allows it, or the Modal Volume `tirol-reference` at `K08/<sha256>`; never Git.
+- Guest load of signed Mac binaries through C05: **BLOCKED outside this path.** `c05/` wires K08 around `runtime/start`'s `launch`: `CsProcess::exec` before launch, `on_map` on every EL0-executable page read back from guest RAM, `csops` STATUS/CDHASH after, then the launched program runs in C05's EL1 QEMU harness. C03 (`runtime/linker`) and C05 refuse the signature's load command (`UnsupportedCommand { cmd: 29 }`), so `check.sh` reports BLOCKED. The fix is one line outside `kernel/codesign`: add `0x1d` to `C05_EXTRA_IGNORED` in `runtime/start/src/launch.rs` (or to C03's `MEASURED_IGNORED`). With that line applied locally, the run passes: `evidence/c05-patched.log`.
+- Still not wired (owned by other tickets): `on_map` in the pager's file-fault path (B01/B05) and `csops`/`csops_audittoken` in the BSD syscall table (169/170). `c05/` and the QEMU guest drive the same entry points directly.
 - Mac-observed facts: flags, errno values and kill reason below are hypotheses until one macOS VM capture with `probe/run-mac.sh`.
 
 ## Limits
