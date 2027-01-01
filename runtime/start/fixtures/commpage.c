@@ -186,8 +186,16 @@ static int check_files(int seeded) {
       file_call(5, path, 1, 0, 0) != -78 ||
       file_call(338, (u64)".", (u64)stat, 0, 0) ||
       file_call(338, (u64)"/", 0, 0, 0) != -14) return 101;
+  if (file_call(199, 1, 0, 1, 0) != -29 ||
+      file_call(199, 2, 0, 1, 0) != -9) return 145;
   long fd = file_call(5, path, 0, 0, 0);
   if (!seeded) return fd == -2 ? 37 : 102;
+  if (file_call(199, fd, 1ul << 33, 0, 0) != (1L << 33) ||
+      file_call(199, fd, -1, 2, 0) != 14 ||
+      file_call(199, fd, -15, 1, 0) != -22 ||
+      file_call(199, fd, 0, 1, 0) != 14 ||
+      file_call(3, fd, (u64)data, 1, 0) != 1 || data[0] != '\n' ||
+      file_call(199, fd, 0, 0, 0)) return 146;
   if (fd != 2 || file_call(13, fd, 0, 0, 0) != -20 || file_call(339, fd, (u64)stat, 0, 0) ||
       file_call(54, fd, 0x40487413, (u64)terminal, 0) != -25 ||
       stat[12] != 15 || file_call(396, fd, 0, 3, 0) != -14 ||
@@ -209,6 +217,14 @@ static int check_files(int seeded) {
       file_call(6, dir, 0, 0, 0) || file_call(13, dir, 0, 0, 0) != -9 ||
       file_call(338, (u64)"message", (u64)stat, 0, 0) || stat[12] != 15 ||
       file_call(338, path, (u64)stat, 0, 0) != -2) return 104;
+  if (file_call(60, 01077, 0, 0, 0) != 022 ||
+      file_call(136, 0, 0777, 0, 0) != -14 ||
+      file_call(136, (u64)"absent/new", 0777, 0, 0) != -2 ||
+      file_call(136, (u64)"new", 0777, 0, 0) ||
+      file_call(136, (u64)"/sample/new", 0777, 0, 0) != -17 ||
+      file_call(338, (u64)"/sample/new", (u64)stat, 0, 0) ||
+      ((stat[0] >> 32) & 0177777) != 0040700 ||
+      file_call(60, 022, 0, 0, 0) != 077) return 147;
   return 37;
 }
 

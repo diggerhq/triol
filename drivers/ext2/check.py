@@ -42,6 +42,25 @@ def check(folder):
     original = disk.read_bytes()
     if original.count(before) != 1:
         raise RuntimeError("ambiguous input")
+    if "--create" in sys.argv:
+        boot(folder, b"CREATED " + nonce)
+        boot(folder, b"FOUND " + nonce, ro=True)
+        data = bytes(nonce[i % 16] ^ (i % 256) for i in range(4096))
+        for path, contents in [(nonce.decode(), data), ("test.txt", before),
+                               ("neighbor", b"leave me alone")]:
+            if run("debugfs", "-R", "cat /" + path, disk) != contents:
+                raise RuntimeError("wrong contents for " + path)
+        run("e2fsck", "-fn", disk)
+        print("PASS creation, neighbors and e2fsck")
+        for offset, patch in [(1024 + 58, bytes(2)), (4096 + 12, bytes(2)),
+                              (1024 + 16, bytes(4))]:
+            damaged = bytearray(original)
+            damaged[offset:offset + len(patch)] = patch
+            disk.write_bytes(damaged)
+            boot(folder, b"BAD LAYOUT")
+            if disk.read_bytes() != damaged:
+                raise RuntimeError("damaged volume modified")
+        return
     boot(folder, b"FLUSHED " + after)
     boot(folder, b"READ " + after, ro=True)
     if disk.read_bytes() != original.replace(before, after):

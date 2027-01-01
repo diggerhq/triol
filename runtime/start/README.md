@@ -307,7 +307,9 @@ time comes from CNTVCT_EL0 and CNTFRQ_EL0. The clock probe sets a known
 QEMU RTC date and checks both slides, nullable outputs and EFAULT.
 
 The initial thread uses F01 for read-only open (5, 398), read (3, 396),
-stat (338, 339, 340, 470), fchdir (13) and close. Console fstat reports a
+stat (338, 339, 340, 470), fchdir (13), lseek (199), umask (60), mkdir (136)
+and close. Directory creation uses the process mask and lasts for one boot.
+Console seeks return ESPIPE. Console fstat reports a
 character device with a 4096-byte preferred transfer size. A closed and
 reused slot reports the replacement file. Reads copy up to 4096 bytes per call
 and advance the offset only after successful user copyout. The ordinary
@@ -316,7 +318,7 @@ run `C05_SAMPLE_FILES=1 sh harness/build.sh OUT` with an existing output
 directory. Guest paths never reach the host filesystem.
 
 Directory reads (344) return complete Darwin arm64 records for dot, dot-dot
-and the immutable F01 entries in creation order. Each call stages at most
+and the F01 entries in creation order. Each call stages at most
 8192 bytes. Buffers of 1024 bytes or more reserve the final four bytes
 for EOF flags. The open file offset advances only after copyout succeeds.
 Read-only open accepts O_DIRECTORY, O_NONBLOCK and O_CLOEXEC.

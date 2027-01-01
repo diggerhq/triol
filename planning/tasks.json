@@ -742,6 +742,17 @@
     "accept": "Recover cleanly from reset, short I/O and disk-full cases. Demonstrate reproducible staged input, immutable base, independent scratch and teardown with no stale job output."
   },
   {
+    "id": "F09-1",
+    "track": "feature",
+    "title": "Persist bounded ext2 overwrites across QEMU boots",
+    "needs": [
+      "F09"
+    ],
+    "owns": "drivers/ext2",
+    "work": "Use the F09 virtio block driver to read an existing regular file on a disposable ext2 image. Replace the contents of one preallocated file without allocating blocks or changing its length, then flush before shutdown. Keep all writes inside the disposable image.",
+    "accept": "Boot twice in separate QEMU processes with the same image. Verify the original bytes before the write and the replacement bytes after reboot, including unchanged bytes outside the range. Reject a length change and read-only writes. Verify that malformed images remain byte-for-byte unchanged."
+  },
+  {
     "id": "F10",
     "track": "feature",
     "title": "Implement isolated networking when required",
