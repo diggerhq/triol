@@ -12,7 +12,7 @@ Original code (Apache-2.0). Standard library only (measure.py needs llvm-nm, nin
                             and compare with the I03 table decide.py uses
 Each prints REJECT lines and exits 1 on any difference.
 
-Compared fields: everything decide.py reads.
+Compared fields: everything decide.py reads, and the per-file licence list.
 I03's objects_sha256 is not compared: CF's CFVersion.c embeds
 __DATE__/__TIME__, so a rebuild never matches it (reported to the coordinator).
 """
@@ -61,7 +61,13 @@ def i02(out):
         dest = os.path.join(t, "m.json")
         subprocess.run([sys.executable, "-I", os.path.join(HERE, "measure.py"), "darling", out, dest], check=True)
         got = json.load(open(dest))
+        with open(os.path.join(t, "darling-source-licences.json")) as f:
+            got_files = json.load(f)["files"]
     bad = diff_darling(decide.load("research/userland-choice/inputs/darling-measure.json"), got)
+    have_files = decide.load("research/userland-choice/inputs/darling-source-licences.json")["files"]
+    for f in sorted(set(have_files) | set(got_files)):
+        if have_files.get(f) != got_files.get(f):
+            bad.append("REJECT licence of %s: committed %s, measured %s" % (f, have_files.get(f), got_files.get(f)))
     r = subprocess.run(["sh", os.path.join(REPO, "research/darling-userland/check.sh")],
                        env=dict(os.environ, RESULTS=out), capture_output=True, text=True)
     if r.returncode:

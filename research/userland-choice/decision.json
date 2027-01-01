@@ -1692,9 +1692,16 @@
     "c01_provides": 0,
     "exports": 2655,
     "host_bridge": false,
+    "i02_licence": "AGPL-3.0-only",
     "image": "src/external/corefoundation/CoreFoundation",
-    "licence": "AGPL-3.0-only",
+    "licence": "APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception",
     "licence_class": "strong",
+    "licence_files": {
+     "APSL-2.0": 75,
+     "Apache-2.0 WITH Swift-exception": 2,
+     "GPL-3.0-or-later": 12,
+     "MPL-2.0": 56
+    },
     "loads_on_tirol": "blocked: needs L04 libsystem_kernel and C05 startup",
     "provides": 425,
     "source": "src/external/corefoundation",
@@ -1709,7 +1716,7 @@
    },
    "gap": 0,
    "lib": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
-   "licence": "AGPL-3.0-only",
+   "licence": "APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception",
    "licence_class": "strong",
    "tickets": [
     "R03"
@@ -1766,7 +1773,8 @@
  "sources": {
   "fixtures/native/evidence/facts.json": "6c1a6448e111fc600df4aa873470856c39005a5e91eeb1aecbaaefe1d751a3ef",
   "research/darling-userland/table.json": "44e4b2319a90d369f0e36d273b2321178befc50764520b2830c7a5cd52cbc031",
-  "research/userland-choice/inputs/darling-measure.json": "86434393fbdc99f8986226b4994c20e8714aa4d8c22918ddfa5b591d08587406",
+  "research/userland-choice/inputs/darling-measure.json": "096fca8020b14c0727aeb86f175d7d09a4c096e793afe8d7138b183f3e4c2f37",
+  "research/userland-choice/inputs/darling-source-licences.json": "9647107294110342d20fd72837617c6b1a2c5eedd4e7cdab51dd3ead9d66406b",
   "research/userland-choice/inputs/i03-sweep-table.json": "fa7af21f3857d22df64e1668fb6c2aead96915b8927ca10713d80881f5503f3d",
   "research/userland-choice/inputs/tirol-measure.json": "eccb48a0fd2c73852d115862f927fdb7ab758a36f8b23768f0881a49f1258c24",
   "research/userland-choice/scope.json": "184540c0e3b11de28ca0f4be78746f32aa618c3ebdbb7f18a18cd6dd812bf00d",
