@@ -1,0 +1,28 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ arm64-macos ]
+install-name: '/usr/lib/libSystem.B.dylib'
+exports:
+  - targets: [ arm64-macos ]
+    symbols: [ _posix_spawn,
+               _posix_spawn_file_actions_init,
+               _posix_spawn_file_actions_addopen,
+               _posix_spawn_file_actions_adddup2,
+               _posix_spawn_file_actions_addclose,
+               _posix_spawn_file_actions_destroy,
+               _posix_spawnattr_init,
+               _posix_spawnattr_setflags,
+               _posix_spawnattr_setpgroup,
+               _posix_spawnattr_setsigmask,
+               _posix_spawnattr_setsigdefault,
+               _posix_spawnattr_destroy,
+               _waitpid,
+               _getpid,
+               _getpgrp,
+               _sigprocmask,
+               _signal,
+               _close,
+               ___error,
+               _read,
+               _write ]
+...

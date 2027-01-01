@@ -1,0 +1,38 @@
+Control workspace: /tmp/tmp.bdTDXXJ3On
+   Compiling tirol-vfs v0.1.0 (/tmp/tmp.bdTDXXJ3On/kernel/vfs)
+   Compiling tirol-spawn v0.1.0 (/tmp/tmp.bdTDXXJ3On/kernel/spawn)
+   Compiling tirol-process v0.1.0 (/tmp/tmp.bdTDXXJ3On/kernel/process)
+   Compiling tirol-spawn-f06 v0.1.0 (/tmp/tmp.bdTDXXJ3On/kernel/spawn/f06)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.02s
+     Running tests/f06.rs (/tmp/tmp.bdTDXXJ3On/kernel/spawn/f06/target/debug/deps/f06-16864be9c3386353)
+
+running 2 tests
+test k11_open_dup_close ... ok
+test k11_closed_dup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+   Compiling tirol-spawn v0.1.0 (/tmp/tmp.bdTDXXJ3On/kernel/spawn)
+   Compiling tirol-spawn-f06 v0.1.0 (/tmp/tmp.bdTDXXJ3On/kernel/spawn/f06)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running tests/f06.rs (/tmp/tmp.bdTDXXJ3On/kernel/spawn/f06/target/debug/deps/f06-16864be9c3386353)
+
+running 1 test
+test k11_open_dup_close ... FAILED
+
+failures:
+
+---- k11_open_dup_close stdout ----
+
+thread 'k11_open_dup_close' panicked at tests/f06.rs:358:10:
+open_dup_close must create a child: Errno(EBADF)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    k11_open_dup_close
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test f06`
+k11_open_dup_close rejected reverse order (host only)

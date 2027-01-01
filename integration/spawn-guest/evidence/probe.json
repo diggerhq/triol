@@ -1,0 +1,230 @@
+{
+ "after_end": null,
+ "challenge": "be94d9b59b8f0b23e7134012b673aaeb",
+ "command": [
+  "qemu-system-aarch64",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "/tmp/tmp.svOv5Ss2Xb/kernel/aarch64-unknown-none-softfloat/debug/tirol-dynamic",
+  "-device",
+  "loader,file=/tmp/tirol-t0-90vd6h_g/challenge.bin,addr=0x41000000,force-raw=on"
+ ],
+ "elapsed_s": 0.392,
+ "events": [
+  [
+   "serial",
+   0.2152,
+   "5449524f4c20424f4f540a"
+  ],
+  [
+   "serial",
+   0.2856,
+   "5449524f4c2052414d5f4d494220"
+  ],
+  [
+   "serial",
+   0.2857,
+   "353132"
+  ],
+  [
+   "serial",
+   0.2857,
+   "2046524545"
+  ],
+  [
+   "serial",
+   0.2857,
+   "20"
+  ],
+  [
+   "serial",
+   0.2858,
+   "3078343130"
+  ],
+  [
+   "serial",
+   0.2858,
+   "303430"
+  ],
+  [
+   "serial",
+   0.2858,
+   "3030"
+  ],
+  [
+   "serial",
+   0.2858,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2882,
+   "5449524f4c2052454144590a"
+  ],
+  [
+   "serial",
+   0.2886,
+   "543020424f4f5420"
+  ],
+  [
+   "serial",
+   0.2887,
+   "3134"
+  ],
+  [
+   "serial",
+   0.2887,
+   "0a"
+  ],
+  [
+   "serial",
+   0.3729,
+   "543020535441525420310a"
+  ],
+  [
+   "serial",
+   0.3758,
+   "54"
+  ],
+  [
+   "serial",
+   0.3758,
+   "3020554e5355"
+  ],
+  [
+   "serial",
+   0.3758,
+   "5050"
+  ],
+  [
+   "serial",
+   0.3758,
+   "4f5254"
+  ],
+  [
+   "serial",
+   0.3758,
+   "4544"
+  ],
+  [
+   "serial",
+   0.3758,
+   "20"
+  ],
+  [
+   "serial",
+   0.3759,
+   "31"
+  ],
+  [
+   "serial",
+   0.376,
+   "20"
+  ],
+  [
+   "serial",
+   0.376,
+   "6273645f"
+  ],
+  [
+   "serial",
+   0.376,
+   "323434"
+  ],
+  [
+   "serial",
+   0.376,
+   "0a"
+  ]
+ ],
+ "expected": [
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 EXIT 1 0",
+  "T0 START 2",
+  "T0 EXIT 2 0",
+  "T0 START 3",
+  "T0 FAULT 3 MISSING_DYLIB",
+  "T0 START 4",
+  "T0 FAULT 4 FIXUP_BOUNDS",
+  "T0 CLEAN 0 0",
+  "T0 END"
+ ],
+ "kind": "tirol-t0-run",
+ "process_returncode": 0,
+ "profile": {
+  "cpu": "max",
+  "elf": "/tmp/tmp.svOv5Ss2Xb/kernel/aarch64-unknown-none-softfloat/debug/tirol-dynamic",
+  "elf_sha256": "3d47fbadef7078bc8047dc6759ec006107192a516d95b141aaa6817cea50aa19",
+  "input_addr": "0x41000000",
+  "limits": {
+   "chatter_bytes": 16384,
+   "chatter_line": 1024,
+   "data_bytes": 512,
+   "record_line": 1100,
+   "serial_bytes": 65536,
+   "stderr_bytes": 16384
+  },
+  "machine": "virt-8.2",
+  "name": "qemu-virt-tcg",
+  "qemu": "qemu-system-aarch64",
+  "ram_mib": 512
+ },
+ "seed": "29dd0bdff6dd2753ce8e83b18e5c3809db5d96e212daaded087d55e28c894a5a",
+ "serial_sha256": "d96e1df1c0ef7026d29249b25639b4b79a21c66c076b35a4aac269d8c83cb173",
+ "stale": [],
+ "stop": "verdict",
+ "stop_detail": "",
+ "template": [
+  "qemu-system-aarch64",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "/tmp/tmp.svOv5Ss2Xb/kernel/aarch64-unknown-none-softfloat/debug/tirol-dynamic",
+  "-device",
+  "loader,file={challenge},addr=0x41000000,force-raw=on"
+ ],
+ "v": 0,
+ "verdict": {
+  "class": "guest_failure",
+  "detail": "got 'T0 UNSUPPORTED 1 bsd_244', want 'T0 EXIT 1 0'",
+  "line": 6,
+  "reason": "unsupported",
+  "status": "fail"
+ }
+}
