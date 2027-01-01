@@ -96,6 +96,7 @@ jobs:
           - { name: "EC04 cloud/aws/image QEMU", run: "cloud/aws/image/check.sh", apt: "qemu-efi-aarch64 mtools gdisk dosfstools" }
           - { name: "E02 qa/reference-gui", run: "qa/reference-gui/check.sh" }
           - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
+          - { name: "AZ04 kernel/spcr QEMU", run: "kernel/spcr/check.sh --qemu", apt: "qemu-efi-aarch64 mtools" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
