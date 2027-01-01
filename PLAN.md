@@ -2699,6 +2699,56 @@ Independent evaluator (not an author of AZ02-AZ04 or EC01-EC04) boots the EC04 A
 
 **Acceptance** — Positive: One fresh instance boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), an NVMe disk read and a DHCP lease, bound to a fresh A08 challenge. Negative control: A serial log from an earlier boot fails the challenge check, and an instance booted from an AMI with the NVMe driver removed fails the grade at the disk step. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
+### L02-1 · Chained fixups, export tries and bind opcodes for dyld
+
+**Needs** C06
+
+**Owns** `runtime/dyld-fixups/`
+
+no_std Rust library L02 consumes: decode LC_DYLD_CHAINED_FIXUPS (all arm64 pointer formats, non-arm64e), walk LC_DYLD_EXPORTS_TRIE with re-export and stub-and-resolver entries, and run classic rebase/bind/weak/lazy opcode streams. Output a portable fixup plan (v=0) and JSON vectors.
+
+**Acceptance** — Positive: For a corpus of Mac-built dylibs and executables (fixtures built with the project's cross toolchain), every fixup and export matches dyld_info/llvm-objdump output recorded in vectors. Negative control: A corrupted chain next-offset or an out-of-range ordinal is rejected with a named error, not applied.
+
+### L02-2 · dyld image search paths
+
+**Needs** C06
+
+**Owns** `runtime/dyld-paths/`
+
+Pure resolver L02 consumes: @rpath (LC_RPATH order across the loader chain), @loader_path, @executable_path, DYLD_* variables allowed by the profile, framework/versioned-framework lookup, and install-name compatibility-version checks, with Mac-equivalent error classes.
+
+**Acceptance** — Positive: A vector set of load chains (app, framework under @rpath, plugin, umbrella) resolves to the same paths and order as recorded Mac dyld behaviour. Negative control: A dylib whose compatibility version is too low fails with the Mac-equivalent error class.
+
+### L05-2 · Darwin libc layout and symbol-variant vectors
+
+**Needs** L04
+
+**Owns** `runtime/libc-abi/`
+
+Machine-readable oracle for L05: arm64 Darwin layouts of struct stat/stat64, dirent, FILE and __sFILE fields, __stdinp/__stdoutp/__stderrp, fd_set, struct tm, locale_t handles, and which symbols carry $UNIX2003/$INODE64/$DARWIN_EXTSN variants on arm64. Derived from public headers facts and Mac-built probes, with a checker any libc build can be run against.
+
+**Acceptance** — Positive: The checker passes against offsets and sizes compiled from the public SDK-free probe on a Mac capture and on a Tirol host build of the probe. Negative control: A stat layout with two fields swapped fails the checker by field name.
+
+### K07-1 · IOKit property serialization
+
+**Needs** K02
+
+**Owns** `kernel/iokit-serialize/`
+
+Library for K07 and IOKitLib: OSUnserializeXML-compatible XML and the binary OSSerialize format for OSDictionary/OSArray/OSString/OSData/OSNumber/OSBoolean/OSSet, with size limits and round-trip vectors.
+
+**Acceptance** — Positive: Property blobs produced for IORegistryEntryCreateCFProperties on a Mac (recorded as vectors) decode to the same typed values and re-encode byte for byte. Negative control: A truncated or over-deep blob is rejected with kIOReturnBadArgument-equivalent error, not partially decoded.
+
+### X01-1 · Frame readback grader for the guest display
+
+**Needs** V01, M01
+
+**Owns** `desktop/readback/`
+
+Host-side harness X01 and X03 use: capture the virtio-gpu scanout (QEMU screendump/QMP) at named checkpoints, compare with expected frames under a documented tolerance, and report the first differing rectangle.
+
+**Acceptance** — Positive: A QEMU guest drawing known rectangles through M01 is captured and matches the expected frame. Negative control: A frame with one stale rectangle fails and the report names that rectangle.
+
 ---
 
 # Reference index and evidence policy
