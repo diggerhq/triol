@@ -2,9 +2,9 @@
 """Host checks for generated fixtures only. No guest policy decisions."""
 import hashlib
 import json
-from pathlib import Path
 import struct
 import sys
+from pathlib import Path
 
 
 def require(ok, message):
@@ -72,8 +72,73 @@ def check(out):
                != cd[96+i*32:128+i*32]]
         require(bad == ([entry // 4096] if name == "tampered" else []),
                 name + " unexpected page mismatches")
-    print(json.dumps({"v": 0, "entry_offset": entry, "code_limit": limit,
-                      "tampered_slot": entry // 4096, "checked": ["unsigned", *cases]}))
+    for profile, flags in (("linker", 0x20002), ("runtime", 0x10002)):
+        expected = bytearray(signed)
+        struct.pack_into(">I", expected, limit + 20 + 12, flags)
+        require(
+            (out / ("c06prog." + profile)).read_bytes() == expected, profile + " flags"
+        )
+    for profile, slot, magic, payload in [
+        ("xml", 5, 0xFADE7171, b"<plist><dict/></plist>"),
+        ("der", 7, 0xFADE7172, bytes.fromhex("7005020101b000")),
+    ]:
+        data = (out / ("c06prog." + profile)).read_bytes()
+        sb = data[limit:]
+        cd_end = 28 + 96 + 32 * (slot + slots)
+        require(
+            struct.unpack_from(">7I", sb)
+            == (0xFADE0CC0, len(sb), 2, 0, 28, slot, cd_end),
+            profile + " index",
+        )
+        extra = sb[cd_end:]
+        require(
+            extra == struct.pack(">II", magic, len(payload) + 8) + payload,
+            profile + " blob",
+        )
+        cd = sb[28:cd_end]
+        require(
+            struct.unpack_from(">9I", cd)
+            == (
+                0xFADE0C02,
+                len(cd),
+                0x20400,
+                2,
+                96 + slot * 32,
+                88,
+                slot,
+                slots,
+                limit,
+            ),
+            profile + " directory",
+        )
+        require(
+            cd[96:128] == hashlib.sha256(extra).digest()
+            and not any(cd[128 : 96 + slot * 32]),
+            profile + " special slots",
+        )
+        require(data[entry:limit] == signed[entry:limit], profile + " executable")
+        require(
+            commands(data)[-1] == (29, struct.pack("<4I", 29, 16, limit, len(sb))),
+            profile + " range",
+        )
+        for i in range(slots):
+            start = 96 + 32 * (slot + i)
+            require(
+                cd[start : start + 32]
+                == hashlib.sha256(data[4096 * i : min(limit, 4096 * (i + 1))]).digest(),
+                profile + " page",
+            )
+    print(
+        json.dumps(
+            {
+                "v": 0,
+                "entry_offset": entry,
+                "code_limit": limit,
+                "tampered_slot": entry // 4096,
+                "checked": ["unsigned", *cases, "linker", "runtime", "xml", "der"],
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

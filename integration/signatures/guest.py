@@ -16,7 +16,10 @@ DAMAGE = REFERENCE["damaged_text"]
 ERRNO = REFERENCE["errno"]
 
 
-def expected_payload(image):
+ORDINARY = ("enforce-main", "linker", "runtime", "default")
+
+
+def expected_payload(image, status=STATUS):
     # Parse the final signed fixture independently of the Rust verifier.
     cursor = 32
     commands = []
@@ -41,7 +44,7 @@ def expected_payload(image):
         + header
         + b"c06prog\0"
         + bytes([0xA5]) * 16
-        + struct.pack("<I", int(STATUS, 16))
+        + struct.pack("<I", int(status, 16))
     )
 
 
@@ -172,7 +175,7 @@ def grade(challenge, lines, payload, killed):
 
 
 def grade_queue(challenge, lines, payload, case):
-    ordinary = case in ("enforce-main", "default")
+    ordinary = case in ORDINARY
     expected = ["T0 BOOT 14"]
     for n in range(1, 5):
         expected.append(f"T0 START {n}")
@@ -186,11 +189,14 @@ def grade_queue(challenge, lines, payload, case):
             )
             expected.append(f"T0 FAULT {n} {reason}")
         elif not ordinary and n in (1, 3):
-            why = (
-                "signature preflight denied"
-                if case == "tampered"
-                else "signature command"
-            )
+            why = {
+                "tampered": "signature preflight denied",
+                "duplicate": "signature command",
+                "outside": "signature command",
+                "malformed": "signature command",
+                "xml": "entitlement policy unavailable",
+                "der": "entitlement policy unavailable",
+            }[case]
             (refusal,) = [
                 x for x in lines if x.startswith(f"TIROL DIAG REFUSED launch={n} ")
             ]
@@ -302,14 +308,26 @@ if __name__ == "__main__":
             symbols[fields[2]] = int(fields[0], 16)
     assert symbols["__stack_top"] - symbols["__stack_bottom"] == 0x20000
     assert symbols["__stack_bottom"] - symbols["__rw_end"] == 0x4000
+    profile = sys.argv[2] if sys.argv[2] in ("linker", "runtime") else "signed"
+    status = STATUS if profile == "signed" else REFERENCE[profile + "_status"]
     payload = expected_payload(
-        (Path(sys.argv[1]) / "images/c06prog.signed").read_bytes()
+        (Path(sys.argv[1]) / ("images/c06prog." + profile)).read_bytes(), status
     )
     if not sys.argv[2].isdigit():
         case = sys.argv[2]
         challenge, lines = run(elf, str(Path(sys.argv[1]) / f"{case}.log"))
         grade_queue(challenge, lines, payload, case)
-        if case not in ("enforce-main", "default"):
+        if case in ("enforce-main", "linker", "runtime"):
+            for label, bad in [
+                ("status", payload[:-4] + bytes(4)),
+                ("CDHash", bytes(20) + payload[20:]),
+            ]:
+                try:
+                    grade_queue(challenge, lines, bad, case)
+                except AssertionError:
+                    continue
+                raise SystemExit(f"{case} accepted wrong {label}")
+        if case not in ORDINARY:
             refusal_controls(challenge, lines, payload, case)
         print(f"PASS queue {case}")
         sys.exit(0)
