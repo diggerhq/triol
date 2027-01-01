@@ -54,13 +54,11 @@ if [ -n "${E07_G1_ELF:-}" ]; then
     fi
     t3=$($d issue --rung 1 --by check)
     $d capture --ticket "$t3" --out "$tmp/q/$t3" --qemu "$E07_V01_ELF" --input-addr 0x41000000 \
-        --at "TIROL READY" --expect-file qa/demos/expect/boot-screen-proposed.json --timeout 10
-    if $d accept "$tmp/q/$t3" --ticket "$t3" --grade pending --evaluator check; then
-        fail "V01 screen accepted without the challenge echoed"
-    fi
+        --at "T0 END" --expect-file qa/demos/expect/boot-screen-proposed.json --timeout 10
+    $d accept "$tmp/q/$t3" --ticket "$t3" --grade pending --evaluator check || fail "V01 screen with the challenge echoed not accepted"
     $d index
     grep -q "| 2 | $t2 (ran under $t1) | rejected \`stale_challenge\`" "$tmp/q/INDEX.md" || fail "replay not listed as rejected"
-    grep -q "| 1 | $t3 | rejected \`unbound_challenge\`" "$tmp/q/INDEX.md" || fail "V01 screen not listed as unbound"
-    echo "real QEMU: G1 cast accepted, replay rejected, V01 screen listed as unbound"
+    grep -q "| 1 | $t3 | accepted" "$tmp/q/INDEX.md" || fail "V01 screen not listed as accepted"
+    echo "real QEMU: G1 cast accepted, replay rejected, V01 screen bound and accepted"
 fi
 echo "CHECK PASS"
