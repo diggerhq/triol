@@ -25,6 +25,9 @@ pub mod seg;
 pub mod virtio_net;
 pub mod wire;
 
+#[cfg(test)]
+mod f03;
+
 pub use addr::{Ipv4, SockAddr};
 pub use error::NetError;
 pub use policy::Policy;
@@ -42,8 +45,9 @@ pub trait Nic {
 
 /// The caller's view of time and of what else must run while a call waits.
 ///
-/// Blocking calls loop: poll the link, check the deadline, call [`Env::idle`]. F03 will put
-/// the calling thread to sleep there; the QEMU harness and tests service the fixture hosts.
+/// Blocking segment calls loop: poll the link, check the deadline, call [`Env::idle`]. The
+/// NIC is polled (no interrupts yet), so there is nothing to sleep on; the QEMU harness and
+/// tests service the fixture hosts there. Loopback calls sleep with F03 (see `loopback`).
 pub trait Env {
     /// Monotonic ticks (the harness uses milliseconds).
     fn now(&mut self) -> u64;

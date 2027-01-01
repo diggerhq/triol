@@ -116,8 +116,9 @@ fn ok(c: bool, why: &'static str) -> Result<(), &'static str> {
     }
 }
 
-/// Block on a loopback call the way F03's waiters will: retry until it stops saying
-/// WouldBlock, with the start time fixed.
+/// Retry a loopback call until it stops saying WouldBlock, with the start time fixed. The
+/// harness has one thread, so nothing else can wake it: only its own deadline can end the
+/// wait. Threaded callers sleep on F03 instead (`wait_key`/`wait_seq`/`take_wake`, src/f03.rs).
 fn block<T>(mut f: impl FnMut(Wait) -> Result<T, NetError>) -> Result<T, NetError> {
     let start = ms();
     loop {

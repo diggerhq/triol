@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # F10 checks. Usage: drivers/network/check.sh [--qemu] [out-dir]   (from anywhere)
 # Host: fmt, clippy (host and guest target), host tests (policy, loopback, wire, segment,
-# DNS, virtio-net against a fake device, fixtures on an in-memory hub), checker self-test,
+# DNS, virtio-net against a fake device, fixtures on an in-memory hub, loopback sleepers on
+# F03's scheduler), checker self-test,
 # guest builds (pass and leak-policy), readelf W+X check.
 # --qemu: the QEMU run (check.py), then the leak-policy negative control, which the guest
 # and the host-side capture check must both catch.

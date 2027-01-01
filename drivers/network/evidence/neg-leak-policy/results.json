@@ -75,16 +75,16 @@
   },
   "no-host-sockets": {
    "result": "pass",
-   "samples": 31
+   "samples": 36
   }
  },
  "environment": {
   "capture_frames": 23,
-  "elf_sha256": "7bd6ca025df57c360fbcb0cf81658ccf3d1c997588f5f2d07a320881a794aa25",
+  "elf_sha256": "44ba0c81530abbb17ab08b4b098eaf30c63f0c9d6af2346bec4d7777c7dbc795",
   "machine": "virt-8.2",
   "qemu": "QEMU emulator version 11.1.2",
   "qemu_stderr": "qemu-system-aarch64: warning: hub 0 is not connected to host network",
-  "seconds": 0.63
+  "seconds": 0.76
  },
  "stats": "F10 STATS client tx=15 rx=8 denied=0 dropped=0 arp=7 nic_tx=15 nic_rx=8 fixture frames=15 dns=6 requests=1 leaks=3"
 }

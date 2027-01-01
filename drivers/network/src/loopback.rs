@@ -4,9 +4,12 @@
 //! count), [`BUF`] bytes buffered per receiving side, [`MAX_BACKLOG`] pending connections per
 //! listener. Handles carry a generation, so a closed handle never reaches a reused slot.
 //!
-//! Calls never block. A call that cannot finish returns [`NetError::WouldBlock`] (the caller
-//! sleeps on [`Loopback::wait_key`] and retries; F03's ulock wait is the intended sleeper) or,
-//! once the socket's timeout has passed since `Wait::start`, [`NetError::TimedOut`].
+//! Calls never block. A call that cannot finish returns [`NetError::WouldBlock`] or, once the
+//! socket's timeout has passed since `Wait::start`, [`NetError::TimedOut`]. On `WouldBlock`
+//! the calling thread sleeps with F03's ulock wait on [`Loopback::wait_key`], comparing
+//! [`Loopback::wait_seq`]; every operation reports the keys it may have unblocked through
+//! [`Loopback::take_wake`], which the caller passes to F03's ulock wake. The `f03` tests run
+//! this against F03's `Scheduler`.
 //!
 //! Semantics, modelled on BSD stream sockets:
 //! - connect with no listener: `ConnRefused`; listener backlog full: wait, then `TimedOut`.
@@ -19,6 +22,8 @@ use crate::policy::Route;
 use crate::{Ipv4, NetError, Policy, SockAddr};
 
 pub const MAX_SOCKETS: usize = 16;
+// The wake set is a u16 bitmask.
+const _: () = assert!(MAX_SOCKETS <= 16);
 pub const BUF: usize = 2048;
 pub const MAX_BACKLOG: usize = 4;
 pub const EPHEMERAL_FIRST: u16 = 49152;
@@ -120,6 +125,9 @@ struct Sock {
     nonblock: bool,
     rcv_timeout: Option<u64>,
     snd_timeout: Option<u64>,
+    /// Bumped whenever a call that would block on this socket may now succeed; the value a
+    /// sleeper compares before it blocks (see [`Loopback::wait_seq`]).
+    seq: u32,
 }
 
 impl Sock {
@@ -140,6 +148,7 @@ impl Sock {
         nonblock: false,
         rcv_timeout: None,
         snd_timeout: None,
+        seq: 0,
     };
     fn fresh(gen: u16) -> Sock {
         Sock {
@@ -154,6 +163,8 @@ pub struct Loopback {
     policy: Policy,
     socks: [Sock; MAX_SOCKETS],
     next_port: u16,
+    /// Sockets whose waiters must retry: bit `i` is slot `i`. Drained by [`Loopback::take_wake`].
+    wake: u16,
 }
 
 impl Loopback {
@@ -162,6 +173,7 @@ impl Loopback {
             policy,
             socks: [Sock::FREE; MAX_SOCKETS],
             next_port: EPHEMERAL_FIRST,
+            wake: 0,
         }
     }
 
@@ -170,9 +182,38 @@ impl Loopback {
         self.socks.iter().filter(|s| s.st != St::Free).count()
     }
 
-    /// A stable key to sleep on while a call on `s` would block.
+    /// A stable key to sleep on while a call on `s` would block: F03's
+    /// `Scheduler::ulock_wait(key, ..)`. It stays valid after `s` is closed, so a sleeper on a
+    /// socket another thread closes is woken and sees `BadSocket`.
     pub fn wait_key(&self, s: Sid) -> u64 {
         0x4e45_5400_0000_0000 | (u64::from(s.idx) << 16) | u64::from(s.gen)
+    }
+
+    /// The value to compare before sleeping: read it before the call that returned
+    /// `WouldBlock`, then `ulock_wait(wait_key(s), wait_seq(s) == before)`. A change in
+    /// between means the state moved and the call must be retried instead of sleeping.
+    pub fn wait_seq(&self, s: Sid) -> u32 {
+        match self.socks.get(usize::from(s.idx)) {
+            Some(k) if k.gen == s.gen => k.seq,
+            _ => u32::MAX,
+        }
+    }
+
+    /// Next key whose sleepers must be woken (`ulock_wake(key, true)`), or `None`. Call after
+    /// every socket operation until it returns `None`. It may over-report (a woken caller
+    /// retries and can block again) but never misses a change that unblocks a call.
+    pub fn take_wake(&mut self) -> Option<u64> {
+        if self.wake == 0 {
+            return None;
+        }
+        let i = self.wake.trailing_zeros() as usize;
+        self.wake &= !(1 << i);
+        Some(self.wait_key(self.sid(i)))
+    }
+
+    fn touch(&mut self, i: usize) {
+        self.socks[i].seq = self.socks[i].seq.wrapping_add(1);
+        self.wake |= 1 << i;
     }
 
     fn alloc(&mut self) -> Result<usize, NetError> {
@@ -221,6 +262,7 @@ impl Loopback {
     pub fn set_nonblocking(&mut self, s: Sid, on: bool) -> Result<(), NetError> {
         let i = self.get(s)?;
         self.socks[i].nonblock = on;
+        self.touch(i);
         Ok(())
     }
 
@@ -234,6 +276,7 @@ impl Loopback {
         let i = self.get(s)?;
         self.socks[i].rcv_timeout = rcv;
         self.socks[i].snd_timeout = snd;
+        self.touch(i);
         Ok(())
     }
 
@@ -359,6 +402,7 @@ impl Loopback {
         c.st = St::Connected;
         c.remote = dst;
         c.peer = Some(a);
+        self.touch(l);
         Ok(())
     }
 
@@ -374,6 +418,12 @@ impl Loopback {
         q.copy_within(1.., 0);
         q[MAX_BACKLOG - 1] = None;
         self.socks[a].st = St::Connected;
+        // A backlog slot is free: wake every unconnected socket (one may be waiting in connect).
+        for j in 0..MAX_SOCKETS {
+            if self.socks[j].st == St::Open {
+                self.touch(j);
+            }
+        }
         Ok((self.sid(a), self.socks[a].remote))
     }
 
@@ -400,7 +450,9 @@ impl Loopback {
         if self.socks[p].rx.free() == 0 {
             return Err(self.blocked(i, k.snd_timeout, w));
         }
-        Ok(self.socks[p].rx.push(data))
+        let n = self.socks[p].rx.push(data);
+        self.touch(p);
+        Ok(n)
     }
 
     /// Returns 0 at end of stream.
@@ -417,7 +469,12 @@ impl Loopback {
             return Ok(0);
         }
         if k.rx.len > 0 {
-            return Ok(k.rx.pop(buf));
+            let n = k.rx.pop(buf);
+            // Space freed: the peer may be waiting in send.
+            if let Some(p) = k.peer {
+                self.touch(p);
+            }
+            return Ok(n);
         }
         if k.rd_shut || k.eof {
             return Ok(0);
@@ -434,11 +491,15 @@ impl Loopback {
         if matches!(how, Shutdown::Read | Shutdown::Both) {
             self.socks[i].rd_shut = true;
             self.socks[i].rx.clear();
+            if let Some(p) = self.socks[i].peer {
+                self.touch(p);
+            }
         }
         if matches!(how, Shutdown::Write | Shutdown::Both) {
             self.socks[i].wr_shut = true;
             if let Some(p) = self.socks[i].peer {
                 self.socks[p].eof = true;
+                self.touch(p);
             }
         }
         Ok(())
@@ -456,6 +517,7 @@ impl Loopback {
             for a in k.queue.into_iter().flatten() {
                 if let Some(c) = self.socks[a].peer {
                     self.socks[c].reset = true;
+                    self.touch(c);
                 }
                 self.release(a);
             }
@@ -470,11 +532,15 @@ impl Loopback {
             } else {
                 peer.eof = true;
             }
+            self.touch(p);
         }
         self.socks[i] = Sock {
             gen: k.gen,
+            seq: k.seq,
             ..Sock::FREE
         };
+        // Sleepers on the closed socket itself retry and see `BadSocket`.
+        self.touch(i);
     }
 }
 
