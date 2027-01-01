@@ -1,0 +1,238 @@
+//! C05 EL1 bridges to the kernel commpage builder and Mach port space.
+#![no_std]
+#![deny(unsafe_op_in_unsafe_fn)]
+
+use tirol_commpage::{caps, layout, page};
+use tirol_mach::{Ipc, TaskId};
+mod files;
+mod rpc;
+
+#[panic_handler]
+fn panic(_: &core::panic::PanicInfo) -> ! {
+    loop {
+        core::hint::spin_loop();
+    }
+}
+
+// Called once by kmain with disjoint, zeroed, aligned BSS frames and a
+// six-word register snapshot. QEMU virt runs one CPU with 512 MiB of RAM.
+#[no_mangle]
+pub extern "C" fn c05_commpage(
+    regs: &[u64; 6],
+    rw: &mut [u8; layout::AREA],
+    ro: &mut [u8; layout::AREA],
+    bases: &mut [u64; 2],
+) -> u32 {
+    let [isar0, isar1, pfr0, mmfr2, mmfr0, ctr] = *regs;
+    let facts = page::Facts {
+        id: caps::IdRegs {
+            isar0,
+            isar1,
+            pfr0,
+            mmfr2,
+        },
+        mmfr0,
+        ctr,
+        ncpu: 1,
+        memsize: 512 << 20,
+    };
+    let Ok(pages) = page::build(&facts, &page::TimeInit::default()) else {
+        return 0;
+    };
+    *rw = pages.rw;
+    *ro = pages.ro;
+    *bases = [layout::RW_BASE, layout::RO_BASE];
+    1
+}
+
+// EL1 owns this state for a single boot. The C entry point passes its
+// opaque address exclusively during boot and synchronous traps on one CPU.
+#[derive(Clone, Copy)]
+struct Service {
+    receive: u32,
+    send: u32,
+    refs: u32,
+}
+
+impl Service {
+    const EMPTY: Self = Self {
+        receive: 0,
+        send: 0,
+        refs: 0,
+    };
+    fn issue(&mut self, ipc: &mut Ipc, owner: TaskId, task: TaskId) -> Option<u32> {
+        if self.receive == 0 {
+            self.receive = ipc.alloc_receive(owner)?;
+        }
+        self.send = ipc.insert_send(owner, self.receive, task)?;
+        self.refs = (self.refs + 1).min(tirol_mach::abi::UREFS_MAX);
+        Some(self.send)
+    }
+    fn release(&mut self, name: u32) {
+        if self.send == name && self.refs != 0 {
+            self.refs -= 1;
+            if self.refs == 0 {
+                self.send = 0;
+            }
+        }
+    }
+}
+
+pub struct Ports {
+    ipc: Ipc,
+    thread: Option<(TaskId, u32, TaskId)>,
+    host: Service,
+    clock: Service,
+    semaphores: [(Service, i32); 8],
+}
+
+#[no_mangle]
+pub static mut C05_PORTS: Ports = Ports {
+    ipc: Ipc::new(),
+    thread: None,
+    host: Service::EMPTY,
+    clock: Service::EMPTY,
+    semaphores: [(Service::EMPTY, 0); 8],
+};
+
+#[no_mangle]
+pub extern "C" fn c05_thread_init(ports: &mut Ports) -> u32 {
+    if ports.thread.is_some() {
+        return 0;
+    }
+    let ipc = &mut ports.ipc;
+    let Some(owner) = ipc.create_task() else {
+        return 0;
+    };
+    let Some(task) = ipc.create_task() else {
+        return 0;
+    };
+    // The sole initial thread has a dedicated receive right held by EL1.
+    let Some(receive) = ipc.alloc_receive(owner) else {
+        return 0;
+    };
+    let Some(send) = ipc.insert_send(owner, receive, task) else {
+        return 0;
+    };
+    let Some(host) = ipc.alloc_receive(owner) else {
+        return 0;
+    };
+    ports.host.receive = host;
+    ports.thread = Some((owner, receive, task));
+    send
+}
+
+#[no_mangle]
+pub extern "C" fn c05_self_trap(ports: &mut Ports, selector: i64, x0: u32, x1: u32) -> u32 {
+    use tirol_mach::abi::SEND_INVALID_DEST;
+    let Some((owner, receive, task)) = ports.thread else {
+        return 0;
+    };
+    let ipc = &mut ports.ipc;
+    match selector {
+        -26 => ipc.alloc_receive(task).unwrap_or(0),
+        -27 => ipc.insert_send(owner, receive, task).unwrap_or(0),
+        -28 => ipc.task_self(task).unwrap_or(0),
+        -29 => ports.host.issue(ipc, owner, task).unwrap_or(0),
+        -18 if ipc.task_of_name(task, x0) == Some(task) => {
+            let result = ipc.deallocate(task, x1);
+            if result == 0 {
+                ports.host.release(x1);
+                ports.clock.release(x1);
+                for (service, _) in &mut ports.semaphores {
+                    service.release(x1);
+                }
+            }
+            result
+        }
+        -33 | -36 => {
+            use tirol_machvm::abi::*;
+            let Some((_, count)) = ports
+                .semaphores
+                .iter_mut()
+                .find(|(s, _)| x0 != 0 && s.send == x0)
+            else {
+                return KERN_INVALID_ARGUMENT;
+            };
+            if selector == -33 {
+                let Some(next) = count.checked_add(1) else {
+                    return KERN_RESOURCE_SHORTAGE;
+                };
+                *count = next;
+            } else if *count > 0 {
+                *count -= 1;
+            } else {
+                // No second thread can wake this caller.
+                return KERN_NOT_SUPPORTED;
+            }
+            0
+        }
+        _ => SEND_INVALID_DEST,
+    }
+}
+
+struct Random;
+impl tirol_commpage::entropy::Source for Random {
+    fn next(&mut self) -> Option<u64> {
+        let (value, valid): (u64, u64);
+        // SAFETY: K10 only invokes this on a CPU advertising FEAT_RNG.
+        // RNDR sets Z on failure. Only the two outputs and flags change.
+        unsafe {
+            core::arch::asm!("mrs {}, S3_3_C2_C4_0", "cset {}, ne",
+                out(reg) value, out(reg) valid, options(nomem, nostack));
+        }
+        (valid != 0).then_some(value)
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn c05_entropy(isar0: u64, size: usize, out: &mut [u8; 256]) -> u32 {
+    use tirol_commpage::{entropy, Fail};
+    let present = caps::IdRegs {
+        isar0,
+        ..Default::default()
+    }
+    .has(caps::Feat::Rng);
+    match entropy::getentropy(&mut Random, present, size, |bytes| {
+        out[..bytes.len()].copy_from_slice(bytes);
+        Ok(())
+    }) {
+        Ok(()) => 0,
+        Err(Fail::Errno(e) | Fail::Unsupported { errno: e, .. }) => e as u32,
+    }
+}
+
+// One private F01 table per QEMU boot. EL1 lends it exclusively to each
+// synchronous trap. No descriptor or backing node survives power-off.
+pub struct Files {
+    fs: tirol_vfs::Vfs,
+    proc: Option<tirol_vfs::Proc>,
+}
+
+#[no_mangle]
+pub static mut C05_FILES: Files = Files {
+    fs: tirol_vfs::Vfs::new(),
+    proc: None,
+};
+
+impl Files {
+    fn task(&mut self) -> (&mut tirol_vfs::Vfs, &mut tirol_vfs::Proc) {
+        let proc = self.proc.get_or_insert_with(|| self.fs.new_proc());
+        (&mut self.fs, proc)
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn c05_close(files: &mut Files, fd: i32) -> u32 {
+    let (fs, proc) = files.task();
+    match fs.close(proc, fd) {
+        Ok(()) => 0,
+        Err(tirol_vfs::Error::Errno(e)) => e.code() as u32,
+        Err(_) => 78,
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn c05_output(files: &mut Files, fd: i32) -> u32 {
+    matches!(files.task().1.slot(fd), tirol_vfs::Slot::Console(1 | 2)) as u32
+}

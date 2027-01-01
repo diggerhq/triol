@@ -1,0 +1,298 @@
+//! Synchronous task and host RPC for the single-CPU C05 harness. Routine numbers and
+//! argument order from runtime/libsystem_kernel/facts/xnu-l04.json.
+use crate::Ports;
+use tirol_mach::{abi::*, msg::parse_send, MsgErr};
+use tirol_machvm::abi as vm;
+use tirol_mig::wire::{MIG_BAD_ARGUMENTS, MIG_BAD_ID, NDR, REPLY_ID_DELTA};
+
+fn word(data: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes(data[at..at + 4].try_into().unwrap())
+}
+
+fn wide(data: &[u8], at: usize) -> u64 {
+    u64::from_le_bytes(data[at..at + 8].try_into().unwrap())
+}
+
+// The harness provides the reserved arena and its live level-three entries.
+// Validate every argument before returning any pages to install.
+fn anonymous(data: &[u8], base: u64, pages: &[u64; 2048]) -> Result<(u64, u64), u32> {
+    let size = wide(data, 16);
+    let flags = word(data, 32);
+    let current = word(data, 48);
+    let maximum = word(data, 52);
+    if flags & !vm::VM_FLAGS_ALIAS_MASK != vm::VM_FLAGS_ANYWHERE
+        || wide(data, 36) != 0
+        || word(data, 44) != 0
+        || current != vm::VM_PROT_DEFAULT
+        || !matches!(maximum, vm::VM_PROT_DEFAULT | vm::VM_PROT_ALL)
+        || word(data, 56) != vm::VM_INHERIT_DEFAULT
+    {
+        return Err(vm::KERN_NOT_SUPPORTED);
+    }
+    if size == 0 {
+        return Err(vm::KERN_INVALID_ARGUMENT);
+    }
+    free_range(wide(data, 8), size, wide(data, 24), base, pages)
+}
+
+fn free_range(
+    address: u64,
+    size: u64,
+    mask: u64,
+    base: u64,
+    pages: &[u64; 2048],
+) -> Result<(u64, u64), u32> {
+    // Match K02 placement, rejecting masks whose alignment overflows.
+    let alignment = mask
+        .checked_add(1)
+        .and_then(u64::checked_next_power_of_two)
+        .ok_or(vm::KERN_INVALID_ARGUMENT)?
+        .max(0x4000);
+    let bytes = size.checked_add(0x3fff).ok_or(vm::KERN_INVALID_ARGUMENT)? & !0x3fff;
+    // K02 find_space searches from the truncated hint, then from the
+    // bottom. The reserved arena spans exactly one level-three table.
+    let hint = address.saturating_sub(base) >> 14;
+    for start in [hint as usize, 0] {
+        let mut run = 0;
+        for (index, entry) in pages.iter().enumerate().skip(start) {
+            if entry & 1 != 0 {
+                run = 0;
+                continue;
+            }
+            // Only the first page of a free run must satisfy the mask.
+            if run == 0 && (base + ((index as u64) << 14)) & (alignment - 1) != 0 {
+                continue;
+            }
+            run += 0x4000;
+            if run == bytes {
+                return Ok(((((index + 1) as u64) << 14) - bytes, bytes));
+            }
+        }
+    }
+    Err(vm::KERN_NO_SPACE)
+}
+
+// The caller provides a private kernel copy and verifies both user ranges
+// before dispatch. No queued traffic can race this direct send-once reply.
+#[no_mangle]
+pub extern "C" fn c05_rpc(
+    ports: &mut Ports,
+    buf: &mut [u8; 100],
+    args: &[u64; 7],
+    base: u64,
+    pages: &[u64; 2048],
+    out: &mut [u64; 4],
+    writable_port_reply: u32,
+) -> u32 {
+    let Some((owner, _, task)) = ports.thread else {
+        return SEND_INVALID_DEST;
+    };
+    let len = args[2] as u32 as usize;
+    let Some(bytes) = buf.get(..len) else {
+        return SEND_TOO_LARGE;
+    };
+    let m = match parse_send(bytes) {
+        Ok(v) => v,
+        Err(MsgErr::Ret(e)) => return e,
+        Err(_) => return SEND_INVALID_HEADER,
+    };
+    let destination_ok = match m.id {
+        200 | 206 => ports.host.refs != 0 && m.remote == ports.host.send,
+        1000 => ports.clock.refs != 0 && m.remote == ports.clock.send,
+        _ => ports.ipc.task_of_name(task, m.remote) == Some(task),
+    };
+    if m.remote_disp != COPY_SEND || !destination_ok {
+        return SEND_INVALID_DEST;
+    }
+    if m.local_disp != MAKE_SEND_ONCE
+        || m.local != args[4] as u32
+        || ports.ipc.queued(task, m.local) != Some(0)
+    {
+        return SEND_INVALID_REPLY;
+    }
+    if m.voucher != 0 {
+        return SEND_INVALID_VOUCHER;
+    }
+    let d = &m.data;
+    enum Reply {
+        Mapping(u64, u64),
+        Release(u64, u64),
+        Port(u32),
+        Time(u32, u32),
+        PriorityInfo,
+    }
+    let result = match m.id {
+        // Both vm_allocate and mach_vm_allocate use 64-bit address and size
+        // in L04. The 44-byte reply packs the address at byte 36.
+        3801 | 4800 if !m.complex && m.len == 28 && d[..8] == NDR => {
+            let flags = word(d, 24);
+            let size = wide(d, 16);
+            if flags & !vm::VM_FLAGS_USER_ALLOCATE != 0 {
+                Err(vm::KERN_INVALID_ARGUMENT)
+            } else if flags & !vm::VM_FLAGS_ALIAS_MASK != vm::VM_FLAGS_ANYWHERE {
+                Err(vm::KERN_NOT_SUPPORTED)
+            } else if size == 0 {
+                Ok(Reply::Mapping(0, 0))
+            } else {
+                free_range(wide(d, 8), size, 0, base, pages)
+                    .map(|(offset, len)| Reply::Mapping(offset, len))
+            }
+        }
+        3802 | 4801 if !m.complex && m.len == 24 && d[..8] == NDR => {
+            let addr = wide(d, 8);
+            let size = wide(d, 16);
+            let start = addr & !0x3fff;
+            let end = addr.checked_add(size).and_then(|v| v.checked_add(0x3fff));
+            match end {
+                _ if size == 0 => Ok(Reply::Release(0, 0)),
+                None => Err(vm::KERN_INVALID_ARGUMENT),
+                Some(limit) => {
+                    let end = limit & !0x3fff;
+                    // This synchronous transport must retain its own reply buffer.
+                    if start < base
+                        || end > base + pages.len() as u64 * 0x4000
+                        || (args[0] < end && args[0].saturating_add(44) > start)
+                    {
+                        Err(vm::KERN_NOT_SUPPORTED)
+                    } else {
+                        Ok(Reply::Release(start - base, end - start))
+                    }
+                }
+            }
+        }
+        4811 if m.complex
+            && m.ndesc == 1
+            && m.len == 60
+            && d[..8] == NDR
+            && m.desc[0].name == PORT_NULL
+            && m.desc[0].disp == COPY_SEND =>
+        {
+            anonymous(d, base, pages).map(|(offset, len)| Reply::Mapping(offset, len))
+        }
+        3409 if !m.complex && m.len == 12 && d[..8] == NDR => {
+            // TASK_BOOTSTRAP_PORT is unset in this single-task harness.
+            match word(d, 8) {
+                4 => Ok(Reply::Port(PORT_NULL)),
+                _ => Err(vm::KERN_NOT_SUPPORTED),
+            }
+        }
+        200 if !m.complex && m.len == 16 && d[..8] == NDR => match (word(d, 8), word(d, 12)) {
+            (5, 0..=7) => Err(vm::KERN_FAILURE),
+            (5, _) => Ok(Reply::PriorityInfo),
+            _ => Err(vm::KERN_NOT_SUPPORTED),
+        },
+        206 | 3418
+            if !m.complex && m.len == (if m.id == 206 { 12 } else { 16 }) && d[..8] == NDR =>
+        {
+            if word(d, 8) != 0 {
+                Err(vm::KERN_NOT_SUPPORTED)
+            } else if m.id == 3418 && (word(d, 12) as i32) < 0 {
+                Err(vm::KERN_INVALID_ARGUMENT)
+            } else if (args[3] as u32) < 56 {
+                return RCV_TOO_LARGE;
+            } else if writable_port_reply == 0 {
+                return RCV_INVALID_DATA;
+            } else {
+                // Publish the right only after validating the entire reply range.
+                let name = if m.id == 206 {
+                    ports.clock.issue(&mut ports.ipc, owner, task)
+                } else {
+                    ports
+                        .semaphores
+                        .iter_mut()
+                        .find(|(s, _)| s.refs == 0)
+                        .and_then(|(s, count)| {
+                            let name = s.issue(&mut ports.ipc, owner, task)?;
+                            *count = word(d, 12) as i32;
+                            Some(name)
+                        })
+                };
+                name.map(Reply::Port).ok_or(vm::KERN_RESOURCE_SHORTAGE)
+            }
+        }
+        1000 if !m.complex && m.len == 0 => {
+            let ticks: u64;
+            let frequency: u64;
+            // SAFETY: EL1 can read the architectural timer on QEMU virt.
+            unsafe {
+                core::arch::asm!("isb", "mrs {}, cntvct_el0", "mrs {}, cntfrq_el0",
+                out(reg) ticks, out(reg) frequency, options(nostack, nomem));
+            }
+            if frequency == 0 || frequency > u32::MAX as u64 {
+                Err(vm::KERN_FAILURE)
+            } else {
+                Ok(Reply::Time(
+                    (ticks / frequency) as u32,
+                    ((ticks % frequency) * 1_000_000_000 / frequency) as u32,
+                ))
+            }
+        }
+        200 | 206 | 1000 | 3418 | 3801 | 3802 | 4800 | 4801 | 4811 | 3409 => {
+            Err(MIG_BAD_ARGUMENTS as u32)
+        }
+        _ => Err(MIG_BAD_ID as u32),
+    };
+    let (size, flags) = match result {
+        Ok(Reply::PriorityInfo) => (72, 0),
+        Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
+        Ok(Reply::Time(..) | Reply::Mapping(..)) => (44, 0),
+        Ok(Reply::Release(..)) | Err(_) => (36, 0),
+    };
+    if (args[3] as u32 as usize) < size + TRAILER_SIZE {
+        return RCV_TOO_LARGE;
+    }
+    buf.fill(0);
+    buf[0..4].copy_from_slice(&(flags | ((PORT_SEND_ONCE as u32) << 8)).to_le_bytes());
+    buf[4..8].copy_from_slice(&(size as u32).to_le_bytes());
+    buf[12..16].copy_from_slice(&m.local.to_le_bytes());
+    buf[20..24].copy_from_slice(&m.id.wrapping_add(REPLY_ID_DELTA).to_le_bytes());
+    let (offset, bytes) = match result {
+        Ok(Reply::PriorityInfo) => {
+            // HOST_PRIORITY_INFO ABI levels, independent of run queue policy.
+            // Kernel, system, server, user, depressed, idle, minimum, maximum.
+            let levels = [80u32, 80, 64, 31, 0, 0, 0, 79];
+            buf[24..32].copy_from_slice(&NDR);
+            buf[36..40].copy_from_slice(&(levels.len() as u32).to_le_bytes());
+            for (dst, level) in buf[40..72].chunks_exact_mut(4).zip(levels) {
+                dst.copy_from_slice(&level.to_le_bytes());
+            }
+            (0, 0)
+        }
+        Ok(Reply::Time(seconds, nanos)) => {
+            buf[24..32].copy_from_slice(&NDR);
+            buf[36..40].copy_from_slice(&seconds.to_le_bytes());
+            buf[40..44].copy_from_slice(&nanos.to_le_bytes());
+            (0, 0)
+        }
+        Ok(Reply::Port(name)) => {
+            buf[28..32].copy_from_slice(&name.to_le_bytes());
+            buf[24..28].copy_from_slice(&1u32.to_le_bytes());
+            buf[38] = PORT_SEND;
+            buf[40..48].copy_from_slice(&NDR);
+            (0, 0)
+        }
+        Ok(Reply::Release(offset, len)) => {
+            buf[24..32].copy_from_slice(&NDR);
+            (offset, len)
+        }
+        Ok(Reply::Mapping(offset, len)) => {
+            buf[24..32].copy_from_slice(&NDR);
+            let address = if len == 0 { 0 } else { base + offset };
+            buf[36..44].copy_from_slice(&address.to_le_bytes());
+            (offset, len)
+        }
+        Err(code) => {
+            buf[24..32].copy_from_slice(&NDR);
+            buf[32..36].copy_from_slice(&code.to_le_bytes());
+            (0, 0)
+        }
+    };
+    buf[size + 4..size + 8].copy_from_slice(&(TRAILER_SIZE as u32).to_le_bytes());
+    *out = [
+        (size + TRAILER_SIZE) as u64,
+        bytes,
+        offset,
+        u64::from(matches!(result, Ok(Reply::Release(..)))),
+    ];
+    MSG_SUCCESS
+}

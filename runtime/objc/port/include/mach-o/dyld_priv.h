@@ -3,6 +3,10 @@
    from Apple's APSL dyld (apple-oss-distributions/dyld, include/mach-o/
    dyld_priv.h), per docs/decisions.md A11 q2. L02 (runtime/dyld) provides the
    notifier; runtime/objc/port/src/dyld_glue.c provides the rest. */
+/* Freestanding loader clients need only the legacy lookup key. */
+#ifdef TIROL_DYLD_NAMES_ONLY
+#define TIROL_DYLD_CACHE_OVERRIDE_LOOKUP "__dyld_shared_cache_some_image_overridden"
+#else
 #ifndef _TIROL_MACHO_DYLD_PRIV_H
 #define _TIROL_MACHO_DYLD_PRIV_H
 #include <stdint.h>
@@ -101,3 +105,4 @@ void *_dyld_for_objc_header_opt_rw(void);
 const void *_dyld_for_objc_header_opt_ro(void);
 __END_DECLS
 #endif
+#endif /* TIROL_DYLD_NAMES_ONLY */

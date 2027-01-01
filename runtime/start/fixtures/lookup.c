@@ -1,0 +1,229 @@
+/* Synthetic legacy libdyld provider and client. */
+#define TIROL_DYLD_NAMES_ONLY
+#include "../../objc/port/include/mach-o/dyld_priv.h"
+#undef TIROL_DYLD_NAMES_ONLY
+
+typedef unsigned long word;
+__attribute__((used, section("__DATA,__objc_imageinfo")))
+static const unsigned metadata[2] = {0, 64};
+#ifdef PROVIDER
+extern int getpid(void);
+static int (*volatile pid)(void) = getpid;
+#ifndef INITIAL
+#define INITIAL 0
+#endif
+#if INITIAL >= 2
+int NXArgc = INITIAL == 4;
+char **NXArgv;
+char **environ;
+#if INITIAL != 3
+const char *__progname;
+#endif
+#endif
+#if INITIAL >= 5
+__attribute__((section("__DATA,__dyld"))) static volatile word slot[] = {
+  0, 0, INITIAL == 7, (word)&NXArgc, (word)&NXArgv,
+  INITIAL == 6 ? (word)&NXArgv : (word)&environ, (word)&__progname
+};
+#else
+__attribute__((section("__DATA,__dyld"))) static volatile word slot[] = {0, INITIAL == 1};
+#endif
+static int checked;
+
+static int equal(const char *a, const char *b) {
+  while (*a && *a == *b) {
+    a++;
+    b++;
+  }
+  return *a == *b;
+}
+
+typedef void (*callback)(const void *, long);
+static void (*add_image)(callback);
+static const word *images;
+static unsigned outer_count, nested_count;
+static int failed;
+
+// Derive each expected slide independently from the mapped LC_SEGMENT_64.
+static int valid_image(const void *mh, long slide, unsigned i) {
+  if (i >= 3 || images[3 * i] != (word)mh)
+    return 0;
+  const unsigned *header = mh;
+  const unsigned *cmd = header + 8;
+  for (unsigned n = 0; n < header[4]; n++) {
+    if (cmd[0] == 0x19 && cmd[1] >= 72 && cmd[10] == 0 && cmd[11] == 0 && (cmd[12] || cmd[13])) {
+      word vmaddr = cmd[6] | ((word)cmd[7] << 32);
+      return vmaddr + slide == (word)mh;
+    }
+    cmd += cmd[1] / 4;
+  }
+  return 0;
+}
+
+static int check_cache(void) {
+  int (*lookup)(const char *, void **) = (void *)slot[1];
+  void *fn = (void *)1;
+  if (lookup("__dyld_get_shared_cache_range_extra", &fn) || fn)
+    return 0;
+  if (!lookup("__dyld_get_shared_cache_range", &fn) || !fn)
+    return 0;
+  const void *(*range)(word *) = fn;
+  word length = 0x123456789abcdef0ul;
+  return !range(&length) && length == 0x123456789abcdef0ul && !range(0);
+}
+
+static void nested(const void *mh, long slide) {
+  if (!valid_image(mh, slide, nested_count++))
+    failed = 1;
+}
+
+static void outer(const void *mh, long slide) {
+  if (!valid_image(mh, slide, outer_count++) || !check_cache())
+    failed = 1;
+  if (outer_count == 1) {
+    add_image(nested);
+    if (nested_count != 3)
+      failed = 1;
+  }
+}
+
+typedef void (*mapped_fn)(unsigned, const char **, const void **);
+typedef void (*event_fn)(const char *, const void *);
+static unsigned phase;
+static int replay;
+
+static void mapped(unsigned count, const char **paths, const void **headers) {
+  int (*lookup)(const char *, void **) = (void *)slot[1];
+  void *fn = (void *)1;
+  if (lookup(TIROL_DYLD_CACHE_OVERRIDE_LOOKUP "_extra", &fn) || fn ||
+      !lookup(TIROL_DYLD_CACHE_OVERRIDE_LOOKUP, &fn) || !fn ||
+      ((_Bool (*)(void))fn)() || !check_cache())
+    failed = 1;
+  if (phase || count != 2 || !equal(paths[0], "/usr/lib/system/libdyld.dylib") ||
+      headers[0] != (const void *)images[6] || !equal(paths[1], "/bin/c05prog") ||
+      headers[1] != (const void *)images[0])
+    failed = 1;
+  phase = 1;
+}
+static void ready(const char *path, const void *header) {
+  if (replay && phase == 1) {
+    if (!equal(path, "/usr/lib/system/libdyld.dylib") || header != (const void *)images[6])
+      failed = 1;
+  } else if (phase != (replay ? 2u : 1u) || !equal(path, "/bin/c05prog") ||
+             header != (const void *)images[0]) {
+    failed = 1;
+  }
+  ++phase;
+}
+static void removed(const char *path, const void *header) {
+  (void)path;
+  (void)header;
+  failed = 1;
+}
+
+static int verify(int initialized) {
+  if (!slot[1] || slot[0] || pid() <= 0)
+    return 71;
+  int (*lookup)(const char *, void **) = (void *)slot[1];
+  void *fn = (void *)1;
+  if (lookup("__dyld_get_all_image_infos_extra", &fn) || fn)
+    return 72;
+  if (!lookup("__dyld_get_all_image_infos", &fn) || !fn)
+    return 73;
+  const word *info = ((const word *(*)(void))fn)();
+  if (!info || info[0] != ((3ul << 32) | 16) || info[13] != (word)info || info[14] != 3 ||
+      ((const unsigned char *)info)[25] != initialized || (unsigned)info[40] != 1 ||
+      !equal((const char *)info[24], "/usr/lib/dyld"))
+    return 74;
+  const word *records = (const word *)info[1];
+#if INITIAL == 5
+  if (slot[2] != records[0]) return 87;
+#endif
+  if (lookup("__dyld_dladdr_extra", &fn) || fn || !lookup("__dyld_dladdr", &fn) || !fn)
+    return 84;
+  int (*resolve)(const void *, word *) = fn;
+  word result[6] = {11, 22, 33, 44, 55, 66};
+  if (resolve((const void *)records[0], 0) || resolve(0, result + 1) ||
+      resolve((const void *)(records[0] + 1), result + 1) ||
+      resolve((const void *)info[4], result + 1) ||
+      result[1] != 22 || result[2] != 33 || result[3] != 44 || result[4] != 55)
+    return 85;
+  for (unsigned i = 0; i < 3; i++) {
+    const char *path = i == 0   ? "/bin/c05prog"
+                       : i == 1 ? "/usr/lib/libSystem.B.dylib"
+                                : "/usr/lib/system/libdyld.dylib";
+    if (*(const unsigned *)records[i * 3] != 0xfeedfacf ||
+        !equal((const char *)records[i * 3 + 1], path))
+      return 75;
+    const word header = records[3 * i];
+    if (resolve((const void *)header, result + 1) != 1 || result[0] != 11 || result[5] != 66 ||
+        !equal((const char *)result[1], path) || result[2] != header ||
+        !equal((const char *)result[3], "__dso_handle") || result[4] != header)
+      return 86;
+  }
+  if (!lookup("__dyld_process_is_restricted", &fn) || !fn || !((_Bool(*)(void))fn)())
+    return 76;
+  if (lookup("__dyld_process_is_restricte", &fn) || fn)
+    return 77;
+  if (!lookup("__dyld_register_func_for_add_image", &fn) || !fn)
+    return 78;
+  add_image = fn;
+  images = records;
+  outer_count = nested_count = 0;
+  add_image(outer);
+  if (failed || outer_count != 3 || nested_count != 3)
+    return 79;
+  if (lookup("__dyld_register_func_for_add_image_extra", &fn) || fn)
+    return 80;
+  if (lookup("__dyld_objc_notify_register_extra", &fn) || fn ||
+      !lookup("__dyld_objc_notify_register", &fn) || !fn)
+    return 81;
+  if (initialized && phase != 2)
+    return 82;
+  replay = initialized;
+  phase = 0;
+  ((void (*)(mapped_fn, event_fn, event_fn))fn)(mapped, ready, removed);
+  if (failed || phase != (initialized ? 3u : 1u))
+    return 83;
+  return 37;
+}
+#if INITIAL == 2 || INITIAL == 5
+struct vars {
+  const void *mh;
+  int *argc;
+  char ***argv, ***envp;
+  const char **name;
+};
+__attribute__((constructor)) static void init(int argc, char **argv, char **envp,
+                                               char **apple, const struct vars *v) {
+  (void)apple;
+#if INITIAL == 5
+  if (!v->mh || slot[2] != (word)v->mh || slot[5] != (word)v->envp) {
+    checked = 86;
+    return;
+  }
+#endif
+  if (v->argc != &NXArgc || v->argv != &NXArgv || v->envp != &environ ||
+      v->name != &__progname || argc != 4 || NXArgc != argc || NXArgv != argv ||
+      environ != envp || !equal(environ[0], "A=1") || !equal(__progname, "c05prog")) {
+    checked = 84;
+    return;
+  }
+  checked = verify(0);
+}
+#else
+__attribute__((constructor)) static void init(void) { checked = verify(0); }
+#endif
+int check(void) { return checked == 37 ? verify(1) : checked; }
+#else
+extern int check(void);
+static int (*volatile test)(void) = check;
+#ifdef GLOBALS
+extern char **environ;
+int main(int argc, char **argv, char **envp) {
+  return environ == envp && envp[0] && envp[4] == 0 ? test() : 85;
+}
+#else
+int main(void) { return test(); }
+#endif
+#endif

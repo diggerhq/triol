@@ -20,6 +20,7 @@ typedef unsigned char u8;
 #define MAX_APPLE 16u
 #define MAX_STORE 64u
 #define KIND_EXEC 1u
+#define KIND_DYLIB 2u
 #define KIND_INTERP 3u
 #define FLAG_EXIT_PC 1u
 #define FLAG_TLV 2u
@@ -93,6 +94,15 @@ static void register_images(const u8 *h, u64 total, u32 nimg) {
   }
 }
 
+#ifdef C05_LOOKUP
+#define FLAG_LOOKUP 4u
+#define FLAG_VARS 8u
+#include "lookup.h"
+#else
+#define FLAG_LOOKUP 0u
+#define FLAG_VARS 0u
+#endif
+
 /* Called only after validating the header, initializer range and image count. */
 static void initialize(const u8 *h, char **apple, const struct tvars *vars) {
   u64 init_off = rd64(h + 104);
@@ -100,6 +110,9 @@ static void initialize(const u8 *h, char **apple, const struct tvars *vars) {
   char **argv = *vars->argv, **envp = *vars->envp;
   if (flags & FLAG_TLV) register_images(h, rd32(h + 8), rd32(h + 84));
   for (u32 i = 0; i < ninit; i++) {
+#ifdef C05_LOOKUP
+    if (flags & FLAG_LOOKUP) before_constructor(i);
+#endif
     init_fn f = (init_fn)rd64(h + init_off + (u64)i * 8);
     f(*vars->argc, argv, envp, apple, vars);
   }
@@ -120,7 +133,8 @@ void tstart_c(const u8 *h, u64 *block) {
   u32 ninit = rd32(h + 80), nimg = rd32(h + 84);
   u64 mpo = rd32(h + 88), mpl = rd32(h + 92), ipo = rd32(h + 96), ipl = rd32(h + 100);
   u64 init_off = rd64(h + 104), img_off = rd64(h + 112);
-  if (flags & ~(FLAG_EXIT_PC | FLAG_TLV)) fail(1);
+  if (flags & ~(FLAG_EXIT_PC | FLAG_TLV | FLAG_LOOKUP | FLAG_VARS)) fail(1);
+  if ((flags & FLAG_VARS) && !(flags & FLAG_LOOKUP)) fail(1);
   if ((flags & FLAG_EXIT_PC) != (exit_pc != 0)) fail(1);
   if (ninit > MAX_INIT || nimg == 0 || nimg > MAX_IMAGES) fail(1);
   if (!inside(init_off, (u64)ninit * 8, total) || !inside(img_off, (u64)nimg * 16, total)) fail(1);
@@ -157,7 +171,16 @@ void tstart_c(const u8 *h, u64 *block) {
   char **iargv = argv, **ienvp = envp;
   const char *prog = argv[0];
   struct tvars vars = {(const void *)main_mh, &iargc, &iargv, &ienvp, &prog};
+#ifdef C05_LOOKUP
+  if (flags & FLAG_LOOKUP) install_lookup(h, total, ipo + ipl, img_off, nimg, &vars);
+#endif
   initialize(h, apple, &vars);
+#ifdef C05_LOOKUP
+  if (flags & FLAG_LOOKUP) {
+    before_constructor(rd32(h + 80));
+    list.initialized = 1;
+  }
+#endif
   int r = tstart_call_main(iargc, argv, envp, apple, entry);
   if (exit_pc) ((exit_fn)exit_pc)(r);
   tstart_raw_exit((u64)(unsigned)r);

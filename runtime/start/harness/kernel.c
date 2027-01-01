@@ -5,7 +5,7 @@
  * 16 KiB granule (identity blocks for itself and the UART, EL1-only; the task's pages
  * from the A06 page list, EL0 permissions), enables the MMU, optionally enables FP/SIMD
  * for EL0 through B08 (kernel/fpsimd), enters EL0 with the A07 frame B07 accepts and
- * serves the A02 BSD raw calls exit(1), write(4), getpid(20). Every EL0 trap saves and
+ * serves the A02 BSD raw calls exit(1), write(4, 397), getpid(20). Every EL0 trap saves and
  * restores the task's FP/SIMD state with B08's routines (its `preserve` pattern); the
  * kernel itself is built with -mgeneral-regs-only. */
 #include "tirol_fpsimd.h"
@@ -89,6 +89,7 @@ static void die(const char *why) {
 #define NG (1ul << 11)
 #define PXN (1ul << 53)
 #define UXN (1ul << 54)
+#define ORIGINAL_RW (1ul << 55) /* software bit in a stage-1 page descriptor */
 #define OA_MASK 0x0000ffffffffc000ul
 
 static u64 *next_table(u64 *t, u32 i) {
@@ -111,11 +112,57 @@ static void map_user(u64 va, u64 pa, u64 perm) {
   u64 d = (pa & OA_MASK) | PAGE | AF | SH_INNER | ATTR_MEM | NG | PXN;
   switch (perm) {
     case 1: d |= AP_RO | UXN; break;          /* R   */
-    case 3: d |= AP_RW | UXN; break;          /* RW  */
+    case 3: d |= AP_RW | UXN | ORIGINAL_RW; break;          /* RW  */
     case 5: d |= AP_RO; break;                /* RX  */
     default: die("page permission outside R, RW, RX");
   }
   l3[i] = d;
+}
+
+/* Standalone component kernels also include this file without the K10 bridge. */
+extern __attribute__((weak)) u32 c05_commpage(const u64 *regs, u8 *rw, u8 *ro, u64 *bases);
+static u8 comm[2][16384] __attribute__((aligned(16384)));
+
+static void map_commpage(void) {
+  const u64 regs[] = {SYSREG_R(ID_AA64ISAR0_EL1), SYSREG_R(ID_AA64ISAR1_EL1),
+                      SYSREG_R(ID_AA64PFR0_EL1), SYSREG_R(ID_AA64MMFR2_EL1),
+                      SYSREG_R(ID_AA64MMFR0_EL1), SYSREG_R(CTR_EL0)};
+  u64 bases[2];
+  if (!c05_commpage) die("commpage unavailable");
+  if (!c05_commpage(regs, comm[0], comm[1], bases)) die("invalid commpage facts");
+  for (u32 i = 0; i < 2; i++) map_user(bases[i], (u64)comm[i], 1);
+  /* K10 advertises the virtual counter to EL0. */
+  SYSREG_W(CNTKCTL_EL1, SYSREG_R(CNTKCTL_EL1) | 2ul);
+}
+
+struct ports;
+extern struct ports C05_PORTS __attribute__((weak));
+extern __attribute__((weak)) u32 c05_thread_init(struct ports *);
+extern __attribute__((weak)) u32 c05_self_trap(struct ports *, long, u32, u32);
+extern __attribute__((weak)) u32 c05_entropy(u64, u64, u8 *);
+extern struct files C05_FILES __attribute__((weak));
+extern u32 c05_close(struct files *, int) __attribute__((weak));
+extern u32 c05_output(struct files *, int) __attribute__((weak));
+extern long c05_file(struct files *, const u64 *, const u8 *, u64) __attribute__((weak));
+extern u32 c05_seed(struct files *) __attribute__((weak));
+static int thread_ready;
+
+static void install_initial_thread(u64 tsd) {
+  if (!tsd) die("missing TSD address");
+  if (!c05_thread_init || !c05_self_trap || !&C05_PORTS) die("thread ports unavailable");
+  const u64 header = 0xe0;
+  if (tsd <= header || (tsd & 0x3fff) != header || tsd >> 47) die("invalid TSD address");
+  __asm__ volatile("at s1e0w, %0; isb" :: "r"(tsd) : "memory");
+  if (SYSREG_R(PAR_EL1) & 1) die("TSD not user writable");
+  volatile u64 *slots = (volatile u64 *)tsd;
+  if (slots[0] != tsd - header || slots[3]) die("invalid initial TSD");
+  u32 port = c05_thread_init(&C05_PORTS);
+  if (!port) die("thread right allocation failed");
+  slots[3] = port;
+  if (c05_seed && c05_seed(&C05_FILES)) die("guest seed failed");
+  thread_ready = 1;
+  SYSREG_W(TPIDRRO_EL0, tsd);
+  __asm__ volatile("isb" ::: "memory");
 }
 
 static void map_kernel(void) {
@@ -135,6 +182,116 @@ static int user_readable(u64 va, u64 len) {
     if (SYSREG_R(PAR_EL1) & 1) return 0;
   }
   return 1;
+}
+
+/* The private, zero-initialized EL1 pool is mapped on demand, once per
+ * frame. One 32 MiB L3 table covers the complete 32 MiB virtual window. */
+#define VM_BASE 0x120000000ul
+static u8 pool[ENT * 16384ul] __attribute__((aligned(16384)));
+static u64 *arena_entries;
+extern __attribute__((weak)) u32 c05_rpc(struct ports *, u8 *, const u64 *, u64, const u64 *, u64 *, u32);
+
+static int user_writable(u64 va, u64 len) {
+  if (va >= (1ul << 47) || len > (1ul << 47) - va) return 0;
+  for (u64 p = va & ~0x3ffful; p < va + len; p += 0x4000) {
+    __asm__ volatile("at s1e0w, %0; isb" :: "r"(p) : "memory");
+    if (SYSREG_R(PAR_EL1) & 1) return 0;
+  }
+  return 1;
+}
+
+u32 c05_copyout(u64 dst, const u8 *src, u64 size) {
+  if (!user_writable(dst, size)) return 14;
+  for (u64 i = 0; i < size; i++) ((volatile u8 *)dst)[i] = src[i];
+  return 0;
+}
+
+static long file_call(u64 nr, const u64 *f) {
+  u64 args[] = {nr, f[0], f[1], f[2], f[3], f[4]};
+  u8 path[1024] = {0};
+  u64 len = 0;
+  if (nr == 461) {
+    len = 24; /* Darwin attrlist */
+    if (f[1] >= (1ul << 47) || !user_readable(f[1], len)) return -14;
+    for (u64 i = 0; i < len; ++i) path[i] = ((volatile const u8 *)f[1])[i];
+  } else if (nr == 5 || nr == 398 || nr == 338 || nr == 340 || nr == 470) {
+    u64 addr = f[nr == 470];
+    if (addr >= (1ul << 47)) return -14;
+    for (; len < sizeof path; ++len) {
+      if (!user_readable(addr + len, 1)) return -14;
+      path[len] = *(volatile const u8 *)(addr + len);
+      if (!path[len]) break;
+    }
+    if (len == sizeof path) return -63;
+  }
+  return c05_file(&C05_FILES, args, path, len);
+}
+
+/* Walk only existing user leaves. Never allocate tables on a failed request. */
+static u64 *user_leaf(u64 va) {
+  u64 d = l1[va >> 36];
+  if ((d & 3) != TABLE) return 0;
+  d = ((u64 *)(d & OA_MASK))[(va >> 25) & (ENT - 1)];
+  if ((d & 3) != TABLE) return 0;
+  u64 *p = &((u64 *)(d & OA_MASK))[(va >> 14) & (ENT - 1)];
+  return (*p & 3) == PAGE ? p : 0;
+}
+
+/* Only change access bits on originally writable, non-executable pages.
+ * EL1-only leaves retain ownership when EL0 requests PROT_NONE. */
+static u32 protect_user(u64 addr, u64 len, u32 prot) {
+  if (addr & 0x3fff) return 22;
+  if (!len) return 0;
+  if (len > ~0ul - 0x3fff) return 22;
+  len = (len + 0x3fff) & ~0x3ffful;
+  if (addr > ~0ul - len) return 22;
+  if (addr + len > (1ul << 47)) return 12;
+  if (prot & ~3u) return 45; /* ENOTSUP, including execute */
+  for (u64 va = addr; va < addr + len; va += 0x4000) {
+    u64 *p = user_leaf(va);
+    if (!p) return 12; /* ENOMEM */
+    if ((*p & (ORIGINAL_RW | UXN)) != (ORIGINAL_RW | UXN)) return 13;
+  }
+  u64 access = prot & 2 ? AP_RW : prot & 1 ? AP_RO : AP_EL1RW;
+  for (u64 va = addr; va < addr + len; va += 0x4000) {
+    u64 *p = user_leaf(va);
+    *p = (*p & ~AP_RO) | access;
+  }
+  __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  return 0;
+}
+
+static u32 task_rpc(const u64 *f) {
+  u8 msg[100] = {0};
+  u64 out[4] = {0};
+  u64 addr = f[0];
+  u32 send = (u32)f[2], recv = (u32)f[3];
+  if (!c05_rpc || (u32)f[1] != 3) return 0x10000010; /* invalid header */
+  if (send > sizeof msg) return 0x1000000e;
+  if (addr >= (1ul << 47) || !user_readable(addr, send)) return 0x10000002;
+  if (!user_writable(addr, recv < 44 ? recv : 44)) return 0x10004008;
+  volatile u8 *user = (volatile u8 *)addr;
+  for (u32 i = 0; i < send; ++i) msg[i] = user[i];
+  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, out, recv >= 56 && user_writable(addr, 56));
+  if (status) return status;
+  if (out[0] > recv || out[0] > 80 || out[2] > sizeof pool ||
+      out[1] > sizeof pool - out[2] || ((out[1] | out[2]) & 0x3fff))
+    die("invalid RPC result");
+  if (!user_writable(addr, out[0])) return 0x10004008;
+  if (out[1] && out[3]) {
+    // Drop translations before clearing the private backing for reuse.
+    for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000)
+      arena_entries[off >> 14] = 0;
+    __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+    for (u64 off = out[2]; off < out[2] + out[1]; ++off)
+      ((volatile u8 *)pool)[off] = 0;
+  } else if (out[1]) {
+    for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000)
+      map_user(VM_BASE + off, (u64)&pool[off], 3);
+    __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  }
+  for (u32 i = 0; i < out[0]; ++i) user[i] = msg[i];
+  return 0;
 }
 
 static void fini(const char *what) __attribute__((noreturn));
@@ -168,7 +325,36 @@ static void serve(u64 kind, u64 *f) {
   }
   if (ec == 0x15 && (esr & 0xffff) == 0x80) {
     u64 nr = f[16];
+    if (thread_ready && nr == (u64)-31) {
+      f[0] = task_rpc(f);
+      return;
+    }
+    if (thread_ready && (nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 ||
+                         nr == (u64)-29 || nr == (u64)-18 || nr == (u64)-33 || nr == (u64)-36)) {
+      f[0] = c05_self_trap(&C05_PORTS, (long)nr, (u32)f[0], (u32)f[1]);
+      return;
+    }
     f[32] &= ~(1ul << 29); /* carry clear: success */
+    if (thread_ready && nr == 74) {
+      f[0] = protect_user(f[0], f[1], (u32)f[2]);
+      f[1] = 0;
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
+    if (thread_ready && nr == 500 && c05_entropy) {
+      u8 data[256] = {0};
+      u64 addr = f[0], len = f[1];
+      u32 err = c05_entropy(SYSREG_R(ID_AA64ISAR0_EL1), len, data);
+      if (!err && len && !user_writable(addr, len)) err = 14; /* EFAULT */
+      if (!err) {
+        for (u64 i = 0; i < len; ++i) ((volatile u8 *)addr)[i] = data[i];
+      } else {
+        f[32] |= 1ul << 29;
+      }
+      f[0] = err;
+      f[1] = 0;
+      return;
+    }
     if (nr == 1) {
       puts_("C05 K EXIT status=");
       putdec(f[0] & 0xff);
@@ -178,10 +364,25 @@ static void serve(u64 kind, u64 *f) {
       puthex(elr - 4);
       fini("done");
     }
-    if (nr == 4) {
+    if (thread_ready && c05_file && &C05_FILES &&
+        (nr == 3 || nr == 396 || nr == 5 || nr == 398 || nr == 13 ||
+         nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 461 || nr == 470)) {
+      long n = file_call(nr, f);
+      if (n < 0) f[32] |= 1ul << 29;
+      f[0] = n < 0 ? -n : n;
+      return;
+    }
+    if (thread_ready && (nr == 6 || nr == 399) && c05_close && &C05_FILES) {
+      f[0] = c05_close(&C05_FILES, (int)f[0]);
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
+    if (nr == 4 || nr == 397) {
       u64 fd = f[0], buf = f[1], len = f[2];
-      if ((fd != 1 && fd != 2) || len > 4096 || !user_readable(buf, len)) {
-        f[0] = 14; /* EFAULT or EBADF: the test programs never take this path */
+      int live = (fd == 1 || fd == 2) &&
+                 (!thread_ready || (c05_output && &C05_FILES && c05_output(&C05_FILES, (int)fd)));
+      if (!live || len > 4096 || !user_readable(buf, len)) {
+        f[0] = live ? 14 : 9; /* EBADF or EFAULT */
         f[32] |= 1ul << 29;
         return;
       }
@@ -227,8 +428,16 @@ void kmain(void) {
   pid = d[11];
   if (n > MAX_PAGES) die("too many pages");
   map_kernel();
+  if (flags & 2) map_commpage();
   for (u64 i = 0; i < n; i++) map_user(d[16 + 3 * i], d[17 + 3 * i], d[18 + 3 * i]);
 
+  if (flags & 4) {
+    u64 *l2 = next_table(l1, VM_BASE >> 36);
+    u64 *l3 = next_table(l2, (VM_BASE >> 25) & (ENT - 1));
+    arena_entries = l3;
+    for (u32 i = 0; i < sizeof pool / 16384; i++)
+      if (l3[i] & VALID) die("VM arena overlap");
+  }
   SYSREG_W(MAIR_EL1, 0xff00ul); /* attr0 device nGnRnE, attr1 normal WB */
   u64 tcr = 17ul | (1ul << 8) | (1ul << 10) | (3ul << 12) | (2ul << 14) /* TG0 16K */
             | (17ul << 16) | (1ul << 23) /* EPD1 */ | (1ul << 30) /* TG1 16K */ | (2ul << 32);
@@ -239,6 +448,7 @@ void kmain(void) {
               (1ul << 3) /* SA */ | (1ul << 4) /* SA0 */;
   SYSREG_W(SCTLR_EL1, sctlr);
   __asm__ volatile("isb");
+  if (flags & 4) install_initial_thread(d[14]);
   /* B08: FP/SIMD for EL0 (FPEN = 0b11), or EL1 only for the negative control; then the
    * task starts from the initial FP state (B08 start_task). */
   if (flags & 1)

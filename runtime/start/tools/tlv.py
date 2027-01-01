@@ -75,6 +75,7 @@ for mode in ("late", "removed"):
     mutant = pair / mode
     guest = mutant / "start/guest"
     shutil.copytree(root / "guest", guest)
+    (mutant / "objc").symlink_to(root.parent / "objc")
     (mutant / "tlv").symlink_to(root.parent / "tlv")
     (guest.parent / "tools").symlink_to(root / "tools")
     source = guest / "start.c"
@@ -87,3 +88,56 @@ for mode in ("late", "removed"):
     source.write_text(text)
     subprocess.run(["sh", guest / "build.sh", mutant], check=True)
     unsupported("initializer_reads_tlv_" + mode, dyld=str(mutant / "dyld"))
+
+# Model ld64's final empty edge for a prefix export in a synthetic bootstrap
+# provider. Keep the child offsets unchanged by leaving one byte of padding.
+subprocess.run(["clang", "--target=arm64-apple-macos14", "-x", "assembler", "-c",
+                "-", "-o", pair / "prefix.o"], input=b".globl _probeAA, _probeBB\n_probeAA: ret\n_probeBB: ret\n", check=True)
+ld = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
+      "-no_uuid", "-no_function_starts", "-no_data_in_code_info"]
+main = pair / "signed"
+subprocess.run(ld + ["-adhoc_codesign", "-no_fixup_chains", "-pagezero_size", "0x4000",
+                     "-o", main, pair / "main.o", files["libc05fix.dylib"],
+                     files["libSystem.B.dylib"]], check=True)
+provider = pair / "extended"
+objects = [pair / (n + ".o") for n in
+           "libsystem protector stdio udivti3 abort file strings tlv tlv_thunk prefix".split()]
+subprocess.run(ld + ["-no_adhoc_codesign", "-dylib", "-install_name", runner["LIBSYS"],
+                     "-o", provider, *objects], check=True)
+data = bytearray(provider.read_bytes())
+# Match the two siblings and their variable-length ULEB offsets.
+siblings, = re.finditer(rb"\x00\x02AA\x00[\x80-\xff]*[\x00-\x7f](BB)\x00[\x80-\xff]*[\x00-\x7f]", data)
+data[siblings.start(1):siblings.end()] = data[siblings.end(1):siblings.end()] + bytes(2)
+provider.write_bytes(data)
+for label, slides in runner["SLIDES"].items():
+    dest = pair / ("extended-" + label)
+    inputs = {**files, "c05prog": str(main), "libSystem.B.dylib": str(provider)}
+    rc, info, err = runner["tstart"](str(dest), inputs, slides, extra=["--aliases", "--verify-signatures"])
+    if rc:
+        sys.exit(f"FAIL extended TLV {info} {err}")
+    serial = runner["qemu"](str(dest), str(build / "kernel.elf"), 10)
+    if "C05 K EXIT status=37 via=libSystem" not in serial:
+        sys.exit(f"FAIL extended TLV {serial}")
+    print("PASS extended TLV provider", label)
+
+# A registrar re-exported from elsewhere must never run. Trap if called.
+foreign = "/usr/lib/libforeign.dylib"
+subprocess.run(["clang", "--target=arm64-apple-macos14", "-x", "assembler", "-c",
+                "-", "-o", pair / "foreign.o"], check=True,
+               input=b".globl _tirol_tlv_register\n_tirol_tlv_register: brk #42\n")
+subprocess.run(ld + ["-adhoc_codesign", "-dylib", "-install_name", foreign,
+                     "-o", pair / "foreign", pair / "foreign.o"], check=True)
+subprocess.run(ld + ["-adhoc_codesign", "-dylib", "-install_name", runner["LIBSYS"],
+                     "-unexported_symbol", "_tirol_tlv_register", "-reexport_library",
+                     pair / "foreign", "-o", provider, *objects], check=True)
+images = [(runner["MAIN"], str(main)), (runner["LIBSYS"], str(provider)),
+          (runner["FIX"], files["libc05fix.dylib"]), (foreign, str(pair / "foreign"))]
+dest = pair / "reject-foreign"
+rc, info, err = runner["tstart"](str(dest), files, slide, images=images,
+    extra=["--aliases", "--verify-signatures", "--slide", f"{foreign}={slide['fix']+0x100000:#x}"])
+if rc:
+    sys.exit(f"FAIL foreign TLV {info} {err}")
+serial = runner["qemu"](str(dest), str(build / "kernel.elf"), 10)
+if serial.splitlines()[-1:] != ["T0 UNSUPPORTED 1 tlv_unregistered_image"]:
+    sys.exit(f"FAIL foreign TLV {serial}")
+print("PASS foreign TLV registrar refused")

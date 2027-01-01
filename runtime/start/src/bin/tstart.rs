@@ -199,6 +199,30 @@ fn main() {
     }
     .unwrap_or_else(|e| refuse(&e));
     let mut entry = l.entry;
+    // Keep the pthread header and its inline TSD together, as in L01.
+    const PTHREAD: u64 = 0x7fff_ffe0_0000;
+    const TSD_OFFSET: u64 = 0xe0;
+    const _: () = assert!(TSD_OFFSET + 512 * 8 <= PAGE);
+    let tsd = if verify { PTHREAD + TSD_OFFSET } else { 0 };
+    if verify {
+        use tirol_memory::Perm;
+        space
+            .map_zeroed(
+                &mut *frames,
+                &mut mem,
+                &mut hw,
+                PTHREAD,
+                PAGE,
+                Perm::RW,
+                Perm::RW,
+            )
+            .and_then(|()| space.kernel_write(&mut mem, &mut hw, tsd, &PTHREAD.to_le_bytes()))
+            .unwrap_or_else(|e| {
+                refuse(&StartError::Layout {
+                    why: format!("initial TSD: {e:?}"),
+                })
+            });
+    }
 
     // Test-only mutations of a correct launch (negative controls for the guest checks).
     for m in &mutate {
@@ -248,6 +272,21 @@ fn main() {
             _ => {}
         }
     }
+    if verify {
+        // Keep the full K10 nesting region clear, including the stack guard.
+        let arena = 0x0001_2000_0000..0x0001_2200_0000;
+        if pages.range(arena.clone()).next().is_some() || arena.contains(&(l.stack.0 - PAGE)) {
+            refuse(&StartError::Layout {
+                why: "Mach VM arena overlap".into(),
+            });
+        }
+        let nest = 0x000f_c000_0000..0x0010_0000_0000;
+        if pages.range(nest.clone()).next().is_some() || nest.contains(&(l.stack.0 - PAGE)) {
+            refuse(&StartError::Layout {
+                why: "commpage nesting overlap".into(),
+            });
+        }
+    }
     drop(mem);
 
     // Regions for the driver and the harness.
@@ -261,6 +300,9 @@ fn main() {
     for m in &l.interp_mapped {
         regions.push((format!("dyld:{}", m.name), m.va, m.len, m.perm));
     }
+    if verify {
+        regions.push(("tsd".into(), PTHREAD, PAGE, 3));
+    }
     regions.push(("store".into(), l.store.0, l.store.1, 1));
     regions.push(("handoff".into(), l.handoff.0, l.handoff.1, 1));
     regions.push(("stack".into(), l.stack.0, l.stack.1 - l.stack.0, 3));
@@ -268,8 +310,8 @@ fn main() {
         .program
         .images
         .iter()
-        .find(|i| i.path == tirol_start::launch::EXIT_IMAGE)
-        .and_then(|i| i.mapped.iter().find(|m| m.perm == 5))
+        .flat_map(|i| &i.mapped)
+        .find(|m| m.perm == 5 && l.exit_pc >= m.va && l.exit_pc - m.va < m.len)
         .map(|m| (m.va, m.va + m.len))
         .unwrap_or((0, 0));
 
@@ -280,7 +322,7 @@ fn main() {
         entry.x0,
         entry.spsr,
         pages.len() as u64,
-        fp_off as u64,
+        fp_off as u64 | if verify { 2 | 4 } else { 0 },
         exit_text.0,
         exit_text.1,
         l.store.0,
@@ -288,7 +330,7 @@ fn main() {
         PID,
         ram_base,
         ram.len() as u64,
-        0,
+        tsd,
         0,
     ];
     for (va, (pa, perm)) in &pages {

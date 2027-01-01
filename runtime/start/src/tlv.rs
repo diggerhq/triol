@@ -10,6 +10,7 @@ pub(crate) fn registrations(
     plan: &LinkPlan,
     program: &Program,
     store: &GuestStore,
+    verified: Option<&tirol_link_plan::Request<'_>>,
 ) -> Result<Vec<Registration>, StartError> {
     // Register each loaded image once, including inert cycles. Registration
     // precedes all constructors, whose ordering is determined by A12.
@@ -33,6 +34,7 @@ pub(crate) fn registrations(
         &mut order,
     );
     let mut calls = Vec::new();
+    let mut cached = alloc::vec![None; plan.images.len()];
     for i in order {
         let Some(tlv) = &program.images[i].tlv_v0 else {
             continue;
@@ -55,17 +57,42 @@ pub(crate) fn registrations(
         }
         let t = &tlv.template;
         let provider = &program.images[first.thunk.from];
-        let pc = program
-            .lookup(store, &provider.path, "_tirol_tlv_register")
-            .ok()
-            .filter(|pc| {
-                pc % 4 == 0
-                    && provider
-                        .mapped
-                        .iter()
-                        .any(|m| m.perm & 4 != 0 && *pc >= m.va && *pc - m.va < m.len)
-            })
-            .unwrap_or(0);
+        let slot = &mut cached[first.thunk.from];
+        let pc = if let Some(pc) = *slot {
+            pc
+        } else {
+            let symbol = "_tirol_tlv_register";
+            let resolved = if let Some(req) = verified {
+                match tirol_linker::plan_aliases_with_function(store, req, &provider.path, symbol) {
+                    Ok((checked, pc)) if &checked == plan => pc,
+                    Ok(_) => {
+                        return Err(StartError::Layout {
+                            why: "TLV lookup changed link plan".into(),
+                        })
+                    }
+                    Err(tirol_linker::LoadError::NoSuchSymbol { .. }) => None,
+                    Err(e) => return Err(StartError::Load(e)),
+                }
+            } else {
+                program.lookup(store, &provider.path, symbol).ok()
+            };
+            // Mappings are disjoint. A re-export into another image must
+            // never supply the registrar for this bootstrap.
+            let pc = resolved
+                .filter(|pc| {
+                    pc % 4 == 0
+                        && provider.mapped.iter().any(|m| {
+                            m.perm & 4 != 0
+                                && pc
+                                    .checked_sub(m.va)
+                                    .and_then(|off| off.checked_add(4))
+                                    .is_some_and(|end| end <= m.len)
+                        })
+                })
+                .unwrap_or(0);
+            *slot = Some(pc);
+            pc
+        };
         calls.push([
             pc,
             t.va,

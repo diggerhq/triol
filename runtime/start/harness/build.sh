@@ -10,4 +10,23 @@ clang $KF -I "$fp/include" -c "$here/kernel.c" -o "$out/kernel.o"
 clang --target=aarch64-none-elf -c "$here/boot.S" -o "$out/boot.o"
 clang --target=aarch64-none-elf -c "$here/enter_el0.S" -o "$out/enter_el0.o"
 clang --target=aarch64-none-elf -c "$fp/src/fpsimd.S" -o "$out/fpsimd.o"
-ld.lld -T "$here/link.ld" -o "$out/kernel.elf" "$out/boot.o" "$out/kernel.o" "$out/enter_el0.o" "$out/fpsimd.o"
+target=aarch64-unknown-none-softfloat
+# Rust embeds source locations in panic paths, including in release .rodata.
+root=$(cd "$here/../../.." && pwd -P)
+export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$root=/triol"
+set --
+if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- --features sample-files; fi
+cargo build "$@" --locked --release --manifest-path "$here/Cargo.toml" --target "$target" \
+  --target-dir "$out/el1"
+# Other fixtures link kernel.c alone, so its Rust references are weak.
+# Force archive extraction here even when Rust changes codegen units.
+set -- -uc05_commpage -uc05_thread_init -uc05_self_trap -uc05_entropy -uc05_rpc \
+  -uC05_PORTS -uC05_FILES -uc05_close -uc05_output -uc05_file
+if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- "$@" -uc05_seed; fi
+ld.lld --gc-sections "$@" -T "$here/link.ld" -o "$out/kernel.elf" "$out/boot.o" "$out/kernel.o" "$out/enter_el0.o" "$out/fpsimd.o" "$out/el1/$target/release/libc05_el1.a"
+llvm-nm --defined-only "$out/kernel.elf" > "$out/kernel.symbols"
+for flag in "$@"; do
+  grep -q " ${flag#-u}$" "$out/kernel.symbols" || { echo "missing ${flag#-u}" >&2; exit 1; }
+done
+# Retain the ELF for QEMU and symbols, compare its flat image across worktrees.
+llvm-objcopy -O binary "$out/kernel.elf" "$out/kernel.bin"

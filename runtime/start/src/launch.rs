@@ -163,15 +163,22 @@ fn launch_inner<'a, const P: usize>(
     }
 
     // 1. Plan; the interpreter is resolved before anything is mapped.
-    let plan = profile
-        .plan(
-            store,
-            &Request {
-                main: req.main,
-                slides: req.slides,
-            },
+    let request = Request {
+        main: req.main,
+        slides: req.slides,
+    };
+    let verified_aliases = profile == LinkProfile::Aliases && report.is_some();
+    let (plan, resolved_exit) = if verified_aliases {
+        tirol_linker::plan_aliases_with_function(store, &request, EXIT_IMAGE, EXIT_SYMBOL)
+            .map_err(StartError::Load)?
+    } else {
+        (
+            profile
+                .plan(store, &request)
+                .map_err(|e| StartError::Load(LoadError::Plan(e)))?,
+            None,
         )
-        .map_err(|e| StartError::Load(LoadError::Plan(e)))?;
+    };
     let ie = interp::resolve(plan.dylinker.as_deref(), store)?;
     let shape = interp::shape(ie)?;
     // 2. Program images, fixups applied (C03).
@@ -226,7 +233,9 @@ fn launch_inner<'a, const P: usize>(
     let interp_entry = interp_base + shape.entry_off;
 
     // 4. Exit: `_exit` of libSystem when it is loaded, else the startup's raw exit.
-    let exit_pc = if program.images.iter().any(|l| l.path == EXIT_IMAGE) {
+    let exit_pc = if let Some(pc) = resolved_exit {
+        pc
+    } else if program.images.iter().any(|l| l.path == EXIT_IMAGE) {
         program
             .lookup(store, EXIT_IMAGE, EXIT_SYMBOL)
             .map_err(StartError::Load)?
@@ -273,10 +282,21 @@ fn launch_inner<'a, const P: usize>(
             Perm::RW,
         )
         .map_err(mem_err("stack map"))?;
-    let apple = alloc::vec![
+    let mut apple = alloc::vec![
         format!("executable_path={}", req.main),
         format!("tirol_store=0x{:x}", req.store_va),
     ];
+    if verified_aliases {
+        // pthread uses the guard-inclusive reservation to track the stack
+        // allocation, but reports only the usable bytes as its stack size.
+        apple.push(format!(
+            "main_stack={:#x},{:#x},{:#x},{:#x}",
+            req.stack_top,
+            req.stack_size,
+            guard.0,
+            req.stack_top - guard.0
+        ));
+    }
     let apple_ref: Vec<&str> = apple.iter().map(|s| s.as_str()).collect();
     let block = stack::build(req.stack_top, req.args, req.env, &apple_ref)?;
     if block.sp < stack_lo + page {
@@ -293,7 +313,7 @@ fn launch_inner<'a, const P: usize>(
     let main = &program.images[0];
     let inits: Vec<u64> = program.init_order.iter().map(|&(_, pc)| pc).collect();
     let images: Vec<(u64, u64)> = program.images.iter().map(|l| (l.base, l.slide)).collect();
-    let h = Handoff {
+    let mut h = Handoff {
         page_size: page,
         main_header: main.base,
         main_entry: program.entry_pc,
@@ -307,10 +327,39 @@ fn launch_inner<'a, const P: usize>(
         main_path: req.main,
         interp_path: &ie.path,
     }
-    .encode_with_tlv(&crate::tlv::registrations(&plan, &program, store)?)
+    .encode_with_tlv(&crate::tlv::registrations(
+        &plan,
+        &program,
+        store,
+        verified_aliases.then_some(&request),
+    )?)
     .ok_or(StartError::Layout {
         why: "handoff does not fit one page".to_string(),
     })?;
+    if verified_aliases {
+        if let Some(lookup) =
+            crate::dyld::extend(&mut h, &plan, store, page, &request, |va, width| {
+                let mut bytes = [0; 8];
+                space.copy_in(mem, va, &mut bytes[..width]).ok()?;
+                Some(u64::from_le_bytes(bytes))
+            })?
+        {
+            let mut current = [0; 8];
+            space
+                .copy_in(mem, lookup.slot, &mut current)
+                .map_err(mem_err("libdyld lookup slot"))?;
+            if current != [0; 8] {
+                return Err(StartError::Layout {
+                    why: "occupied libdyld lookup slot".into(),
+                });
+            }
+            if let Some(cell) = lookup.header_cell {
+                space
+                    .kernel_write(mem, hw, cell, &main.base.to_le_bytes())
+                    .map_err(mem_err("libdyld program header"))?;
+            }
+        }
+    }
     space
         .map_zeroed(frames, mem, hw, req.handoff_va, page, Perm::R, Perm::R)
         .map_err(mem_err("handoff map"))?;

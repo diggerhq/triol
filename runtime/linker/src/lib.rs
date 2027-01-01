@@ -444,6 +444,43 @@ impl LinkProfile {
     }
 }
 
+/// Resolve a startup function using the same re-export order as binding.
+/// A missing root permits the startup's raw fallback. Once the root is
+/// loaded, absence of the requested function is a launch failure.
+pub fn plan_aliases_with_function<S: Store + ?Sized>(
+    store: &S,
+    req: &Request<'_>,
+    image: &str,
+    symbol: &str,
+) -> Result<(LinkPlan, Option<u64>), LoadError> {
+    let (plan, resolved) =
+        tirol_link_plan::plan_with_lookup(store, req, image, symbol).map_err(LoadError::Plan)?;
+    if !plan.images.iter().any(|im| im.path == image) {
+        return Ok((plan, None));
+    }
+    let missing = || LoadError::NoSuchSymbol {
+        image: image.to_string(),
+        symbol: symbol.to_string(),
+    };
+    let (index, pc) = resolved.ok_or_else(missing)?;
+    let provider = plan.images.get(index).ok_or_else(missing)?;
+    // Require one complete arm64 instruction within the provider's
+    // file-backed executable bytes, never a data export or page padding.
+    if pc == 0
+        || pc % 4 != 0
+        || !provider.segments.iter().any(|s| {
+            s.initprot & 4 != 0
+                && pc
+                    .checked_sub(s.va)
+                    .and_then(|off| off.checked_add(4))
+                    .is_some_and(|end| end <= s.filesize.min(s.vmsize))
+        })
+    {
+        return Err(missing());
+    }
+    Ok((plan, Some(pc)))
+}
+
 fn validate<'a, S: Store + ?Sized>(
     profile: LinkProfile,
     plan: &LinkPlan,

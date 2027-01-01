@@ -1,0 +1,239 @@
+/* Original EL0 probe for the C05 QEMU virt profile. */
+typedef unsigned long u64;
+extern int getpid(void);
+static int (*volatile current_pid)(void) = getpid;
+static u64 mach(long selector, u64 target, u64 name) {
+  register u64 result __asm__("x0") = target;
+  register u64 right __asm__("x1") = name;
+  register long nr __asm__("x16") = selector;
+  __asm__ volatile("svc #0x80" : "+r"(result) : "r"(right), "r"(nr) : "memory", "cc");
+  return result;
+}
+
+static u64 entropy(void *addr, u64 size) {
+  register u64 x0 __asm__("x0") = (u64)addr;
+  register u64 x1 __asm__("x1") = size;
+  register long nr __asm__("x16") = 500;
+  u64 failed;
+  __asm__ volatile("svc #0x80\n\tcset %1, cs" : "+r"(x0), "=r"(failed), "+r"(x1)
+                   : "r"(nr) : "memory", "cc");
+  return failed == (x0 != 0) ? x0 : ~0ul;
+}
+
+static int check_entropy(void) {
+  unsigned char a[258] = {1}, b[256];
+  a[257] = 2;
+  if (entropy(0, 0) || entropy(a+1, 256) || entropy(b, 256)) return 93;
+  if (a[0]!=1 || a[257]!=2 || entropy(a,257)!=22 || entropy((void *)0xfffffc000ul,1)!=14 ||
+      entropy((void *)~0ul,2)!=14) return 94;
+  unsigned diff = 0;
+  for (unsigned i=0; i<256; i++) diff |= a[1+i]^b[i];
+  return diff ? 37 : 95;
+}
+
+static int check_thread(int execute) {
+  u64 base;
+  __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(base));
+  if (!base) return 86;
+  // Mirror the first store in pthread initialization, before reading slot 0.
+  volatile u64 *self = (volatile u64 *)(base - 0xe0);
+  self[0] = 0x1234;
+  self[27] = 0x5678;
+  if ((base & 0x3fff) != 0xe0 || self[0] != 0x1234 || self[27] != 0x5678) return 92;
+  volatile u64 *slots = (volatile u64 *)base;
+  if (slots[0] != (u64)self || !slots[3]) return 87;
+  for (unsigned i = 1; i < 512; i++)
+    if (i != 3 && slots[i]) return 88;
+  if (execute) ((void (*)(void))base)();
+  u64 thread = mach(-27, 0, 0), task = mach(-28, 0, 0);
+  if (thread != slots[3] || !task || task == thread) return 89;
+  if (mach(-18, task, thread) != 0) return 90;
+  // Changing user memory cannot change the kernel's thread identity.
+  slots[3] = task;
+  slots[511] = 42;
+  if (mach(-27, 0, 0) != thread || slots[511] != 42) return 91;
+  slots[3] = thread;
+  slots[511] = 0;
+  return 37;
+}
+
+static int check_io(long nr, u64 fd, const char *buf, u64 len, u64 error) {
+  register u64 x0 __asm__("x0") = fd;
+  register u64 x1 __asm__("x1") = (u64)buf;
+  register u64 x2 __asm__("x2") = len;
+  register long x16 __asm__("x16") = nr;
+  u64 carry;
+  __asm__ volatile("svc #0x80\n\tcset %1, cs" : "+r"(x0), "=r"(carry), "+r"(x1)
+                   : "r"(x2), "r"(x16) : "memory", "cc");
+  return carry == !!error && x0 == (error ? error : len);
+}
+
+static int check_output(void) {
+  const long calls[] = {4, 397};
+  for (unsigned i = 0; i < 2; ++i) {
+    long nr = calls[i];
+    if (!check_io(nr, 1, "C05-out:", 8, 0) ||
+        !check_io(nr, 2, "err\n", 4, 0) ||
+        !check_io(nr, 1, 0, 0, 0) ||
+        !check_io(nr, 3, "bad", 3, 9) ||
+        !check_io(nr, 1, 0, 1, 14) ||
+        !check_io(nr, 1, (const char *)~0ul, 2, 14) ||
+        !check_io(nr, 2, "bad", 4097, 14)) return 96;
+  }
+  if (!check_io(399, 1, 0, 0, 0) || !check_io(6, 1, 0, 0, 9) ||
+      !check_io(4, 1, "bad", 3, 9) || !check_io(397, 1, "bad", 3, 9) ||
+      !check_io(397, 2, 0, 0, 0) || !check_io(6, 2, 0, 0, 0) ||
+      !check_io(399, 2, 0, 0, 9) || !check_io(4, 2, 0, 0, 9) ||
+      !check_io(399, ~0ul, 0, 0, 9)) return 97;
+  return 37;
+}
+
+static long file_call(long nr, u64 a, u64 b, u64 c, u64 d) {
+  register u64 x0 __asm__("x0") = a;
+  register u64 x1 __asm__("x1") = b;
+  register u64 x2 __asm__("x2") = c;
+  register u64 x3 __asm__("x3") = d;
+  register long x16 __asm__("x16") = nr;
+  __asm__ volatile("svc #0x80\n\tcneg %0, %0, cs" : "+r"(x0), "+r"(x1)
+                   : "r"(x2), "r"(x3), "r"(x16) : "memory", "cc");
+  return (long)x0;
+}
+
+static long bulk(long fd, const unsigned *attrs, void *buf, u64 size, u64 options) {
+  register long x0 __asm__("x0") = fd;
+  register u64 x1 __asm__("x1") = (u64)attrs;
+  register u64 x2 __asm__("x2") = (u64)buf;
+  register u64 x3 __asm__("x3") = size;
+  register u64 x4 __asm__("x4") = options;
+  register long nr __asm__("x16") = 461;
+  __asm__ volatile("svc #0x80\n\tcneg %0, %0, cs" : "+r"(x0), "+r"(x1)
+                   : "r"(x2), "r"(x3), "r"(x4), "r"(nr) : "memory", "cc");
+  return x0;
+}
+
+static int check_bulk(const char *path, int regular) {
+  long fd = file_call(398, (u64)path, 0x1100004, 0, 0);
+  unsigned attrs[] = {5, 0x8200000b, 0, 0, 1, 0};
+  unsigned buf[18];
+  if (fd < 0 || bulk(fd, 0, buf, 64, 8) != -14 ||
+      bulk(fd, attrs, buf, 1, 8) != -34 ||
+      bulk(fd, attrs, 0, 64, 8) != -14) return 112;
+  attrs[2] = 1;
+  if (bulk(fd, attrs, buf, 64, 8) != -22) return 113;
+  attrs[2] = 0;
+  const char *name = regular ? "message" : "sample";
+  unsigned len = regular ? 8 : 7, size = regular ? 64 : 56;
+  buf[size/4] = 123;
+  if (bulk(fd, attrs, buf, size, 8) != 1 || buf[0] != size ||
+      buf[1] != attrs[1] || buf[2] || buf[3] || buf[4] != (unsigned)regular ||
+      buf[5] || buf[6] != (regular ? 28u : 24u) || buf[7] != len ||
+      buf[9] != (regular ? 1u : 2u) || !(buf[10] | buf[11]) ||
+      (regular && buf[12] != 1) || buf[size/4] != 123) return 114;
+  const char *actual = (const char *)&buf[6] + buf[6];
+  for (unsigned i = 0; i < len; ++i) if (actual[i] != name[i]) return 115;
+  if (bulk(fd, attrs, buf, size, 8) || file_call(6, fd, 0, 0, 0) ||
+      bulk(fd, attrs, buf, size, 8) != -9) return 116;
+  return 0;
+}
+
+static int check_directory(long fd) {
+  u64 words[1024], base = 99;
+  u64 buf = (u64)words, pos = (u64)&base;
+  unsigned char *bytes = (void *)words;
+  // Partial reads must return whole entries, leaving the next one pending.
+  if (file_call(344, fd, buf, 23, pos) != -22 ||
+      file_call(344, fd, 0, 8192, pos) != -14 ||
+      file_call(344, fd, buf, 8192, 0) != -14 ||
+      file_call(344, fd, buf, 24, pos) != 24 || base != 0 ||
+      !words[0] || words[1] != 1 || bytes[16] != 24 || bytes[18] != 1 ||
+      bytes[20] != 4 || bytes[21] != '.' || bytes[22]) return 106;
+  words[1023] = 0;
+  if (file_call(344, fd, buf, 8192, pos) != 56 || base != 1 ||
+      words[1] != 2 || bytes[18] != 2 || bytes[22] != '.' ||
+      !words[3] || words[4] != 3 || bytes[40] != 32 || bytes[42] != 7 ||
+      bytes[44] != 8 || bytes[52] || words[1023] != (1ul << 32)) return 107;
+  for (unsigned i = 0; i < 7; ++i)
+    if (bytes[45+i] != "message"[i]) return 108;
+  return file_call(344, fd, buf, 8192, pos) == 0 && base == 3 ? 0 : 109;
+}
+
+static int check_files(int seeded) {
+  u64 path = (u64)"sample/message";
+  u64 stat[18];
+  char data[64];
+  unsigned pending = 1;
+  u64 terminal[10];
+  terminal[0] = 123;
+  if (file_call(54, 1, 0x4004667f, (u64)&pending, 0) || pending ||
+      file_call(54, 1, 0x4004667f, 0, 0) != -14) return 111;
+  for (unsigned stream = 0; stream < 3; ++stream) {
+    if (file_call(54, stream, 0x40487413, (u64)terminal, 0) != -25 ||
+        file_call(54, stream, 0x40087468, (u64)terminal, 0) != -25 ||
+        terminal[0] != 123) return 117;
+    if (file_call(339, stream, (u64)stat, 0, 0) ||
+        ((stat[0] >> 32) & 0170000) != 0020000 ||
+        (unsigned)stat[14] != 4096 || file_call(13, stream, 0, 0, 0) != -20)
+      return 105;
+  }
+  if (file_call(339, 1, 0, 0, 0) != -14 ||
+      file_call(399, 2, 0, 0, 0) || file_call(339, 2, (u64)stat, 0, 0) != -9 ||
+      file_call(13, 2, 0, 0, 0) != -9 ||
+      file_call(54, 2, 0x40487413, (u64)terminal, 0) != -9 ||
+      file_call(5, 0, 0, 0, 0) != -14 ||
+      file_call(5, (u64)"absent", 0, 0, 0) != -2 ||
+      file_call(5, path, 1, 0, 0) != -78 ||
+      file_call(338, (u64)".", (u64)stat, 0, 0) ||
+      file_call(338, (u64)"/", 0, 0, 0) != -14) return 101;
+  long fd = file_call(5, path, 0, 0, 0);
+  if (!seeded) return fd == -2 ? 37 : 102;
+  if (fd != 2 || file_call(13, fd, 0, 0, 0) != -20 || file_call(339, fd, (u64)stat, 0, 0) ||
+      file_call(54, fd, 0x40487413, (u64)terminal, 0) != -25 ||
+      stat[12] != 15 || file_call(396, fd, 0, 3, 0) != -14 ||
+      file_call(3, fd, (u64)data, 3, 0) != 3 ||
+      file_call(396, fd, (u64)(data+3), 61, 0) != 12 ||
+      file_call(3, fd, 0, 10, 0) != 0 ||
+      file_call(397, 1, (u64)data, 15, 0) != 15 ||
+      file_call(399, fd, 0, 0, 0) ||
+      file_call(3, fd, (u64)data, 1, 0) != -9) return 103;
+  int status = check_bulk(".", 0);
+  if (!status) status = check_bulk("sample", 1);
+  if (status) return status;
+  long dir = file_call(398, (u64)"sample", 0x1100004, 0, 0);
+  if (dir != 2) return 110;
+  int result = check_directory(dir);
+  if (result) return result;
+  if (dir != 2 || file_call(470, dir, (u64)"message", (u64)stat, 32) ||
+      stat[12] != 15 || file_call(13, dir, 0, 0, 0) ||
+      file_call(6, dir, 0, 0, 0) || file_call(13, dir, 0, 0, 0) != -9 ||
+      file_call(338, (u64)"message", (u64)stat, 0, 0) || stat[12] != 15 ||
+      file_call(338, path, (u64)stat, 0, 0) != -2) return 104;
+  return 37;
+}
+
+int main(int argc, char **argv) {
+  volatile unsigned char *rw = (void *)0xfffffc000ul;
+  volatile unsigned char *ro = (void *)0xfffff4000ul;
+  if (*(volatile unsigned *)(rw + 0x100) != 0) return 81;
+  const char signature[] = "commpage 64-bit";
+  for (unsigned i = 0; i < sizeof signature; i++)
+    if (rw[i] != signature[i]) return 82;
+  if (rw[0x22] != 1 || rw[0x25] != 14 || ro[0x25] != 14 || ro[0x37] != 14 ||
+      *(volatile u64 *)(rw + 0x38) != (512ul << 20) || rw[0x90] != 1) return 83;
+  u64 counter;
+  __asm__ volatile("mrs %0, cntvct_el0" : "=r"(counter));
+  if (!counter || argc != 2 || current_pid() <= 0) return 84;
+  switch (argv[1][0]) {
+    case 'w': rw[0x100] = 1; break;
+    case 'r': ro[0x25] = 1; break;
+    case 'x': ((void (*)(void))rw)(); break;
+    case 'y': ((void (*)(void))ro)(); break;
+    case 't': return check_thread(0);
+    case 'z': return check_thread(1);
+    case 'f': return check_files(1);
+    case 'n': return check_files(0);
+    case 'o': return check_output();
+    case 'p': return 37;
+    case 'e': return check_entropy();
+  }
+  return 85;
+}

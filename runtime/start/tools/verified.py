@@ -28,13 +28,21 @@ with tempfile.TemporaryDirectory() as tmp:
     opts = ["--aliases", "--verify-signatures"]
     for label, slides in run["SLIDES"].items():
         dest = out / label
-        rc, result, err = run["tstart"](str(dest), signed, slides, extra=opts)
+        usable = 0x40000 if label == "s1" else 0x80000
+        rc, result, err = run["tstart"](str(dest), signed, slides,
+                                       extra=opts + ["--stack-size", hex(usable)])
         if rc or not result["k08_main_slots"] or not result["k08_main_text_bytes"]:
             raise RuntimeError((result, err))
         serial = run["qemu"](str(dest), files["kernel.elf"], 10)
         if "init_pid_matches=1" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
             raise RuntimeError(serial[-500:])
-        print("PASS verified main and dylib", label)
+        top = slides["stack_top"]
+        guard = top - usable - 0x4000
+        expected = f"main_stack={top:#x},{usable:#x},{guard:#x},{usable+0x4000:#x}"
+        if (int(result["guard"], 16) != guard or result["apple"].count(expected) != 1
+                or serial.splitlines().count("apple=" + expected) != 1):
+            raise RuntimeError((label, expected, result["apple"], serial[-500:]))
+        print("PASS verified main stack and dylib", label)
     def reject(name, inputs, flags, detail):
         dest = out / name
         rc, result, err = run["tstart"](str(dest), inputs, slides, extra=flags)
@@ -118,3 +126,243 @@ with tempfile.TemporaryDirectory() as tmp:
     data[start] ^= 1
     payload.write_bytes(data)
     reject("tampered-split", tampered, opts, "signature preflight denied")
+
+    # The executable and fixture keep their original libSystem ordinals.
+    # Only the umbrella exposes the implementation library via re-export.
+    provider = "/usr/lib/system/libexample.dylib"
+    leaf = out / "leaf"
+    umbrella = out / "umbrella"
+    dylib = [flag for flag in ld if flag != "-no_fixup_chains"] + [
+        "-dylib", "-compatibility_version", "1.0.0", "-current_version", "1.0.0"]
+    def link_leaf(*flags):
+        subprocess.run(dylib + ["-install_name", provider, "-o", leaf,
+                                build / "libsystem.o", *flags], check=True)
+    link_leaf()
+    subprocess.run(dylib + ["-install_name", run["LIBSYS"], "-o", umbrella,
+                            "-reexport_library", leaf], check=True)
+    images = [(run["MAIN"], str(main)), (run["LIBSYS"], str(umbrella)),
+              (run["FIX"], str(lib)), (provider, str(leaf))]
+    for label, slides in run["SLIDES"].items():
+        base = slides["fix"] + 0x100000
+        flags = opts + ["--slide", f"{provider}={base:#x}"]
+        dest = out / ("provider-" + label)
+        rc, result, err = run["tstart"](str(dest), signed, slides, extra=flags, images=images)
+        if rc:
+            raise RuntimeError((result, err))
+        symbols = subprocess.check_output(["llvm-nm", "-gU", leaf], text=True)
+        offset, = [int(row.split()[0], 16) for row in symbols.splitlines() if row.endswith(" _exit")]
+        if int(result["exit_pc"], 16) != base + offset:
+            raise RuntimeError(result)
+        serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+        if "C05 K EXIT status=37 via=libSystem" not in serial:
+            raise RuntimeError(serial[-500:])
+        print("PASS re-exported exit", label)
+    def reject_exit(name, inputs, reason):
+        dest = out / name
+        rc, result, err = run["tstart"](str(dest), signed, slides, extra=flags, images=inputs)
+        if rc != 1 or reason not in result.get("detail", "") or (dest / "launch.bin").exists():
+            raise RuntimeError((name, result, err))
+        print("PASS refused", name)
+    reject_exit("absent-provider", images[:-1], "MissingDylib")
+    # __exit remains exported and must never substitute for _exit.
+    link_leaf("-unexported_symbol", "_exit")
+    reject_exit("absent-exit", images, "NoSuchSymbol")
+    # Export _exit from writable data while leaving __exit in executable text.
+    asm = (root.parent / "libsystem/src/libsystem.S").read_text()
+    asm = asm.replace("\n_exit:\n", "\n") + "\n.data\n.p2align 3\n_exit:\n.quad 0\n"
+    obj = out / "data-exit.o"
+    subprocess.run(["clang", "--target=arm64-apple-macos14", "-x", "assembler-with-cpp",
+                    "-c", "-", "-o", obj], input=asm, text=True, check=True)
+    subprocess.run(dylib + ["-install_name", provider, "-o", leaf, obj], check=True)
+    reject_exit("data-exit", images, "NoSuchSymbol")
+    # A normal dependency can satisfy its own binds but cannot lend
+    # arbitrary exports to the umbrella. An unrelated loaded provider
+    # with the right symbol must not rescue the hidden _exit.
+    other = "/usr/lib/system/libother.dylib"
+    decoy = out / "other"
+    subprocess.run(dylib + ["-install_name", other, "-o", decoy, build / "libsystem.o"], check=True)
+    link_leaf("-unexported_symbol", "_exit")
+    subprocess.run(dylib + ["-install_name", run["LIBSYS"], "-o", umbrella,
+                            "-reexport_library", leaf, "-needed_library", decoy], check=True)
+    flags = flags + ["--slide", f"{other}={base+0x100000:#x}"]
+    reject_exit("unrelated-exit", images + [(other, str(decoy))], "NoSuchSymbol")
+
+    # Both K10 frames are readable, read-only and non-executable at EL0.
+    sample = out / "sample-build"
+    sample.mkdir()
+    subprocess.run(["env", "C05_SAMPLE_FILES=1", "sh", root / "harness/build.sh", sample], check=True)
+    probe = out / "commpage"
+    subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
+                    "-fno-stack-protector", "-c", root / "fixtures/commpage.c",
+                    "-o", obj], check=True)
+    subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj,
+                         files["libSystem.B.dylib"]], check=True)
+    inputs = dict(files, c05prog=str(probe))
+    for label, slides in run["SLIDES"].items():
+        for mode, ec, far in [("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
+                              ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
+                              ("y", "20", "fffff4000"),
+                              ("t", None, None), ("z", "20", "7fffffe000e0")]:
+            dest = out / ("comm-" + label + mode)
+            rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
+                                           args=[run["MAIN"], mode])
+            if rc:
+                raise RuntimeError((result, err))
+            kernel = str(sample / "kernel.elf") if mode == "f" else files["kernel.elf"]
+            serial = run["qemu"](str(dest), kernel, 10)
+            if mode == "f" and serial.count("from rung five\n") != 1:
+                raise RuntimeError((label, mode, serial[-500:]))
+            if mode == "o" and serial.count("C05-out:err\n") != 2:
+                raise RuntimeError((label, mode, serial[-500:]))
+            if ec is None:
+                passed = "C05 K EXIT status=37 via=libSystem" in serial
+            else:
+                iss = "4f" if ec == "24" else "f"
+                passed = (f"C05 K FAULT ec=0x{ec} iss=0x{iss} " in serial
+                          and f"far=0x{far} " in serial)
+            if not passed:
+                raise RuntimeError((label, mode, serial[-500:]))
+            print("PASS startup probe", label, mode)
+            if mode == "t":
+                desc = dest / "launch.bin"
+                data = bytearray(desc.read_bytes())
+                tsd, = struct.unpack_from("<Q", data, 14 * 8)
+                if tsd != 0x7fffffe000e0:
+                    raise RuntimeError(("wrong TSD offset", tsd))
+                bad = data.copy()
+                struct.pack_into("<Q", bad, 14 * 8, tsd - 0xe0)
+                desc.write_bytes(bad)
+                serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+                if "C05 K PANIC invalid TSD address" not in serial or "K ENTER" in serial:
+                    raise RuntimeError(("accepted missing pthread header", serial[-500:]))
+                print("PASS refused old TSD placement", label)
+                data[6 * 8] &= ~4
+                desc.write_bytes(data)
+                serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+                if "C05 K EXIT status=86 via=libSystem" not in serial:
+                    raise RuntimeError(("absent TSD", serial[-500:]))
+                print("PASS detected missing TPIDRRO_EL0", label)
+            if mode == "p":
+                # Negative control on the temporary harness descriptor only.
+                desc = dest / "launch.bin"
+                data = bytearray(desc.read_bytes())
+                data[6 * 8] &= ~2
+                desc.write_bytes(data)
+                serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+                if "ec=0x24 iss=0x6 " not in serial or "far=0xfffffc100 " not in serial:
+                    raise RuntimeError(("missing commpage", serial[-500:]))
+                print("PASS absent commpage translation fault", label)
+    slides = dict(slides, handoff=0xfffffc000)
+    reject("commpage-overlap", inputs, opts, "commpage nesting overlap")
+    slides = dict(slides, handoff=0x7fffffe00000)
+    reject("tsd-overlap", inputs, opts, "initial TSD")
+    slides = dict(slides, handoff=0x120000000)
+    reject("vm-arena-overlap", inputs, opts, "Mach VM arena overlap")
+    slides = dict(slides, handoff=0x121ffc000)
+    reject("vm-arena-last-page", inputs, opts, "Mach VM arena overlap")
+
+    subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
+                    "-fno-stack-protector", "-c", root / "fixtures/rpc.c",
+                    "-o", obj], check=True)
+    subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj,
+                         files["libSystem.B.dylib"]], check=True)
+    for label, slides in run["SLIDES"].items():
+        for mode, expected in [("p", "C05 K EXIT status=37 via=libSystem"),
+                               ("x", "ec=0x20 iss=0xf elr=0x120000000 far=0x120000000"),
+                               ("r", "far=0x120000000"),
+                               ("n", "far=0x120004000"),
+                               ("d", "far=0x120000000"),
+                               ("v", "far=0x120000000"),
+                               ("u", "far=0x120010000")]:
+            dest = out / ("rpc-" + label + mode)
+            rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
+                                           args=[run["MAIN"], mode])
+            if rc:
+                raise RuntimeError((result, err))
+            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            if expected not in serial:
+                raise RuntimeError((label, mode, serial[-500:]))
+            if mode in ("d", "v") and "C05 K FAULT ec=0x24 iss=0x7 " not in serial:
+                raise RuntimeError((mode, serial[-500:]))
+            if mode in ("r", "n"):
+                iss = "4f" if mode == "r" else "f"
+                if f"C05 K FAULT ec=0x24 iss=0x{iss} " not in serial:
+                    raise RuntimeError((mode, serial[-500:]))
+            if mode == "p":
+                seeded = run["qemu"](str(dest), str(sample / "kernel.elf"), 10)
+                if expected not in seeded:
+                    raise RuntimeError(("sample RPC", label, seeded[-500:]))
+                print("PASS sample task RPC", label)
+            print("PASS task RPC", label, mode)
+
+    provider = "/usr/lib/system/libdyld.dylib"
+    cc = ["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
+          "-fno-stack-protector", "-c", root / "fixtures/lookup.c"]
+    subprocess.run(cc + ["-o", out / "client.o"], check=True)
+    # A competing store path must never redirect the sealed image closure.
+    alternate = out / "alternate.dylib"
+    alternate.write_bytes(b"invalid alternate library")
+    for initial in range(8):
+        if initial == 2:
+            subprocess.run(cc + ["-DGLOBALS", "-o", out / "client.o"], check=True)
+        subprocess.run(cc + ["-DPROVIDER", f"-DINITIAL={initial}", "-o", obj], check=True)
+        subprocess.run(ld + ["-dylib", "-install_name", provider, "-compatibility_version",
+                             "1.0.0", "-current_version", "1.0.0", "-o", lib, obj,
+                             files["libSystem.B.dylib"]], check=True)
+        subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", main, out / "client.o",
+                             files["libSystem.B.dylib"], lib], check=True)
+        images = [(run["MAIN"], str(main)), (run["LIBSYS"], files["libSystem.B.dylib"]),
+                  (provider, str(lib)), ("/alternate/libdyld.dylib", str(alternate))]
+        for label, slides in run["SLIDES"].items():
+            dest = out / f"lookup-{label}-{initial}"
+            rc, result, err = run["tstart"](str(dest), files, slides, images=images,
+                interp=[(run["DYLD"], str(build / "dyld-lookup"))],
+                extra=opts + ["--slide", f"{provider}={slides['fix']:#x}",
+                              "--env", "DYLD_LIBRARY_PATH=/alternate"])
+            if initial in (3, 4, 6, 7):
+                if rc != 1 or "invalid libdyld lookup metadata" not in result.get("detail", ""):
+                    raise RuntimeError((result, err))
+                print("PASS refused invalid program variables", label, initial)
+                continue
+            if initial == 1:
+                if rc != 1 or "occupied libdyld lookup slot" not in result.get("detail", ""):
+                    raise RuntimeError((result, err))
+                print("PASS refused occupied libdyld slot", label)
+                continue
+            if rc:
+                raise RuntimeError((result, err))
+            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            if "C05 K EXIT status=37 via=libSystem" not in serial:
+                raise RuntimeError((label, serial[-500:]))
+            if initial in (2, 5):
+                print("PASS program variables shared by constructor and main", label, initial)
+                continue
+            print("PASS libdyld lookup before constructors", label)
+            # Corrupt only the final handoff path in this disposable snapshot.
+            ram = dest / "ram.bin"
+            data = bytearray(ram.read_bytes())
+            paths = b"".join(p.encode() + b"\0" for p, _ in images[:3])
+            headers = [i for i in range(0, len(data), 0x4000) if data[i:i+4] == b"TSH0"]
+            header, = headers
+            end = header + struct.unpack_from("<I", data, header + 8)[0]
+            if data[end-len(paths):end] != paths:
+                raise RuntimeError("unexpected handoff paths")
+            # The provider initializes before the executable. No event
+            # may name an image outside the verified table or run past main.
+            event = end - len(paths) - 7
+            if data[event:event+2] != bytes([2, 2]) or data[event+4] != 0:
+                raise RuntimeError("unexpected Objective-C schedule")
+            for field in (event + 1, event + 2, event + 3):
+                invalid = data.copy()
+                invalid[field] = 255
+                ram.write_bytes(invalid)
+                serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+                if "C05 K EXIT status=101 via=other" not in serial:
+                    raise RuntimeError((label, serial[-500:]))
+            print("PASS refused invalid Objective-C image and initializer index", label)
+            data[end-2] ^= 1
+            ram.write_bytes(data)
+            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            if "C05 K EXIT status=103 via=other" not in serial:
+                raise RuntimeError((label, serial[-500:]))
+            print("PASS refused unlisted lookup path", label)

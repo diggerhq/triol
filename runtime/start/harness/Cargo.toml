@@ -1,0 +1,28 @@
+[package]
+name = "c05-el1"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+
+[lib]
+path = "commpage.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+tirol-tty = { path = "../../../kernel/tty" }
+tirol-vfs = { path = "../../../kernel/vfs" }
+tirol-commpage = { path = "../../../kernel/commpage" }
+tirol-mach = { path = "../../../kernel/mach" }
+tirol-machvm = { path = "../../../kernel/machvm" }
+tirol-mig = { path = "../../mig" }
+
+[profile.release]
+panic = "abort"
+# Keep archive layout stable when Cargo hashes differ across checkout paths.
+codegen-units = 1
+
+[workspace]
+
+[features]
+sample-files = []
