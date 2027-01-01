@@ -229,7 +229,13 @@ impl WindowHost for StubHost {
                 }
             }
         }
-        cv.text(b.x + 12, b.y + 12, 1, &format!("{} #{}", info.name, a.launch), ink);
+        cv.text(
+            b.x + 12,
+            b.y + 12,
+            1,
+            &format!("{} #{}", info.name, a.launch),
+            ink,
+        );
         cv.text(b.x + 12, b.y + 24, 1, &format!("DOCS {}", a.docs), ink);
     }
 
@@ -273,21 +279,21 @@ pub fn run(
     flush(out.take());
     for ev in events {
         let step = shell.step(&mut host, *ev, &mut sink);
+        // Render before the checkpoint record leaves: a guest runner takes
+        // its screendump when it reads that record.
+        if let Step::Checkpoint(_) = step {
+            let mut cv = Canvas::new(
+                px,
+                tirol_shell::layout::WIDTH,
+                tirol_shell::layout::HEIGHT,
+                tirol_shell::layout::WIDTH,
+            )
+            .expect("framebuffer size");
+            draw::render(&shell, &host, &mut cv);
+        }
         flush(out.take());
         match step {
-            Step::Checkpoint(id) => {
-                {
-                    let mut cv = Canvas::new(
-                        px,
-                        tirol_shell::layout::WIDTH,
-                        tirol_shell::layout::HEIGHT,
-                        tirol_shell::layout::WIDTH,
-                    )
-                    .expect("framebuffer size");
-                    draw::render(&shell, &host, &mut cv);
-                }
-                frame(id, px);
-            }
+            Step::Checkpoint(id) => frame(id, px),
             Step::End => break,
             Step::Continue => {}
         }

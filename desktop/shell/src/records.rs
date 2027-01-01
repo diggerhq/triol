@@ -115,7 +115,10 @@ mod tests {
         unsupported(&mut v, 1, "Bad Name");
         assert_eq!(
             v.0,
-            ["T0 UNSUPPORTED 1 shell_settings", "T0 PANIC bad unsupported name"]
+            [
+                "T0 UNSUPPORTED 1 shell_settings",
+                "T0 PANIC bad unsupported name"
+            ]
         );
     }
 

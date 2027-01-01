@@ -335,10 +335,7 @@ impl Shell {
     }
 
     fn label(&self, launch: Launch) -> (&'static str, Launch) {
-        (
-            self.app_of(launch).map_or("?", |a| CATALOG[a].name),
-            launch,
-        )
+        (self.app_of(launch).map_or("?", |a| CATALOG[a].name), launch)
     }
 
     /// The checkpoint state line (one line, ASCII):
@@ -382,9 +379,9 @@ impl Shell {
                 let _ = l.write_str("-");
             }
         }
-        let _ = write!(
+        let _ = writeln!(
             l,
-            " files={} unread={} notes={} center={}\n",
+            " files={} unread={} notes={} center={}",
             self.files.as_deref().unwrap_or("-"),
             self.unread,
             self.notes.len(),

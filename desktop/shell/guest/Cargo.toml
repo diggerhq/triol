@@ -1,0 +1,34 @@
+[package]
+name = "tirol-shell-guest"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+# X03 guest harness: A01's boot path, V01's ramfb, the X03 shell driven by the
+# replay script at A01's input page, over the X01 stand-in host (tests/x01_stub).
+[dependencies]
+tirol-boot = { path = "../../../kernel/boot" }
+tirol-bootscreen = { path = "../../../kernel/bootscreen" }
+tirol-shell = { path = ".." }
+tirol-shell-x01-stub = { path = "../tests/x01_stub" }
+
+[[bin]]
+name = "tirol-shell-guest"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: the shell keeps quit apps in its running list.
+stale-running = ["tirol-shell-x01-stub/stale-running"]
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

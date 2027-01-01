@@ -1,0 +1,48 @@
+{
+ "v": 0,
+ "note": "X03 sidecar for desktop/shell. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "x03-shell-source",
+   "location": "repo",
+   "paths": ["src/**", "guest/**", "tests/**", "check.py", "check.sh", "test_check.py", "Cargo.toml", "Cargo.lock", "README.md", "PROVENANCE.json", "vectors/**", "expect/**"],
+   "kind": "source",
+   "lane": "original-desktop",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket X03"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the X03 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer; built and run on an OpenComputer Linux VM",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Original shell design: layout, palette, peak wallpaper, letter tiles and interaction model written for Tirol. No Apple artwork, fonts, glyphs, SDK headers or code. Reuses in-repo A01 (kernel/boot: library, entry.S, link.ld) and V01 (kernel/bootscreen: Canvas, 5x7 font, fw_cfg/ramfb helpers) unchanged; guest/src/main.rs follows the structure of V01's and X01's guest harnesses. The WindowHost mapping to Wayland (xdg_toplevel, xdg_activation) is from public protocol documentation. No external crates or Python packages."
+  },
+  {
+   "id": "x03-shell-evidence",
+   "location": "repo",
+   "paths": ["evidence/**"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": ["Claude via OpenComputer thread for ticket X03"],
+   "generated": "yes",
+   "generated_by": "desktop/shell/check.sh --qemu on an OpenComputer Linux VM (QEMU 11.1.2, Rust 1.90.0)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced locally; to be re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Serial records, QEMU logs, QMP screendumps converted to PNG, results.json, readelf output, tool versions and the check log. Observation data, not code."
+  }
+ ]
+}

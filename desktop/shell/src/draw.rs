@@ -59,7 +59,13 @@ fn peak(cv: &mut Canvas<'_>, cx: usize, top: usize, bottom: usize, half: usize, 
 fn tile(cv: &mut Canvas<'_>, r: Rect, accent: u32, letter: u8) {
     cv.fill(r, accent);
     let s = 3;
-    cv.glyph(r.x + (r.w - 5 * s) / 2, r.y + (r.h - 7 * s) / 2, s, letter, DARK_TEXT);
+    cv.glyph(
+        r.x + (r.w - 5 * s) / 2,
+        r.y + (r.h - 7 * s) / 2,
+        s,
+        letter,
+        DARK_TEXT,
+    );
 }
 
 pub fn render(shell: &Shell, host: &dyn WindowHost, cv: &mut Canvas<'_>) {
@@ -194,20 +200,26 @@ pub fn render(shell: &Shell, host: &dyn WindowHost, cv: &mut Canvas<'_>) {
         cv.fill(CENTER, TOAST);
         for (i, n) in shell.notes.iter().enumerate().take(8) {
             let y = CENTER.y + 10 + i * 20;
-            cv.text(CENTER.x + 10, y, 1, CATALOG[n.app].name, CATALOG[n.app].accent);
+            cv.text(
+                CENTER.x + 10,
+                y,
+                1,
+                CATALOG[n.app].name,
+                CATALOG[n.app].accent,
+            );
             cv.text(CENTER.x + 70, y, 1, &n.text, DARK_TEXT);
         }
     } else if shell.toast {
         if let Some(n) = shell.notes.last() {
             cv.fill(TOAST_RECT, TOAST);
-            cv.fill(
-                Rect {
-                    w: 6,
-                    ..TOAST_RECT
-                },
-                CATALOG[n.app].accent,
+            cv.fill(Rect { w: 6, ..TOAST_RECT }, CATALOG[n.app].accent);
+            cv.text(
+                TOAST_RECT.x + 16,
+                TOAST_RECT.y + 12,
+                1,
+                CATALOG[n.app].name,
+                DARK_TEXT,
             );
-            cv.text(TOAST_RECT.x + 16, TOAST_RECT.y + 12, 1, CATALOG[n.app].name, DARK_TEXT);
             cv.text(TOAST_RECT.x + 16, TOAST_RECT.y + 28, 1, &n.text, DARK_TEXT);
         }
     }
