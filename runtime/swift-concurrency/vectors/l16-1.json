@@ -1,0 +1,48 @@
+{
+ "v": 0,
+ "ticket": "L16-1",
+ "target": "arm64-apple-macosx",
+ "swift_tag": "swift-6.4.4-RELEASE",
+ "swift_revision": "92e53ed5986fdf5c873876b5fb2ea6e0e4143eda",
+ "global_executor": "dispatch",
+ "observed_dylib_sha256": "f7dc7718a0d2c5e312933e61eb02dd33103fe02dc7134b9fc8734945665b304f",
+ "observed_dylib_sha256_note": "host-toolchain dependent (swift.org 6.4.4 ubuntu24.04 clang, LLVM 19.1.7 ld64.lld); two clean builds matched; not a gate across hosts",
+ "exports": {
+  "count": 1345,
+  "sorted_lf_sha256": "d8c6080b97f5cc043616d640b1af947b22622d5ffebf3a3bd30038f70ae0c2d1",
+  "recorded_list": "test/abi/Inputs/macOS/arm64/concurrency/baseline + Added - Removed in test/abi/macOS/arm64/concurrency.swift",
+  "baseline": 1152,
+  "added": 193,
+  "removed": 0
+ },
+ "install_name": "/usr/lib/swift/libswift_Concurrency.dylib",
+ "load_dylibs": [
+  "/usr/lib/libobjc.A.dylib",
+  "/usr/lib/system/libdispatch.dylib",
+  "/usr/lib/swift/libswiftCore.dylib",
+  "/usr/lib/libc++.1.dylib",
+  "/usr/lib/libSystem.B.dylib"
+ ],
+ "l16_minimal_link": {
+  "concurrency_names": [
+   "_swift_job_run",
+   "_swift_task_getMainExecutor"
+  ],
+  "expect": "resolves; dropping either -> 'undefined symbol: <name>'"
+ },
+ "import": {
+  "files": 123,
+  "license": "Apache-2.0 WITH Swift-exception",
+  "tree_sha256": "5ae751935537940e65c530387eb5d865ec976f28fd7fab48c03b5703f959e801"
+ },
+ "dispatch_gap": [
+  "__dispatch_source_type_timer",
+  "_dispatch_assert_queue$V2",
+  "_dispatch_async_swift_job",
+  "_dispatch_source_set_event_handler_f",
+  "_dispatch_source_set_timer",
+  "_dispatch_walltime",
+  "_voucher_adopt",
+  "_voucher_copy"
+ ]
+}
