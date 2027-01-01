@@ -63,3 +63,25 @@ static int child_probe(void) {
   }
   return file_call(6, fd, 0, 0, 0) ? 142 : 37;
 }
+
+static int exec_probe(void) {
+  long parent = current_pid();
+  for (int pass = 0; pass < 2; pass++) {
+    long child = file_call(2, 0, 0, 0, 0);
+    if (child < 0) return 150;
+    if (current_pid() != parent) {
+      const char *argv[] = {"new-name", pass ? "second" : "first", 0};
+      const char *env[] = {"NEW=value", 0};
+      u64 name = (u64)"/bin/c05prog";
+      if (file_call(59, (u64)"/missing", (u64)argv, (u64)env, 0) != -2 ||
+          file_call(59, name, 1, (u64)env, 0) != -14 ||
+          file_call(59, name, (u64)argv, 1, 0) != -14) return 151;
+      file_call(59, name, (u64)argv, (u64)env, 0);
+      return 152;
+    }
+    unsigned status = 0;
+    if (file_call(7, child, (u64)&status, 0x12, 0) != child ||
+        status != 37*256 || current_pid() != parent) return 153;
+  }
+  return 37;
+}

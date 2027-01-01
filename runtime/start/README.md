@@ -197,9 +197,31 @@ for wait4 (7 or 400). A failed status copy leaves that status available.
 A second fork before reaping, including a nested fork, returns EAGAIN.
 
 This is a bounded guest harness. The parent cannot run until the child
-exits. A child fault still stops the guest. There is no exec, rusage,
+exits. A child fault still stops the guest. There is no rusage,
 signal delivery, cross-process Mach messaging or terminal job control.
 The general scheduler and process subsystem are unchanged.
+
+### Child exec in the QEMU harness
+
+Use trusted, fresh `tstart --verify-signatures` output directories built
+for the same C05 profile. Build an optional catalog with
+`python3 -I tools/execpack.py catalog.bin OUT1 OUT2` and add
+`-device loader,file=catalog.bin,addr=0x50000000,force-raw=on` to the
+512 MiB QEMU command for the single-child kernel. Keep the parent frames
+at the default 0x48000000. The catalog takes up to eight unique absolute
+paths from the main handoffs. Like the boot descriptor it is a trusted
+test input. The packer does not authenticate files or recheck signatures.
+Do not load untrusted snapshots.
+
+A fork child may execve (59) once. The kernel copies up to 256 arguments,
+256 environment entries and 64 KiB of combined strings before switching
+address spaces. Both vectors must be terminated and argv must be nonempty.
+The replacement gets fresh frames at 0x4a000000, a private 32 MiB VM
+arena at 0x4c000000, a new Mach namespace, reset TLS and FP state, and the
+selected image's signing status and Apple strings. Open descriptions
+survive except for close-on-exec slots. The parent resumes on normal exit.
+The catalog is separate from F01. No PATH search, shell scripts, disk
+loading or second exec in the same child is implemented here.
 
 For nonlocal jumps, sigreturn (184) supports only UC_SET_ALT_STACK and
 UC_RESET_ALT_STACK. These update the initial thread's on-stack bit without

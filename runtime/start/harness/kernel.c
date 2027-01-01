@@ -29,8 +29,16 @@ void c05_enter_el0(const u64 *frame) __attribute__((noreturn));
 static struct tirol_fp_state task_fp; /* zero: B08 FpState::INITIAL */
 static u64 entry_frame[34] __attribute__((aligned(16)));
 
+#ifdef C05_SINGLE_CHILD
+static u64 roots[2][ENT] __attribute__((aligned(16384)));
+static u64 banks[2][NTAB][ENT] __attribute__((aligned(16384)));
+static u32 replaced;
+#define l1 roots[replaced]
+#define tabs banks[replaced]
+#else
 static u64 l1[ENT] __attribute__((aligned(16384)));
 static u64 tabs[NTAB][ENT] __attribute__((aligned(16384)));
+#endif
 static u32 ntab;
 static u64 el0_traps, el1_traps, writes;
 static u64 exit_lo, exit_hi, pid;
@@ -192,6 +200,11 @@ static int user_readable(u64 va, u64 len) {
  * frame. One 32 MiB L3 table covers the complete 32 MiB virtual window. */
 #define VM_BASE 0x120000000ul
 static u8 pool[ENT * 16384ul] __attribute__((aligned(16384)));
+#ifdef C05_SINGLE_CHILD
+#define ACTIVE_POOL (replaced ? (u8 *)0x4c000000ul : pool)
+#else
+#define ACTIVE_POOL pool
+#endif
 static u64 *arena_entries;
 extern __attribute__((weak)) u32 c05_rpc(struct ports *, u8 *, const u64 *, u64, const u64 *, u64 *, u32);
 
@@ -325,10 +338,10 @@ static u32 task_rpc(const u64 *f) {
       arena_entries[off >> 14] = 0;
     __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
     for (u64 off = out[2]; off < out[2] + out[1]; ++off)
-      ((volatile u8 *)pool)[off] = 0;
+      ((volatile u8 *)ACTIVE_POOL)[off] = 0;
   } else if (out[1]) {
     for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000)
-      map_user(VM_BASE + off, (u64)&pool[off], 3);
+      map_user(VM_BASE + off, (u64)&ACTIVE_POOL[off], 3);
     __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
   }
   for (u32 i = 0; i < out[0]; ++i) user[i] = msg[i];

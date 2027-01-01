@@ -68,7 +68,10 @@ static u32 start_child(u64 *f) {
   return 0;
 }
 
+#include "exec.h"
+
 static void finish_child(u64 *f, u32 status) {
+  if (replaced) restore_space();
   checkpoint_memory(1);
   c05_resume(&C05_FILES, &C05_PORTS);
   SYSREG_W(TPIDR_EL0, suspended.tid);
@@ -87,6 +90,8 @@ static int child_call(u64 nr, u64 *f) {
   u32 err = 0;
   if (nr == 2) {
     err = start_child(f);
+  } else if (nr == 59 && suspended.parent_pid) {
+    err = replace_child(f);
   } else if (nr == 372) {
     /* One thread per process, with monotonically allocated PIDs per boot.
      * Use a separate 64-bit namespace, independent of TLS and port names. */

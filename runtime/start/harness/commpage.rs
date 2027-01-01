@@ -87,7 +87,8 @@ pub struct Ports {
 }
 
 #[no_mangle]
-pub static mut C05_PORTS: Ports = Ports {
+pub static mut C05_PORTS: Ports = EMPTY_PORTS;
+const EMPTY_PORTS: Ports = Ports {
     ipc: Ipc::new(),
     thread: None,
     host: Service::EMPTY,
@@ -261,6 +262,14 @@ mod child {
             ptr::copy_nonoverlapping(ports, ptr::addr_of_mut!(SNAPSHOT).cast::<Ports>(), 1);
         }
         0
+    }
+
+    #[no_mangle]
+    pub extern "C" fn c05_exec(files: &mut Files, ports: &mut Ports) -> u32 {
+        let (fs, proc) = files.task();
+        fs.close_on_exec(proc);
+        *ports = EMPTY_PORTS;
+        c05_thread_init(ports)
     }
 
     #[no_mangle]

@@ -206,7 +206,21 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj,
                          files["libSystem.B.dylib"]], check=True)
     inputs = dict(files, c05prog=str(probe))
+    pack = runpy.run_path(str(root / "tools/execpack.py"))["pack"]
     for label, slides in run["SLIDES"].items():
+        catalog = out / ("catalog-" + label)
+        pack(catalog, [out / label])
+        dest = out / ("exec-" + label)
+        rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
+                                       args=[run["MAIN"], "v"])
+        if rc:
+            raise RuntimeError((result, err))
+        serial = run["qemu"](str(dest), str(child / "kernel.elf"), 10, catalog=catalog)
+        if (serial.count("argv[0]=new-name\n") != 2 or serial.count("env=NEW=value\n") != 2
+                or "argv[1]=first\n" not in serial or "argv[1]=second\n" not in serial
+                or "C05 K EXIT status=37 via=libSystem" not in serial):
+            raise RuntimeError(serial[-2000:])
+        print("PASS fork exec wait twice", label)
         for mode, ec, far in [("b", None, None), ("a", None, None), ("g", None, None), ("s", None, None), ("i", None, None), ("c", None, None), ("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),
