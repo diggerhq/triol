@@ -1,0 +1,32 @@
+Q03-3 | ff8b4e76 | Linux x86_64 | Rust 1.90.0 | clang 19.1.7 | QEMU 11.1.2 TCG
+integration/cg-hello/check.sh | SHA-256
+4d9b71305eaf5eaff67562bc017dca2aa927034fcf0ebfc3cbfb577f15dd8e02  hello.macho
+960a1e22f251b9d69171fe5937ab6eabf52ec3d9cee53415fced10abae953057  absolute
+518dfad1efe7438efe1c936582392438ad0f9317b5600dc5c9221dc05c1ef2f9  qa/hello-tirol-text/golden.png
+ebbeba4cda2cdf82c878b1f01739dc3d2c0af027ddc4ad16296a82f38314264b  vector.json
+Test-only libSystem additions: ['_snprintf', '_unlink', 'dyld_stub_binder']
+pass pass 13 records
+T0 BOOT 14
+T0 START 1
+T0 DATA 1 1 461ea5e9226bdaef625902e9fa00e38c
+T0 EXIT 1 37
+T0 START 2
+T0 DATA 2 1 461ea5e9226bdaef625902e9fa00e38c
+T0 EXIT 2 37
+T0 START 3
+T0 FAULT 3 MISSING_DYLIB
+T0 START 4
+T0 FAULT 4 FIXUP_BOUNDS
+T0 CLEAN 0 0
+T0 END
+T0 BOOT 14
+T0 START 1
+T0 FAULT 1 LC_RPATH
+BLOCKED before main: LC_RPATH
+T0 BOOT 14
+T0 START 1
+T0 FAULT 1 MISSING_DYLIB
+BLOCKED before main: MISSING_DYLIB
+clean b54f071879e9a0da72ebd1f1cd2c774af8d4f0b7ab320966bac740352775be9b peak 0
+blue 6c5356a30bfcc9e342d1d1a5b1dcf1e4a7a92947f50efe6c38766bd917cc0ac8 peak 0
+swap 1658b8816096c02261cbd1d916e62211512ebaab78bac0186ca3ce853d10d9fc peak 255
