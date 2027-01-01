@@ -1,0 +1,26 @@
+{
+  "v":0,
+  "ticket":"A06",
+  "page_shift":14,
+  "ram":["40000000","80000"],
+  "reserved":[["40000000","2000"],["40004000","4000"]],
+  "perm_bits":"r=1 w=2 x=4",
+  "steps":[
+    {"op":"map text rw max rx","result":"protection","live_frames":0,"actions":[]},
+    {"op":"map text r max rx","result":"ok","live_frames":1,"actions":[["map",1,"10000","40008000",1],["barrier"]]},
+    {"op":"copy_out text while r","result":"protection","live_frames":1,"actions":[]},
+    {"op":"kernel_write text","result":"ok","live_frames":1,"actions":[]},
+    {"op":"map challenge rw","result":"ok","live_frames":2,"actions":[["map",1,"50000","4000c000",3],["barrier"]]},
+    {"op":"copy_out challenge","result":"ok","live_frames":2,"actions":[]},
+    {"op":"protect challenge r","result":"ok","live_frames":2,"actions":[["protect",1,"50000",1],["invalidate_va",1,"50000"],["barrier"]]},
+    {"op":"protect text rx","result":"ok","live_frames":2,"actions":[["sync_instructions",1,"10000","4000"],["protect",1,"10000",5],["invalidate_va",1,"10000"],["barrier"]]},
+    {"op":"map stack","result":"ok","live_frames":3,"actions":[["map",1,"ffffc000","40010000",3],["barrier"]]},
+    {"op":"map guard","result":"ok","live_frames":3,"actions":[]},
+    {"op":"probe sp-2p is guard","result":"ok","live_frames":3,"actions":[]},
+    {"op":"copy_out into guard","result":"range","live_frames":3,"actions":[]},
+    {"op":"map wrapping span","result":"range","live_frames":3,"actions":[]},
+    {"op":"map beyond capacity","result":"out_of_memory","live_frames":3,"actions":[]},
+    {"op":"unmap challenge","result":"ok","live_frames":2,"actions":[["unmap",1,"50000"],["invalidate_va",1,"50000"],["barrier"],["frame_released","4000c000"]]},
+    {"op":"destroy","result":"ok","live_frames":0,"actions":[["unmap",1,"10000"],["unmap",1,"ffffc000"],["invalidate_asid",1],["barrier"],["frame_released","40008000"],["frame_released","40010000"]]}
+  ]
+}

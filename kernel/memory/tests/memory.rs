@@ -597,3 +597,43 @@ fn four_kib_profile_is_separate_but_works() {
     s.destroy(&mut f, &mut h).unwrap();
     assert_eq!(f.live_frames(), 0);
 }
+
+#[test]
+fn kernel_write_loads_text_and_syncs() {
+    let (mut f, mut r, mut h) = (frames(), ram(), Rec::default());
+    let mut m = SliceMemory::new(BASE, &mut r).unwrap();
+    let mut s = Space::new(&mut f, 1, LAYOUT).unwrap();
+    s.map_zeroed(&mut f, &mut m, &mut h, VA, 2 * PAGE, Perm::R, Perm::RX)
+        .unwrap();
+    s.protect(&mut h, VA + PAGE, PAGE, Perm::RX).unwrap();
+    assert_eq!(s.copy_out(&mut m, VA, &[1]), Err(Error::Protection));
+    h.0.clear();
+    s.kernel_write(&mut m, &mut h, VA + PAGE - 2, &[1, 2, 3, 4])
+        .unwrap();
+    assert_eq!(
+        h.0,
+        [
+            Action::SyncInstructions {
+                asid: 1,
+                va: VA + PAGE,
+                len: PAGE
+            },
+            Action::Barrier
+        ]
+    );
+    let mut b = [0u8; 4];
+    s.copy_in(&m, VA + PAGE - 2, &mut b).unwrap();
+    assert_eq!(b, [1, 2, 3, 4]);
+    // Still refuses unmapped bytes, guards and wrap, and writes nothing then.
+    s.map_guard(VA + 2 * PAGE, PAGE).unwrap();
+    assert_eq!(
+        s.kernel_write(&mut m, &mut h, VA + 2 * PAGE - 1, &[7, 7]),
+        Err(Error::Range)
+    );
+    assert_eq!(
+        s.kernel_write(&mut m, &mut h, u64::MAX, &[7, 7]),
+        Err(Error::Range)
+    );
+    s.copy_in(&m, VA + 2 * PAGE - 1, &mut b[..1]).unwrap();
+    assert_eq!(b[0], 0);
+}

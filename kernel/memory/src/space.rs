@@ -445,4 +445,48 @@ impl<const P: usize> AddressSpace<P> {
         self.check(va, data.len() as u64, Access::Write)?;
         self.pieces(va, data.len(), |pa, r| mem.write(pa, &data[r]))
     }
+
+    /// Kernel-privileged initialization, e.g. loading a segment into private backing.
+    /// Every byte must be mapped (user permission is not consulted). Executable pages
+    /// touched get [`Action::SyncInstructions`] followed by a barrier.
+    pub fn kernel_write(
+        &self,
+        mem: &mut impl PhysMem,
+        hw: &mut impl HwSink,
+        va: u64,
+        data: &[u8],
+    ) -> Result<()> {
+        if data.is_empty() {
+            return Ok(());
+        }
+        let end = va.checked_add(data.len() as u64).ok_or(Error::Range)?;
+        if va < self.layout.lo || end > self.layout.hi {
+            return Err(Error::Range);
+        }
+        let size = self.granule.size();
+        let first = self.granule.align_down(va);
+        let mut page = first;
+        while page < end {
+            self.translate(page).ok_or(Error::Range)?;
+            page += size;
+        }
+        self.pieces(va, data.len(), |pa, r| mem.write(pa, &data[r]))?;
+        let mut synced = false;
+        let mut page = first;
+        while page < end {
+            if self.translate(page).is_some_and(|(_, p)| p.exec()) {
+                hw.push(Action::SyncInstructions {
+                    asid: self.asid,
+                    va: page,
+                    len: size,
+                });
+                synced = true;
+            }
+            page += size;
+        }
+        if synced {
+            hw.push(Action::Barrier);
+        }
+        Ok(())
+    }
 }
