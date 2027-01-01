@@ -571,3 +571,76 @@ fn qemu_vector_damage_is_named() {
     let e = discover(&d, d.rsdp().unwrap(), &[(0x4000_0000, 0x6000_0000)]).unwrap_err();
     assert_eq!((e.kind, &e.sig), (Kind::SpcrAddress, b"SPCR"));
 }
+
+// ---- Azure shape: synthetic tables built from the A11 facts in the AZ03
+// takeover brief (not a capture; AZ01's acpidump replaces this when it lands).
+// MADT: GICD 0xffff0000 GICv3, redistributor base in each GICC entry (no
+// GICR structure), no ITS, a GICv2m MSI frame at 0xeffe8000. SPCR: PL011 at
+// 0xeffec000, GSIV 33. GTDT: PPIs 19, 20, 21 (which slot is which is not in
+// the facts; placed here as EL1 physical, virtual, EL2).
+
+fn gicc_with_gicr(uid: u32, gicr: u64) -> Vec<u8> {
+    let mut e = gicc(uid, uid as u64, 1);
+    e[60..68].copy_from_slice(&gicr.to_le_bytes());
+    e
+}
+
+fn msi_frame(base: u64) -> Vec<u8> {
+    let mut e = vec![0u8; 24];
+    e[0] = 0x0d;
+    e[1] = 24;
+    e[8..16].copy_from_slice(&base.to_le_bytes());
+    e
+}
+
+fn azure_shape(gicr_in_gicc: bool) -> Platform1 {
+    let r = |n: u64| {
+        if gicr_in_gicc {
+            0xeff0_0000 + n * 0x2_0000
+        } else {
+            0
+        }
+    };
+    let mut g = gtdt_body();
+    g[20..24].copy_from_slice(&19u32.to_le_bytes());
+    g[28..32].copy_from_slice(&20u32.to_le_bytes());
+    g[36..40].copy_from_slice(&21u32.to_le_bytes());
+    build(
+        madt_body(&[
+            gicd(0xffff_0000, 3),
+            gicc_with_gicr(0, r(0)),
+            gicc_with_gicr(1, r(1)),
+            msi_frame(0xeffe_8000),
+        ]),
+        Some(g),
+        Some(spcr_body(SPCR_PL011, 0, 0xeffe_c000)),
+        hyperv_like_aml(),
+    )
+}
+
+#[test]
+fn azure_shape_is_discovered() {
+    let p = azure_shape(true);
+    let d = discover(&p.mem, p.rsdp, &RAM).expect("discover");
+    assert_eq!((d.gic.gicd, d.gic.version), (0xffff_0000, 3));
+    // First enabled CPU's redistributor; no GICR structure, no ITS.
+    assert_eq!(
+        (d.gic.gicr, d.gic.gicr_ranges, d.gic.its),
+        (0xeff0_0000, 0, 0)
+    );
+    assert_eq!(d.gic.cpus, 2);
+    assert_eq!(
+        (d.timer.el1_phys, d.timer.el1_virt, d.timer.el2_phys),
+        (19, 20, 21)
+    );
+    assert_eq!(
+        (d.spcr.interface, d.spcr.base, d.spcr.gsiv),
+        (SPCR_PL011, 0xeffe_c000, 33)
+    );
+    assert!(d.namespace.vmbus().is_some());
+}
+
+#[test]
+fn azure_shape_without_redistributors_is_refused() {
+    assert_eq!(err(&azure_shape(false)).kind, Kind::NoGicr);
+}
