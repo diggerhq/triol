@@ -1,0 +1,34 @@
+[package]
+name = "tirol-bootscreen"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+# A01: device tree, console and BootInfo checks (merged). Its entry.S and
+# link.ld are reused unchanged by build.rs and src/main.rs.
+tirol-boot = { path = "../boot" }
+
+[[bin]]
+name = "tirol-bootscreen"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: everything is drawn, but ramfb is never configured.
+skip-display = []
+# Negative control: ramfb is told a stride 64 bytes wider than the one drawn.
+wrong-stride = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

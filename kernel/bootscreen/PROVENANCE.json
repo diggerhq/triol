@@ -1,0 +1,90 @@
+{
+ "v": 0,
+ "note": "V01 sidecar for kernel/bootscreen. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "v01-bootscreen-source",
+   "location": "repo",
+   "paths": [
+    "src/**",
+    "build.rs",
+    "check.py",
+    "check.sh",
+    "test_check.py",
+    "Cargo.toml",
+    "Cargo.lock",
+    "README.md",
+    "PROVENANCE.json",
+    "vectors/expect.json"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket V01"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the V01 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions (builds, QEMU) and Claude via OpenComputer; built and run in a local debian:trixie-slim container",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from public interface facts: QEMU docs/specs/fw_cfg.rst (MMIO register layout, file directory, DMA access), the ramfb device's RAMFBCfg field order (address, fourcc, flags, width, height, stride, big-endian), the DRM XRGB8888 fourcc, the QEMU virt memory map (fw_cfg at 0x09020000) and the QMP screendump command. Reuses kernel/boot (A01) unchanged: its library, entry.S and link.ld. No external crates, no Python packages, no code copied. src/font.rs is generated from vectors/font.txt by a one-off script in the worker thread."
+  },
+  {
+   "id": "v01-bootscreen-art",
+   "location": "repo",
+   "paths": [
+    "vectors/font.txt"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket V01"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the V01 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Sent to GitHub and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Original 5x7 dot-matrix glyphs drawn for Tirol, and the scene in src/lib.rs (three snow-capped peaks, a sun, the TIROL wordmark in that font, an amber bar). Alpine motif for the Tirol name; no Apple or other third-party marks, fonts or imagery."
+  },
+  {
+   "id": "v01-bootscreen-evidence",
+   "location": "repo",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": [
+    "Claude via OpenComputer thread for ticket V01"
+   ],
+   "generated": "yes",
+   "generated_by": "kernel/bootscreen/check.sh --qemu and check.py in debian:trixie-slim with the Actions components install steps (QEMU 10.0.13, Rust 1.90.0)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced in a local container; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "QMP screendumps converted to PNG by check.py, serial transcripts, results, readelf output, tool versions and the check log. Observation data, not code."
+  }
+ ]
+}
