@@ -13,7 +13,7 @@
   "accept": "Positive: Inventory of >= 20 pinned apps with per-framework symbol counts reproduces from the archives with one command. Negative control: A fabricated bundle that links an unknown framework and an app archive with a wrong hash are both rejected with a specific reason. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Inventory of >= 20 pinned apps with per-framework symbol counts reproduces from the archives with one command.",
   "negative": "A fabricated bundle that links an unknown framework and an app archive with a wrong hash are both rejected with a specific reason.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "E02",
@@ -29,7 +29,7 @@
   "accept": "Positive: Two captures of the G8 reference app match each other under the E03 comparator. Negative control: A capture where one scripted click is skipped differs at the next checkpoint. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Two captures of the G8 reference app match each other under the E03 comparator.",
   "negative": "A capture where one scripted click is skipped differs at the next checkpoint.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "E03",
@@ -44,7 +44,7 @@
   "accept": "Positive: Identical renders from two rasterizers that differ only in AA pass under the documented tolerance. Negative control: A one-pixel-row shift, a swapped glyph and a missing control each fail with the region named. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Identical renders from two rasterizers that differ only in AA pass under the documented tolerance.",
   "negative": "A one-pixel-row shift, a swapped glyph and a missing control each fail with the region named.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "E04",
@@ -59,7 +59,7 @@
   "accept": "Positive: The matrix lists, for each G8 and G9 app, every symbol it binds at load, and the counts match an independent dyld-info-style recount from E01 data. Negative control: Removing one app from the corpus changes exactly the counts for its symbols. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The matrix lists, for each G8 and G9 app, every symbol it binds at load, and the counts match an independent dyld-info-style recount from E01 data.",
   "negative": "Removing one app from the corpus changes exactly the counts for its symbols.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "E05",
@@ -71,11 +71,11 @@
    "C06"
   ],
   "owns": "qa/suites",
-  "work": "Package permissive upstream test suites as guest workloads with expected results from the reference Mac: swift-corelibs-foundation TestFoundation (Darwin-applicable subset), libdispatch tests, ICU tests, HarfBuzz and FreeType-independent shaping tests, WPT subset. Report the five-number count (pass, fail, unsupported, blocked, flaky).",
+  "work": "Package upstream test suites as guest workloads with expected results from the reference Mac: swift-corelibs-foundation TestFoundation (Darwin-applicable subset), libdispatch tests, ICU tests, HarfBuzz and FreeType-independent shaping tests, WPT subset. Report the five-number count (pass, fail, unsupported, blocked, flaky).",
   "accept": "Positive: One suite runs end to end in the guest and on the Mac with results diffed per test. Negative control: A suite run against a stale guest image is rejected by the A08 challenge check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "One suite runs end to end in the guest and on the Mac with results diffed per test.",
   "negative": "A suite run against a stale guest image is rejected by the A08 challenge check.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "E06",
@@ -91,7 +91,73 @@
   "accept": "Positive: Report regenerates from the G9 evidence bundle byte-for-byte. Negative control: Evidence with a missing holdout grade is shown as blocked, not pass. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Report regenerates from the G9 evidence bundle byte-for-byte.",
   "negative": "Evidence with a missing holdout grade is shown as blocked, not pass.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
+ },
+ {
+  "id": "I01",
+  "track": "v2-core",
+  "layer": "eval",
+  "title": "Import pipeline for upstream sources",
+  "needs": [
+   "A11"
+  ],
+  "owns": "policy/imports",
+  "work": "Tooling and rules every import ticket uses: fetch an upstream at a pinned commit or release hash into third_party/<name>/, record PROVENANCE.json (origin URL, revision, sha256, SPDX license per file from an SPDX scan, notices, modifications), aggregate NOTICE and license texts into the image, and a deny scan that rejects Apple proprietary content: files under APPLE_DRIVER_LICENSE or other non-open terms, Apple fonts, artwork, icons, sounds, prebuilt Apple binaries, frameworks or apps. Also a per-dylib license report so copyleft boundaries (GPL, LGPL, APSL, MPL) are visible in every image. The coordinator records the license decision in docs/decisions.md; this ticket implements the check.",
+  "accept": "Positive: Importing darlinghq/indium at a pinned commit produces PROVENANCE.json, NOTICE entries and a per-file SPDX report that passes the check. Negative control: An import tree containing a file under APPLE_DRIVER_LICENSE, an Apple .ttf and a prebuilt Apple dylib is rejected with each file named. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "positive": "Importing darlinghq/indium at a pinned commit produces PROVENANCE.json, NOTICE entries and a per-file SPDX report that passes the check.",
+  "negative": "An import tree containing a file under APPLE_DRIVER_LICENSE, an Apple .ttf and a prebuilt Apple dylib is rejected with each file named.",
+  "base": "original (Apache-2.0)"
+ },
+ {
+  "id": "I02",
+  "track": "v2-core",
+  "layer": "eval",
+  "title": "Build Darling's userland for Tirol",
+  "needs": [
+   "I01",
+   "L04",
+   "C05"
+  ],
+  "owns": "research/darling-userland",
+  "work": "Spike: build Darling's userland (darlinghq/darling src/ and its submodules: Apple objc4, dyld, Libc, libpthread, libmalloc forks; CoreFoundation; Foundation; Cocotron AppKit; libxpc; frameworks) as arm64-apple-macosx Mach-O, replacing Darling's Linux-facing bottom (libsystem_kernel emulation, mldr, darlingserver calls) with Tirol's L04 libsystem_kernel. Darling's arm64 status is unverified: measure it first. Report which libraries build, link and run the v1 G3 CLIs on Tirol, with a per-dylib license list.",
+  "accept": "Positive: A reproducible build log and a table of Darling dylibs that build for arm64, load on Tirol and pass the G3 CLI set. Negative control: A table row not reproducible from the build script is rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "positive": "A reproducible build log and a table of Darling dylibs that build for arm64, load on Tirol and pass the G3 CLI set.",
+  "negative": "A table row not reproducible from the build script is rejected.",
+  "base": "original (Apache-2.0)"
+ },
+ {
+  "id": "I03",
+  "track": "v2-core",
+  "layer": "eval",
+  "title": "Build Apple's open-source userland for Tirol",
+  "needs": [
+   "I01",
+   "L04",
+   "C05"
+  ],
+  "owns": "research/apple-oss-userland",
+  "work": "Spike: build Apple's APSL and Apache releases (apple-oss-distributions: Libc, libpthread, libmalloc, libplatform, objc4, dyld, Libsystem, CF, Security, configd, launchd-842) for arm64 with an open toolchain, using PureDarwin's and Darling's build recipes as references, against Tirol's L04 libsystem_kernel. Exclude xnu code (OSREFERENCE clause) and anything not under an open license. Report what builds and runs, per library, against the same G3 CLI set as I02.",
+  "accept": "Positive: A reproducible build log and per-library table comparable to I02. Negative control: A library counted as building whose object files are missing from the artifact is rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "positive": "A reproducible build log and per-library table comparable to I02.",
+  "negative": "A library counted as building whose object files are missing from the artifact is rejected.",
+  "base": "original (Apache-2.0)"
+ },
+ {
+  "id": "I04",
+  "track": "v2-core",
+  "layer": "eval",
+  "title": "Choose the userland base",
+  "needs": [
+   "I02",
+   "I03",
+   "E04"
+  ],
+  "owns": "research/userland-choice",
+  "work": "Compare I02 and I03 per library against E04 demand, reference-profile fidelity (C01 probe), build cost and upkeep, and pick a base per library (Darling fork, Apple release, or original Tirol code). Record the license of each chosen base and the resulting per-dylib license map for the coordinator.",
+  "accept": "Positive: A decision record with measured numbers for every libSystem sub-library, libobjc, CF and Foundation. Negative control: The evaluator rejects a choice whose numbers do not reproduce from I02/I03 scripts. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "positive": "A decision record with measured numbers for every libSystem sub-library, libobjc, CF and Foundation.",
+  "negative": "The evaluator rejects a choice whose numbers do not reproduce from I02/I03 scripts.",
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K01",
@@ -107,7 +173,7 @@
   "accept": "Positive: A Mac-built C program with 8 pthreads, a mutex, a condition variable and thread-specific data matches the Mac output over 100 seeded runs. Negative control: A ulock_wake that drops a waiter makes the test hang and the runner reports timeout, not pass. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built C program with 8 pthreads, a mutex, a condition variable and thread-specific data matches the Mac output over 100 seeded runs.",
   "negative": "A ulock_wake that drops a waiter makes the test hang and the runner reports timeout, not pass.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K02",
@@ -123,7 +189,7 @@
   "accept": "Positive: Two tasks share a memory entry and see each other's writes; vm_region reports the Mac-observed tags for malloc regions. Negative control: Writing through a read-only mapping raises EXC_BAD_ACCESS with the Mac-observed code. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Two tasks share a memory entry and see each other's writes; vm_region reports the Mac-observed tags for malloc regions.",
   "negative": "Writing through a read-only mapping raises EXC_BAD_ACCESS with the Mac-observed code.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K03",
@@ -139,7 +205,7 @@
   "accept": "Positive: A Mac-built program that installs SIGSEGV and SIGALRM handlers and a Mach exception handler observes the same order and codes as the Mac. Negative control: A handler receiving a wrong si_addr fails the comparison. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built program that installs SIGSEGV and SIGALRM handlers and a Mach exception handler observes the same order and codes as the Mac.",
   "negative": "A handler receiving a wrong si_addr fails the comparison.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K04",
@@ -155,7 +221,7 @@
   "accept": "Positive: libdispatch's upstream dispatch_after, dispatch_source (timer, read, mach recv) tests pass in the guest. Negative control: Dropping one EVFILT_MACHPORT wakeup makes the mach-source test time out. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "libdispatch's upstream dispatch_after, dispatch_source (timer, read, mach recv) tests pass in the guest.",
   "negative": "Dropping one EVFILT_MACHPORT wakeup makes the mach-source test time out.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K05",
@@ -171,7 +237,7 @@
   "accept": "Positive: A Mac-built tool listing a fixture tree with getattrlistbulk and xattrs matches the Mac byte-for-byte. Negative control: Creating 'A' then opening 'a' on the case-insensitive volume returns the same inode; on a case-sensitive volume it fails ENOENT, and a swapped mode fails the test. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool listing a fixture tree with getattrlistbulk and xattrs matches the Mac byte-for-byte.",
   "negative": "Creating 'A' then opening 'a' on the case-insensitive volume returns the same inode; on a case-sensitive volume it fails ENOENT, and a swapped mode fails the test.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K06",
@@ -187,7 +253,7 @@
   "accept": "Positive: A Mac-built client and server pair exchange data over TCP, UDP and Unix sockets with fd passing, matching the Mac. Negative control: A write to a closed peer without SO_NOSIGPIPE delivers SIGPIPE; with it, EPIPE. Swapping them fails. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built client and server pair exchange data over TCP, UDP and Unix sockets with fd passing, matching the Mac.",
   "negative": "A write to a closed peer without SO_NOSIGPIPE delivers SIGPIPE; with it, EPIPE. Swapping them fails.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K07",
@@ -203,7 +269,7 @@
   "accept": "Positive: A Mac-built probe that walks IORegistry for IOPlatformExpertDevice and reads model and serial gets Tirol's values with Mac-compatible property types. Negative control: A call to an unimplemented user-client selector returns kIOReturnUnsupported and is logged T0 UNSUPPORTED. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built probe that walks IORegistry for IOPlatformExpertDevice and reads model and serial gets Tirol's values with Mac-compatible property types.",
   "negative": "A call to an unimplemented user-client selector returns kIOReturnUnsupported and is logged T0 UNSUPPORTED.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K08",
@@ -218,7 +284,7 @@
   "accept": "Positive: An ad-hoc signed and a Developer-ID signed Mac binary both load; csops returns the Mac-observed flags and entitlements. Negative control: Flipping one byte in a signed page makes the process die with the Mac-observed kill reason in enforce mode. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "An ad-hoc signed and a Developer-ID signed Mac binary both load; csops returns the Mac-observed flags and entitlements.",
   "negative": "Flipping one byte in a signed page makes the process die with the Mac-observed kill reason in enforce mode.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K09",
@@ -234,7 +300,7 @@
   "accept": "Positive: A sandboxed app reads and writes inside its container and a user-selected file; matches Mac paths. Negative control: The same app reading another app's container gets EPERM as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A sandboxed app reads and writes inside its container and a user-selected file; matches Mac paths.",
   "negative": "The same app reading another app's container gets EPERM as on the Mac.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K10",
@@ -249,7 +315,7 @@
   "accept": "Positive: The E04-ranked sysctl names return Mac-typed values; mach_absolute_time is monotonic across 10^6 reads. Negative control: A commpage field at a wrong offset is detected by an independent layout probe. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The E04-ranked sysctl names return Mac-typed values; mach_absolute_time is monotonic across 10^6 reads.",
   "negative": "A commpage field at a wrong offset is detected by an independent layout probe.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K11",
@@ -265,7 +331,7 @@
   "accept": "Positive: A Mac-built tool that spawns /bin/sh-free children with file actions, waits and reads proc_pidinfo matches the Mac. Negative control: A spawn with an unsupported attribute flag fails EINVAL, not success. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool that spawns /bin/sh-free children with file actions, waits and reads proc_pidinfo matches the Mac.",
   "negative": "A spawn with an unsupported attribute flag fails EINVAL, not success.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K12",
@@ -281,7 +347,7 @@
   "accept": "Positive: The G6 suite runs on an arm64 KVM host with identical results and a measured speedup. Negative control: Forcing a 4 KiB guest granule is rejected by the profile check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The G6 suite runs on an arm64 KVM host with identical results and a measured speedup.",
   "negative": "Forcing a 4 KiB guest granule is rejected by the profile check.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "K13",
@@ -297,7 +363,7 @@
   "accept": "Positive: A decision record with measured universal-binary share and a speed comparison on one x86 host. Negative control: The recommendation is rejected by the evaluator if it lacks a measured number for either alternative. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A decision record with measured universal-binary share and a speed comparison on one x86 host.",
   "negative": "The recommendation is rejected by the evaluator if it lacks a measured number for either alternative.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "L01",
@@ -310,10 +376,10 @@
   ],
   "owns": "runtime/tlv",
   "work": "Implement __tlv_bootstrap, TLV descriptors and per-thread storage allocation and teardown, per C02's first divergence on jq.",
-  "accept": "Positive: The untouched jq binary passes the TLS stage of C02's profile; a Mac-built program with __thread variables in 4 threads matches the Mac. Negative control: Sharing one TLV block between two threads is caught by the per-thread value test. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: The untouched jq binary passes the TLS stage of C02's profile; a Mac-built program with __thread variables in 4 threads matches the Mac. Negative control: Sharing one TLV block between two threads is caught by the per-thread value test. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The untouched jq binary passes the TLS stage of C02's profile; a Mac-built program with __thread variables in 4 threads matches the Mac.",
   "negative": "Sharing one TLV block between two threads is caught by the per-thread value test.",
-  "license": "none"
+  "base": "Apple dyld (APSL-2.0) TLV code; read and port directly"
  },
  {
   "id": "L02",
@@ -322,14 +388,15 @@
   "title": "Full dyld in the guest",
   "needs": [
    "C06",
-   "L01"
+   "L01",
+   "I04"
   ],
   "owns": "runtime/dyld",
   "work": "Grow C03 into a guest dyld: chained fixups, export tries, weak and lazy binding, re-exports (umbrellas), @rpath/@loader_path/@executable_path, dlopen/dlsym/dlclose, interposing, _dyld_* queries, image add/remove notifiers and _dyld_objc_notify_register, dyld_info-free launch closure.",
-  "accept": "Positive: A Mac-built app with a framework under @rpath, a dlopen plugin and an umbrella re-export runs and matches the Mac. Negative control: A missing re-exported symbol fails at load with the Mac-equivalent message class, not a later crash. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built app with a framework under @rpath, a dlopen plugin and an umbrella re-export runs and matches the Mac. Negative control: A missing re-exported symbol fails at load with the Mac-equivalent message class, not a later crash. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built app with a framework under @rpath, a dlopen plugin and an umbrella re-export runs and matches the Mac.",
   "negative": "A missing re-exported symbol fails at load with the Mac-equivalent message class, not a later crash.",
-  "license": "none"
+  "base": "Apple dyld (APSL-2.0) or Darling's dyld fork, per I04; no shared cache"
  },
  {
   "id": "L03",
@@ -345,7 +412,7 @@
   "accept": "Positive: All G6 and G8 target apps load (bind every symbol) before main. Negative control: Removing one demanded export makes exactly the apps that need it fail at load, as E04 predicts. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "All G6 and G8 target apps load (bind every symbol) before main.",
   "negative": "Removing one demanded export makes exactly the apps that need it fail at load, as E04 predicts.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "L04",
@@ -358,25 +425,26 @@
   ],
   "owns": "runtime/libsystem_kernel",
   "work": "All BSD syscall and Mach trap stubs with Darwin errno convention, generated from recorded A02 facts (not copied source), plus mach_msg, MIG client stubs for task/thread/vm/host and the cerror path.",
-  "accept": "Positive: Every stub named in E04 exists; a generated table round-trips against the A02 facts file. Negative control: A stub that drops the carry-flag errno convention is caught by the errno vector. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: Every stub named in E04 exists; a generated table round-trips against the A02 facts file. Negative control: A stub that drops the carry-flag errno convention is caught by the errno vector. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Every stub named in E04 exists; a generated table round-trips against the A02 facts file.",
   "negative": "A stub that drops the carry-flag errno convention is caught by the errno vector.",
-  "license": "none"
+  "base": "original (Apache-2.0), generated from A02 facts"
  },
  {
   "id": "L05",
   "track": "v2-core",
   "layer": 1,
-  "title": "Darwin libc from permissive bases",
+  "title": "Darwin libc from Apple or Darling sources",
   "needs": [
-   "L04"
+   "L04",
+   "I04"
   ],
   "owns": "runtime/libc",
-  "work": "Build libsystem_c from FreeBSD libc (BSD-2/3) and musl (MIT) parts plus original code, with Darwin ABI: FILE layout and __stdinp/__stdoutp/__stderrp, $UNIX2003/$INODE64/$DARWIN_EXTSN symbol variants, locale (xlocale) API, printf %@ hook points for CF, struct stat/dirent layouts.",
-  "accept": "Positive: The v1 G3 CLIs and the C01 probe run against this libc and match the Mac. Negative control: A stat struct with a swapped field order fails the layout vector. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Import the I04-chosen Libc (Apple's APSL release or Darling's fork) for Tirol with Darwin ABI intact: FILE layout and __stdinp/__stdoutp/__stderrp, $UNIX2003/$INODE64/$DARWIN_EXTSN variants, xlocale, printf %@ hook points for CF, struct stat/dirent layouts. Keep upstream files unmodified where possible; Tirol changes in separate files with PROVENANCE.json.",
+  "accept": "Positive: The v1 G3 CLIs and the C01 probe run against this libc and match the Mac. Negative control: A stat struct with a swapped field order fails the layout vector. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The v1 G3 CLIs and the C01 probe run against this libc and match the Mac.",
   "negative": "A stat struct with a swapped field order fails the layout vector.",
-  "license": "c-faster"
+  "base": "Apple Libc (APSL-2.0, with BSD files) or Darling's fork, per I04; FreeBSD libc and musl fill gaps"
  },
  {
   "id": "L06",
@@ -385,14 +453,15 @@
   "title": "Darwin pthread ABI",
   "needs": [
    "K01",
-   "L04"
+   "L04",
+   "I04"
   ],
   "owns": "runtime/libpthread",
-  "work": "pthread_t and attribute layouts, static initializer signatures (PTHREAD_MUTEX_INITIALIZER etc.), TSD slots reserved for the OS, QoS classes, pthread_introspection, cancellation. Apple's libplatform (os_unfair_lock, atomics) is Apache-2.0 and may be built directly.",
-  "accept": "Positive: A Mac-built program using static mutex and once initializers and QoS APIs matches the Mac over 100 seeded runs. Negative control: Changing the mutex signature constant makes statically initialized mutexes fail in the vector. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Import Apple libpthread and libplatform for Tirol's K01 kernel interface: pthread_t and attribute layouts, static initializer signatures, TSD slots reserved for the OS, QoS classes, pthread_introspection, cancellation.",
+  "accept": "Positive: A Mac-built program using static mutex and once initializers and QoS APIs matches the Mac over 100 seeded runs. Negative control: Changing the mutex signature constant makes statically initialized mutexes fail in the vector. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built program using static mutex and once initializers and QoS APIs matches the Mac over 100 seeded runs.",
   "negative": "Changing the mutex signature constant makes statically initialized mutexes fail in the vector.",
-  "license": "c-faster"
+  "base": "Apple libpthread (APSL-2.0) and libplatform (Apache-2.0)"
  },
  {
   "id": "L07",
@@ -401,14 +470,15 @@
   "title": "malloc zones",
   "needs": [
    "L04",
-   "K02"
+   "K02",
+   "I04"
   ],
   "owns": "runtime/libmalloc",
-  "work": "malloc_zone_t ABI and zone introspection, malloc_size/malloc_good_size, default zone, purgeable zone stub, MallocStackLogging off. Allocator core from a permissive allocator (mimalloc, MIT) behind the zone ABI.",
-  "accept": "Positive: A Mac-built tool creating a custom zone and enumerating allocations matches the Mac's counts. Negative control: free of a pointer from another zone aborts with a diagnostic as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Import Apple libmalloc (nano and scalable zones, zone introspection, malloc_size/malloc_good_size) on Tirol's K02 Mach VM.",
+  "accept": "Positive: A Mac-built tool creating a custom zone and enumerating allocations matches the Mac's counts. Negative control: free of a pointer from another zone aborts with a diagnostic as on the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool creating a custom zone and enumerating allocations matches the Mac's counts.",
   "negative": "free of a pointer from another zone aborts with a diagnostic as on the Mac.",
-  "license": "c-faster"
+  "base": "Apple libmalloc (APSL-2.0)"
  },
  {
   "id": "L08",
@@ -420,10 +490,10 @@
   ],
   "owns": "runtime/llvm-rt",
   "work": "Build libc++, libc++abi, libunwind (compact unwind and DWARF) and compiler-rt builtins for arm64-apple-macosx as Mach-O dylibs at Apple's install names.",
-  "accept": "Positive: A Mac-built C++ program with exceptions, RTTI, iostreams and std::thread matches the Mac. Negative control: An exception thrown across a frame without unwind info terminates as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built C++ program with exceptions, RTTI, iostreams and std::thread matches the Mac. Negative control: An exception thrown across a frame without unwind info terminates as on the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built C++ program with exceptions, RTTI, iostreams and std::thread matches the Mac.",
   "negative": "An exception thrown across a frame without unwind info terminates as on the Mac.",
-  "license": "none"
+  "base": "LLVM runtimes (Apache-2.0 WITH LLVM-exception)"
  },
  {
   "id": "L09",
@@ -435,10 +505,10 @@
   ],
   "owns": "runtime/blocks",
   "work": "libsystem_blocks: _NSConcreteStackBlock/GlobalBlock and friends, _Block_copy/_Block_release/_Block_object_assign with ARC interaction hooks, from LLVM compiler-rt BlocksRuntime (runtime.c carries an MIT header) or original code. Apple's libclosure has no expanded license terms and is not a source.",
-  "accept": "Positive: A Mac-built program with captured __block variables, nested blocks and copies matches the Mac. Negative control: A _Block_copy that forgets the byref forwarding pointer fails the __block test. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built program with captured __block variables, nested blocks and copies matches the Mac. Negative control: A _Block_copy that forgets the byref forwarding pointer fails the __block test. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built program with captured __block variables, nested blocks and copies matches the Mac.",
   "negative": "A _Block_copy that forgets the byref forwarding pointer fails the __block test.",
-  "license": "none"
+  "base": "LLVM compiler-rt BlocksRuntime (MIT); Apple libclosure has no license terms"
  },
  {
   "id": "L10",
@@ -450,10 +520,10 @@
   ],
   "owns": "runtime/oslog",
   "work": "os_log ABI (format buffer encoding, private/public redaction, subsystems), os_signpost, os_activity, with a sink to logd (Y06) and to stderr in CLI mode.",
-  "accept": "Positive: A Mac-built tool's os_log output decodes to the same messages and levels as Mac `log show` records our probe captured. Negative control: A format buffer with a wrong argument descriptor is rejected, not printed garbled. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built tool's os_log output decodes to the same messages and levels as Mac `log show` records our probe captured. Negative control: A format buffer with a wrong argument descriptor is rejected, not printed garbled. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool's os_log output decodes to the same messages and levels as Mac `log show` records our probe captured.",
   "negative": "A format buffer with a wrong argument descriptor is rejected, not printed garbled.",
-  "license": "none"
+  "base": "Darling's libsystem_trace/os_log implementation (check per file) or original"
  },
  {
   "id": "L11",
@@ -466,10 +536,10 @@
   ],
   "owns": "runtime/libinfo",
   "work": "getpwnam/getpwuid/getgrnam via a Tirol directory service, gethostbyname/getaddrinfo via the guest resolver, notify_register/notify_post through notifyd.",
-  "accept": "Positive: A Mac-built probe resolving users, groups and a guest-local hostname matches the reference profile. Negative control: Querying a user absent from the directory returns NULL with errno unchanged, as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built probe resolving users, groups and a guest-local hostname matches the reference profile. Negative control: Querying a user absent from the directory returns NULL with errno unchanged, as on the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built probe resolving users, groups and a guest-local hostname matches the reference profile.",
   "negative": "Querying a user absent from the directory returns NULL with errno unchanged, as on the Mac.",
-  "license": "none"
+  "base": "Apple Libinfo (APSL-1.1) and libnotify (APSL-2.0), per I04"
  },
  {
   "id": "L12",
@@ -484,7 +554,7 @@
   "accept": "Positive: A Mac-built math vector (10^5 inputs per function) matches the Mac within documented ULP. Negative control: An off-by-one ULP rounding change in one function is flagged by the vector. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built math vector (10^5 inputs per function) matches the Mac within documented ULP.",
   "negative": "An off-by-one ULP rounding change in one function is flagged by the vector.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "L13",
@@ -500,7 +570,7 @@
   "accept": "Positive: copyfile of a fixture with xattrs and a resource fork produces byte-identical results to the Mac. Negative control: COPYFILE_EXCL onto an existing file fails EEXIST. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "copyfile of a fixture with xattrs and a resource fork produces byte-identical results to the Mac.",
   "negative": "COPYFILE_EXCL onto an existing file fails EEXIST.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "L14",
@@ -510,14 +580,15 @@
   "needs": [
    "F05",
    "Y01",
-   "R01"
+   "R01",
+   "I01"
   ],
   "owns": "runtime/xpc",
-  "work": "XPC object model (dictionaries, arrays, data, fds, shmem, endpoints), wire format, connections to launchd-registered services, anonymous listeners, xpc_main for bundled XPC services.",
-  "accept": "Positive: A Mac-built app with an embedded XPC service exchanges messages and an fd, matching the Mac. Negative control: Sending to a service the app's plist does not declare fails with XPC_ERROR_CONNECTION_INVALID. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Import Darling's libxpc (GPL-3.0-or-later) onto Tirol's Mach IPC and Y01 launchd: XPC object model, wire format, connections to launchd-registered services, anonymous listeners, xpc_main for bundled services. Ships as its own dylib (see licensing for the GPL boundary).",
+  "accept": "Positive: A Mac-built app with an embedded XPC service exchanges messages and an fd, matching the Mac. Negative control: Sending to a service the app's plist does not declare fails with XPC_ERROR_CONNECTION_INVALID. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built app with an embedded XPC service exchanges messages and an fd, matching the Mac.",
   "negative": "Sending to a service the app's plist does not declare fails with XPC_ERROR_CONNECTION_INVALID.",
-  "license": "none"
+  "base": "Darling libxpc (GPL-3.0-or-later)"
  },
  {
   "id": "L15",
@@ -530,10 +601,10 @@
   ],
   "owns": "runtime/swift",
   "work": "Build the Swift runtime and standard library (libswiftCore and the OS-shipped support libraries) for arm64-apple-macosx from swiftlang/swift at the Swift version of the reference profile, with Objective-C interop enabled against R01.",
-  "accept": "Positive: A Mac-built Swift CLI with generics, protocols, existentials, string bridging and Codable matches the Mac. Negative control: Loading against a runtime built from a different Swift ABI version is refused by the metadata version check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built Swift CLI with generics, protocols, existentials, string bridging and Codable matches the Mac. Negative control: Loading against a runtime built from a different Swift ABI version is refused by the metadata version check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built Swift CLI with generics, protocols, existentials, string bridging and Codable matches the Mac.",
   "negative": "Loading against a runtime built from a different Swift ABI version is refused by the metadata version check.",
-  "license": "none"
+  "base": "swiftlang/swift (Apache-2.0 WITH Runtime Library Exception)"
  },
  {
   "id": "L16",
@@ -547,27 +618,28 @@
   ],
   "owns": "runtime/swift-overlays",
   "work": "libswift_Concurrency (on libdispatch), libswiftDispatch, libswiftObjectiveC, libswiftDarwin, libswiftFoundation or swift-foundation as the OS ships it in the reference profile, libswift_StringProcessing, libswiftObservation.",
-  "accept": "Positive: A Mac-built async/await CLI with task groups, actors and AsyncSequence matches the Mac. Negative control: A deliberately unbalanced continuation resume traps as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built async/await CLI with task groups, actors and AsyncSequence matches the Mac. Negative control: A deliberately unbalanced continuation resume traps as on the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built async/await CLI with task groups, actors and AsyncSequence matches the Mac.",
   "negative": "A deliberately unbalanced continuation resume traps as on the Mac.",
-  "license": "none"
+  "base": "swiftlang/swift and swift-foundation (Apache-2.0 WITH RLE)"
  },
  {
   "id": "R01",
   "track": "v2-core",
   "layer": 2,
-  "title": "Apple-ABI Objective-C runtime",
+  "title": "Objective-C runtime from objc4",
   "needs": [
    "L02",
    "L06",
-   "L09"
+   "L09",
+   "I04"
   ],
   "owns": "runtime/objc",
-  "work": "An Objective-C runtime that reads Apple's modern Mach-O metadata (class_t, class_ro_t, relative method lists, protocols, categories, __objc_imageinfo, selector references and uniquing, tagged pointers, non-pointer isa), objc_msgSend family in assembly with a method cache, ARC entry points, autorelease pools, weak references, associated objects, @synchronized, exceptions on libc++abi, and the public runtime API. One owner for the invariant; API tests from multiple workers.",
-  "accept": "Positive: A Mac-built ObjC tool with categories, protocols, KVO-free dynamic method resolution, weak refs and @autoreleasepool matches the Mac. Negative control: A tagged-pointer tag table swapped by one slot is caught by the NSNumber/NSString tagged probe. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Import Apple's objc4 for Tirol: Apple's modern metadata, objc_msgSend family, method caches, ARC entry points, autorelease pools, weak references, tagged pointers, non-pointer isa, exceptions on libc++abi. Port its few kernel dependencies (os_unfair_lock, TSD slots, dyld image notifiers) to L02/L06.",
+  "accept": "Positive: A Mac-built ObjC tool with categories, protocols, KVO-free dynamic method resolution, weak refs and @autoreleasepool matches the Mac. Negative control: A tagged-pointer tag table swapped by one slot is caught by the NSNumber/NSString tagged probe. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built ObjC tool with categories, protocols, KVO-free dynamic method resolution, weak refs and @autoreleasepool matches the Mac.",
   "negative": "A tagged-pointer tag table swapped by one slot is caught by the NSNumber/NSString tagged probe.",
-  "license": "c-faster"
+  "base": "Apple objc4 (APSL-2.0)"
  },
  {
   "id": "R02",
@@ -582,10 +654,10 @@
   ],
   "owns": "runtime/dispatch",
   "work": "Build Apple's open-source libdispatch (Apache-2.0) for the target against K01/K04 interfaces: queues, workloops, sources, groups, semaphores, IO, data, QoS. Record every kernel interface it touches.",
-  "accept": "Positive: The upstream libdispatch test suite (Darwin-applicable subset) passes in the guest and on the Mac with the same results. Negative control: A workq that never grows past one thread makes the concurrency test deadlock and time out. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: The upstream libdispatch test suite (Darwin-applicable subset) passes in the guest and on the Mac with the same results. Negative control: A workq that never grows past one thread makes the concurrency test deadlock and time out. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The upstream libdispatch test suite (Darwin-applicable subset) passes in the guest and on the Mac with the same results.",
   "negative": "A workq that never grows past one thread makes the concurrency test deadlock and time out.",
-  "license": "none"
+  "base": "Apple libdispatch (Apache-2.0)"
  },
  {
   "id": "R03",
@@ -596,14 +668,15 @@
    "R01",
    "L05",
    "R04",
-   "R02"
+   "R02",
+   "I04"
   ],
   "owns": "frameworks/CoreFoundation",
-  "work": "Build CoreFoundation from swift-corelibs-foundation's Sources/CoreFoundation (Apple CF relicensed Apache-2.0 WITH Swift-exception, which needs option e; otherwise original code with Apple's APSL CF read for facts) for Darwin, with the ObjC bridge: CF types carry NS class isa, __CFRuntime class table, CFString constant layout (__CFConstantStringClassReference), run loop on Mach ports, CFPreferences client to Y02.",
-  "accept": "Positive: A Mac-built C tool exercising CFString, CFArray, CFDictionary, CFRunLoop timers and CFPropertyList round-trips matches the Mac. Negative control: A CFSTR constant with a wrong flags word is rejected by the constant-string layout vector. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Import CoreFoundation per I04 (swift-corelibs-foundation's Apple CF under Apache-2.0 WITH Swift-exception, or darling-corefoundation) for Darwin, with the ObjC bridge: CF types carry NS class isa, __CFRuntime class table, CFString constant layout, run loop on Mach ports, CFPreferences client to Y02.",
+  "accept": "Positive: A Mac-built C tool exercising CFString, CFArray, CFDictionary, CFRunLoop timers and CFPropertyList round-trips matches the Mac. Negative control: A CFSTR constant with a wrong flags word is rejected by the constant-string layout vector. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built C tool exercising CFString, CFArray, CFDictionary, CFRunLoop timers and CFPropertyList round-trips matches the Mac.",
   "negative": "A CFSTR constant with a wrong flags word is rejected by the constant-string layout vector.",
-  "license": "e-faster"
+  "base": "Apple CF via swift-corelibs-foundation (Apache-2.0 WITH Swift-exception) or darling-corefoundation (APSL/MPL/Apache), per I04"
  },
  {
   "id": "R04",
@@ -615,10 +688,10 @@
   ],
   "owns": "runtime/icu",
   "work": "Build ICU (Unicode-3.0; its LICENSE also carries legacy ICU and ipadic terms, so the ipadic dictionary is excluded unless approved) with Apple's libicucore export conventions (unversioned symbols, uregex and ucal subsets apps call directly) and data matched to the reference profile's Unicode version.",
-  "accept": "Positive: A Mac-built tool calling uregex, ucol and udat directly matches the Mac. Negative control: A data file from a different Unicode version is detected by the version probe. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built tool calling uregex, ucol and udat directly matches the Mac. Negative control: A data file from a different Unicode version is detected by the version probe. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool calling uregex, ucol and udat directly matches the Mac.",
   "negative": "A data file from a different Unicode version is detected by the version probe.",
-  "license": "none"
+  "base": "ICU (Unicode-3.0)"
  },
  {
   "id": "R05",
@@ -634,7 +707,7 @@
   "accept": "Positive: Suite runs on the Mac and in the guest with per-test diff. Negative control: The suite fails on a planted method-cache bug in a test copy of R01. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Suite runs on the Mac and in the guest with per-test diff.",
   "negative": "The suite fails on a planted method-cache bug in a test copy of R01.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "N01",
@@ -643,14 +716,15 @@
   "title": "Choose the Foundation and AppKit base",
   "needs": [
    "E04",
-   "R01"
+   "R01",
+   "I04"
   ],
   "owns": "research/foundation-choice",
-  "work": "Measure candidate bases against the E04 demand list for both Foundation and AppKit: Cocotron (MIT), GNUstep base/gui (LGPL, option b), Apportable-derived and Darling sources (check licenses), original code. Compile a sample of each for arm64-apple-macosx with the Apple ObjC ABI against R01, count covered and compilable classes, and recommend per framework, per license option.",
-  "accept": "Positive: A decision record with measured coverage and build results for each candidate. Negative control: The evaluator rejects any coverage number not reproduced from a script. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Measure the candidate Foundation and AppKit bases against the E04 demand list: darling-foundation (LGPL-2.1), GNUstep libs-base/libs-gui (LGPL), Cocotron (MIT, Darling's fork), Apportable (MPL/LGPL). Compile each for arm64-apple-macosx with Apple's objc4 (R01), count covered and compilable classes, and pick per framework.",
+  "accept": "Positive: A decision record with measured coverage and build results for each candidate. Negative control: The evaluator rejects any coverage number not reproduced from a script. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A decision record with measured coverage and build results for each candidate.",
   "negative": "The evaluator rejects any coverage number not reproduced from a script.",
-  "license": "decision"
+  "base": "decision among darling-foundation (LGPL-2.1), GNUstep (LGPL), Cocotron (MIT), Apportable (MPL/LGPL)"
  },
  {
   "id": "N02",
@@ -663,10 +737,10 @@
   ],
   "owns": "frameworks/Foundation/core",
   "work": "NSObject protocol glue, NSString family (bridged), NSArray/NSDictionary/NSSet and mutable variants, NSNumber/NSValue, NSData, NSDate, NSError, NSException, NSIndexSet, NSCharacterSet, NSUUID, in E04 order.",
-  "accept": "Positive: A Mac-built ObjC tool exercising each class's E04-ranked methods matches the Mac output. Negative control: A -hash that differs from -isEqual: semantics breaks the dictionary test. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built ObjC tool exercising each class's E04-ranked methods matches the Mac output. Negative control: A -hash that differs from -isEqual: semantics breaks the dictionary test. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built ObjC tool exercising each class's E04-ranked methods matches the Mac output.",
   "negative": "A -hash that differs from -isEqual: semantics breaks the dictionary test.",
-  "license": "b-faster"
+  "base": "Foundation base chosen in N01"
  },
  {
   "id": "N03",
@@ -679,10 +753,10 @@
   ],
   "owns": "frameworks/Foundation/runloop",
   "work": "NSRunLoop modes, NSTimer, NSThread, NSLock family, NSNotificationCenter, NSOperationQueue, performSelector variants, main-thread dispatch integration.",
-  "accept": "Positive: A Mac-built tool that mixes timers in two modes, operations and notifications prints the same event order as the Mac over 50 runs. Negative control: A timer added in the default mode firing during a tracking-mode run is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built tool that mixes timers in two modes, operations and notifications prints the same event order as the Mac over 50 runs. Negative control: A timer added in the default mode firing during a tracking-mode run is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool that mixes timers in two modes, operations and notifications prints the same event order as the Mac over 50 runs.",
   "negative": "A timer added in the default mode firing during a tracking-mode run is caught.",
-  "license": "b-faster"
+  "base": "Foundation base chosen in N01"
  },
  {
   "id": "N04",
@@ -696,10 +770,10 @@
   ],
   "owns": "frameworks/Foundation/files",
   "work": "NSFileManager, NSURL (file and bookmark basics), NSBundle (layout, Info.plist, resources, localization lookup), NSUserDefaults with domains and cfprefsd, NSProcessInfo, NSFileHandle.",
-  "accept": "Positive: A Mac-built tool reading its bundle resources in two localizations and round-tripping defaults matches the Mac. Negative control: A bundle lookup that ignores the localization order returns the wrong string and fails. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built tool reading its bundle resources in two localizations and round-tripping defaults matches the Mac. Negative control: A bundle lookup that ignores the localization order returns the wrong string and fails. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool reading its bundle resources in two localizations and round-tripping defaults matches the Mac.",
   "negative": "A bundle lookup that ignores the localization order returns the wrong string and fails.",
-  "license": "b-faster"
+  "base": "Foundation base chosen in N01"
  },
  {
   "id": "N05",
@@ -711,10 +785,10 @@
   ],
   "owns": "frameworks/Foundation/coding",
   "work": "NSKeyedArchiver/Unarchiver (binary plist format identical to Apple's, secure coding), NSPropertyListSerialization (XML and binary), NSJSONSerialization, NSCoder. This is the nib format's base.",
-  "accept": "Positive: Archives written on the Mac decode in the guest and vice versa, byte-identical for binary plists. Negative control: A secure-coding decode of an unexpected class is refused as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: Archives written on the Mac decode in the guest and vice versa, byte-identical for binary plists. Negative control: A secure-coding decode of an unexpected class is refused as on the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Archives written on the Mac decode in the guest and vice versa, byte-identical for binary plists.",
   "negative": "A secure-coding decode of an unexpected class is refused as on the Mac.",
-  "license": "b-faster"
+  "base": "Foundation base chosen in N01"
  },
  {
   "id": "N06",
@@ -727,10 +801,10 @@
   ],
   "owns": "frameworks/Foundation/kvc",
   "work": "Key-value coding and observing (isa-swizzled NSKVONotifying_ classes), NSPredicate and NSExpression parsing, NSFormatter family on ICU, NSAttributedString, NSLocale and NSCalendar.",
-  "accept": "Positive: A Mac-built tool with KVO chains, predicates and locale-aware formatting in three locales matches the Mac. Negative control: A KVO notification sent twice for one change is caught by the count check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built tool with KVO chains, predicates and locale-aware formatting in three locales matches the Mac. Negative control: A KVO notification sent twice for one change is caught by the count check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool with KVO chains, predicates and locale-aware formatting in three locales matches the Mac.",
   "negative": "A KVO notification sent twice for one change is caught by the count check.",
-  "license": "b-faster"
+  "base": "Foundation base chosen in N01"
  },
  {
   "id": "N07",
@@ -743,11 +817,11 @@
    "K06"
   ],
   "owns": "frameworks/CFNetwork",
-  "work": "CFNetwork and NSURLSession (data, download, upload tasks, delegates, cookies, cache, HTTP/1.1 and HTTP/2), on K06 sockets and S02 TLS; HTTP/2 via nghttp2 (MIT). curl's license needs option e and is not required.",
-  "accept": "Positive: A Mac-built tool fetches from a guest-local HTTPS server with redirects, cookies and a download task, matching the Mac. Negative control: A server with an untrusted certificate fails with NSURLErrorServerCertificateUntrusted. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "CFNetwork and NSURLSession (data, download, upload tasks, delegates, cookies, cache, HTTP/1.1 and HTTP/2), on K06 sockets and S02 TLS, with curl and nghttp2 underneath where the N01 base lacks a stack.",
+  "accept": "Positive: A Mac-built tool fetches from a guest-local HTTPS server with redirects, cookies and a download task, matching the Mac. Negative control: A server with an untrusted certificate fails with NSURLErrorServerCertificateUntrusted. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool fetches from a guest-local HTTPS server with redirects, cookies and a download task, matching the Mac.",
   "negative": "A server with an untrusted certificate fails with NSURLErrorServerCertificateUntrusted.",
-  "license": "none"
+  "base": "CFNetwork from Darling where present; curl (curl license) and nghttp2 (MIT) underneath"
  },
  {
   "id": "N08",
@@ -764,7 +838,7 @@
   "accept": "Positive: A Mac-built tool that runs a child, pipes data and calls an XPC service with a proxy matches the Mac. Negative control: An XPC interface with a disallowed class in the reply is refused. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool that runs a child, pipes data and calls an XPC service with a proxy matches the Mac.",
   "negative": "An XPC interface with a disallowed class in the reply is refused.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "N09",
@@ -776,26 +850,27 @@
    "N06"
   ],
   "owns": "frameworks/CoreData",
-  "work": "SQLite (public domain, needs option e) as /usr/lib/libsqlite3.dylib and a Core Data subset (model loading from compiled .momd, SQLite store, fetch requests) if E04 ranks it for G9 apps.",
-  "accept": "Positive: A Mac-built app with a compiled model stores and fetches objects, and the store file opens on the Mac. Negative control: A model version mismatch triggers the Mac-equivalent migration error. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "SQLite as /usr/lib/libsqlite3.dylib and a Core Data subset (model loading from compiled .momd, SQLite store, fetch requests) if E04 ranks it for G9 apps.",
+  "accept": "Positive: A Mac-built app with a compiled model stores and fetches objects, and the store file opens on the Mac. Negative control: A model version mismatch triggers the Mac-equivalent migration error. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built app with a compiled model stores and fetches objects, and the store file opens on the Mac.",
   "negative": "A model version mismatch triggers the Mac-equivalent migration error.",
-  "license": "e-faster"
+  "base": "SQLite (public domain); Core Data original or from GNUstep/Darling if present"
  },
  {
   "id": "S01",
   "track": "v2-core",
   "layer": 4,
-  "title": "CommonCrypto and TLS core",
+  "title": "CommonCrypto on BoringSSL",
   "needs": [
-   "L05"
+   "L05",
+   "I01"
   ],
   "owns": "frameworks/crypto",
-  "work": "CommonCrypto API (digest, HMAC, cryptor, key derivation, random) and a TLS/crypto core from an allowlisted library (BoringSSL or OpenSSL 3, both Apache-2.0, or rustls with ring; corecrypto is not open source and never enters), exported only through Apple-named APIs.",
-  "accept": "Positive: A Mac-built tool hashing, encrypting and deriving keys over a vector set matches the Mac. Negative control: A wrong IV mode is caught by the known-answer vectors. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Import Apple CommonCrypto (APSL-2.0) as the API surface, over BoringSSL (Apache-2.0) as the crypto and TLS core; corecrypto is proprietary and never enters. Digest, HMAC, cryptor, key derivation, random.",
+  "accept": "Positive: A Mac-built tool hashing, encrypting and deriving keys over a vector set matches the Mac. Negative control: A wrong IV mode is caught by the known-answer vectors. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool hashing, encrypting and deriving keys over a vector set matches the Mac.",
   "negative": "A wrong IV mode is caught by the known-answer vectors.",
-  "license": "none"
+  "base": "Apple CommonCrypto (APSL-2.0) API over BoringSSL (Apache-2.0); corecrypto is proprietary and never enters"
  },
  {
   "id": "S02",
@@ -807,11 +882,11 @@
    "N02"
   ],
   "owns": "frameworks/Security/trust",
-  "work": "SecCertificate, SecTrust with a Tirol root store (Mozilla's certdata.txt is MPL-2.0, so it ships only under option f; otherwise the guest loads a CA bundle from the host at runtime as data), SecKey, SecItem keychain (file-backed, encrypted per user, access groups), SecRandom.",
-  "accept": "Positive: A Mac-built tool stores and queries keychain items and evaluates a guest-local certificate chain, matching the Mac's results. Negative control: An expired leaf certificate fails trust evaluation with the Mac's result code. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Import Apple's Security sources (APSL-2.0) for SecCertificate, SecTrust, SecKey, SecItem keychain (file-backed, encrypted per user, access groups) and SecRandom, with Mozilla's certdata.txt (MPL-2.0) as the root store.",
+  "accept": "Positive: A Mac-built tool stores and queries keychain items and evaluates a guest-local certificate chain, matching the Mac's results. Negative control: An expired leaf certificate fails trust evaluation with the Mac's result code. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool stores and queries keychain items and evaluates a guest-local certificate chain, matching the Mac's results.",
   "negative": "An expired leaf certificate fails trust evaluation with the Mac's result code.",
-  "license": "f-faster"
+  "base": "Apple Security (APSL-2.0); Mozilla certdata.txt (MPL-2.0) as the root store"
  },
  {
   "id": "S03",
@@ -825,10 +900,10 @@
   ],
   "owns": "frameworks/Network",
   "work": "nw_connection/nw_listener/nw_path_monitor subset, SCNetworkReachability, SCDynamicStore proxies, dns_sd API through a Tirol mDNS-free resolver.",
-  "accept": "Positive: A Mac-built tool monitoring path changes and connecting via nw_connection matches the Mac when the guest link is toggled. Negative control: Reachability reports reachable with the link down in a planted bug; the test fails. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built tool monitoring path changes and connecting via nw_connection matches the Mac when the guest link is toggled. Negative control: Reachability reports reachable with the link down in a planted bug; the test fails. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool monitoring path changes and connecting via nw_connection matches the Mac when the guest link is toggled.",
   "negative": "Reachability reports reachable with the link down in a planted bug; the test fails.",
-  "license": "none"
+  "base": "Apple configd (APSL-2.0) and mDNSResponder (Apache-2.0)"
  },
  {
   "id": "S04",
@@ -841,10 +916,10 @@
   ],
   "owns": "frameworks/Security/codesign",
   "work": "SecStaticCode/SecCode checks, SecRequirement evaluation for designated requirements, entitlements queries, quarantine xattr handling that records but never calls Apple services.",
-  "accept": "Positive: A Mac-built tool that checks its own and another app's signature gets the Mac's verdicts for ad-hoc and Developer-ID binaries. Negative control: A modified resource in a signed bundle fails static validation. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built tool that checks its own and another app's signature gets the Mac's verdicts for ad-hoc and Developer-ID binaries. Negative control: A modified resource in a signed bundle fails static validation. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool that checks its own and another app's signature gets the Mac's verdicts for ad-hoc and Developer-ID binaries.",
   "negative": "A modified resource in a signed bundle fails static validation.",
-  "license": "none"
+  "base": "Apple Security codesign code (APSL-2.0)"
  },
  {
   "id": "S05",
@@ -860,7 +935,7 @@
   "accept": "Positive: A Mac-built app requesting a right gets the Tirol prompt and the expected status. Negative control: Cancel returns errAuthorizationCanceled. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built app requesting a right gets the Tirol prompt and the expected status.",
   "negative": "Cancel returns errAuthorizationCanceled.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Q01",
@@ -869,14 +944,15 @@
   "title": "CoreGraphics 2D",
   "needs": [
    "N02",
-   "E03"
+   "E03",
+   "I01"
   ],
   "owns": "frameworks/CoreGraphics/2d",
-  "work": "CGContext (bitmap first), CGPath, CGAffineTransform, CGColor, CGImage, CGGradient, clipping, blend modes, transparency layers, on an allowlisted rasterizer (tiny-skia BSD-3 first; Skia BSD-3 or vello Apache/MIT later; Cairo is LGPL/MPL and stays out), with Apple's struct layouts and constants.",
-  "accept": "Positive: A Mac-built renderer's 60 frozen scenes match Mac PNGs within E03 tolerance. Negative control: An even-odd versus winding fill swap fails the comparator. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "CGContext (bitmap first), CGPath, CGAffineTransform, CGColor, CGImage, CGGradient, clipping, blend modes, transparency layers, on Skia (BSD-3), with Apple's struct layouts and constants. Cocotron's Onyx2D and GNUstep opal are references for the CG API shape.",
+  "accept": "Positive: A Mac-built renderer's 60 frozen scenes match Mac PNGs within E03 tolerance. Negative control: An even-odd versus winding fill swap fails the comparator. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built renderer's 60 frozen scenes match Mac PNGs within E03 tolerance.",
   "negative": "An even-odd versus winding fill swap fails the comparator.",
-  "license": "none"
+  "base": "Skia (BSD-3) or Cairo (LGPL/MPL); GNUstep opal (LGPL) and Cocotron's Onyx2D (MIT) as references"
  },
  {
   "id": "Q02",
@@ -888,10 +964,10 @@
   ],
   "owns": "frameworks/CoreGraphics/color",
   "work": "CGColorSpace (sRGB, Display P3, generic gray, ICC-based via Little-CMS, MIT), conversion in CGContext and CGImage.",
-  "accept": "Positive: ICC-tagged test images convert to the Mac's pixel values within 1 LSB. Negative control: An image drawn without conversion fails the P3 scene. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: ICC-tagged test images convert to the Mac's pixel values within 1 LSB. Negative control: An image drawn without conversion fails the P3 scene. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "ICC-tagged test images convert to the Mac's pixel values within 1 LSB.",
   "negative": "An image drawn without conversion fails the P3 scene.",
-  "license": "none"
+  "base": "Little-CMS (MIT)"
  },
  {
   "id": "Q03",
@@ -900,14 +976,15 @@
   "title": "CoreText and fonts",
   "needs": [
    "Q01",
-   "R04"
+   "R04",
+   "I01"
   ],
   "owns": "frameworks/CoreText",
-  "work": "CTFont, CTFontDescriptor, font collection and fallback cascade, CTLine/CTRun/CTFramesetter, attributes, bidi and shaping via HarfRust (MIT) under option a, or HarfBuzz (MIT-Modern-Variant) under option e; outlines via Fontations skrifa (MIT/Apache) or FreeType (FTL, option e). Ships only open fonts (Noto, Inter, Liberation: OFL-1.1, option e); Apple font names map to metric-compatible open families. Without option e, fonts are fetched onto the guest at install time and not shipped in the image.",
-  "accept": "Positive: A Mac-built tool laying out a frozen multilingual corpus with the same open fonts installed on the Mac matches glyph ids and positions within 1/64 pt. Negative control: A shaping cluster change in one Arabic line is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "CTFont, CTFontDescriptor, font collection and fallback cascade, CTLine/CTRun/CTFramesetter, attributes, bidi and shaping via HarfBuzz, outlines via FreeType. Ships only open fonts (Noto, Inter, Liberation, OFL-1.1); Apple font names map to metric-compatible open families.",
+  "accept": "Positive: A Mac-built tool laying out a frozen multilingual corpus with the same open fonts installed on the Mac matches glyph ids and positions within 1/64 pt. Negative control: A shaping cluster change in one Arabic line is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool laying out a frozen multilingual corpus with the same open fonts installed on the Mac matches glyph ids and positions within 1/64 pt.",
   "negative": "A shaping cluster change in one Arabic line is caught.",
-  "license": "e-faster"
+  "base": "HarfBuzz (MIT-Modern-Variant), FreeType (FTL), fontconfig; Noto/Inter/Liberation (OFL-1.1)"
  },
  {
   "id": "Q04",
@@ -915,14 +992,15 @@
   "layer": 5,
   "title": "ImageIO codecs",
   "needs": [
-   "Q01"
+   "Q01",
+   "I01"
   ],
   "owns": "frameworks/ImageIO",
-  "work": "CGImageSource/CGImageDestination for PNG, JPEG, GIF, TIFF, BMP, ICO and ICNS, WebP, with metadata (EXIF, orientation) from image-rs (MIT/Apache), Wuffs, giflib (MIT), libwebp (BSD-3) and lzfse (BSD-3); libpng, libtiff and libjpeg-turbo need option e; HEIC deferred (patents and libheif LGPL).",
-  "accept": "Positive: Decoded pixels and properties for a frozen image set match the Mac. Negative control: A truncated PNG fails with the Mac-equivalent status, not a partial image. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "CGImageSource/CGImageDestination for PNG, JPEG, GIF, TIFF, BMP, ICO and ICNS, WebP, with metadata (EXIF, orientation), on libpng, libjpeg-turbo, libtiff, giflib, libwebp and lzfse. HEIC deferred (patents).",
+  "accept": "Positive: Decoded pixels and properties for a frozen image set match the Mac. Negative control: A truncated PNG fails with the Mac-equivalent status, not a partial image. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Decoded pixels and properties for a frozen image set match the Mac.",
   "negative": "A truncated PNG fails with the Mac-equivalent status, not a partial image.",
-  "license": "e-faster"
+  "base": "libpng, libjpeg-turbo, libtiff, giflib, libwebp, lzfse"
  },
  {
   "id": "Q05",
@@ -934,11 +1012,11 @@
    "Q03"
   ],
   "owns": "frameworks/CGPDF",
-  "work": "CGPDFDocument/CGPDFContext (read and write) on an allowlisted engine (pdfium, BSD-3, checked at source), PDFKit PDFView subset if E04 demands it.",
-  "accept": "Positive: Frozen PDFs render within tolerance of Mac captures; a written PDF opens on the Mac. Negative control: An encrypted PDF without password reports locked. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "CGPDFDocument/CGPDFContext (read and write) on pdfium (BSD-3), PDFKit PDFView subset if E04 demands it.",
+  "accept": "Positive: Frozen PDFs render within tolerance of Mac captures; a written PDF opens on the Mac. Negative control: An encrypted PDF without password reports locked. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Frozen PDFs render within tolerance of Mac captures; a written PDF opens on the Mac.",
   "negative": "An encrypted PDF without password reports locked.",
-  "license": "none"
+  "base": "pdfium (BSD-3)"
  },
  {
   "id": "Q06",
@@ -954,7 +1032,7 @@
   "accept": "Positive: A surface written in one task is read in another with identical bytes. Negative control: Writing a locked read-only surface fails kIOReturnNotPermitted. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A surface written in one task is read in another with identical bytes.",
   "negative": "Writing a locked read-only surface fails kIOReturnNotPermitted.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Q07",
@@ -970,7 +1048,7 @@
   "accept": "Positive: Filtered outputs match Mac captures within tolerance. Negative control: A blur with the wrong sigma convention fails. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Filtered outputs match Mac captures within tolerance.",
   "negative": "A blur with the wrong sigma convention fails.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "M01",
@@ -983,10 +1061,10 @@
   ],
   "owns": "drivers/virtio-gpu",
   "work": "virtio-gpu 2D scanout, resources, and context creation for Venus (Vulkan) and cross-domain; blob resources mapped into guest tasks.",
-  "accept": "Positive: The guest scans out a test pattern and creates a Venus context on a QEMU host with Venus enabled. Negative control: A scanout with a wrong stride is caught by reading back the host framebuffer. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: The guest scans out a test pattern and creates a Venus context on a QEMU host with Venus enabled. Negative control: A scanout with a wrong stride is caught by reading back the host framebuffer. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The guest scans out a test pattern and creates a Venus context on a QEMU host with Venus enabled.",
   "negative": "A scanout with a wrong stride is caught by reading back the host framebuffer.",
-  "license": "none"
+  "base": "original kernel driver (Apache-2.0)"
  },
  {
   "id": "M02",
@@ -995,14 +1073,15 @@
   "title": "Vulkan in the guest",
   "needs": [
    "M01",
-   "L08"
+   "L08",
+   "I01"
   ],
   "owns": "drivers/vulkan",
   "work": "Port Mesa's Venus driver (MIT) to Tirol (DRM-like shim over M01), plus software Vulkan (lavapipe, MIT) for hosts without GPUs, as Mach-O dylibs private to Tirol frameworks.",
-  "accept": "Positive: The Vulkan CTS smoke subset passes on Venus and on lavapipe in the guest. Negative control: A fence signaled before work completes is caught by the CTS sync subset. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: The Vulkan CTS smoke subset passes on Venus and on lavapipe in the guest. Negative control: A fence signaled before work completes is caught by the CTS sync subset. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The Vulkan CTS smoke subset passes on Venus and on lavapipe in the guest.",
   "negative": "A fence signaled before work completes is caught by the CTS sync subset.",
-  "license": "none"
+  "base": "Mesa Venus and lavapipe (MIT)"
  },
  {
   "id": "M03",
@@ -1019,7 +1098,7 @@
   "accept": "Positive: A Mac-built app animating layers produces frames at named times matching Mac captures within tolerance. Negative control: A transaction committed twice is detected by the frame-count check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built app animating layers produces frames at named times matching Mac captures within tolerance.",
   "negative": "A transaction committed twice is detected by the frame-count check.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "M04",
@@ -1029,14 +1108,15 @@
   "needs": [
    "M02",
    "R01",
-   "Q06"
+   "Q06",
+   "I01"
   ],
   "owns": "frameworks/Metal",
-  "work": "MTLDevice, command queues and buffers, encoders, buffers, textures, samplers, render and compute pipelines, argument buffers tier 1, events and fences, heaps; mapped onto Vulkan with resource tracking. Start from Darling's Indium runtime (0BSD) behind original Objective-C classes; darling-metal's ObjC layer is MPL-2.0 and needs option f.",
-  "accept": "Positive: A Mac-built compute and triangle sample produce Mac-matching results on Venus and lavapipe. Negative control: A missing barrier between compute and render is caught by the readback check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "MTLDevice, command queues and buffers, encoders, buffers, textures, samplers, render and compute pipelines, argument buffers tier 1, events and fences, heaps. Import darling-metal (MPL-2.0) and Indium (0BSD) and port them from Darling's host Vulkan to Tirol's M02.",
+  "accept": "Positive: A Mac-built compute and triangle sample produce Mac-matching results on Venus and lavapipe. Negative control: A missing barrier between compute and render is caught by the readback check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built compute and triangle sample produce Mac-matching results on Venus and lavapipe.",
   "negative": "A missing barrier between compute and render is caught by the readback check.",
-  "license": "f-faster"
+  "base": "Darling's darling-metal (MPL-2.0) over Indium (0BSD)"
  },
  {
   "id": "M05",
@@ -1045,14 +1125,15 @@
   "title": "Translate AIR shaders to SPIR-V",
   "needs": [
    "E01",
-   "L08"
+   "L08",
+   "I01"
   ],
   "owns": "runtime/air2spirv",
-  "work": "Research spike then implementation: parse .metallib and AIR (LLVM bitcode), starting from Darling's Iridium (AIR to SPIR-V, in darlinghq/indium, 0BSD) and mslc (MSL source to SPIR-V, MIT, early) for runtime newLibraryWithSource. metal2vulkan is GPL/LGPL and stays out. Kill criterion: if the E01 Metal apps' shaders are not translatable at >= 80% after the spike, stop and report.",
-  "accept": "Positive: Shaders from the project-owned Metal sample translate and validate with spirv-val; outputs match Mac readbacks. Negative control: A planted operand swap in translation fails the readback comparison. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Research spike then implementation: parse .metallib and AIR (LLVM bitcode), starting from Darling's Iridium (AIR to SPIR-V, in darlinghq/indium, 0BSD) and mslc (MSL source to SPIR-V, MIT, early) for runtime newLibraryWithSource. steelbrain/metal2vulkan (GPL/LGPL) is a second reference. Kill criterion: if the E01 Metal apps' shaders are not translatable at >= 80% after the spike, stop and report.",
+  "accept": "Positive: Shaders from the project-owned Metal sample translate and validate with spirv-val; outputs match Mac readbacks. Negative control: A planted operand swap in translation fails the readback comparison. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Shaders from the project-owned Metal sample translate and validate with spirv-val; outputs match Mac readbacks.",
   "negative": "A planted operand swap in translation fails the readback comparison.",
-  "license": "none"
+  "base": "Darling's Iridium (0BSD) and mslc (MIT)"
  },
  {
   "id": "M06",
@@ -1068,7 +1149,7 @@
   "accept": "Positive: The G10 sample presents frames paced at the host refresh rate. Negative control: Presenting a drawable twice is refused as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The G10 sample presents frames paced at the host refresh rate.",
   "negative": "Presenting a drawable twice is refused as on the Mac.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "M07",
@@ -1084,7 +1165,7 @@
   "accept": "Positive: G8 and G9 screenshots are identical between CPU and GPU compositing within tolerance; frame time measured. Negative control: A layer with a wrong premultiplied-alpha flag fails the comparison. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "G8 and G9 screenshots are identical between CPU and GPU compositing within tolerance; frame time measured.",
   "negative": "A layer with a wrong premultiplied-alpha flag fails the comparison.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "M08",
@@ -1100,7 +1181,7 @@
   "accept": "Positive: A reproducible report over every metallib in the corpus. Negative control: A metallib with an unknown AIR version is counted as unsupported, not skipped. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A reproducible report over every metallib in the corpus.",
   "negative": "A metallib with an unknown AIR version is counted as unsupported, not skipped.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "U01",
@@ -1115,10 +1196,10 @@
   ],
   "owns": "frameworks/AppKit/core",
   "work": "NSApplication and the event loop, NSResponder chain, NSWindow (styles, key/main, levels, sheets), NSView hierarchy with dirty rects and layer backing, NSEvent from the compositor, NSScreen, NSCursor, NSGraphicsContext.",
-  "accept": "Positive: A Mac-built app with two windows and custom-drawn views matches Mac screenshots and the responder trace under replayed input. Negative control: A click delivered to the window behind is caught by the responder trace. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built app with two windows and custom-drawn views matches Mac screenshots and the responder trace under replayed input. Negative control: A click delivered to the window behind is caught by the responder trace. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built app with two windows and custom-drawn views matches Mac screenshots and the responder trace under replayed input.",
   "negative": "A click delivered to the window behind is caught by the responder trace.",
-  "license": "b-faster"
+  "base": "AppKit base chosen in N01 (GNUstep libs-gui or Darling's Cocotron fork), with a Wayland backend"
  },
  {
   "id": "U02",
@@ -1131,10 +1212,10 @@
   ],
   "owns": "frameworks/AppKit/nib",
   "work": "Compiled .nib (keyed archive) and .storyboardc loading: object instantiation, outlets, actions, bindings placeholders, NSCustomObject, file's owner, awakeFromNib order.",
-  "accept": "Positive: The G8 app's MainMenu.nib and window nib instantiate with the same object graph as the Mac (dumped by our probe). Negative control: A nib with a missing class fails with the Mac-equivalent exception, not a nil outlet. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: The G8 app's MainMenu.nib and window nib instantiate with the same object graph as the Mac (dumped by our probe). Negative control: A nib with a missing class fails with the Mac-equivalent exception, not a nil outlet. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The G8 app's MainMenu.nib and window nib instantiate with the same object graph as the Mac (dumped by our probe).",
   "negative": "A nib with a missing class fails with the Mac-equivalent exception, not a nil outlet.",
-  "license": "b-faster"
+  "base": "AppKit base chosen in N01"
  },
  {
   "id": "U03",
@@ -1146,10 +1227,10 @@
   ],
   "owns": "frameworks/AppKit/controls",
   "work": "NSControl/NSCell architecture, NSButton (all types), NSTextField (label and editable), NSSlider, NSPopUpButton, NSSegmentedControl, NSStepper, NSProgressIndicator, NSImageView, NSBox, in E04 order; drawing in Tirol's own original look with Mac metrics.",
-  "accept": "Positive: Each control in the G8 app responds to replayed input with the Mac's action/target trace and layout frames. Negative control: A control that sends its action on mouse-down instead of mouse-up is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: Each control in the G8 app responds to replayed input with the Mac's action/target trace and layout frames. Negative control: A control that sends its action on mouse-down instead of mouse-up is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Each control in the G8 app responds to replayed input with the Mac's action/target trace and layout frames.",
   "negative": "A control that sends its action on mouse-down instead of mouse-up is caught.",
-  "license": "b-faster"
+  "base": "AppKit base chosen in N01"
  },
  {
   "id": "U04",
@@ -1163,10 +1244,10 @@
   ],
   "owns": "frameworks/AppKit/text",
   "work": "NSTextView, TextKit 1 (NSTextStorage, NSLayoutManager, NSTextContainer), TextKit 2 basics, field editor, NSTextInputClient for IME, undo, find bar.",
-  "accept": "Positive: Typing, selection, undo and find in the G8 and a G9 editor match Mac traces and layout within tolerance. Negative control: An undo grouping error that merges two typing runs is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: Typing, selection, undo and find in the G8 and a G9 editor match Mac traces and layout within tolerance. Negative control: An undo grouping error that merges two typing runs is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Typing, selection, undo and find in the G8 and a G9 editor match Mac traces and layout within tolerance.",
   "negative": "An undo grouping error that merges two typing runs is caught.",
-  "license": "b-faster"
+  "base": "AppKit base chosen in N01"
  },
  {
   "id": "U05",
@@ -1178,10 +1259,10 @@
   ],
   "owns": "frameworks/AppKit/tables",
   "work": "NSScrollView with overlay scrollers, NSClipView, NSTableView (cell and view based), NSOutlineView, NSCollectionView, NSSplitView, NSTabView.",
-  "accept": "Positive: A Mac-built app's table with 10^4 rows scrolls, sorts and edits matching the Mac trace. Negative control: A row-index off-by-one during sort is caught by the data check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built app's table with 10^4 rows scrolls, sorts and edits matching the Mac trace. Negative control: A row-index off-by-one during sort is caught by the data check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built app's table with 10^4 rows scrolls, sorts and edits matching the Mac trace.",
   "negative": "A row-index off-by-one during sort is caught by the data check.",
-  "license": "b-faster"
+  "base": "AppKit base chosen in N01"
  },
  {
   "id": "U06",
@@ -1194,10 +1275,10 @@
   ],
   "owns": "frameworks/AppKit/menus",
   "work": "NSMenu/NSMenuItem, the application main menu exported to the Tirol shell's global menu bar, key equivalents, validation (validateMenuItem:), contextual menus, Services menu stub.",
-  "accept": "Positive: The G8 app's menus appear in the Tirol menu bar and key equivalents fire the same actions as on the Mac. Negative control: A disabled item firing its action is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: The G8 app's menus appear in the Tirol menu bar and key equivalents fire the same actions as on the Mac. Negative control: A disabled item firing its action is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The G8 app's menus appear in the Tirol menu bar and key equivalents fire the same actions as on the Mac.",
   "negative": "A disabled item firing its action is caught.",
-  "license": "b-faster"
+  "base": "AppKit base chosen in N01"
  },
  {
   "id": "U07",
@@ -1208,11 +1289,11 @@
    "U01"
   ],
   "owns": "frameworks/AppKit/layout",
-  "work": "NSLayoutConstraint, anchors, intrinsic content size, priorities, a Cassowary solver (kiwi, BSD-3, or original), NSStackView, constraint-based window sizing.",
-  "accept": "Positive: Frozen constraint sets solve to the Mac frames exactly. Negative control: An unsatisfiable set logs and breaks the same constraint as the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "NSLayoutConstraint, anchors, intrinsic content size, priorities, a Cassowary solver (kiwi, BSD-3), NSStackView, constraint-based window sizing.",
+  "accept": "Positive: Frozen constraint sets solve to the Mac frames exactly. Negative control: An unsatisfiable set logs and breaks the same constraint as the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Frozen constraint sets solve to the Mac frames exactly.",
   "negative": "An unsatisfiable set logs and breaks the same constraint as the Mac.",
-  "license": "none"
+  "base": "kiwi (BSD-3) plus the N01 AppKit base"
  },
  {
   "id": "U08",
@@ -1226,10 +1307,10 @@
   ],
   "owns": "frameworks/AppKit/docs",
   "work": "NSDocument/NSDocumentController architecture, NSOpenPanel/NSSavePanel (out-of-process powerbox for sandboxed apps), NSAlert, autosave, recent documents.",
-  "accept": "Positive: The G8 app opens and saves a file through the panel under replayed input; sandboxed variant gets a powerbox grant. Negative control: Saving over a read-only file shows the Mac-equivalent error alert. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: The G8 app opens and saves a file through the panel under replayed input; sandboxed variant gets a powerbox grant. Negative control: Saving over a read-only file shows the Mac-equivalent error alert. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The G8 app opens and saves a file through the panel under replayed input; sandboxed variant gets a powerbox grant.",
   "negative": "Saving over a read-only file shows the Mac-equivalent error alert.",
-  "license": "b-faster"
+  "base": "AppKit base chosen in N01"
  },
  {
   "id": "U09",
@@ -1242,10 +1323,10 @@
   ],
   "owns": "frameworks/AppKit/pasteboard",
   "work": "NSPasteboard with the pboard service, UTI types, promised files, NSDraggingSource/Destination across processes.",
-  "accept": "Positive: Copy and paste and drag of text, an image and a file between two Mac-built apps work as on the Mac. Negative control: Reading a type the source never provided returns nil. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: Copy and paste and drag of text, an image and a file between two Mac-built apps work as on the Mac. Negative control: Reading a type the source never provided returns nil. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Copy and paste and drag of text, an image and a file between two Mac-built apps work as on the Mac.",
   "negative": "Reading a type the source never provided returns nil.",
-  "license": "b-faster"
+  "base": "AppKit base chosen in N01"
  },
  {
   "id": "U10",
@@ -1257,10 +1338,10 @@
   ],
   "owns": "frameworks/AppKit/appearance",
   "work": "NSAppearance (light and dark), system colors, NSImage (reps, templates, named images from the app bundle and asset catalogs .car), original symbol set for SF Symbols names (no Apple glyphs), NSColor/NSFont.",
-  "accept": "Positive: Apps render in both appearances with the Mac's semantic color roles (compared by role, not Apple's pixel values). Negative control: A template image drawn without tinting is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: Apps render in both appearances with the Mac's semantic color roles (compared by role, not Apple's pixel values). Negative control: A template image drawn without tinting is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Apps render in both appearances with the Mac's semantic color roles (compared by role, not Apple's pixel values).",
   "negative": "A template image drawn without tinting is caught.",
-  "license": "b-faster"
+  "base": "AppKit base chosen in N01"
  },
  {
   "id": "U11",
@@ -1272,10 +1353,10 @@
   ],
   "owns": "frameworks/AppKit/ax",
   "work": "NSAccessibility protocol on views and controls, AXUIElement client API, an AX server in the guest so E02/E03 can read trees and drive apps.",
-  "accept": "Positive: The G8 app's AX tree matches the Mac capture's roles, labels and hierarchy. Negative control: A control missing its label is reported by the AX diff. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: The G8 app's AX tree matches the Mac capture's roles, labels and hierarchy. Negative control: A control missing its label is reported by the AX diff. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The G8 app's AX tree matches the Mac capture's roles, labels and hierarchy.",
   "negative": "A control missing its label is reported by the AX diff.",
-  "license": "b-faster"
+  "base": "AppKit base chosen in N01"
  },
  {
   "id": "U12",
@@ -1291,7 +1372,7 @@
   "accept": "Positive: Named images and colors from a Mac-built app's Assets.car match the Mac's pixel and color values. Negative control: An appearance-variant lookup returning the light image in dark mode is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Named images and colors from a Mac-built app's Assets.car match the Mac's pixel and color values.",
   "negative": "An appearance-variant lookup returning the light image in dark mode is caught.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "U13",
@@ -1302,11 +1383,11 @@
    "L16"
   ],
   "owns": "frameworks/Combine",
-  "work": "Combine with Apple's ABI (Swift symbols and metadata) built from an allowlisted implementation (OpenCombine, MIT, last pushed 2024-01; Darling keeps a fork) or original code.",
-  "accept": "Positive: A Mac-built Swift tool using publishers, subjects, operators and schedulers matches the Mac. Negative control: A subscriber receiving values after cancel is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Combine with Apple's ABI (Swift symbols and metadata) imported from OpenCombine (MIT; Darling's fork is newer).",
+  "accept": "Positive: A Mac-built Swift tool using publishers, subjects, operators and schedulers matches the Mac. Negative control: A subscriber receiving values after cancel is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built Swift tool using publishers, subjects, operators and schedulers matches the Mac.",
   "negative": "A subscriber receiving values after cancel is caught.",
-  "license": "none"
+  "base": "OpenCombine (MIT)"
  },
  {
   "id": "U14",
@@ -1319,10 +1400,10 @@
   ],
   "owns": "research/swiftui-abi",
   "work": "For the E01 SwiftUI apps, list every SwiftUI symbol, type metadata and witness table they bind, the Swift runtime features involved, and map to a minimal implementation plan. Decide the backing (AppKit views versus direct layer rendering). OpenSwiftUI and OpenAttributeGraph (MIT, active) are the API-level starting point; ABI compatibility with Apple's SwiftUI metadata is ours to prove.",
-  "accept": "Positive: A reproducible list covering 100% of binds for the SwiftUI apps, grouped by feature. Negative control: A symbol demangled to the wrong type is caught by round-trip remangling. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A reproducible list covering 100% of binds for the SwiftUI apps, grouped by feature. Negative control: A symbol demangled to the wrong type is caught by round-trip remangling. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A reproducible list covering 100% of binds for the SwiftUI apps, grouped by feature.",
   "negative": "A symbol demangled to the wrong type is caught by round-trip remangling.",
-  "license": "none"
+  "base": "OpenSwiftUI and OpenAttributeGraph (MIT)"
  },
  {
   "id": "U15",
@@ -1337,10 +1418,10 @@
   ],
   "owns": "frameworks/SwiftUI/core",
   "work": "View protocol, ViewBuilder result types, state (@State, @Binding, @Observable, @Environment), view graph identity and diffing, layout protocol, stacks, scene and window management, hosting in NSWindow.",
-  "accept": "Positive: A Mac-built SwiftUI counter and list app match Mac screenshots and update traces under replayed input. Negative control: A state change that rebuilds an unrelated subtree is caught by the update trace. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built SwiftUI counter and list app match Mac screenshots and update traces under replayed input. Negative control: A state change that rebuilds an unrelated subtree is caught by the update trace. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built SwiftUI counter and list app match Mac screenshots and update traces under replayed input.",
   "negative": "A state change that rebuilds an unrelated subtree is caught by the update trace.",
-  "license": "none"
+  "base": "OpenSwiftUI and OpenAttributeGraph (MIT)"
  },
  {
   "id": "U16",
@@ -1354,10 +1435,10 @@
   ],
   "owns": "frameworks/SwiftUI/controls",
   "work": "Text, Button, Toggle, TextField, List, NavigationSplitView, Form, Picker, sheets, menus and commands, in E04 order.",
-  "accept": "Positive: The SwiftUI G9 app completes its workflow. Negative control: A Toggle bound to the wrong binding is caught by the state check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: The SwiftUI G9 app completes its workflow. Negative control: A Toggle bound to the wrong binding is caught by the state check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The SwiftUI G9 app completes its workflow.",
   "negative": "A Toggle bound to the wrong binding is caught by the state check.",
-  "license": "none"
+  "base": "OpenSwiftUI (MIT)"
  },
  {
   "id": "U17",
@@ -1372,24 +1453,25 @@
   "accept": "Positive: Print-to-PDF from a Mac-built app yields a PDF matching the Mac's within tolerance. Negative control: Sharing to an unsupported service reports unavailable, not success. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Print-to-PDF from a Mac-built app yields a PDF matching the Mac's within tolerance.",
   "negative": "Sharing to an unsupported service reports unavailable, not success.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "W01",
   "track": "v2-feature",
   "layer": 8,
-  "title": "Choose and build the web engine",
+  "title": "Build WebKit for Tirol",
   "needs": [
    "E04",
    "L08",
-   "Q03"
+   "Q03",
+   "I01"
   ],
   "owns": "research/web-engine",
-  "work": "Spike: build the engine for arm64-apple-macosx Mach-O against Tirol frameworks. Under option (b): WebKit (WPE or Mac-port platform layer reimplemented on our CG/CoreText, JavaScriptCore with JIT on our VM). Under option (a): Ladybird (BSD-2, alpha; WebKit's WebCore, JavaScriptCore and WTF all contain LGPL files), with a WKWebView-compatible API shim. Measure WPT pass rates and size of the platform layer.",
-  "accept": "Positive: A decision record with build logs and WPT subset numbers for each candidate. Negative control: Numbers not reproducible from the script are rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Build WebKit (Mac port structure with its platform layer reimplemented on Tirol's CG/CoreText/QuartzCore, or WPE as a stepping stone) for arm64-apple-macosx Mach-O against Tirol frameworks, with JavaScriptCore's JIT under MAP_JIT. Measure WPT subset numbers and platform-layer size. Ladybird (BSD-2) is the fallback.",
+  "accept": "Positive: A decision record with build logs and WPT subset numbers for each candidate. Negative control: Numbers not reproducible from the script are rejected. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A decision record with build logs and WPT subset numbers for each candidate.",
   "negative": "Numbers not reproducible from the script are rejected.",
-  "license": "decision"
+  "base": "WebKit (BSD-2 and LGPL-2)"
  },
  {
   "id": "W02",
@@ -1401,11 +1483,11 @@
    "R01"
   ],
   "owns": "frameworks/JavaScriptCore",
-  "work": "JSContext, JSValue, JSExport, JSVirtualMachine (ObjC API) and the C API, over JavaScriptCore under option b or over Ladybird's LibJS under option a.",
-  "accept": "Positive: A Mac-built tool exporting ObjC objects to JS and evaluating a frozen script corpus matches the Mac. Negative control: A JS exception not propagated to exceptionHandler is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "JSContext, JSValue, JSExport, JSVirtualMachine (ObjC API) and the C API from WebKit's JavaScriptCore, built for Tirol.",
+  "accept": "Positive: A Mac-built tool exporting ObjC objects to JS and evaluating a frozen script corpus matches the Mac. Negative control: A JS exception not propagated to exceptionHandler is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tool exporting ObjC objects to JS and evaluating a frozen script corpus matches the Mac.",
   "negative": "A JS exception not propagated to exceptionHandler is caught.",
-  "license": "b-faster"
+  "base": "WebKit JavaScriptCore (LGPL-2)"
  },
  {
   "id": "W03",
@@ -1419,11 +1501,11 @@
    "N07"
   ],
   "owns": "frameworks/WebKit",
-  "work": "WKWebView, WKWebViewConfiguration, navigation and UI delegates, script message handlers, content and networking processes over XPC, website data store, with JIT mapping rules on Tirol (MAP_JIT, pthread_jit_write_protect). Backed by WebKit under option b, or by a WKWebView-compatible shim over Ladybird under option a.",
-  "accept": "Positive: A Mac-built WKWebView shell loads the frozen site corpus and matches Mac screenshots within tolerance. Negative control: A navigation the delegate cancels still loading is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "WebKit's WKWebView, WKWebViewConfiguration, navigation and UI delegates, script message handlers, content and networking processes over XPC, website data store, with JIT mapping rules on Tirol (MAP_JIT, pthread_jit_write_protect).",
+  "accept": "Positive: A Mac-built WKWebView shell loads the frozen site corpus and matches Mac screenshots within tolerance. Negative control: A navigation the delegate cancels still loading is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built WKWebView shell loads the frozen site corpus and matches Mac screenshots within tolerance.",
   "negative": "A navigation the delegate cancels still loading is caught.",
-  "license": "b-faster"
+  "base": "WebKit (BSD-2 and LGPL-2)"
  },
  {
   "id": "W04",
@@ -1439,7 +1521,7 @@
   "accept": "Positive: Mac captures reproduce twice. Negative control: A corpus page changed by one byte changes its digest and is rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Mac captures reproduce twice.",
   "negative": "A corpus page changed by one byte changes its digest and is rejected.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "W05",
@@ -1455,7 +1537,7 @@
   "accept": "Positive: A Mac-built JIT probe writes, flips and executes code per thread, matching the Mac. Negative control: Executing without the entitlement in enforce mode is killed as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built JIT probe writes, flips and executes code per thread, matching the Mac.",
   "negative": "Executing without the entitlement in enforce mode is killed as on the Mac.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "X01",
@@ -1467,11 +1549,11 @@
    "F03"
   ],
   "owns": "desktop/compositor",
-  "work": "A Wayland compositor running in the Tirol guest (on Smithay or wlroots, both MIT), CPU composition first, scanout via M01, damage tracking, HiDPI scale 2.",
-  "accept": "Positive: A guest Wayland test client's window appears on the virtio-gpu display and a host readback matches the expected frame. Negative control: A missed damage region leaves a stale rectangle and fails the readback. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "A Wayland compositor running in the Tirol guest (on wlroots or Smithay, both MIT), CPU composition first, scanout via M01, damage tracking, HiDPI scale 2.",
+  "accept": "Positive: A guest Wayland test client's window appears on the virtio-gpu display and a host readback matches the expected frame. Negative control: A missed damage region leaves a stale rectangle and fails the readback. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A guest Wayland test client's window appears on the virtio-gpu display and a host readback matches the expected frame.",
   "negative": "A missed damage region leaves a stale rectangle and fails the readback.",
-  "license": "none"
+  "base": "wlroots or Smithay (MIT); GPL compositors allowed as references"
  },
  {
   "id": "X02",
@@ -1484,10 +1566,10 @@
   ],
   "owns": "desktop/wayland-client",
   "work": "libwayland client (MIT) for Mach-O and a small Tirol protocol extension for macOS window semantics: levels, global menu bar, sheets attached to parents, fullscreen, window server ids for CGWindowList, activation policy.",
-  "accept": "Positive: A Mac-built AppKit test app's windows map, stack and activate as on the Mac (compared by the E03 AX and geometry diff). Negative control: A floating panel drawn below a normal window fails the stacking check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built AppKit test app's windows map, stack and activate as on the Mac (compared by the E03 AX and geometry diff). Negative control: A floating panel drawn below a normal window fails the stacking check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built AppKit test app's windows map, stack and activate as on the Mac (compared by the E03 AX and geometry diff).",
   "negative": "A floating panel drawn below a normal window fails the stacking check.",
-  "license": "none"
+  "base": "libwayland (MIT)"
  },
  {
   "id": "X03",
@@ -1502,7 +1584,7 @@
   "accept": "Positive: Launch, switch and quit three apps through the shell under replayed input. Negative control: An app that quit still shown as running is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Launch, switch and quit three apps through the shell under replayed input.",
   "negative": "An app that quit still shown as running is caught.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "X04",
@@ -1514,11 +1596,11 @@
    "X01"
   ],
   "owns": "desktop/input",
-  "work": "virtio-input keyboard, pointer, tablet and multitouch trackpad gestures to HID events and NSEvent (key codes, modifiers, characters), keyboard layouts from allowlisted data, an input-method framework hook.",
-  "accept": "Positive: Replayed input produces the same NSEvent stream (keyCode, characters, modifiers) as the Mac capture for US, German and Japanese layouts. Negative control: A swapped Option/Command mapping is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "virtio-input keyboard, pointer, tablet and multitouch trackpad gestures to HID events and NSEvent (key codes, modifiers, characters), keyboard layouts from xkeyboard-config data, an input-method framework hook.",
+  "accept": "Positive: Replayed input produces the same NSEvent stream (keyCode, characters, modifiers) as the Mac capture for US, German and Japanese layouts. Negative control: A swapped Option/Command mapping is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Replayed input produces the same NSEvent stream (keyCode, characters, modifiers) as the Mac capture for US, German and Japanese layouts.",
   "negative": "A swapped Option/Command mapping is caught.",
-  "license": "none"
+  "base": "libxkbcommon (MIT and HPND variants), libinput (MIT)"
  },
  {
   "id": "X05",
@@ -1534,7 +1616,7 @@
   "accept": "Positive: Two guest apps appear as separate host windows and focus follows the host. Negative control: A closed guest window left on the host is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Two guest apps appear as separate host windows and focus follows the host.",
   "negative": "A closed guest window left on the host is caught.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "X06",
@@ -1550,7 +1632,7 @@
   "accept": "Positive: A Mac-built probe reads display bounds, scale and window list matching the guest layout. Negative control: A display added at runtime without a reconfiguration callback is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built probe reads display bounds, scale and window list matching the guest layout.",
   "negative": "A display added at runtime without a reconfiguration callback is caught.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "X07",
@@ -1563,10 +1645,10 @@
   ],
   "owns": "frameworks/CoreAudio",
   "work": "virtio-snd driver, CoreAudio HAL subset (default device, IOProcs), AudioToolbox AudioQueue and AudioUnit output, AVAudioPlayer minimal.",
-  "accept": "Positive: A Mac-built tone generator produces samples whose host-side capture matches the expected waveform. Negative control: A sample-rate mismatch is detected by frequency analysis. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: A Mac-built tone generator produces samples whose host-side capture matches the expected waveform. Negative control: A sample-rate mismatch is detected by frequency analysis. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built tone generator produces samples whose host-side capture matches the expected waveform.",
   "negative": "A sample-rate mismatch is detected by frequency analysis.",
-  "license": "none"
+  "base": "PipeWire (MIT core)"
  },
  {
   "id": "X08",
@@ -1579,27 +1661,28 @@
    "M03"
   ],
   "owns": "frameworks/AVFoundation",
-  "work": "AVFoundation and CoreMedia subset for E04-ranked uses with royalty-free codecs only; patented codecs need a separate decision.",
+  "work": "AVFoundation and CoreMedia subset for E04-ranked uses, on FFmpeg (LGPL build) or GStreamer; codecs with patent pools need a separate decision.",
   "accept": "Positive: A Mac-built player plays a frozen royalty-free clip with matching frames. Negative control: An unsupported codec reports AVErrorFileFormatNotRecognized. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built player plays a frozen royalty-free clip with matching frames.",
   "negative": "An unsupported codec reports AVErrorFileFormatNotRecognized.",
-  "license": "decision"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Y01",
   "track": "v2-core",
   "layer": 10,
-  "title": "launchd-compatible init and bootstrap",
+  "title": "launchd from launchd-842",
   "needs": [
    "F05",
-   "F06"
+   "F06",
+   "I01"
   ],
   "owns": "system/launchd",
-  "work": "PID 1 from Apple's launchd-842 (Apache-2.0, about OS X 10.10) or original code: bootstrap namespace, bootstrap_look_up/check_in, LaunchDaemons and LaunchAgents plists, on-demand Mach service launch, XPC service bundles, per-user session domain, launchctl subset.",
-  "accept": "Positive: A Mac-built daemon and client pair declared in plists start on demand and exchange a message, matching the Mac. Negative control: A lookup of an undeclared service returns BOOTSTRAP_UNKNOWN_SERVICE. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "work": "Import Apple's launchd-842 (Apache-2.0) as PID 1 and update it to current behavior: bootstrap namespace, bootstrap_look_up/check_in, LaunchDaemons and LaunchAgents plists, on-demand Mach service launch, XPC service bundles, per-user session domain, launchctl subset.",
+  "accept": "Positive: A Mac-built daemon and client pair declared in plists start on demand and exchange a message, matching the Mac. Negative control: A lookup of an undeclared service returns BOOTSTRAP_UNKNOWN_SERVICE. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built daemon and client pair declared in plists start on demand and exchange a message, matching the Mac.",
   "negative": "A lookup of an undeclared service returns BOOTSTRAP_UNKNOWN_SERVICE.",
-  "license": "none"
+  "base": "Apple launchd-842 (Apache-2.0), with Darling's launchd changes where they help"
  },
  {
   "id": "Y02",
@@ -1612,10 +1695,10 @@
   ],
   "owns": "system/prefs",
   "work": "cfprefsd-equivalent: domains (app, global, host, user), plist storage in ~/Library/Preferences, change notifications, managed preferences off.",
-  "accept": "Positive: Two processes see each other's CFPreferences writes in the Mac's order and the plist on disk matches the Mac format. Negative control: A write lost under concurrent synchronize is caught by the stress test. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: Two processes see each other's CFPreferences writes in the Mac's order and the plist on disk matches the Mac format. Negative control: A write lost under concurrent synchronize is caught by the stress test. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Two processes see each other's CFPreferences writes in the Mac's order and the plist on disk matches the Mac format.",
   "negative": "A write lost under concurrent synchronize is caught by the stress test.",
-  "license": "none"
+  "base": "Darling's cfprefsd equivalent if present, else original"
  },
  {
   "id": "Y03",
@@ -1630,7 +1713,7 @@
   "accept": "Positive: notify_post reaches registered tokens in two processes; pasteboard data survives the source quitting when it was written eagerly. Negative control: A notification delivered to an unregistered name is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "notify_post reaches registered tokens in two processes; pasteboard data survives the source quitting when it was written eagerly.",
   "negative": "A notification delivered to an unregistered name is caught.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Y04",
@@ -1646,7 +1729,7 @@
   "accept": "Positive: Opening a document type launches the app that declares it, and `open -a` works, matching Mac behavior for the corpus apps. Negative control: An app declaring no handler for a type is not chosen. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Opening a document type launches the app that declares it, and `open -a` works, matching Mac behavior for the corpus apps.",
   "negative": "An app declaring no handler for a type is not chosen.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Y05",
@@ -1662,7 +1745,7 @@
   "accept": "Positive: Boot, log in, launch an app, log out and log in again with state intact. Negative control: A wrong password is refused and logged. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Boot, log in, launch an app, log out and log in again with state intact.",
   "negative": "A wrong password is refused and logged.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Y06",
@@ -1678,7 +1761,7 @@
   "accept": "Positive: Streamed messages from two apps appear in order with subsystem filters. Negative control: A private argument printed in clear is caught by the redaction test. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Streamed messages from two apps appear in order with subsystem filters.",
   "negative": "A private argument printed in clear is caught by the redaction test.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Y07",
@@ -1694,7 +1777,7 @@
   "accept": "Positive: A Mac-built watcher sees create, rename and delete events in Mac order. Negative control: A rename reported as delete+create without the rename flag is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A Mac-built watcher sees create, rename and delete events in Mac order.",
   "negative": "A rename reported as delete+create without the rename flag is caught.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Y08",
@@ -1710,7 +1793,7 @@
   "accept": "Positive: App A cannot read app B's keychain item without an access group; both match the Mac outcomes. Negative control: An unsigned client reading a protected item is refused. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "App A cannot read app B's keychain item without an access group; both match the Mac outcomes.",
   "negative": "An unsigned client reading a protected item is refused.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Z01",
@@ -1724,10 +1807,10 @@
   ],
   "owns": "packaging/image",
   "work": "Build a versioned, reproducible Tirol system image (kernel, /usr/lib, frameworks, services, shell) and a host CLI that boots it under QEMU or crosvm on a Linux host and runs an app bundle from a host path.",
-  "accept": "Positive: Two builds from the same commit are bit-identical; `tirol run` launches the G8 app on a fresh Linux host. Negative control: An image with one modified framework fails the manifest check at boot. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: Two builds from the same commit are bit-identical; `tirol run` launches the G8 app on a fresh Linux host. Negative control: An image with one modified framework fails the manifest check at boot. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Two builds from the same commit are bit-identical; `tirol run` launches the G8 app on a fresh Linux host.",
   "negative": "An image with one modified framework fails the manifest check at boot.",
-  "license": "none"
+  "base": "original, with libarchive (BSD-2)"
  },
  {
   "id": "Z02",
@@ -1741,10 +1824,10 @@
   ],
   "owns": "packaging/installers",
   "work": "UDIF .dmg reading (zlib, bzip2, lzfse, ADC chunks; HFS+ and APFS read-only), .zip with xattrs and AppleDouble, .pkg (xar, Payload cpio, BOM, scripts run in the guest with consent).",
-  "accept": "Positive: Three corpus apps install from their upstream archives and launch. Negative control: A dmg with a corrupt chunk checksum is refused. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+  "accept": "Positive: Three corpus apps install from their upstream archives and launch. Negative control: A dmg with a corrupt chunk checksum is refused. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Three corpus apps install from their upstream archives and launch.",
   "negative": "A dmg with a corrupt chunk checksum is refused.",
-  "license": "none"
+  "base": "libarchive (BSD-2) and Darling's installer tools if present"
  },
  {
   "id": "Z03",
@@ -1759,7 +1842,7 @@
   "accept": "Positive: A file saved by a guest app appears in the host share; host clipboard text pastes in a guest app. Negative control: A share mounted read-only refuses guest writes. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "A file saved by a guest app appears in the host share; host clipboard text pastes in a guest app.",
   "negative": "A share mounted read-only refuses guest writes.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Z04",
@@ -1774,7 +1857,7 @@
   "accept": "Positive: Update then forced boot failure rolls back to the previous image with user data intact. Negative control: A manifest signed with the wrong key is refused. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Update then forced boot failure rolls back to the previous image with user data intact.",
   "negative": "A manifest signed with the wrong key is refused.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Z05",
@@ -1791,7 +1874,7 @@
   "accept": "Positive: Per H01 board: the G12 session boots on hardware. Negative control: As in v1 G5. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Per H01 board: the G12 session boots on hardware.",
   "negative": "As in v1 G5.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "Z06",
@@ -1807,7 +1890,7 @@
   "accept": "Positive: Fresh install on approved media boots to login. Negative control: Install onto unapproved media is refused by the installer check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Fresh install on approved media boots to login.",
   "negative": "Install onto unapproved media is refused by the installer check.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "G6",
@@ -1828,7 +1911,7 @@
   "accept": "Positive: All frozen cases pass with the five-number count. Negative control: Removing one Foundation class export yields T0 UNSUPPORTED naming it. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "All frozen cases pass with the five-number count.",
   "negative": "Removing one Foundation class export yields T0 UNSUPPORTED naming it.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "G7",
@@ -1848,7 +1931,7 @@
   "accept": "Positive: Frozen scenes match within tolerance and the compositor shows a guest window. Negative control: A one-glyph shaping change and a one-row shift both fail. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Frozen scenes match within tolerance and the compositor shows a guest window.",
   "negative": "A one-glyph shaping change and a one-row shift both fail.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "G8",
@@ -1874,7 +1957,7 @@
   "accept": "Positive: Workflow completes with AX and screenshot match. Negative control: Corrupted nib and wrong event target are caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Workflow completes with AX and screenshot match.",
   "negative": "Corrupted nib and wrong event target are caught.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "G9",
@@ -1895,7 +1978,7 @@
   "accept": "Positive: All four workflows complete. Negative control: An app with a known-missing framework reports the missing symbols. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "All four workflows complete.",
   "negative": "An app with a known-missing framework reports the missing symbols.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "G10",
@@ -1915,7 +1998,7 @@
   "accept": "Positive: Frames match within tolerance on both. Negative control: A planted shader miscompile is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Frames match within tolerance on both.",
   "negative": "A planted shader miscompile is caught.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "G11",
@@ -1935,7 +2018,7 @@
   "accept": "Positive: Corpus loads, WPT subset and JSC API test pass. Negative control: A tampered certificate is rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "Corpus loads, WPT subset and JSC API test pass.",
   "negative": "A tampered certificate is rejected.",
-  "license": "b-faster"
+  "base": "original (Apache-2.0)"
  },
  {
   "id": "G12",
@@ -1959,6 +2042,6 @@
   "accept": "Positive: The full session script passes across a reboot and an update. Negative control: Power cut during update recovers; sandbox escape attempt fails. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
   "positive": "The full session script passes across a reboot and an update.",
   "negative": "Power cut during update recovers; sandbox escape attempt fails.",
-  "license": "none"
+  "base": "original (Apache-2.0)"
  }
 ]
