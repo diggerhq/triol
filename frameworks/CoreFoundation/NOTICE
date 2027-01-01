@@ -1,0 +1,12 @@
+frameworks/CoreFoundation (Tirol ticket R03)
+
+Files in this directory are original Tirol work, Apache-2.0 (see PROVENANCE.json).
+
+They operate on, and patches/ modifies, CoreFoundation from swift-corelibs-foundation
+  https://github.com/swiftlang/swift-corelibs-foundation
+  commit f3a7a34302317a95665bf4ff1a62ee1b459c1695 (swift-6.2.4-RELEASE)
+  Copyright (c) 2014 - 2025 Apple Inc. and the Swift project authors
+  Licensed under Apache License v2.0 with Runtime Library Exception
+  (https://swift.org/LICENSE.txt)
+That source is fetched at check time and is not part of this repository.
+Anything built from it must carry its LICENSE and NOTICE.txt.

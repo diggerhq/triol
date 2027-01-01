@@ -1,0 +1,52 @@
+{
+ "v": 0,
+ "note": "R03 sidecar for frameworks/CoreFoundation/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-r03-cf-bridge-and-checks",
+   "location": "repo",
+   "paths": ["*.md", "NOTICE", "check.sh", ".gitignore", "PROVENANCE.json", "upstream/**", "tools/**", "vectors/**", "bridge/**", "patches/**", "probe/**", "tests/**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer R03 worker thread"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket R03 (worker/R03), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; no Mac, Modal or cloud build",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": ["model-generated"],
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Original bridge header, toll-free table, checkers, vectors, probe and tests. Vectors hold interface facts (runtime type IDs, CFRuntimeBase info bits, CFSTR record layout) extracted by tools/extract_upstream.py from the pinned Apache-2.0 upstream below, not copied text. probe/cf_api.h declares public CF API names and enum values written from the public API, no SDK header. patches/0001-tirol-objc-bridge.patch is original; its diff context repeats 9 lines of the upstream file it modifies (Apache-2.0 WITH Swift-exception), as any patch must. tests/bridge/stub_objc.c and fake_cfinternal.h are test stubs for R01 (objc runtime) and upstream CFInternal.h, not products."
+  },
+  {
+   "id": "r03-swift-corelibs-foundation-cf",
+   "location": "external",
+   "paths": [],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": ["Apple Inc. and the Swift project authors"],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/swiftlang/swift-corelibs-foundation",
+    "revision": "f3a7a34302317a95665bf4ff1a62ee1b459c1695 (tag swift-6.2.4-RELEASE); Sources/CoreFoundation + LICENSE tree sha256 41751eae632581280b0bc1f5cae2cd5749c9bd901042229b2a3ac6d953858612"
+   },
+   "license": "Apache-2.0 WITH Swift-exception",
+   "license_evidence": "https://github.com/swiftlang/swift-corelibs-foundation/blob/f3a7a34302317a95665bf4ff1a62ee1b459c1695/LICENSE",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by upstream/fetch.sh into build/ (git-ignored) at check time; never committed",
+   "notices": ["A built CoreFoundation derived from this source must carry the upstream LICENSE (Apache-2.0 with the Runtime Library Exception) and NOTICE.txt; see NOTICE here."],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": ["permissive-oss-source"],
+   "status": "pending",
+   "unknowns": ["owner approval of this source as the R03 CF base (I04 PR #191 proposed darling-corefoundation instead); approval to vendor or ship a build"]
+  }
+ ]
+}

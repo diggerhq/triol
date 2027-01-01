@@ -1,0 +1,34 @@
+diff --git a/Sources/CoreFoundation/CFRuntime.c b/Sources/CoreFoundation/CFRuntime.c
+index 3336852..51bb5fe 100644
+--- a/Sources/CoreFoundation/CFRuntime.c
++++ b/Sources/CoreFoundation/CFRuntime.c
+@@ -1233,6 +1233,9 @@ void __CFInitialize(void) {
+             __CFRuntimeObjCClassTable[idx] = NSCFType;
+         }
+ #endif
++#if TIROL_CF_OBJC_BRIDGE
++        __CFTirolRegisterBridgedClasses();
++#endif
+         
+ 
+ #if TARGET_OS_MAC
+diff --git a/Sources/CoreFoundation/internalInclude/CFInternal.h b/Sources/CoreFoundation/internalInclude/CFInternal.h
+index a348793..a770f8f 100644
+--- a/Sources/CoreFoundation/internalInclude/CFInternal.h
++++ b/Sources/CoreFoundation/internalInclude/CFInternal.h
+@@ -952,11 +952,15 @@ CF_INLINE uintptr_t __CFISAForTypeID(CFTypeID typeID) {
+     }
+ }
+ 
++#if TIROL_CF_OBJC_BRIDGE
++#include "CFTirolBridge.h"
++#else
+ #define CF_OBJC_FUNCDISPATCHV(typeID, obj, ...) do { } while (0)
+ #define CF_OBJC_RETAINED_FUNCDISPATCHV(typeID, obj, ...) do { } while (0)
+ #define CF_OBJC_CALLV(obj, ...) (0)
+ #define CF_IS_OBJC(typeID, obj) (0)
+ #define _CFTypeGetClass(obj) ((uintptr_t)((CFRuntimeBase *)obj)->_cfisa)
++#endif
+ 
+ /* See comments in CFBase.c
+ */
