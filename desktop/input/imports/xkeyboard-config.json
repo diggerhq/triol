@@ -1,0 +1,16 @@
+{
+ "name": "xkeyboard-config",
+ "type": "git",
+ "url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config.git",
+ "revision": "2ec770a0085bf776de749e185ca40e50213fb21f",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required)",
+ "authors": [
+  "xkeyboard-config contributors"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [],
+ "overrides": [],
+ "license_texts": {},
+ "modifications": [],
+ "note": "Subset: only the keycode and symbol files the X04 layouts (us, de, jp; macintosh_vndr variants) include. Imported with: python3 policy/imports/imports.py import desktop/input/imports/xkeyboard-config.json --source <pruned checkout> --dest desktop/input/third_party/xkeyboard-config (see desktop/input/tools/import_xkc.sh)."
+}
