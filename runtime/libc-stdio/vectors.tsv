@@ -1,0 +1,116 @@
+# L05-3 Darwin stdio behaviour vectors, v=0. Original, Apache-2.0.
+# Tab-separated: id tag needs op a1 a2 a3 expect source
+# tag: iso | posix | darwin. needs: capabilities a darwin row requires ("-" none).
+# a1..a3: op arguments; \\ \t \n \xHH escapes; "-" is empty.
+# expect: transcript, escaped the same way (see README.md).
+pf.trunc	iso	-	snprintf	4	%d	i:12345	5:123	C11 7.21.6.5p2-3 snprintf
+pf.trunc.size1	iso	-	snprintf	1	%s	s:hello	5:	C11 7.21.6.5p2-3 snprintf
+pf.trunc.null0	iso	-	snprintf	null0	%s	s:hello	5:	C11 7.21.6.5p2 snprintf (n zero, s may be null)
+pf.trunc.fit	iso	-	snprintf	6	%s	s:hello	5:hello	C11 7.21.6.5p3 snprintf
+pf.trunc.short1	iso	-	snprintf	5	%s	s:hello	5:hell	C11 7.21.6.5p3 snprintf
+pf.trunc.multi	iso	-	snprintf	8	%s-%d-%s	s:abc|i:123|s:xyz	11:abc-123	C11 7.21.6.5p3 snprintf
+pf.vsnprintf.trunc	iso	-	vsnprintf	4	%d	i:12345	5:123	C11 7.21.6.12p2-3 vsnprintf
+pf.sprintf.ret	iso	-	sprintf	-	%s%c	s:hello|c:33	6:hello!	C11 7.21.6.6p3 sprintf
+pf.n.count	iso	-	snprintf	32	ab%ncd	n	4:abcd;n=2	C11 7.21.6.1p8 n conversion
+pf.n.middle	iso	-	snprintf	32	%d%n|	i:-42|n	4:-42|;n=3	C11 7.21.6.1p8 n conversion
+pf.ls	iso	-	snprintf	32	%ls	ls:hi	2:hi	C11 7.21.6.1p8 s conversion with l modifier
+pf.ls.prec	iso	-	snprintf	32	%.1ls	ls:hi	1:h	C11 7.21.6.1p8 s conversion with l modifier, precision
+pf.ls.width	iso	-	snprintf	32	[%5ls]	ls:hi	7:[   hi]	C11 7.21.6.1p8 s conversion with l modifier, width
+pf.e.tie.even	iso	-	snprintf	32	%.2e	d:1.125	8:1.12e+00	C11 7.21.6.1p8 e conversion; 7.21.6.1p13 and F.5 correct rounding
+pf.e.tie.up	iso	-	snprintf	32	%.2e	d:1.375	8:1.38e+00	C11 7.21.6.1p8 e conversion; 7.21.6.1p13 and F.5 correct rounding
+pf.e.zero	iso	-	snprintf	32	%e	d:0	12:0.000000e+00	C11 7.21.6.1p8 e conversion (zero exponent)
+pf.e.exp3	iso	-	snprintf	32	%.3e	d:1e-300	10:1.000e-300	C11 7.21.6.1p8 e conversion (exponent digits)
+pf.E	iso	-	snprintf	32	%.2E	d:12345.678	8:1.23E+04	C11 7.21.6.1p8 E conversion
+pf.e.nonexact	iso	-	snprintf	32	%.1e	d:0.25	7:2.5e-01	C11 7.21.6.1p8 e conversion; 7.21.6.1p13 and F.5 correct rounding
+pf.f.half0	iso	-	snprintf	32	%.0f	d:0.5	1:0	C11 7.21.6.1p8 f conversion; 7.21.6.1p13 and F.5 correct rounding
+pf.f.half1	iso	-	snprintf	32	%.0f	d:1.5	1:2	C11 7.21.6.1p8 f conversion; 7.21.6.1p13 and F.5 correct rounding
+pf.f.half2	iso	-	snprintf	32	%.0f	d:2.5	1:2	C11 7.21.6.1p8 f conversion; 7.21.6.1p13 and F.5 correct rounding
+pf.f.quarter	iso	-	snprintf	32	%.1f	d:0.25	3:0.2	C11 7.21.6.1p8 f conversion; 7.21.6.1p13 and F.5 correct rounding
+pf.f.below	iso	-	snprintf	32	%.1f	d:0.35	3:0.3	C11 7.21.6.1p8 f conversion; 7.21.6.1p13 and F.5 correct rounding (0.35 is below the tie in binary)
+pf.f.big	iso	-	snprintf	64	%.0f	d:1e22	23:10000000000000000000000	C11 7.21.6.1p8 f conversion; 7.21.6.1p13 and F.5 correct rounding
+pf.f.inf	iso	-	snprintf	32	%f	d:inf	3:inf	C11 7.21.6.1p8 f conversion (infinity)
+pf.F.inf	iso	-	snprintf	32	%F	d:inf	3:INF	C11 7.21.6.1p8 F conversion (infinity)
+pf.e.neginf	iso	-	snprintf	32	%e	d:-inf	4:-inf	C11 7.21.6.1p8 e conversion (infinity)
+pf.g.small	iso	-	snprintf	32	%g	d:0.0001	6:0.0001	C11 7.21.6.1p8 g conversion (style e if X < -4 or X >= P)
+pf.g.smaller	iso	-	snprintf	32	%g	d:0.00001	5:1e-05	C11 7.21.6.1p8 g conversion (style e if X < -4 or X >= P)
+pf.g.p6	iso	-	snprintf	32	%g	d:123456	6:123456	C11 7.21.6.1p8 g conversion (style e if X < -4 or X >= P)
+pf.g.p7	iso	-	snprintf	32	%g	d:1234567	11:1.23457e+06	C11 7.21.6.1p8 g conversion (style e if X < -4 or X >= P)
+pf.g.alt	iso	-	snprintf	32	%#g	d:1	7:1.00000	C11 7.21.6.1p6 # flag with g
+pf.g.big	iso	-	snprintf	32	%g	d:1e100	6:1e+100	C11 7.21.6.1p8 g conversion (style e if X < -4 or X >= P)
+pf.G	iso	-	snprintf	32	%G	d:1e-10	5:1E-10	C11 7.21.6.1p8 g conversion (style e if X < -4 or X >= P)
+pf.g.prec0	iso	-	snprintf	32	%.0g	d:2.5	1:2	C11 7.21.6.1p8 g conversion (style e if X < -4 or X >= P); P=1 when precision is zero
+pf.g.trailing	iso	-	snprintf	32	%g	d:0.5	3:0.5	C11 7.21.6.1p8 g conversion (style e if X < -4 or X >= P); trailing zeros removed
+pf.a.rt.tenth	iso	-	a_roundtrip	-	0.1	-	1,1	C11 7.21.6.1p8 a conversion (exact when no precision); 7.22.1.3 strtod
+pf.a.rt.subnormal	iso	-	a_roundtrip	-	4.9e-324	-	1,1	C11 7.21.6.1p8 a conversion (exact when no precision); 7.22.1.3 strtod
+pf.a.rt.neg	iso	-	a_roundtrip	-	-2.5	-	1,1	C11 7.21.6.1p8 a conversion (exact when no precision); 7.22.1.3 strtod
+pf.a.rt.max	iso	-	a_roundtrip	-	1.7976931348623157e308	-	1,1	C11 7.21.6.1p8 a conversion (exact when no precision); 7.22.1.3 strtod
+pf.a.one	darwin	darwin-printf	snprintf	32	%a	d:1	6:0x1p+0	FreeBSD printf(3) a conversion: leading digit 1 for finite non-zero, zero is mantissa 0 exponent +0
+pf.a.tenth	darwin	darwin-printf	snprintf	32	%a	d:0.1	20:0x1.999999999999ap-4	FreeBSD printf(3) a conversion: leading digit 1 for finite non-zero, zero is mantissa 0 exponent +0
+pf.a.zero	darwin	darwin-printf	snprintf	32	%a	d:0	6:0x0p+0	FreeBSD printf(3) a conversion: leading digit 1 for finite non-zero, zero is mantissa 0 exponent +0
+pf.A.prec	darwin	darwin-printf	snprintf	32	%.1A	d:1	8:0X1.0P+0	FreeBSD printf(3) a conversion: leading digit 1 for finite non-zero, zero is mantissa 0 exponent +0
+pf.pos.swap	posix	-	snprintf	32	%2$s %1$s	s:a|s:b	3:b a	POSIX.1-2017 XSH fprintf (numbered arguments %n$ and *m$)
+pf.pos.reuse	posix	-	snprintf	32	%1$d%1$d	i:7	2:77	POSIX.1-2017 XSH fprintf (numbered arguments %n$ and *m$)
+pf.pos.width	posix	-	snprintf	32	[%1$*2$d]	i:5|i:4	6:[   5]	POSIX.1-2017 XSH fprintf (numbered arguments %n$ and *m$)
+pf.pos.prec	posix	-	snprintf	32	%2$.*1$f	i:2|d:3.14159	4:3.14	POSIX.1-2017 XSH fprintf (numbered arguments %n$ and *m$)
+pf.pos.mixed	posix	-	snprintf	32	%3$s%1$d%2$c	i:9|c:122|s:<>	4:<>9z	POSIX.1-2017 XSH fprintf (numbered arguments %n$ and *m$)
+pf.flag.plus0	iso	-	snprintf	32	%+05d	i:42	5:+0042	C11 7.21.6.1p6 + and 0 flags
+pf.flag.minus	iso	-	snprintf	32	%-4d|	i:42	5:42  |	C11 7.21.6.1p6 - flag
+pf.flag.alt.x	iso	-	snprintf	32	%#x	u:255	4:0xff	C11 7.21.6.1p6 # flag with x
+pf.flag.alt.x0	iso	-	snprintf	32	%#x	u:0	1:0	C11 7.21.6.1p6 # flag with x (nonzero only)
+pf.flag.alt.o	iso	-	snprintf	32	%#o	u:8	3:010	C11 7.21.6.1p6 # flag with o
+pf.d.prec0	iso	-	snprintf	32	[%.0d]	i:0	2:[]	C11 7.21.6.1p8 d conversion: zero with precision zero gives no characters
+pf.ld	iso	-	snprintf	32	%ld	l:-9223372036854775807	20:-9223372036854775807	C11 7.21.6.1p7 l modifier
+pf.s.prec	iso	-	snprintf	32	[%5.1s]	s:hello	7:[    h]	C11 7.21.6.1p8 s conversion precision and width
+pf.pct	iso	-	snprintf	32	100%%	-	4:100%	C11 7.21.6.1p8 % conversion
+pf.c	iso	-	snprintf	32	%c%c	c:65|c:0	2:A\x00	C11 7.21.6.1p8 c conversion (NUL counted)
+ld.format	darwin	darwin-abi	long_double_format	-	-	-	8,53,1024	Apple, Writing ARM64 code for Apple platforms (long double is IEEE binary64, same as double); A02 spec/arm64 has no long double fact yet
+pf.Lg	darwin	darwin-printf,darwin-abi	snprintf	32	%.17Lg	L:0.1	19:0.10000000000000001	Apple, Writing ARM64 code for Apple platforms (long double is IEEE binary64, same as double); A02 spec/arm64 has no long double fact yet; C11 7.21.6.1p7 L modifier
+pf.La	darwin	darwin-printf,darwin-abi	snprintf	32	%La	L:0.1	20:0x1.999999999999ap-4	Apple, Writing ARM64 code for Apple platforms (long double is IEEE binary64, same as double); A02 spec/arm64 has no long double fact yet; FreeBSD printf(3)
+pf.asprintf	darwin	asprintf	asprintf	-	%d-%s	i:7|s:x	3:7-x	FreeBSD printf(3) asprintf: returns length, allocates string
+pf.asprintf.empty	darwin	asprintf	asprintf	-	-	-	0:	FreeBSD printf(3) asprintf: returns length, allocates string
+sf.basic	iso	-	sscanf	12 abc	%d %s	i,s	2:12,abc	C11 7.21.6.2 fscanf; 7.21.6.7 sscanf
+sf.eof	iso	-	sscanf	-	%d	i	-1:-99	C11 7.21.6.2 fscanf; 7.21.6.7 sscanf (input failure before conversion returns EOF)
+sf.match	iso	-	sscanf	x	%d	i	0:-99	C11 7.21.6.2 fscanf; 7.21.6.7 sscanf (matching failure)
+sf.sign.only	iso	-	sscanf	\x2d	%d	i	0:-99	C11 7.21.6.2p9-10 (a sign alone is a matching failure, not an input failure)
+sf.n	iso	-	sscanf	abc  d	abc%n	n	0:3	C11 7.21.6.2p12 n conversion (not counted)
+sf.n.ws	iso	-	sscanf	abc  d	abc %n%s	n,s	1:5,d	C11 7.21.6.2p12 n conversion; p5 white space directive
+sf.x	iso	-	sscanf	0x1A	%x	u	1:26	C11 7.21.6.2p12 x conversion
+sf.i.oct	iso	-	sscanf	010	%i	i	1:8	C11 7.21.6.2p12 i conversion (strtol base 0)
+sf.i.hex	iso	-	sscanf	0x10	%i	i	1:16	C11 7.21.6.2p12 i conversion (strtol base 0)
+sf.i.negoct	iso	-	sscanf	-010	%i	i	1:-8	C11 7.21.6.2p12 i conversion (strtol base 0)
+sf.width	iso	-	sscanf	12345	%2d%d	i,i	2:12,345	C11 7.21.6.2p3 maximum field width
+sf.set	iso	-	sscanf	abcxyz	%[abc]%s	s,s	2:abc,xyz	C11 7.21.6.2p12 [ conversion
+sf.c.ws	iso	-	sscanf	  hi	%2c	c	1:  	C11 7.21.6.2p8 c does not skip white space
+sf.s.width	iso	-	sscanf	abcdefg	%5s	s	1:abcde	C11 7.21.6.2p12 s conversion with width
+sf.suppress	iso	-	sscanf	1 2	%*d %d	i	1:2	C11 7.21.6.2p10 * suppresses assignment
+sf.pct	iso	-	sscanf	5%	%d%%	i	1:5	C11 7.21.6.2p12 % conversion
+sf.lf	iso	-	sscanf	1e3	%lf	d	1:0x408f400000000000	C11 7.21.6.2p12 f conversion; 7.22.1.3 strtod
+sf.f	iso	-	sscanf	0.5	%f	f	1:0x000000003f000000	C11 7.21.6.2p12 f conversion (float)
+sf.lf.inf	iso	-	sscanf	inf	%lf	d	1:0x7ff0000000000000	C11 7.22.1.3 strtod (INF)
+sf.lf.hex	iso	-	sscanf	0x1p4	%lf	d	1:0x4030000000000000	C11 7.22.1.3 strtod (hexadecimal)
+sf.a	iso	-	sscanf	0x1.8p1	%la	d	1:0x4008000000000000	C11 7.21.6.2p11-12 a conversion; 7.22.1.3 strtod
+sf.ld	iso	-	sscanf	-123456789012	%ld	l	1:-123456789012	C11 7.21.6.2p11 l modifier
+sf.pos	posix	-	sscanf	1 2	%2$d %1$d	i,i	2:2,1	POSIX.1-2017 XSH fscanf (numbered arguments %n$)
+buf.full	iso	-	setvbuf_full	-	-	-	0,0,0,3	C11 7.21.5.6 setvbuf; 7.21.3p3 buffering (_IOFBF: transmitted when buffer filled or flushed)
+buf.line	iso	-	setvbuf_line	-	-	-	0,0,4	C11 7.21.5.6 setvbuf; 7.21.3p3 buffering (_IOLBF: transmitted when a new-line is encountered)
+buf.none	iso	-	setvbuf_none	-	-	-	0,1	C11 7.21.5.6 setvbuf; 7.21.3p3 buffering (_IONBF: appear as soon as possible)
+buf.invalid	iso	-	setvbuf_invalid	-	-	-	1	C11 7.21.5.6p3 setvbuf returns nonzero for an invalid mode
+ungetc.read	iso	-	ungetc_read	-	-	-	a,X,X,b	C11 7.21.7.10 ungetc p2 pushed-back characters returned by subsequent reads
+ungetc.fseek	iso	-	ungetc_fseek	-	-	-	a,X,0,b,c	C11 7.21.7.10 ungetc p2 intervening fseek discards pushed-back characters; 7.21.9.2p5
+ungetc.fseek.cur	iso	-	ungetc_fseek_cur	-	-	-	a,b,X,0,b	C11 7.21.7.10 ungetc p2 and p5 (file position decremented, then discarded by fseek)
+ungetc.ftell	iso	-	ungetc_ftell	-	-	-	Q,1	C11 7.21.7.10 ungetc p5 binary stream file position decremented
+ungetc.eof	iso	-	ungetc_eof	-	-	-	-1,a	C11 7.21.7.10 ungetc p3 ungetc(EOF) fails, input unchanged
+ungetc.clears.eof	iso	-	ungetc_clears_eof	-	-	-	a,-1,1,z,0,z,-1	C11 7.21.7.10 ungetc p4 successful call clears end-of-file indicator
+fflush.input	posix	-	fflush_input	-	-	-	a,0,1,b	POSIX.1-2017 XSH fflush (stream open for reading: offset set to stream position, ungetc pushback discarded)
+fflush.input.ungetc	posix	-	fflush_input_ungetc	-	-	-	a,b,Z,0,1,b	POSIX.1-2017 XSH fflush (stream open for reading: offset set to stream position, ungetc pushback discarded)
+eof.sticky	iso	-	eof_sticky	-	-	-	a,-1,1,0,-1,0,b	C11 7.21.7.1p3 fgetc returns EOF while end-of-file indicator set; 7.21.10.1 clearerr
+ferror.readonly	posix	-	ferror_readonly	-	-	-	-1,1,0,0	POSIX.1-2017 XSH fputc (error indicator set, EBADF); C11 7.21.10.1 clearerr
+fmemopen.read	posix	-	fmemopen_read	-	-	-	a,b,2,c,-1,1	POSIX.1-2017 XSH fmemopen
+fmemopen.write.nul	posix	-	fmemopen_write	-	-	-	1,0,hi\x00X	POSIX.1-2017 XSH fmemopen (null byte written at current position on close)
+open_memstream	posix	-	open_memstream	-	-	-	0,3,abc\x00,0,5,abcde\x00	POSIX.1-2017 XSH open_memstream (size and buffer updated on fflush/fclose, null-terminated)
+bsd.fgetln	darwin	fgetln	fgetln	-	-	-	3:ab\n,2:cd,NULL,1,0	FreeBSD fgetln(3): length includes newline, last line without newline, NULL at EOF
+bsd.funopen.read	darwin	funopen	funopen_read	-	-	-	x,y,z,-1,1,0,1	FreeBSD funopen(3): readfn used for reads, closefn called by fclose
+bsd.funopen.write	darwin	funopen	funopen_write	-	-	-	0,0,1,hello	FreeBSD funopen(3): writefn receives flushed output, closefn called by fclose
+bsd.funopen.nowrite	darwin	funopen	funopen_nowrite	-	-	-	-1,1	FreeBSD funopen(3): omitting a function makes the associated operation fail
+bsd.fpurge.ungetc	darwin	fpurge	fpurge_ungetc	-	-	-	a,Z,0,-1	FreeBSD fflush(3) fpurge: discards buffered input including ungetc pushback
+bsd.fpurge.output	darwin	fpurge	fpurge_output	-	-	-	0,0,0	FreeBSD fflush(3) fpurge: unwritten output discarded
