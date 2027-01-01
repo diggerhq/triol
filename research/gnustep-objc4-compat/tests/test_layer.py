@@ -124,6 +124,10 @@ class Offline(unittest.TestCase):
     def test_cast_count_change(self):
         self.bad(lambda d: d["tus"][1].__setitem__("casts", 30), "layer.json", "31 casts, layer.json says 30")
 
+    def test_unreadable_cast(self):
+        self.bad(lambda t: t.replace("((id (*)(id, SEL, NSUInteger))imp)(", "((id (*)(id, SEL, NSUInteger))(imp))(", 1),
+                 "patches/libs-base/NSArray.m.patch", r"cast not understood: .*\(\(id \(\*\)\(id, SEL, NSUInteger\)\)\(imp\)\)")
+
     def test_unknown_sel_argument(self):
         self.bad(lambda d: d["tus"][1]["sel_vars"].pop("rlSel"), "layer.json", "SEL argument rlSel has no selector")
 
@@ -202,6 +206,17 @@ class Compile(unittest.TestCase):
             rc, txt = quiet(layer.cmd_audit, gsc, src, work, out)
         self.assertEqual(rc, 1)
         self.assertRegex(txt, r"cast \('id', 'id', 'SEL', 'int'\) but objectAtIndex: is declared")
+
+    def test_audit_rejects_pointer_return(self):
+        # void * instead of id also compiles; a cast with a pointer return must still be read and audited
+        gsc, src, work, out = self.args()
+        with Copy() as c:
+            c.edit("patches/libs-base/NSDictionary.m.patch",
+                   lambda t: t.replace("val = ((id (*)(id, SEL, id))ofk)", "val = ((void * (*)(id, SEL, id))ofk)", 1))
+            rc, txt = quiet(layer.cmd_audit, gsc, src, work, out)
+        self.assertEqual(rc, 1)
+        self.assertRegex(txt, r"audited 70 casts")
+        self.assertRegex(txt, r"cast \('void \*', 'id', 'SEL', 'id'\) but objectForKey: is declared")
 
     def test_audit_rejects_wrong_selector_table(self):
         gsc, src, work, out = self.args()

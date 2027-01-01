@@ -6,6 +6,7 @@ Usage:
   layer.py offline                      gaps.json, patches, headers and committed results agree
   layer.py run GSC SRC WORK OUT RESULTS compile the TUs through the layer, once per control
   layer.py audit GSC SRC WORK OUT       every patched IMP cast equals the selector's declaration
+  layer.py compare COMMITTED FRESH      a fresh run reproduces results/controls.json
 
 GSC is N01-1's research/gnustep-config directory (its tools build the compile
 command); SRC, OUT are its fetch.sh and gen.py directories; WORK is scratch.
@@ -239,12 +240,18 @@ def abi_type(qt, desugared):
     return t
 
 
-CAST = re.compile(r"\(\((\w+) \(\*\)\(([^()]*)\)\)([\w>-]+)\)\([^,()]+,\s*(@selector\([^()]*\)|[\w]+)")
+CAST = re.compile(r"\(\((\w+(?:\s+\w+)*(?:\s*\*+)?)\s*\(\*\)\(([^()]*)\)\)([\w>-]+)\)\([^,()]+,\s*(@selector\([^()]*\)|[\w]+)")
 
 
 def casts(line):
     """(ret, params, imp variable, SEL argument) for each typed IMP call on a line."""
     return CAST.findall(line)
+
+
+def unparsed(lines):
+    """Added lines holding a function-pointer cast that casts() cannot read, so
+    no cast escapes the count or the audit."""
+    return [l.strip() for l in lines if l.count("(*)(") != len(casts(l))]
 
 
 def parse_proto(ret, params, typedefs):
@@ -292,16 +299,23 @@ def method_decls(env, cmd, work, selectors):
     return got
 
 
-def audit_calls(cfg):
-    """[(tu, line, var, selector or None, dynamic rule or None, cast signature)]"""
+def audit_calls(cfg, bad):
+    """[(tu, line, var, selector or None, dynamic rule or None, cast signature)];
+    casts it cannot read, or a count that differs from layer.json, go to bad."""
     typedefs = cfg["audit"]["typedefs"]
     calls = []
     for tu in cfg["tus"]:
         with open(os.path.join(HERE, tu["patch"])) as f:
-            for line in added_lines(f.read()):
-                for ret, params, var, selarg in casts(line):
-                    sel, dyn = selector_of(tu, selarg)
-                    calls.append((tu["file"], line.strip(), var, sel, dyn, parse_proto(ret, params, typedefs), selarg))
+            lines = added_lines(f.read())
+        for l in unparsed(lines):
+            bad.append("%s: cast not understood: %s" % (tu["patch"], l))
+        n = sum(len(casts(l)) for l in lines)
+        if n != tu["casts"]:
+            bad.append("%s: %d casts, layer.json says %d" % (tu["patch"], n, tu["casts"]))
+        for line in lines:
+            for ret, params, var, selarg in casts(line):
+                sel, dyn = selector_of(tu, selarg)
+                calls.append((tu["file"], line.strip(), var, sel, dyn, parse_proto(ret, params, typedefs), selarg))
     return calls
 
 
@@ -312,8 +326,8 @@ def cmd_audit(gsc, src, work, out):
     inc = make_variant(work, "positive", None)
     cmd = layer_flags(inc) + cmd
     typedefs = cfg["audit"]["typedefs"]
-    calls = audit_calls(cfg)
     bad = []
+    calls = audit_calls(cfg, bad)
     # every SEL variable the table names must be assigned only that selector upstream
     for tu in cfg["tus"]:
         with open(os.path.join(src, "libs-base", "Source", tu["file"])) as f:
@@ -388,6 +402,8 @@ def cmd_offline(results_dir=None):
         if old != "a/Source/" + t["file"] or new != "b/Source/" + t["file"]:
             bad.append("%s: patches %s, not Source/%s" % (t["patch"], old, t["file"]))
         n = sum(len(casts(l)) for l in added_lines(text))
+        for l in unparsed(added_lines(text)):
+            bad.append("%s: cast not understood: %s" % (t["patch"], l))
         if n != t["casts"]:
             bad.append("%s: %d casts, layer.json says %d" % (t["patch"], n, t["casts"]))
         for l in added_lines(text):
@@ -419,6 +435,29 @@ def cmd_offline(results_dir=None):
     return 1 if bad else 0
 
 
+def cmd_compare(committed, fresh):
+    """Committed controls against a fresh run: identical bytes under the
+    recorded clang; under another clang, the same result for every control and
+    TU (first-error text and error counts may differ between clang versions)."""
+    a_raw, b_raw = open(committed, "rb").read(), open(fresh, "rb").read()
+    a, b = json.loads(a_raw), json.loads(b_raw)
+    if a.get("clang") == b.get("clang"):
+        if a_raw != b_raw:
+            print("FAIL committed results differ from this run (same clang: %s)" % a.get("clang"))
+            return 1
+        print("compare: identical to committed results (%s)" % a.get("clang"))
+        return 0
+    def proj(r):
+        return {(c["id"], tu): v["result"] for c in r["controls"] for tu, v in c["tus"].items()}
+    pa, pb = proj(a), proj(b)
+    bad = sorted(k for k in set(pa) | set(pb) if pa.get(k) != pb.get(k))
+    for cid, tu in bad:
+        print("FAIL %s %s: committed %s, this run %s" % (cid, tu, pa.get((cid, tu)), pb.get((cid, tu))))
+    print("compare: %d results against committed (%s; this run %s), %s"
+          % (len(pa), a.get("clang"), b.get("clang"), "FAIL" if bad else "ok"))
+    return 1 if bad else 0
+
+
 def main(argv):
     if argv[:1] == ["offline"]:
         return cmd_offline(argv[1] if len(argv) > 1 else None)
@@ -426,6 +465,8 @@ def main(argv):
         return cmd_run(*argv[1:])
     if argv[:1] == ["audit"] and len(argv) == 5:
         return cmd_audit(*argv[1:])
+    if argv[:1] == ["compare"] and len(argv) == 3:
+        return cmd_compare(*argv[1:])
     print(__doc__)
     return 2
 

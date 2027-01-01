@@ -48,20 +48,25 @@ Every positive object is checked for the thin arm64 `MH_OBJECT` header.
 ## Commands
 
 ```sh
-research/gnustep-objc4-compat/check.sh              # offline, CI: python3 only
-GSC_SCRATCH=/tmp/gsc research/gnustep-objc4-compat/reproduce.sh   # full: git, python3, clang 21
+research/gnustep-objc4-compat/check.sh          # offline: python3 only
+research/gnustep-objc4-compat/check.sh --full   # CI: also compiles (git, python3, clang, network)
+GSC_SCRATCH=/tmp/gsc research/gnustep-objc4-compat/check.sh --full   # reuse fetched inputs
 ```
 
-`reproduce.sh` does the following:
+`--full` runs `reproduce.sh`, which does the following:
 
 1. Fetches N01-1's pinned inputs (about 1.4 GB, into scratch).
 2. Generates N01-1's headers.
 3. Runs the positive build and the four drop controls.
 4. Runs the cast audit.
-5. Requires the committed `results/controls.json` byte for byte.
+5. Requires the committed `results/controls.json`: byte for byte under clang
+   21.1.8, the same ok/fail for every control and TU under another clang
+   (CI's Debian clang 19.1.7 passes).
 6. Runs the compile tests. These remove the Protocol.h shim, delete the
    `objc_msg_lookup` define, revert one NSArray cast, and feed the audit a
-   wrong prototype and a wrong selector table.
+   wrong parameter type, a `void *` return and a wrong selector table. The
+   audit also fails if any cast in a patch cannot be parsed or the count
+   differs from `layer.json`.
 
 Until #315 merges, N01-1's tree is read from its pinned commit through
 `git archive`, read-only.
