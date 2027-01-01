@@ -14,5 +14,5 @@ SECTIONS
   . = ALIGN(16);
   . += 0x40000;
   __el1_stack_top = .;
-  ASSERT(. <= 0x47ff0000, "EL1 overlaps launch descriptor")
+  ASSERT(. <= 0x47fc0000, "EL1 overlaps launch descriptor")
 }

@@ -24,6 +24,12 @@ typedef unsigned char u8;
 #define NTAB 48u
 #endif
 #define MAX_PAGES 1536u
+#define LARGE_DESC_PA 0x47fc0000ul
+#define LARGE_PAGES 8192u
+_Static_assert((16 + 3 * LARGE_PAGES) * sizeof(u64) <= 0x48000000ul - LARGE_DESC_PA,
+               "large launch descriptor must fit before guest frames");
+_Static_assert(0x48000000ul + LARGE_PAGES * 16384ul <= 0x50000000ul,
+               "large frames must fit before the catalog");
 _Static_assert((16 + 3 * MAX_PAGES) * sizeof(u64) <= 0x48000000ul - DESC_PA,
                "launch descriptor must fit before guest frames");
 
@@ -584,12 +590,25 @@ void trap(u64 kind, u64 *f) {
 void kmain(void) {
   const u64 *d = (const u64 *)DESC_PA;
   puts_("C05 K BOOT\n");
+  /* Only one descriptor is loaded. The large array may span DESC_PA. */
+  const u64 *large = (const u64 *)LARGE_DESC_PA;
+  u64 limit = MAX_PAGES;
+  if (large[0] == DESC_MAGIC) {
+#ifdef C05_SINGLE_CHILD
+    die("large launch overlaps child memory");
+#else
+    if ((large[6] & 6) != 6 || !large[15] || large[12] != 0x48000000ul ||
+        large[13] != LARGE_PAGES * 16384ul) die("bad large launch");
+    d = large;
+    limit = LARGE_PAGES;
+#endif
+  }
   if (d[0] != DESC_MAGIC) die("bad launch descriptor");
   u64 pc = d[1], sp = d[2], x0 = d[3], spsr = d[4], n = d[5], flags = d[6];
   exit_lo = d[7];
   exit_hi = d[8];
   pid = d[11];
-  if (n > MAX_PAGES) die("too many pages");
+  if (n > limit) die("too many pages");
   map_kernel();
   if (flags & 2) map_commpage();
   for (u64 i = 0; i < n; i++) map_user(d[16 + 3 * i], d[17 + 3 * i], d[18 + 3 * i]);
