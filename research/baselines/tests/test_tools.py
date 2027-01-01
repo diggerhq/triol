@@ -39,6 +39,13 @@ class TsRun(unittest.TestCase):
         lines = self.run_ts("printf 'a\\nhost login: \\n'; sleep 30")
         self.assertTrue(lines[-1].startswith("# tsrun end reason=stop"), lines)
 
+    def test_stop_marker_on_unterminated_prompt(self):
+        # A getty prompt has no trailing newline; it must stop promptly with its arrival time.
+        lines = self.run_ts("printf 'a\\nhost login: '; sleep 30", timeout="5")
+        self.assertTrue(lines[-1].startswith("# tsrun end reason=stop"), lines)
+        t, text = lines[-2].split(" ", 1)
+        self.assertEqual(text, "host login: "); self.assertLess(float(t), 2.0)
+
     def test_timeout(self):
         lines = self.run_ts("echo a; sleep 30", timeout="1")
         self.assertTrue(lines[-1].startswith("# tsrun end reason=timeout"), lines)

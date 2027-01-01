@@ -42,6 +42,8 @@ def main(argv=None):
             for l in lines:
                 emit(l)
                 if any(s.search(l) for s in stop): hit = True
+            if not hit and buf and any(s.search(buf) for s in stop):
+                emit(buf); buf = b""; hit = True  # unterminated prompt, e.g. "login: "
             if hit:
                 reason = "stop"; break
         if buf: emit(buf)
