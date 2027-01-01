@@ -127,6 +127,9 @@ def check(buf, layout, facts):
         if want != derived:
             raise Bad(f"vector info {want:#x} for {enc['name']} disagrees with upstream-derived {derived:#x}")
         encs[want] = enc
+    lit = facts.get("constant_string_literal_info")
+    if lit is not None and lit not in encs:
+        raise Bad(f"upstream's own constant-string literal info {lit:#x} matches no vector encoding")
     rel = relocs(buf, cf)
     fields = {f["name"]: f for f in layout["fields"]}
     n = size and cf["size"] // size

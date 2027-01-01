@@ -1,0 +1,112 @@
+{
+ "base": "darling-corefoundation",
+ "class_table_size": 1024,
+ "constant_string_class": "linker-alias:_OBJC_CLASS_$___NSCFConstantString",
+ "constant_string_literal_info": 1992,
+ "init_cfinfo_64": 128,
+ "objc_dispatch_sites": 147,
+ "runtime_ids": {
+  "CFAllocator": 2,
+  "CFArray": 19,
+  "CFBoolean": 21,
+  "CFData": 20,
+  "CFDictionary": 18,
+  "CFNotAType": 0,
+  "CFNull": 16,
+  "CFNumber": 22,
+  "CFSet": 17,
+  "CFString": 7,
+  "CFType": 1
+ },
+ "string_flag_bits": {
+  "__kCFHasLengthByte": 2,
+  "__kCFHasNullByte": 3,
+  "__kCFIsMutable": 0,
+  "__kCFIsUnicode": 4
+ },
+ "string_inline_field": {
+  "hi": 6,
+  "lo": 5
+ },
+ "string_inline_values": {
+  "__kCFHasInlineContents": 0,
+  "__kCFNotInlineContentsCustomFree": 3,
+  "__kCFNotInlineContentsDefaultFree": 1,
+  "__kCFNotInlineContentsNoFree": 2
+ },
+ "toll_free": {
+  "fallback": "__NSCFType",
+  "pairs": [
+   {
+    "cf": "CFString",
+    "isa": "__NSCFString",
+    "type_id": 7
+   },
+   {
+    "cf": "CFNull",
+    "isa": "NSNull",
+    "type_id": 16
+   },
+   {
+    "cf": "CFSet",
+    "isa": "__NSCFSet",
+    "type_id": 17
+   },
+   {
+    "cf": "CFDictionary",
+    "isa": "__NSCFDictionary",
+    "type_id": 18
+   },
+   {
+    "cf": "CFArray",
+    "isa": "__NSCFArray",
+    "type_id": 19
+   },
+   {
+    "cf": "CFData",
+    "isa": "__NSCFData",
+    "type_id": 20
+   },
+   {
+    "cf": "CFBoolean",
+    "isa": "__NSCFBoolean",
+    "type_id": 21
+   },
+   {
+    "cf": "CFNumber",
+    "isa": "__NSCFNumber",
+    "type_id": 22
+   },
+   {
+    "cf": "CFCharacterSet",
+    "isa": "__NSCFCharacterSet",
+    "type_id": null
+   },
+   {
+    "cf": "CFError",
+    "isa": "__NSCFError",
+    "type_id": null
+   },
+   {
+    "cf": "CFURL",
+    "isa": "NSURL",
+    "type_id": null
+   },
+   {
+    "cf": "CFAttributedString",
+    "isa": "__NSCFAttributedString",
+    "type_id": null
+   },
+   {
+    "cf": "CFLocale",
+    "isa": "__NSCFLocale",
+    "type_id": null
+   }
+  ]
+ },
+ "type_id_field": {
+  "hi": 17,
+  "lo": 8
+ },
+ "v": 0
+}

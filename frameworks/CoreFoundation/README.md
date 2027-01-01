@@ -1,10 +1,12 @@
 # R03 CoreFoundation with toll-free bridging
 
-CoreFoundation for Tirol's Darwin userland, taken from swift-corelibs-foundation
-(`upstream/pin.json`: commit `f3a7a343…`, tag swift-6.2.4-RELEASE, Apache-2.0 WITH
-Swift-exception) and patched so CF objects and Objective-C objects share one class
-table. The upstream source is fetched and digest-checked at check time; it is never
-committed.
+CoreFoundation for Tirol's Darwin userland is Darling's fork
+(`upstream/darling.json`: commit `d11dc471…`, release base CF-1153.18, the same pin as I04).
+It already carries the Objective-C bridge: CF objects hold their NS class as isa,
+`__CFRuntimeObjCClassTable` maps type IDs to classes, and `___CFConstantStringClassReference`
+is a linker alias of `__NSCFConstantString`. swift-corelibs CF (`upstream/swift-corelibs.json`)
+is a comparator only and is never shipped. Both sources are fetched and digest-checked at
+check time; neither is committed.
 
 Status: host-side evidence only. The CF dylib is not built for Darwin yet (needs
 L05 libc headers, R01 objc, R02 libdispatch, R04 ICU); no guest run, no Mac capture.
@@ -16,26 +18,23 @@ sh frameworks/CoreFoundation/check.sh     # prints R03 CHECK PASS last
 ```
 
 Needs git, python3, clang 19 (Mach-O arm64 and ObjC codegen, no SDK), llvm-nm, a host `cc`
-and network for the first fetch. `R03_UPSTREAM=<checkout>` reuses a checkout;
+and network for the first fetch. `R03_UPSTREAM=` / `R03_COMPARATOR=` reuse checkouts;
 `R03_CLANG_RESOURCE=<dir>` passes `-resource-dir` to an unwrapped clang.
 
 ## What is here
 
 | Path | What |
 |---|---|
-| `upstream/` | pin and `fetch.sh` (fetch + content digest) |
-| `tools/extract_upstream.py`, `vectors/upstream-facts.json` | ABI facts read from the pinned source: 56 runtime type IDs, CFRuntimeBase info bits, CFString flag bits, class-table size 1024, 170 ObjC dispatch sites |
-| `vectors/cfstring-layout.json`, `tools/cfstring_check.py` | constant CFString (`CFSTR`) record layout: 32 bytes in `__DATA,__cfstring`, isa → `___CFConstantStringClassReference`, flags `0x7c8` (8-bit, `__TEXT,__cstring`) / `0x7d0` (UTF-16, `__TEXT,__ustring`), derived from the facts and checked against clang's output |
-| `tools/mutate.py` | negative-control mutants of a CFSTR record |
-| `bridge/` | `CFTirolBridge.h` (real `CF_IS_OBJC` and `CF_OBJC_FUNCDISPATCHV` for CF built as Objective-C, no ARC), declared selectors, the toll-free class table |
-| `patches/0001-tirol-objc-bridge.patch` | switches upstream `CFInternal.h` to the bridge and registers the classes in `__CFInitialize` when `TIROL_CF_OBJC_BRIDGE` is set |
-| `vectors/toll-free.json`, `tools/check_bridge.py` | the 12 toll-free pairs; table in source must equal the vector |
+| `upstream/` | the two pins and `fetch.sh PIN DST` (fetch + content digest) |
+| `tools/extract_darling.py`, `vectors/darling-facts.json` | facts read from pinned Darling CF: 11 fixed type IDs, CFRuntimeBase info bits, CFString flag bits, literal info `0x7c8`, class table 1024, 147 ObjC dispatch sites, 13 toll-free pairs (fallback `__NSCFType`) |
+| `tools/extract_upstream.py`, `vectors/swift-corelibs-facts.json`, `tools/compare_bases.py` | the comparator's facts, and a check that every fact both share agrees |
+| `vectors/cfstring-layout.json`, `tools/cfstring_check.py`, `tools/mutate.py` | constant CFString (`CFSTR`) record: 32 bytes in `__DATA,__cfstring`, isa → `___CFConstantStringClassReference`, flags `0x7c8` (8-bit) / `0x7d0` (UTF-16), derived from the facts and checked against clang's output; mutants as negative controls |
 | `probe/` | Mac-buildable C probe: CFString, CFArray, CFDictionary, CFRunLoop timers, CFPropertyList XML and binary round trips; deterministic output |
-| `vectors/probe-imports.json`, `tools/check_probe.py` | the probe's 50 imports; each CF one must be defined upstream |
-| `tests/bridge/` | dispatch test with stub objc runtime (R01 stand-in) |
+| `vectors/probe-imports.json`, `tools/check_probe.py` | the probe's 50 imports; each CF one must be defined (or linker-aliased) in Darling CF |
+| `tools/cut_bridge.py`, `tests/bridge/` | Darling's own bridge block, cut from the pinned `CFInternal.h`, run against a stub objc runtime (R01 stand-in); its non-bridge `#else` branch must fail the same test |
 
-## Bridge rule
+## Bridge rule (Darling's)
 
-An object is sent to Objective-C when it is a tagged pointer, or its isa is neither the
-class registered for its CF type ID nor the constant-string class. CF's own objects,
-including `CFSTR` constants, stay on the C path.
+An object goes to Objective-C when it is a tagged pointer, or its isa is neither 0, the
+constant-string class, nor the class registered for the type ID in its info word.
+CF's own objects, including `CFSTR` constants, stay on the C path.

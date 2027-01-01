@@ -120,8 +120,8 @@ if __name__ == "__main__":
             for k in sorted(set(got) | set(want)):
                 if got.get(k) != want.get(k):
                     print(f"facts differ at {k}: vector={want.get(k)!r} upstream={got.get(k)!r}")
-            print("R03 facts: FAIL")
+            print("R03 comparator facts: FAIL")
             sys.exit(1)
-        print(f"R03 facts: PASS ({len(got['runtime_ids'])} runtime ids)")
+        print(f"R03 comparator facts: PASS ({len(got['runtime_ids'])} runtime ids)")
     else:
         raise SystemExit("usage: extract_upstream.py print|check ROOT [VECTOR]")

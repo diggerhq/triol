@@ -5,11 +5,24 @@
   {
    "id": "tirol-r03-cf-bridge-and-checks",
    "location": "repo",
-   "paths": ["*.md", "NOTICE", "check.sh", ".gitignore", "PROVENANCE.json", "upstream/**", "tools/**", "vectors/**", "bridge/**", "patches/**", "probe/**", "tests/**"],
+   "paths": [
+    "*.md",
+    "NOTICE",
+    "check.sh",
+    ".gitignore",
+    "PROVENANCE.json",
+    "upstream/**",
+    "tools/**",
+    "vectors/**",
+    "probe/**",
+    "tests/**"
+   ],
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer R03 worker thread"],
+   "authors": [
+    "Claude via OpenComputer R03 worker thread"
+   ],
    "generated": "yes",
    "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket R03 (worker/R03), 2027-01-01",
    "upstream": {},
@@ -19,34 +32,85 @@
    "notices": [],
    "object_only": false,
    "sdk_access": "none",
-   "classes": ["model-generated"],
+   "classes": [
+    "model-generated"
+   ],
    "status": "recorded",
    "unknowns": [],
-   "notes": "Original bridge header, toll-free table, checkers, vectors, probe and tests. Vectors hold interface facts (runtime type IDs, CFRuntimeBase info bits, CFSTR record layout) extracted by tools/extract_upstream.py from the pinned Apache-2.0 upstream below, not copied text. probe/cf_api.h declares public CF API names and enum values written from the public API, no SDK header. patches/0001-tirol-objc-bridge.patch is original; its diff context repeats 9 lines of the upstream file it modifies (Apache-2.0 WITH Swift-exception), as any patch must. tests/bridge/stub_objc.c and fake_cfinternal.h are test stubs for R01 (objc runtime) and upstream CFInternal.h, not products."
+   "notes": "Original checkers, vectors, probe and tests. vectors/darling-facts.json holds interface facts (pinned runtime type IDs, CFRuntimeBase info bits, CFString flag bits, constant-string literal info, toll-free class names) extracted by tools/extract_darling.py from the pinned Darling CF; vectors/swift-corelibs-facts.json the same from the comparator; facts, not copied text. tools/cut_bridge.py copies Darling's bridge block out of the fetched CFInternal.h into build/ (git-ignored) at check time; nothing from it is committed. probe/cf_api.h declares public CF API names and enum values written from the public API, no SDK header (stand-in for L05). tests/bridge/fake/objc/objc-internal.h, fake_cfinternal.h, selectors.h and stub_objc.c are test stubs for R01 (objc runtime) and the CFInternal.h context, not products."
   },
   {
-   "id": "r03-swift-corelibs-foundation-cf",
+   "id": "r03-darling-corefoundation",
    "location": "external",
    "paths": [],
    "kind": "source",
    "lane": "external-oss",
    "origin": "third-party",
-   "authors": ["Apple Inc. and the Swift project authors"],
+   "authors": [
+    "Apple Inc.",
+    "The Darling team",
+    "GNUstep authors",
+    "Apple Inc. and the Swift project authors"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/darlinghq/darling-corefoundation",
+    "revision": "d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba",
+    "detail": "d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba (2026-12-31; release base CF-1153.18; Darling superproject 2e20fd3dfb6c93ffa52a38288c779be77bd256a0 per I04 PR #191); whole tree except .git, symlinks hashed by target, sha256 c3f376d1641d5d96d262fa6fe1492ec692aaa576bde5be6d2c45ff1ebd904bdf; submodule submodules/swift-corelibs-foundation at bec43f6507ca3f8373b51e97b1cfb80b58ce8845 (darling-swift-corelibs-foundation), not fetched by these checks"
+   },
+   "license": "APSL-2.0 (Apple files, per-file headers) AND GPL-3.0-or-later (Darling-authored files, per-file headers) AND LGPL-2.0-or-later/GPL-2.0-or-later (GNUstep-derived files, per-file headers) AND MPL-2.0 (files without licence text, per LICENSE) AND Apache-2.0 WITH Swift-exception (pieces listed in THIRD-PARTY-NOTICES.md)",
+   "license_evidence": "https://github.com/darlinghq/darling-corefoundation/blob/d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba/LICENSE, APPLE_LICENSE, THIRD-PARTY-NOTICES.md and per-file headers",
+   "license_files": [
+    "LICENSE",
+    "APPLE_LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+   ],
+   "redistribution": "allowed-with-notices",
+   "service_use": "fetched by upstream/fetch.sh into build/ (git-ignored) at check time; never committed",
+   "notices": [
+    "A built CoreFoundation from this source must carry LICENSE, APPLE_LICENSE, THIRD-PARTY-NOTICES.md and every per-file licence header unchanged, and meet GPL-3.0 source-offer terms; see NOTICE here."
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "copyleft-oss-source"
+   ],
+   "status": "pending",
+   "unknowns": [
+    "I04 (PR #191) recorded the licence as AGPL-3.0-only; the pinned files show the per-file mix above and no AGPL text. Reconcile with I04 at verification."
+   ],
+   "notes": "The shipped CF base for R03 (only CF in the image), matching I04 and N01.",
+   "approval": "coordinator decision on R03 (2027-01-01): Darling's AGPL/GPL licensing approved, class copyleft-oss-source"
+  },
+  {
+   "id": "r03-swift-corelibs-cf-comparator",
+   "location": "external",
+   "paths": [],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Apple Inc. and the Swift project authors"
+   ],
    "generated": "no",
    "upstream": {
     "url": "https://github.com/swiftlang/swift-corelibs-foundation",
-    "revision": "f3a7a34302317a95665bf4ff1a62ee1b459c1695 (tag swift-6.2.4-RELEASE); Sources/CoreFoundation + LICENSE tree sha256 41751eae632581280b0bc1f5cae2cd5749c9bd901042229b2a3ac6d953858612"
+    "revision": "f3a7a34302317a95665bf4ff1a62ee1b459c1695",
+    "detail": "f3a7a34302317a95665bf4ff1a62ee1b459c1695 (tag swift-6.2.4-RELEASE); Sources/CoreFoundation + LICENSE tree sha256 41751eae632581280b0bc1f5cae2cd5749c9bd901042229b2a3ac6d953858612"
    },
    "license": "Apache-2.0 WITH Swift-exception",
    "license_evidence": "https://github.com/swiftlang/swift-corelibs-foundation/blob/f3a7a34302317a95665bf4ff1a62ee1b459c1695/LICENSE",
    "redistribution": "not-distributed",
    "service_use": "fetched by upstream/fetch.sh into build/ (git-ignored) at check time; never committed",
-   "notices": ["A built CoreFoundation derived from this source must carry the upstream LICENSE (Apache-2.0 with the Runtime Library Exception) and NOTICE.txt; see NOTICE here."],
+   "notices": [],
    "object_only": false,
    "sdk_access": "none",
-   "classes": ["permissive-oss-source"],
-   "status": "pending",
-   "unknowns": ["owner approval of this source as the R03 CF base (I04 PR #191 proposed darling-corefoundation instead); approval to vendor or ship a build"]
+   "classes": [
+    "permissive-oss-source"
+   ],
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Comparator and reference only: its ABI facts are read and compared with Darling's. Never built, patched or shipped."
   }
  ]
 }

@@ -9,5 +9,10 @@
   "license": "Apache-2.0 WITH Swift-exception",
   "license_file": "LICENSE",
   "class": "permissive-oss-source",
-  "vendored": false
+  "vendored": false,
+  "role": "comparator: read for facts and compared with Darling; never built into the image",
+  "digest_paths": [
+    "Sources/CoreFoundation",
+    "LICENSE"
+  ]
 }
