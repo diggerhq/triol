@@ -29,7 +29,7 @@ per-argument byte and code-point counts) and failure (interleaved stdout/stderr 
 ## Commands
 
 ```sh
-fixtures/native/check.sh                      # Linux: verify committed evidence + 22 tests (no Mac)
+fixtures/native/check.sh                      # Linux: verify committed evidence + 26 tests (no Mac)
 python3 fixtures/native/native.py verify      # source, cases, records, manifest and layout agree
 python3 fixtures/native/native.py compare fixtures/native/expected OBSERVED/records
 ```
@@ -47,7 +47,7 @@ A guest comparison must run the exact binary with the sha256 above; `compare` re
 | `manifest.json` | Frozen artifact: sha256s, build argv/env, reference host, capture summary, layout facts. |
 | `expected/` | 20 native records (A09 record v0). |
 | `evidence/` | Host descriptions, build record and log (with the `cc -###` link plan), Apple tool inspection text, both session summaries, the Mac log. |
-| `test_native.py` | Consistency tests and negative controls: flipped byte, changed exit, signal as exit, strerror text, substitute binary, native claim on Linux or translated host, missing/extra records, source drift, arm64e, fat file, LC_UNIXTHREAD, extra dylib, 4 KiB segment, wrong platform. |
+| `test_native.py` | Consistency tests and negative controls: an edited expected record (exit or stdout) not matching the session summaries, summaries rewritten to match (caught by their manifest sha256), sessions disagreeing, flipped byte, changed exit, signal as exit, strerror text, substitute binary, native claim on Linux or translated host, missing/extra records, source drift, arm64e, fat file, LC_UNIXTHREAD, extra dylib, 4 KiB segment, wrong platform. |
 
 The binary, both capture directories and the build log live outside Git in the C01 worker
 workspace, `/workspace/artifacts/C01/` (capture tarball sha256

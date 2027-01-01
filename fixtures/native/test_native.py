@@ -149,6 +149,39 @@ class VerifyDetects(unittest.TestCase):
         p.write_text(json.dumps(r))
         self.assertIn("normal-echo: not a native record", native.verify())
 
+    def edit_record(self, cid, change):
+        p = native.EXPECTED / f"{cid}.json"
+        r = json.loads(p.read_text())
+        change(r["outcome"])
+        p.write_text(json.dumps(r, indent=1, sort_keys=True) + "\n")
+
+    def test_edited_exit(self):
+        self.edit_record("fail-code-9", lambda o: o.update(exit=8))
+        self.assertIn("fail-code-9: record differs from the captured record (sha256 not in summaries)", native.verify())
+
+    def test_edited_stdout(self):
+        self.edit_record("normal-echo", lambda o: o.update(stdout_hex=o["stdout_hex"][:-2] + "0a0a"))
+        self.assertTrue(any(e.startswith("normal-echo: record differs") for e in native.verify()))
+
+    def test_summary_rewritten_to_match(self):
+        self.edit_record("fail-code-9", lambda o: o.update(exit=8))
+        r = json.loads((native.EXPECTED / "fail-code-9.json").read_text())
+        for side in ("a", "b"):
+            p = native.EVIDENCE / f"summary-{side}.json"
+            s = json.loads(p.read_text())
+            s["cases"]["fail-code-9"]["record_sha256"] = native.sha256(json.dumps(r, sort_keys=True).encode())
+            p.write_text(json.dumps(s, indent=1, sort_keys=True) + "\n")
+        errs = native.verify()
+        self.assertIn("summary-a.json does not match its sha256 in manifest.json", errs)
+        self.assertNotIn("fail-code-9: record differs from the captured record (sha256 not in summaries)", errs)
+
+    def test_sessions_disagree(self):
+        p = native.EVIDENCE / "summary-b.json"
+        s = json.loads(p.read_text())
+        s["cases"]["normal-echo"]["record_sha256"] = "0" * 64
+        p.write_text(json.dumps(s, indent=1, sort_keys=True) + "\n")
+        self.assertIn("the two capture sessions' summaries disagree", native.verify())
+
     def test_case_argv_changed(self):
         doc = json.loads(native.CASES.read_text())
         doc["cases"][0]["argv"].append("extra")

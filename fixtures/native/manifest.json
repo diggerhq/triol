@@ -35,7 +35,11 @@
   "records": "expected/",
   "repeat_per_session": 3,
   "sessions": 2,
-  "sessions_identical": true
+  "sessions_identical": true,
+  "summary_sha256": {
+   "a": "cab89cd69185c8f59cfcd0702014d08c0dc2590d71a699f63f7e26113b849201",
+   "b": "cab89cd69185c8f59cfcd0702014d08c0dc2590d71a699f63f7e26113b849201"
+  }
  },
  "layout": {
   "build_version": {

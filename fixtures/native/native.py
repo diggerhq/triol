@@ -275,6 +275,21 @@ def verify():
             errs.append(f"{cid}: stdin differs from cases.json")
         if c and r["input"]["fixtures"] != c["fixtures"]:
             errs.append(f"{cid}: fixtures differ from cases.json")
+    sums = {}
+    for side in ("a", "b"):
+        path = EVIDENCE / f"summary-{side}.json"
+        raw = path.read_bytes()
+        if sha256(raw) != man.get("capture", {}).get("summary_sha256", {}).get(side):
+            errs.append(f"summary-{side}.json does not match its sha256 in manifest.json")
+        sums[side] = json.loads(raw)
+        if sums[side].get("native_status") != "native":
+            errs.append(f"summary-{side}.json is not native")
+    digests = {side: {k: v.get("record_sha256") for k, v in s["cases"].items()} for side, s in sums.items()}
+    if digests["a"] != digests["b"]:
+        errs.append("the two capture sessions' summaries disagree")
+    for cid, r in recs.items():
+        if sha256(json.dumps(r, sort_keys=True).encode()) != digests["a"].get(cid):
+            errs.append(f"{cid}: record differs from the captured record (sha256 not in summaries)")
     facts = layout_facts()
     errs += [f"layout: {e}" for e in check_layout(facts)]
     if facts != man.get("layout"):
