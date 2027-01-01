@@ -177,3 +177,9 @@ does not establish signer trust or a production signing policy.
 `tools/verified.py` links a signed main and fixture dylib, runs them at
 two slides, and checks unsigned main, default, aliases-only and separate
 main and dylib tamper refusals.
+
+Only signed dylibs in this verified aliases mode may carry a single
+16-byte `LC_SEGMENT_SPLIT_INFO` command. Its payload must fit the unique
+file-backed `__LINKEDIT` range and stay outside the signature. K08 checks
+the covered bytes. C03 slides whole images together and never interprets
+the split-segment payload or uses it to make extra writes.

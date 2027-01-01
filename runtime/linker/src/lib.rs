@@ -268,6 +268,7 @@ fn disjoint_signature(mut commands: &[u8], signature: &core::ops::Range<u64>) ->
         match word(command)? {
             macho::LC_FUNCTION_STARTS
             | macho::LC_DATA_IN_CODE
+            | macho::LC_SEGMENT_SPLIT_INFO
             | macho::LC_DYLD_EXPORTS_TRIE
             | macho::LC_DYLD_CHAINED_FIXUPS => check(8, 1)?,
             macho::LC_DYLD_INFO | macho::LC_DYLD_INFO_ONLY => {
@@ -307,6 +308,7 @@ fn valid_commands<'a>(bytes: &'a [u8], segments: &[macho::Segment]) -> Option<Me
     let mut seen_source = false;
     let mut seen_functions = false;
     let mut seen_data = false;
+    let mut seen_split = false;
     let mut seen_uuid = false;
     for _ in 0..count {
         let cmd = word(commands)?;
@@ -339,6 +341,7 @@ fn valid_commands<'a>(bytes: &'a [u8], segments: &[macho::Segment]) -> Option<Me
             macho::LC_SOURCE_VERSION => &mut seen_source,
             macho::LC_FUNCTION_STARTS => &mut seen_functions,
             macho::LC_DATA_IN_CODE => &mut seen_data,
+            macho::LC_SEGMENT_SPLIT_INFO => &mut seen_split,
             _ => continue,
         };
         if *seen || size != 16 {
@@ -500,6 +503,16 @@ fn validate<'a, S: Store + ?Sized>(
         // Check both sources so omitting a command cannot hide its diagnostic.
         for &cmd in img.ignored.iter().chain(&im.ignored) {
             if cmd == macho::LC_CODE_SIGNATURE {
+                continue;
+            }
+            // Whole images slide together. Split-segment data is unused
+            // outside shared-cache construction, but must be covered by K08.
+            if cmd == macho::LC_SEGMENT_SPLIT_INFO
+                && profile == LinkProfile::Aliases
+                && verified.is_some()
+                && img.kind == macho::Kind::Dylib
+                && img.ignored.contains(&macho::LC_CODE_SIGNATURE)
+            {
                 continue;
             }
             if !MEASURED_IGNORED.contains(&cmd) {
