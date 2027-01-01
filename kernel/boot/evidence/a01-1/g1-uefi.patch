@@ -1,0 +1,138 @@
+--- a/integration/raw/kernel/src/entry.S
++++ b/integration/raw/kernel/src/entry.S
+@@ -12,6 +12,7 @@
+ .type _start, %function
+ _start:
+     msr     daifset, #0xf
++    mov     x19, x0               // A01-1: AZ02 boot-info block, or 0 / DTB under -kernel
+     adr_l   x0, __stack_top
+     mov     sp, x0
+     adr_l   x0, raw_early_vectors
+@@ -26,7 +27,8 @@
+     b.hs    2f
+     stp     xzr, xzr, [x0], #16
+     b       1b
+-2:  b       boot_early            // Rust, MMU off, never returns
++2:  mov     x0, x19
++    b       boot_early            // Rust, MMU off, never returns
+ 
+ // mmu_on(ttbr0, ttbr1, tcr, mair, sctlr, lo, hi): invalidate the data cache over
+ // [lo, hi) (written with caches off), program translation, switch on, continue at
+--- a/integration/raw/kernel/src/guest.rs
++++ b/integration/raw/kernel/src/guest.rs
+@@ -158,6 +158,48 @@
+     empty: u64,
+     pool_next: u64,
+     pool_end: u64,
++    /// A01-1: the plan from a UEFI boot-info block, made with the MMU off.
++    uefi: Option<(BootInfo, u64)>,
++}
++
++/// Physical memory with the MMU off.
++struct Direct;
++
++impl tirol_boot::uefi::Phys for Direct {
++    fn read(&self, addr: u64, len: usize) -> Option<&[u8]> {
++        addr.checked_add(len as u64)?;
++        // SAFETY: MMU off, identity; accept() bounds every read to RAM it validated.
++        Some(unsafe { core::slice::from_raw_parts(addr as *const u8, len) })
++    }
++}
++
++/// A01-1: validate the AZ02 block and plan from its memory map, MMU off.
++fn uefi_plan(x0: u64, mmfr0: u64) -> Option<(BootInfo, u64)> {
++    use tirol_boot::uefi;
++    let uefi::Source::Uefi(block) = uefi::source(x0) else {
++        return None;
++    };
++    let h = uefi::accept(block, &Direct, mmfr0).unwrap_or_else(|e| early_fail(e.name()));
++    let map = h
++        .memory_map(&Direct)
++        .unwrap_or_else(|| early_fail("UEFI_MAP"));
++    let (sec, stack) = sections(0);
++    let image = ImageSpans {
++        kernel: Span {
++            start: sec.text.start,
++            end: stack.start,
++        },
++        stack,
++    };
++    let (midr, pfr0): (u64, u64);
++    // SAFETY: EL1 identification registers.
++    unsafe {
++        asm!("mrs {}, MIDR_EL1", out(reg) midr, options(nomem, nostack));
++        asm!("mrs {}, ID_AA64PFR0_EL1", out(reg) pfr0, options(nomem, nostack));
++    }
++    let info = uefi::plan_uefi(&h, &map, &image, 1, CpuFeatures { midr, mmfr0, pfr0 })
++        .unwrap_or_else(|e| early_fail(e.name()));
++    Some((info, h.rsdp))
+ }
+ 
+ static mut HANDOFF: core::mem::MaybeUninit<Handoff> = core::mem::MaybeUninit::uninit();
+@@ -253,7 +295,7 @@
+ /// MMU off: bootstrap TTBR1 map of the image, DTB window and PL011, identity map of
+ /// the boot page, then switch on and continue high. Integer work only.
+ #[no_mangle]
+-extern "C" fn boot_early() -> ! {
++extern "C" fn boot_early(x0: u64) -> ! {
+     early_puts("TIROL BOOT\n");
+     let el: u64;
+     // SAFETY: CurrentEL is readable at any EL.
+@@ -269,6 +311,7 @@
+     if sec.text.start >= KOFF {
+         early_fail("NOT_PHYSICAL");
+     }
++    let uefi = uefi_plan(x0, mmfr0);
+     let pool = sym(addr_of!(POOL) as *const u8);
+     let mut bump = Bump {
+         next: pool,
+@@ -309,6 +352,7 @@
+         empty,
+         pool_next: bump.next,
+         pool_end: bump.end,
++        uefi,
+     };
+     // SAFETY: single vCPU; kmain reads it only after this write.
+     unsafe { addr_of_mut!(HANDOFF).write(core::mem::MaybeUninit::new(h)) };
+@@ -660,9 +704,6 @@
+     traps::set_supervisor(&CALLBACKS);
+ 
+     // A01: DTB facts and the boot plan, then B01's final kernel map.
+-    // SAFETY: the bootstrap map covers QEMU's DTB window read-only.
+-    let dtb = unsafe { core::slice::from_raw_parts((RAM_BASE + KOFF) as *const u8, DTB_CAP) };
+-    let facts = parse_virt(dtb).unwrap_or_else(|| fail("DTB"));
+     let mmfr0 = sysreg_mmfr0();
+     let (midr, pfr0): (u64, u64);
+     // SAFETY: EL1 identification registers.
+@@ -678,8 +719,20 @@
+         },
+         stack,
+     };
+-    let info: BootInfo = plan(&facts, &image, 1, CpuFeatures { midr, mmfr0, pfr0 })
+-        .unwrap_or_else(|e| fail(e.name()));
++    let info: BootInfo = match h.uefi {
++        Some((info, rsdp)) => {
++            out!("TIROL UEFI RSDP {rsdp:#x}");
++            info
++        }
++        None => {
++            // SAFETY: the bootstrap map covers QEMU's DTB window read-only.
++            let dtb =
++                unsafe { core::slice::from_raw_parts((RAM_BASE + KOFF) as *const u8, DTB_CAP) };
++            let facts = parse_virt(dtb).unwrap_or_else(|| fail("DTB"));
++            plan(&facts, &image, 1, CpuFeatures { midr, mmfr0, pfr0 })
++                .unwrap_or_else(|e| fail(e.name()))
++        }
++    };
+     let regions = kmap::plan(&info, &sec).unwrap_or_else(|_| fail("KMAP_PLAN"));
+     let mut bump = Bump {
+         next: h.pool_next,
+@@ -698,7 +751,7 @@
+     }
+     out!(
+         "TIROL RAM_MIB {} FREE {:#x}",
+-        facts.ram_bytes >> 20,
++        (info.ram.end - info.ram.start) >> 20,
+         info.free.start
+     );
+ 
