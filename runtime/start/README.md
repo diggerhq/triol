@@ -194,7 +194,17 @@ WUNTRACED and WCONTINUED allow collection of normal exit status. This
 profile produces no stop or continue events. Normal exit (1) closes
 child descriptors, restores the suspended parent and leaves an exit status
 for wait4 (7 or 400). A failed status copy leaves that status available.
-A second fork before reaping, including a nested fork, returns EAGAIN.
+Up to eight completed children can await collection. Later stages can
+join a group retained by an earlier stage. A nested fork or a full exit
+queue returns EAGAIN. Children cannot reap siblings.
+
+In this profile, pipe (42) returns read and write descriptors in x0 and
+x1. F01 stages reads until the user copy succeeds. Writes up to 512 bytes
+are atomic. A stage must fit its unread output into a 4096-byte pipe.
+An operation that would block returns EAGAIN, and a write without a
+reader returns EPIPE without signal delivery. The signed probe connects
+two sequential children through stdout and stdin, checks copyout failure,
+data and EOF, then collects their statuses in reverse order.
 
 This is a bounded guest harness. The parent cannot run until the child
 exits. A child fault still stops the guest. There is no rusage,
@@ -350,7 +360,9 @@ is still live. Each boot starts with its own console descriptors.
 There is no thread cancellation.
 
 The single-child profile also exposes F01 writable open, dup (41),
-dup2 (90) and fcntl (92, 406). Writes follow the descriptor to a
+dup2 (90), chdir (12) and fcntl (92, 406), including F_GETPATH.
+A child inherits the working directory and can change its own without
+moving the parent. Writes follow the descriptor to a
 console or a regular file. File writes stage up to 1024 bytes and
 return the actual count, so callers must handle short writes. Catalog
 images remain execute-only. Creation, truncation and append affect
