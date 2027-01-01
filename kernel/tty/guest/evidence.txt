@@ -1,0 +1,15 @@
+2027-01-01 Linux x86_64, Rust 1.90.0, clang/lld 21.1.8, Python 3.12.3, QEMU 11.1.2
+kernel/tty/guest/check.sh (two independent builds, cmp identical)
+reference.json 6be7aec97cce5b661e2d2663e75fe70c66a7622f5d2b753c2ca26acc1dc059b7
+raw 20458b0da8411bc1703f857e85b9667f5a755552a64780c8816f8a8ecfe578a8
+job ee162595c87acc32cd180fbb5676cddd135cc93ba3f13dafaf27049854a4ecb0
+good.elf 41dfc5afc9b7968fafbb6b6044d4966aadc1df46186bd60c7f77ae1450a1fc63
+mutant.elf 2844080fedcb97192a2b07caa3273314fa40a21bda0ae0d8d378a7da8a4c529d
+dyld 242a01f353e931adf301dbdb216d1980c57931b0961d5c144cbaa1fcd75768d9
+libSystem.B.dylib cc3c4edf6db01f29595eaf1ae7aaf7e80194ea8d3aa8cd5d70357d570732e88e
+raw normal b'C05 K BOOT\nC05 K ENTER pages=31 fp=on\nraw\ncooked\r\nhixt\x08 \x08\r\nraw ok\r\nC05 K EXIT status=0 via=libSystem pc=0x2000002bc el0_traps=17 el1_traps=0 done\n'
+job normal b'C05 K BOOT\nC05 K ENTER pages=31 fp=on\nforeground\r\n^Cshell survived, child SIGINT\r\nC05 K EXIT status=0 via=libSystem pc=0x2000002bc el0_traps=15 el1_traps=0 done\n'
+job mutant b'C05 K BOOT\nC05 K ENTER pages=31 fp=on\nforeground\r\n^CC05 K PANIC SIGINT shell\n'
+
+STOCK=1 kernel/tty/guest/check.sh (expected failure at TIOCGETA)
+ValueError: b'C05 K BOOT\nC05 K ENTER pages=31 fp=on\nC05 K EXIT status=10 via=libSystem pc=0x2000002bc el0_traps=2 el1_traps=0 done\n'
