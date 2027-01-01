@@ -119,11 +119,11 @@ static u64 protect(u64 addr, u64 len, u64 perm) {
   return !x1 && failed == (x0 != 0) ? x0 : ~0ul;
 }
 
-static int release(u32 task, u32 reply, u64 addr, u64 size, u32 expected) {
-  u32 msg[12] = {0x1513, 48, task, reply, 0, 4801, 0, 1,
+static int release(u32 task, u32 reply, u32 id, u64 addr, u64 size, u32 expected) {
+  u32 msg[12] = {0x1513, 48, task, reply, 0, id, 0, 1,
                  (u32)addr, addr >> 32, (u32)size, size >> 32};
   return !trap(-31, (u64)msg, 3, 48, 44, reply) && msg[1] == 36 &&
-         msg[5] == 4901 && msg[8] == expected && !msg[9] && msg[10] == 8;
+         msg[5] == id + 100 && msg[8] == expected && !msg[9] && msg[10] == 8;
 }
 
 static int aligned_maps(u32 task, u32 reply) {
@@ -187,9 +187,9 @@ static int aligned_maps(u32 task, u32 reply) {
   // A rejected release cannot free the last page. An unaligned range
   // covering the final MiB must make exactly that region reusable.
   const u64 last = ARENA + 0x1f00000;
-  if (!release(task, reply, ~0ul, 2, 4) ||
-      !release(task, reply, last, 0x100001, 46) ||
-      !release(task, reply, last, 0, 0) || base[0x1ffffff] != 32)
+  if (!release(task, reply, 4801, ~0ul, 2, 4) ||
+      !release(task, reply, 4801, last, 0x100001, 46) ||
+      !release(task, reply, 4801, last, 0, 0) || base[0x1ffffff] != 32)
     return 143;
   volatile u32 *self = (void *)last;
   u32 request[12] = {0x1513, 48, task, reply, 0, 4801, 0, 1, (u32)last, last >> 32, 1, 0};
@@ -198,8 +198,8 @@ static int aligned_maps(u32 task, u32 reply) {
   if (trap(-31, last, 3, 48, 44, reply) || self[8] != 46 ||
       trap(-31, (u64)request, 3, 48, 43, reply) != 0x10004004 || self[8] != 46)
     return 147;
-  if (protect(last, 1, 0) || !release(task, reply, last + 1, 0xffffe, 0) ||
-      !release(task, reply, last, 0x100000, 0) || protect(last, 1, 3) != 12)
+  if (protect(last, 1, 0) || !release(task, reply, 4801, last + 1, 0xffffe, 0) ||
+      !release(task, reply, 4801, last, 0x100000, 0) || protect(last, 1, 3) != 12)
     return 144;
   u32 reuse[25] = {0x80001513, 100, task, reply, 0, 4811, 1, 0, 0, 19 << 16,
                    0, 1, 0, 0, 0x100000, 0, 0xfffff, 0, 0x07000001, 0, 0, 0, 3, 7, 1};
@@ -386,8 +386,13 @@ int main(int argc, char **argv) {
     if (!first) first = p;
     if (p[0] != i || p[0x7fff] != i+1 || first[0] != 6 || first[0x7fff] != 7) return 88;
   }
-  if (argv[1][0] == 'd') {
-    if (!release(task, reply, ARENA + 1, 1, 0))
+  if (argv[1][0] == 'd' || argv[1][0] == 'v') {
+    if (argv[1][0] == 'v') {
+      if (!release(task, reply, 3802, ARENA - 0x4000, 0x8000, 46) ||
+          first[0] != 6 || !release(task, reply, 3802, ARENA, 0x4000, 0) ||
+          first[0x7fff] != 7)
+        return 148;
+    } else if (!release(task, reply, 4801, ARENA + 1, 1, 0))
       return 146;
     return first[0];
   }

@@ -138,7 +138,7 @@ pub extern "C" fn c05_rpc(
                     .map(|(offset, len)| Reply::Mapping(offset, len))
             }
         }
-        4801 if !m.complex && m.len == 24 && d[..8] == NDR => {
+        3802 | 4801 if !m.complex && m.len == 24 && d[..8] == NDR => {
             let addr = wide(d, 8);
             let size = wide(d, 16);
             let start = addr & !0x3fff;
@@ -227,7 +227,9 @@ pub extern "C" fn c05_rpc(
                 ))
             }
         }
-        200 | 206 | 1000 | 3418 | 3801 | 4800 | 4801 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
+        200 | 206 | 1000 | 3418 | 3801 | 3802 | 4800 | 4801 | 4811 | 3409 => {
+            Err(MIG_BAD_ARGUMENTS as u32)
+        }
         _ => Err(MIG_BAD_ID as u32),
     };
     let (size, flags) = match result {
