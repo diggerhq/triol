@@ -195,10 +195,8 @@
    ],
    "status": "approved",
    "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required)",
-   "unknowns": [
-    "ICU 79.1 data (icu4c-79.1-data-bin-l.zip, sha256 72489fb316a60ae1c1da205866edd01b17e8fbf8354ad0615e6cc60f74e08811) is also fetched into build/ as a negative control only; it is never installed."
-   ],
-   "notes": "ICU4C 78.3 (Unicode 17.0, CLDR 48.2, tz 2026a). Built unmodified; the IPADIC-derived brkitr/cjdict.dict is removed from the data archive at build time."
+   "unknowns": [],
+   "notes": "ICU4C 78.3 (Unicode 17.0, CLDR 48.2, tz 2026a). Built unmodified; the IPADIC-derived brkitr/cjdict.dict is removed from the data archive at build time. ICU 79.1 data (icu4c-79.1-data-bin-l.zip, sha256 72489fb316a60ae1c1da205866edd01b17e8fbf8354ad0615e6cc60f74e08811) is also fetched into build/ as a negative control only; it is never installed."
   }
  ]
 }
