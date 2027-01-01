@@ -5,5 +5,38 @@
   "revision": "f3e10bd76ad4880ac5bfaa94d96116fbb755cc6a",
   "subtree": "src/private-frameworks/UIFoundation",
   "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 Darling open parts via I01",
-  "authors": ["Darling and Cocotron contributors"]
+  "authors": [
+    "Darling and Cocotron contributors"
+  ],
+  "tree": "bd6494b334a13a936e8cff264095065315f3b169",
+  "class": "copyleft-oss-source",
+  "exclude": [
+    {
+      "glob": "CMakeLists.txt",
+      "reason": "LICENSE_UNKNOWN in isolated subtree"
+    },
+    {
+      "glob": "src/NSBidiHelper.h",
+      "reason": "LICENSE_UNKNOWN in isolated subtree"
+    },
+    {
+      "glob": "src/NSTextAttachment-Private.h",
+      "reason": "LICENSE_UNKNOWN in isolated subtree"
+    },
+    {
+      "glob": "src/NSTypesetter.m",
+      "reason": "LICENSE_UNKNOWN in isolated subtree"
+    },
+    {
+      "glob": "src/UITextLineLimits.h",
+      "reason": "LICENSE_UNKNOWN in isolated subtree"
+    }
+  ],
+  "overrides": [
+    {
+      "glob": "LICENSES/COPYING",
+      "license": "GPL-3.0-or-later",
+      "evidence": "Root LICENSE supplies GPLv3 text for files explicitly granting v3 or later"
+    }
+  ]
 }
