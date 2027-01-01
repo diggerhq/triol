@@ -9,7 +9,7 @@ copied: `tools/record.py` reads a public XNU tag once and writes facts, and
 ```sh
 runtime/libsystem_kernel/check.sh                 # everything; exit 0 = pass
 python3 -I tools/run.py --out build               # generate, build, inspect, round-trip, guest run
-python3 -I tools/mutants.py --out build/mutants   # 7 planted bugs, each must fail
+python3 -I tools/mutants.py --out build/mutants   # 8 planted bugs, each must fail
 python3 -I tools/run.py --out build --write-vectors   # re-pin (review the diff)
 python3 -I tools/record.py --xnu DIR --check      # re-record facts from an XNU checkout, compare
 ```
@@ -52,8 +52,9 @@ still NULL (a launch TSD seeded before libpthread runs), errno is a static word 
 **MIG reply port** (Tirol-defined, as in C04): the 32-bit name at TSD offset 16 (slot 2), or a
 static word when `TPIDRRO_EL0` is 0.
 
-The arm64 `___gettimeofday` stub passes the three output pointers to syscall
-116. The C05 kernel writes guest memory and returns zero on success. The
+The two-argument arm64 `___gettimeofday` entry clears x2 before syscall
+116, so only the timeval and timezone pointers reach the kernel. The raw
+syscall also accepts an optional third output for absolute ticks. The C05 kernel writes guest memory and returns zero on success. The
 normal carry branch reports errors through `_cerror_nocancel`.
 
 **Unsupported entry points trap.** BSD rows that need custom assembly (fork, vfork, pipe,
@@ -96,6 +97,7 @@ Negative controls (`tools/mutants.py`):
 
 | Mutant | Caught by |
 |---|---|
+| `clock_x2` | instruction check and nonzero x2 sentinel in the BSD sweep |
 | `no_carry` (stubs ignore C) | shape round trip and the errno vector |
 | `carry_inverted` | errno vector |
 | `wrong_nr` | round trip and the errno vector |

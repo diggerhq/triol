@@ -189,6 +189,11 @@ def main():
         if ad is None:
             bad.append(sym + ":unexported")
             continue
+        if sym == "___gettimeofday":
+            if dec(ad) != {"op": "movz", "rd": 2, "imm": 0}:
+                bad.append(sym + ":x2")
+            else:
+                ad += 4
         d0, d1 = dec(ad), dec(ad + 4)
         if not d0 or d0.get("op") != "movz" or d0.get("rd") != 16:
             bad.append(sym + ":movz")
@@ -211,7 +216,7 @@ def main():
             bad.append(sym + ":shape")
         decoded_bsd[sym] = nr
         for al in row["aliases"]:
-            if trie.get(al) != ad:
+            if trie.get(al) != trie[sym]:
                 bad.append(al + ":alias")
     step("roundtrip_bsd_stub_shapes", not bad, " ".join(bad[:8]))
     gen_bsd = {s: r["nr"] for s, r in table["bsd"].items()}
