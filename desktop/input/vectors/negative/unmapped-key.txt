@@ -1,0 +1,6 @@
+# Negative control: Henkan (JIS, evdev 92) has no macOS key. The guest must trap it as
+# T0 UNSUPPORTED; the model expects no NSEvent for it, so the run fails with "unsupported".
+layout jp
+tap AC01
+tap q:henkan
+tap AC02

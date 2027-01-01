@@ -1,0 +1,31 @@
+# X04 US (ANSI) keyboard: letters, Shift, Caps Lock, digits, punctuation, Control, Command,
+# Option (flags only: the pinned xkb U.S. map has no Option layer, see README), fixed keys,
+# function keys, arrows, keypad, media keys.
+layout us
+tap AD06 AD03 AC02            # y e s
+tap LFSH AC01                 # A
+tap LFSH AE01                 # !
+tap LFSH AE02                 # @
+tap AE10 AE11 AE12 AD11 AD12 BKSL AC10 AC11 TLDE AB08 AB09 AB10
+tap LFSH AB10                 # ?
+tap RTSH AE09                 # ( with right Shift
+tap CAPS
+tap AB07 AE05                 # M 5 (Caps Lock affects letters only)
+tap LFSH AB07                 # M
+tap CAPS
+tap LCTL AC01                 # ^A
+tap LCTL AD11                 # ^[
+tap LWIN AB03                 # Cmd-C
+tap LWIN LFSH AD06            # Cmd-Shift-Y
+tap RWIN AB04                 # right Command
+tap LALT AC02                 # Option (no Option level in the map: plain s)
+tap RALT
+tap RCTL
+tap ESC TAB RTRN BKSP SPCE
+tap FK01 FK05 FK12
+tap UP DOWN LEFT RGHT HOME END PGUP PGDN DELE
+tap LFSH RGHT                 # Shift-Right
+tap KP1 KP5 KP0 KPDL KPAD KPSU KPMU KPDV KPEN NMLK KPEQ
+tap MUTE VOL- VOL+
+down AC04
+up AC04

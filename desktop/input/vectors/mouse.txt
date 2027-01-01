@@ -1,0 +1,22 @@
+# X04 virtio mouse: relative motion, clicks, drag, right and middle button, wheel, clamping.
+device mouse
+rel 10 5
+rel -3 0
+click left
+btn left down
+rel 20 20
+rel 0 -4
+btn left up
+click right
+btn right down
+rel 5 0
+btn right up
+click middle
+wheel 3
+wheel -2
+tap LFSH
+down LWIN
+click left
+up LWIN
+rel -2000 -2000
+rel 5000 5000

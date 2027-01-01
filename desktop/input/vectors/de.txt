@@ -1,0 +1,33 @@
+# X04 German (ISO) keyboard: QWERTZ, umlauts, sharp s, Option layer, dead keys (acute, grave,
+# circumflex) with composition, dead key + space, dead key + letter with no composition,
+# two dead keys, ISO section/grave key codes.
+layout de
+tap AD06 AB01                 # z y
+tap AC10 AC11 AD11 AE11       # ö ä ü ß
+tap LFSH AC10                 # Ö
+tap LFSH AE07                 # /
+tap AD12 LSGT TLDE            # + < (dead ^ starts)
+tap AD09                      # ô
+tap AE12 AD03                 # ´ e -> é
+tap LFSH AE12                 # dead `
+tap AC01                      # à
+tap LFSH AE12                 # dead `
+tap LFSH AC01                 # À
+tap AE12 SPCE                 # ´ + space -> ´
+tap TLDE AB01                 # ^ + y -> ŷ (Unicode composes it)
+tap AE12 AB02                 # ´ + x -> ´x (no composition)
+tap AE12 AE12                 # ´ ´ -> ´
+tap TLDE AE12 AD03            # ^ ´ -> ^´, then e
+tap LALT AC09                 # Option-L -> @
+tap LALT AE08                 # Option-8 -> {
+tap LALT AD03                 # Option-E -> €
+tap LALT LFSH AE07            # Option-Shift-7 -> backslash
+tap LALT AC01                 # Option-A -> å
+tap LWIN AD06                 # Cmd-Z (German z)
+tap LCTL AB01                 # ^Y
+tap CAPS
+tap AC10 AE11                 # Ö ß (upper-case of ß is not one scalar: stays ß)
+tap CAPS
+tap TLDE SPCE                 # ^
+tap LFSH TLDE                 # °
+tap LSGT                      # <

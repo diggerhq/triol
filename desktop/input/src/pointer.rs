@@ -112,7 +112,8 @@ impl Pointer {
                     flags,
                 }))
             }
-            (EV_MSC, _) => {}
+            // QEMU echoes each wheel notch as a gear button release; REL_WHEEL already scrolled.
+            (EV_MSC, _) | (EV_KEY, BTN_GEAR_DOWN | BTN_GEAR_UP) => {}
             _ => out(Output::Unsupported(ev.kind, ev.code)),
         }
     }

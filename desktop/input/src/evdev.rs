@@ -42,5 +42,8 @@ pub const BTN_LEFT: u16 = 0x110;
 pub const BTN_RIGHT: u16 = 0x111;
 pub const BTN_MIDDLE: u16 = 0x112;
 pub const BTN_TOUCH: u16 = 0x14a;
+/// Wheel buttons: QEMU's virtio mouse sends one on wheel release, after REL_WHEEL.
+pub const BTN_GEAR_DOWN: u16 = 0x150;
+pub const BTN_GEAR_UP: u16 = 0x151;
 
 pub const KEY_A: u16 = 30;
