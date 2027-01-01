@@ -1,0 +1,8 @@
+inherited: 1 1
+addMethod: 1
+override: 3
+base unchanged: 1
+addMethod again: 0
+still: 3
+class addMethod: 1
+class override: 5 base 10

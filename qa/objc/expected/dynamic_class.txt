@@ -1,0 +1,19 @@
+allocated: 1 name R5Dyn
+duplicate name: 1
+addIvar: 1 1 dup 0
+addMethod: 1 dup 0
+not visible before register: 1
+registered: 1 super R5Obj
+addIvar after register: 0
+meta: 1
+size: 24
+ivar count i 12
+ivar obj @ 16
+dynCount: 7
+inherited tag ivar offset: 8
+obj ivar: 1 1
+isKind base: 1
+tmp registered: 1
+tmp disposed: 1
+unregistered disposed: 1
+name reusable: 1

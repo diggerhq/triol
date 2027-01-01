@@ -1,0 +1,2 @@
+empty cache: 1
+empty vtable: 1

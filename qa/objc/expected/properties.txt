@@ -1,0 +1,6 @@
+properties 2: count name
+name attrs: T@"R5Obj",C,N,VivName
+T=@"R5Obj" V=ivName C=[] R missing 1
+count attrs: Ti,R,VivCount
+missing: 1
+subclass sees inherited: 1

@@ -1,0 +1,3 @@
+total: 7770
+changed: 3 neighbour 9
+inherited still: 2

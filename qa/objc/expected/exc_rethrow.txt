@@ -1,0 +1,5 @@
+inner caught 3
+inner finally
+outer caught 3
+finally on the way out
+outer caught 4

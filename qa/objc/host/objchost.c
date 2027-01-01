@@ -682,12 +682,18 @@ static void apply_fixups(struct image *im) {
 typedef void (*mapped_fn)(unsigned, const char *const *, const void *const *);
 typedef void (*init_fn)(const char *, const void *);
 static const void *prog_header(void) { return (const void *)imgs[nimgs - 1].load; }
+/* As dyld does: at registration, report every mapped image and run the init
+   notifier for images already initialised (libobjc itself); the test image's
+   init notifier runs later, when its initialisers would (see hmain). libobjc
+   attaches categories on the first init notification after registration. */
+static init_fn saved_init;
 static void notify_register(mapped_fn m, init_fn i, void *unmapped) {
     (void)unmapped;
     const char *paths[2]; const void *mhs[2];
     for (int k = 0; k < nimgs; k++) { paths[k] = imgs[k].path; mhs[k] = (const void *)imgs[k].load; }
     m((unsigned)nimgs, paths, mhs);
-    for (int k = 0; k < nimgs; k++) i(imgs[k].path, (const void *)imgs[k].load);
+    i(imgs[0].path, (const void *)imgs[0].load);
+    saved_init = i;
 }
 static const struct image *image_of(const void *addr) {
     for (int k = 0; k < nimgs; k++)
@@ -797,5 +803,7 @@ int hmain(u64 *sp) {
     if (!objc_init) die("libobjc exports no _objc_init", 0);
     if (!run) die("test image exports no tobjc_run", 0);
     objc_init();
+    if (!saved_init) die("libobjc did not register with dyld", 0);
+    saved_init(imgs[1].path, (const void *)imgs[1].load);
     return run(argv[3]);
 }

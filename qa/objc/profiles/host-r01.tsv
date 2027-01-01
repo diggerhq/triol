@@ -1,0 +1,44 @@
+# R01 (worker/R01 8f592f5) on the host harness; statuses, not outputs. Regenerate only with a reason in the PR.
+test	status	detail
+arc_strong_and_returns	FAULT	SIGSEGV
+arc_weak	FAULT	SIGSEGV
+exc_catch_id	UNSUPPORTED	host___cxa_allocate_exception
+exc_catch_class	UNSUPPORTED	host___cxa_allocate_exception
+exc_rethrow	UNSUPPORTED	host___cxa_allocate_exception
+exc_terminate	UNSUPPORTED	host__zst9terminatev
+load_order	PASS	
+initialize	PASS	
+categories	PASS	
+alloc_entry_points	PASS	
+opt_entry_points	PASS	
+retain_release	FAULT	SIGSEGV
+autorelease_pool	FAULT	SIGSEGV
+return_value_entry_points	FAULT	SIGSEGV
+store_strong	FAULT	SIGSEGV
+weak_refs	FAULT	SIGSEGV
+block_imps	FAULT	SIGSEGV
+retain_block	PASS	
+assoc_assign	PASS	
+assoc_retain	FAULT	SIGSEGV
+synchronized	PASS	
+property_accessors	FAULT	SIGSEGV
+fast_enumeration	PASS	
+msgsend_basic	PASS	
+msgsend_nil	PASS	
+msgsend_super	PASS	
+msgforward_imp	PASS	
+class_lookup	PASS	
+class_list_and_images	PASS	
+selectors	PASS	
+methods	PASS	
+ivars	PASS	
+properties	PASS	
+protocols	PASS	
+cache_set_implementation	PASS	
+cache_exchange	PASS	
+cache_replace_method	PASS	
+cache_subclass_override	PASS	
+cache_growth	PASS	
+dynamic_class	PASS	
+object_set_class	PASS	
+abi_symbols	PASS	

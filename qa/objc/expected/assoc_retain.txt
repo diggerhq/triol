@@ -1,0 +1,7 @@
+retained: rc 2
+alive: 0
+released on clear: 1
+atomic get: 1
+copy: distinct 1 tag 8 copies 1
+atomic copy: copies 2
+dealloc releases associations: 3

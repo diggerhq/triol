@@ -1,0 +1,6 @@
+category overrides: 2
+class method kept: 10
+category only: 3
+methods 4, v listed 2 times
+getInstanceMethod is category's: 2
+subclass inherits override: 2

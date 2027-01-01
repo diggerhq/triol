@@ -1,0 +1,4 @@
+get: 1 other key nil 1
+cleared: 1
+removed: 1 1
+on class object: 1

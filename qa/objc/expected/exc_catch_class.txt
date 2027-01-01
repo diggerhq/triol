@@ -1,0 +1,2 @@
+caught R5Obj tag 2
+caught as NSObject: R5Other

@@ -1,0 +1,8 @@
+count positive: 1
+same count: 1
+lists R5Meta and NSObject: 1 1
+image: objc-tests
+NSObject image: libobjc.A.dylib
+names for image has R5Meta: 1
+names match class list: 1
+unknown image: 1 0

@@ -11,9 +11,11 @@ void r5_log(const char *what) {
 }
 const char *r5_logged(void) { return logbuf; }
 
-int r5_deallocs;
+int r5_deallocs, r5_copies;
 @implementation R5Obj
 + (id)withTag:(int)t { R5Obj *o = [[self alloc] init]; o->tag = t; return o; }
++ (id)make:(int)t { return [[self withTag:t] autorelease]; }
+- (id)copyWithZone:(void *)zone { r5_copies++; return [[self class] withTag:tag]; }
 - (int)tag { return tag; }
 - (void)dealloc { r5_deallocs++; [super dealloc]; }
 @end

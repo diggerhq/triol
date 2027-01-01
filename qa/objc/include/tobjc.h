@@ -39,6 +39,13 @@ enum { OBJC_ASSOCIATION_ASSIGN = 0, OBJC_ASSOCIATION_RETAIN_NONATOMIC = 1,
        OBJC_ASSOCIATION_COPY = 01403 };
 typedef uintptr_t objc_AssociationPolicy;
 
+/* ARC needs an ownership on pointers to object pointers. */
+#if __has_feature(objc_arc)
+#define R5_UU __unsafe_unretained
+#else
+#define R5_UU
+#endif
+
 /* libc the tests use (libSystem on the Mac, the harness on the host) */
 int printf(const char *, ...);
 int snprintf(char *, size_t, const char *, ...);
@@ -77,7 +84,7 @@ BOOL class_addIvar(Class, const char *, size_t, uint8_t, const char *);
 Ivar class_getInstanceVariable(Class, const char *);
 Ivar *class_copyIvarList(Class, unsigned *);
 Method *class_copyMethodList(Class, unsigned *);
-Protocol **class_copyProtocolList(Class, unsigned *);
+Protocol * R5_UU *class_copyProtocolList(Class, unsigned *);
 objc_property_t *class_copyPropertyList(Class, unsigned *);
 objc_property_t class_getProperty(Class, const char *);
 BOOL class_conformsToProtocol(Class, Protocol *);
@@ -113,7 +120,7 @@ char *property_copyAttributeValue(objc_property_t, const char *);
 Protocol *objc_getProtocol(const char *);
 struct objc_method_description protocol_getMethodDescription(Protocol *, SEL, BOOL, BOOL);
 struct objc_method_description *protocol_copyMethodDescriptionList(Protocol *, BOOL, BOOL, unsigned *);
-Protocol **protocol_copyProtocolList(Protocol *, unsigned *);
+Protocol * R5_UU *protocol_copyProtocolList(Protocol *, unsigned *);
 const char *protocol_getName(Protocol *);
 BOOL protocol_conformsToProtocol(Protocol *, Protocol *);
 
@@ -131,19 +138,19 @@ id objc_retainAutoreleaseReturnValue(id);
 id objc_retainAutoreleasedReturnValue(id);
 id objc_unsafeClaimAutoreleasedReturnValue(id);
 id objc_claimAutoreleasedReturnValue(id);
-void objc_storeStrong(id *, id);
+void objc_storeStrong(id R5_UU *, id);
 id objc_retainBlock(id);
 void *objc_autoreleasePoolPush(void);
 void objc_autoreleasePoolPop(void *);
 void *_objc_autoreleasePoolPush(void);
 void _objc_autoreleasePoolPop(void *);
-id objc_initWeak(id *, id);
-void objc_destroyWeak(id *);
-id objc_loadWeak(id *);
-id objc_loadWeakRetained(id *);
-id objc_storeWeak(id *, id);
-void objc_copyWeak(id *, id *);
-void objc_moveWeak(id *, id *);
+id objc_initWeak(id R5_UU *, id);
+void objc_destroyWeak(id R5_UU *);
+id objc_loadWeak(id R5_UU *);
+id objc_loadWeakRetained(id R5_UU *);
+id objc_storeWeak(id R5_UU *, id);
+void objc_copyWeak(id R5_UU *, id R5_UU *);
+void objc_moveWeak(id R5_UU *, id R5_UU *);
 id objc_alloc(Class);
 id objc_allocWithZone(Class);
 id objc_alloc_init(Class);

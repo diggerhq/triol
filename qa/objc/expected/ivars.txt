@@ -1,0 +1,12 @@
+ivars 5
+  ivInt i 8
+  ivObj @ 16
+  ivDbl d 24
+  ivName @"R5Obj" 32
+  ivCount i 40
+getInstanceVariable: ivDbl
+inherited isa ivar: ivObj
+missing: 1
+object_getIvar: 1
+object_getInstanceVariable: ivObj 1
+subclass ivars: 0

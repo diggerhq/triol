@@ -1,0 +1,8 @@
+nonatomic copy: distinct 1 tag 4 copies 1
+atomic copy: distinct 1 tag 4 copies 2
+atomic retain: same 1
+nonatomic retain: same 1 rc 4
+same value again rc: 4
+cleared rc: 2
+struct: 1 2 3
+copyStruct: 1 2 3

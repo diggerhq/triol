@@ -1,0 +1,3 @@
+lookup does not initialize: 1 []
+first message: R5Init+initialize(R5Init) R5Init+initialize(R5InitSub)
+again: []

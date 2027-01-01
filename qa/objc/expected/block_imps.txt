@@ -1,0 +1,7 @@
+added: 1
+times: 22
+global: 42
+many: 1500 distinct 1
+remove: 1 again 0
+remove unknown: 0
+still: 42
