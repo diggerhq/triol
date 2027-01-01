@@ -1,0 +1,39 @@
+{
+  "v": 0,
+  "note": "Original call sites written for A02 (not taken from any Apple binary). Each word is decoded three ways: by spec/arm64/decode.py from A64 field layouts, by LLVM's assembler from the source text, and by LLVM's disassembler. The ABI reading then maps x16 and the branch condition through facts.json.",
+  "sites": [
+    {"id": "write-then-exit-on-error", "base": 0,
+     "source": ["mov x16, #4", "mov x2, #16", "mov x0, #1", "svc #0x80", "b.hs #8", "ret", "mov x16, #1", "svc #0x80"],
+     "words": ["d2800090", "d2800202", "d2800020", "d4001001", "54000042", "d65f03c0", "d2800030", "d4001001"],
+     "expect": [
+       {"op": "movz", "rd": 16, "imm": 4},
+       {"op": "movz", "rd": 2, "imm": 16},
+       {"op": "movz", "rd": 0, "imm": 1},
+       {"op": "svc", "imm": 128},
+       {"op": "b.cond", "cond": "hs", "offset": 8},
+       {"op": "ret", "rn": 30},
+       {"op": "movz", "rd": 16, "imm": 1},
+       {"op": "svc", "imm": 128}
+     ],
+     "abi": [{"svc_at": 12, "call": "write", "args": {"x0": 1, "x2": 16}, "error_branch": "carry set -> 0x18"},
+             {"svc_at": 28, "call": "exit", "args": {"x0": "result", "x1": "result", "x2": 16}, "error_branch": null, "note": "reached only on error, so the exit status is the errno write returned"}]},
+    {"id": "libsyscall-shaped-getpid", "base": 0,
+     "source": ["mov x16, #20", "svc #0x80", "b.lo #8", "bl #0"],
+     "words": ["d2800290", "d4001001", "54000043", "94000000"],
+     "expect": [
+       {"op": "movz", "rd": 16, "imm": 20},
+       {"op": "svc", "imm": 128},
+       {"op": "b.cond", "cond": "lo", "offset": 8},
+       {"op": "bl", "offset": 0}
+     ],
+     "abi": [{"svc_at": 4, "call": "getpid", "args": {}, "error_branch": "carry clear skips the error call"}]},
+    {"id": "mach-task-self", "base": 0,
+     "source": ["mov x16, #-28", "svc #0x80"],
+     "words": ["92800370", "d4001001"],
+     "expect": [
+       {"op": "movn", "rd": 16, "imm": 27, "value": -28},
+       {"op": "svc", "imm": 128}
+     ],
+     "abi": [{"svc_at": 4, "call": "mach:task_self_trap", "args": {}, "error_branch": null}]}
+  ]
+}
