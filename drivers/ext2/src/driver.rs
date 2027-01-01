@@ -29,7 +29,7 @@ impl<D: BlockIo> RootFiles for Ext2<'_, D> {
         self.0.read_only()
     }
     fn max_file_size(&self) -> usize {
-        BS
+        super::MAX_FILE
     }
 
     fn for_each_file(
@@ -37,10 +37,7 @@ impl<D: BlockIo> RootFiles for Ext2<'_, D> {
         visit: &mut dyn FnMut(Name<'_>) -> Result<(), FsError>,
     ) -> Result<(), FsError> {
         let layout = super::Layout::load(self.0).map_err(map_error)?;
-        let (root, len) = layout.inode(self.0, 2, 0x4000).map_err(map_error)?;
-        if len != BS {
-            return Err(FsError::InvalidVolume);
-        }
+        let root = layout.root(self.0).map_err(map_error)?;
         let mut dir = [0; BS];
         super::read(self.0, root, &mut dir).map_err(map_error)?;
         // A live record occupies at least 12 bytes. Validate the entire
@@ -77,8 +74,8 @@ impl<D: BlockIo> RootFiles for Ext2<'_, D> {
             }
             let regular = match entry[7] {
                 1 => {
-                    let (block, _) = layout.inode(self.0, ino, 0x8000).map_err(map_error)?;
-                    if block == root {
+                    let (blocks, _) = layout.inode(self.0, ino, 0x8000).map_err(map_error)?;
+                    if blocks.contains(&root) {
                         return Err(FsError::InvalidVolume);
                     }
                     true

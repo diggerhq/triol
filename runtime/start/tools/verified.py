@@ -27,11 +27,28 @@ with tempfile.TemporaryDirectory() as tmp:
     signed = dict(files, c05prog=str(main))
     signed[lib.name] = str(lib)
     opts = ["--aliases", "--verify-signatures"]
+    # A large malformed input must reach normal parsing only on opt-in.
+    oversized = out / "oversized"
+    with oversized.open("wb") as f:
+        f.truncate(21 << 20)
+    for flags in [[], opts, opts + ["--large-store"], ["--large-store"]]:
+        dest = out / "large-refusal"
+        proc = subprocess.run([files["tstart"], "--main", run["MAIN"], "--image",
+                               f"{run['MAIN']}={oversized}", "--out", dest, *flags],
+                              capture_output=True, text=True)
+        reason = proc.stdout + proc.stderr
+        if (proc.returncode != (2 if flags == ["--large-store"] else 1) or dest.exists() or
+                (flags == opts + ["--large-store"] and '"reason":"malformed"' not in reason) or
+                ("store size bound exceeded" in reason) != ("--large-store" not in flags) or
+                ("--large-store" in flags and "--verify-signatures" not in flags and
+                 "requires --verify-signatures" not in reason)):
+            raise RuntimeError((flags, reason))
+    print("PASS bounded large store preflight")
     for label, slides in run["SLIDES"].items():
         dest = out / label
         usable = 0x40000 if label == "s1" else 0x80000
         rc, result, err = run["tstart"](str(dest), signed, slides,
-                                       extra=opts + ["--stack-size", hex(usable)])
+                                       extra=opts + (["--large-store"] if label == "s2" else []) + ["--stack-size", hex(usable)])
         if rc or not result["k08_main_slots"] or not result["k08_main_text_bytes"]:
             raise RuntimeError((result, err))
         serial = run["qemu"](str(dest), files["kernel.elf"], 10)
