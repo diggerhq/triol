@@ -36,6 +36,7 @@
   "iterm2"
  ],
  "apps": 34,
+ "bind_cells": 68125,
  "gates": {
   "G10": [
    "ghostty",
@@ -98,7 +99,7 @@
    "xcodes-app"
   ]
  },
- "matrix_sha256": "676dcabe9b8f478359a6acafd8873e714a4860e0bdb249eb774ab7bf9c2dc30f",
+ "matrix_sha256": "46eba7f43a14e430221053bb96cfeae2b6b4a50b35271b530edf5775720b028c",
  "owners": {
   "K07": {
    "apps_needing": 22,
@@ -279,27 +280,27 @@
   "L15": {
    "apps_needing": 29,
    "by_kind": {
-    "c": 163,
+    "c": 162,
     "objc_class": 2,
     "objc_ivar": 0,
     "swift": 2531
    },
    "needed_by_all": 0,
-   "symbols": 2696
+   "symbols": 2695
   },
   "L16": {
    "apps_needing": 29,
    "by_kind": {
-    "c": 56,
+    "c": 41,
     "objc_class": 0,
     "objc_ivar": 0,
     "swift": 488
    },
    "needed_by_all": 0,
-   "symbols": 544
+   "symbols": 529
   },
   "M03": {
-   "apps_needing": 26,
+   "apps_needing": 17,
    "by_kind": {
     "c": 44,
     "objc_class": 19,
@@ -310,7 +311,7 @@
    "symbols": 64
   },
   "M04": {
-   "apps_needing": 24,
+   "apps_needing": 6,
    "by_kind": {
     "c": 3,
     "objc_class": 7,
@@ -323,24 +324,24 @@
   "M06": {
    "apps_needing": 2,
    "by_kind": {
-    "c": 2,
+    "c": 1,
     "objc_class": 4,
     "objc_ivar": 0,
     "swift": 0
    },
    "needed_by_all": 0,
-   "symbols": 6
+   "symbols": 5
   },
   "N02": {
    "apps_needing": 34,
    "by_kind": {
-    "c": 87,
+    "c": 86,
     "objc_class": 65,
     "objc_ivar": 0,
     "swift": 1907
    },
    "needed_by_all": 0,
-   "symbols": 2059
+   "symbols": 2058
   },
   "N03": {
    "apps_needing": 33,
@@ -420,7 +421,7 @@
    "symbols": 182
   },
   "Q01": {
-   "apps_needing": 25,
+   "apps_needing": 24,
    "by_kind": {
     "c": 202,
     "objc_class": 0,
@@ -486,7 +487,7 @@
    "symbols": 89
   },
   "Q07": {
-   "apps_needing": 24,
+   "apps_needing": 4,
    "by_kind": {
     "c": 11,
     "objc_class": 5,
@@ -576,13 +577,13 @@
   "S04": {
    "apps_needing": 22,
    "by_kind": {
-    "c": 25,
+    "c": 24,
     "objc_class": 0,
     "objc_ivar": 0,
     "swift": 0
    },
    "needed_by_all": 0,
-   "symbols": 25
+   "symbols": 24
   },
   "S05": {
    "apps_needing": 23,
@@ -816,26 +817,26 @@
    "symbols": 64
   },
   "X07": {
-   "apps_needing": 20,
+   "apps_needing": 9,
    "by_kind": {
-    "c": 156,
+    "c": 154,
     "objc_class": 0,
     "objc_ivar": 0,
     "swift": 0
    },
    "needed_by_all": 0,
-   "symbols": 156
+   "symbols": 154
   },
   "X08": {
-   "apps_needing": 11,
+   "apps_needing": 7,
    "by_kind": {
-    "c": 140,
+    "c": 137,
     "objc_class": 30,
     "objc_ivar": 0,
     "swift": 14
    },
    "needed_by_all": 0,
-   "symbols": 184
+   "symbols": 181
   },
   "Y01": {
    "apps_needing": 21,
@@ -860,15 +861,15 @@
    "symbols": 13
   },
   "Y04": {
-   "apps_needing": 28,
+   "apps_needing": 27,
    "by_kind": {
-    "c": 163,
+    "c": 161,
     "objc_class": 1,
     "objc_ivar": 0,
     "swift": 51
    },
    "needed_by_all": 0,
-   "symbols": 215
+   "symbols": 213
   },
   "Y07": {
    "apps_needing": 12,
@@ -884,30 +885,30 @@
   "unowned": {
    "apps_needing": 20,
    "by_kind": {
-    "c": 116,
+    "c": 108,
     "objc_class": 107,
     "objc_ivar": 0,
     "swift": 680
    },
    "needed_by_all": 0,
-   "symbols": 903
+   "symbols": 895
   }
  },
  "per_app": {
   "aerospace": {
-   "binds": 1775,
+   "binds": 1758,
    "selectors": 139
   },
   "alttab": {
-   "binds": 2088,
+   "binds": 2069,
    "selectors": 3338
   },
   "amethyst": {
-   "binds": 2423,
+   "binds": 2407,
    "selectors": 1789
   },
   "codeedit": {
-   "binds": 5199,
+   "binds": 5167,
    "selectors": 2718
   },
   "finicky": {
@@ -915,31 +916,31 @@
    "selectors": 214
   },
   "fsnotes": {
-   "binds": 1681,
+   "binds": 1662,
    "selectors": 1901
   },
   "ghostty": {
-   "binds": 2970,
+   "binds": 2951,
    "selectors": 2131
   },
   "hammerspoon": {
-   "binds": 2897,
+   "binds": 2882,
    "selectors": 7422
   },
   "hiddenbar": {
-   "binds": 958,
+   "binds": 941,
    "selectors": 1524
   },
   "ice": {
-   "binds": 2275,
+   "binds": 2248,
    "selectors": 1086
   },
   "iina": {
-   "binds": 3367,
+   "binds": 3348,
    "selectors": 3314
   },
   "iterm2": {
-   "binds": 4874,
+   "binds": 4851,
    "selectors": 32770
   },
   "keepingyouawake": {
@@ -951,55 +952,55 @@
    "selectors": 1566
   },
   "maccy": {
-   "binds": 2616,
+   "binds": 2595,
    "selectors": 1507
   },
   "macvim": {
-   "binds": 839,
+   "binds": 834,
    "selectors": 2426
   },
   "markedit": {
-   "binds": 2184,
+   "binds": 2165,
    "selectors": 1337
   },
   "meetingbar": {
-   "binds": 2001,
+   "binds": 1994,
    "selectors": 946
   },
   "monitorcontrol": {
-   "binds": 1088,
+   "binds": 1069,
    "selectors": 2008
   },
   "netnewswire": {
-   "binds": 2270,
+   "binds": 2251,
    "selectors": 3073
   },
   "periphery": {
-   "binds": 1779,
+   "binds": 1771,
    "selectors": 134
   },
   "rectangle": {
-   "binds": 1674,
+   "binds": 1656,
    "selectors": 1848
   },
   "sequel-ace": {
-   "binds": 3102,
+   "binds": 3077,
    "selectors": 9238
   },
   "sourcery": {
-   "binds": 1495,
+   "binds": 1482,
    "selectors": 455
   },
   "stats": {
-   "binds": 1724,
+   "binds": 1705,
    "selectors": 1584
   },
   "swiftgen": {
-   "binds": 1419,
+   "binds": 1405,
    "selectors": 110
   },
   "swiftlint": {
-   "binds": 1784,
+   "binds": 1776,
    "selectors": 151
   },
   "textmate": {
@@ -1007,31 +1008,32 @@
    "selectors": 3632
   },
   "vienna": {
-   "binds": 1228,
+   "binds": 1213,
    "selectors": 4476
   },
   "whisky": {
-   "binds": 2090,
+   "binds": 2067,
    "selectors": 913
   },
   "xcbeautify": {
-   "binds": 1095,
+   "binds": 1079,
    "selectors": 64
   },
   "xcodegen": {
-   "binds": 1564,
+   "binds": 1556,
    "selectors": 175
   },
   "xcodes-app": {
-   "binds": 3730,
+   "binds": 3712,
    "selectors": 1405
   },
   "xcodes-cli": {
-   "binds": 2382,
+   "binds": 2373,
    "selectors": 204
   }
  },
  "selectors": 55946,
- "symbols": 14865,
+ "symbols": 14831,
+ "undefined_only_cells": 507,
  "v": 0
 }

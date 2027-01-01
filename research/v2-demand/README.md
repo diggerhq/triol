@@ -10,6 +10,7 @@ counts are recorded; no app bytes, headers or dumps.
 | Path | What |
 |---|---|
 | `matrix.tsv` | one row per (library, symbol): `apps`, `owner`, `kind`, `lib`, `symbol`, `app_ids`; sorted by demand |
+| `undefined-only.tsv` | imports listed as undefined with no corresponding app bind, excluded from the ranking |
 | `ranked/<ticket>.tsv` | the same rows per owning ticket, ranked: what to build first |
 | `ranked/unowned.tsv` | symbols no v2 ticket owns (frameworks outside the plan) |
 | `ranked/selectors.tsv` | Objective-C selectors referenced, ranked by app count |
@@ -48,8 +49,12 @@ positive recount, the negative control, and a recount that must fail.
 
 ## Findings
 
-- 507 app-symbol cells in E01's imports are undefined in the symbol table
-  but never bound by dyld (for example `__swift_FORCE_LOAD_$_*`). The
-  recount reports them separately; they are still in the matrix.
-- 903 symbols have no owning ticket (AppIntents, FoundationModels, Charts,
-  StoreKit, CloudKit, WidgetKit, OpenGL and others): see `ranked/unowned.tsv`.
+- Across 34 apps, 68,125 app-symbol cells contribute to the ranking.
+  The separate 507 undefined-only cells include Swift force-load markers.
+  E01 emits per-image binding names from chained imports and bind opcodes
+  alongside the existing pinned detail. If another image in the same app
+  binds a symbol from that library, it counts once as bound.
+- The independent LLVM recount requires exact app membership for every
+  library and symbol. An undefined entry cannot excuse a difference.
+- 895 symbols have no owning ticket (AppIntents, FoundationModels, Charts,
+  StoreKit, CloudKit, WidgetKit, OpenGL and others). See `ranked/unowned.tsv`.

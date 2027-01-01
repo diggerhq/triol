@@ -5,7 +5,8 @@
   {
    "generated": "yes",
    "authors": [
-    "E04 worker (Claude via OpenComputer) for Mohamed Habib"
+    "E04 worker (Claude via OpenComputer) for Mohamed Habib",
+    "Codex for exact bind counts"
    ],
    "upstream": {},
    "license": "Apache-2.0",
@@ -35,7 +36,8 @@
   {
    "generated": "yes",
    "authors": [
-    "E04 worker (Claude via OpenComputer) for Mohamed Habib"
+    "E04 worker (Claude via OpenComputer) for Mohamed Habib",
+    "Codex for exact bind counts"
    ],
    "upstream": {},
    "license": "Apache-2.0",
@@ -54,6 +56,7 @@
    "origin": "observation",
    "paths": [
     "matrix.tsv",
+    "undefined-only.tsv",
     "ranked/**",
     "summary.json"
    ],
@@ -72,7 +75,7 @@
    "generated": "no",
    "upstream": {
     "url": "https://github.com/llvm/llvm-project",
-    "revision": "LLVM 19.1.7 / 7-Zip 26.04 (host packages), unpinned"
+    "revision": "LLVM 19.1.7 and 21.1.8 / 7-Zip 26.04 (host packages), unpinned"
    },
    "license": "Apache-2.0 WITH LLVM-exception AND LGPL-2.1-or-later AND BSD-3-Clause",
    "license_evidence": "LLVM LICENSE.TXT; 7-Zip License.txt (LGPL with unRAR restriction and BSD-3-Clause parts)",

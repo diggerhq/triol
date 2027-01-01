@@ -425,6 +425,8 @@ def read(data):
     if dyld_info:
         _r, _rs, bo, bs, _w, _ws, lo, ls, _e, _es = dyld_info
         extra = extra + bind_imports(b, bo, bs, False) + bind_imports(b, lo, ls, True)
+    # Preserve binding metadata separately from the union with LC_SYMTAB.
+    out["bind_names"] = sorted({name for name, _, _ in extra})
     for name, ordv, weak in extra:
         if name not in seen:
             seen.add(name)
