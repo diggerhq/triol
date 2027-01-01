@@ -48,4 +48,6 @@ Path("forged.json").write_text(Path("missing.json").read_text().replace("_write"
 PY
 if inventory --verify forged.json 2> error; then exit 1; fi
 grep -qx 'import table differs from regenerated inventory' error
-echo "PASS identical arm64 probes, three imports, removed export, forged row rejected"
+sed -i '/^\.\.\./i reexported-libraries:\n  - targets: [ arm64-macos ]\n    libraries: [ /usr/lib/system/libsystem_kernel.dylib ]' system.tbd
+inventory --verify actual.json
+echo "PASS identical arm64 probes, three imports, removed export, restored reexport, forged row rejected"

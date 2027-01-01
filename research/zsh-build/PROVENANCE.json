@@ -1,0 +1,32 @@
+{
+  "v": 0,
+  "note": "I05-2 original tools and probe only. I01 scratch import blocked.",
+  "records": [
+    {
+      "id": "i05-2-zsh-build",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenComputer I05-2 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex in OpenComputer",
+      "license": "Apache-2.0",
+      "status": "recorded",
+      "upstream": {},
+      "notices": [],
+      "object_only": false,
+      "unknowns": [],
+      "classes": [],
+      "sdk_access": "none",
+      "redistribution": "owner-decision",
+      "service_use": "I01 fetches the pinned upstream zsh release into scratch only.",
+      "notes": "Original scripts, import spec, documentation and synthetic test fixture."
+    }
+  ]
+}
