@@ -678,7 +678,11 @@ fn points_into(li: &LoadedImage, v: u64) -> bool {
 /// inside a writable mapped segment of its own image, and the value must point into a
 /// mapped segment of the image it names (its own for a rebase, the source image for a
 /// bind), or be zero for an unresolved weak import.
-fn check_fixups(plan: &LinkPlan, imgs: &[LoadedImage]) -> Result<(), LoadError> {
+fn check_fixups(
+    profile: LinkProfile,
+    plan: &LinkPlan,
+    imgs: &[LoadedImage],
+) -> Result<(), LoadError> {
     let esc = |addr, why| Err(LoadError::FixupEscape { addr, why });
     let mut seen: Vec<u64> = Vec::with_capacity(plan.fixups.len());
     for f in &plan.fixups {
@@ -697,7 +701,15 @@ fn check_fixups(plan: &LinkPlan, imgs: &[LoadedImage]) -> Result<(), LoadError> 
         seen.push(f.addr);
         match &f.action {
             Action::Rebase { value } => {
-                if !points_into(li, *value) {
+                // Only aliases plans recomputed from the store admit marked
+                // C++ RTTI name rebases. Check the address without the marker
+                // but leave the stored value intact for libc++abi.
+                let target = if profile == LinkProfile::Aliases && f.image != 0 {
+                    *value & !(1u64 << 63)
+                } else {
+                    *value
+                };
+                if !points_into(li, target) {
                     return esc(f.addr, "rebase value outside its own mapped image");
                 }
             }
@@ -878,7 +890,7 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
     }
     let page = space.granule().size();
     let (imgs, sources) = validate(profile, plan, store, page, verified.as_deref())?;
-    check_fixups(plan, &imgs)?;
+    check_fixups(profile, plan, &imgs)?;
     for (ii, pi) in plan.init_order.iter().enumerate() {
         let (img, pc) = *pi;
         let ok = imgs.get(img).is_some_and(|li| {
