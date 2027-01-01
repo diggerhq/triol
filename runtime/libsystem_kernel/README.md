@@ -1,0 +1,108 @@
+# runtime/libsystem_kernel: generated syscall and Mach layer (L04)
+
+An original arm64 Mach-O dylib, `/usr/lib/system/libsystem_kernel.dylib`, generated from
+recorded facts. It has every BSD syscall stub, every Mach trap stub, `mach_msg`, the MIG
+client routines for task, thread, vm and host, and the `cerror` path. No source is
+copied: `tools/record.py` reads a public XNU tag once and writes facts, and
+`tools/gen.py` turns only those facts into assembly and C.
+
+```sh
+runtime/libsystem_kernel/check.sh                 # everything; exit 0 = pass
+python3 -I tools/run.py --out build               # generate, build, inspect, round-trip, guest run
+python3 -I tools/mutants.py --out build/mutants   # 6 planted bugs, each must fail
+python3 -I tools/run.py --out build --write-vectors   # re-pin (review the diff)
+python3 -I tools/record.py --xnu DIR --check      # re-record facts from an XNU checkout, compare
+```
+
+Needs python3, clang, ld64.lld, ld.lld, llvm-objdump and llvm-nm (LLVM 21.1.8 and 19.1.7
+tested) and qemu-system-aarch64. Build output goes to `build/` and is never committed;
+`vectors/v0.json` pins the table, the guest transcript and, for LLVM 21.1.8, the
+library's sha256.
+
+## What is generated
+
+| Part | Count | Shape |
+|---|---|---|
+| BSD stubs | 446 (440 real, 6 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
+| Mach trap stubs | 63 | `movn x16,#(n-1); svc #0x80; ret` (x0 is the `kern_return_t`) |
+| MIG routines | 159 of 203 | C, `mach_msg` with a per-thread reply port |
+| Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
+
+789 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+table slots, 61 user trap prototypes, 203 MIG routines and 30 constants, recorded from
+xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
+
+**Naming** follows the rules of Libsyscall's `create-syscalls.pl`, recorded as facts and
+not copied: `NO_SYSCALL_STUB` rows, `__` prefixes, `$NOCANCEL` variants and
+alias takeover. The literal result includes oddities such as `_____sigwait_nocancel`, which
+matches the perl.
+
+**Errno.** A02 records the stub as `... b.cc ok; bl cerror`. The generated stub branches on
+`b.hs` to a local trampoline, `b _cerror`, because Mach-O has no relocation for an
+external conditional branch. It behaves the same: on carry set, `cerror` stores the low 32
+bits of x0 in the thread's errno and returns -1. On carry clear, x0 is returned unchanged.
+Mach traps never look at the carry flag.
+
+**Per-thread state** (Tirol-defined, as in C04): if `TPIDRRO_EL0` is 0, errno and the MIG
+reply port are static words. Otherwise the register points to a thread block with errno at
++8 and the reply port at +16.
+
+**Unsupported entry points trap.** BSD rows that need custom assembly (fork, vfork, pipe,
+gettimeofday, sigreturn, ptrace) become `movz x16,#n; brk #0x4c04`. MIG routines whose
+types the generator does not handle (out-of-line data, port arrays, variable-size inline
+data) become `movz x16,#id; brk #0x4c05`. The kernel reports these as T0 UNSUPPORTED.
+
+## Tests
+
+`tools/run.py` runs 24 checks:
+
+- **Inspect.** An arm64 dylib with the right install name, no dependencies, no undefined
+  symbols, no rebases or binds, and exports exactly equal to `table.json`.
+- **Round trip.** Every stub is disassembled and decoded back to its number and shape.
+  The result must equal the table, and the table must cover the facts. Ten numbers are
+  compared with A02's `spec/arm64/facts.json`. MIG ids must be the subsystem base plus the
+  routine index.
+- **E04.** E04 is not on main yet. `facts/e04-standin.json` (63 symbols from the A02 and
+  C02 syscall lists) stands in, and every symbol must be exported.
+- **Guest run.** The library is linked into a QEMU virt image with an EL1 fake kernel
+  (`harness/kernel.c`) and an EL0 driver (`harness/driver.c`), at two slides. The run
+  covers:
+  - an errno vector: 8 stubs × 7 raw results, including C=1 with errno 0x7fffffff, and
+    C=0 with -1, -4095 and values above 32 bits;
+  - a sweep of all 446 BSD stubs and all 63 Mach stubs;
+  - byte-exact MIG requests and replies for `task_info`, `host_info`, `_host_page_size` and
+    `mach_vm_allocate`, with every `mach_msg` error path: reply mismatch, bad size, server
+    died, overflow, send and receive errors, interrupted retries, and reply-port
+    deallocation;
+  - a sweep of all 159 MIG routines, checking the id, option, and send and receive sizes.
+
+  The transcript must match `vectors/v0.txt` exactly at both slides.
+
+Negative controls (`tools/mutants.py`):
+
+| Mutant | Caught by |
+|---|---|
+| `no_carry` (stubs ignore C) | shape round trip and the errno vector |
+| `carry_inverted` | errno vector |
+| `wrong_nr` | round trip and the errno vector |
+| `mach_sign` | Mach shape round trip and the Mach sweep |
+| `mig_id` | byte-exact `task_info` |
+| `mig_reply_id` | `host_info` reply-mismatch test |
+
+## Limits
+
+- **Not verified against a Mac.** The MIG wire format, the message sizes and the
+  `msgh_size` choice all come from source. Real MIG leaves `msgh_size` to the kernel, but
+  this library writes it because Tirol's kernel checks it. Comparing these with macOS
+  is blocked until I03 (no Mac available).
+- `mach_vm_allocate` and the other routines with a trap fast path in Libsyscall are plain
+  MIG here.
+- **Harness ABI.** Seven MIG routines take more than 8 arguments (`vm_map`,
+  `mach_vm_map`, `vm_map_64` and the `*remap*` routines). The ELF driver passes stack
+  arguments in AAPCS 8-byte slots, not Darwin's packed layout. The sweep passes only
+  zeros, so no byte-exact test depends on this.
+- There is no `mach_port` subsystem, no `mach_task_self_` startup initialisation and no
+  Libc wrappers (see the PR's Stubs).
+- The harness reuses C04's `runtime/libsystem/harness/boot.S` by path, and keeps its own
+  `link.ld` because it needs the MMU on: Normal memory, read-only code, and no PXN on EL0
+  text.

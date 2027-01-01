@@ -1,0 +1,453 @@
+/* L04 test harness, EL0 driver (test configuration only). Apache-2.0, original code.
+ * Calls the generated library at its load address (gen.h, syms.ld) and reports each check
+ * as a "L04 T PASS|FAIL <name>" line. Sweeps print one line per table plus one line per
+ * failing entry, so a transcript stays short and names what broke.
+ *
+ * The MIG request and reply bytes below are written by hand from the wire format described
+ * in README.md (header, optional body + port descriptors, NDR record, packed data); they
+ * are not produced by tools/gen.py, so a generator bug cannot agree with itself here. */
+#include "common.h"
+#include "gen.h"
+
+u64 call_checked(u64 fn, u64 a0, u64 a1, u64 a2, u64 *flags);
+u64 ctl(u64 op, u64 a0, u64 a1);
+typedef i32 kern_return_t;
+
+static u64 failures;
+static u8 scratch[16384 + 64] __attribute__((aligned(16)));
+static u32 cnt[4];
+
+struct sweep_row { kern_return_t (*fn)(void); u32 id; const char *name; };
+#include "sweep.h"
+
+/* MIG routines called directly (C names = Mach-O names minus one underscore, syms.ld). */
+kern_return_t task_info(u32, u32, void *, u32 *);
+kern_return_t host_info(u32, u32, void *, u32 *);
+kern_return_t _host_page_size(u32, u64 *);
+kern_return_t mach_vm_allocate(u32, u64 *, u64, u32);
+
+static int seq(const char *a, const char *b) {
+  while (*a && *a == *b) { a++; b++; }
+  return *a == *b;
+}
+
+static void say(const char *a, const char *b, const char *c) {
+  char line[200];
+  u64 n = 0;
+  for (const char *p = a; *p && n < sizeof line; p++) line[n++] = *p;
+  for (const char *p = b; *p && n < sizeof line; p++) line[n++] = *p;
+  for (const char *p = c; *p && n < sizeof line; p++) line[n++] = *p;
+  ctl(CTL_PRINT, (u64)line, n);
+}
+
+static void check(const char *name, int ok) {
+  if (!ok) failures++;
+  say(ok ? "PASS " : "FAIL ", name, "");
+}
+
+static const char *dec(u64 v) {
+  static char b[24];
+  int i = 23;
+  b[23] = 0;
+  do { b[--i] = (char)('0' + v % 10); v /= 10; } while (v);
+  return &b[i];
+}
+
+static struct kstat kst(void) {
+  struct kstat s;
+  ctl(CTL_STAT, (u64)&s, 0);
+  return s;
+}
+
+static void script(struct script *s, u64 x16, u64 carry, u64 x0) {
+  s->want_x16 = x16;
+  s->check_args = 0;
+  s->carry = carry;
+  s->x0 = x0;
+  s->resume_after_exit = 0;
+  s->armed = 1;
+  ctl(CTL_SCRIPT, (u64)s, 0);
+}
+
+static i32 *lib_error(void) {
+  u64 fl;
+  return (i32 *)call_checked(ADDR___error, 0, 0, 0, &fl);
+}
+
+/* -- errno vector: named BSD entry points, raw result -> C result ------------------------ */
+struct evec { const char *name; u64 addr; u64 nr; };
+static const struct evec ev[] = {
+    {"write", ADDR_write, NR_write},
+    {"write$NOCANCEL", ADDR_write_NOCANCEL, NR_write_nocancel},
+    {"read", ADDR_read, NR_read},
+    {"close", ADDR_close, NR_close},
+    {"close$NOCANCEL", ADDR_close_NOCANCEL, NR_close_nocancel},
+    {"__open", ADDR___open, NR_open},
+    {"getpid", ADDR_getpid, NR_getpid},
+    {"__mmap", ADDR___mmap, NR_mmap},
+};
+
+static void errno_vector(void) {
+  struct script s;
+  u64 fl, all = 0;
+  i32 *err = lib_error();
+  check("errno_main_is_library_static", (u64)err == ERRNO_STATIC);
+  for (u64 i = 0; i < sizeof ev / sizeof ev[0]; i++) {
+    const struct evec *e = &ev[i];
+    struct { u64 carry, x0, ret; i32 want_errno; const char *what; } rows[] = {
+        {1, 9, (u64)-1, 9, "c1_ebadf"},
+        {1, 78, (u64)-1, 78, "c1_enosys"},
+        {1, 0x7fffffff, (u64)-1, 0x7fffffff, "c1_errno_low32"},
+        {0, 0, 0, 555, "c0_zero"},
+        {0, (u64)-1, (u64)-1, 555, "c0_all_ones_is_success"},
+        {0, (u64)-4095, (u64)-4095, 555, "c0_linux_range_is_success"},
+        {0, 0x100000007ul, 0x100000007ul, 555, "c0_x0_untouched"},
+    };
+    int ok = 1;
+    for (u64 j = 0; j < sizeof rows / sizeof rows[0]; j++) {
+      *err = 555;
+      script(&s, e->nr, rows[j].carry, rows[j].x0);
+      s.check_args = 1;
+      s.want_x0 = 0x1000 + j;
+      s.want_x1 = 0x2000 + j;
+      s.want_x2 = 0x3000 + j;
+      struct kstat k0 = kst();
+      u64 r = call_checked(e->addr, 0x1000 + j, 0x2000 + j, 0x3000 + j, &fl);
+      all |= fl;
+      if (r != rows[j].ret || *err != rows[j].want_errno || s.armed || kst().mismatches != k0.mismatches) {
+        ok = 0;
+        say("FAIL errno_", e->name, rows[j].what);
+      }
+    }
+    say(ok ? "PASS " : "FAIL ", "errno_vector_", e->name);
+    if (!ok) failures++;
+  }
+  check("errno_vector_registers_preserved", all == 0);
+}
+
+/* -- sweeps over every generated entry point ------------------------------------------- */
+static void bsd_sweep(void) {
+  struct script s;
+  u64 fl, all = 0, bad = 0, nstub = 0, nuns = 0;
+  i32 *err = lib_error();
+  for (u64 i = 0; i < BSD_ROWS; i++) {
+    const struct bsdrow *b = &bsd[i];
+    struct kstat k0 = kst();
+    if (b->kind == 1) { /* unsupported: brk #0x4c04, never a svc */
+      call_checked(b->addr, 0, 0, 0, &fl);
+      struct kstat k1 = kst();
+      if (k1.unsupported != k0.unsupported + 1 || k1.nsvc != k0.nsvc) { bad++; say("FAIL bsd_unsupported ", b->name, ""); }
+      nuns++;
+      continue;
+    }
+    if (b->kind == 2) continue; /* exit: its own launch */
+    u64 e = 1 + (u64)(b->nr * 7 % 105);
+    *err = 555;
+    script(&s, (u64)b->nr, 1, e);
+    s.check_args = 1;
+    s.want_x0 = (u64)b->nr;
+    s.want_x1 = ~(u64)b->nr;
+    s.want_x2 = 0x5a;
+    u64 r = call_checked(b->addr, (u64)b->nr, ~(u64)b->nr, 0x5a, &fl);
+    all |= fl;
+    int ok = r == (u64)-1 && *err == (i32)e && !s.armed;
+    *err = 555;
+    script(&s, (u64)b->nr, 0, 0x100000000ul | (u64)b->nr);
+    r = call_checked(b->addr, 1, 2, 3, &fl);
+    all |= fl;
+    ok = ok && r == (0x100000000ul | (u64)b->nr) && *err == 555 && !s.armed;
+    struct kstat k1 = kst();
+    ok = ok && k1.nsvc == k0.nsvc + 2 && k1.mismatches == k0.mismatches;
+    if (!ok) { bad++; say("FAIL bsd ", b->name, ""); }
+    nstub++;
+  }
+  say(bad ? "FAIL " : "PASS ", "bsd_sweep stubs=", dec(nstub));
+  say(bad ? "FAIL " : "PASS ", "bsd_sweep unsupported=", dec(nuns));
+  if (bad) failures++;
+  check("bsd_sweep_registers_preserved", all == 0);
+}
+
+static void mach_sweep(void) {
+  struct script s;
+  u64 fl, all = 0, bad = 0;
+  i32 *err = lib_error();
+  for (u64 i = 0; i < MACH_ROWS; i++) {
+    const struct machrow *m = &mach[i];
+    struct kstat k0 = kst();
+    int ok = 1;
+    for (u64 c = 0; c < 2; c++) { /* carry from the kernel must be ignored either way */
+      *err = 555;
+      u64 v = 0xfeed0000ul + (u64)(-m->nr) + (c << 32);
+      script(&s, (u64)m->nr, c, v);
+      s.check_args = 1;
+      s.want_x0 = 0x11;
+      s.want_x1 = 0x22;
+      s.want_x2 = 0x33;
+      u64 r = call_checked(m->addr, 0x11, 0x22, 0x33, &fl);
+      all |= fl;
+      ok = ok && r == v && *err == 555 && !s.armed;
+    }
+    struct kstat k1 = kst();
+    ok = ok && k1.nsvc == k0.nsvc + 2 && k1.mismatches == k0.mismatches;
+    if (!ok) { bad++; say("FAIL mach ", m->name, ""); }
+  }
+  say(bad ? "FAIL " : "PASS ", "mach_sweep traps=", dec(MACH_ROWS));
+  if (bad) failures++;
+  check("mach_sweep_registers_preserved", all == 0);
+}
+
+static const struct migmaxrow *migmax_of(const char *name) {
+  for (u64 i = 0; i < MIGMAX_ROWS; i++)
+    if (seq(migmax[i].name, name)) return &migmax[i];
+  return 0;
+}
+
+static void mig_sweep(void) {
+  u64 bad = 0, fl;
+  for (u64 i = 0; i < SWEEP_ROWS; i++) {
+    const struct sweep_row *r = &sweep[i];
+    const struct migmaxrow *mx = migmax_of(r->name);
+    struct kstat k0 = kst();
+    cnt[0] = 0;
+    kern_return_t kr = r->fn();
+    struct kstat k1 = kst();
+    int ok = mx && kr == SWEEP_RC && k1.nmsg == k0.nmsg + 1 && k1.last_id == r->id &&
+             k1.last_option == 3 && k1.last_send <= mx->req_max && k1.last_rcv_size == mx->rep_max + 8 &&
+             k1.mismatches == k0.mismatches;
+    if (!ok) { bad++; say("FAIL mig ", r->name, ""); }
+  }
+  say(bad ? "FAIL " : "PASS ", "mig_sweep routines=", dec(SWEEP_ROWS));
+  if (bad) failures++;
+  bad = 0;
+  for (u64 i = 0; i < MIGU_ROWS; i++) {
+    struct kstat k0 = kst();
+    call_checked(migu[i].addr, 0x103, 0, 0, &fl);
+    struct kstat k1 = kst();
+    if (k1.unsupported != k0.unsupported + 1 || k1.nmsg != k0.nmsg) { bad++; say("FAIL mig_unsupported ", migu[i].name, ""); }
+  }
+  say(bad ? "FAIL " : "PASS ", "mig_sweep unsupported=", dec(MIGU_ROWS));
+  if (bad) failures++;
+}
+
+/* -- byte-exact MIG checks --------------------------------------------------------------- */
+#define W(v) (u8)(v), (u8)((v) >> 8), (u8)((v) >> 16), (u8)((u32)(v) >> 24)
+#define NDR 0, 0, 0, 0, 1, 0, 0, 0
+#define REPLY_HDR(size, id) W(0x12), W(size), W(0), W(0), W(0), W(id), NDR
+
+static struct migscript ms;
+
+static void serve(const u8 *want, u64 want_len, const u8 *reply, u64 reply_len) {
+  ms.nkr = 0;
+  ms.want = want;
+  ms.want_len = want_len;
+  ms.reply = reply;
+  ms.reply_len = reply_len;
+  ms.final_kr = 0;
+  ms.armed = 1;
+  ctl(CTL_MIG, (u64)&ms, 0);
+}
+
+static int kernel_clean(struct kstat k0) { return kst().mismatches == k0.mismatches && !ms.armed; }
+
+/* task_info(task 0x203, flavor 18, info, *Cnt): task id 3400 + 5, task_info_t = array[*:94]. */
+static const u8 ti_req10[] = {W(0x1513), W(40), W(FAKE_TASK), W(0), W(0), W(3405), NDR, W(18), W(10)};
+static const u8 ti_req1[] = {W(0x1513), W(40), W(FAKE_TASK), W(0), W(0), W(3405), NDR, W(18), W(1)};
+static const u8 ti_req94[] = {W(0x1513), W(40), W(FAKE_TASK), W(0), W(0), W(3405), NDR, W(18), W(94)};
+static const u8 ti_ok[] = {REPLY_HDR(48, 3505), W(0), W(2), W(0x11111111), W(0x22222222)};
+static const u8 ti_err[] = {REPLY_HDR(36, 3505), W(5)};
+static const u8 ti_badsize[] = {REPLY_HDR(52, 3505), W(0), W(2), W(0x11111111), W(0x22222222), W(0)};
+static const u8 ti_badid[] = {REPLY_HDR(48, 3506), W(0), W(2), W(0x11111111), W(0x22222222)};
+static const u8 ti_died[] = {REPLY_HDR(48, 71), W(0), W(2), W(0x11111111), W(0x22222222)};
+static const u8 ti_cnt95[] = {REPLY_HDR(44, 3505), W(0), W(95), W(0x11111111), W(0x22222222)};
+/* host_info(host 0x203, flavor 1, info, *Cnt): mach_host id 200, host_info_t = array[*:68]. */
+static const u8 hi_req[] = {W(0x1513), W(40), W(FAKE_TASK), W(0), W(0), W(200), NDR, W(1), W(68)};
+static const u8 hi_ok[] = {REPLY_HDR(44, 300), W(0), W(1), W(0x33333333)};
+static const u8 hi_badid[] = {REPLY_HDR(44, 301), W(0), W(1), W(0x33333333)};
+static const u8 hi_died[] = {REPLY_HDR(44, 71), W(0), W(1), W(0x33333333)};
+/* _host_page_size(host, *vm_size_t): id 202, 8-byte out value packed at offset 36. */
+static const u8 hp_req[] = {W(0x1513), W(32), W(FAKE_TASK), W(0), W(0), W(202), NDR};
+static const u8 hp_ok[] = {REPLY_HDR(44, 302), W(0), W(0x4000), W(0)};
+/* mach_vm_allocate(map, *addr, size, flags): id 4800, 64-bit fields 4-byte packed. */
+static const u8 va_req[] = {W(0x1513), W(52), W(FAKE_TASK), W(0), W(0), W(4800), NDR,
+                            W(0x55667788), W(0x11223344), W(0x4000), W(0), W(1)};
+static const u8 va_ok[] = {REPLY_HDR(44, 4900), W(0), W(0x00004000), W(0x1)};
+
+static void mig_exact(void) {
+  u32 buf[100], n;
+  struct kstat k0;
+  kern_return_t kr;
+
+  for (int i = 0; i < 100; i++) buf[i] = 0xaaaaaaaa;
+  k0 = kst();
+  n = 10;
+  serve(ti_req10, sizeof ti_req10, ti_ok, sizeof ti_ok);
+  kr = task_info(FAKE_TASK, 18, buf, &n);
+  struct kstat k1 = kst();
+  check("mig_task_info_request_bytes_and_reply", kr == 0 && n == 2 && buf[0] == 0x11111111 &&
+        buf[1] == 0x22222222 && buf[2] == 0xaaaaaaaa && kernel_clean(k0));
+  check("mig_task_info_options_and_sizes", k1.last_option == 3 && k1.last_send == 40 && k1.last_rcv_size == 24 + 8 + 4 + 4 + 94 * 4 + 8);
+  u32 rp = *(u32 *)REPLY_STATIC;
+  check("mig_reply_port_cached_in_static_slot", rp >= FAKE_REPLY_BASE && k1.reply_ports == k0.reply_ports + 1);
+
+  for (int i = 0; i < 100; i++) buf[i] = 0xaaaaaaaa;
+  n = 1;
+  k0 = kst();
+  serve(ti_req1, sizeof ti_req1, ti_ok, sizeof ti_ok);
+  kr = task_info(FAKE_TASK, 18, buf, &n);
+  check("mig_task_info_countinout_overflow", kr == -307 && n == 2 && buf[0] == 0x11111111 && buf[1] == 0xaaaaaaaa && kernel_clean(k0));
+
+  n = 500;
+  k0 = kst();
+  serve(ti_req94, sizeof ti_req94, ti_err, sizeof ti_err);
+  kr = task_info(FAKE_TASK, 18, buf, &n);
+  check("mig_task_info_count_clamped_and_retcode", kr == 5 && n == 500 && kernel_clean(k0));
+
+  struct { const char *name; const u8 *reply; u64 len; kern_return_t want; } bad[] = {
+      {"mig_task_info_bad_size", ti_badsize, sizeof ti_badsize, -300},
+      {"mig_task_info_reply_mismatch", ti_badid, sizeof ti_badid, -301},
+      {"mig_task_info_server_died", ti_died, sizeof ti_died, -308},
+      {"mig_task_info_count_over_max", ti_cnt95, sizeof ti_cnt95, -300},
+  };
+  for (u64 i = 0; i < sizeof bad / sizeof bad[0]; i++) {
+    n = 10;
+    buf[0] = 0xaaaaaaaa;
+    k0 = kst();
+    serve(ti_req10, sizeof ti_req10, bad[i].reply, bad[i].len);
+    kr = task_info(FAKE_TASK, 18, buf, &n);
+    check(bad[i].name, kr == bad[i].want && n == 10 && buf[0] == 0xaaaaaaaa && kernel_clean(k0));
+  }
+
+  /* Transport errors: a send error keeps the reply port; a receive error drops it. */
+  n = 10;
+  k0 = kst();
+  serve(ti_req10, sizeof ti_req10, ti_ok, sizeof ti_ok);
+  ms.nkr = 1;
+  ms.kr[0] = 0x10000003; /* MACH_SEND_INVALID_DEST */
+  kr = task_info(FAKE_TASK, 18, buf, &n);
+  k1 = kst();
+  check("mig_send_error_returned_port_kept", kr == 0x10000003 && k1.modrefs == k0.modrefs && *(u32 *)REPLY_STATIC == rp);
+  ms.armed = 0;
+  ctl(CTL_MIG, 0, 0);
+
+  k0 = kst();
+  serve(ti_req10, sizeof ti_req10, ti_ok, sizeof ti_ok);
+  ms.nkr = 1;
+  ms.kr[0] = 0x10004003; /* MACH_RCV_TIMED_OUT */
+  kr = task_info(FAKE_TASK, 18, buf, &n);
+  k1 = kst();
+  check("mig_rcv_error_deallocates_reply_port", kr == 0x10004003 && k1.modrefs == k0.modrefs + 1 &&
+        k1.modref_task == FAKE_TASK && k1.modref_port == rp && k1.modref_right == 1 &&
+        (u32)k1.modref_delta == 0xffffffffu && *(u32 *)REPLY_STATIC == 0);
+  ms.armed = 0;
+  ctl(CTL_MIG, 0, 0);
+
+  n = 10;
+  k0 = kst();
+  serve(ti_req10, sizeof ti_req10, ti_ok, sizeof ti_ok);
+  kr = task_info(FAKE_TASK, 18, buf, &n);
+  k1 = kst();
+  u32 rp2 = *(u32 *)REPLY_STATIC;
+  check("mig_new_reply_port_after_rcv_error", kr == 0 && k1.reply_ports == k0.reply_ports + 1 && rp2 != rp && rp2 != 0 && kernel_clean(k0));
+
+  n = 10;
+  k0 = kst();
+  serve(ti_req10, sizeof ti_req10, ti_ok, sizeof ti_ok);
+  ms.nkr = 1;
+  ms.kr[0] = 0x10000007; /* MACH_SEND_INTERRUPTED: whole message retried */
+  kr = task_info(FAKE_TASK, 18, buf, &n);
+  k1 = kst();
+  check("mach_msg_retries_send_interrupted", kr == 0 && n == 2 && k1.nmsg == k0.nmsg + 2 && k1.last_option == 3 && kernel_clean(k0));
+
+  n = 10;
+  k0 = kst();
+  serve(ti_req10, sizeof ti_req10, ti_ok, sizeof ti_ok);
+  ms.nkr = 1;
+  ms.kr[0] = 0x10004005; /* MACH_RCV_INTERRUPTED: only the receive is retried */
+  kr = task_info(FAKE_TASK, 18, buf, &n);
+  k1 = kst();
+  check("mach_msg_retries_rcv_only", kr == 0 && n == 2 && k1.nmsg == k0.nmsg + 2 && k1.last_option == 2 && k1.last_send == 0 && !ms.armed);
+
+  /* host_info: the reply id is checked (negative control for the mig_reply_id mutant). */
+  n = 68;
+  k0 = kst();
+  serve(hi_req, sizeof hi_req, hi_ok, sizeof hi_ok);
+  kr = host_info(FAKE_TASK, 1, buf, &n);
+  check("mig_host_info", kr == 0 && n == 1 && buf[0] == 0x33333333 && kernel_clean(k0));
+  n = 68;
+  buf[0] = 0;
+  k0 = kst();
+  serve(hi_req, sizeof hi_req, hi_badid, sizeof hi_badid);
+  kr = host_info(FAKE_TASK, 1, buf, &n);
+  check("mig_host_info_reply_mismatch", kr == -301 && buf[0] == 0 && n == 68 && kernel_clean(k0));
+  n = 68;
+  k0 = kst();
+  serve(hi_req, sizeof hi_req, hi_died, sizeof hi_died);
+  kr = host_info(FAKE_TASK, 1, buf, &n);
+  check("mig_host_info_server_died", kr == -308 && buf[0] == 0 && kernel_clean(k0));
+
+  u64 ps = 0;
+  k0 = kst();
+  serve(hp_req, sizeof hp_req, hp_ok, sizeof hp_ok);
+  kr = _host_page_size(FAKE_TASK, &ps);
+  k1 = kst();
+  check("mig_host_page_size", kr == 0 && ps == 0x4000 && k1.last_rcv_size == 44 + 8 && kernel_clean(k0));
+
+  u64 addr = 0x1122334455667788ul;
+  k0 = kst();
+  serve(va_req, sizeof va_req, va_ok, sizeof va_ok);
+  kr = mach_vm_allocate(FAKE_TASK, &addr, 0x4000, 1);
+  check("mig_mach_vm_allocate_64bit_packing", kr == 0 && addr == 0x100004000ul && kernel_clean(k0));
+
+  /* Per-thread reply port: a thread block gets its own, the main slot is untouched. */
+  static u64 block[4] __attribute__((aligned(16)));
+  block[0] = block[1] = block[2] = block[3] = 0;
+  u32 main_rp = *(u32 *)REPLY_STATIC;
+  ctl(CTL_TPIDRRO, (u64)block, 0);
+  k0 = kst();
+  serve(hp_req, sizeof hp_req, hp_ok, sizeof hp_ok);
+  kr = _host_page_size(FAKE_TASK, &ps);
+  serve(hp_req, sizeof hp_req, hp_ok, sizeof hp_ok);
+  kern_return_t kr2 = _host_page_size(FAKE_TASK, &ps);
+  k1 = kst();
+  u32 trp = (u32)block[2];
+  ctl(CTL_TPIDRRO, 0, 0);
+  check("mig_reply_port_per_thread", kr == 0 && kr2 == 0 && k1.reply_ports == k0.reply_ports + 1 &&
+        trp >= FAKE_REPLY_BASE && trp != main_rp && *(u32 *)REPLY_STATIC == main_rp &&
+        block[0] == 0 && (u32)(block[2] >> 32) == 0 && block[3] == 0);
+}
+
+void el0_main(void) {
+  errno_vector();
+  bsd_sweep();
+  mach_sweep();
+  mig_exact();
+  mig_sweep();
+  struct kstat k = kst();
+  check("kernel_notes_none", k.mismatches == 0);
+  check("no_failures", failures == 0);
+  u64 fl;
+  call_checked(ADDR___exit, failures ? 1 : 0, 0, 0, &fl);
+  say("FAIL ", "exit_returned", "");
+}
+
+/* __exit: full 64-bit x0 goes to the kernel, which keeps the low 32 bits. */
+void el0_exit(void) {
+  u64 fl;
+  call_checked(ADDR___exit, 0xffffffff00000125ul, 0, 0, &fl);
+  say("FAIL ", "exit_returned", "");
+}
+
+/* A kernel that resumes after exit: the library must stop (brk), never return. */
+void el0_exit_resumed(void) {
+  u64 fl;
+  static struct script s;
+  s.want_x16 = 1;
+  s.check_args = 0;
+  s.carry = 0;
+  s.x0 = 0;
+  s.resume_after_exit = 1;
+  s.armed = 1;
+  ctl(CTL_SCRIPT, (u64)&s, 0);
+  call_checked(ADDR___exit, 3, 0, 0, &fl);
+  say("FAIL ", "exit_resumed_returned", "");
+}
