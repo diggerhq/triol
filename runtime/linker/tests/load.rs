@@ -661,6 +661,51 @@ mod commands {
         .unwrap()
     }
 
+    #[test]
+    fn enforced_missing_main_clears_preflight() {
+        let mut m = Machine::new();
+        let mut space = m.space();
+        let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+        let mut report = tirol_linker::Report {
+            checked: 9,
+            compared: 16384,
+            preflight_flags: 0x22000201,
+            entitlements: true,
+            denied: None,
+        };
+        let p = planned(&case("base"));
+        let empty: &[(&str, &[u8])] = &[];
+        let err = tirol_linker::load_c05_enforced(
+            &p,
+            empty,
+            &mut space,
+            &mut m.frames,
+            &mut mem,
+            &mut m.hw,
+            &mut report,
+        )
+        .err()
+        .unwrap();
+        assert!(matches!(
+            err,
+            LoadError::Image {
+                why: "missing main",
+                ..
+            }
+        ));
+        assert_eq!(
+            (
+                report.checked,
+                report.compared,
+                report.preflight_flags,
+                report.entitlements
+            ),
+            (0, 0, 0, false)
+        );
+        assert!(report.denied.is_none() && m.hw.0.is_empty());
+        space.destroy(&mut m.frames, &mut m.hw).unwrap();
+    }
+
     fn attempt(c: &Case, p: &LinkPlan, c05: bool) -> Result<(), LoadError> {
         let mut m = Machine::new();
         let mut space = m.space();

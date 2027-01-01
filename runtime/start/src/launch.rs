@@ -82,6 +82,18 @@ pub fn launch<const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Launched, StartError> {
+    launch_inner(store, req, space, frames, mem, hw, None).map(|(task, _)| task)
+}
+pub use tirol_linker::{Identity, Pending, Report, TaskSlot};
+fn launch_inner<'a, const P: usize>(
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    report: Option<&mut Report>,
+) -> Result<(Launched, Option<Pending<'a>>), StartError> {
     let page = space.granule().size();
     let mem_err = |op: &'static str| move |e| StartError::Memory { op, err: e };
     for (what, va) in [
@@ -110,8 +122,13 @@ pub fn launch<const P: usize>(
     let ie = interp::resolve(plan.dylinker.as_deref(), store)?;
     let shape = interp::shape(ie)?;
     // 2. Program images, fixups applied (C03).
-    let program =
-        tirol_linker::load_c05(&plan, store, space, frames, mem, hw).map_err(StartError::Load)?;
+    let (program, pending) = match report {
+        Some(out) => tirol_linker::load_c05_enforced(&plan, store, space, frames, mem, hw, out)
+            .map(|(program, pending)| (program, Some(pending))),
+        None => tirol_linker::load_c05(&plan, store, space, frames, mem, hw)
+            .map(|program| (program, None)),
+    }
+    .map_err(StartError::Load)?;
 
     // 3. Interpreter, mapped on its own at its own slide.
     let mut interp_mapped = Vec::new();
@@ -246,24 +263,27 @@ pub fn launch<const P: usize>(
         .kernel_write(mem, hw, req.handoff_va, &h)
         .map_err(mem_err("handoff copy"))?;
 
-    Ok(Launched {
-        program,
-        interp_path: ie.path.clone(),
-        interp_base,
-        interp_mapped,
-        exit_pc,
-        store: (req.store_va, blob.len() as u64),
-        handoff: (req.handoff_va, h.len() as u64),
-        stack: (stack_lo, req.stack_top),
-        guard,
-        apple,
-        entry: Entry {
-            pc: interp_entry,
-            sp: block.sp,
-            x0: req.handoff_va,
-            spsr: ENTRY_SPSR,
+    Ok((
+        Launched {
+            program,
+            interp_path: ie.path.clone(),
+            interp_base,
+            interp_mapped,
+            exit_pc,
+            store: (req.store_va, blob.len() as u64),
+            handoff: (req.handoff_va, h.len() as u64),
+            stack: (stack_lo, req.stack_top),
+            guard,
+            apple,
+            entry: Entry {
+                pc: interp_entry,
+                sp: block.sp,
+                x0: req.handoff_va,
+                spsr: ENTRY_SPSR,
+            },
         },
-    })
+        pending,
+    ))
 }
 
 /// Prepare a protected launch. Resolve the guard in the actual slid libSystem,
@@ -278,7 +298,39 @@ pub fn launch_protected<const P: usize>(
     hw: &mut impl HwSink,
     initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
 ) -> Result<Launched, StartError> {
-    let task = launch(store, req, space, frames, mem, hw)?;
+    protected_inner(store, req, space, frames, mem, hw, initialize, None).map(|(task, _)| task)
+}
+pub fn launch_protected_enforced<'a, const P: usize>(
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
+    report: &mut Report,
+) -> Result<(Launched, Pending<'a>), StartError> {
+    *report = Report::default();
+    let (task, pending) =
+        protected_inner(store, req, space, frames, mem, hw, initialize, Some(report))?;
+    Ok((
+        task,
+        pending.ok_or(StartError::Layout {
+            why: "missing enforcement state".to_string(),
+        })?,
+    ))
+}
+fn protected_inner<'a, const P: usize>(
+    store: &'a GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
+    report: Option<&mut Report>,
+) -> Result<(Launched, Option<Pending<'a>>), StartError> {
+    let (task, pending) = launch_inner(store, req, space, frames, mem, hw, report)?;
     let va = task
         .program
         .lookup(store, EXIT_IMAGE, "___stack_chk_guard")
@@ -320,5 +372,5 @@ pub fn launch_protected<const P: usize>(
     if bytes != guard.to_le_bytes() {
         return Err(invalid());
     }
-    Ok(task)
+    Ok((task, pending))
 }
