@@ -1,0 +1,37 @@
+{
+ "baseline": {
+  "gnustep-base": [
+   3,
+   280
+  ],
+  "gnustep-gui": [
+   0,
+   329
+  ],
+  "source": "N01 results/ranking (worker/N01 afc9315, PR #231): no generated config headers"
+ },
+ "cflags": [
+  "-DNeXT_RUNTIME=1",
+  "-DOS_OBJECT_USE_OBJC=0"
+ ],
+ "clang": "clang version 21.1.8",
+ "counts": {
+  "gnustep-base": {
+   "ok": 214,
+   "total": 280
+  },
+  "gnustep-gui": {
+   "ok": 312,
+   "total": 329
+  }
+ },
+ "required": {
+  "libs-base/Source/NSArray.m": "fail",
+  "libs-base/Source/NSDictionary.m": "fail",
+  "libs-base/Source/NSObject.m": "fail",
+  "libs-base/Source/NSString.m": "ok"
+ },
+ "subset": null,
+ "target": "arm64-apple-macosx11",
+ "v": 0
+}

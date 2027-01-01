@@ -1,0 +1,38 @@
+{
+ "v": 0,
+ "note": "N01-1 original generator, answer table, checker and results. Only macro names, answer values, counts and first diagnostics are recorded; generated headers stay in scratch because they are filled-in GNUstep (LGPL) templates. Scratch inputs are pinned in pins.json.",
+ "records": [
+  {
+   "id": "n01-1-gnustep-config",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "OpenComputer worker for Mohamed Habib (N01-1)"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_vwqxkwrmvdjyrx44 (N01-1 worker)",
+   "license": "Apache-2.0",
+   "status": "recorded",
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "Fetch pinned public Git repositories into temporary storage; compile-only probes and per-file cross-compiles on the host. No source, headers or binaries imported; no target code run.",
+   "notes": "answers.json names the questions in libs-base/libs-gui configure templates (macro names only) and cites configure.ac, cross.config and Version line numbers. fetch.sh and the compile environment follow N01 (research/foundation-choice, worker/N01 afc9315)."
+  }
+ ],
+ "research_inputs": {
+  "libs-base": ["https://github.com/gnustep/libs-base", "15dd3752e86c84bbc10665d64a8b3a8fb0367cf1"],
+  "libs-gui": ["https://github.com/gnustep/libs-gui", "0f05c42f426b3f9ef5f49964429c53ebd0eea6eb"],
+  "darling": ["https://github.com/darlinghq/darling", "2e20fd3dfb6c93ffa52a38288c779be77bd256a0"],
+  "objc4": ["https://github.com/apple-oss-distributions/objc4", "ebfe77e64331034c867285a95d3ac205203291d5"]
+ }
+}
