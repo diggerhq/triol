@@ -1,0 +1,9 @@
+--- !tapi-tbd
+# Link-time stub: the libsystem_c symbols libmalloc imports (names only, no code).
+tbd-version: 4
+targets: [ arm64-macos ]
+install-name: '/usr/lib/system/libsystem_c.dylib'
+exports:
+  - targets: [ arm64-macos ]
+    symbols: [ _abort, _getprogname ]
+...

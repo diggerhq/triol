@@ -1,0 +1,14 @@
+# Entry points Tirol declares but does not implement. Each traps with
+# `movz x16, #id; brk #0x4c07`; the guest kernel reports `T0 UNSUPPORTED <launch> <what>`
+# (what matches [0-9a-z_]{1,32}, so long names are shortened).
+# id symbol what
+1 malloc_zone_print malloc_zone_print
+2 malloc_zone_print_ptr_info malloc_zone_print_ptr_info
+3 malloc_zone_log malloc_zone_log
+4 malloc_make_purgeable malloc_make_purgeable
+5 malloc_make_nonpurgeable malloc_make_nonpurgeable
+6 malloc_zone_enable_discharge_checking malloc_enable_discharge_check
+7 malloc_zone_disable_discharge_checking malloc_disable_discharge_check
+8 malloc_zone_discharge malloc_zone_discharge
+9 malloc_printf malloc_printf
+10 malloc_default_purgeable_zone malloc_default_purgeable_zone

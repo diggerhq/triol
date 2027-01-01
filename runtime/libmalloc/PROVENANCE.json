@@ -1,25 +1,35 @@
 {
   "v": 0,
-  "records": [{
-    "id": "tirol-l07-libmalloc",
-    "location": "repo",
-    "paths": ["**"],
-    "kind": "source",
-    "lane": "original-support",
-    "origin": "original",
-    "authors": ["Claude via OpenComputer"],
-    "generated": "yes",
-    "generated_by": "Claude (claude-opus-5-5) via OpenComputer, 2027-01-01",
-    "upstream": {},
-    "license": "Apache-2.0",
-    "redistribution": "owner-decision",
-    "service_use": "none",
-    "notices": [],
-    "object_only": false,
-    "sdk_access": "public-docs",
-    "classes": ["apple-interface-facts"],
-    "status": "recorded",
-    "unknowns": [],
-    "notes": "Tirol-original malloc zones. Work in progress."
-  }]
+  "records": [
+    {
+      "id": "tirol-l07-libmalloc",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Claude (claude-opus-5-5) via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Mac size-class boundaries above 1008 bytes and malloc_good_size ladder (reference not captured)"
+      ],
+      "notes": "Tirol-original malloc zones, written without Apple source (A11 keeps APSL out; I04 undecided). Interface facts used: malloc_zone_t and malloc_introspection_t field order and version, vm_range_t and range-type values, malloc_statistics_t, VM_MEMORY_MALLOC* tag numbers, the 'pointer being freed was not allocated' diagnostic text, zone names DefaultMallocZone/MallocHelperZone. No APSL text, no SDK headers, no binaries. tools/stubs/*.tbd list imported symbol names only."
+    }
+  ]
 }
