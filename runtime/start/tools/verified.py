@@ -321,12 +321,12 @@ with tempfile.TemporaryDirectory() as tmp:
             end = header + struct.unpack_from("<I", data, header + 8)[0]
             if data[end-len(paths):end] != paths:
                 raise RuntimeError("unexpected handoff paths")
-            # The only Objective-C image is the main executable. No event
+            # The provider initializes before the executable. No event
             # may name an image outside the verified table or run past main.
-            event = end - len(paths) - 3
-            if data[event:event+2] != bytes([1, 0]):
+            event = end - len(paths) - 7
+            if data[event:event+2] != bytes([2, 2]) or data[event+4] != 0:
                 raise RuntimeError("unexpected Objective-C schedule")
-            for field in (event + 1, event + 2):
+            for field in (event + 1, event + 2, event + 3):
                 invalid = data.copy()
                 invalid[field] = 255
                 ram.write_bytes(invalid)

@@ -56,15 +56,16 @@ static const void *shared_cache_range(__SIZE_TYPE__ *length) {
 typedef void (*objc_event)(const char *, const void *);
 static objc_event objc_init;
 static const u8 *events;
-static unsigned event_count, ready_count;
+static unsigned event_count, ready_count, completed_constructors;
 
 static void notify_init(unsigned i) {
-  const struct image_info *image = &records[events[2 * i]];
+  const struct image_info *image = &records[events[3 * i]];
   objc_init(image->path, image->header);
 }
 
 static void before_constructor(unsigned index) {
-  while (ready_count < event_count && events[2 * ready_count + 1] == index) {
+  completed_constructors = index;
+  while (ready_count < event_count && events[3 * ready_count + 1] == index) {
     unsigned i = ready_count++;
     if (objc_init)
       notify_init(i);
@@ -79,15 +80,18 @@ static void objc_register(void (*mapped)(unsigned, const char **, const void **)
     const char *paths[MAX_IMAGES];
     const void *headers[MAX_IMAGES];
     for (unsigned i = 0; i < event_count; ++i) {
-      const struct image_info *image = &records[events[2 * i]];
+      const struct image_info *image = &records[events[3 * i]];
       paths[i] = image->path;
       headers[i] = image->header;
     }
     mapped(event_count, paths, headers);
   }
   if (init)
-    for (unsigned i = 0; i < ready_count; ++i)
-      notify_init(i);
+    for (unsigned i = 0; i < ready_count; ++i) {
+      // Registration from an active constructor cannot replay its own image.
+      if (events[3 * i + 2] <= completed_constructors)
+        notify_init(i);
+    }
 }
 
 static int matches(const char *name, const char *key) {
@@ -126,18 +130,19 @@ static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count)
   if (at >= end || h[at] > count)
     fail(1);
   event_count = h[at++];
-  if (!inside(at, 2 * event_count, end))
+  if (!inside(at, 3 * event_count, end))
     fail(1);
   events = h + at;
   u64 seen = 0;
   for (unsigned i = 0; i < event_count; ++i) {
-    unsigned image = events[2 * i], pos = events[2 * i + 1];
-    if (image >= count || (seen & (1ul << image)) || pos > rd32(h + 80) ||
-        (i && pos < events[2 * i - 1]))
+    unsigned image = events[3 * i], pos = events[3 * i + 1];
+    if (image >= count || (seen & (1ul << image)) || pos > events[3 * i + 2] ||
+        events[3 * i + 2] > rd32(h + 80) ||
+        (i && pos < events[3 * i - 1]))
       fail(1);
     seen |= 1ul << image;
   }
-  at += 2 * event_count;
+  at += 3 * event_count;
   if (!slot || (slot & 7) || !list.platform)
     fail(1);
   list.version = 16;

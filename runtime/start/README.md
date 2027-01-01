@@ -283,8 +283,8 @@ lookup section, supply the `guest/build.sh` output `dyld-lookup` as
 `/usr/lib/dyld`. The ordinary interpreter retains the original page count
 and refuses this extension. TSH0 flag 4 appends a little-endian u64 slot
 address and u32 platform after the interpreter path terminator, followed
-by a byte count of Objective-C events, that many pairs of bytes (image
-index and number of preceding constructors), and one NUL-terminated
+by a byte count of Objective-C events, that many three-byte records (image
+index and constructor counts before and after the image), and one NUL-terminated
 path per planned image in header order. Rebuild the launcher and
 lookup interpreter together when regenerating snapshots.
 The launcher verifies the second pointer of the unique writable,
@@ -309,7 +309,8 @@ loads, unloads or general symbol lookup.
 `__objc_imageinfo` in a segment starting with `__DATA`. The mapped
 callback receives a nonempty batch in dependency order. The init
 callback runs at each image’s constructor boundary, including for images
-without constructors. Registration replays boundaries already reached.
+without constructors. Registration replays only fully initialized images,
+excluding an image whose constructor is still running.
 The launcher verifies that its dependency walk reproduces the planner’s
 constructor order. No unmap events occur in this fixed image set.
 

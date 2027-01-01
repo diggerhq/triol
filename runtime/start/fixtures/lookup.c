@@ -1,5 +1,7 @@
 /* Synthetic legacy libdyld provider and client. */
 typedef unsigned long word;
+__attribute__((used, section("__DATA,__objc_imageinfo")))
+static const unsigned metadata[2] = {0, 64};
 #ifdef PROVIDER
 extern int getpid(void);
 static int (*volatile pid)(void) = getpid;
@@ -69,17 +71,24 @@ static void outer(const void *mh, long slide) {
 typedef void (*mapped_fn)(unsigned, const char **, const void **);
 typedef void (*event_fn)(const char *, const void *);
 static unsigned phase;
+static int replay;
 
 static void mapped(unsigned count, const char **paths, const void **headers) {
-  if (phase || count != 1 || !equal(paths[0], "/bin/c05prog") ||
-      headers[0] != (const void *)images[0])
+  if (phase || count != 2 || !equal(paths[0], "/usr/lib/system/libdyld.dylib") ||
+      headers[0] != (const void *)images[6] || !equal(paths[1], "/bin/c05prog") ||
+      headers[1] != (const void *)images[0])
     failed = 1;
   phase = 1;
 }
 static void ready(const char *path, const void *header) {
-  if (phase != 1 || !equal(path, "/bin/c05prog") || header != (const void *)images[0])
+  if (replay && phase == 1) {
+    if (!equal(path, "/usr/lib/system/libdyld.dylib") || header != (const void *)images[6])
+      failed = 1;
+  } else if (phase != (replay ? 2u : 1u) || !equal(path, "/bin/c05prog") ||
+             header != (const void *)images[0]) {
     failed = 1;
-  phase = 2;
+  }
+  ++phase;
 }
 static void removed(const char *path, const void *header) {
   (void)path;
@@ -129,17 +138,16 @@ static int verify(int initialized) {
     return 81;
   if (initialized && phase != 2)
     return 82;
+  replay = initialized;
   phase = 0;
   ((void (*)(mapped_fn, event_fn, event_fn))fn)(mapped, ready, removed);
-  if (failed || phase != (initialized ? 2u : 1u))
+  if (failed || phase != (initialized ? 3u : 1u))
     return 83;
   return 37;
 }
 __attribute__((constructor)) static void init(void) { checked = verify(0); }
 int check(void) { return checked == 37 ? verify(1) : checked; }
 #else
-__attribute__((used, section("__DATA,__objc_imageinfo")))
-static const unsigned metadata[2] = {0, 0};
 extern int check(void);
 static int (*volatile test)(void) = check;
 int main(void) { return test(); }
