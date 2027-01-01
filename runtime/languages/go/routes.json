@@ -57,12 +57,12 @@
   "F08-1": {
    "title": "Accept a file-only segment (vmsize 0, filesize > 0, prot ---) such as Go's __DWARF: do not map it",
    "owner": "A12 runtime/plan (reopen), then C05 runtime/start",
-   "evidence": "tplan on the subject: fail malformed 'segment bounds' at the __DWARF LC_SEGMENT_64"
+   "evidence": "before F08-1, tplan on the subject: fail malformed 'segment bounds' at the __DWARF LC_SEGMENT_64; since F08-1 tplan --survey on the subject finds nothing unsupported"
   },
   "F08-2": {
    "title": "Flat-namespace binding: an image without MH_TWOLEVEL binds by name across loaded images in load order",
    "owner": "A12 runtime/plan (reopen) or L02 runtime/dyld",
-   "evidence": "tplan --survey on the no-DWARF diagnostic build: unsupported flat_namespace"
+   "evidence": "before F08-1, tplan --survey on the no-DWARF diagnostic build: unsupported flat_namespace; F08-1 plans flat binds as load-order lookups, the run-time lookup remains"
   }
  },
  "cpu": {
