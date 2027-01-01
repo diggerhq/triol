@@ -69,13 +69,16 @@
     "qemu/run.py",
     "qemu/check-qemu.sh"
    ],
-   "notes": "Original. qemu/link.ld follows kernel/events/qemu's linker script (F07, same repository, Apache-2.0) with a 4 MiB stack; run.py reuses F10's isolated hubport argv and backend guard (drivers/network/check.py, same repository)."
+   "notes": "Original. qemu/link.ld follows kernel/events/qemu's linker script (F07, same repository, Apache-2.0) with a 4 MiB stack; run.py reuses F10's isolated hubport argv and backend guard (drivers/network/check.py, same repository).",
+   "unknowns": [
+    "Guest ELF hash depends on the checkout path (Cargo hashes path dependencies into symbols and codegen); reproducible only at the same path"
+   ]
   },
   {
    "location": "repo",
    "kind": "source",
    "lane": "original-kernel",
-   "origin": "repo-copy",
+   "origin": "original",
    "authors": [
     "Claude via OpenComputer thread for ticket K06"
    ],
@@ -98,13 +101,16 @@
    "paths": [
     "qemu/stubs/vectors.S"
    ],
-   "notes": "STUB until F03 (or A07/B03) merges its exception entry."
+   "notes": "Copied from a sibling worker's original code in this repository (see upstream). STUB until F03 (or A07/B03) merges its exception entry.",
+   "unknowns": [
+    "Replaced once F03 (or A07/B03) merges its exception entry; not reviewed here beyond the rename"
+   ]
   },
   {
    "location": "repo",
    "kind": "source",
    "lane": "original-kernel",
-   "origin": "repo-copy",
+   "origin": "original",
    "authors": [
     "Claude via OpenComputer thread for ticket K06"
    ],
@@ -127,11 +133,14 @@
    "paths": [
     "tests/common/hub.rs"
    ],
-   "notes": "STUB: F10's in-memory hubport is cfg(test) inside its crate; replace with an exported F10 fixture once available."
+   "notes": "Copied from a sibling worker's original code in this repository (see upstream). STUB: F10's in-memory hubport is cfg(test) inside its crate; replace with an exported F10 fixture once available.",
+   "unknowns": [
+    "Whether F10 will export its test hub, or K06 keeps this copy"
+   ]
   },
   {
    "location": "repo",
-   "kind": "evidence",
+   "kind": "data",
    "lane": "original-kernel",
    "origin": "original",
    "authors": [
@@ -151,7 +160,10 @@
    "paths": [
     "evidence/**"
    ],
-   "notes": "Serial transcripts and ELF hashes produced by qemu/check-qemu.sh on QEMU 11.1.2 (virt-8.2, TCG), rust 1.90.0."
+   "notes": "Serial transcripts and ELF hashes produced by qemu/check-qemu.sh on QEMU 11.1.2 (virt-8.2, TCG), rust 1.90.0.",
+   "unknowns": [
+    "Produced in one OpenComputer run; ELF hashes are valid only for the same checkout path"
+   ]
   }
  ]
 }
