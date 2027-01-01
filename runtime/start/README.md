@@ -56,24 +56,23 @@ frame nor memory; A05 refuses MH_DYLDLINK/MH_PIE. `check.sh` runs it when
 C05 passes the intact A12 plan to `tirol_linker::load_c05`. The loader
 checks the recorded commands against each stored image. C05 permits one
 additional command, `LC_DYSYMTAB` (0xb), because A12 resolves binds from
-dyld information without reading the indirect symbol table. The launcher
-refuses `LC_CODE_SIGNATURE` (0x1d) before mapping. This supersedes the
-C05-1 launch behavior introduced by #209. Its test allowed an ad-hoc
-signed executable to launch after removing the command from the plan.
-C05 and C06 have no verified K08 enforcement path. The regression test
-checks that the signed fixture contains the command, the unsigned control
-lacks it, and refusal leaves zero mapped pages at both slides.
+dyld information without reading the indirect symbol table. For `LC_CODE_SIGNATURE`
+(0x1d), C03-3 checks the command and records the half-open file range in
+`LoadedImage.signature`. It does not verify the signature contents.
+
+The host test launches an ad-hoc signed executable at both slides and
+checks the recorded range against the load command. As for the unsigned
+fixture, rounding `__LINKEDIT` changes the header after linking, so the
+signature cannot establish integrity. Extending only the signature size
+one byte past EOF yields `image_mismatch` for `/bin/c05prog` before mapping.
 
 ### Separate K08 verification work
 
-Before enabling signed launches, route the intact signature command and
-the exact mapped bytes through K08. Use a valid signed fixture and a copy
-with one covered byte changed while keeping the signature unchanged.
-Check successful execution and observed flags for the valid image, then
-verify the altered page cannot execute and capture the actual enforcement
-outcome and cleanup on both layouts. Also reject malformed signature
-ranges before mapping. Keep unknown commands refused independently.
-The current refusal test establishes no signature verification.
+Signature enforcement still requires K08 to check the exact mapped bytes.
+Use a valid signed fixture and a copy with one covered byte changed while
+keeping the signature unchanged. Check successful execution and observed
+flags for the valid image, then verify the altered page cannot execute and
+capture the enforcement outcome and cleanup on both layouts.
 
 ## Known gaps worked around here (reported in the PR)
 
