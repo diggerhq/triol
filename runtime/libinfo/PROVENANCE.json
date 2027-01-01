@@ -1,0 +1,39 @@
+{
+  "v": 0,
+  "note": "L11 sidecar. Engineering record, not legal clearance.",
+  "records": [
+    {
+      "id": "tirol-l11-libinfo",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer L11 worker thread"
+      ],
+      "generated": "yes",
+      "generated_by": "claude-opus-5-5 (OpenComputer L11 worker thread cs_ayzqkz56fad4qmnw), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Struct layouts (passwd, group, hostent, addrinfo, sockaddr_in, sockaddr_in6) and constants (AF_*, AI_*, EAI_*, NOTIFY_STATUS_*, h_errno codes) are public Darwin interface facts written from knowledge, not copied from and not yet checked against an SDK header.",
+        "The stock account records in the fixture (root, daemon, nobody, wheel, staff) follow publicly documented macOS defaults; unverified until the reference Mac capture.",
+        "The notifyd wire format is Tirol-defined v0. No Apple or Libnotify source, MIG definition or binary was consulted."
+      ],
+      "notes": "Hand-written library, header, host tests, fake notifyd, liblaunch link stub, probe, expected vector, fixtures, mutants and check script."
+    }
+  ]
+}

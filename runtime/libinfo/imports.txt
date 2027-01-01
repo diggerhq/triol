@@ -1,0 +1,9 @@
+___close_nocancel
+___error
+___open_nocancel
+___read_nocancel
+_bootstrap_look_up
+_bootstrap_port
+_mach_msg
+_mig_dealloc_reply_port
+_mig_get_reply_port

@@ -1,0 +1,7 @@
+# Subset of the services database.
+echo		7/udp
+echo		7/tcp
+http		80/udp		www www-http
+http		80/tcp		www www-http
+ssh		22/tcp
+bogus		99999/tcp
