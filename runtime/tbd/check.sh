@@ -57,3 +57,13 @@ printf '.text\n.globl _main\n_main: b _task_register_dyld_shared_cache%s\n' '_im
     clang -target arm64-apple-macos14 -x assembler -c - -o "$tmp/mig.o"
 "${ld[@]}" -Z -L"$PWD" "$tmp/mig.o" -lsystem_kernel -o "$tmp/mig"
 echo "PASS L04 MIG reference"
+
+# Refuse other targets without clobbering a previously published interface.
+echo 'int other(void) { return 0; }' |
+    clang -target x86_64-apple-macos14 -x c -c - -o "$tmp/other.o"
+ld64.lld -arch x86_64 -platform_version macos 14 14 -dylib -install_name /usr/lib/libOther.dylib \
+    "$tmp/other.o" -o "$tmp/other.dylib"
+if ./generate.py "$tmp/other.dylib" "$tmp/libSystem.B.tbd" >"$tmp/reject" 2>&1; then exit 1; fi
+grep 'expected only arm64-macos' "$tmp/reject"
+cmp libSystem.B.tbd "$tmp/libSystem.B.tbd"
+echo "PASS wrong target rejected without overwriting output"
