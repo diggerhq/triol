@@ -79,11 +79,13 @@ def tstart(out, files, s, extra=(), images=None, interp=None, main=MAIN, args=AR
     return p.returncode, json.loads(line), p.stderr
 
 
-def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None, serial_input=None):
+def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None, serial_input=None, catalog=None):
     cmd = ["qemu-system-aarch64", "-accel", "tcg", "-M", "virt", "-cpu", "max", "-m", "512", "-nographic",
            "-monitor", "none", "-serial", "stdio", "-nic", "none", "-no-reboot", "-kernel", kernel,
            "-device", "loader,file=%s,addr=0x%x,force-raw=on" % (os.path.join(out, "launch.bin"), DESC_PA),
            "-device", "loader,file=%s,addr=0x%x,force-raw=on" % (os.path.join(out, "ram.bin"), RAM_PA)]
+    if catalog:
+        cmd += ["-device", f"loader,file={catalog},addr=0x50000000,force-raw=on"]
     if rtc_base:
         cmd += ["-rtc", "base=" + rtc_base + ",clock=vm"]
     if trace_pcs:

@@ -242,6 +242,7 @@ int main(int argc, char **argv) {
   if (!counter || argc != 2 || current_pid() <= 0) return 84;
   switch (argv[1][0]) {
     case 'b': return child_probe();
+    case 'v': return exec_probe();
     case 'a': {
       u64 stack[4] = {~0ul, ~0ul, ~0ul, 0x12345678};
       u64 dst = (u64)stack;
