@@ -9,7 +9,7 @@ spellings, denormals, ERANGE), `strtoll`/`strtoull` (bases 0, 2, 16, 36),
 
     runtime/libc-strings/check.sh [OUT_DIR]
 
-Needs clang, python3 and, on Debian, `libbsd-dev musl-dev`. No QEMU, no SDK.
+Needs clang, python3, musl-dev, curl, ca-certificates, sha256sum and dpkg-deb.
 
 ## Layout
 
@@ -59,54 +59,43 @@ JSON report with `--report`, and exits 1 if any row failed.
 
 L05's guest gate links `src/runner.c` with a provider that binds its own
 libc (all Darwin signatures in `tgt.h`) and requires every row to pass.
-On the host, darwin rows run against libbsd where it has the function, and
-against the host libc for `strsep` and the 128..255 ctype rows.
+Keep the zero-initialized target's host and control_op fields clear.
+Host builds load the same four TSVs directly. The glibc build requires
+libbsd for strlcpy, strlcat, strnstr, heapsort, mergesort and strtonum.
+Other Darwin operations report UNAVAILABLE with guest-only detail, except
+when a named test control supplies the operation. The static musl build
+has no libbsd. Both builds require every ISO and POSIX row.
 
-## Host assertions and guest coverage
+## Reproducing the host checks
 
-Run `tests/check-required.sh` to inject an incorrect strtonum errno into the
-positive builds and verify that both the runner and grader reject the result.
-Set `MUSL_INC` and `MUSL_LIB` for a non-Debian musl layout.
+On Linux x86_64 or arm64, tools/libbsd.sh downloads Debian's libbsd0
+0.8.3-1 into OUT_DIR, checks the pinned SHA-256 and extracts it there.
+Only the comparison binaries load it. Do not install this old package
+system-wide. For offline use set LIBBSD_SO to the absolute path of a
+local libbsd.so.0.8.3. Set MUSL_INC and MUSL_LIB for non-Debian layouts.
 
-The host check runs all 211 IDs. Each positive runner must exit zero.
-The grader has no failure exemptions. Only the two negative runs specify
-expected failures. `tools/gen_vectors.py --host-conversions musl` (or
-`libbsd`) writes the host inputs to the output directory via check.sh.
-Use the unchanged `vectors/conversions.tsv` for strict guest checks.
+    ./check.sh /tmp/l054
+    /tmp/l054/runner-glibc vectors/conversions.tsv vectors/strings.tsv vectors/ctype.tsv vectors/sort.tsv
+    /tmp/l054/runner-musl vectors/conversions.tsv vectors/strings.tsv vectors/ctype.tsv vectors/sort.tsv
+    ./tests/check-required.sh
 
-The ticket exercises conversions, including ERANGE, without requiring
-each host to certify every guest side effect. The following host assertions
-are narrower. These are observed library differences, not claims that the
-standards permit missing errno. JSON details record actual errno or NaN bits.
-All inputs, end offsets, numeric results, and strtonum error strings remain
-required. A different nonzero errno still fails.
+Ubuntu 24.04 libbsd 0.12.1 leaves errno zero for all nine OpenBSD
+strtonum error cases. Version 0.8.3 implements the documented errors.
+The vectors require both the exact error string and errno. Passing
+LIBBSD_SO=libbsd.so.0 tests the installed release and exposes any mismatch.
+The regression test injects EDOM and requires rejection by runner and grader.
 
-| libbsd row | Why the host accepts unchanged errno in addition to the guest error |
-|---|---|
-| strtonum.errno.too_large | 101 exceeds 100. libbsd reports “too large” without ERANGE. |
-| strtonum.errno.too_small | −1 is below zero. libbsd reports “too small” without ERANGE. |
-| strtonum.errno.letters | No digits. libbsd reports “invalid” without EINVAL. |
-| strtonum.errno.trailing_junk | The suffix x makes 12x invalid. libbsd omits EINVAL. |
-| strtonum.errno.empty | Empty input produces “invalid” without EINVAL. |
-| strtonum.errno.hex_is_invalid | Decimal parsing rejects 0x10 without EINVAL. |
-| strtonum.errno.min_above_max | Reversed bounds produce “invalid” without EINVAL. |
-| strtonum.errno.past_llong_max | Integer overflow produces “too large” without ERANGE. |
-| strtonum.errno.past_llong_min | Integer underflow produces “too small” without ERANGE. |
+## Conversion boundaries
 
-libbsd 0.12.1 and 0.12.2 exhibit these differences from the cited BSD
-manual. The ticket requires strtonum coverage, and the separate value and
-errstr rows also remain mandatory.
+C11 7.22.1.3 paragraph 4 requires quiet NaN for NAN on these targets.
+The ISO spelling checks require the quiet bit, full consumption and zero
+errno. Core C gives no fixed sign-bit encoding for the resulting NaN.
 
-| musl row | Why the host assertion differs |
-|---|---|
-| strtod.hex.overflow | 0x1p1024 returns infinity without ERANGE. Decimal double overflow still requires ERANGE. |
-| strtof.hex.tie_overflows | The halfway hex value rounds to infinity without ERANGE. Decimal float overflow still requires ERANGE. |
-| strtod.nan.negative | −nan parses as NaN with a clear sign bit. The spelling test requires NaN and four bytes consumed. |
-| strtof.nan.negative | −NAN parses as float NaN with a clear sign bit. The spelling test requires NaN and four bytes consumed. |
-| strtod.erange.denormal_nearest | The near-minimum decimal rounds to bit pattern 1 without ERANGE. Flushing to zero fails. |
-| strtod.erange.above_half_min | Just above the halfway point rounds to bit pattern 1 without ERANGE. Below halfway still requires zero and ERANGE. |
-| strtof.erange.denormal_nearest | 1.4e-45 rounds to float bit pattern 1 without ERANGE. Underflow to zero still requires ERANGE. |
-
-musl 1.2.5 and 1.2.6 exhibit these differences. The five range cases
-accept zero or ERANGE on musl only. The mid-denormal and underflow-to-zero
-checks still require ERANGE. glibc retains all seven strict assertions.
+Apple strtod(3) ERRORS specifies ERANGE for overflow and underflow.
+Five Darwin boundary probes retain exact errno and bits. Apple's archived
+manual describes underflow to zero. For the nonzero subnormal cases the
+expected bits instead follow IEEE 754 roundTiesToEven, pending Mac capture.
+musl 1.2.6 returns the expected bits without ERANGE on those five inputs.
+Both host libcs still have mandatory ERANGE probes for hexadecimal overflow
+(0x1p2000 for both widths), decimal overflow, rounding to the least
+subnormal (5e-324 and 2e-45), and underflow to zero.

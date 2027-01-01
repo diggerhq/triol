@@ -18,6 +18,7 @@ static void qsort_r_thunk_first(void *base, size_t n, size_t w, void *thunk, tgt
 }
 
 void tgt_shim(struct tgt *t) {
+    t->control_op = "qsort_r";
     t->qsort_r = qsort_r_thunk_first;
     t->qsort_r_from = "adapter:glibc";
 }

@@ -177,11 +177,8 @@ static void show(char *out, size_t cap, const char *p, size_t n) {
 static const char *from;
 
 static int check_errno(const char *spec, int got) {
-    int optional = !strcmp(spec, "0|ERANGE") || !strcmp(spec, "0|EINVAL");
-    int want = parse_errno(optional ? spec + 2 : spec);
-    if (optional && !detail[0])
-        snprintf(detail, sizeof detail, "host errno %s (guest requires %s)", errno_name(got), spec + 2);
-    if (want >= 0 && want != got && !(optional && got == 0))
+    int want = parse_errno(spec);
+    if (want >= 0 && want != got)
         return failf("errno %s, expected %s", errno_name(got), spec);
     return 1;
 }
@@ -196,7 +193,8 @@ static int match_bits(const char *want, uint64_t got, int width) {
     uint64_t expmask = width == 64 ? 0x7ff0000000000000ULL : 0x7f800000ULL;
     uint64_t fracmask = width == 64 ? 0x000fffffffffffffULL : 0x007fffffULL;
     int isnan = (got & expmask) == expmask && (got & fracmask);
-    if (!strcmp(want, "nan")) return isnan;
+    /* C11 7.22.1.3p4 requires a quiet NaN on these IEEE targets. */
+    if (!strcmp(want, "nan")) return isnan && (got & ((fracmask + 1) >> 1));
     if (!strcmp(want, "+nan")) return isnan && !(got & sign);
     if (!strcmp(want, "-nan")) return isnan && (got & sign);
     return got == parse_u64(want);
@@ -552,6 +550,16 @@ static char *xstrdup(const char *s) {
     return memcpy(d, s, n);
 }
 
+/* Host coverage follows the ticket's libbsd surface. Explicit controls
+ * may exercise a missing interface, but never count as native providers. */
+static int host_darwin(const char *op) {
+    if (T.control_op && !strcmp(T.control_op, op)) return 1;
+    return !strcmp(op, "strlcpy") || !strcmp(op, "strlcat") ||
+           !strcmp(op, "strnstr") || !strcmp(op, "strtonum") ||
+           !strcmp(op, "heapsort") || !strcmp(op, "mergesort") ||
+           !strcmp(op, "mergesort_stable");
+}
+
 int main(int argc, char **argv) {
     const char *report = NULL, *backend = "unnamed";
     int i;
@@ -606,7 +614,12 @@ int main(int argc, char **argv) {
         detail[0] = 0;
         from = NULL;
         struct row r = { xstrdup(f[0].s), xstrdup(f[1].s), xstrdup(f[2].s), xstrdup(f[3].s), NULL, PASS, NULL };
-        r.st = d->fn(f[3].s, f + 4, nf - 4);
+        if (T.host && !strcmp(r.tag, "darwin") && !host_darwin(r.op)) {
+            r.st = UNAVAILABLE;
+            strcpy(detail, "guest-only");
+        } else {
+            r.st = d->fn(f[3].s, f + 4, nf - 4);
+        }
         r.from = from ? from : "none";
         if (r.st == FAIL && !detail[0]) strcpy(detail, "mismatch");
         r.detail = xstrdup(detail);

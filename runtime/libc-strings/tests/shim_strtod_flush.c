@@ -11,6 +11,7 @@ static double strtod_flush(const char *s, char **end) {
 }
 
 void tgt_shim(struct tgt *t) {
+    t->control_op = "strtod";
     t->strtod = strtod_flush;
     t->strtod_from = "shim:flush-denormal";
 }

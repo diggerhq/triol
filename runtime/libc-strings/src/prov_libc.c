@@ -25,6 +25,7 @@ void prov_bsd(struct tgt *t);
 #endif
 
 void tgt_provide(struct tgt *t) {
+    t->host = 1;
 #define SET(name) do { t->name = name; t->name##_from = PROV_LIBC; } while (0)
     SET(memmem);
     SET(strsep);
@@ -38,11 +39,6 @@ void tgt_provide(struct tgt *t) {
     SET(qsort);
     SET(toupper);
     SET(tolower);
-#ifdef PROV_LIBC_STRLCPY
-    /* musl: BSD strlcpy/strlcat are native; used when libbsd is absent. */
-    SET(strlcpy);
-    SET(strlcat);
-#endif
 #undef SET
     t->errno_loc = host_errno;
     t->errno_loc_from = PROV_LIBC;

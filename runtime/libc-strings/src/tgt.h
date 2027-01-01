@@ -12,6 +12,8 @@ typedef int (*tgt_cmp_r)(void *thunk, const void *, const void *);
 extern const char *const tgt_ctype_names[TGT_NCTYPE];
 
 struct tgt {
+    int host; /* Zero for the guest, which must exercise all Darwin rows. */
+    const char *control_op; /* Optional host-only shim or adapter. */
     /* Provider name recorded for each function: "glibc", "musl", "libbsd", a shim name. */
 #define TGT_FN(ret, name, args) ret (*name) args; const char *name##_from;
     TGT_FN(void *, memmem, (const void *, size_t, const void *, size_t))

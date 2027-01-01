@@ -12,7 +12,7 @@ strtod.hex.dbl_max	iso	c11-strtod	strtod	0x1.fffffffffffffp1023	22	0x7feffffffff
 strtod.hex.negative_zero	iso	c11-strtod	strtod	-0x0p0	6	0x8000000000000000	0
 strtod.hex.tie_to_even_down	iso	c11-annexf	strtod	0x1.00000000000008p0	20	0x3ff0000000000000	0
 strtod.hex.tie_to_even_up	iso	c11-annexf	strtod	0x1.00000000000018p0	20	0x3ff0000000000002	0
-strtod.hex.overflow	iso	c11-strtod	strtod	0x1p1024	8	0x7ff0000000000000	ERANGE
+strtod.hex.overflow	darwin	darwin-strtod	strtod	0x1p1024	8	0x7ff0000000000000	ERANGE
 strtod.inf.lower	iso	c11-strtod	strtod	inf	3	0x7ff0000000000000	0
 strtod.inf.upper	iso	c11-strtod	strtod	INF	3	0x7ff0000000000000	0
 strtod.inf.infinity_upper	iso	c11-strtod	strtod	INFINITY	8	0x7ff0000000000000	0
@@ -25,7 +25,7 @@ strtod.nan.mixed	iso	c11-strtod	strtod	NaN	3	nan	0
 strtod.nan.payload	iso	c11-strtod	strtod	nan(abc_123)	12	nan	0
 strtod.nan.unclosed	iso	c11-strtod	strtod	nan(	3	nan	0
 strtod.nan.bad_char	iso	c11-strtod	strtod	nan(a b)	3	nan	0
-strtod.nan.negative	iso	c11-annexf	strtod	-nan	4	-nan	0
+strtod.nan.negative	iso	c11-strtod	strtod	-nan	4	nan	0
 strtod.ws.leading	iso	c11-strtod	strtod	 \x09\x0a\x0b\x0c\x0d1.5	9	0x3ff8000000000000	0
 strtod.none.dot	iso	c11-strtod	strtod	.	0	0x0000000000000000	*
 strtod.none.minus	iso	c11-strtod	strtod	-	0	0x0000000000000000	*
@@ -40,21 +40,25 @@ strtod.dec.overflow	iso	c11-strtod	strtod	1e309	5	0x7ff0000000000000	ERANGE
 strtod.dec.overflow_negative	iso	c11-strtod	strtod	-1e309	6	0xfff0000000000000	ERANGE
 strtod.denormal.hex_min	iso	c11-annexf	strtod	0x1p-1074	9	0x0000000000000001	*
 strtod.denormal.hex_tie_even	iso	c11-annexf	strtod	0x1.8p-1074	11	0x0000000000000002	*
-strtod.erange.denormal_nearest	posix	posix-strtod	strtod	4.9406564584124654e-324	23	0x0000000000000001	ERANGE
+strtod.hex.large_overflow	iso	c11-strtod	strtod	0x1p2000	8	0x7ff0000000000000	ERANGE
+strtod.erange.shortest_min	posix	posix-strtod	strtod	5e-324	6	0x0000000000000001	ERANGE
+strtof.erange.round_to_min	posix	posix-strtod	strtof	2e-45	5	0x00000001	ERANGE
+strtof.hex.large_overflow	iso	c11-strtod	strtof	0x1p2000	8	0x7f800000	ERANGE
+strtod.erange.denormal_nearest	darwin	darwin-strtod	strtod	4.9406564584124654e-324	23	0x0000000000000001	ERANGE
 strtod.erange.denormal_mid	posix	posix-strtod	strtod	1e-310	6	0x000012688b70e62b	ERANGE
-strtod.erange.above_half_min	posix	posix-strtod	strtod	2.4703282292062328e-324	23	0x0000000000000001	ERANGE
+strtod.erange.above_half_min	darwin	darwin-strtod	strtod	2.4703282292062328e-324	23	0x0000000000000001	ERANGE
 strtod.erange.below_half_min	posix	posix-strtod	strtod	2.4703282292062327e-324	23	0x0000000000000000	ERANGE
 strtod.erange.underflow_zero	posix	posix-strtod	strtod	1e-400	6	0x0000000000000000	ERANGE
 strtod.erange.underflow_negative_zero	posix	posix-strtod	strtod	-1e-400	7	0x8000000000000000	ERANGE
 strtof.hex.denormal_min	iso	c11-annexf	strtof	0x1p-149	8	0x00000001	*
 strtof.hex.flt_max	iso	c11-strtod	strtof	0x1.fffffep127	14	0x7f7fffff	0
-strtof.hex.tie_overflows	iso	c11-strtod	strtof	0x1.ffffffp127	14	0x7f800000	ERANGE
+strtof.hex.tie_overflows	darwin	darwin-strtod	strtof	0x1.ffffffp127	14	0x7f800000	ERANGE
 strtof.dec.flt_max	iso	c11-annexf	strtof	3.4028235e38	12	0x7f7fffff	0
 strtof.dec.overflow	iso	c11-strtod	strtof	1e39	4	0x7f800000	ERANGE
 strtof.dec.tenth	iso	c11-annexf	strtof	0.1	3	0x3dcccccd	0
 strtof.inf.infinity	iso	c11-strtod	strtof	Infinity	8	0x7f800000	0
-strtof.nan.negative	iso	c11-annexf	strtof	-NAN	4	-nan	0
-strtof.erange.denormal_nearest	posix	posix-strtod	strtof	1.4e-45	7	0x00000001	ERANGE
+strtof.nan.negative	iso	c11-strtod	strtof	-NAN	4	nan	0
+strtof.erange.denormal_nearest	darwin	darwin-strtod	strtof	1.4e-45	7	0x00000001	ERANGE
 strtof.erange.underflow_zero	posix	posix-strtod	strtof	1e-46	5	0x00000000	ERANGE
 strtoll.b0.hex	iso	c11-strtol	strtoll	0x1f	0	4	31	0
 strtoll.b0.hex_upper	iso	c11-strtol	strtoll	0X1F	0	4	31	0

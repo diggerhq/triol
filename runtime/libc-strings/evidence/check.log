@@ -1,41 +1,60 @@
-clang version 19.1.7
+libbsd0_0.8.3-1_amd64.deb: OK
+clang version 21.1.8
 == glibc+libbsd
+UNAVAILABLE strtod.hex.overflow                        darwin none    : guest-only
 PASS        strtod.nan.lower                           iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.mixed                           iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.payload                         iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.unclosed                        iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.bad_char                        iso    glibc   : observed bits 0x7ff8000000000000
-PASS        strtonum.errno.too_large                   darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.too_small                   darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.letters                     darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.trailing_junk               darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.empty                       darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.hex_is_invalid              darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.min_above_max               darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.past_llong_max              darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.past_llong_min              darwin libbsd  : host errno 0 (guest requires ERANGE)
-UNAVAILABLE fls.0x0                                    darwin none
-UNAVAILABLE fls.0x1                                    darwin none
-UNAVAILABLE fls.0xc                                    darwin none
-UNAVAILABLE fls.0x7fffffff                             darwin none
-UNAVAILABLE fls.0x80000000                             darwin none
-UNAVAILABLE qsort_r.thunk_first_asc                    darwin none
-UNAVAILABLE qsort_r.thunk_first_desc                   darwin none
-L05-4 glibc+libbsd: pass=204 fail=0 unavailable=7
-L05-4 grade glibc+libbsd: darwin=68/0/7 iso=89/0/0 posix=47/0/0; OK
+PASS        strtod.nan.negative                        iso    glibc   : observed bits 0xfff8000000000000
+UNAVAILABLE strtod.erange.denormal_nearest             darwin none    : guest-only
+UNAVAILABLE strtod.erange.above_half_min               darwin none    : guest-only
+UNAVAILABLE strtof.hex.tie_overflows                   darwin none    : guest-only
+PASS        strtof.nan.negative                        iso    glibc   : observed bits 0xffc00000
+UNAVAILABLE strtof.erange.denormal_nearest             darwin none    : guest-only
+UNAVAILABLE strsep.empty_fields                        darwin none    : guest-only
+UNAVAILABLE strsep.empty_input                         darwin none    : guest-only
+UNAVAILABLE strsep.two_delims                          darwin none    : guest-only
+UNAVAILABLE strsep.no_delims                           darwin none    : guest-only
+UNAVAILABLE strsep.edges                               darwin none    : guest-only
+UNAVAILABLE strcasecmp.high_bytes_unfolded             darwin none    : guest-only
+UNAVAILABLE fls.0x0                                    darwin none    : guest-only
+UNAVAILABLE fls.0x1                                    darwin none    : guest-only
+UNAVAILABLE fls.0xc                                    darwin none    : guest-only
+UNAVAILABLE fls.0x7fffffff                             darwin none    : guest-only
+UNAVAILABLE fls.0x80000000                             darwin none    : guest-only
+UNAVAILABLE ctype.alnum.high                           darwin none    : guest-only
+UNAVAILABLE ctype.alpha.high                           darwin none    : guest-only
+UNAVAILABLE ctype.blank.high                           darwin none    : guest-only
+UNAVAILABLE ctype.cntrl.high                           darwin none    : guest-only
+UNAVAILABLE ctype.digit.high                           darwin none    : guest-only
+UNAVAILABLE ctype.graph.high                           darwin none    : guest-only
+UNAVAILABLE ctype.lower.high                           darwin none    : guest-only
+UNAVAILABLE ctype.print.high                           darwin none    : guest-only
+UNAVAILABLE ctype.punct.high                           darwin none    : guest-only
+UNAVAILABLE ctype.space.high                           darwin none    : guest-only
+UNAVAILABLE ctype.upper.high                           darwin none    : guest-only
+UNAVAILABLE ctype.xdigit.high                          darwin none    : guest-only
+UNAVAILABLE toupper.high                               darwin none    : guest-only
+UNAVAILABLE tolower.high                               darwin none    : guest-only
+UNAVAILABLE qsort_r.thunk_first_asc                    darwin none    : guest-only
+UNAVAILABLE qsort_r.thunk_first_desc                   darwin none    : guest-only
+L05-4 glibc+libbsd: pass=183 fail=0 unavailable=32
+L05-4 grade glibc+libbsd: darwin=48/0/32 iso=89/0/0 posix=46/0/0; OK
 == musl
-PASS        strtod.hex.overflow                        iso    musl    : host errno 0 (guest requires ERANGE)
+UNAVAILABLE strtod.hex.overflow                        darwin none    : guest-only
 PASS        strtod.nan.lower                           iso    musl    : observed bits 0x7ff8000000000000
 PASS        strtod.nan.mixed                           iso    musl    : observed bits 0x7ff8000000000000
 PASS        strtod.nan.payload                         iso    musl    : observed bits 0x7ff8000000000000
 PASS        strtod.nan.unclosed                        iso    musl    : observed bits 0x7ff8000000000000
 PASS        strtod.nan.bad_char                        iso    musl    : observed bits 0x7ff8000000000000
 PASS        strtod.nan.negative                        iso    musl    : observed bits 0x7ff8000000000000
-PASS        strtod.erange.denormal_nearest             posix  musl    : host errno 0 (guest requires ERANGE)
-PASS        strtod.erange.above_half_min               posix  musl    : host errno 0 (guest requires ERANGE)
-PASS        strtof.hex.tie_overflows                   iso    musl    : host errno 0 (guest requires ERANGE)
+UNAVAILABLE strtod.erange.denormal_nearest             darwin none    : guest-only
+UNAVAILABLE strtod.erange.above_half_min               darwin none    : guest-only
+UNAVAILABLE strtof.hex.tie_overflows                   darwin none    : guest-only
 PASS        strtof.nan.negative                        iso    musl    : observed bits 0x7fc00000
-PASS        strtof.erange.denormal_nearest             posix  musl    : host errno 0 (guest requires ERANGE)
+UNAVAILABLE strtof.erange.denormal_nearest             darwin none    : guest-only
 UNAVAILABLE strtonum.in_range                          darwin none
 UNAVAILABLE strtonum.negative_in_range                 darwin none
 UNAVAILABLE strtonum.leading_space                     darwin none
@@ -65,13 +84,44 @@ UNAVAILABLE strnstr.stops_at_nul                       darwin none
 UNAVAILABLE strnstr.little_longer                      darwin none
 UNAVAILABLE strnstr.last_char_excluded                 darwin none
 UNAVAILABLE strnstr.last_char_included                 darwin none
-UNAVAILABLE fls.0x0                                    darwin none
-UNAVAILABLE fls.0x1                                    darwin none
-UNAVAILABLE fls.0xc                                    darwin none
-UNAVAILABLE fls.0x7fffffff                             darwin none
-UNAVAILABLE fls.0x80000000                             darwin none
-UNAVAILABLE qsort_r.thunk_first_asc                    darwin none
-UNAVAILABLE qsort_r.thunk_first_desc                   darwin none
+UNAVAILABLE strlcpy.fits                               darwin none
+UNAVAILABLE strlcpy.exact_fit                          darwin none
+UNAVAILABLE strlcpy.truncates                          darwin none
+UNAVAILABLE strlcpy.size_one                           darwin none
+UNAVAILABLE strlcpy.size_zero_untouched                darwin none
+UNAVAILABLE strlcpy.empty_src                          darwin none
+UNAVAILABLE strlcat.fits                               darwin none
+UNAVAILABLE strlcat.truncates                          darwin none
+UNAVAILABLE strlcat.no_room                            darwin none
+UNAVAILABLE strlcat.dst_unterminated                   darwin none
+UNAVAILABLE strlcat.size_zero                          darwin none
+UNAVAILABLE strsep.empty_fields                        darwin none    : guest-only
+UNAVAILABLE strsep.empty_input                         darwin none    : guest-only
+UNAVAILABLE strsep.two_delims                          darwin none    : guest-only
+UNAVAILABLE strsep.no_delims                           darwin none    : guest-only
+UNAVAILABLE strsep.edges                               darwin none    : guest-only
+UNAVAILABLE strcasecmp.high_bytes_unfolded             darwin none    : guest-only
+UNAVAILABLE fls.0x0                                    darwin none    : guest-only
+UNAVAILABLE fls.0x1                                    darwin none    : guest-only
+UNAVAILABLE fls.0xc                                    darwin none    : guest-only
+UNAVAILABLE fls.0x7fffffff                             darwin none    : guest-only
+UNAVAILABLE fls.0x80000000                             darwin none    : guest-only
+UNAVAILABLE ctype.alnum.high                           darwin none    : guest-only
+UNAVAILABLE ctype.alpha.high                           darwin none    : guest-only
+UNAVAILABLE ctype.blank.high                           darwin none    : guest-only
+UNAVAILABLE ctype.cntrl.high                           darwin none    : guest-only
+UNAVAILABLE ctype.digit.high                           darwin none    : guest-only
+UNAVAILABLE ctype.graph.high                           darwin none    : guest-only
+UNAVAILABLE ctype.lower.high                           darwin none    : guest-only
+UNAVAILABLE ctype.print.high                           darwin none    : guest-only
+UNAVAILABLE ctype.punct.high                           darwin none    : guest-only
+UNAVAILABLE ctype.space.high                           darwin none    : guest-only
+UNAVAILABLE ctype.upper.high                           darwin none    : guest-only
+UNAVAILABLE ctype.xdigit.high                          darwin none    : guest-only
+UNAVAILABLE toupper.high                               darwin none    : guest-only
+UNAVAILABLE tolower.high                               darwin none    : guest-only
+UNAVAILABLE qsort_r.thunk_first_asc                    darwin none    : guest-only
+UNAVAILABLE qsort_r.thunk_first_desc                   darwin none    : guest-only
 UNAVAILABLE heapsort.sorts                             darwin none
 UNAVAILABLE heapsort.empty                             darwin none
 UNAVAILABLE heapsort.width_zero_einval                 darwin none
@@ -80,56 +130,92 @@ UNAVAILABLE mergesort.empty                            darwin none
 UNAVAILABLE mergesort.width_zero_einval                darwin none
 UNAVAILABLE mergesort.width_below_half_pointer_einval  darwin none
 UNAVAILABLE mergesort.stable                           darwin none
-L05-4 musl: pass=167 fail=0 unavailable=44
-L05-4 grade musl: darwin=31/0/44 iso=89/0/0 posix=47/0/0; OK
+L05-4 musl: pass=135 fail=0 unavailable=80
+L05-4 grade musl: darwin=0/0/80 iso=89/0/0 posix=46/0/0; OK
 == glibc+libbsd+thunk-first-adapter
+UNAVAILABLE strtod.hex.overflow                        darwin none    : guest-only
 PASS        strtod.nan.lower                           iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.mixed                           iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.payload                         iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.unclosed                        iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.bad_char                        iso    glibc   : observed bits 0x7ff8000000000000
-PASS        strtonum.errno.too_large                   darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.too_small                   darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.letters                     darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.trailing_junk               darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.empty                       darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.hex_is_invalid              darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.min_above_max               darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.past_llong_max              darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.past_llong_min              darwin libbsd  : host errno 0 (guest requires ERANGE)
-UNAVAILABLE fls.0x0                                    darwin none
-UNAVAILABLE fls.0x1                                    darwin none
-UNAVAILABLE fls.0xc                                    darwin none
-UNAVAILABLE fls.0x7fffffff                             darwin none
-UNAVAILABLE fls.0x80000000                             darwin none
+PASS        strtod.nan.negative                        iso    glibc   : observed bits 0xfff8000000000000
+UNAVAILABLE strtod.erange.denormal_nearest             darwin none    : guest-only
+UNAVAILABLE strtod.erange.above_half_min               darwin none    : guest-only
+UNAVAILABLE strtof.hex.tie_overflows                   darwin none    : guest-only
+PASS        strtof.nan.negative                        iso    glibc   : observed bits 0xffc00000
+UNAVAILABLE strtof.erange.denormal_nearest             darwin none    : guest-only
+UNAVAILABLE strsep.empty_fields                        darwin none    : guest-only
+UNAVAILABLE strsep.empty_input                         darwin none    : guest-only
+UNAVAILABLE strsep.two_delims                          darwin none    : guest-only
+UNAVAILABLE strsep.no_delims                           darwin none    : guest-only
+UNAVAILABLE strsep.edges                               darwin none    : guest-only
+UNAVAILABLE strcasecmp.high_bytes_unfolded             darwin none    : guest-only
+UNAVAILABLE fls.0x0                                    darwin none    : guest-only
+UNAVAILABLE fls.0x1                                    darwin none    : guest-only
+UNAVAILABLE fls.0xc                                    darwin none    : guest-only
+UNAVAILABLE fls.0x7fffffff                             darwin none    : guest-only
+UNAVAILABLE fls.0x80000000                             darwin none    : guest-only
+UNAVAILABLE ctype.alnum.high                           darwin none    : guest-only
+UNAVAILABLE ctype.alpha.high                           darwin none    : guest-only
+UNAVAILABLE ctype.blank.high                           darwin none    : guest-only
+UNAVAILABLE ctype.cntrl.high                           darwin none    : guest-only
+UNAVAILABLE ctype.digit.high                           darwin none    : guest-only
+UNAVAILABLE ctype.graph.high                           darwin none    : guest-only
+UNAVAILABLE ctype.lower.high                           darwin none    : guest-only
+UNAVAILABLE ctype.print.high                           darwin none    : guest-only
+UNAVAILABLE ctype.punct.high                           darwin none    : guest-only
+UNAVAILABLE ctype.space.high                           darwin none    : guest-only
+UNAVAILABLE ctype.upper.high                           darwin none    : guest-only
+UNAVAILABLE ctype.xdigit.high                          darwin none    : guest-only
+UNAVAILABLE toupper.high                               darwin none    : guest-only
+UNAVAILABLE tolower.high                               darwin none    : guest-only
 PASS        qsort_r.thunk_first_asc                    darwin adapter:glibc
 PASS        qsort_r.thunk_first_desc                   darwin adapter:glibc
-L05-4 glibc+libbsd+thunk-first-adapter: pass=206 fail=0 unavailable=5
-L05-4 grade glibc+libbsd+thunk-first-adapter: darwin=70/0/5 iso=89/0/0 posix=47/0/0; OK
+L05-4 glibc+libbsd+thunk-first-adapter: pass=185 fail=0 unavailable=30
+L05-4 grade glibc+libbsd+thunk-first-adapter: darwin=50/0/30 iso=89/0/0 posix=46/0/0; OK
 == negative:qsort_r-thunk-last
+UNAVAILABLE strtod.hex.overflow                        darwin none    : guest-only
 PASS        strtod.nan.lower                           iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.mixed                           iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.payload                         iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.unclosed                        iso    glibc   : observed bits 0x7ff8000000000000
 PASS        strtod.nan.bad_char                        iso    glibc   : observed bits 0x7ff8000000000000
-PASS        strtonum.errno.too_large                   darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.too_small                   darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.letters                     darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.trailing_junk               darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.empty                       darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.hex_is_invalid              darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.min_above_max               darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.past_llong_max              darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.past_llong_min              darwin libbsd  : host errno 0 (guest requires ERANGE)
-UNAVAILABLE fls.0x0                                    darwin none
-UNAVAILABLE fls.0x1                                    darwin none
-UNAVAILABLE fls.0xc                                    darwin none
-UNAVAILABLE fls.0x7fffffff                             darwin none
-UNAVAILABLE fls.0x80000000                             darwin none
+PASS        strtod.nan.negative                        iso    glibc   : observed bits 0xfff8000000000000
+UNAVAILABLE strtod.erange.denormal_nearest             darwin none    : guest-only
+UNAVAILABLE strtod.erange.above_half_min               darwin none    : guest-only
+UNAVAILABLE strtof.hex.tie_overflows                   darwin none    : guest-only
+PASS        strtof.nan.negative                        iso    glibc   : observed bits 0xffc00000
+UNAVAILABLE strtof.erange.denormal_nearest             darwin none    : guest-only
+UNAVAILABLE strsep.empty_fields                        darwin none    : guest-only
+UNAVAILABLE strsep.empty_input                         darwin none    : guest-only
+UNAVAILABLE strsep.two_delims                          darwin none    : guest-only
+UNAVAILABLE strsep.no_delims                           darwin none    : guest-only
+UNAVAILABLE strsep.edges                               darwin none    : guest-only
+UNAVAILABLE strcasecmp.high_bytes_unfolded             darwin none    : guest-only
+UNAVAILABLE fls.0x0                                    darwin none    : guest-only
+UNAVAILABLE fls.0x1                                    darwin none    : guest-only
+UNAVAILABLE fls.0xc                                    darwin none    : guest-only
+UNAVAILABLE fls.0x7fffffff                             darwin none    : guest-only
+UNAVAILABLE fls.0x80000000                             darwin none    : guest-only
+UNAVAILABLE ctype.alnum.high                           darwin none    : guest-only
+UNAVAILABLE ctype.alpha.high                           darwin none    : guest-only
+UNAVAILABLE ctype.blank.high                           darwin none    : guest-only
+UNAVAILABLE ctype.cntrl.high                           darwin none    : guest-only
+UNAVAILABLE ctype.digit.high                           darwin none    : guest-only
+UNAVAILABLE ctype.graph.high                           darwin none    : guest-only
+UNAVAILABLE ctype.lower.high                           darwin none    : guest-only
+UNAVAILABLE ctype.print.high                           darwin none    : guest-only
+UNAVAILABLE ctype.punct.high                           darwin none    : guest-only
+UNAVAILABLE ctype.space.high                           darwin none    : guest-only
+UNAVAILABLE ctype.upper.high                           darwin none    : guest-only
+UNAVAILABLE ctype.xdigit.high                          darwin none    : guest-only
+UNAVAILABLE toupper.high                               darwin none    : guest-only
+UNAVAILABLE tolower.high                               darwin none    : guest-only
 FAIL        qsort_r.thunk_first_asc                    darwin shim:thunk-last : thunk not first argument in 9 of 9 comparator calls; element 0 is 5, expected -2147483648
 FAIL        qsort_r.thunk_first_desc                   darwin shim:thunk-last : thunk not first argument in 9 of 9 comparator calls; element 0 is 5, expected 2147483647
-L05-4 negative:qsort_r-thunk-last: pass=204 fail=2 unavailable=5
-L05-4 grade negative:qsort_r-thunk-last: darwin=68/2/5 iso=89/0/0 posix=47/0/0; OK
+L05-4 negative:qsort_r-thunk-last: pass=183 fail=2 unavailable=30
+L05-4 grade negative:qsort_r-thunk-last: darwin=48/2/30 iso=89/0/0 posix=46/0/0; OK
 == negative:strtod-flush-denormal
 PASS        strtod.hex.eighth                          iso    shim:flush-denormal
 PASS        strtod.hex.upper_prefix                    iso    shim:flush-denormal
@@ -143,7 +229,7 @@ PASS        strtod.hex.dbl_max                         iso    shim:flush-denorma
 PASS        strtod.hex.negative_zero                   iso    shim:flush-denormal
 PASS        strtod.hex.tie_to_even_down                iso    shim:flush-denormal
 PASS        strtod.hex.tie_to_even_up                  iso    shim:flush-denormal
-PASS        strtod.hex.overflow                        iso    shim:flush-denormal
+PASS        strtod.hex.overflow                        darwin shim:flush-denormal
 PASS        strtod.inf.lower                           iso    shim:flush-denormal
 PASS        strtod.inf.upper                           iso    shim:flush-denormal
 PASS        strtod.inf.infinity_upper                  iso    shim:flush-denormal
@@ -156,7 +242,7 @@ PASS        strtod.nan.mixed                           iso    shim:flush-denorma
 PASS        strtod.nan.payload                         iso    shim:flush-denormal : observed bits 0x7ff8000000000000
 PASS        strtod.nan.unclosed                        iso    shim:flush-denormal : observed bits 0x7ff8000000000000
 PASS        strtod.nan.bad_char                        iso    shim:flush-denormal : observed bits 0x7ff8000000000000
-PASS        strtod.nan.negative                        iso    shim:flush-denormal
+PASS        strtod.nan.negative                        iso    shim:flush-denormal : observed bits 0xfff8000000000000
 PASS        strtod.ws.leading                          iso    shim:flush-denormal
 PASS        strtod.none.dot                            iso    shim:flush-denormal
 PASS        strtod.none.minus                          iso    shim:flush-denormal
@@ -171,28 +257,44 @@ PASS        strtod.dec.overflow                        iso    shim:flush-denorma
 PASS        strtod.dec.overflow_negative               iso    shim:flush-denormal
 FAIL        strtod.denormal.hex_min                    iso    shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000001
 FAIL        strtod.denormal.hex_tie_even               iso    shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000002
-FAIL        strtod.erange.denormal_nearest             posix  shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000001
+PASS        strtod.hex.large_overflow                  iso    shim:flush-denormal
+FAIL        strtod.erange.shortest_min                 posix  shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000001
+FAIL        strtod.erange.denormal_nearest             darwin shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000001
 FAIL        strtod.erange.denormal_mid                 posix  shim:flush-denormal : bits 0x0000000000000000, expected 0x000012688b70e62b
-FAIL        strtod.erange.above_half_min               posix  shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000001
+FAIL        strtod.erange.above_half_min               darwin shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000001
 PASS        strtod.erange.below_half_min               posix  shim:flush-denormal
 PASS        strtod.erange.underflow_zero               posix  shim:flush-denormal
 PASS        strtod.erange.underflow_negative_zero      posix  shim:flush-denormal
-PASS        strtonum.errno.too_large                   darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.too_small                   darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.letters                     darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.trailing_junk               darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.empty                       darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.hex_is_invalid              darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.min_above_max               darwin libbsd  : host errno 0 (guest requires EINVAL)
-PASS        strtonum.errno.past_llong_max              darwin libbsd  : host errno 0 (guest requires ERANGE)
-PASS        strtonum.errno.past_llong_min              darwin libbsd  : host errno 0 (guest requires ERANGE)
-UNAVAILABLE fls.0x0                                    darwin none
-UNAVAILABLE fls.0x1                                    darwin none
-UNAVAILABLE fls.0xc                                    darwin none
-UNAVAILABLE fls.0x7fffffff                             darwin none
-UNAVAILABLE fls.0x80000000                             darwin none
-UNAVAILABLE qsort_r.thunk_first_asc                    darwin none
-UNAVAILABLE qsort_r.thunk_first_desc                   darwin none
-L05-4 negative:strtod-flush-denormal: pass=199 fail=5 unavailable=7
-L05-4 grade negative:strtod-flush-denormal: darwin=68/0/7 iso=87/2/0 posix=44/3/0; OK
+UNAVAILABLE strtof.hex.tie_overflows                   darwin none    : guest-only
+PASS        strtof.nan.negative                        iso    glibc   : observed bits 0xffc00000
+UNAVAILABLE strtof.erange.denormal_nearest             darwin none    : guest-only
+UNAVAILABLE strsep.empty_fields                        darwin none    : guest-only
+UNAVAILABLE strsep.empty_input                         darwin none    : guest-only
+UNAVAILABLE strsep.two_delims                          darwin none    : guest-only
+UNAVAILABLE strsep.no_delims                           darwin none    : guest-only
+UNAVAILABLE strsep.edges                               darwin none    : guest-only
+UNAVAILABLE strcasecmp.high_bytes_unfolded             darwin none    : guest-only
+UNAVAILABLE fls.0x0                                    darwin none    : guest-only
+UNAVAILABLE fls.0x1                                    darwin none    : guest-only
+UNAVAILABLE fls.0xc                                    darwin none    : guest-only
+UNAVAILABLE fls.0x7fffffff                             darwin none    : guest-only
+UNAVAILABLE fls.0x80000000                             darwin none    : guest-only
+UNAVAILABLE ctype.alnum.high                           darwin none    : guest-only
+UNAVAILABLE ctype.alpha.high                           darwin none    : guest-only
+UNAVAILABLE ctype.blank.high                           darwin none    : guest-only
+UNAVAILABLE ctype.cntrl.high                           darwin none    : guest-only
+UNAVAILABLE ctype.digit.high                           darwin none    : guest-only
+UNAVAILABLE ctype.graph.high                           darwin none    : guest-only
+UNAVAILABLE ctype.lower.high                           darwin none    : guest-only
+UNAVAILABLE ctype.print.high                           darwin none    : guest-only
+UNAVAILABLE ctype.punct.high                           darwin none    : guest-only
+UNAVAILABLE ctype.space.high                           darwin none    : guest-only
+UNAVAILABLE ctype.upper.high                           darwin none    : guest-only
+UNAVAILABLE ctype.xdigit.high                          darwin none    : guest-only
+UNAVAILABLE toupper.high                               darwin none    : guest-only
+UNAVAILABLE tolower.high                               darwin none    : guest-only
+UNAVAILABLE qsort_r.thunk_first_asc                    darwin none    : guest-only
+UNAVAILABLE qsort_r.thunk_first_desc                   darwin none    : guest-only
+L05-4 negative:strtod-flush-denormal: pass=180 fail=6 unavailable=29
+L05-4 grade negative:strtod-flush-denormal: darwin=49/2/29 iso=87/2/0 posix=44/2/0; OK
 L05-4 check: OK

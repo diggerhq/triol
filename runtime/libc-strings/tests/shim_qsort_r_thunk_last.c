@@ -20,6 +20,7 @@ static void qsort_r_thunk_last(void *base, size_t n, size_t w, void *thunk, tgt_
 }
 
 void tgt_shim(struct tgt *t) {
+    t->control_op = "qsort_r";
     t->qsort_r = qsort_r_thunk_last;
     t->qsort_r_from = "shim:thunk-last";
 }

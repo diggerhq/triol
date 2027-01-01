@@ -6,8 +6,12 @@
 #include <stdlib.h>
 #include "tgt.h"
 
+#ifndef LIBBSD_SO
+#define LIBBSD_SO "libbsd.so.0"
+#endif
+
 void prov_bsd(struct tgt *t) {
-    void *h = dlopen("libbsd.so.0", RTLD_NOW | RTLD_LOCAL);
+    void *h = dlopen(LIBBSD_SO, RTLD_NOW | RTLD_LOCAL);
     if (!h) {
         fprintf(stderr, "prov_bsd: %s\n", dlerror());
         exit(2);
