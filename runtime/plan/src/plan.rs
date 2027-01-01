@@ -632,20 +632,53 @@ fn build<S: Store + ?Sized>(
         let flat = l.img.is_flat();
         let start = actions.len();
         let mut addend_addrs = Vec::new();
+        let mut type_names = alloc::collections::BTreeSet::new();
+        if profile == Profile::Aliases
+            && l.img.kind == Kind::Dylib
+            && l.img.dyld_info.is_some()
+            && !flat
+        {
+            for f in &raw {
+                if let RawKind::Bind {
+                    symbol,
+                    ordinal,
+                    addend: 16,
+                    lazy: false,
+                    weak_import: false,
+                } = f.kind
+                {
+                    if ordinal > 0 && class_vtable(symbol) {
+                        let segment = &l.img.segments[f.segment];
+                        type_names.insert(segment.vmaddr + f.offset + 8);
+                    }
+                }
+            }
+        }
         for f in raw {
             let addr = l.img.segments[f.segment].vmaddr + f.offset + slide;
             let action = match f.kind {
                 RawKind::Rebase { target } => {
-                    if l.img.segment_of_va(target).is_none() {
-                        return Err(err(
+                    let tag = target & TYPE_NAME_TAG;
+                    let low = target & !TYPE_NAME_TAG;
+                    let fail = || {
+                        err(
                             &l.path,
                             ErrorKind::RebaseTarget { addr },
                             format!("{target:#x}"),
-                        ));
+                        )
+                    };
+                    if l.img.segment_of_va(low).is_none()
+                        || (tag != 0
+                            && (!type_names.contains(&(addr - slide))
+                                || !type_name(&l.img, addr - slide, low)))
+                    {
+                        return Err(fail());
                     }
-                    Action::Rebase {
-                        value: target + slide,
-                    }
+                    let slid = low
+                        .checked_add(slide)
+                        .filter(|v| *v < USER_VA_END)
+                        .ok_or_else(fail)?;
+                    Action::Rebase { value: slid | tag }
                 }
                 RawKind::Bind {
                     ordinal,
@@ -798,6 +831,53 @@ fn build<S: Store + ?Sized>(
                     &l.path,
                     ErrorKind::DuplicateFixup { addr: w[0].addr },
                     format!("{:#x}", w[0].addr),
+                ));
+            }
+        }
+        for (index, action) in actions[start..].iter().enumerate() {
+            let Action::Rebase { value } = action.action else {
+                continue;
+            };
+            if value & TYPE_NAME_TAG == 0 {
+                continue;
+            }
+            let valid = index.checked_sub(1).is_some_and(|i| {
+                let prior = &actions[start + i];
+                let Action::Bind {
+                    symbol,
+                    from: Some(provider),
+                    resolved: true,
+                    value: table,
+                    ..
+                } = &prior.action
+                else {
+                    return false;
+                };
+                let abi = &planned[*provider];
+                prior.addr + 8 == action.addr
+                    && class_vtable(symbol)
+                    && abi.path == "/usr/lib/libc++abi.dylib"
+                    && exports[*provider].iter().any(|e| {
+                        e.name == *symbol
+                            && !e.absolute
+                            && e.alias.is_none()
+                            && abi
+                                .base
+                                .checked_add(e.offset)
+                                .and_then(|v| v.checked_add(16))
+                                == Some(*table)
+                    })
+                    && abi.segments.iter().any(|seg| {
+                        seg.initprot & 1 != 0
+                            && *table >= seg.va + 16
+                            && *table - seg.va < seg.filesize.min(seg.vmsize)
+                    })
+            });
+            if !valid {
+                return Err(err(
+                    &l.path,
+                    ErrorKind::RebaseTarget { addr: action.addr },
+                    "unverified typeinfo vtable",
                 ));
             }
         }
@@ -1043,4 +1123,78 @@ fn lazy_pair(img: &Image<'_>, slot: u64, helper: u64) -> bool {
         && helper % 4 == 0
         && code.initprot & VM_PROT_EXECUTE != 0
         && stub.name() == "__TEXT,__stub_helper"
+}
+
+const TYPE_NAME_TAG: u64 = 1 << 63;
+
+fn class_vtable(name: &str) -> bool {
+    matches!(
+        name,
+        "__ZTVN10__cxxabiv117__class_type_infoE"
+            | "__ZTVN10__cxxabiv120__si_class_type_infoE"
+            | "__ZTVN10__cxxabiv121__vmi_class_type_infoE"
+    )
+}
+
+// ARM64 non-unique C++ type names keep their discriminator when slid.
+// Both the two-word record and its name must fit inside file-backed sections.
+fn type_name(img: &Image<'_>, slot: u64, low: u64) -> bool {
+    let Some(record) = slot.checked_sub(8) else {
+        return false;
+    };
+    let mut fields = img
+        .sections
+        .iter()
+        .filter(|s| s.addr < slot + 8 && record < s.addr.saturating_add(s.size));
+    let Some(field) = fields.next() else {
+        return false;
+    };
+    let seg = &img.segments[field.segment];
+    if fields.next().is_some()
+        || field.ty != 0
+        || field.segname != seg.name
+        || record % 8 != 0
+        || record < field.addr
+        || slot + 8 > field.addr.saturating_add(field.size)
+        || !matches!(
+            field.name().as_str(),
+            "__DATA_CONST,__const" | "__DATA,__const_weak"
+        )
+        || seg.initprot & 1 == 0
+        || record < seg.vmaddr
+        || slot + 8 - seg.vmaddr > seg.filesize
+    {
+        return false;
+    }
+    let mut names = img
+        .sections
+        .iter()
+        .filter(|s| low >= s.addr && low - s.addr < s.size);
+    let Some(name) = names.next() else {
+        return false;
+    };
+    let text = &img.segments[name.segment];
+    if names.next().is_some()
+        || name.ty != 0
+        || name.segname != text.name
+        || name.name() != "__TEXT,__const"
+        || text.initprot & 3 != 1
+        || low < text.vmaddr
+    {
+        return false;
+    }
+    let offset = low - text.vmaddr;
+    let Some(available) = text.filesize.checked_sub(offset) else {
+        return false;
+    };
+    let limit = available.min(name.size - (low - name.addr)).min(1025);
+    let at = (text.fileoff + offset) as usize;
+    let bytes = &img.bytes[at..at + limit as usize];
+    let Some(n) = bytes.iter().position(|b| *b == 0) else {
+        return false;
+    };
+    n > 0
+        && bytes[..n]
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || *b == b'_')
 }
