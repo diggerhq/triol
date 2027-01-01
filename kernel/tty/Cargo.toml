@@ -1,0 +1,15 @@
+[package]
+name = "tirol-tty"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "Tirol K14: console TTY, line discipline, job control and pseudo-terminals"
+license = "Apache-2.0"
+
+[dependencies]
+# F01: open(2) flag values and the console descriptor slots this crate serves.
+tirol-vfs = { path = "../vfs" }
+
+# Standalone until the coordinator links crates.
+[workspace]

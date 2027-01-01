@@ -1,0 +1,13 @@
+# v=0 K14 negative control: MUST be rejected. It expects ^C at the shell (group 10)
+# while job 20 holds the foreground; a terminal that signals the session leader's group
+# instead of the foreground group would pass it.
+spawn 1 0
+spawn 10 1
+setsid 10
+open 10
+spawn 20 10
+setpgid 10 20 20
+tcsetpgrp 10 20
+in 03
+sig g 10 2
+out 5e43
