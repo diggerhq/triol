@@ -3,7 +3,8 @@
 
   abi.py DYLIB NM_TXT [--demand MATRIX_TSV] [--json]
 
-NM_TXT is `llvm-nm -g DYLIB` output (address, type, name). Checks, each
+NM_TXT is `llvm-nm -g DYLIB` output (address, type, name); undefined
+(imported) names are ignored. Checks, each
 pass/fail:
   - the image is a 64-bit arm64 MH_DYLIB;
   - __stdinp/__stdoutp/__stderrp hold __sF + 0, +152, +304 (FILE is 152
@@ -59,10 +60,8 @@ def parse_nm(path):
     syms = {}
     for line in open(path):
         parts = line.split()
-        if len(parts) == 3:
-            syms[parts[2]] = int(parts[0], 16)
-        elif len(parts) == 2:
-            syms[parts[1]] = None
+        if len(parts) == 3 and parts[1] not in ("U", "u"):
+            syms[parts[2]] = int(parts[0], 16)  # defined; undefined lines have no address
     return syms
 
 

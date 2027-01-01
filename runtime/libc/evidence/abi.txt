@@ -1,0 +1,9 @@
+PASS macho.arm64_dylib: magic 0xfeedfacf cpu 0x100000c filetype 6
+PASS stdio.___stdinp: points at 0xac590, __sF+0*152 = 0xac590
+PASS stdio.___stdoutp: points at 0xac628, __sF+1*152 = 0xac628
+PASS stdio.___stderrp: points at 0xac6c0, __sF+2*152 = 0xac6c0
+PASS variants.no_unix2003_inode64: none
+PASS variants.darwin_extsn_present: _fdopen$DARWIN_EXTSN _fopen$DARWIN_EXTSN _getgroups$DARWIN_EXTSN _popen$DARWIN_EXTSN _realpath$DARWIN_EXTSN
+PASS xlocale: all 14 exported
+PASS printf_domain: all 14 exported
+DEMAND 312 of 476 L05-owned corpus link names exported

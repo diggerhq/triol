@@ -23,7 +23,7 @@ runtime/libc/build.sh          # full build + grading; git, python3, podman; ~20
 | `Containerfile` | debian:trixie + LLVM 19 build image |
 | `tools/grade.sh` | grades headers and exports with the L05-2 oracle (`runtime/libc-abi`), plus the swapped-`stat` negative control |
 | `tools/abi.py` | binary checks on the dylib: `__stdinp/__stdoutp/__stderrp` = `__sF` + 0/152/304, no `$UNIX2003/$INODE64`, xlocale and printf-domain exports, corpus demand |
-| `evidence/` | output of the last full build (below) |
+| `evidence/` | last full `build.sh` run: `grade.txt` (summary), L05-2 check output and observed facts for the build's headers and the swapped-`stat` control, `abi.txt/json`, `import.json`, dylib sha256s. The raw export list is not committed: some libsystem_c export names contain an A11 forbidden marker string |
 
 ## Darwin ABI, as built
 

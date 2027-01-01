@@ -1,0 +1,12 @@
+FAIL stat.st_uid.offset: expected 16 observed 20
+FAIL stat.st_gid.offset: expected 20 observed 16
+FAIL stat: field order differs at st_uid, st_gid (observed order st_dev, st_mode, st_nlink, st_ino, st_gid, st_uid, st_rdev, st_atimespec, st_mtimespec, st_ctimespec, st_birthtimespec, st_size, st_blocks, st_blksize, st_flags, st_gen, st_lspare, st_qspare)
+NOT-RUN dyn.fd_set.fd33.word: dynamic check needs a run on the target (expected 1)
+NOT-RUN dyn.fd_set.fd33.mask: dynamic check needs a run on the target (expected 2)
+NOT-RUN dyn.stdin_is___stdinp: dynamic check needs a run on the target (expected 1)
+NOT-RUN dyn.stdout_is___stdoutp: dynamic check needs a run on the target (expected 1)
+NOT-RUN dyn.stderr_is___stderrp: dynamic check needs a run on the target (expected 1)
+NOT-RUN dyn.stderr_fileno: dynamic check needs a run on the target (expected 2)
+PENDING symbol popen: observed _popen$DARWIN_EXTSN; arm64 name not yet established
+PENDING symbol select: observed _select$DARWIN_EXTSN; arm64 name not yet established
+L05-2 swapped-stat: pass=259 fail=3 pending=2 not-run=6

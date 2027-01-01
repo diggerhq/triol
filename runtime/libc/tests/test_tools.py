@@ -89,6 +89,11 @@ class Abi(unittest.TestCase):
         rc, r = run(macho(GOOD), nm(drop=["_uselocale"]))
         self.assertEqual((rc, r["xlocale"]), (1, "fail"))
 
+    def test_undefined_import_is_not_an_export(self):
+        text = nm(drop=["_uselocale"]) + "                 U _uselocale\n"
+        rc, r = run(macho(GOOD), text)
+        self.assertEqual((rc, r["xlocale"]), (1, "fail"))
+
     def test_x86_64_image(self):
         rc, r = run(macho(GOOD, cpu=0x01000007), nm())
         self.assertEqual((rc, r["macho.arm64_dylib"]), (1, "fail"))

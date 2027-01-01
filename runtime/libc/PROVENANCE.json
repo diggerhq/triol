@@ -28,7 +28,7 @@
       ],
       "status": "recorded",
       "unknowns": [],
-      "notes": "Tirol-side files for L05: the I01 import spec and lock for Darling's Libc, build and grading scripts, tests, and overlay/ (14 original replacements for Libc files the import excludes because they carry the APPLE_OSREFERENCE header: fixed-width/locale typedef headers, os/linker_set.h, regex/TRE/tre-last-matched.h, darwin/compatibility_hacks.c, emulated/brk.c). Interface facts used: typedef names and guards, TRE's last-matched field names and order (used by TRE lib, BSD-2-Clause), the $ld$weak$os linker convention and its symbol list, brk/sbrk behaviour. patches/apply.sh edits one line of Darling's CMakeLists.txt in a scratch checkout. evidence/ holds text observations of the local build (check output, llvm-nm symbol list of the built libsystem_c.dylib); no third-party source or binary is committed."
+      "notes": "Tirol-side files for L05: the I01 import spec and lock for Darling's Libc, build and grading scripts, tests, and overlay/ (14 original replacements for Libc files the import excludes because they carry the APPLE_OSREFERENCE header: fixed-width/locale typedef headers, os/linker_set.h, regex/TRE/tre-last-matched.h, darwin/compatibility_hacks.c, emulated/brk.c). Interface facts used: typedef names and guards, TRE's last-matched field names and order (used by TRE lib, BSD-2-Clause), the $ld$weak$os linker convention and its symbol list, brk/sbrk behaviour. patches/apply.sh edits one line of Darling's CMakeLists.txt in a scratch checkout. evidence/ holds text observations of the local build (check output, layout facts, sha256s; no raw symbol list); no third-party source or binary is committed."
     },
     {
       "id": "l05-darling-libc-e3e7428",
