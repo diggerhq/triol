@@ -23,7 +23,7 @@ cargo clippy $F --manifest-path $M --all-targets --target-dir build/az05-host --
 cargo clippy $F --manifest-path $M --release --target $T --target-dir build/az05 -- -D warnings
 echo "== host tests (driver against the host model)"
 cargo test $F --manifest-path $M --target-dir build/az05-host -- --test-threads=1 2>&1 | tee "$OUT/host-tests.log"
-grep -q "test result: ok. 23 passed" "$OUT/host-tests.log" || { echo "CHECK FAIL: expected 23 host tests"; exit 1; }
+grep -q "test result: ok. 26 passed" "$OUT/host-tests.log" || { echo "CHECK FAIL: expected 26 host tests"; exit 1; }
 cargo test $F --manifest-path $M --target-dir build/az05-host --test host positive_initiate_contact_and_offers \
     -- --nocapture 2>&1 | grep '^VMBUS offer' | tee "$OUT/model-offers.txt"
 grep -q '^VMBUS offer storage ' "$OUT/model-offers.txt"
@@ -43,6 +43,7 @@ neg() { # feature, test names that must fail (and only they)
 }
 neg no-index-check negative_write_index_past_end negative_write_index_unaligned
 neg no-type-check negative_unknown_hv_message_type
+neg no-pfn-check negative_gpa_direct_wrong_pfn_count
 
 echo "== guest build"
 cargo build $F --manifest-path $M --release --target $T --target-dir build/az05

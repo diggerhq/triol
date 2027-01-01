@@ -128,6 +128,18 @@ pub struct Model {
     /// Problems the model saw in guest behaviour; tests assert this stays empty.
     pub violations: Vec<String>,
     pub echoed: u32,
+    /// GPA_DIRECT packets the guest sent, as the host decoded them.
+    pub gpa: Vec<GpaPacket>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GpaPacket {
+    pub trans_id: u64,
+    pub flags: u16,
+    pub byte_offset: u32,
+    pub byte_count: u32,
+    pub pfns: Vec<u64>,
+    pub payload: Vec<u8>,
 }
 
 impl Drop for Model {
@@ -172,6 +184,7 @@ impl Model {
             eoms: 0,
             violations: Vec::new(),
             echoed: 0,
+            gpa: Vec::new(),
         }
     }
 
@@ -569,11 +582,44 @@ impl Model {
             let (off, len) = (rd16(&d, 2) as usize * 8, rd16(&d, 4) as usize * 8);
             let mut t = [0u8; 8];
             self.ring_read(&pages, r + len, &mut t);
-            if rd16(&d, 0) != 6 || off != 16 || len < 16 || (rd64(&t, 0) >> 32) as usize != r {
+            let kind = rd16(&d, 0);
+            let head_ok = match kind {
+                6 => off == 16,
+                9 => off >= 40 && off <= len,
+                _ => false,
+            };
+            if !head_ok || len < 16 || (rd64(&t, 0) >> 32) as usize != r {
                 self.violations.push(format!("guest packet at {r}"));
+                self.w32(ctl + 4, ((r + len + 8) % size) as u32);
+                continue;
             }
             let mut payload = vec![0u8; len - off];
             self.ring_read(&pages, r + off, &mut payload);
+            if kind == 9 {
+                // reserved u32, range count u32, byte count u32, byte offset u32, pfns.
+                let mut h = vec![0u8; off - 16];
+                self.ring_read(&pages, r + 16, &mut h);
+                let ranges = rd32(&h, 4);
+                let (count, offset) = (rd32(&h, 8), rd32(&h, 12));
+                let pfns: Vec<u64> = (0..(h.len() - 16) / 8)
+                    .map(|i| rd64(&h, 16 + 8 * i))
+                    .collect();
+                let spans = (offset as usize + count as usize).div_ceil(PAGE);
+                if ranges != 1 || offset as usize >= PAGE || count == 0 || pfns.len() != spans {
+                    self.violations.push(format!(
+                        "gpa_direct at {r}: ranges {ranges} offset {offset} count {count} pfns {}",
+                        pfns.len()
+                    ));
+                }
+                self.gpa.push(GpaPacket {
+                    trans_id: rd64(&d, 8),
+                    flags: rd16(&d, 6),
+                    byte_offset: offset,
+                    byte_count: count,
+                    pfns,
+                    payload: payload.clone(),
+                });
+            }
             self.w32(ctl + 4, ((r + len + 8) % size) as u32);
             if self.knobs.echo {
                 let tid = rd64(&d, 8);

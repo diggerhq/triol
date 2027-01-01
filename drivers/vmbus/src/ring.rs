@@ -161,7 +161,24 @@ impl Ring {
         trans_id: u64,
         payload: &[u8],
     ) -> Result<(), SendError> {
-        let total = PKT_DESC_LEN + pad8(payload.len());
+        self.send_with_header(kind, flags, trans_id, &[], payload)
+    }
+
+    /// Producer: append one packet whose descriptor is followed by `head` (a multiple of
+    /// 8 bytes, e.g. a GPA range list) before the payload; `offset8` covers both.
+    pub fn send_with_header(
+        &self,
+        kind: u16,
+        flags: u16,
+        trans_id: u64,
+        head: &[u8],
+        payload: &[u8],
+    ) -> Result<(), SendError> {
+        if head.len() % 8 != 0 {
+            return Err(SendError::TooLarge);
+        }
+        let off = PKT_DESC_LEN + head.len();
+        let total = off + pad8(payload.len());
         if total / 8 > u16::MAX as usize || total + PKT_TRAILER_LEN >= self.size as usize {
             return Err(SendError::TooLarge);
         }
@@ -175,18 +192,16 @@ impl Ring {
         }
         let mut d = [0u8; PKT_DESC_LEN];
         crate::mem::put_u16(&mut d, 0, kind);
-        crate::mem::put_u16(&mut d, 2, (PKT_DESC_LEN / 8) as u16);
+        crate::mem::put_u16(&mut d, 2, (off / 8) as u16);
         crate::mem::put_u16(&mut d, 4, (total / 8) as u16);
         crate::mem::put_u16(&mut d, 6, flags);
         crate::mem::put_u64(&mut d, 8, trans_id);
         self.copy_in(w, &d);
-        self.copy_in((w + PKT_DESC_LEN as u32) % self.size, payload);
+        self.copy_in((w + PKT_DESC_LEN as u32) % self.size, head);
+        self.copy_in((w + off as u32) % self.size, payload);
         let pad = [0u8; 8];
         let padn = pad8(payload.len()) - payload.len();
-        self.copy_in(
-            (w + (PKT_DESC_LEN + payload.len()) as u32) % self.size,
-            &pad[..padn],
-        );
+        self.copy_in((w + (off + payload.len()) as u32) % self.size, &pad[..padn]);
         let trailer = ((w as u64) << 32).to_le_bytes();
         self.copy_in((w + total as u32) % self.size, &trailer);
         barrier();

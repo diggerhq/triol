@@ -4,7 +4,7 @@
 
 mod model;
 
-use model::{parse_guid, vector_offers, Model};
+use model::{parse_guid, vector_offers, GpaPacket, Model};
 use tirol_vmbus::ring::RingError;
 use tirol_vmbus::{fmt_guid, Channel, Class, Discovery, Error, Vmbus};
 
@@ -174,6 +174,120 @@ fn channel_echo_on_storage_and_network() {
     assert_eq!((p.kind, p.trans_id), (11, 0x52));
     assert_eq!(&buf[..13], b"network hello");
     assert_eq!(bus.recv(&mut s, &mut buf).unwrap(), None);
+    clean(&bus);
+}
+
+#[test]
+fn gpa_direct_packets_reach_the_host() {
+    let mut bus = ready();
+    let mut s = open(&mut bus, Class::Storage);
+    // 8 KiB starting 0x200 into the first page spans three pages.
+    bus.send_gpa_direct(
+        &mut s,
+        0x61,
+        0x200,
+        0x2000,
+        &[0x1000, 0x1001, 0x2f00],
+        b"srb",
+    )
+    .unwrap();
+    // One page exactly, at offset 0.
+    bus.send_gpa_direct(&mut s, 0x62, 0, 4096, &[0x77], b"read one page")
+        .unwrap();
+    assert_eq!(
+        bus.p.gpa,
+        vec![
+            GpaPacket {
+                trans_id: 0x61,
+                flags: 1,
+                byte_offset: 0x200,
+                byte_count: 0x2000,
+                pfns: vec![0x1000, 0x1001, 0x2f00],
+                payload: b"srb\0\0\0\0\0".to_vec(),
+            },
+            GpaPacket {
+                trans_id: 0x62,
+                flags: 1,
+                byte_offset: 0,
+                byte_count: 4096,
+                pfns: vec![0x77],
+                payload: b"read one page\0\0\0".to_vec(),
+            },
+        ]
+    );
+    // The host completes both; the channel keeps working for in-band packets after them.
+    let mut buf = [0u8; 64];
+    let p = bus.recv(&mut s, &mut buf).unwrap().unwrap();
+    assert_eq!((p.kind, p.trans_id), (11, 0x61));
+    let p = bus.recv(&mut s, &mut buf).unwrap().unwrap();
+    assert_eq!((p.kind, p.trans_id), (11, 0x62));
+    bus.send(&mut s, 0x63, b"after", true).unwrap();
+    assert_eq!(bus.recv(&mut s, &mut buf).unwrap().unwrap().trans_id, 0x63);
+    clean(&bus);
+}
+
+#[test]
+fn gpa_direct_wraps_the_ring() {
+    let mut bus = ready();
+    let o = bus.find(Class::Storage).unwrap();
+    let mut ch = bus.open(&o, 1, 1).unwrap();
+    let mut buf = [0u8; 512];
+    for i in 0..300u64 {
+        let n = 1 + (i as usize % 32);
+        let pfns: Vec<u64> = (0..n as u64).map(|k| 0x4000 + i * 64 + k).collect();
+        let count = (n * 4096 - 0x10) as u32;
+        let msg = vec![i as u8; 1 + (i as usize * 13) % 120];
+        bus.send_gpa_direct(&mut ch, i, 0x10, count, &pfns, &msg)
+            .unwrap();
+        let p = bus.recv(&mut ch, &mut buf).unwrap().unwrap();
+        assert_eq!(p.trans_id, i);
+        let got = bus.p.gpa.last().unwrap();
+        assert_eq!((got.byte_count, &got.pfns), (count, &pfns));
+        assert_eq!(&got.payload[..msg.len()], &msg[..]);
+    }
+    assert_eq!(bus.p.gpa.len(), 300);
+    clean(&bus);
+}
+
+/// Negative control: a page count that does not match the range is refused before the ring
+/// is touched, and the channel stays usable.
+#[test]
+fn negative_gpa_direct_wrong_pfn_count() {
+    let mut bus = ready();
+    let mut s = open(&mut bus, Class::Storage);
+    let before = s.out.region().read_u32(0);
+    let bad: [(u32, u32, &[u64]); 4] = [
+        (0, 4096, &[1, 2]),       // one page of data, two pfns
+        (0x200, 0x2000, &[1, 2]), // spans three pages, two pfns
+        (0xff0, 0x20, &[1]),      // crosses a page boundary, one pfn
+        (0, 8192, &[]),           // no pfns at all
+    ];
+    for (off, count, pfns) in bad {
+        assert_eq!(
+            bus.send_gpa_direct(&mut s, 0x70, off, count, pfns, b"x"),
+            Err(Error::BadArgument("pfn count")),
+            "offset {off:#x} count {count:#x} pfns {}",
+            pfns.len()
+        );
+    }
+    assert_eq!(
+        bus.send_gpa_direct(&mut s, 0x71, 4096, 1, &[1], b"x"),
+        Err(Error::BadArgument("gpa range"))
+    );
+    assert_eq!(
+        bus.send_gpa_direct(&mut s, 0x72, 0, 0, &[1], b"x"),
+        Err(Error::BadArgument("gpa range"))
+    );
+    let too_many = [0u64; 33];
+    assert_eq!(
+        bus.send_gpa_direct(&mut s, 0x73, 0, 33 * 4096, &too_many, b"x"),
+        Err(Error::BadArgument("pfn count"))
+    );
+    assert_eq!(s.out.region().read_u32(0), before);
+    assert!(bus.p.gpa.is_empty());
+    bus.send_gpa_direct(&mut s, 0x74, 0xff0, 0x20, &[5, 6], b"ok")
+        .unwrap();
+    assert_eq!(bus.p.gpa.len(), 1);
     clean(&bus);
 }
 
@@ -440,6 +554,7 @@ fn error_codes_fit_t0_format() {
         Error::ChannelBroken(RingError::BadReadIndex(0)),
         Error::RingFull,
         Error::BufferTooSmall(0),
+        Error::BadArgument(""),
         Error::Unsupported("chmsg"),
     ];
     for e in all {

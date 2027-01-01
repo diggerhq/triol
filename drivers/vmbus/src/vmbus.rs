@@ -458,7 +458,66 @@ impl<P: Platform> Vmbus<P> {
         } else {
             0
         };
-        match ch.out.send(PKT_DATA_INBAND, flags, trans_id, payload) {
+        self.push(ch, PKT_DATA_INBAND, flags, trans_id, &[], payload)
+    }
+
+    /// Send one GPA_DIRECT packet (type 9) on `ch`: a single range of `byte_count` bytes
+    /// starting `byte_offset` into page `pfns[0]`, then the in-band `payload`. A completion is
+    /// always requested. The page count must be exactly what the range spans, or the call is
+    /// refused before the ring is touched.
+    pub fn send_gpa_direct(
+        &mut self,
+        ch: &mut Channel,
+        trans_id: u64,
+        byte_offset: u32,
+        byte_count: u32,
+        pfns: &[u64],
+        payload: &[u8],
+    ) -> Result<(), Error> {
+        if let Some(e) = ch.broken {
+            return Err(Error::ChannelBroken(e));
+        }
+        if byte_count == 0 || byte_offset as usize >= PAGE {
+            return Err(Error::BadArgument("gpa range"));
+        }
+        let spans = (byte_offset as usize + byte_count as usize).div_ceil(PAGE);
+        if pfns.is_empty() || pfns.len() > GPA_MAX_PFNS {
+            return Err(Error::BadArgument("pfn count"));
+        }
+        if cfg!(not(feature = "no-pfn-check")) && pfns.len() != spans {
+            return Err(Error::BadArgument("pfn count"));
+        }
+        let mut head = [0u8; GPA_RANGE_HEAD_LEN + 8 * GPA_MAX_PFNS];
+        put_u32(&mut head, 4, 1);
+        put_u32(&mut head, 8, byte_count);
+        put_u32(&mut head, 12, byte_offset);
+        for (i, pfn) in pfns.iter().enumerate() {
+            put_u64(&mut head, GPA_RANGE_HEAD_LEN + 8 * i, *pfn);
+        }
+        let head = &head[..GPA_RANGE_HEAD_LEN + 8 * pfns.len()];
+        self.push(
+            ch,
+            PKT_DATA_GPA_DIRECT,
+            PKT_FLAG_COMPLETION_REQUESTED,
+            trans_id,
+            head,
+            payload,
+        )
+    }
+
+    fn push(
+        &mut self,
+        ch: &mut Channel,
+        kind: u16,
+        flags: u16,
+        trans_id: u64,
+        head: &[u8],
+        payload: &[u8],
+    ) -> Result<(), Error> {
+        match ch
+            .out
+            .send_with_header(kind, flags, trans_id, head, payload)
+        {
             Ok(()) => {}
             Err(SendError::Ring(e)) => {
                 ch.broken = Some(e);

@@ -196,6 +196,11 @@ pub const PKT_DATA_XFER_PAGES: u16 = 7;
 pub const PKT_DATA_GPA_DIRECT: u16 = 9;
 pub const PKT_COMP: u16 = 11;
 pub const PKT_FLAG_COMPLETION_REQUESTED: u16 = 1;
+/// GPA_DIRECT header after the descriptor: reserved u32, range count u32, then one range:
+/// byte count u32, byte offset u32 (into the first page), page frame numbers u64 each.
+pub const GPA_RANGE_HEAD_LEN: usize = 16;
+/// Most pages one GPA_DIRECT packet carries (one range).
+pub const GPA_MAX_PFNS: usize = 32;
 
 // ---- Device class GUIDs (wire byte order: first three fields little-endian) ----------------
 
