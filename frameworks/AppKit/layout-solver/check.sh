@@ -58,7 +58,7 @@ if ! command -v clang >/dev/null 2>&1 || ! ldconfig -p 2>/dev/null | grep -q 'li
 elif ! git cat-file -e "$u07^{commit}" 2>/dev/null; then
     echo "u07 drop-in: skipped (worker/U07 $u07 not reachable)"
 else
-    git archive "$u07" frameworks/AppKit/layout | tar -x -C "$out"
+    git -C "$(git rev-parse --show-toplevel)" archive "$u07" frameworks/AppKit/layout | tar -x -C "$out"
     cp solver.c solver.h "$out/frameworks/AppKit/layout/"
     "$out/frameworks/AppKit/layout/check.sh" >"$out/u07.log" 2>&1 || { cat "$out/u07.log"; exit 1; }
     echo "u07 drop-in: $(tail -1 "$out/u07.log") (worker/U07 ${u07%"${u07#???????}"} with this solver)"
