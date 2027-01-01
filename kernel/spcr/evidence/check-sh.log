@@ -1,0 +1,47 @@
+== fmt
+== host tests
+   Compiling tirol-spcr v0.1.0 (kernel/spcr)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src/lib.rs (build/spcr-host/debug/deps/tirol_spcr-ec2d731d335f37d1)
+
+running 14 tests
+test tests::standin_without_loader_fails_checksum ... ok
+test tests::refuses_io_space_and_bad_access ... ok
+test tests::refuses_zero_unaligned_wrapping_base ... ok
+test tests::refuses_other_interface_types ... ok
+test tests::refuses_revision_0 ... ok
+test tests::placement ... ok
+test tests::refuses_bad_checksum_signature_length ... ok
+test tests::pl011_ids ... ok
+test tests::standin_refusals ... ok
+test tests::parses_pl011 ... ok
+test tests::trailing_bytes_beyond_length_are_ignored ... ok
+test tests::parses_sbsa_revision_4_with_clock ... ok
+test tests::standin_walks_rsdp_xsdt_to_spcr ... ok
+test tests::uart_writes_dr_with_32_bit_stores ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_extra_or_missing_lines_rejected (__main__.Graders.test_extra_or_missing_lines_rejected) ... ok
+test_good (__main__.Graders.test_good) ... ok
+test_output_on_wrong_port_rejected (__main__.Graders.test_output_on_wrong_port_rejected) ... ok
+test_silence_is_not_a_named_failure (__main__.Graders.test_silence_is_not_a_named_failure) ... ok
+test_wrong_base_rejected (__main__.Graders.test_wrong_base_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+== guest build
+   Compiling tirol-spcr v0.1.0 (kernel/spcr)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+== QEMU cases
+PASS spcr-virt-8.2 {"rev": 2, "type": "03", "iface": "pl011", "base": "0x9000000", "baud": 9600, "gsiv": 33, "table": "0x40211803"}
+PASS spcr-virt {"rev": 2, "type": "03", "iface": "pl011", "base": "0x9000000", "baud": 9600, "gsiv": 33, "table": "0x40211803"}
+PASS spcr-moved-to-uart1 {"rev": 2, "type": "03", "iface": "pl011", "base": "0x9040000", "baud": 9600, "gsiv": 33, "table": "0x40211803"}
+PASS neg-wrong-interface {"line": "TIROL FAIL SPCR_INTERFACE 0x0"}
+PASS neg-checksum {"line": "TIROL FAIL SPCR_CHECKSUM"}
+PASS neg-base-in-ram {"line": "TIROL FAIL SPCR_IN_RAM 0x40000000"}
+PASS neg-base-not-uart {"line": "TIROL FAIL SPCR_NOT_PL011 0x9010000"}
+PASS neg-no-acpi {"line": "TIROL FAIL ACPI_FW_CFG"}
+CHECK PASS

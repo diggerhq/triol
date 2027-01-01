@@ -1,0 +1,48 @@
+{
+ "v": 0,
+ "note": "AZ04 additions under kernel/spcr. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "az04-spcr-source",
+   "location": "repo",
+   "paths": ["src/**", "check.py", "check.sh", "test_check.py", "build.rs", "link.ld", "Cargo.toml", "Cargo.lock", ".gitignore", "README.md", "PROVENANCE.json"],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket AZ04"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the AZ04 OpenComputer thread; link.ld and entry.S adapted from kernel/boot (A01) in this repository",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions (builds, QEMU) and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from the public Microsoft SPCR and DBG2 table specifications (field offsets, interface subtypes, baud codes), the ACPI 6.x RSDP/XSDT/GAS layout, the Arm PL011 TRM (DR, FR, ID registers), the SBSA generic UART description and QEMU's docs/specs/fw_cfg.rst (MMIO interface, file directory, table-loader commands). No code copied."
+  },
+  {
+   "id": "az04-spcr-evidence",
+   "location": "repo",
+   "paths": ["evidence/**"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": ["Claude via OpenComputer thread for ticket AZ04"],
+   "generated": "yes",
+   "generated_by": "kernel/spcr/check.sh --qemu on an OpenComputer thread host (QEMU 11.1.2 from nixpkgs, Rust 1.90.0)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced on an OpenComputer thread host; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Serial transcripts per port and results.json. Observation data, not code."
+  }
+ ]
+}
