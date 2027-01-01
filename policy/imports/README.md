@@ -63,7 +63,7 @@ A map `{"dylibs": {"libxpc.dylib": ["third_party/darling-libxpc/src/**", "runtim
 ## Check
 
 ```sh
-policy/imports/check.sh            # 13 unit tests + vector scans, offline (CI)
+policy/imports/check.sh            # unit tests + vector scans, offline (CI)
 policy/imports/check.sh --online   # also re-imports indium and compares its tree digest
 ```
 
@@ -71,7 +71,7 @@ Positive: `vectors/positive.json` (synthetic) imports and passes; `specs/indium.
 
 ## ZIP imports (I01-1)
 
-I01 verifies the download before opening it. ZIP defaults to `strip: 0`
+I01 verifies the download before opening it. Entries may be stored or deflated. ZIP defaults to `strip: 0`
 (tarballs default to 1). Optional `subset` lists exact file paths after
 stripping. All listed files must exist. Only selected files enter the usual
 scan, exclusions and tree hash. I01 checks every entry for unsafe names,

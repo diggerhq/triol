@@ -9,10 +9,15 @@ import io
 import json
 import os
 import shutil
+import stat
 import struct
 import sys
+import tarfile
 import tempfile
 import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
 from contextlib import redirect_stdout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -102,6 +107,98 @@ class Base(unittest.TestCase):
         with open(spec, "w") as f:
             json.dump(v["spec"], f)
         return v, run("--root", self.repo, "import", spec, "--source", src)
+
+
+class Archives(Base):
+    def setUp(self):
+        super().setUp()
+        self.v = vector("zip.json")
+        base = vector("positive.json")
+        self.spec = dict(base["spec"], type="zip", strip=self.v["strip"],
+                         subset=self.v["subset"])
+        self.files = {p: base["files"][p]["text"].encode() for p in self.v["subset"]}
+
+    def archive(self, extra=None):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("package/", b"")
+            for name, body in self.files.items():
+                z.writestr("package/" + name, body)
+            z.writestr("package/skipped", macho("execute"))
+            if extra:
+                z.writestr(extra, b"target")
+        return data.getvalue()
+
+    def ingest(self, data, revision=None):
+        path = Path(self.tmp, "archive")
+        path.write_bytes(data)
+        self.spec.update(url=path.as_uri(), revision=revision or "sha256:" + imports.sha256(data))
+        spec = os.path.join(self.tmp, "spec.json")
+        dump(self.spec, spec)
+        return run("--root", self.repo, "import", spec)
+
+    def test_zip_lock(self):
+        code, result = self.ingest(self.archive())
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["licenses"], {"0BSD": 2})
+        dest = "third_party/example"
+        root = Path(self.repo, dest)
+        lock = load(root / "SPDX.json")
+        self.assertEqual(lock["revision"], self.spec["revision"])
+        self.assertTrue(imports.a11.immutable_revision(lock["revision"]))
+        self.assertGreater(result["a11_records"], 0)
+        self.assertFalse((root / "skipped").exists())
+        self.assertEqual(result["tree_sha256"], self.v["tree_sha256"])
+        (root / "src/core.cpp").write_bytes(b"edited")
+        code, check = run("--root", self.repo, "check", dest)
+        self.assertEqual(code, 1)
+        self.assertNotEqual(check["tree_sha256"], result["tree_sha256"])
+        self.assertIn("TREE_DIGEST_MISMATCH", {e["code"] for e in check["errors"]})
+
+    def test_zip_scan(self):
+        del self.spec["subset"]
+        code, result = self.ingest(self.archive())
+        self.assertEqual(code, 1)
+        self.assertIn("APPLE_BINARY", {e["code"] for e in result["errors"]})
+
+    def test_zip_entries(self):
+        for name, error in self.v["reject"].items():
+            with self.subTest(name=name), self.assertRaisesRegex(SystemExit, "^" + error):
+                entry = zipfile.ZipInfo(name)
+                if error == "ZIP_SYMLINK":
+                    entry.external_attr = (stat.S_IFLNK | 0o777) << 16
+                self.ingest(self.archive(entry))
+        self.spec["subset"] = ["absent"]
+        with self.assertRaisesRegex(SystemExit, "^ZIP_SUBSET"):
+            self.ingest(self.archive())
+
+    def test_zip_limits(self):
+        data = self.archive()
+        for limit in ("ZIP_DOWNLOAD", "ZIP_TOTAL", "ZIP_FILE", "ZIP_ENTRIES"):
+            with self.subTest(limit=limit), patch.object(imports, limit, 1):
+                with self.assertRaisesRegex(SystemExit, "^ZIP_SIZE"):
+                    self.ingest(data)
+
+    def test_zip_pin_before_parse(self):
+        for data in (self.archive(), b"invalid archive"):
+            with self.assertRaisesRegex(SystemExit, "^DIGEST_MISMATCH"):
+                self.ingest(data, "sha256:" + "0" * 64)
+        with self.assertRaisesRegex(SystemExit, "^MUTABLE_REVISION"):
+            self.ingest(self.archive(), "sha256:" + "0" * 63)
+
+    def test_tarball_revisions(self):
+        self.spec.pop("subset")
+        self.spec["type"] = "tarball"
+        data = io.BytesIO()
+        with tarfile.open(fileobj=data, mode="w") as tar:
+            for name, body in self.files.items():
+                info = tarfile.TarInfo("package/" + name)
+                info.size = len(body)
+                tar.addfile(info, io.BytesIO(body))
+        for prefix in ("", "sha256:"):
+            code, result = self.ingest(data.getvalue(), prefix + imports.sha256(data.getvalue()))
+            self.assertEqual(code, 0, result)
+            self.assertEqual(result["tree_sha256"], self.v["tree_sha256"])
 
 
 class Positive(Base):
