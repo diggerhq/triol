@@ -288,6 +288,11 @@ with tempfile.TemporaryDirectory() as tmp:
                 iss = "4f" if mode == "r" else "f"
                 if f"C05 K FAULT ec=0x24 iss=0x{iss} " not in serial:
                     raise RuntimeError((mode, serial[-500:]))
+            if mode == "p":
+                seeded = run["qemu"](str(dest), str(sample / "kernel.elf"), 10)
+                if expected not in seeded:
+                    raise RuntimeError(("sample RPC", label, seeded[-500:]))
+                print("PASS sample task RPC", label)
             print("PASS task RPC", label, mode)
 
     provider = "/usr/lib/system/libdyld.dylib"
