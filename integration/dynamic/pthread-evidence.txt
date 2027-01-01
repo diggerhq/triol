@@ -1,0 +1,37 @@
+C06-1 selected stdout, Linux x86_64, rustc 1.90.0, LLVM 21.1.8, QEMU 11.1.2
+$ integration/dynamic/check-pthread.sh
+exit ('T0 EXIT 1 37', [])
+trap ('T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 _missing'])
+thread ('T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 mach_27'])
+grader controls passed
+pthread a82fee8b6900061f6c92aa4d628734be4ce7d2476bf5bc18dd643ec14a11a826
+baseline (False, b'', b'', 'T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 mach_27', 'T0 UNSUPPORTED 1 bsd_372', 'T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'])
+thread-fixed (False, b'', b'', 'T0 FAULT 1 BREAKPOINT', [])
+pthread (False, b'', b'', 'T0 EXIT 1 37', [])
+unknown (False, b'', b'', 'T0 EXIT 1 37', ['T0 UNSUPPORTED 1 bsd_999'])
+terminate (False, b'', b'', 'T0 EXIT 1 0', [])
+blocked (False, b'', b'', 'T0 FAULT 1 UNSUPPORTED', ['T0 UNSUPPORTED 1 pthread_blocked'])
+workq (False, b'', b'', 'T0 EXIT 1 37', ['T0 UNSUPPORTED 1 workq_stack'])
+drop366 (False, b'', b'', 'T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'])
+$ integration/dynamic/check.sh
+f46dd249fd7df83bcea2f7e9121a577578eec1610ba8e02aee35a99192ff02d7  c06prog
+dynamic run 1: pass pass 13 records
+dynamic run 2: pass pass 13 records
+PASS protected normal at both libSystem slides
+PASS protected corrupt at both libSystem slides
+PASS REJECT both slides, clean teardown and healthy successor
+PASS EXIT134 both slides, clean teardown and healthy successor
+PASS RETURN both slides, clean teardown and healthy successor
+PASS TRAP both slides, clean teardown and healthy successor
+PASS SIGNAL both slides, clean teardown and healthy successor
+PASS missing _abort rejected before entry at both slides
+neg-no-entropy rejected: guest_failure unsupported got 'T0 UNSUPPORTED 1 entropy_source', want 'T0 DATA 1 1 60659ccec1f4f896e84ce09f0a8c8d64'
+neg-with-dylib rejected: guest_failure unexpected_record got 'T0 DATA 3 1 0c6ef17cb35a7d441e572daaa982e86d', want 'T0 FAULT 3 MISSING_DYLIB'
+neg-good-fixup rejected: guest_failure unexpected_record got 'T0 DATA 4 1 a380e083043098843ac8b73b4073bef4', want 'T0 FAULT 4 FIXUP_BOUNDS'
+neg-no-init rejected: guest_failure wrong_challenge got 'T0 DATA 1 1 33045b05ea5f10dc327980251eb844dd', want 'T0 DATA 1 1 94dd30ec95b67b0595d03b9cb1e19fb4'
+neg-no-fp rejected: guest_failure unexpected_record got 'T0 FAULT 1 UNSUPPORTED', want 'T0 DATA 1 1 c7de4682c24eaaeed01eb005cde955d9'
+neg-leak rejected: guest_failure cleanup_delta got 'T0 CLEAN 2 0', want 'T0 CLEAN 0 0'
+diag-rejected rejected: guest_failure untyped_output TIROL DIAG BASELINE frames=0 tables=0
+diag-same-slide rejected: diag: launches 1 and 2 share the /bin/c06prog address 0x100004000
+CHECK PASS: B06
+CHECK PASS: C06
