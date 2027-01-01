@@ -119,9 +119,9 @@ def write_md(doc, md):
         L += ["## Failed targets", "", "| Target | First error |", "|---|---|"]
         L += [f"| `{f['target']}` | {f['cause'].replace('|', '/')} |" for f in doc["failures"]]
         L += [""]
-    L += ["## Dylibs", "", "| Install name | Type | Source | Licence | Class |", "|---|---|---|---|---|"]
+    L += ["## Dylibs", "", "| Install name | Build path | Type | Source | Licence | Class |", "|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: (r["install_name"] or r["image"])):
-        L.append(f"| `{r['install_name'] or r['image']}` | {r['type']} | `{r['source']}` | {r['license']} | {r['license_class']} |")
+        L.append(f"| `{r['install_name'] or '-'}` | `{r['image']}` | {r['type']} | `{r['source']}` | {r['license']} | {r['license_class']} |")
     open(md, "w").write("\n".join(L) + "\n")
 
 

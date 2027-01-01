@@ -19,12 +19,22 @@ Reproduce:
 
 ```sh
 ./run.sh /tmp/i02                        # build (hours on 16 cores)
-python3 -I table.py /tmp/i02/inventory.json /tmp/i02/src/darling /tmp/i02/logs/submodules.txt table.json
+python3 -I table.py /tmp/i02/inventory.json /tmp/i02/src/darling /tmp/i02/logs/submodules.txt table.json /tmp/i02/logs/ninja.log TABLE.md
 RESULTS=/tmp/i02 ./check.sh
 ```
 
 Darling builds arm64 Mach-O on an x86_64 Linux host with its bundled clang
 driver setup and ld64 (cctools-port); no Mac is involved.
+
+## Result (arm64 measurement)
+
+Darling `2e20fd3`, `COMPONENTS=cli`, `DARLING_ARCHS=arm64`, cross-built on Linux (debian:trixie, clang + Darling's ld64). One failed target:
+
+- 885 Mach-O images, all with an arm64 slice; 398 of them are dylibs, bundles or dylinkers (the rows in `TABLE.md`).
+- Failed: `src/external/darling-dmg/hdiutil` (`ld: library not found for -lDiskArbitration`), a tool outside the userland dylib set.
+- Licence classes: permissive 56, strong copyleft 336, weak 6 (I01 scanner, top-level licence files).
+- Link warnings: "arm64 function not 4-byte aligned" in Darling's `libsystem_kernel` syscall stubs, which Tirol replaces with L04.
+- Loading on Tirol and the G3 CLIs: blocked on L04 and C05 for every row (see Stubs).
 
 ## Policy patch
 
