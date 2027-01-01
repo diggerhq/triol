@@ -1,0 +1,8 @@
+{
+  "v": 0,
+  "source": "spec, pending I06",
+  "stdout": "Kitzbühel, Tirol (2)\n",
+  "stderr": "Tirol\n",
+  "status": 0,
+  "latin1_stdout": "KitzbÃ¼hel, Tirol (2)\n"
+}
