@@ -1,0 +1,22 @@
+# #! scripts: first line (C escapes \n \t \\ \xHH) -> argv the interpreter gets, or an error.
+# Script is /s/t, spawned with argv {"t","a1","a2"}. Interpreters /bin/sh and /usr/bin/env
+# are arm64 Mach-O; /s/nested is itself a script; /s/noexec exists without exec permission.
+# name	line	expect ('|'-joined argv or errno/unsupported:what)
+plain	#!/bin/sh\n	/bin/sh|/s/t|a1|a2
+arg	#!/bin/sh -x\n	/bin/sh|-x|/s/t|a1|a2
+darwin_split	#!/usr/bin/env python3 -u\n	/usr/bin/env|python3|-u|/s/t|a1|a2
+blanks	#!  \t/bin/sh\t -e  \n	/bin/sh|-e|/s/t|a1|a2
+trailing	#!/bin/sh   \n	/bin/sh|/s/t|a1|a2
+hash_eol	#!/bin/sh -e# comment\n	/bin/sh|-e|/s/t|a1|a2
+hash_eol_space	#!/bin/sh # -x\n	/bin/sh|/s/t|a1|a2
+empty	#!\n	ENOEXEC
+blank_only	#!   \n	ENOEXEC
+hash_only	#!#/bin/sh\n	ENOEXEC
+no_eol	#!/bin/sh	ENOEXEC
+long	#!/bin/sh LONG510\n	ENOEXEC
+fits	#!/bin/sh FIT\n	/bin/sh|FIT|/s/t|a1|a2
+nested	#!/s/nested\n	ENOEXEC
+missing	#!/no/such\n	ENOENT
+noexec	#!/s/noexec\n	EACCES
+not_shebang	#/bin/sh\n	ENOEXEC
+too_many	#!/bin/sh a b c d e f g h i j k l m n o p\n	unsupported:exec_sh_args

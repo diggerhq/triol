@@ -1,0 +1,24 @@
+# posix_spawnattr flags -> expected result of Spawner::spawn of /bin/true by pid 1.
+# flags(hex)	expect	note
+# expect: ok | EINVAL | unsupported:<t0 what>
+0x0000	ok	no attributes
+0x0001	ok	RESETIDS
+0x0002	ok	SETPGROUP (pgroup 0: own group)
+0x0004	ok	SETSIGDEF (no handlers exist yet; exact)
+0x0008	ok	SETSIGMASK with an empty mask
+0x0400	ok	SETSID
+0x4000	ok	CLOEXEC_DEFAULT
+0x4005	ok	CLOEXEC_DEFAULT|SETSIGDEF|RESETIDS
+0x0010	EINVAL	undefined bit (xnu SETSCHEDPARAM, compiled out)
+0x0020	EINVAL	undefined bit (xnu SETSCHEDULER, compiled out)
+0x1000	EINVAL	undefined bit (_POSIX_SPAWN_FORCE_4K_PAGES, debug kernels only)
+0x1001	EINVAL	undefined bit with a valid one
+0x0030	EINVAL	two undefined bits
+0x0080	unsupported:spawn_start_suspended	START_SUSPENDED
+0x0100	unsupported:spawn_disable_aslr	_POSIX_SPAWN_DISABLE_ASLR
+0x0200	unsupported:spawn_nano_allocator	_POSIX_SPAWN_NANO_ALLOCATOR
+0x0800	unsupported:spawn_reslide	_POSIX_SPAWN_RESLIDE
+0x2000	unsupported:spawn_allow_data_exec	_POSIX_SPAWN_ALLOW_DATA_EXEC
+0x8000	unsupported:spawn_high_bits_aslr	_POSIX_SPAWN_HIGH_BITS_ASLR
+0x1080	EINVAL	undefined wins over unsupported
+0x0402	EPERM	SETPGROUP(0) then SETSID: child already leads a group

@@ -1,0 +1,56 @@
+{
+ "v": 0,
+ "note": "A12 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-k11-spawn",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer K11 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer K11 worker thread cs_1pghfbf83ckr57jk), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts",
+    "model-generated"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "Every expected value (flag numbers, #! parsing, setpgid/setsid errors, proc_bsdinfo layout, listpids order) is derived from the xnu source facts below, not observed on a Mac (Mac captures are pending for the coordinator)",
+    "No independence review of the interface facts exists yet (A11 open decision 2)"
+   ],
+   "notes": "Rust crates with no external crates (src/, f06/ adapter), an original mutation script and shell scripts. The Darling/XNU permission to reuse APSL code was not used: no code, comments or text were copied; the behaviour is re-implemented from the facts.",
+   "interface_sources": [
+    {
+     "note": "Read for interface facts only: posix_spawn flag values and which bits the kernel acts on, the order of SETPGROUP/SETSID after image activation and its failure path, SETSIGMASK and sigcantmask, CLOEXEC_DEFAULT inheritance, RESETIDS, the exec switch order and errors (Mach-O, fat, #!), the #! line rules (IMG_SHSIZE, blanks, '#' as end of line, one interpreter level, argument split), P_EXEC, p_comm/p_name, setpgid/setsid/getpgid/getsid rules, proc_bsdinfo/proc_bsdshortinfo layout and the PROC_PIDTBSDINFO/SHORTBSDINFO/PATHINFO error paths, proc_listpids sizing and order. Fetched from apple-oss-distributions/xnu tag xnu-12377.1.9 (main at f6217f891ac0bb64f3d375211650a4c1ff8ca1ea) into a temp directory outside the repository.",
+     "license": "APSL-2.0",
+     "files": {
+      "bsd/sys/spawn.h": "2bab0146f4274a3aed928b58671ef81510a62268058d107d2246314077a86d96",
+      "bsd/sys/spawn_internal.h": "eb44e0877ec6ed3979017027ca815a2d4c0b124b97532babc19b00198c8e6871",
+      "libsyscall/wrappers/spawn/posix_spawn.c": "15392bdbd233e899de34b238afdb2f991a71a24583dec92ae503cb42bc5f9fad",
+      "bsd/sys/imgact.h": "c47d09f992f1503c8f309f803054b830471007490ee8016d6c0840d104aba389",
+      "bsd/kern/kern_exec.c": "89531d33618b8361064236189212c3c96be1b32e098690b17802b6b15d932d1a",
+      "bsd/kern/kern_proc.c": "34f745a213769ffa47b4edace6e3e158f654075def1b0fe50edf97f9bf53589d",
+      "bsd/kern/kern_prot.c": "988c19ea6b73574292a70ea2ce3174374a7ec70de76ffe6a8d4f07675c846014",
+      "bsd/kern/proc_info.c": "557092f14fbad3341100f59e0391d2e812c54b79a7404c89b2af97471ad67082",
+      "bsd/sys/proc_info.h": "f898ba1f6acecf128f6bb960bf07c7029fdd936620e03b6206419834cf2941fa",
+      "bsd/sys/proc.h": "bf5c7214b8ff8a4022ca31f17d9002ba57cb4382c71213a29dcec0239bd0b73b"
+     }
+    }
+   ]
+  }
+ ]
+}

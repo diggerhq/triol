@@ -1,0 +1,130 @@
+# K11 kernel/spawn check logs, 2027-01-01T11:43Z, rustc 1.90.0, Linux x86_64 host (no guest, no Mac).
+# vectors: bebab0726fc4cb55aef001ff241fb3dfc3fda51787ff5bae5fc343f1c1e2d625  vectors/attr.tsv a3179f8891e47e811dc2e500fc22a2949646dbabc32734db870419ee192e69fd  vectors/shebang.tsv 
+# main base: 725378f2182df4bc1a450d1a246a8689ab44e1b4
+
+## ./check.sh on main (F06 absent)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test interpreter_may_not_be_a_script ... ok
+test shebang_bounds ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bsdinfo_layout ... ok
+test listpids_order_types_and_sizes ... ok
+test pidinfo_errors ... ok
+test pathinfo ... ok
+test pjobc_counts_members_with_parent_in_other_group_same_session ... ok
+test shortinfo_layout_and_zombies ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test setpgid_matrix ... ok
+test setsid_rules_and_zombie_groups ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test brief_negative_control_undefined_flag_is_einval ... ok
+test check_catches_processes_spawned_around_k11 ... ok
+test cloexec_default_keeps_only_named_descriptors ... ok
+test execve_script_and_failure_keeps_caller ... ok
+test file_actions_positive_and_negative ... ok
+test macho_positive_and_image_errors ... ok
+test resetids_uses_parent_real_ids ... ok
+test setexec_replaces_caller ... ok
+test setpgroup_and_setsid ... ok
+test sigmask_beyond_cantmask_is_unsupported ... ok
+test table_full_is_eagain_without_child ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test attr_vectors ... ok
+test shebang_vectors ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+unmutated copy passes
+caught: undefined spawn flags accepted (xnu behaviour, not the brief's EINVAL)
+caught: known-unimplemented flags silently accepted
+caught: nonzero sigmask silently accepted
+caught: '#' does not end the #! line
+caught: nested interpreter allowed
+caught: trailing blanks kept on the #! line
+caught: Linux #!: one argument for the rest of the line
+caught: script path not passed to the interpreter
+caught: spawned child without P_EXEC
+caught: RESETIDS uses effective ids
+caught: failed SETPGROUP/SETSID leaves the child running
+caught: SETEXEC checks group changes only after the exec
+caught: setpgid ignores P_EXEC
+caught: setpgid across sessions allowed
+caught: setpgid may join a group of another session
+caught: setsid by a group leader allowed
+caught: CLOEXEC_DEFAULT keeps every descriptor
+caught: CLOEXEC_DEFAULT ignores DUP2 targets
+caught: listpids oldest first
+caught: pidinfo finds zombies without arg
+caught: full bsdinfo of another user allowed
+caught: pbi_comm not NUL-terminated at MAXCOMLEN - 1
+caught: pbi_pgid at the wrong offset
+23/23 mutants caught
+F06 adapter: skipped (kernel/process is F06's, not on this base; tools/with-f06.sh)
+K11 check: pass
+
+## tools/with-f06.sh (kernel/ of worker/F06 + this crate)
+F06 base: 46905664448dd1e979299d8c86b4828e08fdb34e
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test interpreter_may_not_be_a_script ... ok
+test shebang_bounds ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bsdinfo_layout ... ok
+test pathinfo ... ok
+test listpids_order_types_and_sizes ... ok
+test pjobc_counts_members_with_parent_in_other_group_same_session ... ok
+test shortinfo_layout_and_zombies ... ok
+test pidinfo_errors ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test setsid_rules_and_zombie_groups ... ok
+test setpgid_matrix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test brief_negative_control_undefined_flag_is_einval ... ok
+test check_catches_processes_spawned_around_k11 ... ok
+test cloexec_default_keeps_only_named_descriptors ... ok
+test file_actions_positive_and_negative ... ok
+test execve_script_and_failure_keeps_caller ... ok
+test macho_positive_and_image_errors ... ok
+test resetids_uses_parent_real_ids ... ok
+test setexec_replaces_caller ... ok
+test sigmask_beyond_cantmask_is_unsupported ... ok
+test setpgroup_and_setsid ... ok
+test table_full_is_eagain_without_child ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test attr_vectors ... ok
+test shebang_vectors ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+unmutated copy passes
+caught: undefined spawn flags accepted (xnu behaviour, not the brief's EINVAL)
+caught: known-unimplemented flags silently accepted
+caught: nonzero sigmask silently accepted
+caught: '#' does not end the #! line
+caught: nested interpreter allowed
+caught: trailing blanks kept on the #! line
+caught: Linux #!: one argument for the rest of the line
+caught: script path not passed to the interpreter
+caught: spawned child without P_EXEC
+caught: RESETIDS uses effective ids
+caught: failed SETPGROUP/SETSID leaves the child running
+caught: SETEXEC checks group changes only after the exec
+caught: setpgid ignores P_EXEC
+caught: setpgid across sessions allowed
+caught: setpgid may join a group of another session
+caught: setsid by a group leader allowed
+caught: CLOEXEC_DEFAULT keeps every descriptor
+caught: CLOEXEC_DEFAULT ignores DUP2 targets
+caught: listpids oldest first
+caught: pidinfo finds zombies without arg
+caught: full bsdinfo of another user allowed
+caught: pbi_comm not NUL-terminated at MAXCOMLEN - 1
+caught: pbi_pgid at the wrong offset
+23/23 mutants caught
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test failed_setsid_after_setpgroup_leaves_no_trace ... ok
+test spawn_with_file_actions_wait_and_pidinfo ... ok
+test listpids_over_f06 ... ok
+test negative_control_undefined_flag_einval_no_child ... ok
+test script_exec_on_f06 ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+F06 adapter: pass
+K11 check: pass
