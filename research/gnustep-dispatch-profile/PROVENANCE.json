@@ -1,0 +1,83 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "n01-1-1-2-2-dispatch",
+      "location": "repo",
+      "paths": [
+        "PROVENANCE.json",
+        "README.md",
+        "check.py",
+        "check.sh",
+        "decisions.tsv",
+        "objc/slot.h",
+        "results.txt"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenComputer worker for Mohamed Habib (N01-1-1-2-2)"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenComputer worker, with check.py output captured in results.txt",
+      "license": "Apache-2.0",
+      "status": "recorded",
+      "upstream": {},
+      "notices": [],
+      "object_only": false,
+      "unknowns": [],
+      "classes": [],
+      "sdk_access": "none",
+      "redistribution": "owner-decision",
+      "service_use": "check.sh fetches pinned Git inputs into scratch for host compilation and symbol inspection.",
+      "notes": "Original dispatch decisions, opaque slot shim, harness and documentation. results.txt records source hashes, clang diagnostics, arm64 object checks and llvm-nm measurements against R01. No SDK or binaries included."
+    },
+    {
+      "id": "n01-1-1-2-2-libs-base-patches",
+      "location": "repo",
+      "paths": [
+        "GSFFIInvocation.patch",
+        "NSKeyValueCoding+Caching.patch"
+      ],
+      "kind": "source",
+      "lane": "external-oss",
+      "origin": "third-party",
+      "authors": [
+        "Adam Fedor (GSFFIInvocation.m), copyright 2000 Free Software Foundation, Inc.",
+        "Hugo Melder (NSKeyValueCoding+Caching.m), copyright 2024 Free Software Foundation, Inc.",
+        "OpenComputer worker for Mohamed Habib (N01-1-1-2-2)"
+      ],
+      "generated": "mixed",
+      "generated_by": "OpenComputer worker wrote the changes against upstream GNUstep source. Removed lines are upstream.",
+      "license": "LGPL-2.0-or-later",
+      "license_evidence": "LGPL version 2 or later notices in the two pinned Source files and upstream COPYING.LIB.",
+      "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 Licence policy widened, and first-wave/next/N01-1-1-2-2.md (Stubs)",
+      "status": "approved",
+      "upstream": {
+        "url": "https://github.com/gnustep/libs-base",
+        "revision": "15dd3752e86c84bbc10665d64a8b3a8fb0367cf1",
+        "tag": "base-1_32_0",
+        "files": [
+          "Source/GSFFIInvocation.m",
+          "Source/NSKeyValueCoding+Caching.m",
+          "COPYING.LIB"
+        ]
+      },
+      "notices": [
+        "GSFFIInvocation.patch",
+        "NSKeyValueCoding+Caching.patch",
+        "https://github.com/gnustep/libs-base/blob/15dd3752e86c84bbc10665d64a8b3a8fb0367cf1/COPYING.LIB"
+      ],
+      "object_only": false,
+      "unknowns": [],
+      "classes": [
+        "copyleft-oss-source"
+      ],
+      "sdk_access": "none",
+      "redistribution": "allowed-with-notices",
+      "notes": "Both patches retain copyright and dated modification notices. Preserve upstream notices and supply COPYING.LIB on redistribution.",
+      "service_use": "Applied only to scratch copies of GNUstep libs-base by check.py."
+    }
+  ]
+}
