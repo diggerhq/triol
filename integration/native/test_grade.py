@@ -2,7 +2,7 @@ import json
 import sys
 from pathlib import Path
 
-from grade import grade, entry
+from grade import grade, entry, signing
 
 sys.path.insert(0, str(Path("integration/dynamic/tools").resolve()))
 from diag import diag, images
@@ -120,3 +120,51 @@ for old, new in [
         continue
     sys.exit("accepted incorrect entry observation")
 print("entry observation passed, 7 rejections")
+
+# Synthetic only. Bind each fetched text page to one permission check and
+# publication. An unfetched page may remain NX until the task exits.
+
+events = []
+for n in (1, 2):
+    events.extend(
+        [
+            f"TIROL DIAG SEG launch={n} path=/bin/probe va=0x4000 len=0x8000 perm=5",
+            f"T0 START {n}",
+            f"LIFE NX {n} 0x4000",
+            f"LIFE NX {n} 0x8000",
+        ]
+    )
+    if n == 2:
+        events.append("LIFE STALE 2 1 1")
+    events.extend(
+        [
+            f"LIFE ACTIVE {n} {n} {n} 22020201",
+            f"TIROL DIAG MAIN launch={n} target=16388",
+            f"TIROL DIAG FETCH launch={n} esr=0x8200000f far=0x4004 elr=0x4004",
+            f"LIFE CHECK {n} 0x4000",
+            f"LIFE RX {n} 0x4000",
+            f"T0 EXIT {n} 37",
+            f"LIFE CLEARED {n} {n} {n}",
+        ]
+    )
+signing(events, diag, images, True)
+signing([x for x in events if "DIAG MAIN" not in x], diag, images, False)
+bad_events = [events[:i] + events[i + 1 :] for i in range(len(events))]
+for old, new in [
+    ("esr=0x8200000f", "esr=0x82000004"),
+    ("far=0x4004", "far=0x8004"),
+    ("0x4004", "0xc004"),
+    ("22020201", "22000201"),
+    ("CHECK 1", "RX 1"),
+    ("ACTIVE 2 2 2", "ACTIVE 2 2 1"),
+    ("CLEARED 1 1 1", "CLEARED 1 1 2"),
+]:
+    bad_events.append([x.replace(old, new) for x in events])
+bad_events.append(events + ["LIFE ACTIVE 3 3 3 22020201"])
+for bad in bad_events:
+    try:
+        signing(bad, diag, images, True)
+    except ValueError:
+        continue
+    sys.exit("accepted invalid signing lifecycle")
+print(f"shared signing passed, {len(bad_events)} rejections")

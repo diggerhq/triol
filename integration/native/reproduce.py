@@ -33,8 +33,12 @@ def adapt(path):
     replace('add(LIBSYSTEM_PATH, Kind::Dylib, LIBSYSTEM);',
             'if !matches!(lib, Lib::Missing) { add(LIBSYSTEM_PATH, Kind::Dylib, LIBSYSTEM); }')
     replace('Lib::Good => add(LIBC06_PATH, Kind::Dylib, c06),', 'Lib::Good => {},')
-    replace('(1, Lib::Good, &SET_A),', '(1, Lib::Good, &separate),')
-    replace('(4, malformed, &SET_A),', '(4, Lib::Good, &SET_A),')
+    if '(4, source(malformed), &SET_A),' in text:
+        replace('(1, good, &SET_A),', '(1, good, &separate),')
+        replace('(4, source(malformed), &SET_A),', '(4, good, &SET_A),')
+    else:
+        replace('(1, Lib::Good, &SET_A),', '(1, Lib::Good, &separate),')
+        replace('(4, malformed, &SET_A),', '(4, Lib::Good, &SET_A),')
     replace('let mut descriptors = 0usize;', '''let mut descriptors = 0usize;
     let mut separate = Slides(SET_A.0);
     separate.0[1] = 0x2_4000_0000;''')
