@@ -233,6 +233,10 @@ static int large_region(void) {
   unsigned task = mach(-28, 0, 0), reply = mach(-26, 0, 0);
   unsigned small[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0, 0, 1, 0, 1};
   if (vm_rpc(small, 52, reply) || small[9] != 0x20000000 || small[10] != 1) return 217;
+  // A second tiny allocation with a high hint must leave space for a
+  // large aligned reservation when the lower half has room for both.
+  unsigned high[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0x2c000000, 1, 1, 0, 1};
+  if (vm_rpc(high, 52, reply)) return 222;
   for (int round = 0; round < 2; ++round) {
     unsigned region[25] = {0x80001513, 100, task, reply, 0, 4811, 1, 0, 0, 19 << 16,
                            0, 1, 0x15600000, 1, 0x8000000, 0, 0x7ffffff, 0,

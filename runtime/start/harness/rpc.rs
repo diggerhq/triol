@@ -52,9 +52,17 @@ fn free_range(
     // K02 find_space searches from the truncated hint, then from the
     // bottom. A nonzero leaf includes an untouched reservation.
     let hint = address.saturating_sub(base) >> 14;
-    for start in [hint as usize, 0] {
+    // In the expanded exec window, prefer the lower half for requests
+    // smaller than half the window. An ANYWHERE hint in the upper half
+    // must not fragment the last large aligned run unnecessarily.
+    let end = pages.len();
+    let half = end / 2;
+    let prefer_low = end > 2048 && bytes < (half as u64) << 14;
+    let hint = hint as usize;
+    let starts = [(hint, half), (0, half), (hint, end), (0, end)];
+    for &(start, limit) in &starts[if prefer_low { 0 } else { 2 }..] {
         let mut run = 0;
-        for (index, entry) in pages.iter().enumerate().skip(start) {
+        for (index, entry) in pages[..limit].iter().enumerate().skip(start) {
             if *entry != 0 {
                 run = 0;
                 continue;

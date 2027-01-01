@@ -322,6 +322,9 @@ with a minimum of 16 KiB. Overflowing alignments are rejected. The harness maps 
 from a private 32 MiB pool. The initial process has a 32 MiB virtual
 window starting at 0x120000000. Each exec image instead has a 256 MiB
 window at that address, excluded from catalog frames and stack guards.
+For requests below 128 MiB, the allocator first tries the lower half
+with the hint and then from the base, before searching the whole window.
+This keeps a large aligned range free when small hints are scattered.
 Reservations occupy address space immediately. A first data access or
 checked user copy claims a zeroed frame, subject to mprotect. This lets
 malloc reserve a 128 MiB aligned region without consuming 128 MiB of RAM.
