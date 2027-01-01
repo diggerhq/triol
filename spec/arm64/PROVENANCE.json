@@ -29,10 +29,9 @@
    ],
    "status": "recorded",
    "unknowns": [
-    "interface facts (syscall numbers, errno values, register use, trap indices, constants) were read directly from APSL-2.0 XNU at xnu-12377.121.6 (9b6e7590204b89788e28b137ddfc897bb1292d8b); no XNU text is copied, but A11 decision 2 (direct APSL reading vs clean-room facts list) is not settled",
     "call-site bytes in callsite.json are original encodings written for this ticket, not extracted from any Apple binary"
    ],
-   "notes": "Fact sheet, vectors, call sites, a minimal A64 decoder and checker. sources.json pins every consulted file by SHA-256; check.py --online re-verifies them."
+   "notes": "Fact sheet, vectors, call sites, a minimal A64 decoder and checker. sources.json pins every consulted file by SHA-256; check.py --online re-verifies them. Each fact records its source doc, revision and licence; interface facts were read directly from APSL-2.0 XNU at xnu-12377.121.6, which Mohamed Habib approved (A11 decision 2)."
   },
   {
    "id": "a02-xnu-12377.121.6",
@@ -59,11 +58,10 @@
    "classes": [
     "apple-oss-source"
    ],
-   "status": "pending",
+   "status": "approved",
    "approved_by": "Mohamed Habib",
-   "unknowns": [
-    "A11 decision 2: whether workers may read APSL sources directly is not settled; A02 read 22 pinned files for facts only and committed none"
-   ]
+   "unknowns": [],
+   "notes": "Direct reading for interface facts approved by Mohamed Habib (A11 decision 2, relayed 2027-01-01). 22 files pinned by sha256 in sources.json; nothing copied."
   },
   {
    "id": "a02-go-1.12-notes",

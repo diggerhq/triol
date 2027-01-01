@@ -93,6 +93,14 @@ class Negative(Base):
         s = copy.deepcopy(self.sheet); self.fact(s, "errno.EBADF")["source"]["doc"] = "xnu:bsd/sys/errno_other.h"
         self.assertRejects(sheet=s)
 
+    def test_fact_revision_mismatch(self):
+        s = copy.deepcopy(self.sheet); self.fact(s, "errno.EBADF")["source"]["revision"] = "xnu-main"
+        self.assertRejects(sheet=s)
+
+    def test_fact_license_missing(self):
+        s = copy.deepcopy(self.sheet); del self.fact(s, "errno.EBADF")["source"]["license"]
+        self.assertRejects(sheet=s)
+
     def test_wrong_errno_breaks_vector(self):
         s = copy.deepcopy(self.sheet); self.fact(s, "errno.EBADF")["value"] = 8
         self.assertRejects(sheet=s)

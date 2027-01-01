@@ -7,7 +7,7 @@
       "repo": "apple-oss-distributions/xnu",
       "tag": "xnu-12377.121.6",
       "commit": "9b6e7590204b89788e28b137ddfc897bb1292d8b",
-      "license": "APSL-2.0 (per file headers); used for interface facts only",
+      "license": "APSL-2.0",
       "raw_base": "https://raw.githubusercontent.com/apple-oss-distributions/xnu/xnu-12377.121.6/",
       "files": {
         "bsd/kern/syscalls.master": "7e866891439ad5b3464777d2cacc3b82fc2e7f439fb5a8686c3e6f160d5aeab5",
@@ -32,7 +32,9 @@
         "osfmk/mach/message.h": "ce1b7c102909919c8a15e984ab4279c2a54f09301c3641b0a3151dd4d7242465",
         "EXTERNAL_HEADERS/mach-o/loader.h": "f99be61ea63eb480f9ee6daba7c04af377be4932c62e04ef044895f2e556bbd3",
         "libsyscall/custom/SYS.h": "40458623e1a7c3f1d0c4145a1d4fb0b37eeadf3165340bee752cf1ebe9cce284"
-      }
+      },
+      "license_note": "per file headers; read for interface facts only, nothing copied; direct reading approved by Mohamed Habib (A11 decision 2, 2027-01-01)",
+      "revision": "9b6e7590204b89788e28b137ddfc897bb1292d8b"
     },
     "apple-arm64-doc": {
       "kind": "published_doc",
@@ -41,8 +43,9 @@
       "fetched": "2027-01-01",
       "sha256": "28ce5b25cfcceb6a793fdbb83d602240f270a8da0050b370a811b5ff884d6e81",
       "format": "json",
-      "license": "Apple documentation; facts only, not redistributed",
-      "moving": true
+      "license": "LicenseRef-Apple-Website-Terms",
+      "moving": true,
+      "revision": "sha256:28ce5b25cfcceb6a793fdbb83d602240f270a8da0050b370a811b5ff884d6e81"
     },
     "go-1.12-notes": {
       "kind": "published_doc",
@@ -50,18 +53,23 @@
       "fetched": "2027-01-01",
       "sha256": "19df5db95fd3c7ba62e436bded1bc5093fe99cdf531d993c56145ad089fa46db",
       "format": "html",
-      "license": "CC BY 4.0 (go.dev content)",
-      "moving": true
+      "license": "CC-BY-4.0",
+      "moving": true,
+      "revision": "sha256:19df5db95fd3c7ba62e436bded1bc5093fe99cdf531d993c56145ad089fa46db"
     },
     "arm-arm": {
       "kind": "arch_manual",
       "title": "Arm Architecture Reference Manual for A-profile (ARM DDI 0487), A64 instruction encodings and PSTATE.NZCV",
-      "note": "No anchor check; the call-site decoding is cross-checked against LLVM instead."
+      "note": "No anchor check; the call-site decoding is cross-checked against LLVM instead.",
+      "license": "LicenseRef-Arm-Manual-Terms",
+      "revision": "ARM DDI 0487, issue not pinned (encodings cross-checked with LLVM 21.1.8)"
     },
     "tirol-contracts-v0": {
       "kind": "synthetic_convention",
       "path": "docs/contracts.md",
-      "note": "Project choices; A02 checks them against the published facts."
+      "note": "Project choices; A02 checks them against the published facts.",
+      "license": "LicenseRef-Tirol-Unselected",
+      "revision": "5013c749167cfc58aa36754281fa62494e12864a"
     }
   }
 }

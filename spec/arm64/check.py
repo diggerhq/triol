@@ -88,6 +88,10 @@ def validate_sheet(sheet, sources):
                 raise SheetError("%s: file not pinned: %s" % (fid, doc))
             if not f["source"].get("anchor"):
                 raise SheetError("%s: no anchor" % fid)
+            for field in ("revision", "license"):
+                if not docs[name].get(field) or f["source"].get(field) != docs[name][field]:
+                    raise SheetError("%s: source %s %r does not match pinned %r"
+                                     % (fid, field, f["source"].get(field), docs[name].get(field)))
         by_key.setdefault(f["key"], []).append(f)
     ids = {f["id"]: f for f in sheet["facts"]}
     for key, group in by_key.items():

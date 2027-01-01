@@ -8,9 +8,9 @@ Mach traps, Mach messages, machdep and library layers.
 
 | File | What |
 |---|---|
-| `facts.json` | 62 facts: id, per-fact `rev`, layer, key, value, basis, source + anchor, confidence, status, open question |
+| `facts.json` | 62 facts: id, per-fact `rev`, layer, key, value, basis, source (doc, revision, licence, anchor), confidence, status, open question |
 | `sources.json` | Pinned sources: XNU `xnu-12377.121.6` (commit `9b6e759…`) with a SHA-256 per file, Apple's arm64 doc, Go 1.12 notes |
-| `PROVENANCE.json` | A11 sidecar: this directory as original model-generated support work; XNU, Go notes and LLVM as external records (XNU pending A11 decision 2) |
+| `PROVENANCE.json` | A11 sidecar: this directory as original model-generated support work; XNU, Go notes and LLVM as external records (XNU reading approved, A11 decision 2) |
 | `vectors.json` | 4 success + 6 error register vectors, each with a `macos` and a `tirol-v0` expectation |
 | `callsite.json` | 3 original call sites (hex words + source) with expected decoding and ABI reading |
 | `decode.py` | Minimal A64 decoder (MOVZ/MOVN, SVC, B.cond, BL, RET) written from the Arm ARM field layouts |
@@ -65,6 +65,6 @@ question in `facts.json`.
 
 All files here were written for A02 by an AI agent (Claude, OpenComputer
 thread), working from the public sources listed in `sources.json`. The XNU
-files are APSL-2.0 and were only read for interface facts. No Apple SDK,
+files are APSL-2.0 and were only read for interface facts; Mohamed Habib approved that direct reading (A11 decision 2). No Apple SDK,
 binary, or shared-cache content was used. The call sites are original.
 This is not a legal review (that is A11).
