@@ -347,6 +347,10 @@ static void fini(const char *what) {
   power_off();
 }
 
+#ifdef C05_SINGLE_CHILD
+#include "child.h"
+#endif
+
 static void serve(u64 kind, u64 *f) {
   u64 esr = SYSREG_R(ESR_EL1), ec = esr >> 26, elr = f[31], spsr = f[32];
   if (kind != 8 || (spsr & 0xf) != 0) {
@@ -376,6 +380,9 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
+#ifdef C05_SINGLE_CHILD
+    if (thread_ready && child_call(nr, f)) return;
+#endif
     if (thread_ready && signing_status && nr == 169 && (u32)f[1] == 0) {
       /* CS_OPS_STATUS for the only task in this snapshot. */
       u32 target = (u32)f[0];

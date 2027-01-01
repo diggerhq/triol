@@ -174,9 +174,32 @@ The launch JSON reports main signing slots and compared text bytes.
 After successful loading, tstart publishes the verified main in a temporary
 K08 task slot and queries its status using the assigned PID and generation.
 Descriptor word 15 holds the resulting 32-bit flags. Zero means unavailable.
-With the initial thread enabled, the sole task leads its own process group.
-The no-argument getpgrp (81) returns the launch PID. Group changes, child
-processes and terminal job control remain unsupported in this harness.
+With the initial thread enabled, the initial task leads its own process group.
+The no-argument getpgrp (81) returns the launch PID, inherited by a child.
+The default harness does not create children.
+
+Set `C05_SINGLE_CHILD=1` when running `harness/build.sh` to enable one
+synchronous child on the initial-thread profile. On fork (2), EL1 saves
+the parent's trap frame, FP/SIMD, TLS, alternate stack flag, writable
+image pages, arena pages and permissions. The checkpoint reserves 56 MiB
+for pages in the QEMU virt kernel. The child runs first at the same
+virtual addresses, with a private copy of the Mach namespace and a new PID.
+Each process has one thread. In this profile, thread_selfid (372) returns
+a stable 64-bit ID with bit 32 set and the process ID in the low bits.
+The parent retains its ID across forks. The child inherits descriptors referencing the same open file descriptions.
+The child sees its parent through getppid (39). It can use setpgid (82)
+to create its own group or return to the parent’s group. The parent is
+the session leader. Wait selectors use the child's group at exit.
+WUNTRACED and WCONTINUED allow collection of normal exit status. This
+profile produces no stop or continue events. Normal exit (1) closes
+child descriptors, restores the suspended parent and leaves an exit status
+for wait4 (7 or 400). A failed status copy leaves that status available.
+A second fork before reaping, including a nested fork, returns EAGAIN.
+
+This is a bounded guest harness. The parent cannot run until the child
+exits. A child fault still stops the guest. There is no exec, rusage,
+signal delivery, cross-process Mach messaging or terminal job control.
+The general scheduler and process subsystem are unchanged.
 
 For nonlocal jumps, sigreturn (184) supports only UC_SET_ALT_STACK and
 UC_RESET_ALT_STACK. These update the initial thread's on-stack bit without
@@ -184,7 +207,7 @@ reading a context. A read-only sigaltstack (53) query reports this bit and
 SS_DISABLE. Installing an alternate stack or restoring a signal frame
 returns ENOSYS. The harness does not deliver signals.
 
-The single-task test kernel serves read-only csops (169) STATUS (0) for
+The test kernel serves read-only csops (169) STATUS (0) for
 PID zero or its own PID. It copies exactly four bytes, rejecting unknown
 PIDs, short buffers and invalid memory. Other operations return ENOSYS.
 The trusted test snapshot carries only launch-time flags. It provides
@@ -387,7 +410,8 @@ are no cached images to override, so the override query declared in the R01 shim
 The exact `__dyld_darling_fork_prepare` lookup records the current thread
 port name before a fork attempt. The interpreter releases both temporary
 send rights. The fixed image set has no dynamic loader locks to transfer.
-The callback creates no child and provides no child-side reset hook.
+The child-side `__dyld_fork_child` hook clears the inherited preparation
+record. This interpreter caches no task right.
 
 For an exact bound Mach header, `__dyld_dladdr` returns the verified
 store path, the header as both base and symbol address, and

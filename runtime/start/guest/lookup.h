@@ -156,6 +156,12 @@ static void fork_prepare(void) {
   forking_thread = thread;
 }
 
+/* This fixed closure has no loader locks or cached task right. Only
+ * the inherited pre-fork thread name needs to be discarded. */
+static void fork_child(void) {
+  forking_thread = 0;
+}
+
 static int lookup(const char *name, void **result) {
   if (!result)
     return 0;
@@ -166,6 +172,8 @@ static int lookup(const char *name, void **result) {
     *result = (void *)all_images;
   else if (matches(name, "__dyld_darling_fork_prepare"))
     *result = (void *)fork_prepare;
+  else if (matches(name, "__dyld_fork_child"))
+    *result = (void *)fork_child;
   else if (matches(name, "__dyld_dladdr"))
     *result = (void *)header_address;
   else if (matches(name, "__dyld_process_is_restricted"))

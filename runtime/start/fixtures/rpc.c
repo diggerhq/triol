@@ -18,7 +18,7 @@ static u64 trap(long selector, u64 a, u64 b, u64 c, u64 d, u64 e) {
   register u64 x5 __asm__("x5") = 0;
   register u64 x6 __asm__("x6") = 0;
   register long nr __asm__("x16") = selector;
-  __asm__ volatile("svc #0x80" : "+r"(x0) : "r"(x1), "r"(x2), "r"(x3),
+  __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x3),
                    "r"(x4), "r"(x5), "r"(x6), "r"(nr) : "memory", "cc");
   return x0;
 }
@@ -307,11 +307,35 @@ static int memory(u32 task, u32 reply, char mode) {
   return allocation_sequence(task, reply);
 }
 
+static int fork_arena(u32 task, u32 reply) {
+  u32 first[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0, 0, 0x4000, 0, 1};
+  if (trap(-31, (u64)first, 3, 52, 52, reply) || first[8] ||
+      mapping_address(first) != ARENA) return 144;
+  volatile unsigned char *data = (void *)ARENA;
+  data[0] = 73;
+  if (protect(ARENA, 0x4000, 0)) return 145;
+  long parent = current_pid();
+  u64 child = trap(2, 0, 0, 0, 0, 0);
+  u32 second[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0, 0, 0x4000, 0, 1};
+  if (trap(-31, (u64)second, 3, 52, 52, reply) || second[8] ||
+      mapping_address(second) != ARENA + 0x4000 || data[0x4000]) return 146;
+  if (protect(ARENA, 0x4000, 3) || data[0] != 73) return 147;
+  if (current_pid() != parent) {
+    data[0] = 81;
+    data[0x4000] = 82;
+    if (trap(-18, task, task, 0, 0, 0)) return 148;
+    return 9;
+  }
+  u32 status = 0;
+  return trap(7, child, (u64)&status, 0, 0, 0) == child && status == (9 << 8) ? 37 : 149;
+}
+
 int main(int argc, char **argv) {
   if (argc != 2 || current_pid() <= 0) return 80;
   u32 task = trap(-28, 0, 0, 0, 0, 0);
   u32 reply = trap(-26, 0, 0, 0, 0, 0);
   if (!reply || !task || reply == task) return 81;
+  if (argv[1][0] == 'b') return fork_arena(task, reply);
   u32 bootstrap[14] = {0x1513,36,task,reply,0,3409,0,1,4};
   if (trap(-31, (u64)bootstrap, 3, 36, 55, reply) != 0x10004004) return 91;
   if (trap(-31, (u64)bootstrap, 3, 36, 56, reply)) return 92;

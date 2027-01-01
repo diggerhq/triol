@@ -195,6 +195,10 @@ with tempfile.TemporaryDirectory() as tmp:
     uart.mkdir()
     subprocess.run(["env", "C05_SERIAL_STDIN=1", "C05_SAMPLE_FILES=1",
                     "sh", root / "harness/build.sh", uart], check=True)
+    child = out / "child-build"
+    child.mkdir()
+    subprocess.run(["env", "C05_SINGLE_CHILD=1", "C05_SAMPLE_FILES=1",
+                    "sh", root / "harness/build.sh", child], check=True)
     probe = out / "commpage"
     subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
                     "-fno-stack-protector", "-c", root / "fixtures/commpage.c",
@@ -203,7 +207,7 @@ with tempfile.TemporaryDirectory() as tmp:
                          files["libSystem.B.dylib"]], check=True)
     inputs = dict(files, c05prog=str(probe))
     for label, slides in run["SLIDES"].items():
-        for mode, ec, far in [("a", None, None), ("g", None, None), ("s", None, None), ("i", None, None), ("c", None, None), ("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
+        for mode, ec, far in [("b", None, None), ("a", None, None), ("g", None, None), ("s", None, None), ("i", None, None), ("c", None, None), ("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),
                               ("t", None, None), ("z", "20", "7fffffe000e0")]:
@@ -213,6 +217,11 @@ with tempfile.TemporaryDirectory() as tmp:
             if rc:
                 raise RuntimeError((result, err))
             kernel = str(sample / "kernel.elf") if mode == "f" else files["kernel.elf"]
+            if mode == "b":
+                disabled = run["qemu"](str(dest), str(sample / "kernel.elf"), 10)
+                if "C05 K EXIT status=133 via=libSystem" not in disabled:
+                    raise RuntimeError(("unexpected fork in default kernel", disabled[-500:]))
+                kernel = str(child / "kernel.elf")
             rtc = "2024-01-01T00:00:00" if mode == "c" else None
             if mode == "i":
                 serial = run["qemu"](str(dest), str(uart / "kernel.elf"), 10, serial_input=b"a\n")
@@ -295,7 +304,8 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj,
                          files["libSystem.B.dylib"]], check=True)
     for label, slides in run["SLIDES"].items():
-        for mode, expected in [("p", "C05 K EXIT status=37 via=libSystem"),
+        for mode, expected in [("b", "C05 K EXIT status=37 via=libSystem"),
+                               ("p", "C05 K EXIT status=37 via=libSystem"),
                                ("x", "ec=0x20 iss=0xf elr=0x120000000 far=0x120000000"),
                                ("r", "far=0x120000000"),
                                ("n", "far=0x120004000"),
@@ -307,7 +317,8 @@ with tempfile.TemporaryDirectory() as tmp:
                                            args=[run["MAIN"], mode])
             if rc:
                 raise RuntimeError((result, err))
-            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            kernel = str(child / "kernel.elf") if mode == "b" else files["kernel.elf"]
+            serial = run["qemu"](str(dest), kernel, 10)
             if expected not in serial:
                 raise RuntimeError((label, mode, serial[-500:]))
             if mode in ("d", "v") and "C05 K FAULT ec=0x24 iss=0x7 " not in serial:

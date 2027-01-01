@@ -157,6 +157,8 @@ static int check_directory(long fd) {
   return file_call(344, fd, buf, 8192, pos) == 0 && base == 3 ? 0 : 109;
 }
 
+#include "child.h"
+
 static int check_files(int seeded) {
   u64 path = (u64)"sample/message";
   u64 stat[18];
@@ -239,6 +241,7 @@ int main(int argc, char **argv) {
   __asm__ volatile("mrs %0, cntvct_el0" : "=r"(counter));
   if (!counter || argc != 2 || current_pid() <= 0) return 84;
   switch (argv[1][0]) {
+    case 'b': return child_probe();
     case 'a': {
       u64 stack[4] = {~0ul, ~0ul, ~0ul, 0x12345678};
       u64 dst = (u64)stack;

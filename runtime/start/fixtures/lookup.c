@@ -136,10 +136,12 @@ static int verify(int initialized) {
   void *fn = (void *)1;
   if (lookup("__dyld_darling_fork_prepare_extra", &fn) || fn ||
       lookup("__dyld_darling_fork_prepar", &fn) || fn ||
-      lookup("__dyld_fork_child", &fn) || fn ||
+      lookup("__dyld_fork_child_extra", &fn) || fn ||
       !lookup("__dyld_darling_fork_prepare", &fn) || !fn)
     return 88;
   ((void (*)(void))fn)();
+  ((void (*)(void))fn)();
+  if (!lookup("__dyld_fork_child", &fn) || !fn) return 90;
   ((void (*)(void))fn)();
   if (lookup("__dyld_get_all_image_infos_extra", &fn) || fn)
     return 72;
