@@ -1,0 +1,267 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+Patch to GNUstep libs-base Source/NSArray.m at base-1_32_0
+(15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). It modifies a file of the GNUstep
+Base Library and stays under that file's licence (GNU LGPL, version 2 or any
+later version; see the notice at the top of NSArray.m and libs-base COPYING.LIB).
+Tirol N01-1-1, gap G3: call every IMP through a cast to the exact prototype
+of the method it was looked up for. objc4 on arm64 declares IMP as
+void (*)(void) (OBJC_OLD_DISPATCH_PROTOTYPES 0), so the uncast calls do not
+compile; restoring the old variadic IMP would pass the arguments after SEL on
+the stack under the Darwin arm64 variadic convention, where the method reads
+them from registers. Each cast matches the declaration of the selector in
+libs-base's headers (tools/layer.py audit checks this).
+
+--- a/Source/NSArray.m
++++ b/Source/NSArray.m
+@@ -448,7 +448,7 @@
+ 
+       for (i = 0; i < count; i++, p++)
+ 	{
+-	  stackbuf[i] = (*imp)(self, @selector(objectAtIndex:), p);
++	  stackbuf[i] = ((id (*)(id, SEL, NSUInteger))imp)(self, @selector(objectAtIndex:), p);
+ 	}
+       state->state += count;
+     }
+@@ -521,7 +521,7 @@
+   IMP	get = [self methodForSelector: oaiSel];
+ 
+   for (i = 0; i < c; i++)
+-    aBuffer[i] = (*get)(self, oaiSel, i);
++    aBuffer[i] = ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i);
+ }
+ 
+ /**
+@@ -536,7 +536,7 @@
+   GS_RANGE_CHECK(aRange, c);
+ 
+   for (i = aRange.location; i < e; i++)
+-    aBuffer[j++] = (*get)(self, oaiSel, i);
++    aBuffer[j++] = ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i);
+ }
+ 
+ /**
+@@ -561,7 +561,7 @@
+       NSUInteger	i;
+ 
+       for (i = 0; i < c; i++)
+-	if (anObject == (*get)(self, oaiSel, i))
++	if (anObject == ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i))
+ 	  return i;
+     }
+   return NSNotFound;
+@@ -579,7 +579,7 @@
+   GS_RANGE_CHECK(aRange, c);
+ 
+   for (i = aRange.location; i < e; i++)
+-    if (anObject == (*get)(self, oaiSel, i))
++    if (anObject == ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i))
+       return i;
+   return NSNotFound;
+ }
+@@ -601,7 +601,7 @@
+ 	= (BOOL (*)(id, SEL, id))[anObject methodForSelector: eqSel];
+ 
+       for (i = 0; i < c; i++)
+-	if ((*eq)(anObject, eqSel, (*get)(self, oaiSel, i)) == YES)
++	if ((*eq)(anObject, eqSel, ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i)) == YES)
+ 	  return i;
+     }
+   return NSNotFound;
+@@ -623,7 +623,7 @@
+ 
+   for (i = aRange.location; i < e; i++)
+     {
+-      if ((*eq)(anObject, eqSel, (*get)(self, oaiSel, i)) == YES)
++      if ((*eq)(anObject, eqSel, ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i)) == YES)
+         return i;
+     }
+   return NSNotFound;
+@@ -994,7 +994,7 @@
+       IMP	get1 = [otherArray methodForSelector: oaiSel];
+ 
+       for (i = 0; i < c; i++)
+-	if (![(*get0)(self, oaiSel, i) isEqual: (*get1)(otherArray, oaiSel, i)])
++	if (![((id (*)(id, SEL, NSUInteger))get0)(self, oaiSel, i) isEqual: ((id (*)(id, SEL, NSUInteger))get1)(otherArray, oaiSel, i)])
+ 	  return NO;
+     }
+   return YES;
+@@ -1037,7 +1037,7 @@
+ 
+       while (i < c)
+ 	{
+-	  [(*get)(self, oaiSel, i++) performSelector: aSelector];
++	  [((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i++) performSelector: aSelector];
+ 	}
+     }
+ }
+@@ -1065,7 +1065,7 @@
+ 
+       while (i < c)
+ 	{
+-	  [(*get)(self, oaiSel, i++) performSelector: aSelector
++	  [((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i++) performSelector: aSelector
+ 					  withObject: arg];
+ 	}
+     }
+@@ -1304,13 +1304,13 @@
+ 
+   for (i = 0; i < c; i++)
+     {
+-      id o = (*get)(self, oaiSel, i);
++      id o = ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i);
+ 
+       if ([o isKindOfClass: cls])
+ 	{
+ 	  if ([extensions containsObject: [o pathExtension]])
+ 	    {
+-	      (*add)(a, addSel, o);
++	      ((void (*)(id, SEL, id))add)(a, addSel, o);
+ 	    }
+ 	}
+     }
+@@ -2250,7 +2250,7 @@
+       IMP	add = [self methodForSelector: addSel];
+ 
+       for (i = 0; i < count; i++)
+-	(*add)(self, addSel, objects[i]);
++	((void (*)(id, SEL, id))add)(self, addSel, objects[i]);
+     }
+   return self;
+ }
+@@ -2288,7 +2288,7 @@
+ 
+       while (i-- > 0)
+ 	{
+-	  id	o = (*get)(self, oaiSel, i);
++	  id	o = ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i);
+ 
+ 	  if (o == anObject)
+ 	    {
+@@ -2296,7 +2296,7 @@
+ 		{
+ 		  rem = [self methodForSelector: remSel];
+ 		}
+-	      (*rem)(self, remSel, i);
++	      ((void (*)(id, SEL, NSUInteger))rem)(self, remSel, i);
+ 	    }
+ 	}
+     }
+@@ -2333,7 +2333,7 @@
+ 
+       while (i-- > s)
+ 	{
+-	  id	o = (*get)(self, oaiSel, i);
++	  id	o = ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i);
+ 
+ 	  if (o == anObject || (*eq)(anObject, eqSel, o) == YES)
+ 	    {
+@@ -2347,7 +2347,7 @@
+ 		   */
+ 		  RETAIN(anObject);
+ 		}
+-	      (*rem)(self, remSel, i);
++	      ((void (*)(id, SEL, NSUInteger))rem)(self, remSel, i);
+ 	    }
+ 	}
+       if (rem != 0)
+@@ -2386,7 +2386,7 @@
+ 
+       while (i-- > s)
+ 	{
+-	  id	o = (*get)(self, oaiSel, i);
++	  id	o = ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i);
+ 
+ 	  if (o == anObject)
+ 	    {
+@@ -2394,7 +2394,7 @@
+ 		{
+ 		  rem = [self methodForSelector: remSel];
+ 		}
+-	      (*rem)(self, remSel, i);
++	      ((void (*)(id, SEL, NSUInteger))rem)(self, remSel, i);
+ 	    }
+ 	}
+     }
+@@ -2423,7 +2423,7 @@
+ 
+       while (i-- > 0)
+ 	{
+-	  id	o = (*get)(self, oaiSel, i);
++	  id	o = ((id (*)(id, SEL, NSUInteger))get)(self, oaiSel, i);
+ 
+ 	  if (o == anObject || (*eq)(anObject, eqSel, o) == YES)
+ 	    {
+@@ -2437,7 +2437,7 @@
+ 		   */
+ 		  RETAIN(anObject);
+ 		}
+-	      (*rem)(self, remSel, i);
++	      ((void (*)(id, SEL, NSUInteger))rem)(self, remSel, i);
+ 	    }
+ 	}
+       if (rem != 0)
+@@ -2460,7 +2460,7 @@
+ 
+       while (c--)
+ 	{
+-	  (*remLast)(self, rlSel);
++	  ((void (*)(id, SEL))remLast)(self, rlSel);
+ 	}
+     }
+ }
+@@ -2479,7 +2479,7 @@
+       IMP	add = [self methodForSelector: addSel];
+ 
+       for (i = 0; i < c; i++)
+-	(*add)(self, addSel,  (*get)(otherArray, oaiSel, i));
++	((void (*)(id, SEL, id))add)(self, addSel,  ((id (*)(id, SEL, NSUInteger))get)(otherArray, oaiSel, i));
+     }
+ }
+ 
+@@ -2561,7 +2561,7 @@
+ 
+ 	  while (to--)
+ 	    {
+-	      (*rem)(self, remSel, sorted[to]);
++	      ((void (*)(id, SEL, NSUInteger))rem)(self, remSel, sorted[to]);
+ 	    }
+ 	}
+       GS_ENDITEMBUF();
+@@ -2601,8 +2601,8 @@
+ 	  RETAIN(otherArray);
+ 	  for (i = 0; i < c; i++)
+ 	    {
+-	      (*rem)(self, @selector(removeObject:),
+-		(*get)(otherArray, oaiSel, i));
++	      ((void (*)(id, SEL, id))rem)(self, @selector(removeObject:),
++		((id (*)(id, SEL, NSUInteger))get)(otherArray, oaiSel, i));
+ 	    }
+ 	  RELEASE(otherArray);
+ 	}
+@@ -2629,7 +2629,7 @@
+ 
+       while (i-- > s)
+ 	{
+-	  (*rem)(self, remSel, i);
++	  ((void (*)(id, SEL, NSUInteger))rem)(self, remSel, i);
+ 	}
+     }
+ }
+@@ -2746,7 +2746,7 @@
+ {
+   if (pos >= (*cnt)(array, countSel))
+     return nil;
+-  return (*get)(array, oaiSel, pos++);
++  return ((id (*)(id, SEL, NSUInteger))get)(array, oaiSel, pos++);
+ }
+ 
+ - (void) dealloc
+@@ -2779,7 +2779,7 @@
+ {
+   if (pos == 0)
+     return nil;
+-  return (*get)(array, oaiSel, --pos);
++  return ((id (*)(id, SEL, NSUInteger))get)(array, oaiSel, --pos);
+ }
+ @end
+ 
