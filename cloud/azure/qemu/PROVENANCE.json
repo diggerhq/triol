@@ -28,7 +28,7 @@
    "id": "tirol-az01-evidence",
    "location": "repo",
    "paths": ["evidence/**", "results.json"],
-   "kind": "evidence",
+   "kind": "data",
    "lane": "original-support",
    "origin": "original",
    "authors": ["Claude via OpenComputer AZ01 worker thread"],
