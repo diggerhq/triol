@@ -1,0 +1,21 @@
+{"v": 0,
+ "note": "Single-record vectors for the userspace_prompt phase of profiles/puredarwin-arm64-virt-minimal-r.json. Strings are JSON; \\u001b is ESC, \\u0000 is NUL. 'match' is whether any userspace_prompt pattern (and any stop pattern) matches the record.",
+ "cases": [
+  {"name": "a10_observed_zle_prompt", "match": true,
+   "record": "\u001b[1m\u0000\u0000\u001b[7m\u0000\u0000#\u001b[m\u0000\u0000\u001b[1m\u0000\u0000\u001b[0m      \r \r\r\u001b[0m\u001b[m\u0000\u0000\u001b[m\u0000\u0000\u001b[J\u0000\u0000\u0000\u0000# \u001b[K\u0000\u0000\u0000\u001b[?2004hpdpowerd: no org.puredarwin.acpi events, nothing to watch"},
+  {"name": "zle_prompt_unterminated", "match": true, "record": "\r\u001b[J# \u001b[K\u001b[?2004h"},
+  {"name": "zle_prompt_colored", "match": true, "record": "\u001b[1m$ \u001b[0m\u001b[K\u001b[?2004h"},
+  {"name": "a10_plain_root_prompt", "match": true, "record": "# "},
+  {"name": "a10_getty", "match": true, "record": "localhost login: "},
+  {"name": "neg_prompt_sp_mark_only", "match": false,
+   "record": "\u001b[1m\u0000\u0000\u001b[7m\u0000\u0000#\u001b[m\u0000\u0000\u001b[1m\u0000\u0000\u001b[0m      \r \r"},
+  {"name": "neg_partial_prompt_no_editor", "match": false, "record": "\r\u001b[J# \u001b[K"},
+  {"name": "neg_truncated_bracketed_paste", "match": false, "record": "# \u001b[K\u001b[?2004"},
+  {"name": "neg_bracketed_paste_off", "match": false, "record": "# \u001b[K\u001b[?2004l"},
+  {"name": "neg_no_space_after_prompt_char", "match": false, "record": "#\u001b[K\u001b[?2004h"},
+  {"name": "neg_text_between_prompt_and_editor", "match": false, "record": "# ls\u001b[K\u001b[?2004h"},
+  {"name": "neg_broken_escape_in_between", "match": false, "record": "# \u001b[K\u001b\u001b[?2004h"},
+  {"name": "neg_prompt_char_inside_word", "match": false, "record": "cap# \u001b[K\u001b[?2004h"},
+  {"name": "neg_a10_chunk_boundary", "match": false, "record": "IOVirtIOTransport: vendor cap #1 ok"},
+  {"name": "neg_launchd_line", "match": false, "record": "com.apple.launchd 1 *** Verbose boot, will log to /dev/console. ***"}
+ ]}

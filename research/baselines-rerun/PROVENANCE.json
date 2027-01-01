@@ -1,0 +1,12 @@
+{"v": 0,
+ "ticket": "A10-R",
+ "license": "Apache-2.0",
+ "origin": "Original code and vectors written for this ticket by an AI agent (Claude) on 2027-01-01. Reuses diggerhq/triol research/baselines/tools/{tsrun,phases}.py (A10) by path, unmodified.",
+ "files": {
+  "profiles/puredarwin-arm64-virt-minimal-r.json": "A10 profile plus one prompt pattern; pattern derived from the escape bytes observed in A10 evidence/puredarwin/pd_attempt2.log (zsh PROMPT_SP, ESC[K, ESC[?2004h) and public xterm control-sequence facts",
+  "tests/vectors/a10_cold_replay.log": "bytes copied from A10 evidence/puredarwin/pd_attempt2.log (sha256 bec1bcd5af44477336f4ec355eca660ee186597149f37dff99ae1d0ad4c3bde5), the boot-cold transcript section",
+  "evidence/": "logs produced by run_local.sh on the thread's host; guest output of a third-party image (PureDarwin, comparator only, never a macOS reference)"
+ },
+ "third_party_inputs": {
+  "PureDarwin": {"repo": "https://github.com/PureDarwin/PureDarwin", "rev": "d475298d49e98a2bcded2588d2fbe5bfbfacdb0a", "use": "built and booted outside Git; no source, image or APSL binary committed (A11: comparator-only)"}
+ }}

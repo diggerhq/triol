@@ -1,0 +1,11 @@
+== 2027-01-01T01:21:06.181Z STEP host
+Linux 7.0.0-1017-azure x86_64
+16
+Mem:           64291       23775       13282        8232       36171       40516
+ls: cannot access '/dev/kvm': No such file or directory
+nix (Nix) 2.35.6+1
+== 2027-01-01T01:21:06.207Z STEP clone
+d475298d49e98a2bcded2588d2fbe5bfbfacdb0a
+ 4188956490b8a85cf5163ffc22c0e58b12f519b5 external/corecrypto (heads/master)
+4d4067741dccdd3a33618a3c135a0b0331d98bbc06bc625f5b884383c88308b8  flake.lock
+== 2027-01-01T01:21:06.400Z STEP build-image
