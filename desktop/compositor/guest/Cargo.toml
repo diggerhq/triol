@@ -1,0 +1,34 @@
+[package]
+name = "tirol-compositor-guest"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# X01 guest harness: A01's boot path, V01's ramfb framebuffer, and the X01
+# compositor core driven by the in-memory client in src/script.rs.
+[dependencies]
+tirol-boot = { path = "../../../kernel/boot" }
+tirol-bootscreen = { path = "../../../kernel/bootscreen" }
+tirol-compositor = { path = ".." }
+
+[[bin]]
+name = "tirol-compositor-guest"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: the compositor ignores wl_surface.damage_buffer.
+drop-damage = ["tirol-compositor/drop-damage"]
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

@@ -3,7 +3,7 @@
 
 For each case it starts `tirol-compositor-host` on a fresh socket, runs the
 test client until it reports its last frame callback, asks the compositor for
-a readback (PPM, as the QEMU screendump will be in guest runs), and compares
+a readback (PPM, the same format as the QEMU screendump of guest runs), and compares
 it with the frame rendered here from vectors/scene.json alone. The checker
 does not import or call the compositor: it has its own geometry, blending and
 scene model.
@@ -13,8 +13,15 @@ scene model.
                                        difference must be the stale rectangle
                                        named in the scene (client and log healthy)
 
-Usage: check.py --client BIN --clean HOST --negative HOST --out DIR
-Exit 0 when both cases behave as required. Standard library only.
+Guest cases (--guest-clean/--guest-negative): the same scene and the same
+two verdicts, but the compositor runs inside QEMU virt as a bare-metal Tirol
+guest (A01 boot path, V01 ramfb framebuffer) and the readback is QMP
+`screendump` of the ramfb display. The client there is the in-memory script
+(src/script.rs), as the guest cannot run libwayland yet.
+
+Usage: check.py --client BIN --clean HOST --negative HOST
+                [--guest-clean ELF --guest-negative ELF] --out DIR
+Exit 0 when every case pair behaves as required. Standard library only.
 """
 
 from __future__ import annotations
@@ -23,6 +30,7 @@ import argparse
 import json
 import os
 import queue
+import socket
 import threading
 import struct
 import subprocess
@@ -34,6 +42,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCENE = os.path.join(HERE, "vectors", "scene.json")
 TIMEOUT = 20.0
+GUEST_TIMEOUT = 90.0
 
 
 def hexint(s: str) -> int:
@@ -162,8 +171,8 @@ class Proc:
             self.q.put(line)
         self.q.put(None)
 
-    def wait_line(self, prefix: str) -> str:
-        end = time.monotonic() + TIMEOUT
+    def wait_line(self, prefix: str, fail: tuple = (), timeout: float = TIMEOUT) -> str:
+        end = time.monotonic() + timeout
         while True:
             left = end - time.monotonic()
             if left <= 0:
@@ -178,6 +187,8 @@ class Proc:
             self.log.append(f"{self.tag}: {line.rstrip()}")
             if line.startswith(prefix):
                 return line.strip()
+            if fail and line.startswith(fail):
+                raise RuntimeError(f"{self.tag}: {line.strip()}")
         raise RuntimeError(f"{self.tag}: no '{prefix}' line (exit {self.p.poll()})")
 
     def drain(self) -> None:
@@ -217,6 +228,72 @@ def run_case(host: str, client: str, ppm: str, log: list) -> None:
         finally:
             comp.p.stdin.close()
             comp.drain()
+
+
+def qmp(path: str, deadline: float):
+    """Connects to QEMU's QMP socket; returns a function that runs one command."""
+    while True:
+        s = socket.socket(socket.AF_UNIX)
+        try:
+            s.settimeout(max(0.1, deadline - time.monotonic()))
+            s.connect(path)
+            break
+        except OSError:
+            s.close()
+            if time.monotonic() > deadline:
+                raise RuntimeError("QMP socket never came up")
+            time.sleep(0.05)
+    f = s.makefile("rwb")
+
+    def recv() -> dict:
+        line = f.readline()
+        if not line:
+            raise RuntimeError("QMP closed")
+        return json.loads(line)
+
+    def cmd(name: str, **args) -> dict:
+        f.write(json.dumps({"execute": name, "arguments": args}).encode() + b"\n")
+        f.flush()
+        while True:
+            m = recv()
+            if "return" in m:
+                return m["return"]
+            if "error" in m:
+                raise RuntimeError(f"QMP {name}: {m['error'].get('desc')}")
+
+    recv()  # greeting
+    cmd("qmp_capabilities")
+    return cmd
+
+
+def qemu_argv(elf: str, qmp_path: str) -> list:
+    return [os.environ.get("QEMU", "qemu-system-aarch64"),
+            "-machine", "virt-8.2,gic-version=3,virtualization=off,secure=off",
+            "-accel", "tcg", "-cpu", "max", "-smp", "1", "-m", "512M",
+            "-display", "none", "-monitor", "none", "-serial", "stdio",
+            "-qmp", f"unix:{qmp_path},server=on,wait=off",
+            "-device", "ramfb", "-nic", "none", "-no-reboot", "-kernel", elf]
+
+
+def run_guest(elf: str, ppm: str, log: list) -> None:
+    """Boots the guest until it reports done, then screendumps the ramfb display."""
+    with tempfile.TemporaryDirectory() as d:
+        qmp_path = os.path.join(d, "qmp.sock")
+        g = Proc(qemu_argv(elf, qmp_path), log, "guest")
+        try:
+            g.p.stdin.close()
+            g.wait_line("TIROL DISPLAY RAMFB 800X600", fail=("TIROL FAIL", "TIROL PANIC"), timeout=GUEST_TIMEOUT)
+            g.wait_line("X01 GUEST DONE", fail=("TIROL FAIL", "TIROL PANIC"), timeout=GUEST_TIMEOUT)
+            cmd = qmp(qmp_path, time.monotonic() + TIMEOUT)
+            cmd("screendump", filename=ppm)
+            try:
+                cmd("quit")
+            except (RuntimeError, OSError):
+                pass
+        finally:
+            if g.p.poll() is None:
+                g.p.terminate()
+            g.drain()
 
 
 def grade(scene: dict, case: str, ppm: str, log: list) -> dict:
@@ -265,17 +342,27 @@ def main() -> int:
     ap.add_argument("--client", required=True)
     ap.add_argument("--clean", required=True)
     ap.add_argument("--negative", required=True)
+    ap.add_argument("--guest-clean")
+    ap.add_argument("--guest-negative")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    if bool(a.guest_clean) != bool(a.guest_negative):
+        ap.error("--guest-clean and --guest-negative go together")
     os.makedirs(a.out, exist_ok=True)
     scene = json.load(open(SCENE))
     o = scene["output"]
     results = {}
-    for case, host in (("clean", a.clean), ("negative-drop-damage", a.negative)):
+    cases = [("clean", a.clean, False), ("negative-drop-damage", a.negative, False)]
+    if a.guest_clean:
+        cases += [("guest-clean", a.guest_clean, True), ("guest-negative-drop-damage", a.guest_negative, True)]
+    for case, binary, guest in cases:
         log: list = []
         ppm = os.path.abspath(os.path.join(a.out, f"readback-{case}.ppm"))
         try:
-            run_case(os.path.abspath(host), os.path.abspath(a.client), ppm, log)
+            if guest:
+                run_guest(os.path.abspath(binary), ppm, log)
+            else:
+                run_case(os.path.abspath(binary), os.path.abspath(a.client), ppm, log)
             results[case] = grade(scene, case, ppm, log)
             _, _, got = read_ppm(ppm)
             write_png(os.path.join(a.out, f"readback-{case}.png"), o["width"], o["height"], got)
@@ -288,6 +375,8 @@ def main() -> int:
         print(f"{case}: readback {r['readback']}" + (f" ({r.get('reason')})" if r.get("reason") else ""))
     write_png(os.path.join(a.out, "expected.png"), o["width"], o["height"], expected_frame(scene))
     errors = verdict(scene, results["clean"], results["negative-drop-damage"])
+    if a.guest_clean:
+        errors += [f"guest {e}" for e in verdict(scene, results["guest-clean"], results["guest-negative-drop-damage"])]
     json.dump({"v": 0, "ticket": "X01", "cases": results, "errors": errors, "pass": not errors},
               open(os.path.join(a.out, "results.json"), "w"), indent=1)
     for e in errors:
