@@ -1045,6 +1045,36 @@ Create one child per observed Go, Rust, Objective-C or Swift runtime requirement
 
 **Acceptance** — Run an unchanged real CLI and one independent error case for the chosen language on Mac and guest. Document exact unsupported surfaces. No language-wide claim.
 
+### F08-1 · Plan file-only segments and flat-namespace images
+
+**Needs** F08, A12
+
+**Owns** `runtime/plan/`
+
+Follow-up to A12 on its path, from F08 discovery (go1.27.4 gofmt). tplan accepts a segment with vmsize 0 and filesize > 0 (Go's __DWARF) as file-only: validated against the file, never mapped. Images without MH_TWOLEVEL plan their binds as flat-namespace lookups (search loaded images in load order) instead of refusing unsupported flat_namespace; the runtime lookup itself is L02's. A12's own acceptance must still pass.
+
+**Acceptance** — Positive: tplan on F08's pinned gofmt subject gets past segment bounds and flat_namespace to the next divergence, recorded in runtime/languages; A12's check.sh passes. Negative control: a file-only segment whose file range exceeds the file, and a mapped segment with vmsize 0 and a nonzero vmaddr overlap, are still refused as malformed segment bounds and caught by the check.
+
+### F08-4 · Set TPIDRRO_EL0 and EL0 counter access at launch
+
+**Needs** F08, B07
+
+**Owns** `kernel/launch/`
+
+Follow-up to B07 on its path, from F08 discovery. The launched initial thread gets TPIDRRO_EL0 pointing at a zeroed per-thread TSD array of at least 512 words per the Darwin TSD contract in docs/decisions.md (slot 0 self, slot 1 errno, slot 2+ pthread keys), and EL0 reads of CNTVCT_EL0/CNTFRQ_EL0 are enabled. Per-thread TPIDRRO_EL0 for threads created later is K01/L06's. B07's own acceptance must still pass.
+
+**Acceptance** — Positive: a guest program launched by kernel/launch reads a nonzero 8-byte-aligned TPIDRRO_EL0 whose slot 0 equals itself and whose 512 words are readable and writable, and reads a monotonic CNTVCT_EL0 at EL0; B07's check.sh passes. Negative control: launching with TPIDRRO_EL0 left 0 (or the counter trap left on) fails the check with a named T0 line.
+
+### F08-5 · Launch gofmt through the dynamic path
+
+**Needs** F08, C06, F08-1, F08-4
+
+**Owns** `integration/languages/`
+
+Integration case for F08's pinned go1.27.4 gofmt subject (downloaded by sha256, never in Git) on C06's controlled dynamic execution path under QEMU. Record the first guest divergence after F08-1 and F08-4 and route it; when it runs, compare stdout, stderr and exit status with F08's host oracle cases and the Mac column.
+
+**Acceptance** — Positive: under QEMU gofmt reaches main or a named T0 line past F08-1/F08-4's refusals, and any completed case matches F08's pinned oracle byte for byte. Negative control: a wrong expected stdout or exit status for a completed case fails the check.
+
 ### F09 · Provide VM storage and job I/O
 
 **Needs** B01, F01
@@ -1445,7 +1475,7 @@ Implement __tlv_bootstrap, TLV descriptors and per-thread storage allocation and
 
 **Owns** `runtime/dyld/`
 
-Grow C03 into a guest dyld: chained fixups, export tries, weak and lazy binding, re-exports (umbrellas), @rpath/@loader_path/@executable_path, dlopen/dlsym/dlclose, interposing, _dyld_* queries, image add/remove notifiers and _dyld_objc_notify_register, dyld_info-free launch closure.
+Grow C03 into a guest dyld: chained fixups, export tries, weak and lazy binding, re-exports (umbrellas), @rpath/@loader_path/@executable_path, dlopen/dlsym/dlclose, interposing, _dyld_* queries, image add/remove notifiers and _dyld_objc_notify_register, dyld_info-free launch closure. Flat-namespace lookup at run time for images without MH_TWOLEVEL (F08's gofmt; planning is F08-1).
 
 **Acceptance** — Positive: A Mac-built app with a framework under @rpath, a dlopen plugin and an umbrella re-export runs and matches the Mac. Negative control: A missing re-exported symbol fails at load with the Mac-equivalent message class, not a later crash. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
@@ -1485,7 +1515,7 @@ Import the I04-chosen Libc (Apple's APSL release or Darling's fork) for Tirol wi
 
 **Owns** `runtime/libpthread/`
 
-Import Apple libpthread and libplatform for Tirol's K01 kernel interface: pthread_t and attribute layouts, static initializer signatures, TSD slots reserved for the OS, QoS classes, pthread_introspection, cancellation.
+Import Apple libpthread and libplatform for Tirol's K01 kernel interface: pthread_t and attribute layouts, static initializer signatures, TSD slots reserved for the OS, QoS classes, pthread_introspection, cancellation. Adopt the Darwin TSD contract in docs/decisions.md (TPIDRRO_EL0 nonzero on every thread, >=512-word array, slot 0 self, slot 1 errno, keys from slot 2; pthread_setspecific writes there; Go's tlsinit scans it), including TPIDRRO_EL0 for every thread pthread_create makes (from F08).
 
 **Acceptance** — Positive: A Mac-built program using static mutex and once initializers and QoS APIs matches the Mac over 100 seeded runs. Negative control: Changing the mutex signature constant makes statically initialized mutexes fail in the vector. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
