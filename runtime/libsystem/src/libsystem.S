@@ -23,7 +23,7 @@
 _write:
         mov     x16, #4
         svc     #0x80
-        b.cs    Lcerror
+        b.cc    Lcerror
         ret
 
         .globl _getpid
