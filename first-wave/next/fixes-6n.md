@@ -29,3 +29,9 @@ Claim: cs_4a84hnckxsej35gn on worker/L05, 2027-01-01.
 The verifier FAILed @4da6297. Changing the ABI evidence from PASS to FAIL still makes `check.sh` exit 0: the negated grep at `check.sh:16` needs an explicit failing exit. Fix it, and add a negative control showing the check exits non-zero on FAIL evidence.
 
 Report (2027-01-01): PR #229 ready at eb5e9f83. The new negative control reproduced exit 0 on the old script. With the explicit exit, runtime/libc/check.sh passes all 18 tests and 8 ABI checks. Changing the first PASS to FAIL in a temporary copy of evidence/abi.txt exits 1 with "L05: FAIL in ABI evidence" and no success banner. Offline verifier only, guest status unchanged.
+
+## L05-5 (PR #313, branch worker/L05-5)
+The verifier gave PASS-HOLD @34a9a3f5. The reference loader accepts overlapping ranges: the script prints `diverges` but still exits 0. Make overlapping ranges or any divergence a hard failure, and add a negative vector with an overlap that must fail. Record the licence classification of `rune.c` in the provenance record, with its upstream licence text.
+
+## U04-2-1 (PR #347, branch worker/U04-2-1)
+The verifier gave PASS-HOLD. It waits on U04-2 #334, which is queued to merge, and on a vector update for LB15 (quote, space, open punctuation). Rebase onto main once #334 lands, update the LB15-qu-sp-op vectors to the pinned UAX #14 revision with the source cited, and rerun the full conformance suite.
