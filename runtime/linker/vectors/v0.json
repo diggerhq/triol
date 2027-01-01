@@ -47,7 +47,7 @@
   },
   "signed": {
    "detail": "",
-   "reason": "load_command",
+   "reason": "unsupported_command",
    "status": "unsupported"
   },
   "unknown_command": {

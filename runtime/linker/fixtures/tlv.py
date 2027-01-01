@@ -2,10 +2,16 @@
 import runpy
 import struct
 import sys
+import subprocess
+import tempfile
 from pathlib import Path
 
 gen = runpy.run_path(str(Path(__file__).resolve().parents[2] / "plan/fixtures/gen.py"))
-provider = "/usr/lib/bootstrap.dylib"
+provider = "/usr/lib/libSystem.B.dylib"
+with tempfile.TemporaryDirectory() as tmp:
+    script = Path(__file__).resolve().parents[2] / "libsystem/build-protected.sh"
+    subprocess.run(["sh", script, tmp], check=True)
+    system = (Path(tmp) / "libSystem.B.dylib").read_bytes()
 for chained in (False, True):
     images = {
         "tplan": gen["exe"](chained=chained),
@@ -15,7 +21,7 @@ for chained in (False, True):
             rebases_data=[(0x180, 0x1000)],
             binds=[("tlv", i, 1, "__tlv_bootstrap", False, 0) for i in range(2)],
         ),
-        "bootstrap.dylib": gen["stub_lib"](provider, ["__tlv_bootstrap"]),
+        "libSystem.B.dylib": system,
     }
     # Poison file padding covered by S_THREAD_LOCAL_ZEROFILL.
     payload = bytearray(images["libtplan.dylib"])
@@ -32,8 +38,8 @@ for chained in (False, True):
             data = bytearray(images["libtplan.dylib"])
             struct.pack_into(fmt, data, data.index(section) + field, value)
             cases[name] = dict(images, **{"libtplan.dylib": data})
-        cases["tlv_export"] = dict(images, **{"bootstrap.dylib": gen["lib"](
-            install=provider, exports={"__tlv_bootstrap": (1, 0x1000)})})
+        cases["tlv_export"] = dict(images, **{"libtplan.dylib": gen["lib"](
+            exports=dict(gen["LIB_EXPORTS"], _tp_add=(1, 0x1000)))})
     for case, files in cases.items():
         out = Path(sys.argv[1]) / case
         out.mkdir(parents=True, exist_ok=True)

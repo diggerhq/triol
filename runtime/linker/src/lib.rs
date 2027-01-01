@@ -173,7 +173,7 @@ pub struct LoadedImage {
     pub base: u64,
     /// Mapped segments. A prot-0 reserve (`__PAGEZERO`) is listed in `reserved` instead.
     pub mapped: Vec<Mapped>,
-    /// Half-open file range only. Its contents are never verified.
+    /// Half-open file range only. Only present after enforced main verification.
     pub signature: Option<core::ops::Range<u64>>,
     /// Registration input for C05, available before initializers. No thread storage.
     pub tlv_v0: Option<TlvV0>,
@@ -420,7 +420,6 @@ fn validate<'a, S: Store + ?Sized>(
     plan: &LinkPlan,
     store: &'a S,
     page: u64,
-    c05: bool,
     verified: Option<&enforce::Verified<'a, '_>>,
 ) -> Result<(Vec<LoadedImage>, Vec<&'a [u8]>), LoadError> {
     if plan.images.is_empty() || plan.images.len() > MAX_IMAGES {
@@ -463,7 +462,7 @@ fn validate<'a, S: Store + ?Sized>(
             if cmd == macho::LC_CODE_SIGNATURE {
                 continue;
             }
-            if !MEASURED_IGNORED.contains(&cmd) && !(c05 && cmd == macho::LC_DYSYMTAB) {
+            if !MEASURED_IGNORED.contains(&cmd) {
                 return Err(LoadError::UnsupportedCommand {
                     image: p.to_string(),
                     cmd,
@@ -716,7 +715,7 @@ pub fn load<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
-    load_profile(plan, store, space, frames, mem, hw, false, None)
+    load_profile(plan, store, space, frames, mem, hw, None)
 }
 
 /// Like [`load`], with C05's measured LC_DYSYMTAB metadata. Pass the intact
@@ -729,7 +728,7 @@ pub fn load_c05<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
-    load_profile(plan, store, space, frames, mem, hw, true, None)
+    load_profile(plan, store, space, frames, mem, hw, None)
 }
 
 pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
@@ -750,16 +749,7 @@ pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
         why: "missing main",
     })?;
     let mut verified = enforce::Verified::check(bytes, &main.path, report)?;
-    let program = load_profile(
-        plan,
-        store,
-        space,
-        frames,
-        mem,
-        hw,
-        true,
-        Some(&mut verified),
-    )?;
+    let program = load_profile(plan, store, space, frames, mem, hw, Some(&mut verified))?;
     let text = main
         .segments
         .iter()
@@ -776,7 +766,6 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
     frames: &mut impl FrameSource,
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
-    c05: bool,
     mut verified: Option<&mut enforce::Verified<'_, '_>>,
 ) -> Result<Program, LoadError> {
     // An externally supplied plan can drop a thunk or forge its value in both
@@ -800,7 +789,7 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
         }
     }
     let page = space.granule().size();
-    let (imgs, sources) = validate(plan, store, page, c05, verified.as_deref())?;
+    let (imgs, sources) = validate(plan, store, page, verified.as_deref())?;
     check_fixups(plan, &imgs)?;
     for (ii, pi) in plan.init_order.iter().enumerate() {
         let (img, pc) = *pi;
@@ -915,8 +904,6 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
         init: InitState::Pending,
     })
 }
-
-/// C05 uses the same validated metadata profile as [`load`].
 
 impl Program {
     /// Run every initializer once, dependencies first. A second call, or a call after an

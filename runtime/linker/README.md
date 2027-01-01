@@ -20,11 +20,11 @@ The library is `no_std` + `alloc`, `forbid(unsafe_code)`, and has no external cr
 - Pass an intact A12 plan. Before mapping, the loader checks each stored image's ignored IDs
   in order, including repeats, and walks the declared command area to check metadata sizes and bounds.
   A12's unsupported mechanisms are refused even when a caller supplies a stale plan.
-- C03-3 accepts one 16-byte `LC_CODE_SIGNATURE` (0x1d) per image under the same
+- C03-3 parses one 16-byte `LC_CODE_SIGNATURE` (0x1d) per image under the same
   file and link-edit bounds. Its range must be disjoint from dyld streams, chained fixups,
   exports, symbol and string tables, relocation records, function starts and data-in-code.
-  Both profiles record the half-open file range in `Program.images[i].signature` and skip
-  the payload. No verification or enforcement occurs. Invalid metadata yields
+  Only a K08-verified main can carry the range into `Program.images[i].signature`.
+  Both ordinary profiles refuse unverified signatures before mapping. Invalid metadata yields
   `image_mismatch` before mapping. A12 can reject malformed command framing earlier.
 - C03-3-1 profile for both `load` and `load_c05`: one optional 80-byte
   `LC_DYSYMTAB` (0xb) requires a single 24-byte `LC_SYMTAB`. The local, external
@@ -65,7 +65,7 @@ whose `_tl_get(x)` returns `x + counter` through a rebased pointer. The executab
 records the counter, and `main` returns `_two_get(seen + 40)` = 42. Negative cases drop a library,
 add a strong bind to an absent symbol, add an unknown command or corrupt signature metadata.
 The signed case adds opaque bytes to the executable and libtlink. Both profiles must
-record the ranges and leave libtwo unsigned.
+refuse it before mapping.
 
 C03-1 and C03-2 tests in `tests/load.rs` extend the base images in memory, including distinct UUIDs at
 two layouts, all eight metadata combinations, boundary ranges, malformed headers and stale plans. Rejections must leave page
@@ -86,7 +86,7 @@ python3 -IB l04.py
 cargo test --locked l04_ -- --ignored --nocapture
 ```
 
-With LLVM 19.1.7 both entry points load all three callers with L04. Its
+Both ordinary entry points refuse the signed L04 dylib for all three callers. Its
 `__LINKEDIT` has declared size 0xa760 (`Mapped.len`) and occupies 0xc000
 bytes of zero-initialized mapping at a 16 KiB granule. The L04 signature
 remains at file offsets 139888..141152. No dylib bytes are rewritten.
@@ -111,16 +111,14 @@ The mapped template contains fixed-up initial bytes and zero-fill. C03
 allocates no live thread block and does no registration. Noncontiguous
 descriptor arrays and arrays overlapping the template fail before mapping.
 For externally supplied TLV plans, C03 re-plans from the same immutable
-store and slides to detect dropped, redirected or forged binds. The direct
-planning path builds the plan once.
+store and slides to detect dropped, redirected or forged binds. This check also runs on the protected launch path.
 
-`tests/tlv.rs` uses the A12 fixture writer and synthetic exports. For the
-optional I02 host check, run from the repository root with LLVM available.
-A12 checks the digest and creates its test-only import provider in target.
-This checks mapping and binding only. No jq instructions execute.
+`tests/tlv.rs` builds protected libSystem with clang and ld64.lld and checks both
+bound thunks against llvm-nm. The optional I02 probe uses that same provider
+without filling in missing imports. It currently stops at `__DefaultRuneLocale`
+during planning. No jq instructions execute.
 
 ```sh
 export JQ="$(research/targets/acquire.sh jq-1.8.2-macos-arm64 /tmp)"
-(cd runtime/plan && cargo build --locked --bin tplan && python3 -I check.py)
-cargo test --locked --manifest-path runtime/linker/Cargo.toml --test tlv -- --include-ignored
+cargo test --locked --manifest-path runtime/linker/Cargo.toml --test tlv jq_host_load -- --ignored
 ```

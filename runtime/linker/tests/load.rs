@@ -752,7 +752,7 @@ mod commands {
                     assert_eq!(result.unwrap_err().reason(), "image_mismatch", "{name}");
                     continue;
                 }
-                assert_eq!(result.unwrap_err().reason(), "load_command");
+                assert_eq!(result.unwrap_err().reason(), "unsupported_command");
             }
         }
     }
@@ -765,7 +765,10 @@ mod commands {
             let end = b.len() as u32;
             let at = metadata(b, cmd, end - 16, 0);
             let p = planned(&c);
-            assert_eq!(attempt(&c, &p, false).unwrap_err().reason(), "load_command");
+            assert_eq!(
+                attempt(&c, &p, false).unwrap_err().reason(),
+                "unsupported_command"
+            );
             put(&mut c[0].1, at + 12, 1);
             reject_metadata(&c, &p);
         }
@@ -795,7 +798,10 @@ mod commands {
         c[0].1.extend_from_slice(&[0; 16]);
         let at = metadata(&mut c[0].1, LC_CODE_SIGNATURE, end, 0);
         let p = planned(&c);
-        assert_eq!(attempt(&c, &p, false).unwrap_err().reason(), "load_command");
+        assert_eq!(
+            attempt(&c, &p, false).unwrap_err().reason(),
+            "unsupported_command"
+        );
         put(&mut c[0].1, at + 12, 1);
         reject_metadata(&c, &p);
     }
@@ -826,7 +832,10 @@ mod commands {
             )
             .unwrap();
             for c05 in [false, true] {
-                assert_eq!(attempt(&c, &p, c05).unwrap_err().reason(), "load_command");
+                assert_eq!(
+                    attempt(&c, &p, c05).unwrap_err().reason(),
+                    "unsupported_command"
+                );
             }
         }
     }

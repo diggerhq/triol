@@ -13,7 +13,7 @@ const REQ: Request = Request {
     main: "/bin/tplan",
     slides: &[
         ("/usr/lib/libtplan.dylib", SLIDE),
-        ("/usr/lib/bootstrap.dylib", PROVIDER),
+        ("/usr/lib/libSystem.B.dylib", PROVIDER),
     ],
 };
 
@@ -52,6 +52,10 @@ fn dylib_handoff_and_bound_template() {
         )
         .unwrap();
         assert!(p.images[0].tlv_v0.is_none() && p.images[2].tlv_v0.is_none());
+        let thunk = p
+            .lookup(&st[..], "/usr/lib/libSystem.B.dylib", "__tlv_bootstrap")
+            .unwrap();
+        assert_eq!(thunk, PROVIDER + bootstrap_offset());
         let desc = SLIDE + 0x4200;
         let va = SLIDE + 0x4280;
         assert_eq!(
@@ -69,8 +73,8 @@ fn dylib_handoff_and_bound_template() {
         );
         let cpu = Interp::new(&space, &mut mem);
         for (addr, offset) in [(desc, 8), (desc + 24, 32)] {
-            assert_eq!(cpu.read_u64(addr), Some(PROVIDER + 0x1000));
-            assert!(p.fixups.contains(&(1, addr, PROVIDER + 0x1000)));
+            assert_eq!(cpu.read_u64(addr), Some(thunk));
+            assert!(p.fixups.contains(&(1, addr, thunk)));
             assert_eq!(cpu.read_u64(addr + 8), Some(0));
             assert_eq!(cpu.read_u64(addr + 16), Some(offset));
         }
@@ -147,10 +151,14 @@ fn typed_tlv_refusals() {
 }
 
 #[test]
-#[ignore = "needs A03 jq and the A12-1 test-only provider, see README"]
+#[ignore = "needs A03 jq, see README"]
 fn jq_host_load() {
     let jq = std::fs::read(std::env::var("JQ").unwrap()).unwrap();
-    let lib = std::fs::read("../plan/target/fixtures/jq/libSystem.B.dylib").unwrap();
+    let lib = &fixture("opcodes")
+        .iter()
+        .find(|(p, _)| p.ends_with("/libSystem.B.dylib"))
+        .unwrap()
+        .1;
     let path = "/usr/lib/libSystem.B.dylib";
     let st = [("/usr/bin/jq", jq.as_slice()), (path, lib.as_slice())];
     let req = Request {
@@ -176,6 +184,23 @@ fn jq_host_load() {
     );
     assert_eq!(
         Interp::new(&space, &mut mem).read_u64(rec.descriptors),
-        Some(SLIDE + 0x1000)
+        Some(SLIDE + bootstrap_offset())
     );
+}
+
+fn bootstrap_offset() -> u64 {
+    let nm = std::process::Command::new("llvm-nm")
+        .args([
+            "--defined-only",
+            "target/tlv-tests/opcodes/libSystem.B.dylib",
+        ])
+        .output()
+        .unwrap();
+    assert!(nm.status.success());
+    let symbols = String::from_utf8(nm.stdout).unwrap();
+    let line = symbols
+        .lines()
+        .find(|s| s.ends_with(" T __tlv_bootstrap"))
+        .unwrap();
+    u64::from_str_radix(line.split_whitespace().next().unwrap(), 16).unwrap()
 }

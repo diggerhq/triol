@@ -60,6 +60,7 @@ def main():
         os.symlink(os.path.join(repo, "runtime/plan"), os.path.join(tmp, "runtime/plan"))
         os.symlink(os.path.join(repo, "kernel/memory"), os.path.join(tmp, "kernel/memory"))
         os.symlink(os.path.join(repo, "kernel/codesign"), os.path.join(tmp, "kernel/codesign"))
+        os.symlink(os.path.join(repo, "runtime/libsystem"), os.path.join(tmp, "runtime/libsystem"))
         work = os.path.join(tmp, "runtime/linker")
         shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("target"))
         env = dict(os.environ, CARGO_TARGET_DIR=target)
