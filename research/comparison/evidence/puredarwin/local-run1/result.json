@@ -1,0 +1,147 @@
+{
+ "boot": {
+  "status": "prompt",
+  "s": 66.519,
+  "proven_s": 67.076,
+  "probes": [
+   30.939,
+   66.519
+  ]
+ },
+ "commands": [
+  {
+   "id": "probe",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 1.998,
+   "output": "Darwin puredarwin 25.5.0 Darwin Kernel Version 25.5.0: Thu Dec 31 21:16:21 UTC 2026; nixbld:xnu-12377.121.6~1/DEBUG_ARM64_VIRT arm64\n/bin/od\n/bin/hexdump\n/bin/xxd\n/bin/dd\n/bin/head\n/usr/bin/shasum\n/bin/md5\nmissing:openssl\n/bin/env\nprintf\nvnode_create_internal: alias vnode (vid = 381535840) is in state of change (start) v_flags = 0x820 v_numoutput = 0\nvnode_create_internal: alias vnode (vid = 381535840), is in state of change (end) v_flags = 0x820 v_numoutput = 0\ndisk0\ndisk1\ndisk1s1\ndisk1s2\nrdisk0\nrdisk1\nrdisk1s1\nrdisk1s2\n-rwxr-xr-x 1 root wheel 1644161 Jan  1  1970 /usr/lib/dyld\n-rwxr-xr-x 1 root wheel  137486 Jan  1  1970 /usr/lib/libSystem.B.dylib\nlrwxrwxrwx 1 root wheel      17 Jan  1  1970 /usr/lib/libSystem.dylib -> libSystem.B.dylib\n-rw-r--r-- 1 root wheel   74418 Jan  1  1970 /usr/lib/libSystem.tbd\n"
+  },
+  {
+   "id": "fetch",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 7.277,
+   "output": "/dev/rdisk0 cffaedfe\nFOUND /dev/rdisk0\n-rwxr-xr-x 1 root wheel 841504 Jan  1 02:12 /tmp/d02/jq\n"
+  },
+  {
+   "id": "hash",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 1.757,
+   "output": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e  /tmp/d02/jq\n"
+  },
+  {
+   "id": "version",
+   "status": "done",
+   "rc": 134,
+   "wall_s": 0.579,
+   "output": "dyld[76]: Symbol not found: _scalbln\n  Referenced from: <159D1FD3-1D73-3B02-8F3D-624B82612214> /private/tmp/d02/jq\n  Expected in:     <7EAFA9C5-539C-36B1-A191-E9BBF12AED3D> /usr/lib/libSystem.B.dylib\nFailed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 76 proc=? etype=10 subcode=0x600000004\nzsh: abort      /tmp/d02/jq --version\n"
+  },
+  {
+   "id": "case-normal-add",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 4.396,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 81 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-c' '.a | add' < ../in-normal-add > ../out-normal-ad\nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  38  31  5d  3a  20  53  79  6d  62  6f  6c\n           20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63  61\n           6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63  65\n           64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46  44\n           33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33  44\n           2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20  2f\n           70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32  2f\n           6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69  6e\n           3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35  2d\n           35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d  45\n           39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75  73\n           72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d  2e\n           42  2e  64  79  6c  69  62  0a                                \n\n"
+  },
+  {
+   "id": "case-select-map",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 4.185,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 95 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-c' 'map(select(.n > 1) | .k)' < ../in-select-map > \nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  39  35  5d  3a  20  53  79  6d  62  6f  6c\n           20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63  61\n           6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63  65\n           64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46  44\n           33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33  44\n           2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20  2f\n           70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32  2f\n           6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69  6e\n           3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35  2d\n           35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d  45\n           39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75  73\n           72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d  2e\n           42  2e  64  79  6c  69  62  0a                                \n\n"
+  },
+  {
+   "id": "case-group-count",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 3.671,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 103 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-c' 'group_by(.t) | map({t: .[0].t, c: length})' <  \nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  31  30  33  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-raw-csv",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 3.656,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 112 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-r' '.[] | @csv' < ../in-raw-csv > ../out-raw-csv 2>\nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  31  31  32  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-arg-null-input",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 3.369,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 124 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-n' '-c' '--arg' 'v' 'hi' '{v: $v, n: ($v | length)}\nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  31  32  34  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-unicode-explode",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 3.291,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 134 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-c' 'explode, (explode | implode)' <  >  2> \nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  31  33  34  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-slurp-file",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 4.371,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 139 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-c' '-s' 'map(.x) | add' 'in.json' < ../in-slurp-fil\nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  31  33  39  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-fail-truncated-json",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 4.008,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 155 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-c' '.a | add' < ../in-fail-truncated-json >  2> \nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  31  35  35  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-fail-filter-syntax",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 2.933,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 162 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-c' '.a |' < ../in-fail-filter-syntax >  2> \nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  31  36  32  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-fail-type-error",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 3.86,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 169 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-c' '.a + 1' < ../in-fail-type-error >  2> \nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  31  36  39  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-fail-error-builtin",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 2.874,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 184 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-c' 'error(\"boom\")' < ../in-fail-error-builtin >  2>\nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  31  38  34  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-fail-missing-file",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 2.681,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 189 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-c' '.' 'absent.json' < ../in-fail-missing-file >  2\nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  31  38  39  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-fail-exit-status-null",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 2.765,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 200 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-e' '.missing' < ../in-fail-exit-status-null >  2> \nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  32  30  30  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-fail-halt-error-7",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 3.341,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 206 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '-M' '-n' '\"bye\\n\" | halt_error(7)' <  >  2> \nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  32  30  36  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  },
+  {
+   "id": "case-fail-unknown-option",
+   "status": "done",
+   "rc": 0,
+   "wall_s": 3.07,
+   "output": "Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 218 proc=? etype=10 subcode=0x600000004\nzsh: abort      env -i /tmp/d02/jq '--definitely-not-an-option' '.' <  >  2> \nRC=134\nSTDOUT\nSTDERR\n           64  79  6c  64  5b  32  31  38  5d  3a  20  53  79  6d  62  6f\n           6c  20  6e  6f  74  20  66  6f  75  6e  64  3a  20  5f  73  63\n           61  6c  62  6c  6e  0a  20  20  52  65  66  65  72  65  6e  63\n           65  64  20  66  72  6f  6d  3a  20  3c  31  35  39  44  31  46\n           44  33  2d  31  44  37  33  2d  33  42  30  32  2d  38  46  33\n           44  2d  36  32  34  42  38  32  36  31  32  32  31  34  3e  20\n           2f  70  72  69  76  61  74  65  2f  74  6d  70  2f  64  30  32\n           2f  6a  71  0a  20  20  45  78  70  65  63  74  65  64  20  69\n           6e  3a  20  20  20  20  20  3c  37  45  41  46  41  39  43  35\n           2d  35  33  39  43  2d  33  36  42  31  2d  41  31  39  31  2d\n           45  39  42  42  46  31  32  41  45  44  33  44  3e  20  2f  75\n           73  72  2f  6c  69  62  2f  6c  69  62  53  79  73  74  65  6d\n           2e  42  2e  64  79  6c  69  62  0a                            \n\n"
+  }
+ ],
+ "child_maxrss_kib": 5261016
+}
