@@ -74,6 +74,10 @@ def load_policy(path=POLICY_PATH):
     with open(path, encoding="utf-8") as f:
         pol = json.load(f)
     pol["_markers"] = [(m["id"], bytes.fromhex(m["hex"])) for m in pol["forbidden_markers"]]
+    # Exact-identifier exemptions: {marker id: [(identifier bytes, set of paths)]}.
+    pol["_marker_allow"] = {
+        m["id"]: [(bytes.fromhex(a["identifier_hex"]), set(a["paths"])) for a in m.get("allow", [])]
+        for m in pol["forbidden_markers"]}
     return pol
 
 
@@ -250,7 +254,11 @@ def scan_file(rel, data, recs, pol, res):
     original = any(r["origin"] in ("original", "observation") for r in recs)
     if original:
         for mid, marker in pol["_markers"]:
-            if marker in data:
+            seen = data
+            for ident, paths in pol.get("_marker_allow", {}).get(mid, []):
+                if rel in paths:
+                    seen = seen.replace(ident, b"")
+            if marker in seen:
                 res.err("FORBIDDEN_MARKER", rel,
                         f"contains third-party licence or header marker {mid!r}")
     head = data[:8]
