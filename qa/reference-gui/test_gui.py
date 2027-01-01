@@ -62,6 +62,8 @@ class Capture(Base):
         self.assertEqual(bytes.fromhex(rec["outcome"]["file_bytes_hex"]["result.txt"]),
                          b"name=Ada Lovelace\nprogress=50\n")
         self.assertEqual(rec["outcome"]["exit"], 0)
+        self.assertEqual(rec["artifact"]["args"], [])  # argument defaults would be NSLogged to stderr
+        self.assertEqual(rec["outcome"]["stderr_hex"], "")
         self.assertEqual(rec["outcome"]["quit"], "quit")
         # Linux host: never native
         self.assertEqual(rec["capture"]["native_status"], "pending")
