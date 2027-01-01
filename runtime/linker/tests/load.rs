@@ -1508,3 +1508,74 @@ fn bundled_chained_main_rechecks_provider_and_initializers() {
         assert_eq!(cpu.read_u64(bind.addr), Some(base + 0x1010));
     }
 }
+
+#[test]
+fn tagged_chained_data_preserves_only_the_top_bit_after_sliding() {
+    use tirol_linker::{load_c05_profile, LinkProfile};
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let cases = generate(root.join("fixtures/tagged.py"), "fixtures-tagged", |name| {
+        if name == "tplan" {
+            "/bin/tplan".into()
+        } else {
+            format!("/usr/lib/{name}")
+        }
+    });
+    for delta in [0, 0x1234_4000] {
+        let main = 0x1_0000_0000 + delta;
+        let req = Request {
+            main: "/bin/tplan",
+            slides: &[
+                ("/bin/tplan", delta),
+                ("/usr/lib/libtplan.dylib", 0x2_0000_0000),
+            ],
+        };
+        for (case, files) in &cases {
+            let st = store(files);
+            assert!(LinkProfile::Strict.plan(&st[..], &req).is_err());
+            let planned = LinkProfile::Aliases.plan(&st[..], &req);
+            if !matches!(case.as_str(), "constant" | "string") {
+                assert!(planned.is_err(), "{case}");
+                continue;
+            }
+            let plan = planned.unwrap();
+            let mut m = Machine::new();
+            let mut space = m.space();
+            let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+            let mut forged = plan.clone();
+            forged
+                .fixups
+                .iter_mut()
+                .find(|f| f.addr == main + 0x4100)
+                .unwrap()
+                .action = Action::Rebase {
+                value: (1 << 63) | (main + 0x1000),
+            };
+            assert!(load_c05_profile(
+                LinkProfile::Aliases,
+                &forged,
+                &st[..],
+                &mut space,
+                &mut m.frames,
+                &mut mem,
+                &mut m.hw
+            )
+            .is_err());
+            assert_eq!(space.mapped_pages(), 0);
+            load_c05_profile(
+                LinkProfile::Aliases,
+                &plan,
+                &st[..],
+                &mut space,
+                &mut m.frames,
+                &mut mem,
+                &mut m.hw,
+            )
+            .unwrap();
+            let cpu = Interp::new(&space, &mut mem);
+            assert_eq!(
+                cpu.read_u64(main + 0x4100),
+                Some((1 << 63) | (main + 0x1080))
+            );
+        }
+    }
+}

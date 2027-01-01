@@ -133,7 +133,7 @@ initialised) and requires check.py to fail on each.
 
 - **Header:** `cpu_subtype` (other than ARM64_ALL), `file_type`, `header_flags`, `weak_definition_coalescing`, `encryption_info`, `non_pie_slide`
 - **Load commands:** `load_command` (unknown), `lc_unixthread_in_dynamic_profile`, `lc_rpath`, `relative_dylib_path` (@rpath, @loader_path, @executable_path, relative), `reexport_dylib`, `upward_dylib`, `lazy_load_dylib`
-- **Fixups:** `mixed_fixup_formats`, `rebase_type`, `bind_type`, `threaded_bind`, `flat_lookup_ordinal`, `weak_lookup_ordinal`, and `chained_fixups_version`, `chained_import_format`, `chained_symbols_format`, `chained_pointer_format`, `chained_multi_start`, `chained_high8`. Supported: DYLD_CHAINED_PTR_64 and 64_OFFSET, import format 1, no high8.
+- **Fixups:** `mixed_fixup_formats`, `rebase_type`, `bind_type`, `threaded_bind`, `flat_lookup_ordinal`, `weak_lookup_ordinal`, and `chained_fixups_version`, `chained_import_format`, `chained_symbols_format`, `chained_pointer_format`, `chained_multi_start`, `chained_high8`. Supported: DYLD_CHAINED_PTR_64 and 64_OFFSET, import format 1, no high8 in strict mode.
 - **Exports:** `export_reexport`, `export_stub_resolver`, `export_flags`
 - **Init and term:** `init_func_offsets`, `mod_term_funcs`
 - **Thread-local:** `tlv_variable_pointers` (S_THREAD_LOCAL_VARIABLE_POINTERS), `tlv_init_functions` (S_THREAD_LOCAL_INIT_FUNCTION_POINTERS), `tlv_alignment` (> 2^12), `tlv_export` (a thread-local export in a trie)
@@ -346,3 +346,18 @@ rejected. The first present image must have the requested install name.
 The plan records its absolute store path and preserves the load command
 name on the dependency edge. No host search, environment overrides,
 symlink handling or inherited dylib run paths are provided here.
+
+### Tagged data in chained executables
+
+The aliases profile accepts high8 0x80 in DYLD_CHAINED_PTR_64_OFFSET
+rebases of two-level executables. The planner checks the complete writable
+slot and its read-only data target against unique file-backed sections.
+It admits two pairs from the pinned Ghostty 1.4.0 arm64 image, 83 references
+from __DATA_CONST,__const to __TEXT,__const and 11 from __DATA,__data to
+__TEXT,__cstring. It slides the low address and restores bit 63. Classic
+dylib type-name rebases still require their adjacent libc++abi vtable.
+
+The strict survey continues to report chained_high8. The loader test in
+runtime/linker/fixtures/tagged.py generates both pairs plus malformed cases.
+These checks cover pointer representation only. They do not resolve the
+application's framework dependencies or establish startup.

@@ -789,6 +789,7 @@ fn build<S: Store + ?Sized>(
         let flat = l.img.is_flat();
         let start = actions.len();
         let mut addend_addrs = Vec::new();
+        let chained_main = ii == 0 && profile == Profile::Aliases && l.img.chained.is_some();
         let mut type_names = alloc::collections::BTreeSet::new();
         if profile == Profile::Aliases
             && l.img.kind == Kind::Dylib
@@ -815,8 +816,8 @@ fn build<S: Store + ?Sized>(
             let addr = l.img.segments[f.segment].vmaddr + f.offset + slide;
             let action = match f.kind {
                 RawKind::Rebase { target } => {
-                    let tag = target & TYPE_NAME_TAG;
-                    let low = target & !TYPE_NAME_TAG;
+                    let tag = target & DATA_TAG;
+                    let low = target & !DATA_TAG;
                     let fail = || {
                         err(
                             &l.path,
@@ -824,12 +825,19 @@ fn build<S: Store + ?Sized>(
                             format!("{target:#x}"),
                         )
                     };
-                    if l.img.segment_of_va(low).is_none()
-                        || (tag != 0
-                            && (!type_names.contains(&(addr - slide))
-                                || !type_name(&l.img, addr - slide, low)))
-                    {
+                    if l.img.segment_of_va(low).is_none() {
                         return Err(fail());
+                    }
+                    if tag != 0 {
+                        let valid = if chained_main {
+                            tagged_data(&l.img, addr - slide, low)
+                        } else {
+                            type_names.contains(&(addr - slide))
+                                && type_name(&l.img, addr - slide, low)
+                        };
+                        if !valid {
+                            return Err(fail());
+                        }
                     }
                     let slid = low
                         .checked_add(slide)
@@ -992,7 +1000,9 @@ fn build<S: Store + ?Sized>(
             let Action::Rebase { value } = action.action else {
                 continue;
             };
-            if value & TYPE_NAME_TAG == 0 {
+            // Classic RTTI additionally requires the adjacent libc++abi
+            // vtable. Chained data offsets were checked by section above.
+            if value & DATA_TAG == 0 || chained_main {
                 continue;
             }
             let valid = index.checked_sub(1).is_some_and(|i| {
@@ -1387,7 +1397,38 @@ fn lazy_pair(img: &Image<'_>, slot: u64, helper: u64) -> bool {
         && stub.name() == "__TEXT,__stub_helper"
 }
 
-const TYPE_NAME_TAG: u64 = 1 << 63;
+// A tagged offset in the executable denotes data, never a callable PC.
+// Both ends must be unambiguous and backed by the indicated segment.
+fn tagged_data(img: &Image<'_>, slot: u64, target: u64) -> bool {
+    let section = |va: u64, len: u64| {
+        let end = va.checked_add(len)?;
+        let mut hits = img
+            .sections
+            .iter()
+            .filter(|s| s.addr < end && va < s.addr.saturating_add(s.size));
+        let s = hits.next()?;
+        let seg = &img.segments[s.segment];
+        if hits.next().is_some()
+            || s.segname != seg.name
+            || va < s.addr
+            || end > s.addr.checked_add(s.size)?
+            || va < seg.vmaddr
+            || end - seg.vmaddr > seg.filesize
+        {
+            return None;
+        }
+        Some((s.name(), s.ty, seg.initprot))
+    };
+    let (Some((src, 0, 3)), Some((dst, ty, 1 | 5))) = (section(slot, 8), section(target, 1)) else {
+        return false;
+    };
+    matches!(
+        (src.as_str(), dst.as_str(), ty),
+        ("__DATA_CONST,__const", "__TEXT,__const", 0) | ("__DATA,__data", "__TEXT,__cstring", 2)
+    )
+}
+
+const DATA_TAG: u64 = 1 << 63;
 
 fn class_vtable(name: &str) -> bool {
     matches!(
