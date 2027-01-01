@@ -42,6 +42,31 @@ static _Bool process_is_restricted(void) { return store_only; }
 static const u8 *bound_images;
 static u32 bound_count;
 
+// LP64 Dl_info for the exact Mach header case. No symbol search or
+// dereference of the caller's candidate address is needed.
+struct address_info {
+  const char *path;
+  const void *base;
+  const char *symbol;
+  const void *address;
+};
+_Static_assert(sizeof(struct address_info) == 32, "Dl_info size");
+
+static int header_address(const void *address, struct address_info *out) {
+  if (!out || !address)
+    return 0;
+  for (unsigned i = 0; i < bound_count; ++i) {
+    if ((u64)address != rd64(bound_images + i * 16))
+      continue;
+    out->path = records[i].path;
+    out->base = address;
+    out->symbol = "__dso_handle";
+    out->address = address;
+    return 1;
+  }
+  return 0;
+}
+
 static void register_add_image(void (*notify)(const void *, long)) {
   const u8 *table = bound_images;
   u32 count = bound_count;
@@ -118,6 +143,8 @@ static int lookup(const char *name, void **result) {
     return 0;
   if (matches(name, "__dyld_get_all_image_infos"))
     *result = (void *)all_images;
+  else if (matches(name, "__dyld_dladdr"))
+    *result = (void *)header_address;
   else if (matches(name, "__dyld_process_is_restricted"))
     *result = (void *)process_is_restricted;
   else if (matches(name, "__dyld_register_func_for_add_image"))

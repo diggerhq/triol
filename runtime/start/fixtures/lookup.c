@@ -121,6 +121,15 @@ static int verify(int initialized) {
       !equal((const char *)info[24], "/usr/lib/dyld"))
     return 74;
   const word *records = (const word *)info[1];
+  if (lookup("__dyld_dladdr_extra", &fn) || fn || !lookup("__dyld_dladdr", &fn) || !fn)
+    return 84;
+  int (*resolve)(const void *, word *) = fn;
+  word result[6] = {11, 22, 33, 44, 55, 66};
+  if (resolve((const void *)records[0], 0) || resolve(0, result + 1) ||
+      resolve((const void *)(records[0] + 1), result + 1) ||
+      resolve((const void *)info[4], result + 1) ||
+      result[1] != 22 || result[2] != 33 || result[3] != 44 || result[4] != 55)
+    return 85;
   for (unsigned i = 0; i < 3; i++) {
     const char *path = i == 0   ? "/bin/c05prog"
                        : i == 1 ? "/usr/lib/libSystem.B.dylib"
@@ -128,6 +137,11 @@ static int verify(int initialized) {
     if (*(const unsigned *)records[i * 3] != 0xfeedfacf ||
         !equal((const char *)records[i * 3 + 1], path))
       return 75;
+    const word header = records[3 * i];
+    if (resolve((const void *)header, result + 1) != 1 || result[0] != 11 || result[5] != 66 ||
+        !equal((const char *)result[1], path) || result[2] != header ||
+        !equal((const char *)result[3], "__dso_handle") || result[4] != header)
+      return 86;
   }
   if (!lookup("__dyld_process_is_restricted", &fn) || !fn || !((_Bool(*)(void))fn)())
     return 76;
