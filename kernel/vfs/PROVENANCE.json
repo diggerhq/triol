@@ -1,0 +1,30 @@
+{
+ "v": 0,
+ "note": "A12 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-f01-vfs",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer F01 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer F01 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts", "apple-observations"],
+   "status": "recorded",
+   "unknowns": [
+    "Darwin flag, errno, fcntl and limit values and the struct stat field order were written from the model's knowledge of public interfaces; the stat offsets and all behavior in vectors/darwin.out were checked by our own probes on the reference Mac. No SDK header, man page or Apple source was opened or copied in this thread, but no independence review of those interface facts exists yet (A11 open decision 2)"
+   ],
+   "notes": "Rust crate with no external crates; original Python host model and stat layout probe. vectors/darwin.out holds only our probes' observed results on the Limrun macOS VM (A11 allowed class). vectors/linux.out is the same model on the Linux builder."
+  }
+ ]
+}
