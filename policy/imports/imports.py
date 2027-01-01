@@ -158,7 +158,8 @@ def is_license_file(rel, rules):
 def zsh_notice(data, rules):
     # Some secondary grants occur well past the header (compat.c, FAQ).
     norm = normalize(data)
-    header = fingerprint(normalize(data[:16384]), rules)
+    header_text = normalize(data[:16384])
+    header = fingerprint(header_text, rules)
     # Do not inherit over an unrecognised notice. Inspect comments and
     # plain text, avoiding quoted command options in completion scripts.
     if re.search(rb"(?im)^[ \t]*(?:/\*+|\*|#+|//|dnl)[^\n]*\b(proprietary|confidential)\b",
@@ -172,9 +173,13 @@ def zsh_notice(data, rules):
                     return header or "NOASSERTION"
                 return "LicenseRef-Zsh AND " + fp["id"]
             return fp["id"]
+    # Zsh grants also reserve rights. Only block fallback when no grant
+    # matches, even if the reservation follows a copyright on the same line.
+    if not header and re.search(r"\ball rights reserved\b", header_text):
+        return "NOASSERTION"
     if not header and re.search(
             rb"(?im)^\s*(?:/\*+|\*|#+|//|dnl)?\s*(?:proprietary|confidential|"
-            rb"all rights reserved|permission is (?:hereby )?granted|licensed under|"
+            rb"permission is (?:hereby )?granted|licensed under|"
             rb"redistribution (?:is |and use )?prohibited)\b", data[:16384]):
         return "NOASSERTION"
     return header

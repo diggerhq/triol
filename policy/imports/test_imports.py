@@ -283,6 +283,16 @@ class Zsh(Base):
                          "NOASSERTION")
         self.assertEqual(self.scan(self.grant[:160])["license"], "NOASSERTION")
 
+    def test_reserved_rights_without_grant_blocks_inheritance(self):
+        notice = "/* Copyright (c) 2027 Example. All rights reserved. */"
+        for text in (notice, "# Copyright Example. ALL rights\n# reserved."):
+            with self.subTest(text=text):
+                self.assertEqual(self.scan(text)["license"], "NOASSERTION")
+                scan = imports.scan_tree(self.repo, ["LICENCE", "file"], RULES, POL)
+                self.assertIn(("LICENSE_UNKNOWN", "file"),
+                              [(e["code"], e["file"]) for e in scan["errors"]])
+        self.assertEqual(self.scan(notice + "\n" + self.grant)["license"], "LicenseRef-Zsh")
+
     def test_gpl_cannot_be_relabelled(self):
         gpl = "# This file is released under the GPLv2."
         self.assertEqual(self.scan(gpl)["license"], "GPL-2.0-only")

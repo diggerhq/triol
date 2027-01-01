@@ -44,11 +44,14 @@ class Release(unittest.TestCase):
                           [(e["code"], e["file"]) for e in checked["errors"]])
 
             main = dest / "Src/main.c"
-            main.write_bytes(b"/* Proprietary. No copying. */" +
-                             main.read_bytes().split(b"*/", 1)[1])
-            scan = imports.scan_tree(dest, ["LICENCE", "Src/main.c"], rules, policy)
-            self.assertIn(("LICENSE_UNKNOWN", "Src/main.c"),
-                          [(e["code"], e["file"]) for e in scan["errors"]])
+            body = main.read_bytes().split(b"*/", 1)[1]
+            for notice in (b"/* Proprietary. No copying. */",
+                           b"/* Copyright (c) 2027 Example. All rights reserved. */"):
+                with self.subTest(notice=notice):
+                    main.write_bytes(notice + body)
+                    scan = imports.scan_tree(dest, ["LICENCE", "Src/main.c"], rules, policy)
+                    self.assertIn(("LICENSE_UNKNOWN", "Src/main.c"),
+                                  [(e["code"], e["file"]) for e in scan["errors"]])
 
 
 if __name__ == "__main__":
