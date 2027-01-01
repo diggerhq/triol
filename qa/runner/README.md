@@ -73,3 +73,13 @@ Firmware chatter is ignored only before the first record; chatter containing "pa
 - Only one expected sequence (`g1-success`) is built in; other tests pass `--expect-file`.
 
 Original code written for Tirol under the project policy; no external sources imported. Standard library only (Python ≥ 3.10).
+
+## Real QEMU evidence (Modal, 2027-01-01)
+
+`evidence/modal_run.py` builds the starter kernel and runs QEMU 10.0.13 (Debian trixie, `virt-8.2`, TCG) in a Modal sandbox; `evidence/modal-qemu-run.log` is its output. Observed:
+
+- starter kernel (sha256 `e639e91a…`) through `t0 qemu --input-addr 0x50000000`: `boot_failure boot_timeout` (it prints TIROL chatter, never `T0 BOOT`); `evidence/qemu-starter-kernel.json` replays to the same verdict.
+- `TIROL_MACHINE=virt-99.0`: `harness_failure profile_error`. On Debian 12's QEMU 7.2, which lacks `virt-8.2`, the runner said `boot_eof` before the preflight existed.
+- `-device loader,file=…,addr=0x50000000,force-raw=on` puts the 16 challenge bytes at 0x50000000 (monitor `xp` before the CPU starts); without it the page reads zero.
+
+No kernel emits T0 yet, so no guest pass exists. 0x50000000 is a placeholder until A01 publishes the reserved input page.
