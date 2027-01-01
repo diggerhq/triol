@@ -24,7 +24,7 @@ Add `--json` for machine-readable output. Exit 0 pass, 1 fail. Standard-library 
 | Field | Meaning |
 |---|---|
 | `name`, `url` | `third_party/<name>/`, upstream origin |
-| `type`, `revision` | `git` with a 40-hex commit (branches and tags refused), or `tarball` with its sha256 |
+| `type`, `revision` | `git` with a 40-hex commit (branches and tags refused), or `tarball` or `zip` with `sha256:<64 lowercase hex>` over the archive bytes. Bare digests are normalized for A11. |
 | `approved_by` | Owner approval; cite the docs/decisions.md row |
 | `exclude` | `[{glob, reason}]` files left out (binaries, denied files); recorded in PROVENANCE.json with their deny codes |
 | `overrides` | `[{glob, license, evidence}]` for files the scan cannot decide; the evidence is recorded |
@@ -63,8 +63,27 @@ A map `{"dylibs": {"libxpc.dylib": ["third_party/darling-libxpc/src/**", "runtim
 ## Check
 
 ```sh
-policy/imports/check.sh            # 13 unit tests + vector scans, offline (CI)
+policy/imports/check.sh            # unit tests + vector scans, offline (CI)
 policy/imports/check.sh --online   # also re-imports indium and compares its tree digest
 ```
 
 Positive: `vectors/positive.json` (synthetic) imports and passes; `specs/indium.json` at `27ca5c6` imports 1057 files (0BSD 1032, MPL-2.0 17, MIT 8), 152 prebuilt metallib/SPIR-V files excluded, tree sha256 `a665efff…47a5`, output in `evidence/indium/`. Negative control: `vectors/negative.json` (synthetic driver-licence file, generated "SF Pro" sfnt, generated Mach-O dylib and executable) is rejected with every file named; `test_control_fails_without_rules` shows it is the rules that reject it.
+
+## ZIP imports (I01-1)
+
+I01 verifies the download before opening it. Entries may be stored or deflated. ZIP defaults to `strip: 0`
+(tarballs default to 1). Optional `subset` lists exact file paths after
+stripping. All listed files must exist. Only selected files enter the usual
+scan, exclusions and tree hash. I01 checks every entry for unsafe names,
+links and special files even when selecting a subset. Limits are 64 MiB
+downloaded, 64 MiB per file, 256 MiB total expanded and 10,000 entries.
+
+For U04-2-1 at `9292e7eb`, change only `"type": "tarball"` to
+`"type": "zip"` in `import/ucd-15.1.0.json` and remove the obsolete
+workaround note. Keep the revision, subset, strip and licence text pins.
+Replace the fetch.py invocation from the repository root with
+
+```sh
+d=frameworks/AppKit/linebreak-ucd
+python3 -I policy/imports/imports.py import "$d/import/ucd-15.1.0.json" --dest "$d/third_party/ucd"
+```

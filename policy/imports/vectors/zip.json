@@ -1,0 +1,15 @@
+{
+ "note": "Build a ZIP in memory using LICENSE and src/core.cpp from positive.json under package/. Include an unselected file.",
+ "tree_sha256": "4e676fe75dfe10ace727c46d121484b7130a34f1d9bae07fdc58575b2f28fd44",
+ "strip": 1,
+ "subset": ["LICENSE", "src/core.cpp"],
+ "reject": {
+  "../outside": "ZIP_PATH",
+  "package/../outside": "ZIP_PATH",
+  "/absolute": "ZIP_PATH",
+  "package/..\\outside": "ZIP_PATH",
+  "package/C:/outside": "ZIP_PATH",
+  "package/link": "ZIP_SYMLINK",
+  "other/LICENSE": "ZIP_DUPLICATE"
+ }
+}
