@@ -8,7 +8,8 @@
 //!   TPIDRRO_EL0, `ulock_wait`/`ulock_wait2`/`ulock_wake`, `workq_open`,
 //!   `workq_kernreturn` with a first thread-request policy. Unserved pthread
 //!   neighbours return ENOSYS and report UNSUPPORTED.
-//! - [`stubs`]: stand-ins for F03 and F04 until they merge.
+//! - [`threads`]: [`env::Threads`] over the F03 scheduler (`kernel/threads`).
+//! - [`stubs`]: the F04 thread-port stand-in.
 //! - `model` (feature `std`): a seeded single-vCPU host model that runs
 //!   small multi-threaded user programs against the real calls.
 #![cfg_attr(not(any(test, feature = "std")), no_std)]
@@ -17,6 +18,7 @@ pub mod abi;
 pub mod env;
 pub mod process;
 pub mod stubs;
+pub mod threads;
 
 #[cfg(any(test, feature = "std"))]
 pub mod model;

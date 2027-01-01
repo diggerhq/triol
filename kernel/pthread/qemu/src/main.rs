@@ -27,7 +27,7 @@ use core::ptr::{read_volatile, write_volatile};
 use tirol_pthread::env::{Fault as MemFault, Ports, Threads, Tid, UserMem, Vm};
 use tirol_pthread::process::{Env, Outcome as K01, Process};
 use tirol_pthread::stubs::ports::StubPorts;
-use tirol_pthread::stubs::sched::{Next, StubThreads};
+use tirol_pthread::threads::{F03Threads, Next};
 use tirol_traps::arch::{install_vectors, run_user, set_supervisor};
 use tirol_traps::frame::SPSR_C;
 use tirol_traps::*;
@@ -128,7 +128,7 @@ impl Vm for NoVm {
 }
 
 struct K {
-    threads: StubThreads<16>,
+    threads: F03Threads<16>,
     ports: StubPorts<16>,
     proc_: Process,
     seed: u64,
@@ -306,7 +306,7 @@ fn run_seed(seed: u64) -> bool {
     // SAFETY: no user code is running; this (re)initialises the state.
     unsafe {
         (*G.0.get()).write(K {
-            threads: StubThreads::new(),
+            threads: F03Threads::new(),
             ports: StubPorts::default(),
             proc_: Process::new(4),
             seed,
@@ -344,7 +344,7 @@ fn run_seed(seed: u64) -> bool {
         "PTHQ STAT s={seed} k={} calls={} switches={} blocks={} result={:?}",
         k.k,
         k.calls,
-        k.threads.switches,
+        k.threads.switches(),
         k.blocks,
         r
     );

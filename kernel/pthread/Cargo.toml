@@ -21,6 +21,7 @@ path = "src/bin/model.rs"
 required-features = ["std"]
 
 [dependencies]
+tirol-threads = { path = "../threads" }
 tirol-traps = { path = "../traps" }
 
 [profile.dev]

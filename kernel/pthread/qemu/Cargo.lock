@@ -6,6 +6,7 @@ version = 4
 name = "tirol-pthread"
 version = "0.1.0"
 dependencies = [
+ "tirol-threads",
  "tirol-traps",
 ]
 
@@ -14,6 +15,13 @@ name = "tirol-pthread-qemu"
 version = "0.1.0"
 dependencies = [
  "tirol-pthread",
+ "tirol-traps",
+]
+
+[[package]]
+name = "tirol-threads"
+version = "0.1.0"
+dependencies = [
  "tirol-traps",
 ]
 

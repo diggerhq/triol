@@ -18,7 +18,7 @@ SECTIONS
         __bss_end = .;
     }
     .stack ALIGN(0x1000) (NOLOAD) : {
-        . += 0x10000;
+        . += 0x80000; /* 512 KiB: F03 contexts are large and debug builds copy them */
         __stack_top = .;
     }
     /DISCARD/ : { *(.eh_frame*) *(.comment*) *(.note*) }

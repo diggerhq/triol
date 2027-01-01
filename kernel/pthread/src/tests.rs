@@ -7,7 +7,7 @@ use crate::env::{Ports, Threads, Tid, UserMem};
 use crate::model::{Mem, Shared, DATA};
 use crate::process::{Env, Outcome, Process};
 use crate::stubs::ports::StubPorts;
-use crate::stubs::sched::{Next, St, StubThreads};
+use crate::threads::{F03Threads, Next, St};
 use tirol_traps::frame::SPSR_C;
 use tirol_traps::TrapFrame;
 
@@ -19,7 +19,7 @@ const START: u64 = 0x4000;
 const WQSTART: u64 = 0x5000;
 
 struct K {
-    t: StubThreads<16>,
+    t: F03Threads<16>,
     p: StubPorts<16>,
     m: RefCell<Mem>,
     proc_: Process,
@@ -28,7 +28,7 @@ struct K {
 
 impl K {
     fn new() -> Self {
-        let mut t = StubThreads::new();
+        let mut t = F03Threads::new();
         let main = t.adopt_main(TrapFrame::new_user(0x1000, DATA + 0x1f0000));
         let mut p = StubPorts::default();
         p.thread_port(main).unwrap();
@@ -273,6 +273,9 @@ fn create_undoes_on_fault_and_reports_enomem() {
     ];
     assert_eq!(k.errno(sys::BSDTHREAD_CREATE, &args), EFAULT);
     assert_eq!((k.t.live(), k.p.live()), (live, 1));
+    // F03 v0 cannot free a never-run slot; it ends when next picked.
+    let main = k.main;
+    k.run(main);
     for i in 0..15 {
         k.create(i);
     }
@@ -483,7 +486,8 @@ fn unfair_lock_owner_checks() {
 }
 
 #[test]
-fn ulock_wake_thread_targets_one_waiter() {
+fn ulock_wake_thread_is_unsupported_on_f03_v0() {
+    // F03 v0 has no targeted wake, so ULF_WAKE_THREAD is reported, not faked.
     let mut k = K::new();
     k.register();
     let (a, b) = (k.create(0), k.create(1));
@@ -493,29 +497,19 @@ fn ulock_wake_thread_targets_one_waiter() {
         assert_eq!(k.wait(UL_COMPARE_AND_WAIT, WORD, 0), Outcome::Blocked);
     }
     k.run(k.main);
-    k.ok(
-        sys::ULOCK_WAKE,
-        &[(UL_COMPARE_AND_WAIT | ULF_WAKE_THREAD) as u64, WORD, b_port],
-    );
     assert_eq!(
-        (k.t.state(a), k.t.state(b)),
-        (St::Blocked(WORD), St::Runnable)
-    );
-    assert_eq!(
-        k.errno(
+        k.unsupported(
             sys::ULOCK_WAKE,
             &[(UL_COMPARE_AND_WAIT | ULF_WAKE_THREAD) as u64, WORD, b_port]
         ),
-        ENOENT,
-        "b no longer waits"
+        "ulock_wake_thread"
     );
     assert_eq!(
-        k.errno(
-            sys::ULOCK_WAKE,
-            &[(UL_COMPARE_AND_WAIT | ULF_WAKE_THREAD) as u64, WORD, 0x7f03]
-        ),
-        ESRCH
+        (k.t.state(a), k.t.state(b)),
+        (St::Blocked(WORD), St::Blocked(WORD)),
+        "nobody woken"
     );
+    // Argument checks still come first.
     assert_eq!(
         k.errno(
             sys::ULOCK_WAKE,

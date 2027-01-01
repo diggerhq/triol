@@ -6,6 +6,14 @@ version = 4
 name = "tirol-pthread"
 version = "0.1.0"
 dependencies = [
+ "tirol-threads",
+ "tirol-traps",
+]
+
+[[package]]
+name = "tirol-threads"
+version = "0.1.0"
+dependencies = [
  "tirol-traps",
 ]
 

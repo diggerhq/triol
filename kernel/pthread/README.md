@@ -1,7 +1,7 @@
 # K01: pthread kernel support (`kernel/pthread`)
 
 The kernel side of Darwin arm64 threads: the calls libpthread and libdispatch
-make, served over the F03 scheduler and F04 ports, with a seeded host model
+make, served over the F03 scheduler (`kernel/threads`) and F04-shaped ports, with a seeded host model
 that runs multi-threaded programs through them.
 
 | Call | # | Served as |
@@ -11,7 +11,7 @@ that runs multi-threaded programs through them.
 | `bsdthread_terminate` | 361 | Frees the stack (or the kernel-made workqueue mapping), drops the port, ends the thread. |
 | `thread_selfid` | 372 | The F03 thread id (nonzero, not reused). |
 | `ulock_wait`, `ulock_wait2` | 515, 544 | `UL_COMPARE_AND_WAIT`, `UL_COMPARE_AND_WAIT64`, `UL_UNFAIR_LOCK`. Compare and block are one step. Returns the count of other waiters; a changed value returns at once; EDOM on an opcode clash; EOWNERDEAD when an unfair lock names no thread; `ULF_NO_ERRNO` gives `-errno`. |
-| `ulock_wake` | 516 | Oldest waiter first; `ULF_WAKE_ALL`; `ULF_WAKE_THREAD` (ESRCH for a bad port). ENOENT with no waiters. Each woken waiter returns the waiters still left. |
+| `ulock_wake` | 516 | Oldest waiter first; `ULF_WAKE_ALL`; `ULF_WAKE_THREAD` is unsupported until F03 has a targeted wake. ENOENT with no waiters. Each woken waiter returns the waiters still left. |
 | `workq_open` | 367 | After register. |
 | `workq_kernreturn` | 368 | `QUEUE_NEWSPISUPP`, `QUEUE_REQTHREADS`, `THREAD_RETURN`, `SHOULD_NARROW` (never narrows), `SET_EVENT_MANAGER_PRIORITY` (recorded). |
 
@@ -29,7 +29,7 @@ mapping; the upcall is libpthread's: `x0` self, `x1` port, `x2` stack bottom,
 `Outcome::Unsupported(what)` for the `T0 UNSUPPORTED <launch> <what>` line):
 `bsdthread_ctl`, `pthread_kill`, `pthread_sigmask`, `disable_threadsignal`,
 `pthread_markcancel`, `pthread_canceled`, `semwait_signal`, and the paths
-`bsdthread_suspended`, `bsdthread_terminate_sem`, `ulock_timeout` (only when
+`bsdthread_suspended`, `bsdthread_terminate_sem`, `ulock_wake_thread`, `ulock_timeout` (only when
 the wait would block), `ulock_shared`, `workq_reqthreads2`,
 `workq_kevent_return`, `workq_workloop_return`, `workq_setup_dispatch`.
 `os_sync_wait_on_address` is libSystem over `ulock_wait2`, so it needs no
@@ -40,7 +40,8 @@ call of its own; timed waits are refused until F03 has timeouts.
 - `src/abi.rs` numbers, flags, layouts, errno.
 - `src/env.rs` what K01 needs from F03 (`Threads`), F04 (`Ports`) and A06/B01 (`UserMem`, `Vm`).
 - `src/process.rs` per-process state and the calls: `Process::dispatch(env, frame) -> Outcome`.
-- `src/stubs/` stand-ins for F03 and F04 (see Stubs).
+- `src/threads.rs` `F03Threads`: `Threads` over the F03 `Scheduler`.
+- `src/stubs/` the F04 ports stand-in (see Stubs).
 - `src/model.rs`, `src/bin/model.rs` the seeded host model (feature `std`).
 - `src/tests.rs` per-call tests: served path and refusals for each call.
 - `qemu/` a standalone QEMU guest that runs an EL0 program through `Process::dispatch` (see below).
@@ -91,7 +92,7 @@ join gates on `UL_COMPARE_AND_WAIT`, TSD read with `mrs tpidrro_el0`, and
 section, so a broken mutex shows up as a wrong count.
 
 The guest kernel switches threads inside the SVC handler: it saves the live
-frame in the stub thread table, loads the next one and sets TPIDRRO_EL0
+frame in its F03 `ThreadContext`, loads the next one and sets TPIDRRO_EL0
 before `eret`. It runs the program for seeds 0..99 in one boot; each seed
 picks a preemption rate (after any call with probability 1/k, k in 2..=33)
 and takes a `swtch_pri` yield half the time. `write` and `exit` are served by
@@ -118,8 +119,8 @@ Runner exit codes: 0 pass, 1 fail, 2 timeout, 3 unsupported; the worst wins.
 
 ## Claim boundary
 
-Passing here means the K01 calls behave as described on the F03/F04
-stand-ins, driven by model programs through real trap frames on the host and
+Passing here means the K01 calls behave as described on the real F03
+scheduler and the F04 ports stand-in, driven by model programs through real trap frames on the host and
 by an EL0 AArch64 program under QEMU through the real A07 vectors. It does not
 mean a Mac-built binary runs: that gate ("a Mac-built C program with 8
 pthreads ... matches the Mac output over 100 seeded runs") is **blocked** on
@@ -129,24 +130,25 @@ shape so the gate can reuse its expected transcript once both exist.
 
 ## Stubs
 
-F03 (`kernel/threads`, PR #31) and F04 (`kernel/mach`, PR #29) are not merged.
-Until they are:
+Threads run on the real F03 scheduler through `src/threads.rs`. Each K01
+thread is detached at spawn (Darwin joins in user space); its frame and
+TPIDRRO_EL0 live in the F03 `ThreadContext`. Two gaps in F03 v0 are handled
+here and reported, not faked. **Needs from F03**:
 
-- `src/stubs/sched.rs` stands in for the F03 scheduler: a 16-slot table with
-  generation-checked ids, a FIFO run queue, address-keyed FIFO wait queues,
-  park/unpark, one vCPU. **Needs from F03**: a targeted wake
-  (`wake_one(key, only)` for `ULF_WAKE_THREAD`), park/unpark for idle
-  workqueue threads, a per-thread TPIDRRO_EL0, and timed waits (later, for
-  `ulock_timeout`).
-- `src/stubs/ports.rs` stands in for F04 thread ports: one reference-counted
-  name per thread, names shaped like Mach names (`n << 8 | 3`).
-- Main-thread setup (its `pthread_t`, TSD base and port) is done by the model
-  and by the QEMU guest kernel,
-  standing in for dyld/libpthread init and the `thread_set_tsd_base` call,
-  which are not K01.
+- A targeted wake. Without it `ULF_WAKE_THREAD` returns ENOSYS as
+  `ulock_wake_thread`; libpthread uses it only as a hint.
+- Removal of a thread that never ran. On a failed `bsdthread_create` the
+  adapter marks the slot and F03 ends it the next time it is picked, before
+  any user instruction; until then the slot stays taken.
+- Timed waits (later, for `ulock_timeout`).
 
-When F03 and F04 merge, adapters implementing `Threads` and `Ports` over them
-replace the stubs; `process.rs` does not change.
+F04 (`kernel/mach`) is on main, but K01 still uses `src/stubs/ports.rs`: one
+reference-counted name per thread, shaped like Mach names (`n << 8 | 3`).
+Swapping in F04 thread ports is a follow-up; `process.rs` does not change.
+
+Main-thread setup (its `pthread_t`, TSD base and port) is done by the model
+and by the QEMU guest kernel, standing in for dyld/libpthread init and the
+`thread_set_tsd_base` call, which are not K01.
 
 ## Limits
 
@@ -156,5 +158,5 @@ replace the stubs; `process.rs` does not change.
 - QoS and scheduling flags are accepted and ignored: one vCPU, FIFO.
 - A woken waiter's return value is the waiter count at wake time.
 - The QEMU guest preempts only at system calls (no timer interrupt), runs
-  with the MMU off (EL0 can reach all RAM) and uses the stubs, not F03/F04.
+  with the MMU off (EL0 can reach all RAM) and uses the ports stub, not F04.
   It is K01 evidence, not the Tirol kernel.

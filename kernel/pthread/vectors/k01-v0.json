@@ -26,6 +26,7 @@
     "unsupported_paths": [
       "bsdthread_suspended",
       "bsdthread_terminate_sem",
+      "ulock_wake_thread",
       "ulock_timeout",
       "ulock_shared",
       "workq_reqthreads2",
@@ -45,7 +46,7 @@
         "guest": "qemu/",
         "seeds": "0..100 in one boot",
         "runner": "qemu/run.py",
-        "what": "EL0 program (qemu/src/user.rs) with raw svc #0x80 calls through Process::dispatch on the stubs; each seed's transcript must equal pthread8.expected"
+        "what": "EL0 program (qemu/src/user.rs) with raw svc #0x80 calls through Process::dispatch on the F03 scheduler; each seed's transcript must equal pthread8.expected"
       }
     },
     "workq": {

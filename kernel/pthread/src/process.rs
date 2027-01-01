@@ -544,6 +544,10 @@ impl Process {
         {
             return ulerr(f, flags, EINVAL);
         }
+        if flags & ULF_WAKE_THREAD != 0 && !env.threads.targeted_wake() {
+            // F03 v0 wakes only the oldest waiter.
+            return unsupported(f, "ulock_wake_thread");
+        }
         let only = if flags & ULF_WAKE_THREAD != 0 {
             match env.ports.port_thread(wake_value as u32) {
                 Some(t) if t != env.threads.current() => Some(t),

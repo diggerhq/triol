@@ -1,5 +1,6 @@
-//! What K01 needs from the rest of the kernel. Each trait names its owner; the
-//! stand-ins in [`crate::stubs`] implement them until F03 and F04 merge.
+//! What K01 needs from the rest of the kernel. Each trait names its owner.
+//! [`crate::threads`] implements [`Threads`] over F03; the F04 stand-in in
+//! [`crate::stubs`] implements [`Ports`].
 
 use tirol_traps::TrapFrame;
 
@@ -23,6 +24,9 @@ pub trait Threads {
     fn exit_current(&mut self);
     /// Block the current thread on `key` (a user address).
     fn block_current(&mut self, key: u64);
+    /// Whether [`Threads::wake_one`] can wake one named thread
+    /// (`ULF_WAKE_THREAD`). When false K01 reports it unsupported.
+    fn targeted_wake(&self) -> bool;
     /// Release the oldest waiter on `key` (or `only` that thread, if it waits
     /// there) and make it runnable. Its result is whatever its saved frame
     /// holds, so the caller writes that next via [`Threads::frame_mut`].

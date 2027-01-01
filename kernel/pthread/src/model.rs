@@ -23,7 +23,7 @@ use crate::abi::{pth, sys, ulock::*, wq::*};
 use crate::env::{Fault, Ports, Threads, Tid, UserMem, Vm};
 use crate::process::{Env, Outcome, Process};
 use crate::stubs::ports::StubPorts;
-use crate::stubs::sched::{Next, StubThreads};
+use crate::threads::{F03Threads, Next};
 use tirol_traps::frame::SPSR_C;
 use tirol_traps::TrapFrame;
 
@@ -613,7 +613,7 @@ impl Rng {
 
 struct Machine {
     prog: Prog,
-    threads: StubThreads<16>,
+    threads: F03Threads<16>,
     ports: StubPorts<32>,
     mem: RefCell<Mem>,
     proc_: Process,
@@ -894,7 +894,7 @@ pub fn run(s: Scenario, seed: u64) -> Run {
         Scenario::Workq => workq(),
     };
     let mut m = Machine {
-        threads: StubThreads::new(),
+        threads: F03Threads::new(),
         ports: StubPorts::default(),
         mem: RefCell::new(Mem::new()),
         proc_: Process::new(WQ_POOL),
@@ -969,7 +969,7 @@ fn finish(m: Machine, verdict: Verdict, steps: u64) -> Run {
         verdict,
         out: m.out,
         steps,
-        switches: m.threads.switches,
+        switches: m.threads.switches(),
         blocks: m.blocks,
     }
 }
