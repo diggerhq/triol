@@ -188,12 +188,12 @@ def reexport_cases():
         leaf: lib(install=leaf),
     }
 
-    def run(store, mode="--reexports"):
+    def run(store, mode="--reexports", stride=0x200000000):
         args = ([mode] if mode else []) + ["--main", "/bin/tplan"]
         for i, (path, data) in enumerate(store.items()):
             f = Path(OUT) / ("umbrella-%d" % i)
             f.write_bytes(data)
-            args += ["--image", f"{path}={f}", "--slide", f"{path}={i * 0x200000000:#x}"]
+            args += ["--image", f"{path}={f}", "--slide", f"{path}={i * stride:#x}"]
         return tplan(args)
 
     check(run(images, None)[1].get("reason") == "reexport_dylib", "default remains strict")
@@ -354,6 +354,33 @@ def reexport_cases():
                           (0x1080, [lazy[:3] + ("_not_here", True, 0)])]:
         bad = {"/bin/tplan": exe(helper=helper, binds=binds), root: lib()}
         check(run(bad, "--aliases")[1].get("reason") == "duplicate_fixup", "reject unchecked pair")
+
+    tag = 1 << 63
+    table = "__ZTVN10__cxxabiv117__class_type_infoE"
+
+    def record(symbol=table, provider="/usr/lib/libc++abi.dylib", name=b"3Foo",
+               target=0x1080, slot=8, weak=False, addend=16, ordinal=1, bind=True):
+        obj = lib(rtti=name, deps=[(load, provider)], rebases_data=[(slot, tag | target)],
+                  binds=[("got", 32, ordinal, symbol, weak, addend)] if bind else [])
+        return {"/bin/tplan": exe(), root: obj,
+                provider: lib(install=provider, exports={symbol: (0, 0x1000)})}
+
+    for symbol in [table, "__ZTVN10__cxxabiv120__si_class_type_infoE",
+                   "__ZTVN10__cxxabiv121__vmi_class_type_infoE"]:
+        for stride in (0x200000000, 0x300000000):
+            code, p = run(record(symbol), "--aliases", stride)
+            check(code == 0 and any(f["kind"] == "rebase" and int(f["addr"], 16) == stride + 0x4108
+                  and int(f["value"], 16) == tag | (stride + 0x1080) for f in p["fixups"]),
+                  "tagged RTTI slide " + symbol + str(p.get("reason", "")))
+    for mode in (None, "--weak"):
+        check(run(record(), mode)[1].get("reason") == "rebase_target_outside_image", "RTTI opt-in")
+    for change in [dict(symbol="_other"), dict(provider=other), dict(name=None), dict(name=b""),
+                   dict(name=b"x"*32), dict(name=b"bad!"), dict(slot=16), dict(target=0x1000),
+                   dict(target=(1 << 62) | 0x1080), dict(weak=True), dict(addend=8), dict(bind=False)]:
+        check(run(record(**change), "--aliases")[1].get("reason") == "rebase_target_outside_image",
+              "invalid marked record " + str(change))
+    check(run(record(ordinal=2), "--aliases")[0] != 0, "invalid typeinfo ordinal")
+
 
 
 def jq_case():

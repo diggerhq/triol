@@ -284,3 +284,14 @@ libsystem_c, libmacho and libxpc in the fresh arm64 build. The rule does
 not extend to weak streams, executable ordinary streams or incomplete
 operands. A resolved weak import is eligible for lazy-pointer pairing only
 with its actual provider. An unresolved weak import still fails the pair.
+
+In the aliases profile, a classic two-level dylib can rebase a non-unique
+C++ RTTI name with bit 63 set. The preceding word must bind a class,
+single-inheritance or multiple-inheritance typeinfo vtable in
+/usr/lib/libc++abi.dylib with addend 16. The two words must lie together
+in __DATA_CONST,__const or __DATA,__const_weak. The low address must
+point into a read-only __TEXT,__const name of 1–1024 ASCII letters,
+digits or underscores followed by NUL. The planner checks the slide on
+the low address before restoring bit 63. Consumers must recompute the
+exact plan before accepting a marked rebase and preserve the full word
+on write. This does not authorize tagged pointers in general.
