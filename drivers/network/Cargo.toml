@@ -16,6 +16,10 @@ bench = false
 # The harness runs the fixture hosts on the second NIC.
 required-features = ["fixtures"]
 
+[dev-dependencies]
+# Host tests only: the loopback wait/wake contract runs against F03's scheduler.
+tirol-threads = { path = "../../kernel/threads" }
+
 [features]
 # Test configuration: the fixture hosts (DNS and request service) on the isolated segment.
 fixtures = []

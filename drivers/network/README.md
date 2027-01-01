@@ -28,6 +28,12 @@ guest (QEMU virt, aarch64, TCG, MMU off)
   bytes, the reverse direction keeps working); close with unread data resets the peer;
   writing after the peer's clean close is `Pipe`; closing a listener resets its pending
   connections. Sockets are `(index, generation)` handles, so a stale handle is `BadSocket`.
+  Blocking uses F03's ulock: on `WouldBlock` the thread calls
+  `ulock_wait(wait_key(s), wait_seq(s) == before)`, and after each operation the caller
+  passes every `take_wake()` key to `ulock_wake`. `src/f03.rs` runs recv, send, accept,
+  connect, half-close, reset and close sleepers on F03's `Scheduler`, a change that lands
+  before the sleep (`Again`, no lost wake-up) and, as the negative control, a sleeper
+  without the compare or without the wake that never runs again.
 - `src/wire.rs`: Ethernet II, ARP (RFC 826), IPv4 (RFC 791, header checksum RFC 1071, DF,
   fragments refused) and UDP (RFC 768, checksum required on receive).
 - `src/seg.rs`: the segment endpoint. The policy is checked before any frame is built;
@@ -78,7 +84,7 @@ holding a UDP socket and the capture check flags frames to public addresses.
 ## Commands
 
 ```
-drivers/network/check.sh            # fmt, clippy (host and guest), 44 host tests,
+drivers/network/check.sh            # fmt, clippy (host and guest), 54 host tests,
                                     # checker self-test, guest builds, W+X check
 drivers/network/check.sh --qemu     # plus the QEMU run and the leak-policy negative control
 ```
@@ -97,11 +103,11 @@ emulation on top of `dns::resolve`).
 
 ## Stubs
 
-- **F03 wait integration:** blocking loopback calls return `WouldBlock` and expose
-  `Loopback::wait_key(sid)`; the caller retries. F03's ulock wait should sleep on that key
-  and be woken on state change; until then the harness spins on the timer. Segment calls
-  wait through `Env::idle`.
-- **No interrupts:** the NIC is polled; interrupt-driven receive waits for the kernel's
-  IRQ plumbing.
+- **Timed sleeps:** F03's ulock wait has no timeout, so a sleeper with
+  `SO_RCVTIMEO`/`SO_SNDTIMEO` must also be woken by the kernel timer to see `TimedOut`.
+  That glue belongs to the socket layer (K06); F10's calls already return `TimedOut` on
+  retry once the deadline has passed. The single-threaded QEMU harness retries on the timer.
+- **No interrupts:** the NIC is polled, and segment calls wait through `Env::idle`;
+  interrupt-driven receive (and sleeping there) waits for the kernel's IRQ plumbing.
 - **Single segment, IPv4 only:** no IPv6, no routing, no DHCP; addresses come from the
   policy.
