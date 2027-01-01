@@ -182,42 +182,6 @@ pub fn clear(m: &mut impl Memory, root: u64, va: u64) -> Result<u64> {
     Ok(old)
 }
 
-fn empty(m: &impl Memory, table: u64) -> bool {
-    (0..ENTRIES).all(|i| m.load(slot(table, i)) == 0)
-}
-
-/// Unlink and free the level-3 and level-2 tables on the path of `va` if they
-/// hold no entries. The caller must invalidate walks for `va` before the
-/// returned frames are reused. Returns how many tables were freed.
-pub fn prune(
-    m: &mut impl Memory,
-    f: &mut impl FrameSource,
-    owner: Asid,
-    root: u64,
-    va: u64,
-) -> Result<usize> {
-    let l1 = slot(root, desc::index(va, 1));
-    let d1 = m.load(l1);
-    if !desc::is_table_or_page(d1) {
-        return Ok(0);
-    }
-    let l2t = desc::oa(d1);
-    let l2 = slot(l2t, desc::index(va, 2));
-    let d2 = m.load(l2);
-    let mut freed = 0;
-    if desc::is_table_or_page(d2) && empty(m, desc::oa(d2)) {
-        m.store(l2, 0);
-        f.free(owner, desc::oa(d2))?;
-        freed += 1;
-    }
-    if empty(m, l2t) {
-        m.store(l1, 0);
-        f.free(owner, l2t)?;
-        freed += 1;
-    }
-    Ok(freed)
-}
-
 /// Visit every level-3 page under `root` as (va, descriptor). `high` selects
 /// TTBR1 addresses (bits 63:47 set).
 pub fn for_each_page(m: &impl Memory, root: u64, high: bool, mut f: impl FnMut(u64, u64)) {

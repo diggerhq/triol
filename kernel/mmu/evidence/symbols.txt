@@ -1,0 +1,6 @@
+   827: ffff8000402c8000     0 NOTYPE  GLOBAL DEFAULT    7 __stack_top
+   841: ffff800040218000     0 NOTYPE  GLOBAL DEFAULT    2 __text_end
+   842: ffff80004021c000     0 NOTYPE  GLOBAL DEFAULT    3 __rodata_end
+   843: ffff8000402a4000     0 NOTYPE  GLOBAL DEFAULT    6 __rw_end
+   844: ffff8000402a8000     0 NOTYPE  GLOBAL DEFAULT    7 __stack_bottom
+   846: ffff800040200000     0 NOTYPE  GLOBAL DEFAULT    1 __boot_start
