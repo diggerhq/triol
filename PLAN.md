@@ -851,15 +851,15 @@ Define a versioned internal loader handoff, argument and environment layout and 
 
 **Acceptance** — Prove argument termination, stack alignment, reserved register discipline, return-to-exit and read-only image lookup under two slides. Unrecognized interpreter path cannot resolve to a host path.
 
-### C05-1 · Skip LC_CODE_SIGNATURE in the C05 launcher
+### C05-1 · Refuse unverified signature commands before mapping
 
-**Needs** C05
+**Needs** C05, C03-1
 
 **Owns** `runtime/start/`
 
-Follow-up to C05 on its path, from K08. Add load command 0x1d (LC_CODE_SIGNATURE) to C05_EXTRA_IGNORED so signed Mach-O programs load; signature verification is K08's (kernel/codesign). C05's own acceptance must still pass.
+Pass the complete immutable A12 plan to the C05 loader profile. LC_DYSYMTAB is the only extra metadata command. Supersede the filtering behavior from #209. Keep LC_CODE_SIGNATURE (0x1d) in the plan and refuse it before mapping unless a separately reviewed K08 enforcement path verifies the image. Keep the interpreter and ordinary loader fail-closed.
 
-**Acceptance** — Positive: a signed arm64 program launches through runtime/start at EL0 and C05's check.sh passes. Negative control: an unknown load command other than 0x1d is still refused with a named error.
+**Acceptance** — Confirm the signed fixture carries 0x1d and the unsigned control lacks it. At both slides, launch the unsigned control and require the unverified signed image to return UnsupportedCommand for the correct image and 0x1d with zero pages mapped. Reject unknown commands and plan omissions. Run C05 and C06. K08-1 separately tests verified execution.
 
 ### C06 · Demonstrate controlled dynamic execution
 
@@ -931,9 +931,19 @@ Extend the C03 loader only for LC_SOURCE_VERSION, LC_FUNCTION_STARTS and LC_DATA
 
 **Acceptance** — Use public synthetic executable and dylib fixtures at two slides. Exercise absent, separate and combined commands, varied source versions, valid nonempty ranges, empty ranges and exact boundaries. Reject duplicates, wrong sizes, truncation, offset and length overflow, missing __LINKEDIT for referenced data, before-start and past-end ranges, a range in the file but outside __LINKEDIT, plan omissions and unknown commands. Reject 0x1d even when omitted from the plan. Show unchanged mappings, live frames and hardware events on failure. Run the C03 mutation sweep and C05 and C06 regressions. Independently replay unchanged C01 privately on both layouts with missing-library and overlap controls and clean teardown. Record the next divergence without inferring execution or C07 acceptance. No private material in Git or CI.
 
+### K08-1 · Verify signed images through the guest launch path
+
+**Needs** K08, C03-2, C05-1, C06
+
+**Owns** `integration/signatures/`
+
+Exercise K08 enforcement through the real C05 and C06 guest launch path. Coordinate shared loader, launcher and kernel changes with their owners. Preserve the intact plan. Validate signature command and blob bounds before mapping and verify the exact covered bytes before executable access. Keep the unverified path closed, including interpreter and dylib loads. Use public project-owned fixtures only. Do not infer identity or Apple trust from a valid page hash.
+
+**Acceptance** — At both layouts, run a valid ad-hoc signed executable through the guest to observable entry and exact output and status. Compare flags and entitlements with the reference. Change one covered code byte without resigning, keep the command and signature identical and prove that the altered page never executes. Grade the actual enforcement result and reason against the reference. Reject malformed or duplicate commands, out-of-file blobs, missing verification and plan omissions. Verify cleanup and a healthy successor after each refusal. Preserve unsigned startup, unknown-command refusal and the original K08 requirements. Keep frozen C01 and its independent replay outside Git and CI.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1, C03-1, C03-2
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1, C03-1, C03-2, K08-1
 
 **Owns** `integration/native/`
 
@@ -2698,6 +2708,66 @@ Reproducibly build a raw GPT disk with a FAT ESP holding the AZ02 UEFI stub and 
 Independent evaluator (not an author of AZ02-AZ04 or EC01-EC04) boots the EC04 AMI on one EC2 Graviton instance, no QEMU, and grades the run from the EC2 serial console (get-console-output or the serial console): UEFI stub, ACPI discovery, PCIe enumeration, NVMe disk read, ENA DHCP, and the G1 synthetic execution transcript. Record it with E07's capture as a rung of the milestone ladder. AWS spend rule: one instance at a time, smallest size that works (t4g/c7g/m7g family, smallest that boots), tagged `tirol`, terminated right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AWS_DEV_* environment, never printed, committed or used in CI. Boot path: standard (non-metal) Graviton instances boot an arm64 AMI through Nitro's UEFI firmware directly, so no .metal type should be needed; the ticket verifies this on the smallest type first (t4g.small, about $0.017/h in us-east-1; a test run is well under $1) and records the actual type and cost.
 
 **Acceptance** — Positive: One fresh instance boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), an NVMe disk read and a DHCP lease, bound to a fresh A08 challenge. Negative control: A serial log from an earlier boot fails the challenge check, and an instance booted from an AMI with the NVMe driver removed fails the grade at the disk step. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L02-1 · Chained fixups, export tries and bind opcodes for dyld
+
+**Needs** C06
+
+**Owns** `runtime/dyld-fixups/`
+
+no_std Rust library L02 consumes: decode LC_DYLD_CHAINED_FIXUPS (all arm64 pointer formats, non-arm64e), walk LC_DYLD_EXPORTS_TRIE with re-export and stub-and-resolver entries, and run classic rebase/bind/weak/lazy opcode streams. Output a portable fixup plan (v=0) and JSON vectors.
+
+**Acceptance** — Positive: For a corpus of Mac-built dylibs and executables (fixtures built with the project's cross toolchain), every fixup and export matches dyld_info/llvm-objdump output recorded in vectors. Negative control: A corrupted chain next-offset or an out-of-range ordinal is rejected with a named error, not applied.
+
+### L02-2 · dyld image search paths
+
+**Needs** C06
+
+**Owns** `runtime/dyld-paths/`
+
+Pure resolver L02 consumes: @rpath (LC_RPATH order across the loader chain), @loader_path, @executable_path, DYLD_* variables allowed by the profile, framework/versioned-framework lookup, and install-name compatibility-version checks, with Mac-equivalent error classes.
+
+**Acceptance** — Positive: A vector set of load chains (app, framework under @rpath, plugin, umbrella) resolves to the same paths and order as recorded Mac dyld behaviour. Negative control: A dylib whose compatibility version is too low fails with the Mac-equivalent error class.
+
+### L05-2 · Darwin libc layout and symbol-variant vectors
+
+**Needs** L04
+
+**Owns** `runtime/libc-abi/`
+
+Machine-readable oracle for L05: arm64 Darwin layouts of struct stat/stat64, dirent, FILE and __sFILE fields, __stdinp/__stdoutp/__stderrp, fd_set, struct tm, locale_t handles, and which symbols carry $UNIX2003/$INODE64/$DARWIN_EXTSN variants on arm64. Derived from public headers facts and Mac-built probes, with a checker any libc build can be run against.
+
+**Acceptance** — Positive: The checker passes against offsets and sizes compiled from the public SDK-free probe on a Mac capture and on a Tirol host build of the probe. Negative control: A stat layout with two fields swapped fails the checker by field name.
+
+### K07-1 · IOKit property serialization
+
+**Needs** K02
+
+**Owns** `kernel/iokit-serialize/`
+
+Library for K07 and IOKitLib: OSUnserializeXML-compatible XML and the binary OSSerialize format for OSDictionary/OSArray/OSString/OSData/OSNumber/OSBoolean/OSSet, with size limits and round-trip vectors.
+
+**Acceptance** — Positive: Property blobs produced for IORegistryEntryCreateCFProperties on a Mac (recorded as vectors) decode to the same typed values and re-encode byte for byte. Negative control: A truncated or over-deep blob is rejected with kIOReturnBadArgument-equivalent error, not partially decoded.
+
+### X01-1 · Frame readback grader for the guest display
+
+**Needs** V01, M01
+
+**Owns** `desktop/readback/`
+
+Host-side harness X01 and X03 use: capture the virtio-gpu scanout (QEMU screendump/QMP) at named checkpoints, compare with expected frames under a documented tolerance, and report the first differing rectangle.
+
+**Acceptance** — Positive: A QEMU guest drawing known rectangles through M01 is captured and matches the expected frame. Negative control: A frame with one stale rectangle fails and the report names that rectangle.
+
+### L04-1 · errno through the TSD slot 1 pointer
+
+**Needs** L04
+
+**Owns** `runtime/libsystem_kernel/`
+
+Align libsystem_kernel with Darwin's TSD layout (decisions 2027-01-01, L06 TSD row): slot 1 holds an int* to the thread's errno, set by libpthread; __error() returns it and cerror stores through it. Keep the TPIDRRO_EL0==0 fallback for pre-pthread launches. Update the errno vectors.
+
+**Acceptance** — Positive: A guest thread calling a failing syscall through libsystem_kernel sees errno through the int* stored in TSD slot 1 (L06's per-thread err_no), and the TSD slot 1 word itself is not overwritten with the errno value. Negative control: An __error() that writes the errno value into slot 1 instead of through the pointer fails the vector. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
 ---
 

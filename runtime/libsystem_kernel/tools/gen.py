@@ -28,6 +28,7 @@ MUTANTS = {
     "carry_inverted": "close's stub branches to cerror on carry clear (b.lo)",
     "mig_id": "task_info's request carries id 3404",
     "mig_reply_id": "host_info accepts any reply id",
+    "errno_in_slot": "src/errno.S stores errno into TSD slot 1 itself, not through its int* (L04-1)",
 }
 
 # Hand-written Libsyscall stubs (libsyscall/custom/__<name>.s) whose extra behaviour we do not

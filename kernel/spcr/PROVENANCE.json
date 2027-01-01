@@ -1,0 +1,66 @@
+{
+ "v": 0,
+ "note": "AZ04 additions under kernel/spcr. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "az04-spcr-source",
+   "location": "repo",
+   "paths": [
+    "src/**",
+    "check.py",
+    "check.sh",
+    "test_check.py",
+    "build.rs",
+    "link.ld",
+    "Cargo.toml",
+    "Cargo.lock",
+    ".gitignore",
+    "README.md",
+    "PROVENANCE.json"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket AZ04"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the AZ04 OpenComputer thread; link.ld and src/entry.S copied from kernel/acpi (AZ03) in this repository; main.rs hand-off, memory-view and probe code adapted from kernel/acpi/src/main.rs (AZ03)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions (builds, QEMU) and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from the public Microsoft SPCR and DBG2 table specifications (interface subtypes), the Arm PL011 TRM (DR, FR, ID registers) and the SBSA generic UART description. SPCR discovery and parsing are AZ03's tirol-acpi; the boot-info block is AZ02's tirol-uefi-handoff; check.py imports AZ03's kernel/acpi/check.py helpers. No external code copied."
+  },
+  {
+   "id": "az04-spcr-evidence",
+   "location": "repo",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": [
+    "Claude via OpenComputer thread for ticket AZ04"
+   ],
+   "generated": "yes",
+   "generated_by": "kernel/spcr/check.sh --qemu on an OpenComputer thread host (QEMU 11.1.2 and its edk2-aarch64 firmware from nixpkgs, Rust 1.90.0)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced on an OpenComputer thread host; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Serial transcripts, T0 runner records and results.json from the seven AAVMF cases. Observation data, not code."
+  }
+ ]
+}

@@ -11,6 +11,10 @@ path = "src/lib.rs"
 [features]
 # Negative control for the QEMU probe only: the restore path clobbers x7.
 break-restore = []
+# Negative controls for the EL0 IRQ path (A07-1, run through F03's harness):
+# the hook is never called / its frame replacement is dropped before eret.
+break-irq-hook = []
+break-irq-frame = []
 
 [profile.dev]
 panic = "abort"

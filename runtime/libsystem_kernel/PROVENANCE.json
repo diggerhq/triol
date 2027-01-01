@@ -12,7 +12,8 @@
       "lane": "original-support",
       "origin": "original",
       "authors": [
-        "Claude via OpenComputer L04 worker thread"
+        "Claude via OpenComputer L04 worker thread",
+        "Claude via OpenComputer L04-1 worker thread (errno through TSD slot 1)"
       ],
       "generated": "yes",
       "generated_by": "claude-opus-5-5 (OpenComputer L04 worker thread), 2027-01-01",

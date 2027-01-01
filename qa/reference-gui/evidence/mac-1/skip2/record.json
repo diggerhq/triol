@@ -1,0 +1,95 @@
+{
+ "artifact": {
+  "args": [],
+  "bundle_id": "dev.tirol.e02.standin",
+  "env_keys": [
+   "HOME",
+   "PATH",
+   "TIROL_GUI_OUT",
+   "TMPDIR"
+  ],
+  "executable": "standin",
+  "sha256": "0c06c40afbc38c31baa7e3ed6c112934d079a0b200f9f0f102d5ee4e003d86c4"
+ },
+ "capture": {
+  "activation": {
+   "active": true,
+   "method": "request"
+  },
+  "host": {
+   "arch": "arm64",
+   "build_version": "26B131",
+   "cpu_brand": "Apple M4 (Virtual)",
+   "hw_model": "VirtualMac2,1",
+   "kernel": "27.2.0",
+   "kernel_version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE",
+   "os": "darwin",
+   "page_size": "16384",
+   "product_version": "27.2.1",
+   "python": "3.9.6",
+   "translated": "0"
+  },
+  "kind": "gui-reference",
+  "native_status": "native",
+  "probe": {
+   "accessibility": 1,
+   "appearance": "Light",
+   "os_version": "27.2.1",
+   "probe_version": 0,
+   "screen": {
+    "backing_scale": 1,
+    "h": 1116,
+    "w": 1728
+   },
+   "screen_recording": true
+  },
+  "text_mode": "keys"
+ },
+ "captures": [
+  {
+   "ax_sha256": "aa96653bd0a15bbc4924d4f5d5f2def7b86ba5b6067ee8021ef54cc7076ecfd5",
+   "name": "initial",
+   "png_sha256": "61b65a9662d1a24b154e4b528e7e2805fb798f9073cc920e8aee61bf6ac486d4"
+  },
+  {
+   "ax_sha256": "a2509aceb3d675450dc9375f5daf4f1445827f5c9456deb61374ad5ffc6fc5cd",
+   "name": "filled",
+   "png_sha256": "e9e93469e1651bedb17c750c1c0225a8dd7ca6b2b6a8dffd25af647d4ce9799c"
+  },
+  {
+   "ax_sha256": "a91f36873e9e2d86b1057a05267b49026e9ce919ea0632cd9d3b2b9d457a5fea",
+   "name": "done",
+   "png_sha256": "fa708aae3b8045d51dfdd8262a8ad336621b2292156c6c7a4ef4ec4674ec0abb"
+  }
+ ],
+ "kind": "tirol-gui-capture",
+ "outcome": {
+  "exit": 0,
+  "file_bytes_hex": {},
+  "file_effects": [],
+  "quit": "quit",
+  "signal": null,
+  "stderr_hex": "",
+  "stdout_hex": "72656164790a6f6b206e616d653d416461204c6f76656c61636520736176653d302070726f67726573733d35300a6279650a",
+  "timed_out": false
+ },
+ "script": {
+  "name": "standin: type a name, tick Save, scroll the bar, press OK [skip click 2]",
+  "sha256": "bb02b0db0a5a0f985e6dda3251eab5015ad6b24217632941cafeac216675da7b",
+  "skipped": {
+   "base_script_sha256": "d8e81fdbb88da0f21c2a162e2ad7d84a823333c0fada5fa11d44fa46ae201985",
+   "click": 2,
+   "dropped_steps": [
+    6,
+    7
+   ],
+   "next_checkpoint": "filled"
+  },
+  "source": "standin.json"
+ },
+ "transcript": {
+  "sha256": "f08f5e88999f57d7306f878516cd6629c549444aef9e3f7be71214a8e6e2be67",
+  "status": "pass"
+ },
+ "v": 0
+}

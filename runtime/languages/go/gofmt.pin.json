@@ -7,30 +7,24 @@
   "diag_survey": {
    "exit": 0,
    "stdout": {
-    "unsupported": [
-     "flat_namespace"
-    ],
+    "unsupported": [],
     "v": 0
    }
   },
   "subject_link": {
    "exit": 1,
    "stdout": {
-    "at": "0x5f0",
-    "detail": "segment bounds",
+    "detail": "/usr/lib/libSystem.B.dylib",
     "image": "/usr/bin/gofmt",
-    "reason": "malformed",
+    "reason": "missing_dylib",
     "status": "fail",
     "v": 0
    }
   },
   "subject_survey": {
-   "exit": 1,
+   "exit": 0,
    "stdout": {
-    "at": "0x5f0",
-    "detail": "segment bounds",
-    "reason": "malformed",
-    "status": "fail",
+    "unsupported": [],
     "v": 0
    }
   }

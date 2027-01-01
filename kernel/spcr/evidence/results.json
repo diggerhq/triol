@@ -1,0 +1,75 @@
+{
+ "ticket": "AZ04",
+ "qemu": "QEMU emulator version 11.1.2",
+ "machine": "virt-8.2,gic-version=3,virtualization=off,secure=off",
+ "reference_uart": "0x9000000",
+ "cases": [
+  {
+   "case": "boot",
+   "result": "pass",
+   "console": {
+    "type": "pl011",
+    "base": "0x9000000",
+    "access": "3",
+    "width": "32",
+    "gsiv": "33",
+    "baud": "3",
+    "rev": "2",
+    "table": "0x5cb43e98"
+   },
+   "t0": "pass",
+   "wall_s": 6.478
+  },
+  {
+   "case": "uart1",
+   "result": "pass",
+   "console": {
+    "type": "pl011",
+    "base": "0x9040000",
+    "access": "3",
+    "width": "32",
+    "gsiv": "33",
+    "baud": "3",
+    "rev": "2",
+    "table": "0x5cb43e98"
+   },
+   "t0": "pass",
+   "wall_s": 6.205
+  },
+  {
+   "case": "wrong-interface",
+   "result": "pass",
+   "refusal": "TIROL ACPI FAIL SPCR_INTERFACE SPCR 0x5cb43e98",
+   "t0": "boot_failure/panic",
+   "wall_s": 7.039
+  },
+  {
+   "case": "spcr-checksum",
+   "result": "pass",
+   "refusal": "TIROL ACPI FAIL ACPI_CHECKSUM SPCR 0x5cb43e98",
+   "t0": "boot_failure/panic",
+   "wall_s": 6.131
+  },
+  {
+   "case": "spcr-unmapped",
+   "result": "pass",
+   "refusal": "TIROL ACPI FAIL SPCR_UNMAPPED SPCR 0x9040000",
+   "t0": "boot_failure/panic",
+   "wall_s": 5.989
+  },
+  {
+   "case": "spcr-not-uart",
+   "result": "pass",
+   "refusal": "TIROL ACPI FAIL SPCR_NOT_UART SPCR 0x9010000",
+   "t0": "boot_failure/panic",
+   "wall_s": 5.959
+  },
+  {
+   "case": "spcr-in-ram",
+   "result": "pass",
+   "refusal": "TIROL ACPI FAIL SPCR_ADDRESS SPCR 0x40000000",
+   "t0": "boot_failure/panic",
+   "wall_s": 5.933
+  }
+ ]
+}
