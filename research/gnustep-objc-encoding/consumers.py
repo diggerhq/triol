@@ -20,9 +20,9 @@ files = [src / row.split("\t")[1]
 assert len(set(files)) == len(files) == 12
 
 
-def compile_one(path, include):
+def compile_one(path, include, extra=()):
     obj = work / (path.stem + ".o")
-    r = subprocess.run(cmd + ["-I", include, "-ferror-limit=0", "-c", path, "-o", obj],
+    r = subprocess.run(cmd + ["-I", include, *extra, "-ferror-limit=0", "-c", path, "-o", obj],
                        capture_output=True, text=True)
     if r.returncode:
         return [line.replace(str(src) + "/", "") for line in r.stderr.splitlines()
@@ -59,4 +59,11 @@ for path in files:
         print("PASS", path.name, "thin arm64 MH_OBJECT")
         passed += 1
 print(f"{passed}/{len(files)} compiled")
+# The portable KVO branch omits the encoding include that the default
+# branch uses. Check it separately so it cannot mask a baseline failure.
+portable = compile_one(src / "libs-base/Source/NSKVOSwizzling.m", Path.cwd(),
+                       ["-DNSKVO_FORCE_PORTABLE", "-include", "common.h",
+                        "-include", "objc/encoding.h"])
+assert not portable, portable
+print("PASS NSKVOSwizzling.m thin arm64 MH_OBJECT (portable variant only)")
 sys.exit(passed != len(files))

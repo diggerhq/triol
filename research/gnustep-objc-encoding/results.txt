@@ -22,3 +22,4 @@ FAIL libs-base/Source/NSPortCoder.m:457:16: error: too many arguments to functio
 FAIL libs-base/Source/NSUnarchiver.m:581:14: error: too many arguments to function call, expected 0, have 6
 PASS cifframe.m thin arm64 MH_OBJECT
 4/12 compiled
+PASS NSKVOSwizzling.m thin arm64 MH_OBJECT (portable variant only)

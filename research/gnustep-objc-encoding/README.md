@@ -48,3 +48,12 @@ pinned libs-base call sites. No runtime implementation copied. The target
 profile follows spec/arm64 and AAPCS64 with Darwin scalar layouts checked
 by clang. N01-1 supplies its pinned external inputs under their existing
 licenses in scratch only. No SDK, generated headers or binaries vendored.
+
+## Separate portable KVO probe
+
+NSKVOSwizzling.m has a portable branch. With just
+`-DNSKVO_FORCE_PORTABLE` it omits the encoding header and fails at lines
+881 and 1167 on objc_sizeof_type. Appending `-include common.h -include
+objc/encoding.h` restores the declarations and yields a thin arm64 object.
+The full check tests this variant separately and keeps the unmodified
+N01-1 configuration as the 12-file baseline.
