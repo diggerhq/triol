@@ -1,0 +1,106 @@
+{
+  "name": "n07-curl",
+  "type": "git",
+  "url": "https://github.com/curl/curl",
+  "revision": "fdb8a789d2b446b77bd7cdd2eff95f6cbc814cf4",
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required) and N07 brief",
+  "authors": [
+    "Daniel Stenberg and many contributors, see THANKS"
+  ],
+  "class": "permissive-oss-source",
+  "comment": "curl-8_14_1, same version as Debian trixie's libcurl4 the host check links.",
+  "exclude": [
+    {
+      "glob": "src/**",
+      "reason": "the curl command-line tool, not libcurl"
+    },
+    {
+      "glob": "tests/**",
+      "reason": "upstream test suite and fixtures are not built into Tirol"
+    },
+    {
+      "glob": "docs/**",
+      "reason": "documentation only"
+    },
+    {
+      "glob": "projects/**",
+      "reason": "Windows and VMS project files"
+    },
+    {
+      "glob": "winbuild/**",
+      "reason": "Windows build files"
+    },
+    {
+      "glob": "plan9/**",
+      "reason": "Plan 9 build files"
+    },
+    {
+      "glob": "packages/**",
+      "reason": "OS/400 and VMS packaging"
+    }
+  ],
+  "overrides": [
+    {
+      "glob": "COPYING",
+      "license": "curl",
+      "evidence": "curl licence text; LICENSES/curl.txt is the same text, SPDX id curl"
+    },
+    {
+      "glob": "LICENSES/curl.txt",
+      "license": "curl",
+      "evidence": "REUSE licence text for SPDX curl"
+    },
+    {
+      "glob": "LICENSES/ISC.txt",
+      "license": "ISC",
+      "evidence": "REUSE licence text for SPDX ISC"
+    },
+    {
+      "glob": ".mailmap",
+      "license": "curl",
+      "evidence": "REUSE.toml at the pinned revision annotates this file as SPDX curl"
+    },
+    {
+      "glob": "GIT-INFO.md",
+      "license": "curl",
+      "evidence": "REUSE.toml at the pinned revision annotates this file as SPDX curl"
+    },
+    {
+      "glob": "README",
+      "license": "curl",
+      "evidence": "REUSE.toml at the pinned revision annotates this file as SPDX curl"
+    },
+    {
+      "glob": "RELEASE-NOTES",
+      "license": "curl",
+      "evidence": "REUSE.toml at the pinned revision annotates this file as SPDX curl"
+    },
+    {
+      "glob": "renovate.json",
+      "license": "curl",
+      "evidence": "REUSE.toml at the pinned revision annotates this file as SPDX curl"
+    },
+    {
+      "glob": "lib/libcurl.def",
+      "license": "curl",
+      "evidence": "REUSE.toml at the pinned revision annotates this file as SPDX curl"
+    },
+    {
+      "glob": "lib/libcurl.vers.in",
+      "license": "curl",
+      "evidence": "REUSE.toml at the pinned revision annotates this file as SPDX curl"
+    },
+    {
+      "glob": "lib/**/.checksrc",
+      "license": "curl",
+      "evidence": "REUSE.toml at the pinned revision annotates this file as SPDX curl"
+    },
+    {
+      "glob": "lib/.checksrc",
+      "license": "curl",
+      "evidence": "REUSE.toml at the pinned revision annotates this file as SPDX curl"
+    }
+  ],
+  "license_texts": {},
+  "modifications": []
+}
