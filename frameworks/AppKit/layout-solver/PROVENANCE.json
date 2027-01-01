@@ -1,0 +1,39 @@
+{
+  "v": 0,
+  "note": "U07-3 sidecar. Engineering record, not legal clearance.",
+  "records": [
+    {
+      "id": "tirol-u07-3-layout-solver",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer U07 worker thread",
+        "Claude via OpenComputer U07-3 worker thread"
+      ],
+      "generated": "yes",
+      "generated_by": "Claude (OpenComputer U07 worker thread cs_3rysfjhnhej6e32b, solver.{h,c} and tests/u07_solver_test.c and tests/u07-expected.txt at worker/U07 c1519f9; U07-3 worker thread cs_1xp0wn2f6qerfd40, all additions), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "solver.{h,c} start from U07's original solver (worker/U07 c1519f9), itself written from the published Cassowary algorithm (Badros, Borning, Stuckey, ACM TOCHI 8(4), 2001) in the restricted-simplex form kiwi (BSD-3) popularised, from the model's knowledge; U07 recorded that no kiwi source was fetched or copied. The U07-3 additions (edit variables and suggest-value deltas, dual simplex, lexicographic objective vector) follow the same paper, section 3, again from the model's knowledge with no external source fetched. If the A11 reviewer judges either part derived from kiwi, add kiwi's BSD-3 notice here.",
+        "tests/u07_solver_test.c and tests/u07-expected.txt are U07's files copied verbatim from c1519f9 (same project, same licence) so the drop-in is checked against them.",
+        "RTL mapping (leading = -(right edge), trailing = -(left edge), so positive constants point toward trailing), the 510 drag priority for live resize, and edge-based half-up pixel rounding are Tirol choices from the model's knowledge of Apple's public documentation; not checked against a Mac."
+      ],
+      "notes": "Standalone C99 Cassowary solver for U07 (drop-in for frameworks/AppKit/layout/solver.{h,c}), its unit tests, and U07's 13 constraint sets re-expressed in C for live resize, RTL and pixel-rounding vectors."
+    }
+  ]
+}

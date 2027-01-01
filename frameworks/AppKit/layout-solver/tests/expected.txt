@@ -1,0 +1,178 @@
+FRAME weighted ltr pin A 20 240 100 50
+FRAME weighted rtl pin A 280 240 100 50
+MIRROR weighted pin ok
+RESIZE weighted ltr pin steps=50 incremental=full
+RESIZE weighted rtl pin steps=50 incremental=full
+FRAME weighted ltr pin_flipped A 20 10 100 50
+FRAME weighted rtl pin_flipped A 280 10 100 50
+MIRROR weighted pin_flipped ok
+RESIZE weighted ltr pin_flipped steps=50 incremental=full
+RESIZE weighted rtl pin_flipped steps=50 incremental=full
+FRAME weighted ltr hugging label 20 40 80 20
+FRAME weighted ltr hugging field 108 40 172 20
+FRAME weighted rtl hugging label 200 40 80 20
+FRAME weighted rtl hugging field 20 40 172 20
+MIRROR weighted hugging ok
+RESIZE weighted ltr hugging steps=50 incremental=full
+RESIZE weighted rtl hugging steps=50 incremental=full
+FRAME weighted ltr compression label 20 40 80 20
+FRAME weighted ltr compression field 108 40 22 20
+FRAME weighted rtl compression label 50 40 80 20
+FRAME weighted rtl compression field 20 40 22 20
+MIRROR weighted compression ok
+RESIZE weighted ltr compression steps=50 incremental=full
+RESIZE weighted rtl compression steps=50 incremental=full
+FRAME weighted ltr priority A 0 0 200 80
+FRAME weighted rtl priority A 200 0 200 80
+MIRROR weighted priority ok
+RESIZE weighted ltr priority steps=50 incremental=full
+RESIZE weighted rtl priority steps=50 incremental=full
+FRAME weighted ltr multiplier B 100 120 200 60
+FRAME weighted rtl multiplier B 100 120 200 60
+MIRROR weighted multiplier ok
+ROUND 1 multiplier 1 B 30 47 59 24
+ROUND 2 multiplier 1 B 29.5 46.5 59 25
+RESIZE weighted ltr multiplier steps=50 incremental=full
+RESIZE weighted rtl multiplier steps=50 incremental=full
+FRAME weighted ltr autoresizing C 10 20 30 40
+FRAME weighted ltr autoresizing D 45 20 10 40
+FRAME weighted rtl autoresizing C 10 20 30 40
+FRAME weighted rtl autoresizing D -5 20 10 40
+RESIZE weighted ltr autoresizing steps=50 incremental=full
+RESIZE weighted rtl autoresizing steps=50 incremental=full
+FRAME weighted ltr nested P 10 10 180 80
+FRAME weighted ltr nested Q 5 65 20 10
+FRAME weighted rtl nested P 10 10 180 80
+FRAME weighted rtl nested Q 155 65 20 10
+MIRROR weighted nested ok
+RESIZE weighted ltr nested steps=50 incremental=full
+RESIZE weighted rtl nested steps=50 incremental=full
+FRAME weighted ltr stack_fill stack 0 0 300 50
+FRAME weighted ltr stack_fill L1 0 15 60 20
+FRAME weighted ltr stack_fill L2 68 10 232 30
+FRAME weighted rtl stack_fill stack 0 0 300 50
+FRAME weighted rtl stack_fill L1 240 15 60 20
+FRAME weighted rtl stack_fill L2 0 10 232 30
+MIRROR weighted stack_fill ok
+RESIZE weighted ltr stack_fill steps=50 incremental=full
+RESIZE weighted rtl stack_fill steps=50 incremental=full
+FRAME weighted ltr stack_equally V1 5 135 50 60
+FRAME weighted ltr stack_equally V2 5 70 50 60
+FRAME weighted ltr stack_equally V3 5 5 50 60
+FRAME weighted rtl stack_equally V1 45 135 50 60
+FRAME weighted rtl stack_equally V2 45 70 50 60
+FRAME weighted rtl stack_equally V3 45 5 50 60
+MIRROR weighted stack_equally ok
+RESIZE weighted ltr stack_equally steps=50 incremental=full
+RESIZE weighted rtl stack_equally steps=50 incremental=full
+SIZE weighted ltr stack_fitting root 88 20
+SIZE weighted rtl stack_fitting root 88 20
+MIRROR weighted stack_fitting ok
+RESIZE weighted ltr stack_fitting steps=50 incremental=full
+RESIZE weighted rtl stack_fitting steps=50 incremental=full
+SIZE weighted ltr window root 240 140
+SIZE weighted ltr window root_1000 1000 140
+SIZE weighted rtl window root 240 140
+SIZE weighted rtl window root_1000 1000 140
+MIRROR weighted window ok
+STEP weighted window 1 118x118 A 20 20 200 100 root 240 140
+STEP weighted window 8 244x244 A 20 20 204 100 root 244 140
+STEP weighted window 25 550x550 A 20 20 510 100 root 550 140
+STEP weighted window 50 1000x1000 A 20 20 960 100 root 1000 140
+RESIZE weighted ltr window steps=50 incremental=full
+RESIZE weighted rtl window steps=50 incremental=full
+FRAME weighted ltr unsatisfiable A 0 0 100 10
+BROKEN weighted ltr unsatisfiable width120
+FRAME weighted rtl unsatisfiable A 300 0 100 10
+BROKEN weighted rtl unsatisfiable width120
+MIRROR weighted unsatisfiable ok
+RESIZE weighted ltr unsatisfiable steps=50 incremental=full
+RESIZE weighted rtl unsatisfiable steps=50 incremental=full
+FRAME lex ltr pin A 20 240 100 50
+FRAME lex rtl pin A 280 240 100 50
+MIRROR lex pin ok
+RESIZE lex ltr pin steps=50 incremental=full
+RESIZE lex rtl pin steps=50 incremental=full
+FRAME lex ltr pin_flipped A 20 10 100 50
+FRAME lex rtl pin_flipped A 280 10 100 50
+MIRROR lex pin_flipped ok
+RESIZE lex ltr pin_flipped steps=50 incremental=full
+RESIZE lex rtl pin_flipped steps=50 incremental=full
+FRAME lex ltr hugging label 20 40 80 20
+FRAME lex ltr hugging field 108 40 172 20
+FRAME lex rtl hugging label 200 40 80 20
+FRAME lex rtl hugging field 20 40 172 20
+MIRROR lex hugging ok
+RESIZE lex ltr hugging steps=50 incremental=full
+RESIZE lex rtl hugging steps=50 incremental=full
+FRAME lex ltr compression label 20 40 80 20
+FRAME lex ltr compression field 108 40 22 20
+FRAME lex rtl compression label 50 40 80 20
+FRAME lex rtl compression field 20 40 22 20
+MIRROR lex compression ok
+RESIZE lex ltr compression steps=50 incremental=full
+RESIZE lex rtl compression steps=50 incremental=full
+FRAME lex ltr priority A 0 0 200 80
+FRAME lex rtl priority A 200 0 200 80
+MIRROR lex priority ok
+RESIZE lex ltr priority steps=50 incremental=full
+RESIZE lex rtl priority steps=50 incremental=full
+FRAME lex ltr multiplier B 100 120 200 60
+FRAME lex rtl multiplier B 100 120 200 60
+MIRROR lex multiplier ok
+RESIZE lex ltr multiplier steps=50 incremental=full
+RESIZE lex rtl multiplier steps=50 incremental=full
+FRAME lex ltr autoresizing C 10 20 30 40
+FRAME lex ltr autoresizing D 45 20 10 40
+FRAME lex rtl autoresizing C 10 20 30 40
+FRAME lex rtl autoresizing D -5 20 10 40
+RESIZE lex ltr autoresizing steps=50 incremental=full
+RESIZE lex rtl autoresizing steps=50 incremental=full
+FRAME lex ltr nested P 10 10 180 80
+FRAME lex ltr nested Q 5 65 20 10
+FRAME lex rtl nested P 10 10 180 80
+FRAME lex rtl nested Q 155 65 20 10
+MIRROR lex nested ok
+RESIZE lex ltr nested steps=50 incremental=full
+RESIZE lex rtl nested steps=50 incremental=full
+FRAME lex ltr stack_fill stack 0 0 300 50
+FRAME lex ltr stack_fill L1 0 15 60 20
+FRAME lex ltr stack_fill L2 68 10 232 30
+FRAME lex rtl stack_fill stack 0 0 300 50
+FRAME lex rtl stack_fill L1 240 15 60 20
+FRAME lex rtl stack_fill L2 0 10 232 30
+MIRROR lex stack_fill ok
+RESIZE lex ltr stack_fill steps=50 incremental=full
+RESIZE lex rtl stack_fill steps=50 incremental=full
+FRAME lex ltr stack_equally V1 5 135 50 60
+FRAME lex ltr stack_equally V2 5 70 50 60
+FRAME lex ltr stack_equally V3 5 5 50 60
+FRAME lex rtl stack_equally V1 45 135 50 60
+FRAME lex rtl stack_equally V2 45 70 50 60
+FRAME lex rtl stack_equally V3 45 5 50 60
+MIRROR lex stack_equally ok
+RESIZE lex ltr stack_equally steps=50 incremental=full
+RESIZE lex rtl stack_equally steps=50 incremental=full
+SIZE lex ltr stack_fitting root 88 20
+SIZE lex rtl stack_fitting root 88 20
+MIRROR lex stack_fitting ok
+RESIZE lex ltr stack_fitting steps=50 incremental=full
+RESIZE lex rtl stack_fitting steps=50 incremental=full
+SIZE lex ltr window root 240 140
+SIZE lex ltr window root_1000 1000 140
+SIZE lex rtl window root 240 140
+SIZE lex rtl window root_1000 1000 140
+MIRROR lex window ok
+STEP lex window 1 118x118 A 20 20 200 100 root 240 140
+STEP lex window 8 244x244 A 20 20 204 100 root 244 140
+STEP lex window 25 550x550 A 20 20 510 100 root 550 140
+STEP lex window 50 1000x1000 A 20 20 960 100 root 1000 140
+RESIZE lex ltr window steps=50 incremental=full
+RESIZE lex rtl window steps=50 incremental=full
+FRAME lex ltr unsatisfiable A 0 0 100 10
+BROKEN lex ltr unsatisfiable width120
+FRAME lex rtl unsatisfiable A 300 0 100 10
+BROKEN lex rtl unsatisfiable width120
+MIRROR lex unsatisfiable ok
+RESIZE lex ltr unsatisfiable steps=50 incremental=full
+RESIZE lex rtl unsatisfiable steps=50 incremental=full
