@@ -19,7 +19,7 @@
    "sdk_access": "none",
    "status": "recorded",
    "unknowns": [],
-   "lane": "original-implementation",
+   "lane": "original-support",
    "id": "u11-ax",
    "kind": "source",
    "paths": [
@@ -51,7 +51,7 @@
    "sdk_access": "none",
    "status": "recorded",
    "unknowns": [],
-   "lane": "test-configuration",
+   "lane": "original-support",
    "id": "u11-test-stubs",
    "kind": "source",
    "paths": [
