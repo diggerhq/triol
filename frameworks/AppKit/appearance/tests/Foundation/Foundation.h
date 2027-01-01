@@ -24,7 +24,7 @@ static inline NSSize NSMakeSize(CGFloat w, CGFloat h) {
 
 __attribute__((objc_root_class))
 @interface NSObject {
-    Class isa;
+    Class isa_; // first word: the class pointer
     unsigned refs;
 }
 + (id)alloc;
@@ -49,7 +49,7 @@ __attribute__((objc_root_class))
 // Its own root so NSObject's ivars do not shift the fields.
 __attribute__((objc_root_class))
 @interface NSConstantString {
-    Class isa;
+    Class isa_; // first word: the class pointer
     const char *c_string;
     unsigned int len;
 }
@@ -61,6 +61,16 @@ __attribute__((objc_root_class))
 - (void)release;
 - (id)autorelease;
 - (Class)class;
+@end
+
+// The GCC runtime (Debian libobjc4) retypes every literal to its built-in
+// NXConstantString, same layout; tests/root.m adds the string methods to it.
+__attribute__((objc_root_class))
+@interface NXConstantString {
+    Class isa_;
+    const char *c_string;
+    unsigned int len;
+}
 @end
 
 @interface NSArray : NSObject

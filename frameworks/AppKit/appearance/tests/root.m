@@ -4,11 +4,10 @@
 #include <string.h>
 extern id class_createInstance(Class, unsigned long);
 extern id object_dispose(id);
-extern Class object_getClass(id);
 int live;
 @implementation NSObject
 + (Class)class { return self; }
-- (Class)class { return object_getClass(self); }
+- (Class)class { return isa_; }
 + (id)alloc {
     NSObject *obj = class_createInstance(self, 0);
     obj->refs = 1;
@@ -56,7 +55,17 @@ int live;
 - (id)retain { return self; }
 - (void)release {}
 - (id)autorelease { return self; }
-- (Class)class { return object_getClass(self); }
+- (Class)class { return isa_; }
+@end
+@implementation NXConstantString (U10String)
+- (const char *)UTF8String { return c_string; }
+- (NSUInteger)length { return len; }
+- (BOOL)isEqualToString:(NSString *)o { return o && strcmp(c_string, [o UTF8String]) == 0; }
+- (BOOL)isEqual:(id)o { return [self isEqualToString:o]; }
+- (id)retain { return self; }
+- (void)release {}
+- (id)autorelease { return self; }
+- (Class)class { return isa_; }
 @end
 
 @interface TestArray : NSArray {
