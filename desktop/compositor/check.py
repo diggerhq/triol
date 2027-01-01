@@ -19,6 +19,11 @@ guest (A01 boot path, V01 ramfb framebuffer) and the readback is QMP
 `screendump` of the ramfb display. The client there is the in-memory script
 (src/script.rs), as the guest cannot run libwayland yet.
 
+virtio-gpu cases (gpu-clean/gpu-negative-drop-damage, same ELFs): QEMU gets
+`virtio-gpu-device` (virtio-mmio) and no ramfb, so the guest scans out
+through M01's driver and transfers only its damaged rectangles; the readback
+is the screendump of the virtio-gpu scanout.
+
 Usage: check.py --client BIN --clean HOST --negative HOST
                 [--guest-clean ELF --guest-negative ELF] --out DIR
 Exit 0 when every case pair behaves as required. Standard library only.
@@ -266,23 +271,29 @@ def qmp(path: str, deadline: float):
     return cmd
 
 
-def qemu_argv(elf: str, qmp_path: str) -> list:
+def qemu_argv(elf: str, qmp_path: str, display: str = "ramfb") -> list:
+    dev = {"ramfb": ["-device", "ramfb"],
+           "virtio-gpu": ["-global", "virtio-mmio.force-legacy=false",
+                          "-device", "virtio-gpu-device,xres=800,yres=600"]}[display]
     return [os.environ.get("QEMU", "qemu-system-aarch64"),
             "-machine", "virt-8.2,gic-version=3,virtualization=off,secure=off",
             "-accel", "tcg", "-cpu", "max", "-smp", "1", "-m", "512M",
             "-display", "none", "-monitor", "none", "-serial", "stdio",
             "-qmp", f"unix:{qmp_path},server=on,wait=off",
-            "-device", "ramfb", "-nic", "none", "-no-reboot", "-kernel", elf]
+            *dev, "-nic", "none", "-no-reboot", "-kernel", elf]
 
 
-def run_guest(elf: str, ppm: str, log: list) -> None:
-    """Boots the guest until it reports done, then screendumps the ramfb display."""
+DISPLAY_LINE = {"ramfb": "TIROL DISPLAY RAMFB 800X600", "virtio-gpu": "TIROL DISPLAY VIRTIO-GPU 800X600"}
+
+
+def run_guest(elf: str, ppm: str, log: list, display: str = "ramfb") -> None:
+    """Boots the guest until it reports done, then screendumps its display."""
     with tempfile.TemporaryDirectory() as d:
         qmp_path = os.path.join(d, "qmp.sock")
-        g = Proc(qemu_argv(elf, qmp_path), log, "guest")
+        g = Proc(qemu_argv(elf, qmp_path, display), log, "guest")
         try:
             g.p.stdin.close()
-            g.wait_line("TIROL DISPLAY RAMFB 800X600", fail=("TIROL FAIL", "TIROL PANIC"), timeout=GUEST_TIMEOUT)
+            g.wait_line(DISPLAY_LINE[display], fail=("TIROL FAIL", "TIROL PANIC"), timeout=GUEST_TIMEOUT)
             g.wait_line("X01 GUEST DONE", fail=("TIROL FAIL", "TIROL PANIC"), timeout=GUEST_TIMEOUT)
             cmd = qmp(qmp_path, time.monotonic() + TIMEOUT)
             cmd("screendump", filename=ppm)
@@ -352,15 +363,18 @@ def main() -> int:
     scene = json.load(open(SCENE))
     o = scene["output"]
     results = {}
-    cases = [("clean", a.clean, False), ("negative-drop-damage", a.negative, False)]
+    cases = [("clean", a.clean, None), ("negative-drop-damage", a.negative, None)]
     if a.guest_clean:
-        cases += [("guest-clean", a.guest_clean, True), ("guest-negative-drop-damage", a.guest_negative, True)]
+        cases += [("guest-clean", a.guest_clean, "ramfb"),
+                  ("guest-negative-drop-damage", a.guest_negative, "ramfb"),
+                  ("gpu-clean", a.guest_clean, "virtio-gpu"),
+                  ("gpu-negative-drop-damage", a.guest_negative, "virtio-gpu")]
     for case, binary, guest in cases:
         log: list = []
         ppm = os.path.abspath(os.path.join(a.out, f"readback-{case}.ppm"))
         try:
             if guest:
-                run_guest(os.path.abspath(binary), ppm, log)
+                run_guest(os.path.abspath(binary), ppm, log, guest)
             else:
                 run_case(os.path.abspath(binary), os.path.abspath(a.client), ppm, log)
             results[case] = grade(scene, case, ppm, log)
@@ -377,6 +391,7 @@ def main() -> int:
     errors = verdict(scene, results["clean"], results["negative-drop-damage"])
     if a.guest_clean:
         errors += [f"guest {e}" for e in verdict(scene, results["guest-clean"], results["guest-negative-drop-damage"])]
+        errors += [f"virtio-gpu {e}" for e in verdict(scene, results["gpu-clean"], results["gpu-negative-drop-damage"])]
     json.dump({"v": 0, "ticket": "X01", "cases": results, "errors": errors, "pass": not errors},
               open(os.path.join(a.out, "results.json"), "w"), indent=1)
     for e in errors:

@@ -2,16 +2,24 @@
 #![no_main]
 
 //! X01 guest harness. It boots on A01's path (same entry, link script and
-//! `tirol_boot` checks), takes V01's ramfb framebuffer (800x600 XRGB8888,
-//! stride 3200, at the first free page of A01's plan), and hands it to the X01
-//! compositor as its scanout. The compositor renders only its damage straight
-//! into that memory. The Wayland client is the in-memory script
-//! (`tirol_compositor::script`) until the guest runtime can run a real one.
+//! `tirol_boot` checks) and places an 800x600 XRGB8888 framebuffer (stride
+//! 3200) at the first free page of A01's plan, as V01 does. The X01 compositor
+//! renders only its damage straight into that memory.
 //!
-//! Serial record: TIROL BOOT, TIROL DISPLAY RAMFB 800X600, the compositor and
-//! client log, then `X01 GUEST DONE` or `TIROL FAIL X01 <reason>`.
+//! Scanout: when QEMU offers a virtio-gpu on virtio-mmio, the framebuffer is
+//! the backing of an M01 2D resource on scanout 0, and after each frame only
+//! the painted (damaged) rectangles are transferred to the host and flushed.
+//! Otherwise V01's ramfb shows the framebuffer directly.
+//!
+//! The Wayland client is the in-memory script (`tirol_compositor::script`)
+//! until the guest runtime can run a real one.
+//!
+//! Serial record: TIROL BOOT, TIROL DISPLAY {VIRTIO-GPU|RAMFB} 800X600, the
+//! compositor and client log, then `X01 GUEST DONE` or `TIROL FAIL X01 <reason>`.
 
 extern crate alloc;
+
+use alloc::boxed::Box;
 
 use core::alloc::{GlobalAlloc, Layout};
 use core::arch::{asm, global_asm};
@@ -28,6 +36,10 @@ use tirol_compositor::fb::FrameBuffer;
 use tirol_compositor::scene::Compositor;
 use tirol_compositor::script::{run_scene, ScriptMemory};
 use tirol_compositor::server::Server;
+use tirol_virtio::mmio::{Mmio, Regs, DEVICE_ID, MAGIC, MAGIC_VALUE};
+use tirol_virtio_gpu::gpu::{DmaArea, Gpu, Surface};
+use tirol_virtio_gpu::proto::{MemEntry, Rect as GpuRect};
+use tirol_virtio_gpu::transport::MmioTransport;
 
 global_asm!(include_str!("../../../../kernel/boot/src/entry.S"));
 
@@ -37,6 +49,16 @@ const FW_CFG: u64 = 0x0902_0000;
 const HEAP_BYTES: u64 = 16 << 20;
 const SCALE: i32 = 2;
 const BACKGROUND: u32 = 0x1d2b36;
+/// QEMU virt's virtio-mmio windows (as in M01's harness).
+const VIRTIO_BASE: usize = 0x0a00_0000;
+const VIRTIO_STRIDE: usize = 0x200;
+const VIRTIO_SLOTS: usize = 32;
+const VIRTIO_GPU: u32 = 16;
+/// The virtio-gpu 2D resource that scans out the framebuffer.
+const RESOURCE: u32 = 1;
+
+/// The M01 control queue and its message buffers (identity mapped, MMU off).
+static mut GPU_DMA: DmaArea = DmaArea::new();
 
 extern "C" {
     static __kernel_start: u8;
@@ -176,6 +198,67 @@ fn console_ids() -> [u32; 8] {
     ids
 }
 
+/// Finds a virtio-gpu among QEMU virt's virtio-mmio windows and initialises
+/// M01's driver on it (2D only: no features beyond VERSION_1).
+fn probe_gpu() -> Option<Gpu<MmioTransport<Mmio>>> {
+    for slot in 0..VIRTIO_SLOTS {
+        // SAFETY: QEMU virt maps 32 virtio-mmio windows of 0x200 bytes at
+        // VIRTIO_BASE; this harness is their only user.
+        let mut regs = unsafe { Mmio::new(VIRTIO_BASE + slot * VIRTIO_STRIDE) };
+        if regs.read(MAGIC) != MAGIC_VALUE || regs.read(DEVICE_ID) != VIRTIO_GPU {
+            continue;
+        }
+        let t = match MmioTransport::new(regs) {
+            Ok(t) => t,
+            Err(e) => gpu_fail("transport", &e),
+        };
+        let dma = core::ptr::addr_of_mut!(GPU_DMA);
+        // SAFETY: GPU_DMA is a static used only by this one driver, and with
+        // the MMU off its address is its guest physical address.
+        return match unsafe { Gpu::init(t, dma, dma as u64, 0) } {
+            Ok(g) => Some(g),
+            Err(e) => gpu_fail("init", &e),
+        };
+    }
+    None
+}
+
+fn gpu_fail(what: &str, e: &dyn fmt::Debug) -> ! {
+    let _ = writeln!(Uart, "TIROL FAIL X01 GPU {what} {e:?}");
+    halt()
+}
+
+/// Where the framebuffer is shown.
+enum Display {
+    Ramfb,
+    Gpu(Box<Gpu<MmioTransport<Mmio>>>),
+}
+
+impl Display {
+    /// Makes the host see the framebuffer's `painted` rectangles. ramfb reads
+    /// guest memory directly; virtio-gpu gets a transfer and a flush of each
+    /// rectangle, so a region the compositor did not mark stays stale on the
+    /// host.
+    fn present(&mut self, painted: &[tirol_compositor::region::Rect], stride: i32) {
+        let Display::Gpu(g) = self else { return };
+        for r in painted {
+            let rect = GpuRect {
+                x: r.x as u32,
+                y: r.y as u32,
+                w: r.w as u32,
+                h: r.h as u32,
+            };
+            let offset = (r.y as u64) * (stride as u64) + (r.x as u64) * 4;
+            if let Err(e) = g.transfer_to_host_2d(RESOURCE, rect, offset) {
+                gpu_fail("transfer", &e)
+            }
+            if let Err(e) = g.flush(RESOURCE, rect) {
+                gpu_fail("flush", &e)
+            }
+        }
+    }
+}
+
 #[no_mangle]
 extern "C" fn boot() -> ! {
     let _ = Uart.write_str("TIROL BOOT\n");
@@ -223,15 +306,20 @@ extern "C" fn boot() -> ! {
         Err(e) => fail(e.name()),
     };
 
-    if cfg_read::<4>(FW_CFG_SIGNATURE) != *b"QEMU"
-        || u32::from_le_bytes(cfg_read::<4>(FW_CFG_ID)) & FW_CFG_ID_DMA == 0
-    {
-        fail("FWCFG");
-    }
-    cfg_select(FW_CFG_FILE_DIR);
-    let ramfb = match find_file(cfg_byte, RAMFB_FILE) {
-        Some((select, 28)) => select,
-        _ => fail("RAMFB"),
+    let gpu = probe_gpu();
+    let ramfb = if gpu.is_some() {
+        None
+    } else {
+        if cfg_read::<4>(FW_CFG_SIGNATURE) != *b"QEMU"
+            || u32::from_le_bytes(cfg_read::<4>(FW_CFG_ID)) & FW_CFG_ID_DMA == 0
+        {
+            fail("FWCFG");
+        }
+        cfg_select(FW_CFG_FILE_DIR);
+        match find_file(cfg_byte, RAMFB_FILE) {
+            Some((select, 28)) => Some(select),
+            _ => fail("RAMFB"),
+        }
     };
 
     // Framebuffer first (V01's placement), then the heap.
@@ -256,18 +344,41 @@ extern "C" fn boot() -> ! {
         Compositor::new(w, h, SCALE, BACKGROUND),
         ScriptMemory::default(),
     );
-    // First frame (the background), then point ramfb at the live buffer.
+    // First frame (the background), then show the live buffer.
     server.render(&mut FrameBuffer::new(fbmem, w, h, stride), 0);
-    if !cfg_dma_write(ramfb, &ramfb_config(fb, w as u32, h as u32, stride as u32)) {
-        fail("RAMFB_DMA");
-    }
-    let _ = writeln!(Uart, "TIROL DISPLAY RAMFB {WIDTH}X{HEIGHT}");
+    let mut display = match (gpu, ramfb) {
+        (Some(mut g), _) => {
+            let surface = match Surface::new(w as u32, h as u32, stride as u32) {
+                Ok(s) => s,
+                Err(e) => gpu_fail("surface", &e),
+            };
+            let backing = MemEntry {
+                addr: fb,
+                len: FB_BYTES as u32,
+            };
+            // Resource over the framebuffer, scanout 0, full first transfer.
+            if let Err(e) = g.scanout_2d(0, RESOURCE, &surface, backing) {
+                gpu_fail("scanout", &e)
+            }
+            let _ = writeln!(Uart, "TIROL DISPLAY VIRTIO-GPU {WIDTH}X{HEIGHT}");
+            Display::Gpu(Box::new(g))
+        }
+        (None, Some(select)) => {
+            if !cfg_dma_write(select, &ramfb_config(fb, w as u32, h as u32, stride as u32)) {
+                fail("RAMFB_DMA");
+            }
+            let _ = writeln!(Uart, "TIROL DISPLAY RAMFB {WIDTH}X{HEIGHT}");
+            Display::Ramfb
+        }
+        (None, None) => fail("DISPLAY"),
+    };
     let _ = writeln!(Uart, "TIROL COMPOSITOR READY {w}x{h} scale {SCALE} guest");
 
     let mut frame = 0u32;
     let result = run_scene(&mut server, |s| {
         frame += 1;
         let painted = s.render(&mut FrameBuffer::new(fbmem, w, h, stride), frame);
+        display.present(painted.rects(), stride);
         let b = painted.bounds();
         let _ = writeln!(
             Uart,
@@ -293,6 +404,13 @@ extern "C" fn boot() -> ! {
     // MMU and caches are off, so the stores are already visible to QEMU.
     // SAFETY: full-system barrier, no memory effects of its own.
     unsafe { asm!("dsb sy", options(nostack, preserves_flags)) }
+    if let Display::Gpu(g) = &display {
+        let _ = writeln!(
+            Uart,
+            "GPU commands {} device_errors {}",
+            g.stats.commands, g.stats.device_errors
+        );
+    }
     let _ = Uart.write_str("X01 GUEST DONE\n");
     halt()
 }

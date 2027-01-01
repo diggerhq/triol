@@ -24,4 +24,17 @@ dependencies = [
  "tirol-boot",
  "tirol-bootscreen",
  "tirol-compositor",
+ "tirol-virtio",
+ "tirol-virtio-gpu",
+]
+
+[[package]]
+name = "tirol-virtio"
+version = "0.1.0"
+
+[[package]]
+name = "tirol-virtio-gpu"
+version = "0.1.0"
+dependencies = [
+ "tirol-virtio",
 ]

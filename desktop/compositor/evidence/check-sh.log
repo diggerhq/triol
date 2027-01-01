@@ -1,33 +1,35 @@
 == fmt
 == clippy
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
     Finished `release` profile [optimized] target(s) in 0.06s
+   Compiling tirol-virtio v0.1.0 (/src/drivers/virtio)
    Compiling tirol-boot v0.1.0 (/src/kernel/boot)
+   Compiling tirol-virtio-gpu v0.1.0 (/src/drivers/virtio-gpu)
    Compiling tirol-bootscreen v0.1.0 (/src/kernel/bootscreen)
    Compiling tirol-compositor-guest v0.1.0 (/src/desktop/compositor/guest)
     Checking tirol-compositor v0.1.0 (/src/desktop/compositor)
-    Finished `release` profile [optimized + debuginfo] target(s) in 0.45s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.53s
 == unit tests
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
      Running unittests src/lib.rs (build/x01-host/debug/deps/tirol_compositor-0fc9bfd1da3ca46a)
 
 running 14 tests
-test fb::tests::blend_edges ... ok
 test fb::tests::stride_is_respected ... ok
-test region::tests::intersect_and_bounds ... ok
+test fb::tests::blend_edges ... ok
 test scene::tests::bad_sizes_and_scales_are_refused ... ok
-test scene::tests::unmap_and_destroy_damage_old_area ... ok
+test region::tests::intersect_and_bounds ... ok
 test script::tests::pool_reads_are_bounded ... ok
-test scene::tests::undamaged_change_stays_stale ... ok
 test wire::tests::malformed_messages_are_rejected ... ok
+test scene::tests::undamaged_change_stays_stale ... ok
 test wire::tests::round_trip ... ok
-test scene::tests::scale1_buffer_is_upscaled_nearest ... ok
+test scene::tests::unmap_and_destroy_damage_old_area ... ok
 test scene::tests::scale2_maps_buffer_pixels_one_to_one ... ok
+test scene::tests::scale1_buffer_is_upscaled_nearest ... ok
 test script::tests::scene_maps_both_windows_without_errors ... ok
 test region::tests::region_matches_bitmap_model ... ok
 test scene::tests::incremental_equals_full_repaint ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
 
    Doc-tests tirol_compositor
 
@@ -42,44 +44,44 @@ running 2 tests
 test script::tests::pool_reads_are_bounded ... ok
 test script::tests::scene_maps_both_windows_without_errors ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.03s
 
-test_good_passes (__main__.GradeTest.test_good_passes) ... /src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp1n8m4lh3/r.ppm'>
+test_good_passes (__main__.GradeTest.test_good_passes) ... /src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp37s4hxi2/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp0zhvdrcu/r.ppm'>
+/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp91q8rb36/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpu1j7bmfm/r.ppm'>
-  data = open(path, "rb").read()
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-ok
-test_mutations_fail (__main__.GradeTest.test_mutations_fail) ... /src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpfr5nnli6/r.ppm'>
-  data = open(path, "rb").read()
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpi4ghb6or/r.ppm'>
-  data = open(path, "rb").read()
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpk2acqs70/r.ppm'>
-  data = open(path, "rb").read()
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpc7szavy4/r.ppm'>
+/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpmt_50nfq/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
-test_verdict_rejects_bad_controls (__main__.GradeTest.test_verdict_rejects_bad_controls) ... /src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpsxtwa0nm/r.ppm'>
+test_mutations_fail (__main__.GradeTest.test_mutations_fail) ... /src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpu9315ins/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp638sef1_/r.ppm'>
+/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmprmn5r9oo/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmptylci0az/r.ppm'>
+/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpwg191q1s/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmptag2ljwi/r.ppm'>
+/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpxzvik64q/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/src/desktop/compositor/check.py:118: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpd427efzg/r.ppm'>
+ok
+test_verdict_rejects_bad_controls (__main__.GradeTest.test_verdict_rejects_bad_controls) ... /src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpnzg63n70/r.ppm'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp9w1xd05z/r.ppm'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmphzmx7rw1/r.ppm'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpoirmydcm/r.ppm'>
+  data = open(path, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/src/desktop/compositor/check.py:123: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpwao3pd3f/r.ppm'>
   data = open(path, "rb").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
@@ -87,27 +89,29 @@ test_blend (__main__.ModelTest.test_blend) ... ok
 test_hand_probes (__main__.ModelTest.test_hand_probes) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 3.481s
+Ran 5 tests in 3.652s
 
 OK
 == guest-target core (no_std)
-    Finished `release` profile [optimized] target(s) in 0.07s
+    Finished `release` profile [optimized] target(s) in 0.05s
 == guest harness builds (clean, drop-damage)
-   Compiling tirol-boot v0.1.0 (/src/kernel/boot)
    Compiling tirol-compositor-guest v0.1.0 (/src/desktop/compositor/guest)
    Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
+   Compiling tirol-boot v0.1.0 (/src/kernel/boot)
+   Compiling tirol-virtio v0.1.0 (/src/drivers/virtio)
    Compiling tirol-bootscreen v0.1.0 (/src/kernel/bootscreen)
-    Finished `release` profile [optimized + debuginfo] target(s) in 1.23s
+   Compiling tirol-virtio-gpu v0.1.0 (/src/drivers/virtio-gpu)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.38s
+   Compiling tirol-virtio v0.1.0 (/src/drivers/virtio)
    Compiling tirol-boot v0.1.0 (/src/kernel/boot)
    Compiling tirol-bootscreen v0.1.0 (/src/kernel/bootscreen)
+   Compiling tirol-virtio-gpu v0.1.0 (/src/drivers/virtio-gpu)
    Compiling tirol-compositor-guest v0.1.0 (/src/desktop/compositor/guest)
    Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
-    Finished `release` profile [optimized + debuginfo] target(s) in 1.28s
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.30s
 == host compositor builds (clean, drop-damage)
-   Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
-    Finished `release` profile [optimized] target(s) in 1.35s
-   Compiling tirol-compositor v0.1.0 (/src/desktop/compositor)
-    Finished `release` profile [optimized] target(s) in 1.09s
+    Finished `release` profile [optimized] target(s) in 0.00s
+    Finished `release` profile [optimized] target(s) in 0.00s
 == libwayland test client
 libwayland-client 1.23.1
 QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
@@ -116,4 +120,6 @@ clean: readback pass
 negative-drop-damage: readback fail (READBACK: 8800 pixels differ in x=104 y=88 120x80)
 guest-clean: readback pass
 guest-negative-drop-damage: readback fail (READBACK: 8800 pixels differ in x=104 y=88 120x80)
+gpu-clean: readback pass
+gpu-negative-drop-damage: readback fail (READBACK: 8800 pixels differ in x=104 y=88 120x80)
 CHECK PASS

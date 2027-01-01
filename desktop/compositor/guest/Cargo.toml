@@ -5,12 +5,15 @@ edition = "2021"
 rust-version = "1.85"
 publish = false
 
-# X01 guest harness: A01's boot path, V01's ramfb framebuffer, and the X01
+# X01 guest harness: A01's boot path, V01's ramfb or M01's virtio-gpu, and the X01
 # compositor core driven by the in-memory client in src/script.rs.
 [dependencies]
 tirol-boot = { path = "../../../kernel/boot" }
 tirol-bootscreen = { path = "../../../kernel/bootscreen" }
 tirol-compositor = { path = ".." }
+# M01's virtio-gpu driver and F09's virtio-mmio registers, for virtio-gpu scanout.
+tirol-virtio = { path = "../../../drivers/virtio" }
+tirol-virtio-gpu = { path = "../../../drivers/virtio-gpu" }
 
 [[bin]]
 name = "tirol-compositor-guest"
