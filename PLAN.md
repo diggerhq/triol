@@ -921,9 +921,19 @@ Before mapping or publication, parse each stored image and compare its ordered i
 
 **Acceptance** — At two slides load synthetic executables and dylibs with distinct UUIDs, a changed UUID payload and no UUID. Reject duplicates, short, oversized or truncated commands, invalid command counts or bounds, plan omissions, insertions and reordering, including an omitted unsupported command. Prove rejection before any mapping and preserve unsupported-command and signature controls. Run C03 mutation tests and C06 regressions. Independently replay unchanged C01 privately at both layouts with missing-library and overlap controls, verify cleanup and record the next divergence. Keep private material out of Git and CI. No C07 acceptance from metadata or binding alone.
 
+### C03-2 · Validate source version and bounded link-edit metadata
+
+**Needs** C03, C03-1, C06, C01
+
+**Owns** `runtime/linker/`
+
+Extend the C03 loader only for LC_SOURCE_VERSION, LC_FUNCTION_STARTS and LC_DATA_IN_CODE recorded in fixtures/native/evidence/facts.json. Check actual command bytes before mapping in both loader profiles. Require exactly 16 bytes per command and at most one of each per image. Treat source version as metadata. For each linkedit_data_command check dataoff and datasize with checked arithmetic against both the file and the file-backed __LINKEDIT interval. Permit empty ranges at valid boundaries including the exclusive end. Reject out-of-range offsets even when empty. Never interpret these payloads as executable instructions or trust evidence. Preserve ordered plan agreement, UUID validation, C05-only LC_DYSYMTAB and default refusal including LC_CODE_SIGNATURE. K08 owns signature policy.
+
+**Acceptance** — Use public synthetic executable and dylib fixtures at two slides. Exercise absent, separate and combined commands, varied source versions, valid nonempty ranges, empty ranges and exact boundaries. Reject duplicates, wrong sizes, truncation, offset and length overflow, missing __LINKEDIT for referenced data, before-start and past-end ranges, a range in the file but outside __LINKEDIT, plan omissions and unknown commands. Reject 0x1d even when omitted from the plan. Show unchanged mappings, live frames and hardware events on failure. Run the C03 mutation sweep and C05 and C06 regressions. Independently replay unchanged C01 privately on both layouts with missing-library and overlap controls and clean teardown. Record the next divergence without inferring execution or C07 acceptance. No private material in Git or CI.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1, C03-1
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1, C03-1, C03-2
 
 **Owns** `integration/native/`
 
