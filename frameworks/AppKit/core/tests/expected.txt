@@ -1,0 +1,20 @@
+............
+...BBBBBBBB.
+AAABBBBBBBB.
+AAABCCCBBBB.
+AAABCCCBBBB.
+AAABCCCBBBB.
+AAABBBBBBBB.
+AAAAAAAA....
+C mouse 2 2
+B mouse 2 2
+app mouse
+C key
+B key
+app key
+B mouse 4 2
+app mouse
+A mouse 1 1
+app mouse
+A key
+app key

@@ -3,10 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 extern int live;
-_Noreturn void U01Unsupported(const char *reason) {
-    fprintf(stderr, "T0 UNSUPPORTED 0 %s\n", reason);
-    exit(77);
-}
 static int clicks;
 @interface Sink : NSResponder
 @end
