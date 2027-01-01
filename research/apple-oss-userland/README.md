@@ -65,6 +65,13 @@ How the sweep runs each release:
   - a compile error that is not a missing header.
 - Links a dylib against L04's `libsystem_kernel.dylib` only when every unit compiled.
 
+Objects are reproducible. `sweep.py` pins `SOURCE_DATE_EPOCH=1735689600`, which clang 18 and
+later use for `__DATE__`, `__TIME__` and `__TIMESTAMP__`; CF's `CFVersion.c` embeds them. It also
+maps the output path with `-ffile-prefix-map`. On 2027-01-01, two independent sweeps in fresh
+containers gave identical `sweep-table.json` files, with every `objects_sha256` equal, and each
+table verified against the other run's artifact. Before this fix, a rerun failed verification
+on CF (found by I04).
+
 Result on 2027-01-01: 35 of 1,463 units compiled, and no library linked. Libsystem has no
 buildable unit, because I01 denies both `init.c` and `CompatibilityHacks.c` for OSREFERENCE.
 
