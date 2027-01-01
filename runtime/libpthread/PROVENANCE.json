@@ -9,9 +9,9 @@
       "kind": "source",
       "lane": "original-support",
       "origin": "original",
-      "authors": ["Claude via OpenComputer L06 worker thread"],
+      "authors": ["Claude via OpenComputer L06 worker thread", "OpenComputer L06-4-1 worker"],
       "generated": "yes",
-      "generated_by": "claude-opus-5-5 (OpenComputer L06 worker thread), 2027-01-01",
+      "generated_by": "claude-opus-5-5 (OpenComputer L06 worker thread), Codex (L06-4-1 integration), 2027-01-01",
       "upstream": {},
       "license": "Apache-2.0",
       "redistribution": "owner-decision",
@@ -25,7 +25,7 @@
         "facts/darwin-pthread.json holds sizes, signature constants, TSD slot numbers, QoS encodings, registration offsets and export names read from APSL-2.0 libpthread-539 (docs/decisions.md rows 5 and 16). No libpthread code, comment or header text is copied; include/l06_pthread.h and src/ are written from those numbers.",
         "The expected vector vectors/prog.expected is derived from the Darwin facts by hand, not from a Mac run (no Mac in this ticket). The lines most likely to differ on a Mac are 'main qos_main=0 qos_self=0' (a Mac main thread usually starts at USER_INTERACTIVE) and the default-attr worker QoS '15/0'."
       ],
-      "notes": "Dylib sources, QEMU guest (test configuration only, reuses kernel/pthread and kernel/traps by path), test programs, facts and vectors. Build products live under build/ and are never committed."
+      "notes": "L06-4-1 builds original Apache-2.0 runtime/pthread-rwlock at 62a0e13d8f324d00899d24d26e8090f0db567fc5. Public rwlock declarations and process-sharing constants follow that pin’s rwlock.h. Dylib sources, QEMU guest (test configuration only, reuses kernel/pthread and kernel/traps by path), test programs, facts and vectors. Build products live under build/ and are never committed."
     },
     {
       "id": "l06-libpthread-539",

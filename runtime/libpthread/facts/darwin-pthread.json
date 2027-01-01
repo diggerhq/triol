@@ -31,7 +31,8 @@
   "pthread_once_t": 16,
   "pthread_rwlock_t": 200,
   "pthread_cleanup_stack_offset": 8,
-  "tsd_offset": 224
+  "tsd_offset": 224,
+  "pthread_rwlockattr_t": 24
  },
  "static_sigs": {
   "_PTHREAD_MUTEX_SIG_init": "0x32AAABA7",
@@ -85,7 +86,9 @@
   "QOS_MIN_RELATIVE_PRIORITY": -15,
   "SCHED_OTHER": 1,
   "SCHED_FIFO": 4,
-  "SCHED_RR": 2
+  "SCHED_RR": 2,
+  "PTHREAD_PROCESS_SHARED": 1,
+  "PTHREAD_PROCESS_PRIVATE": 2
  },
  "introspection_events": {
   "CREATE": 1,
@@ -180,6 +183,10 @@
   "_pthread_rwlock_trywrlock",
   "_pthread_rwlock_unlock",
   "_pthread_rwlock_wrlock",
+  "_pthread_rwlockattr_destroy",
+  "_pthread_rwlockattr_getpshared",
+  "_pthread_rwlockattr_init",
+  "_pthread_rwlockattr_setpshared",
   "_pthread_self",
   "_pthread_set_qos_class_self_np",
   "_pthread_setcancelstate",
@@ -199,14 +206,6 @@
   "_pthread_sigmask",
   "_pthread_cond_timedwait",
   "_pthread_cond_timedwait_relative_np",
-  "_pthread_rwlock_init",
-  "_pthread_rwlock_destroy",
-  "_pthread_rwlock_rdlock",
-  "_pthread_rwlock_tryrdlock",
-  "_pthread_rwlock_wrlock",
-  "_pthread_rwlock_trywrlock",
-  "_pthread_rwlock_unlock",
-  "_pthread_setname_np",
   "_pthread_atfork"
  ]
 }

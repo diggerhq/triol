@@ -1,0 +1,42 @@
+L06-4-1 · Debian trixie x86_64 · Rust 1.90.0 · LLVM 19 · QEMU 10.0.13
+PATH=/usr/lib/llvm-19/bin:$PATH runtime/libpthread/check.sh (selected lines)
+PASS build: /usr/lib/system/libsystem_pthread.dylib
+PASS build_reproducible: 2e9a96c54f1781a530f08dfd1f9fdff8027ff5e80aa7763913c2819625de58a6
+PASS inspect_dylib_arm64
+PASS inspect_install_name
+PASS inspect_no_dependencies
+PASS inspect_no_undefined
+PASS inspect_no_rebase_or_bind
+PASS inspect_exact_exports: 81 exports; extra [] missing []
+PASS inspect_no_fp_simd
+PASS facts_match_headers: 48 numbers
+PASS guest_prog_slide_0x48000000: 100 seeds, 95770 switches
+PASS guest_unsupported_slide_0x48000000: 3 seeds, 3 switches
+PASS guest_rwlock_slide_0x48000000: 100 seeds, 35355 switches
+PASS guest_names_slide_0x48000000: 3 seeds, 15 switches
+PASS guest_prog_slide_0x4c000000: 100 seeds, 95770 switches
+PASS guest_unsupported_slide_0x4c000000: 3 seeds, 3 switches
+PASS guest_rwlock_slide_0x4c000000: 100 seeds, 35355 switches
+PASS guest_names_slide_0x4c000000: 3 seeds, 15 switches
+PASS guest_prog_slides_identical
+PASS guest_unsupported_slides_identical
+PASS guest_rwlock_slides_identical
+PASS guest_names_slides_identical
+RESULT PASS 22/22
+L06 BEGIN seeds=100
+L06 s=0 static reads=80 writes=40
+L06 s=0 dynamic reads=80 writes=40
+L06 s=0 names ok
+L06 STAT s=0 k=17 calls=782 switches=339 blocks=105 mapped_pages=408 live_pages=0 bad_unmaps=0 ports=1 end=0 clean=true
+FAIL guest_prog_slide_0x48000000: seed 0: line 5: want 'workers counter=400 unfair=400 recursive=400 once_runs=1 joined_sum=140' got 'workers counter=291 unfair=400 recursive=400 once_runs=1 joined_sum=140'
+FAIL guest_prog_slide_0x4c000000: seed 0: line 5: want 'workers counter=400 unfair=400 recursive=400 once_runs=1 joined_sum=140' got 'workers counter=291 unfair=400 recursive=400 once_runs=1 joined_sum=140'
+NEGATIVE CONTROL PASS: mutex-sig mutant fails the guest vector
+FAIL guest_rwlock_slide_0x48000000: seed 0: line 1: want 'static reads=80 writes=40' got 'UNSUPPORTED libpthread:pthread_rwlock_rdlock'
+NEGATIVE CONTROL PASS: trap-rdlock produced UNSUPPORTED libpthread:pthread_rwlock_rdlock
+FAIL guest_rwlock_slide_0x48000000: seed 0: line 1: want 'static reads=80 writes=40' got 'FAIL peer-name'
+FAIL guest_names_slide_0x48000000: seed 0: line 1: want 'peer name ok' got 'FAIL peer-name'
+NEGATIVE CONTROL PASS: global-name produced FAIL peer-name
+FAIL guest_rwlock_slide_0x48000000: seed 0: line 1: want 'static reads=80 writes=40' got 'FAIL reader-exclusion'
+NEGATIVE CONTROL PASS: reader produced FAIL reader-exclusion
+FAIL guest_rwlock_slide_0x48000000: seed 0: line 1: want 'static reads=80 writes=40' got 'FAIL static-signature EINVAL'
+NEGATIVE CONTROL PASS: signature produced FAIL static-signature EINVAL
