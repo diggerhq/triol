@@ -1,0 +1,25 @@
+{
+ "source": "https://github.com/apple-oss-distributions/xnu",
+ "tag": "xnu-12377.121.6",
+ "use": "facts only (message ids, field order, constants, OSSerializeBinary tags); no code copied",
+ "files": {
+  "iokit/IOKit/IOKitKeys.h": "61ce0fd0fb839caa2bf179644154dc2b50d7d631b0ebdd6def1e418afdaf84c5",
+  "iokit/IOKit/IOKitServer.h": "1fb80a45972c41fa254bddcfcdc399378719000104e2c1f855e7f1ea783da1d7",
+  "iokit/IOKit/IORegistryEntry.h": "3eedbdac6256e6983eaf4d294ba586d4cef016fa3b4345e039063c8760996ccc",
+  "iokit/IOKit/IOReturn.h": "4767dd8a847d4b7dcff0b74c7a67013f0462f3ea6313e5a483f49fe046f93ab1",
+  "iokit/IOKit/IOTypes.h": "f9cdd0f877589fe98b1dba6d3566c7ed6a2122ff1fac199ad6a4737c3a19f2d5",
+  "iokit/Kernel/IOUserClient.cpp": "a09c525b144ecbf834bb2b69f0c78b93358601ee22045340609b30acc8e0a6e7",
+  "libkern/c++/OSSerializeBinary.cpp": "59f49215c745a15996271193204a927b7bf06eedeb16d33cd78778f96101cc03",
+  "libkern/libkern/c++/OSSerialize.h": "50ba832c24740c2e33afeca54c7fd200eb801bb85f8fcb2c75a98dbe6bd57f5b",
+  "osfmk/device/device.defs": "3d94c7a74cbd20ac30a62d104422ece961654f6f8cb787118a5f563d6e08a6de",
+  "osfmk/device/device_types.defs": "cda825ba9f4dd87557bf62e415e8943e29751d5c07079c0d6214eb4c0ae70b6b",
+  "osfmk/device/device_types.h": "7609567f53ad917d2f52453e82a7f7feaf2f6f28ab474686f50de2a57c8681c4",
+  "osfmk/kern/syscall_sw.c": "9c84c9ea109067bbdac35c4ddcb3de872c228a7cfff51b72a6d5a109fc431820",
+  "osfmk/mach/kern_return.h": "2d4b89f7cf91cf7bffafe457cdba8884c3f2e5596a9ef7d5e4a9ea4b239558d8",
+  "osfmk/mach/mach_host.defs": "580e6c1b2c2d15b6ac71d1a63c44fa0e3c8872e5da9bc0d8dd48845789706b53",
+  "osfmk/mach/mach_types.defs": "28475124aa9482a6bf665a5f72f549c29e4dd8397ad57497963312ea58fde13f",
+  "osfmk/mach/message.h": "ce1b7c102909919c8a15e984ab4279c2a54f09301c3641b0a3151dd4d7242465",
+  "osfmk/mach/ndr.h": "2fe22ecac00808ca9c927748c58f51844fdb3b70f4d0f95cebe1e7fe15ff400c",
+  "osfmk/mach/std_types.defs": "b1430ce3525e3509c76867c9303f8930e391784d3115634f7233b7d766d5cdef"
+ }
+}

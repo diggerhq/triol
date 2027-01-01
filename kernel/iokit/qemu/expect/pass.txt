@@ -1,0 +1,20 @@
+K07Q BEGIN page=16384
+K07Q HOST host=0x1000103 main=0x1000203
+K07Q MATCH IOPlatformExpertDevice count=1
+K07Q ENTRY class=IOPlatformExpertDevice name=tirol-virt id=0x101
+K07Q PROP model type=OSData text=Tirol1,1\x00
+K07Q PROP IOPlatformSerialNumber type=OSString text=TIROL0000001
+K07Q PROP IOPlatformUUID type=OSString text=7E1A0C2B-5D3F-4B6A-9C1E-000000000001
+K07Q TREE tirol-virt children=display0,keyboard0,gpu0,audio0
+K07Q POSITIVE unsupported=0
+K07Q OPEN display0 result=0x0 class=TirolDisplayUserClient
+K07Q METHOD sel=0 ret=0x0 scalars=1024,768,4096,0x34325258
+T0 UNSUPPORTED 1 iokit_method_7
+K07Q NEGATIVE method sel=7 ret=0xe00002c7
+T0 UNSUPPORTED 1 iokit_open_gpu0
+K07Q NEGATIVE open gpu0 result=0xe00002c7 connection=0x0
+K07Q NEGATIVE rcv_too_large kr=0x10004004 live=8
+K07Q CLOSE ret=0x0 after=0xe00002cd
+K07Q RELEASED iokit_names=0
+K07Q TEARDOWN frames=0 tables=0 objects=0 exec_frames=0 iokit_objects=0
+K07Q END

@@ -4,7 +4,7 @@
 //!
 //! - Routine numbers: `osfmk/device/device.defs`, subsystem `iokit` 2800, counted with
 //!   the `__LP64__` user configuration (the kernel-server configuration gives the same
-//!   numbers; `tools/count_routines.py` recounts them).
+//!   numbers; counted by hand, each `skip` included).
 //! - `host_get_io_main` 205: `osfmk/mach/mach_host.defs` (subsystem 200).
 //! - `host_self_trap` is Mach trap 29: `osfmk/kern/syscall_sw.c`.
 //! - IOReturn codes: `iokit/IOKit/IOReturn.h` (`iokit_common_err(x)` = 0xe0000000 | x).
