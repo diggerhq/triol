@@ -6,8 +6,13 @@ version = 4
 name = "tirol-ext2"
 version = "0.1.0"
 dependencies = [
+ "tirol-fs-api",
  "tirol-virtio",
 ]
+
+[[package]]
+name = "tirol-fs-api"
+version = "0.1.0"
 
 [[package]]
 name = "tirol-virtio"

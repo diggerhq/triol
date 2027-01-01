@@ -43,7 +43,20 @@ mod guest {
     }
     #[cfg(feature = "create-probe")]
     fn exercise(d: &mut Blk<Mmio>) -> Result<(), Error> {
-        use tirol_ext2::{create_file, load_file, replace_file};
+        use tirol_ext2::{create_file, load_file, replace_file, Ext2};
+        use tirol_fs_api::{Error as FsError, Name, RootFiles, WriteMode};
+        fn check_driver(fs: &mut dyn RootFiles, name: Name<'_>, expected: &[u8]) {
+            assert_eq!(fs.max_file_size(), 4096);
+            let mut buffer = [0xcc; 4096];
+            assert_eq!(fs.load(name, &mut buffer), Ok(expected.len()));
+            assert!(buffer[..expected.len()] == *expected);
+            assert!(buffer[expected.len()..].iter().all(|&v| v == 0xcc));
+            assert!(fs.read_only());
+            assert_eq!(
+                fs.store(name, WriteMode::Replace, &[], 0),
+                Err(FsError::ReadOnly)
+            );
+        }
         let mut challenge = [0; 22];
         read_file(d, b"test.txt", &mut challenge)?;
         let name = &challenge[6..];
@@ -59,6 +72,11 @@ mod guest {
             assert_eq!(replace_file(d, name, &[], now), Err(Error::ReadOnly));
             let len = current?;
             assert!(actual[..len] == data[..len]);
+            check_driver(
+                &mut Ext2::open(d).unwrap(),
+                Name::new(name).unwrap(),
+                &data[..len],
+            );
             print(match len {
                 4096 => b"FOUND ",
                 0 => b"EMPTY ",
@@ -72,17 +90,40 @@ mod guest {
                     assert_eq!(create_file(d, b"../x", &data, now), Err(Error::Directory));
                     assert_eq!(create_file(d, name, &[0; 4097], now), Err(Error::Length));
                     assert_eq!(replace_file(d, name, &[], now), Err(Error::Missing));
-                    create_file(d, name, &data, now)?;
+                    let mut disk = Ext2::open(d).unwrap();
+                    let fs: &mut dyn RootFiles = &mut disk;
+                    let entry = Name::new(name).unwrap();
+                    assert_eq!(fs.load(entry, &mut actual), Err(FsError::Missing));
+                    match fs.store(entry, WriteMode::Create, &data, now) {
+                        Ok(()) => (),
+                        Err(FsError::InvalidVolume) => return Err(Error::Layout),
+                        Err(_) => panic!(),
+                    }
+                    assert_eq!(
+                        fs.store(entry, WriteMode::Create, &data, now),
+                        Err(FsError::Exists)
+                    );
                     assert_eq!(create_file(d, name, b"x", now), Err(Error::Exists));
                     print(b"CREATED ");
                 }
                 Ok(4096) => {
                     assert!(actual == data);
-                    replace_file(d, name, &[], now)?;
+                    Ext2::open(d)
+                        .unwrap()
+                        .store(Name::new(name).unwrap(), WriteMode::Replace, &[], now)
+                        .unwrap();
                     print(b"TRUNCATED ");
                 }
                 Ok(0) => {
-                    replace_file(d, name, &data[..17], now)?;
+                    Ext2::open(d)
+                        .unwrap()
+                        .store(
+                            Name::new(name).unwrap(),
+                            WriteMode::Replace,
+                            &data[..17],
+                            now,
+                        )
+                        .unwrap();
                     print(b"REGROWN ");
                 }
                 Ok(_) => panic!(),
