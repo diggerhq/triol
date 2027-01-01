@@ -111,3 +111,17 @@ dylibs from the original C05 build objects under distinct install names,
 checks their mapped text regions and boots 39 and 63 program images with
 dyld at both slide sets. This exercises actual dependencies in addition
 to the existing store-only 65th-entry refusal. No Darling files are used.
+
+### Whole-dylib re-exports
+
+Use `tstart --reexports` or `launch::launch_with_reexports` for the A12
+whole-dylib profile. Only dylibs may use LC_REEXPORT_DYLIB. C03 repeats
+planning against the store before mapping, compares the complete plan,
+then checks the resolved value against the final provider. Normal and
+signature-enforced startup retain strict planning. Upward dependencies
+and signed images remain unsupported in this profile.
+
+`tools/reexports.py` runs from check.sh. It links the original C05 fixture
+object as a provider behind a separate umbrella. Both slides must reject
+the default launch and missing provider, then run the provider initializer
+and exit through libSystem under QEMU with opt-in.

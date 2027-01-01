@@ -351,6 +351,46 @@ fn untampered_plan_loads() {
 }
 
 #[test]
+fn reexport_profile_checks_final_provider_before_mapping() {
+    let mut p = base_plan();
+    let c = case("base");
+    let st = store(&c);
+    let mut m = Machine::new();
+    let mut space = m.space();
+    let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+    // Forge both fields together: a range check alone would accept this pair.
+    let fix = p
+        .fixups
+        .iter_mut()
+        .find(|f| {
+            matches!(&f.action,
+        Action::Bind { symbol, .. } if symbol == "_tl_counter")
+        })
+        .unwrap();
+    if let Action::Bind { from, value, .. } = &mut fix.action {
+        assert_ne!(*from, Some(0));
+        *from = Some(0);
+        *value = p.images[0].base + 0x1000;
+    }
+    let result = tirol_linker::load_c05_with_reexports(
+        &p,
+        &st[..],
+        &mut space,
+        &mut m.frames,
+        &mut mem,
+        &mut m.hw,
+    );
+    assert!(matches!(
+        result,
+        Err(LoadError::Image {
+            why: "re-export plan differs from store",
+            ..
+        })
+    ));
+    assert_eq!((space.mapped_pages(), m.hw.0.len()), (0, 0));
+}
+
+#[test]
 fn fixups_cannot_escape_mapped_objects() {
     let p = base_plan();
     let exe = p.images[0].base;

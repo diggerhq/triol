@@ -416,7 +416,7 @@ fn handoff(
 }
 
 /// Check the whole plan against the bytes and the subset before touching memory.
-fn validate<'a, S: Store + ?Sized>(
+fn validate<'a, S: Store + ?Sized, const REEXPORTS: bool>(
     plan: &LinkPlan,
     store: &'a S,
     page: u64,
@@ -450,7 +450,14 @@ fn validate<'a, S: Store + ?Sized>(
                 why: "bytes do not parse",
             })
         })?;
-        if let Some(reason) = img.unsupported.first() {
+        let unsupported = if REEXPORTS && img.kind == macho::Kind::Dylib {
+            img.unsupported
+                .iter()
+                .find(|reason| !matches!(reason, tirol_link_plan::Unsupported::ReexportDylib))
+        } else {
+            img.unsupported.first()
+        };
+        if let Some(reason) = unsupported {
             return Err(LoadError::Plan(PlanError {
                 image: p.to_string(),
                 kind: tirol_link_plan::ErrorKind::Unsupported(reason.clone()),
@@ -715,7 +722,7 @@ pub fn load<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
-    load_profile(plan, store, space, frames, mem, hw, None)
+    load_profile::<_, P, false>(plan, store, space, frames, mem, hw, None)
 }
 
 /// Like [`load`], with C05's measured LC_DYSYMTAB metadata. Pass the intact
@@ -728,7 +735,20 @@ pub fn load_c05<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
-    load_profile(plan, store, space, frames, mem, hw, None)
+    load_profile::<_, P, false>(plan, store, space, frames, mem, hw, None)
+}
+
+/// Like load_c05, but re-plan every bind against the store to verify that
+/// its final provider is reachable through the original umbrella ordinal.
+pub fn load_c05_with_reexports<S: Store + ?Sized, const P: usize>(
+    plan: &LinkPlan,
+    store: &S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Program, LoadError> {
+    load_profile::<_, P, true>(plan, store, space, frames, mem, hw, None)
 }
 
 pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
@@ -749,7 +769,8 @@ pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
         why: "missing main",
     })?;
     let mut verified = enforce::Verified::check(bytes, &main.path, report)?;
-    let program = load_profile(plan, store, space, frames, mem, hw, Some(&mut verified))?;
+    let program =
+        load_profile::<_, P, false>(plan, store, space, frames, mem, hw, Some(&mut verified))?;
     let text = main
         .segments
         .iter()
@@ -759,7 +780,7 @@ pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
     Ok((program, lifecycle::Pending(verified.process, text)))
 }
 
-fn load_profile<S: Store + ?Sized, const P: usize>(
+fn load_profile<S: Store + ?Sized, const P: usize, const REEXPORTS: bool>(
     plan: &LinkPlan,
     store: &S,
     space: &mut AddressSpace<P>,
@@ -770,7 +791,9 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
 ) -> Result<Program, LoadError> {
     // An externally supplied plan can drop a thunk or forge its value in both
     // records. Re-resolve against the immutable store before trusting TLV ranges.
-    if plan.images.len() <= MAX_IMAGES && plan.images.iter().any(|im| im.tlv.is_some()) {
+    if (1..=MAX_IMAGES).contains(&plan.images.len())
+        && (REEXPORTS || plan.images.iter().any(|im| im.tlv.is_some()))
+    {
         let slides: Vec<_> = plan
             .images
             .iter()
@@ -780,16 +803,25 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
             main: &plan.images[0].path,
             slides: &slides,
         };
-        let expected = tirol_link_plan::plan(store, &req).map_err(LoadError::Plan)?;
+        let expected = if REEXPORTS {
+            tirol_link_plan::plan_with_reexports(store, &req)
+        } else {
+            tirol_link_plan::plan(store, &req)
+        }
+        .map_err(LoadError::Plan)?;
         if expected != *plan {
             return Err(LoadError::Image {
                 image: req.main.to_string(),
-                why: "TLV plan differs from store",
+                why: if REEXPORTS {
+                    "re-export plan differs from store"
+                } else {
+                    "TLV plan differs from store"
+                },
             });
         }
     }
     let page = space.granule().size();
-    let (imgs, sources) = validate(plan, store, page, verified.as_deref())?;
+    let (imgs, sources) = validate::<_, REEXPORTS>(plan, store, page, verified.as_deref())?;
     check_fixups(plan, &imgs)?;
     for (ii, pi) in plan.init_order.iter().enumerate() {
         let (img, pc) = *pi;

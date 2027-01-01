@@ -82,10 +82,21 @@ pub fn launch<const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Launched, StartError> {
-    launch_inner(store, req, space, frames, mem, hw, None).map(|(task, _)| task)
+    launch_inner::<P, false>(store, req, space, frames, mem, hw, None).map(|(task, _)| task)
+}
+/// Opt in to whole-dylib re-exports. Signed images remain refused.
+pub fn launch_with_reexports<const P: usize>(
+    store: &GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Launched, StartError> {
+    launch_inner::<P, true>(store, req, space, frames, mem, hw, None).map(|(task, _)| task)
 }
 pub use tirol_linker::{CsopsError, Identity, PageVerdict, Pending, Report, TaskSlot};
-fn launch_inner<'a, const P: usize>(
+fn launch_inner<'a, const P: usize, const REEXPORTS: bool>(
     store: &'a GuestStore,
     req: &LaunchRequest<'_>,
     space: &mut AddressSpace<P>,
@@ -111,7 +122,12 @@ fn launch_inner<'a, const P: usize>(
     }
 
     // 1. Plan; the interpreter is resolved before anything is mapped.
-    let plan = tirol_link_plan::plan(
+    let planner = if REEXPORTS {
+        tirol_link_plan::plan_with_reexports
+    } else {
+        tirol_link_plan::plan
+    };
+    let plan = planner(
         store,
         &Request {
             main: req.main,
@@ -125,6 +141,10 @@ fn launch_inner<'a, const P: usize>(
     let (program, pending) = match report {
         Some(out) => tirol_linker::load_c05_enforced(&plan, store, space, frames, mem, hw, out)
             .map(|(program, pending)| (program, Some(pending))),
+        None if REEXPORTS => {
+            tirol_linker::load_c05_with_reexports(&plan, store, space, frames, mem, hw)
+                .map(|program| (program, None))
+        }
         None => tirol_linker::load_c05(&plan, store, space, frames, mem, hw)
             .map(|program| (program, None)),
     }
@@ -330,7 +350,7 @@ fn protected_inner<'a, const P: usize>(
     initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
     report: Option<&mut Report>,
 ) -> Result<(Launched, Option<Pending<'a>>), StartError> {
-    let (task, pending) = launch_inner(store, req, space, frames, mem, hw, report)?;
+    let (task, pending) = launch_inner::<P, false>(store, req, space, frames, mem, hw, report)?;
     let va = task
         .program
         .lookup(store, EXIT_IMAGE, "___stack_chk_guard")
