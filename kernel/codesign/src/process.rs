@@ -93,6 +93,13 @@ pub struct CsProcess<'s> {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct ExecDenied(pub Error);
 
+/// Failure before publishing an eagerly verified main image.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum LoadError {
+    Signature(ExecDenied),
+    Page(KillReason),
+}
+
 /// `get-task-allow` from the DER blob if present, else the XML blob.
 pub fn get_task_allow(sig: &Signature) -> bool {
     let v = if let Some(d) = sig.der_entitlements {
@@ -110,6 +117,24 @@ pub fn get_task_allow(sig: &Signature) -> bool {
 }
 
 impl<'s> CsProcess<'s> {
+    /// Eager signing preflight for an immutable main image. Require coverage up to
+    /// LC_CODE_SIGNATURE, including its load command. CMS is opaque by policy.
+    /// The caller still checks segment permissions and rechecks mutable frames on map.
+    pub fn load_enforced(pid: i32, pidversion: i32, macho: &'s [u8]) -> Result<Self, LoadError> {
+        let mut process =
+            Self::exec(pid, pidversion, macho, Mode::Enforce).map_err(LoadError::Signature)?;
+        let sig = process.signature().expect("enforce requires a signature");
+        let limit = sig.cd.code_limit as usize;
+        if limit != sig.range.offset as usize {
+            return Err(LoadError::Signature(ExecDenied(Error::BadRange)));
+        }
+        match process.on_map(0, &macho[..limit], true) {
+            PageVerdict::Valid => Ok(process),
+            PageVerdict::Kill(reason) => Err(LoadError::Page(reason)),
+            PageVerdict::Tolerated => unreachable!("enforce never tolerates a mismatch"),
+        }
+    }
+
     /// Evaluates the executable at exec. `macho` is the thin arm64 image.
     pub fn exec(
         pid: i32,

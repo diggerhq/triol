@@ -381,6 +381,7 @@ impl<'a> CodeDirectory<'a> {
 /// A parsed embedded signature. Borrowed from the signature bytes.
 #[derive(Clone, Copy, Debug)]
 pub struct Signature<'a> {
+    pub range: SignatureRange,
     /// The whole superblob.
     pub bytes: &'a [u8],
     /// The CodeDirectory the kernel uses (strongest hash).
@@ -398,7 +399,11 @@ impl<'a> Signature<'a> {
     /// Parses the superblob at `range` in `macho` and checks every CodeDirectory's special
     /// slots. Does not hash code pages (see `verify_all_pages` and the process tracker).
     pub fn parse(macho: &'a [u8], range: SignatureRange) -> Result<Signature<'a>, Error> {
-        let raw = &macho[range.offset as usize..(range.offset + range.size) as usize];
+        let start = range.offset as usize;
+        let end = start
+            .checked_add(range.size as usize)
+            .ok_or(Error::BadRange)?;
+        let raw = macho.get(start..end).ok_or(Error::BadRange)?;
         if be32(raw, 0) != Some(CSMAGIC_EMBEDDED_SIGNATURE) {
             return Err(Error::BadSuperblob);
         }
@@ -477,6 +482,7 @@ impl<'a> Signature<'a> {
             return Err(Error::BadRange);
         }
         let sig = Signature {
+            range,
             bytes: sb,
             cd: best,
             cds,
