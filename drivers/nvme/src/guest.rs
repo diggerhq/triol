@@ -11,7 +11,7 @@ use core::fmt::{self, Write};
 use core::ptr::{addr_of_mut, read_volatile, write_volatile};
 use tirol_nvme::fat::{self, Fat32};
 use tirol_nvme::gpt::{self, PartDev};
-use tirol_nvme::nvme::{DmaArea, Error as IoError, Irq, Nvme};
+use tirol_nvme::nvme::{Clock, DmaArea, Error as IoError, Irq, Nvme};
 use tirol_nvme::pci_stub::{self, CLASS_NVME};
 use tirol_nvme::regs::Mmio;
 use tirol_nvme::sha256::Sha256;
@@ -162,11 +162,15 @@ extern "C" fn harness_main() -> ! {
     // SAFETY: BAR0 is identity-mapped device memory (MMU off) and owned by the driver; the
     // DMA area is a static used only by it, reachable at its physical address.
     let mut d = match unsafe {
-        Nvme::init(
+        Nvme::init_timed(
             Mmio::new(bar0 as usize, size as usize),
             area,
             bus,
             Irq::Msix,
+            Some(Clock {
+                now: counter,
+                ticks: WAIT_SECONDS * frequency(),
+            }),
         )
     } {
         Ok(d) => d,
@@ -193,6 +197,7 @@ extern "C" fn harness_main() -> ! {
         Err(e) => {
             say!("EC02 GPT ERR {e:?}");
             stats(&d);
+            say!("EC02 RESULT fail");
             off()
         }
     };
@@ -208,6 +213,7 @@ extern "C" fn harness_main() -> ! {
         Err(e) => {
             say!("EC02 GPT ERR {e:?}");
             stats(&d);
+            say!("EC02 RESULT fail");
             off()
         }
     };
@@ -241,6 +247,25 @@ extern "C" fn harness_main() -> ! {
     stats(&d);
     say!("EC02 RESULT {}", if ok { "ok" } else { "fail" });
     off()
+}
+
+/// Longest wait for the controller (reset, interrupt, completion). NVMe CAP.TO allows
+/// up to 127.5 s for ready; QEMU and EC2 are far below this.
+const WAIT_SECONDS: u64 = 10;
+
+/// The ARM generic timer's physical count.
+fn counter() -> u64 {
+    let v: u64;
+    // SAFETY: CNTPCT_EL0 is readable at EL1.
+    unsafe { asm!("isb", "mrs {}, cntpct_el0", out(reg) v, options(nomem, nostack)) };
+    v
+}
+
+fn frequency() -> u64 {
+    let v: u64;
+    // SAFETY: CNTFRQ_EL0 is readable at EL1.
+    unsafe { asm!("mrs {}, cntfrq_el0", out(reg) v, options(nomem, nostack)) };
+    v
 }
 
 fn stats<R: tirol_nvme::regs::Regs>(d: &Nvme<R>) {

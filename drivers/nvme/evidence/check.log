@@ -1,0 +1,60 @@
+== fmt
+== clippy
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+== host tests
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (build/ec02-host/debug/deps/tirol_nvme-274df8d15ef97612)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/host.rs (build/ec02-host/debug/deps/host-5360773bed013d0c)
+
+running 19 tests
+test checksums_and_names ... ok
+test bad_identify_completion_fails_init ... ok
+test completion_with_wrong_queue_id_is_rejected ... ok
+test completion_with_stale_phase_is_rejected ... ok
+test completion_with_wrong_command_id_is_rejected ... ok
+test short_read_is_an_error_not_data ... ok
+test clock_bounds_the_wait_not_the_spin_count ... ok
+test missing_completion_and_missing_interrupt ... ok
+test stale_phase_after_a_wrap_is_rejected ... ok
+test identify_read_write_flush_poll_and_msix ... ok
+test phase_flips_across_many_wraps ... ok
+test truncated_disk_is_refused ... ok
+test gpt_esp_and_known_files ... ok
+test short_cluster_chain_delivers_no_bytes ... ok
+test corrupt_entry_array_is_refused ... ok
+test corrupt_gpt_header_is_refused ... ok
+test corrupt_data_changes_the_digest ... ok
+test vfs_import_of_a_short_file_creates_nothing ... ok
+test vfs_import_and_refusals ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+   Doc-tests tirol_nvme
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== negative control: trust-completion must fail the wrong-id and stale-phase tests
+test bad_identify_completion_fails_init ... FAILED
+test completion_with_stale_phase_is_rejected ... FAILED
+test completion_with_wrong_command_id_is_rejected ... FAILED
+test completion_with_wrong_queue_id_is_rejected ... FAILED
+test stale_phase_after_a_wrap_is_rejected ... FAILED
+negative control failed as required
+== guest build
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+== QEMU cases
+PASS good: kernel sha256=6b6e83fd032357b4.. matches build, hello+vfs match, scratch write on host image matches, commands=9740 interrupts=9740 0.9s
+PASS reproducible: image sha256=dd264fc547c6eb04.. twice
+PASS gpt-crc: EC02 GPT ERR BadHeaderCrc
+PASS truncate: EC02 GPT ERR OutsideDisk
+PASS short-chain: EC02 FILE /TIROL/KERNEL.ELF ERR ShortChain { have: 1604, want: 3206 }
+PASS corrupt-data: EC02 FILE /TIROL/KERNEL.ELF size=1641328 sha256=5a1e5e2f473c986dbc093739cf3ca43cbe921f6c8c6860de39d9526a2b9d5172 mismatch
+CHECK PASS
