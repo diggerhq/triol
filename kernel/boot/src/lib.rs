@@ -5,6 +5,8 @@
 
 use core::fmt::{self, Write};
 
+pub mod uefi;
+
 pub const RAM_BASE: u64 = 0x4000_0000;
 pub const UART_BASE: u64 = 0x0900_0000;
 /// The virt board contract maps the PL011 in one 4 KiB MMIO window.

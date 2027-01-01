@@ -1,6 +1,6 @@
 {
  "v": 0,
- "note": "A01 additions under kernel/boot. Paths are relative to this directory.",
+ "note": "A01 and A01-1 additions under kernel/boot. Paths are relative to this directory.",
  "records": [
   {
    "id": "a01-boot-source",
@@ -43,6 +43,48 @@
    "status": "recorded",
    "unknowns": [],
    "notes": "Serial transcripts, manifests, readelf output, tool versions and the QEMU device map. Observation data, not code."
+  },
+  {
+   "id": "a01-1-uefi-source",
+   "location": "repo",
+   "paths": ["src/uefi.rs", "src/uefi/**", "src/entry.S", "src/main.rs", "check_uefi.py", "test_check_uefi.py", "tools/g1_uefi.py", "evidence/a01-1/g1-uefi.patch"],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket A01-1"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the A01-1 OpenComputer thread",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from the UEFI 2.10 specification (EFI_SYSTEM_TABLE, EFI_TABLE_HEADER CRC32, GetMemoryMap descriptors, ExitBootServices), the ACPI 6.5 RSDP definition and AZ02's kernel/uefi/handoff layout v0 (dev-dependency for host tests only). g1-uefi.patch is a proposed, unapplied change to integration/raw (B06) kept as evidence. No code copied."
+  },
+  {
+   "id": "a01-1-uefi-evidence",
+   "location": "repo",
+   "paths": ["evidence/a01-1/**", "vectors/uefi-*.txt"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": ["Claude via OpenComputer thread for ticket A01-1"],
+   "generated": "yes",
+   "generated_by": "kernel/boot/check.sh --uefi and tools/g1_uefi.py in an OpenComputer sandbox: QEMU 11.1.2 (nixpkgs) with its bundled edk2-aarch64-code.fd (edk2-stable202408), Rust 1.90.0",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced in an OpenComputer sandbox",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": ["Not yet re-run on the Actions image with Debian's qemu-efi-aarch64"],
+   "notes": "Serial transcripts (including edk2 firmware console output), T0 run records and checker results. Observation data, not code."
   }
  ]
 }
