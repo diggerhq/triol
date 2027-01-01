@@ -3,8 +3,9 @@
  "note": "Pinned outputs of tools/run.py. Library bytes are compared only when clang reports the same version; the transcript is compared on every run.",
  "install_name": "/usr/lib/libSystem.B.dylib",
  "clang": "clang version 21.1.8",
- "lib_sha256": "aa664cae3224d6aa1f9c9c07e899d2afd999ac039b3069f266438656d99efd7f",
+ "lib_sha256": "109faac1304bf885d31843c0ad19960a814251307d8f036115ba4ff930813368",
  "exports": {
+  "___chkstk_darwin": "0x34c",
   "___error": "0x30c",
   "__exit": "0x300",
   "_exit": "0x300",
@@ -14,5 +15,5 @@
  "errno_static": "0x4000",
  "b02_rows": 7,
  "transcript_sha256": "a5f76098e8466d868aff0004943199af6a2996bd4c8fbc55c0febb8cff8b1036",
- "inventory_sha256": "cef7b9b56187262ef14fc06061cfebcd8dda4df58e9b0f88a9bb31ab0fdea561"
+ "inventory_sha256": "efc7271ccb14ac9369b1c9b5f6c75c012775da160311095eef2401b064a174ef"
 }
