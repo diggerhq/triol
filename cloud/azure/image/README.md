@@ -28,22 +28,21 @@ azure.sh roundtrip tirol.vhd     # create RG/storage/gallery/image version, reco
 
 ## Stubs
 
-- **AZ02 UEFI stub: placeholder.** AZ02 is in progress. Until it lands, `probe/probe.c` is a
-  small original EFI application that stands in for `BOOTAA64.EFI` in the guest test: it
-  opens `\TIROL\KERNEL.ELF` on its own ESP, prints its length and FNV-1a 64 hash, and powers
-  off. It loads nothing and is not the stub. The pinned vector uses non-executable
-  placeholders from `tools/inputs.py`.
-- **Kernel file name** `TIROL/KERNEL.ELF` is this ticket's default; AZ02 decides what its
-  stub opens. Any 8.3 path works through `--file`.
-- **Azure run: not done.** `azure.sh` has only been run against `tools/fakeaz.sh`. The
+- **Azure run: not done here.** `azure.sh` has only run against `tools/fakeaz.sh`. The
   positive "az accepts it as an Arm64 Gen2 image version" needs one `azure.sh roundtrip` by
-  the coordinator under the spend rules (see below). `--features SecurityType=Standard` is
-  the intended "trusted launch off" setting; that run confirms Azure takes it.
+  the coordinator after merge, under the spend rules. That run also confirms Azure takes
+  `--features SecurityType=Standard` as "trusted launch off".
+- **Kernel on the image.** The guest test uses AZ03's ACPI guest (`kernel/acpi`) as
+  `\TIROL\KERNEL.ELF`, the path AZ02's stub opens. The kernel GAZ boots on Azure will
+  replace it. `vhd.py --file` takes any kernel.
 
 ## Azure script
 
 `azure.sh` signs in with the `AZURE_DEV_*` service principal into a throwaway
-`AZURE_CONFIG_DIR`, never prints the secret or storage key, and refuses to run in CI. Each
+`AZURE_CONFIG_DIR` and refuses to run in CI. The client secret never goes on a command
+line: `az` expands an `@path` argument to the file's contents, so it goes through a 0600
+file that is deleted right after login. The storage key reaches `az` only through
+`AZURE_STORAGE_KEY`. Neither is printed. Each
 run makes one resource group `tirol-az08-<random>` tagged `tirol=1 tirol-ticket=AZ08` and
 puts everything in it: a Standard_LRS storage account, a `vhds` container with the VHD as a
 page blob, a gallery, an image definition (Linux, Generalized, V2, Arm64,
@@ -64,8 +63,10 @@ Cost: two copies of a 64 MiB VHD for a few minutes, well under $0.01.
 cloud/azure/image/check.sh
 ```
 
-Needs python3, qemu-system-aarch64 with EDK2 aarch64 firmware (`qemu-efi-aarch64`),
-qemu-img, sgdisk, fsck.fat, mtools, clang and lld-link. About 20 s. Steps:
+Needs python3, rustup 1.90.0 (the script adds `aarch64-unknown-uefi`), qemu-system-aarch64
+(`virt-8.2`) with EDK2 aarch64 firmware (`qemu-efi-aarch64`, QEMU's own
+`edk2-aarch64-code.fd`, or `AAVMF_CODE=`), qemu-img, sgdisk, fsck.fat and mtools. About a
+minute. Steps:
 
 1. Static: py_compile, `bash -n`.
 2. Reproducible build: two builds of `tools/inputs.py` placeholders under different dirs,
@@ -77,10 +78,15 @@ qemu-img, sgdisk, fsck.fat, mtools, clang and lld-link. About 20 s. Steps:
 4. Negative controls: unaligned size (from `build` and from a `qemu-img` fixed VHD), a
    `qemu-img` dynamic VHD, a flipped footer byte, a broken backup GPT, a missing footer, a
    too-small ESP and a lower-case path are each refused with their own code.
-5. Guest: QEMU `virt` + EDK2 boots the VHD (`driver=vpc`) with the probe as
-   `BOOTAA64.EFI`; the serial line `TIROL AZ08 PROBE KERNEL <len> <fnv>` must equal the host's
-   value. Control: the same probe on an image without the kernel prints `PROBE ERROR`.
+5. Guest: builds AZ02's stub (`kernel/uefi`, `tirol-uefi-stub`) and AZ03's ACPI guest
+   (`kernel/acpi`, `tirol-acpi`), packs them as `EFI/BOOT/BOOTAA64.EFI` and
+   `TIROL/KERNEL.ELF` (twice, byte-identical) and boots the VHD on QEMU `virt-8.2` + EDK2
+   pflash with `driver=vpc`. The serial log must start with `TIROL UEFI STUB v0`, show the stub
+   loading the kernel, pass the stub's RSDP to the kernel (`TIROL ACPI HANDOFF rsdp=…`), have
+   no FAIL or PANIC, and end `T0 BOOT 14`, `T0 END`. Control: the same stub on an image
+   without the kernel prints `TIROL UEFI STUB FAIL open_kernel …` and never reaches T0 BOOT.
 6. `azure.sh` against a fake `az`: all five creates carry the `tirol` tags; the image flags
    are Arm64/V2/Standard and the upload is a page blob; a failed upload still deletes the
    group and proves it gone; a dynamic VHD is refused before any `az` call; `cleanup` only
-   touches `tirol-az08-*`; CI is refused; neither secret nor storage key reaches the output.
+   touches `tirol-az08-*`; CI is refused; neither the secret nor the storage key reaches the output; the secret reaches `az` only as a
+   0600 `@file`, never in its arguments.

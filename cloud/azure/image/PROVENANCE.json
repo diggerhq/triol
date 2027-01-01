@@ -5,7 +5,7 @@
   {
    "id": "az08-image-source",
    "location": "repo",
-   "paths": ["vhd.py", "azure.sh", "check.sh", "probe/**", "tools/**", "vectors/**", "README.md", "PROVENANCE.json"],
+   "paths": ["vhd.py", "azure.sh", "check.sh", "tools/**", "vectors/**", "README.md", "PROVENANCE.json"],
    "kind": "source",
    "lane": "original-kernel",
    "origin": "original",
@@ -21,7 +21,7 @@
    "sdk_access": "public-docs",
    "status": "recorded",
    "unknowns": [],
-   "notes": "Written from the Microsoft VHD Image Format Specification (footer, CHS, checksum), the UEFI Specification (GPT, protective MBR, ESP GUID, system table and file protocols), the Microsoft FAT32 File System Specification and the public az CLI reference. No code copied; no EDK2 headers used by the probe."
+   "notes": "Written from the Microsoft VHD Image Format Specification (footer, CHS, checksum), the UEFI Specification (GPT, protective MBR, ESP GUID, system table and file protocols), the Microsoft FAT32 File System Specification and the public az CLI reference. No code copied. The guest test builds AZ02's stub and AZ03's guest from this repository."
   }
  ]
 }
