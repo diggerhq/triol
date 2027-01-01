@@ -88,10 +88,10 @@ def library(name, old=None, new=None):
     build("clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
           "-fstack-protector-strong", "-Wall", "-Wextra", "-c", unit, "-o", obj)
     link(provider, "-dylib", "-compatibility_version", "1.0.0", "-current_version", "1.0.0",
-         "-install_name", LIBSYSTEM, *sorted(objects.glob("*.o")), obj)
+         "-install_name", LIBSYSTEM, *(p for p in sorted(objects.glob("*.o")) if p.name != "strings.o"), obj)
 
 
-library("original")
+original = provider.read_bytes()
 caller("NORMAL")
 grade(boot("strings"), "T0 EXIT {n} 0")
 for case, name in [("MISSING", "fail-open-missing"), ("DIRECTORY", "fail-read-directory")]:
@@ -119,7 +119,7 @@ except AssertionError:
 else:
     raise AssertionError("reference accepted mutated stderr")
 
-library("original")
+provider.write_bytes(original)
 caller("NORMAL")
 checks = Path("caller.c").read_text().splitlines()
 for case, old, new, check in [
