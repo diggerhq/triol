@@ -302,3 +302,15 @@ the fresh ncurses dylib exports __nc_abiver at 0x50000, with a bootstrap
 bind and a four-byte template. A normal bind, weak overlay or named
 re-export cannot consume a thread-local symbol. The default profile
 continues to refuse this export kind.
+
+### Lookup for startup
+
+`plan_with_lookup(store, req, image, symbol)` builds the complete aliases
+plan and returns it alongside an optional (provider index, slid VA).
+Lookup starts at the exact loaded image path, follows the same ordered
+whole-dylib re-exports and checked named aliases as a two-level bind,
+and applies no bind addend. An absent image or symbol yields None only
+after the full plan succeeds. Absolute exports, thread-local exports and
+out-of-range or overflowing virtual addresses fail. The consumer must
+verify the returned plan against the loaded plan and check the provider's
+actual mapping and permissions for the intended code or data access.
