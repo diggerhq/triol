@@ -1,0 +1,18 @@
+{
+ "v": 0,
+ "note": "A10 competing-baselines subtree. Original tools and synthetic vectors, plus observation logs from comparator runs. No comparator source, image or binary is committed.",
+ "records": [
+  {"id": "a10-baselines-tools", "location": "repo", "paths": ["**"], "kind": "source", "lane": "original-support",
+   "origin": "original", "authors": ["Claude Opus 5.5 for Mohamed Habib (ticket A10)"],
+   "generated": "yes", "generated_by": "claude-opus-5-5 in OpenComputer thread (ticket A10 worker)",
+   "license": "LicenseRef-Tirol-Unselected", "status": "recorded", "upstream": {}, "notices": [], "object_only": false,
+   "unknowns": [], "classes": [], "sdk_access": "none", "redistribution": "owner-decision",
+   "service_use": "stage scripts and tools are uploaded to Modal sandboxes; comparator sources are fetched there, never committed",
+   "notes": "Capture tool, phase classifier, boot profiles, Modal driver and stage scripts, synthetic test vectors."},
+  {"id": "a10-baselines-evidence", "location": "repo", "paths": ["evidence/**"], "kind": "data", "lane": "original-support",
+   "origin": "observation", "authors": ["A10 runs on Modal"], "generated": "no",
+   "license": "LicenseRef-Tirol-Unselected", "status": "recorded", "upstream": {}, "notices": [], "object_only": false,
+   "unknowns": [], "classes": [], "sdk_access": "none", "redistribution": "owner-decision", "service_use": "none",
+   "notes": "Timestamped serial and build transcripts observed from comparator runs (PureDarwin, Darling/Scion). Observation data only."}
+ ]
+}
