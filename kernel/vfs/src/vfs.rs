@@ -113,7 +113,10 @@ pub enum Slot {
     Free,
     /// A console stream the BSD layer serves (v0: fd 0 stdin, 1 stdout, 2 stderr).
     Console(u8),
-    File { ofd: u16, cloexec: bool },
+    File {
+        ofd: u16,
+        cloexec: bool,
+    },
 }
 
 /// Per-process file state. The task owner (B05) embeds one per task and calls
@@ -366,7 +369,10 @@ impl Vfs {
             .checked_add(src.len() as u64)
             .filter(|e| *e <= MAX_FILE)
             .ok_or(Error::Errno(Errno::EFBIG))?;
-        let (first, last) = ((off / BLOCK as u64) as usize, ((end - 1) / BLOCK as u64) as usize);
+        let (first, last) = (
+            (off / BLOCK as u64) as usize,
+            ((end - 1) / BLOCK as u64) as usize,
+        );
         let need = (first..=last)
             .filter(|i| self.nodes[n as usize].blocks[*i] == NONE)
             .count();
@@ -562,7 +568,11 @@ impl Vfs {
             }
             let c = &buf[comp.clone()];
             if c == b"." || c == b".." {
-                let up = if c == b"." { cur } else { self.node(cur).parent };
+                let up = if c == b"." {
+                    cur
+                } else {
+                    self.node(cur).parent
+                };
                 if last {
                     return Ok(Lookup {
                         parent: cur,
@@ -682,7 +692,14 @@ impl Vfs {
     // ----- calls
 
     /// `open(2)` / `openat(2)`. Returns the lowest free descriptor.
-    pub fn open(&mut self, p: &mut Proc, dirfd: i32, path: &[u8], flags: u32, mode: u32) -> Result<i32> {
+    pub fn open(
+        &mut self,
+        p: &mut Proc,
+        dirfd: i32,
+        path: &[u8],
+        flags: u32,
+        mode: u32,
+    ) -> Result<i32> {
         if flags & !OPEN_MODELED != 0 {
             return Err(Error::Unsupported("open_flags"));
         }
@@ -724,10 +741,8 @@ impl Vfs {
                 if flags & O_DIRECTORY != 0 && self.kind(n) != Kind::Dir {
                     return err(Errno::ENOTDIR);
                 }
+                // Darwin truncates even with O_RDONLY (observed, misc.truncro).
                 if flags & O_TRUNC != 0 && self.kind(n) == Kind::File {
-                    if !write {
-                        return Err(Error::Unsupported("open_trunc_rdonly"));
-                    }
                     self.truncate_node(n, 0)?;
                 }
                 if l.ent != NONE {
@@ -812,7 +827,8 @@ impl Vfs {
                     return err(Errno::EINVAL);
                 }
                 let to = Self::free_fd(p, from)?;
-                self.dup_into(p, fd, to, cmd == F_DUPFD_CLOEXEC).map(|v| v as u64)
+                self.dup_into(p, fd, to, cmd == F_DUPFD_CLOEXEC)
+                    .map(|v| v as u64)
             }
             F_GETFD => Ok(match slot {
                 Slot::File { cloexec: true, .. } => FD_CLOEXEC as u64,
@@ -928,7 +944,9 @@ impl Vfs {
         }
         match self.kind(o.node) {
             Kind::Dir => err(Errno::EISDIR),
-            Kind::Symlink => Err(Error::Unsupported("io_symlink")),
+            // Reading an O_SYMLINK descriptor is EPERM (observed); writing one is unverified.
+            Kind::Symlink if !write => err(Errno::EPERM),
+            Kind::Symlink => Err(Error::Unsupported("write_symlink")),
             _ => Ok(o.node),
         }
     }
@@ -970,12 +988,13 @@ impl Vfs {
                 (S_IFDIR, (e + 2) as u16, 32 * (e + 2), 0)
             }
             Kind::Symlink => (S_IFLNK, node.links, node.size as i64, 0),
-            // Blocks in 512-byte units of 4096-byte allocations, holes included (observed).
+            // 512-byte units of the 4096-byte allocation units holding written data; holes
+            // are not counted (observed: 20001 bytes with one byte written at 20000 is 8).
             _ => (
                 S_IFREG,
                 node.links,
                 node.size as i64,
-                node.size.div_ceil(BLKSIZE as u64) as i64 * (BLKSIZE as i64 / 512),
+                self.alloc_units(n) * 8,
             ),
         };
         let ts = |t: u64| Timespec {
@@ -1000,6 +1019,15 @@ impl Vfs {
             flags: 0,
             gen: 0,
         }
+    }
+
+    fn alloc_units(&self, n: NodeId) -> i64 {
+        const PER: usize = BLKSIZE as usize / BLOCK;
+        self.node(n)
+            .blocks
+            .chunks(PER)
+            .filter(|c| c.iter().any(|b| *b != NONE))
+            .count() as i64
     }
 
     pub fn fstat(&self, p: &Proc, fd: i32) -> Result<Stat> {
@@ -1034,7 +1062,8 @@ impl Vfs {
         let l = self.lookup_at(p, dirfd, path, false)?;
         match l.last {
             Last::Dot => return err(Errno::EINVAL),
-            Last::DotDot => return err(Errno::ENOTEMPTY),
+            // `x/..` is EINVAL (observed); `/` itself is unverified on the reference Mac.
+            Last::DotDot => return err(Errno::EINVAL),
             Last::Root => return err(Errno::EBUSY),
             Last::Name(_) => {}
         }

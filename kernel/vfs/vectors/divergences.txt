@@ -1,0 +1,18 @@
+# Ops where Tirol deliberately differs from the reference Mac capture (darwin.out).
+# Each line is the exact Tirol result; tests/scenario.rs fails if Tirol produces anything else,
+# or if Tirol starts matching Darwin on a listed op (then the entry must be removed).
+#
+# D1 byte-exact names. APFS on the reference Mac looks names up case-insensitively and
+# Unicode-normalization-insensitively (KEEP.TXT finds keep.txt; NFD "cafe\xcc\x81" finds NFC
+# "caf\xc3\xa9"). Tirol compares name bytes exactly: it finds neither, and creating the NFD name
+# makes a second, distinct entry. Proposed child ticket: APFS-style name folding.
+uni.nfd err ENOENT
+uni.upper err ENOENT
+uni.nfdcreate ok fd=0
+uni.list ok names=c777,cafe\xcc\x81.txt,caf\xc3\xa9.txt,d,dangling,deep,dirln,empty,emptylink,hl,keep.txt,ln2,lnhard,loop1,loop2,m777,moved,nowhere,trail,\xe6\x97\xa5\xe6\x9c\xac.txt,\xf0\x9f\x93\x81
+#
+# D1 cascade: the NFD create above succeeded on Tirol, so its descriptor (f18) stays open and the
+# next opens get one descriptor higher.
+misc.create ok fd=1
+misc.truncro ok fd=1
+misc.big ok fd=1
