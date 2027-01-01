@@ -1,0 +1,31 @@
+{
+ "v": 0,
+ "note": "F02 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-f02-vmapi",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer F02 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer F02 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "Interface facts (syscall numbers, PROT_/MAP_ values, sysctl MIB numbers and types, errno values, mmap/munmap/mprotect/sysctl/gettimeofday error order, commpage base, user VA top) were read from APSL-2.0 xnu-12377.121.6 (tag of commit 9b6e7590204b89788e28b137ddfc897bb1292d8b): bsd/kern/kern_mman.c, bsd/kern/kern_sysctl.c, bsd/kern/kern_newsysctl.c, bsd/kern/kern_mib.c, bsd/kern/kern_time.c, bsd/kern/syscalls.master, bsd/sys/mman.h, bsd/sys/sysctl.h, bsd/sys/errno.h, osfmk/arm/cpu_capabilities.h, osfmk/mach/arm/vm_param.h. No code or comment text was copied; no independence review of those facts exists yet.",
+    "Behaviour the sources leave open (mmap with length 0, exact error for protection changes on guard regions) is reported as unsupported, not guessed; no Mac observation was made in this thread."
+   ],
+   "notes": "Rust crate (depends only on tirol-memory by path), original tests, mutation controls and a QEMU probe. No Apple binary, SDK header or shared-cache content is used or committed."
+  }
+ ]
+}
