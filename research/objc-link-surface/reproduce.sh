@@ -23,7 +23,11 @@ git -C "$repo" cat-file -e "$N01_REV^{commit}" 2>/dev/null \
 git -C "$repo" archive "$N01_REV" research/foundation-choice | tar -x -C "$work/n01"
 n01="$work/n01/research/foundation-choice"
 
-sh "$n01/tools/fetch.sh" "$work/src"
+# N01's fetch.sh is not rerunnable (git remote add, cp -as); fetch once per dir.
+if [ ! -f "$work/src/.n01-3-fetched" ]; then
+  sh "$n01/tools/fetch.sh" "$work/src"
+  touch "$work/src/.n01-3-fetched"
+fi
 ( cd "$n01" && N01_ONLY='^(darling-foundation|darling-corefoundation|darling-cfnetwork|darling-cocotron/CoreAutoLayout)/' \
     python3 -I tools/compile.py candidates.json "$work/src" "$work/src/darling" "$work/work" "$work/build.json" "${JOBS:-8}" )
 
