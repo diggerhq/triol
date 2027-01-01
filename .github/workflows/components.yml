@@ -76,7 +76,7 @@ jobs:
           - { name: "E04 research/v2-demand", run: "research/v2-demand/check.sh", apt: "7zip bzip2" }
           - { name: "D02 research/comparison", run: "research/comparison/check.sh" }
           - { name: "K14 kernel/tty", run: "kernel/tty/check.sh" }
-          - { name: "C05 runtime/start", run: "runtime/start/check.sh", apt: "clang" }
+          - { name: "C05 runtime/start", run: "C05_TEST_DISK=1 runtime/start/check.sh", apt: "clang e2fsprogs" }
           - { name: "C06 integration/dynamic QEMU", run: "integration/dynamic/check.sh", apt: "clang" }
           - { name: "E03 qa/visual", run: "qa/visual/check.sh" }
           - { name: "F05 runtime/mig", run: "runtime/mig/check.sh" }

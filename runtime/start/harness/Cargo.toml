@@ -10,6 +10,9 @@ path = "commpage.rs"
 crate-type = ["staticlib"]
 
 [dependencies]
+tirol-virt-disk = { path = "../../../drivers/ext2/virt-disk", optional = true }
+tirol-ext2 = { path = "../../../drivers/ext2", optional = true }
+tirol-fs-api = { path = "../../../drivers/fs-api", optional = true }
 tirol-tty = { path = "../../../kernel/tty" }
 tirol-vfs = { path = "../../../kernel/vfs" }
 tirol-commpage = { path = "../../../kernel/commpage" }
@@ -25,6 +28,7 @@ codegen-units = 1
 [workspace]
 
 [features]
+ext2 = ["dep:tirol-virt-disk", "dep:tirol-ext2", "dep:tirol-fs-api", "single-child"]
 sample-files = []
 serial-stdin = []
 single-child = []

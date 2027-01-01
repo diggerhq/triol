@@ -1,6 +1,7 @@
 """K08 preflight and staged code comparison with real linker signatures."""
 from pathlib import Path
 import struct
+import os
 import runpy
 import subprocess
 import sys
@@ -206,6 +207,39 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", probe, obj,
                          files["libSystem.B.dylib"]], check=True)
     inputs = dict(files, c05prog=str(probe))
+    if os.environ.get("C05_TEST_DISK") == "1":
+        kernel = out / "disk-build"
+        kernel.mkdir()
+        subprocess.run(["env", "C05_EXT2=1", "sh", root / "harness/build.sh", kernel], check=True)
+        seed = out / "seed"
+        seed.mkdir()
+        (seed / "original").write_bytes(b"longer contents")
+        (seed / "neighbor").write_bytes(b"unchanged")
+        image = out / "disk.img"
+        subprocess.run(["mke2fs", "-q", "-F", "-t", "ext2", "-O", "none,filetype",
+                        "-b", "4096", "-I", "256", "-d", seed, image, "2048"], check=True)
+        for mode, label in [("D", "s1"), ("R", "s2")]:
+            dest = out / ("disk-" + label)
+            rc, result, err = run["tstart"](str(dest), inputs, run["SLIDES"][label],
+                                           extra=opts, args=[run["MAIN"], mode])
+            if rc:
+                raise RuntimeError((result, err))
+            if mode == "D":
+                absent = run["qemu"](str(dest), str(kernel / "kernel.elf"), 10)
+                if "C05 K PANIC ext2 mount failed" not in absent or "C05 K ENTER" in absent:
+                    raise RuntimeError(absent[-1000:])
+            before = image.read_bytes()
+            serial = run["qemu"](str(dest), str(kernel / "kernel.elf"), 10, disk=image)
+            if (serial.count("C05 K ext2 saved") != 1 or "el1_traps=0" not in serial
+                    or "C05 K EXIT status=37 via=libSystem" not in serial):
+                raise RuntimeError(serial[-1000:])
+            subprocess.run(["e2fsck", "-fn", image], check=True)
+            for name, expected in [("neighbor", b"unchanged"), ("new", b"persisted"), ("original", b"ok")]:
+                if subprocess.check_output(["debugfs", "-R", "cat /" + name, image]) != expected:
+                    raise RuntimeError(name)
+            if mode == "R" and before != image.read_bytes():
+                raise RuntimeError("readback changed disk")
+            print("PASS ext2 shell profile", label)
     pack = runpy.run_path(str(root / "tools/execpack.py"))["pack"]
     for label, slides in run["SLIDES"].items():
         catalog = out / ("catalog-" + label)

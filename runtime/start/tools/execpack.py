@@ -27,7 +27,7 @@ def snapshot(folder):
         if (va % PAGE or va >= 1 << 47 or va in pages or perm not in (1, 3, 5)
                 or off % PAGE or not 0 <= off <= len(ram) - PAGE
                 or 0x40000000 <= va < 0x60000000 or va >> 25 in (4, 0x120000000 >> 25)
-                or va in (0xfffffc000, 0xfffff4000)):
+                or va in (0x0a000000, 0xfffffc000, 0xfffff4000)):
             raise ValueError("invalid frame")
         tables.add(va >> 36)
         leaves.add(va >> 25)

@@ -5,6 +5,8 @@
 use tirol_commpage::{caps, layout, page};
 use tirol_mach::{Ipc, TaskId};
 mod files;
+#[cfg(feature = "ext2")]
+mod disk;
 mod rpc;
 
 #[panic_handler]
@@ -206,12 +208,16 @@ pub extern "C" fn c05_entropy(isar0: u64, size: usize, out: &mut [u8; 256]) -> u
 // One private F01 table per QEMU boot. EL1 lends it exclusively to each
 // synchronous trap. No descriptor or backing node survives power-off.
 pub struct Files {
+    #[cfg(feature = "ext2")]
+    disk: Option<tirol_virt_disk::Disk>,
     fs: tirol_vfs::Vfs,
     proc: Option<tirol_vfs::Proc>,
 }
 
 #[no_mangle]
 pub static mut C05_FILES: Files = Files {
+    #[cfg(feature = "ext2")]
+    disk: None,
     fs: tirol_vfs::Vfs::new(),
     proc: None,
 };
