@@ -1,0 +1,20 @@
+# Tirol B06, G1 demonstration: one QEMU boot, serial console (PL011) as captured by qa/runner/t0.py
+# machine virt-8.2 cpu max 512 MiB, TCG
+# kernel ELF sha256 ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a
+# challenge (fresh, loaded at 0x41000000) c2d96809e07b154f9b4d4f344a32cb39
+# serial sha256 1e0a332240d3b5396388c469655cdd2877ef43955b54dafa693bdc7b42c4cd72
+# verdict pass (11 records), stop end
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+T0 START 1
+T0 DATA 1 1 c2d96809e07b154f9b4d4f344a32cb39
+T0 EXIT 1 37
+T0 START 2
+T0 FAULT 2 GUARD
+T0 START 3
+T0 DATA 3 1 c2d96809e07b154f9b4d4f344a32cb39
+T0 EXIT 3 37
+T0 CLEAN 0 0
+T0 END

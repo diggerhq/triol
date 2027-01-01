@@ -1,0 +1,455 @@
+{
+ "after_end": "host_stop",
+ "challenge": "2f1f43649c1ad48dbbc9553e3454b764",
+ "command": [
+  "qemu-system-aarch64",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "integration/raw/build/k/-/aarch64-unknown-none-softfloat/debug/tirol-raw",
+  "-device",
+  "loader,file=/tmp/tirol-t0-ylafgi9s/challenge.bin,addr=0x41000000,force-raw=on"
+ ],
+ "elapsed_s": 0.303,
+ "events": [
+  [
+   "serial",
+   0.1901,
+   "5449524f4c20424f4f540a"
+  ],
+  [
+   "serial",
+   0.2492,
+   "5449524f4c2052414d5f4d494220"
+  ],
+  [
+   "serial",
+   0.2493,
+   "353132"
+  ],
+  [
+   "serial",
+   0.2493,
+   "20465245"
+  ],
+  [
+   "serial",
+   0.2493,
+   "4520"
+  ],
+  [
+   "serial",
+   0.2494,
+   "30783431303034"
+  ],
+  [
+   "serial",
+   0.2494,
+   "303030"
+  ],
+  [
+   "serial",
+   0.2495,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2502,
+   "5449524f4c20"
+  ],
+  [
+   "serial",
+   0.2502,
+   "52454144"
+  ],
+  [
+   "serial",
+   0.2502,
+   "590a"
+  ],
+  [
+   "serial",
+   0.2505,
+   "543020424f4f5420"
+  ],
+  [
+   "serial",
+   0.2505,
+   "3134"
+  ],
+  [
+   "serial",
+   0.2505,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2727,
+   "543020535441525420310a"
+  ],
+  [
+   "serial",
+   0.2752,
+   "5430"
+  ],
+  [
+   "serial",
+   0.2752,
+   "204441544120"
+  ],
+  [
+   "serial",
+   0.2754,
+   "31"
+  ],
+  [
+   "serial",
+   0.2754,
+   "203120"
+  ],
+  [
+   "serial",
+   0.2754,
+   "3266"
+  ],
+  [
+   "serial",
+   0.2754,
+   "3166343336343963"
+  ],
+  [
+   "serial",
+   0.2754,
+   "316164"
+  ],
+  [
+   "serial",
+   0.2754,
+   "343864"
+  ],
+  [
+   "serial",
+   0.2754,
+   "626263"
+  ],
+  [
+   "serial",
+   0.2755,
+   "393535"
+  ],
+  [
+   "serial",
+   0.2755,
+   "3365"
+  ],
+  [
+   "serial",
+   0.2755,
+   "333435"
+  ],
+  [
+   "serial",
+   0.2755,
+   "346237"
+  ],
+  [
+   "serial",
+   0.2755,
+   "3634"
+  ],
+  [
+   "serial",
+   0.2755,
+   "0a"
+  ],
+  [
+   "serial",
+   0.276,
+   "5430204558495420"
+  ],
+  [
+   "serial",
+   0.276,
+   "3120"
+  ],
+  [
+   "serial",
+   0.276,
+   "33370a"
+  ],
+  [
+   "serial",
+   0.2837,
+   "543020535441525420320a"
+  ],
+  [
+   "serial",
+   0.2841,
+   "5430204641554c5420"
+  ],
+  [
+   "serial",
+   0.2841,
+   "3220"
+  ],
+  [
+   "serial",
+   0.2842,
+   "47554152440a"
+  ],
+  [
+   "serial",
+   0.2895,
+   "54302053544152542033"
+  ],
+  [
+   "serial",
+   0.2895,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2897,
+   "54302044415441"
+  ],
+  [
+   "serial",
+   0.2897,
+   "20"
+  ],
+  [
+   "serial",
+   0.2897,
+   "3320"
+  ],
+  [
+   "serial",
+   0.2897,
+   "3120"
+  ],
+  [
+   "serial",
+   0.2897,
+   "3266"
+  ],
+  [
+   "serial",
+   0.2898,
+   "3166"
+  ],
+  [
+   "serial",
+   0.2898,
+   "3433"
+  ],
+  [
+   "serial",
+   0.2898,
+   "3634"
+  ],
+  [
+   "serial",
+   0.2898,
+   "3963"
+  ],
+  [
+   "serial",
+   0.2898,
+   "3161"
+  ],
+  [
+   "serial",
+   0.2898,
+   "6434386462"
+  ],
+  [
+   "serial",
+   0.2898,
+   "6263"
+  ],
+  [
+   "serial",
+   0.2898,
+   "3935"
+  ],
+  [
+   "serial",
+   0.2898,
+   "353365"
+  ],
+  [
+   "serial",
+   0.2898,
+   "3334"
+  ],
+  [
+   "serial",
+   0.2898,
+   "3534"
+  ],
+  [
+   "serial",
+   0.2898,
+   "6237"
+  ],
+  [
+   "serial",
+   0.2898,
+   "3634"
+  ],
+  [
+   "serial",
+   0.2898,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2899,
+   "5430204558"
+  ],
+  [
+   "serial",
+   0.2899,
+   "495420"
+  ],
+  [
+   "serial",
+   0.2899,
+   "33"
+  ],
+  [
+   "serial",
+   0.2899,
+   "2033"
+  ],
+  [
+   "serial",
+   0.2899,
+   "370a"
+  ],
+  [
+   "serial",
+   0.2928,
+   "543020434c45414e"
+  ],
+  [
+   "serial",
+   0.2928,
+   "20"
+  ],
+  [
+   "serial",
+   0.2929,
+   "30"
+  ],
+  [
+   "serial",
+   0.2929,
+   "20"
+  ],
+  [
+   "serial",
+   0.2929,
+   "30"
+  ],
+  [
+   "serial",
+   0.2929,
+   "0a"
+  ],
+  [
+   "serial",
+   0.293,
+   "543020454e440a"
+  ]
+ ],
+ "expected": [
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 DATA 1 1 CHALLENGE",
+  "T0 EXIT 1 37",
+  "T0 START 2",
+  "T0 FAULT 2 GUARD",
+  "T0 START 3",
+  "T0 DATA 3 1 CHALLENGE",
+  "T0 EXIT 3 37",
+  "T0 CLEAN 0 0",
+  "T0 END"
+ ],
+ "kind": "tirol-t0-run",
+ "process_returncode": 0,
+ "profile": {
+  "cpu": "max",
+  "elf": "integration/raw/build/k/-/aarch64-unknown-none-softfloat/debug/tirol-raw",
+  "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+  "input_addr": "0x41000000",
+  "limits": {
+   "chatter_bytes": 16384,
+   "chatter_line": 1024,
+   "data_bytes": 512,
+   "record_line": 1100,
+   "serial_bytes": 65536,
+   "stderr_bytes": 16384
+  },
+  "machine": "virt-8.2",
+  "name": "qemu-virt-tcg",
+  "qemu": "qemu-system-aarch64",
+  "ram_mib": 512
+ },
+ "seed": "2e7472bfa1d20fdccc749ea62f8ccc6849f158f0c5d05b1909aede87a884d15a",
+ "serial_sha256": "4696984cfe8a44a92d843db39aa6987a8aa545caaae8e2dee23f0299baafa3d0",
+ "stale": [],
+ "stop": "end",
+ "stop_detail": "",
+ "template": [
+  "qemu-system-aarch64",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "integration/raw/build/k/-/aarch64-unknown-none-softfloat/debug/tirol-raw",
+  "-device",
+  "loader,file={challenge},addr=0x41000000,force-raw=on"
+ ],
+ "v": 0,
+ "verdict": {
+  "class": "pass",
+  "detail": "11 records",
+  "line": null,
+  "reason": "pass",
+  "status": "pass"
+ }
+}
