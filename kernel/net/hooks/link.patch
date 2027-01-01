@@ -1,0 +1,34 @@
+--- a/tests/link.rs
++++ b/tests/link.rs
+@@ -1,5 +1,7 @@
+ #[path = "../build/kernel/net/tests/common/hub.rs"]
+ mod hub;
++#[path = "../build/kernel/net/hooks/tcp.rs"]
++pub mod tcp;
+ use tirol_net::{
+     abi::{errno::*, *},
+     addr::Addr,
+@@ -187,18 +189,16 @@
+                 s[i].flush(&mut p[i], now).unwrap();
+                 let mut h = hub.borrow_mut();
+                 h.log.clear();
+-                let q = &mut h.queues[1 - i];
+-                total += q.len();
+-                q.retain(|_| {
++                total += h.queues[1 - i].len();
++                h.inject_tcp(1 - i, |_| {
+                     if rand(&mut rng) % 100 < 5 {
+                         drops += 1;
+-                        false
++                        tcp::Action::Drop
+                     } else {
+-                        true
++                        tcp::Action::Pass
+                     }
+                 });
+-                if q.len() > 1 && rand(&mut rng).is_multiple_of(2) {
+-                    q.swap(0, 1);
++                if h.swap_tcp(1 - i, || rand(&mut rng).is_multiple_of(2)) {
+                     swaps += 1
+                 }
+             }
