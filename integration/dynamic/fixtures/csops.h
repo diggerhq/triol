@@ -12,6 +12,16 @@ static long query(long nr, int pid, unsigned op, void *buf, size_t len, unsigned
   return x0;
 }
 
+// Compare every byte, including the end of the large Mac reference buffer.
+static int absent_blob(unsigned op) {
+  volatile unsigned char sentinel[4096];
+  for (size_t i = 0; i < sizeof sentinel; ++i) sentinel[i] = 0xa5;
+  if (query(169, 0, op, (void *)sentinel, sizeof sentinel, 0)) return 0;
+  for (size_t i = 0; i < sizeof sentinel; ++i)
+    if (sentinel[i] != 0xa5) return 0;
+  return 1;
+}
+
 static int check_signing(void) {
   unsigned flags = 0, direct = 0, token[8] = {0};
   unsigned char buf[64], scratch[8];
@@ -27,6 +37,7 @@ static int check_signing(void) {
       query(169, 0, 11, buf + 28, 16, 0) ||
       query(169, 0, 7, buf + 44, 8, 0) ||
       query(169, 0, 16, buf + 52, 8, 0) ||
+      !absent_blob(7) || !absent_blob(16) ||
       query(169, 0, 14, scratch, 8, 0) != -2 ||
       query(169, 0, 10, scratch, 8, 0) != -34 ||
       query(169, 0, 99, scratch, 8, 0) != -22 ||

@@ -83,7 +83,7 @@ def build(out):
         (out / ("c06prog." + name)).write_bytes(image)
         if name == "signed":
             covered = image[: len(base)]
-            for profile, flags in (("linker", 0x20002), ("runtime", 0x10002)):
+            for profile, flags in (("linker", 0x20002), ("runtime", 0x10002), ("unmarked", 0), ("unknown", 0x80000002)):
                 (out / ("c06prog." + profile)).write_bytes(
                     covered + signature(covered, text_size, flags)
                 )

@@ -21,6 +21,8 @@ stdout, leave stderr empty and exit 37.
 | c06prog.signed | Ad hoc, SHA-256, 4 KiB slots, no entitlements |
 | c06prog.linker | Ad hoc with the linker-signed flag |
 | c06prog.runtime | Ad hoc with the hardened runtime flag |
+| c06prog.unmarked | No ad hoc flag and no CMS |
+| c06prog.unknown | Ad hoc plus an unsupported flag |
 | c06prog.xml | Present empty XML dictionary, hashed in special slot 5 |
 | c06prog.der | Present empty DER dictionary, hashed in special slot 7 |
 | c06prog.tampered | First LC_MAIN instruction byte XOR 1, unchanged signature |
@@ -84,7 +86,7 @@ for this comparison.
 ## Guest enforcement controls
 
 From the repository root run `sh integration/signatures/guest.sh`. It builds
-a public fixture and runs sixteen QEMU boots. The ordinary C06 queue with
+a public fixture and runs eighteen QEMU boots. The ordinary C06 queue with
 `enforce-main` uses the shared verified C05 entry without diagnostic features.
 The default build refuses signed mains. Dispatch of 169/170 and instruction
 fault verification follow the live task state, independently of the queue. The guest
@@ -113,7 +115,7 @@ its ordinary challenge. The host parses the public signed
 image independently and compares all 64 bytes. It checks that query sites
 lie in main text, without requiring a particular instruction offset.
 
-The suite also runs six refusal queues, each with a healthy successor
+The suite also runs eight refusal queues, each with a healthy successor
 after each refusal on both layouts. Altered file bytes fail preflight.
 Duplicate, short and out-of-file signature commands fail parsing. Valid
 XML and DER dictionaries must reach the explicit entitlement policy refusal.
@@ -134,5 +136,5 @@ hardened runtime (`0x22011311`) values. These fixtures exercise the flag
 combinations only. They do not establish full hardened runtime enforcement.
 The host computes the CDHash separately from the image.
 The two reported Mac runs above cover absent XML and DER only for plain
-ad hoc signing. Guest sentinels exercise the short buffers. Launches carrying
+ad hoc signing. EL0 checks all 4096 bytes for each large query and the host grades both 8-byte sentinels. Launches carrying
 entitlements and Developer ID signatures remain outside this policy.

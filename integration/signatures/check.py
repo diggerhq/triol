@@ -72,7 +72,7 @@ def check(out):
                != cd[96+i*32:128+i*32]]
         require(bad == ([entry // 4096] if name == "tampered" else []),
                 name + " unexpected page mismatches")
-    for profile, flags in (("linker", 0x20002), ("runtime", 0x10002)):
+    for profile, flags in (("linker", 0x20002), ("runtime", 0x10002), ("unmarked", 0), ("unknown", 0x80000002)):
         expected = bytearray(signed)
         struct.pack_into(">I", expected, limit + 20 + 12, flags)
         require(
@@ -135,7 +135,7 @@ def check(out):
                 "entry_offset": entry,
                 "code_limit": limit,
                 "tampered_slot": entry // 4096,
-                "checked": ["unsigned", *cases, "linker", "runtime", "xml", "der"],
+                "checked": ["unsigned", *cases, "linker", "runtime", "unmarked", "unknown", "xml", "der"],
             }
         )
     )

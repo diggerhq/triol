@@ -152,6 +152,8 @@ def grade(challenge, lines, payload, killed):
                     0,
                     0,
                     0,
+                    0,
+                    0,
                     ERRNO["team_id"],
                     ERRNO["short_blob"],
                     ERRNO["unknown"],
@@ -165,7 +167,7 @@ def grade(challenge, lines, payload, killed):
             assert [
                 (int(x["x16"]), int(x["x0"], 16), int(x["c"])) for x in queries
             ] == [
-                (169 if i < 12 else 170, e, int(e != 0)) for i, e in enumerate(errors)
+                (169 if i < 14 else 170, e, int(e != 0)) for i, e in enumerate(errors)
             ]
             calls = [x for x in diag(lines, "SVC", n) if x["x16"] == "20"]
             assert len(calls) == 3 and all(int(x["x0"], 16) == pid for x in calls)
@@ -194,6 +196,8 @@ def grade_queue(challenge, lines, payload, case):
                 "duplicate": "signature command",
                 "outside": "signature command",
                 "malformed": "signature command",
+                "unmarked": "unsupported signing profile",
+                "unknown": "unsupported signing profile",
                 "xml": "entitlement policy unavailable",
                 "der": "entitlement policy unavailable",
             }[case]

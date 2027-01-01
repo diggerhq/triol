@@ -54,7 +54,10 @@ impl<'a, 'r> Verified<'a, 'r> {
         })?;
         let sig = process.signature().ok_or_else(|| fail("unsigned"))?;
         let cd = sig.cd;
-        if !sig.is_adhoc()
+        // K08 also classifies absent CMS as ad hoc. The launcher requires
+        // an explicit ad hoc bit and only the three measured profiles.
+        use tirol_codesign::flags::{CS_ADHOC, CS_LINKER_SIGNED, CS_RUNTIME};
+        if ![CS_ADHOC, CS_ADHOC | CS_LINKER_SIGNED, CS_ADHOC | CS_RUNTIME].contains(&cd.flags)
             || sig.cms.is_some_and(|c| !c.is_empty())
             || cd.code_limit != u64::from(r.offset)
             || cd.n_code_slots == 0

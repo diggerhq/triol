@@ -28,7 +28,7 @@ for pair in signature-fixture:0 signature-bad-a:1 signature-bad-b:3; do
     --features "${pair%:*}" --target aarch64-unknown-none-softfloat
   python3 -I integration/signatures/guest.py "$tmp" "${pair#*:}"
 done
-for case in enforce-main tampered malformed duplicate outside xml der default linker runtime; do
+for case in enforce-main tampered malformed duplicate outside xml der unmarked unknown default linker runtime; do
   case "$case" in
     linker|runtime)
       features=enforce-main
