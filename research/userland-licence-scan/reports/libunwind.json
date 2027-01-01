@@ -472,6 +472,12 @@
 "kind": "submodule",
 "path": "src/external/libunwind",
 "revision": "827b26a1ee50a4331fd672ee5759fa453c775dea",
+"stock_counts": {
+"Apache-2.0": 30,
+"Apache-2.0 WITH LLVM-exception": 39,
+"NOASSERTION": 43
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "Apache-2.0": 30,
