@@ -263,6 +263,7 @@ with tempfile.TemporaryDirectory() as tmp:
                                ("x", "ec=0x20 iss=0xf elr=0x120000000 far=0x120000000"),
                                ("r", "far=0x120000000"),
                                ("n", "far=0x120004000"),
+                               ("d", "far=0x120000000"),
                                ("u", "far=0x120010000")]:
             dest = out / ("rpc-" + label + mode)
             rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,

@@ -229,10 +229,14 @@ base, whichever is higher, then retries from the base. Each candidate
 start must satisfy the next power of two at least as large as mask + 1,
 with a minimum of 16 KiB. Overflowing alignments are rejected. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
 from a 32 MiB pool at 0x120000000. The launcher excludes the entire
-window, including the stack guard. Frames last until guest shutdown.
+window, including the stack guard. Unreleased frames last until guest shutdown.
 LP64 vm_allocate (3801) and mach_vm_allocate (4800) share the same
 arena and accept tagged ANYWHERE requests. Zero-length allocation
-returns address zero. Fixed placement and deallocation remain unsupported.
+returns address zero. mach_vm_deallocate (4801)
+rounds out to whole pages within this arena. Holes and zero length are
+allowed. The harness invalidates translations and clears the backing before
+reuse. Requests crossing the arena boundary or releasing the synchronous
+reply buffer are unsupported, as is fixed placement.
 
 BSD mprotect (74) supports NONE, read and read/write on pages initially
 mapped RW/NX. Write implies read. EL1 checks the full page range before

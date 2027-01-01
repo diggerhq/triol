@@ -230,7 +230,7 @@ static u32 protect_user(u64 addr, u64 len, u32 prot) {
 
 static u32 task_rpc(const u64 *f) {
   u8 msg[100] = {0};
-  u64 out[3] = {0};
+  u64 out[4] = {0};
   u64 addr = f[0];
   u32 send = (u32)f[2], recv = (u32)f[3];
   if (!c05_rpc || (u32)f[1] != 3) return 0x10000010; /* invalid header */
@@ -245,7 +245,14 @@ static u32 task_rpc(const u64 *f) {
       out[1] > sizeof pool - out[2] || ((out[1] | out[2]) & 0x3fff))
     die("invalid RPC result");
   if (!user_writable(addr, out[0])) return 0x10004008;
-  if (out[1]) {
+  if (out[1] && out[3]) {
+    // Drop translations before clearing the private backing for reuse.
+    for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000)
+      arena_entries[off >> 14] = 0;
+    __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+    for (u64 off = out[2]; off < out[2] + out[1]; ++off)
+      ((volatile u8 *)pool)[off] = 0;
+  } else if (out[1]) {
     for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000)
       map_user(VM_BASE + off, (u64)&pool[off], 3);
     __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");

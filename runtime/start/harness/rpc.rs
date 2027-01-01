@@ -81,7 +81,7 @@ pub extern "C" fn c05_rpc(
     args: &[u64; 7],
     base: u64,
     pages: &[u64; 2048],
-    out: &mut [u64; 3],
+    out: &mut [u64; 4],
     writable_port_reply: u32,
 ) -> u32 {
     let Some((owner, _, task)) = ports.thread else {
@@ -116,6 +116,7 @@ pub extern "C" fn c05_rpc(
     let d = &m.data;
     enum Reply {
         Mapping(u64, u64),
+        Release(u64, u64),
         Port(u32),
         Time(u32, u32),
         PriorityInfo,
@@ -135,6 +136,28 @@ pub extern "C" fn c05_rpc(
             } else {
                 free_range(wide(d, 8), size, 0, base, pages)
                     .map(|(offset, len)| Reply::Mapping(offset, len))
+            }
+        }
+        4801 if !m.complex && m.len == 24 && d[..8] == NDR => {
+            let addr = wide(d, 8);
+            let size = wide(d, 16);
+            let start = addr & !0x3fff;
+            let end = addr.checked_add(size).and_then(|v| v.checked_add(0x3fff));
+            match end {
+                _ if size == 0 => Ok(Reply::Release(0, 0)),
+                None => Err(vm::KERN_INVALID_ARGUMENT),
+                Some(limit) => {
+                    let end = limit & !0x3fff;
+                    // This synchronous transport must retain its own reply buffer.
+                    if start < base
+                        || end > base + pages.len() as u64 * 0x4000
+                        || (args[0] < end && args[0].saturating_add(44) > start)
+                    {
+                        Err(vm::KERN_NOT_SUPPORTED)
+                    } else {
+                        Ok(Reply::Release(start - base, end - start))
+                    }
+                }
             }
         }
         4811 if m.complex
@@ -204,14 +227,14 @@ pub extern "C" fn c05_rpc(
                 ))
             }
         }
-        200 | 206 | 1000 | 3418 | 3801 | 4800 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
+        200 | 206 | 1000 | 3418 | 3801 | 4800 | 4801 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
         _ => Err(MIG_BAD_ID as u32),
     };
     let (size, flags) = match result {
         Ok(Reply::PriorityInfo) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
         Ok(Reply::Time(..) | Reply::Mapping(..)) => (44, 0),
-        Err(_) => (36, 0),
+        Ok(Reply::Release(..)) | Err(_) => (36, 0),
     };
     if (args[3] as u32 as usize) < size + TRAILER_SIZE {
         return RCV_TOO_LARGE;
@@ -246,6 +269,10 @@ pub extern "C" fn c05_rpc(
             buf[40..48].copy_from_slice(&NDR);
             (0, 0)
         }
+        Ok(Reply::Release(offset, len)) => {
+            buf[24..32].copy_from_slice(&NDR);
+            (offset, len)
+        }
         Ok(Reply::Mapping(offset, len)) => {
             buf[24..32].copy_from_slice(&NDR);
             let address = if len == 0 { 0 } else { base + offset };
@@ -259,6 +286,11 @@ pub extern "C" fn c05_rpc(
         }
     };
     buf[size + 4..size + 8].copy_from_slice(&(TRAILER_SIZE as u32).to_le_bytes());
-    *out = [(size + TRAILER_SIZE) as u64, bytes, offset];
+    *out = [
+        (size + TRAILER_SIZE) as u64,
+        bytes,
+        offset,
+        u64::from(matches!(result, Ok(Reply::Release(..)))),
+    ];
     MSG_SUCCESS
 }
