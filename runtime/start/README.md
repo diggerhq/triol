@@ -194,7 +194,9 @@ WUNTRACED and WCONTINUED allow collection of normal exit status. This
 profile produces no stop or continue events. Normal exit (1) closes
 child descriptors, restores the suspended parent and leaves an exit status
 for wait4 (7 or 400). A failed status copy leaves that status available.
-A second fork before reaping, including a nested fork, returns EAGAIN.
+Up to eight completed children can await collection. Later stages can
+join a group retained by an earlier stage. A nested fork or a full exit
+queue returns EAGAIN. Children cannot reap siblings.
 
 This is a bounded guest harness. The parent cannot run until the child
 exits. A child fault still stops the guest. There is no rusage,

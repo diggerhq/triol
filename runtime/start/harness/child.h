@@ -5,8 +5,8 @@ extern u32 c05_suspend(struct files *, struct ports *);
 extern void c05_resume(struct files *, struct ports *);
 
 static struct {
-  u64 frame[34], tid, parent_pid, next_pid, zombie, child_group;
-  u32 on_stack, status;
+  u64 frame[34], tid, parent_pid, next_pid, child_group;
+  u32 on_stack;
   struct tirol_fp_state fp;
   u64 image[MAX_PAGES], arena[ENT];
   u64 pages[MAX_PAGES + ENT][2048];
@@ -49,8 +49,40 @@ static void checkpoint_memory(int restore) {
     __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
 }
 
+/* Only the shell can fork. Keep completed stages in exit order until
+ * wait4 selects them. No image frames or file slots survive here. */
+#define MAX_EXITED 8
+static struct exited_child { u64 id, group; u32 status; } exited[MAX_EXITED];
+static unsigned nexited;
+
+static int has_group(int group) {
+  for (unsigned i = 0; i < nexited; ++i)
+    if (group == (int)exited[i].group) return 1;
+  return 0;
+}
+
+static u32 reap_child(u64 *f) {
+  if (suspended.parent_pid) return 10; /* siblings are not children */
+  int target = (int)f[0];
+  for (unsigned i = 0; i < nexited; ++i) {
+    const struct exited_child *z = &exited[i];
+    int match = target == -1 || target == (int)z->id ||
+                (target == 0 && z->group == pid) ||
+                (target < -1 && target == -(int)z->group);
+    if (!match) continue;
+    if (f[3] || ((u32)f[2] & ~0x13u)) return 78;
+    if (f[1] && c05_copyout(f[1], (const u8 *)&z->status, 4)) return 14;
+    f[0] = z->id;
+    f[1] = z->status;
+    --nexited;
+    for (; i < nexited; ++i) exited[i] = exited[i+1];
+    return 0;
+  }
+  return 10;
+}
+
 static u32 start_child(u64 *f) {
-  if (suspended.parent_pid || suspended.zombie) return 35; /* EAGAIN */
+  if (suspended.parent_pid || nexited == MAX_EXITED) return 35; /* EAGAIN */
   if (!pid || pid >= 0x7ffffffful || suspended.next_pid >= 0x7ffffffful) return 35;
   u32 err = c05_suspend(&C05_FILES, &C05_PORTS);
   if (err) return err;
@@ -78,11 +110,10 @@ static void finish_child(u64 *f, u32 status) {
   on_alt_stack = suspended.on_stack;
   copy_words(&task_fp, &suspended.fp, sizeof task_fp);
   copy_words(f, suspended.frame, sizeof suspended.frame);
-  suspended.status = status;
-  suspended.zombie = pid;
+  exited[nexited++] = (struct exited_child){pid, suspended.child_group, status};
+  f[0] = pid;
   pid = suspended.parent_pid;
   suspended.parent_pid = 0;
-  f[0] = suspended.zombie;
   f[1] = 0;
 }
 
@@ -102,31 +133,19 @@ static int child_call(u64 nr, u64 *f) {
     f[0] = nr == 39 ? suspended.parent_pid : suspended.child_group;
   } else if (nr == 82) {
     /* The parent is the session leader. Only its running child can
-     * move between the inherited group and a new group of its own. */
+     * join an existing pipeline group or start a group of its own. */
     int target = (int)f[0], group = (int)f[1];
     if (target && target != (int)pid) err = 3; /* ESRCH */
     else if (!suspended.parent_pid) err = 1; /* EPERM */
     else if (group < 0) err = 22;
-    else if (group && group != (int)pid && group != (int)suspended.parent_pid) err = 1;
+    else if (group && group != (int)pid && group != (int)suspended.parent_pid &&
+             group != (int)suspended.child_group && !has_group(group)) err = 1;
     else {
       suspended.child_group = group ? (u64)group : pid;
       f[0] = 0;
     }
   } else if (nr == 7 || nr == 400) {
-    int target = (int)f[0];
-    int match_group = target == 0 ? suspended.child_group == pid :
-                      target < -1 && target == -(int)suspended.child_group;
-    if (!suspended.zombie || (target != -1 && target != (int)suspended.zombie &&
-        !match_group)) err = 10; /* ECHILD */
-    /* WNOHANG, WUNTRACED and WCONTINUED all permit an exited child.
-     * No stopped or continued events arise in this scheduler. */
-    else if (f[3] || ((u32)f[2] & ~0x13u)) err = 78;
-    else if (f[1] && c05_copyout(f[1], (const u8 *)&suspended.status, 4)) err = 14;
-    else {
-      f[0] = suspended.zombie;
-      f[1] = suspended.status;
-      suspended.zombie = 0;
-    }
+    err = reap_child(f);
   } else return 0;
   if (err) {
     f[0] = err;

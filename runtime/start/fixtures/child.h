@@ -22,6 +22,33 @@ static int redirect_probe(void) {
   return 0;
 }
 
+static int queue_probe(long parent) {
+  long ids[8];
+  unsigned status;
+  for (int i = 0; i < 8; ++i) {
+    long child = file_call(2, 0, 0, 0, 0);
+    if (child < 0) return 160;
+    if (current_pid() != parent) {
+      if (file_call(7, -1, 0, 0, 0) != -10 ||
+          file_call(82, 0, i ? ids[0] : 0, 0, 0) ||
+          file_call(81, 0, 0, 0, 0) != (i ? ids[0] : current_pid())) return 161;
+      return 20+i;
+    }
+    ids[i] = child;
+  }
+  if (file_call(2, 0, 0, 0, 0) != -35 ||
+      file_call(7, 0, 0, 0, 0) != -10 ||
+      file_call(7, ids[5], 1, 0, 0) != -14 ||
+      file_call(7, ids[5], (u64)&status, 0, 0) != ids[5] || status != 25*256 ||
+      file_call(7, ids[5], 0, 0, 0) != -10) return 162;
+  for (int i = 0; i < 8; ++i) {
+    if (i == 5) continue;
+    if (file_call(7, i % 2 ? -1 : -ids[0], (u64)&status, 0, 0) != ids[i] ||
+        status != (unsigned)(20+i)*256) return 163;
+  }
+  return file_call(7, -1, 0, 0, 0) == -10 ? 37 : 164;
+}
+
 static int child_probe(void) {
   long parent = current_pid();
   long parent_tid = file_call(372, 0, 0, 0, 0);
@@ -66,7 +93,7 @@ static int child_probe(void) {
     }
     long child = x0;
     if (child <= last || child == parent || current_pid() != parent ||
-        private_word != 47 || local != 11 || file_call(2, 0, 0, 0, 0) != -35) return 138;
+        private_word != 47 || local != 11) return 138;
     if (parent_tid <= 0 || file_call(372, 0, 0, 0, 0) != parent_tid) return 144;
     long shared = file_call(5, (u64)"sample/redir", 0, 0, 0);
     if (shared < 3 || file_call(3, shared, (u64)&byte, 1, 0) ||
@@ -87,7 +114,7 @@ static int child_probe(void) {
     if (file_call(3, fd, (u64)&byte, 1, 0) != 1 || byte != "rm"[pass] ||
         file_call(4, 2, 0, 0, 0)) return 141;
   }
-  return file_call(6, fd, 0, 0, 0) ? 142 : 37;
+  return file_call(6, fd, 0, 0, 0) ? 142 : queue_probe(parent);
 }
 
 static int exec_probe(void) {
