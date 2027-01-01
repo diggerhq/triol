@@ -1,0 +1,20 @@
+{
+  "v": 0,
+  "note": "F04 host round trip (tests/roundtrip.rs): trap results and decoded receive buffers. Regenerate only with TIROL_WRITE_VECTOR=1 and say why in the PR.",
+  "steps": [
+    {"task": 0, "op": "mach_reply_port", "x0": "0x203"},
+    {"task": 1, "op": "send ping", "x0": "0x0"},
+    {"task": 0, "op": "receive", "x0": "0x0"},
+    {"task": 0, "got": {"bits": "0x80001112", "size": 44, "remote": "0x303", "local": "0x103", "id": 100, "desc": [["0x403", 16]], "data": "70696e67", "trailer": [0, 8]}},
+    {"task": 0, "op": "reply pong", "x0": "0x0"},
+    {"task": 0, "op": "reuse send-once", "x0": "0x10000003"},
+    {"task": 1, "op": "receive", "x0": "0x0"},
+    {"task": 1, "got": {"bits": "0x80001200", "size": 44, "remote": "0x0", "local": "0x203", "id": 200, "desc": [["0x307", 17]], "data": "706f6e67", "trailer": [0, 8]}},
+    {"task": 1, "op": "send on given right", "x0": "0x0"},
+    {"task": 0, "op": "receive", "x0": "0x0"},
+    {"task": 0, "got": {"bits": "0x1100", "size": 40, "remote": "0x0", "local": "0x403", "id": 300, "desc": [], "data": "766961206d6f76656420706f72740000", "trailer": [0, 8]}},
+    {"task": 1, "op": "send+receive rpc", "outcome": "block"},
+    {"task": 1, "op": "resume", "x0": "0x0"},
+    {"task": 1, "got": {"bits": "0x1200", "size": 36, "remote": "0x0", "local": "0x203", "id": 401, "desc": [], "data": "7270632d7265706c79000000", "trailer": [0, 8]}}
+  ]
+}
