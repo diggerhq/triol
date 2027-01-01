@@ -1,0 +1,63 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "location": "repo",
+      "origin": "original",
+      "authors": [
+        "OpenComputer X02-2 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex for Tirol X02-2, Cargo and QEMU/E07",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "source uploaded to GitHub",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "status": "recorded",
+      "unknowns": [],
+      "lane": "original-support",
+      "id": "x02-2-draft",
+      "kind": "source",
+      "paths": [
+        "README.md",
+        "draft.py",
+        "gpu-qemu",
+        "check.sh",
+        "tests/*.py",
+        "tests/*.rs",
+        "tests/Cargo.*",
+        "tests/*.sh",
+        "tests/*.json"
+      ],
+      "note": "Original test harness using Tirol M01 entry and linker script, X01 device parameters and E07 API. tests/vector.json from Tirol worker/X02-1 at 8f58e08853e177807f4ab4dcb4d9d3ced4dfa16c."
+    },
+    {
+      "location": "repo",
+      "origin": "original",
+      "authors": [
+        "OpenComputer X02-2 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex for Tirol X02-2, Cargo and QEMU/E07",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "source uploaded to GitHub",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "status": "recorded",
+      "unknowns": [],
+      "lane": "original-support",
+      "id": "x02-2-fixture",
+      "kind": "data",
+      "paths": [
+        "tests/evidence/**"
+      ],
+      "note": "EL1 test fixture on QEMU 11.1.2 captured by E07. Synthetic pattern, no third-party artwork or graded client evidence."
+    }
+  ]
+}
