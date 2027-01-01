@@ -1,0 +1,511 @@
+{
+ "boot_seconds": 2.3,
+ "cases": {
+  "ctl_drop_inner_s1": {
+   "records": [
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "dyld[77]: Library not loaded: @rpath/Inner.framework/Inner",
+    "  Referenced from: <UUID> /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella",
+    "  Reason: tried: '/Applications/Demo.app/Contents/Frameworks/Inner.framework/Inner' (no such file), '/Applications/Demo.app/Contents/Nope/Inner.framework/Inner' (no such file), '/Applications/Demo.app/Contents/Frameworks/Inner.framework/Inner' (no such file)"
+   ]
+  },
+  "neg_arm64e_unsupported": {
+   "records": [
+    "T0 UNSUPPORTED N dyld_arm64e",
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "dyld[77]: unsupported: arm64e in '/Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella'"
+   ]
+  },
+  "neg_handoff_version": {
+   "records": [
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "dyld[77]: malformed mach-o image: handoff"
+   ]
+  },
+  "neg_missing_called_symbol": {
+   "records": [
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "dyld[77]: Symbol not found: _inner_name",
+    "  Referenced from: <UUID> /Applications/Demo.app/Contents/MacOS/Demo",
+    "  Expected in:     <UUID> /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella"
+   ]
+  },
+  "neg_missing_called_symbol_lazy": {
+   "records": [
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "dyld[77]: Symbol not found: _inner_name",
+    "  Referenced from: <UUID> /Applications/Demo.app/Contents/MacOS/Demo",
+    "  Expected in:     <UUID> /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella"
+   ]
+  },
+  "neg_missing_framework": {
+   "records": [
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "dyld[77]: Library not loaded: @rpath/Inner.framework/Inner",
+    "  Referenced from: <UUID> /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella",
+    "  Reason: tried: '/Applications/Demo.app/Contents/Frameworks/Inner.framework/Inner' (no such file), '/Applications/Demo.app/Contents/Nope/Inner.framework/Inner' (no such file), '/Applications/Demo.app/Contents/Frameworks/Inner.framework/Inner' (no such file)"
+   ]
+  },
+  "neg_missing_reexported_symbol": {
+   "records": [
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "dyld[77]: Symbol not found: _inner_value",
+    "  Referenced from: <UUID> /Applications/Demo.app/Contents/Frameworks/libinterpose.dylib",
+    "  Expected in:     <UUID> /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella"
+   ]
+  },
+  "neg_missing_reexported_symbol_lazy": {
+   "records": [
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "dyld[77]: Symbol not found: _inner_value",
+    "  Referenced from: <UUID> /Applications/Demo.app/Contents/Frameworks/libinterpose.dylib",
+    "  Expected in:     <UUID> /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella"
+   ]
+  },
+  "neg_truncated_image": {
+   "records": [
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "dyld[77]: malformed mach-o image: load commands in '/Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella'"
+   ]
+  },
+  "pos_chained64off_s2": {
+   "records": [
+    "T0 UNSUPPORTED N machvm_map_entries_full",
+    "T0 UNSUPPORTED N dyld_mprotect",
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "init Inner",
+    "init Umbrella argc=2 argv0=/Applications/Demo.app/Contents/MacOS/Demo",
+    "main argc=2 argv1=hello world",
+    "ok _NSGetExecutablePath",
+    "lazy before: 0 of 0 unbound",
+    "umbrella_fn=1043 inner_value=1042 interposer_original=42 inner_name=inner",
+    "lazy after: 0 of 0 unbound",
+    "ok weak-def coalesced to the app's copy",
+    "ok weak-def: a later strong definition beats the app's weak one",
+    "ok weak import from an absent library is null",
+    "ok pointer in the program's data is rebased",
+    "tls_counter=7",
+    "images=5",
+    "  0 /Applications/Demo.app/Contents/MacOS/Demo",
+    "  1 /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella",
+    "  2 /Applications/Demo.app/Contents/Frameworks/libinterpose.dylib",
+    "  3 /usr/lib/libSystem.B.dylib",
+    "  4 /Applications/Demo.app/Contents/Frameworks/Inner.framework/Inner",
+    "ok image 0 is the program",
+    "ok dladdr(umbrella_fn)",
+    "ok dlsym(RTLD_DEFAULT, umbrella_fn)",
+    "added-at-register Demo",
+    "added-at-register Umbrella",
+    "added-at-register libinterpose.dylib",
+    "added-at-register libSystem.B.dylib",
+    "added-at-register Inner",
+    "objc-mapped Inner",
+    "objc-init Inner",
+    "dlopen missing: null",
+    "dlerror: dlopen(@executable_path/../PlugIns/Nope.bundle/Contents/MacOS/Nope, 0x0002): tried: '/Applications/Demo.app/Contents/PlugIns/Nope.bundle/Contents/MacOS/Nope' (no such file)",
+    "dlerror again: (none)",
+    "round 1",
+    "added Plugin",
+    "added libhelper.dylib",
+    "init libhelper",
+    "init Plugin",
+    "ok dlopen again gives the same handle",
+    "plugin_entry(4)=81",
+    "ok dlsym(handle, missing) is null",
+    "dlerror: dlsym(dyld__DATA+0x4030, no_such_symbol): symbol not found",
+    "dladdr plugin_entry in Plugin",
+    "images=7",
+    "removed Plugin",
+    "removed libhelper.dylib",
+    "dlclose=0",
+    "ok plugin gone after dlclose",
+    "ok frames back to the level before dlopen",
+    "round 2",
+    "added Plugin",
+    "added libhelper.dylib",
+    "init libhelper",
+    "init Plugin",
+    "ok dlopen again gives the same handle",
+    "plugin_entry(4)=81",
+    "ok dlsym(handle, missing) is null",
+    "dlerror: dlsym(dyld__DATA+0x4030, no_such_symbol): symbol not found",
+    "dladdr plugin_entry in Plugin",
+    "images=7",
+    "removed Plugin",
+    "removed libhelper.dylib",
+    "dlclose=0",
+    "ok plugin gone after dlclose",
+    "ok frames back to the level before dlopen",
+    "ok dlopen(Broken) fails",
+    "dlerror: dlopen(@executable_path/../PlugIns/Broken.bundle/Contents/MacOS/Broken, 0x0002): Library not loaded: /usr/lib/libgone.dylib",
+    "  Referenced from: <UUID> /Applications/Demo.app/Contents/PlugIns/Broken.bundle/Contents/MacOS/Broken",
+    "  Reason: tried: '/usr/lib/libgone.dylib' (no such file)",
+    "ok failed dlopen leaves no image and no frames",
+    "dyld[77]: unsupported: mprotect in '/Applications/Demo.app/Contents/PlugIns/ObjcPlugin.bundle/Contents/MacOS/libhelper2.dylib'"
+   ]
+  },
+  "pos_chained_s1": {
+   "records": [
+    "T0 UNSUPPORTED N machvm_map_entries_full",
+    "T0 UNSUPPORTED N dyld_mprotect",
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "init Inner",
+    "init Umbrella argc=2 argv0=/Applications/Demo.app/Contents/MacOS/Demo",
+    "main argc=2 argv1=hello world",
+    "ok _NSGetExecutablePath",
+    "lazy before: 0 of 0 unbound",
+    "umbrella_fn=1043 inner_value=1042 interposer_original=42 inner_name=inner",
+    "lazy after: 0 of 0 unbound",
+    "ok weak-def coalesced to the app's copy",
+    "ok weak-def: a later strong definition beats the app's weak one",
+    "ok weak import from an absent library is null",
+    "ok pointer in the program's data is rebased",
+    "tls_counter=7",
+    "images=5",
+    "  0 /Applications/Demo.app/Contents/MacOS/Demo",
+    "  1 /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella",
+    "  2 /Applications/Demo.app/Contents/Frameworks/libinterpose.dylib",
+    "  3 /usr/lib/libSystem.B.dylib",
+    "  4 /Applications/Demo.app/Contents/Frameworks/Inner.framework/Inner",
+    "ok image 0 is the program",
+    "ok dladdr(umbrella_fn)",
+    "ok dlsym(RTLD_DEFAULT, umbrella_fn)",
+    "added-at-register Demo",
+    "added-at-register Umbrella",
+    "added-at-register libinterpose.dylib",
+    "added-at-register libSystem.B.dylib",
+    "added-at-register Inner",
+    "objc-mapped Inner",
+    "objc-init Inner",
+    "dlopen missing: null",
+    "dlerror: dlopen(@executable_path/../PlugIns/Nope.bundle/Contents/MacOS/Nope, 0x0002): tried: '/Applications/Demo.app/Contents/PlugIns/Nope.bundle/Contents/MacOS/Nope' (no such file)",
+    "dlerror again: (none)",
+    "round 1",
+    "added Plugin",
+    "added libhelper.dylib",
+    "init libhelper",
+    "init Plugin",
+    "ok dlopen again gives the same handle",
+    "plugin_entry(4)=81",
+    "ok dlsym(handle, missing) is null",
+    "dlerror: dlsym(dyld__DATA+0x4030, no_such_symbol): symbol not found",
+    "dladdr plugin_entry in Plugin",
+    "images=7",
+    "removed Plugin",
+    "removed libhelper.dylib",
+    "dlclose=0",
+    "ok plugin gone after dlclose",
+    "ok frames back to the level before dlopen",
+    "round 2",
+    "added Plugin",
+    "added libhelper.dylib",
+    "init libhelper",
+    "init Plugin",
+    "ok dlopen again gives the same handle",
+    "plugin_entry(4)=81",
+    "ok dlsym(handle, missing) is null",
+    "dlerror: dlsym(dyld__DATA+0x4030, no_such_symbol): symbol not found",
+    "dladdr plugin_entry in Plugin",
+    "images=7",
+    "removed Plugin",
+    "removed libhelper.dylib",
+    "dlclose=0",
+    "ok plugin gone after dlclose",
+    "ok frames back to the level before dlopen",
+    "ok dlopen(Broken) fails",
+    "dlerror: dlopen(@executable_path/../PlugIns/Broken.bundle/Contents/MacOS/Broken, 0x0002): Library not loaded: /usr/lib/libgone.dylib",
+    "  Referenced from: <UUID> /Applications/Demo.app/Contents/PlugIns/Broken.bundle/Contents/MacOS/Broken",
+    "  Reason: tried: '/usr/lib/libgone.dylib' (no such file)",
+    "ok failed dlopen leaves no image and no frames",
+    "dyld[77]: unsupported: mprotect in '/Applications/Demo.app/Contents/PlugIns/ObjcPlugin.bundle/Contents/MacOS/libhelper2.dylib'"
+   ]
+  },
+  "pos_chained_s2": {
+   "records": [
+    "T0 UNSUPPORTED N machvm_map_entries_full",
+    "T0 UNSUPPORTED N dyld_mprotect",
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "init Inner",
+    "init Umbrella argc=2 argv0=/Applications/Demo.app/Contents/MacOS/Demo",
+    "main argc=2 argv1=hello world",
+    "ok _NSGetExecutablePath",
+    "lazy before: 0 of 0 unbound",
+    "umbrella_fn=1043 inner_value=1042 interposer_original=42 inner_name=inner",
+    "lazy after: 0 of 0 unbound",
+    "ok weak-def coalesced to the app's copy",
+    "ok weak-def: a later strong definition beats the app's weak one",
+    "ok weak import from an absent library is null",
+    "ok pointer in the program's data is rebased",
+    "tls_counter=7",
+    "images=5",
+    "  0 /Applications/Demo.app/Contents/MacOS/Demo",
+    "  1 /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella",
+    "  2 /Applications/Demo.app/Contents/Frameworks/libinterpose.dylib",
+    "  3 /usr/lib/libSystem.B.dylib",
+    "  4 /Applications/Demo.app/Contents/Frameworks/Inner.framework/Inner",
+    "ok image 0 is the program",
+    "ok dladdr(umbrella_fn)",
+    "ok dlsym(RTLD_DEFAULT, umbrella_fn)",
+    "added-at-register Demo",
+    "added-at-register Umbrella",
+    "added-at-register libinterpose.dylib",
+    "added-at-register libSystem.B.dylib",
+    "added-at-register Inner",
+    "objc-mapped Inner",
+    "objc-init Inner",
+    "dlopen missing: null",
+    "dlerror: dlopen(@executable_path/../PlugIns/Nope.bundle/Contents/MacOS/Nope, 0x0002): tried: '/Applications/Demo.app/Contents/PlugIns/Nope.bundle/Contents/MacOS/Nope' (no such file)",
+    "dlerror again: (none)",
+    "round 1",
+    "added Plugin",
+    "added libhelper.dylib",
+    "init libhelper",
+    "init Plugin",
+    "ok dlopen again gives the same handle",
+    "plugin_entry(4)=81",
+    "ok dlsym(handle, missing) is null",
+    "dlerror: dlsym(dyld__DATA+0x4030, no_such_symbol): symbol not found",
+    "dladdr plugin_entry in Plugin",
+    "images=7",
+    "removed Plugin",
+    "removed libhelper.dylib",
+    "dlclose=0",
+    "ok plugin gone after dlclose",
+    "ok frames back to the level before dlopen",
+    "round 2",
+    "added Plugin",
+    "added libhelper.dylib",
+    "init libhelper",
+    "init Plugin",
+    "ok dlopen again gives the same handle",
+    "plugin_entry(4)=81",
+    "ok dlsym(handle, missing) is null",
+    "dlerror: dlsym(dyld__DATA+0x4030, no_such_symbol): symbol not found",
+    "dladdr plugin_entry in Plugin",
+    "images=7",
+    "removed Plugin",
+    "removed libhelper.dylib",
+    "dlclose=0",
+    "ok plugin gone after dlclose",
+    "ok frames back to the level before dlopen",
+    "ok dlopen(Broken) fails",
+    "dlerror: dlopen(@executable_path/../PlugIns/Broken.bundle/Contents/MacOS/Broken, 0x0002): Library not loaded: /usr/lib/libgone.dylib",
+    "  Referenced from: <UUID> /Applications/Demo.app/Contents/PlugIns/Broken.bundle/Contents/MacOS/Broken",
+    "  Reason: tried: '/usr/lib/libgone.dylib' (no such file)",
+    "ok failed dlopen leaves no image and no frames",
+    "dyld[77]: unsupported: mprotect in '/Applications/Demo.app/Contents/PlugIns/ObjcPlugin.bundle/Contents/MacOS/libhelper2.dylib'"
+   ]
+  },
+  "pos_classic_eager_s1": {
+   "records": [
+    "T0 UNSUPPORTED N machvm_map_entries_full",
+    "T0 UNSUPPORTED N dyld_mprotect",
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "init Inner",
+    "init Umbrella argc=2 argv0=/Applications/Demo.app/Contents/MacOS/Demo",
+    "main argc=2 argv1=hello world",
+    "ok _NSGetExecutablePath",
+    "lazy before: 0 of 27 unbound",
+    "umbrella_fn=1043 inner_value=1042 interposer_original=42 inner_name=inner",
+    "lazy after: 0 of 27 unbound",
+    "ok weak-def coalesced to the app's copy",
+    "ok weak-def: a later strong definition beats the app's weak one",
+    "ok weak import from an absent library is null",
+    "ok pointer in the program's data is rebased",
+    "tls_counter=7",
+    "images=5",
+    "  0 /Applications/Demo.app/Contents/MacOS/Demo",
+    "  1 /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella",
+    "  2 /Applications/Demo.app/Contents/Frameworks/libinterpose.dylib",
+    "  3 /usr/lib/libSystem.B.dylib",
+    "  4 /Applications/Demo.app/Contents/Frameworks/Inner.framework/Inner",
+    "ok image 0 is the program",
+    "ok dladdr(umbrella_fn)",
+    "ok dlsym(RTLD_DEFAULT, umbrella_fn)",
+    "added-at-register Demo",
+    "added-at-register Umbrella",
+    "added-at-register libinterpose.dylib",
+    "added-at-register libSystem.B.dylib",
+    "added-at-register Inner",
+    "objc-mapped Inner",
+    "objc-init Inner",
+    "dlopen missing: null",
+    "dlerror: dlopen(@executable_path/../PlugIns/Nope.bundle/Contents/MacOS/Nope, 0x0002): tried: '/Applications/Demo.app/Contents/PlugIns/Nope.bundle/Contents/MacOS/Nope' (no such file)",
+    "dlerror again: (none)",
+    "round 1",
+    "dyld[77]: unsupported: mprotect in '/Applications/Demo.app/Contents/PlugIns/Plugin.bundle/Contents/MacOS/libhelper.dylib'"
+   ]
+  },
+  "pos_classic_lazy_s2": {
+   "records": [
+    "T0 UNSUPPORTED N machvm_map_entries_full",
+    "T0 UNSUPPORTED N dyld_mprotect",
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "init Inner",
+    "init Umbrella argc=2 argv0=/Applications/Demo.app/Contents/MacOS/Demo",
+    "main argc=2 argv1=hello world",
+    "ok _NSGetExecutablePath",
+    "lazy before: 19 of 27 unbound",
+    "umbrella_fn=1043 inner_value=1042 interposer_original=42 inner_name=inner",
+    "lazy after: 15 of 27 unbound",
+    "ok weak-def coalesced to the app's copy",
+    "ok weak-def: a later strong definition beats the app's weak one",
+    "ok weak import from an absent library is null",
+    "ok pointer in the program's data is rebased",
+    "tls_counter=7",
+    "images=5",
+    "  0 /Applications/Demo.app/Contents/MacOS/Demo",
+    "  1 /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella",
+    "  2 /Applications/Demo.app/Contents/Frameworks/libinterpose.dylib",
+    "  3 /usr/lib/libSystem.B.dylib",
+    "  4 /Applications/Demo.app/Contents/Frameworks/Inner.framework/Inner",
+    "ok image 0 is the program",
+    "ok dladdr(umbrella_fn)",
+    "ok dlsym(RTLD_DEFAULT, umbrella_fn)",
+    "added-at-register Demo",
+    "added-at-register Umbrella",
+    "added-at-register libinterpose.dylib",
+    "added-at-register libSystem.B.dylib",
+    "added-at-register Inner",
+    "objc-mapped Inner",
+    "objc-init Inner",
+    "dlopen missing: null",
+    "dlerror: dlopen(@executable_path/../PlugIns/Nope.bundle/Contents/MacOS/Nope, 0x0002): tried: '/Applications/Demo.app/Contents/PlugIns/Nope.bundle/Contents/MacOS/Nope' (no such file)",
+    "dlerror again: (none)",
+    "round 1",
+    "dyld[77]: unsupported: mprotect in '/Applications/Demo.app/Contents/PlugIns/Plugin.bundle/Contents/MacOS/libhelper.dylib'"
+   ]
+  },
+  "pos_status_5": {
+   "records": [
+    "T0 UNSUPPORTED N machvm_map_entries_full",
+    "T0 UNSUPPORTED N dyld_mprotect",
+    "T0 SIGNAL N 6"
+   ],
+   "text": [
+    "init Inner",
+    "init Umbrella argc=2 argv0=/Applications/Demo.app/Contents/MacOS/Demo",
+    "main argc=2 argv1=status=5",
+    "ok _NSGetExecutablePath",
+    "lazy before: 0 of 0 unbound",
+    "umbrella_fn=1043 inner_value=1042 interposer_original=42 inner_name=inner",
+    "lazy after: 0 of 0 unbound",
+    "ok weak-def coalesced to the app's copy",
+    "ok weak-def: a later strong definition beats the app's weak one",
+    "ok weak import from an absent library is null",
+    "ok pointer in the program's data is rebased",
+    "tls_counter=7",
+    "images=5",
+    "  0 /Applications/Demo.app/Contents/MacOS/Demo",
+    "  1 /Applications/Demo.app/Contents/Frameworks/Umbrella.framework/Umbrella",
+    "  2 /Applications/Demo.app/Contents/Frameworks/libinterpose.dylib",
+    "  3 /usr/lib/libSystem.B.dylib",
+    "  4 /Applications/Demo.app/Contents/Frameworks/Inner.framework/Inner",
+    "ok image 0 is the program",
+    "ok dladdr(umbrella_fn)",
+    "ok dlsym(RTLD_DEFAULT, umbrella_fn)",
+    "added-at-register Demo",
+    "added-at-register Umbrella",
+    "added-at-register libinterpose.dylib",
+    "added-at-register libSystem.B.dylib",
+    "added-at-register Inner",
+    "objc-mapped Inner",
+    "objc-init Inner",
+    "dlopen missing: null",
+    "dlerror: dlopen(@executable_path/../PlugIns/Nope.bundle/Contents/MacOS/Nope, 0x0002): tried: '/Applications/Demo.app/Contents/PlugIns/Nope.bundle/Contents/MacOS/Nope' (no such file)",
+    "dlerror again: (none)",
+    "round 1",
+    "added Plugin",
+    "added libhelper.dylib",
+    "init libhelper",
+    "init Plugin",
+    "ok dlopen again gives the same handle",
+    "plugin_entry(4)=81",
+    "ok dlsym(handle, missing) is null",
+    "dlerror: dlsym(dyld__DATA+0x4030, no_such_symbol): symbol not found",
+    "dladdr plugin_entry in Plugin",
+    "images=7",
+    "removed Plugin",
+    "removed libhelper.dylib",
+    "dlclose=0",
+    "ok plugin gone after dlclose",
+    "ok frames back to the level before dlopen",
+    "round 2",
+    "added Plugin",
+    "added libhelper.dylib",
+    "init libhelper",
+    "init Plugin",
+    "ok dlopen again gives the same handle",
+    "plugin_entry(4)=81",
+    "ok dlsym(handle, missing) is null",
+    "dlerror: dlsym(dyld__DATA+0x4030, no_such_symbol): symbol not found",
+    "dladdr plugin_entry in Plugin",
+    "images=7",
+    "removed Plugin",
+    "removed libhelper.dylib",
+    "dlclose=0",
+    "ok plugin gone after dlclose",
+    "ok frames back to the level before dlopen",
+    "ok dlopen(Broken) fails",
+    "dlerror: dlopen(@executable_path/../PlugIns/Broken.bundle/Contents/MacOS/Broken, 0x0002): Library not loaded: /usr/lib/libgone.dylib",
+    "  Referenced from: <UUID> /Applications/Demo.app/Contents/PlugIns/Broken.bundle/Contents/MacOS/Broken",
+    "  Reason: tried: '/usr/lib/libgone.dylib' (no such file)",
+    "ok failed dlopen leaves no image and no frames",
+    "dyld[77]: unsupported: mprotect in '/Applications/Demo.app/Contents/PlugIns/ObjcPlugin.bundle/Contents/MacOS/libhelper2.dylib'"
+   ]
+  }
+ },
+ "pins": {
+  "L02": {
+   "branch": "worker/L02",
+   "commit": "c000f5ac80735262a8ca8419a5cf1daa9b8f723a",
+   "paths": [
+    "runtime/dyld",
+    "runtime/tlv",
+    "kernel/fpsimd"
+   ]
+  },
+  "L02-1": {
+   "branch": "worker/L02-1",
+   "commit": "e10eacc0f525b490344c158dea08d30cb8a35e80",
+   "paths": [
+    "runtime/dyld-fixups"
+   ]
+  },
+  "L02-2": {
+   "branch": "worker/L02-2",
+   "commit": "35c46a3a6e3472158038e26f35f10f043a411e01",
+   "paths": [
+    "runtime/dyld-paths"
+   ]
+  }
+ }
+}

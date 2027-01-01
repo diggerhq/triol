@@ -1,0 +1,14 @@
+[package]
+name = "tirol-dyld-exec-repro"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Host-only minimal failing example for K02 (kernel/machvm): the per-map entry cap that stops
+# L02's dyld at its 8th image on the real kernel. Reuses K02's own host test configuration.
+[dev-dependencies]
+tirol-machvm = { path = "../../../kernel/machvm" }
+tirol-memory = { path = "../../../kernel/memory" }
+tirol-mmu = { path = "../../../kernel/mmu" }
+
+[workspace]

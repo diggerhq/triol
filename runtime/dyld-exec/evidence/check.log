@@ -1,0 +1,74 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+   Compiling tirol-dyld-exec-repro v0.1.0 (/workspace/triol/runtime/dyld-exec/repro)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/lib.rs (repro/target/debug/deps/tirol_dyld_exec_repro-6536dc3d2973cdfc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/entries.rs (repro/target/debug/deps/entries-7fb7bf4c008ba080)
+
+running 3 tests
+test twelve_images_fit ... ignored, blocked on K02 MAX_ENTRIES; `cargo test -- --ignored` shows the failure
+test control_ten_images_fit ... ok
+test eleventh_image_is_refused_today ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests tirol_dyld_exec_repro
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+TOOL clang: clang version 21.1.8
+TOOL ld64.lld: LLD 21.1.8
+TOOL qemu-system-aarch64: QEMU emulator version 11.1.2
+TOOL cargo: cargo 1.90.0 (840b83a10 2025-07-30)
+TOOL rustc: rustc 1.90.0 (1159e78c4 2025-09-14)
+PASS l02_harness RESULT PASS (20 steps, 0 failed)
+PASS kernel_build
+BOOT 2.3s
+PASS t0_well_formed
+PASS t0_no_panic
+PASS t0_clean
+PASS t0_end
+FAIL pos_chained_s1 same_as_harness: terminal_record (first 68 of 80 lines identical)
+FAIL pos_chained_s1 same_as_vector: terminal_record (first 68 of 80 lines identical)
+FAIL pos_chained_s2 same_as_harness: terminal_record (first 68 of 80 lines identical)
+FAIL pos_chained_s2 same_as_vector: terminal_record (first 68 of 80 lines identical)
+FAIL pos_chained64off_s2 same_as_harness: terminal_record (first 68 of 80 lines identical)
+FAIL pos_chained64off_s2 same_as_vector: terminal_record (first 68 of 80 lines identical)
+FAIL pos_classic_eager_s1 same_as_harness: terminal_record (first 32 of 80 lines identical)
+FAIL pos_classic_eager_s1 same_as_vector: terminal_record (first 32 of 80 lines identical)
+FAIL pos_classic_lazy_s2 same_as_harness: terminal_record (first 32 of 80 lines identical)
+FAIL pos_classic_lazy_s2 same_as_vector: terminal_record (first 32 of 80 lines identical)
+FAIL pos_status_5 same_as_harness: terminal_record (first 68 of 80 lines identical)
+FAIL pos_status_5 same_as_vector: terminal_record (first 68 of 80 lines identical)
+PASS neg_missing_reexported_symbol same_as_harness
+PASS neg_missing_reexported_symbol same_as_vector
+PASS neg_missing_reexported_symbol_lazy same_as_harness
+PASS neg_missing_reexported_symbol_lazy same_as_vector
+PASS neg_missing_called_symbol same_as_harness
+PASS neg_missing_called_symbol same_as_vector
+PASS neg_missing_called_symbol_lazy same_as_harness
+PASS neg_missing_called_symbol_lazy same_as_vector
+PASS neg_missing_framework same_as_harness
+PASS neg_missing_framework same_as_vector
+PASS neg_arm64e_unsupported same_as_harness
+PASS neg_arm64e_unsupported same_as_vector
+PASS neg_truncated_image same_as_harness
+PASS neg_truncated_image same_as_vector
+PASS neg_handoff_version same_as_harness
+PASS neg_handoff_version same_as_vector
+PASS layouts_identical
+PASS format_6_identical_to_format_2
+FAIL classic_identical_to_chained
+FAIL unsupported_only_where_expected: ['T0 UNSUPPORTED N machvm_map_entries_full', 'T0 UNSUPPORTED N dyld_mprotect', 'T0 UNSUPPORTED N machvm_map_entries_full', 'T0 UNSUPPORTED N dyld_mprotect', 'T0 UNSUPPORTED N machvm_map_entries_full', 'T0 UNSUPPORTED N dyld_mprotect', 'T0 UNSUPPORTED N machvm_map_entries_full', 'T0 UNSUPPORTED N dyld_mprotect', 'T0 UNSUPPORTED N machvm_map_entries_full', 'T0 UNSUPPORTED N dyld_mprotect', 'T0 UNSUPPORTED N machvm_map_entries_full', 'T0 UNSUPPORTED N dyld_mprotect', 'T0 UNSUPPORTED N dyld_arm64e']
+CONTROL ctl_drop_inner_s1 vs pos_chained_s1: FAIL (missing_image)
+PASS control_missing_image_fails
+CONTROL neg-skip-text-rx vs pos_chained_s1: FAIL (wx_violation) records=['T0 FAULT N WX_VIOLATION']
+PASS control_skip_text_rx_fails
+RESULT FAIL (40 steps, 14 failed)
+exit=1

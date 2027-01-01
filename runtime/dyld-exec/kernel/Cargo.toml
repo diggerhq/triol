@@ -1,0 +1,42 @@
+[package]
+name = "tirol-dyld-exec"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+# L02-3: runs L02's guest dyld at EL0 on K02's Mach VM (the kernel/machvm probe boot,
+# as L07 uses it) with C05's guest image store, interpreter lookup and argument block.
+# dyld's mmap/mprotect/munmap are served by tirol-machvm. Not the Tirol kernel.
+[[bin]]
+name = "tirol-dyld-exec"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-boot = { path = "../../../kernel/boot" }
+tirol-memory = { path = "../../../kernel/memory" }
+tirol-mmu = { path = "../../../kernel/mmu" }
+tirol-traps = { path = "../../../kernel/traps" }
+tirol-machvm = { path = "../../../kernel/machvm" }
+tirol-fpsimd = { path = "../../../kernel/fpsimd" }
+tirol-start = { path = "../../start" }
+tirol-link-plan = { path = "../../plan" }
+
+[features]
+# Negative control: the first mprotect to R+X is answered 0 but not performed, so one
+# image's __TEXT stays R+W and its first instruction fetch must fault (WX_VIOLATION).
+neg-skip-text-rx = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]
