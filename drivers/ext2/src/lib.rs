@@ -98,23 +98,24 @@ impl Layout {
         let i = &b[start..start + 256];
         let size = word(i, 4) as usize;
         let ptr = word(i, 40);
+        let empty = size == 0;
         if half(i, 0) & 0xf000 != kind
-            || !(1..=BS).contains(&size)
+            || size > BS
+            || (empty && (kind != 0x8000 || ptr != 0))
             || word(i, 20) != 0
-            || word(i, 28) != 8
+            || word(i, 28) != if empty { 0 } else { 8 }
             || word(i, 32) != 0
             || i[44..100].iter().any(|&v| v != 0)
             || word(i, 104) != 0
             || word(i, 108) != 0
-            || !(self.data..self.blocks).contains(&ptr)
-            || !allocated(&self.used, ptr)
+            || (!empty && (!(self.data..self.blocks).contains(&ptr) || !allocated(&self.used, ptr)))
         {
             return Err(Error::Inode);
         }
         Ok((ptr, size))
     }
 
-    fn lookup(&self, dev: &mut impl BlockIo, name: &[u8]) -> Result<(u32, usize)> {
+    fn lookup(&self, dev: &mut impl BlockIo, name: &[u8]) -> Result<(u32, u32, usize)> {
         let (root, len) = self.inode(dev, 2, 0x4000)?;
         if len != BS || name.is_empty() || name.contains(&b'/') || name.contains(&0) {
             return Err(Error::Directory);
@@ -140,24 +141,36 @@ impl Layout {
             }
             rest = &rest[span..];
         }
-        let file = self.inode(dev, found.ok_or(Error::Missing)?, 0x8000)?;
+        let ino = found.ok_or(Error::Missing)?;
+        let file = self.inode(dev, ino, 0x8000)?;
         if file.0 == root {
             return Err(Error::Inode);
         }
-        Ok(file)
+        Ok((ino, file.0, file.1))
     }
 }
 
 /// Read an existing root file. The buffer must match the on-disk length.
 pub fn read_file(dev: &mut impl BlockIo, name: &[u8], out: &mut [u8]) -> Result<()> {
-    let (ptr, len) = Layout::load(dev)?.lookup(dev, name)?;
-    if len != out.len() {
+    read_into(dev, name, out, true).map(|_| ())
+}
+
+/// Load a complete root file and return its size. Leave any unused suffix alone.
+pub fn load_file(dev: &mut impl BlockIo, name: &[u8], out: &mut [u8]) -> Result<usize> {
+    read_into(dev, name, out, false)
+}
+
+fn read_into(dev: &mut impl BlockIo, name: &[u8], out: &mut [u8], exact: bool) -> Result<usize> {
+    let (_, ptr, len) = Layout::load(dev)?.lookup(dev, name)?;
+    if out.len() < len || (exact && out.len() != len) {
         return Err(Error::Length);
     }
-    let mut b = [0; BS];
-    read(dev, ptr, &mut b)?;
-    out.copy_from_slice(&b[..len]);
-    Ok(())
+    if len != 0 {
+        let mut b = [0; BS];
+        read(dev, ptr, &mut b)?;
+        out[..len].copy_from_slice(&b[..len]);
+    }
+    Ok(len)
 }
 
 /// Overwrite file contents only. A flush failure leaves durability unknown.
@@ -165,9 +178,12 @@ pub fn overwrite(dev: &mut impl BlockIo, name: &[u8], bytes: &[u8]) -> Result<()
     if dev.read_only() {
         return Err(Error::ReadOnly);
     }
-    let (ptr, len) = Layout::load(dev)?.lookup(dev, name)?;
+    let (_, ptr, len) = Layout::load(dev)?.lookup(dev, name)?;
     if len != bytes.len() {
         return Err(Error::Length);
+    }
+    if len == 0 {
+        return Ok(());
     }
     let mut b = [0; BS];
     read(dev, ptr, &mut b)?;
@@ -178,4 +194,7 @@ pub fn overwrite(dev: &mut impl BlockIo, name: &[u8], bytes: &[u8]) -> Result<()
 }
 
 mod create;
-pub use create::create_file;
+pub use create::{create_file, replace_file};
+
+mod driver;
+pub use driver::Ext2;

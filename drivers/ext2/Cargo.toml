@@ -6,6 +6,7 @@ publish = false
 license = "Apache-2.0"
 
 [dependencies]
+tirol-fs-api = { path = "../fs-api" }
 tirol-virtio = { path = "../virtio" }
 
 [profile.release]
