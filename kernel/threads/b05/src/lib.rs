@@ -1,5 +1,6 @@
 //! F03 glue over a B05 task: the task's first thread, the ulock compare through
 //! the task's address space, and process end (threads first, then the space).
+#![cfg_attr(not(test), no_std)]
 #![forbid(unsafe_code)]
 
 use tirol_memory::{AddressSpace, PhysMem};

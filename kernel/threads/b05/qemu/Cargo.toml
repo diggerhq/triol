@@ -1,0 +1,42 @@
+[package]
+name = "tirol-threads-b05-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# F03-2 guest: a B05 task's second thread on its own stack, MMU on (B01 tables,
+# A07 vectors). Standalone harness for kernel/threads only. Not the Tirol kernel.
+[[bin]]
+name = "tirol-threads-b05-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-boot = { path = "../../../boot" }
+tirol-image = { path = "../../../image" }
+tirol-memory = { path = "../../../memory" }
+tirol-mmu = { path = "../../../mmu" }
+tirol-tasks = { path = "../../../tasks" }
+tirol-traps = { path = "../../../traps" }
+tirol-threads = { path = "../.." }
+tirol-threads-b05 = { path = ".." }
+
+[features]
+# Negative control: a released thread stack gives back its guard but not its
+# frame (the stack page stays mapped). Must fail the transcript.
+leak-frame = []
+# Negative control: a spawn onto an already-mapped stack range is accepted
+# (the new stack overlaps a live one). Must fail the transcript.
+overlap-stack = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]

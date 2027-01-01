@@ -1,6 +1,6 @@
 #!/bin/sh
 # F03 joined to B05 (kernel/tasks): fmt, clippy, the glue tests, the glue
-# mutants, and the blocked thread-stack interface check. Host only.
+# mutants (the QEMU guest in qemu/ runs from ../check.sh --qemu). Host only.
 set -eu
 cd "$(dirname "$0")"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}"
