@@ -1,0 +1,13 @@
+{
+  "v": 0,
+  "errors": {
+    "ENOENT": [2, "No such file or directory"],
+    "EBADF": [9, "Bad file descriptor"],
+    "EFAULT": [14, "Bad address"],
+    "EISDIR": [21, "Is a directory"],
+    "EINVAL": [22, "Invalid argument"],
+    "ERANGE": [34, "Result too large"]
+  },
+  "unknown_format": "Unknown error: %d",
+  "unknown_inputs": [-1, 12345]
+}
