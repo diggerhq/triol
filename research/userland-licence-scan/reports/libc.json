@@ -12038,6 +12038,18 @@
 "kind": "submodule",
 "path": "src/external/libc",
 "revision": "e3e74289b2435b4d8367765d21eac1c2a39220ed",
+"stock_counts": {
+"APSL-1.1": 6,
+"APSL-2.0": 311,
+"Apache-2.0": 4,
+"BSD-2-Clause": 313,
+"BSD-2-Clause-FreeBSD": 1,
+"BSD-3-Clause": 543,
+"GPL-3.0-or-later": 1,
+"MIT": 1,
+"NOASSERTION": 1650
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-1.1": 6,
