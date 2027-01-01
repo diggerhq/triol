@@ -1,16 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-final class Greeting {
-    let words = ["Hello", "Tirol"]
-    let counts = ["boots": 3]
-}
-
-// Keep an observable shared reference across the call boundary.
 @inline(never)
-func greet(_ message: Greeting) -> Greeting {
-    print("\(message.words[0]), \(message.words[1])!")
-    return message
+func greet(_ words: [String], _ counts: [String: Int]) -> () -> Void {
+    print("\(words[0]), \(words[1])!")
+    return { print("\(words.count) words, \(counts["boots"]!) boots") }
 }
 
-let message = Greeting()
-let echoed = greet(message)
-print("\(message.words.count) words, \(echoed.counts["boots"]!) boots")
+let summary = greet(["Hello", "Tirol"], ["boots": 3])
+summary()
