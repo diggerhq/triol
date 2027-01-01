@@ -1,0 +1,9 @@
+{
+  "id": "X01",
+  "track": "feature",
+  "title": "Implement one reduced missing dependency",
+  "needs": ["C06"],
+  "owns": "extensions/x01",
+  "work": "Replace with the observed input, referenced minimal failing case, boundary and exact change.",
+  "accept": "Replace with the independently captured expected behavior, negative result and commands to rerun the blocked workload."
+}

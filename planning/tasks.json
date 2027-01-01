@@ -1,0 +1,599 @@
+[
+  {
+    "id": "A01",
+    "track": "core",
+    "title": "Boot the Rust kernel",
+    "needs": [],
+    "owns": "kernel/boot",
+    "work": "Extend the existing kernel/boot probe. Export BootInfo with the v0 physical ranges, inspect ELF segments and publish the reserved challenge page and layout manifest. Check the fixed early console against the board contract. Record the exact Rust and QEMU package builds, versioned board and CPU. Reproduce the RAM, panic and unsupported-granule cases with make smoke.",
+    "accept": "Two RAM sizes reach a structured boot record. A forced panic is unambiguously different. Attach readelf output and device map. No normal boot claim until a guest really runs. Verify disjoint reserved spans and a usable frame range at both RAM sizes. The starter READY line alone does not complete this assignment."
+  },
+  {
+    "id": "A02",
+    "track": "core",
+    "title": "Establish the ARM64 ABI facts",
+    "needs": [],
+    "owns": "spec/arm64",
+    "work": "Produce a versioned ABI fact sheet from approved public material for the three calls, user entry, stack, error flags, errno and unsupported calls. Split raw BSD, Mach traps, Mach messages and library calls. Record per-fact revision and confidence. Do not port implementation code.",
+    "accept": "Provide at least two success and two error vectors plus an independent decoding of a call site. Distinguish macOS observations, published source and our synthetic conventions. Explicitly identify unsettled facts."
+  },
+  {
+    "id": "A03",
+    "track": "core",
+    "title": "Freeze a real binary and a holdout",
+    "needs": [],
+    "owns": "research/targets",
+    "work": "Find a redistributable, untouched thin ARM64 macOS CLI with a bounded deterministic operation. Inspect headers, fixups, imports, initializers and transitive dependencies with two readers. Try a vendor jq build as a stretch candidate. Choose a smaller public CLI if its dependencies dominate. Keep an independent holdout with the evaluator.",
+    "accept": "Manifest has release URL, digest, license evidence, architecture, minimum OS, dependency list, normal input and failing input. Privately give the evaluator the second project identity and hash. Commit only the sealed corpus identifier for that second project. No patched inputs or version-only success. Provide metadata and lawful acquisition recipe, no third-party binaries committed."
+  },
+  {
+    "id": "A04",
+    "track": "core",
+    "title": "Create independent Mach-O payloads",
+    "needs": [],
+    "owns": "fixtures/static",
+    "work": "Use a small packer and assembled position-independent code, independent of the loader. Emit thin synthetic LC_UNIXTHREAD binaries for the success, fault and recovery sequence. Get the 16 challenge bytes through our v0 launch convention. Prove getpid twice, write, EBADF and exit 37.",
+    "accept": "Inspect commands and disassembly with an independent tool. Supply byte digests, a build recipe and known output vectors including a challenge with control characters. Guard fault is intentional and cannot print success. No SDK, libc or dynamic dependency."
+  },
+  {
+    "id": "A05",
+    "track": "core",
+    "title": "Parse and validate user images",
+    "needs": [],
+    "owns": "kernel/image",
+    "work": "Review the existing no_std parser and check each v0 field. Publish independent machine-readable vectors and an adapter for A04 artifacts. Test boundaries and hostile inputs, including length arithmetic near integer limits. Preserve the narrow static profile and avoid allocation or mapping.",
+    "accept": "Host tests cover truncated and overflowing fields, wrong CPU, overlapping pages, W+X, entry outside executable range, file larger than memory, unknown required command and dynamic inputs. No panic on malformed tests. Publish plan vectors."
+  },
+  {
+    "id": "A06",
+    "track": "core",
+    "title": "Model user memory ownership",
+    "needs": [],
+    "owns": "kernel/memory",
+    "work": "Implement bounded frame ownership, page layout, checked user-copy and mapping rollback using a host-backed physical memory adapter. Use configurable granule, start at 16 KiB. Expose address spaces and ordered invalidation actions to the hardware adapter.",
+    "accept": "Tests exercise reserved spans, wraparound, full-page boundaries, partial failures at each allocation, zero-fill, guard page, alias protection and zero leaked frames after destruction. Mocks live only in host tests."
+  },
+  {
+    "id": "A07",
+    "track": "core",
+    "title": "Specify and test exception entry",
+    "needs": [],
+    "owns": "kernel/traps",
+    "work": "Create AArch64 trap frame, entry and return assembly with generated or asserted field offsets and a host-tested syndrome classifier. Use a local supervisor callback double, preserve general registers and SPSR and keep exception diagnostics distinct.",
+    "accept": "Compile objects for bare metal and inspect offsets. Host tests distinguish EL0 SVC, user abort and privileged panic. Provide a real EL0 probe and expected register sentinels for integration. Do not report hardware success until B03."
+  },
+  {
+    "id": "A08",
+    "track": "core",
+    "title": "Build a host verdict runner",
+    "needs": [],
+    "owns": "qa/runner",
+    "work": "Preserve the existing boot-only runner and benchmark API. Add a separate T0 runner for G1. Implement a bounded runner that launches a specified process, sends fresh challenges via a reserved file and parses the v0 serial protocol. Mock the process locally with recorded and generated streams. Keep transcript, command, profile, seed and status.",
+    "accept": "Reject timeout, duplicate or missing terminal event, spoofed guest output, panic, wrong challenge, wrong status, truncated record, excessive output and stale logs. Separate boot failure, guest failure and harness failure. A replay reproduces each verdict."
+  },
+  {
+    "id": "A09",
+    "track": "core",
+    "title": "Capture reference observations",
+    "needs": [],
+    "owns": "qa/reference",
+    "work": "Create a Mac-side runner for authorized tests with explicit argv, deterministic input and clean environment. Start with original small POSIX probes for calls and errors. Define a versioned machine-readable record, normalize process IDs by relationship only. Keep raw outputs separately. Audit the dependencies of a representative published kernel test. Report whether it can run outside Apple.",
+    "accept": "Host self-tests reject changed stderr, exit or data. Record real Mac version and architecture for native observations. If no Mac, deliver only a tested capture harness with pending native status, never invented Mac evidence. C01 owns native acceptance."
+  },
+  {
+    "id": "A10",
+    "track": "core",
+    "title": "Reproduce the competing baselines",
+    "needs": [],
+    "owns": "research/baselines",
+    "work": "Independently attempt a pinned PureDarwin ARM64 minimal boot via its documented Nix target. Also assess a pinned Scion or Darling build on a supported host. Use isolated disposable test machines and an original CLI. Capture acquisition, boot, failure and runtime costs. Record Linux host ISA, target ISA and accelerator for each result. Separate emulator startup and compiler latency from guest runtime.",
+    "accept": "Separate each system, architecture and input. Attach actual commands, logs and hashes or document a specific reproducible blocker. A failed control can be accepted as a research finding. Never use a comparator as the macOS reference."
+  },
+  {
+    "id": "A11",
+    "track": "core",
+    "title": "Define permitted inputs and boundaries",
+    "needs": [],
+    "owns": "policy/provenance",
+    "work": "Inventory inputs, origin, revision, license, redistribution, service use, notices, object-only obligations, SDK access and unknowns. Propose separate original kernel, external open-source userspace and authorized reference lanes. Implement a metadata check for additions.",
+    "accept": "Include a small allowed and forbidden manifest and failing CI test for unknown provenance. Escalate unsettled policy to the responsible person. Do not treat your recommendation as legal clearance, distribute third-party assets or select an outbound license for the owner."
+  },
+  {
+    "id": "A12",
+    "track": "core",
+    "title": "Model dynamic linking early",
+    "needs": [],
+    "owns": "runtime/plan",
+    "work": "Use original fixture bytes and independent Mach-O tooling to map LC_MAIN, LC_LOAD_DYLINKER, LC_LOAD_DYLIB, exports, imports, rebases, bindings and initialization for one controlled arm64 executable plus dylib. Produce a pure link plan and list of unsupported mechanisms.",
+    "accept": "Host tests include a nonzero slide, unresolved strong import, weak import, cycle, missing dylib and invalid fixup bounds. Output the first unsupported dependency. No host symbol fallback, no reliance on Apple caches."
+  },
+  {
+    "id": "B01",
+    "track": "core",
+    "title": "Connect the machine to memory management",
+    "needs": [
+      "A01",
+      "A06"
+    ],
+    "owns": "kernel/mmu",
+    "work": "Implement EL1 tables with privileged device memory and separate EL0 address space from BootInfo and the memory model. Own cache synchronization, TLB invalidation and page permissions. Use a private link harness.",
+    "accept": "Demonstrate 16 KiB table walks under QEMU, user RX and RW/NX pages, an unmapped guard and cleanup after partial failure. Assert no alias is writable while executable. Preserve boot map evidence."
+  },
+  {
+    "id": "B02",
+    "track": "core",
+    "title": "Implement three Darwin calls",
+    "needs": [
+      "A02",
+      "A06"
+    ],
+    "owns": "kernel/bsd",
+    "work": "Isolate trap decoding from syscall logic and provide getpid, write and exit using typed task state, checked user reads and separate stdout and stderr sinks. Write a standalone host test using the ABI fact sheet.",
+    "accept": "Prove stable positive PID, exact binary output, EBADF, EFAULT, zero bytes and no overflow. Verify carry and errno separately from C errno. Unknown requests produce a typed unsupported outcome, never silent success."
+  },
+  {
+    "id": "B03",
+    "track": "core",
+    "title": "Exercise EL0 without Mach-O",
+    "needs": [
+      "B01",
+      "A07",
+      "A08"
+    ],
+    "owns": "integration/el0",
+    "work": "Use a disposable harness to attach vectors and MMU and enter a short raw instruction probe from EL1. Verify the actual exception return state, fault handling and privileged abort decision.",
+    "accept": "Real QEMU execution proves EL0 SVC, resume, register preservation, protected memory, NX and guard faults. Each user fault allows another launch. Unplanned kernel panic is fatal."
+  },
+  {
+    "id": "B04",
+    "track": "core",
+    "title": "Verify the image contract independently",
+    "needs": [
+      "A04",
+      "A05"
+    ],
+    "owns": "qa/images",
+    "work": "Compare fixture and parser against a second inspector. Produce valid and invalid envelopes with complete expected segment maps. Test declaration versus mapping policy independently from implementation.",
+    "accept": "Check all expected rejection categories, including segment alignment, command size, overlap after rounding and truncated commands. A real dynamic executable is rejected by the static parser. Preserve minimized failures with deterministic seeds."
+  },
+  {
+    "id": "B05",
+    "track": "core",
+    "title": "Build the task launcher",
+    "needs": [
+      "B01",
+      "B04"
+    ],
+    "owns": "kernel/tasks",
+    "work": "Translate a validated SegmentPlan into a new owned address space. Set PC, guarded stack, x0 and x1 for synthetic challenges. Protect final pages, roll back partial failures and provide deterministic close-on-exit for test handles.",
+    "accept": "Inject a failure after each segment and confirm no leaks. Check zeroed BSS, read-only text, executable PC, stack alignment and register initialization. Launch inputs do not trust privilege state from the file."
+  },
+  {
+    "id": "B06",
+    "track": "core",
+    "title": "Assemble the first kernel demonstration",
+    "needs": [
+      "B02",
+      "B03",
+      "B05"
+    ],
+    "owns": "integration/raw",
+    "work": "Write the final link harness using real boot, memory, trap, image, syscall and task crates. Pass the reserved challenge to a valid, a faulting and a second valid task in one boot. Delegate root manifest updates to coordinator.",
+    "accept": "Run guest and runner together with binary challenges, different PIDs across distinct live tasks where applicable, terminal records and frame counts. Add unmapped buffer and unknown-call cases. No host-side execution of the payload."
+  },
+  {
+    "id": "G1",
+    "track": "core",
+    "title": "Audit synthetic execution",
+    "needs": [
+      "B06"
+    ],
+    "owns": "qa/gates/raw",
+    "work": "Independent evaluator rebuilds in two clean environments, inspects actual trap evidence, varies challenge values and corrupts a transcript. Check all negative tests from docs/kernel.md. Use the real test binary, no doubles.",
+    "accept": "Ten consecutive clean cold boots on one builder plus an independent clean replay on the other. Require guest exit 37 twice, one expected fault, full recovery, no leaks or unexpected panic and a negative control. Publish only a synthetic execution result."
+  },
+  {
+    "id": "C01",
+    "track": "core",
+    "title": "Freeze the native C probe",
+    "needs": [
+      "A09",
+      "A11"
+    ],
+    "owns": "fixtures/native",
+    "work": "On an authorized Apple silicon Mac, compile an original tiny C CLI using a normal link, no custom startup. Use argv to vary write output, errors and return codes. Preserve the original file and exact build record in an approved artifact store. Do not commit SDK material.",
+    "accept": "Capture repeatable native results including empty, normal, long, Unicode and failure cases. Inspect CPU subtype, dependencies including compiler runtime symbols, and layout. A missing Mac or unclear transfer rights blocks acceptance, not the raw path."
+  },
+  {
+    "id": "C02",
+    "track": "core",
+    "title": "Plan runtime dependencies",
+    "needs": [
+      "A03",
+      "A12",
+      "A11"
+    ],
+    "owns": "spec/dynamic",
+    "work": "Combine observed primary third-party metadata and the independent link model into a minimal profile with immutable evidence. Separate required and weak imports, image initialization, TLS, page size, signed metadata and any cache assumptions.",
+    "accept": "Every required item is assigned to a provider or marked unsupported. Return a ranked dependency graph with a minimal sample per missing class. No false success for unimplemented calls."
+  },
+  {
+    "id": "C03",
+    "track": "core",
+    "title": "Resolve a controlled dylib",
+    "needs": [
+      "A12",
+      "A05"
+    ],
+    "owns": "runtime/linker",
+    "work": "Implement a guest user-mode Mach-O loader subset and independent synthetic executable and dylib with a callable symbol and observable initializer. Support only measured load commands and fixup forms. Use test address spaces now.",
+    "accept": "Two slides yield identical logical results, initialization occurs exactly once, missing strong symbol or library rejects, unsupported command fails explicitly, and fixups cannot escape mapped objects. Keep ELF and Mach-O semantics separate."
+  },
+  {
+    "id": "C04",
+    "track": "core",
+    "title": "Supply a small guest C library",
+    "needs": [
+      "B02",
+      "A12"
+    ],
+    "owns": "runtime/libsystem",
+    "work": "Implement a guest-owned library with install-name resolution, arm64 exports, wrapper-level error conversion, basic per-thread errno storage, write, exit and getpid. Use own tests and public ABI facts.",
+    "accept": "Cross-check symbols and calling convention with independent inspection. Show raw failures become expected C results. No forwarding to a host library or fake success. Produce an inventory of all unresolved imports."
+  },
+  {
+    "id": "C05",
+    "track": "core",
+    "title": "Prepare user-mode startup",
+    "needs": [
+      "B05",
+      "C03"
+    ],
+    "owns": "runtime/start",
+    "work": "Define a versioned internal loader handoff, argument and environment layout and bounded guest image store. Map interpreter and executable separately. Supply required runtime initialization before invoking main, retain EL0 throughout. Confirm FP/SIMD availability and preservation for ordinary compiled code before entry. If required, enable F03 or split a bounded single-task feature out first.",
+    "accept": "Prove argument termination, stack alignment, reserved register discipline, return-to-exit and read-only image lookup under two slides. Unrecognized interpreter path cannot resolve to a host path."
+  },
+  {
+    "id": "C06",
+    "track": "core",
+    "title": "Demonstrate controlled dynamic execution",
+    "needs": [
+      "G1",
+      "C04",
+      "C05"
+    ],
+    "owns": "integration/dynamic",
+    "work": "Combine a controlled dynamic fixture and real guest dylib with the new kernel. Invoke an imported function using two slides, check initializer effect and remove its library for a negative run.",
+    "accept": "Guest executes real bound code at EL0, two inputs differ, missing dylib and malformed fixup are rejected cleanly, previous raw gate stays green. This result requires no Mac and cannot certify Mac parity."
+  },
+  {
+    "id": "C07",
+    "track": "core",
+    "title": "Close native probe gaps",
+    "needs": [
+      "C06",
+      "C01",
+      "C02"
+    ],
+    "owns": "integration/native",
+    "work": "Run the frozen ordinary dynamic C executable and collect first observable divergence. Reconcile its true import and fixup closure with the profile. Ask the coordinator for small provider jobs when needed and retain the original bytes.",
+    "accept": "All C01 cases match with no missing dependency or unsupported call. Removing the guest library breaks startup as expected. Demonstrate input reaching main and exact guest output and status. Only adapt project-owned providers."
+  },
+  {
+    "id": "G2",
+    "track": "core",
+    "title": "Audit same-binary parity",
+    "needs": [
+      "C07"
+    ],
+    "owns": "qa/gates/native",
+    "work": "Independent evaluator verifies identical guest and native input digests, controlled environment, outputs, errors, actual EL0 execution and previous gates. Add undisclosed test inputs and replay from scratch.",
+    "accept": "Capture native Mac version and second guest run. Require same byte hash, exact observable outcomes, no fallback, no new normalization after seeing failures. Report the specific binary and matrix, never platform-wide parity."
+  },
+  {
+    "id": "D01",
+    "track": "core",
+    "title": "Freeze third-party evaluation",
+    "needs": [
+      "A03",
+      "A09",
+      "A11"
+    ],
+    "owns": "qa/external",
+    "work": "Run the exact approved upstream CLI and a second independent holdout on the reference Mac. Store expected results out of implementation branches. Allow only predeclared differences. Measure meaningful transformations and failures.",
+    "accept": "At least five valid and five invalid cases for the primary and a sealed second corpus. Record release provenance and show repeatability. Disclose dependency classes for engineering without disclosing held-out test vectors."
+  },
+  {
+    "id": "D02",
+    "track": "core",
+    "title": "Measure the same workloads on alternatives",
+    "needs": [
+      "A10",
+      "D01"
+    ],
+    "owns": "research/comparison",
+    "work": "Use identical hashes and cases on PureDarwin and at least one compatible Linux runtime where supported. Compare results, failures, setup, boot, memory and per-job wall time. Keep architectures and accelerators distinct.",
+    "accept": "Record raw samples, exact versions, cold vs warm definitions, and any untried or unsupported combinations. Mark cost claims pending when equal-compute comparison is impossible. Identify a falsifiable benefit of the new kernel."
+  },
+  {
+    "id": "D03",
+    "track": "core",
+    "title": "Run the unchanged public CLI",
+    "needs": [
+      "G2",
+      "D01"
+    ],
+    "owns": "integration/external",
+    "work": "Use original binary and identify the earliest unresolved dependency. Reduce it, assign a feature ticket, repeat on merges. Integrate input streams, real file effects and guest exit as applicable. No per-program dispatch.",
+    "accept": "All disclosed cases pass on unchanged bytes with zero unhandled dependencies. Errors match under the approved rules. Produce a trace of each resolved provider and a record of any rejected targets."
+  },
+  {
+    "id": "G3",
+    "track": "core",
+    "title": "Independently grade transfer to real tools",
+    "needs": [
+      "D03"
+    ],
+    "owns": "qa/gates/external",
+    "work": "Run primary held-out cases and the independently chosen second project, compare against native results and retest previous gates. Fail if a dependency uses a fake success, external execution or hidden fixture-specific code.",
+    "accept": "Primary and holdout must both pass the predeclared matrix. Record separate results even on failure. A newly exposed defect becomes a regression and triggers a fresh, versioned holdout for the next claim."
+  },
+  {
+    "id": "D04",
+    "track": "core",
+    "title": "Decide what the kernel adds",
+    "needs": [
+      "G3",
+      "D02"
+    ],
+    "owns": "decisions/ci",
+    "work": "Produce side-by-side evidence for the user requirement with ARM hardware and emulator results separated. Recommend whether to advance a CI pilot, keep a kernel research branch, or use an existing solution for this workload.",
+    "accept": "Compare correctness, operational overhead, per-successful-job time and host minutes. Give explicit unknowns, costs including retries and a stop case. Do not infer performance from a TCG run or from list prices alone."
+  },
+  {
+    "id": "F01",
+    "track": "feature",
+    "title": "Add local file and descriptor semantics",
+    "needs": [
+      "B02",
+      "B05"
+    ],
+    "owns": "kernel/vfs",
+    "work": "Trigger on file probes. Implement a small in-memory filesystem, byte-accurate reads and writes, descriptors with shared offsets, stat layouts, seek, rename and path error behavior required by the workload. Start from host models.",
+    "accept": "Compare a frozen test directory including links, Unicode names, missing files, errno and offsets. Show no traversal into host paths. Explicitly report any unsupported case or normalization behavior."
+  },
+  {
+    "id": "F02",
+    "track": "feature",
+    "title": "Expand VM and platform information",
+    "needs": [
+      "B01",
+      "A02"
+    ],
+    "owns": "kernel/vmapi",
+    "work": "Trigger on observed mapping, timing, sysctl or commpage dependencies. Add measured VM operations and guest-native platform values. Use the chosen reference profile for layout facts.",
+    "accept": "Check mapping conflicts, shared vs private behavior as supported, protection transitions, time monotonicity and page-size reports. Unimplemented information requests remain explicit. No false hardware identity."
+  },
+  {
+    "id": "F03",
+    "track": "feature",
+    "title": "Add scheduling and thread state",
+    "needs": [
+      "B03",
+      "B05"
+    ],
+    "owns": "kernel/threads",
+    "work": "Trigger on pthread or process concurrency. Add preemption, wait/wake, TLS bookkeeping, FP/SIMD state and task exit discipline on one vCPU. Implement a deterministic host schedule explorer first.",
+    "accept": "Reproduce two-thread handoffs, wake-before-wait, cancellation and teardown. Context switching preserves integer, FP and TLS state under timer pressure. Check ownership after failure."
+  },
+  {
+    "id": "F04",
+    "track": "feature",
+    "title": "Implement Mach ports and IPC",
+    "needs": [
+      "A02",
+      "B05"
+    ],
+    "owns": "kernel/mach",
+    "work": "Trigger on a measured Mach dependency. Model per-task names, send, receive, send-once rights, message transfer, invalid names, queues and cleanup. Add only the required traps and message types.",
+    "accept": "Use state-machine tests for rights conservation, no access across unrelated tasks, full queue, timeout, destroyed port and failed transfer rollback. Demonstrate a two-endpoint guest round trip with actual transfer semantics."
+  },
+  {
+    "id": "F05",
+    "track": "feature",
+    "title": "Expose Mach RPC and services",
+    "needs": [
+      "F04",
+      "C04"
+    ],
+    "owns": "runtime/mig",
+    "work": "Trigger on a specific task, VM or bootstrap lookup. Pin approved interface facts and implement an independent bounded codec and service handler. Validate rights before acting. Add one service per child ticket.",
+    "accept": "Round-trip a successful message in the guest, reject invalid payloads and rights, handle missing services explicitly, prove no leaked rights after teardown."
+  },
+  {
+    "id": "F06",
+    "track": "feature",
+    "title": "Implement process lifecycle",
+    "needs": [
+      "F01",
+      "F03",
+      "C06"
+    ],
+    "owns": "kernel/process",
+    "work": "Implement the observed spawn and exec subset with argv, environment, descriptor actions, pipes, wait and signal behavior needed by the selected tool. Add fork only if demonstrated necessary.",
+    "accept": "Exercise parent, successful and failing child, repeated reaping, closed ends and termination while waiting. Verify no handle leakage or zombies and compare observable statuses."
+  },
+  {
+    "id": "F07",
+    "track": "feature",
+    "title": "Implement event queues and asynchronous I/O",
+    "needs": [
+      "F01",
+      "F03"
+    ],
+    "owns": "kernel/events",
+    "work": "Trigger on actual poll or kqueue use. Add only needed timers, notifications and descriptor readiness. Handle cancellation, close and timeout races. Source Mach events from F04 only if a consumer needs them.",
+    "accept": "Use independent model traces and live two-task guest tests. Exercise descriptor reuse, wakeup ordering, bounded waits and no busy loop. Separate public behavior from internal workqueue conventions."
+  },
+  {
+    "id": "F08",
+    "track": "feature",
+    "title": "Extend runtime for a language toolchain",
+    "needs": [
+      "C06"
+    ],
+    "owns": "runtime/languages",
+    "work": "Create one child per observed Go, Rust, Objective-C or Swift runtime requirement. Pin binary metadata, implement TLS and language-specific initialization only as evidenced and route missing kernel services back to their owners.",
+    "accept": "Run an unchanged real CLI and one independent error case for the chosen language on Mac and guest. Document exact unsupported surfaces. No language-wide claim."
+  },
+  {
+    "id": "F09",
+    "track": "feature",
+    "title": "Provide VM storage and job I/O",
+    "needs": [
+      "B01",
+      "F01"
+    ],
+    "owns": "drivers/virtio",
+    "work": "Add one bounded virtio block transport and a guest work volume, then a host-mediated input/output protocol. Keep writable scratch separate per job. Avoid host filesystem mounts or credentials.",
+    "accept": "Recover cleanly from reset, short I/O and disk-full cases. Demonstrate reproducible staged input, immutable base, independent scratch and teardown with no stale job output."
+  },
+  {
+    "id": "F10",
+    "track": "feature",
+    "title": "Implement isolated networking when required",
+    "needs": [
+      "B01",
+      "F03"
+    ],
+    "owns": "drivers/network",
+    "work": "If a frozen workload truly requires networking, implement loopback sockets first, then approved isolated virtual NIC and DNS fixtures. Keep network disabled by default.",
+    "accept": "Test socket errors, half-close, timeout, DNS failure and denied external destinations against local fixtures. Demonstrate a successful local request, no external dependencies and no host service exposure."
+  },
+  {
+    "id": "P01",
+    "track": "pilot",
+    "title": "Define an offline CI job",
+    "needs": [
+      "A03",
+      "A09",
+      "A11"
+    ],
+    "owns": "pilot/workload",
+    "work": "Freeze a real small permissively licensed project, build and test recipe, known failing commit and host-free dependency closure. Pick a toolchain with lawfully usable inputs. Establish Mac reference results and build artifacts.",
+    "accept": "Reproduce a clean success and a deliberate test or compile failure twice on a Mac. Freeze command, source hash, artifact semantics, allowed metadata variation and time limits. A missing usable toolchain is a blocker."
+  },
+  {
+    "id": "P02",
+    "track": "pilot",
+    "title": "Orchestrate disposable guest jobs",
+    "needs": [
+      "F09",
+      "C06"
+    ],
+    "owns": "pilot/executor",
+    "work": "Build a local job API for staging a workspace, starting a fresh guest, running argv, extracting logs and approved artifacts, enforcing limits, cancellation and teardown. Begin with a trusted fixture.",
+    "accept": "A crashed guest, failed job, full disk, oversized output and timeout cannot be classified as success. Verify next job starts clean and no network, secret, writable host mount or shared scratch is inherited."
+  },
+  {
+    "id": "P03",
+    "track": "pilot",
+    "title": "Run and grade an entire build",
+    "needs": [
+      "G3",
+      "P01",
+      "P02",
+      "F06"
+    ],
+    "owns": "pilot/benchmark",
+    "work": "Execute the offline build-test recipe with real tools in the guest. Compare observable output and artifact usability with the Mac. Prioritize missing runtime features by number of blocked steps. Repeat with cold and warm cache conditions.",
+    "accept": "At least one complete good build and one intentional failure on both platforms. Re-run the successful artifact on the authorized target where appropriate. No host build shortcuts or unacknowledged skips."
+  },
+  {
+    "id": "P04",
+    "track": "pilot",
+    "title": "Test acceleration and isolation",
+    "needs": [
+      "G3",
+      "P02"
+    ],
+    "owns": "pilot/platform",
+    "work": "Move to a compatible AArch64 KVM host. Re-probe CPU features, granule and guest state. Measure baseline versus TCG and evaluate snapshot restore only after cold starts are reliable. Review VM boundary, untrusted image ingestion, host permissions, disk and entropy. Keep x86-64 TCG tests as a regression lane. Run the same artifacts on ARM64 and distinguish guest boot latency from host build time.",
+    "accept": "Provide separate profiles, cross-job isolation and restore-freshness tests, timeout recovery, repeatable cold and warm samples and a documented security review. Simulation never satisfies hardware results."
+  },
+  {
+    "id": "G4",
+    "track": "pilot",
+    "title": "Review readiness for a limited pilot",
+    "needs": [
+      "D04",
+      "P03",
+      "P04"
+    ],
+    "owns": "qa/gates/pilot",
+    "work": "Independent review of the scoped, trusted offline CI project. Require a green and a deliberately red job, reference parity, separate host and guest accounting and a named owner for every unresolved risk. Confirm provenance review.",
+    "accept": "Repeat each good and bad case at least 30 times on the agreed hardware, report all failures and nearest-rank p50/p95, direct spend per correct job and comparison assumptions. No false passes. Record a decision limited to that workload. A separate review remains necessary for public multi-tenancy."
+  },
+  {
+    "id": "H01",
+    "track": "desktop",
+    "title": "Select a real machine and design a boot path",
+    "needs": [
+      "A01",
+      "A11"
+    ],
+    "owns": "hardware/board",
+    "work": "Choose one buyable or available ARM64 laptop whose firmware and component documentation can be obtained. Verify owner-authorized removable-media boot, recovery and debug output. Map firmware, ACPI or DT, interrupt controller, storage and input.",
+    "accept": "Demonstrate a non-destructive removable boot and early console on the named revision. No internal disk writes. Report vendor firmware and redistribution limits. Stop if recovery or hardware access is unavailable."
+  },
+  {
+    "id": "H02",
+    "track": "desktop",
+    "title": "Make a reference laptop usable",
+    "needs": [
+      "H01",
+      "G2",
+      "F06"
+    ],
+    "owns": "hardware/bringup",
+    "work": "Split PCIe, storage, display, input, power, thermal and Wi-Fi into separate driver tasks after hardware inventory. Start with a read-only boot and safe console, then port validated user programs. Require controlled shutdown before long tests.",
+    "accept": "Reboot into a guest shell, run the frozen synthetic suite and demonstrate basic keyboard, display and storage. Document power, thermal, suspend, battery and firmware gaps. A console alone is not daily-driver support."
+  },
+  {
+    "id": "H03",
+    "track": "desktop",
+    "title": "Handle application bundles and disk images",
+    "needs": [
+      "C06",
+      "F01"
+    ],
+    "owns": "desktop/packages",
+    "work": "Implement a read-only subset for one permitted unencrypted DMG format and filesystem, plist validation, bundle lookup and CPU selection. Use an independently packaged original application first.",
+    "accept": "Reject unsupported formats, parent path escapes, inconsistent sizes, malformed property lists and unsuitable slices. Launch the unchanged payload through the normal loader. Mounting a DMG alone cannot count as an app pass."
+  },
+  {
+    "id": "H04",
+    "track": "desktop",
+    "title": "Implement one GUI path",
+    "needs": [
+      "G2"
+    ],
+    "owns": "desktop/frameworks",
+    "work": "Select one independently distributed, rights-cleared native app and inventory its actual imports. Split Objective-C dispatch, Foundation, AppKit, text and compositor into child tickets. Start in a VM with software graphics and an original shell.",
+    "accept": "Run an unchanged application through launch, keyboard input, save, reopen and quit. Compare semantic results with a Mac. Gate Metal, SwiftUI and hardware acceleration separately on observed dependencies."
+  },
+  {
+    "id": "G5",
+    "track": "desktop",
+    "title": "Evaluate an installable desktop preview",
+    "needs": [
+      "H02",
+      "H03",
+      "H04",
+      "F09"
+    ],
+    "owns": "qa/gates/desktop",
+    "work": "Combine verified boot path, app packaging, simple UI and OS update rollback on matched spare hardware. Use only removable or explicitly approved blank test media. Keep distribution and branding independent.",
+    "accept": "Demonstrate a fresh install on approved media, recovery, update rollback, file persistence and one unchanged app workflow. Report per-model driver gaps and per-app results. No App Store access, universal app promise or general daily-driver claim."
+  }
+]

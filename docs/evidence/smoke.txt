@@ -1,0 +1,25 @@
+cargo build --offline --locked --manifest-path kernel/boot/Cargo.toml --target aarch64-unknown-none-softfloat --target-dir build/kernel
+cargo build --offline --locked --manifest-path kernel/boot/Cargo.toml --target aarch64-unknown-none-softfloat --target-dir build/panic --features force-panic
+python3 -m qa.runner.boot build/panic/aarch64-unknown-none-softfloat/debug/tirol-boot --expect-panic
+TIROL BOOT
+TIROL EL 1
+TIROL RAM_MIB 512
+TIROL GRANULE_KIB 16
+TIROL PANIC
+python3 -m qa.runner.boot build/kernel/aarch64-unknown-none-softfloat/debug/tirol-boot --ram 256
+TIROL BOOT
+TIROL EL 1
+TIROL RAM_MIB 256
+TIROL GRANULE_KIB 16
+TIROL READY
+python3 -m qa.runner.boot build/kernel/aarch64-unknown-none-softfloat/debug/tirol-boot --ram 512
+TIROL BOOT
+TIROL EL 1
+TIROL RAM_MIB 512
+TIROL GRANULE_KIB 16
+TIROL READY
+python3 -m qa.runner.boot build/kernel/aarch64-unknown-none-softfloat/debug/tirol-boot --reject-granule
+TIROL BOOT
+TIROL EL 1
+TIROL RAM_MIB 512
+TIROL FAIL GRANULE
