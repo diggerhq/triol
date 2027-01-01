@@ -11,6 +11,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 cargo fmt --check
+python3 -I vectors/gen.py | cmp -s - vectors/v0.json || { echo "FAIL vectors/v0.json is stale: python3 -I vectors/gen.py > vectors/v0.json"; exit 1; }
 cargo test --locked -q
 cargo check --locked -q --lib --target aarch64-unknown-none-softfloat
 cargo build --locked -q --bin dpaths
