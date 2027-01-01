@@ -20,11 +20,15 @@ use alloc::vec::Vec;
 use tirol_link_plan::{macho, trie, Action, LinkPlan, PlanError, Request, Store};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
 
-/// Non-linking load commands the planner records as ignored and that the loader has
-/// measured on its fixtures: LC_SYMTAB, LC_BUILD_VERSION and LC_UUID. The loader does not act on
-/// them. Any other ignored command (code signature, function starts, split info, ...)
-/// is refused until someone measures what it needs.
-pub const MEASURED_IGNORED: &[u32] = &[macho::LC_SYMTAB, macho::LC_BUILD_VERSION, macho::LC_UUID];
+/// Metadata permitted in both profiles. Payloads confer no trust.
+pub const MEASURED_IGNORED: &[u32] = &[
+    macho::LC_SYMTAB,
+    macho::LC_BUILD_VERSION,
+    macho::LC_UUID,
+    macho::LC_SOURCE_VERSION,
+    macho::LC_FUNCTION_STARTS,
+    macho::LC_DATA_IN_CODE,
+];
 /// Largest number of images and fixups the loader accepts (matches A12's bounds).
 pub const MAX_IMAGES: usize = 32;
 pub const MAX_FIXUPS: usize = 1 << 16;
@@ -189,13 +193,16 @@ fn span_end(va: u64, len: u64) -> Option<u64> {
 
 /// A12 records IDs but discards command sizes. Walk only the declared command
 /// area of the parsed image. Never interpret a UUID payload as a command.
-fn valid_commands(bytes: &[u8]) -> Option<()> {
+fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<()> {
     fn word(bytes: &[u8]) -> Option<u32> {
         Some(u32::from_le_bytes(bytes.get(..4)?.try_into().ok()?))
     }
     let (header, rest) = bytes.split_at_checked(32)?;
     let count = word(&header[16..])?;
     let mut commands = rest.get(..word(&header[20..])? as usize)?;
+    let mut seen_source = false;
+    let mut seen_functions = false;
+    let mut seen_data = false;
     let mut seen_uuid = false;
     for _ in 0..count {
         let cmd = word(commands)?;
@@ -203,12 +210,38 @@ fn valid_commands(bytes: &[u8]) -> Option<()> {
         if size < 8 || size % 8 != 0 {
             return None;
         }
-        commands = commands.get(size..)?;
+        let (command, rest) = commands.split_at_checked(size)?;
+        commands = rest;
         if cmd == macho::LC_UUID {
             if seen_uuid || size != 24 {
                 return None;
             }
             seen_uuid = true;
+            continue;
+        }
+        let seen = match cmd {
+            macho::LC_SOURCE_VERSION => &mut seen_source,
+            macho::LC_FUNCTION_STARTS => &mut seen_functions,
+            macho::LC_DATA_IN_CODE => &mut seen_data,
+            _ => continue,
+        };
+        if *seen || size != 16 {
+            return None;
+        }
+        *seen = true;
+        if cmd != macho::LC_SOURCE_VERSION {
+            let offset = word(&command[8..])?;
+            let end = u64::from(offset.checked_add(word(&command[12..])?)?);
+            let mut matches = segments.iter().filter(|s| s.name() == "__LINKEDIT");
+            let segment = matches.next()?;
+            // Reject ambiguous intervals. Empty ranges can sit at either boundary.
+            if matches.next().is_some()
+                || u64::from(offset) < segment.fileoff
+                || end > segment.fileoff.checked_add(segment.filesize)?
+                || end > bytes.len() as u64
+            {
+                return None;
+            }
         }
     }
     commands.is_empty().then_some(())
@@ -259,10 +292,10 @@ fn validate<S: Store + ?Sized>(
                 });
             }
         }
-        if img.ignored != im.ignored || valid_commands(bytes).is_none() {
+        if img.ignored != im.ignored || valid_commands(bytes, &img.segments).is_none() {
             return Err(LoadError::Image {
                 image: p.to_string(),
-                why: "ignored commands differ or invalid LC_UUID",
+                why: "ignored commands differ or invalid metadata",
             });
         }
         let same = img.segments.len() == im.segments.len()

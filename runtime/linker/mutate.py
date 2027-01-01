@@ -12,6 +12,10 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MUTANTS = [
+    ("duplicate metadata accepted", "*seen || size != 16", "size != 16"),
+    ("oversized metadata accepted", "*seen || size != 16", "*seen || size < 16"),
+    ("before linkedit accepted", "u64::from(offset) < segment.fileoff", "false"),
+    ("virtual tail accepted", "segment.fileoff.checked_add(segment.filesize)", "segment.fileoff.checked_add(segment.vmsize)"),
     ("duplicate UUID accepted", "seen_uuid || size != 24", "size != 24"),
     ("wrong UUID size accepted", "seen_uuid || size != 24", "seen_uuid"),
     ("ignored sequence unchecked", "img.ignored != im.ignored || ", ""),
