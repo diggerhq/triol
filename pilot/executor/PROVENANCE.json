@@ -1,0 +1,68 @@
+{
+ "v": 0,
+ "note": "P02 sidecar for pilot/executor/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-p02-executor",
+   "location": "repo",
+   "paths": [
+    "README.md",
+    "PROVENANCE.json",
+    "executor.py",
+    "fixtures.py",
+    "test_executor.py",
+    "check.sh",
+    "vectors/**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer P02 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_q38fytj9gbbm2eba for ticket P02 (worker/P02), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; tests run locally under QEMU TCG, offline",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "classes": [
+    "model-generated"
+   ],
+   "notes": "Original host-side job API. fixtures.py hand-encodes a few AArch64 instructions from the public Arm architecture encoding (B, ADR, MOVZ/MOVK, LDRB, STR, CBZ, HVC) and the public ELF64 layout; PSCI SYSTEM_OFF and the QEMU virt PL011 address are public interface facts. Reuses the accepted F09 host tool drivers/virtio/tools/twv.py by import, not by copy."
+  },
+  {
+   "id": "tirol-p02-evidence",
+   "location": "repo",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer P02 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "output of pilot/executor/check.sh, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "classes": [
+    "model-generated"
+   ],
+   "notes": "Per-case verdicts, reasons and isolation observations from a local QEMU run; negative-control logs."
+  }
+ ]
+}

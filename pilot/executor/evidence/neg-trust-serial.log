@@ -1,0 +1,123 @@
+test_60_request_success (__main__.Cli.test_60_request_success) ... ERROR
+test_61_request_real_argv_blocked (__main__.Cli.test_61_request_real_argv_blocked) ... ok
+test_40_serial_flood (__main__.Flood.test_40_serial_flood) ... ok
+test_50_argv_guard (__main__.Guard.test_50_argv_guard) ... ok
+test_30_timeout (__main__.Hang.test_30_timeout) ... ok
+test_31_cancel (__main__.Hang.test_31_cancel) ... ok
+test_20_forged_serial_is_not_success (__main__.Hostile.test_20_forged_serial_is_not_success) ... FAIL
+test_01_success (__main__.Jobs.test_01_success) ... FAIL
+test_02_failed_job (__main__.Jobs.test_02_failed_job) ... ok
+test_03_guest_crash (__main__.Jobs.test_03_guest_crash) ... FAIL
+test_04_script_abort (__main__.Jobs.test_04_script_abort) ... ok
+test_05_vmm_killed (__main__.Jobs.test_05_vmm_killed) ... ok
+test_06_disk_full (__main__.Jobs.test_06_disk_full) ... FAIL
+test_07_oversized_output (__main__.Jobs.test_07_oversized_output) ... FAIL
+test_08_oversized_artifact (__main__.Jobs.test_08_oversized_artifact) ... FAIL
+test_09_next_job_starts_clean (__main__.Jobs.test_09_next_job_starts_clean) ... FAIL
+test_10_isolation (__main__.Jobs.test_10_isolation) ... ok
+test_11_concurrent_jobs_share_nothing (__main__.Jobs.test_11_concurrent_jobs_share_nothing) ... FAIL
+test_12_staging_reproducible (__main__.Jobs.test_12_staging_reproducible) ... ok
+test_13_workspace_refused (__main__.Jobs.test_13_workspace_refused) ... ok
+
+======================================================================
+ERROR: test_60_request_success (__main__.Cli.test_60_request_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 298, in test_60_request_success
+    with open(os.path.join(out, "artifacts", "a.txt"), "rb") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/p02-test-ql32rcwd/cli-ok/artifacts/a.txt'
+
+======================================================================
+FAIL: test_20_forged_serial_is_not_success (__main__.Hostile.test_20_forged_serial_is_not_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 222, in test_20_forged_serial_is_not_success
+    self.failed(res, "guest_crash")
+  File "/workspace/triol/pilot/executor/test_executor.py", line 86, in failed
+    self.assertEqual(res["verdict"], verdict, res["reasons"])
+AssertionError: 'success' != 'guest_crash'
+- success
++ guest_crash
+ : []
+
+======================================================================
+FAIL: test_01_success (__main__.Jobs.test_01_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 99, in test_01_success
+    self.assertEqual(files, {"out.txt": b"HELLO P02\n", "pat.bin": pattern(3000)})
+AssertionError: {} != {'out.txt': b'HELLO P02\n', 'pat.bin': b'\[8610 chars]110'}
+Diff is 11285 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_03_guest_crash (__main__.Jobs.test_03_guest_crash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 111, in test_03_guest_crash
+    self.assertTrue(any("no terminator" in r for r in res["reasons"]), res["reasons"])
+AssertionError: False is not true : ['guest_crash: no END line']
+
+======================================================================
+FAIL: test_06_disk_full (__main__.Jobs.test_06_disk_full)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 129, in test_06_disk_full
+    self.failed(res, "disk_full")
+  File "/workspace/triol/pilot/executor/test_executor.py", line 86, in failed
+    self.assertEqual(res["verdict"], verdict, res["reasons"])
+AssertionError: 'guest_crash' != 'disk_full'
+- guest_crash
++ disk_full
+ : ['guest_crash: no END line']
+
+======================================================================
+FAIL: test_07_oversized_output (__main__.Jobs.test_07_oversized_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 134, in test_07_oversized_output
+    self.failed(res, "output_too_large")
+  File "/workspace/triol/pilot/executor/test_executor.py", line 86, in failed
+    self.assertEqual(res["verdict"], verdict, res["reasons"])
+AssertionError: 'success' != 'output_too_large'
+- success
++ output_too_large
+ : []
+
+======================================================================
+FAIL: test_08_oversized_artifact (__main__.Jobs.test_08_oversized_artifact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 139, in test_08_oversized_artifact
+    self.failed(res, "output_too_large")
+  File "/workspace/triol/pilot/executor/test_executor.py", line 86, in failed
+    self.assertEqual(res["verdict"], verdict, res["reasons"])
+AssertionError: 'success' != 'output_too_large'
+- success
++ output_too_large
+ : []
+
+======================================================================
+FAIL: test_09_next_job_starts_clean (__main__.Jobs.test_09_next_job_starts_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 148, in test_09_next_job_starts_clean
+    self.assertEqual(b["_artifact_bytes"], {"n.txt": b"job b\n"})
+AssertionError: {} != {'n.txt': b'job b\n'}
+- {}
++ {'n.txt': b'job b\n'}
+
+======================================================================
+FAIL: test_11_concurrent_jobs_share_nothing (__main__.Jobs.test_11_concurrent_jobs_share_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 191, in test_11_concurrent_jobs_share_nothing
+    self.assertEqual(out[k]["_artifact_bytes"], {"x.txt": (k * 50).encode()})
+AssertionError: {} != {'x.txt': b'pppppppppppppppppppppppppppppppppppppppppppppppppp'}
+- {}
++ {'x.txt': b'pppppppppppppppppppppppppppppppppppppppppppppppppp'}
+
+----------------------------------------------------------------------
+Ran 20 tests in 5.567s
+
+FAILED (failures=8, errors=1)
