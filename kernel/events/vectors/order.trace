@@ -1,0 +1,22 @@
+# Wake order: every waiter is woken, in block order; first resumer takes it.
+pipe
+kqueue
+kevent x 5 4 0 read,3,add|clear,0,0,0
+kevent w1 5 4 inf
+kevent w2 5 4 inf
+poll p1 inf 3:in
+write 4 1
+resume w2
+resume w1
+resume p1
+resume w1
+# cancel one waiter then wake: the other is still woken (no lost wake)
+cancel w1
+cancel w1
+kevent w3 5 4 inf
+kevent w4 5 4 inf
+cancel w3
+write 4 1
+resume w4
+resume w2
+check

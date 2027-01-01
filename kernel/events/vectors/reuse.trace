@@ -1,0 +1,19 @@
+# Descriptor reuse: a closed fd's knotes never follow the number.
+pipe
+kqueue
+kevent a 5 4 0 read,3,add,0,0,1
+close 3
+close 4
+check
+# fds 3 and 4 are reused by a new pipe
+pipe
+write 4 5
+kevent b 5 4 0
+# a new registration on the reused number sees the new pipe
+kevent c 5 4 0 read,3,add,0,0,2
+kevent d 5 4 0 read,3,delete,0,0,0
+kevent e 5 4 0 read,3,delete,0,0,0
+# poll on a closed descriptor
+close 3
+poll p 0 3:in 4:out -1:in
+check

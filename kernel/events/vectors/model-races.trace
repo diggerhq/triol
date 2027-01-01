@@ -1,0 +1,83 @@
+# model-races: blocked calls, wakes, resume, cancel and descriptor reuse.
+# Written with tools/model.py, from SEMANTICS.md only.
+
+pipe                                   # 3 read, 4 write
+pipe                                   # 5 read, 6 write
+kqueue                                 # 7
+kqueue                                 # 8
+
+# close vs blocked kevent and poll. Closing 3 removes the READ knote without
+# waking the kevent wait (no activation), but wakes the poll wait on 3, which
+# then sees POLLNVAL. The kevent wait just rewaits.
+kevent a 7 1 inf read,3,add,0,0,1
+poll b inf 3:in
+close 3
+resume b
+resume a
+write 4 1                              # read end closed: EPIPE
+cancel a
+
+# Descriptor number reuse: the new read end gets number 3 (lowest free) and
+# starts with no knotes. Then EOF on it (closing write end 9) wakes a waiter.
+pipe                                   # 3 read, 9 write
+kevent c 7 2 0 read,3,enable,0,0,0
+kevent c2 7 1 inf read,3,add|oneshot,0,0,3
+close 9
+resume c2
+
+# kqueue closed while waited on: the kevent wait fails with EBADF even after
+# the number 8 is reused by a new kqueue. A poll wait on fd 8 is woken by the
+# close, then rescans the new kqueue (no sides: revents 0) and rewaits until
+# its deadline.
+kevent d 8 4 inf
+poll e 50 8:in
+close 8
+kqueue                                 # reuses 8
+resume d
+resume e
+clock 50
+resume e
+
+# Timeout vs event at the same instant: a 10 ms oneshot timer and a 10 ms
+# kevent timeout expire together; the event wins. A poll wait whose deadline
+# passed still returns the event that arrived before resume.
+kevent f 7 1 10 timer,20,add|oneshot,0,10,200
+poll g 10 5:in
+clock 60
+write 6 1
+resume f
+resume g
+read 5 1
+
+# Cancel then wake: a canceled wait is never woken again and is dead.
+kevent h 7 1 inf user,30,add|clear,0,0,300
+cancel h
+kevent h2 7 0 0 user,30,0,trigger,0,0
+cancel h
+resume h
+kevent h3 7 1 0
+
+# Several waiters woken by one write, listed in block order (i, j, k), and the
+# wait-slot limit (4) giving ENOMEM.
+kevent i 7 1 inf read,5,add|clear,0,0,50
+poll j inf 5:in
+kevent k 7 1 inf
+poll l inf 8:in                        # kqueue fd: never ready
+kevent m 7 1 inf
+cancel l
+write 6 2
+# k collects the CLEAR event first; i then finds nothing and rewaits.
+resume k
+resume i
+resume j
+# A later trigger wakes the rewaiting i, which now gets the USER event.
+kevent n 7 0 0 user,30,0,trigger|ffcopy|0x7,0,0
+resume i
+
+# A deadline wait resumed early rewaits; only the deadline wakes it.
+kevent p 7 1 5
+clock 63
+resume p
+clock 65
+resume p
+check
