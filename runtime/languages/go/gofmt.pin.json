@@ -1,0 +1,52 @@
+{
+ "diagnostic": {
+  "sha256": "cc9ed6ffc20e058c572c68050c26719ca97ba83aee0d4d153c4951158d33f07c",
+  "size": 2972626
+ },
+ "plan": {
+  "diag_survey": {
+   "exit": 0,
+   "stdout": {
+    "unsupported": [
+     "flat_namespace"
+    ],
+    "v": 0
+   }
+  },
+  "subject_link": {
+   "exit": 1,
+   "stdout": {
+    "at": "0x5f0",
+    "detail": "segment bounds",
+    "image": "/usr/bin/gofmt",
+    "reason": "malformed",
+    "status": "fail",
+    "v": 0
+   }
+  },
+  "subject_survey": {
+   "exit": 1,
+   "stdout": {
+    "at": "0x5f0",
+    "detail": "segment bounds",
+    "reason": "malformed",
+    "status": "fail",
+    "v": 0
+   }
+  }
+ },
+ "subject": {
+  "sha256": "c12f60a5053c83f508a0de9380f65fee05b114c6c1e23a7f63a39a14b557b10b",
+  "size": 4194514
+ },
+ "toolchain": {
+  "archives": {
+   "linux-amd64": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
+   "linux-arm64": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92"
+  },
+  "build": "GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 GOENV=off GOTOOLCHAIN=local go build -trimpath -buildvcs=false cmd/gofmt",
+  "source": "official Go release archive from https://go.dev/dl/ (BSD-3-Clause); cmd/gofmt built unmodified",
+  "version": "go1.27.4"
+ },
+ "v": 0
+}

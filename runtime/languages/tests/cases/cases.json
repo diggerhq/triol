@@ -1,0 +1,30 @@
+{
+ "cases": [
+  {
+   "argv": [
+    "ok.go"
+   ],
+   "expect": {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"tirol\", 1+2)\n\tif true {\n\t\treturn\n\t}\n}\n"
+   },
+   "id": "format_ok",
+   "kind": "positive"
+  },
+  {
+   "argv": [
+    "bad.go"
+   ],
+   "expect": {
+    "exit": 2,
+    "stderr": "bad.go:4:9: unexpected comma; expecting ]\n",
+    "stdout": ""
+   },
+   "id": "syntax_error",
+   "kind": "error"
+  }
+ ],
+ "note": "Run by the host build of the same pinned gofmt source (portable oracle, not Mac evidence). cwd is this directory, stdin is empty. The Mac and guest columns are in ../../reference/gofmt.mac.json and README.md.",
+ "v": 0
+}

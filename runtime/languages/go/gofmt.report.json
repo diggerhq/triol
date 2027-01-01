@@ -1,0 +1,577 @@
+{
+ "bind_count": 68,
+ "bind_ordinals_used": [
+  1
+ ],
+ "code": {
+  "go_tls": {
+   "found": true,
+   "load_g": "mrs x0, TPIDRRO_EL0 and x0, x0, #0xfffffffffffffff8 adrp x27, 0x1002b9000 <_runtime.mheap_+0x18ba0> ldr x27, [x27, #0x680] ldr x28, [x0, x27]",
+   "load_g_reads_tpidrro": true,
+   "magic": [
+    "0x00c476c475c47957"
+   ],
+   "rt0_reads_tpidrro_masked_then_tlsinit": true,
+   "scan_words": [
+    512
+   ],
+   "tlsinit_calls": [
+    "_runtime.g0_pthread_key_create.abi0",
+    "_runtime.abort.abi0",
+    "_runtime.g0_pthread_setspecific.abi0",
+    "_runtime.abort.abi0",
+    "_runtime.g0_pthread_setspecific.abi0",
+    "_runtime.abort.abi0"
+   ]
+  },
+  "import_users": {
+   "___error": [
+    "_runtime.fcntl_trampoline.abi0",
+    "_runtime.kevent_trampoline.abi0",
+    "_runtime.mmap_trampoline.abi0",
+    "_runtime.syscallN_trampoline.abi0",
+    "_runtime.write_trampoline.abi0"
+   ],
+   "__exit": [
+    "_runtime.exit_trampoline.abi0"
+   ],
+   "_arc4random_buf": [
+    "_runtime.arc4random_buf_trampoline.abi0"
+   ],
+   "_chmod": [
+    "_syscall.libc_chmod_trampoline.abi0"
+   ],
+   "_clock_gettime": [
+    "_runtime.walltime_trampoline.abi0"
+   ],
+   "_close": [
+    "_syscall.libc_close_trampoline.abi0"
+   ],
+   "_closedir": [
+    "_syscall.libc_closedir_trampoline.abi0"
+   ],
+   "_dup": [
+    "_syscall.libc_dup_trampoline.abi0"
+   ],
+   "_dup2": [
+    "_syscall.libc_dup2_trampoline.abi0"
+   ],
+   "_execve": [
+    "_syscall.libc_execve_trampoline.abi0"
+   ],
+   "_fcntl": [
+    "_runtime.fcntl_trampoline.abi0",
+    "_syscall.libc_fcntl_trampoline.abi0"
+   ],
+   "_fdopendir": [
+    "_syscall.libc_fdopendir_trampoline.abi0"
+   ],
+   "_fstat": [
+    "_syscall.libc_fstat_trampoline.abi0"
+   ],
+   "_fstatat": [
+    "_syscall.libc_fstatat_trampoline.abi0"
+   ],
+   "_ftruncate": [
+    "_syscall.libc_ftruncate_trampoline.abi0"
+   ],
+   "_getcwd": [
+    "_syscall.libc_getcwd_trampoline.abi0"
+   ],
+   "_getpid": [
+    "_runtime.raiseproc_trampoline.abi0",
+    "_syscall.libc_getpid_trampoline.abi0"
+   ],
+   "_getrlimit": [
+    "_syscall.libc_getrlimit_trampoline.abi0"
+   ],
+   "_issetugid": [
+    "_runtime.issetugid_trampoline.abi0"
+   ],
+   "_kevent": [
+    "_runtime.kevent_trampoline.abi0"
+   ],
+   "_kill": [
+    "_runtime.raiseproc_trampoline.abi0"
+   ],
+   "_kqueue": [
+    "_runtime.kqueue_trampoline.abi0"
+   ],
+   "_lseek": [
+    "_syscall.libc_lseek_trampoline.abi0"
+   ],
+   "_lstat": [
+    "_syscall.libc_lstat_trampoline.abi0"
+   ],
+   "_mach_absolute_time": [
+    "_runtime.nanotime_trampoline.abi0"
+   ],
+   "_mach_task_self_": [
+    "_runtime.mach_vm_region_trampoline.abi0"
+   ],
+   "_mach_timebase_info": [
+    "_runtime.nanotime_trampoline.abi0"
+   ],
+   "_mach_vm_region": [
+    "_runtime.mach_vm_region_trampoline.abi0"
+   ],
+   "_madvise": [
+    "_runtime.madvise_trampoline.abi0"
+   ],
+   "_mkdir": [
+    "_syscall.libc_mkdir_trampoline.abi0"
+   ],
+   "_mlock": [
+    "_runtime.mlock_trampoline.abi0"
+   ],
+   "_mmap": [
+    "_runtime.mmap_trampoline.abi0",
+    "_syscall.libc_mmap_trampoline.abi0"
+   ],
+   "_munmap": [
+    "_runtime.munmap_trampoline.abi0",
+    "_syscall.libc_munmap_trampoline.abi0"
+   ],
+   "_notify_is_valid_token": [
+    "_runtime.osinit_hack_trampoline.abi0"
+   ],
+   "_open": [
+    "_runtime.open_trampoline.abi0",
+    "_syscall.libc_open_trampoline.abi0"
+   ],
+   "_proc_regionfilename": [
+    "_runtime.proc_regionfilename_trampoline.abi0"
+   ],
+   "_pthread_attr_getstacksize": [
+    "_runtime.pthread_attr_getstacksize_trampoline.abi0"
+   ],
+   "_pthread_attr_init": [
+    "_runtime.pthread_attr_init_trampoline.abi0"
+   ],
+   "_pthread_attr_setdetachstate": [
+    "_runtime.pthread_attr_setdetachstate_trampoline.abi0"
+   ],
+   "_pthread_cond_init": [
+    "_runtime.pthread_cond_init_trampoline.abi0"
+   ],
+   "_pthread_cond_signal": [
+    "_runtime.pthread_cond_signal_trampoline.abi0"
+   ],
+   "_pthread_cond_timedwait_relative_np": [
+    "_runtime.pthread_cond_timedwait_relative_np_trampoline.abi0"
+   ],
+   "_pthread_cond_wait": [
+    "_runtime.pthread_cond_wait_trampoline.abi0"
+   ],
+   "_pthread_create": [
+    "_runtime.pthread_create_trampoline.abi0"
+   ],
+   "_pthread_key_create": [
+    "_runtime.pthread_key_create_trampoline.abi0"
+   ],
+   "_pthread_kill": [
+    "_runtime.pthread_kill_trampoline.abi0"
+   ],
+   "_pthread_mutex_init": [
+    "_runtime.pthread_mutex_init_trampoline.abi0"
+   ],
+   "_pthread_mutex_lock": [
+    "_runtime.pthread_mutex_lock_trampoline.abi0"
+   ],
+   "_pthread_mutex_unlock": [
+    "_runtime.pthread_mutex_unlock_trampoline.abi0"
+   ],
+   "_pthread_self": [
+    "_runtime.pthread_self_trampoline.abi0"
+   ],
+   "_pthread_setspecific": [
+    "_runtime.pthread_setspecific_trampoline.abi0"
+   ],
+   "_pthread_sigmask": [
+    "_runtime.sigprocmask_trampoline.abi0"
+   ],
+   "_pwrite": [
+    "_syscall.libc_pwrite_trampoline.abi0"
+   ],
+   "_raise": [
+    "_runtime.raise_trampoline.abi0"
+   ],
+   "_read": [
+    "_syscall.libc_read_trampoline.abi0"
+   ],
+   "_readdir_r": [
+    "_syscall.libc_readdir_r_trampoline.abi0"
+   ],
+   "_rmdir": [
+    "_syscall.libc_rmdir_trampoline.abi0"
+   ],
+   "_setitimer": [
+    "_runtime.setitimer_trampoline.abi0"
+   ],
+   "_setrlimit": [
+    "_syscall.libc_setrlimit_trampoline.abi0"
+   ],
+   "_sigaction": [
+    "_runtime.sigaction_trampoline.abi0"
+   ],
+   "_sigaltstack": [
+    "_runtime.sigaltstack_trampoline.abi0"
+   ],
+   "_stat": [
+    "_syscall.libc_stat_trampoline.abi0"
+   ],
+   "_sysctl": [
+    "_runtime.sysctl_trampoline.abi0",
+    "_syscall.libc_sysctl_trampoline.abi0"
+   ],
+   "_sysctlbyname": [
+    "_runtime.sysctlbyname_trampoline.abi0"
+   ],
+   "_unlink": [
+    "_syscall.libc_unlink_trampoline.abi0"
+   ],
+   "_usleep": [
+    "_runtime.usleep_trampoline.abi0"
+   ],
+   "_write": [
+    "_runtime.write_trampoline.abi0",
+    "_syscall.libc_write_trampoline.abi0"
+   ],
+   "_xpc_date_create_from_current": [
+    "_runtime.osinit_hack_trampoline.abi0"
+   ]
+  },
+  "svc_count": 0,
+  "sysregs": {
+   "mrs CNTFRQ_EL0": [
+    "_runtime.procyieldAsm.abi0"
+   ],
+   "mrs CNTVCT_EL0": [
+    "_runtime.procyieldAsm.abi0"
+   ],
+   "mrs DCZID_EL0": [
+    "_runtime.memclrNoHeapPointers"
+   ],
+   "mrs DIT": [
+    "_internal/runtime/sys.DITEnabled.abi0",
+    "_internal/runtime/sys.EnableDIT.abi0"
+   ],
+   "mrs FPSR": [
+    "_runtime.asyncPreempt.abi0"
+   ],
+   "mrs NZCV": [
+    "_runtime.asyncPreempt.abi0"
+   ],
+   "mrs TPIDRRO_EL0": [
+    "_runtime.load_g.abi0",
+    "_runtime.rt0_go.abi0",
+    "_runtime.save_g.abi0"
+   ],
+   "msr DIT": [
+    "_internal/runtime/sys.DisableDIT.abi0",
+    "_internal/runtime/sys.EnableDIT.abi0"
+   ],
+   "msr FPSR": [
+    "_runtime.asyncPreempt.abi0"
+   ],
+   "msr NZCV": [
+    "_runtime.asyncPreempt.abi0"
+   ]
+  }
+ },
+ "file": {
+  "sha256": "c12f60a5053c83f508a0de9380f65fee05b114c6c1e23a7f63a39a14b557b10b",
+  "size": 4194514
+ },
+ "guest_libsystem": {
+  "missing_by_requirement": {
+   "R1-threads": [
+    "_pthread_attr_getstacksize",
+    "_pthread_attr_init",
+    "_pthread_attr_setdetachstate",
+    "_pthread_cond_init",
+    "_pthread_cond_signal",
+    "_pthread_cond_timedwait_relative_np",
+    "_pthread_cond_wait",
+    "_pthread_create",
+    "_pthread_kill",
+    "_pthread_mutex_init",
+    "_pthread_mutex_lock",
+    "_pthread_mutex_unlock",
+    "_pthread_self",
+    "_usleep"
+   ],
+   "R10-osinit-hack": [
+    "_notify_is_valid_token",
+    "_xpc_date_create_from_current"
+   ],
+   "R2-tsd": [
+    "_pthread_key_create",
+    "_pthread_setspecific"
+   ],
+   "R3-signals": [
+    "_kill",
+    "_pthread_sigmask",
+    "_raise",
+    "_setitimer",
+    "_sigaction",
+    "_sigaltstack"
+   ],
+   "R4-vm": [
+    "_mach_task_self_",
+    "_mach_vm_region",
+    "_madvise",
+    "_mlock",
+    "_mmap",
+    "_munmap",
+    "_proc_regionfilename"
+   ],
+   "R5-files": [
+    "_chmod",
+    "_close",
+    "_closedir",
+    "_dup",
+    "_dup2",
+    "_fcntl",
+    "_fdopendir",
+    "_fstat",
+    "_fstatat",
+    "_ftruncate",
+    "_getcwd",
+    "_lseek",
+    "_lstat",
+    "_mkdir",
+    "_open",
+    "_pwrite",
+    "_read",
+    "_readdir_r",
+    "_rmdir",
+    "_stat",
+    "_unlink"
+   ],
+   "R6-events": [
+    "_kevent",
+    "_kqueue"
+   ],
+   "R7-time-entropy": [
+    "_arc4random_buf",
+    "_clock_gettime",
+    "_mach_absolute_time",
+    "_mach_timebase_info"
+   ],
+   "R8-sysinfo": [
+    "_getrlimit",
+    "_issetugid",
+    "_setrlimit",
+    "_sysctl",
+    "_sysctlbyname"
+   ],
+   "R9-process": [
+    "_execve"
+   ]
+  },
+  "provided": [
+   "___error",
+   "__exit",
+   "_getpid",
+   "_write"
+  ],
+  "unrouted": []
+ },
+ "imports": [
+  "___error",
+  "__exit",
+  "_arc4random_buf",
+  "_chmod",
+  "_clock_gettime",
+  "_close",
+  "_closedir",
+  "_dup",
+  "_dup2",
+  "_execve",
+  "_fcntl",
+  "_fdopendir",
+  "_fstat",
+  "_fstatat",
+  "_ftruncate",
+  "_getcwd",
+  "_getpid",
+  "_getrlimit",
+  "_issetugid",
+  "_kevent",
+  "_kill",
+  "_kqueue",
+  "_lseek",
+  "_lstat",
+  "_mach_absolute_time",
+  "_mach_task_self_",
+  "_mach_timebase_info",
+  "_mach_vm_region",
+  "_madvise",
+  "_mkdir",
+  "_mlock",
+  "_mmap",
+  "_munmap",
+  "_notify_is_valid_token",
+  "_open",
+  "_proc_regionfilename",
+  "_pthread_attr_getstacksize",
+  "_pthread_attr_init",
+  "_pthread_attr_setdetachstate",
+  "_pthread_cond_init",
+  "_pthread_cond_signal",
+  "_pthread_cond_timedwait_relative_np",
+  "_pthread_cond_wait",
+  "_pthread_create",
+  "_pthread_key_create",
+  "_pthread_kill",
+  "_pthread_mutex_init",
+  "_pthread_mutex_lock",
+  "_pthread_mutex_unlock",
+  "_pthread_self",
+  "_pthread_setspecific",
+  "_pthread_sigmask",
+  "_pwrite",
+  "_raise",
+  "_read",
+  "_readdir_r",
+  "_rmdir",
+  "_setitimer",
+  "_setrlimit",
+  "_sigaction",
+  "_sigaltstack",
+  "_stat",
+  "_sysctl",
+  "_sysctlbyname",
+  "_unlink",
+  "_usleep",
+  "_write",
+  "_xpc_date_create_from_current"
+ ],
+ "macho": {
+  "build": {
+   "minos": "13.0.0",
+   "platform": "macos",
+   "sdk": "26.2.0"
+  },
+  "cpu_subtype": "arm64",
+  "dylibs": [
+   {
+    "compat": "0.0.0",
+    "current": "0.0.0",
+    "name": "/usr/lib/libSystem.B.dylib",
+    "weak": false
+   },
+   {
+    "compat": "0.0.0",
+    "current": "0.0.0",
+    "name": "/usr/lib/libresolv.9.dylib",
+    "weak": false
+   }
+  ],
+  "dylinker": "/usr/lib/dyld",
+  "export_size": 0,
+  "filetype": "execute",
+  "fixups": "opcodes",
+  "flags": [
+   "DYLDLINK",
+   "PIE"
+  ],
+  "flags_raw": "0x200004",
+  "lazy_bind_size": 0,
+  "load_commands": [
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_BUILD_VERSION",
+   "LC_MAIN",
+   "LC_DYLD_INFO_ONLY",
+   "LC_SYMTAB",
+   "LC_DYSYMTAB",
+   "LC_LOAD_DYLINKER",
+   "LC_LOAD_DYLIB",
+   "LC_LOAD_DYLIB",
+   "LC_UUID",
+   "LC_CODE_SIGNATURE"
+  ],
+  "main": {
+   "entryoff": "0x7e690",
+   "stacksize": "0x0"
+  },
+  "rebases": 12926,
+  "segments": [
+   {
+    "file_only": false,
+    "fileoff": "0x0",
+    "filesize": "0x0",
+    "initprot": "---",
+    "maxprot": "---",
+    "name": "__PAGEZERO",
+    "nsects": 0,
+    "vmaddr": "0x0",
+    "vmsize": "0x100000000"
+   },
+   {
+    "file_only": false,
+    "fileoff": "0x0",
+    "filesize": "0x23c000",
+    "initprot": "r-x",
+    "maxprot": "rwx",
+    "name": "__TEXT",
+    "nsects": 4,
+    "vmaddr": "0x100000000",
+    "vmsize": "0x23c000"
+   },
+   {
+    "file_only": false,
+    "fileoff": "0x23c000",
+    "filesize": "0x43d18",
+    "initprot": "rw-",
+    "maxprot": "rw-",
+    "name": "__DATA_CONST",
+    "nsects": 4,
+    "vmaddr": "0x10023c000",
+    "vmsize": "0x43d18"
+   },
+   {
+    "file_only": false,
+    "fileoff": "0x280000",
+    "filesize": "0x12520",
+    "initprot": "rw-",
+    "maxprot": "rw-",
+    "name": "__DATA",
+    "nsects": 7,
+    "vmaddr": "0x100280000",
+    "vmsize": "0x3d4a8"
+   },
+   {
+    "file_only": true,
+    "fileoff": "0x294000",
+    "filesize": "0x127ca8",
+    "initprot": "---",
+    "maxprot": "---",
+    "name": "__DWARF",
+    "nsects": 7,
+    "vmaddr": "0x1002c0000",
+    "vmsize": "0x0"
+   },
+   {
+    "file_only": false,
+    "fileoff": "0x3bc000",
+    "filesize": "0x440d2",
+    "initprot": "r--",
+    "maxprot": "r--",
+    "name": "__LINKEDIT",
+    "nsects": 0,
+    "vmaddr": "0x1002c0000",
+    "vmsize": "0x440d2"
+   }
+  ],
+  "weak_bind_size": 0
+ },
+ "namespace": "flat",
+ "v": 0
+}

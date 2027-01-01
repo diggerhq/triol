@@ -1,0 +1,31 @@
+{
+ "v": 0,
+ "note": "F08 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-f08-languages",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer F08 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer F08 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "Mach-O header, load-command and dyld-info opcode constants were written from the model's knowledge of the public format and cross-checked against LLVM 19 llvm-objdump output; no APSL source was opened (A11 open decision 2).",
+    "Go runtime facts (tlsinit magic, 512-word scan, trampolines) are read from the built binary's disassembly, not from Go source; Go is BSD-3-Clause and no Go source is committed here."
+   ],
+   "notes": "Original Python tools, routing table, test inputs (tests/cases/*.go, original) and pinned reports. The subject binary is built at check time from the unmodified official go1.27.4 release (BSD-3-Clause, fetched by sha256 from go.dev/dl) and never committed."
+  }
+ ]
+}

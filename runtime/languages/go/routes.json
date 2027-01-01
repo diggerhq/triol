@@ -1,0 +1,75 @@
+{
+ "v": 0,
+ "note": "Every libSystem import of the Go subject that the C04 guest libSystem does not export, routed to one requirement. `users` in the pinned report name the Go functions that call each import (static; a Mac trace would be needed to say which run at start). Owners are existing tickets; F08-n children are proposed only where no ticket owns the need.",
+ "requirements": {
+  "R1-threads": {
+   "title": "pthread create/attr/mutex/cond/kill/self for the Go scheduler (M threads, sysmon)",
+   "owner": "L06 runtime/libpthread + K01 kernel/pthread + F03 kernel/threads",
+   "symbols": ["_pthread_attr_getstacksize", "_pthread_attr_init", "_pthread_attr_setdetachstate", "_pthread_cond_init", "_pthread_cond_signal", "_pthread_cond_timedwait_relative_np", "_pthread_cond_wait", "_pthread_create", "_pthread_kill", "_pthread_mutex_init", "_pthread_mutex_lock", "_pthread_mutex_unlock", "_pthread_self", "_usleep"]
+  },
+  "R2-tsd": {
+   "title": "pthread_key_create/pthread_setspecific storing into the TPIDRRO_EL0 word array (child F08-3)",
+   "owner": "F08-3 (proposed) -> L06 runtime/libpthread; contract change with C04 runtime/libsystem",
+   "symbols": ["_pthread_key_create", "_pthread_setspecific"]
+  },
+  "R3-signals": {
+   "title": "sigaction, sigaltstack, pthread_sigmask, setitimer, raise, kill (async preemption, profiling, crash paths)",
+   "owner": "K03 kernel/signals + F06 kernel/process",
+   "symbols": ["_kill", "_pthread_sigmask", "_raise", "_setitimer", "_sigaction", "_sigaltstack"]
+  },
+  "R4-vm": {
+   "title": "mmap/munmap/madvise/mlock for the Go heap and stacks; mach_vm_region + proc_regionfilename",
+   "owner": "F02 kernel/vmapi + K02 kernel/machvm",
+   "symbols": ["_madvise", "_mach_task_self_", "_mach_vm_region", "_mlock", "_mmap", "_munmap", "_proc_regionfilename"]
+  },
+  "R5-files": {
+   "title": "file and directory calls used by os/syscall (gofmt reads and writes files)",
+   "owner": "F01 kernel/vfs + K05 kernel/vfs-darwin",
+   "symbols": ["_chmod", "_close", "_closedir", "_dup", "_dup2", "_fcntl", "_fdopendir", "_fstat", "_fstatat", "_ftruncate", "_getcwd", "_lseek", "_lstat", "_mkdir", "_open", "_pwrite", "_read", "_readdir_r", "_rmdir", "_stat", "_unlink"]
+  },
+  "R6-events": {
+   "title": "kqueue/kevent for the runtime netpoller",
+   "owner": "F07 kernel/events",
+   "symbols": ["_kevent", "_kqueue"]
+  },
+  "R7-time-entropy": {
+   "title": "mach_absolute_time, mach_timebase_info, clock_gettime, arc4random_buf",
+   "owner": "K10 kernel/commpage",
+   "symbols": ["_arc4random_buf", "_clock_gettime", "_mach_absolute_time", "_mach_timebase_info"]
+  },
+  "R8-sysinfo": {
+   "title": "sysctl/sysctlbyname (hw.ncpu, hw.pagesize, kern.osrelease, hw.optional.arm.*), getrlimit/setrlimit, issetugid",
+   "owner": "F02 kernel/vmapi + F06 kernel/process",
+   "symbols": ["_getrlimit", "_issetugid", "_setrlimit", "_sysctl", "_sysctlbyname"]
+  },
+  "R9-process": {
+   "title": "execve (os/exec; gofmt does not spawn, so only the symbol must resolve)",
+   "owner": "K11 kernel/spawn",
+   "symbols": ["_execve"]
+  },
+  "R10-osinit-hack": {
+   "title": "runtime.osinit_hack calls xpc_date_create_from_current and notify_is_valid_token from libSystem",
+   "owner": "L14 runtime/xpc + L11 runtime/libinfo",
+   "symbols": ["_notify_is_valid_token", "_xpc_date_create_from_current"]
+  }
+ },
+ "loader": {
+  "F08-1": {
+   "title": "Accept a file-only segment (vmsize 0, filesize > 0, prot ---) such as Go's __DWARF: do not map it",
+   "owner": "A12 runtime/plan (reopen), then C05 runtime/start",
+   "evidence": "tplan on the subject: fail malformed 'segment bounds' at the __DWARF LC_SEGMENT_64"
+  },
+  "F08-2": {
+   "title": "Flat-namespace binding: an image without MH_TWOLEVEL binds by name across loaded images in load order",
+   "owner": "A12 runtime/plan (reopen) or L02 runtime/dyld",
+   "evidence": "tplan --survey on the no-DWARF diagnostic build: unsupported flat_namespace"
+  }
+ },
+ "cpu": {
+  "F08-4": {
+   "title": "EL0 access to CNTVCT_EL0/CNTFRQ_EL0 (CNTKCTL_EL1.EL0VCTEN) and DCZID_EL0; TPIDRRO_EL0 nonzero on every thread",
+   "owner": "B05 kernel/tasks + B07 kernel/launch (initial thread), K01 kernel/pthread (new threads)",
+   "evidence": "pinned report code.sysregs and code.go_tls"
+  }
+ }
+}
