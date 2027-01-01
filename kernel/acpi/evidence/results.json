@@ -16,7 +16,8 @@
   {
    "case": "boot",
    "result": "pass",
-   "wall_s": 0.35,
+   "wall_s": 6.058,
+   "t0": "pass",
    "facts": {
     "gicd": "0x8000000",
     "gicr": "0x80a0000",
@@ -31,7 +32,7 @@
   {
    "case": "dump",
    "result": "pass",
-   "wall_s": 0.41,
+   "wall_s": 5.926,
    "tables": [
     "APIC",
     "DBG2",
@@ -46,31 +47,35 @@
     "XSDT"
    ],
    "host_report": "identical",
-   "iasl_devices": 45
+   "iasl_devices": 46
   },
   {
    "case": "madt-checksum",
    "result": "pass",
    "refusal": "ACPI_CHECKSUM",
-   "wall_s": 0.35
+   "t0": "boot_failure/panic",
+   "wall_s": 5.883
   },
   {
    "case": "spcr-unmapped",
    "result": "pass",
    "refusal": "SPCR_UNMAPPED",
-   "wall_s": 0.35
+   "t0": "boot_failure/panic",
+   "wall_s": 5.839
   },
   {
    "case": "gicd-unmapped",
    "result": "pass",
    "refusal": "GICD_UNMAPPED",
-   "wall_s": 0.37
+   "t0": "boot_failure/panic",
+   "wall_s": 5.821
   },
   {
    "case": "rsdp-checksum",
    "result": "pass",
    "refusal": "RSDP_CHECKSUM",
-   "wall_s": 0.33
+   "t0": "boot_failure/panic",
+   "wall_s": 5.842
   }
  ]
 }

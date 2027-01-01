@@ -29,3 +29,7 @@ std = []
 [[example]]
 name = "report"
 required-features = ["std"]
+
+[dependencies]
+# AZ02's boot-info block v0 (kernel/uefi/handoff): header, map and checks.
+tirol-uefi-handoff = { path = "../uefi/handoff" }

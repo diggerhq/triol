@@ -97,8 +97,11 @@ class Boot(unittest.TestCase):
             ("counter_moves=1", "counter_moves=0"),
             ("partial=0", "partial=1"),
             ("VMBUS absent", "VMBUS \\_SB_.VMBS"),
-            ("TIROL DTB erased", "TIROL DTB kept"),
+            ("dtb=0x0", "dtb=0x48000000"),
+            ("HANDOFF block=0x5cb40000 rsdp=0x5cb43018", "HANDOFF block=0x5cb40000 rsdp=0x5cb44018"),
+            ("TIROL UEFI STUB RSDP", "TIROL UEFI STUB RSDT"),
             ("T0 BOOT 14", "T0 BOOT 13"),
+            ("T0 END", "T0 ENDS"),
         ]
         for old, new in mutations:
             with self.subTest(old=old), self.assertRaises(check.Fail):
@@ -107,7 +110,9 @@ class Boot(unittest.TestCase):
     def test_structure_fails(self):
         cases = {
             "output after BOOT": BOOT + ["late"],
-            "no BOOT": BOOT[:-1],
+            "no END": BOOT[:-1],
+            "no BOOT": [l for l in BOOT if l != "T0 BOOT 14"],
+            "END before BOOT": BOOT[:-2] + ["T0 END", "T0 BOOT 14"],
             "panic": BOOT[:-1] + ["T0 PANIC acpi X", "T0 BOOT 14"],
             "two GIC lines": BOOT[:-1] + [l for l in BOOT if l.startswith("TIROL ACPI GIC")] + BOOT[-1:],
             "empty": [],
@@ -131,6 +136,7 @@ class Negative(unittest.TestCase):
             (SPCR[:-1], "SPCR_UNMAPPED", "SPCR", None),
             ([l for l in SPCR if "FAIL" not in l], "SPCR_UNMAPPED", "SPCR", None),
             (SPCR[:2], "SPCR_UNMAPPED", "SPCR", None),
+            ([l for l in SPCR if "HANDOFF" not in l], "SPCR_UNMAPPED", "SPCR", None),
         ]
         for lines, name, sig, addr in cases:
             with self.subTest(lines=lines[-1:], name=name), self.assertRaises(check.Fail):

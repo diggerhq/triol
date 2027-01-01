@@ -1,5 +1,6 @@
-// QEMU's single-vCPU bare-metal ELF path supplies a zero-offset physical map.
-// Same start sequence as kernel/boot (A01); the vector table differs: a data
+// Entered by AZ02's UEFI stub: EL1, MMU and caches off, DAIF masked, x0 = the
+// boot-info block. x19 keeps x0 across stack setup and BSS clearing (the
+// kernel/boot hook AZ02 proposes). The vector table differs from A01's: a data
 // abort raised by the one probe load below resumes at probe_fixup, so an
 // absent device named by a firmware table is a named error, not a hang.
 .section .text.boot, "ax"
@@ -7,6 +8,7 @@
 .type _start, %function
 _start:
     msr     daifset, #0xf
+    mov     x19, x0
     ldr     x0, =__stack_top
     mov     sp, x0
     mrs     x0, CurrentEL
@@ -23,6 +25,7 @@ _start:
     stp     xzr, xzr, [x0], #16
     b       1b
 2:
+    mov     x0, x19
     b       boot
     .ltorg
 .size _start, . - _start

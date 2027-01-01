@@ -1,8 +1,8 @@
 //! Host tests over synthetic tables built here (original bytes) and over the
-//! tables QEMU virt-8.2 publishes (vectors/qemu-virt, captured by the guest).
+//! tables QEMU virt-8.2 publishes through AAVMF (vectors/qemu-virt, captured by
+//! the guest after the AZ02 hand-off).
 
 use crate::aml::{self, Id, Namespace};
-use crate::loader::{self, Files};
 use crate::*;
 
 /// Blobs at fixed fake physical addresses.
@@ -511,88 +511,6 @@ fn damaged_inputs_never_panic() {
     let _ = discover(&p.mem, p.rsdp, &RAM).unwrap();
 }
 
-/// A minimal loader script: two files, one pointer, one checksum.
-struct TwoFiles {
-    addrs: [u64; 2],
-    data: [Vec<u8>; 2],
-}
-
-impl Files for TwoFiles {
-    fn index(&self, name: &[u8]) -> Option<usize> {
-        match name {
-            b"etc/acpi/rsdp" => Some(0),
-            b"etc/acpi/tables" => Some(1),
-            _ => None,
-        }
-    }
-    fn addr(&self, i: usize) -> u64 {
-        self.addrs[i]
-    }
-    fn data(&mut self, i: usize) -> &mut [u8] {
-        &mut self.data[i]
-    }
-}
-
-fn cmd(c: u32, f: impl FnOnce(&mut [u8])) -> Vec<u8> {
-    let mut e = vec![0u8; loader::ENTRY];
-    e[..4].copy_from_slice(&c.to_le_bytes());
-    f(&mut e[4..]);
-    e
-}
-
-fn nm(buf: &mut [u8], s: &str) {
-    buf[..s.len()].copy_from_slice(s.as_bytes());
-}
-
-#[test]
-fn loader_links_pointers_and_checksums() {
-    let mut script = Vec::new();
-    script.extend(cmd(1, |e| nm(e, "etc/acpi/rsdp")));
-    script.extend(cmd(1, |e| nm(e, "etc/acpi/tables")));
-    script.extend(cmd(2, |e| {
-        nm(&mut e[..56], "etc/acpi/rsdp");
-        nm(&mut e[56..112], "etc/acpi/tables");
-        e[112..116].copy_from_slice(&24u32.to_le_bytes());
-        e[116] = 8;
-    }));
-    script.extend(cmd(3, |e| {
-        nm(e, "etc/acpi/rsdp");
-        e[56..60].copy_from_slice(&32u32.to_le_bytes());
-        e[60..64].copy_from_slice(&0u32.to_le_bytes());
-        e[64..68].copy_from_slice(&36u32.to_le_bytes());
-    }));
-    script.extend(cmd(4, |_| {}));
-    let mut r = rsdp_bytes(0x40); // offset of the XSDT inside the tables blob
-    r[32] = 0x77; // stale: the loader recomputes it
-    let mut f = TwoFiles {
-        addrs: [0x4200_0000, 0x4201_0000],
-        data: [r, vec![0; 64]],
-    };
-    let names: Vec<_> = loader::allocations(&script)
-        .map(|(n, _)| n.to_vec())
-        .collect();
-    assert_eq!(
-        names,
-        [b"etc/acpi/rsdp".to_vec(), b"etc/acpi/tables".to_vec()]
-    );
-    assert_eq!(loader::link(&script, &mut f), Ok(1));
-    assert_eq!(u64_at(&f.data[0], 24), 0x4201_0040);
-    assert_eq!(sum8(&f.data[0]), 0);
-    let mut bad = script.clone();
-    bad[loader::ENTRY * 2 + 4 + 112] = 0xff; // pointer offset out of range
-    assert_eq!(loader::link(&bad, &mut f), Err(loader::LoaderError::Bounds));
-    let mut bad = script.clone();
-    bad[0] = 9;
-    assert_eq!(
-        loader::link(&bad, &mut f),
-        Err(loader::LoaderError::UnknownCommand(9))
-    );
-    assert_eq!(
-        loader::link(&script[..100], &mut f),
-        Err(loader::LoaderError::Truncated)
-    );
-}
-
 // ---- captured vector: QEMU virt-8.2 tables dumped by the guest (mode d) ----
 
 const QEMU_VIRT: &str = include_str!("../vectors/qemu-virt-8.2.acpidump.txt");
@@ -619,7 +537,9 @@ fn qemu_vector_is_discovered() {
         (p.spcr.interface, p.spcr.base, p.spcr.gsiv),
         (3, 0x0900_0000, 33)
     );
-    assert_eq!(p.namespace.count, 45);
+    // AAVMF's capture with the ESP's virtio-blk attached (iasl -d counts the
+    // same in check.py's dump case).
+    assert_eq!(p.namespace.count, 46);
     assert_eq!((p.namespace.partial, p.namespace.dropped), (0, 0));
     assert!(p.namespace.vmbus().is_none());
     let com0 = p.namespace.iter().find(|d| d.hid.as_str() == "ARMH0011");

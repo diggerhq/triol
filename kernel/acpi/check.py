@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """AZ03 guest cases and grading.
 
-Usage: check.py <guest-elf> --out <dir> [--report <host report binary>]
+Usage: check.py <guest-elf> --stub <AZ02 stub.efi> --firmware <AAVMF code.fd>
+                --out <dir> [--report <host report binary>]
 
-Each case boots the guest on QEMU virt-8.2 (GICv3, TCG, no firmware) with a
-16-byte mode page at A01's input address and reads the serial console until
-`T0 BOOT`, `T0 PANIC` or the deadline.
+Each case boots QEMU virt-8.2 (GICv3, TCG) with AAVMF firmware from a FAT ESP
+holding AZ02's UEFI stub and the guest as /TIROL/KERNEL.ELF, through the
+reference T0 runner (qa/runner/t0.py; positive cases must end `T0 BOOT 14`,
+`T0 END`). The stub hands the guest its boot-info block; the guest takes the
+RSDP and memory map from it. AAVMF in ACPI mode publishes no device tree
+(`dtb=0x0` in the block), which the grader requires. A case selects its fault
+by patching the `ACPIMODE` marker in a copy of the ELF.
 
 The positive case is graded against QEMU's own device tree for the same
-machine (dumped by QEMU, parsed here; the guest erases its copy and never
-reads it): GIC distributor and redistributor windows, the generic timer
-interrupts and the console UART must be what ACPI told the guest. The dump
+machine (dumped by QEMU on the host, never given to the guest): GIC
+distributor and redistributor windows, the generic timer interrupts and the
+console UART must be what ACPI told the guest. The dump
 case captures the tables as an `acpidump` text file, which the host reader
 must report identically. Negative cases must stop with the named refusal and
 never print T0 BOOT.
@@ -24,12 +29,18 @@ import struct
 import subprocess
 import sys
 import tempfile
-import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from qa.runner import t0  # noqa: E402
 
 MACHINE = os.environ.get("TIROL_MACHINE", "virt-8.2") + ",gic-version=3,virtualization=off,secure=off"
 BASE = ["-cpu", "max", "-accel", "tcg", "-m", "512M", "-smp", "1", "-display", "none",
         "-monitor", "none", "-nic", "none", "-no-reboot"]
-INPUT_ADDR = 0x41000000
+EXPECTED = ["T0 BOOT 14", "T0 END"]
+MARKER = b"ACPIMODEn" + b"\0" * 7
+ANSI = re.compile(rb"\x1b\[[0-9;=?]*[A-Za-z]")
 HOLE = 0x09040000
 
 # case -> (mode byte, expected refusal name, table signature, address or None)
@@ -141,18 +152,27 @@ def grade_boot(lines, ref, vmbus="absent"):
         raise Fail("no records")
     if any(r.startswith("T0 PANIC") or " FAIL " in r for r in rec):
         raise Fail("refusal in the positive case: " + next(r for r in rec if "PANIC" in r or "FAIL" in r))
-    if rec[-1] != "T0 BOOT 14":
-        raise Fail(f"last record is {rec[-1]!r}, not 'T0 BOOT 14'")
-    if sum(r.startswith("T0 ") for r in rec) != 1:
-        raise Fail("extra T0 records")
-    if not rec[0].startswith("TIROL DTB erased 0x40000000-"):
-        raise Fail("the guest did not erase the device tree before discovery")
+    if [r for r in rec if r.startswith("T0 ")] != EXPECTED or rec[-2:] != EXPECTED:
+        raise Fail(f"T0 records {[r for r in rec if r.startswith('T0 ')]}, want {EXPECTED} last")
 
     def one(prefix):
         m = [r for r in rec if r.startswith(prefix)]
         if len(m) != 1:
             raise Fail(f"expected one {prefix!r} line, got {len(m)}")
         return kv(m[0])
+
+    # The hand-off: the RSDP the stub found in the EFI configuration table is
+    # the one the guest parsed, and the firmware published no device tree.
+    stub = [r.split() for r in rec if r.startswith("TIROL UEFI STUB RSDP ")]
+    if len(stub) != 1:
+        raise Fail("no AZ02 stub RSDP line: not booted through the UEFI hand-off")
+    ho = one("TIROL ACPI HANDOFF ")
+    rsdp_line = [r.split() for r in rec if r.startswith("TIROL ACPI RSDP ")]
+    if ho.get("dtb") != "0x0" or stub[0][6] != "0x0":
+        raise Fail(f"firmware published a device tree (dtb={ho.get('dtb')})")
+    if not rsdp_line or int(ho["rsdp"], 16) == 0 \
+            or not int(ho["rsdp"], 16) == int(stub[0][4], 16) == int(rsdp_line[0][3], 16):
+        raise Fail("RSDP differs between the stub, the hand-off block and the parser")
 
     gic, tim, spcr, use = (one("TIROL ACPI GIC "), one("TIROL ACPI TIMER "),
                            one("TIROL ACPI SPCR "), one("TIROL ACPI USE "))
@@ -196,6 +216,8 @@ def grade_negative(lines, name, sig, addr):
     f = fails[0].split()
     if f[3] != name or f[4] != sig or (addr is not None and int(f[5], 16) != addr):
         raise Fail(f"refusal {fails[0]!r}, want {name} {sig} {addr and hex(addr)}")
+    if not any(r.startswith("TIROL ACPI HANDOFF ") for r in rec):
+        raise Fail("refusal before the hand-off was accepted")
     if not rec or rec[-1] != f"T0 PANIC acpi {name}":
         raise Fail(f"last record {rec[-1] if rec else None!r}, want 'T0 PANIC acpi {name}'")
 
@@ -240,45 +262,71 @@ def dump_to_acpidump(lines):
 
 # ---------------------------------------------------------------- QEMU
 
-def run(qemu, elf, mode, out, case, deadline=60):
-    with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as f:
-        f.write(b"ACPIMODE" + mode.encode() + b"\0" * 7)
-        page = f.name
-    cmd = [qemu, "-machine", MACHINE, *BASE, "-serial", "stdio", "-kernel", elf,
-           "-device", f"loader,file={page},addr={INPUT_ADDR:#x},force-raw=on"]
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL)
-    lines, t0 = [], time.monotonic()
+def make_esp(path, stub, kernel):
+    subprocess.run(["truncate", "-s", "32M", str(path)], check=True)
+    env = {"MTOOLS_SKIP_CHECK": "1", "PATH": os.environ.get("PATH", "")}
+
+    def m(*a):
+        subprocess.run(list(a), check=True, env=env, capture_output=True)
+
+    m("mformat", "-i", str(path), "-v", "TIROLESP", "::")
+    m("mmd", "-i", str(path), "::/EFI", "::/EFI/BOOT", "::/TIROL")
+    m("mcopy", "-i", str(path), str(stub), "::/EFI/BOOT/BOOTAA64.EFI")
+    m("mcopy", "-i", str(path), str(kernel), "::/TIROL/KERNEL.ELF")
+
+
+def patched(elf_bytes, mode):
+    """A copy of the guest with its ACPIMODE marker set to `mode`."""
+    if elf_bytes.count(MARKER) != 1:
+        raise Fail("guest ELF: ACPIMODE marker not found exactly once")
+    k = elf_bytes.index(MARKER)
+    return elf_bytes[:k + 8] + mode.encode() + elf_bytes[k + 9:]
+
+
+def run(qemu, a, mode, out, case, timeout=120.0):
+    """Boot one case through the T0 runner; returns (lines, runner verdict, seconds)."""
+    work = Path(tempfile.mkdtemp(prefix=f"az03-{case}-"))
     try:
-        os.set_blocking(p.stdout.fileno(), False)
-        buf = b""
-        while time.monotonic() - t0 < deadline:
-            chunk = p.stdout.read() or b""
-            if not chunk:
-                if p.poll() is not None:
-                    break
-                time.sleep(0.02)
-                continue
-            buf += chunk
-            *done, buf = buf.split(b"\n")
-            lines += [d.decode("ascii", "replace").rstrip("\r") for d in done]
-            if any(line.startswith(("T0 BOOT", "T0 PANIC")) for line in lines):
-                time.sleep(0.2)  # anything after the final record must be seen
-                rest = p.stdout.read() or b""
-                lines += [d.decode("ascii", "replace").rstrip("\r") for d in (buf + rest).split(b"\n") if d]
-                break
+        kernel, esp, code, vars_ = (work / n for n in ("kernel.elf", "esp.img", "code.fd", "vars.fd"))
+        kernel.write_bytes(patched(Path(a.elf).read_bytes(), mode))
+        make_esp(esp, a.stub, kernel)
+        code.write_bytes(Path(a.firmware).read_bytes())
+        with open(code, "r+b") as f:  # pflash wants exactly 64 MiB
+            f.truncate(64 << 20)
+        with open(vars_, "wb") as f:
+            f.truncate(64 << 20)
+        template = [
+            qemu, "-machine", MACHINE, *BASE,
+            "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
+            "-drive", f"if=pflash,format=raw,file={vars_}",
+            "-drive", f"if=none,id=esp,format=raw,file={esp}",
+            "-device", "virtio-blk-pci,drive=esp",
+            # The runner's fresh challenge; unused by this guest.
+            "-fw_cfg", f"name=opt/tirol/challenge,file={t0.PLACEHOLDER}",
+            "-serial", "stdio",
+        ]
+        rec_path = Path(out) / f"run-{case}.json"
+        if rec_path.exists():
+            rec_path.unlink()
+        big = 512 * 1024 if mode == "d" else 64 * 1024
+        record = t0.run(template, rec_path, expected=EXPECTED, timeout=timeout,
+                        profile={"name": "az03-qemu-aavmf", "machine": MACHINE, "ram_mib": 512},
+                        limits={"chatter_bytes": big, "serial_bytes": 2 * big})
     finally:
-        p.kill()
-        p.wait()
-        os.unlink(page)
-    wall = time.monotonic() - t0
+        shutil.rmtree(work, ignore_errors=True)
+    serial = b"".join(bytes.fromhex(e[2]) for e in record["events"] if e[0] == "serial")
+    text = ANSI.sub(b"", serial).replace(b"\r", b"").decode("ascii", "replace")
+    lines = [line.strip() for line in text.split("\n") if line.strip()]
     with open(os.path.join(out, f"serial-{case}.txt"), "w") as f:
         f.write("\n".join(lines) + "\n")
-    return lines, wall
+    return lines, record["verdict"], record["elapsed_s"]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("elf")
+    ap.add_argument("--stub", required=True, help="AZ02 UEFI stub (.efi)")
+    ap.add_argument("--firmware", required=True, help="AAVMF / edk2-aarch64 code image")
     ap.add_argument("--out", required=True)
     ap.add_argument("--report", help="host report binary (examples/report.rs)")
     a = ap.parse_args()
@@ -302,18 +350,24 @@ def main():
             results.append({"case": name, "result": "fail", "reason": str(e)})
             print(f"FAIL {name}: {e}")
 
+    def positive(v):
+        if v["class"] != "pass":
+            raise Fail(f"T0 runner: {v['class']} {v['reason']} {v.get('detail', '')}")
+
     def boot():
-        lines, wall = run(qemu, a.elf, "n", a.out, "boot")
+        lines, v, wall = run(qemu, a, "n", a.out, "boot")
+        positive(v)
         got = grade_boot(lines, ref)
-        return {"wall_s": round(wall, 2), "facts": {k: hex(v) for k, v in got.items()}}
+        return {"wall_s": wall, "t0": v["class"], "facts": {k: hex(v) for k, v in got.items()}}
 
     def dump():
-        lines, wall = run(qemu, a.elf, "d", a.out, "dump", deadline=180)
+        lines, v, wall = run(qemu, a, "d", a.out, "dump", timeout=300.0)
+        positive(v)
         grade_boot([line for line in lines if not line.startswith(("TIROL ACPI HEX", "TIROL ACPI BLOB"))], ref)
         text, blobs = dump_to_acpidump(lines)
         path = os.path.join(a.out, "qemu-virt.acpidump.txt")
         open(path, "w").write(text)
-        detail = {"wall_s": round(wall, 2), "tables": sorted(blobs)}
+        detail = {"wall_s": wall, "tables": sorted(blobs)}
         if a.report:
             host = subprocess.run([a.report, path], capture_output=True, text=True)
             if host.returncode != 0:
@@ -342,9 +396,11 @@ def main():
     case("dump", dump)
     for name, (mode, want, sig, addr) in NEGATIVE.items():
         def neg(mode=mode, want=want, sig=sig, addr=addr, name=name):
-            lines, wall = run(qemu, a.elf, mode, a.out, name)
+            lines, v, wall = run(qemu, a, mode, a.out, name)
+            if v["class"] == "pass":
+                raise Fail("T0 runner passed a negative control")
             grade_negative(lines, want, sig, addr)
-            return {"refusal": want, "wall_s": round(wall, 2)}
+            return {"refusal": want, "t0": f"{v['class']}/{v['reason']}", "wall_s": wall}
         case(name, neg)
 
     with open(os.path.join(a.out, "results.json"), "w") as f:
