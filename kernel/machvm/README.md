@@ -26,6 +26,12 @@ kernel/machvm/check.sh   # fmt, clippy -D warnings, host tests, vector, mutants,
 - COW through `mach_vm_read` and copy entries, purgeable states, clipping, teardown returning
   every frame and table, and the kernel alias restored after an executable page is freed.
 - `mutants.py` plants 14 bugs; each must fail a test.
+- `./check.sh --qemu` boots `qemu/` (debug build, QEMU virt, TCG) and runs real EL0 code:
+  two tasks, a `mach_vm_allocate` kernelrpc trap, a shared memory entry read and written
+  from both tasks, `vm_region`, a COW break, then the negative controls (store to read-only
+  → code 2, load from unmapped → code 1, allocate on a foreign task → `MACH_SEND_INVALID_DEST`)
+  and teardown to zero frames. The transcript must equal `qemu/expect/pass.txt`, and the same
+  run must fail against a copy with the wrong bad-access code. Boot code is adapted from B06.
 
 ## Facts and assumptions
 

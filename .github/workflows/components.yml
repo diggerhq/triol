@@ -49,7 +49,7 @@ jobs:
           - { name: "F02 kernel/vmapi", run: "kernel/vmapi/check.sh --qemu" }
           - { name: "V01 kernel/bootscreen QEMU", run: "kernel/bootscreen/check.sh --qemu" }
           - { name: "F04 kernel/mach", run: "kernel/mach/check.sh" }
-          - { name: "K02 kernel/machvm", run: "kernel/machvm/check.sh" }
+          - { name: "K02 kernel/machvm QEMU", run: "kernel/machvm/check.sh --qemu" }
           - { name: "F01 kernel/vfs", run: "kernel/vfs/check.sh" }
           - { name: "B06 integration/raw", run: "integration/raw/check.sh" }
           - { name: "I01 imports", run: "policy/imports/check.sh" }
