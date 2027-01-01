@@ -1,0 +1,2 @@
+10 phases x 20 readers, barriers exclusive ok
+PASS dispatch_barrier

@@ -1,0 +1,6 @@
+async/sync blocks ok
+apply block ok
+once block ok
+group blocks ok
+barrier blocks ok
+PASS dispatch_blocks

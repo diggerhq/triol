@@ -1,0 +1,34 @@
+[package]
+name = "tirol-r02-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone QEMU guest for runtime/dispatch only (R02). Not the Tirol kernel: it
+# loads one EL0 program (libdispatch + tests + stand-ins, statically linked) and
+# serves its calls with K01's Process::dispatch (kernel/pthread), whose workqueue
+# pool creates the threads libdispatch runs on.
+[[bin]]
+name = "tirol-r02-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: a workqueue pool that never grows past one thread.
+wq-one = []
+
+[dependencies]
+tirol-pthread = { path = "../../../kernel/pthread" }
+tirol-traps = { path = "../../../kernel/traps" }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]

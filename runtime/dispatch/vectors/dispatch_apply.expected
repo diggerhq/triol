@@ -1,0 +1,5 @@
+global 256 ok
+concurrent 100 ok
+serial 50 ok
+nested 8x8 ok
+PASS dispatch_apply
