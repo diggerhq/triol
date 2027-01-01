@@ -32,6 +32,7 @@ Report (2027-01-01): PR #229 ready at eb5e9f83. The new negative control reprodu
 
 ## L05-5 (PR #313, branch worker/L05-5)
 Claim: cs_s588ndxebyr91tcp on worker/L05-5, 2027-01-01.
+Report: [PR #313](https://github.com/diggerhq/triol/pull/313) ready at 5eb74141. Both harness modes now validate all three tables after the unchanged upstream load and before lookup. One-point overlaps in runetype, maplower and mapupper fail by name. Updated check.sh with the old harness exited 1 (three failures). runtime/libc-locale/check.sh and make verify passed on the fix. PROVENANCE.json records rune.c as BSD-4-Clause-UC with its full pinned notice.
 
 The verifier gave PASS-HOLD @34a9a3f5. The reference loader accepts overlapping ranges: the script prints `diverges` but still exits 0. Make overlapping ranges or any divergence a hard failure, and add a negative vector with an overlap that must fail. Record the licence classification of `rune.c` in the provenance record, with its upstream licence text.
 
