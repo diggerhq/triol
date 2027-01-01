@@ -57,7 +57,8 @@ C05 passes the intact A12 plan to `tirol_linker::load_c05`. The loader
 checks the recorded commands against each stored image. Both profiles validate
 `LC_DYSYMTAB` ranges. Ordinary launches reject unverified signatures
 before mapping. The host tests exercise both slides with the intact signed
-fixture and a signature extending one byte past EOF. The latter yields
+fixture and a signature extending one byte past EOF, with both raw and
+rounded link-edit layouts. Unsigned controls must have no signature ranges. The latter yields
 `image_mismatch`. Only the K08-enforced entry may load a signed main.
 
 ## Known gaps worked around here (reported in the PR)

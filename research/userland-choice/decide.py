@@ -56,9 +56,36 @@ def per_file_licence(counts):
 
 
 CF = "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-# Libraries labelled from the per-file scan (measure.py). The rest keep I02's
-# top-level label until I01's import scan (coordinator: relabel CF only).
-PER_FILE = (CF,)
+CF_LABEL = "APSL-2.0 AND GPL-3.0-or-later"
+# R03 PR #253, copyleft_to_review["GPL-3.0-or-later"], relative to Darling CF.
+# https://github.com/diggerhq/triol/blob/df9f05c082558e9276fcea33d299b2d5c9d71de4/frameworks/CoreFoundation/LICENSE-MAP.json
+CF_GPL = (
+    "CFAppVersionCheck.c",
+    "CFDistributedNotification.c",
+    "CFDistributedNotificationInternal.h",
+    "CFFileDescriptor.c",
+    "CFPasteboard.c",
+    "CFPasteboardMach.c",
+    "CFPasteboardMach.h",
+    "CFPasteboardProtocol.h",
+    "CFPasteboardService.c",
+    "CFPasteboardStore.c",
+    "CFPasteboardStore.h",
+    "CFStringLocalizedFormat.h",
+    "CFStringLocalizedFormat.m",
+    "CFURLResourceKeys.c",
+    "CFXPCBridge.c",
+    "FoundationExceptions.m",
+    "NSForwarding.m",
+    "include/CoreFoundation/CFDistributedNotification_Private.h",
+    "include/CoreFoundation/CFPasteboard_Private.h",
+    "include/CoreFoundation/FoundationExceptions.h",
+    "tests/cfrunloop-is-current.m",
+    "tests/nsblockinvocation-forwarding-layout.m",
+    "tests/nsdatecomponents-equality.m",
+    "tests/nsdatecomponents-validity.m",
+    "tests/nsdatecomponents-value-for-component.m",
+)
 CF_PREFIX = "src/external/corefoundation/"
 OUTPUTS = ("decision.json", "license-map.json", "DECISION.md", "cf-gpl-files.txt")
 
@@ -196,14 +223,13 @@ def decide(d):
                    "licence": "Apache-2.0"}
         if dar.get("arm64") and lib in d.get("scanned", {}) and not ent.get("host_bridge"):
             label = d["scanned"][lib]
-            dar["i02_licence"] = dar["licence"]
-            dar["licence"] = label["licence"]
+            if lib != CF:
+                dar["i02_licence"] = dar["licence"]
+            dar["licence"] = CF_LABEL if lib == CF else label["licence"]
+            if lib == CF:
+                dar["compiled_licence"] = label["licence"]
             dar["licence_class"] = licence_class(dar["licence"])
             dar["licence_files"] = label["files_by_licence"]
-        elif lib in PER_FILE and dar.get("arm64"):
-            dar["i02_licence"] = dar["licence"]
-            dar["licence"], dar["licence_class"] = per_file_licence(m["source_licences"])
-            dar["licence_files"] = m["source_licences"]
         row.update(darling=dar, apple=app, tirol=tir)
 
         # Rule: the available candidate that provides the most demanded names.
@@ -236,12 +262,14 @@ def decide(d):
         rows.append(row)
         lmap[lib] = {"base": base, "licence": lic, "licence_class": cls}
         if files is not None:
+            if lib == CF:
+                lmap[lib]["compiled_licence"] = dar["compiled_licence"]
             lmap[lib]["files_by_licence"] = files
 
     dec = {"v": 0, "rule": "per library, the available candidate providing the most demanded names; ties Apple > Tirol > Darling; none available: original Tirol code",
            "sources": d["sources"], "darling_rev": d["darling"]["darling_rev"],
            "c01_binds": len(c01), "libsystem_demand": len(sysd), "rows": rows}
-    lic = {"v": 0, "note": "I04-1 scan of the chosen source trees. See research/userland-licence-scan/labels.json for unclassified files, deny hits and shared-fork limitations.", "map": lmap}
+    lic = {"v": 0, "note": "Per-dylib licence of the chosen base, for the coordinator. CoreFoundation uses the I04 fork label. cf-gpl-files.txt lists all 25 GPL paths from R03 PR #253. compiled_licence and files_by_licence describe only the compiled sources (inputs/darling-source-licences.json). See research/userland-licence-scan/labels.json for I04-1 scan limitations and conflicts.", "map": lmap}
     return dec, lic
 
 
@@ -272,30 +300,31 @@ def render(d):
         "decision.json": json.dumps(dec, indent=1, sort_keys=True) + "\n",
         "license-map.json": json.dumps(lic, indent=1, sort_keys=True) + "\n",
         "DECISION.md": md(dec),
-        "cf-gpl-files.txt": "".join(p + "\n" for p in cf_gpl(d["darling_files"])),
+        "cf-gpl-files.txt": "".join(p + "\n" for p in CF_GPL),
     }
 
 
-def cf_gpl(files):
-    """CoreFoundation source files compiled into the dylib that carry a GPL licence."""
-    return sorted(p for p, v in files.items() if p.startswith(CF_PREFIX) and "GPL-" in v["licence"])
-
-
 def check_cf_licence(files_in, files):
-    """Named errors: CF's label must name every licence its compiled files carry, GPL files listed."""
+    """Check the fork label and reconcile compiled sources with R03's full list."""
     bad = []
-    lmap = json.loads(files["license-map.json"])["map"]
-    label = set(lmap.get(CF, {}).get("licence", "").split(" AND "))
-    ids = {i for p, v in files_in.items() if p.startswith(CF_PREFIX) for i in v["licence"].split(" AND ")}
-    if ids - label:
-        bad.append("REJECT CF licence: label %r omits %s" % (lmap.get(CF, {}).get("licence"), ", ".join(sorted(ids - label))))
-    listed = [l for l in (files["cf-gpl-files.txt"] or "").splitlines() if l]
-    want = cf_gpl(files_in)
-    if listed != want:
-        bad.append("REJECT CF GPL files: cf-gpl-files.txt lists %d, the scan finds %d GPL files" % (len(listed), len(want)))
-    for p in listed:
-        if "GPL-" not in files_in.get(p, {}).get("licence", ""):
-            bad.append("REJECT CF GPL files: %s is listed but labelled %s" % (p, files_in.get(p, {}).get("licence")))
+    cf = json.loads(files["license-map.json"])["map"].get(CF, {})
+    if cf.get("licence") != CF_LABEL:
+        bad.append("REJECT CF licence: label %r expected %r" % (cf.get("licence"), CF_LABEL))
+    compiled = set(cf.get("compiled_licence", "").split(" AND "))
+    listed = (files["cf-gpl-files.txt"] or "").splitlines()
+    if listed != list(CF_GPL) or len(set(listed)) != 25:
+        bad.append("REJECT CF GPL files: expected the 25 paths from R03 #253")
+    for p, v in files_in.items():
+        if not p.startswith(CF_PREFIX):
+            continue
+        ids = set(v["licence"].split(" AND "))
+        if ids - compiled:
+            bad.append("REJECT CF licence: compiled label omits %s" % sorted(ids - compiled))
+        if p[len(CF_PREFIX):] in listed:
+            if "GPL-3.0-or-later" not in ids:
+                bad.append("REJECT CF GPL files: %s is listed but labelled %s" % (p, v["licence"]))
+        elif "GPL-3.0-or-later" in ids:
+            bad.append("REJECT CF GPL files: missing %s" % p)
     return bad
 
 
@@ -316,7 +345,9 @@ def check(d=None, files=None):
     d = d or inputs()
     got = render(d)
     files = files or committed()
-    bad = check_cf_licence(d["darling_files"], files)
+    bad = []
+    if CF in json.loads(got["license-map.json"])["map"]:
+        bad.extend(check_cf_licence(d["darling_files"], files))
     for name in OUTPUTS:
         if files[name] != got[name]:
             bad.append("REJECT %s: does not reproduce from the inputs" % name)

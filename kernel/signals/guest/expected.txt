@@ -1,0 +1,15 @@
+K03Q BEGIN page=16384
+K03Q C05 pages=19
+K03Q K set_exception_ports target=0x103 kr=0
+K03Q K raise thread=0 level=task exc=1 code=0x1 subcode=0xdead0000
+K03Q EL0 server id=2405 exc=1 code=0x1 subcode=0xdead0000
+K03Q K reply thread=0 ret=Some(5)
+K03Q K unhandled thread=0 -> Posted(11)
+K03Q K deliver thread=0 first=11 last=11 count=1
+K03Q EL0 sigsegv signo=11 si_code=1 si_addr=0xdead0000
+K03Q K clock 50000us timer_fired=true
+K03Q K deliver thread=0 first=14 last=14 count=1
+K03Q EL0 sigalrm signo=14 si_code=0
+K03Q EXIT status=0
+K03Q TEARDOWN frames=0 tables=0 objects=0
+K03Q END

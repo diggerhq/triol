@@ -1205,10 +1205,25 @@
     ],
     "owns": "kernel/codesign",
     "work": "Parse LC_CODE_SIGNATURE superblobs (CodeDirectory, requirements, entitlements DER and XML), verify page hashes on map, keep per-process csflags, implement csops/csops_audittoken. Policy modes: record, warn, enforce (ad-hoc allowed). No Apple trust chain, no notarization.",
-    "accept": "Positive: An ad-hoc signed and a Developer-ID signed Mac binary both load; csops returns the Mac-observed flags and entitlements. Negative control: Flipping one byte in a signed page makes the process die with the Mac-observed kill reason in enforce mode. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
-    "positive": "An ad-hoc signed and a Developer-ID signed Mac binary both load; csops returns the Mac-observed flags and entitlements.",
-    "negative": "Flipping one byte in a signed page makes the process die with the Mac-observed kill reason in enforce mode.",
+    "accept": "Positive: An ad-hoc signed Mac binary loads and runs in the guest to exact output and status; Developer-ID, XML and DER signature blobs parse and verify on the host against the reference vectors. Negative control: Flipping one byte in a signed page makes the process die in enforce mode with the Mac-observed kill reason (signal 9, CODESIGNING, 2 \"Invalid Page\") and a healthy successor runs. Evidence from a guest run graded against the reference profile. Split 2027-01-01: Developer-ID and entitled guest launches, csops parity and T0 UNSUPPORTED trapping moved to K08-2.",
+    "positive": "An ad-hoc signed Mac binary loads and runs in the guest to exact output and status; Developer-ID, XML and DER signature blobs parse and verify on the host against the reference vectors.",
+    "negative": "Flipping one byte in a signed page makes the process die in enforce mode with the Mac-observed kill reason (signal 9, CODESIGNING, 2 \"Invalid Page\") and a healthy successor runs.",
     "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "K08-2",
+    "track": "v2-core",
+    "layer": 0,
+    "title": "Launch Developer-ID and entitled binaries with csops parity",
+    "needs": [
+      "K08"
+    ],
+    "owns": "kernel/codesign",
+    "work": "Finish the K08 remainder: let a Developer-ID signed and an entitlement-bearing Mac binary launch in the guest under the K08 policy modes (no Apple trust chain, no notarization), return csops/csops_audittoken flags and entitlements, and trap unimplemented codesign entry points as T0 UNSUPPORTED. Do not weaken the refusal of unverified signatures kept by G2 (#460).",
+    "positive": "A Developer-ID signed and an entitlement-bearing Mac binary both launch in the guest at both layouts; csops returns flags and entitlements equal to the Mac reference profile.",
+    "negative": "An unverified or tampered signature is still refused exactly as on main after #460; an unimplemented csops operation traps as T0 UNSUPPORTED rather than returning success.",
+    "base": "original (Apache-2.0)",
+    "accept": "Positive: A Developer-ID signed and an entitlement-bearing Mac binary both launch in the guest at both layouts; csops returns flags and entitlements equal to the Mac reference profile. Negative control: An unverified or tampered signature is still refused exactly as on main after #460; an unimplemented csops operation traps as T0 UNSUPPORTED rather than returning success. Evidence from a guest run graded against the reference profile."
   },
   {
     "id": "K09",
@@ -4211,8 +4226,8 @@
     ],
     "owns": "research/gnustep-objc-encoding",
     "work": "From N01-1-1 (#336): 12 libs-base TUs include GNU `objc/encoding.h` (objc_sizeof_type, objc_alignof_type, objc_skip_typespec, objc_skip_argspec, objc_get_type_qualifiers, etc.), which objc4 does not ship. Write an original header and C implementation over objc4's public API (NSGetSizeAndAlignment-free; use method_getTypeEncoding, the documented @encode grammar and the arm64 AAPCS/Darwin sizes from spec/arm64) giving the GNU declarations these 12 TUs use, and compile them with N01-1-1's layer read-only at e4f5f6d7 plus N01-1's configuration. Host-run a unit test of the encoding walker over clang-emitted @encode strings for structs, unions, bitfields, pointers and arrays on arm64-apple-macosx (checking size/alignment against clang's sizeof/_Alignof). Do not edit research/gnustep-objc4-compat.",
-    "accept": "Positive: the 12 TUs compile to thin arm64 objects with the shim (compile only); the walker returns the clang size and alignment for every test encoding (at least 40 types including nested structs and bitfields) and skips type specs to the right offset. Negative control: removing one declaration fails the first TU that uses it with the recorded error, and a mutant that ignores struct padding fails the named size test.",
-    "positive": "12 TUs compile; encoding sizes and alignments match clang.",
+    "accept": "Positive: the 4 TUs that need only the encoding shim (NSConnection.m, NSMethodSignature.m, NSObjCRuntime.m, cifframe.m) compile to thin arm64 objects with the shim (compile only); the walker returns the clang size and alignment for every test encoding (at least 40 types including nested structs and bitfields) and skips type specs to the right offset. Negative control: removing one declaration fails the first TU that uses it with the recorded error, and a mutant that ignores struct padding fails the named size test. Split 2027-01-01: the other 8 of the original 12 TUs moved to N01-1-1-2-1 (NSArchiver, NSCoder, NSData, NSPortCoder, NSUnarchiver: untyped IMP calls) and N01-1-1-2-2 (GSFFIInvocation, NSKVOSwizzling, NSKeyValueCoding+Caching: GNU runtime interfaces); the 12-file full check goes green when both land.",
+    "positive": "The 4 shim-only TUs compile; encoding sizes and alignments match clang.",
     "negative": "A dropped declaration fails its TU; a padding mutant fails by name.",
     "base": "original (Apache-2.0)"
   },
@@ -4540,7 +4555,7 @@
     ],
     "owns": "research/gnustep-archive-imp",
     "work": "N01-1-1-2 (#383 at d542b3d1) proposed N01-1-1-2-1 after its encoding shim and #336: type-check and patch 233 IMP calls across the five archive/coder/data consumers of libs-base base-1_32_0 (15dd3752). arm64 objc4 sets OBJC_OLD_DISPATCH_PROTOTYPES 0 so IMP is void(*)(void); the minimal failure is `void f(IMP p, id x, SEL s) { p(x,s); }`. Write LGPL-2.0-or-later patches (SPDX line and notice preamble, as N01-1-1 and N01-1-1-1 did) that cast each call to the method's real type, derived from the selector's signature, layered after N01-1-1's and N01-1-1-1's patches. A check must compare every cast with the method type encoding using N01-1-1-2's walker, so a wrong cast is caught, not just compiled.",
-    "accept": "Positive: all 233 call sites are patched and listed in audit.tsv with selector, cast type and encoding; the five TUs compile to thin arm64 MH_OBJECTs with N01-1-1-2's shim and flags; the N01-1-1-1 count (239/280) does not regress. Negative controls: a patch casting one call to the wrong return type is caught by the encoding check by name; removing one cast brings back the IMP call error at its line.",
+    "accept": "Positive: all 233 call sites are patched and listed in audit.tsv with selector, cast type and encoding; the five TUs compile to thin arm64 MH_OBJECTs with N01-1-1-2's shim and flags; the N01-1-1-1 count (239/280) does not regress. Negative controls: a patch casting one call to the wrong return type is caught by the encoding check by name; removing one cast brings back the IMP call error at its line. Moved from N01-1-1-2 (split 2027-01-01): the five TUs are NSArchiver.m, NSCoder.m, NSData.m, NSPortCoder.m and NSUnarchiver.m, which N01-1-1-2's 12-file full check counts.",
     "positive": "233 casts audited against encodings; five TUs compile.",
     "negative": "A wrong cast is caught; a removed cast fails at its line.",
     "base": "original (Apache-2.0) harness; LGPL-2.0-or-later patches against GNUstep libs-base"
@@ -4555,7 +4570,7 @@
     ],
     "owns": "research/gnustep-dispatch-profile",
     "work": "N01-1-1-2 (#383) proposed N01-1-1-2-2 after R01 and its shim: GSFFIInvocation.m first diverges at :110 on missing sel_get_any_typed_uid, `#include <objc/slot.h>` fails, and NSKVOSwizzling.m only builds with NSKVO_FORCE_PORTABLE. For those three TUs, decide per GNU runtime interface (typed selectors, forwarding hooks, slot-based method caching, KVO isa-swizzling install) whether to map it onto objc4/R01 public API, provide a compile-time shim, or switch to an existing portable path in libs-base, and record the decision. Measure what R01 (merged, 1a59ab4a) actually exports for each mapped call with llvm-nm.",
-    "accept": "Positive: decisions.tsv lists every GNU runtime interface these three TUs use with the chosen route and the R01 export it relies on; the three TUs compile to thin arm64 objects with the chosen profile; the routes that rely on R01 are confirmed present in R01's exports. Negative controls: removing the slot.h shim brings back the include failure; a route naming an R01 symbol that R01 does not export is flagged by the check.",
+    "accept": "Positive: decisions.tsv lists every GNU runtime interface these three TUs use with the chosen route and the R01 export it relies on; the three TUs compile to thin arm64 objects with the chosen profile; the routes that rely on R01 are confirmed present in R01's exports. Negative controls: removing the slot.h shim brings back the include failure; a route naming an R01 symbol that R01 does not export is flagged by the check. Moved from N01-1-1-2 (split 2027-01-01): the three TUs are GSFFIInvocation.m, NSKVOSwizzling.m (unmodified N01-1 configuration, not only the portable variant) and NSKeyValueCoding+Caching.m, which N01-1-1-2's 12-file full check counts.",
     "positive": "Three TUs compile with recorded routes, checked against R01's exports.",
     "negative": "Removing the slot shim fails; unexported R01 symbols flagged.",
     "base": "original (Apache-2.0) harness; LGPL-2.0-or-later patches against GNUstep libs-base"
@@ -5129,6 +5144,341 @@
     "accept": "Positive: the verifier reruns the script on jq and two fixtures and gets the same table; every row's status is checkable against main or the named PR. Negative controls: deleting one export from a TBD turns its row to missing; a symbol attributed to the wrong dylib is flagged.",
     "positive": "One reproducible table of missing libSystem exports with owners.",
     "negative": "A removed export or wrong provider is caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "F01-1-1",
+    "track": "v2-core",
+    "layer": 1,
+    "title": "Host vectors for Darwin open, read and close over the F01 VFS",
+    "needs": [
+      "F01-1",
+      "F06-1",
+      "F01"
+    ],
+    "owns": "qa/c01-chain/file-io",
+    "work": "Write a vector table and host runner for the F01-1 read-only subset, from the public C01 data.bin fixture only: full read (768 bytes, FNV-1a 6217cec5), short reads of 1, 7, 767, 768 and 1024 bytes, EOF, close, lowest-free descriptor reuse, ENOENT for a missing file, EISDIR for a directory read, EBADF for a closed read, a duplicate close and write(9), and EFAULT for an invalid buffer. Run it against main's runtime/file-io adapter in a scratch copy; stub F06-1's abort as a recorded call in your subtree. Speculative start (megaswarm): F01-1 and F06-1 are not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. Never edit or branch from Codex paths or branches: runtime/libsystem, runtime/stack-protector, runtime/stdio, runtime/udivti3, runtime/abort, integration/native, coord/c07-*, worker/C04-2, worker/C04-3, worker/L08-1, worker/F06-1. Consume main's copies read-only by commit. No private C01 inputs or captures in Git or CI.",
+    "accept": "Positive: every vector passes against main's runtime/file-io and the verifier reruns the runner. Negative controls: runtime/file-io mutants that change one byte, let a read after close succeed, or return ENOENT for a directory each fail a named vector.",
+    "positive": "Every F01-1 row has a passing vector.",
+    "negative": "Changed byte, read-after-close and wrong errno are caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "F01-1-2",
+    "track": "v2-core",
+    "layer": 2,
+    "title": "Test-only stand-ins for the C04-3 stdio and F06-1 abort exports",
+    "needs": [
+      "F01-1",
+      "L05-1",
+      "C04-3",
+      "F06-1"
+    ],
+    "owns": "integration/c01-standins",
+    "work": "So children of F01-1 and L05-1 can run compiled callers in QEMU before the redefined C04-3 and F06-1 land, build a small stand-in dylib under a test-only install name (@rpath/libtirol_c01_standin.dylib, never C04's libSystem name) exporting ___stdoutp, ___stderrp, _fputs, _putchar, _fwrite, _fflush, _fprintf and _printf (%s %d %u %x %c %% only) backed by the write syscall, and _abort that prints `T0 STANDIN abort` and exits 86 so no grader can mistake it for signal 6. Add a lint that fails if the stand-in install name appears anywhere outside qa/c01-chain and integration/c01-standins. Speculative start (megaswarm): C04-3 and F06-1 are not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. Never edit or branch from Codex paths or branches: runtime/libsystem, runtime/stack-protector, runtime/stdio, runtime/udivti3, runtime/abort, integration/native, coord/c07-*, worker/C04-2, worker/C04-3, worker/L08-1, worker/F06-1. Consume main's copies read-only by commit. No private C01 inputs or captures in Git or CI.",
+    "accept": "Positive: main's runtime/file-io and runtime/c-strings callers (read-only copies) link against the stand-in and run under QEMU through C06's path with the expected public-case output, reproducible by the verifier. Negative controls: a planted reference to the stand-in install name in a scratch copy of runtime/ fails the lint; F06-1-style grading of the stand-in abort (signal 6 required) rejects it.",
+    "positive": "Compiled callers run against clearly marked stand-ins.",
+    "negative": "Stand-ins cannot leak into real paths or pass as the real abort.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "L05-1-1",
+    "track": "v2-core",
+    "layer": 1,
+    "title": "Differential vectors for _strcmp, _strlen, _strtol and _strtoul",
+    "needs": [
+      "L05-1",
+      "C04-3"
+    ],
+    "owns": "qa/c01-chain/c-strings",
+    "work": "Write an independent Python model of the Darwin semantics L05-1 needs (unsigned byte comparison, byte lengths, C-locale strtol/strtoul with LP64 limits, signs, leading whitespace, base 0/8/10/16 prefixes, end pointers and ERANGE) and compare it with a host build of main's runtime/c-strings/strings.c (read-only copy) on 10,000 seeded inputs plus edge cases: empty, prefix, high-byte, UTF-8, NUL at a page boundary, overflow by one. Stub C04 thread errno as a plain variable in your subtree. Speculative start (megaswarm): L05-1 and C04-3 are not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. Never edit or branch from Codex paths or branches: runtime/libsystem, runtime/stack-protector, runtime/stdio, runtime/udivti3, runtime/abort, integration/native, coord/c07-*, worker/C04-2, worker/C04-3, worker/L08-1, worker/F06-1. Consume main's copies read-only by commit. No private C01 inputs or captures in Git or CI.",
+    "accept": "Positive: model and build agree on every input and the verifier reproduces the seeded run. Negative controls: a signed-char compare mutant and an end-pointer off-by-one mutant each fail named vectors.",
+    "positive": "L05-1's string subset is proven against an independent model.",
+    "negative": "Signed compare and wrong end pointer are caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "L05-1-2",
+    "track": "v2-core",
+    "layer": 1,
+    "title": "Darwin strerror text table for the C01 error set",
+    "needs": [
+      "L05-1",
+      "F01-1"
+    ],
+    "owns": "qa/c01-chain/strerror",
+    "work": "Record the exact strerror text for ENOENT, EISDIR, EBADF, EFAULT, ERANGE, EINVAL and the unknown-error format, cited by commit from FreeBSD's errlst.c (BSD-2-Clause, which Darwin's open-source Libc follows) and cross-checked against the public C01 expected stderr. Check main's runtime/c-strings _strerror against the table on the host. Speculative start (megaswarm): L05-1 and F01-1 are not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. Never edit or branch from Codex paths or branches: runtime/libsystem, runtime/stack-protector, runtime/stdio, runtime/udivti3, runtime/abort, integration/native, coord/c07-*, worker/C04-2, worker/C04-3, worker/L08-1, worker/F06-1. Consume main's copies read-only by commit. No private C01 inputs or captures in Git or CI.",
+    "accept": "Positive: every row matches main's _strerror and the public C01 stderr lines that contain error text. Negative control: a mutant that adds a trailing period to ENOENT's text fails its named row.",
+    "positive": "Error text is pinned to a cited source.",
+    "negative": "A one-character text change is caught.",
+    "base": "original (Apache-2.0); error strings cited from FreeBSD errlst.c (BSD-2-Clause)"
+  },
+  {
+    "id": "C03-1-1",
+    "track": "v2-core",
+    "layer": 1,
+    "title": "Synthetic Mach-O LC_UUID fixture generator and mutation set",
+    "needs": [
+      "C03-1",
+      "A12"
+    ],
+    "owns": "qa/c01-chain/uuid",
+    "work": "Write a deterministic generator of synthetic arm64 Mach-O executables and dylibs for C03-1's acceptance: distinct UUIDs, a changed UUID payload, no UUID, duplicate LC_UUID, cmdsize 16 and 32, a command truncated at the header bound, a wrong ncmds, and A12 plans with an omitted, inserted or reordered command. Emit a manifest with the expected verdict per fixture and run main's runtime/linker validator (read-only copy) over it on the host. Speculative start (megaswarm): C03-1 is not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. Never edit or branch from Codex paths or branches: runtime/libsystem, runtime/stack-protector, runtime/stdio, runtime/udivti3, runtime/abort, integration/native, coord/c07-*, worker/C04-2, worker/C04-3, worker/L08-1, worker/F06-1. Consume main's copies read-only by commit.",
+    "accept": "Positive: the generator is bit-for-bit reproducible across two runs and the validator's verdicts match the manifest. Negative control: a validator mutant that accepts a duplicate LC_UUID is caught by name.",
+    "positive": "Every LC_UUID case has a generated fixture.",
+    "negative": "A duplicate-UUID acceptor is caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "C05-1-1",
+    "track": "v2-core",
+    "layer": 1,
+    "title": "Signed and unsigned fixture pair and zero-mapping check for LC_CODE_SIGNATURE refusal",
+    "needs": [
+      "C05-1",
+      "C05"
+    ],
+    "owns": "qa/c01-chain/codesig",
+    "work": "Build an original synthetic signed fixture carrying LC_CODE_SIGNATURE (0x1d) and an unsigned control without it, verified by a small original parser. Add a host probe around main's C05 loader profile (read-only copy) that counts mapped pages at refusal and reports the refused image and command. Leave signature verification to K08. Speculative start (megaswarm): C05-1 is not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. Never edit or branch from Codex paths or branches: runtime/libsystem, runtime/stack-protector, runtime/stdio, runtime/udivti3, runtime/abort, integration/native, coord/c07-*, worker/C04-2, worker/C04-3, worker/L08-1, worker/F06-1. Consume main's copies read-only by commit.",
+    "accept": "Positive: the fixture carries 0x1d, the control lacks it, the control loads, and the signed image is refused with UnsupportedCommand for the right image and 0x1d with zero pages mapped at both slides. Negative control: a loader mutant that maps __TEXT before checking commands reports pages > 0 and fails.",
+    "positive": "Refusal happens before any mapping.",
+    "negative": "A map-then-check loader is caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "R01-1",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "Rung 7 step 1: Objective-C hello without Foundation in the guest",
+    "needs": [
+      "R01",
+      "C06",
+      "L02"
+    ],
+    "owns": "integration/objc-hello",
+    "work": "Write an original ObjC program with a root class, +alloc/-init through objc_msgSend, a category, a protocol conformance check, @autoreleasepool and printf output. Cross-compile it with clang -target arm64-apple-macosx, link it against R01's libobjc.A.dylib and libSystem and run it through C06's dynamic path in QEMU. If it does not reach exit 0, record the first stop with its owner. No Apple SDK files, headers, proprietary frameworks or artwork: link against Tirol's generated TBDs (runtime/tbd, or llvm-nm of main's dylibs until L15-4 lands) and open headers. Speculative start (megaswarm): R01 is not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. The Mac reference is captured later by the coordinator through I06's kit; until then compare against the expected output written from the ticket's spec.",
+    "accept": "Positive: the expected lines and exit 0 over three boots, or a first stop reproducible by the verifier. Negative controls: a libobjc without _objc_msgSend fails binding by name; a category that replaces the wrong selector changes the output and fails the comparison.",
+    "positive": "ObjC dispatch runs in the guest, or its first stop is known.",
+    "negative": "A missing msgSend or a wrong category is caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "R03-2",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "Rung 7 step 2: CoreFoundation hello in the guest",
+    "needs": [
+      "R03",
+      "R01-1"
+    ],
+    "owns": "integration/cf-hello",
+    "work": "Write an original C program that builds CFStrings from UTF-8, formats with CFStringCreateWithFormat, counts a CFArray, round-trips a small CFPropertyList, CFShows to stderr and releases everything. Link it against R03's CoreFoundation and run it through C06's dynamic path in QEMU, with R01-1's setup. Record the first stop with its owner. No Apple SDK files, headers, proprietary frameworks or artwork: link against Tirol's generated TBDs (runtime/tbd, or llvm-nm of main's dylibs until L15-4 lands) and open headers. Speculative start (megaswarm): R03 is not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. The Mac reference is captured later by the coordinator through I06's kit; until then compare against the expected output written from the ticket's spec.",
+    "accept": "Positive: stdout, stderr and status match the expected output over three boots, or a first stop is reproducible. Negative controls: removing CoreFoundation from the image gives the expected loader error; a wrong string encoding constant changes the output and fails the comparison.",
+    "positive": "CF runs in the guest, or its first stop is known.",
+    "negative": "A missing CF or a wrong encoding is caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "N02-1",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "Rung 7 draft: NSLog hello through objc4, CF and Foundation",
+    "needs": [
+      "N02",
+      "R03-2",
+      "I04",
+      "E07"
+    ],
+    "owns": "integration/rung7",
+    "work": "Write an original ObjC tool with @autoreleasepool, NSString, NSArray and NSLog(@\"Hello, %@\", @\"Tirol\"), built as in R01-1 against Foundation's TBD. Run it in QEMU through C06's path, compare stderr after masking only NSLog's date, pid and tid prefix, and capture the run with E07's tool bound to a fresh A08 challenge. Record any failure with its first cause and owner. This is a draft: the graded recording comes from an evaluator later. Do not edit qa/demos; propose the index row in the PR. No Apple SDK files, headers, proprietary frameworks or artwork: link against Tirol's generated TBDs (runtime/tbd, or llvm-nm of main's dylibs until L15-4 lands) and open headers. Speculative start (megaswarm): N02, R03, I04 and E07 are not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. The Mac reference is captured later by the coordinator through I06's kit; until then compare against the expected output written from the ticket's spec.",
+    "accept": "Positive: the draft recording shows the NSLog line and exit 0, bound to a fresh challenge, reproducible by the verifier. Negative controls: a replayed cast fails the challenge check; masking more than the NSLog prefix (e.g. the message) is rejected by the comparer's own test.",
+    "positive": "A draft rung-7 recording.",
+    "negative": "Replays and over-masking are rejected.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "L15-5",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "Rung 8 step 1: Swift print hello without Concurrency in the guest",
+    "needs": [
+      "L15",
+      "C06"
+    ],
+    "owns": "integration/swift-hello",
+    "work": "Build an original Swift program (print with string interpolation, an Array and a Dictionary, exit 0) with the open-source Swift toolchain (Apache-2.0) for arm64-apple-macosx against L15's libswiftCore. Run it through C06's dynamic path in QEMU. Record the first stop with its owner. Stage Swift builds in scratch. No Apple SDK files, headers, proprietary frameworks or artwork: link against Tirol's generated TBDs (runtime/tbd, or llvm-nm of main's dylibs until L15-4 lands) and open headers. Speculative start (megaswarm): L15 is not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. The Mac reference is captured later by the coordinator through I06's kit; until then compare against the expected output written from the ticket's spec.",
+    "accept": "Positive: the expected lines and exit 0 over three boots, or a first stop reproducible by the verifier. Negative control: a libswiftCore without _swift_retain fails binding by name.",
+    "positive": "Synchronous Swift runs in the guest, or its first stop is known.",
+    "negative": "A missing runtime export is caught.",
+    "base": "original (Apache-2.0); Swift toolchain (Apache-2.0 with Runtime Library Exception), not committed"
+  },
+  {
+    "id": "L16-1-3-1",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "Rung 8 draft: capture the async Swift hello bound to an A08 challenge",
+    "needs": [
+      "L16-1-3",
+      "L15-5",
+      "E07"
+    ],
+    "owns": "integration/rung8",
+    "work": "Run L16-1-3's async program (pinned read-only) in QEMU, compare its ordered output against the expected transcript, and capture the run with E07's tool bound to a fresh A08 challenge. This is a draft: the graded recording comes from an evaluator later. Do not edit qa/demos; propose the index row in the PR. Speculative start (megaswarm): L16-1-3, L15-5 and E07 are not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites.",
+    "accept": "Positive: the draft recording shows the awaited child task's line before the final line and exit 0, bound to a fresh challenge, reproducible by the verifier. Negative controls: a replayed cast fails the challenge check; a variant that prints before awaiting fails the transcript comparison.",
+    "positive": "A draft rung-8 recording.",
+    "negative": "Replays and wrong await order are rejected.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "X02-1",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "Rung 10 step 1: Mach-O Wayland hello client in the guest",
+    "needs": [
+      "X02",
+      "X01",
+      "C06"
+    ],
+    "owns": "integration/wl-hello",
+    "work": "Write an original C client over X02's libwayland-client (MIT, pinned build) with xdg_shell and wl_shm that maps one 320x200 window filled with a known pattern and exits on close. Run it through C06's dynamic path in QEMU with X01's guest compositor. Record the first stop (socket transport, shared memory, mmap) with its owner. No Apple SDK files, headers, proprietary frameworks or artwork: link against Tirol's generated TBDs (runtime/tbd, or llvm-nm of main's dylibs until L15-4 lands) and open headers. Speculative start (megaswarm): X02 is not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites.",
+    "accept": "Positive: the compositor readback equals an expected frame computed independently from the pattern, or a first stop is reproducible by the verifier. Negative controls: a client that skips wl_surface.commit maps no window and fails; a wrong stride fails the pixel comparison.",
+    "positive": "A guest Mach-O client draws a window, or its first stop is known.",
+    "negative": "No commit and wrong stride are caught.",
+    "base": "original (Apache-2.0); libwayland (MIT) consumed from X02"
+  },
+  {
+    "id": "X02-2",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "Rung 10 draft: a guest client's window on the framebuffer, captured by E07",
+    "needs": [
+      "X02-1",
+      "E07",
+      "M01"
+    ],
+    "owns": "integration/rung10",
+    "work": "Boot X02-1's image on virtio-gpu, take a QMP screendump, check the window's geometry and pixels against the expected frame, and bind the screenshot to a fresh A08 challenge with E07's tool. This is a draft: the graded recording comes from an evaluator later. Do not edit qa/demos; propose the index row in the PR. Speculative start (megaswarm): X02-1 and E07 are not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites.",
+    "accept": "Positive: the screendump shows the client's window at the expected geometry and pixels, bound to a fresh challenge, reproducible by the verifier. Negative controls: a stale screendump fails the challenge check; a frame with only the compositor background fails the window check.",
+    "positive": "A draft rung-10 screenshot.",
+    "negative": "Stale and windowless frames are rejected.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "Q03-2",
+    "track": "v2-core",
+    "layer": 1,
+    "title": "Rung 11 step 1: host golden for \"Hello, Tirol\" drawn by CG and CoreText",
+    "needs": [
+      "Q01",
+      "Q03"
+    ],
+    "owns": "qa/hello-tirol-text",
+    "work": "On the host, build Q01 and Q03 (pinned read-only) and draw \"Hello, Tirol\" in a pinned open font (DejaVu Sans or Noto Sans) at 48 pt into a 640x160 RGBA bitmap context. Compare glyph ids and positions exactly, and pixels within a stated tolerance, against an independent reference from FreeType, HarfBuzz and cairo, run on the host only and not committed. Commit the golden PNG and positions. Speculative start (megaswarm): Q01 and Q03 are not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites.",
+    "accept": "Positive: positions match exactly and pixels within tolerance, reproducible by the verifier. Negative controls: disabling kerning, a one-pixel baseline shift and a fallback font each fail a named check.",
+    "positive": "A host golden for the rung-11 text.",
+    "negative": "Kerning, baseline and font errors are caught.",
+    "base": "original (Apache-2.0); fonts pinned through I01 (Bitstream Vera/OFL-1.1)"
+  },
+  {
+    "id": "Q03-3",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "Rung 11 step 2: draw \"Hello, Tirol\" with CG and CoreText in a guest Wayland buffer",
+    "needs": [
+      "Q03-2",
+      "X02-1",
+      "Q01",
+      "Q03"
+    ],
+    "owns": "integration/cg-hello",
+    "work": "Extend a copy of X02-1's client (read-only source) so it draws Q03-2's text with Q01's CGBitmapContext and Q03's CTLine into its wl_shm buffer. Run it in QEMU through C06's path and compare the compositor readback with Q03-2's golden. Record the first stop with its owner. No Apple SDK files, headers, proprietary frameworks or artwork: link against Tirol's generated TBDs (runtime/tbd, or llvm-nm of main's dylibs until L15-4 lands) and open headers. Speculative start (megaswarm): Q01, Q03 and X02-1 are not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites.",
+    "accept": "Positive: the readback matches the golden within Q03-2's tolerance, or a first stop is reproducible by the verifier. Negative control: swapping premultiplied and straight alpha, or BGRA and RGBA, fails the comparison.",
+    "positive": "CG and CoreText draw in the guest, or the first stop is known.",
+    "negative": "Pixel format errors are caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "Q03-4",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "Rung 11 draft: CG and CoreText text in a guest window, captured by E07",
+    "needs": [
+      "Q03-3",
+      "X02-2",
+      "E07"
+    ],
+    "owns": "integration/rung11",
+    "work": "Boot Q03-3's image on virtio-gpu, screendump it, check the text region against Q03-2's golden, and bind the screenshot to a fresh A08 challenge with E07's tool. This feeds G7 but does not claim it. This is a draft: the graded recording comes from an evaluator later. Do not edit qa/demos; propose the index row in the PR. Speculative start (megaswarm): Q03-3, X02-2 and E07 are not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites.",
+    "accept": "Positive: the screenshot shows the text matching the golden within tolerance, bound to a fresh challenge, reproducible by the verifier. Negative controls: a stale screendump fails the challenge check; a blank window fails the text check.",
+    "positive": "A draft rung-11 screenshot.",
+    "negative": "Stale and blank frames are rejected.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "D03-1",
+    "track": "v2-core",
+    "layer": 1,
+    "title": "jq 1.8.2 import closure against Tirol's exports",
+    "needs": [
+      "D01"
+    ],
+    "owns": "research/jq-closure",
+    "work": "D03 is unstarted. Fetch D01's pinned jq-macos-arm64 release (by SHA-256, never committed) and list every imported dylib and symbol with its Tirol provider from main's built dylibs (llvm-nm) or L15-4's TBDs when merged, marking missing exports and their likely owner. Emit JSON and Markdown and a script that rebuilds them. D03 consumes this.",
+    "accept": "Positive: the table rebuilds identically from the pin and every import has a row, spot-checked by the verifier. Negative control: removing one export from a scratch TBD flips that row to missing by name.",
+    "positive": "jq's import closure is mapped to providers.",
+    "negative": "A missing export is detected.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "D03-2",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "jq stdin and file inputs through the guest VFS",
+    "needs": [
+      "D01",
+      "F01-1",
+      "C06"
+    ],
+    "owns": "integration/jq-inputs",
+    "work": "D03 needs jq's disclosed D01 cases to get their stdin and input files in the guest. Pack the disclosed (never held-out) inputs into the guest image through F01's VFS as C06 does. Add an original compiled probe that prints each input's length and SHA-256 from inside the guest. Speculative start (megaswarm): F01-1 is not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites. Never edit or branch from Codex paths or branches: runtime/libsystem, runtime/stack-protector, runtime/stdio, runtime/udivti3, runtime/abort, integration/native, coord/c07-*, worker/C04-2, worker/C04-3, worker/L08-1, worker/F06-1. Consume main's copies read-only by commit.",
+    "accept": "Positive: every disclosed input hashes identically inside the guest and on the host over two boots. Negative control: a one-byte change in a packed input is reported by name.",
+    "positive": "jq's inputs reach the guest intact.",
+    "negative": "A changed input byte is caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "D03-3",
+    "track": "v2-core",
+    "layer": 3,
+    "title": "jq first-divergence run on the disclosed cases through C06",
+    "needs": [
+      "D03-1",
+      "D03-2",
+      "G2",
+      "L01",
+      "C06"
+    ],
+    "owns": "integration/jq-run",
+    "work": "Run the unchanged jq binary on each disclosed D01 case in QEMU through C05 and C06, with D03-2's inputs and D03-1's closure. Record per case the first stop (missing export, trap, loader refusal or output mismatch) with its owning ticket and a provider trace. Never edit jq's bytes, never special-case jq, and never commit held-out vectors. D03 consumes this. Speculative start (megaswarm): G2 is not accepted yet. Build against main and pinned open branches read-only; where an interface is missing or may still change, stub it inside your own subtree, never in another ticket's path, and list every stub in the PR under '## Stubs' with the ticket that replaces it. The merge waits for the real prerequisites.",
+    "accept": "Positive: a script reproduces the run and the per-case table, reproducible by the verifier. Negative controls: removing one dylib from the closure gives the expected loader error in its row; a table row whose cause does not reproduce is rejected.",
+    "positive": "Every disclosed jq case has an output match or a reproducible first stop.",
+    "negative": "Missing dylibs and unreproducible rows are caught.",
+    "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "I04-3",
+    "track": "v2-core",
+    "layer": 1,
+    "title": "Per-file licence scan of every selected fork",
+    "needs": [
+      "I04",
+      "I01"
+    ],
+    "owns": "research/fork-licence-scan",
+    "work": "Follow-up to I04's CF label fix (builder, 2027-01-01): after I01's import scan, scan every fork I04 selects file by file, reconcile its top-level label, and record false positives such as compiler-rt's GPL-3.0 hit. Host-only, no Apple material.",
+    "accept": "Positive: For every fork in I04's map (Foundation, CoreFoundation, compiler-rt and the rest), a per-file licence table generated from I01's import scan gives each file's SPDX expression, and each fork's top-level label equals the AND of its file expressions; compiler-rt's GPL-3.0 hit is resolved as a false positive or a real GPL file with the matching text cited. Negative control: Changing one CoreFoundation GPL-3.0-or-later file's label to APSL-2.0 in the table, or restoring CF's old top-level label AGPL-3.0-only, makes the check fail naming that file or fork.",
+    "positive": "For every fork in I04's map (Foundation, CoreFoundation, compiler-rt and the rest), a per-file licence table generated from I01's import scan gives each file's SPDX expression, and each fork's top-level label equals the AND of its file expressions; compiler-rt's GPL-3.0 hit is resolved as a false positive or a real GPL file with the matching text cited.",
+    "negative": "Changing one CoreFoundation GPL-3.0-or-later file's label to APSL-2.0 in the table, or restoring CF's old top-level label AGPL-3.0-only, makes the check fail naming that file or fork.",
     "base": "original (Apache-2.0)"
   }
 ]

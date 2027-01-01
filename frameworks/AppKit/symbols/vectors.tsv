@@ -1,0 +1,16 @@
+# v=0 U10-4 NSImageSymbolConfiguration vectors. Fields: pt=<points> w=<weight> scale=small|medium|large; "-" = empty.
+# apply: -configurationByApplyingConfiguration: (specified fields of `applied` win). resolve: defaults. weight: NSFontWeight -> step.
+name	op	base	applied	expect
+apply_empty_keeps_base	apply	pt=20,w=bold,scale=small	-	pt=20,w=bold,scale=small
+apply_scale_only	apply	pt=13,w=regular	scale=large	pt=13,w=regular,scale=large
+apply_overrides_point_size	apply	pt=20,w=bold,scale=small	pt=13,w=light	pt=13,w=light,scale=small
+apply_overrides_scale	apply	scale=large	scale=small	scale=small
+apply_onto_empty	apply	-	pt=26,w=heavy	pt=26,w=heavy
+apply_full_overrides_all	apply	pt=12,w=thin,scale=small	pt=30,w=black,scale=large	pt=30,w=black,scale=large
+resolve_defaults	resolve	-	-	pt=13,w=regular,scale=medium
+resolve_keeps_set	resolve	scale=large	-	pt=13,w=regular,scale=large
+weight_ultralight	weight	-0.8	-	w=ultraLight
+weight_regular_near	weight	0.1	-	w=regular
+weight_bold	weight	0.4	-	w=bold
+weight_heavy_near	weight	0.5	-	w=heavy
+weight_black	weight	0.62	-	w=black
