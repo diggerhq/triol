@@ -68,6 +68,21 @@ def check(folder):
                     raise RuntimeError("wrong contents for " + path)
             run("e2fsck", "-fn", disk)
         print("PASS creation, truncation, regrowth, neighbors and e2fsck")
+        # Corrupt an entry other than the challenge or the file read by
+        # name. Only a complete enumeration should encounter these errors.
+        start = int(run("debugfs", "-R", "blocks /", disk)) * 4096
+        directory = image[start:start+4096]
+        neighbor = start + directory.index(b"neighbor") - 8
+        lost = start + directory.index(b"lost+found") - 8
+        for offset, patch in [(neighbor + 7, b"\x02"), (lost + 6, b"\x08\x02neighbor"),
+                              (neighbor + 8, b"/"), (lost + 7, b"\x01"),
+                              (start + 7, b"\x01"), (neighbor, struct.pack("<I", 0xffff))]:
+            damaged = bytearray(image)
+            damaged[offset:offset+len(patch)] = patch
+            disk.write_bytes(damaged)
+            boot(folder, b"BAD LIST", ro=True)
+            if disk.read_bytes() != damaged:
+                raise RuntimeError("enumeration changed disk")
         for offset, patch in [(1024 + 58, bytes(2)), (4096 + 12, bytes(2)),
                               (1024 + 16, bytes(4))]:
             damaged = bytearray(original)

@@ -42,6 +42,33 @@ mod guest {
         use tirol_ext2::{create_file, load_file, replace_file, Ext2};
         use tirol_fs_api::{Error as FsError, Name, RootFiles, WriteMode};
         fn check_driver(fs: &mut dyn RootFiles, name: Name<'_>, expected: &[u8]) {
+            let mut seen = 0u8;
+            let result = fs.for_each_file(&mut |n| {
+                let bit = match n.bytes() {
+                    b"test.txt" => 1,
+                    b"neighbor" => 2,
+                    _ if n == name => 4,
+                    _ => panic!(),
+                };
+                assert_eq!(seen & bit, 0);
+                seen |= bit;
+                Ok(())
+            });
+            if result == Err(FsError::InvalidVolume) {
+                assert_eq!(seen, 0);
+                stop(b"BAD LIST\n");
+            }
+            result.unwrap();
+            assert_eq!(seen, 7);
+            let mut calls = 0;
+            assert_eq!(
+                fs.for_each_file(&mut |_| {
+                    calls += 1;
+                    Err(FsError::NoSpace)
+                }),
+                Err(FsError::NoSpace)
+            );
+            assert_eq!(calls, 1);
             assert_eq!(fs.max_file_size(), 4096);
             let mut buffer = [0xcc; 4096];
             assert_eq!(fs.load(name, &mut buffer), Ok(expected.len()));

@@ -35,6 +35,18 @@ fn allocated(map: &Block, n: u32) -> bool {
     map[n as usize / 8] & (1 << (n % 8)) != 0
 }
 
+fn record_bounds(rest: &[u8]) -> Result<(usize, usize)> {
+    if rest.len() < 8 {
+        return Err(Error::Directory);
+    }
+    let span = half(rest, 4) as usize;
+    let end = 8 + rest[6] as usize;
+    if span < end || span % 4 != 0 || span > rest.len() {
+        return Err(Error::Directory);
+    }
+    Ok((span, end))
+}
+
 struct Layout {
     blocks: u32,
     inodes: u32,
@@ -88,14 +100,18 @@ impl Layout {
         })
     }
 
-    fn inode(&self, dev: &mut impl BlockIo, n: u32, kind: u16) -> Result<(u32, usize)> {
+    fn inode_record(&self, dev: &mut impl BlockIo, n: u32) -> Result<[u8; 256]> {
         if n == 0 || n > self.inodes || !allocated(&self.live, n - 1) {
             return Err(Error::Inode);
         }
         let mut b = [0; BS];
         read(dev, 4 + (n - 1) / 16, &mut b)?;
         let start = ((n - 1) % 16) as usize * 256;
-        let i = &b[start..start + 256];
+        Ok(b[start..start + 256].try_into().unwrap())
+    }
+
+    fn inode(&self, dev: &mut impl BlockIo, n: u32, kind: u16) -> Result<(u32, usize)> {
+        let i = &self.inode_record(dev, n)?[..];
         let size = word(i, 4) as usize;
         let ptr = word(i, 40);
         let empty = size == 0;
@@ -125,14 +141,7 @@ impl Layout {
         let mut rest = &b[..];
         let mut found = None;
         while !rest.is_empty() {
-            if rest.len() < 8 {
-                return Err(Error::Directory);
-            }
-            let span = half(rest, 4) as usize;
-            let end = 8 + rest[6] as usize;
-            if span < end || span % 4 != 0 || span > rest.len() {
-                return Err(Error::Directory);
-            }
+            let (span, end) = record_bounds(rest)?;
             let n = word(rest, 0);
             if n != 0 && &rest[8..end] == name {
                 if n < 11 || rest[7] != 1 || found.replace(n).is_some() {
