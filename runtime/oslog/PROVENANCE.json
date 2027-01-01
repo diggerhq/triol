@@ -1,0 +1,38 @@
+{
+  "v": 0,
+  "note": "L10 sidecar. Engineering record, not legal clearance.",
+  "records": [
+    {
+      "id": "tirol-l10-oslog",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer L10 worker thread"
+      ],
+      "generated": "yes",
+      "generated_by": "claude-opus-5-5 (OpenComputer L10 worker thread), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "The os_log buffer layout (summary byte, item count, descriptor kind/privacy nibbles, sizes) and type, signpost and activity constants were observed from LLVM 21.1.8 __builtin_os_log_format output and public documentation. No Apple, Darling or libsystem_trace source, header or binary is copied.",
+        "Rendering and redaction have not been compared with Mac `log show` records (stub for the coordinator via Limrun)."
+      ],
+      "notes": "Hand-written decoder, runtime, client header, host test, probe, expected vector and check script."
+    }
+  ]
+}
