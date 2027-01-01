@@ -77,3 +77,15 @@ Small fix only, as the last step before accept. In `research/userland-choice/`, 
 Add a check to the existing `check.sh` that fails on the old label (the negative control) and passes on the new one. Show both runs in the PR body.
 
 Do not scan the other forks (Foundation, compiler-rt's false GPL-3.0 hit and so on). The coordinator is recording that as a follow-up ticket after I01's import scan.
+
+## A12-1-1 (PR #399, branch worker/A12-1-1) and A12-1-2 (PR #400, branch worker/A12-1-2)
+
+Codex landed #459 on main (15425b3f): protected libSystem now exports the real `__tlv_bootstrap` and image registration. Rebase the branch onto main, delete the `__tlv_bootstrap` stub and any stand-in registration, and bind to the real export. Re-run the check and both negatives with no stubs left. List any stub that remains, with its owner, in the PR body. A12-1-2 builds on A12-1-1: rebase onto #399's head if it has not merged.
+
+## C03-3 (PR #367, branch worker/C03-3) and C05-2-1 (PR #371, branch worker/C05-2-1)
+
+#460 (G2, 3a5c6bdf) is on main and asks that #367, #371, #399 and #400 be coordinated with it before they land. Rebase onto main and resolve conflicts against #460's launcher.
+
+Unverified signature acceptance must stay disabled, as #460 says. If C03-3's "accept without verification" now contradicts main, narrow it to parse, bound and record the signature, and leave the refusal to #460. Say so in the PR body.
+
+Retarget #371 to main. It needs `LoadedImage.signature` from #367, so rebase #371 onto #367's head until #367 merges. Re-run `runtime/linker/check.sh` and `runtime/start/check.sh`.
