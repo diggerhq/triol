@@ -9,6 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 
 MUTANTS = [
+    ("skip kevent_qos", "src/calls.rs", "369 | 374 | 375", "369 | 375"),
+    ("claim neighboring BSD call", "src/calls.rs", "369 | 374 | 375", "369 | 370 | 374 | 375"),
     ("success keeps a stale carry", "src/frame.rs", "self.w[SPSR_EL1] &= !SPSR_C;", ""),
     ("error returns -1 like libc", "src/frame.rs", "self.w[0] = errno;", "self.w[0] = u64::MAX;"),
     ("success leaves x1", "src/frame.rs", "self.w[0] = value;\n        self.w[1] = 0;", "self.w[0] = value;"),
@@ -54,6 +56,8 @@ def main():
             r = subprocess.run(["cargo", "test", "--quiet", "--locked"], cwd=crate, env=env,
                                capture_output=True)
             open(p, "w").write(src)
+            if r.returncode != 0 and b"test result: FAILED" not in r.stdout:
+                sys.exit(f"{name} did not reach a failing test: {r.stderr.decode()[-2000:]}")
             status = "killed" if r.returncode != 0 else "SURVIVED"
             print(f"{status:8} {name}")
             if r.returncode == 0:

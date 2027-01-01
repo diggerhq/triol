@@ -1,0 +1,77 @@
+# B02-1 selected output, Linux x86_64 Debian trixie
+rustc 1.90.0 (1159e78c4 2025-09-14)
+QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+$ sha256sum kernel/bsd/vectors/*
+e278fa4d48e53db7fbabbaf2f5de40017b2488ed345452ab150af8b9fd9faa97  kernel/bsd/vectors/kevent-v0.txt
+a52251eb32800989297a6f3239f3712eaeb8047a98c3ffaf78dcc482d476a99a  kernel/bsd/vectors/v0.json
+3f4db81f70fcaafcd449b1b077f4761b2e4dde17e01d04cca3b594d94c62e1eb  kernel/bsd/vectors/v0.txt
+$ CARGO_BUILD_JOBS=2 kernel/bsd/check.sh --qemu
+test constants_match_settled_facts ... ok
+test trap_frame_matches_the_a07_contract ... ok
+test every_vector_meets_its_tirol_v0_expectation ... ok
+test decoder_is_independent_of_task_state ... ok
+test fd_is_the_low_32_bits_like_an_int_argument ... ok
+test carry_is_the_error_flag_and_other_flags_survive ... ok
+test write_bad_descriptors_are_ebadf ... ok
+test write_all_byte_values_across_a_page_boundary_and_chunks ... ok
+test write_exact_binary_bytes_to_stdout ... ok
+test exit_ends_the_task_and_closes_descriptors ... ok
+test write_unreadable_buffers_are_efault_with_no_output ... ok
+test non_svc_exceptions_are_not_calls ... ok
+test write_over_sink_budget_is_unsupported_not_truncated ... ok
+test only_exact_kevent_selectors_can_park ... ok
+test getpid_is_positive_and_stable ... ok
+test write_lengths_and_addresses_never_wrap ... ok
+test stdout_and_stderr_are_separate ... ok
+test write_zero_bytes_returns_zero_and_emits_nothing ... ok
+test unknown_requests_are_typed_unsupported_never_success ... ok
+test data_records_split_at_512_bytes_and_hex_is_lower_case ... ok
+test unsupported_names_fit_the_contract ... ok
+test v0_trace_and_transcript_are_stable ... ok
+v0.txt: 8 records match the A08 grammar
+kevent-ext 14d7bd104273da0bfe53b419dee03b9b90ccf46e
+kevent-syscalls 36fa49711edbd1dc91e8fe09f7b5cda70a70c606
+test routed_and_legacy_results ... ok
+test spurious_then_real_wake_recollects_without_replaying_changes ... ok
+run 1 6 PASS, transcript matched
+run 2 6 PASS, transcript matched
+run 3 6 PASS, transcript matched
+run 4 6 PASS, transcript matched
+run 5 6 PASS, transcript matched
+icount 6 PASS, transcript matched
+neg-374-as-369 {'dispatch_after': 'FAIL exit=1', 'read_source': 'FAIL exit=2', 'user': 'FAIL timeout', 'unsupported': 'FAIL exit=11'}
+neg-stale-resume {'mach_source': 'FAIL exit=12', 'user': 'FAIL exit=80'}
+drop-machport-wake {'mach_source': 'FAIL timeout'}
+immediate-return {'mach_source': 'FAIL exit=11', 'user': 'FAIL exit=80'}
+B02 check: pass
+$ python3 kernel/bsd/mutants.py
+killed   skip kevent_qos
+killed   claim neighboring BSD call
+killed   success keeps a stale carry
+killed   error returns -1 like libc
+killed   success leaves x1
+killed   out-of-table fd writes stdout
+killed   read-only fd is writable
+killed   buffer not probed
+killed   wrapping end
+killed   zero length touches the sink
+killed   no INT_MAX limit
+killed   no sink budget check
+killed   unknown call succeeds
+killed   calls after exit
+killed   wait code keeps 7 bits
+killed   x16 truncated to 16 bits
+killed   svc immediate ignored
+killed   exit keeps descriptors
+killed   DATA records not split
+killed   upper-case hex
+20/20 mutants killed
+# Earlier wall-clock mutant run before using -icount for negative controls
+drop-machport-wake unexpected result
+K04Q CASE mach_source FAIL timeout
+K04Q CASE dispatch_after FAIL exit=2
+K04Q CASE timer_workloop PASS
+K04Q CASE read_source PASS
+K04Q CASE user PASS
+K04Q CASE unsupported PASS
+K04Q STAT dispatch_after call_us=83069

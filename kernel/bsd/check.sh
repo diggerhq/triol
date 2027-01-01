@@ -23,4 +23,8 @@ for line in open(sys.argv[2], "rb").read().decode("ascii").splitlines():
     n += 1
 print(f"v0.txt: {n} records match the A08 grammar")
 PY
+if [ "${1:-}" = --qemu ]; then
+    unset CARGO_TARGET_DIR
+    python3 -I kevent/check.py
+fi
 echo "B02 check: pass"

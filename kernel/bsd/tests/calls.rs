@@ -271,3 +271,35 @@ fn exit_ends_the_task_and_closes_descriptors() {
         assert_eq!(o, Outcome::KernelPanic(Panic::TaskNotRunning));
     }
 }
+
+#[test]
+fn only_exact_kevent_selectors_can_park() {
+    let mut e = Env::new();
+    for line in include_str!("../vectors/kevent-v0.txt").lines().skip(1) {
+        let (nr, errno) = line.split_once(' ').unwrap();
+        let nr = nr.parse().unwrap();
+        // A v0 kernel without K04 must still report ENOSYS.
+        let (legacy, result) = e.svc(nr, &[]);
+        assert_eq!(legacy, Outcome::Unsupported(Unsupported::Bsd(nr)));
+        assert_eq!((result.carry(), result.x(0)), (true, ENOSYS));
+
+        let mut frame = e.last_in;
+        let Trap::Svc(req) = decode(esr_svc(0x80), &frame) else {
+            unreachable!()
+        };
+        let o = calls::dispatch_with(
+            &mut e.task,
+            &mut frame,
+            req,
+            |_, _, _, _, _| unreachable!(),
+            |f| Some(Outcome::Block(f.x(16))),
+        );
+        if errno == "22" {
+            assert_eq!(o, Outcome::Block(nr));
+            assert_eq!(frame, e.last_in);
+        } else {
+            assert_eq!(o, Outcome::Unsupported(Unsupported::Bsd(nr)));
+            assert_eq!(frame, result);
+        }
+    }
+}
