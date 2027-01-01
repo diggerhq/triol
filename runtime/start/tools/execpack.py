@@ -5,7 +5,7 @@ import sys
 
 PAGE = 0x4000
 BASE = 0x50000000
-LIMIT = 0x60000000 - BASE
+LIMIT = 0x5e800000 - BASE  # reserve 24 MiB for the second live exec
 MAGIC = b"C05EXEC1"
 
 

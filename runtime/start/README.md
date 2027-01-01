@@ -178,8 +178,8 @@ With the initial thread enabled, the initial task leads its own process group.
 The no-argument getpgrp (81) returns the launch PID, inherited by a child.
 The default harness does not create children.
 
-Set `C05_SINGLE_CHILD=1` when running `harness/build.sh` to enable one
-synchronous child on the initial-thread profile. On fork (2), EL1 saves
+Set `C05_SINGLE_CHILD=1` when running `harness/build.sh` to enable child-first
+scheduling on the initial-thread profile. On fork (2), EL1 saves
 the parent's trap frame, FP/SIMD, TLS, alternate stack flag, writable
 image pages, arena pages and permissions. The checkpoint reserves 56 MiB
 for pages in the QEMU virt kernel. The child runs first at the same
@@ -192,7 +192,7 @@ to create its own group or return to the parent’s group. The parent is
 the session leader. Wait selectors use the child's group at exit.
 WUNTRACED and WCONTINUED allow collection of normal exit status. This
 profile produces no stop or continue events. Normal exit (1) closes
-child descriptors, restores the suspended parent and leaves an exit status
+child descriptors, resumes the waiting task and leaves an exit status
 for wait4 (7 or 400). A failed status copy leaves that status available.
 Up to eight completed children can await collection. Later stages can
 join a group retained by an earlier stage. A nested fork or a full exit
@@ -200,14 +200,18 @@ queue returns EAGAIN. Children cannot reap siblings.
 
 In this profile, pipe (42) returns read and write descriptors in x0 and
 x1. F01 stages reads until the user copy succeeds. Writes up to 512 bytes
-are atomic. A stage must fit its unread output into a 4096-byte pipe.
-An operation that would block returns EAGAIN, and a write without a
-reader returns EPIPE without signal delivery. The signed probe connects
-two sequential children through stdout and stdin, checks copyout failure,
-data and EOF, then collects their statuses in reverse order.
+are atomic. An exec producer that fills a 4096-byte pipe yields to the
+shell so it can start a reader. When the reader drains that same pipe,
+EL1 resumes the producer. A blocking wait can also resume the producer,
+for example after the shell closes the last read descriptor. WNOHANG
+returns zero for a live producer. A write without readers returns EPIPE
+without signal delivery. The signed probe checks 32 KiB of ordered data
+with uneven read sizes, EOF, independent PIDs, groups and exit statuses,
+nonblocking writes and a broken pipe at the first blocked write.
 
-This is a bounded guest harness. The parent cannot run until the child
-exits. A child fault still stops the guest. There is no rusage,
+Only one producer and one reader can stream at a time. Nonblocking calls,
+unsupported blocking patterns and waits that cannot make progress return
+EAGAIN. A child fault still stops the guest. There is no rusage,
 signal delivery, cross-process Mach messaging or terminal job control.
 The general scheduler and process subsystem are unchanged.
 
@@ -226,8 +230,9 @@ Do not load untrusted snapshots.
 A fork child may execve (59) once. The kernel copies up to 256 arguments,
 256 environment entries and 64 KiB of combined strings before switching
 address spaces. Both vectors must be terminated and argv must be nonempty.
-The replacement gets fresh frames at 0x4a000000, a private 32 MiB VM
-arena at 0x4c000000, a new Mach namespace, reset TLS and FP state, and the
+The first exec uses frames at 0x4a000000 and a 32 MiB arena at 0x4c000000.
+The second uses frames at 0x5e800000 above the catalog and an arena at
+0x4e000000. Each gets a new Mach namespace, reset TLS and FP state, and the
 selected image's signing status and Apple strings. Open descriptions
 survive except for close-on-exec slots. The parent resumes on normal exit.
 In the single-child profile, stat64, lstat64, fstatat64 and access
@@ -509,7 +514,7 @@ Add these QEMU arguments to the usual signed launch and boot catalog.
 -device virtio-blk-device,drive=d
 ```
 
-EL1 reserves the 16 KiB virtio-mmio page at 0x0a000000 in both address
+EL1 reserves the 16 KiB virtio-mmio page at 0x0a000000 in all address
 spaces. The boot CPU claims the device once. The driver enumerates root
 regular files and stages their bytes in F01 under `/disk`. Read-only
 volumes are refused. Names and contents are preserved, with F01 permissions

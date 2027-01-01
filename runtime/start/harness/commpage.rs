@@ -4,9 +4,9 @@
 
 use tirol_commpage::{caps, layout, page};
 use tirol_mach::{Ipc, TaskId};
-mod files;
 #[cfg(feature = "ext2")]
 mod disk;
+mod files;
 mod rpc;
 
 #[panic_handler]
@@ -251,6 +251,49 @@ mod child {
 
     static mut PARENT: Option<tirol_vfs::Proc> = None;
     static mut SNAPSHOT: MaybeUninit<Ports> = MaybeUninit::uninit();
+    static mut PARKED: Option<tirol_vfs::Proc> = None;
+    static mut SAVED_PORTS: MaybeUninit<Ports> = MaybeUninit::uninit();
+
+    #[no_mangle]
+    pub extern "C" fn c05_blocking_pipe(files: &mut Files, fd: i32) -> u64 {
+        use tirol_vfs::consts::{F_GETFL, O_NONBLOCK};
+        let (fs, p) = files.task();
+        if fs.is_pipe(p, fd)
+            && fs
+                .fcntl(p, fd, F_GETFL, 0)
+                .is_ok_and(|v| v & u64::from(O_NONBLOCK) == 0)
+        {
+            return fs.fstat(p, fd).map_or(0, |st| st.ino);
+        }
+        0
+    }
+
+    #[no_mangle]
+    pub extern "C" fn c05_park(files: &mut Files, ports: &mut Ports) {
+        // SAFETY: one EL1 dispatcher. Transfer the running writer into the
+        // empty slot without closing its endpoints, then restore the shell.
+        unsafe {
+            ptr::addr_of_mut!(PARKED).write(files.proc.take());
+            ptr::copy_nonoverlapping(ports, ptr::addr_of_mut!(SAVED_PORTS).cast::<Ports>(), 1);
+            files.proc = ptr::replace(ptr::addr_of_mut!(PARENT), None);
+            ptr::copy_nonoverlapping(ptr::addr_of!(SNAPSHOT).cast::<Ports>(), ports, 1);
+        }
+    }
+
+    #[no_mangle]
+    pub extern "C" fn c05_exchange(files: &mut Files, ports: &mut Ports, exiting: u32) {
+        if exiting != 0 {
+            let (fs, proc) = files.task();
+            fs.exit_proc(proc);
+            files.proc = None;
+        }
+        // SAFETY: only after c05_park initialized both slots, while EL0 is stopped.
+        unsafe {
+            ptr::swap(&mut files.proc, ptr::addr_of_mut!(PARKED));
+            ptr::swap(ports, ptr::addr_of_mut!(SAVED_PORTS).cast::<Ports>());
+        }
+    }
+
     const _: () = assert!(!core::mem::needs_drop::<Ports>());
 
     // The EL1 dispatcher serializes entry and allows just one suspended
