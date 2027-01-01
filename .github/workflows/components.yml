@@ -104,6 +104,7 @@ jobs:
           - { name: "L05-2 runtime/libc-abi", run: "runtime/libc-abi/check.sh", apt: "clang" }
           - { name: "L02-2 runtime/dyld-paths", run: "runtime/dyld-paths/check.sh", apt: "clang" }
           - { name: "I04 research/userland-choice", run: "sh research/userland-choice/check.sh" }
+          - { name: "F10 drivers/network QEMU", run: "drivers/network/check.sh --qemu" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
