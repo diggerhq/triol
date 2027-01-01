@@ -1,0 +1,6 @@
+[ 0.000000] ena: version 0.2 controller 0x00010000 dma width 48
+[ 0.000000] ena: mac 02:1e:c3:00:00:01 max mtu 9001 features 0x4004016
+[ 0.000000] ena: up, 64 rx buffers posted
+[ 0.001000] ena: link up
+-- driver stats Stats { tx_packets: 259, rx_packets: 259, rx_malformed: 0, tx_bad_completion: 0, admin_unknown: 0, aenq_events: 2, aenq_keep_alive: 1, aenq_unknown: 0, irq_admin: 0, irq_io: 0 }
+-- model violations []

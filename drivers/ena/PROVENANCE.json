@@ -1,0 +1,48 @@
+{
+ "v": 0,
+ "note": "EC03 sidecar for drivers/ena. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "ec03-ena-source",
+   "location": "repo",
+   "paths": ["src/**", "tests/**", "check.sh", "Cargo.toml", "Cargo.lock", ".gitignore", "README.md", "PROVENANCE.json"],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket EC03"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the EC03 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer; built and tested on the thread host",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": ["ENA register offsets, admin command layouts and descriptor bit positions are recalled from public documentation and the FreeBSD ena(4)/ena_com (BSD) and Linux ena (GPL/BSD) drivers as reference reading; they are unverified against a real device until the EC2 run"],
+   "notes": "Original code. ENA interface facts (register map, admin opcodes, feature ids, descriptor field positions) come from the public ENA documentation with FreeBSD ena(4) and ena_com (BSD) as the preferred reference and the Linux ena driver read only as a reference. No code copied from any driver; no GPL code. The net module follows RFC 791, 826, 768, 793/9293, 2131/2132 and 1071. No external crates."
+  },
+  {
+   "id": "ec03-ena-evidence",
+   "location": "repo",
+   "paths": ["evidence/**"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": ["Claude via OpenComputer thread for ticket EC03"],
+   "generated": "yes",
+   "generated_by": "drivers/ena/check.sh drivers/ena/evidence on the thread host (rust 1.90.0)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced on the thread host; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Host-model serial transcripts and the negative-control log. Observation data from the host model, not from a real ENA device."
+  }
+ ]
+}
