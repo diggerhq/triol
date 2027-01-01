@@ -82,3 +82,22 @@ fn policy_only_applies_after_verification() {
         assert!(CsProcess::load_verified(1, 1, &[], mode).is_err());
     }
 }
+
+#[test]
+fn signed_probe() {
+    if let Ok(dir) = std::env::var("K08_PROBE_DIR") {
+        for name in ["query", "unsupported"] {
+            let code = std::fs::read(format!("{dir}/{name}.bin")).unwrap();
+            let image = build_payload(
+                &Spec {
+                    xml: Some(XML_ENT.as_bytes().to_vec()),
+                    der: Some(der_ent()),
+                    ..Spec::default()
+                },
+                &code,
+            );
+            CsProcess::load_enforced(1, 1, &image).unwrap();
+            std::fs::write(format!("{dir}/{name}"), image).unwrap();
+        }
+    }
+}

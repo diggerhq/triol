@@ -13,7 +13,7 @@
       "origin": "original",
       "authors": [
         "Claude via OpenComputer K08 worker thread",
-        "Codex via OpenComputer K08 fixes"
+        "Codex via OpenComputer K08 fixes and K08-2"
       ],
       "generated": "yes",
       "generated_by": "Claude (OpenComputer K08 worker thread), 2027-01-01 and Codex, K08 fixes",
@@ -51,7 +51,7 @@
       "license": "MIT",
       "license_evidence": "LICENSE in the release zip (MIT, Copyright (c) 2019 GitHub Inc.), sha256 6da4adc42392c8485e40b4251c7e332fc3352df1947c9ffade71dd60b14a7a4f; bin/gh sha256 c4e10bba44aa5b8cc93233174b03479b85c9bb312c415d9757bac1dfbc51ad70",
       "redistribution": "not-distributed",
-      "service_use": "fetched by check.sh into a temp dir for tests/devid.rs (signature parse and page hashes only, never executed); never committed",
+      "service_use": "fetched by check.sh into a temp dir for tests/devid.rs (signature and page checks plus one verified EL0 entry branch in QEMU); never committed",
       "notices": [],
       "object_only": true,
       "sdk_access": "none",

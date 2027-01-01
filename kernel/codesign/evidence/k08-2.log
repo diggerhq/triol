@@ -1,0 +1,58 @@
+K08 guest: lld cdhash=ff7c543027689564c407fbb2874ce6d74f3c1b87 pages=13 xml=false der=false flags=0x22020201 flip=kill:9:CODESIGNING:2 flags=0x23020200
+K08 guest: devid cdhash=7272476faf9bd10419b8cdfaf8bc26ab4180dabf pages=2407 xml=false der=false flags=0x22011311 flip=kill:9:CODESIGNING:2 flags=0x23011310
+K08 EL0 devid mode=Record entry=0x2000894d0 fetch_fault=0x200086ae0
+K08 EL0 devid mode=Warn entry=0x2000894d0 fetch_fault=0x200086ae0
+K08 EL0 devid mode=Enforce entry=0x2000894d0 fetch_fault=0x200086ae0
+K08 EL0 devid mode=Record entry=0x8234894d0 fetch_fault=0x823486ae0
+K08 EL0 devid mode=Warn entry=0x8234894d0 fetch_fault=0x823486ae0
+K08 EL0 devid mode=Enforce entry=0x8234894d0 fetch_fault=0x823486ae0
+K08 guest: xml cdhash=e62d753fe27b70659f56c34f72e37e333ec4f6ff pages=4 xml=true der=false flags=0x22000205 flip=kill:9:CODESIGNING:2 flags=0x23000204
+K08 guest: der cdhash=aac1a9fad056431eef994b1fcd173e27c5c544d5 pages=4 xml=false der=true flags=0x22000205 flip=kill:9:CODESIGNING:2 flags=0x23000204
+K08 guest: both cdhash=31ddc32d57eddd4dbb222dbee37dbe3f1403c1a9 pages=4 xml=true der=true flags=0x22000205 flip=kill:9:CODESIGNING:2 flags=0x23000204
+K08 guest: query cdhash=99ec36ba4e2a1bfe44fe8bfc8c6f6486926ef144 pages=4 xml=true der=true flags=0x22000205 flip=kill:9:CODESIGNING:2 flags=0x23000204
+K08 EL0 base=0x200000000 mode=Record negative=false
+K08 EL0 base=0x200000000 mode=Warn negative=false
+K08 EL0 base=0x200000000 mode=Enforce negative=false
+K08 EL0 base=0x823400000 mode=Record negative=false
+K08 EL0 base=0x823400000 mode=Warn negative=false
+K08 EL0 base=0x823400000 mode=Enforce negative=false
+K08 guest: unsupported cdhash=5e8d820e77f81d0e3ce98b316e24334ef5ad3573 pages=4 xml=true der=true flags=0x22000205 flip=kill:9:CODESIGNING:2 flags=0x23000204
+T0 UNSUPPORTED 1 csops_17
+K08 EL0 base=0x200000000 mode=Record negative=true
+T0 UNSUPPORTED 2 csops_17
+K08 EL0 base=0x200000000 mode=Warn negative=true
+T0 UNSUPPORTED 3 csops_17
+K08 EL0 base=0x200000000 mode=Enforce negative=true
+T0 UNSUPPORTED 4 csops_17
+K08 EL0 base=0x823400000 mode=Record negative=true
+T0 UNSUPPORTED 5 csops_17
+K08 EL0 base=0x823400000 mode=Warn negative=true
+T0 UNSUPPORTED 6 csops_17
+K08 EL0 base=0x823400000 mode=Enforce negative=true
+K08 guest: 7 binaries pass
+PASS corruption launch=0, task lifetime, reuse, rollback and 22 transcript controls
+PASS corruption launch=0, task lifetime, reuse, rollback and 22 transcript controls
+PASS corruption launch=1, task lifetime, reuse, rollback and 26 transcript controls
+PASS corruption launch=1, task lifetime, reuse, rollback and 26 transcript controls
+PASS corruption launch=3, task lifetime, reuse, rollback and 26 transcript controls
+PASS corruption launch=3, task lifetime, reuse, rollback and 26 transcript controls
+PASS queue enforce-main
+PASS tampered rejected 48 transcript controls
+PASS queue tampered
+PASS malformed rejected 48 transcript controls
+PASS queue malformed
+PASS duplicate rejected 48 transcript controls
+PASS queue duplicate
+PASS outside rejected 48 transcript controls
+PASS queue outside
+PASS xml rejected 48 transcript controls
+PASS queue xml
+PASS der rejected 48 transcript controls
+PASS queue der
+PASS unmarked rejected 48 transcript controls
+PASS queue unmarked
+PASS unknown rejected 48 transcript controls
+PASS queue unknown
+PASS queue default
+PASS queue linker
+PASS queue runtime

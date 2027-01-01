@@ -243,6 +243,10 @@ fn header(text_size: usize, sig_off: usize, sig_size: usize) -> Vec<u8> {
 
 /// Builds and signs a Mach-O per `s`.
 pub fn build(s: &Spec) -> Vec<u8> {
+    build_payload(s, &[])
+}
+
+pub fn build_payload(s: &Spec, payload: &[u8]) -> Vec<u8> {
     let text_size = TEXT * s.text_pages;
     let mut specials: Vec<(u32, Vec<u8>)> = Vec::new();
     let mut extra: Vec<(u32, Vec<u8>)> = Vec::new();
@@ -286,6 +290,17 @@ pub fn build(s: &Spec) -> Vec<u8> {
     let t = text_bytes(code);
     let hlen = 32 + 72 + 72 + 16;
     file[hlen..].copy_from_slice(&t[hlen..]);
+    if !payload.is_empty() {
+        file[16..20].copy_from_slice(&4u32.to_le_bytes());
+        file[20..24].copy_from_slice(&184u32.to_le_bytes());
+        let mut main = Vec::new();
+        le(&mut main, 0x80000028);
+        le(&mut main, 24);
+        le64(&mut main, 0x400);
+        le64(&mut main, 0);
+        file[hlen..hlen + 24].copy_from_slice(&main);
+        file[0x400..0x400 + payload.len()].copy_from_slice(payload);
+    }
     let sig = sign(&file);
     assert_eq!(sig.len(), sig_size);
     file.extend_from_slice(&sig);
