@@ -24,6 +24,7 @@ pub struct Export {
     pub offset: u64,
     pub absolute: bool,
     pub weak_def: bool,
+    pub(crate) thread_local: bool,
     /// Only produced in the explicit alias profile. Ordinal and optional rename.
     pub(crate) alias: Option<(usize, String)>,
 }
@@ -88,6 +89,7 @@ pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export
                     name: name.clone(),
                     offset: 0,
                     absolute: false,
+                    thread_local: false,
                     weak_def: false,
                     alias: Some((ordinal, String::from(rename))),
                 });
@@ -96,7 +98,7 @@ pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export
                     return Err(TrieError::Unsupported(Unsupported::ExportResolver));
                 }
                 let kind = flags & EXPORT_SYMBOL_FLAGS_KIND_MASK;
-                if kind == KIND_THREAD_LOCAL {
+                if kind == KIND_THREAD_LOCAL && (!extended || flags != KIND_THREAD_LOCAL) {
                     return Err(TrieError::Unsupported(Unsupported::TlvExport));
                 }
                 if kind == 3 || flags & !0x1f != 0 {
@@ -110,6 +112,7 @@ pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export
                     name: name.clone(),
                     offset,
                     absolute: kind == KIND_ABSOLUTE,
+                    thread_local: kind == KIND_THREAD_LOCAL,
                     weak_def: flags & FLAG_WEAK_DEFINITION != 0,
                     alias: None,
                 });
@@ -191,6 +194,7 @@ mod tests {
                 offset: 0x10,
                 absolute: false,
                 alias: None,
+                thread_local: false,
                 weak_def: false
             }]
         );

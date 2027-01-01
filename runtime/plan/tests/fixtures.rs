@@ -695,6 +695,25 @@ fn sized_classic_bind_streams_require_complete_records() {
             },
         )
     };
+    // An executable can end on a full pointer bind, never an empty stream.
+    let mut executable = case("base");
+    let b = &executable[MAIN];
+    let read = |i| u32::from_le_bytes(b[i..i + 4].try_into().unwrap());
+    let mut info = 32;
+    while read(info) != tirol_link_plan::macho::LC_DYLD_INFO_ONLY {
+        info += read(info + 4) as usize;
+    }
+    let at = read(info + 16) as usize;
+    let size = info + 20;
+    let b = executable.get_mut(MAIN).unwrap();
+    b[at..at + 8].copy_from_slice(&[0x51, 0x72, 0, 0x41, b'_', b'a', 0, 0x90]);
+    for len in [0u32, 7, 8] {
+        executable.get_mut(MAIN).unwrap()[size..size + 4].copy_from_slice(&len.to_le_bytes());
+        assert!(run(&executable, &std_slides()).is_err());
+        assert_eq!(opt(&executable).is_ok(), len == 8);
+    }
+    executable.get_mut(MAIN).unwrap()[at + 7] = 0x91;
+    assert!(opt(&executable).is_err());
     let expected = run(&c, &std_slides()).unwrap();
     let lib = &c[LIB];
     let word = |i| u32::from_le_bytes(lib[i..i + 4].try_into().unwrap());
