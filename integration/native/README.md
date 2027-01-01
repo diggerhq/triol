@@ -65,6 +65,7 @@ FILE compatibility and I04 still owns the library choice.
 Only an authorized evaluator with a local read-only C01 copy should run this.
 Keep the input outside Git. Use a private Linux home directory and run from
 the repository root. No hosted jobs, uploads or captures are needed.
+The driver first verifies both frozen reference summaries with native.py.
 The local toolchain is Rust 1.90.0 with aarch64-unknown-none-softfloat,
 Clang and ld64.lld 21.1.8, Python 3.12 and QEMU 11.1.2. The full checkout
 must contain b4dae4d and the exact #78 and #250 commits in private.py.

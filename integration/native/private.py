@@ -45,6 +45,8 @@ def compare(tmp, path, observed):
     )
     tempfile.tempdir = str(tmp)
     extract(BASE)
+    # Validate both frozen capture summaries before any build or private input.
+    call(sys.executable, "fixtures/native/native.py", "verify")
     extract(VERIFIER, "kernel/codesign/src", "kernel/codesign/Cargo.toml")
     extract(LAB, "integration/signature-lab/enforce.patch")
     sys.path.insert(0, str(tmp))
