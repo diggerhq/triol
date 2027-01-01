@@ -1,0 +1,28 @@
+--- a/include/CoreFoundation/GSInvocation.h
++++ b/include/CoreFoundation/GSInvocation.h
+@@ -43,0 +44 @@
++#ifndef TIROL_OBJC4_FRAME
+@@ -48,0 +50 @@
++#endif
+--- a/GSFFIInvocation.m
++++ b/GSFFIInvocation.m
+@@ -24,0 +25,17 @@
++// N01-3-1-2, 2027-01-01: use Darling's objc4 forwarding on arm64.
++#ifdef TIROL_OBJC4_FRAME
++#if !defined(__arm64__)
++#error "arm64 invocation profile only"
++#endif
++#import <Foundation/NSMethodSignature.h>
++#import "GSInvocation.h"
++
++@implementation GSFFIInvocation
++- (void)invokeWithTarget:(id)target
++{
++  [self setTarget:target];
++  [self invoke];
++}
++@end
++
++#else
+@@ -760,0 +778 @@
++#endif
