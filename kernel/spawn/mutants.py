@@ -13,10 +13,14 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 MUTANTS = [
-    ("undefined spawn flags accepted (xnu behaviour, not the brief's EINVAL)",
+    ("undefined spawn flags rejected with EINVAL (xnu ignores them)",
      "src/attr.rs",
-     "        if self.flags & UNDEFINED != 0 {",
-     "        if false {"),
+     "        for (bit, what) in KNOWN_UNIMPLEMENTED {",
+     "        if self.flags & UNDEFINED != 0 {\n            return Err(crate::errno::Errno::EINVAL.into());\n        }\n        for (bit, what) in KNOWN_UNIMPLEMENTED {"),
+    ("an undefined bit drops the known flags beside it",
+     "src/attr.rs",
+     "        self.flags & f != 0",
+     "        self.flags & UNDEFINED == 0 && self.flags & f != 0"),
     ("known-unimplemented flags silently accepted",
      "src/attr.rs",
      "                return Err(Error::Unsupported(what));",

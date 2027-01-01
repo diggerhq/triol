@@ -7,13 +7,50 @@ fn e<T: std::fmt::Debug>(r: Result<T>) -> Error {
     r.unwrap_err()
 }
 
+/// Undefined flag bits are ignored, as on xnu (coordinator decision 2027-01-01; Mac
+/// capture pending), and the known flags beside them still apply.
 #[test]
-fn brief_negative_control_undefined_flag_is_einval() {
+fn undefined_flag_bits_ignored_known_flags_apply() {
+    for f in [0x0010u16, 0x0020, 0x1000, 0x1030] {
+        let mut sys = Sys::new();
+        let pid = sys
+            .spawn(1, "/bin/true", &["true"], &Attr::flags(f))
+            .unwrap();
+        assert_eq!(sys.lc.state(pid), PState::Live, "{f:#x}");
+        // No known flag: the child stays in the parent's group.
+        assert_eq!(sys.s.getpgid(&sys.lc, 1, pid), Ok(1), "{f:#x}");
+    }
+    // SETPGROUP beside an undefined bit still gives the child its own group.
     let mut sys = Sys::new();
-    let r = sys.spawn(1, "/bin/true", &["true"], &Attr::flags(0x0010));
-    assert_eq!(r, Err(Error::Errno(Errno::EINVAL)));
-    assert_eq!(sys.lc.procs.len(), 1);
-    assert!(sys.lc.loads.is_empty(), "nothing was loaded");
+    let pid = sys
+        .spawn(
+            1,
+            "/bin/true",
+            &["true"],
+            &Attr::flags(0x1000 | POSIX_SPAWN_SETPGROUP),
+        )
+        .unwrap();
+    assert_eq!(sys.s.getpgid(&sys.lc, 1, pid), Ok(pid));
+    // SETSID beside an undefined bit still makes a session.
+    let pid = sys
+        .spawn(
+            1,
+            "/bin/true",
+            &["true"],
+            &Attr::flags(0x0010 | POSIX_SPAWN_SETSID),
+        )
+        .unwrap();
+    assert_eq!(sys.s.getsid(&sys.lc, 1, pid), Ok(pid));
+    // An unmodelled Darwin flag beside an undefined bit is still refused, with no child.
+    let before = sys.lc.procs.len();
+    let r = sys.spawn(
+        1,
+        "/bin/true",
+        &["true"],
+        &Attr::flags(0x1000 | POSIX_SPAWN_START_SUSPENDED),
+    );
+    assert_eq!(r, Err(Error::Unsupported("spawn_start_suspended")));
+    assert_eq!(sys.lc.procs.len(), before);
 }
 
 #[test]

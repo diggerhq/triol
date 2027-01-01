@@ -3,7 +3,7 @@
 //! Flag values are interface facts from xnu `bsd/sys/spawn.h` (xnu-12377.1.9, APSL-2.0;
 //! see PROVENANCE.json). The flags word is a C `short`: 16 bits.
 
-use crate::errno::{Errno, Error, Result};
+use crate::errno::{Error, Result};
 
 pub const POSIX_SPAWN_RESETIDS: u16 = 0x0001;
 pub const POSIX_SPAWN_SETPGROUP: u16 = 0x0002;
@@ -40,8 +40,8 @@ pub const KNOWN_UNIMPLEMENTED: [(u16, &str); 6] = [
 
 /// Bits with no Darwin meaning on a release kernel: 0x0010 and 0x0020 (`SETSCHEDPARAM`,
 /// `SETSCHEDULER`, `#if 0` in spawn.h) and 0x1000 (`_POSIX_SPAWN_FORCE_4K_PAGES`, DEBUG or
-/// DEVELOPMENT kernels only). xnu ignores them; this crate fails the spawn with EINVAL
-/// (project rule, K11 brief). See README "Divergences".
+/// DEVELOPMENT kernels only). xnu ignores them, and so does this crate (coordinator
+/// decision, 2027-01-01: Tirol follows observed macOS behaviour; Mac capture pending).
 pub const UNDEFINED: u16 = 0x0010 | 0x0020 | 0x1000;
 
 /// Signals that cannot be masked (`sigcantmask`: SIGKILL 9, SIGSTOP 17).
@@ -80,7 +80,7 @@ impl Attr {
 
     /// Accepts the attribute or says why not, before anything is changed.
     ///
-    /// - an undefined bit is EINVAL;
+    /// - an undefined bit is ignored, as on xnu; the known flags beside it still apply;
     /// - a Darwin flag this crate does not model is `Unsupported`;
     /// - `SETSIGMASK` with a mask that still blocks something after `sigcantmask` is
     ///   removed is `Unsupported("spawn_sigmask")`: masks are K03's. An empty mask is the
@@ -88,15 +88,12 @@ impl Attr {
     /// - `SETSIGDEF` is carried out exactly: with no handlers or ignored signals yet
     ///   (K03), every disposition is already the default.
     pub fn check(&self) -> Result<()> {
-        if self.flags & UNDEFINED != 0 {
-            return Err(Errno::EINVAL.into());
-        }
         for (bit, what) in KNOWN_UNIMPLEMENTED {
             if self.flags & bit != 0 {
                 return Err(Error::Unsupported(what));
             }
         }
-        debug_assert_eq!(self.flags & !IMPLEMENTED, 0);
+        debug_assert_eq!(self.flags & !(IMPLEMENTED | UNDEFINED), 0);
         if self.has(POSIX_SPAWN_SETSIGMASK) && self.sigmask & !SIGCANTMASK != 0 {
             return Err(Error::Unsupported("spawn_sigmask"));
         }
