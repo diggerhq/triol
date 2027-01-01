@@ -1,6 +1,24 @@
 # Tirol
 
-A freestanding ARM64 kernel experiment with a long-term goal of running unchanged macOS command-line binaries. The first commit boots on an ordinary x86-64 Linux machine with QEMU TCG. There are no Apple binaries, guest disks, SDKs, external Rust crate dependencies or privileged VM requirements.
+Tirol is an open-source operating system, written from scratch, built to run unmodified macOS apps, from command-line tools to full desktop apps. It boots in QEMU on any Linux machine today, with native cloud boots next: Azure is in progress, and EC2 may follow.
+
+Tirol is macOS-compatible: it implements the interfaces Mac programs expect, using its own kernel and open-source components. It contains no Apple code, frameworks, apps or artwork. Not affiliated with Apple.
+
+![Tirol boot screen in QEMU](kernel/bootscreen/evidence/screen-clean-512.png)
+
+## Where it stands
+
+Running full Mac desktop apps is the goal, not the current state. Progress is measured on the [milestone ladder](plan/v2/PLAN.md#0-milestone-ladder), where each rung is a recorded demo graded by an evaluator who did not write the code.
+
+| Rung | Demo | Status |
+|---|---|---|
+| 1 | Tirol boots with a logo in QEMU | Done (screenshot above) |
+| 2 | G1: a synthetic Mach-O program runs in user mode, exits, faults safely and a fresh process starts | Built, being graded |
+| 3–6 | A Mac-built C program, jq, Darling's libSystem tools, an interactive shell | Next |
+| 7–18 | Objective-C and Swift tools, a window on screen, AppKit, third-party Mac apps, a desktop session | Planned |
+| Azure | Native boot on an Azure Arm64 VM (UEFI, ACPI, VMBus, VHD image) | In progress |
+
+The full plan is in [plan/v2](plan/v2/PLAN.md). Tirol is licensed under [Apache-2.0](LICENSE); reused open-source components keep their upstream licences.
 
 ## Boot on Linux
 
@@ -33,15 +51,6 @@ TIROL READY
 | `make bench RUNS=20` | Time real source changes, linking and guest startup in a temporary copy. |
 | `make verify` | Run formatting, target checks, host tests, four QEMU cases and planning checks. |
 
-## What exists
-
-- [Boot](kernel/boot/README.md) enters EL1, sets up a stack and fatal vectors, clears BSS, checks RAM and PL011 in the device tree, tests 16 KiB page support and waits. The MMU remains disabled.
-- [Image](kernel/image/README.md) validates a limited synthetic Mach-O format and returns a segment plan. The kernel does not yet load this image.
-- [Runner](qa/runner/boot.py) reads a bounded boot transcript with a timeout. It is intended for this trusted probe. User-mode execution needs the separate challenge protocol.
-- [Evidence](docs/evidence/) contains a Linux run and the benchmark samples. See [Linux setup](docs/linux.md) and [language decision](docs/language.md).
-
-**Next milestone** — enable 16 KiB translation, enter EL0, handle a syscall, recover from a user fault and then launch a validated synthetic image. Running a Mac application, Xcode or an App Store package is outside this starter.
-
 ## Start parallel work
 
 Read [the roadmap](ROADMAP.md) or the complete [engineering plan](PLAN.md). The coordinator owns root files and the registry. Each worker owns one directory in a separate Git worktree. The dispatcher prepares prompts and records local reservations. It never launches or pays for agents.
@@ -52,4 +61,4 @@ python3 dispatch.py ready
 python3 dispatch.py prompt A01
 ```
 
-See [the coordinator instructions](COORDINATOR.md) before reserving work. The 52 tickets include conditional tracks. None has been signed off. After updating planning sources, run `python3 planning/graph.py` and `python3 tools/render_plan.py`. The repository has no public distribution license selected.
+See [the coordinator instructions](COORDINATOR.md) before reserving work. After updating planning sources, run `python3 tools/render_plan.py`.
