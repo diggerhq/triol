@@ -3799,6 +3799,146 @@ L06 (#211, under verification) needs guest evidence. Build the test that uses st
 
 **Acceptance** — Positive: 100 seeded runs in QEMU all match the expected output, reproducible by the verifier. Negative control: a libpthread mutant whose once-initializer can run twice is caught within the 100 seeds.
 
+### L12-1 · libm accuracy table against MPFR for the Darwin symbol set
+
+**Needs** L12
+
+**Owns** `runtime/libm/ulp/`
+
+L12 is accepted. Measure every exported libm function on the Darwin symbol set (including __sincos_stret, __exp10 and the float/long-double variants) against MPFR at 1e5 seeded inputs plus edge cases (subnormals, +-0, inf, nan, huge arguments), and record max ULP error per function. Compare with the documented Darwin bounds (<=1 ULP for the core set); file each over-bound function as a proposed child with its worst input. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: the verifier reruns the table and gets the same max-ULP values; every exported function has a row. Negative control: a libm mutant that rounds sin wrongly in one range is flagged over bound.
+
+### L10-1 · os_log format-buffer encoder conformance for public/private, %f, %@ and %{bool}d
+
+**Needs** L10
+
+**Owns** `runtime/oslog/format/`
+
+L10 is accepted. Write host vectors for the os_log format-buffer encoding (argument headers, sizes, privacy flags for %{public}s/%{private}s, %f/%lf, %@, %{bool}d, %{errno}d, precision and width arguments) from the public os_log ABI facts we observe ourselves, and make L10's encoder pass them; record any encoder fix under runtime/oslog/format only and propose children for anything outside. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: all vectors pass; a CLI-mode program prints the expected redacted and unredacted text. Negative control: an encoder mutant that drops the privacy flag of %{private}s is caught.
+
+### L06-1-1 · libplatform ASL message delivery and %f formatting
+
+**Needs** L06-1
+
+**Owns** `runtime/libplatform/asl/`
+
+The L06-1 verifier (#382) found ASL drops messages and the formatter lacks %f. Deliver ASL messages to stderr in CLI mode with the level filter libSystem uses, and add %f/%e/%g to the platform formatter, with host tests. Speculative until L06-1 merges: pin #382 read-only. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: asl_log at each level reaches stderr per the filter; %f/%e/%g vectors match printf. Negative control: a mutant that drops ASL_LEVEL_ERR messages fails a named test.
+
+### I08 · CI coverage audit: owned check scripts without a components.yml row
+
+**Needs** A11
+
+**Owns** `qa/ci-coverage/`
+
+Verifiers keep finding merged components whose check script has no CI row. Write a script that walks planning/tasks.json, finds each ticket's check scripts under its owned path, and reports those not run by any row in .github/workflows/components.yml, with a proposed row (name, run, apt packages inferred from the script). Ship the current report. Do not edit the workflow; the coordinator adds rows.
+
+**Acceptance** — Positive: the report lists every uncovered script and the verifier spot-checks five rows; proposed rows run green locally. Negative control: deleting one existing row from a copy of the workflow makes its script appear in the report.
+
+### L09-1 · Blocks ABI host conformance suite
+
+**Needs** L09
+
+**Owns** `qa/blocks/`
+
+L09 (#225) implements the blocks runtime. Write an ABI conformance suite from the public Blocks ABI spec: global, stack and heap block layouts and flags, _Block_copy/_Block_release refcounts, __block byref copy/dispose helpers, nested captures, object captures under ARC-less retain/release hooks. Run it with clang -fblocks against L09's branch pinned read-only. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: the suite passes on L09's branch and the verifier reruns it. Negative controls: a runtime mutant that skips byref dispose leaks and is caught; a wrong flag bit for BLOCK_HAS_COPY_DISPOSE is caught.
+
+### R03-1 · CoreFoundation host conformance vectors for CFString, CFNumber, CFDate and CFDictionary
+
+**Needs** R03
+
+**Owns** `qa/cf/`
+
+R03 (#253) brings CoreFoundation. Write host vectors from documented CF behaviour: CFString encodings and comparisons (case/diacritic-insensitive, numeric), CFNumber type promotion and comparison, CFDate/CFAbsoluteTime epoch, CFDictionary/CFSet hashing and callbacks, CFPropertyList XML and binary round trips. Run them against R03's branch pinned read-only. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: vectors pass on R03's branch, reproducible by the verifier. Negative control: a CFString compare mutant that ignores kCFCompareNumerically fails a named vector.
+
+### N05-1 · Keyed archive and binary plist format vectors for Foundation coding
+
+**Needs** N05
+
+**Owns** `qa/keyed-archive/`
+
+N05 owns NSCoding/NSKeyedArchiver. Write format vectors we generate ourselves from the public bplist00 and NSKeyedArchiver formats ($archiver, $objects, $top, UID references, class chains), covering round trips and malformed inputs (cycles, bad offsets, oversize counts). Run them against N05's branch pinned read-only. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: round trips are byte-stable and malformed inputs are refused, reproducible by the verifier. Negative control: a reader that follows an out-of-range UID is caught.
+
+### Y02-1 · CFPreferences domain precedence and plist format host tests
+
+**Needs** Y02
+
+**Owns** `qa/prefs/`
+
+Y02 owns preferences. Write host tests for the documented search list (app/any-app x current/any user x current/any host), NSArgumentDomain and NSRegistrationDomain precedence, plist file naming under ~/Library/Preferences, atomic writes and concurrent writers. Run them against Y02's branch pinned read-only. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: all precedence cases pass on Y02's branch, reproducible by the verifier. Negative control: a mutant that ranks any-user above current-user fails a named case.
+
+### Q03-1 · CoreText shaping golden vectors over HarfBuzz for ten scripts
+
+**Needs** Q03
+
+**Owns** `qa/coretext/`
+
+Q03 (#263) builds CoreText over HarfBuzz/FreeType/ICU. Write golden shaping vectors (glyph ids, advances, clusters) for Latin with ligatures and kerning, Arabic joining, Hebrew, Devanagari, Thai, Han, Hangul, emoji ZWJ, combining marks and bidi runs, using pinned open fonts (Noto, DejaVu) and HarfBuzz's own output as the reference. Run CTLine over Q03's branch pinned read-only against them. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: CTLine matches the golden vectors for all ten scripts, reproducible by the verifier. Negative control: disabling the kern feature fails the Latin vector.
+
+### R02-1 · libdispatch host conformance suite for queues, groups, semaphores and barriers
+
+**Needs** R02
+
+**Owns** `qa/dispatch/`
+
+R02 (#235) owns libdispatch. Write a host suite from documented semantics: serial ordering, concurrent width, dispatch_barrier_async, groups with notify and wait timeouts, semaphores, dispatch_once under contention, target-queue hierarchies, dispatch_apply, and suspension. Run it 100 seeded times against R02's branch pinned read-only on Linux. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: 100 seeded runs pass, reproducible by the verifier. Negative control: a mutant that lets a barrier block start before earlier blocks finish is caught.
+
+### N04-1 · NSFileManager and NSURL file-semantics host vectors
+
+**Needs** N04
+
+**Owns** `qa/foundation-files/`
+
+N04 owns Foundation files. Write host vectors from documented behaviour: URL path/file-reference conversions and standardization, resource values (isDirectory, fileSize, contentModificationDate), copy/move/replaceItemAtURL semantics, directory enumeration options, attributes dictionaries and error domains/codes. Run them against N04's branch pinned read-only. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: vectors pass on N04's branch, reproducible by the verifier. Negative control: a mutant that follows symlinks during enumeration despite NSDirectoryEnumerationSkipsPackageDescendants/no-follow fails a named vector.
+
+### R04-1 · Reproducible trimmed ICU data file for Tirol
+
+**Needs** R04
+
+**Owns** `runtime/icu-data/`
+
+R04 (#244) builds ICU. Build a trimmed, reproducible ICU data file (root, en, plus the locales E04 ranks highest; break iterators, collation, normalization, casing, number and date formats) with ICU's own data filter tooling, and record size and contents. CF, Foundation and CoreText consume it. Host-side: build and run on Linux; do not edit the pinned component's own path. If a prerequisite PR is open, pin its branch read-only and list what you stub.
+
+**Acceptance** — Positive: the data file builds bit for bit twice and ICU's own tests for the included services pass with it. Negative control: dropping the break-iterator data makes a named line-break test fail.
+
+### C06-2 · Route BSD process, pipe, tty, signal and posix_spawn calls through the C06 guest path
+
+**Needs** C06, K03, K11, K11-3, K14, C06-1
+
+**Owns** `integration/dynamic/proc/`
+
+K11-4 (#439) found C06 answers posix_spawn (bsd_244) with T0 UNSUPPORTED, and I05-3 (#425) found every shell-relevant row ENOSYS because C05's stock guest kernel handles only exit, write and getpid. Route the BSD calls a shell needs through the C06 guest path to the kernel code already on main or pinned read-only from its PR: setsid, setpgid, getpgrp, tcsetpgrp/TIOCSPGRP, pipe, dup2, fcntl, wait4, kill, sigaction, sigprocmask, sigsuspend, posix_spawn (file actions and attributes, per K11's decision) and fork/execve, using K03, K11, K11-3 and K14. Each call is a table row: syscall number, route, first guest test. Do not edit kernel/ or integration/dynamic outside integration/dynamic/proc except the one dispatch-table hook, which you document.
+
+**Acceptance** — Positive: a Mac-format arm64 guest test in QEMU through the C05 launcher exercises every row and K11-4's spawn cases and I05-3's job-control rows reach the kernel code instead of T0 UNSUPPORTED or ENOSYS, reproducible by the verifier. Negative controls: a route that maps wait4 to the wrong syscall fails a named row; an unrouted call still traps T0 UNSUPPORTED with its number.
+
+### I07 · libSystem export gap table for guest binaries
+
+**Needs** L15-4, C05, L04
+
+**Owns** `research/libsystem-gaps/`
+
+Guest runs stop at C05 import resolution on exports main does not provide: L01-2 on __DefaultRuneLocale (jq) and _pthread_join, I05-4 (#434) on _malloc, K04-2 (#437) on dispatch_time, plus whatever I02-3 (#430) and K11-4 (#439) hit. Ship a script that reads a Mac-format binary's imports and checks each against main's TBDs and exports plus the pinned candidate PRs (L05 libc #229, L06 libpthread #211, L07 libmalloc #193, runtime/dispatch), and a table for jq, the chosen shells and each guest fixture: symbol, expected provider dylib, status (on main, in candidate PR N, missing), owner ticket. For each missing symbol with no owner, propose a child ticket. Research only: do not edit runtime/ or runtime/libsystem (Codex's).
+
+**Acceptance** — Positive: the verifier reruns the script on jq and two fixtures and gets the same table; every row's status is checkable against main or the named PR. Negative controls: deleting one export from a TBD turns its row to missing; a symbol attributed to the wrong dylib is flagged.
+
 ---
 
 # Reference index and evidence policy
