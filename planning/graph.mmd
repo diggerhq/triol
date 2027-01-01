@@ -1,11 +1,13 @@
 flowchart TD
   A01["A01 Boot the Rust kernel"]
+  A01-1["A01-1 Accept a UEFI boot-info handoff in kernel/boot"]
   A02["A02 Establish the ARM64 ABI facts"]
   A03["A03 Freeze a real binary and a holdout"]
   A04["A04 Create independent Mach-O payloads"]
   A05["A05 Parse and validate user images"]
   A06["A06 Model user memory ownership"]
   A07["A07 Specify and test exception entry"]
+  A07-1["A07-1 Route EL0 timer IRQs to a scheduler hook"]
   A08["A08 Build a host verdict runner"]
   A09["A09 Capture reference observations"]
   A10["A10 Reproduce the competing baselines"]
@@ -18,11 +20,17 @@ flowchart TD
   B04["B04 Verify the image contract independently"]
   B05["B05 Build the task launcher"]
   B06["B06 Assemble the first kernel demonstration"]
+  B07["B07 Launch a prepared address space"]
+  B08["B08 Enable FP/SIMD for user code"]
+  B05-1["B05-1 Let a task map more thread stacks"]
+  V01["V01 Show a Tirol boot screen under QEMU"]
+  V01-1["V01-1 Echo the demo challenge on the boot screen"]
   G1["G1 Audit synthetic execution"]
   C01["C01 Freeze the native C probe"]
   C02["C02 Plan runtime dependencies"]
   C03["C03 Resolve a controlled dylib"]
   C04["C04 Supply a small guest C library"]
+  C04-1["C04-1 Supply the Darwin arm64 stack probe"]
   C05["C05 Prepare user-mode startup"]
   C06["C06 Demonstrate controlled dynamic execution"]
   C07["C07 Close native probe gaps"]
@@ -52,6 +60,149 @@ flowchart TD
   H03["H03 Handle application bundles and disk images"]
   H04["H04 Implement one GUI path"]
   G5["G5 Evaluate an installable desktop preview"]
+  E01["E01 Freeze the v2 app corpus"]
+  E02["E02 Capture GUI reference observations on a Mac"]
+  E03["E03 Build the visual comparator and input replay"]
+  E04["E04 Rank API demand across the corpus"]
+  E05["E05 Run upstream test suites as guest workloads"]
+  E06["E06 Publish per-app compatibility results"]
+  E07["E07 Milestone demo capture"]
+  I01["I01 Import pipeline for upstream sources"]
+  I02["I02 Build Darling's userland for Tirol"]
+  I03["I03 Build Apple's open-source userland for Tirol"]
+  I04["I04 Choose the userland base"]
+  I05["I05 Interactive shell on Tirol"]
+  K01["K01 Add pthread kernel support"]
+  K02["K02 Complete the Mach VM interface"]
+  K03["K03 Deliver signals and Mach exceptions"]
+  K04["K04 Extend kqueue for dispatch"]
+  K05["K05 Darwin file-system semantics over virtio-fs"]
+  K06["K06 BSD sockets and routing over virtio-net"]
+  K07["K07 Minimal IOKit user clients"]
+  K08["K08 Parse and track code signatures"]
+  K09["K09 Enforce an App Sandbox policy"]
+  K10["K10 Commpage, time and entropy"]
+  K11["K11 Process spawn and exec fidelity"]
+  K12["K12 Run at native speed on arm64 KVM hosts"]
+  K13["K13 Decide the x86_64 guest profile"]
+  L01["L01 Thread-local variables in dyld"]
+  L02["L02 Full dyld in the guest"]
+  L03["L03 Lay out system libraries and frameworks"]
+  L04["L04 Generate libsystem_kernel"]
+  L05["L05 Darwin libc from Apple or Darling sources"]
+  L06["L06 Darwin pthread ABI"]
+  L07["L07 malloc zones"]
+  L08["L08 LLVM runtimes for the target"]
+  L09["L09 Blocks runtime"]
+  L10["L10 os_log, signposts and activity"]
+  L11["L11 libinfo and notify"]
+  L12["L12 libm"]
+  L13["L13 copyfile, removefile and xattr helpers"]
+  L14["L14 libxpc on Mach IPC"]
+  L15["L15 Swift runtime for the target"]
+  L16["L16 Swift OS overlays and Concurrency"]
+  R01["R01 Objective-C runtime from objc4"]
+  R02["R02 libdispatch for the Tirol kernel"]
+  R03["R03 CoreFoundation with toll-free bridging"]
+  R04["R04 ICU as libicucore"]
+  R05["R05 Objective-C runtime conformance suite"]
+  N01["N01 Choose the Foundation and AppKit base"]
+  N02["N02 Foundation value and collection classes"]
+  N03["N03 Run loops, threads and notifications"]
+  N04["N04 Files, bundles and defaults"]
+  N05["N05 Archiving and serialization"]
+  N06["N06 KVC, KVO and formatting"]
+  N07["N07 URL loading and CFNetwork"]
+  N08["N08 Process and IPC in Foundation"]
+  N09["N09 Core Data and SQLite"]
+  S01["S01 CommonCrypto on BoringSSL"]
+  S02["S02 Security framework: trust and keychain"]
+  S03["S03 Network framework and SystemConfiguration"]
+  S04["S04 Code signing userland"]
+  S05["S05 Authorization and local auth stubs"]
+  Q01["Q01 CoreGraphics 2D"]
+  Q02["Q02 Color management"]
+  Q03["Q03 CoreText and fonts"]
+  Q04["Q04 ImageIO codecs"]
+  Q05["Q05 PDF drawing and PDFKit basics"]
+  Q06["Q06 IOSurface and shared buffers"]
+  Q07["Q07 CoreImage subset"]
+  M01["M01 virtio-gpu driver in the kernel"]
+  M02["M02 Vulkan in the guest"]
+  M03["M03 QuartzCore layer tree"]
+  M04["M04 Metal API on Vulkan"]
+  M05["M05 Translate AIR shaders to SPIR-V"]
+  M06["M06 CAMetalLayer and MetalKit"]
+  M07["M07 GPU compositing for QuartzCore"]
+  M08["M08 Measure what Metal apps need"]
+  U01["U01 AppKit core: application, windows and views"]
+  U02["U02 Load nibs and storyboards"]
+  U03["U03 Controls and cells"]
+  U04["U04 Text system"]
+  U05["U05 Scroll, table, outline and collection views"]
+  U06["U06 Menus and the menu bar"]
+  U07["U07 Auto Layout and stack views"]
+  U08["U08 Documents, panels and alerts"]
+  U09["U09 Pasteboard and drag and drop"]
+  U10["U10 Appearance and images"]
+  U11["U11 Accessibility API"]
+  U12["U12 Asset catalogs and compiled resources"]
+  U13["U13 Combine"]
+  U14["U14 SwiftUI ABI spike"]
+  U15["U15 SwiftUI core"]
+  U16["U16 SwiftUI controls and navigation"]
+  U17["U17 Printing and sharing stubs"]
+  W01["W01 Build WebKit for Tirol"]
+  W02["W02 JavaScriptCore framework API"]
+  W03["W03 WKWebView and the web process model"]
+  W04["W04 Freeze the browser-class reference"]
+  W05["W05 JIT memory and W^X for engines"]
+  X01["X01 Guest compositor on virtio-gpu"]
+  X02["X02 Window protocol for AppKit"]
+  X03["X03 Tirol shell"]
+  X04["X04 Input and keyboard layouts"]
+  X05["X05 Seamless windows on the host"]
+  X06["X06 Displays and CGDisplay APIs"]
+  X07["X07 Audio"]
+  X08["X08 Media playback subset"]
+  Y01["Y01 launchd from launchd-842"]
+  Y02["Y02 Preferences daemon"]
+  Y03["Y03 notifyd, distnoted and pboard"]
+  Y04["Y04 LaunchServices and type identifiers"]
+  Y05["Y05 Login session and accounts"]
+  Y06["Y06 Logging daemon"]
+  Y07["Y07 File events and metadata queries"]
+  Y08["Y08 Keychain and security daemons"]
+  Z01["Z01 Reproducible system image and `tirol run`"]
+  Z02["Z02 Install apps from zip, dmg and pkg"]
+  Z03["Z03 Host integration"]
+  Z04["Z04 Updates with rollback"]
+  Z05["Z05 Physical hardware track"]
+  Z06["Z06 Installer media"]
+  G6["G6 Audit the Foundation CLI gate"]
+  G7["G7 Audit first pixels"]
+  G8["G8 Audit the first GUI app"]
+  G9["G9 Audit third-party apps"]
+  G10["G10 Audit a GPU app"]
+  G11["G11 Audit a browser-class app"]
+  G12["G12 Audit the desktop session"]
+  K14["K14 Console TTY and line discipline"]
+  AZ01["AZ01 Run the G1 image on an Azure Arm64 VM under QEMU"]
+  AZ02["AZ02 UEFI boot stub"]
+  AZ03["AZ03 ACPI table parsing for Azure"]
+  AZ04["AZ04 Azure serial console output"]
+  AZ05["AZ05 Hyper-V VMBus core"]
+  AZ06["AZ06 storvsc: Azure boot disk"]
+  AZ07["AZ07 netvsc: Azure networking"]
+  AZ08["AZ08 Azure custom image (VHD) build"]
+  GAZ["GAZ Tirol boots natively on Azure"]
+  EC01["EC01 PCIe host bridge from ACPI"]
+  EC02["EC02 NVMe boot disk for EC2"]
+  EC03["EC03 ENA networking for EC2"]
+  EC04["EC04 EC2 AMI build"]
+  GEC["GEC Tirol boots natively on EC2 Graviton"]
+  A01 --> A01-1
+  A07 --> A07-1
   A10 --> A10-R
   A01 --> B01
   A06 --> B01
@@ -67,6 +218,11 @@ flowchart TD
   B02 --> B06
   B03 --> B06
   B05 --> B06
+  B05 --> B07
+  B03 --> B08
+  B05 --> B05-1
+  A01 --> V01
+  V01 --> V01-1
   B06 --> G1
   A09 --> C01
   A11 --> C01
@@ -77,6 +233,9 @@ flowchart TD
   A05 --> C03
   B02 --> C04
   A12 --> C04
+  C04 --> C04-1
+  C06 --> C04-1
+  C01 --> C04-1
   B05 --> C05
   C03 --> C05
   G1 --> C06
@@ -85,6 +244,7 @@ flowchart TD
   C06 --> C07
   C01 --> C07
   C02 --> C07
+  C04-1 --> C07
   C07 --> G2
   A03 --> D01
   A09 --> D01
@@ -142,3 +302,344 @@ flowchart TD
   H03 --> G5
   H04 --> G5
   F09 --> G5
+  A03 --> E01
+  A11 --> E01
+  A09 --> E02
+  E01 --> E02
+  A08 --> E03
+  E01 --> E04
+  E03 --> E05
+  C06 --> E05
+  E04 --> E06
+  G9 --> E06
+  A08 --> E07
+  A11 --> I01
+  I01 --> I02
+  L04 --> I02
+  C05 --> I02
+  I01 --> I03
+  L04 --> I03
+  C05 --> I03
+  I02 --> I04
+  I03 --> I04
+  E04 --> I04
+  I02 --> I05
+  K14 --> I05
+  K03 --> I05
+  K11 --> I05
+  F03 --> K01
+  F04 --> K01
+  F02 --> K02
+  F04 --> K02
+  F06 --> K03
+  F04 --> K03
+  F07 --> K04
+  K01 --> K04
+  F01 --> K05
+  F09 --> K05
+  F10 --> K06
+  F01 --> K06
+  F05 --> K07
+  K02 --> K07
+  B05 --> K08
+  K08 --> K09
+  K05 --> K09
+  B01 --> K10
+  F06 --> K11
+  K05 --> K11
+  P04 --> K12
+  B01 --> K12
+  D04 --> K13
+  E01 --> K13
+  C05 --> L01
+  K01 --> L01
+  C06 --> L02
+  L01 --> L02
+  I04 --> L02
+  L02 --> L03
+  E04 --> L03
+  C04 --> L04
+  A02 --> L04
+  L04 --> L05
+  I04 --> L05
+  K01 --> L06
+  L04 --> L06
+  I04 --> L06
+  L04 --> L07
+  K02 --> L07
+  I04 --> L07
+  L02 --> L08
+  L02 --> L09
+  L04 --> L10
+  L04 --> L11
+  Y01 --> L11
+  L04 --> L12
+  K05 --> L13
+  L05 --> L13
+  F05 --> L14
+  Y01 --> L14
+  R01 --> L14
+  I01 --> L14
+  L08 --> L15
+  R01 --> L15
+  L15 --> L16
+  N02 --> L16
+  R02 --> L16
+  L02 --> R01
+  L06 --> R01
+  L09 --> R01
+  I04 --> R01
+  K01 --> R02
+  K04 --> R02
+  L06 --> R02
+  L09 --> R02
+  R01 --> R03
+  L05 --> R03
+  R04 --> R03
+  R02 --> R03
+  I04 --> R03
+  L08 --> R04
+  R01 --> R05
+  E04 --> R05
+  E04 --> N01
+  R01 --> N01
+  I04 --> N01
+  N01 --> N02
+  R03 --> N02
+  N02 --> N03
+  R02 --> N03
+  N02 --> N04
+  K05 --> N04
+  Y02 --> N04
+  N02 --> N05
+  N02 --> N06
+  R04 --> N06
+  N03 --> N07
+  S02 --> N07
+  K06 --> N07
+  N03 --> N08
+  L14 --> N08
+  K11 --> N08
+  N04 --> N09
+  N06 --> N09
+  L05 --> S01
+  I01 --> S01
+  S01 --> S02
+  N02 --> S02
+  K06 --> S03
+  N03 --> S03
+  S01 --> S03
+  K08 --> S04
+  S02 --> S04
+  S02 --> S05
+  Y05 --> S05
+  N02 --> Q01
+  E03 --> Q01
+  I01 --> Q01
+  Q01 --> Q02
+  Q01 --> Q03
+  R04 --> Q03
+  I01 --> Q03
+  Q01 --> Q04
+  I01 --> Q04
+  Q01 --> Q05
+  Q03 --> Q05
+  K02 --> Q06
+  K07 --> Q06
+  Q01 --> Q07
+  M04 --> Q07
+  F09 --> M01
+  K02 --> M01
+  M01 --> M02
+  L08 --> M02
+  I01 --> M02
+  Q01 --> M03
+  X01 --> M03
+  Q06 --> M03
+  M02 --> M04
+  R01 --> M04
+  Q06 --> M04
+  I01 --> M04
+  E01 --> M05
+  L08 --> M05
+  I01 --> M05
+  M03 --> M06
+  M04 --> M06
+  M03 --> M07
+  M02 --> M07
+  E01 --> M08
+  M05 --> M08
+  N01 --> U01
+  N03 --> U01
+  Q01 --> U01
+  X02 --> U01
+  U01 --> U02
+  N05 --> U02
+  U01 --> U03
+  U03 --> U04
+  Q03 --> U04
+  N06 --> U04
+  U03 --> U05
+  U01 --> U06
+  X03 --> U06
+  U01 --> U07
+  U03 --> U08
+  N04 --> U08
+  K09 --> U08
+  U01 --> U09
+  Y03 --> U09
+  U03 --> U10
+  U03 --> U11
+  U10 --> U12
+  N05 --> U12
+  L16 --> U13
+  L16 --> U14
+  E04 --> U14
+  U14 --> U15
+  U07 --> U15
+  M03 --> U15
+  U13 --> U15
+  U15 --> U16
+  U04 --> U16
+  U05 --> U16
+  U08 --> U17
+  E04 --> W01
+  L08 --> W01
+  Q03 --> W01
+  I01 --> W01
+  W01 --> W02
+  R01 --> W02
+  W01 --> W03
+  L14 --> W03
+  U01 --> W03
+  N07 --> W03
+  E02 --> W04
+  E01 --> W04
+  K02 --> W05
+  K08 --> W05
+  V01 --> X01
+  F03 --> X01
+  X01 --> X02
+  L05 --> X02
+  X01 --> X03
+  F09 --> X04
+  X01 --> X04
+  X01 --> X05
+  Z03 --> X05
+  X01 --> X06
+  K07 --> X06
+  F09 --> X07
+  N03 --> X07
+  X07 --> X08
+  Q04 --> X08
+  M03 --> X08
+  F05 --> Y01
+  F06 --> Y01
+  I01 --> Y01
+  Y01 --> Y02
+  R03 --> Y02
+  Y01 --> Y03
+  Y01 --> Y04
+  N04 --> Y04
+  Y01 --> Y05
+  X03 --> Y05
+  L10 --> Y06
+  Y01 --> Y06
+  K05 --> Y07
+  Y01 --> Y07
+  Y01 --> Y08
+  S02 --> Y08
+  F09 --> Z01
+  Y01 --> Z01
+  L03 --> Z01
+  H03 --> Z02
+  K05 --> Z02
+  L13 --> Z02
+  Z01 --> Z03
+  Z01 --> Z04
+  H02 --> Z05
+  X01 --> Z05
+  M02 --> Z05
+  Z04 --> Z06
+  Z05 --> Z06
+  G3 --> G6
+  N03 --> G6
+  N04 --> G6
+  N05 --> G6
+  L16 --> G6
+  N07 --> G6
+  E02 --> G6
+  Q01 --> G7
+  Q03 --> G7
+  Q04 --> G7
+  X01 --> G7
+  E03 --> G7
+  E02 --> G7
+  G6 --> G8
+  G7 --> G8
+  U02 --> G8
+  U03 --> G8
+  U06 --> G8
+  U08 --> G8
+  U10 --> G8
+  U11 --> G8
+  X02 --> G8
+  X04 --> G8
+  Y04 --> G8
+  Z01 --> G8
+  G8 --> G9
+  U04 --> G9
+  U05 --> G9
+  U07 --> G9
+  U09 --> G9
+  U16 --> G9
+  N06 --> G9
+  G8 --> G10
+  M04 --> G10
+  M05 --> G10
+  M06 --> G10
+  M07 --> G10
+  M08 --> G10
+  G9 --> G11
+  W02 --> G11
+  W03 --> G11
+  W04 --> G11
+  W05 --> G11
+  S02 --> G11
+  G9 --> G12
+  Y05 --> G12
+  Y07 --> G12
+  X03 --> G12
+  X06 --> G12
+  Z02 --> G12
+  Z03 --> G12
+  Z04 --> G12
+  K09 --> G12
+  K12 --> G12
+  B05 --> K14
+  F01 --> K14
+  B06 --> AZ01
+  A01 --> AZ02
+  B01 --> AZ02
+  AZ02 --> AZ03
+  AZ03 --> AZ04
+  AZ03 --> AZ05
+  F04 --> AZ05
+  AZ05 --> AZ06
+  AZ05 --> AZ07
+  AZ02 --> AZ08
+  AZ04 --> GAZ
+  AZ06 --> GAZ
+  AZ07 --> GAZ
+  AZ08 --> GAZ
+  G1 --> GAZ
+  AZ03 --> EC01
+  EC01 --> EC02
+  F01 --> EC02
+  EC01 --> EC03
+  AZ02 --> EC04
+  AZ04 --> GEC
+  EC02 --> GEC
+  EC03 --> GEC
+  EC04 --> GEC
+  G1 --> GEC
