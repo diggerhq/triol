@@ -1,0 +1,40 @@
+[package]
+name = "tirol-kevent-ext"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "K04: kevent64/kevent_qos/kevent_id, EVFILT_MACHPORT, timer leeway, workq kqueue and workloops for libdispatch"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# F07: the Files trait, Probe/Level, WaitId and the F07 ABI constants.
+tirol-events = { path = "../events" }
+# Trace runner only (feature std): F01 descriptors through F07's layer.
+tirol-vfs = { path = "../vfs", optional = true }
+
+[dev-dependencies]
+# Integration tests: real F04 ports.
+tirol-mach = { path = "../mach" }
+
+[features]
+# The trace runner (src/trace.rs), the `trace` binary and a test Ports fake.
+std = ["dep:tirol-vfs"]
+# Negative control: port_changed drops its first activation (a lost
+# EVFILT_MACHPORT wakeup). Used by the guest and host mach-source checks.
+drop-machport-wake = []
+
+[[bin]]
+name = "trace"
+path = "src/bin/trace.rs"
+required-features = ["std"]
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+[workspace]
