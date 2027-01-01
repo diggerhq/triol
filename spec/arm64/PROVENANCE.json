@@ -1,0 +1,124 @@
+{
+ "v": 0,
+ "note": "A02 sidecar. Engineering record, not legal clearance. Pending items await Mohamed Habib.",
+ "records": [
+  {
+   "id": "a02-arm64-spec",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "A02 worker (Claude via OpenComputer)"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in thread cs_1qrncjbpxq10xexa",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts",
+    "model-generated"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "call-site bytes in callsite.json are original encodings written for this ticket, not extracted from any Apple binary"
+   ],
+   "notes": "Fact sheet, vectors, call sites, a minimal A64 decoder and checker. sources.json pins every consulted file by SHA-256; check.py --online re-verifies them. Each fact records its source doc, revision and licence; interface facts were read directly from APSL-2.0 XNU at xnu-12377.121.6, which Mohamed Habib approved (A11 decision 2)."
+  },
+  {
+   "id": "a02-xnu-12377.121.6",
+   "location": "external",
+   "paths": [],
+   "kind": "reference",
+   "lane": "authorized-reference",
+   "origin": "third-party",
+   "authors": [
+    "Apple Inc."
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/xnu",
+    "revision": "9b6e7590204b89788e28b137ddfc897bb1292d8b"
+   },
+   "license": "APSL-2.0",
+   "license_evidence": "https://github.com/apple-oss-distributions/xnu/blob/9b6e7590204b89788e28b137ddfc897bb1292d8b/APPLE_LICENSE",
+   "redistribution": "forbidden",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-oss-source"
+   ],
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "notes": "Direct reading for interface facts approved by Mohamed Habib (A11 decision 2, relayed 2027-01-01). 22 files pinned by sha256 in sources.json; nothing copied."
+  },
+  {
+   "id": "a02-go-1.12-notes",
+   "location": "external",
+   "paths": [],
+   "kind": "reference",
+   "lane": "authorized-reference",
+   "origin": "third-party",
+   "authors": [
+    "The Go Authors"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://go.dev/doc/go1.12",
+    "revision": "sha256:19df5db95fd3c7ba62e436bded1bc5093fe99cdf531d993c56145ad089fa46db"
+   },
+   "license": "CC-BY-4.0",
+   "license_evidence": "https://go.dev/copyright",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "pending",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [
+    "used only as a secondary public statement that raw syscalls are unsupported on macOS; licence for the page not reviewed by A11",
+    "web page is not versioned; digest is of the copy read on 2026-12-31 (see sources.json)"
+   ]
+  },
+  {
+   "id": "a02-llvm-21.1.8-tools",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "LLVM Project"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/llvm/llvm-project/releases/tag/llvmorg-21.1.8",
+    "revision": "2078da43e25a4623cab2d0d60decddf709aaea28"
+   },
+   "license": "Apache-2.0 WITH LLVM-exception",
+   "license_evidence": "https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/LICENSE.TXT",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [
+    "host tool (llvm-mc) used only as an independent assembler/disassembler for check.py --llvm; not committed, not in CI"
+   ]
+  }
+ ]
+}

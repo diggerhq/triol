@@ -1,0 +1,22 @@
+# 2027-01-01T00:23:02Z base 14d3b4f head-parent 77eba67 host Linux x86_64 Python 3.12.3
+$ python3 spec/arm64/check.py --llvm --online
+sheet v=0 rev 1 target xnu-12377.121.6 (9b6e7590204b89788e28b137ddfc897bb1292d8b): 62 facts {'settled': 54, 'unsettled': 7, 'blocked': 1}
+vectors: 4 success, 6 error, both profiles match the model
+call sites: 3 decoded and read against the sheet
+llvm: LLVM 21.1.8 assembles the same bytes and disassembles the same mnemonics
+online: 22 xnu files match pinned sha256 at xnu-12377.121.6; 53 anchors found; moved docs: none
+PASS
+rc=0
+$ python3 -m unittest spec/arm64/test_check.py
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 0.010s
+
+OK
+rc=0
+$ python3 policy/provenance/check.py --repo
+WARN PENDING spec/arm64/PROVENANCE.json#a02-xnu-12377.121.6: A11 decision 2: whether workers may read APSL sources directly is not settled; A02 read 22 pinned files for facts only and committed none
+WARN PENDING spec/arm64/PROVENANCE.json#a02-go-1.12-notes: used only as a secondary public statement that raw syscalls are unsupported on macOS; licence for the page not reviewed by A11; web page is not versioned; digest is of the copy read on 2026-12-31 (see sources.json)
+WARN PENDING spec/arm64/PROVENANCE.json#a02-llvm-21.1.8-tools: host tool (llvm-mc) used only as an independent assembler/disassembler for check.py --llvm; not committed, not in CI
+provenance: PASS (27 records, 76 files, 0 errors, 21 warnings)
+rc=0

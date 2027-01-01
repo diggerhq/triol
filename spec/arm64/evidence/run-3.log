@@ -1,0 +1,30 @@
+# 2027-01-01T00:27:37Z base 98f9b90 head-parent 419abe6 host Linux x86_64 Python 3.12.3
+$ python3 spec/arm64/check.py --llvm --online
+sheet v=0 rev 1 target xnu-12377.121.6 (9b6e7590204b89788e28b137ddfc897bb1292d8b): 62 facts {'settled': 54, 'unsettled': 7, 'blocked': 1}
+vectors: 4 success, 6 error, both profiles match the model
+call sites: 3 decoded and read against the sheet
+llvm: LLVM 21.1.8 assembles the same bytes and disassembles the same mnemonics
+online: 22 xnu files match pinned sha256 at xnu-12377.121.6; 53 anchors found; moved docs: none
+PASS
+rc=0
+$ python3 -m unittest spec/arm64/test_check.py
+........................
+----------------------------------------------------------------------
+Ran 24 tests in 0.011s
+
+OK
+rc=0
+$ python3 policy/provenance/check.py --repo
+WARN PENDING fixtures/static/PROVENANCE.json#a04-host-gnu-binutils-aarch64: owner approval of this host tool for A04 (as, objcopy, objdump run as separate processes, nothing linked or committed)
+WARN MUTABLE_REVISION fixtures/static/PROVENANCE.json#a04-host-gnu-binutils-aarch64: revision '2.46 (nixpkgs pkgsCross.aarch64-multiplatform binutils), unpinned' is not a commit hash or sha256 digest
+WARN PENDING fixtures/static/PROVENANCE.json#a04-host-llvm: owner approval of this host tool for A04 (llvm-mc, llvm-objcopy, llvm-objdump, llvm-readobj, llvm-otool)
+WARN MUTABLE_REVISION fixtures/static/PROVENANCE.json#a04-host-llvm: revision '19.1.7 (nixpkgs llvmPackages_19.llvm), unpinned' is not a commit hash or sha256 digest
+WARN PENDING fixtures/static/PROVENANCE.json#a04-host-unicorn: owner approval of this test-only host tool (imported by tests/fakekernel.py at test time, never vendored or shipped); exact licence variant of the 2.1.1 wheel not re-verified
+WARN MUTABLE_REVISION fixtures/static/PROVENANCE.json#a04-host-unicorn: revision '2.1.1 (PyPI wheel, version pinned in requirements-test.txt, digest not recorded)' is not a commit hash or sha256 digest
+WARN PENDING research/targets/PROVENANCE.json#a03-jq-1.8.2-macos-arm64: A11 allowlist not settled; whether ICU and the Lucent dtoa notice are acceptable; licence expression of the Lucent notice not mapped to an SPDX id
+WARN PENDING research/targets/PROVENANCE.json#a03-host-readers: host tool revisions are version numbers, not hashes
+WARN MUTABLE_REVISION research/targets/PROVENANCE.json#a03-host-readers: revision '19.1.7 / 6.2.6' is not a commit hash or sha256 digest
+WARN PENDING spec/arm64/PROVENANCE.json#a02-go-1.12-notes: used only as a secondary public statement that raw syscalls are unsupported on macOS; licence for the page not reviewed by A11; web page is not versioned; digest is of the copy read on 2026-12-31 (see sources.json)
+WARN PENDING spec/arm64/PROVENANCE.json#a02-llvm-21.1.8-tools: host tool (llvm-mc) used only as an independent assembler/disassembler for check.py --llvm; not committed, not in CI
+provenance: PASS (40 records, 184 files, 0 errors, 27 warnings)
+rc=0

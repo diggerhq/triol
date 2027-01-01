@@ -1,0 +1,75 @@
+{
+  "v": 0,
+  "note": "Pinned public material A02 read. Facts only: no code from these files is copied into Tirol. Files are inspected in $TMPDIR, never committed.",
+  "sources": {
+    "xnu": {
+      "kind": "published_source",
+      "repo": "apple-oss-distributions/xnu",
+      "tag": "xnu-12377.121.6",
+      "commit": "9b6e7590204b89788e28b137ddfc897bb1292d8b",
+      "license": "APSL-2.0",
+      "raw_base": "https://raw.githubusercontent.com/apple-oss-distributions/xnu/xnu-12377.121.6/",
+      "files": {
+        "bsd/kern/syscalls.master": "7e866891439ad5b3464777d2cacc3b82fc2e7f439fb5a8686c3e6f160d5aeab5",
+        "bsd/dev/arm/systemcalls.c": "7eb44232e6da37c8e6f5d2317ed5cf1d55d02032410b0ddf7007e4ca7b495df4",
+        "bsd/kern/subr_xxx.c": "b2518759950620d6c5964d548c6e1838eb6fa83252a78760c71826edd57c548c",
+        "bsd/sys/errno.h": "b16e5eb195f153793b14c3826e6b04db945e9ed6a37c5a9046196555bded6906",
+        "bsd/sys/signalvar.h": "f05feb319366d6fc2948fdb728891c87bc2406a1028041382bc13251cbf0e17e",
+        "bsd/kern/kern_exec.c": "ecec070f1cb5139f3681d7a95167a4bfe8f034f6fd1cc58bda5d9b447d85e045",
+        "bsd/kern/mach_loader.c": "234fe095dd92cbea6135d56781619b44ccf17fe6ffd95c9c8fa06f7bb1fd4e30",
+        "bsd/arm/vmparam.h": "ebd6b80cdee0703ee5fdf2f964a0dac4eb5d014e5c8b7af853031cd76afc78bf",
+        "osfmk/arm64/sleh.c": "4eeb208fb2510bfdc0338d1a1d7d2d702fe9eb65d332eea388720ef6574375d1",
+        "osfmk/arm64/bsd_arm64.c": "0732c6fd908c5625898ed6f6e7b833b12f9e113cb0083dd1fdfa02de1fc0f253",
+        "osfmk/arm64/proc_reg.h": "fcbead4162ad09d0f51be9ce88e5f2d6d89e89e58934975ee1aa23e506485055",
+        "osfmk/arm64/machine_routines.c": "a1eb04ef6e17b597fbfedc41ff84558dcda18768fdb4f59f0dda242f9267800e",
+        "osfmk/kern/syscall_sw.c": "9c84c9ea109067bbdac35c4ddcb3de872c228a7cfff51b72a6d5a109fc431820",
+        "osfmk/mach/arm/syscall_sw.h": "e746a81ceba36faa9787671e0e2e0581c8d3453581c83c647f2cd2598352b1df",
+        "osfmk/mach/arm/traps.h": "89b57023b39993c90722427dfdf934bfc21c43bc62b4ff77d18418a9a1a966e8",
+        "osfmk/mach/arm/vm_param.h": "26187787a868e33b75c2a5e5e289166ccf442589eac163f7d3e18954bfcf5d36",
+        "osfmk/mach/arm/thread_status.h": "60434026c659eebe0137ad2dd6536637e7330cf355958f580afe95bc34a82e95",
+        "osfmk/mach/arm/_structs.h": "3de0bd03d3a22417842b7fa9f68de09ce20a4bc3ace30d1124954f45b8c430a2",
+        "osfmk/mach/machine.h": "75117a186aa6a2683690b487c1ce19b52b3151340dd5301877d46bbe832a11c5",
+        "osfmk/mach/message.h": "ce1b7c102909919c8a15e984ab4279c2a54f09301c3641b0a3151dd4d7242465",
+        "EXTERNAL_HEADERS/mach-o/loader.h": "f99be61ea63eb480f9ee6daba7c04af377be4932c62e04ef044895f2e556bbd3",
+        "libsyscall/custom/SYS.h": "40458623e1a7c3f1d0c4145a1d4fb0b37eeadf3165340bee752cf1ebe9cce284"
+      },
+      "license_note": "per file headers; read for interface facts only, nothing copied; direct reading approved by Mohamed Habib (A11 decision 2, 2027-01-01)",
+      "revision": "9b6e7590204b89788e28b137ddfc897bb1292d8b"
+    },
+    "apple-arm64-doc": {
+      "kind": "published_doc",
+      "url": "https://developer.apple.com/tutorials/data/documentation/xcode/writing-arm64-code-for-apple-platforms.json",
+      "human_url": "https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms",
+      "fetched": "2027-01-01",
+      "sha256": "28ce5b25cfcceb6a793fdbb83d602240f270a8da0050b370a811b5ff884d6e81",
+      "format": "json",
+      "license": "LicenseRef-Apple-Website-Terms",
+      "moving": true,
+      "revision": "sha256:28ce5b25cfcceb6a793fdbb83d602240f270a8da0050b370a811b5ff884d6e81"
+    },
+    "go-1.12-notes": {
+      "kind": "published_doc",
+      "url": "https://go.dev/doc/go1.12",
+      "fetched": "2027-01-01",
+      "sha256": "19df5db95fd3c7ba62e436bded1bc5093fe99cdf531d993c56145ad089fa46db",
+      "format": "html",
+      "license": "CC-BY-4.0",
+      "moving": true,
+      "revision": "sha256:19df5db95fd3c7ba62e436bded1bc5093fe99cdf531d993c56145ad089fa46db"
+    },
+    "arm-arm": {
+      "kind": "arch_manual",
+      "title": "Arm Architecture Reference Manual for A-profile (ARM DDI 0487), A64 instruction encodings and PSTATE.NZCV",
+      "note": "No anchor check; the call-site decoding is cross-checked against LLVM instead.",
+      "license": "LicenseRef-Arm-Manual-Terms",
+      "revision": "ARM DDI 0487, issue not pinned (encodings cross-checked with LLVM 21.1.8)"
+    },
+    "tirol-contracts-v0": {
+      "kind": "synthetic_convention",
+      "path": "docs/contracts.md",
+      "note": "Project choices; A02 checks them against the published facts.",
+      "license": "LicenseRef-Tirol-Unselected",
+      "revision": "5013c749167cfc58aa36754281fa62494e12864a"
+    }
+  }
+}

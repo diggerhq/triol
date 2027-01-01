@@ -1,0 +1,36 @@
+# 2027-01-01T00:20:35Z base 1b20479 host Linux x86_64 Python 3.12.3
+$ python3 spec/arm64/check.py --llvm --online
+sheet v=0 rev 1 target xnu-12377.121.6 (9b6e7590204b89788e28b137ddfc897bb1292d8b): 62 facts {'settled': 54, 'unsettled': 7, 'blocked': 1}
+vectors: 4 success, 6 error, both profiles match the model
+call sites: 3 decoded and read against the sheet
+llvm: LLVM 21.1.8 assembles the same bytes and disassembles the same mnemonics
+online: 22 xnu files match pinned sha256 at xnu-12377.121.6; 53 anchors found; moved docs: none
+PASS
+$ python3 -m unittest -v spec/arm64/test_check.py
+test_branch_on_wrong_flag (spec.arm64.test_check.Negative.test_branch_on_wrong_flag) ... ok
+test_conflicting_published_values (spec.arm64.test_check.Negative.test_conflicting_published_values) ... ok
+test_decoder_rejects_unknown (spec.arm64.test_check.Negative.test_decoder_rejects_unknown) ... ok
+test_duplicate_id (spec.arm64.test_check.Negative.test_duplicate_id) ... ok
+test_flipped_callsite_byte (spec.arm64.test_check.Negative.test_flipped_callsite_byte) ... ok
+test_linux_enosys_breaks_vectors (spec.arm64.test_check.Negative.test_linux_enosys_breaks_vectors) ... ok
+test_missing_reference_os_reason (spec.arm64.test_check.Negative.test_missing_reference_os_reason) ... ok
+test_missing_revision (spec.arm64.test_check.Negative.test_missing_revision) ... ok
+test_observation_without_artifact (spec.arm64.test_check.Negative.test_observation_without_artifact) ... ok
+test_synthetic_anchor_missing_from_contract (spec.arm64.test_check.Negative.test_synthetic_anchor_missing_from_contract) ... ok
+test_too_few_error_vectors (spec.arm64.test_check.Negative.test_too_few_error_vectors) ... ok
+test_undeclared_synthetic_divergence (spec.arm64.test_check.Negative.test_undeclared_synthetic_divergence) ... ok
+test_unknown_target (spec.arm64.test_check.Negative.test_unknown_target) ... ok
+test_unpinned_source_file (spec.arm64.test_check.Negative.test_unpinned_source_file) ... ok
+test_unsettled_without_question (spec.arm64.test_check.Negative.test_unsettled_without_question) ... ok
+test_unversioned_sheet (spec.arm64.test_check.Negative.test_unversioned_sheet) ... ok
+test_vector_cites_unknown_fact (spec.arm64.test_check.Negative.test_vector_cites_unknown_fact) ... ok
+test_vector_expectation_tampered (spec.arm64.test_check.Negative.test_vector_expectation_tampered) ... ok
+test_wrong_errno_breaks_vector (spec.arm64.test_check.Negative.test_wrong_errno_breaks_vector) ... ok
+test_committed_sheet_passes (spec.arm64.test_check.Positive.test_committed_sheet_passes) ... ok
+test_decoder_known_words (spec.arm64.test_check.Positive.test_decoder_known_words) ... ok
+test_v0_contract_matches_published_numbers (spec.arm64.test_check.Positive.test_v0_contract_matches_published_numbers) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.010s
+
+OK

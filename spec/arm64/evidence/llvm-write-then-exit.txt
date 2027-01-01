@@ -1,0 +1,12 @@
+	mov	x16, #4                         ; encoding: [0x90,0x00,0x80,0xd2]
+                                        ; =0x4
+	mov	x2, #16                         ; encoding: [0x02,0x02,0x80,0xd2]
+                                        ; =0x10
+	mov	x0, #1                          ; encoding: [0x20,0x00,0x80,0xd2]
+                                        ; =0x1
+	svc	#0x80                           ; encoding: [0x01,0x10,0x00,0xd4]
+	b.hs	#8                              ; encoding: [0x42,0x00,0x00,0x54]
+	ret                                     ; encoding: [0xc0,0x03,0x5f,0xd6]
+	mov	x16, #1                         ; encoding: [0x30,0x00,0x80,0xd2]
+                                        ; =0x1
+	svc	#0x80                           ; encoding: [0x01,0x10,0x00,0xd4]
