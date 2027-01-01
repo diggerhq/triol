@@ -1,0 +1,164 @@
+{
+ "v": 0,
+ "note": "Compile profile copied from N01 candidates.json (darling-cocotron-appkit with darling-foundation headers).",
+ "appkit": {
+  "id": "darling-cocotron-appkit",
+  "framework": "AppKit",
+  "repo": "darling-cocotron",
+  "root": "AppKit",
+  "license": "MIT + GPL-3.0-or-later additions",
+  "license_file": "LICENSE",
+  "headers": [
+   "."
+  ],
+  "sources": [
+   "."
+  ],
+  "includes": [
+   ".",
+   "..",
+   "../CoreText",
+   "../CoreAutoLayout",
+   "*.subproj",
+   "private-include",
+   "include",
+   "$DARLING/src/external/icu/icuSources/i18n",
+   "$DARLING/src/external/icu/icuSources/common"
+  ],
+  "defines": [
+   "OBJC_OLD_DISPATCH_PROTOTYPES=1",
+   "QD_NO_CURSOR_TYPEDEF"
+  ],
+  "env": "darling",
+  "frameworks": {
+   "AppKit": [
+    "."
+   ]
+  },
+  "with": "darling-foundation",
+  "prefix": [
+   "math.h",
+   "stdlib.h",
+   "CoreFoundation/CoreFoundation.h",
+   "Foundation/Foundation.h"
+  ],
+  "flags_from": "AppKit/CMakeLists.txt (Darling's GUI component, not configured by I02's cli build)"
+ },
+ "foundation": {
+  "id": "darling-foundation",
+  "framework": "Foundation",
+  "repo": "darling-foundation",
+  "license": "LGPL-2.1 + GPL-3.0-or-later additions (mixed stack)",
+  "license_file": "LICENSE",
+  "headers": [
+   "include/Foundation"
+  ],
+  "sources": [
+   "src"
+  ],
+  "includes": [
+   "include/Foundation",
+   "src",
+   "internal_include",
+   "../darling-corefoundation",
+   "$DARLING/src/external/darlingserver/include"
+  ],
+  "defines": [
+   "NSBUILDINGFOUNDATION=1",
+   "INCLUDE_OBJC",
+   "DEPLOYMENT_TARGET_MACOSX=1",
+   "__CONSTANT_CFSTRINGS__=1",
+   "OBJC_OLD_DISPATCH_PROTOTYPES=1",
+   "__CONSTANT_STRINGS__=1"
+  ],
+  "env": "darling",
+  "stack": [
+   {
+    "repo": "darling-corefoundation",
+    "root": ".",
+    "headers": [
+     "."
+    ],
+    "sources": [
+     "."
+    ],
+    "license": "APSL-2.0 (Apple CF files) / MPL-2.0 (Darling additions) / Apache-2.0 with Swift exception (nested headers)",
+    "why": "Foundation re-exports CoreFoundation; NSArray, NSError, NSCharacterSet and the other bridged classes live here",
+    "includes": [
+     ".",
+     "../darling-foundation/src",
+     "cfurlcomponents-shim"
+    ],
+    "prefix": [
+     "CoreFoundation_Prefix.h",
+     "macros.h"
+    ],
+    "defines": [
+     "INCLUDE_OBJC",
+     "DEPLOYMENT_TARGET_MACOSX=1",
+     "__CONSTANT_CFSTRINGS__=1",
+     "OBJC_OLD_DISPATCH_PROTOTYPES=1",
+     "__CONSTANT_STRINGS__=1",
+     "CF_BUILDING_CF",
+     "DISPATCH_SUPPORT=1",
+     "U_SHOW_DRAFT_API=1",
+     "U_SHOW_CPLUSPLUS_API=0"
+    ]
+   },
+   {
+    "repo": "darling-cfnetwork",
+    "root": ".",
+    "headers": [
+     "include"
+    ],
+    "sources": [
+     "src"
+    ],
+    "license": "APSL / GPL / MPL (see THIRD-PARTY-NOTICES.md)",
+    "why": "NSURLSession and the URL loading classes",
+    "includes": [
+     "include",
+     "private_include",
+     "src",
+     "src/SharedCode",
+     "src/Proxies",
+     "src/HTTP",
+     "src/HTTP/SPNEGO",
+     "src/Headers",
+     "src/Utils",
+     "include/CFNetwork",
+     "private_include/CFNetwork",
+     "../darling-corefoundation",
+     "../darling-foundation/internal_include"
+    ],
+    "defines": [
+     "INCLUDE_OBJC",
+     "DEPLOYMENT_TARGET_MACOSX=1",
+     "__CONSTANT_CFSTRINGS__=1",
+     "OBJC_OLD_DISPATCH_PROTOTYPES=1",
+     "__CONSTANT_STRINGS__=1"
+    ],
+    "prefix": [
+     "../darling-corefoundation/macros.h",
+     "../darling-corefoundation/CoreFoundation_Prefix.h"
+    ]
+   },
+   {
+    "repo": "darling-cocotron",
+    "root": "CoreAutoLayout",
+    "headers": [
+     "."
+    ],
+    "sources": [
+     "."
+    ],
+    "license": "MIT",
+    "why": "NSLayoutConstraint (Foundation re-exports CoreAutoLayout)"
+   }
+  ],
+  "prefix": [
+   "../darling-corefoundation/CoreFoundation_Prefix.h",
+   "../darling-corefoundation/macros.h"
+  ]
+ }
+}
