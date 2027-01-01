@@ -16,6 +16,7 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 EXPECT = {
+    "pipe_order": ["FAIL roundtrip_bsd_stub_shapes", "L04 T FAIL bsd ___pipe"],
     "fork_child": ["FAIL roundtrip_bsd_stub_shapes", "L04 T FAIL bsd ___fork"],
     "clock_x2": ["FAIL roundtrip_bsd_stub_shapes", "L04 T FAIL bsd ___gettimeofday"],
     "no_carry": ["FAIL roundtrip_bsd_stub_shapes", "L04 T FAIL errno_vector_write"],
