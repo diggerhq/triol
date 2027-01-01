@@ -4,8 +4,8 @@
 `empty-no-args` failed to bind `___chkstk_darwin` in
 `/usr/lib/libSystem.B.dylib`. C04-1 moved the first refusal to
 `___stack_chk_fail`. C04-2 then exposed `___stderrp`. C04-3 exposed
-`___udivti3`. L08-1 exposed `_abort`. With F06-1 the first refusal is
-`_close`. Both non-overlapping layouts gave that same
+`___udivti3`. L08-1 exposed `_abort`. F06-1 exposed `_close`. With F01-1 the first refusal is
+`_strcmp`. Both non-overlapping layouts gave that same
 first refusal on two QEMU 11.1.2 TCG boots. No probe syscall ran. The other
 imports below are static observations only.
 
@@ -35,18 +35,17 @@ The 24 external names agree with C01's recorded bind facts. The protected C04
 build supplies `___error`, `__exit`, `_write`, `___chkstk_darwin`,
 `___stack_chk_guard` and `___stack_chk_fail`. C04-3 supplies `___stderrp`, `___stdoutp`,
 `_fflush`, `_fprintf`, `_fputs`, `_fwrite`, `_printf` and `_putchar`.
-L08-1 supplies `___udivti3`. F06-1 supplies `_abort`. Eight imports remain.
+L08-1 supplies `___udivti3`. F06-1 supplies `_abort`. F01-1 supplies `_open`,
+`_read` and `_close`. Five imports remain.
 
 | Owner | Imports absent from C04 | Evidence and next step |
 |---|---|---|
-| L04 / F01 | `_read`, `_close`, `_open` | First refusal is `_close`. L04 generates the first two in a separate dylib. It exports `___open` instead of `_open`. Check wrapper semantics, binding and file operations. |
-| L05 | `_strcmp`, `_strerror`, `_strlen`, `_strtol`, `_strtoul` | String and conversion functions. |
+| L05 | `_strcmp`, `_strerror`, `_strlen`, `_strtol`, `_strtoul` | First refusal is `_strcmp`. Check string operations, error text and integer conversion. |
 
 Before C04-2, the proposed E04 inventory assigned three of the 20 gaps to
 L04 and 17 to L05. C04-2, C04-3, L08-1 and F06-1 supply twelve of those 17.
-Of the eight remaining gaps, three are file calls and five are in the original
-L05 group. L04 exports
-still need to be exposed through C04's install name.
+F01-1 supplies all three file calls in the C04 install name. Reconcile
+those exports with L04 before linking both providers.
 
 ### C04-3 output scope
 

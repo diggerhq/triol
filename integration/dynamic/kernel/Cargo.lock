@@ -29,6 +29,7 @@ dependencies = [
  "tirol-boot",
  "tirol-bsd",
  "tirol-commpage",
+ "tirol-file-io",
  "tirol-fpsimd",
  "tirol-launch",
  "tirol-memory",
@@ -37,6 +38,15 @@ dependencies = [
  "tirol-start",
  "tirol-tasks",
  "tirol-traps",
+]
+
+[[package]]
+name = "tirol-file-io"
+version = "0.1.0"
+dependencies = [
+ "tirol-bsd",
+ "tirol-memory",
+ "tirol-vfs",
 ]
 
 [[package]]
@@ -109,6 +119,10 @@ dependencies = [
 
 [[package]]
 name = "tirol-traps"
+version = "0.1.0"
+
+[[package]]
+name = "tirol-vfs"
 version = "0.1.0"
 
 [[package]]

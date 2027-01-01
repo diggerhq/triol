@@ -91,6 +91,15 @@ wrong targets, signals and modes, exit 134, a breakpoint, an ordinary
 return and a provider without the export. The signal record is specific
 to this diagnostic check. The original T0 runner and C06 gate are unchanged.
 
+## Read-only files
+
+Each launch gets a fresh F01 descriptor table over the guest VFS.
+Only live console writes fall through to B02. The single running task
+owns the VFS borrow until teardown, including signal and fault paths.
+A live open description after teardown fails the run. The
+[file adapter suite](../../runtime/file-io/README.md) enables the
+file-fixture feature to seed public bytes once per boot.
+
 ## Limits
 
 - One task at a time. Both positive launches are the same program under two slide

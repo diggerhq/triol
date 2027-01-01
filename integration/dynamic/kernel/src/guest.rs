@@ -405,12 +405,15 @@ struct Running {
     launch: u32,
     bsd: tirol_bsd::Task,
     signals: signals::Record,
+    files: tirol_file_io::Files<'static>,
     space: *const AddressSpace<SLOTS>,
     fault: &'static str,
     svcs: u32,
 }
 
 static mut MACHINE: *const RefCell<Mach> = core::ptr::null();
+// Single CPU and one live task. Keep the large F01 backing store off the EL1 stack.
+static mut VFS: tirol_file_io::Vfs = tirol_file_io::Vfs::new();
 static mut RUNNING: Option<Running> = None;
 
 fn running() -> &'static mut Running {
@@ -476,6 +479,8 @@ fn serve_svc(frame: &mut TrapFrame, imm: u16) -> Outcome {
     let outcome = if let Some(errno) = rejected {
         f.set_err(errno);
         tirol_bsd::Outcome::Resume
+    } else if let Some(result) = r.files.handle(imm, &mut f, space, &mut Phys(machine)) {
+        result
     } else {
         let mut t0 = T0::new(&mut console, r.launch, STREAM_ROOM, STREAM_ROOM);
         handle_svc(
@@ -944,6 +949,8 @@ impl Kernel<'_> {
                 launch: n,
                 bsd: tirol_bsd::Task::new(pid),
                 signals: signals::Record::default(),
+                // The previous Running has been dropped before this exclusive borrow.
+                files: tirol_file_io::Files::new(&mut *addr_of_mut!(VFS)),
                 space: task.space() as *const _,
                 fault: "",
                 svcs: 0,
@@ -987,6 +994,12 @@ impl Kernel<'_> {
         }
         let svcs = r.svcs;
         drop(r);
+        // SAFETY: dropping Running released the sole VFS borrow and the task's FDs.
+        let open = unsafe { (*addr_of_mut!(VFS)).live_open_files() };
+        diag!("TIROL DIAG FILES launch={n} open={open}");
+        if open != 0 {
+            panic_record(format_args!("leaked VFS descriptions"));
+        }
         let mut be = self.b01();
         let exit = task
             .exit(&mut be)
@@ -1092,6 +1105,16 @@ extern "C" fn kmain() -> ! {
         arg: hex(&challenge),
     };
     out!("TIROL READY");
+    #[cfg(feature = "file-fixture")]
+    {
+        // SAFETY: boot is single-threaded and no task has been prepared yet.
+        let mut seed = unsafe { tirol_file_io::Files::new(&mut *addr_of_mut!(VFS)) };
+        seed.seed(
+            b"data.bin",
+            include_bytes!(concat!(env!("TIROL_C06_FIXTURES"), "/data.bin")),
+        )
+        .unwrap_or_else(|_| fail("VFS_SEED"));
+    }
     let baseline = k.live();
 
     out!("T0 BOOT {}", info.page_shift);
