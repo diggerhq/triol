@@ -1,0 +1,48 @@
+{
+ "v": 0,
+ "note": "X01 sidecar for desktop/compositor. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "x01-compositor-source",
+   "location": "repo",
+   "paths": ["src/**", "client/**", "vectors/**", "check.py", "check.sh", "test_check.py", "Cargo.toml", "Cargo.lock", "README.md", "PROVENANCE.json"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket X01"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the X01 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer; built and run in a local debian:trixie-slim container",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Original Wayland compositor. Written from the public Wayland wire-format description and the interface facts in wayland.xml and xdg-shell.xml (MIT, freedesktop.org), used as protocol facts only; no code from Smithay, wlroots, Weston or any other compositor. No Rust crates (Cargo.lock has no dependencies). The C test client links the system libwayland-client (MIT) and compiles wayland-scanner output for xdg-shell generated at build time into build/, never committed."
+  },
+  {
+   "id": "x01-compositor-evidence",
+   "location": "repo",
+   "paths": ["evidence/**"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": ["Claude via OpenComputer thread for ticket X01"],
+   "generated": "yes",
+   "generated_by": "desktop/compositor/check.sh in debian:trixie-slim with the Actions components packages plus libwayland-dev, wayland-protocols and pkg-config (Rust 1.90.0)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced in a local container; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Readback and expected frames (PNG), compositor and client logs, results.json and tool versions. Observation data, not code."
+  }
+ ]
+}
