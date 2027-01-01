@@ -29,7 +29,7 @@ in the chosen scratch directory. Point the disposable store's existing
 change the frozen #430 archive. The test checks that all 27 import addresses
 are distinct, verifies branch destinations and refusal sequences in the
 linked Mach-O, links an address consumer, hides three providers individually
-and checks each corresponding link fails. Only the two string routines are
+and checks each corresponding link fails. The two string routines and both shm_open mode paths are
 executed by the freestanding arm64 unit test.
 
 ## Implementation boundary
@@ -38,7 +38,7 @@ executed by the freestanding arm64 unit test.
   unsupported selectors 60100 and 60101. Neither returns success. The first
   needs per-process state and the second an initialized output PID.
 - Of 25 Darwin names, seven forward to BSD entries (including Darwin
-  openat variadic mode handling) and two to Mach traps in the pinned provider.
+  openat and shm_open variadic mode handling) and two to Mach traps in the pinned provider.
   These are direct routes only. Kernel service coverage and Mach message
   fallback are outside this test. Two MIG string helpers bound the copy,
   terminate it, and optionally zero-fill the tail.
@@ -50,7 +50,7 @@ executed by the freestanding arm64 unit test.
 With LLVM 21 here, the expanded provider digest was
 20a0d01afbc24e264d2ccfe1d1f89908eeb026703ac26298a9ced5cb3be61790 and
 the experimental closure digest was
-560ea3a42175674b479f5cde433b41e07fd727b29f79134653c665f3c9ec72db.
+4a3e978a6f5efef9b039789089918a6d07a0975d45eda533ed41da8ba8c4a197.
 Using #504 85a26d09 tstart --aliases and the original 16 MiB spacing,
 echo, jq and cat advance to an empty bind stream in libsystem_featureflags.
 ls stops at a TLV export in ncurses. No guest success is claimed.

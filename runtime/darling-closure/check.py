@@ -42,6 +42,9 @@ def verify(lib):
             for a, b in re.findall(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} ){3}[0-9a-f]{2})", text, re.M)}
     for name, target in ROUTES.items():
         pc = table[name]
+        if name == "_shm_open":
+            assert [code[pc+i] for i in (0, 4, 8)] == [0x52800002, 0x36480041, 0xb94003e2]
+            pc += 12
         if name == "_openat":
             assert [code[pc+i] for i in (0, 4, 8)] == [0x52800003, 0x36480042, 0xb94003e3]
             pc += 12
@@ -80,4 +83,35 @@ with tempfile.TemporaryDirectory() as out:
     run("clang", "--target=aarch64-linux-gnu", "-nostdlib", "-static", "-fuse-ld=lld",
         "-ffreestanding", "-O2", HERE / "strings.c", HERE / "test-strings.c", "-o", "test")
     run("qemu-aarch64", "./test")
-    print("PASS 27 provider bindings, 9 routes, 16 refusal sequences, 3 missing exports, 20 copy cases")
+    # Exercise the same assembly on arm64 with a capture point instead of
+    # invoking a syscall. Poison the register and leave mode on the stack
+    # in both cases so an unconditional load or direct forwarding fails.
+    adapter = (HERE / "closure.S").read_text().split("_shm_open:\n", 1)[1].split("b ___shm_open", 1)[0]
+    Path(out, "mode.S").write_text("""
+.text
+.globl _start
+_start:
+    mov w2, #384
+    str w2, [sp, #-16]!
+    mov w2, #99
+    mov w1, #0x202
+    bl adapter
+    cmp w2, #384
+    b.ne fail
+    mov w2, #99
+    mov w1, #2
+    bl adapter
+    cbnz w2, fail
+    mov x0, #0
+    b exit
+fail:
+    mov x0, #1
+exit:
+    mov x8, #93
+    svc #0
+adapter:
+""" + adapter + "ret\n")
+    run("clang", "--target=aarch64-linux-gnu", "-nostdlib", "-static", "-fuse-ld=lld",
+        "mode.S", "-o", "mode")
+    run("qemu-aarch64", "./mode")
+    print("PASS 27 provider bindings, 9 routes, 16 refusal sequences, 3 missing exports, 20 copy cases, 2 shm_open mode cases")

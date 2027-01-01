@@ -14,7 +14,12 @@ forward _chmod, ___chmod
 forward _fchmod, ___fchmod
 forward _rename, ___rename
 forward _unlinkat, ___unlinkat
-forward _shm_open, ___shm_open
+.globl _shm_open
+_shm_open:
+    mov w2, #0
+    tbz w1, #9, 1f
+    ldr w2, [sp]
+1:  b ___shm_open
 forward "_pselect$DARWIN_EXTSN", ___pselect
 
 // On Darwin arm64 the optional mode argument is on the stack.
