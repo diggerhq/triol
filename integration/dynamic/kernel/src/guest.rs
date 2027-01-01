@@ -12,6 +12,7 @@
 //! are written only by kmain between user runs and read by the trap callbacks during
 //! a run, never concurrently. Raw pointers in them point to kmain's locals, and kmain
 //! never returns.
+mod pthread;
 use core::arch::{asm, global_asm};
 use core::cell::RefCell;
 use core::fmt::{self, Write};
@@ -33,6 +34,7 @@ use tirol_mmu::kmap::{self, Sections};
 use tirol_mmu::table;
 use tirol_mmu::Mmu;
 use tirol_mmu::{Arch, Machine, Memory, Phys};
+use tirol_pthread::process::Outcome as K01;
 use tirol_start::launch::launch_protected;
 use tirol_start::{GuestStore, Kind, LaunchRequest, StartError};
 use tirol_tasks::{Backend, B01};
@@ -404,6 +406,8 @@ mod signals;
 struct Running {
     launch: u32,
     bsd: tirol_bsd::Task,
+    pthread: pthread::State,
+    thread_stop: Option<K01>,
     signals: signals::Record,
     files: tirol_file_io::Files<'static>,
     space: *const AddressSpace<SLOTS>,
@@ -475,6 +479,21 @@ fn serve_svc(frame: &mut TrapFrame, imm: u16) -> Outcome {
     let x16 = f.w[16];
     // SAFETY: both pointers were set by kmain to live locals for this run.
     let (space, machine) = unsafe { (&*r.space, &*MACHINE) };
+    if imm == 0x80 && rejected.is_none() {
+        match r.pthread.dispatch(frame, space, machine) {
+            K01::NotMine => {}
+            K01::Resume => return Outcome::Resume,
+            K01::Unsupported(name) => {
+                out!("T0 UNSUPPORTED {} {name}", r.launch);
+                return Outcome::Resume;
+            }
+            stop @ (K01::Blocked | K01::ThreadExit) => {
+                // Never resume a blocked or dead thread. Unwind to the task owner.
+                r.thread_stop = Some(stop);
+                return Outcome::Exit(0);
+            }
+        }
+    }
     let mut console = Console;
     let outcome = if let Some(errno) = rejected {
         f.set_err(errno);
@@ -952,6 +971,8 @@ impl Kernel<'_> {
             *addr_of_mut!(RUNNING) = Some(Running {
                 launch: n,
                 bsd: tirol_bsd::Task::new(pid),
+                pthread: pthread::State::new(*task.frame()),
+                thread_stop: None,
                 signals: signals::Record::default(),
                 // The previous Running has been dropped before this exclusive borrow.
                 files: tirol_file_io::Files::with_stdin(&mut *addr_of_mut!(VFS), input),
@@ -991,6 +1012,13 @@ impl Kernel<'_> {
         // SAFETY: the run is over; nothing else references RUNNING.
         let r = unsafe { (*addr_of_mut!(RUNNING)).take() }.unwrap();
         match outcome {
+            Outcome::Exit(_) if r.thread_stop == Some(K01::Blocked) => {
+                out!("T0 UNSUPPORTED {n} pthread_blocked");
+                out!("T0 FAULT {n} UNSUPPORTED");
+            }
+            Outcome::Exit(_) if r.thread_stop == Some(K01::ThreadExit) => {
+                exit_record(&mut Console, n, 0);
+            }
             Outcome::Exit(_) if r.signals.signal().is_some() => {
                 if r.bsd.exit_code().is_some() {
                     panic_record(format_args!("both signal and exit"));

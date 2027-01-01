@@ -107,3 +107,30 @@ file-fixture feature to seed public bytes once per boot.
 - The kernel has a 4 MiB bump heap that never reuses memory apart from the last
   block. The four launches peak at about 1.5 MiB.
 - This result needs no Mac and cannot certify Mac parity.
+
+### C06-1 thread startup
+
+Mach selector -27 is `thread_self_trap` (port result, no arguments), per
+[Apple XNU syscall table](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/osfmk/kern/syscall_sw.c#L133)
+entry 27. Interface fact only, no source imported. At L06 af357169,
+`__pthread_init` tests the BSD 366 return mask (0x4000001e required)
+and the registration copyout (TSD offset 224). `U_KERNEL_FEATURES` is
+its failure breakpoint, not a commpage address. K01 supplies the word.
+
+Run `integration/dynamic/check-pthread.sh` from the repository root with
+the C06 tools, llvm-nm and Git access to #352's pins. It runs the unchanged
+`runtime/libc-guest/check.sh --smoke` first. That script archives its own
+base and requires a Mach rejection. Its thread probe ends in an unconditional
+breakpoint. It never issues either BSD call. The second stage replays the
+same probe and runs a separate guest linked with pinned L06's actual
+`__pthread_init` through #352's launcher. Only the disposable C06 kernel
+changes between baseline, positive and missing-366 runs. See
+[pinned run output](pthread-evidence.txt). No Darling libc build or claim
+about the separate allocation-table dependency is implied.
+
+K01's selector table handles BSD 360, 361, 366, 367, 368, 372, 515, 516
+and 544. Other selectors fall through on NotMine. C06 has one F03 slot,
+K01's provisional thread ports and fixed mappings. A second thread gets
+ENOMEM, a blocking wait stops with pthread_blocked, and requests needing
+a worker stack report workq_stack. The last thread's termination exits
+with status zero and the task teardown reclaims the whole space.

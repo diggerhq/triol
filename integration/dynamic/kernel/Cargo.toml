@@ -15,6 +15,7 @@ test = false
 bench = false
 
 [dependencies]
+tirol-pthread = { path = "../../../kernel/pthread" }
 tirol-file-io = { path = "../../../runtime/file-io" }
 tirol-stack-protector = { path = "../../../runtime/stack-protector" }
 tirol-commpage = { path = "../../../kernel/commpage" }
