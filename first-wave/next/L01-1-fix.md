@@ -11,3 +11,7 @@ Do:
 4. Push to `worker/L01-1` and keep #329 ready for review. Reply to the coordinator thread cs_39jnw55nwwd2dts8 with the tallies.
 
 Nothing that costs money or needs hardware. Requested by Mohamed Habib.
+
+## Worker log
+
+Claimed by `cs_50gyshrx3cpc0rxx` on 2027-01-01 for #329.
