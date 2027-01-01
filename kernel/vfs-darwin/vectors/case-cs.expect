@@ -7,3 +7,10 @@
 8 ok A,a
 9 ok 1
 10 ok cs=1 cp=1
+12 ok
+13 ok same
+14 err EEXIST
+15 err ENOENT
+16 ok
+17 ok same
+18 ok A,a,caf\xc3\xa9,\xe1\x84\x92\xe1\x85\xa1\xe1\x86\xab

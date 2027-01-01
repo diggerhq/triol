@@ -8,3 +8,10 @@
 9 ok A
 10 ok 0
 11 ok cs=0 cp=1
+13 ok
+14 ok same
+15 err EEXIST
+16 ok same
+17 ok
+18 ok same
+19 ok A,caf\xc3\xa9,\xe1\x84\x92\xe1\x85\xa1\xe1\x86\xab

@@ -5,11 +5,15 @@
   {
    "id": "tirol-k05-vfs-darwin",
    "location": "repo",
-   "paths": ["**"],
+   "paths": [
+    "**"
+   ],
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer K05 worker thread"],
+   "authors": [
+    "Claude via OpenComputer K05 worker thread"
+   ],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer K05 worker thread), 2027-01-01",
    "upstream": {},
@@ -19,12 +23,43 @@
    "notices": [],
    "object_only": false,
    "sdk_access": "public-docs",
-   "classes": ["apple-interface-facts", "model-generated"],
+   "classes": [
+    "apple-interface-facts",
+    "model-generated"
+   ],
    "status": "recorded",
    "unknowns": [
     "Attribute bit values and sizes, attribute record layout, xattr option values, fcntl numbers, struct statfs offsets, volume capability bits and errno values were written from the model's knowledge of public interfaces. No SDK header, man page or Apple source was opened or copied in this thread. None of it is checked on the reference Mac yet: vectors/darwin.out (the tools/attrprobe.c capture) is pending. No independence review of the interface facts exists yet (A11 open decision 2)"
    ],
-   "notes": "Rust crate with no external crates; depends on F01 (kernel/vfs) and F09 (drivers/virtio) by path. src/entry.S, link.ld, build.rs and parts of src/guest.rs are adapted from F09's harness in this repository (same licence). tools/attrprobe.c is original C that includes only the build machine's system headers; tools/shim/darwin.h is an original stand-in for a Linux syntax check. vectors/tirol.out is this crate's own output; vectors/*.expect are hand-written expectations."
+   "notes": "Rust crate with no external crates; depends on F01 (kernel/vfs) and F09 (drivers/virtio) by path. src/entry.S, link.ld, build.rs and parts of src/guest.rs are adapted from F09's harness in this repository (same licence). tools/attrprobe.c is original C that includes only the build machine's system headers; tools/shim/darwin.h is an original stand-in for a Linux syntax check. vectors/tirol.out is this crate's own output; vectors/*.expect are hand-written expectations. The NFD table is not committed: build.rs generates it from the build host's Python unicodedata (record tirol-k05-host-unicodedata)."
+  },
+  {
+   "id": "tirol-k05-host-unicodedata",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "Python Software Foundation",
+    "Unicode, Inc."
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://www.unicode.org/Public/15.0.0/ucd/UnicodeData.txt",
+    "revision": ""
+   },
+   "license": "PSF-2.0 AND Unicode-3.0",
+   "license_evidence": "https://docs.python.org/3/license.html; https://www.unicode.org/license.txt",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "host Python's unicodedata (UCD 15.0.0 on Python 3.12 here; the CI image's Python may ship another version) read by build.rs through tools/gen_nfd.py; the generated decomposition table is build output only and never committed. Whether Unicode data compiled into a distributed guest binary needs a notice is an owner decision (A11)"
+   ]
   }
  ]
 }

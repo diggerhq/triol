@@ -8,3 +8,11 @@ same /a /A
 lsdir /
 pathconf / 11
 volcaps /
+# Normalization: NFC and NFD spellings are one name on either volume; stored as created.
+file /caf\xc3\xa9 0644 nfc
+same /cafe\xcc\x81 /caf\xc3\xa9
+file /cafe\xcc\x81 0644 nfd
+same /CAFE\xcc\x81 /caf\xc3\xa9
+mkdir /\xe1\x84\x92\xe1\x85\xa1\xe1\x86\xab 0755
+same /\xed\x95\x9c /\xe1\x84\x92\xe1\x85\xa1\xe1\x86\xab
+lsdir /

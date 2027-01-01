@@ -7,6 +7,8 @@ Darwin-only file-system surface programs expect:
 - extended attributes, including `com.apple.FinderInfo`, `com.apple.ResourceFork` and
   `com.apple.quarantine`
 - a case-insensitive, case-preserving namespace, chosen per volume
+- normalization-insensitive, normalization-preserving names on every volume: NFC and NFD
+  spellings name one entry, as on APFS
 - `clonefile`
 - `fcntl` F_FULLFSYNC, F_BARRIERFSYNC and F_GETPATH
 - `statfs` and `fstatfs` with the Darwin record
@@ -27,6 +29,8 @@ virtio-blk volume.
   matches `vectors/tirol.out` line for line, and the case scenarios match `vectors/case-*.expect`.
 - **The `swap-case` feature** swaps the two namespace modes. With it, both the host tests and the
   guest run fail on the case scenarios, which is the required negative control.
+- **The `no-nfd` feature** turns normalization off. With it, both case scenarios fail at their
+  first normalization line (case-ci line 14, case-cs line 13), on the host and in the guest.
 - **Not proven yet:** the positive acceptance, a Mac-built tool matching the Mac byte for byte.
   `tools/attrprobe.c` is that tool: a C port of the same script interpreter, built against the Mac's
   own headers. It has never run on a Mac. Until `vectors/darwin.out` is captured, `check.py` reports
@@ -53,7 +57,8 @@ prints `PASS mac` or the first differing line. Any difference is reported, not p
 | `src/fs.rs` | `DarwinFs`: the case modes (`Case::Sensitive` / `Insensitive`), path resolution, xattr calls, clonefile, fcntl, `/dev/fd` |
 | `src/attr.rs` | attribute lists: `shape`, record packing, the bulk cursor, `setattrlist`, volume capabilities |
 | `src/xattr.rs` | fixed-capacity xattr store, name rules, FinderInfo and ResourceFork |
-| `src/fold.rs` | simple Unicode case folding used by the case-insensitive mode |
+| `src/fold.rs` | name equality: NFD keys, plus simple case folding on case-insensitive volumes |
+| `src/nfd.rs` | canonical decomposition and ordering; `build.rs` generates the table with `tools/gen_nfd.py` from the build host's Python `unicodedata`, so no Unicode data is in Git |
 | `src/statfs.rs` | the 2168-byte `struct statfs` (64-bit inode layout), `f_fssubtype` by case mode |
 | `src/layout.rs` | `populate`: the root layout |
 | `src/script.rs`, `src/run.rs` | the scenario interpreter shared by the tests and the guest |
@@ -86,11 +91,16 @@ prints `PASS mac` or the first differing line. Any difference is reported, not p
 - **Host shares over virtio-fs:** not implemented. They need a virtio-fs (FUSE) transport in
   `drivers/virtio`, which K05 does not own. Proposed child ticket. `/Volumes` exists as the mount
   point.
-- **Unicode normalization insensitivity:** not modelled. APFS treats NFC and NFD spellings as one
-  name; here only case folds. Proposed child ticket.
 - **No syscall wiring:** nothing in the BSD layer calls this crate yet.
 
 ## Different from the reference Mac (known or expected)
+
+- **Unicode version:** names compare by the build host's Unicode canonical decomposition
+  (15.0 here). APFS ships its
+  own (older) tables, so characters added since then may compare differently. Case folding
+  covers ASCII, Latin-1, Latin Extended-A, Greek and Cyrillic only. That case-sensitive APFS is
+  normalization-insensitive too is from public documentation, not observed (the reference Mac's
+  volume is case-insensitive).
 
 - **`F_GETPATH_NOFIRMLINK`** equals `F_GETPATH`. There are no firmlinks and no
   `/System/Volumes/Data`.
@@ -116,8 +126,8 @@ prints `PASS mac` or the first differing line. Any difference is reported, not p
 PASS boot rc=0 clean power-off
 PASS stack untouched=181792
 PASS ops 88 lines = tirol.out
-PASS case-ci 10 lines = case-ci.expect
-PASS case-cs 9 lines = case-cs.expect
+PASS case-ci 17 lines = case-ci.expect
+PASS case-cs 16 lines = case-cs.expect
 PASS unsup 3 lines = unsup.expect
 PASS t0-unsupported clonefile_dir
 PENDING mac vectors/darwin.out not captured yet (tools/attrprobe.c)
@@ -131,7 +141,15 @@ FAIL case-ci first difference: got '4 err ENOENT' want '4 ok'
 FAIL case-cs first difference: got '4 ok' want '4 err ENOENT'
 ```
 
-Host swap-case: `case_insensitive_volume` and `case_sensitive_volume` both FAILED.
+No-NFD negative (`--features no-nfd`):
+
+```
+FAIL case-ci first difference: got '14 err ENOENT' want '14 ok same'
+FAIL case-cs first difference: got '13 err ENOENT' want '13 ok same'
+```
+
+On the host, `case_insensitive_volume` and `case_sensitive_volume` both FAILED under each
+negative feature.
 
 Input hashes are in `evidence/results.json`; the guest's full serial output is in
 `evidence/serial.txt`.
