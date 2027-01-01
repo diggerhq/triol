@@ -33,7 +33,7 @@ MUTANTS = [
     ("write past segment end", ".is_some_and(|e| e <= m.va + m.len)", ".is_some_and(|_| true)"),
     ("misaligned location", "if f.addr % PTR != 0 {", "if false {"),
     ("unknown image index", "let Some(li) = imgs.get(f.image) else", "let Some(li) = imgs.get(f.image).or(imgs.first()) else"),
-    ("rebase value unchecked", "if !points_into(li, *value) {", "if false {"),
+    ("rebase value unchecked", "if !points_into(li, target) {", "if false {"),
     ("bind value unchecked", "if !points_into(src, *value) {", "if false {"),
     ("unresolved strong bind accepted", "if !weak_import || *value != 0 {", "if false {"),
     ("duplicate location accepted", "seen.windows(2).any(|w| w[0] == w[1])", "false"),

@@ -109,6 +109,52 @@ For the cross-stack regression use the expanded A12 planner (#491).
 From runtime/start run `bash check.sh` then
 `python3 -I tools/capacity.py target/c05-run`. The script links extra
 dylibs from the original C05 build objects under distinct install names,
-checks their mapped text regions and boots 39 and 63 program images with
+checks their mapped text regions and boots 39, 42 and 63 program images with
 dyld at both slide sets. This exercises actual dependencies in addition
 to the existing store-only 65th-entry refusal. No Darling files are used.
+
+### Dependency profiles
+
+Use `tstart --reexports` or `launch::launch_with_profile` for the A12
+whole-dylib profile. Only dylibs may use LC_REEXPORT_DYLIB. C03 repeats
+planning against the store before mapping, compares the complete plan,
+then checks the resolved value against the final provider. Normal and
+signature-enforced startup retain strict planning. Upward dependencies
+and signed images remain unsupported in this profile.
+
+`tools/reexports.py` runs from check.sh. It links the original C05 fixture
+object as a provider behind a separate umbrella. Both slides must reject
+the default launch and missing provider, then run the provider initializer
+and exit through libSystem under QEMU with opt-in.
+
+The C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
+additional virtual slot for the stack guard. Its QEMU harness allows 48
+translation tables and 1,536 mapped pages. A full descriptor occupies
+36,992 bytes of the 64 KiB gap before the default RAM base. The table
+budget depends on virtual spacing as well as page count.
+
+The startup check runs capacity.py at 16 MiB library spacing. With 42
+images plus dyld it grows the stack to model the 1,222 and 1,317 mapped
+pages projected for echo and jq. These fixtures do not reproduce the exact
+segment layouts or run those binaries. A separate sweep checks 1,536 pages
+and rejection at 1,537 by both launcher and harness.
+
+The separate `tstart --upward` mode selects `LinkProfile::Upward`. This
+adds required upward loads on dylibs and uses the planner's bounded
+initializer-free cycle policy. Revalidation covers initializer order,
+ordinals and providers. The unsigned test provider uses an upward
+libSystem import for getpid in its constructor. Re-export-only mode
+must refuse it before mapping. Weak definition coalescing is still
+unsupported. The protected paths remain strict.
+
+The experimental `--weak` profile adds classic weak pointer coalescing for
+dylibs. `--aliases` also enables direct export aliases, prefix terminals and
+checked lazy pointer pairs. Select exactly one extended profile. As with
+`--upward`, the loader recomputes the plan before mapping. These options
+affect launch planning only. Direct symbol lookup still uses the strict
+export reader. Protected launches remain strict.
+
+The C05 generated provider reads weak data in its constructor. A second
+fixture directs the executable's `_fix_state` import through an explicit
+alias. Each requires the previous profile to refuse before launch and the
+selected profile to report a matching PID and exit 37 at both slides.

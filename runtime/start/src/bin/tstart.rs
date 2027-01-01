@@ -8,10 +8,11 @@
 //! On refusal it prints {"status":..,"reason":..} and exits 1.
 use std::collections::BTreeMap;
 use tirol_memory::{Action, AddressSpace, FrameAllocator, Granule, HwSink, Layout, SliceMemory};
-use tirol_start::{launch, GuestStore, Kind, LaunchRequest, StartError};
+use tirol_start::launch::{launch_with_profile, LinkProfile};
+use tirol_start::{GuestStore, Kind, LaunchRequest, StartError};
 
-const FRAMES: usize = 512;
-const SLOTS: usize = 512;
+const FRAMES: usize = 1536;
+const SLOTS: usize = FRAMES + 1; // The stack guard consumes a slot without a frame.
 const PAGE: u64 = 0x4000;
 const DESC_MAGIC: u64 = 0x3048_434e_5541_4c54; // "TLAUNCH0"
 const PID: u64 = 0x4b0;
@@ -72,6 +73,7 @@ fn main() {
         ("lo", 0x1_0000_0000),
     ]);
     let (mut args, mut env, mut mutate, mut fp_off) = (Vec::new(), Vec::new(), Vec::new(), false);
+    let mut profile = LinkProfile::Strict;
     while let Some(k) = a.next() {
         let mut v = || a.next().unwrap_or_else(|| die("missing value for", &k));
         match k.as_str() {
@@ -94,6 +96,17 @@ fn main() {
             "--arg" => args.push(v()),
             "--env" => env.push(v()),
             "--mutate" => mutate.push(v()),
+            "--reexports" | "--upward" | "--weak" | "--aliases" => {
+                if profile != LinkProfile::Strict {
+                    die("duplicate dependency profile", &k);
+                }
+                profile = match k.as_str() {
+                    "--aliases" => LinkProfile::Aliases,
+                    "--weak" => LinkProfile::Weak,
+                    "--upward" => LinkProfile::Upward,
+                    _ => LinkProfile::Reexports,
+                };
+            }
             "--fp-off" => fp_off = true,
             k2 if vals.contains_key(&k2[2.min(k2.len())..]) => {
                 let key = *vals.keys().find(|x| **x == &k2[2..]).unwrap();
@@ -152,8 +165,16 @@ fn main() {
         args: &argv,
         env: &envp,
     };
-    let l = launch(&store, &req, &mut space, &mut *frames, &mut mem, &mut hw)
-        .unwrap_or_else(|e| refuse(&e));
+    let l = launch_with_profile(
+        profile,
+        &store,
+        &req,
+        &mut space,
+        &mut *frames,
+        &mut mem,
+        &mut hw,
+    )
+    .unwrap_or_else(|e| refuse(&e));
     let mut entry = l.entry;
 
     // Test-only mutations of a correct launch (negative controls for the guest checks).

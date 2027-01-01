@@ -351,6 +351,86 @@ fn untampered_plan_loads() {
 }
 
 #[test]
+fn reexport_profile_checks_final_provider_before_mapping() {
+    let mut p = base_plan();
+    let c = case("base");
+    let st = store(&c);
+    let mut m = Machine::new();
+    let mut space = m.space();
+    let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+    // Forge both fields together: a range check alone would accept this pair.
+    let fix = p
+        .fixups
+        .iter_mut()
+        .find(|f| {
+            matches!(&f.action,
+        Action::Bind { symbol, .. } if symbol == "_tl_counter")
+        })
+        .unwrap();
+    if let Action::Bind { from, value, .. } = &mut fix.action {
+        assert_ne!(*from, Some(0));
+        *from = Some(0);
+        *value = p.images[0].base + 0x1000;
+    }
+    let result = tirol_linker::load_c05_profile(
+        tirol_linker::LinkProfile::Reexports,
+        &p,
+        &st[..],
+        &mut space,
+        &mut m.frames,
+        &mut mem,
+        &mut m.hw,
+    );
+    assert!(matches!(
+        result,
+        Err(LoadError::Image {
+            why: "profile plan differs from store",
+            ..
+        })
+    ));
+    assert_eq!((space.mapped_pages(), m.hw.0.len()), (0, 0));
+}
+
+#[test]
+fn forged_rtti_marker_never_reaches_memory() {
+    let mut p = base_plan();
+    let c = case("base");
+    let st = store(&c);
+    let mut m = Machine::new();
+    let mut space = m.space();
+    let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+    let fix = p
+        .fixups
+        .iter_mut()
+        .find(|f| f.image != 0 && matches!(f.action, Action::Rebase { .. }))
+        .unwrap();
+    if let Action::Rebase { value } = &mut fix.action {
+        *value |= 1u64 << 63;
+    }
+    assert!(matches!(
+        load_plan(&p).0,
+        Err(LoadError::FixupEscape { .. })
+    ));
+    let result = tirol_linker::load_c05_profile(
+        tirol_linker::LinkProfile::Aliases,
+        &p,
+        &st[..],
+        &mut space,
+        &mut m.frames,
+        &mut mem,
+        &mut m.hw,
+    );
+    assert!(matches!(
+        result,
+        Err(LoadError::Image {
+            why: "profile plan differs from store",
+            ..
+        })
+    ));
+    assert_eq!((space.mapped_pages(), m.hw.0.len()), (0, 0));
+}
+
+#[test]
 fn fixups_cannot_escape_mapped_objects() {
     let p = base_plan();
     let exe = p.images[0].base;
@@ -1295,5 +1375,53 @@ fn signed_plan_omission() {
             .all(|image| image.signature.is_none()));
         space.destroy(&mut m.frames, &mut m.hw).unwrap();
         assert_eq!(m.frames.live_frames(), 0);
+    }
+}
+
+#[test]
+fn marked_rtti_preserves_name_and_vtable_at_both_slides() {
+    use tirol_linker::{load_c05_profile, LinkProfile};
+    const MAIN_PATH: &str = "/bin/tplan";
+    const DYLIB: &str = "/usr/lib/libtplan.dylib";
+    const ABI: &str = "/usr/lib/libc++abi.dylib";
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let cases = generate(root.join("fixtures/rtti.py"), "fixtures-rtti", |name| {
+        if name == "tplan" {
+            MAIN_PATH.to_string()
+        } else {
+            format!("/usr/lib/{name}")
+        }
+    });
+    let st = store(&cases["marked"]);
+    for delta in [0, 0x1234_4000] {
+        let base = 0x2_0000_0000 + delta;
+        let provider = 0x3_0000_0000 + 2 * delta;
+        let req = Request {
+            main: MAIN_PATH,
+            slides: &[(MAIN_PATH, delta), (DYLIB, base), (ABI, provider)],
+        };
+        assert!(LinkProfile::Weak.plan(&st[..], &req).is_err());
+        let p = LinkProfile::Aliases.plan(&st[..], &req).unwrap();
+        let mut m = Machine::new();
+        let mut space = m.space();
+        let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+        load_c05_profile(
+            LinkProfile::Aliases,
+            &p,
+            &st[..],
+            &mut space,
+            &mut m.frames,
+            &mut mem,
+            &mut m.hw,
+        )
+        .unwrap();
+        let cpu = Interp::new(&space, &mut mem);
+        assert_eq!(cpu.read_u64(base + 0x4100), Some(provider + 0x1010));
+        let marked = cpu.read_u64(base + 0x4108).unwrap();
+        assert_eq!(marked, (1u64 << 63) | (base + 0x1080));
+        assert_eq!(
+            cpu.read_u64(marked & !(1u64 << 63)).unwrap().to_le_bytes()[..5],
+            *b"3Foo\0"
+        );
     }
 }

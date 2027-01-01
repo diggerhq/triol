@@ -10,6 +10,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use tirol_link_plan::Request;
+pub use tirol_linker::LinkProfile;
 use tirol_linker::{LoadError, Mapped, Program};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
 use tirol_traps::TrapFrame;
@@ -82,10 +83,33 @@ pub fn launch<const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Launched, StartError> {
-    launch_inner(store, req, space, frames, mem, hw, None).map(|(task, _)| task)
+    launch_inner(
+        LinkProfile::Strict,
+        store,
+        req,
+        space,
+        frames,
+        mem,
+        hw,
+        None,
+    )
+    .map(|(task, _)| task)
+}
+/// Select a dependency profile. Signed images remain refused.
+pub fn launch_with_profile<const P: usize>(
+    profile: LinkProfile,
+    store: &GuestStore,
+    req: &LaunchRequest<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Launched, StartError> {
+    launch_inner(profile, store, req, space, frames, mem, hw, None).map(|(task, _)| task)
 }
 pub use tirol_linker::{CsopsError, Identity, PageVerdict, Pending, Report, TaskSlot};
 fn launch_inner<'a, const P: usize>(
+    profile: LinkProfile,
     store: &'a GuestStore,
     req: &LaunchRequest<'_>,
     space: &mut AddressSpace<P>,
@@ -111,21 +135,22 @@ fn launch_inner<'a, const P: usize>(
     }
 
     // 1. Plan; the interpreter is resolved before anything is mapped.
-    let plan = tirol_link_plan::plan(
-        store,
-        &Request {
-            main: req.main,
-            slides: req.slides,
-        },
-    )
-    .map_err(|e| StartError::Load(LoadError::Plan(e)))?;
+    let plan = profile
+        .plan(
+            store,
+            &Request {
+                main: req.main,
+                slides: req.slides,
+            },
+        )
+        .map_err(|e| StartError::Load(LoadError::Plan(e)))?;
     let ie = interp::resolve(plan.dylinker.as_deref(), store)?;
     let shape = interp::shape(ie)?;
     // 2. Program images, fixups applied (C03).
     let (program, pending) = match report {
         Some(out) => tirol_linker::load_c05_enforced(&plan, store, space, frames, mem, hw, out)
             .map(|(program, pending)| (program, Some(pending))),
-        None => tirol_linker::load_c05(&plan, store, space, frames, mem, hw)
+        None => tirol_linker::load_c05_profile(profile, &plan, store, space, frames, mem, hw)
             .map(|program| (program, None)),
     }
     .map_err(StartError::Load)?;
@@ -330,7 +355,16 @@ fn protected_inner<'a, const P: usize>(
     initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
     report: Option<&mut Report>,
 ) -> Result<(Launched, Option<Pending<'a>>), StartError> {
-    let (task, pending) = launch_inner(store, req, space, frames, mem, hw, report)?;
+    let (task, pending) = launch_inner(
+        LinkProfile::Strict,
+        store,
+        req,
+        space,
+        frames,
+        mem,
+        hw,
+        report,
+    )?;
     let va = task
         .program
         .lookup(store, EXIT_IMAGE, "___stack_chk_guard")

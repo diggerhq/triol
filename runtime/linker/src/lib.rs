@@ -415,8 +415,34 @@ fn handoff(
     }))
 }
 
-/// Check the whole plan against the bytes and the subset before touching memory.
+/// Dependency policy shared by planning and loader validation.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum LinkProfile {
+    Strict,
+    Reexports,
+    Upward,
+    Weak,
+    Aliases,
+}
+
+impl LinkProfile {
+    pub fn plan<S: Store + ?Sized>(
+        self,
+        store: &S,
+        req: &Request<'_>,
+    ) -> Result<LinkPlan, PlanError> {
+        match self {
+            Self::Strict => tirol_link_plan::plan(store, req),
+            Self::Reexports => tirol_link_plan::plan_with_reexports(store, req),
+            Self::Upward => tirol_link_plan::plan_with_upward(store, req),
+            Self::Weak => tirol_link_plan::plan_with_weak(store, req),
+            Self::Aliases => tirol_link_plan::plan_with_aliases(store, req),
+        }
+    }
+}
+
 fn validate<'a, S: Store + ?Sized>(
+    profile: LinkProfile,
     plan: &LinkPlan,
     store: &'a S,
     page: u64,
@@ -450,7 +476,21 @@ fn validate<'a, S: Store + ?Sized>(
                 why: "bytes do not parse",
             })
         })?;
-        if let Some(reason) = img.unsupported.first() {
+        let unsupported = if profile != LinkProfile::Strict && img.kind == macho::Kind::Dylib {
+            img.unsupported.iter().find(|reason| match reason {
+                tirol_link_plan::Unsupported::ReexportDylib => false,
+                tirol_link_plan::Unsupported::UpwardDylib => profile == LinkProfile::Reexports,
+                tirol_link_plan::Unsupported::WeakCoalescing => {
+                    !matches!(profile, LinkProfile::Weak | LinkProfile::Aliases)
+                        || img.dyld_info.is_none()
+                        || img.flags & macho::MH_BINDS_TO_WEAK == 0
+                }
+                _ => true,
+            })
+        } else {
+            img.unsupported.first()
+        };
+        if let Some(reason) = unsupported {
             return Err(LoadError::Plan(PlanError {
                 image: p.to_string(),
                 kind: tirol_link_plan::ErrorKind::Unsupported(reason.clone()),
@@ -638,7 +678,11 @@ fn points_into(li: &LoadedImage, v: u64) -> bool {
 /// inside a writable mapped segment of its own image, and the value must point into a
 /// mapped segment of the image it names (its own for a rebase, the source image for a
 /// bind), or be zero for an unresolved weak import.
-fn check_fixups(plan: &LinkPlan, imgs: &[LoadedImage]) -> Result<(), LoadError> {
+fn check_fixups(
+    profile: LinkProfile,
+    plan: &LinkPlan,
+    imgs: &[LoadedImage],
+) -> Result<(), LoadError> {
     let esc = |addr, why| Err(LoadError::FixupEscape { addr, why });
     let mut seen: Vec<u64> = Vec::with_capacity(plan.fixups.len());
     for f in &plan.fixups {
@@ -657,7 +701,15 @@ fn check_fixups(plan: &LinkPlan, imgs: &[LoadedImage]) -> Result<(), LoadError> 
         seen.push(f.addr);
         match &f.action {
             Action::Rebase { value } => {
-                if !points_into(li, *value) {
+                // Only aliases plans recomputed from the store admit marked
+                // C++ RTTI name rebases. Check the address without the marker
+                // but leave the stored value intact for libc++abi.
+                let target = if profile == LinkProfile::Aliases && f.image != 0 {
+                    *value & !(1u64 << 63)
+                } else {
+                    *value
+                };
+                if !points_into(li, target) {
                     return esc(f.addr, "rebase value outside its own mapped image");
                 }
             }
@@ -715,7 +767,16 @@ pub fn load<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
-    load_profile(plan, store, space, frames, mem, hw, None)
+    load_profile(
+        LinkProfile::Strict,
+        plan,
+        store,
+        space,
+        frames,
+        mem,
+        hw,
+        None,
+    )
 }
 
 /// Like [`load`], with C05's measured LC_DYSYMTAB metadata. Pass the intact
@@ -728,7 +789,30 @@ pub fn load_c05<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
-    load_profile(plan, store, space, frames, mem, hw, None)
+    load_profile(
+        LinkProfile::Strict,
+        plan,
+        store,
+        space,
+        frames,
+        mem,
+        hw,
+        None,
+    )
+}
+
+/// In every extended profile, re-plan every bind against the store to verify that
+/// its final provider is reachable through the original umbrella ordinal.
+pub fn load_c05_profile<S: Store + ?Sized, const P: usize>(
+    profile: LinkProfile,
+    plan: &LinkPlan,
+    store: &S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Program, LoadError> {
+    load_profile(profile, plan, store, space, frames, mem, hw, None)
 }
 
 pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
@@ -749,7 +833,16 @@ pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
         why: "missing main",
     })?;
     let mut verified = enforce::Verified::check(bytes, &main.path, report)?;
-    let program = load_profile(plan, store, space, frames, mem, hw, Some(&mut verified))?;
+    let program = load_profile(
+        LinkProfile::Strict,
+        plan,
+        store,
+        space,
+        frames,
+        mem,
+        hw,
+        Some(&mut verified),
+    )?;
     let text = main
         .segments
         .iter()
@@ -760,6 +853,7 @@ pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
 }
 
 fn load_profile<S: Store + ?Sized, const P: usize>(
+    profile: LinkProfile,
     plan: &LinkPlan,
     store: &S,
     space: &mut AddressSpace<P>,
@@ -770,7 +864,9 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
 ) -> Result<Program, LoadError> {
     // An externally supplied plan can drop a thunk or forge its value in both
     // records. Re-resolve against the immutable store before trusting TLV ranges.
-    if plan.images.len() <= MAX_IMAGES && plan.images.iter().any(|im| im.tlv.is_some()) {
+    if (1..=MAX_IMAGES).contains(&plan.images.len())
+        && (profile != LinkProfile::Strict || plan.images.iter().any(|im| im.tlv.is_some()))
+    {
         let slides: Vec<_> = plan
             .images
             .iter()
@@ -780,17 +876,21 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
             main: &plan.images[0].path,
             slides: &slides,
         };
-        let expected = tirol_link_plan::plan(store, &req).map_err(LoadError::Plan)?;
+        let expected = profile.plan(store, &req).map_err(LoadError::Plan)?;
         if expected != *plan {
             return Err(LoadError::Image {
                 image: req.main.to_string(),
-                why: "TLV plan differs from store",
+                why: if profile != LinkProfile::Strict {
+                    "profile plan differs from store"
+                } else {
+                    "TLV plan differs from store"
+                },
             });
         }
     }
     let page = space.granule().size();
-    let (imgs, sources) = validate(plan, store, page, verified.as_deref())?;
-    check_fixups(plan, &imgs)?;
+    let (imgs, sources) = validate(profile, plan, store, page, verified.as_deref())?;
+    check_fixups(profile, plan, &imgs)?;
     for (ii, pi) in plan.init_order.iter().enumerate() {
         let (img, pc) = *pi;
         let ok = imgs.get(img).is_some_and(|li| {
