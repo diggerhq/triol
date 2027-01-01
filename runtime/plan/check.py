@@ -113,7 +113,7 @@ def main():
             ver = subprocess.run([OBJDUMP, "--version"], capture_output=True, text=True).stdout
             m = re.search(r"LLVM version (\S+)", ver)
             print("INFO llvm-objdump %s" % (m.group(1) if m else "?"))
-            for case in ("base", "chained", "weak_dylib_absent"):
+            for case in ("base", "chained", "weak_dylib_absent", "file_only_segment", "flat_namespace"):
                 code, p = tplan(store_args(case, manifest) + ["--slide", "/usr/lib/libtplan.dylib=0x200000000"])
                 check(code == 0, "%s plans at main slide 0" % case)
                 for i, im in enumerate(p.get("images", [])):
@@ -130,8 +130,8 @@ def main():
                     mine = {(a - slide, k, s) for (a, k, s, _) in plan_fixups(p, i)}
                     theirs = {(a, k, s) for (a, k, s, _) in ll}
                     check(mine == theirs, "llvm fixups == plan fixups: %s %s (%d)" % (case, im["path"], len(mine)))
-            # both deliberately bad fixup cases are rejected by llvm too
-            for case in ("bind_out_of_bounds", "rebase_into_text"):
+            # the deliberately bad fixup and file-range cases are rejected by llvm too
+            for case in ("bind_out_of_bounds", "rebase_into_text", "file_only_past_eof"):
                 ll, err = llvm_fixups(os.path.join(OUT, case, "tplan"), 0)
                 check(ll is None, "llvm also rejects %s: %s" % (case, err))
 
