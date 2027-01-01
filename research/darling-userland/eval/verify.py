@@ -46,13 +46,14 @@ check(result['unreproduced'] == [k for k in images if k not in built], 'rejectio
 check(result['counts'] == dict(built=len(built), loads=0, g3_passes=0,
                                t0_unsupported=0, not_run=len(images)), 'counts')
 build_pass = len(built) == len(images) and result['failure_log_matches']
-check(result['verdict'] == dict(build='PASS' if build_pass else 'FAIL', load_and_g3='FAIL',
+check(build_pass, 'final checkpoint must reproduce all 398 rows and the recorded failure')
+check(result['verdict'] == dict(build='PASS', load_and_g3='FAIL',
                                 negative_control='PASS', guest_evidence='FAIL'), 'grade')
 lines = (here / 'observed.txt').read_text().splitlines()
 capacity, jq, probe = lines[:3]
 check('too many entries' in capacity and 'thread_local_variables' in jq and
       'libsystem_kernel.dylib' in probe and 'cmd: 29' in probe, 'host observations')
-expected_logs = {'i02-probe', 'i02-controls', 'preflight', 'logs/build.log',
+expected_logs = {'core.log', 'libSystem.log', 'i02-probe', 'i02-controls', 'preflight', 'logs/build.log',
                  'logs/submodules.txt', 'check.log', 'run.log', 'inventory.json', 'logs/ninja.log',
                  'c05/run_s1/serial.txt', 'c05/run_s2/serial.txt',
                  'l04/guest-48000000/serial.txt', 'l04/guest-4c000000/serial.txt'}
@@ -80,6 +81,10 @@ if 'EVIDENCE' in os.environ:
           == result['unreproduced'], 'unreproduced rows')
     check(('REJECT failure not in build log:' not in reproduced.stdout)
           == result['failure_log_matches'], 'recorded failures')
+    failures = [line.split()[1] for line in (logs / 'logs/ninja.log').read_text(
+        errors='replace').splitlines() if line.startswith('FAILED: ')]
+    check(failures == ['src/external/darling-dmg/hdiutil'], 'unexpected Ninja failures')
+    check(len(read(logs / 'inventory.json')['images']) == 885, 'inventory size')
     controls = (logs / 'i02-controls').read_text()
     check('RESULT PASS (25 steps, 0 failed)' in controls and 'RESULT PASS 23/23' in controls,
           'control failure')
