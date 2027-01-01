@@ -163,15 +163,21 @@ fn launch_inner<'a, const P: usize>(
     }
 
     // 1. Plan; the interpreter is resolved before anything is mapped.
-    let plan = profile
-        .plan(
-            store,
-            &Request {
-                main: req.main,
-                slides: req.slides,
-            },
+    let request = Request {
+        main: req.main,
+        slides: req.slides,
+    };
+    let (plan, resolved_exit) = if profile == LinkProfile::Aliases && report.is_some() {
+        tirol_linker::plan_aliases_with_function(store, &request, EXIT_IMAGE, EXIT_SYMBOL)
+            .map_err(StartError::Load)?
+    } else {
+        (
+            profile
+                .plan(store, &request)
+                .map_err(|e| StartError::Load(LoadError::Plan(e)))?,
+            None,
         )
-        .map_err(|e| StartError::Load(LoadError::Plan(e)))?;
+    };
     let ie = interp::resolve(plan.dylinker.as_deref(), store)?;
     let shape = interp::shape(ie)?;
     // 2. Program images, fixups applied (C03).
@@ -226,7 +232,9 @@ fn launch_inner<'a, const P: usize>(
     let interp_entry = interp_base + shape.entry_off;
 
     // 4. Exit: `_exit` of libSystem when it is loaded, else the startup's raw exit.
-    let exit_pc = if program.images.iter().any(|l| l.path == EXIT_IMAGE) {
+    let exit_pc = if let Some(pc) = resolved_exit {
+        pc
+    } else if program.images.iter().any(|l| l.path == EXIT_IMAGE) {
         program
             .lookup(store, EXIT_IMAGE, EXIT_SYMBOL)
             .map_err(StartError::Load)?

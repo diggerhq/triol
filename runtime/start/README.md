@@ -183,3 +183,11 @@ Only signed dylibs in this verified aliases mode may carry a single
 file-backed `__LINKEDIT` range and stay outside the signature. K08 checks
 the covered bytes. C03 slides whole images together and never interprets
 the split-segment payload or uses it to make extra writes.
+
+For verified aliases launches the planner resolves libSystem's `_exit`
+with the same provider search as a normal bind. The loader requires a
+complete aligned instruction inside the final provider's file-backed
+executable segment and recomputes the plan before mapping. The harness
+uses the executable range containing that address for exit attribution.
+If libSystem is present but does not supply `_exit`, startup fails.
+Only an absent libSystem permits the existing raw exit fallback.

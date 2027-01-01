@@ -268,8 +268,8 @@ fn main() {
         .program
         .images
         .iter()
-        .find(|i| i.path == tirol_start::launch::EXIT_IMAGE)
-        .and_then(|i| i.mapped.iter().find(|m| m.perm == 5))
+        .flat_map(|i| &i.mapped)
+        .find(|m| m.perm == 5 && l.exit_pc >= m.va && l.exit_pc - m.va < m.len)
         .map(|m| (m.va, m.va + m.len))
         .unwrap_or((0, 0));
 
