@@ -1,0 +1,125 @@
+# sandbox sb-01MB7DDQHKH9TK60FGM4X0W2A5 cpu=32.0 mem=131072 created_in=0.5s
+== 2027-01-01T01:21:58.243Z STEP host
+Linux 4.19.0-gvisor x86_64
+48
+Mem:          332765           1      332763           0           0      332763
+ls: cannot access '/dev/kvm': No such file or directory
+d01_ref origin/worker/D01 069ca436ed2cb154f534e7f2041b9b4bece2d4e5
+== 2027-01-01T01:21:58.267Z STEP nix-install
+85d1847d06d5d56167796d3f61cd992908de84584db3e700da031a782b59ea22  /tmp/nix.tar.xz
+nix (Nix) 2.28.3
+== 2027-01-01T01:22:01.076Z STEP clone
+d475298d49e98a2bcded2588d2fbe5bfbfacdb0a
+4d4067741dccdd3a33618a3c135a0b0331d98bbc06bc625f5b884383c88308b8  flake.lock
+== 2027-01-01T01:22:15.447Z STEP build-image
+build-image rc=0 seconds=129 built_drvs=22
+== 2027-01-01T01:24:24.393Z STEP build-runner
+build-runner rc=0 seconds=244
+7c3b9f1333f85180b58e95a05f8d70927da11f9acd283bd5e8076f73b4225400  /work/img/puredarwin-arm64-virt-minimal.img
+== 2027-01-01T01:28:29.285Z STEP runner-script
+#!/nix/store/fmmhdx9k95s8iqag7zip533mbl3f27sw-bash-5.3p9/bin/bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
+export PATH="/nix/store/1gw9h1cydc2d1pxmcjpsqaacmy7swr7n-qemu-10.2.4/bin:$PATH"
+
+set -euo pipefail
+
+state_dir="${PUREDARWIN_ARM64_VM_STATE_DIR:-$PWD/.puredarwin-arm64-virt}"
+image="${PUREDARWIN_IMAGE:-}"
+aavmf_code="${PUREDARWIN_AAVMF_CODE:-/nix/store/kkg3rig7vsynfa3gmafm0dj63inm5jh6-OVMF-aarch64-unknown-linux-gnu-202602-fd/FV/AAVMF_CODE.fd}"
+aavmf_vars_template="${PUREDARWIN_AAVMF_VARS_TEMPLATE:-/nix/store/kkg3rig7vsynfa3gmafm0dj63inm5jh6-OVMF-aarch64-unknown-linux-gnu-202602-fd/FV/AAVMF_VARS.fd}"
+aavmf_vars="${PUREDARWIN_AAVMF_VARS:-$state_dir/AAVMF_VARS.fd}"
+
+vga_args=()
+if [ "${PUREDARWIN_VM_VGA:-ramfb}" != none ]; then
+  vga_args=(-device "${PUREDARWIN_VM_VGA:-ramfb}")
+fi
+
+# PUREDARWIN_VM_VENUS=1 as in the x86 runners. PUREDARWIN_VM_HOSTGL names a host library dir (the Pi's v3dv setup) put first on the path,
+# and its v3dv-rdwr.so is preloaded when present.
+venus_args=()
+disk_iothread=""
+if [ -n "${PUREDARWIN_VM_VENUS:-}" ]; then
+  export LD_LIBRARY_PATH="${PUREDARWIN_VM_HOSTGL:+$PUREDARWIN_VM_HOSTGL:}/nix/store/7gyn6vmwchbfay2h2a7q0gm7cppk94qc-vulkan-loader-1.4.341.0/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  if [ -e "${PUREDARWIN_VM_HOSTGL:-/nonexistent}/v3dv-rdwr.so" ]; then
+    export LD_PRELOAD="$PUREDARWIN_VM_HOSTGL/v3dv-rdwr.so"
+  fi
+  venus_args=(
+    -device "virtio-gpu-gl-pci,venus=on,blob=on,hostmem=${PUREDARWIN_VM_HOSTMEM:-1G}"
+    -display "${PUREDARWIN_VM_DISPLAY:-egl-headless,rendernode=${PUREDARWIN_VM_RENDERNODE:-/dev/dri/renderD128}}"
+    -object "iothread,id=io0"
+  )
+  disk_iothread=",iothread=io0"
+fi
+# PUREDARWIN_VM_DISPLAY outside venus too, e.g. none for a headless run
+display_args=()
+if [ -z "${PUREDARWIN_VM_VENUS:-}" ] && [ -n "${PUREDARWIN_VM_DISPLAY:-}" ]; then
+  display_args=(-display "$PUREDARWIN_VM_DISPLAY")
+fi
+
+if [ -z "$image" ]; then
+  if [ -e "$PWD/puredarwin-arm64-virt.img" ]; then
+    image="$PWD/puredarwin-arm64-virt.img"
+  elif [ -e "$PWD/result/puredarwin-arm64-virt.img" ]; then
+    image="$PWD/result/puredarwin-arm64-virt.img"
+  else
+    echo "puredarwin-arm64-virt: no image found, run nix build .#image-arm64-virt" >&2
+    exit 1
+  fi
+fi
+
+image_readonly_opt=""
+if [ ! -w "$image" ]; then
+  image_readonly_opt=",snapshot=on"
+fi
+
+mkdir -p "$state_dir"
+if [ "${PUREDARWIN_ARM64_RESET_VARS:-0}" = 1 ]; then
+  rm -f "$aavmf_vars"
+fi
+if [ ! -e "$aavmf_vars" ]; then
+  cp "$aavmf_vars_template" "$aavmf_vars"
+  chmod u+w "$aavmf_vars"
+fi
+
+exec qemu-system-aarch64 \
+  -machine virt,gic-version=3 \
+  -boot order=c,strict=on \
+  -cpu "${PUREDARWIN_ARM64_VM_CPU:-neoverse-n2}" \
+  -smp "${PUREDARWIN_VM_SMP:-4}" \
+  -m "${PUREDARWIN_VM_MEMORY:-4096}" \
+  -drive if=pflash,format=raw,unit=0,readonly=on,file="$aavmf_code" \
+  -drive if=pflash,format=raw,unit=1,file="$aavmf_vars" \
+  -drive if=none,id=system,file="$image",format=raw$image_readonly_opt \
+  -device "virtio-blk-pci,drive=system,bootindex=1$disk_iothread" \
+  "${vga_args[@]}" \
+  "${venus_args[@]}" \
+  "${display_args[@]}" \
+  -device virtio-net-pci,netdev=net0 \
+  -netdev user,id=net0,hostfwd=tcp::2223-:22 \
+  -device qemu-xhci,id=xhci \
+  -device usb-kbd,bus=xhci.0 \
+  -device usb-mouse,bus=xhci.0 \
+  -serial mon:stdio \
+  -no-reboot \
+  -no-shutdown \
+  "$@"
+
+== 2027-01-01T01:28:29.290Z STEP jq-disk
+2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e  /work/jq
+size=841504
+68c68
+< exec qemu-system-aarch64 \
+---
+> exec qemu-system-aarch64 -drive file=/work/jq.raw,if=none,id=d02jq,format=raw,readonly=on -device virtio-blk-pci,drive=d02jq \
+1
+== 2027-01-01T01:28:29.540Z STEP boot-and-run
+--- serial (head 300 / tail 400)
+head: cannot open '/work/serial.log' for reading: No such file or directory
+...
+tail: cannot open '/work/serial.log' for reading: No such file or directory
+--- result
+== 2027-01-01T01:28:29.553Z STEP done
+# stage exit 0 wall=392.3s
