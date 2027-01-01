@@ -1,0 +1,214 @@
+# host Linux 7.0.0-1017-azure x86_64 python 3.12.3
+files.create ok fd=0
+files.write ok n=14
+files.close ok
+files.createagain err EEXIST
+files.unlink ok
+files.unlinkagain err ENOENT
+files.mkdir ok
+files.openkeep ok fd=0
+files.append ok n=9
+files.closekeep ok
+files.keepstat ok type=reg perm=0644 nlink=1 size=14 ino=I1 blocks=8 blksize=4096
+files.keepread ok fd=0
+files.keepbytes ok n=14 data=6b6565700a617070656e6465640a
+files.keepclose ok
+files.createdstat ok type=reg perm=0644 nlink=1 size=14 ino=I2 blocks=8 blksize=4096
+files.madestat ok type=dir perm=0755 nlink=2 size=4096 ino=I3 blocks=8 blksize=4096
+miss.open err ENOENT
+miss.empty err ENOENT
+miss.mid err ENOENT
+miss.filemid err ENOTDIR
+miss.trailfile err ENOTDIR
+miss.trailcreat err EISDIR
+miss.stat err ENOENT
+miss.lstat err ENOENT
+miss.unlink err ENOENT
+miss.rmdir err ENOENT
+miss.rename err ENOENT
+miss.readlink err ENOENT
+miss.mkdirmid err ENOENT
+miss.name256 err ENOENT
+miss.name255 err ENOENT
+miss.path1023 ok type=dir perm=0755 nlink=3 size=4096 ino=I4 blocks=8 blksize=4096
+miss.path1024 ok type=dir perm=0755 nlink=3 size=4096 ino=I4 blocks=8 blksize=4096
+miss.dots ok type=reg perm=0644 nlink=2 size=6 ino=I5 blocks=8 blksize=4096
+miss.slashes ok type=reg perm=0644 nlink=1 size=1 ino=I6 blocks=8 blksize=4096
+miss.dotdotfile err ENOTDIR
+dir.openro ok fd=0
+dir.read err EISDIR
+dir.write err EBADF
+dir.close ok
+dir.openwr err EISDIR
+dir.openrdwr err EISDIR
+dir.creat err EISDIR
+dir.directory err ENOTDIR
+dir.unlink err EISDIR
+dir.rmdirfile err ENOTDIR
+dir.rmdirfull err ENOTEMPTY
+dir.rmdirdot err EINVAL
+dir.mkdirexist err EEXIST
+dir.mkdirfile err EEXIST
+dir.mkdirtrail ok
+dir.mkdirtrailstat ok type=dir perm=0755 nlink=2 size=4096 ino=I7 blocks=8 blksize=4096
+dir.emptystat ok type=dir perm=0755 nlink=2 size=4096 ino=I8 blocks=8 blksize=4096
+dir.dstat ok type=dir perm=0755 nlink=3 size=4096 ino=I4 blocks=8 blksize=4096
+dir.list ok names=a.txt,sub
+dir.mkdir777 ok
+dir.mkdir777stat ok type=dir perm=0755 nlink=2 size=4096 ino=I9 blocks=8 blksize=4096
+dir.lseek ok fd=0
+dir.lseek2 ok off=9223372036854775807
+dir.fstat ok type=dir perm=0755 nlink=3 size=4096 ino=I4 blocks=8 blksize=4096
+dir.close2 ok
+dir.creat777 ok fd=0
+dir.creat777stat ok type=reg perm=0755 nlink=1 size=0 ino=I10 blocks=0 blksize=4096
+dir.creat777close ok
+off.open ok fd=0
+off.read2 ok n=2 data=6865
+off.dup ok fd=1
+off.readdup ok n=2 data=6c6c
+off.cur ok off=4
+off.open2 ok fd=2
+off.read2b ok n=3 data=68656c
+off.end ok off=6
+off.past ok off=10
+off.hole ok n=1
+off.size ok type=reg perm=0644 nlink=2 size=11 ino=I5 blocks=8 blksize=4096
+off.holebytes ok n=11 data=68656c6c6f0a0000000021
+off.neg err EINVAL
+off.negcur err EINVAL
+off.badwhence err EINVAL
+off.afterbad ok off=11
+off.preadneg err EINVAL
+off.pwrite ok n=2
+off.curafterpwrite ok off=11
+off.readeof ok n=8 data=6c6f0a0000000021
+off.readeof2 ok n=0 data=
+off.wronly err EBADF
+off.trunc ok
+off.truncsize ok type=reg perm=0644 nlink=2 size=3 ino=I5 blocks=8 blksize=4096
+off.truncro err EINVAL
+off.truncneg err EINVAL
+off.readafter ok n=3 data=685a5a
+off.dup2 ok fd=20
+off.dup2cur ok off=11
+off.close7 ok
+off.dupstill ok n=0 data=
+off.closetwice err EBADF
+off.closebad err EBADF
+off.close8 ok
+off.close9 ok
+off.close10 ok
+off.append ok fd=0
+off.appendseek ok off=0
+off.appendwrite ok n=1
+off.appendcur ok off=4
+off.appendpwrite ok n=1
+off.appendclose ok
+off.appendcheck ok type=reg perm=0644 nlink=2 size=5 ino=I5 blocks=8 blksize=4096
+off.trunccreate ok fd=0
+off.truncsize2 ok type=reg perm=0644 nlink=2 size=0 ino=I5 blocks=0 blksize=4096
+off.truncclose ok
+off.readonlywrite ok fd=0
+off.readonlywrite2 err EBADF
+off.readonlyclose ok
+off.wronlyread ok fd=0
+off.wronlyread2 err EBADF
+off.wronlyclose ok
+link.stat ok type=reg perm=0644 nlink=2 size=0 ino=I5 blocks=0 blksize=4096
+link.lstat ok type=lnk perm=0777 nlink=1 size=7 ino=I11 blocks=0 blksize=4096
+link.read ok n=7 data=d/a.txt
+link.readshort ok n=3 data=d/a
+link.readfile err EINVAL
+link.open ok fd=0
+link.bytes ok n=0 data=
+link.close ok
+link.dangling err ENOENT
+link.danglinglstat ok type=lnk perm=0777 nlink=1 size=7 ino=I12 blocks=0 blksize=4096
+link.loop err ELOOP
+link.nofollow err ELOOP
+link.nofollowmid ok type=reg perm=0644 nlink=1 size=1 ino=I6 blocks=8 blksize=4096
+link.dirtrail ok type=dir perm=0755 nlink=3 size=4096 ino=I4 blocks=8 blksize=4096
+link.excl err EEXIST
+link.creatdangling ok fd=0
+link.creatdanglingclose ok
+link.nowhere ok type=reg perm=0644 nlink=1 size=0 ino=I13 blocks=0 blksize=4096
+link.hard ok type=reg perm=0644 nlink=2 size=0 ino=I5 blocks=0 blksize=4096
+link.hardsrc ok type=reg perm=0644 nlink=2 size=0 ino=I5 blocks=0 blksize=4096
+link.hardopen ok fd=0
+link.hardpath unsupported F_GETPATH
+link.hardclose ok
+link.mklink ok
+link.mklinkstat ok type=reg perm=0644 nlink=2 size=14 ino=I1 blocks=8 blksize=4096
+link.mklinkagain err EEXIST
+link.linkdir err EPERM
+link.linkmissing err ENOENT
+link.linksym ok
+link.linksymstat ok type=lnk perm=0777 nlink=2 size=7 ino=I11 blocks=0 blksize=4096
+link.symexist err EEXIST
+link.symempty err ENOENT
+link.symlink ok
+link.symlinkread ok n=14 data=d/sub/deep.txt
+link.symperm ok type=lnk perm=0777 nlink=1 size=14 ino=I14 blocks=0 blksize=4096
+link.osymlink unsupported O_SYMLINK
+link.osymlinkstat unsupported no-fd-f15
+link.osymlinkpath unsupported F_GETPATH
+link.osymlinkclose unsupported no-fd-f15
+link.osymlinkcreat unsupported O_SYMLINK
+link.osymlinkcreatpath unsupported F_GETPATH
+link.osymlinkcreatclose unsupported no-fd-f15
+orphan.open ok fd=0
+orphan.unlink ok
+orphan.fstat ok type=reg perm=0644 nlink=1 size=14 ino=I1 blocks=8 blksize=4096
+orphan.write ok n=1
+orphan.read ok n=8 data=7a6565700a617070
+orphan.path unsupported F_GETPATH
+orphan.keep ok type=reg perm=0644 nlink=1 size=14 ino=I1 blocks=8 blksize=4096
+orphan.close ok
+ren.file ok
+ren.oldgone err ENOENT
+ren.newstat ok type=reg perm=0644 nlink=1 size=14 ino=I2 blocks=8 blksize=4096
+ren.over ok
+ren.overstat ok type=reg perm=0644 nlink=1 size=14 ino=I2 blocks=8 blksize=4096
+ren.self ok
+ren.hard ok
+ren.hardboth ok type=reg perm=0644 nlink=2 size=0 ino=I5 blocks=0 blksize=4096
+ren.filedir err EISDIR
+ren.dirfile err ENOTDIR
+ren.dirfull err ENOTEMPTY
+ren.dirempty ok
+ren.direpmtystat ok type=dir perm=0755 nlink=2 size=4096 ino=I3 blocks=8 blksize=4096
+ren.madegone err ENOENT
+ren.intoself err EINVAL
+ren.intoself2 err EINVAL
+ren.symlink ok
+ren.symlinkstat ok type=lnk perm=0777 nlink=2 size=7 ino=I11 blocks=0 blksize=4096
+ren.symlinktarget ok type=reg perm=0644 nlink=2 size=0 ino=I5 blocks=0 blksize=4096
+ren.dot err EBUSY
+ren.mid err ENOENT
+ren.openfd ok fd=0
+ren.movedir ok
+ren.fdstill ok n=1 data=64
+ren.fdpath unsupported F_GETPATH
+ren.fdclose ok
+ren.moved ok type=reg perm=0644 nlink=1 size=1 ino=I6 blocks=8 blksize=4096
+ren.list ok names=a.txt
+uni.nfc ok type=reg perm=0644 nlink=1 size=3 ino=I15 blocks=8 blksize=4096
+uni.nfd err ENOENT
+uni.cjk ok type=reg perm=0644 nlink=1 size=2 ino=I16 blocks=8 blksize=4096
+uni.upper err ENOENT
+uni.create ok fd=0
+uni.createstat ok type=reg perm=0600 nlink=1 size=0 ino=I8 blocks=0 blksize=4096
+uni.close ok
+uni.nfdcreate ok fd=0
+uni.list ok names=c777,cafe\xcc\x81.txt,caf\xc3\xa9.txt,d,dangling,deep,dirln,empty,hl,keep.txt,ln2,lnhard,loop1,loop2,m777,moved,nowhere,trail,\xe6\x97\xa5\xe6\x9c\xac.txt,\xf0\x9f\x93\x81
+esc.dotdot skipped host
+esc.abs skipped host
+esc.rootparent skipped host
+esc.rootlist skipped host
+esc.abslink skipped host
+esc.abslinkstat skipped host
+esc.uplink skipped host
+esc.uplinkstat skipped host
+esc.chdirup skipped host
+esc.cwdlist skipped host
