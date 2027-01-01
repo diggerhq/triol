@@ -45,6 +45,16 @@ sed 's/"CFArray": 19,/"CFArray": 20,/' "$FACTS" > "$B/cmp-bad.json"
 cmp -s "$B/cmp-bad.json" "$FACTS" && fail "compare tamper did not apply"
 must_fail "bases disagreeing on CFArray type id" $PY "$T/compare_bases.py" "$B/cmp-bad.json" "$V/swift-corelibs-facts.json"
 
+# 1b. Per-file licence map: regenerated from the pinned headers, must equal
+#     LICENSE-MAP.json. A map entry or a header that drifts must fail.
+$PY "$T/licence_map.py" check "$UP" "$here/LICENSE-MAP.json"
+sed 's|"CFPasteboard.c": "GPL-3.0-or-later"|"CFPasteboard.c": "MPL-2.0"|' "$here/LICENSE-MAP.json" > "$B/map-bad.json"
+cmp -s "$B/map-bad.json" "$here/LICENSE-MAP.json" && fail "licence map tamper did not apply"
+must_fail "licence map calling a GPL-3.0 file MPL-2.0" $PY "$T/licence_map.py" check "$UP" "$B/map-bad.json"
+rm -rf "$B/dcf-drift" && cp -a "$UP" "$B/dcf-drift"
+{ sed -n '1,/\*\//p' "$UP/CFPasteboard.c"; cat "$UP/CFOnce.h"; } > "$B/dcf-drift/CFOnce.h"
+must_fail "header drift: CFPasteboard.c GPL-3.0 header prepended to CFOnce.h" $PY "$T/licence_map.py" check "$B/dcf-drift" "$here/LICENSE-MAP.json"
+
 # 2. Constant CFString layout: clang's CFSTR records match the vector.
 $CLANG $RES $MAC -Wall -Werror -c "$here/tests/cases/cfstr_cases.c" -o "$B/cases.o"
 $CLANG $RES $MAC -Wall -Werror -ffreestanding -Wno-incompatible-library-redeclaration -c "$here/probe/cf_probe.c" -o "$B/probe.o"
