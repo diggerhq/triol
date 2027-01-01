@@ -12,7 +12,6 @@ static int (*volatile pid)(void) = getpid;
 #ifndef INITIAL
 #define INITIAL 0
 #endif
-__attribute__((section("__DATA,__dyld"))) static volatile word slot[] = {0, INITIAL == 1};
 #if INITIAL >= 2
 int NXArgc = INITIAL == 4;
 char **NXArgv;
@@ -20,6 +19,14 @@ char **environ;
 #if INITIAL != 3
 const char *__progname;
 #endif
+#endif
+#if INITIAL >= 5
+__attribute__((section("__DATA,__dyld"))) static volatile word slot[] = {
+  0, 0, INITIAL == 7, (word)&NXArgc, (word)&NXArgv,
+  INITIAL == 6 ? (word)&NXArgv : (word)&environ, (word)&__progname
+};
+#else
+__attribute__((section("__DATA,__dyld"))) static volatile word slot[] = {0, INITIAL == 1};
 #endif
 static int checked;
 
@@ -129,6 +136,9 @@ static int verify(int initialized) {
       !equal((const char *)info[24], "/usr/lib/dyld"))
     return 74;
   const word *records = (const word *)info[1];
+#if INITIAL == 5
+  if (slot[2] != records[0]) return 87;
+#endif
   if (lookup("__dyld_dladdr_extra", &fn) || fn || !lookup("__dyld_dladdr", &fn) || !fn)
     return 84;
   int (*resolve)(const void *, word *) = fn;
@@ -177,7 +187,7 @@ static int verify(int initialized) {
     return 83;
   return 37;
 }
-#if INITIAL == 2
+#if INITIAL == 2 || INITIAL == 5
 struct vars {
   const void *mh;
   int *argc;
@@ -187,6 +197,12 @@ struct vars {
 __attribute__((constructor)) static void init(int argc, char **argv, char **envp,
                                                char **apple, const struct vars *v) {
   (void)apple;
+#if INITIAL == 5
+  if (!v->mh || slot[2] != (word)v->mh || slot[5] != (word)v->envp) {
+    checked = 86;
+    return;
+  }
+#endif
   if (v->argc != &NXArgc || v->argv != &NXArgv || v->envp != &environ ||
       v->name != &__progname || argc != 4 || NXArgc != argc || NXArgv != argv ||
       environ != envp || !equal(environ[0], "A=1") || !equal(__progname, "c05prog")) {

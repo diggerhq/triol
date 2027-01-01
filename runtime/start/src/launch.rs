@@ -337,20 +337,26 @@ fn launch_inner<'a, const P: usize>(
         why: "handoff does not fit one page".to_string(),
     })?;
     if verified_aliases {
-        if let Some(slot) =
+        if let Some(lookup) =
             crate::dyld::extend(&mut h, &plan, store, page, &request, |va, width| {
                 let mut bytes = [0; 8];
-                space.copy_in(mem, va, &mut bytes[..width]).is_ok() && bytes == [0; 8]
+                space.copy_in(mem, va, &mut bytes[..width]).ok()?;
+                Some(u64::from_le_bytes(bytes))
             })?
         {
             let mut current = [0; 8];
             space
-                .copy_in(mem, slot, &mut current)
+                .copy_in(mem, lookup.slot, &mut current)
                 .map_err(mem_err("libdyld lookup slot"))?;
             if current != [0; 8] {
                 return Err(StartError::Layout {
                     why: "occupied libdyld lookup slot".into(),
                 });
+            }
+            if let Some(cell) = lookup.header_cell {
+                space
+                    .kernel_write(mem, hw, cell, &main.base.to_le_bytes())
+                    .map_err(mem_err("libdyld program header"))?;
             }
         }
     }

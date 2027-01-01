@@ -333,7 +333,11 @@ cell must be aligned, disjoint, initially zero and free of fixups in writable
 regular or zero-fill data. Startup populates these cells with the argument
 count, argument vector, guest environment vector and basename of argv[0].
 Initializers receive pointers to the same cells through their fifth argument.
-Providers without these exports retain the local startup variables.
+The 16-byte lookup section also works without these exports, using local
+startup variables. A 56-byte section must contain a complete LP64 ProgramVars
+record. The launcher compares its four relocated pointers with the exports
+and fills only the empty, fixup-free header cell with the main Mach header.
+Other section sizes are unsupported.
 Before TLV registration and constructors the EL0 interpreter installs
 its lookup function in the second __dyld slot. The interpreter checks each image path, kind and Mach header against
 the store before exposing `__dyld_get_all_image_infos` and

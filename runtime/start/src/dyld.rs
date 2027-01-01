@@ -34,14 +34,19 @@ fn platform(bytes: &[u8]) -> Option<u32> {
     found
 }
 
+pub(crate) struct Lookup {
+    pub slot: u64,
+    pub header_cell: Option<u64>,
+}
+
 pub(crate) fn extend(
     h: &mut Vec<u8>,
     plan: &LinkPlan,
     store: &GuestStore,
     page: u64,
     request: &tirol_link_plan::Request<'_>,
-    mut empty: impl FnMut(u64, usize) -> bool,
-) -> Result<Option<u64>, StartError> {
+    mut read: impl FnMut(u64, usize) -> Option<u64>,
+) -> Result<Option<Lookup>, StartError> {
     let Some((index, provider)) = plan
         .images
         .iter()
@@ -130,12 +135,35 @@ pub(crate) fn extend(
                 .iter()
                 .any(|f| f.image == index && f.addr < va + width && va < f.addr + 8)
             || globals.iter().any(|&(a, n)| a < va + width && va < a + n)
-            || !empty(va, width as usize)
+            || read(va, width as usize) != Some(0)
         {
             return Err(bad());
         }
         globals.push((va, width));
     }
+    // The LP64 ProgramVars record follows the two legacy dyld words.
+    // Compare relocated pointers, never follow addresses supplied by the record.
+    let header_cell = match section.size {
+        16 => None,
+        56 => {
+            let mh = slot + 8;
+            if globals.len() != 4
+                || read(mh, 8) != Some(0)
+                || plan
+                    .fixups
+                    .iter()
+                    .any(|f| f.image == index && f.addr.abs_diff(mh) < 8)
+                || globals
+                    .iter()
+                    .enumerate()
+                    .any(|(i, &(va, _))| read(mh + 8 * (i as u64 + 1), 8) != Some(va))
+            {
+                return Err(bad());
+            }
+            Some(mh)
+        }
+        _ => return Err(bad()),
+    };
     if !globals.is_empty() {
         if globals.len() != 4 {
             return Err(bad());
@@ -158,7 +186,7 @@ pub(crate) fn extend(
     let len = h.len() as u32;
     h[8..12].copy_from_slice(&len.to_le_bytes());
     h[12] |= FLAG_LOOKUP;
-    Ok(Some(slot))
+    Ok(Some(Lookup { slot, header_cell }))
 }
 
 // Include images without constructors. Rebuild the dependency walk from the
