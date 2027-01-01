@@ -5,6 +5,9 @@ version = 4
 [[package]]
 name = "tirol-events"
 version = "0.1.0"
+dependencies = [
+ "tirol-vfs",
+]
 
 [[package]]
 name = "tirol-events-qemu"
@@ -12,8 +15,13 @@ version = "0.1.0"
 dependencies = [
  "tirol-events",
  "tirol-traps",
+ "tirol-vfs",
 ]
 
 [[package]]
 name = "tirol-traps"
+version = "0.1.0"
+
+[[package]]
+name = "tirol-vfs"
 version = "0.1.0"

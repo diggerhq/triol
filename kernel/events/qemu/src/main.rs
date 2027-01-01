@@ -34,14 +34,13 @@ use tirol_events::abi::{self, errno::*, KEvent, PollFd, KEVENT_SIZE, POLLFD_SIZE
 use tirol_events::events::{Buf, Hub, Outcome, WaitId};
 use tirol_traps::TrapFrame;
 
-#[path = "../stubs/fdtable.rs"]
-mod fdtable;
 #[path = "../stubs/sched.rs"]
 mod sched;
 mod user;
 
-use fdtable::Fds;
 use sched::{Block, Pick, Sched, State, NT};
+use tirol_events::fdlayer::{self, FdLayer};
+use tirol_vfs::Vfs;
 
 global_asm!(include_str!("../stubs/vectors.S"));
 
@@ -222,6 +221,13 @@ fn copy_out(ptr: u64, data: &[u8]) -> Result<(), i32> {
 
 /// 4 kqueues, 16 knotes, 4 concurrent waits, 8 poll entries (as the traces).
 type EvHub = Hub<4, 16, 4, 8>;
+/// Descriptors 0-15 of one process over F01's filesystem.
+type Layer = FdLayer<&'static mut Vfs>;
+const FD_MAX: i32 = 15;
+
+/// F01's filesystem. Reused by every case: a case's files stay, its
+/// descriptors do not.
+static mut VFS: Vfs = Vfs::new();
 const MAX_CHANGES: usize = 8;
 const MAX_EVENTS: usize = 8;
 const MAX_POLL: usize = 8;
@@ -269,7 +275,8 @@ struct WakeLog {
 
 struct Kernel {
     hub: EvHub,
-    files: Fds,
+    /// F01 descriptors (set at the first case, renewed per case).
+    files: Option<Layer>,
     sched: Sched<TrapFrame>,
     pending: [Pending; NT],
     log: WakeLog,
@@ -284,7 +291,7 @@ struct Kernel {
 
 static mut K: Kernel = Kernel {
     hub: Hub::new(),
-    files: Fds::new(),
+    files: None,
     sched: Sched::new(TrapFrame::zeroed()),
     pending: [Pending::None; NT],
     log: WakeLog { t: [0; LOG], n: 0 },
@@ -410,7 +417,7 @@ impl Kernel {
             log,
             ..
         } = self;
-        hub.fd_changed(files, fd, &mut waker(sched, log));
+        hub.fd_changed(files.as_ref().unwrap(), fd, &mut waker(sched, log));
     }
 
     fn advance(&mut self) {
@@ -423,14 +430,14 @@ impl Kernel {
     }
 
     fn close_fd(&mut self, fd: i32) -> Result<u64, i32> {
-        let c = self.files.close(fd)?;
+        let c = self.fs().close(fd)?;
         if !cfg!(feature = "break-close") {
             let Kernel {
                 hub, sched, log, ..
             } = self;
             hub.fd_closed(fd, &mut waker(sched, log));
         }
-        if let Some(p) = c.peer {
+        for p in c.iter() {
             self.wake_fd_changed(p);
         }
         Ok(0)
@@ -488,7 +495,7 @@ impl Kernel {
             ..
         } = self;
         let r = hub.kevent(
-            files,
+            files.as_ref().unwrap(),
             kq,
             &changes[..nch as usize],
             &mut out[..n],
@@ -516,7 +523,7 @@ impl Kernel {
             return Ret::Err(e);
         }
         let r = self.hub.poll(
-            &self.files,
+            self.files.as_ref().unwrap(),
             &mut fds[..nfds],
             abi::poll_timeout_ns(ms),
             now_ns(),
@@ -540,32 +547,62 @@ impl Kernel {
     }
 
     fn sys_read(&mut self, a: [u64; 6]) -> Result<u64, i32> {
-        let mut buf = [0u8; fdtable::PIPE_CAP];
+        let mut buf = [0u8; fdlayer::PIPE_CAP];
         let m = (a[2] as usize).min(buf.len());
         user_range(a[1], m)?;
-        let (n, peer) = self.files.read(a[0] as i32, &mut buf[..m])?;
+        let (n, changed) = self.fs().read(a[0] as i32, &mut buf[..m])?;
         copy_out(a[1], &buf[..n])?;
-        if let (Some(p), true) = (peer, n > 0) {
+        for p in changed.iter() {
             self.wake_fd_changed(p);
         }
         Ok(n as u64)
     }
 
     fn sys_write(&mut self, a: [u64; 6]) -> Result<u64, i32> {
-        let mut buf = [0u8; fdtable::PIPE_CAP];
+        let mut buf = [0u8; fdlayer::PIPE_CAP];
         let m = (a[2] as usize).min(buf.len());
         copy_in(a[1], &mut buf[..m])?;
-        let (n, peer) = self.files.write(a[0] as i32, &buf[..m])?;
-        if let (Some(p), true) = (peer, n > 0) {
+        let (n, changed) = self.fs().write(a[0] as i32, &buf[..m])?;
+        for p in changed.iter() {
             self.wake_fd_changed(p);
         }
         Ok(n as u64)
     }
 
+    /// `open(path, flags, mode)` on F01; the path is NUL-terminated.
+    fn sys_open(&mut self, a: [u64; 6]) -> Result<u64, i32> {
+        let mut path = [0u8; 64];
+        let mut n = 0;
+        loop {
+            if n == path.len() {
+                return Err(63); // ENAMETOOLONG
+            }
+            copy_in(a[0] + n as u64, &mut path[n..n + 1])?;
+            if path[n] == 0 {
+                break;
+            }
+            n += 1;
+        }
+        let fd = self.fs().open(&path[..n], a[1] as u32, a[2] as u32)?;
+        Ok(fd as u64)
+    }
+
+    fn sys_lseek(&mut self, a: [u64; 6]) -> Result<u64, i32> {
+        let (off, changed) = self.fs().lseek(a[0] as i32, a[1] as i64, a[2] as i32)?;
+        for p in changed.iter() {
+            self.wake_fd_changed(p);
+        }
+        Ok(off as u64)
+    }
+
+    fn fs(&mut self) -> &mut Layer {
+        self.files.as_mut().unwrap()
+    }
+
     fn sys_kqueue(&mut self) -> Result<u64, i32> {
-        let fd = self.files.kqueue()?;
+        let fd = self.fs().kqueue()?;
         if let Err(e) = self.hub.kqueue(fd) {
-            let _ = self.files.close(fd);
+            let _ = self.fs().close(fd);
             return Err(e);
         }
         Ok(fd as u64)
@@ -579,14 +616,16 @@ impl Kernel {
         let r = match f.x[16] {
             3 => self.sys_read(a).into(),
             4 => self.sys_write(a).into(),
+            5 => self.sys_open(a).into(),
             6 => self.close_fd(a[0] as i32).into(),
-            42 => match self.files.pipe() {
+            42 => match self.fs().pipe() {
                 Ok((r, w)) => Ret::Ok(r as u64, Some(w as u64)),
                 Err(e) => Ret::Err(e),
             },
             abi::SYS_POLL => self.sys_poll(t, a),
             abi::SYS_KQUEUE => self.sys_kqueue().into(),
             abi::SYS_KEVENT => self.sys_kevent(t, a),
+            199 => self.sys_lseek(a).into(),
             // select, workq_open, workq_kernreturn, kevent64, kevent_qos,
             // kevent_id, and anything else: not provided.
             _ => Ret::Err(ENOSYS),
@@ -663,9 +702,12 @@ impl Kernel {
             Pending::Kevent { id, out, n } => {
                 self.st.resumes += 1;
                 let mut buf = [KEvent::default(); MAX_EVENTS];
-                let r = self
-                    .hub
-                    .resume(&self.files, id, Buf::Kevent(&mut buf[..n]), now_ns());
+                let r = self.hub.resume(
+                    self.files.as_ref().unwrap(),
+                    id,
+                    Buf::Kevent(&mut buf[..n]),
+                    now_ns(),
+                );
                 let r = match r {
                     Ok(Outcome::Done(c)) => kevents_out(out, &buf[..c]).map(|()| c),
                     Ok(Outcome::Block(_)) => return self.rewait(t, id),
@@ -680,9 +722,12 @@ impl Kernel {
                     self.hub.cancel(id);
                     return self.finish(t, Err(e));
                 }
-                let r = self
-                    .hub
-                    .resume(&self.files, id, Buf::Poll(&mut buf[..n]), now_ns());
+                let r = self.hub.resume(
+                    self.files.as_ref().unwrap(),
+                    id,
+                    Buf::Poll(&mut buf[..n]),
+                    now_ns(),
+                );
                 let r = match r {
                     Ok(Outcome::Done(c)) => pollfds_out(fds, &buf[..n]).map(|()| c),
                     Ok(Outcome::Block(_)) => return self.rewait(t, id),
@@ -821,7 +866,14 @@ impl Kernel {
             halt();
         }
         self.hub.reset();
-        self.files = Fds::new();
+        // A new process on the same F01 filesystem.
+        let vfs = match self.files.take() {
+            Some(l) => l.into_vfs(),
+            // SAFETY: the only reference to VFS ever made; taken once, at the
+            // first case, on the single core, and kept in `files` after.
+            None => unsafe { &mut *addr_of_mut!(VFS) },
+        };
+        self.files = Some(FdLayer::new(vfs, FD_MAX));
         self.sched = Sched::new(TrapFrame::zeroed());
         self.pending = [Pending::None; NT];
         self.log = WakeLog { t: [0; LOG], n: 0 };
@@ -850,8 +902,8 @@ impl Kernel {
                 self.hub.cancel(id);
             }
         }
-        let fds: [bool; 16] = core::array::from_fn(|f| self.files.is_open(f as i32));
-        for (fd, open) in fds.iter().enumerate() {
+        let fds: [bool; 16] = core::array::from_fn(|f| self.fs().is_open(f as i32));
+        for (fd, open) in fds.iter().enumerate().skip(3) {
             if *open {
                 let _ = self.close_fd(fd as i32);
             }

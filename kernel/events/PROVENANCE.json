@@ -21,7 +21,7 @@
    "sdk_access": "public-docs",
    "status": "recorded",
    "unknowns": ["Rules tagged 'choice' in SEMANTICS.md are not yet observed on macOS (A09 native capture)"],
-   "notes": "Written from the public kqueue(2), kevent(2) and poll(2) interfaces: Darwin syscall numbers, constant values, and the struct kevent and pollfd layouts. No xnu or BSD source was read or copied. No external crates."
+   "notes": "Written from the public kqueue(2), kevent(2) and poll(2) interfaces: Darwin syscall numbers, constant values, and the struct kevent and pollfd layouts. No xnu or BSD source was read or copied. No external crates; depends on this repository's kernel/vfs (F01)."
   },
   {
    "id": "f07-events-model",
@@ -63,7 +63,7 @@
    "sdk_access": "public-docs",
    "status": "recorded",
    "unknowns": [],
-   "notes": "Test harness only. stubs/vectors.S is copied from this repository's F03 branch (kernel/threads/stubs/vectors.S at 3616d7e9, unchanged at 603746e6) with symbols renamed; link.ld and build.rs follow F03's harness. stubs/sched.rs and stubs/fdtable.rs are minimal stand-ins for F03 and F01. Depends on kernel/traps (A07) in this repository."
+   "notes": "Test harness only. stubs/vectors.S is copied from this repository's F03 branch (kernel/threads/stubs/vectors.S at 3616d7e9, unchanged at 603746e6) with symbols renamed; link.ld and build.rs follow F03's harness. stubs/sched.rs is a minimal stand-in for F03. Depends on kernel/traps (A07) and kernel/vfs (F01) in this repository."
   }
  ]
 }

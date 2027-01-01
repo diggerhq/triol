@@ -176,12 +176,24 @@ change, in this order:
 - **Readiness change of fd**: every enabled READ or WRITE knote on fd whose
   direction is now ready is activated (waking its kqueue's waiters). poll
   waits on fd are woken.
+- **Regular files** (F01 `kernel/vfs`, through `src/fdlayer.rs`): READ data is
+  the file size minus this descriptor's offset, and the file is ready while
+  that is > 0 (public); a write through any descriptor on the file is a
+  readiness change for every descriptor on it (public). WRITE data is the room
+  left before F01's 32 KiB per-file limit (choice). poll uses the same levels,
+  so a file at its end has no POLLIN (choice; xnu may report regular files as
+  always readable to poll).
+- **Identity**: an open file is F01's open file description plus a generation
+  the layer bumps when the last descriptor on it closes (internal). A
+  description F01 reuses never matches an old knote, even if the close hook
+  was missed.
 
 ## 9. Trace format (`vectors/*.trace`)
 
 Input is one operation per line. `#` starts a comment, and blank lines are
-ignored. The runner has descriptors 0–2 reserved, and new descriptors take the
-lowest free number ≥ 3, up to 15 inclusive (EMFILE beyond). Pipe capacity is
+ignored. The runner's descriptors are F01's (`kernel/vfs`): 0–2 are F01's
+console streams, and new descriptors take F01's lowest free number ≥ 3, up to
+15 inclusive (EMFILE beyond). Pipe capacity is
 64 bytes. Limits: 4 kqueues, 16 knotes, 4 waits, 8 poll entries. The clock
 starts at 0 ms.
 

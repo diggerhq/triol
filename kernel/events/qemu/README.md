@@ -13,7 +13,11 @@ Cases (one line `F07Q CASE <name> PASS|FAIL ...` each, then `F07Q PASS`/`FAIL`):
 `pingpong` (kevent EVFILT_READ over two pipes, 100 rounds), `poll` (same via
 poll), `timeout` (poll/kevent 20 ms timeouts, EVFILT_TIMER 5 ms), `close_race`
 (close of a watched fd and of a kqueue while another thread waits on it),
-`reuse` (fd number reused after close: no stale knote), `order` (wake order of
+`reuse` (fd number reused after close: no stale knote), `file` (an F01
+regular file: one thread blocks in kevent EVFILT_READ on its descriptor,
+another writes through a second descriptor and wakes it; data follows size
+minus offset through read and lseek; the number F01 reuses after close has no
+old knote), `order` (wake order of
 two waiters, one re-wait), `unsupported` (ENOSYS for 93/369/374/375/367/368,
 EVFILT_PROC gives EV_ERROR ENOTSUP). After each case the kernel checks
 exit codes, `stats.stale == 0`, no leaked fds/waits, `Hub::check()`, and
@@ -33,8 +37,11 @@ Nothing here tests cross-process behaviour.
   vectors / the IRQ-capable trap entry.
 - `sched.rs`: minimal cooperative FIFO scheduler, 3 threads. Replaced by
   F03's scheduler (`kernel/threads`).
-- `fdtable.rs`: fd table 3..=15 with pipes (capacity 64) and kqueue fds.
-  Replaced by F01's descriptor layer (`kernel/bsd`, PR #32).
+
+Descriptors are not stubbed: they come from F01 (`kernel/vfs`, merged)
+through `src/fdlayer.rs`, over one static F01 filesystem. Darwin `open` (5)
+and `lseek` (199) reach F01 directly; pipes (42) and kqueue descriptors are
+F01 descriptors that the layer marks (F01 has no pipe or kqueue objects).
 
 ## Run
 

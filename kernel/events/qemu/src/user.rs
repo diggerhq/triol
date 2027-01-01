@@ -64,6 +64,12 @@ pub const CASES: &[Case] = &[
         show_idle: false,
     },
     Case {
+        name: "file",
+        main: u_file,
+        show_wakes: false,
+        show_idle: false,
+    },
+    Case {
         name: "order",
         main: u_order,
         show_wakes: true,
@@ -185,6 +191,21 @@ fn write(fd: i32, buf: &[u8]) -> Result<usize, i32> {
     )
     .map(|(n, _)| n as usize)
 }
+
+/// `open(path, flags, mode)` on F01's filesystem; `path` without its NUL.
+fn open(path: &[u8], flags: u32) -> Result<i32, i32> {
+    let mut p = [0u8; 32];
+    p[..path.len()].copy_from_slice(path);
+    darwin(5, [p.as_ptr() as u64, flags as u64, 0o644, 0, 0, 0]).map(|(fd, _)| fd as i32)
+}
+fn lseek(fd: i32, off: i64, whence: i32) -> Result<i64, i32> {
+    darwin(199, [fd as u64, off as u64, whence as u64, 0, 0, 0]).map(|(o, _)| o as i64)
+}
+const O_RDONLY: u32 = 0;
+const O_RDWR: u32 = 2;
+const O_CREAT: u32 = 0x200;
+const O_TRUNC: u32 = 0x400;
+const SEEK_END: i32 = 2;
 
 #[repr(C, align(8))]
 #[derive(Clone, Copy)]
@@ -663,7 +684,65 @@ extern "C" fn u_reuse(_: u64) -> ! {
     exit_process(if ok { 0 } else { 7 })
 }
 
-// ---- 6: wake order ---------------------------------------------------------
+// ---- 6: regular files (F01) ----------------------------------------------
+
+extern "C" fn fi_a(w: u64) -> ! {
+    let n = write(w as i32, b"hello");
+    exit_thread(if n == Ok(5) { 0 } else { 1 })
+}
+
+/// M watches a file through its own descriptor; A appends through another.
+/// Readiness is F01's size minus M's offset.
+extern "C" fn u_file(_: u64) -> ! {
+    let Ok(w) = open(b"/f", O_CREAT | O_RDWR | O_TRUNC) else {
+        exit_process(1)
+    };
+    let Ok(r) = open(b"/f", O_RDONLY) else {
+        exit_process(2)
+    };
+    let Ok(kq) = kqueue() else { exit_process(3) };
+    let a = spawn(fi_a, w as u64);
+    // Empty file: blocks until A's write.
+    let mut out = [KEvent::default()];
+    let woke = kevent(kq, &[ev(r, abi::EVFILT_READ, abi::EV_ADD)], &mut out, None);
+    let woke_ok = woke == Ok(1) && out[0].ident == r as u64;
+    let data = out[0].data;
+    if join(a) != 0 {
+        exit_process(4);
+    }
+    let mut buf = [0u8; 2];
+    let _ = read(r, &mut buf);
+    let after = kevent(kq, &[], &mut out, Some((0, 0)));
+    let after_data = out[0].data;
+    let _ = lseek(r, 0, SEEK_END);
+    let at_end = kevent(kq, &[], &mut out, Some((0, 0)));
+    // F01 gives the closed number to the next open; the old knote is gone.
+    let _ = close(r);
+    let Ok(g) = open(b"/g", O_CREAT | O_RDWR | O_TRUNC) else {
+        exit_process(5)
+    };
+    let _ = write(g, b"xyz");
+    let old = kevent(kq, &[], &mut out, Some((0, 0)));
+    check!(
+        "CHECK file fds={w},{r} woke={} data={data} read=\"{}\" after_read={} at_end={} reuse_fd={g} old_knote_events={}",
+        woke.map_or(-1, |v| v as i64),
+        core::str::from_utf8(&buf).unwrap_or("?"),
+        if after == Ok(1) { after_data } else { -1 },
+        at_end.map_or(-1, |v| v as i64),
+        old.map_or(-1, |v| v as i64),
+    );
+    let ok = woke_ok
+        && data == 5
+        && buf == *b"he"
+        && after == Ok(1)
+        && after_data == 3
+        && at_end == Ok(0)
+        && g == r
+        && old == Ok(0);
+    exit_process(if ok { 0 } else { 6 })
+}
+
+// ---- 7: wake order ---------------------------------------------------------
 
 /// Slots: 0 kq; results: 8 A's filter, 9 A's ident, 10 B's filter, 11 B's ident.
 extern "C" fn or_a(_: u64) -> ! {
@@ -742,7 +821,7 @@ extern "C" fn u_order(_: u64) -> ! {
     exit_process(if ok { 0 } else { 3 })
 }
 
-// ---- 7: unsupported --------------------------------------------------------
+// ---- 8: unsupported --------------------------------------------------------
 
 const UNSUPPORTED: [(u64, &str); 6] = [
     (abi::SYS_SELECT, "select"),

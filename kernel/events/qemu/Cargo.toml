@@ -15,6 +15,7 @@ bench = false
 [dependencies]
 tirol-events = { path = ".." }
 tirol-traps = { path = "../../traps" }
+tirol-vfs = { path = "../../vfs" }
 
 [features]
 # Negative controls: each plants one harness-side bug that check-qemu.sh

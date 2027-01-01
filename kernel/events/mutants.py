@@ -12,8 +12,9 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = "src/events.rs"
+LAYER = "src/fdlayer.rs"
 
-MUTANTS = [
+MUTANTS = [(SRC, *m) for m in [
     ("close hook keeps descriptor knotes (descriptor reuse)",
      "if matches!(k, Some(n) if n.ident == fd as u64\n",
      "if matches!(k, Some(n) if n.ident == fd as u64 && false\n"),
@@ -45,7 +46,20 @@ MUTANTS = [
     ("DISPATCH does not disable after delivery",
      "                    m.enabled = false;\n                    m.queued = None;",
      "                    m.queued = None;"),
-]
+]] + [(LAYER, *m) for m in [
+    ("layer keeps the generation on close (reused F01 description matches old knote)",
+     "self.gen[o] = self.gen[o].wrapping_add(1);",
+     "self.gen[o] = self.gen[o];"),
+    ("file read level ignores the offset",
+     "data: size.saturating_sub(off) as i64,",
+     "data: size as i64,"),
+    ("file write does not report other descriptors on the file",
+     "Ok((n, self.same_file(fd)))",
+     "Ok((n, Changed::one(Some(fd))))"),
+    ("pipe close does not report the other end",
+     "Ok(Changed::one(peer))",
+     "Ok(Changed::default())"),
+]]
 
 # The poll-wake mutant needs its closing brace: patch the statement end too.
 FIXUPS = {
@@ -67,16 +81,22 @@ def main():
     root = os.path.join(tmp, "events")
     target = os.path.join(tmp, "target")
     shutil.copytree(HERE, root, ignore=shutil.ignore_patterns("target", "qemu"))
-    path = os.path.join(root, SRC)
-    with open(path) as f:
-        clean = f.read()
+    # The path dependency on F01 (../vfs) must resolve in the copy too.
+    shutil.copytree(os.path.join(HERE, "..", "vfs"), os.path.join(tmp, "vfs"),
+                    ignore=shutil.ignore_patterns("target"))
+    clean_of = {}
+    for f in (SRC, LAYER):
+        with open(os.path.join(root, f)) as fh:
+            clean_of[f] = fh.read()
     code, out = run_tests(root, target)
     if code != 0:
         print("control: unmutated copy FAILS\n" + out)
         return 1
     print("control: unmutated copy passes")
     survivors = 0
-    for name, old, new in MUTANTS:
+    for file, name, old, new in MUTANTS:
+        path = os.path.join(root, file)
+        clean = clean_of[file]
         if clean.count(old) != 1:
             print(f"mutant '{name}': pattern matches {clean.count(old)} times, fix mutants.py")
             return 1
@@ -96,8 +116,8 @@ def main():
         killed = code != 0
         survivors += not killed
         print(f"mutant '{name}': {'killed' if killed else 'SURVIVED'}")
-    with open(path, "w") as f:
-        f.write(clean)
+        with open(path, "w") as f:
+            f.write(clean)
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"mutants: {len(MUTANTS) - survivors}/{len(MUTANTS)} killed")
     return 1 if survivors else 0

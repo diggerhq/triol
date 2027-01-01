@@ -1,9 +1,10 @@
 //! Trace runner (SEMANTICS.md section 9): replays `vectors/*.trace` against the
-//! hub with a fake descriptor table of pipes and kqueues. Test configuration
-//! only (`std` feature); the real file layer is F01.
+//! hub with descriptors from [`crate::fdlayer`] over F01 (`kernel/vfs`).
+//! Test configuration only (`std` feature).
 
 extern crate std;
 
+use std::boxed::Box;
 use std::collections::BTreeMap;
 use std::format;
 use std::string::{String, ToString};
@@ -11,84 +12,19 @@ use std::vec;
 use std::vec::Vec;
 
 use crate::abi::{self, errno::*, KEvent, PollFd};
-use crate::events::{Buf, Files, Hub, Level, Outcome, Probe, WaitId};
+use crate::events::{Buf, Hub, Outcome, WaitId};
+use crate::fdlayer::{FdLayer, EAGAIN, EPIPE};
+use tirol_vfs::Vfs;
 
-pub const FD_MIN: i32 = 3;
 pub const FD_MAX: i32 = 15;
-pub const PIPE_CAP: i64 = 64;
-/// Trace-only errno for writes to a pipe with no reader.
-pub const EPIPE: i32 = 32;
 
 pub type TraceHub = Hub<4, 16, 4, 8>;
 
-#[derive(Clone, Copy, Debug)]
-enum Obj {
-    PipeRead { pipe: usize, file: u64 },
-    PipeWrite { pipe: usize, file: u64 },
-    Kqueue { file: u64 },
-}
+/// The descriptor layer over a fresh F01 filesystem, capped at fd 15.
+pub type Table = FdLayer<Box<Vfs>>;
 
-#[derive(Clone, Copy, Debug, Default)]
-struct Pipe {
-    buffered: i64,
-    read_fd: Option<i32>,
-    write_fd: Option<i32>,
-}
-
-/// Fake file layer: descriptors 3..=15, pipes, kqueue descriptors.
-#[derive(Default)]
-pub struct Table {
-    fds: BTreeMap<i32, Obj>,
-    pipes: Vec<Pipe>,
-    next_file: u64,
-}
-
-impl Files for Table {
-    fn probe(&self, fd: i32) -> Option<Probe> {
-        Some(match *self.fds.get(&fd)? {
-            Obj::PipeRead { pipe, file } => {
-                let p = self.pipes[pipe];
-                Probe {
-                    file,
-                    read: Some(Level {
-                        data: p.buffered,
-                        eof: p.write_fd.is_none(),
-                    }),
-                    write: None,
-                }
-            }
-            Obj::PipeWrite { pipe, file } => {
-                let p = self.pipes[pipe];
-                Probe {
-                    file,
-                    read: None,
-                    write: Some(Level {
-                        data: PIPE_CAP - p.buffered,
-                        eof: p.read_fd.is_none(),
-                    }),
-                }
-            }
-            Obj::Kqueue { file } => Probe {
-                file,
-                read: None,
-                write: None,
-            },
-        })
-    }
-}
-
-impl Table {
-    fn free_fds(&self, n: usize) -> Option<Vec<i32>> {
-        let v: Vec<i32> = (FD_MIN..=FD_MAX)
-            .filter(|f| !self.fds.contains_key(f))
-            .take(n)
-            .collect();
-        (v.len() == n).then_some(v)
-    }
-    fn file(&mut self) -> u64 {
-        self.next_file += 1;
-        self.next_file
-    }
+fn new_table() -> Table {
+    FdLayer::new(Box::new(Vfs::new()), FD_MAX)
 }
 
 enum WaitBuf {
@@ -258,7 +194,7 @@ impl Runner {
     pub fn new() -> Self {
         Self {
             hub: TraceHub::new(),
-            files: Table::default(),
+            files: new_table(),
             now_ms: 0,
             blocked: BTreeMap::new(),
             out: String::new(),
@@ -354,105 +290,79 @@ impl Runner {
             }
         };
         match a[0] {
-            "pipe" => match self.files.free_fds(2) {
-                None => self.line("pipe err EMFILE"),
-                Some(v) => {
-                    let pipe = self.files.pipes.len();
-                    self.files.pipes.push(Pipe {
-                        buffered: 0,
-                        read_fd: Some(v[0]),
-                        write_fd: Some(v[1]),
-                    });
-                    let (fr, fw) = (self.files.file(), self.files.file());
-                    self.files
-                        .fds
-                        .insert(v[0], Obj::PipeRead { pipe, file: fr });
-                    self.files
-                        .fds
-                        .insert(v[1], Obj::PipeWrite { pipe, file: fw });
-                    let l = format!("pipe {} {}", v[0], v[1]);
+            "pipe" => match self.files.pipe() {
+                Err(e) => {
+                    let l = format!("pipe err {}", errno_name(e));
+                    self.line(&l);
+                }
+                Ok((r, w)) => {
+                    let l = format!("pipe {r} {w}");
                     self.line(&l);
                 }
             },
             "write" | "read" => {
                 need(3)?;
                 let fd: i32 = parse_num(a[1])?;
-                let n: i64 = parse_num(a[2])?;
-                let obj = self.files.fds.get(&fd).copied();
-                let (pipe, writing) = match (a[0], obj) {
-                    ("write", Some(Obj::PipeWrite { pipe, .. })) => (pipe, true),
-                    ("read", Some(Obj::PipeRead { pipe, .. })) => (pipe, false),
-                    _ => {
-                        let l = format!("{} {fd} err EBADF", a[0]);
+                let n: usize = parse_num::<i64>(a[2])?.max(0) as usize;
+                let mut buf = vec![0u8; n];
+                let r = if a[0] == "write" {
+                    self.files.write(fd, &buf)
+                } else {
+                    self.files.read(fd, &mut buf)
+                };
+                let changed = match r {
+                    Ok((k, c)) => {
+                        let l = format!("{} {fd} {k}", a[0]);
+                        self.line(&l);
+                        c
+                    }
+                    // Pipes never block: a full or empty pipe moves 0 bytes.
+                    Err(EAGAIN) => {
+                        let l = format!("{} {fd} 0", a[0]);
+                        self.line(&l);
+                        Default::default()
+                    }
+                    Err(e) => {
+                        let l = format!("{} {fd} err {}", a[0], errno_name(e));
                         self.line(&l);
                         return Ok(());
                     }
                 };
-                let p = &mut self.files.pipes[pipe];
-                if writing {
-                    if p.read_fd.is_none() {
-                        let l = format!("write {fd} err EPIPE");
-                        self.line(&l);
-                        return Ok(());
-                    }
-                    let k = n.max(0).min(PIPE_CAP - p.buffered);
-                    p.buffered += k;
-                    let peer = p.read_fd;
-                    let l = format!("write {fd} {k}");
-                    self.line(&l);
-                    if let Some(r) = peer {
-                        self.hub.fd_changed(&self.files, r, &mut |id| ids.push(id));
-                    }
-                } else {
-                    let k = n.max(0).min(p.buffered);
-                    p.buffered -= k;
-                    let peer = p.write_fd;
-                    let l = format!("read {fd} {k}");
-                    self.line(&l);
-                    if let Some(w) = peer {
-                        self.hub.fd_changed(&self.files, w, &mut |id| ids.push(id));
-                    }
+                for f in changed.iter() {
+                    self.hub.fd_changed(&self.files, f, &mut |id| ids.push(id));
                 }
             }
             "close" => {
                 need(2)?;
                 let fd: i32 = parse_num(a[1])?;
-                let Some(obj) = self.files.fds.remove(&fd) else {
-                    let l = format!("close {fd} err EBADF");
-                    self.line(&l);
-                    return Ok(());
-                };
-                let peer = match obj {
-                    Obj::PipeRead { pipe, .. } => {
-                        let p = &mut self.files.pipes[pipe];
-                        p.read_fd = None;
-                        p.write_fd
+                let changed = match self.files.close(fd) {
+                    Ok(c) => c,
+                    Err(e) => {
+                        let l = format!("close {fd} err {}", errno_name(e));
+                        self.line(&l);
+                        return Ok(());
                     }
-                    Obj::PipeWrite { pipe, .. } => {
-                        let p = &mut self.files.pipes[pipe];
-                        p.write_fd = None;
-                        p.read_fd
-                    }
-                    Obj::Kqueue { .. } => None,
                 };
                 let l = format!("close {fd} ok");
                 self.line(&l);
                 self.hub.fd_closed(fd, &mut |id| ids.push(id));
-                if let Some(p) = peer {
+                for p in changed.iter() {
                     self.hub.fd_changed(&self.files, p, &mut |id| ids.push(id));
                 }
             }
-            "kqueue" => match self.files.free_fds(1) {
-                None => self.line("kqueue err EMFILE"),
-                Some(v) => match self.hub.kqueue(v[0]) {
+            "kqueue" => match self.files.kqueue() {
+                Err(e) => {
+                    let l = format!("kqueue err {}", errno_name(e));
+                    self.line(&l);
+                }
+                Ok(fd) => match self.hub.kqueue(fd) {
                     Err(e) => {
+                        let _ = self.files.close(fd);
                         let l = format!("kqueue err {}", errno_name(e));
                         self.line(&l);
                     }
                     Ok(()) => {
-                        let file = self.files.file();
-                        self.files.fds.insert(v[0], Obj::Kqueue { file });
-                        let l = format!("kqueue {}", v[0]);
+                        let l = format!("kqueue {fd}");
                         self.line(&l);
                     }
                 },
