@@ -1,0 +1,28 @@
+[package]
+name = "tirol-traps-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone probe kernel for kernel/traps only. Not the Tirol kernel.
+[[bin]]
+name = "tirol-traps-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-traps = { path = ".." }
+
+[features]
+break-restore = ["tirol-traps/break-restore"]
+el1-svc = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
