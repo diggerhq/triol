@@ -37,3 +37,12 @@ The verifier gave PASS-HOLD @34a9a3f5. The reference loader accepts overlapping 
 
 ## U04-2-1 (PR #347, branch worker/U04-2-1)
 The verifier gave PASS-HOLD. It waits on U04-2 #334, which is queued to merge, and on a vector update for LB15 (quote, space, open punctuation). Rebase onto main once #334 lands, update the LB15-qu-sp-op vectors to the pinned UAX #14 revision with the source cited, and rerun the full conformance suite.
+
+## L06-5 (PR #441, branch worker/L06-5)
+The verifier FAILed @9c42d504: all 8 new files lack provenance coverage. Add provenance records so that `python3 policy/provenance/check.py --repo` reports no UNCOVERED file under the owned path. The PR still stacks on L06 #211, so keep that hold stated in the body.
+
+## I01-1-1 (PR #433, branch worker/I01-1-1)
+The verifier FAILed @1483a478. A restrictive "All rights reserved" header wrongly inherited LicenseRef-Zsh, with no error. Detect restrictive per-file notices and report them as an error instead of inheriting the package licence. Add that header as a negative vector that must fail.
+
+## N01-1-1-2-2 (PR #406, branch worker/N01-1-1-2-2)
+The verifier FAILed @6a3e049: all 8 new files lack provenance (8 UNCOVERED errors). Add provenance records so that `policy/provenance/check.py --repo` passes with no UNCOVERED file under the owned path.
