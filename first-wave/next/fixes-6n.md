@@ -41,6 +41,7 @@ The verifier gave PASS-HOLD. It waits on U04-2 #334, which is queued to merge, a
 
 ## L06-5 (PR #441, branch worker/L06-5)
 Claim: cs_xyh0bdqspkvh7ga0 on worker/L06-5, 2027-01-01.
+Report: [PR #441](https://github.com/diggerhq/triol/pull/441) ready at 91b8f80e. Added only integration/pthread-guest/PROVENANCE.json. python3 policy/provenance/check.py --repo went from 8 UNCOVERED to 0 errors (46 existing warnings). A changed transcript failed with DIGEST_MISMATCH, exit 1. make verify and integration/pthread-guest/check.sh passed (100 seeds, double initializer rejected at seed 0). Merge still waits on L06 #211 as stated in the PR body.
 
 The verifier FAILed @9c42d504: all 8 new files lack provenance coverage. Add provenance records so that `python3 policy/provenance/check.py --repo` reports no UNCOVERED file under the owned path. The PR still stacks on L06 #211, so keep that hold stated in the body.
 
