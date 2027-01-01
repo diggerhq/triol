@@ -1,0 +1,270 @@
+{
+ "acceptance": "not met",
+ "acceptance_rule": "in both cold and warm: the good build and at least one intentional failure graded pass against the Mac reference, from the Tirol guest, with no skips",
+ "blocked_by_capability": [
+  {
+   "blocked_steps": 20,
+   "capability": "job_api",
+   "owner": "P02",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/pass/test",
+    "cold/pass/probe:gzip-bytes",
+    "cold/pass/probe:roundtrip",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-test/test",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/pass/test",
+    "warm/pass/probe:gzip-bytes",
+    "warm/pass/probe:roundtrip",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-test/test",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  }
+ ],
+ "blocked_by_owner": [
+  {
+   "blocked_steps": 20,
+   "owner": "P02"
+  }
+ ],
+ "cases": {
+  "blocked": 6,
+  "fail": 0,
+  "flaky": 0,
+  "pass": 0,
+  "unsupported": 0
+ },
+ "detail": [
+  {
+   "condition": "cold",
+   "executor": "tirol-guest",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "probe:gzip-bytes": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "probe:roundtrip": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "test": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "pass"
+  },
+  {
+   "condition": "cold",
+   "executor": "tirol-guest",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "test": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "fail-test"
+  },
+  {
+   "condition": "cold",
+   "executor": "tirol-guest",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "fail-compile"
+  },
+  {
+   "condition": "warm",
+   "executor": "tirol-guest",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "probe:gzip-bytes": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "probe:roundtrip": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "test": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "pass"
+  },
+  {
+   "condition": "warm",
+   "executor": "tirol-guest",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "test": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "fail-test"
+  },
+  {
+   "condition": "warm",
+   "executor": "tirol-guest",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "P02 job API (pilot/executor/executor.py) is not on this base",
+     "missing": [
+      "job_api"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "fail-compile"
+  }
+ ],
+ "job": "p01-zlib-1.3.1-static",
+ "mac_reference": "pilot/workload/evidence/mac (sessions a, b)",
+ "steps": {
+  "blocked": 20,
+  "fail": 0,
+  "flaky": 0,
+  "pass": 0,
+  "unsupported": 0
+ },
+ "v": 0
+}

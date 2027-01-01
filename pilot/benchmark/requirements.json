@@ -1,0 +1,26 @@
+{
+ "v": 0,
+ "status": "hypothesis",
+ "note": "Runtime capabilities each step of the P01 job needs in the Tirol guest, with the ticket that owns each. Derived from job.json argv and the planned tickets, not from a guest trace. A guest run replaces a hypothesis with the observed first divergence (the 'missing' list a real executor reports).",
+ "capabilities": {
+  "job_api":        {"owner": "P02", "what": "stage workspace, start fresh guest, run argv, extract logs and artifacts, limits, teardown"},
+  "job_storage":    {"owner": "F09", "what": "VM storage and job I/O for the staged tree and artifacts"},
+  "dynamic_exec":   {"owner": "C06", "what": "run libSystem-linked Mach-O binaries (every tool in job.json is dynamic)"},
+  "public_cli":     {"owner": "G3",  "what": "independently graded transfer to an unchanged real tool"},
+  "spawn_wait":     {"owner": "F06", "what": "fork/posix_spawn/exec, argv, env, descriptor actions, pipes, wait"},
+  "signals":        {"owner": "K03", "what": "signal delivery (sh traps, make child termination)"},
+  "files":          {"owner": "F01", "what": "local file and descriptor semantics (open, stat, rename, unlink, dirs)"},
+  "fs_semantics":   {"owner": "K05", "what": "Darwin file-system semantics over virtio-fs"},
+  "shell_userland": {"owner": "I02", "what": "/bin/sh plus sed, grep, uname, cat, rm, mkdir, cp, od, tr"},
+  "make":           {"owner": "I02", "what": "make as a guest binary"},
+  "toolchain":      {"owner": "F08", "what": "cc (clang), libtool, ar, ranlib and the linker inside the guest"},
+  "vm_interface":   {"owner": "K02", "what": "Mach VM calls clang and the linker use (mmap, vm_allocate, protect)"},
+  "threads":        {"owner": "K01", "what": "pthread kernel support (clang, libdispatch users)"}
+ },
+ "steps": {
+  "configure": ["job_api", "job_storage", "dynamic_exec", "spawn_wait", "signals", "files", "fs_semantics", "shell_userland", "toolchain", "vm_interface"],
+  "build":     ["job_api", "job_storage", "dynamic_exec", "spawn_wait", "files", "fs_semantics", "make", "shell_userland", "toolchain", "vm_interface", "threads"],
+  "test":      ["job_api", "job_storage", "dynamic_exec", "spawn_wait", "files", "make", "shell_userland"],
+  "probe":     ["job_api", "dynamic_exec", "spawn_wait", "shell_userland", "public_cli"]
+ }
+}
