@@ -1,0 +1,37 @@
+L01 K BOOT
+L01 K START 1
+L01 T L01 guest TLV runtime
+L01 T register rejects 6/6, descriptors unchanged 6/6
+L01 T image A key 0x70, image B key 0x71
+L01 T descriptors rewritten to tlv_get_addr with their key ok
+L01 T jq template size 4 init 0 align 2^2, descriptors 1, key 0x72
+L01 T c.tlv_access jq descriptor in the initial thread: x == 1 ok
+L01 T initial thread slow path keeps x1-x15 x18-x29 q0-q31 ok
+L01 T per-thread values, 4 preempted threads x 20000 updates ok
+L01 T each thread has its own block ok
+L01 T initial thread's value untouched by the threads ok
+L01 T threads were preempted by the timer ok
+L01 T _tlv_atexit destructors ran newest first and saw their thread's value ok
+L01 T _tlv_exit freed every block and entry ok
+L01 T a new thread on reused memory starts from the template ok
+L01 T teardown of that thread freed it too ok
+L01 T negative control: a shared TLV block is caught by the per-thread value test ok
+L01 K END 1 0x0
+L01 K START 2
+L01 T unregistered descriptor
+L01 K BRK 2 0x101 lib
+L01 K TRAP 2 0x101
+L01 K START 3
+L01 T descriptor with an unregistered key
+L01 K BRK 3 0x103 lib
+L01 K TRAP 3 0x103
+L01 K START 4
+L01 T huge image key 0x73
+L01 K BRK 4 0x102 lib
+L01 K TRAP 4 0x102
+L01 K START 5
+L01 T destructor that re-registers itself
+L01 K BRK 5 0x104 lib
+L01 K TRAP 5 0x104
+L01 K PREEMPTED yes
+L01 K END
