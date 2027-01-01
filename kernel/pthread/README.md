@@ -6,17 +6,21 @@ that runs multi-threaded programs through them.
 
 | Call | # | Served as |
 |---|---|---|
-| `bsdthread_register` | 366 | Once per process. Reads the packed registration struct (version must equal its size), clamps offsets to the `pthread_t`, copies out `main_qos`/`stack_addr_hint`/`mutex_default_policy` = 0 and returns features `0x4000001f` (DISPATCHFUNC plus everything libpthread requires). |
+| `bsdthread_register` | 366 | Once per process. Reads the packed registration struct (version must equal its size), clamps offsets to the `pthread_t`, copies out default `main_qos` = `0x8ff` and zero stack hint and mutex policy and returns features `0x4000001f` (DISPATCHFUNC plus everything libpthread requires). |
 | `bsdthread_create` | 360 | `PTHREAD_START_CUSTOM` only (libpthread always sets it). New thread: pc = threadstart, `x0` pthread, `x1` thread port, `x2` func, `x3` arg, `x4` stack, `x5` flags, sp = stack, TPIDRRO_EL0 = pthread + tsd_offset, port written to the `mach_thread_self` TSD slot. Returns the pthread. |
 | `bsdthread_terminate` | 361 | Frees the stack (or the kernel-made workqueue mapping), drops the port, ends the thread. |
 | `thread_selfid` | 372 | The F03 thread id (nonzero, not reused). |
-| `ulock_wait`, `ulock_wait2` | 515, 544 | `UL_COMPARE_AND_WAIT`, `UL_COMPARE_AND_WAIT64`, `UL_UNFAIR_LOCK`. Compare and block are one step. Returns the count of other waiters; a changed value returns at once; EDOM on an opcode clash; EOWNERDEAD when an unfair lock names no thread; `ULF_NO_ERRNO` gives `-errno`. |
+| `ulock_wait`, `ulock_wait2` | 515, 544 | `UL_COMPARE_AND_WAIT`, `UL_COMPARE_AND_WAIT64`, `UL_UNFAIR_LOCK`. Timeout units are microseconds (515) and nanoseconds (544). Zero waits indefinitely. Expiry gives ETIMEDOUT. Compare and block are one step. Returns the count of other waiters; a changed value returns at once; EDOM on an opcode clash; EOWNERDEAD when an unfair lock names no thread; `ULF_NO_ERRNO` gives `-errno`. |
 | `ulock_wake` | 516 | Oldest waiter first; `ULF_WAKE_ALL`; `ULF_WAKE_THREAD` is unsupported until F03 has a targeted wake. ENOENT with no waiters. Each woken waiter returns the waiters still left. |
+| `__semwait_signal` | 334 | Wait on a condition semaphore, optionally signaling a mutex semaphore in the same call. Untimed or relative/absolute seconds and nanoseconds. |
+| `__pthread_markcancel`, `__pthread_canceled` | 332, 333 | Mark a thread by port, interrupt an enabled blocked waiter with EINTR. Actions 0/1/2 consume a pending mark, enable or disable cancellation. |
+| `bsdthread_ctl` | 478 | SET_SELF records QoS and fixed/timeshare policy. Voucher is a no-op. GET_QOS reads effective priority. Resource-keyed OVERRIDE_START/END, self RESET, MAX_PARALLELISM = 1. |
 | `workq_open` | 367 | After register. |
 | `workq_kernreturn` | 368 | `QUEUE_NEWSPISUPP`, `QUEUE_REQTHREADS`, `THREAD_RETURN`, `SHOULD_NARROW` (never narrows), `SET_EVENT_MANAGER_PRIORITY` (recorded). |
 
-**First thread-request policy.** Requests are counted, not queued by QoS (one
-vCPU runs one thread at a time; libdispatch orders the work in user space). A
+**First thread-request policy.** Up to 16 FIFO batches preserve the requested priority
+across worker reuse (EAGAIN when full). A zero priority inherits the caller's
+effective QoS. Compact priorities become tier numbers in x4. A
 request goes to an idle workqueue thread first (unparked with
 `WQ_FLAG_THREAD_REUSE`), else to a new one while the pool is under its cap
 (default 4), else it waits until a thread calls `THREAD_RETURN`, which reuses
@@ -27,13 +31,21 @@ mapping; the upcall is libpthread's: `x0` self, `x1` port, `x2` stack bottom,
 
 **Unsupported**, reported as contract v0 says (ENOSYS, C=1, and
 `Outcome::Unsupported(what)` for the `T0 UNSUPPORTED <launch> <what>` line):
-`bsdthread_ctl`, `pthread_kill`, `pthread_sigmask`, `disable_threadsignal`,
-`pthread_markcancel`, `pthread_canceled`, `semwait_signal`, and the paths
-`bsdthread_suspended`, `bsdthread_terminate_sem`, `ulock_wake_thread`, `ulock_timeout` (only when
-the wait would block), `ulock_shared`, `workq_reqthreads2`,
+`pthread_kill`, `pthread_sigmask`, `disable_threadsignal`,
+and the paths
+`bsdthread_suspended`, `bsdthread_terminate_sem`, `ulock_wake_thread`, `ulock_shared`, `workq_reqthreads2`,
 `workq_kevent_return`, `workq_workloop_return`, `workq_setup_dispatch`.
 `os_sync_wait_on_address` is libSystem over `ulock_wait2`, so it needs no
-call of its own; timed waits are refused until F03 has timeouts.
+call of its own.
+
+K01 owns 64 wait records, 64 thread policies and 64 overrides per process.
+F03 owns FIFO enqueue and wake. Under masked interrupts, wake removes
+the corresponding record, while tick and markcancel claim the record and
+use F03's interrupt of a blocked thread. F03 consumes its cancellation at
+once. Only the winner writes the saved frame. Pass a `Clock` in `Env` and
+call `Process::tick` at timer preemption and while idle with a pending
+`next_deadline`. The standalone clock treats ULF_DEADLINE as absolute in
+its monotonic domain after unit conversion.
 
 ## Layout
 
@@ -67,6 +79,12 @@ k in 2..=33 drawn from the seed.
   (`ulock_wait`/`ulock_wake` with `ULF_WAKE_ALL`), prints the counter and its
   own TSD. Threads then `bsdthread_terminate`; the model checks no thread or
   port is left.
+- `timed` checks timeout, relative semwait, QoS readback and both sides of
+  a wake racing expiry. The seeded virtual clock advances at instruction
+  boundaries and jumps to the next deadline when idle.
+- `cancel` observes a blocked peer before marking it. A fallback deadline
+  makes a missed interrupt fail by name. Both probes also run in each
+  QEMU seed before the original pthread8 workload.
 - `workq`: `workq_open`, six `REQTHREADS` against a pool of four; each
   upcall counts a job under the mutex, wakes main and `THREAD_RETURN`s.
   Checks: nothing pending, pool within its cap, all threads idle.
@@ -91,15 +109,18 @@ join gates on `UL_COMPARE_AND_WAIT`, TSD read with `mrs tpidrro_el0`, and
 `bsdthread_terminate`. The counter increment yields inside the critical
 section, so a broken mutex shows up as a wrong count.
 
-The guest kernel switches threads inside the SVC handler: it saves the live
+The guest switches on SVC and GICv3 physical timer interrupts. On a switch it saves the live
 frame in its F03 `ThreadContext`, loads the next one and sets TPIDRRO_EL0
 before `eret`. It runs the program for seeds 0..99 in one boot; each seed
 picks a preemption rate (after any call with probability 1/k, k in 2..=33)
 and takes a `swtch_pri` yield half the time. `write` and `exit` are served by
-the guest itself (not K01). When every thread is blocked it hangs, as a
-deadlocked process would. `qemu/run.py` requires every seed's transcript to
+the guest itself, along with a waiter-count probe to order cancellation.
+Even seeds spin at EL0 until the timer schedules the expired peer. With
+no runnable thread and a deadline the kernel uses WFI and ticks at EL1. `qemu/run.py` requires every seed's transcript to
 equal `vectors/pthread8.expected` and reports `RESULT timeout` (exit 2) when
-the drop-waiter guest remains blocked for the full observation window.
+a drop-waiter or never-expire guest remains blocked for the full observation
+window after its specific marker. The ignore-markcancel guest must fail
+with `FAIL cancel expected EINTR`. The host runs both mutants too.
 
 ## Commands
 
@@ -144,7 +165,13 @@ here and reported, not faked. **Needs from F03**:
 - Removal of a thread that never ran. On a failed `bsdthread_create` the
   adapter marks the slot and F03 ends it the next time it is picked, before
   any user instruction; until then the slot stays taken.
-- Timed waits (later, for `ulock_timeout`).
+
+
+Semaphore names are process-local nonzero u32 keys with up to 64 stored
+signal counts. `Process::signal` is the hook for a future Mach provider.
+There is no port-right validation or cross-process signaling. Absolute
+semaphore time uses Clock::wall_ns, which defaults to the monotonic epoch
+in these harnesses.
 
 F04 (`kernel/mach`) is on main, but K01 still uses `src/stubs/ports.rs`: one
 reference-counted name per thread, shaped like Mach names (`n << 8 | 3`).
@@ -156,11 +183,10 @@ and by the QEMU guest kernel, standing in for dyld/libpthread init and the
 
 ## Limits
 
-- No timed ulock waits, no shared (cross-process) ulocks, no `bsdthread_ctl`
-  (QoS overrides, thread policy), no kevent or workloop upcalls (K04), no
+- No shared (cross-process) ulocks, kevent or workloop upcalls (K04),
   suspended create, no terminate-with-semaphore.
-- QoS and scheduling flags are accepted and ignored: one vCPU, FIFO.
+- QoS and fixed policy are recorded. The single-vCPU scheduler remains FIFO.
 - A woken waiter's return value is the waiter count at wake time.
-- The QEMU guest preempts only at system calls (no timer interrupt), runs
+- The QEMU guest runs
   with the MMU off (EL0 can reach all RAM) and uses the ports stub, not F04.
   It is K01 evidence, not the Tirol kernel.

@@ -1,5 +1,5 @@
 //! Seeded host model: small multi-threaded user programs run against the real
-//! K01 calls on the F03/F04 stand-ins, one vCPU, with seeded preemption.
+//! K01 calls on F03 with a port stand-in, one vCPU, with seeded preemption.
 //!
 //! User code is a tiny load/store ISA whose whole thread state is the
 //! [`TrapFrame`]: `x0..x30`, `sp_el0`, the pc in `elr_el1` and the C flag in
@@ -199,6 +199,7 @@ enum I {
     Ret,
     Push(R),
     Pop(R),
+    Waiters(R, u64),
     Svc,
     /// Write a line; `{d}`/`{x}` take the listed registers in order.
     Out(&'static str, R, R),
@@ -394,6 +395,114 @@ fn runtime(p: &mut Prog) {
     }
 }
 
+// The harness observes enqueue before issuing the competing call. The
+// seed changes both the preemption rate and the elapsed time per step.
+fn probes(cancel: bool) -> Prog {
+    use crate::abi::{ctl, errno::*};
+    let mut p = Prog::new();
+    p.l("main").i(Bl("register"));
+    if !cancel {
+        p.i(Li(0, ctl::SET_SELF))
+            .i(Li(1, 0x4ff))
+            .i(Li(2, 0))
+            .i(Li(3, ctl::QOS))
+            .svc(sys::BSDTHREAD_CTL)
+            .i(Bcs("fail"))
+            .i(Li(0, ctl::GET_QOS))
+            .i(Li(1, 0))
+            .svc(sys::BSDTHREAD_CTL)
+            .i(Bcs("fail"))
+            .i(Li(9, 0x4ff))
+            .i(Bne(0, 9, "fail"))
+            .i(Li(0, 1))
+            .i(Li(1, MUTEX))
+            .i(Li(2, 0))
+            .i(Li(3, 3))
+            .svc(sys::ULOCK_WAIT)
+            .i(Bcs("expired"))
+            .i(Fail("timed wait succeeded without wake"));
+        p.l("expired")
+            .i(Li(9, ETIMEDOUT))
+            .i(Bne(0, 9, "fail"))
+            .i(Li(0, 7))
+            .i(Li(1, 0))
+            .i(Li(2, 1))
+            .i(Li(3, 1))
+            .i(Li(4, 0))
+            .i(Li(5, 330))
+            .svc(sys::SEMWAIT_SIGNAL)
+            .i(Bcs("sem_expired"))
+            .i(Fail("semwait succeeded without signal"));
+        p.l("sem_expired").i(Li(9, ETIMEDOUT)).i(Bne(0, 9, "fail"));
+    }
+    p.i(La(0, "peer"))
+        .i(Li(1, 0))
+        .i(Li(2, stack_top(0)))
+        .i(Li(3, pth_addr(0)))
+        .i(Li(4, pth::PTHREAD_START_CUSTOM as u64))
+        .svc(sys::BSDTHREAD_CREATE)
+        .i(Bcs("fail"))
+        .i(Li(19, TURN));
+    p.l("observe")
+        .i(Waiters(9, MUTEX))
+        .i(Bnz(9, "compete"))
+        .i(Ld32(10, 19, 0))
+        .i(Bz(10, "observe"));
+    p.l("compete");
+    if cancel {
+        p.i(Li(9, pth_addr(0) + TSD_OFF))
+            .i(Ld64(0, 9, (MTS_SLOT * 8) as i64))
+            .svc(sys::PTHREAD_MARKCANCEL)
+            .i(Bcs("fail_cancel"))
+            .i(Li(20, EINTR));
+    } else {
+        p.i(Li(0, (ULF_NO_ERRNO | 1) as u64))
+            .i(Li(1, MUTEX))
+            .i(Li(2, 0))
+            .svc(sys::ULOCK_WAKE)
+            .i(Li(20, 0))
+            .i(Bz(0, "join_peer"))
+            .i(Li(9, ENOENT.wrapping_neg()))
+            .i(Bne(0, 9, "fail"))
+            .i(Li(20, ETIMEDOUT));
+    }
+    p.l("join_peer")
+        .i(Ld32(10, 19, 0))
+        .i(Bz(10, "join_peer"))
+        .i(AddI(10, 10, -1))
+        .i(Bne(10, 20, if cancel { "fail_cancel" } else { "fail" }))
+        .i(Out(
+            if cancel {
+                "cancel EINTR"
+            } else {
+                "timed semwait qos race"
+            },
+            0,
+            0,
+        ))
+        .i(Halt);
+    p.l("peer")
+        .i(Li(0, 1))
+        .i(Li(1, MUTEX))
+        .i(Li(2, 0))
+        .i(Li(3, if cancel { 100_000 } else { 1000 }))
+        .svc(sys::ULOCK_WAIT2)
+        .i(Bcs("error"))
+        .i(Bnz(0, "fail"))
+        .i(B("publish"));
+    p.l("error").i(Bz(0, "fail"));
+    p.l("publish")
+        .i(AddI(9, 0, 1))
+        .i(Li(10, TURN))
+        .i(St32(9, 10, 0))
+        .i(Ret);
+    p.l("fail_cancel")
+        .i(Fail("cancel: blocked waiter did not return EINTR"));
+    p.l("wq_start").i(Fail("unexpected upcall"));
+    runtime(&mut p);
+    p
+}
+
 /// Eight pthreads: a mutex-protected counter, a condition-variable turnstile
 /// that prints in thread order, thread-specific data, and join.
 fn pthread8() -> Prog {
@@ -563,12 +672,16 @@ fn workq() -> Prog {
 pub enum Scenario {
     Pthread8,
     Workq,
+    Timed,
+    Cancel,
 }
 
 impl Scenario {
     pub fn parse(s: &str) -> Option<Self> {
         match s {
             "pthread8" => Some(Self::Pthread8),
+            "timed" => Some(Self::Timed),
+            "cancel" => Some(Self::Cancel),
             "workq" => Some(Self::Workq),
             _ => None,
         }
@@ -611,7 +724,14 @@ impl Rng {
     }
 }
 
+pub struct VirtualClock(pub u64);
+impl crate::env::Clock for VirtualClock {
+    fn now_ns(&self) -> u64 {
+        self.0
+    }
+}
 struct Machine {
+    clock: VirtualClock,
     prog: Prog,
     threads: F03Threads<16>,
     ports: StubPorts<32>,
@@ -774,6 +894,7 @@ impl Machine {
                 *self.threads.frame_mut(t) = f;
                 return Step::Halt;
             }
+            Waiters(r, key) => f.x[r as usize] = self.threads.waiters(key) as u64,
             Svc => return self.svc(t, f),
         }
         *self.threads.frame_mut(t) = f;
@@ -785,6 +906,7 @@ impl Machine {
         let outcome = {
             let (mut um, mut vm) = (Shared(&self.mem), Shared(&self.mem));
             let mut env = Env {
+                clock: &self.clock,
                 threads: &mut self.threads,
                 ports: &mut self.ports,
                 mem: &mut um,
@@ -810,7 +932,7 @@ impl Machine {
     /// Kernel-side state after main exits.
     fn check_end(&self, s: Scenario) -> Result<(), String> {
         match s {
-            Scenario::Pthread8 => {
+            Scenario::Pthread8 | Scenario::Timed | Scenario::Cancel => {
                 if self.threads.live() != 1 || self.threads.runnable() != 0 {
                     return Err(format!("{} threads live after join", self.threads.live()));
                 }
@@ -881,6 +1003,8 @@ pub fn expected(s: Scenario) -> String {
             writeln!(e, "joined={THREADS} counter={}", THREADS * ITERS).unwrap();
             writeln!(e, "main tsd=0xb00").unwrap();
         }
+        Scenario::Timed => writeln!(e, "timed semwait qos race").unwrap(),
+        Scenario::Cancel => writeln!(e, "cancel EINTR").unwrap(),
         Scenario::Workq => writeln!(e, "jobs={WQ_JOBS}").unwrap(),
     }
     e
@@ -892,8 +1016,10 @@ pub fn run(s: Scenario, seed: u64) -> Run {
     let prog = match s {
         Scenario::Pthread8 => pthread8(),
         Scenario::Workq => workq(),
+        Scenario::Timed | Scenario::Cancel => probes(s == Scenario::Cancel),
     };
     let mut m = Machine {
+        clock: VirtualClock(seed),
         threads: F03Threads::new(),
         ports: StubPorts::default(),
         mem: RefCell::new(Mem::new()),
@@ -924,7 +1050,19 @@ pub fn run(s: Scenario, seed: u64) -> Run {
         if steps == STEP_BUDGET {
             break Verdict::Timeout("step budget");
         }
+        if matches!(s, Scenario::Timed | Scenario::Cancel) {
+            m.clock.0 += 1 + rng.next() % 100;
+            m.proc_.tick(&mut m.threads, &m.clock);
+        }
         let t = match m.threads.schedule() {
+            Next::AllBlocked if m.proc_.next_deadline().is_some() => {
+                m.clock.0 = m.proc_.next_deadline().unwrap();
+                m.proc_.tick(&mut m.threads, &m.clock);
+                if m.threads.runnable() == 0 {
+                    break Verdict::Timeout("deadline did not fire");
+                }
+                continue;
+            }
             Next::Run(t) => t,
             Next::AllBlocked => break Verdict::Timeout("all threads blocked"),
             Next::Empty => break Verdict::Fail("no threads left before main exit".into()),

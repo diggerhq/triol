@@ -5,7 +5,9 @@
 //! errno in x0. ulock calls with `ULF_NO_ERRNO` return `-errno` in x0 with C
 //! clear, as xnu does.
 
-use crate::abi::{errno::*, pth, sys, ulock::*, wq::*};
+mod control;
+mod waits;
+use crate::abi::{ctl, errno::*, pth, sys, ulock::*, wq::*};
 use crate::env::{Ports, Threads, Tid, UserMem, Vm};
 use tirol_traps::frame::SPSR_C;
 use tirol_traps::TrapFrame;
@@ -17,6 +19,7 @@ pub const WQ_SLOTS: usize = 16;
 
 /// Everything the calls touch outside this module.
 pub struct Env<'a, T, P, M, V> {
+    pub clock: &'a dyn crate::env::Clock,
     pub threads: &'a mut T,
     pub ports: &'a mut P,
     pub mem: &'a mut M,
@@ -65,8 +68,7 @@ struct WqThread {
 
 /// Workqueue state: the first thread-request policy.
 ///
-/// Requests are counted, not queued by QoS: one vCPU runs one thread at a
-/// time, so QoS only orders work, which libdispatch does in user space.
+/// FIFO batches preserve the priority at request time across worker reuse.
 /// A request is served by an idle (parked) workqueue thread first, else by a
 /// new thread while fewer than `max_threads` exist, else it stays pending
 /// until a thread returns with `WQOPS_THREAD_RETURN`. A thread that returns
@@ -76,6 +78,8 @@ pub struct Workq {
     pub opened: bool,
     pub pending: u32,
     pub prio: u32,
+    batches: [(u32, u32); WQ_SLOTS],
+    used: usize,
     pub manager_prio: u64,
     pub serialno_offset: u64,
     pub max_threads: usize,
@@ -83,6 +87,40 @@ pub struct Workq {
 }
 
 impl Workq {
+    fn enqueue(&mut self, count: u32, priority: u32) -> Result<(), u64> {
+        let pending = self.pending.checked_add(count).ok_or(EAGAIN)?;
+        if self.used > 0 && self.batches[self.used - 1].1 == priority {
+            self.batches[self.used - 1].0 += count;
+        } else {
+            *self.batches.get_mut(self.used).ok_or(EAGAIN)? = (count, priority);
+            self.used += 1;
+        }
+        self.pending = pending;
+        self.prio = self.batches[0].1;
+        Ok(())
+    }
+
+    fn served(&mut self) {
+        self.pending -= 1;
+        self.batches[0].0 -= 1;
+        if self.batches[0].0 == 0 {
+            self.batches.copy_within(1..self.used, 0);
+            self.used -= 1;
+            self.prio = self.batches[0].1;
+        }
+    }
+
+    fn upcall_qos(&self) -> u32 {
+        // Compact pthread priorities encode a one-hot class in bits 8..13.
+        // The upcall takes the tier number. Preserve K01 raw tier requests.
+        let class = (self.prio >> 8) & 0x3f;
+        if class.is_power_of_two() {
+            class.trailing_zeros() + 1
+        } else {
+            self.prio & WQ_FLAG_THREAD_PRIO_MASK
+        }
+    }
+
     pub fn live(&self) -> usize {
         self.threads.iter().flatten().count()
     }
@@ -101,9 +139,20 @@ pub struct Process {
     pub dropped_waiter: bool,
     reg: Option<Registration>,
     keys: [Option<(u64, u32)>; ULOCK_KEYS],
+    waits: [Option<waits::Waiter>; ULOCK_KEYS],
+    overrides: [Option<control::Override>; ULOCK_KEYS],
+    policies: [Option<control::Policy>; ULOCK_KEYS],
+    credits: [(u32, u32); ULOCK_KEYS],
     pub wq: Workq,
 }
 
+fn result(f: &mut TrapFrame, r: Result<u64, u64>) -> Outcome {
+    match r {
+        Ok(v) => ok(f, v),
+        Err(e) => err(f, e),
+    }
+    Outcome::Resume
+}
 fn ok(f: &mut TrapFrame, v: u64) {
     f.spsr_el1 &= !SPSR_C;
     f.x[0] = v;
@@ -175,10 +224,16 @@ impl Process {
             dropped_waiter: false,
             reg: None,
             keys: [None; ULOCK_KEYS],
+            waits: [None; ULOCK_KEYS],
+            overrides: [None; ULOCK_KEYS],
+            policies: [None; ULOCK_KEYS],
+            credits: [(0, 0); ULOCK_KEYS],
             wq: Workq {
                 opened: false,
                 pending: 0,
                 prio: 0,
+                batches: [(0, 0); WQ_SLOTS],
+                used: 0,
                 manager_prio: 0,
                 serialno_offset: 0,
                 max_threads: max_wq_threads,
@@ -207,7 +262,9 @@ impl Process {
                 ok(f, env.threads.current());
                 Outcome::Resume
             }
-            sys::ULOCK_WAIT => self.ulock_wait(env, f, a[0] as u32, a[1], a[2], a[3] as u32 as u64),
+            sys::ULOCK_WAIT => {
+                self.ulock_wait(env, f, a[0] as u32, a[1], a[2], a[3] as u32 as u64 * 1000)
+            }
             sys::ULOCK_WAIT2 => self.ulock_wait(env, f, a[0] as u32, a[1], a[2], a[3]),
             sys::ULOCK_WAKE => self.ulock_wake(env, f, a[0] as u32, a[1], a[2]),
             sys::WORKQ_OPEN => {
@@ -220,13 +277,13 @@ impl Process {
                 Outcome::Resume
             }
             sys::WORKQ_KERNRETURN => self.kernreturn(env, f, a),
-            sys::BSDTHREAD_CTL => unsupported(f, "bsdthread_ctl"),
+            sys::BSDTHREAD_CTL => result(f, self.control(env.threads.current(), env.ports, a)),
             sys::PTHREAD_KILL => unsupported(f, "pthread_kill"),
             sys::PTHREAD_SIGMASK => unsupported(f, "pthread_sigmask"),
             sys::DISABLE_THREADSIGNAL => unsupported(f, "disable_threadsignal"),
-            sys::PTHREAD_MARKCANCEL => unsupported(f, "pthread_markcancel"),
-            sys::PTHREAD_CANCELED => unsupported(f, "pthread_canceled"),
-            sys::SEMWAIT_SIGNAL => unsupported(f, "semwait_signal"),
+            sys::PTHREAD_MARKCANCEL => result(f, self.mark(env.threads, env.ports, a[0] as u32)),
+            sys::PTHREAD_CANCELED => result(f, self.canceled(env.threads.current(), a[0] as u32)),
+            sys::SEMWAIT_SIGNAL => self.semwait(env, f, a),
             _ => Outcome::NotMine,
         }
     }
@@ -344,7 +401,7 @@ impl Process {
                 };
                 w64(m, VERSION, SIZE)?;
                 // Unspecified: no main-thread QoS on one vCPU.
-                w64(m, MAIN_QOS, 0)?;
+                w64(m, MAIN_QOS, ctl::DEFAULT as u64)?;
                 // No hint: libpthread allocates stacks itself with mmap.
                 w64(m, STACK_ADDR_HINT, 0)?;
                 w32(m, MUTEX_DEFAULT_POLICY, 0)?;
@@ -414,6 +471,16 @@ impl Process {
                 return Outcome::Resume;
             }
         }
+        if flags & pth::PTHREAD_START_QOSCLASS != 0
+            && self
+                .set_priority(tid, flags & pth::PTHREAD_START_QOSCLASS_MASK)
+                .is_err()
+        {
+            env.threads.discard(tid);
+            env.ports.deallocate(port);
+            err(f, ENOMEM);
+            return Outcome::Resume;
+        }
         ok(f, pthread);
         Outcome::Resume
     }
@@ -440,6 +507,7 @@ impl Process {
         if port != 0 {
             env.ports.deallocate(port);
         }
+        self.forget(me);
         env.threads.exit_current();
         Outcome::ThreadExit
     }
@@ -510,20 +578,23 @@ impl Process {
                 return ulerr(f, flags, EOWNERDEAD);
             }
         }
-        if timeout != 0 || flags & ULF_DEADLINE != 0 {
-            // F03 v0 has no timed waits.
-            return unsupported(f, "ulock_timeout");
-        }
+        let deadline = if flags & ULF_DEADLINE != 0 {
+            if timeout <= env.clock.now_ns() {
+                return ulerr(f, flags, ETIMEDOUT);
+            }
+            Some(timeout)
+        } else if timeout != 0 {
+            Some(env.clock.now_ns().saturating_add(timeout))
+        } else {
+            None
+        };
         if existing.is_none() {
             let Some(slot) = self.keys.iter_mut().find(|k| k.is_none()) else {
                 return ulerr(f, flags, ENOMEM);
             };
             *slot = Some((addr, opcode));
         }
-        // Pre-set the result a waker overwrites; keeps C clear.
-        ok(f, 0);
-        env.threads.block_current(addr);
-        Outcome::Blocked
+        self.block(env.threads, f, addr, flags, deadline)
     }
 
     fn ulock_wake<T: Threads, P: Ports, M: UserMem, V: Vm>(
@@ -545,6 +616,7 @@ impl Process {
             || (flags & ULF_WAKE_THREAD != 0 && (flags & ULF_WAKE_ALL != 0 || op.unfair))
             || (flags & ULF_WAKE_ALLOW_NON_OWNER != 0 && !op.unfair)
             || addr == 0
+            || addr & (op.size - 1) != 0
         {
             return ulerr(f, flags, EINVAL);
         }
@@ -574,7 +646,7 @@ impl Process {
         }
         let all = flags & ULF_WAKE_ALL != 0;
         let mut woke = 0;
-        while let Some(t) = env.threads.wake_one(addr, only) {
+        while let Some(t) = self.wake(env.threads, addr, only) {
             woke += 1;
             // Each woken waiter returns the waiters still left behind it.
             let left = env.threads.waiters(addr) as u64;
@@ -614,8 +686,15 @@ impl Process {
                     err(f, EINVAL);
                     return Outcome::Resume;
                 }
-                self.wq.pending = self.wq.pending.saturating_add(arg2 as u32);
-                self.wq.prio = arg3;
+                let priority = if arg3 == 0 {
+                    self.qos(env.threads.current())
+                } else {
+                    arg3
+                };
+                if let Err(e) = self.wq.enqueue(arg2 as u32, priority) {
+                    err(f, e);
+                    return Outcome::Resume;
+                }
                 self.serve_requests(env);
                 ok(f, 0);
             }
@@ -648,9 +727,7 @@ impl Process {
         let stack_bottom = t.base + guard;
         let self_ = stack_bottom + pth::PTH_DEFAULT_STACKSIZE + pth::PTHREAD_T_OFFSET;
         let top = self_ & !15;
-        let mut flags = WQ_FLAG_THREAD_NEWSPI
-            | WQ_FLAG_THREAD_PRIO_QOS
-            | (self.wq.prio & WQ_FLAG_THREAD_PRIO_MASK);
+        let mut flags = WQ_FLAG_THREAD_NEWSPI | WQ_FLAG_THREAD_PRIO_QOS | self.wq.upcall_qos();
         let mut tpidrro = 0;
         if r.tsd_offset != 0 {
             tpidrro = self_ + r.tsd_offset as u64;
@@ -682,12 +759,15 @@ impl Process {
                 .position(|t| t.is_some_and(|t| t.idle))
             {
                 let mut t = self.wq.threads[i].unwrap();
+                if self.set_priority(t.tid, self.wq.prio).is_err() {
+                    return;
+                }
                 t.idle = false;
                 self.wq.threads[i] = Some(t);
                 let (nf, _) = self.upcall_frame(&t, true);
                 *env.threads.frame_mut(t.tid) = nf;
                 env.threads.unpark(t.tid);
-                self.wq.pending -= 1;
+                self.wq.served();
                 continue;
             }
             if self.wq.live() >= self.wq.max_threads {
@@ -699,7 +779,7 @@ impl Process {
             if !self.spawn_wq(env, i) {
                 return;
             }
-            self.wq.pending -= 1;
+            self.wq.served();
         }
     }
 
@@ -734,6 +814,12 @@ impl Process {
             env.vm.unmap(base, len);
             return false;
         };
+        if self.set_priority(tid, self.wq.prio).is_err() {
+            env.ports.deallocate(port);
+            env.threads.discard(tid);
+            env.vm.unmap(base, len);
+            return false;
+        }
         t.tid = tid;
         t.port = port;
         env.threads.frame_mut(tid).x[1] = port as u64;
@@ -753,8 +839,10 @@ impl Process {
         };
         let t = self.wq.threads[i].unwrap();
         if self.wq.pending > 0 {
-            self.wq.pending -= 1;
+            self.set_priority(me, self.wq.prio)
+                .expect("existing worker");
             let (nf, _) = self.upcall_frame(&t, true);
+            self.wq.served();
             *f = nf;
             return Outcome::Resume;
         }
