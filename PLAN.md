@@ -831,6 +831,16 @@ Own an original Darwin arm64 stack protector adapter. C07 first refuses ___stack
 
 **Acceptance** — Independently check the data and function bindings and a real compiler-protected guest invocation at both slides. A normal call returns. Corrupting the saved guard terminates the process before a post-call marker, and a bypass mutant fails this test. Verify initialization order, fresh process guards and refusal with no entropy (T0 UNSUPPORTED). Keep C04 and C06 green. Privately rerun both C07 layouts and controls on the unchanged C01 binary and record the next divergence. No private artifacts in Git or CI.
 
+### C04-3 · Provide Darwin stdout and stderr for the native probe
+
+**Needs** C04-2, B02, C01
+
+**Owns** `runtime/stdio/`
+
+C07 first refuses ___stderrp on 67ddcdf. Build an original arm64 guest stdio adapter for the C01 output subset under the protected C04 libSystem install name. Supply the ___stderrp and ___stdoutp data exports, _fputs, _putchar, _fwrite, _fflush, _fprintf and _printf. Establish stream layout, indirection and variadic ABI from permitted evidence. Use real per-process streams backed by C04 write and errno. Derive the format requirements from fixtures/native/src. Coordinate C04 linking and C05 initialization with the coordinator. Preserve L05 ownership of general libc and reconcile the adapter with I04 before combining providers. Keep the frozen caller unchanged.
+
+**Acceptance** — Independently verify stream data bindings at both slides. Run a compiled caller through protected C05 startup and compare stdout and stderr separately against C01 reference bytes for echoed arguments, formatted output, error text and a partial final block. Check returns, flushing, short writes and errors. Swapping the streams or dropping the last byte must fail grading. Unsupported operations must report T0 UNSUPPORTED. Keep C04 and C06 green and privately replay the unchanged frozen C01 binary at both layouts with refusal controls. Record the next divergence without claiming C07 or L05. No private inputs or captures in Git or CI.
+
 ### C05 · Prepare user-mode startup
 
 **Needs** B05, C03
@@ -853,7 +863,7 @@ Combine a controlled dynamic fixture and real guest dylib with the new kernel. I
 
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3
 
 **Owns** `integration/native/`
 
