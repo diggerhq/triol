@@ -1,0 +1,101 @@
+{
+  "v": 0,
+  "ticket": "A07",
+  "contract": "docs/contracts.md A07 row (v0)",
+  "layout": {
+    "frame_words": 34,
+    "frame_size": 272,
+    "order": ["x0..x30", "sp_el0", "elr_el1", "spsr_el1"],
+    "off_sp_el0": 248,
+    "off_elr_el1": 256,
+    "off_spsr_el1": 264,
+    "diagnostics": "ExceptionInfo after the frame in TrapContext",
+    "off_esr_el1": 272,
+    "off_far_el1": 280,
+    "off_vector": 288,
+    "off_sp_el1": 296,
+    "ctx_size": 304,
+    "stack_align": 16
+  },
+  "probe": {
+    "probe_words": ["d4000201", "d4000221", "54000083", "d4000241", "00000007", "14000000", "d40003e1", "14000000", "d2800030", "d28004a0", "d4001001", "14000000", "d4200840", "14000000", "f9400001", "d4000261"],
+    "entries": {
+      "round_trip": "0",
+      "exit": "20",
+      "brk": "30",
+      "load": "38"
+    },
+    "svc": {
+      "check_entry": "10",
+      "check_kept": "11",
+      "check_result": "12",
+      "no_fault": "13",
+      "fail": "1f",
+      "bsd": "80"
+    },
+    "udf_offset": "10",
+    "brk_imm": "42",
+    "exit_selector_x16": 1,
+    "exit_status": 37
+  },
+  "sentinels": {
+    "x": ["a07000005eed0000", "a07001005eed0001", "a07002005eed0002", "a07003005eed0003", "a07004005eed0004", "a07005005eed0005", "a07006005eed0006", "a07007005eed0007", "a07008005eed0008", "a07009005eed0009", "a0700a005eed000a", "a0700b005eed000b", "a0700c005eed000c", "a0700d005eed000d", "a0700e005eed000e", "a0700f005eed000f", "a07010005eed0010", "a07011005eed0011", "a07012005eed0012", "a07013005eed0013", "a07014005eed0014", "a07015005eed0015", "a07016005eed0016", "a07017005eed0017", "a07018005eed0018", "a07019005eed0019", "a0701a005eed001a", "a0701b005eed001b", "a0701c005eed001c", "a0701d005eed001d", "a0701e005eed001e"],
+    "sp_el0": "00007fff5ff00000",
+    "result_x0": "00000000007e5017",
+    "spsr_el1": "0000000000000000",
+    "rule": "x[n] = a070000000000000 | n<<40 | 5eed<<16 | n"
+  },
+  "expected": [
+    {
+      "case": "round_trip",
+      "entry": "0",
+      "traps": [
+        {
+          "svc": "10",
+          "check": "x == sentinels, sp_el0 == sentinel, elr == base+4, spsr == 0"
+        },
+        {
+          "svc": "11",
+          "check": "same, elr == base+8; supervisor sets x0 = result_x0 and C",
+          "resume": true
+        },
+        {
+          "svc": "12",
+          "check": "x0 == result_x0, x1..x30 == sentinels, spsr == C only, elr == base+0x10"
+        }
+      ],
+      "outcome": "Fault(Undefined)",
+      "final_elr": "base+10",
+      "final_x0": "00000000007e5017"
+    },
+    {
+      "case": "exit",
+      "entry": "20",
+      "outcome": "Exit(37)",
+      "final_elr": "base+2c"
+    },
+    {
+      "case": "brk",
+      "entry": "30",
+      "outcome": "Fault(Breakpoint(0x42))",
+      "final_elr": "base+30"
+    },
+    {
+      "case": "guard_load",
+      "entry": "38",
+      "x0": "guard page VA (integration, B03)",
+      "outcome": "Fault(Data{Translation(3), write:false, far_valid:true})",
+      "far": "x0"
+    },
+    {
+      "case": "kernel_svc",
+      "where": "EL1",
+      "outcome": "KernelPanic(KernelSync(0x15)), no supervisor svc call"
+    },
+    {
+      "case": "kernel_udf",
+      "where": "EL1",
+      "outcome": "KernelPanic(KernelSync(0x00))"
+    }
+  ]
+}
