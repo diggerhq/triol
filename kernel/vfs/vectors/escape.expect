@@ -1,0 +1,15 @@
+# Tirol-only expectations for the host-skip ops in ops.txt (on a host they would leave the case
+# directory, so darwin.out records "skipped host"). Written from the rule, not copied from a run:
+# the VFS root is the only root, `..` at the root is the root, and no host path exists inside it.
+# ino=I21 is the root directory's first appearance in the replay; nlink/size follow the APFS
+# directory shape (entries + 2, 32 bytes each) for the 23 entries the root holds at that point.
+esc.dotdot err ENOENT
+esc.abs err ENOENT
+esc.rootparent ok type=dir perm=0755 nlink=25 size=800 ino=I21 blocks=0 blksize=4096
+esc.rootlist ok names=big.bin,c777,cafe\xcc\x81.txt,caf\xc3\xa9.txt,d,dangling,deep,dirln,empty,emptylink,hl,keep.txt,ln2,lnhard,loop1,loop2,m777,misc.txt,moved,nowhere,trail,\xe6\x97\xa5\xe6\x9c\xac.txt,\xf0\x9f\x93\x81
+esc.abslink ok
+esc.abslinkstat err ENOENT
+esc.uplink ok
+esc.uplinkstat err ENOENT
+esc.chdirup ok
+esc.cwdlist ok names=abslink,abslink2,big.bin,c777,cafe\xcc\x81.txt,caf\xc3\xa9.txt,d,dangling,deep,dirln,empty,emptylink,hl,keep.txt,ln2,lnhard,loop1,loop2,m777,misc.txt,moved,nowhere,trail,\xe6\x97\xa5\xe6\x9c\xac.txt,\xf0\x9f\x93\x81

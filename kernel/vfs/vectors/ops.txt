@@ -1,0 +1,277 @@
+# F01 frozen scenario v0. One directory tree, then ordered calls.
+# Replayed by tools/host_model.py on a real host directory and by tests/scenario.rs on Tirol's VFS.
+# Tokens are space separated; \xNN is a byte escape (paths are bytes, UTF-8 in practice).
+# Flags use Darwin names joined by |; mode and lengths are decimal unless 0o/0x prefixed.
+# fd labels (f1, f2 ...) name descriptors; results print the fd number relative to the first free fd.
+# Lines "host-skip" are not run on a host (they would leave the case directory).
+
+tree dir d
+tree file d/a.txt 68656c6c6f0a
+tree dir d/sub
+tree file d/sub/deep.txt 64
+tree dir empty
+tree file keep.txt 6b6565700a
+tree file remove.me 780a
+tree file caf\xc3\xa9.txt 4e4643
+tree file \xe6\x97\xa5\xe6\x9c\xac.txt 6a61
+tree symlink ln d/a.txt
+tree symlink dangling nowhere
+tree symlink loop1 loop2
+tree symlink loop2 loop1
+tree symlink dirln d
+tree hardlink hl d/a.txt
+
+# --- the workload probe qa/reference/probes/files.c, in order
+op files.create open f1 created.txt O_WRONLY|O_CREAT|O_EXCL 0o644
+op files.write write f1 6d6164652062792070726f62650a
+op files.close close f1
+op files.createagain open f2 created.txt O_WRONLY|O_CREAT|O_EXCL 0o644
+op files.unlink unlink remove.me
+op files.unlinkagain unlink remove.me
+op files.mkdir mkdir made 0o755
+op files.openkeep open f3 keep.txt O_WRONLY|O_APPEND 0
+op files.append write f3 617070656e6465640a
+op files.closekeep close f3
+op files.keepstat stat keep.txt
+op files.keepread open f4 keep.txt O_RDONLY 0
+op files.keepbytes read f4 64
+op files.keepclose close f4
+op files.createdstat stat created.txt
+op files.madestat stat made
+
+# --- missing files and path errors
+op miss.open open f5 missing O_RDONLY 0
+op miss.empty open f5 "" O_RDONLY 0
+op miss.mid open f5 nodir/x O_RDONLY 0
+op miss.filemid open f5 keep.txt/x O_RDONLY 0
+op miss.trailfile open f5 keep.txt/ O_RDONLY 0
+op miss.trailcreat open f5 newfile/ O_WRONLY|O_CREAT 0o644
+op miss.stat stat missing
+op miss.lstat lstat missing
+op miss.unlink unlink missing
+op miss.rmdir rmdir missing
+op miss.rename rename missing other
+op miss.readlink readlink missing 64
+op miss.mkdirmid mkdir nodir/x 0o755
+op miss.name256 stat xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+op miss.name255 stat xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+op miss.path1023 stat ./././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././d
+op miss.path1024 stat ./././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././d/
+op miss.dots stat d/./sub/../a.txt
+op miss.slashes stat d//sub///deep.txt
+op miss.dotdotfile stat keep.txt/..
+
+# --- directories as files
+op dir.openro open f6 d O_RDONLY 0
+op dir.read read f6 8
+op dir.write write f6 78
+op dir.close close f6
+op dir.openwr open f6 d O_WRONLY 0
+op dir.openrdwr open f6 d O_RDWR 0
+op dir.creat open f6 d O_WRONLY|O_CREAT 0o644
+op dir.directory open f6 keep.txt O_RDONLY|O_DIRECTORY 0
+op dir.unlink unlink d
+op dir.rmdirfile rmdir keep.txt
+op dir.rmdirfull rmdir d
+op dir.rmdirdot rmdir empty/.
+op dir.rmdirdotdot rmdir empty/..
+op dir.unlinkdot unlink empty/.
+op dir.mkdirdot mkdir empty/. 0o755
+op dir.mkdirexist mkdir d 0o755
+op dir.mkdirfile mkdir keep.txt 0o755
+op dir.mkdirtrail mkdir trail/ 0o755
+op dir.mkdirtrailstat stat trail
+op dir.emptystat stat empty
+op dir.dstat stat d
+op dir.list readdir d
+op dir.mkdir777 mkdir m777 0o777
+op dir.mkdir777stat stat m777
+op dir.lseek open f20 d O_RDONLY 0
+op dir.lseek2 lseek f20 0 SEEK_END
+op dir.fstat fstat f20
+op dir.close2 close f20
+op dir.creat777 open f21 c777 O_WRONLY|O_CREAT 0o777
+op dir.creat777stat fstat f21
+op dir.creat777close close f21
+
+# --- offsets and shared descriptions
+op off.open open f7 d/a.txt O_RDWR 0
+op off.read2 read f7 2
+op off.dup dup f7 f8
+op off.readdup read f8 2
+op off.cur lseek f7 0 SEEK_CUR
+op off.open2 open f9 d/a.txt O_RDONLY 0
+op off.read2b read f9 3
+op off.end lseek f7 0 SEEK_END
+op off.past lseek f7 10 SEEK_SET
+op off.hole write f7 21
+op off.size fstat f7
+op off.holebytes pread f9 16 0
+op off.neg lseek f7 -1 SEEK_SET
+op off.negcur lseek f7 -100 SEEK_CUR
+op off.badwhence lseek f7 0 9
+op off.afterbad lseek f7 0 SEEK_CUR
+op off.preadneg pread f9 4 -1
+op off.pwrite pwrite f7 5a5a 1
+op off.curafterpwrite lseek f7 0 SEEK_CUR
+op off.readeof read f9 64
+op off.readeof2 read f9 64
+op off.wronly write f9 78
+op off.trunc ftruncate f7 3
+op off.truncsize fstat f9
+op off.truncro ftruncate f9 1
+op off.truncneg ftruncate f7 -1
+op off.readafter pread f9 16 0
+op off.dup2 dup2 f7 f10 20
+op off.dup2cur lseek f10 0 SEEK_CUR
+op off.close7 close f7
+op off.dupstill read f8 4
+op off.closetwice close f7
+op off.closebad closefd 77
+op off.close8 close f8
+op off.close9 close f9
+op off.close10 close f10
+op off.append open f11 d/a.txt O_WRONLY|O_APPEND 0
+op off.appendseek lseek f11 0 SEEK_SET
+op off.appendwrite write f11 41
+op off.appendcur lseek f11 0 SEEK_CUR
+op off.appendpwrite pwrite f11 42 0
+op off.appendclose close f11
+op off.appendcheck stat d/a.txt
+op off.trunccreate open f12 d/a.txt O_WRONLY|O_TRUNC 0
+op off.truncsize2 fstat f12
+op off.truncclose close f12
+op off.readonlywrite open f13 keep.txt O_RDONLY 0
+op off.readonlywrite2 write f13 78
+op off.readonlyclose close f13
+op off.wronlyread open f13 keep.txt O_WRONLY 0
+op off.wronlyread2 read f13 1
+op off.wronlyclose close f13
+
+# --- links
+op link.stat stat ln
+op link.lstat lstat ln
+op link.read readlink ln 64
+op link.readshort readlink ln 3
+op link.readfile readlink keep.txt 64
+op link.open open f14 ln O_RDONLY 0
+op link.bytes read f14 64
+op link.close close f14
+op link.dangling stat dangling
+op link.danglinglstat lstat dangling
+op link.loop stat loop1
+op link.nofollow open f14 ln O_RDONLY|O_NOFOLLOW 0
+op link.nofollowmid stat dirln/sub/deep.txt
+op link.dirtrail lstat dirln/
+op link.excl open f14 dangling O_WRONLY|O_CREAT|O_EXCL 0o644
+op link.creatdangling open f14 dangling O_WRONLY|O_CREAT 0o644
+op link.creatdanglingclose close f14
+op link.nowhere stat nowhere
+op link.hard stat hl
+op link.hardsrc stat d/a.txt
+op link.hardopen open f19 hl O_RDONLY 0
+op link.hardpath getpath f19
+op link.hardclose close f19
+op link.mklink link keep.txt keep2
+op link.mklinkstat stat keep2
+op link.mklinkagain link keep.txt keep2
+op link.linkdir link d dlink
+op link.linkmissing link missing x
+op link.linksym link ln lnhard
+op link.linksymstat lstat lnhard
+op link.symexist symlink x keep.txt
+op link.symempty symlink "" emptylink
+op link.emptystat stat emptylink
+op link.emptylstat lstat emptylink
+op link.symlink symlink d/sub/deep.txt deep
+op link.symlinkread readlink deep 64
+op link.symperm lstat deep
+op link.osymlink open f15 ln O_RDONLY|O_SYMLINK 0
+op link.osymlinkstat fstat f15
+op link.osymlinkread read f15 8
+op link.osymlinkpath getpath f15
+op link.osymlinkclose close f15
+op link.osymlinkcreat open f15 ln O_RDONLY|O_SYMLINK|O_CREAT 0o644
+op link.osymlinkcreatpath getpath f15
+op link.osymlinkcreatclose close f15
+
+# --- unlink while open
+op orphan.open open f16 keep2 O_RDWR 0
+op orphan.unlink unlink keep2
+op orphan.fstat fstat f16
+op orphan.write pwrite f16 7a 0
+op orphan.read pread f16 8 0
+op orphan.path getpath f16
+op orphan.keep stat keep.txt
+op orphan.close close f16
+
+# --- rename
+op ren.file rename created.txt renamed.txt
+op ren.oldgone stat created.txt
+op ren.newstat stat renamed.txt
+op ren.over rename renamed.txt keep.txt
+op ren.overstat stat keep.txt
+op ren.self rename keep.txt keep.txt
+op ren.hard rename hl d/a.txt
+op ren.hardboth stat hl
+op ren.filedir rename keep.txt empty
+op ren.dirfile rename empty keep.txt
+op ren.dirfull rename empty d
+op ren.dirempty rename made empty
+op ren.direpmtystat stat empty
+op ren.madegone stat made
+op ren.intoself rename d d/sub/inner
+op ren.intoself2 rename d d/inner
+op ren.symlink rename ln ln2
+op ren.symlinkstat lstat ln2
+op ren.symlinktarget stat d/a.txt
+op ren.dot rename d/. x
+op ren.dotdot rename empty/.. x
+op ren.mid rename keep.txt nodir/x
+op ren.openfd open f17 d/sub/deep.txt O_RDONLY 0
+op ren.movedir rename d/sub moved
+op ren.fdstill read f17 8
+op ren.fdpath getpath f17
+op ren.fdclose close f17
+op ren.moved stat moved/deep.txt
+op ren.list readdir d
+
+# --- Unicode names (bytes preserved; lookup normalization is host-dependent)
+op uni.nfc stat caf\xc3\xa9.txt
+op uni.nfd stat cafe\xcc\x81.txt
+op uni.cjk stat \xe6\x97\xa5\xe6\x9c\xac.txt
+op uni.upper stat KEEP.TXT
+op uni.create open f18 \xf0\x9f\x93\x81 O_WRONLY|O_CREAT|O_EXCL 0o600
+op uni.createstat fstat f18
+op uni.close close f18
+op uni.nfdcreate open f18 cafe\xcc\x81.txt O_WRONLY|O_CREAT|O_EXCL 0o644
+op uni.list readdir .
+
+# --- odds and ends
+op misc.create open f22 misc.txt O_RDWR|O_CREAT 0o644
+op misc.fill write f22 303132333435363738
+op misc.close close f22
+op misc.truncro open f22 misc.txt O_RDONLY|O_TRUNC 0
+op misc.truncrostat fstat f22
+op misc.truncroclose close f22
+op misc.big open f23 big.bin O_WRONLY|O_CREAT 0o644
+op misc.bigseek lseek f23 20000 SEEK_SET
+op misc.bigwrite write f23 ff
+op misc.bigstat fstat f23
+op misc.bigclose close f23
+op misc.cwd chdir d
+op misc.cwdstat stat a.txt
+op misc.cwdup stat ../keep.txt
+op misc.cwdback chdir ..
+
+# --- no way out of the root (host-skip: on a host these would leave the case directory)
+host-skip esc.dotdot stat ../../../../etc/passwd
+host-skip esc.abs stat /etc/passwd
+host-skip esc.rootparent stat /..
+host-skip esc.rootlist readdir /..
+host-skip esc.abslink symlink /etc/passwd abslink
+host-skip esc.abslinkstat stat abslink
+host-skip esc.uplink symlink ../../../../../etc abslink2
+host-skip esc.uplinkstat stat abslink2/passwd
+host-skip esc.chdirup chdir ../../..
+host-skip esc.cwdlist readdir .
