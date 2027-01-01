@@ -3,7 +3,7 @@
 set -eu
 OUT=$(mkdir -p "$1" && cd "$1" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)
-exec docker run --rm --cpus 14 -v "$HERE:/i02:ro" -v "$OUT:/out" -e JOBS -e DARLING_REV -e COMPONENTS \
+exec docker run --rm --dns 8.8.8.8 --cpus 14 -v "$HERE:/i02:ro" -v "$OUT:/out" -e JOBS -e DARLING_REV -e COMPONENTS \
   docker.io/library/debian:trixie sh -c '
     set -e
     apt-get update -qq

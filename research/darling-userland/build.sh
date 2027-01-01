@@ -36,7 +36,12 @@ for p in $(git -C "$SRC" config -f .gitmodules --get-regexp 'submodule\..*\.path
   want="$want $p"
 done
 # shellcheck disable=SC2086
-GIT_LFS_SKIP_SMUDGE=1 git -C "$SRC" -c protocol.file.allow=never submodule update --init --depth 1 --jobs 8 -- $want
+# Retried: dozens of parallel fetches hit transient network errors; a retry resumes.
+for try in 1 2 3 4 5; do
+  GIT_LFS_SKIP_SMUDGE=1 git -C "$SRC" -c protocol.file.allow=never submodule update --init --depth 1 --jobs 4 -- $want && break
+  [ "$try" = 5 ] && exit 1
+  sleep 10
+done
 git -C "$SRC" submodule status > "$OUT/logs/submodules.txt"
 
 # Host build dependencies, from Darling's own debian/control (as its CI does).
