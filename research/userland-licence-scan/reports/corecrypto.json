@@ -1627,6 +1627,1341 @@
 "kind": "submodule",
 "path": "src/external/corecrypto",
 "revision": "2031d479a0f04cf20b8904860a7e16f54e12a83a",
+"stock_counts": {
+"AGPL-3.0-or-later": 331,
+"Apache-2.0": 10,
+"GPL-3.0-only": 3,
+"GPL-3.0-or-later": 18,
+"ISC": 3,
+"MIT": 6,
+"Unlicense": 1
+},
+"stock_differences": {
+".gitignore": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+".gitmodules": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"LICENSE": [
+"AGPL-3.0-or-later",
+"licence-text"
+],
+"README.md": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"THIRD_PARTY_NOTICES.md": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cc.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_config.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_debug.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_error.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_fault_canary.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_macros.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_priv.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccaes.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccansikdf.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccasn1.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccblowfish.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cccast.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccchacha20poly1305.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccchacha20poly1305_priv.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccckg.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccckg2.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cccmac.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccder.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccder_decode_eckey.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdes.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdh.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdh_gp.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdigest.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdigest_priv.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdrbg.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdrbg_impl.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccec.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccec25519.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccec_priv.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccecies.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cch2c.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cchkdf.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cchmac.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cckem.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cckyber.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmd5.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmldsa.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmlkem.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmode.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmode_factory.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmode_impl.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmode_siv.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccn.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccnistkdf.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccpad.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccpbkdf2.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrc2.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrc4.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccripemd.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrng.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrng_pbkdf2_prng.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrng_system.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrsa.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrsa_priv.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccsha1.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccsha2.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccsha3.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccsrp.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccsrp_gp.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccwrap_priv.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccxwing.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/ccz.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/cczp.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/private/cc128.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/private/ccec_extra.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/private/ccec_points.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/private/ccn_extra.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/private/ccstubs.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/corecrypto/private/cczp_extra.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"scripts/exported-symbols.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"scripts/generate-test-data.py": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cc_fault_canary.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cc_priv.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccaes.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccansikdf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccblowfish.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cccast.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cccbc.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccccm.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cccfb.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cccfb8.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccchacha20poly1305.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccckg.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccckg2.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cccmac.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccder.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccdh_gp.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccdh_modp_groups.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccec.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccec25519.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccec_points.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccec_projective_point.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccecies.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccgcm.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cch2c.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cchkdf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cchmac.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cckem.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cckem_priv.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cckyber.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccmldsa.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccmlkem.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccmode.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccn.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccn_extra.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccnistkdf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccofb.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccpad.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccpbkdf2.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccrc2.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccrc4.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccripemd.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccrng.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccrng_pbkdf2.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccrng_system.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccrsa.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccrsa_priv.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccrsa_verify.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccsha1.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccsha2xx.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccsha3.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccsha3xx.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccsrp.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccwrap_priv.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccxts.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccxwing.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ccz.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cczp.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/cczp_extra.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/common/compat.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/common/fips202.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/common/fips202.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/common/randombytes.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/LICENSE": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/Makefile": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/Makefile.Microsoft_nmake": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/api.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/cbd.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/cbd.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/indcpa.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/indcpa.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/kem.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/kem.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/ntt.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/ntt.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/params.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/poly.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/poly.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/polyvec.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/polyvec.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/reduce.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/reduce.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/symmetric-shake.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/symmetric.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/verify.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/verify.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/LICENSE": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/Makefile": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/Makefile.Microsoft_nmake": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/api.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/cbd.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/cbd.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/indcpa.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/indcpa.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/kem.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/kem.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/ntt.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/ntt.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/params.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/poly.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/poly.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/polyvec.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/polyvec.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/reduce.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/reduce.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/symmetric-shake.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/symmetric.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/verify.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/verify.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/LICENSE": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/Makefile": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/Makefile.Microsoft_nmake": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/api.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/ntt.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/ntt.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/packing.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/packing.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/params.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/poly.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/poly.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/polyvec.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/polyvec.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/reduce.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/reduce.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/rounding.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/rounding.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/sign.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/sign.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/symmetric-shake.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/symmetric.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/LICENSE": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/Makefile": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/Makefile.Microsoft_nmake": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/api.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/ntt.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/ntt.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/packing.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/packing.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/params.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/poly.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/poly.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/polyvec.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/polyvec.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/reduce.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/reduce.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/rounding.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/rounding.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/sign.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/sign.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/symmetric-shake.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/symmetric.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/LICENSE": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/Makefile": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/Makefile.Microsoft_nmake": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/api.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/cbd.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/cbd.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/indcpa.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/indcpa.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/kem.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/kem.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/ntt.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/ntt.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/params.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/poly.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/poly.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/polyvec.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/polyvec.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/reduce.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/reduce.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/symmetric-shake.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/symmetric.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/verify.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/verify.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/LICENSE": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/Makefile": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/Makefile.Microsoft_nmake": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/api.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/cbd.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/cbd.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/indcpa.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/indcpa.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/kem.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/kem.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/ntt.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/ntt.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/params.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/poly.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/poly.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/polyvec.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/polyvec.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/reduce.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/reduce.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/symmetric-shake.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/symmetric.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/verify.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/verify.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/pqc_internal.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/pqc/pqc_rng.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/cc_priv_tests.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/cc_tests.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/ccaes_tests.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/ccdes_tests.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/ccdigest_tests.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/ccn_tests.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/cczp_tests.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/main.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/ppc/build.sh": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/build.sh": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/cc_test_shim.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccchacha20poly1305.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccder_encode_bounds.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccder_malformed.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccder_uint64_null.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/cchmac_alignment.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccmd4_vectors.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccn_des_checks.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccn_make_recip.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccrc4_vectors.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccrng_system_errors.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccrsa_import_pub.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ccrsa_modulus_limit.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/cczp_init_modulus.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/cczp_mod_recip.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/cczp_mod_vectors.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/cczp_sub_mod.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ec_private_key_import.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ec_public_key_validation.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ecc_generate_key.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ecdh_curve_mismatch.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ecdh_shared_secret.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ecdsa_p521.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ecdsa_rfc6979.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ecdsa_sign.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/ecdsa_verify_reject.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/fips202_vectors.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/fips202_vectors.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/pqc_vectors.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/rsa_verify_vectors.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/sha3_vectors.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/standalone/xwing_vectors.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/vectors/SOURCES": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SHA3_224ShortMsg.rsp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SHA3_256ShortMsg.rsp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SHA3_384ShortMsg.rsp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SHA3_512ShortMsg.rsp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SigVer.rsp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SigVer15_186-3_mod1024.rsp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SigVerPSS_186-3_mod1024.rsp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/vectors/openssl/SigVer15_odd_moduli.rsp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"tests/vectors/openssl/SigVerPSS_odd_moduli.rsp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"vendor/libressl-2.8.3/README.md": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"vendor/libressl-2.8.3/crypto/chacha/chacha-merged.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"vendor/libressl-2.8.3/crypto/poly1305/poly1305-donna.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+]
+},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "Apache-2.0": 10,
