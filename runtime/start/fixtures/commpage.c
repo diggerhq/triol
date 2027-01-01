@@ -13,9 +13,14 @@ static u64 mach(long selector, u64 target, u64 name) {
 static int check_thread(int execute) {
   u64 base;
   __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(base));
-  if (!base || (base & 0x3fff)) return 86;
+  if (!base) return 86;
+  // Mirror the first store in pthread initialization, before reading slot 0.
+  volatile u64 *self = (volatile u64 *)(base - 0xe0);
+  self[0] = 0x1234;
+  self[27] = 0x5678;
+  if ((base & 0x3fff) != 0xe0 || self[0] != 0x1234 || self[27] != 0x5678) return 92;
   volatile u64 *slots = (volatile u64 *)base;
-  if (slots[0] != base || !slots[3]) return 87;
+  if (slots[0] != (u64)self || !slots[3]) return 87;
   for (unsigned i = 1; i < 512; i++)
     if (i != 3 && slots[i]) return 88;
   if (execute) ((void (*)(void))base)();

@@ -191,7 +191,7 @@ with tempfile.TemporaryDirectory() as tmp:
         for mode, ec, far in [("p", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),
-                              ("t", None, None), ("z", "20", "7fffffe00000")]:
+                              ("t", None, None), ("z", "20", "7fffffe000e0")]:
             dest = out / ("comm-" + label + mode)
             rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
                                            args=[run["MAIN"], mode])
@@ -210,6 +210,16 @@ with tempfile.TemporaryDirectory() as tmp:
             if mode == "t":
                 desc = dest / "launch.bin"
                 data = bytearray(desc.read_bytes())
+                tsd, = struct.unpack_from("<Q", data, 14 * 8)
+                if tsd != 0x7fffffe000e0:
+                    raise RuntimeError(("wrong TSD offset", tsd))
+                bad = data.copy()
+                struct.pack_into("<Q", bad, 14 * 8, tsd - 0xe0)
+                desc.write_bytes(bad)
+                serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+                if "C05 K PANIC invalid TSD address" not in serial or "K ENTER" in serial:
+                    raise RuntimeError(("accepted missing pthread header", serial[-500:]))
+                print("PASS refused old TSD placement", label)
                 data[6 * 8] &= ~4
                 desc.write_bytes(data)
                 serial = run["qemu"](str(dest), files["kernel.elf"], 10)

@@ -209,8 +209,10 @@ region. Rebuild both tstart and harness/kernel.elf together.
 
 Bit 2 requests the initial thread on verified aliases launches. Only with
 that bit set does descriptor word 14 hold the TSD address. A06 maps a
-zeroed RW/NX granule at the F08-4 probe address, sets slot 0 to self and
-refuses collisions. EL1 supplies slot 3 with an F04 send right for the
+zeroed RW/NX granule at the F08-4 probe address and refuses collisions.
+The pthread starts at the page base. Its inline TSD starts 0xe0 bytes
+later, with slot 0 pointing back to the pthread and space for 512 slots.
+The offset matches L01 and the observed Darling pthread initializer. EL1 supplies slot 3 with an F04 send right for the
 sole thread and installs TPIDRRO_EL0. EL1 retains the receive right in a
 separate space for this boot. Thread self (-27), task self (-28) and
 port deallocation (-18) use that same IPC state. This harness supports

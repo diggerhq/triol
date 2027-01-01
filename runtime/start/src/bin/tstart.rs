@@ -199,9 +199,11 @@ fn main() {
     }
     .unwrap_or_else(|e| refuse(&e));
     let mut entry = l.entry;
-    // Same initial layout as kernel/launch F08-4. A06 checks all mappings
-    // and the stack guard before the kernel can install the thread port.
-    let tsd: u64 = if verify { 0x7fff_ffe0_0000 } else { 0 };
+    // Keep the pthread header and its inline TSD together, as in L01.
+    const PTHREAD: u64 = 0x7fff_ffe0_0000;
+    const TSD_OFFSET: u64 = 0xe0;
+    const _: () = assert!(TSD_OFFSET + 512 * 8 <= PAGE);
+    let tsd = if verify { PTHREAD + TSD_OFFSET } else { 0 };
     if verify {
         use tirol_memory::Perm;
         space
@@ -209,12 +211,12 @@ fn main() {
                 &mut *frames,
                 &mut mem,
                 &mut hw,
-                tsd,
+                PTHREAD,
                 PAGE,
                 Perm::RW,
                 Perm::RW,
             )
-            .and_then(|()| space.kernel_write(&mut mem, &mut hw, tsd, &tsd.to_le_bytes()))
+            .and_then(|()| space.kernel_write(&mut mem, &mut hw, tsd, &PTHREAD.to_le_bytes()))
             .unwrap_or_else(|e| {
                 refuse(&StartError::Layout {
                     why: format!("initial TSD: {e:?}"),
@@ -299,7 +301,7 @@ fn main() {
         regions.push((format!("dyld:{}", m.name), m.va, m.len, m.perm));
     }
     if verify {
-        regions.push(("tsd".into(), tsd, PAGE, 3));
+        regions.push(("tsd".into(), PTHREAD, PAGE, 3));
     }
     regions.push(("store".into(), l.store.0, l.store.1, 1));
     regions.push(("handoff".into(), l.handoff.0, l.handoff.1, 1));

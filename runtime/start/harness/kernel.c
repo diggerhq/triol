@@ -143,11 +143,12 @@ static int thread_ready;
 static void install_initial_thread(u64 tsd) {
   if (!tsd) die("missing TSD address");
   if (!c05_thread_init || !c05_self_trap || !&C05_PORTS) die("thread ports unavailable");
-  if ((tsd & 0x3fff) || tsd >> 47) die("invalid TSD address");
+  const u64 header = 0xe0;
+  if (tsd <= header || (tsd & 0x3fff) != header || tsd >> 47) die("invalid TSD address");
   __asm__ volatile("at s1e0w, %0; isb" :: "r"(tsd) : "memory");
   if (SYSREG_R(PAR_EL1) & 1) die("TSD not user writable");
   volatile u64 *slots = (volatile u64 *)tsd;
-  if (slots[0] != tsd || slots[3]) die("invalid initial TSD");
+  if (slots[0] != tsd - header || slots[3]) die("invalid initial TSD");
   u32 port = c05_thread_init(&C05_PORTS);
   if (!port) die("thread right allocation failed");
   slots[3] = port;
