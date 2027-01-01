@@ -1,4 +1,5 @@
 {
+  "class": "apple-oss-source",
   "name": "s02-apple",
   "url": "https://github.com/apple-oss-distributions/Security",
   "type": "git",

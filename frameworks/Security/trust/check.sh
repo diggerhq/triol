@@ -8,6 +8,8 @@ trap 'rm -rf "$tmp"' EXIT
 vector() {
     python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$here/tests/vectors.json" "$1"
 }
+clang -target arm64-apple-macos11 -c guest.S -o "$tmp/guest.o"
+python3 tests/traps.py "$tmp/guest.o"
 cc -std=c11 -Wall -Wextra -Werror -O2 trust.c items.c tests/test.c \
     $(pkg-config --cflags --libs libcrypto) -o "$tmp/test"
 if [ "${1:-}" = --online ]; then
@@ -15,6 +17,9 @@ if [ "${1:-}" = --online ]; then
     python3 roots.py "$tmp/import/third_party/s02-nss/certdata.txt" > "$tmp/roots.pem"
     test "$(grep -c 'BEGIN CERTIFICATE' "$tmp/roots.pem")" = "$(vector root_count)"
     echo "PASS $(vector root_count) unrestricted TLS anchors"
+    printf bad > "$tmp/changed.txt"
+    if python3 roots.py "$tmp/changed.txt" 2>"$tmp/error"; then exit 1; fi
+    grep -qx "unexpected NSS snapshot" "$tmp/error"
 fi
 cd "$tmp"
 mkdir db

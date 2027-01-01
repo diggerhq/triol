@@ -13,7 +13,7 @@ int evaluate(X509 *leaf, X509_STORE *anchors, time_t at);
 // dir is an open private directory. Each user has an independent random key.
 struct session {
     int dir;
-    unsigned char key[32];
+    unsigned char key[32], index_key[32];
     const char *group;
 };
 struct query {

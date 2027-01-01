@@ -21,7 +21,7 @@ static int identify(const struct session *s, struct query q, char name[NAME+1]) 
         memcpy(tuple + used, parts[i], n + 1);
         used += n + 1;
     }
-    if (!EVP_Q_mac(NULL, "HMAC", NULL, "SHA256", NULL, s->key, 32,
+    if (!EVP_Q_mac(NULL, "HMAC", NULL, "SHA256", NULL, s->index_key, 32,
                    tuple, used, hash, sizeof hash, NULL)) return FAILURE;
     const char digits[] = "0123456789abcdef";
     for (int i = 0; i < NAME; i++)

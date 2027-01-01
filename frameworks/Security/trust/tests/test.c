@@ -40,6 +40,7 @@ static void keychain(void) {
     size_t n;
     struct session user = {.dir=open("db", O_RDONLY|O_DIRECTORY), .group="team"};
     assert(user.dir >= 0 && !SecRandomCopyBytes(NULL, 32, user.key));
+    assert(!SecRandomCopyBytes(NULL, 32, user.index_key));
     assert(SecRandomCopyBytes(&user, 32, out) == PARAM);
     struct query q = {"team", "example", "sam"};
     assert(item_add(&user, q, secret, MAX_VALUE+1) == PARAM);
@@ -57,6 +58,8 @@ static void keychain(void) {
     assert(item_add(&other, q, secret, sizeof secret) == DENIED);
     other = user;
     assert(!SecRandomCopyBytes(NULL, 32, other.key));
+    assert(item_copy(&other, q, out, &n) == FAILURE && !n);
+    assert(!SecRandomCopyBytes(NULL, 32, other.index_key));
     assert(item_copy(&other, q, out, &n) == MISSING && !n);
     struct dirent *e;
     do { e = readdir(dir); } while (e && e->d_name[0] == '.');

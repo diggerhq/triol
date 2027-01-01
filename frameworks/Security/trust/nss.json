@@ -1,4 +1,5 @@
 {
+  "class": "copyleft-oss-source",
   "overrides": [{"glob":"LICENSE","license":"MPL-2.0","evidence":"SPDX MPL-2.0 full text, section 1.12 mentions AGPL as a secondary license"}],
   "name": "s02-nss",
   "url": "https://github.com/mozilla/nss",
