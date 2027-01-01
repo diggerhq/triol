@@ -235,3 +235,20 @@ initializer slots. Only libSystem.B and libc++.1 have initializer slots.
 Both unmodified echo and jq stop earlier in parsing libsystem_c.dylib
 (weak_definition_coalescing). Thus the real graph measurement and synthetic
 cycle tests are separate evidence. No guest execution is implied.
+
+### Classic weak-definition analysis
+
+`tplan --weak` / `plan_with_weak` extends the upward profile for dylibs with
+MH_BINDS_TO_WEAK and classic dyld info. A nonempty weak stream must describe
+pointer slots already covered by a matching local rebase or ordinary bind to
+a weak export at the exact original address. A unique strong definition wins,
+otherwise the first weak in load order wins. The resulting bind identifies
+the final provider. Repeated identical primary writes collapse only with
+matching multiplicity in the weak stream. Other duplicate checks remain.
+No addends, weak lookup ordinals, threaded binds or non-weak definition
+markers in the weak stream. This is experimental planning only.
+
+LLVM reports 42 weak writes in four fresh Darling libraries, including nine
+repeated slots in libc++.1. Four other images have the flag and no weak
+writes. Both full stores stop while parsing libquarantine's export trie,
+before applying overlays. This measurement does not establish guest support.

@@ -1,4 +1,4 @@
-//! Host CLI: `tplan [--reexports|--upward] --main PATH --image PATH=FILE ... [--slide PATH=0xHEX ...] [--survey FILE]`
+//! Host CLI: `tplan [--reexports|--upward|--weak] --main PATH --image PATH=FILE ... [--slide PATH=0xHEX ...] [--survey FILE]`
 //! Reads only the files named on the command line into an in-memory store keyed by
 //! install path. Prints v=0 JSON; exit 0 ok, 1 fail, 2 unsupported, 64 usage.
 
@@ -7,7 +7,7 @@ use tirol_link_plan::{json, plan, survey, Request};
 
 fn usage() -> ! {
     eprintln!(
-        "usage: tplan [--reexports|--upward] --main PATH --image PATH=FILE... [--slide PATH=0xHEX...] | --survey FILE"
+        "usage: tplan [--reexports|--upward|--weak] --main PATH --image PATH=FILE... [--slide PATH=0xHEX...] | --survey FILE"
     );
     exit(64)
 }
@@ -15,7 +15,7 @@ fn usage() -> ! {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (profile, args) = match args.as_slice() {
-        [flag, rest @ ..] if matches!(flag.as_str(), "--reexports" | "--upward") => {
+        [flag, rest @ ..] if matches!(flag.as_str(), "--reexports" | "--upward" | "--weak") => {
             (flag.as_str(), rest)
         }
         args => ("", args),
@@ -71,6 +71,7 @@ fn main() {
         slides: &sl,
     };
     let result = match profile {
+        "--weak" => tirol_link_plan::plan_with_weak(store.as_slice(), &req),
         "--upward" => tirol_link_plan::plan_with_upward(store.as_slice(), &req),
         "--reexports" => tirol_link_plan::plan_with_reexports(store.as_slice(), &req),
         _ => plan(store.as_slice(), &req),

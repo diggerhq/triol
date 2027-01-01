@@ -125,7 +125,12 @@ fn first_unsupported(path: &str, img: &Image<'_>, profile: Profile) -> Result<()
         img.kind != Kind::Dylib
             || !match u {
                 Unsupported::ReexportDylib => profile != Profile::Strict,
-                Unsupported::UpwardDylib => profile == Profile::Upward,
+                Unsupported::UpwardDylib => matches!(profile, Profile::Upward | Profile::Weak),
+                Unsupported::WeakCoalescing => {
+                    profile == Profile::Weak
+                        && img.dyld_info.is_some()
+                        && img.flags & macho::MH_BINDS_TO_WEAK != 0
+                }
                 _ => false,
             }
     }) {
@@ -345,7 +350,7 @@ fn init_order(imgs: &[Loaded<'_>], profile: Profile) -> Result<Vec<usize>, PlanE
             }
         }
     }
-    let inert = if profile == Profile::Upward {
+    let inert = if matches!(profile, Profile::Upward | Profile::Weak) {
         inert_components(imgs, &before)
     } else {
         alloc::vec![0; imgs.len()]
@@ -395,6 +400,7 @@ enum Profile {
     Strict,
     Reexports,
     Upward,
+    Weak,
 }
 
 /// First loaded image, in load order (main first, then breadth-first), that exports
@@ -425,6 +431,14 @@ pub fn plan_with_upward<S: Store + ?Sized>(
     req: &Request<'_>,
 ) -> Result<LinkPlan, PlanError> {
     build(store, req, Profile::Upward)
+}
+
+/// Opt in to checked classic weak-definition pointer overlays.
+pub fn plan_with_weak<S: Store + ?Sized>(
+    store: &S,
+    req: &Request<'_>,
+) -> Result<LinkPlan, PlanError> {
+    build(store, req, Profile::Weak)
 }
 
 // Precompute local-first, depth-first search in load-command order. Visit
@@ -680,6 +694,22 @@ fn build<S: Store + ?Sized>(
             });
         }
         actions[start..].sort_by_key(|a| a.addr);
+        if profile == Profile::Weak {
+            if let Some(info) = l.img.dyld_info.filter(|d| d.weak_bind.size != 0) {
+                let overlays = fixups::decode_weak(&l.img, info.weak_bind)
+                    .map_err(|e| fixup_err(&l.path, e))?;
+                apply_weak(
+                    ii,
+                    l,
+                    &planned,
+                    &exports,
+                    &mut actions,
+                    start,
+                    overlays,
+                    &addend_addrs,
+                )?;
+            }
+        }
         for w in actions[start..].windows(2) {
             if w[0].addr == w[1].addr {
                 return Err(err(
@@ -783,4 +813,115 @@ fn build<S: Store + ?Sized>(
         init_order: inits,
         fixups: actions,
     })
+}
+
+// A weak stream refines an existing pointer, never creates a new write.
+// Validate the pre-coalescing provider before selecting a global winner.
+fn apply_weak(
+    ii: usize,
+    image: &Loaded<'_>,
+    planned: &[PlannedImage],
+    exports: &[Vec<Export>],
+    actions: &mut Vec<FixupAction>,
+    start: usize,
+    overlays: Vec<fixups::RawFixup<'_>>,
+    addends: &[u64],
+) -> Result<(), PlanError> {
+    use alloc::collections::BTreeMap;
+    let reject = |name: &str| {
+        err(
+            &image.path,
+            ErrorKind::Unsupported(Unsupported::WeakCoalescing),
+            name,
+        )
+    };
+    let mut slots = BTreeMap::new();
+    for f in overlays {
+        let RawKind::Bind { symbol, .. } = f.kind else {
+            return Err(reject("expected pointer bind"));
+        };
+        let addr = planned[ii].segments[f.segment].va + f.offset;
+        let (name, count) = slots.entry(addr).or_insert((symbol, 0usize));
+        if *name != symbol || symbol.is_empty() {
+            return Err(reject(symbol));
+        }
+        *count += 1;
+    }
+    let slice = &mut actions[start..];
+    for (&addr, &(symbol, count)) in &slots {
+        let fail = || reject(symbol);
+        let lo = slice.partition_point(|a| a.addr < addr);
+        let hi = slice.partition_point(|a| a.addr <= addr);
+        if hi - lo != count
+            || addends.contains(&addr)
+            || slice[lo..hi].iter().any(|a| a != &slice[lo])
+        {
+            return Err(fail());
+        }
+        let (source, original, ordinal) = match &slice[lo].action {
+            Action::Rebase { value } => (ii, *value, 0),
+            Action::Bind {
+                symbol: name,
+                from: Some(i),
+                value,
+                ordinal,
+                resolved: true,
+                weak_import: false,
+                lazy: false,
+                flat: false,
+            } if name == symbol => (*i, *value, *ordinal),
+            _ => return Err(fail()),
+        };
+        let mut winner = None;
+        let mut valid = false;
+        for (i, list) in exports.iter().enumerate() {
+            let Ok(k) = list.binary_search_by(|e| e.name.as_str().cmp(symbol)) else {
+                continue;
+            };
+            let e = &list[k];
+            if e.absolute {
+                return Err(fail());
+            }
+            let value = planned[i].base.checked_add(e.offset).ok_or_else(fail)?;
+            if !planned[i]
+                .segments
+                .iter()
+                .any(|s| s.initprot != 0 && value >= s.va && value - s.va < s.vmsize)
+            {
+                return Err(fail());
+            }
+            if i == source && e.weak_def && original == value {
+                valid = true;
+            }
+            // First weak in load order unless a unique strong definition exists.
+            if !e.weak_def && matches!(winner, Some((_, _, false))) {
+                return Err(fail());
+            }
+            if winner.is_none() || !e.weak_def {
+                winner = Some((i, value, e.weak_def));
+            }
+        }
+        if !valid {
+            return Err(fail());
+        }
+        let (provider, value, _) = winner.ok_or_else(fail)?;
+        for a in &mut slice[lo..hi] {
+            a.action = Action::Bind {
+                symbol: symbol.to_string(),
+                ordinal,
+                from: Some(provider),
+                resolved: true,
+                weak_import: false,
+                lazy: false,
+                flat: false,
+                value,
+            };
+        }
+    }
+    // Only exact, matched repeated pairs may collapse. The normal duplicate
+    // check still applies to every other location.
+    actions.dedup_by(|a, b| {
+        a.image == ii && b.image == ii && a.addr == b.addr && slots.contains_key(&a.addr)
+    });
+    Ok(())
 }
