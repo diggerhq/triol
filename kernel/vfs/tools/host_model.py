@@ -8,6 +8,8 @@ host's own libc through `os`. `host-skip` lines are printed as `<id> skipped hos
 nothing leaves the case directory. Output is the portable result grammar shared with the Rust
 replay (see README.md). Python 3.9+ (the reference Mac ships 3.9.6). Original Tirol code, Apache-2.0.
 """
+import ctypes
+import ctypes.util
 import errno
 import os
 import platform
@@ -15,7 +17,7 @@ import stat as st
 import sys
 import tempfile
 
-ESC = None
+LIBC = ctypes.CDLL(ctypes.util.find_library("c"), use_errno=True)
 
 
 def unescape(tok):
@@ -148,7 +150,11 @@ class Model:
             os.rename(unescape(a[0]), unescape(a[1]))
             return ""
         if call == "link":
-            os.link(unescape(a[0]), unescape(a[1]))
+            # link(2) itself: os.link is linkat(AT_SYMLINK_FOLLOW), which would hide the
+            # host's own choice for a symlink source.
+            if LIBC.link(unescape(a[0]), unescape(a[1])) != 0:
+                e = ctypes.get_errno()
+                raise OSError(e, os.strerror(e))
             return ""
         if call == "symlink":
             os.symlink(unescape(a[0]), unescape(a[1]))

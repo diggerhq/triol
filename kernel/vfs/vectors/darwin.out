@@ -28,7 +28,7 @@ miss.rmdir err ENOENT
 miss.rename err ENOENT
 miss.readlink err ENOENT
 miss.mkdirmid err ENOENT
-miss.name256 err ENOENT
+miss.name256 err ENAMETOOLONG
 miss.name255 err ENOENT
 miss.path1023 ok type=dir perm=0755 nlink=4 size=128 ino=I4 blocks=0 blksize=4096
 miss.path1024 err ENAMETOOLONG
@@ -47,6 +47,9 @@ dir.unlink err EPERM
 dir.rmdirfile err ENOTDIR
 dir.rmdirfull err ENOTEMPTY
 dir.rmdirdot err EINVAL
+dir.rmdirdotdot err EINVAL
+dir.unlinkdot err EPERM
+dir.mkdirdot err EEXIST
 dir.mkdirexist err EEXIST
 dir.mkdirfile err EEXIST
 dir.mkdirtrail ok
@@ -147,11 +150,14 @@ link.linksym ok
 link.linksymstat ok type=reg perm=0644 nlink=3 size=0 ino=I5 blocks=0 blksize=4096
 link.symexist err EEXIST
 link.symempty ok
+link.emptystat err ENOENT
+link.emptylstat ok type=lnk perm=0755 nlink=1 size=0 ino=I14 blocks=0 blksize=4096
 link.symlink ok
 link.symlinkread ok n=14 data=d/sub/deep.txt
-link.symperm ok type=lnk perm=0755 nlink=1 size=14 ino=I14 blocks=0 blksize=4096
+link.symperm ok type=lnk perm=0755 nlink=1 size=14 ino=I15 blocks=0 blksize=4096
 link.osymlink ok fd=0
 link.osymlinkstat ok type=lnk perm=0755 nlink=1 size=7 ino=I11 blocks=0 blksize=4096
+link.osymlinkread err EPERM
 link.osymlinkpath ok path=/ln
 link.osymlinkclose ok
 link.osymlinkcreat ok fd=0
@@ -185,6 +191,7 @@ ren.symlink ok
 ren.symlinkstat ok type=lnk perm=0755 nlink=1 size=7 ino=I11 blocks=0 blksize=4096
 ren.symlinktarget ok type=reg perm=0644 nlink=3 size=0 ino=I5 blocks=0 blksize=4096
 ren.dot err EINVAL
+ren.dotdot err EINVAL
 ren.mid err ENOENT
 ren.openfd ok fd=0
 ren.movedir ok
@@ -193,15 +200,30 @@ ren.fdpath ok path=/moved/deep.txt
 ren.fdclose ok
 ren.moved ok type=reg perm=0644 nlink=1 size=1 ino=I6 blocks=8 blksize=4096
 ren.list ok names=a.txt
-uni.nfc ok type=reg perm=0644 nlink=1 size=3 ino=I15 blocks=8 blksize=4096
-uni.nfd ok type=reg perm=0644 nlink=1 size=3 ino=I15 blocks=8 blksize=4096
-uni.cjk ok type=reg perm=0644 nlink=1 size=2 ino=I16 blocks=8 blksize=4096
+uni.nfc ok type=reg perm=0644 nlink=1 size=3 ino=I16 blocks=8 blksize=4096
+uni.nfd ok type=reg perm=0644 nlink=1 size=3 ino=I16 blocks=8 blksize=4096
+uni.cjk ok type=reg perm=0644 nlink=1 size=2 ino=I17 blocks=8 blksize=4096
 uni.upper ok type=reg perm=0644 nlink=1 size=14 ino=I2 blocks=8 blksize=4096
 uni.create ok fd=0
-uni.createstat ok type=reg perm=0600 nlink=1 size=0 ino=I17 blocks=0 blksize=4096
+uni.createstat ok type=reg perm=0600 nlink=1 size=0 ino=I18 blocks=0 blksize=4096
 uni.close ok
 uni.nfdcreate err EEXIST
 uni.list ok names=c777,caf\xc3\xa9.txt,d,dangling,deep,dirln,empty,emptylink,hl,keep.txt,ln2,lnhard,loop1,loop2,m777,moved,nowhere,trail,\xe6\x97\xa5\xe6\x9c\xac.txt,\xf0\x9f\x93\x81
+misc.create ok fd=0
+misc.fill ok n=9
+misc.close ok
+misc.truncro ok fd=0
+misc.truncrostat ok type=reg perm=0644 nlink=1 size=0 ino=I19 blocks=0 blksize=4096
+misc.truncroclose ok
+misc.big ok fd=0
+misc.bigseek ok off=20000
+misc.bigwrite ok n=1
+misc.bigstat ok type=reg perm=0644 nlink=1 size=20001 ino=I20 blocks=8 blksize=4096
+misc.bigclose ok
+misc.cwd ok
+misc.cwdstat ok type=reg perm=0644 nlink=3 size=0 ino=I5 blocks=0 blksize=4096
+misc.cwdup ok type=reg perm=0644 nlink=1 size=14 ino=I2 blocks=8 blksize=4096
+misc.cwdback ok
 esc.dotdot skipped host
 esc.abs skipped host
 esc.rootparent skipped host

@@ -28,7 +28,7 @@ miss.rmdir err ENOENT
 miss.rename err ENOENT
 miss.readlink err ENOENT
 miss.mkdirmid err ENOENT
-miss.name256 err ENOENT
+miss.name256 err ENAMETOOLONG
 miss.name255 err ENOENT
 miss.path1023 ok type=dir perm=0755 nlink=3 size=4096 ino=I4 blocks=8 blksize=4096
 miss.path1024 ok type=dir perm=0755 nlink=3 size=4096 ino=I4 blocks=8 blksize=4096
@@ -47,6 +47,9 @@ dir.unlink err EISDIR
 dir.rmdirfile err ENOTDIR
 dir.rmdirfull err ENOTEMPTY
 dir.rmdirdot err EINVAL
+dir.rmdirdotdot err ENOTEMPTY
+dir.unlinkdot err EISDIR
+dir.mkdirdot err EEXIST
 dir.mkdirexist err EEXIST
 dir.mkdirfile err EEXIST
 dir.mkdirtrail ok
@@ -147,11 +150,14 @@ link.linksym ok
 link.linksymstat ok type=lnk perm=0777 nlink=2 size=7 ino=I11 blocks=0 blksize=4096
 link.symexist err EEXIST
 link.symempty err ENOENT
+link.emptystat err ENOENT
+link.emptylstat err ENOENT
 link.symlink ok
 link.symlinkread ok n=14 data=d/sub/deep.txt
 link.symperm ok type=lnk perm=0777 nlink=1 size=14 ino=I14 blocks=0 blksize=4096
 link.osymlink unsupported O_SYMLINK
 link.osymlinkstat unsupported no-fd-f15
+link.osymlinkread unsupported no-fd-f15
 link.osymlinkpath unsupported F_GETPATH
 link.osymlinkclose unsupported no-fd-f15
 link.osymlinkcreat unsupported O_SYMLINK
@@ -185,6 +191,7 @@ ren.symlink ok
 ren.symlinkstat ok type=lnk perm=0777 nlink=2 size=7 ino=I11 blocks=0 blksize=4096
 ren.symlinktarget ok type=reg perm=0644 nlink=2 size=0 ino=I5 blocks=0 blksize=4096
 ren.dot err EBUSY
+ren.dotdot err EBUSY
 ren.mid err ENOENT
 ren.openfd ok fd=0
 ren.movedir ok
@@ -202,6 +209,21 @@ uni.createstat ok type=reg perm=0600 nlink=1 size=0 ino=I8 blocks=0 blksize=4096
 uni.close ok
 uni.nfdcreate ok fd=0
 uni.list ok names=c777,cafe\xcc\x81.txt,caf\xc3\xa9.txt,d,dangling,deep,dirln,empty,hl,keep.txt,ln2,lnhard,loop1,loop2,m777,moved,nowhere,trail,\xe6\x97\xa5\xe6\x9c\xac.txt,\xf0\x9f\x93\x81
+misc.create ok fd=1
+misc.fill ok n=9
+misc.close ok
+misc.truncro ok fd=1
+misc.truncrostat ok type=reg perm=0644 nlink=1 size=0 ino=I17 blocks=0 blksize=4096
+misc.truncroclose ok
+misc.big ok fd=1
+misc.bigseek ok off=20000
+misc.bigwrite ok n=1
+misc.bigstat ok type=reg perm=0644 nlink=1 size=20001 ino=I18 blocks=8 blksize=4096
+misc.bigclose ok
+misc.cwd ok
+misc.cwdstat ok type=reg perm=0644 nlink=2 size=0 ino=I5 blocks=0 blksize=4096
+misc.cwdup ok type=reg perm=0644 nlink=1 size=14 ino=I2 blocks=8 blksize=4096
+misc.cwdback ok
 esc.dotdot skipped host
 esc.abs skipped host
 esc.rootparent skipped host

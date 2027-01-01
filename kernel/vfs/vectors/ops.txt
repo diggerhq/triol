@@ -53,8 +53,8 @@ op miss.rmdir rmdir missing
 op miss.rename rename missing other
 op miss.readlink readlink missing 64
 op miss.mkdirmid mkdir nodir/x 0o755
-op miss.name256 stat xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-op miss.name255 stat xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+op miss.name256 stat xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+op miss.name255 stat xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 op miss.path1023 stat ./././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././d
 op miss.path1024 stat ./././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././././d/
 op miss.dots stat d/./sub/../a.txt
@@ -74,6 +74,9 @@ op dir.unlink unlink d
 op dir.rmdirfile rmdir keep.txt
 op dir.rmdirfull rmdir d
 op dir.rmdirdot rmdir empty/.
+op dir.rmdirdotdot rmdir empty/..
+op dir.unlinkdot unlink empty/.
+op dir.mkdirdot mkdir empty/. 0o755
 op dir.mkdirexist mkdir d 0o755
 op dir.mkdirfile mkdir keep.txt 0o755
 op dir.mkdirtrail mkdir trail/ 0o755
@@ -178,11 +181,14 @@ op link.linksym link ln lnhard
 op link.linksymstat lstat lnhard
 op link.symexist symlink x keep.txt
 op link.symempty symlink "" emptylink
+op link.emptystat stat emptylink
+op link.emptylstat lstat emptylink
 op link.symlink symlink d/sub/deep.txt deep
 op link.symlinkread readlink deep 64
 op link.symperm lstat deep
 op link.osymlink open f15 ln O_RDONLY|O_SYMLINK 0
 op link.osymlinkstat fstat f15
+op link.osymlinkread read f15 8
 op link.osymlinkpath getpath f15
 op link.osymlinkclose close f15
 op link.osymlinkcreat open f15 ln O_RDONLY|O_SYMLINK|O_CREAT 0o644
@@ -220,6 +226,7 @@ op ren.symlink rename ln ln2
 op ren.symlinkstat lstat ln2
 op ren.symlinktarget stat d/a.txt
 op ren.dot rename d/. x
+op ren.dotdot rename empty/.. x
 op ren.mid rename keep.txt nodir/x
 op ren.openfd open f17 d/sub/deep.txt O_RDONLY 0
 op ren.movedir rename d/sub moved
@@ -239,6 +246,23 @@ op uni.createstat fstat f18
 op uni.close close f18
 op uni.nfdcreate open f18 cafe\xcc\x81.txt O_WRONLY|O_CREAT|O_EXCL 0o644
 op uni.list readdir .
+
+# --- odds and ends
+op misc.create open f22 misc.txt O_RDWR|O_CREAT 0o644
+op misc.fill write f22 303132333435363738
+op misc.close close f22
+op misc.truncro open f22 misc.txt O_RDONLY|O_TRUNC 0
+op misc.truncrostat fstat f22
+op misc.truncroclose close f22
+op misc.big open f23 big.bin O_WRONLY|O_CREAT 0o644
+op misc.bigseek lseek f23 20000 SEEK_SET
+op misc.bigwrite write f23 ff
+op misc.bigstat fstat f23
+op misc.bigclose close f23
+op misc.cwd chdir d
+op misc.cwdstat stat a.txt
+op misc.cwdup stat ../keep.txt
+op misc.cwdback chdir ..
 
 # --- no way out of the root (host-skip: on a host these would leave the case directory)
 host-skip esc.dotdot stat ../../../../etc/passwd
