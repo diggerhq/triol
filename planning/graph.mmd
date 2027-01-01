@@ -36,6 +36,7 @@ flowchart TD
   C05["C05 Prepare user-mode startup"]
   C06["C06 Demonstrate controlled dynamic execution"]
   L08-1["L08-1 Supply unsigned 128-bit division for Darwin arm64"]
+  F06-1["F06-1 Terminate the native caller by default SIGABRT"]
   C07["C07 Close native probe gaps"]
   G2["G2 Audit same-binary parity"]
   D01["D01 Freeze third-party evaluation"]
@@ -257,6 +258,10 @@ flowchart TD
   C04-3 --> L08-1
   C01 --> L08-1
   C06 --> L08-1
+  L08-1 --> F06-1
+  B02 --> F06-1
+  C06 --> F06-1
+  C01 --> F06-1
   C06 --> C07
   C01 --> C07
   C02 --> C07
@@ -264,6 +269,7 @@ flowchart TD
   C04-2 --> C07
   C04-3 --> C07
   L08-1 --> C07
+  F06-1 --> C07
   C07 --> G2
   A03 --> D01
   A09 --> D01
