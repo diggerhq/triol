@@ -11,6 +11,7 @@ description = "C05: user-mode startup: loader handoff v0, argument block, read-o
 tirol-link-plan = { path = "../plan" }
 tirol-linker = { path = "../linker" }
 tirol-memory = { path = "../../kernel/memory" }
+tirol-traps = { path = "../../kernel/traps" }
 
 # Standalone until the coordinator links crates.
 [workspace]
