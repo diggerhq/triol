@@ -11,6 +11,7 @@ extern crate alloc;
 pub mod fb;
 pub mod region;
 pub mod scene;
+pub mod script;
 pub mod server;
 pub mod wire;
 
