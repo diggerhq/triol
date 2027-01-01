@@ -8,6 +8,7 @@ typedef long ssize_t;
 typedef unsigned long size_t;
 ssize_t write(int, const void *, size_t);
 int getpid(void);
+void store_write_probe(volatile void *p);
 u64 trap_probe(void);
 
 struct fix_state {
@@ -180,7 +181,9 @@ int cmain(int argc, char **argv, char **envp, char **apple) {
   kv("main_lr_nonzero", entry_state[3] != 0, entry_state[3] != 0);
   /* Raw addresses; the driver maps each into its image ("dyld:__TEXT+0x..") and checks it. */
   raw("main_lr", entry_state[3]);
-  raw("main_sp", entry_state[0]);
+  /* main is entered from the startup's call frame: sp equals the frame pointer it was
+     handed (the startup's depth below stack_top is the compiler's, not the contract's). */
+  kv("main_sp_is_caller_frame", entry_state[0] == entry_state[2], entry_state[0] == entry_state[2]);
   raw("argv0_at", (u64)argv[0]);
   raw("bound_write", (u64)p_write);
   raw("bound_fix_state", (u64)p_fix_state);
@@ -216,7 +219,7 @@ int cmain(int argc, char **argv, char **envp, char **apple) {
   write(1, out, used);
   if (argc > 1 && prefix(argv[1], "store-write")) {
     write(2, "store-write\n", 12);
-    *(volatile unsigned char *)store = 0;
+    store_write_probe((volatile void *)store);
     return 2;
   }
   if (argc > 1 && prefix(argv[1], "status=")) return (int)parse_dec(argv[1] + 7);

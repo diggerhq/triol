@@ -159,6 +159,32 @@ def main():
     step("startup_no_fpsimd", not fp, "; ".join(fp[:4]))
     step("startup_instructions_seen", len(insns) > 50, str(len(insns)))
 
+    # Code addresses are reported against each image's own symbols ("dyld:_tstart_main_ret",
+    # "c05prog:_store_write_probe"), never as a bare __TEXT offset: where the compiler
+    # places code is not part of the contract, and differs between clang releases.
+    textsyms = {}
+    for n in ["c05prog", "libSystem.B.dylib", "libc05fix.dylib", "dyld"]:
+        seg = sh(["llvm-objdump", "--macho", "--private-headers", files[n]])
+        text_va = int(re.search(r"segname __TEXT\s+vmaddr (0x[0-9a-f]+)", seg).group(1), 16)
+        ss = []
+        for l in sh(["llvm-nm", "-n", "--defined-only", files[n]]).splitlines():
+            f = l.split()
+            if len(f) == 3 and f[1] in "Tt" and not f[2].startswith("__mh_"):
+                ss.append((int(f[0], 16) - text_va, f[2]))
+        textsyms[n] = ss
+
+    def symbolize(lines):
+        def one(m):
+            n, off = m.group(1), int(m.group(2), 16)
+            best = None
+            for so, name in textsyms.get(n, []):
+                if so <= off:
+                    best = (so, name)
+            if best is None:
+                return m.group(0)
+            return "%s:%s" % (n, best[1]) + ("+0x%x" % (off - best[0]) if off != best[0] else "")
+        return [re.sub(r"([A-Za-z0-9_.]+):__TEXT\+0x([0-9a-f]+)", one, l) for l in lines]
+
     vectors = {}
     if os.path.exists(VECTORS):
         with open(VECTORS) as f:
@@ -171,7 +197,7 @@ def main():
         if rc != 0:
             step(name, False, "tstart refused: %s %s" % (launch, err.strip()[-200:]))
             return None
-        lines = normalizer(launch)(qemu(d, files["kernel.elf"], timeout))
+        lines = symbolize(normalizer(launch)(qemu(d, files["kernel.elf"], timeout)))
         got[name] = {"expect": lines}
         want = vectors.get("cases", {}).get(name, {}).get("expect")
         if want is None:

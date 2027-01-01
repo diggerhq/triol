@@ -23,3 +23,17 @@ _tstart_raw_exit:
         mov     x16, #1
         svc     #0x80
         brk     #0xc05
+
+// Call main(argc, argv, envp, apple) with main's address in x4. main returns to the
+// exported label below, so its return address is a symbol of this image rather than
+// an offset the C compiler happens to choose.
+        .globl  _tstart_call_main
+        .p2align 2
+_tstart_call_main:
+        stp     x29, x30, [sp, #-16]!
+        mov     x29, sp
+        blr     x4
+        .globl  _tstart_main_ret
+_tstart_main_ret:
+        ldp     x29, x30, [sp], #16
+        ret
