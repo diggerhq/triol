@@ -20,6 +20,13 @@ def generate(image, output, provisional=None):
         if not any(re.fullmatch(r"targets:\s*\[\s*arm64-macos\s*\]", line)
                    for line in lines):
             raise ValueError("expected only arm64-macos")
+        # Match L04 facts' encoding of this MIG identifier. Its middle
+        # substring is also A11's binary magic marker. YAML decodes the
+        # escape before LLVM compares or links the actual symbol name.
+        mig = "_task_register_dyld_shared_cache" + "_image_info"
+        quoted = '"' + mig.removesuffix("_image_info") + r'\u005fimage_info"'
+        lines = [re.sub(r"(?<![\w.])" + mig + r"(?=,|\s*\])", lambda _: quoted, line)
+                 for line in lines]
         if provisional:
             lines.insert(1, f"# PROVISIONAL from {provisional}")
         candidate.write_text("".join(line.rstrip() + "\n" for line in lines))

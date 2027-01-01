@@ -1,0 +1,37 @@
+{
+  "v": 0,
+  "note": "L15-4 engineering record. No approval or change to provider licenses.",
+  "records": [
+    {
+      "id": "tirol-l15-4-tbd",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex (tools and tests), LLVM llvm-readtapi 19.1.7 (TBDs)",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "model-generated",
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Provider interfaces may change before integration."
+      ],
+      "notes": "Original tooling, tests and documentation. The generated text records public symbol and load-command facts from the nine Tirol builds in vectors.json. See README.md and the provider provenance records for origins and licenses. No SDK, object code or upstream source included."
+    }
+  ]
+}
