@@ -1,0 +1,20 @@
+compositor: TIROL COMPOSITOR READY 800x600 scale 2 socket /tmp/tmpmhere8s0/wayland-x01
+client: OUTPUT Tirol / guest framebuffer
+client: OUTPUT MODE 800x600
+client: OUTPUT SCALE 2
+client: MAPPED A
+client: MAPPED B
+client: TIROL CLIENT DONE
+compositor: RENDER rects 1 area 480000 bounds 0,0 800x600
+compositor: CLIENT 1 CONNECTED
+compositor: CLIENT 1 TOPLEVEL 9 title "tirol-wl-test A"
+compositor: CLIENT 1 CONFIGURE surface 3 serial 3
+compositor: RENDER rects 1 area 120000 bounds 64,48 400x300
+compositor: CLIENT 1 MAP surface 3 at 64,48 size 400x300 (output px)
+compositor: CLIENT 1 TOPLEVEL 13 title "tirol-wl-test B"
+compositor: CLIENT 1 CONFIGURE surface 12 serial 4
+compositor: RENDER rects 1 area 38400 bounds 160,128 240x160
+compositor: CLIENT 1 MAP surface 12 at 160,128 size 240x160 (output px)
+compositor: RENDER rects 1 area 3600 bounds 364,248 60x60
+compositor: READBACK OK /src/build/x01-evidence/readback-negative-drop-damage.ppm
+compositor: CLIENT 1 GONE
