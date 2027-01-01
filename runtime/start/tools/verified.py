@@ -196,7 +196,7 @@ with tempfile.TemporaryDirectory() as tmp:
                          files["libSystem.B.dylib"]], check=True)
     inputs = dict(files, c05prog=str(probe))
     for label, slides in run["SLIDES"].items():
-        for mode, ec, far in [("p", None, None), ("w", "24", "fffffc100"),
+        for mode, ec, far in [("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),
                               ("t", None, None), ("z", "20", "7fffffe000e0")]:

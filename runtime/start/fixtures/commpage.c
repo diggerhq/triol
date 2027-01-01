@@ -10,6 +10,27 @@ static u64 mach(long selector, u64 target, u64 name) {
   return result;
 }
 
+static u64 entropy(void *addr, u64 size) {
+  register u64 x0 __asm__("x0") = (u64)addr;
+  register u64 x1 __asm__("x1") = size;
+  register long nr __asm__("x16") = 500;
+  u64 failed;
+  __asm__ volatile("svc #0x80\n\tcset %1, cs" : "+r"(x0), "=r"(failed)
+                   : "r"(x1), "r"(nr) : "memory", "cc");
+  return failed == (x0 != 0) ? x0 : ~0ul;
+}
+
+static int check_entropy(void) {
+  unsigned char a[258] = {1}, b[256];
+  a[257] = 2;
+  if (entropy(0, 0) || entropy(a+1, 256) || entropy(b, 256)) return 93;
+  if (a[0]!=1 || a[257]!=2 || entropy(a,257)!=22 || entropy((void *)0xfffffc000ul,1)!=14 ||
+      entropy((void *)~0ul,2)!=14) return 94;
+  unsigned diff = 0;
+  for (unsigned i=0; i<256; i++) diff |= a[1+i]^b[i];
+  return diff ? 37 : 95;
+}
+
 static int check_thread(int execute) {
   u64 base;
   __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(base));
@@ -56,6 +77,7 @@ int main(int argc, char **argv) {
     case 't': return check_thread(0);
     case 'z': return check_thread(1);
     case 'p': return 37;
+    case 'e': return check_entropy();
   }
   return 85;
 }

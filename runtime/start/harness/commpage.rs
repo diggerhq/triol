@@ -169,3 +169,34 @@ pub extern "C" fn c05_self_trap(ports: &mut Ports, selector: i64, x0: u32, x1: u
         _ => SEND_INVALID_DEST,
     }
 }
+
+struct Random;
+impl tirol_commpage::entropy::Source for Random {
+    fn next(&mut self) -> Option<u64> {
+        let (value, valid): (u64, u64);
+        // SAFETY: K10 only invokes this on a CPU advertising FEAT_RNG.
+        // RNDR sets Z on failure. Only the two outputs and flags change.
+        unsafe {
+            core::arch::asm!("mrs {}, S3_3_C2_C4_0", "cset {}, ne",
+                out(reg) value, out(reg) valid, options(nomem, nostack));
+        }
+        (valid != 0).then_some(value)
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn c05_entropy(isar0: u64, size: usize, out: &mut [u8; 256]) -> u32 {
+    use tirol_commpage::{entropy, Fail};
+    let present = caps::IdRegs {
+        isar0,
+        ..Default::default()
+    }
+    .has(caps::Feat::Rng);
+    match entropy::getentropy(&mut Random, present, size, |bytes| {
+        out[..bytes.len()].copy_from_slice(bytes);
+        Ok(())
+    }) {
+        Ok(()) => 0,
+        Err(Fail::Errno(e) | Fail::Unsupported { errno: e, .. }) => e as u32,
+    }
+}

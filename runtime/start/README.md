@@ -282,3 +282,10 @@ The version 16 list describes this fixed launch, with platform from
 the main executable, zero timestamps for in-memory files and no shared
 cache. The initialization byte becomes true after all initializers return.
 There is no dynamic loading, notification service or general symbol lookup.
+
+Verified C05 startup routes BSD getentropy (500) through K10. The guest
+uses RNDR only when the virtual CPU advertises FEAT_RNG. K10 rejects
+requests above 256 bytes and returns errors for unavailable or failed
+sources. EL1 checks the entire destination before copying any bytes.
+The guest probe checks the carry flag, EINVAL, EFAULT, zero length,
+independent full-size reads and boundary bytes without logging samples.

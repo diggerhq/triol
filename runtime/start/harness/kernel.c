@@ -138,6 +138,7 @@ struct ports;
 extern struct ports C05_PORTS __attribute__((weak));
 extern __attribute__((weak)) u32 c05_thread_init(struct ports *);
 extern __attribute__((weak)) u32 c05_self_trap(struct ports *, long, u32, u32);
+extern __attribute__((weak)) u32 c05_entropy(u64, u64, u8 *);
 static int thread_ready;
 
 static void install_initial_thread(u64 tsd) {
@@ -259,6 +260,19 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
+    if (thread_ready && nr == 500 && c05_entropy) {
+      u8 data[256] = {0};
+      u64 addr = f[0], len = f[1];
+      u32 err = c05_entropy(SYSREG_R(ID_AA64ISAR0_EL1), len, data);
+      if (!err && len && !user_writable(addr, len)) err = 14; /* EFAULT */
+      if (!err) {
+        for (u64 i = 0; i < len; ++i) ((volatile u8 *)addr)[i] = data[i];
+      } else {
+        f[32] |= 1ul << 29;
+      }
+      f[0] = err;
+      return;
+    }
     if (nr == 1) {
       puts_("C05 K EXIT status=");
       putdec(f[0] & 0xff);
