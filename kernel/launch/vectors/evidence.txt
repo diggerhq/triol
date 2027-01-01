@@ -1,0 +1,18 @@
+SHA256 c05prog 993b43f58c1dc5f7082d4fd9716544330914f4ae809b4405673a813649885de5
+SHA256 libSystem.B.dylib 70bb3aa0ec22df1d69a5c34cea02fbb1bdff70ccba8a725caa82c1bb69a0bff5
+SHA256 libc05fix.dylib 147d7415fa1b3beb30b1a575396f51ae37d81419ad0a26acdd6d573fc517530b
+SHA256 dyld 6a422b2c98952daca539982270fb4ed05d309735d0a411fda5dcf0b047950ff6
+SHA256 kernel.elf 39335a07e584402522620c86abeefa7ad077998bf0070f826d15ca9a154cb1be
+B07 LAUNCH pid=1200 pc=0x300000200 sp=0x5ffffff20 x0=0x580000000 spsr=0x0 pages=38 exit: closed=3 frames_released=38
+PASS s1_b07_exit_37_el0
+PASS s1_b07_equals_c05_reference
+LAST s1 C05 K EXIT status=37 via=libSystem pc=0x2000002bc el0_traps=6 el1_traps=0 done
+B07 LAUNCH pid=1200 pc=0xabcd00200 sp=0x7fffffffbf20 x0=0xc00000000 spsr=0x0 pages=38 exit: closed=3 frames_released=38
+PASS s2_b07_exit_37_el0
+PASS s2_b07_equals_c05_reference
+LAST s2 C05 K EXIT status=37 via=libSystem pc=0x9876042bc el0_traps=6 el1_traps=0 done
+PASS neg_bad-sp_refused_before_entry
+NEG bad-sp REFUSED Rejected(SpNotWritable(25769525264))
+PASS neg_bad-pc_refused_before_entry
+NEG bad-pc REFUSED Rejected(PcNotExecutable(21474836480))
+RESULT PASS (6 steps, 0 failed)
