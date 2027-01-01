@@ -26,6 +26,7 @@
 typedef union {
   struct dispatch_object_s *_do;
   struct dispatch_queue_s *_dq;
+  struct dispatch_source_s *_ds;
   struct dispatch_group_s *_dg;
   struct dispatch_semaphore_s *_dsema;
 } dispatch_object_t __attribute__((__transparent_union__));
@@ -142,7 +143,29 @@ DISPATCH_EXPORT dispatch_semaphore_t dispatch_semaphore_create(intptr_t value) D
 DISPATCH_EXPORT intptr_t dispatch_semaphore_wait(dispatch_semaphore_t dsema, dispatch_time_t timeout);
 DISPATCH_EXPORT intptr_t dispatch_semaphore_signal(dispatch_semaphore_t dsema) DISPATCH_NOTHROW;
 
-/* Sources: declared for source compatibility; every entry point traps UNSUPPORTED (needs K04). */
+/* Swift concurrency SPI. Opaque vouchers use OS object ownership. */
+typedef struct voucher_s *voucher_t;
+DISPATCH_EXPORT voucher_t voucher_copy(void);
+DISPATCH_EXPORT voucher_t voucher_adopt(voucher_t voucher);
+DISPATCH_EXPORT void dispatch_async_swift_job(dispatch_queue_t queue, void *job,
+                                              dispatch_qos_class_t qos);
+DISPATCH_EXPORT bool dispatch_swift_job_should_yield(void);
+DISPATCH_EXPORT bool dispatch_verify_current_queue_4swiftonly(dispatch_queue_t queue);
+#ifdef __APPLE__
+DISPATCH_EXPORT void dispatch_assert_queue(dispatch_queue_t queue) __asm__("_dispatch_assert_queue$V2");
+#else
+DISPATCH_EXPORT void dispatch_assert_queue(dispatch_queue_t queue);
+#endif
+
+/* One-shot timer sources. */
+struct timespec;
+DISPATCH_EXPORT dispatch_time_t dispatch_walltime(const struct timespec *ts, int64_t delta);
+DISPATCH_EXPORT const struct dispatch_source_type_s _dispatch_source_type_timer;
+#define DISPATCH_SOURCE_TYPE_TIMER (&_dispatch_source_type_timer)
+DISPATCH_EXPORT void dispatch_source_set_timer(dispatch_source_t source, dispatch_time_t start,
+                                               uint64_t interval, uint64_t leeway);
+DISPATCH_EXPORT void dispatch_source_set_event_handler_f(dispatch_source_t source,
+                                                         dispatch_function_t handler);
 DISPATCH_EXPORT dispatch_source_t dispatch_source_create(dispatch_source_type_t type, uintptr_t handle,
                                                          uintptr_t mask, dispatch_queue_t queue);
 

@@ -94,3 +94,6 @@ void _tirol_wqthread(u64 self, u64 port, u64 stackaddr, u64 kevs, u64 flags, u64
   worker(flags & WQ_FLAG_THREAD_PRIO_MASK);
   for (;;) stub_svc(SYS_WORKQ_KERNRETURN, WQOPS_THREAD_RETURN, 0, 0, 0, 0, 0, 0);
 }
+
+/* R02 launches main with zero slot 3 and sets a port for each worker. */
+int pthread_main_np(void) { return tsd()[3] == 0; }

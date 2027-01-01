@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # R02 check: build libdispatch (Mach-O dylib + guest objects), check its exports and
-# imports against vectors/interfaces.json, run the 14 test programs on the K01-based QEMU
+# imports against vectors/interfaces.json, run the 18 test programs on the K01-based QEMU
 # guest over 100 seeds each, then the negative control: with a workqueue pool capped at
 # one thread, dispatch_concur must deadlock (ALL_BLOCKED, timeout); and the mutant control:
 # with pump()'s barrier wait removed, dispatch_barrier must fail. Exit 0 = pass.

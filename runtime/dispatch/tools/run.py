@@ -31,6 +31,10 @@ LIB_FLAGS = ["-fvisibility=hidden", "-I", os.path.join(HERE, "include"), "-I", o
 GUEST_DIR = os.path.join(HERE, "build")
 # name: (expected end code, seeds; None = --seeds)
 TESTS = {
+    "dispatch_swift": (0, None),
+    "dispatch_timer": (0, None),
+    "crash_assert": (81, 3),
+    "crash_timer": (81, 3),
     "dispatch_queue": (0, None),
     "dispatch_concur": (0, None),
     "dispatch_group": (0, None),
@@ -108,7 +112,13 @@ def build_dylib(out):
     run(["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14.0", "14.0", "-dylib",
          "-install_name", INSTALL_NAME, "-compatibility_version", "1.0.0", "-current_version", "1.0.0",
          "-undefined", "dynamic_lookup", "-o", lib] + objs)
-    exports = sorted(l.split()[-1] for l in run(["llvm-nm", "-gU", lib]).splitlines() if l.strip())
+    symbols = run(["llvm-nm", "-gU", lib]).splitlines()
+    kinds = {line.split()[-1]: line.split()[-2] for line in symbols if line.strip()}
+    exports = sorted(kinds)
+    data = {"__dispatch_source_type_timer", "__dispatch_main_q", "__dispatch_queue_attr_concurrent"}
+    wrong = {name: kind for name, kind in kinds.items()
+             if kind not in ({"S", "D", "R"} if name in data else {"T"})}
+    step("dylib data and function kinds", not wrong, str(wrong))
     imports = sorted(l.split()[-1] for l in run(["llvm-nm", "-u", lib]).splitlines() if l.strip())
     dis = run(["llvm-objdump", "-d", "--no-show-raw-insn", lib])
     svcs = len(re.findall(r"\bsvc\s+#0x80\b", dis))

@@ -79,6 +79,8 @@ enum {
   C_NO_MEMORY,
   C_RELEASE_GLOBAL,
   C_SYNC_DEADLOCK,
+  C_ASSERT_QUEUE,
+  C_TIMER_HANDLER,
 };
 HIDDEN __attribute__((noreturn)) void r02_unsupported(u64 id);
 HIDDEN __attribute__((noreturn)) void r02_crash(u64 id);
@@ -88,7 +90,7 @@ HIDDEN void r02_lock(u32 *l);
 HIDDEN void r02_unlock(u32 *l);
 
 /* ---- objects ---- */
-enum { K_QUEUE = 1, K_GROUP, K_SEMA };
+enum { K_QUEUE = 1, K_GROUP, K_SEMA, K_TIMER };
 #define OBJ_STATIC (1u << 31) /* global and main queues: refcount ignored */
 
 struct dispatch_object_s {
@@ -153,6 +155,16 @@ struct dispatch_semaphore_s {
   i64 orig;
   u32 signals;
 };
+
+struct dispatch_source_s {
+  struct dispatch_object_s o;
+  dispatch_queue_t target;
+  dispatch_time_t start;
+  dispatch_function_t handler;
+  u32 active;
+};
+
+HIDDEN void r02_timer_activate(dispatch_source_t source);
 
 struct dispatch_queue_attr_s {
   u32 concurrent;

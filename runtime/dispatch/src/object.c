@@ -32,6 +32,7 @@ EXPORT void dispatch_release(dispatch_object_t obj) {
     r02_queue_dispose(q);
     break;
   }
+  case K_TIMER: dispatch_release(obj._ds->target); break;
   case K_GROUP: r02_group_dispose((struct dispatch_group_s *)o); break;
   case K_SEMA: r02_sema_dispose((struct dispatch_semaphore_s *)o); break;
   }
@@ -53,6 +54,7 @@ EXPORT void dispatch_set_finalizer_f(dispatch_object_t obj, dispatch_function_t 
 
 EXPORT void dispatch_suspend(dispatch_object_t obj) {
   struct dispatch_object_s *o = obj._do;
+  if (o->kind == K_TIMER) r02_unsupported(U_SOURCE);
   if ((o->kind & ~OBJ_STATIC) != K_QUEUE || (o->kind & OBJ_STATIC)) return;
   struct dispatch_queue_s *q = obj._dq;
   r02_lock(&q->lock);
@@ -62,6 +64,11 @@ EXPORT void dispatch_suspend(dispatch_object_t obj) {
 
 EXPORT void dispatch_resume(dispatch_object_t obj) {
   struct dispatch_object_s *o = obj._do;
+  if (o->kind == K_TIMER) {
+    if (LOAD(&obj._ds->active)) r02_crash(C_OVER_RESUME);
+    r02_timer_activate(obj._ds);
+    return;
+  }
   if ((o->kind & ~OBJ_STATIC) != K_QUEUE || (o->kind & OBJ_STATIC)) return;
   struct dispatch_queue_s *q = obj._dq;
   r02_lock(&q->lock);
@@ -72,4 +79,6 @@ EXPORT void dispatch_resume(dispatch_object_t obj) {
   r02_queue_push(q, 0);
 }
 
-EXPORT void dispatch_activate(dispatch_object_t obj) { (void)obj; /* queues start active */ }
+EXPORT void dispatch_activate(dispatch_object_t obj) {
+  if (obj._do->kind == K_TIMER) r02_timer_activate(obj._ds);
+}
