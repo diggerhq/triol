@@ -1,0 +1,127 @@
+277a8e31da4b8ef58d18f3fde42df5e7585cb87da2f616dbdb67d9b71876fdc2  success.macho
+55411797b27072359fe3553297653c2b6ae33299351149b9b4fc19849182619a  guard_fault.macho
+fe833fbe660fa933c85456fc9cd6d1730b2880f1d358e7d936a492b74f2ce406  nolib.exe
+a470e2e713405829870b60a366c12f4ffa9bbd1e25c2ccdd8175ac5fb16a93e9  dylib.exe
+----------------------------------------------------------------------
+Ran 11 tests in 6.909s
+
+OK
+PASS catalogue min-text: a05 plan equals stated segment map
+PASS catalogue min-text: llvm segment map equals stated segment map
+PASS catalogue flags-zero: a05 plan equals stated segment map
+PASS catalogue flags-zero: llvm segment map equals stated segment map
+PASS catalogue text+bss: a05 plan equals stated segment map
+PASS catalogue text+bss: llvm segment map equals stated segment map
+PASS catalogue partial-file-data: a05 plan equals stated segment map
+PASS catalogue partial-file-data: llvm segment map equals stated segment map
+PASS catalogue eight-segments: a05 plan equals stated segment map
+PASS catalogue eight-segments: llvm segment map equals stated segment map
+PASS catalogue 64MiB-total: a05 plan equals stated segment map
+PASS catalogue 64MiB-total: llvm segment map equals stated segment map
+PASS catalogue ends-at-2^47: a05 plan equals stated segment map
+PASS catalogue ends-at-2^47: llvm segment map equals stated segment map
+PASS catalogue entry-last-word: a05 plan equals stated segment map
+PASS catalogue entry-last-word: llvm segment map equals stated segment map
+PASS catalogue thread-first: a05 plan equals stated segment map
+PASS catalogue thread-first: llvm segment map equals stated segment map
+PASS catalogue exec-only: a05 plan equals stated segment map
+PASS catalogue exec-only: llvm segment map equals stated segment map
+PASS catalogue file-alias: a05 plan equals stated segment map
+PASS catalogue file-alias: llvm segment map equals stated segment map
+PASS catalogue initial-below-max: a05 plan equals stated segment map
+PASS catalogue initial-below-max: llvm segment map equals stated segment map
+PASS catalogue descending-va: a05 plan equals stated segment map
+PASS catalogue descending-va: llvm segment map equals stated segment map
+PASS catalogue sp-ignored: a05 plan equals stated segment map
+PASS catalogue sp-ignored: llvm segment map equals stated segment map
+PASS catalogue empty: a05 Truncated for HEADER_TRUNCATED
+PASS catalogue header-31: a05 Truncated for HEADER_TRUNCATED
+PASS catalogue magic-32bit: a05 Magic for MAGIC
+PASS catalogue magic-swapped: a05 Magic for MAGIC
+PASS catalogue magic-fat: a05 Magic for MAGIC
+PASS catalogue cpu-x86_64: a05 Cpu for CPU
+PASS catalogue cpu-arm64e: a05 Cpu for CPU
+PASS catalogue cpu-arm64-caps: a05 Cpu for CPU
+PASS catalogue filetype-dylib: a05 Header for FILETYPE
+PASS catalogue filetype-object: a05 Header for FILETYPE
+PASS catalogue flags-pie: a05 Header for FLAGS
+PASS catalogue flags-dyldlink: a05 Header for FLAGS
+PASS catalogue flags-twolevel: a05 Header for FLAGS
+PASS catalogue reserved: a05 Header for RESERVED
+PASS catalogue ncmds-1: a05 Commands for NCMDS
+PASS catalogue ncmds-10: a05 Commands for NCMDS
+PASS catalogue sizeofcmds-past-eof: a05 Truncated for CMDS_PAST_EOF
+PASS catalogue sizeofcmds-huge: a05 Truncated for CMDS_PAST_EOF
+PASS catalogue ncmds-more-than-fit: a05 Truncated for CMD_TRUNCATED
+PASS catalogue cmd-header-split: a05 Truncated for CMD_TRUNCATED
+PASS catalogue thread-body-truncated: a05 Commands for CMD_SIZE
+PASS catalogue file-ends-in-commands: a05 Truncated for CMDS_PAST_EOF
+PASS catalogue cmdsize-0: a05 Commands for CMD_SIZE
+PASS catalogue cmdsize-4: a05 Commands for CMD_SIZE
+PASS catalogue cmdsize-unaligned: a05 Commands for CMD_ALIGN
+PASS catalogue trailing-command-bytes: a05 Commands for CMDS_TRAILING
+PASS catalogue cmd-LC_MAIN: a05 UnsupportedCommand for UNSUPPORTED_CMD
+PASS catalogue cmd-LC_LOAD_DYLINKER: a05 UnsupportedCommand for UNSUPPORTED_CMD
+PASS catalogue cmd-LC_LOAD_DYLIB: a05 UnsupportedCommand for UNSUPPORTED_CMD
+PASS catalogue cmd-LC_UUID: a05 UnsupportedCommand for UNSUPPORTED_CMD
+PASS catalogue cmd-LC_SEGMENT: a05 UnsupportedCommand for UNSUPPORTED_CMD
+PASS catalogue cmd-LC_THREAD: a05 UnsupportedCommand for UNSUPPORTED_CMD
+PASS catalogue cmd-LC_CODE_SIGNATURE: a05 UnsupportedCommand for UNSUPPORTED_CMD
+PASS catalogue cmd-LC_DYLD_CHAINED_FIXUPS: a05 UnsupportedCommand for UNSUPPORTED_CMD
+PASS catalogue seg-nsects-1: a05 UnsupportedSegment for SEG_SHAPE
+PASS catalogue seg-nsects-no-room: a05 UnsupportedSegment for SEG_SHAPE
+PASS catalogue seg-flags: a05 UnsupportedSegment for SEG_SHAPE
+PASS catalogue seg-cmdsize-80: a05 UnsupportedSegment for SEG_SHAPE
+PASS catalogue seg-file-past-eof: a05 Range for SEG_FILE_PAST_EOF
+PASS catalogue seg-fileoff-past-eof: a05 Range for SEG_FILE_PAST_EOF
+PASS catalogue seg-file-wrap: a05 Overflow for SEG_FILE_PAST_EOF
+PASS catalogue align-va: a05 Alignment for SEG_ALIGN
+PASS catalogue align-mem: a05 Alignment for SEG_ALIGN
+PASS catalogue align-fileoff: a05 Alignment for SEG_ALIGN
+PASS catalogue round-overlap-text-tail: a05 Alignment for SEG_ALIGN
+PASS catalogue round-overlap-pair: a05 Alignment for SEG_ALIGN
+PASS catalogue round-wx: a05 Alignment for SEG_ALIGN
+PASS catalogue round-past-2^47: a05 Alignment for SEG_ALIGN
+PASS catalogue va-zero: a05 Range for SEG_VA_RANGE
+PASS catalogue va-past-2^47: a05 Range for SEG_VA_RANGE
+PASS catalogue end-past-2^47: a05 Range for SEG_VA_RANGE
+PASS catalogue va-wrap: a05 Overflow for SEG_VA_RANGE
+PASS catalogue mem-zero: a05 Range for SEG_EMPTY
+PASS catalogue file-gt-mem: a05 Range for SEG_FILE_GT_MEM
+PASS catalogue perm-bit8: a05 Permissions for PERM_BITS
+PASS catalogue perm-init-not-subset: a05 Permissions for PERM_SUBSET
+PASS catalogue perm-max-wx: a05 Permissions for PERM_WX
+PASS catalogue perm-text-wx: a05 Permissions for PERM_WX
+PASS catalogue overlap-same: a05 Overlap for OVERLAP
+PASS catalogue overlap-one-page: a05 Overlap for OVERLAP
+PASS catalogue overlap-contained: a05 Overlap for OVERLAP
+PASS catalogue nine-segments: a05 Limit for LIMIT_SEGMENTS
+PASS catalogue 64MiB-plus-page: a05 Limit for LIMIT_BYTES
+PASS catalogue limit-huge: a05 Limit for LIMIT_BYTES
+PASS catalogue thread-missing: a05 Thread for THREAD_MISSING
+PASS catalogue thread-dup: a05 Thread for THREAD_DUP
+PASS catalogue thread-flavor-1: a05 Thread for THREAD_SHAPE
+PASS catalogue thread-count-67: a05 Thread for THREAD_SHAPE
+PASS catalogue thread-two-flavors: a05 Thread for THREAD_SHAPE
+PASS catalogue entry-unaligned: a05 Entry for ENTRY
+PASS catalogue entry-in-header: a05 Entry for ENTRY
+PASS catalogue entry-last-plus-4: a05 Entry for ENTRY
+PASS catalogue entry-zero-fill: a05 Entry for ENTRY
+PASS catalogue entry-straddles: a05 Entry for ENTRY
+PASS catalogue entry-in-rw: a05 Entry for ENTRY
+PASS catalogue entry-max-x-only: a05 Entry for ENTRY
+PASS catalogue entry-unmapped: a05 Entry for ENTRY
+PASS a04 success.macho: a05 plan equals the README layout
+PASS a04 success.macho: model plan equals the README layout
+PASS a04 success.macho: llvm plan equals the README layout
+PASS a04 success.macho: page map is one r-x page, 628 file bytes + 15756 zero bytes
+PASS a04 guard_fault.macho: a05 plan equals the README layout
+PASS a04 guard_fault.macho: model plan equals the README layout
+PASS a04 guard_fault.macho: llvm plan equals the README layout
+PASS a04 guard_fault.macho: page map is one r-x page, 440 file bytes + 15944 zero bytes
+PASS dynamic/dylib.exe: a05 Header, model FLAGS 0x200085 (commands LC_LOAD_DYLINKER, LC_MAIN, LC_LOAD_DYLIB)
+PASS dynamic/dylib.exe.flags1: a05 Commands, model NCMDS 16 (commands LC_LOAD_DYLINKER, LC_MAIN, LC_LOAD_DYLIB)
+PASS dynamic/nolib.exe: a05 Header, model FLAGS 0x200085 (commands LC_LOAD_DYLINKER, LC_MAIN)
+PASS dynamic/nolib.exe.flags1: a05 Commands, model NCMDS 13 (commands LC_LOAD_DYLINKER, LC_MAIN)
+PASS fuzz seeds 0..19 x 500: 10000 inputs, 2268 accepted by both, 7732 rejected by both (6699 same category, 1033 different first check), 0 accept/reject or plan disagreements
+B04: 0 failure(s); report /tmp/tirol-b04/report.json
