@@ -41,14 +41,20 @@ fn check(what: &'static str, v: &[&str], max: usize) -> Result<usize, StartError
     Ok(n)
 }
 
-pub fn build(top: u64, args: &[&str], env: &[&str], apple: &[&str]) -> Result<ArgBlock, StartError> {
+pub fn build(
+    top: u64,
+    args: &[&str],
+    env: &[&str],
+    apple: &[&str],
+) -> Result<ArgBlock, StartError> {
     if args.is_empty() {
         return Err(StartError::Args {
             why: "argc must be at least 1",
             what: "argv",
         });
     }
-    let strings = check("argv", args, MAX_ARGS)? + check("envp", env, MAX_ENV)?
+    let strings = check("argv", args, MAX_ARGS)?
+        + check("envp", env, MAX_ENV)?
         + check("apple", apple, MAX_APPLE)?;
     if strings > MAX_STRING_BYTES {
         return Err(StartError::Args {
@@ -57,15 +63,19 @@ pub fn build(top: u64, args: &[&str], env: &[&str], apple: &[&str]) -> Result<Ar
         });
     }
     if top % 16 != 0 {
-        return Err(StartError::Layout { why: "stack top not 16-byte aligned".to_string() });
+        return Err(StartError::Layout {
+            why: "stack top not 16-byte aligned".to_string(),
+        });
     }
     let words = 1 + args.len() + 1 + env.len() + 1 + apple.len() + 1;
-    let strings_at = top
-        .checked_sub(strings as u64)
-        .ok_or(StartError::Layout { why: "stack top too low".to_string() })?;
+    let strings_at = top.checked_sub(strings as u64).ok_or(StartError::Layout {
+        why: "stack top too low".to_string(),
+    })?;
     let sp = strings_at
         .checked_sub(8 * words as u64)
-        .ok_or(StartError::Layout { why: "stack top too low".to_string() })?
+        .ok_or(StartError::Layout {
+            why: "stack top too low".to_string(),
+        })?
         & !15;
     let mut bytes = alloc::vec![0u8; (top - sp) as usize];
     let mut w = 0usize;
