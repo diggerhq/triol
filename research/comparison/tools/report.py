@@ -27,7 +27,7 @@ def system_row(path):
     rss = [c["cold"]["maxrss_kib"] for c in cases] + [w["maxrss_kib"] for c in cases for w in c["warm"]]
     first = [c["cold"]["wall_s"] for c in cases if c["cold"].get("first_in_sandbox")]
     return {
-        "system": s["system"], "summary": str(Path(path).relative_to(HERE)) if Path(path).resolve().is_relative_to(HERE) else str(path),
+        "system": s["system"], "summary": str(Path(path).resolve().relative_to(HERE)) if Path(path).resolve().is_relative_to(HERE) else str(path),
         "control": s["control"], "artifact_sha256": s["artifact_sha256"], "pinned_sha256": s["pinned_sha256"],
         "host": {k: s["host"].get(k) for k in ("os", "arch", "kernel", "product_version", "cpu_brand")},
         "counts": s["counts"], "repeat": s["repeat"],

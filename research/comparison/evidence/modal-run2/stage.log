@@ -1,0 +1,123 @@
+# sandbox sb-01MB7DB1CBE3AWDX56TA3G7ZNG cpu=16.0 mem=32768 created_in=0.5s
+== 2027-01-01T01:20:30.042Z STEP host
+Linux 4.19.0-gvisor x86_64
+32
+Mem:          634589           1      634587           0           0      634587
+Ubuntu 24.04.5 LTS
+ls: cannot access '/dev/kvm': No such file or directory
+d01_ref origin/worker/D01 069ca436ed2cb154f534e7f2041b9b4bece2d4e5
+== 2027-01-01T01:20:30.062Z STEP apt
+time: 54.603809178 s rc=0 :: sh -c apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates curl git bc file xz-utils build-essential pkg-config sudo \
+  clang-18 lld-18 llvm-18 clang-20 llvm-20 mingw-w64 cmake ninja-build libboost-dev python3 qemu-user \
+  libsdl2-dev libfreetype-dev libfontconfig-dev libpng-dev libjpeg-turbo8-dev libcurl4-openssl-dev >/tmp/apt.log 2>&1
+qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+Python 3.12.1
+== 2027-01-01T01:21:24.701Z STEP rust
+time: 9.638469312 s rc=0 :: sh -c curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal >/tmp/rust.log 2>&1
+rustc 1.101.0 (4fe83d837 2026-12-22)
+== 2027-01-01T01:21:34.367Z STEP clone
+time: 2.039601383 s rc=0 :: git clone -q https://github.com/inigo99/scion /work/scion
+21f78c4d0a162bf5e9978763d25795e7e8263dc2
+== 2027-01-01T01:21:36.641Z STEP fetch-deps
+== 2027-01-01T01:21:52.114Z STEP dynarmic-win
+== 2027-01-01T01:22:25.700Z STEP dynarmic-linux
+== 2027-01-01T01:22:56.028Z STEP rust-targets
+== 2027-01-01T01:22:58.625Z STEP build-core
+1a28bcacfbec9307e15f50267d03dcb215b75516e3ad528f839343bf00fd9ddb  bin/scion
+scion 0.6.3
+93M	bin
+== 2027-01-01T01:24:57.810Z STEP acquire
+time: .083358517 s rc=0 :: curl -fsSL -o jq-macos-arm64 https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-arm64
+time: .084062114 s rc=0 :: curl -fsSL -o jq-macos-amd64 https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-amd64
+time: .094847986 s rc=0 :: curl -fsSL -o jq-linux-amd64 https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-amd64
+time: .097005733 s rc=0 :: curl -fsSL -o jq-linux-arm64 https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-arm64
+b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f  jq-linux-amd64
+8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309  jq-linux-arm64
+e94b266e3c26690550006abe63152b782280f4e14374accdf04cbde844f00bc0  jq-macos-amd64
+2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e  jq-macos-arm64
+jq-linux-amd64: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, BuildID[sha1]=0ebe5e235d5742c8130152e28cb1d081554d06bb, for GNU/Linux 3.2.0, stripped
+jq-linux-arm64: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, BuildID[sha1]=5a9325bec5b88594a0097a4d660419459067357e, for GNU/Linux 3.7.0, stripped
+jq-macos-amd64: Mach-O 64-bit x86_64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE|HAS_TLV_DESCRIPTORS>
+jq-macos-arm64: Mach-O 64-bit arm64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE|HAS_TLV_DESCRIPTORS>
+== 2027-01-01T01:24:58.214Z STEP startup-baselines
+5ef8dc5e70c4d5fd621a11dd50421c4622ff38f6c5905d86e3ebf537b43dc584  qa/external/cases/jq-1.8.2-macos-arm64.json
+[{"wall_s": 0.004237, "maxrss_kib": 30092, "utime_s": 0.0, "stime_s": 0.0, "harness_wall_s": 0.036256}, {"wall_s": 0.00442, "maxrss_kib": 30144, "utime_s": 0.01, "stime_s": 0.0, "harness_wall_s": 0.035521}, {"wall_s": 0.004759, "maxrss_kib": 30232, "utime_s": 0.0, "stime_s": 0.0, "harness_wall_s": 0.033617}, {"wall_s": 0.003866, "maxrss_kib": 30120, "utime_s": 0.0, "stime_s": 0.0, "harness_wall_s": 0.033061}, {"wall_s": 0.004519, "maxrss_kib": 30148, "utime_s": 0.0, "stime_s": 0.01, "harness_wall_s": 0.034751}]
+== 2027-01-01T01:24:58.635Z STEP run-scion-arm64-jit
+normal-add pass exit 0 cold 0.119548 warm [0.121735, 0.118881, 0.117546, 0.118142, 0.118651]
+select-map pass exit 0 cold 0.117006 warm [0.116292, 0.117369, 0.120131, 0.118262, 0.116766]
+group-count pass exit 0 cold 0.125413 warm [0.126774, 0.124225, 0.124011, 0.126024, 0.126289]
+raw-csv pass exit 0 cold 0.111784 warm [0.111963, 0.111918, 0.112869, 0.112221, 0.111768]
+arg-null-input pass exit 0 cold 0.106106 warm [0.106494, 0.106739, 0.104182, 0.107346, 0.106336]
+unicode-explode pass exit 0 cold 0.109188 warm [0.108559, 0.110533, 0.110166, 0.109781, 0.108292]
+slurp-file pass exit 0 cold 0.120976 warm [0.126241, 0.121736, 0.121638, 0.120044, 0.121329]
+fail-truncated-json pass exit 5 cold 0.102336 warm [0.103162, 0.103006, 0.103763, 0.103139, 0.103141]
+fail-filter-syntax pass exit 3 cold 0.054753 warm [0.053607, 0.053003, 0.052888, 0.053675, 0.053804]
+fail-type-error pass exit 5 cold 0.107708 warm [0.108969, 0.108832, 0.108288, 0.107824, 0.10863]
+fail-error-builtin pass exit 5 cold 0.103315 warm [0.104435, 0.105273, 0.1047, 0.10421, 0.109326]
+fail-missing-file pass exit 2 cold 0.095762 warm [0.096091, 0.096075, 0.100173, 0.097757, 0.09858]
+fail-exit-status-null pass exit 1 cold 0.107445 warm [0.105661, 0.108293, 0.105357, 0.10431, 0.104474]
+fail-halt-error-7 pass exit 7 cold 0.104667 warm [0.108219, 0.108391, 0.1063, 0.10505, 0.106815]
+fail-unknown-option pass exit 2 cold 0.040771 warm [0.039497, 0.039175, 0.039032, 0.039009, 0.038352]
+counts {"pass": 15, "fail": 0, "flaky": 0}
+time: 12.047311086 s rc=0 :: python3 -m research.comparison.tools.altrun run --cases qa/external/cases/jq-1.8.2-macos-arm64.json --expected qa/external/expected/jq-1.8.2-macos-arm64 --repeat 6 --system scion-0.6.3-arm64-dynarmic --exe /work/bin/jq-macos-arm64 --prefix /work/scion/bin/scion --out /work/out/scion-arm64
+== 2027-01-01T01:25:10.689Z STEP run-scion-x86_64-control
+normal-add pass exit 0 cold 0.023376 warm [0.026331, 0.028506, 0.023496, 0.025433, 0.025227]
+select-map pass exit 0 cold 0.025033 warm [0.024232, 0.023851, 0.023709, 0.024607, 0.023773]
+group-count pass exit 0 cold 0.023239 warm [0.023051, 0.022241, 0.024327, 0.022956, 0.025824]
+raw-csv pass exit 0 cold 0.023436 warm [0.022789, 0.022491, 0.024624, 0.023388, 0.022787]
+arg-null-input pass exit 0 cold 0.023718 warm [0.025064, 0.024525, 0.024499, 0.024548, 0.024751]
+unicode-explode pass exit 0 cold 0.022371 warm [0.024889, 0.023387, 0.027539, 0.02472, 0.023624]
+slurp-file pass exit 0 cold 0.023113 warm [0.025496, 0.02285, 0.022638, 0.022562, 0.023748]
+fail-truncated-json pass exit 5 cold 0.025274 warm [0.024785, 0.022775, 0.022488, 0.022729, 0.02404]
+fail-filter-syntax pass exit 3 cold 0.023521 warm [0.02235, 0.021967, 0.021622, 0.021821, 0.022156]
+fail-type-error pass exit 5 cold 0.022283 warm [0.024074, 0.02333, 0.023008, 0.022399, 0.024765]
+fail-error-builtin pass exit 5 cold 0.023392 warm [0.025221, 0.023118, 0.023089, 0.02512, 0.024135]
+fail-missing-file pass exit 2 cold 0.024307 warm [0.023628, 0.022936, 0.023502, 0.023503, 0.024051]
+fail-exit-status-null pass exit 1 cold 0.024316 warm [0.023842, 0.024126, 0.024354, 0.024116, 0.023921]
+fail-halt-error-7 pass exit 7 cold 0.021633 warm [0.022526, 0.02412, 0.024568, 0.023125, 0.023091]
+fail-unknown-option pass exit 2 cold 0.023676 warm [0.022609, 0.021826, 0.024377, 0.021966, 0.023927]
+counts {"pass": 15, "fail": 0, "flaky": 0}
+time: 4.953333114 s rc=0 :: python3 -m research.comparison.tools.altrun run --cases qa/external/cases/jq-1.8.2-macos-arm64.json --expected qa/external/expected/jq-1.8.2-macos-arm64 --repeat 6 --system scion-0.6.3-x86_64-native --control --exe /work/bin/jq-macos-amd64 --prefix /work/scion/bin/scion --out /work/out/scion-x86_64
+== 2027-01-01T01:25:15.648Z STEP run-linux-amd64-native-control
+normal-add pass exit 0 cold 0.007522 warm [0.00696, 0.006169, 0.006277, 0.006117, 0.006314]
+select-map pass exit 0 cold 0.006144 warm [0.0059, 0.007128, 0.006286, 0.006755, 0.006031]
+group-count pass exit 0 cold 0.005955 warm [0.006088, 0.006149, 0.006079, 0.006899, 0.006192]
+raw-csv pass exit 0 cold 0.005961 warm [0.006384, 0.005663, 0.005649, 0.005816, 0.005672]
+arg-null-input pass exit 0 cold 0.006168 warm [0.005946, 0.006297, 0.006261, 0.00617, 0.005971]
+unicode-explode pass exit 0 cold 0.006243 warm [0.00607, 0.00564, 0.005759, 0.006096, 0.006438]
+slurp-file pass exit 0 cold 0.006115 warm [0.006176, 0.005842, 0.006145, 0.006225, 0.00604]
+fail-truncated-json pass exit 5 cold 0.00578 warm [0.006317, 0.006155, 0.00598, 0.005817, 0.006125]
+fail-filter-syntax pass exit 3 cold 0.004225 warm [0.004269, 0.004404, 0.004486, 0.004202, 0.004389]
+fail-type-error pass exit 5 cold 0.006147 warm [0.006068, 0.006232, 0.005975, 0.005981, 0.005913]
+fail-error-builtin pass exit 5 cold 0.005981 warm [0.006229, 0.006329, 0.00633, 0.006196, 0.006178]
+fail-missing-file pass exit 2 cold 0.005879 warm [0.005989, 0.006481, 0.006131, 0.006083, 0.006267]
+fail-exit-status-null pass exit 1 cold 0.006331 warm [0.006255, 0.005914, 0.005774, 0.005976, 0.006296]
+fail-halt-error-7 pass exit 7 cold 0.006349 warm [0.006409, 0.006502, 0.006572, 0.006491, 0.006325]
+fail-unknown-option pass exit 2 cold 0.004627 warm [0.004472, 0.004874, 0.004538, 0.00438, 0.00467]
+counts {"pass": 15, "fail": 0, "flaky": 0}
+time: 3.238140165 s rc=0 :: python3 -m research.comparison.tools.altrun run --cases qa/external/cases/jq-1.8.2-macos-arm64.json --expected qa/external/expected/jq-1.8.2-macos-arm64 --repeat 6 --system linux-amd64-native --control --exe /work/bin/jq-linux-amd64 --out /work/out/linux-amd64
+== 2027-01-01T01:25:18.892Z STEP run-linux-arm64-qemu-user-control
+normal-add pass exit 0 cold 0.066145 warm [0.059677, 0.058919, 0.05834, 0.059005, 0.058277]
+select-map pass exit 0 cold 0.058131 warm [0.058227, 0.058632, 0.058802, 0.059037, 0.059314]
+group-count pass exit 0 cold 0.061309 warm [0.061972, 0.061587, 0.061412, 0.062784, 0.061148]
+raw-csv pass exit 0 cold 0.056818 warm [0.057169, 0.056883, 0.057147, 0.057005, 0.057013]
+arg-null-input pass exit 0 cold 0.055306 warm [0.054509, 0.055576, 0.054835, 0.054787, 0.054712]
+unicode-explode pass exit 0 cold 0.057328 warm [0.056297, 0.056515, 0.056251, 0.056046, 0.056298]
+slurp-file pass exit 0 cold 0.06017 warm [0.05996, 0.059217, 0.059212, 0.059997, 0.058988]
+fail-truncated-json pass exit 5 cold 0.053673 warm [0.053791, 0.0544, 0.054341, 0.054394, 0.054272]
+fail-filter-syntax pass exit 3 cold 0.033039 warm [0.033284, 0.032435, 0.032712, 0.03255, 0.032374]
+fail-type-error pass exit 5 cold 0.05628 warm [0.056064, 0.056598, 0.056496, 0.056711, 0.056948]
+fail-error-builtin pass exit 5 cold 0.055873 warm [0.055771, 0.055137, 0.055663, 0.054853, 0.054801]
+fail-missing-file pass exit 2 cold 0.051767 warm [0.051476, 0.05138, 0.051834, 0.052705, 0.051964]
+fail-exit-status-null pass exit 1 cold 0.055041 warm [0.055396, 0.055505, 0.054462, 0.055431, 0.055054]
+fail-halt-error-7 pass exit 7 cold 0.053787 warm [0.053912, 0.052832, 0.053891, 0.054061, 0.053878]
+fail-unknown-option pass exit 2 cold 0.024596 warm [0.024626, 0.024113, 0.024504, 0.024709, 0.024946]
+counts {"pass": 15, "fail": 0, "flaky": 0}
+time: 7.532296790 s rc=0 :: python3 -m research.comparison.tools.altrun run --cases qa/external/cases/jq-1.8.2-macos-arm64.json --expected qa/external/expected/jq-1.8.2-macos-arm64 --repeat 6 --system linux-arm64-qemu-user-tcg --control --exe /work/bin/jq-linux-arm64 --prefix /usr/bin/qemu-aarch64 --out /work/out/linux-arm64-qemu
+== 2027-01-01T01:25:26.430Z STEP negative
+error: binary sha256 e94b266e3c26690550006abe63152b782280f4e14374accdf04cbde844f00bc0 is not the pinned 2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e; use --control for another artifact
+neg-wrong-hash rc=2 (expect 2)
+== 2027-01-01T01:25:26.486Z STEP pack
+8225fa0217244980c08fa185721a617e4d059a161e283bc0362cc0ba1e852f3d  /work/out.tgz
+== 2027-01-01T01:25:26.504Z STEP done
+# stage exit 0 wall=297.4s
