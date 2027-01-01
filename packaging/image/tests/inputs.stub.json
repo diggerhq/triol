@@ -1,0 +1,105 @@
+{
+ "v": 0,
+ "name": "tirol-stub-inputs",
+ "comment": "Pinned input set for Z01 until F09/Y01/L03 land. Every src is checked against sha256 before staging.",
+ "files": [
+  {
+   "path": "System/Library/Frameworks/AppKit.framework/AppKit",
+   "link": "Versions/Current/AppKit"
+  },
+  {
+   "path": "System/Library/Frameworks/AppKit.framework/Resources",
+   "link": "Versions/Current/Resources"
+  },
+  {
+   "path": "System/Library/Frameworks/AppKit.framework/Versions/A/AppKit",
+   "src": "stubs/System/Library/Frameworks/AppKit.framework/Versions/A/AppKit",
+   "sha256": "138c0b364e91b0539beee8061c9ec643049d409b4d5e78341abb4d7c7711f19a",
+   "role": "framework",
+   "provenance": "stubs/PROVENANCE.json",
+   "stub": "L03"
+  },
+  {
+   "path": "System/Library/Frameworks/AppKit.framework/Versions/A/Resources/Info.plist",
+   "src": "stubs/System/Library/Frameworks/AppKit.framework/Versions/A/Resources/Info.plist",
+   "sha256": "33d57759b52088c66b87ea90e40b920156f26ae3ddf920f1ef91f6b5d9bc4651",
+   "role": "framework",
+   "provenance": "stubs/PROVENANCE.json",
+   "stub": "L03"
+  },
+  {
+   "path": "System/Library/Frameworks/AppKit.framework/Versions/Current",
+   "link": "A"
+  },
+  {
+   "path": "System/Library/Frameworks/Foundation.framework/Foundation",
+   "link": "Versions/Current/Foundation"
+  },
+  {
+   "path": "System/Library/Frameworks/Foundation.framework/Resources",
+   "link": "Versions/Current/Resources"
+  },
+  {
+   "path": "System/Library/Frameworks/Foundation.framework/Versions/A/Foundation",
+   "src": "stubs/System/Library/Frameworks/Foundation.framework/Versions/A/Foundation",
+   "sha256": "667d32bb57d98be8ad8b537c53f8212e760831939b885d22862283367364e983",
+   "role": "framework",
+   "provenance": "stubs/PROVENANCE.json",
+   "stub": "L03"
+  },
+  {
+   "path": "System/Library/Frameworks/Foundation.framework/Versions/A/Resources/Info.plist",
+   "src": "stubs/System/Library/Frameworks/Foundation.framework/Versions/A/Resources/Info.plist",
+   "sha256": "fb406f977440088b175578ffc0a0c2255e8e51717b30d0a94d4f7b87f947faca",
+   "role": "framework",
+   "provenance": "stubs/PROVENANCE.json",
+   "stub": "L03"
+  },
+  {
+   "path": "System/Library/Frameworks/Foundation.framework/Versions/Current",
+   "link": "A"
+  },
+  {
+   "path": "System/Library/LaunchDaemons/org.tirol.stub.plist",
+   "src": "stubs/System/Library/LaunchDaemons/org.tirol.stub.plist",
+   "sha256": "610a68ff4bb1fe3974b90a39b2d6c93b57051cdc5c34c30a1e2933a8cba1462b",
+   "role": "service",
+   "provenance": "stubs/PROVENANCE.json",
+   "stub": "Y01"
+  },
+  {
+   "path": "bin/sh",
+   "src": "stubs/bin/sh",
+   "sha256": "d8423ffb44b624d08df69d24fde1cbeb523077f2fd07cd94b7f6f27e07d3f7d4",
+   "role": "shell",
+   "provenance": "stubs/PROVENANCE.json",
+   "stub": "shell",
+   "exec": true
+  },
+  {
+   "path": "sbin/launchd",
+   "src": "stubs/sbin/launchd",
+   "sha256": "c43a4cfb741ef278cb36aea629ed8aa041e6c2a3d0a8c3306e921762a99a01bc",
+   "role": "service",
+   "provenance": "stubs/PROVENANCE.json",
+   "stub": "Y01",
+   "exec": true
+  },
+  {
+   "path": "usr/lib/libSystem.B.dylib",
+   "src": "stubs/usr/lib/libSystem.B.dylib",
+   "sha256": "3e97e1fd9e0bc498df2ea4e114a313b39c8f92f73183af89855baf8c9ad281c0",
+   "role": "usr-lib",
+   "provenance": "stubs/PROVENANCE.json",
+   "stub": "L03"
+  },
+  {
+   "path": "usr/lib/libobjc.A.dylib",
+   "src": "stubs/usr/lib/libobjc.A.dylib",
+   "sha256": "414c39957e17784a7901295a6fe6095968e1de54bba411b577592cbada7e948c",
+   "role": "usr-lib",
+   "provenance": "stubs/PROVENANCE.json",
+   "stub": "L03"
+  }
+ ]
+}

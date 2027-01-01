@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""tirol: build a Tirol system image and run an app bundle in it under QEMU.
+
+  tirol build  [--inputs F] [--out DIR] [--feature F]   deterministic image -> DIR/tirol-<ver>.img
+  tirol verify IMAGE [--root HEX]                       host-side manifest check (no VM)
+  tirol run    [--image IMG] [--vmm qemu|crosvm] [--timeout S] [--log F] [--json] BUNDLE.app
+
+`run` stages BUNDLE.app as a read-only TWV1 input volume, attaches the image read-only,
+boots the image's own kernel entry and reads the guest's serial records. The verdict comes
+from the guest: it checks the image manifest against the root compiled into its kernel.
+
+Exit codes of `run`: 0 app ran, 1 FAIL (boot check, protocol, timeout), 2 usage or
+environment, 3 boot verified but the app launch is UNSUPPORTED (current state, see README).
+"""
+import argparse
+import hashlib
+import json
+import os
+import plistlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(HERE, "tools"))
+import sysimg  # noqa: E402
+from sysimg import Bad, twv  # noqa: E402
+
+TARGET = "aarch64-unknown-none-softfloat"
+QEMU = os.environ.get("QEMU", "qemu-system-aarch64")
+MACHINE = os.environ.get("TIROL_MACHINE", "virt-8.2")
+FORBIDDEN = re.compile(r"virtfs|fsdev|9p|vhost-user|virtiofs|netdev|-net\b|hostfwd|smb=|vvfat|fat:")
+DEFAULT_INPUTS = os.path.join(HERE, "tests", "inputs.stub.json")
+
+
+def version():
+    with open(os.path.join(HERE, "VERSION")) as f:
+        v = f.read().strip()
+    if not re.match(r"^[0-9]+\.[0-9]+\.[0-9]+$", v):
+        raise Bad("VERSION")
+    return v
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def build_kernel(root, ver, target_dir, feature=None):
+    """Build the boot checker with the manifest root compiled in, path-independently."""
+    flags = [f"--remap-path-prefix={REPO}=/tirol", f"--remap-path-prefix={target_dir}=/target"]
+    home = os.environ.get("CARGO_HOME", os.path.join(os.path.expanduser("~"), ".cargo"))
+    flags.append(f"--remap-path-prefix={home}=/cargo")
+    env = dict(os.environ, TIROL_IMAGE_ROOT=root, TIROL_IMAGE_VERSION=ver,
+               CARGO_ENCODED_RUSTFLAGS="\x1f".join(flags), SOURCE_DATE_EPOCH="0")
+    env.pop("RUSTFLAGS", None)
+    cmd = ["cargo", "build", "--offline", "--locked", "--release", "--target", TARGET,
+           "--manifest-path", os.path.join(HERE, "guest", "Cargo.toml"), "--target-dir", target_dir]
+    if feature:
+        cmd += ["--features", feature]
+    subprocess.run(cmd, env=env, check=True, stdout=sys.stderr)
+    with open(os.path.join(target_dir, TARGET, "release", "tirol-sysboot"), "rb") as f:
+        return f.read()
+
+
+def cmd_build(a):
+    ver = version()
+    out = os.path.abspath(a.out)
+    os.makedirs(out, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="tirol-tree-") as tmp:
+        tree_dir = os.path.join(tmp, "root")
+        os.mkdir(tree_dir)
+        sysimg.layout(a.inputs, tree_dir)
+        manifest, tree = sysimg.build_manifest("system", ver, sysimg.walk(tree_dir))
+    root = sha(manifest)
+    kernel = build_kernel(root, ver, os.path.join(out, "target"), a.feature)
+    img = sysimg.image(kernel, manifest, tree)
+    name = f"tirol-{ver}" + (f"-{a.feature}" if a.feature else "")
+    path = os.path.join(out, name + ".img")
+    with open(path, "wb") as f:
+        f.write(img)
+    with open(a.inputs, "rb") as f:
+        inputs_sha = sha(f.read())
+    rustc = subprocess.run(["rustc", "-V"], capture_output=True, text=True).stdout.strip()
+    rec = {"v": 0, "version": ver, "image": os.path.basename(path), "image_sha256": sha(img),
+           "manifest_root": root, "kernel_sha256": sha(kernel), "inputs_sha256": inputs_sha,
+           "files": manifest.count(b"\nfile "), "links": manifest.count(b"\nlink "),
+           "tree_bytes": len(tree), "rustc": rustc, "feature": a.feature}
+    with open(os.path.join(out, name + ".json"), "w") as f:
+        json.dump(rec, f, indent=1, sort_keys=True)
+        f.write("\n")
+    print(f"{sha(img)}  {path}")
+    print(f"manifest root {root}")
+    return 0
+
+
+def cmd_verify(a):
+    with open(a.image, "rb") as f:
+        parsed, root = sysimg.verify_image(f.read(), a.root)
+    print(f"OK root={root} files={len(parsed['files'])} links={len(parsed['links'])} bytes={parsed['bytes']}")
+    return 0
+
+
+def kernel_entry(img):
+    """Read the kernel entry from the volume table without judging the rest: the guest does."""
+    kind, _, sectors, count, _ = twv.parse_header(img)
+    if kind != 1:
+        raise Bad("image is not a base volume")
+    for i in range(count):
+        e = img[512 + i * 64:512 + (i + 1) * 64]
+        if e[:40].rstrip(b"\0") == b"kernel":
+            off, ln = int.from_bytes(e[40:48], "little"), int.from_bytes(e[48:56], "little")
+            if off + ln > sectors * 512 or img[off:off + 4] != b"\x7fELF":
+                raise Bad("kernel entry is not an ELF inside the volume")
+            return img[off:off + ln]
+    raise Bad("image has no kernel entry")
+
+
+def stage_bundle(path):
+    """App bundle -> (TWV1 input volume, bundle manifest sha, exec path)."""
+    path = os.path.abspath(path)
+    if not os.path.isdir(path) or not path.rstrip("/").endswith(".app"):
+        raise Bad(f"not an app bundle directory: {path}")
+    info = os.path.join(path, "Contents", "Info.plist")
+    try:
+        with open(info, "rb") as f:
+            exe = plistlib.load(f)["CFBundleExecutable"]
+    except (OSError, KeyError, plistlib.InvalidFileException, ValueError) as e:
+        raise Bad(f"Contents/Info.plist: {e}")
+    if not isinstance(exe, str) or "/" in exe:
+        raise Bad("CFBundleExecutable")
+    exec_path = f"Contents/MacOS/{exe}"
+    m, tree = sysimg.build_manifest("bundle", "0", sysimg.walk(path), exec_path)
+    return twv.build("input", {b"manifest": m, b"tree": tree}), sha(m), exec_path
+
+
+def qemu_argv(kernel, drives, memory="512M"):
+    a = [QEMU, "-machine", f"{MACHINE},gic-version=3,virtualization=off,secure=off",
+         "-accel", "tcg", "-cpu", "max", "-smp", "1", "-m", memory, "-display", "none",
+         "-nodefaults", "-nic", "none", "-no-reboot", "-serial", "stdio", "-monitor", "none",
+         "-global", "virtio-mmio.force-legacy=false"]
+    for i, p in enumerate(drives):
+        a += ["-drive", f"if=none,id=d{i},format=raw,readonly=on,file={p}",
+              "-device", f"virtio-blk-device,drive=d{i}"]
+    a += ["-kernel", kernel]
+    if FORBIDDEN.search(" ".join(a).replace("-nic none", "")):
+        raise Bad("host mount or network option in QEMU argv")
+    return a
+
+
+LINE = {
+    "BOOT": re.compile(r"^Z0 BOOT [0-9.]{1,16} [0-9a-f]{64}$"),
+    "SYSTEM": re.compile(r"^Z0 SYSTEM ok files=\d+ links=\d+ bytes=\d+ usr-lib=[1-9]\d* framework=[1-9]\d* service=[1-9]\d* shell=[1-9]\d*$"),
+    "BUNDLE": re.compile(r"^Z0 BUNDLE ok ([0-9a-f]{64}) exec=(\S+) bytes=\d+$"),
+    "UNSUP": re.compile(r"^T0 UNSUPPORTED 1 ([0-9a-z_]{1,32})$"),
+    "FAIL": re.compile(r"^Z0 FAIL (\S+) ?(.*)$"),
+    "OFF": re.compile(r"^Z0 OFF$"),
+}
+
+
+def judge(lines, bundle_sha, exec_path):
+    """Strict reading of the Z0 record sequence. Returns (status, detail)."""
+    recs = []
+    started = False
+    for ln in lines:
+        if not started:
+            if ln.startswith("Z0 BOOT"):
+                started = True
+            else:
+                continue  # firmware chatter before the first record is ignored
+        recs.append(ln)
+    if not recs:
+        return "fail", "no Z0 BOOT record"
+    if not LINE["BOOT"].match(recs[0]):
+        return "fail", f"malformed BOOT: {recs[0]!r}"
+    for r in recs[1:]:
+        m = LINE["FAIL"].match(r)
+        if m:
+            return "fail", f"guest refused: {m.group(1)} {m.group(2)}".strip()
+    want = ["SYSTEM", "BUNDLE", "UNSUP", "OFF"]
+    if len(recs) != 1 + len(want):
+        return "fail", f"unexpected record sequence: {recs[1:]!r}"
+    for key, r in zip(want, recs[1:]):
+        if not LINE[key].match(r):
+            return "fail", f"expected {key}, got {r!r}"
+    m = LINE["BUNDLE"].match(recs[2])
+    if m.group(1) != bundle_sha or m.group(2) != exec_path:
+        return "fail", "guest bundle digest or exec differs from what the host staged"
+    what = LINE["UNSUP"].match(recs[3]).group(1)
+    return "unsupported", what
+
+
+def cmd_run(a):
+    if a.vmm != "qemu":
+        print(f"tirol: UNSUPPORTED vmm {a.vmm}: only QEMU is implemented (see README)", file=sys.stderr)
+        return 2
+    if shutil.which(QEMU) is None:
+        print(f"tirol: {QEMU} not found", file=sys.stderr)
+        return 2
+    image = os.path.abspath(a.image)
+    with open(image, "rb") as f:
+        img = f.read()
+    kernel = kernel_entry(img)
+    vol, bundle_sha, exec_path = stage_bundle(a.bundle)
+    with tempfile.TemporaryDirectory(prefix="tirol-run-") as tmp:
+        kpath = os.path.join(tmp, "kernel.elf")
+        bpath = os.path.join(tmp, "bundle.img")
+        with open(kpath, "wb") as f:
+            f.write(kernel)
+        with open(bpath, "wb") as f:
+            f.write(vol)
+        argv = qemu_argv(kpath, [image, bpath])
+        t0 = time.monotonic()
+        try:
+            p = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=a.timeout)
+            out, code, timed_out = p.stdout, p.returncode, False
+        except subprocess.TimeoutExpired as e:
+            out, code, timed_out = e.stdout or b"", None, True
+        secs = round(time.monotonic() - t0, 2)
+    text = out[:1 << 20].decode("ascii", "replace")
+    lines = [ln.rstrip("\r") for ln in text.split("\n") if ln.strip()]
+    if a.log:
+        with open(a.log, "w") as f:
+            f.write(text)
+    status, detail = judge(lines, bundle_sha, exec_path)
+    if timed_out:
+        status, detail = "fail", f"timeout after {a.timeout}s"
+    with open(image, "rb") as f:
+        unchanged = sha(f.read()) == sha(img)
+    if not unchanged:
+        status, detail = "fail", "image changed during the run"
+    verdict = {"v": 0, "status": status, "detail": detail, "image_sha256": sha(img),
+               "bundle_manifest_sha256": bundle_sha, "exec": exec_path, "seconds": secs,
+               "qemu_exit": code, "records": [ln for ln in lines if ln[:3] in ("Z0 ", "T0 ")]}
+    for ln in verdict["records"]:
+        print(ln)
+    if a.json:
+        print(json.dumps(verdict, sort_keys=True))
+    else:
+        print(f"tirol: {status.upper()} {detail}")
+    return {"ok": 0, "fail": 1, "unsupported": 3}[status]
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(prog="tirol", description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("--inputs", default=DEFAULT_INPUTS)
+    b.add_argument("--out", default=os.path.join(REPO, "build", "z01-image"))
+    b.add_argument("--feature", choices=["no-file-check"], help="negative-control kernel build")
+    v = sub.add_parser("verify")
+    v.add_argument("image")
+    v.add_argument("--root")
+    r = sub.add_parser("run")
+    r.add_argument("--image", default=os.path.join(REPO, "build", "z01-image", f"tirol-{version()}.img"))
+    r.add_argument("--vmm", default="qemu", choices=["qemu", "crosvm"])
+    r.add_argument("--timeout", type=int, default=180)
+    r.add_argument("--log")
+    r.add_argument("--json", action="store_true")
+    r.add_argument("bundle")
+    a = ap.parse_args(argv[1:])
+    return {"build": cmd_build, "verify": cmd_verify, "run": cmd_run}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv))
+    except (Bad, twv.Bad) as e:
+        print(f"tirol: FAIL {e}", file=sys.stderr)
+        sys.exit(1)
