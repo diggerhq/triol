@@ -13,7 +13,7 @@ Running full Mac desktop apps is the goal, not the current state. Progress is me
 | Rung | Demo | Status |
 |---|---|---|
 | 1 | Tirol boots with a logo in QEMU | Done (screenshot above) |
-| 2 | G1: a synthetic Mach-O program runs in user mode, exits, faults safely and a fresh process starts | Built, being graded |
+| 2 | G1: a synthetic Mach-O program runs in user mode, exits, faults safely and a fresh process starts | Graded: pass ([recording](qa/gates/raw/g1.cast)) |
 | 3–6 | A Mac-built C program, jq, Darling's libSystem tools, an interactive shell | Next |
 | 7–18 | Objective-C and Swift tools, a window on screen, AppKit, third-party Mac apps, a desktop session | Planned |
 | Azure | Native boot on an Azure Arm64 VM (UEFI, ACPI, VMBus, VHD image) | In progress |
