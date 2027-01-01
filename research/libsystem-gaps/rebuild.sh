@@ -24,6 +24,7 @@ extract a4acc1d8af2a1f9e46be14b26b3bc593808ee5df research/shell-alt
 extract 3911e54e7e816dfc79c18c1740ddaf8c8a893acf integration/tlv-guest
 extract eea716ee93153a793f771791ff013f95d085fcac integration/spawn-guest
 extract 80279cb1b27a582753b050e3d0190afe2827bbe2 integration/dispatch-guest
+extract bf58df140a9124fca97271ea7947b6fefc143408 integration/rung5/draft/images.json
 gitdir=$(git rev-parse --absolute-git-dir)
 git cat-file -e e7eaa63b9fc89b5db43ca8c56fb186baa146af18 || git fetch origin e7eaa63b9fc89b5db43ca8c56fb186baa146af18
 cd "$out"

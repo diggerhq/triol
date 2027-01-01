@@ -40,6 +40,10 @@
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
+  "___mb_cur_max": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
   "___memcpy_chk": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
@@ -63,6 +67,14 @@
   "___stdoutp": [
    "/usr/lib/libSystem.B.dylib",
    "C04"
+  ],
+  "___strlcpy_chk": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "___tolower": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
   ],
   "__dispatch_main_q": [
    "/usr/lib/system/libdispatch.dylib",
@@ -131,6 +143,42 @@
   "_abort": [
    "/usr/lib/libSystem.B.dylib",
    "C04"
+  ],
+  "_acl_free": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_acl_get_entry": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_acl_get_flag_np": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_acl_get_flagset_np": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_acl_get_link_np": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_acl_get_perm_np": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_acl_get_permset": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_acl_get_qualifier": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_acl_get_tag_type": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
   ],
   "_acos": [
    "/usr/lib/system/libsystem_m.dylib",
@@ -211,6 +259,14 @@
   "_closedir": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
+  ],
+  "_compat_mode": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_connect": [
+   "/usr/lib/system/libsystem_kernel.dylib",
+   "L04"
   ],
   "_cos": [
    "/usr/lib/system/libsystem_m.dylib",
@@ -360,6 +416,14 @@
    "/usr/lib/system/libsystem_m.dylib",
    "L12"
   ],
+  "_err": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_errx": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
   "_execve": [
    "/usr/lib/system/libsystem_kernel.dylib",
    "L04"
@@ -405,6 +469,10 @@
    "L05"
   ],
   "_ferror": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_fflagstostr": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
@@ -464,9 +532,33 @@
    "/usr/lib/system/libsystem_kernel.dylib",
    "L04"
   ],
+  "_fts_children": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_fts_close": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_fts_open": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_fts_read": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_fts_set": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
   "_fwrite": [
    "/usr/lib/libSystem.B.dylib",
    "C04"
+  ],
+  "_getbsize": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
   ],
   "_getc": [
    "/usr/lib/system/libsystem_c.dylib",
@@ -491,6 +583,14 @@
   "_getgid": [
    "/usr/lib/system/libsystem_kernel.dylib",
    "L04"
+  ],
+  "_getopt": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_getopt_long": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
   ],
   "_getpgrp": [
    "/usr/lib/system/libsystem_kernel.dylib",
@@ -520,13 +620,29 @@
    "/usr/lib/system/libsystem_kernel.dylib",
    "L04"
   ],
+  "_getxattr": [
+   "/usr/lib/system/libsystem_kernel.dylib",
+   "L04"
+  ],
   "_gmtime_r": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
+  "_group_from_gid": [
+   "/usr/lib/system/libsystem_info.dylib",
+   "L11"
+  ],
+  "_humanize_number": [
+   "/usr/lib/libutil1.0.dylib",
+   "I07-1"
+  ],
   "_hypot": [
    "/usr/lib/system/libsystem_m.dylib",
    "L12"
+  ],
+  "_ioctl": [
+   "/usr/lib/system/libsystem_kernel.dylib",
+   "L04"
   ],
   "_isalnum": [
    "/usr/lib/system/libsystem_c.dylib",
@@ -575,6 +691,14 @@
   "_lgamma_r": [
    "/usr/lib/system/libsystem_m.dylib",
    "L12"
+  ],
+  "_listxattr": [
+   "/usr/lib/system/libsystem_kernel.dylib",
+   "L04"
+  ],
+  "_localtime": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
   ],
   "_localtime_r": [
    "/usr/lib/system/libsystem_c.dylib",
@@ -640,6 +764,18 @@
    "/usr/lib/system/libsystem_malloc.dylib",
    "L07"
   ],
+  "_mbr_identifier_translate": [
+   "/usr/lib/system/libsystem_info.dylib",
+   "L11"
+  ],
+  "_mbrtowc": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_mbtowc": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
   "_memchr": [
    "/usr/lib/system/libsystem_platform.dylib",
    "L06-1"
@@ -684,11 +820,23 @@
    "/usr/lib/system/libsystem_m.dylib",
    "L12"
   ],
+  "_nl_langinfo": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
   "_open": [
    "/usr/lib/libSystem.B.dylib",
    "C04"
   ],
   "_opendir": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_optarg": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_optind": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
@@ -800,6 +948,10 @@
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
+  "_putwchar": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
   "_qsort": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
@@ -816,7 +968,15 @@
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
+  "_readlink": [
+   "/usr/lib/system/libsystem_kernel.dylib",
+   "L04"
+  ],
   "_realloc": [
+   "/usr/lib/system/libsystem_malloc.dylib",
+   "L07"
+  ],
+  "_reallocf": [
    "/usr/lib/system/libsystem_malloc.dylib",
    "L07"
   ],
@@ -836,6 +996,10 @@
    "/usr/lib/system/libsystem_m.dylib",
    "L12"
   ],
+  "_setbuf": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
   "_setenv": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
@@ -853,6 +1017,10 @@
    "L04"
   ],
   "_setrlimit": [
+   "/usr/lib/system/libsystem_kernel.dylib",
+   "L04"
+  ],
+  "_shutdown": [
    "/usr/lib/system/libsystem_kernel.dylib",
    "L04"
   ],
@@ -896,6 +1064,10 @@
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
+  "_socket": [
+   "/usr/lib/system/libsystem_kernel.dylib",
+   "L04"
+  ],
   "_stat": [
    "/usr/lib/system/libsystem_kernel.dylib",
    "L04"
@@ -920,6 +1092,10 @@
    "/usr/lib/libSystem.B.dylib",
    "C04"
   ],
+  "_strcoll": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
   "_strcpy": [
    "/usr/lib/system/libsystem_platform.dylib",
    "L06-1"
@@ -943,6 +1119,10 @@
   "_strlen": [
    "/usr/lib/libSystem.B.dylib",
    "C04"
+  ],
+  "_strmode": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
   ],
   "_strncmp": [
    "/usr/lib/system/libsystem_platform.dylib",
@@ -988,11 +1168,23 @@
    "/usr/lib/libSystem.B.dylib",
    "C04"
   ],
+  "_strtonum": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_strtoul": [
+   "/usr/lib/libSystem.B.dylib",
+   "C04"
+  ],
   "_strtoumax": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
   "_sysconf": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_sysctlbyname": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
@@ -1020,6 +1212,18 @@
    "/usr/lib/system/libsystem_m.dylib",
    "L12"
   ],
+  "_tgetent": [
+   "/usr/lib/libncurses.5.4.dylib",
+   "I07-2"
+  ],
+  "_tgetstr": [
+   "/usr/lib/libncurses.5.4.dylib",
+   "I07-2"
+  ],
+  "_tgoto": [
+   "/usr/lib/libncurses.5.4.dylib",
+   "I07-2"
+  ],
   "_time": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
@@ -1032,6 +1236,10 @@
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
+  "_tputs": [
+   "/usr/lib/libncurses.5.4.dylib",
+   "I07-2"
+  ],
   "_umask": [
    "/usr/lib/system/libsystem_kernel.dylib",
    "L04"
@@ -1040,7 +1248,15 @@
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
+  "_user_from_uid": [
+   "/usr/lib/system/libsystem_info.dylib",
+   "L11"
+  ],
   "_usleep": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_uuid_unparse_upper": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],
@@ -1057,6 +1273,18 @@
    "L05"
   ],
   "_waitpid": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_warn": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_warnx": [
+   "/usr/lib/system/libsystem_c.dylib",
+   "L05"
+  ],
+  "_wcwidth": [
    "/usr/lib/system/libsystem_c.dylib",
    "L05"
   ],

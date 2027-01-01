@@ -3,6 +3,42 @@ c06prog	_c06_pid_seen	/usr/lib/libc06.dylib	/usr/lib/libc06.dylib	main	C06	direc
 c06prog	_c06_unmask	/usr/lib/libc06.dylib	/usr/lib/libc06.dylib	main	C06	direct
 c06prog	_getpid	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
 c06prog	_write	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	__DefaultRuneLocale	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	___error	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	___maskrune	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	___stack_chk_fail	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	___stack_chk_guard	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	___stderrp	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	___stdinp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	___stdoutp	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	___strlcpy_chk	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_clearerr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_close	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	_connect	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+cat	_err	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_exit	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	_fclose	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_fdopen$DARWIN_EXTSN	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_feof	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_ferror	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_fileno	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_fprintf	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	_fstat	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+cat	_fwrite	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	_getc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_getopt	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_malloc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+cat	_open	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	_optind	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_putchar	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	_read	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	_setbuf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_setlocale	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_shutdown	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+cat	_socket	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+cat	_warn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+cat	_write	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+cat	dyld_stub_binder	/usr/lib/libSystem.B.dylib	/usr/lib/system/libdyld.dylib	missing	L02	no re-export
 dash	___error	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
 dash	___stack_chk_fail	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
 dash	___stack_chk_guard	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
@@ -211,6 +247,17 @@ dispatch_timer	_dispatch_time	/usr/lib/system/libdispatch.dylib	/usr/lib/system/
 dispatch_timer	_fprintf	flat	/usr/lib/libSystem.B.dylib	main	C04	flat lookup
 dispatch_timer	_strrchr	flat	/usr/lib/system/libsystem_c.dylib	PR #229	L05	flat lookup
 dispatch_timer	_test_stop	flat	test harness	missing	K04-2-2	flat lookup
+echo	___mb_cur_max	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+echo	___stdoutp	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+echo	_err	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+echo	_exit	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+echo	_fflush	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+echo	_getenv	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+echo	_mbtowc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+echo	_putchar	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+echo	_putwchar	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+echo	_strlen	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+echo	dyld_stub_binder	/usr/lib/libSystem.B.dylib	/usr/lib/system/libdyld.dylib	missing	L02	no re-export
 four	___stack_chk_fail	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
 four	___stack_chk_guard	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
 four	__tlv_bootstrap	/usr/lib/libSystem.B.dylib	/usr/lib/system/libdyld.dylib	missing	L01	no re-export
@@ -353,6 +400,97 @@ jq	_vsnprintf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #2
 jq	_y0	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
 jq	_y1	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
 jq	_yn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+ls	__DefaultRuneLocale	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	___assert_rtn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	___error	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	___maskrune	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	___stack_chk_fail	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	___stack_chk_guard	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	___stderrp	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	___stdoutp	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	___tolower	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_abort	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_acl_free	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_acl_get_entry	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_acl_get_flag_np	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_acl_get_flagset_np	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_acl_get_link_np	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_acl_get_perm_np	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_acl_get_permset	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_acl_get_qualifier	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_acl_get_tag_type	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_bzero	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+ls	_calloc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+ls	_compat_mode	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_err	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_errx	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_exit	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_ferror	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_fflagstostr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_fflush	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_fprintf	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_fputc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_fputs	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_free	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+ls	_fts_children	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_fts_close	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_fts_open	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_fts_read	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_fts_set	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_getbsize	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_getenv	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_getopt_long	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_getpid	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_getuid	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+ls	_getxattr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+ls	_group_from_gid	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_info.dylib	missing	L11	no re-export
+ls	_humanize_number	/usr/lib/libutil1.0.dylib	/usr/lib/libutil1.0.dylib	missing	I07-1	unresolved
+ls	_ioctl	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+ls	_isatty	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_kill	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+ls	_listxattr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+ls	_localtime	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_malloc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+ls	_mbr_identifier_translate	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_info.dylib	missing	L11	no re-export
+ls	_mbrtowc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_memchr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+ls	_nl_langinfo	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_optarg	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_optind	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_printf	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_putchar	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_puts	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_readlink	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+ls	_realloc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+ls	_reallocf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+ls	_setenv	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_setlocale	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_signal	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_snprintf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_strcmp	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_strcoll	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_strcpy	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+ls	_strdup	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_strerror	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_strftime	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_strlen	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_strmode	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_strstr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+ls	_strtonum	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_strtoul	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	_sysctlbyname	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_tgetent	/usr/lib/libncurses.5.4.dylib	/usr/lib/libncurses.5.4.dylib	missing	I07-2	unresolved
+ls	_tgetstr	/usr/lib/libncurses.5.4.dylib	/usr/lib/libncurses.5.4.dylib	missing	I07-2	unresolved
+ls	_tgoto	/usr/lib/libncurses.5.4.dylib	/usr/lib/libncurses.5.4.dylib	missing	I07-2	unresolved
+ls	_time	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_tputs	/usr/lib/libncurses.5.4.dylib	/usr/lib/libncurses.5.4.dylib	missing	I07-2	unresolved
+ls	_user_from_uid	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_info.dylib	missing	L11	no re-export
+ls	_uuid_unparse_upper	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_warn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_warnx	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_wcwidth	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+ls	_write	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+ls	dyld_stub_binder	/usr/lib/libSystem.B.dylib	/usr/lib/system/libdyld.dylib	missing	L02	no re-export
 probe	_c06_pid_seen	/usr/lib/libc06.dylib	/usr/lib/libc06.dylib	main	C06	direct
 probe	_getpid	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
 spawn	___error	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
