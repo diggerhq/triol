@@ -13,8 +13,12 @@ grep -q '^L05-2 darling-libc: pass=[0-9]* fail=0 ' "$E/grade.txt"
 grep -q '^negative: rc=1$' "$E/grade.txt"
 grep -q '^FAIL stat.st_uid.offset: expected 16 observed 20$' "$E/grade.txt"
 grep -q '^FAIL stat.st_gid.offset: expected 20 observed 16$' "$E/grade.txt"
-! grep -q '^FAIL' "$E/abi.txt"
-echo "L05 evidence: $(grep '^L05-2 darling-libc' "$E/grade.txt"); abi $(grep -c '^PASS' "$E/abi.txt") pass"
+if grep -q '^FAIL' "$E/abi.txt"; then
+  echo "L05: FAIL in ABI evidence" >&2
+  exit 1
+fi
+abi_pass=$(grep -c '^PASS' "$E/abi.txt")
+echo "L05 evidence: $(grep '^L05-2 darling-libc' "$E/grade.txt"); abi $abi_pass pass"
 if [ "${L05_FETCH:-0}" = 1 ]; then
   tmp=$(mktemp -d "$ROOT/.l05-import.XXXXXX")
   trap 'rm -rf "$tmp"' EXIT

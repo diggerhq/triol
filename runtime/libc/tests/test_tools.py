@@ -3,6 +3,8 @@
 import json
 import os
 import re
+from pathlib import Path
+import shutil
 import struct
 import subprocess
 import sys
@@ -165,6 +167,25 @@ class Overlay(unittest.TestCase):
         # A '**' override would win over every header grant (last match wins).
         spec = json.load(open(os.path.join(LIBC, "import", "darling-libc.json")))
         self.assertFalse([o for o in spec["overrides"] if o["glob"] in ("**", "*")])
+
+
+class EvidenceCheck(unittest.TestCase):
+    def test_check_rejects_abi_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            check = shutil.copy(Path(LIBC) / "check.sh", root)
+            shutil.copytree(Path(LIBC) / "evidence", root / "evidence")
+            # Avoid recursively running this suite in the copied check.
+            (root / "tests").mkdir()
+            (root / "tests/test_tools.py").touch()
+            env = dict(os.environ, L05_FETCH="0")
+            subprocess.run([check], env=env, check=True, capture_output=True)
+
+            report = root / "evidence/abi.txt"
+            report.write_text(report.read_text().replace("PASS ", "FAIL ", 1))
+            result = subprocess.run([check], env=env, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self.assertNotIn("L05 check: ok", result.stdout)
 
 
 if __name__ == "__main__":
