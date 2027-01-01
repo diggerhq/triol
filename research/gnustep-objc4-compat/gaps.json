@@ -1,0 +1,38 @@
+{
+ "v": 0,
+ "what": "Each API gap between libs-base base-1_32_0 (NeXT_RUNTIME path) and the objc4-951.7 arm64 runtime headers that stops NSObject.m, NSArray.m or NSDictionary.m compiling with N01-1's configuration, its fix in this layer, and the negative control that drops that fix alone",
+ "gaps": [
+  {
+   "id": "G1",
+   "tus": ["NSObject.m"],
+   "symptom": "objc4 objc/NSObject.h:53: duplicate interface definition for class 'NSObject'",
+   "cause": "NSObject.m:36 includes <objc/Protocol.h>; objc4's Protocol.h includes <objc/NSObject.h>, which declares the runtime's own root class @interface NSObject beside libs-base's",
+   "fix": {"kind": "header shim", "path": "include/objc/Protocol.h", "what": "a Protocol.h with objc4's guard macro that only includes <objc/runtime.h> (which declares @class Protocol); objc4's @interface Protocol has no available methods"},
+   "drop": {"omit_file": "include/objc/Protocol.h", "expect_fail": {"NSObject.m": "duplicate interface definition for class 'NSObject'"}}
+  },
+  {
+   "id": "G2",
+   "tus": ["NSObject.m"],
+   "symptom": "NSObject.m:1691, 2085, 2118, 2154: call to undeclared function 'objc_msg_lookup'",
+   "cause": "-methodForSelector: and the -performSelector: family call the GNU runtime lookup objc_msg_lookup(id, SEL); objc4 has no such function",
+   "fix": {"kind": "header shim", "path": "include/GSObjC4Compat.h", "what": "objc_msg_lookup(r, s) maps to class_getMethodImplementation(object_getClass(r), s); NULL for a nil receiver or selector"},
+   "drop": {"strip_gap": "G2", "expect_fail": {"NSObject.m": "undeclared function 'objc_msg_lookup'"}}
+  },
+  {
+   "id": "G3",
+   "tus": ["NSObject.m", "NSArray.m", "NSDictionary.m"],
+   "symptom": "too many arguments to function call, expected 0 (NSObject.m 4, NSArray.m 29, NSDictionary.m 34 errors)",
+   "cause": "objc4 objc-api.h:122 forces OBJC_OLD_DISPATCH_PROTOTYPES 0 on arm64, so IMP is void (*)(void); libs-base calls IMPs uncast. Restoring the variadic IMP would be wrong on Darwin arm64, where variadic arguments go on the stack and the method reads them from registers",
+   "fix": {"kind": "libs-base patch (LGPL)", "path": "patches/libs-base/", "what": "70 call sites cast to the exact method prototype; tools/layer.py audit checks every cast against the selector's declaration in libs-base's headers"},
+   "drop": {"unpatch": ["NSObject.m", "NSArray.m", "NSDictionary.m"], "expect_fail": {"NSObject.m": "too many arguments to function call", "NSArray.m": "too many arguments to function call", "NSDictionary.m": "too many arguments to function call"}}
+  },
+  {
+   "id": "G4",
+   "tus": ["NSObject.m"],
+   "symptom": "NSObject.m:568, 1942: incompatible pointer to integer conversion assigning to 'NSUInteger' from 'id' (hidden behind G1 in N01-1's run)",
+   "cause": "the SDK's AvailabilityMacros.h sets MAC_OS_X_VERSION_MAX_ALLOWED to 11.0 before libs-base's GSVersionMacros.h, which then sets GS_OPENSTEP_V and hides GNUstep-only API such as +[NSAutoreleasePool autoreleaseCountForObject:]; the message then defaults to an id result",
+   "fix": {"kind": "header shim", "path": "include/GSObjC4Compat.h", "what": "read <GNUstepBase/GSVersionMacros.h> first (GNUSTEP_BASE_INTERNAL builds), so GS_OPENSTEP_V stays undefined as in a native libs-base build"},
+   "drop": {"strip_gap": "G4", "expect_fail": {"NSObject.m": "incompatible pointer to integer conversion assigning to 'NSUInteger'"}}
+  }
+ ]
+}

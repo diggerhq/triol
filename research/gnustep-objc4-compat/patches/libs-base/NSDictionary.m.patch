@@ -1,0 +1,242 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+Patch to GNUstep libs-base Source/NSDictionary.m at base-1_32_0
+(15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). It modifies a file of the GNUstep
+Base Library and stays under that file's licence (GNU LGPL, version 2 or any
+later version; see the notice at the top of NSDictionary.m and libs-base COPYING.LIB).
+Tirol N01-1-1, gap G3: call every IMP through a cast to the exact prototype
+of the method it was looked up for. objc4 on arm64 declares IMP as
+void (*)(void) (OBJC_OLD_DISPATCH_PROTOTYPES 0), so the uncast calls do not
+compile; restoring the old variadic IMP would pass the arguments after SEL on
+the stack under the Darwin arm64 variadic convention, where the method reads
+them from registers. Each cast matches the declaration of the selector in
+libs-base's headers (tools/layer.py audit checks this).
+
+--- a/Source/NSDictionary.m
++++ b/Source/NSDictionary.m
+@@ -184,7 +184,7 @@
+ 
+    GS_DISPATCH_CREATE_QUEUE_AND_GROUP_FOR_ENUMERATION(enumQueue, opts)
+    GS_FOR_IN(id, key, enumerator)
+-     obj = (*objectForKey)(self, objectForKeySelector, key);
++     obj = ((id (*)(id, SEL, id))objectForKey)(self, objectForKeySelector, key);
+      GS_DISPATCH_SUBMIT_BLOCK(enumQueueGroup, enumQueue,
+      if (shouldStop == NO) {, }, aBlock, key, obj, &shouldStop);
+      if (YES == shouldStop)
+@@ -347,12 +347,12 @@
+ 	  enc = [aCoder methodForSelector: @selector(encodeObject:)];
+ 	  ofk = [self methodForSelector: @selector(objectForKey:)];
+ 
+-	  while ((key = (*nxt)(enumerator, @selector(nextObject))) != nil)
++	  while ((key = ((id (*)(id, SEL))nxt)(enumerator, @selector(nextObject))) != nil)
+ 	    {
+-	      id	val = (*ofk)(self, @selector(objectForKey:), key);
++	      id	val = ((id (*)(id, SEL, id))ofk)(self, @selector(objectForKey:), key);
+ 
+-	      (*enc)(aCoder, @selector(encodeObject:), key);
+-	      (*enc)(aCoder, @selector(encodeObject:), val);
++	      ((void (*)(id, SEL, id))enc)(aCoder, @selector(encodeObject:), key);
++	      ((void (*)(id, SEL, id))enc)(aCoder, @selector(encodeObject:), val);
+ 	    }
+ 	}
+     }
+@@ -417,8 +417,8 @@
+ 	  dec = [aCoder methodForSelector: @selector(decodeObject)];
+ 	  for (i = 0; i < count; i++)
+ 	    {
+-	      keys[i] = (*dec)(aCoder, @selector(decodeObject));
+-	      vals[i] = (*dec)(aCoder, @selector(decodeObject));
++	      keys[i] = ((id (*)(id, SEL))dec)(aCoder, @selector(decodeObject));
++	      vals[i] = ((id (*)(id, SEL))dec)(aCoder, @selector(decodeObject));
+ 	    }
+ 	  self = [self initWithObjects: vals forKeys: keys count: count];
+ 	  NSZoneFree(NSDefaultMallocZone(), keys);
+@@ -605,10 +605,10 @@
+ 	{
+ 	  NSZone	*z = [self zone];
+ 
+-	  while ((k = (*nxtObj)(e, nxtSel)) != nil)
++	  while ((k = ((id (*)(id, SEL))nxtObj)(e, nxtSel)) != nil)
+ 	    {
+ 	      o[i] = k;
+-	      o[c + i] = [(*otherObj)(other, objSel, k) copyWithZone: z];
++	      o[c + i] = [((id (*)(id, SEL, id))otherObj)(other, objSel, k) copyWithZone: z];
+ 	      i++;
+ 	    }
+ 	  self = [self initWithObjects: o + c forKeys: o count: i];
+@@ -619,10 +619,10 @@
+ 	}
+       else
+ 	{
+-	  while ((k = (*nxtObj)(e, nxtSel)) != nil)
++	  while ((k = ((id (*)(id, SEL))nxtObj)(e, nxtSel)) != nil)
+ 	    {
+ 	      o[i] = k;
+-	      o[c + i] = (*otherObj)(other, objSel, k);
++	      o[c + i] = ((id (*)(id, SEL, id))otherObj)(other, objSel, k);
+ 	      i++;
+ 	    }
+ 	  self = [self initWithObjects: o + c forKeys: o count: c];
+@@ -814,7 +814,7 @@
+ 	      for (i = 0; i < count; i++)
+ 		{
+ 		  id	k = keys[i];
+-		  id	o = (*otherObj)(other, objSel, k);
++		  id	o = ((id (*)(id, SEL, id))otherObj)(other, objSel, k);
+ 
+ 		  if (nil == o || NO == [objs[i] isEqual: o])
+ 		    {
+@@ -834,8 +834,8 @@
+ 
+ 	      GS_FOR_IN(id, k, self)
+ 		{
+-		  id o1 = (*myObj)(self, objSel, k);
+-		  id o2 = (*otherObj)(other, objSel, k);
++		  id o1 = ((id (*)(id, SEL, id))myObj)(self, objSel, k);
++		  id o2 = ((id (*)(id, SEL, id))otherObj)(other, objSel, k);
+ 
+ 		  if (nil == o2 || NO == [o1 isEqual: o2])
+ 		    {
+@@ -949,7 +949,7 @@
+ 		{
+ 		  return;
+ 		}
+-	      objects[i++] = (*oImp)(self, objSel, key);
++	      objects[i++] = ((id (*)(id, SEL, id))oImp)(self, objSel, key);
+ 	    }
+ 	  GS_END_FOR(self)
+ 	  while (i < max)
+@@ -966,7 +966,7 @@
+ 		  return;
+ 		}
+ 	      keys[i] = key;
+-	      objects[i++] = (*oImp)(self, objSel, key);
++	      objects[i++] = ((id (*)(id, SEL, id))oImp)(self, objSel, key);
+ 	    }
+ 	  GS_END_FOR(self)
+ 	  while (i < max)
+@@ -1008,9 +1008,9 @@
+       GS_BEGINIDBUF(a, count);
+ 
+       eqObj = (BOOL (*)(id, SEL, id))[anObject methodForSelector: eqSel];
+-      while ((k = (*nxtObj)(e, nxtSel)) != nil)
++      while ((k = ((id (*)(id, SEL))nxtObj)(e, nxtSel)) != nil)
+ 	{
+-	  id	o = (*myObj)(self, objSel, k);
++	  id	o = ((id (*)(id, SEL, id))myObj)(self, objSel, k);
+ 
+ 	  if (o == anObject || (*eqObj)(anObject, eqSel, o))
+ 	    {
+@@ -1037,8 +1037,8 @@
+ compareIt(id o1, id o2, void* context)
+ {
+   struct foo	*f = (struct foo*)context;
+-  o1 = (*f->i)(f->d, @selector(objectForKey:), o1);
+-  o2 = (*f->i)(f->d, @selector(objectForKey:), o2);
++  o1 = ((id (*)(id, SEL, id))f->i)(f->d, @selector(objectForKey:), o1);
++  o2 = ((id (*)(id, SEL, id))f->i)(f->d, @selector(objectForKey:), o2);
+   return (NSInteger)(intptr_t)[o1 performSelector: f->s withObject: o2];
+ }
+ 
+@@ -1127,7 +1127,7 @@
+ 	}
+       for (i = 0; i < c; i++)
+ 	{
+-	  id o = (*myObj)(self, objSel, obuf[i]);
++	  id o = ((id (*)(id, SEL, id))myObj)(self, objSel, obuf[i]);
+ 
+ 	  if (o == nil)
+ 	    {
+@@ -1169,7 +1169,7 @@
+     }
+   GS_DISPATCH_CREATE_QUEUE_AND_GROUP_FOR_ENUMERATION(enumQueue, opts)
+   GS_FOR_IN(id, key, enumerator)
+-    obj = (*objectForKey)(self, objectForKeySelector, key);
++    obj = ((id (*)(id, SEL, id))objectForKey)(self, objectForKeySelector, key);
+ #if (__has_feature(blocks) && (GS_USE_LIBDISPATCH == 1))
+     if (enumQueue != NULL)
+       {
+@@ -1181,7 +1181,7 @@
+           if (aPredicate(key, obj, &shouldStop))
+             {
+               [setLock lock];
+-              addObject(buildSet, addObjectSelector, key);
++              ((void (*)(id, SEL, id))addObject)(buildSet, addObjectSelector, key);
+               [setLock unlock];
+             }
+         });
+@@ -1190,7 +1190,7 @@
+ #endif
+     if (CALL_NON_NULL_BLOCK(aPredicate, key, obj, &shouldStop))
+       {
+-        addObject(buildSet, addObjectSelector, key);
++        ((void (*)(id, SEL, id))addObject)(buildSet, addObjectSelector, key);
+       }
+     if (shouldStop)
+       {
+@@ -1305,9 +1305,9 @@
+   IMP			myObj = [self methodForSelector: objSel];
+   id                    key;
+ 
+-  while ((key = (*nxtObj)(enumerator, nxtSel)) != nil)
++  while ((key = ((id (*)(id, SEL))nxtObj)(enumerator, nxtSel)) != nil)
+     {
+-      id val = (*myObj)(self, objSel, key);
++      id val = ((id (*)(id, SEL, id))myObj)(self, objSel, key);
+ 
+       GSPropertyListMake(key, nil, NO, YES, 0, &result);
+       if (val != nil && [val isEqualToString: @""] == NO)
+@@ -1419,10 +1419,10 @@
+   IMP		objImp = [self methodForSelector: objSel];
+   GS_BEGINIDBUF(o, count*2);
+ 
+-  for (i = 0; (key = (*nxtImp)(enumerator, nxtSel)); i++)
++  for (i = 0; (key = ((id (*)(id, SEL))nxtImp)(enumerator, nxtSel)); i++)
+     {
+       o[i] = key;
+-      o[count + i] = (*objImp)(self, objSel, key);
++      o[count + i] = ((id (*)(id, SEL, id))objImp)(self, objSel, key);
+       o[count + i] = [o[count + i] copyWithZone: z];
+     }
+   newDictionary = [[GSDictionaryClass allocWithZone: z]
+@@ -1522,7 +1522,7 @@
+       setObj = [self methodForSelector: setSel];
+       while (count--)
+ 	{
+-	  (*setObj)(self, setSel, objects[count], keys[count]);
++	  ((void (*)(id, SEL, id, id))setObj)(self, setSel, objects[count], keys[count]);
+ 	}
+     }
+   return self;
+@@ -1538,9 +1538,9 @@
+   IMP		nxtObj = [e methodForSelector: nxtSel];
+   IMP		remObj = [self methodForSelector: remSel];
+ 
+-  while ((k = (*nxtObj)(e, nxtSel)) != nil)
++  while ((k = ((id (*)(id, SEL))nxtObj)(e, nxtSel)) != nil)
+     {
+-      (*remObj)(self, remSel, k);
++      ((void (*)(id, SEL, id))remObj)(self, remSel, k);
+     }
+ }
+ 
+@@ -1573,7 +1573,7 @@
+ 	}
+       while (c--)
+ 	{
+-	  (*remObj)(self, remSel, keys[c]);
++	  ((void (*)(id, SEL, id))remObj)(self, remSel, keys[c]);
+ 	}
+       GS_ENDIDBUF();
+     }
+@@ -1594,9 +1594,9 @@
+       IMP		getObj = [otherDictionary methodForSelector: objSel];
+       IMP		setObj = [self methodForSelector: setSel];
+ 
+-      while ((k = (*nxtObj)(e, nxtSel)) != nil)
++      while ((k = ((id (*)(id, SEL))nxtObj)(e, nxtSel)) != nil)
+ 	{
+-	  (*setObj)(self, setSel, (*getObj)(otherDictionary, objSel, k), k);
++	  ((void (*)(id, SEL, id, id))setObj)(self, setSel, ((id (*)(id, SEL, id))getObj)(otherDictionary, objSel, k), k);
+ 	}
+     }
+ }

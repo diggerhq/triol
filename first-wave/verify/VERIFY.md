@@ -16,3 +16,15 @@ Report six points, concisely:
 
 Remove your worktree. Your final message goes to the coordinator (the thread that started you) and must end with exactly one line:
 `VERDICT: PASS` | `VERDICT: PASS-HOLD (reason)` | `VERDICT: FAIL (reason)`
+
+## Verifying a ticket already merged on main
+
+Some tickets landed on main without acceptance, for example the C07 chain that Codex merged. For these, the task names the ticket and a main sha, not an open PR.
+
+- Check out that main sha read-only and grade the ticket's CURRENT `accept`, `positive` and `negative` text from `planning/tasks.json` (`python3 dispatch.py prompt <ID>` prints it).
+- Scope: use `git log --format=%H -- <owns>` to list the commits that touched the owned path. Report any of its files that were last changed by a commit that did not name a ticket owning that path.
+- CI: report the status of the ticket's components.yml row on that main sha, or say there is no row.
+- Run the positive and the stated negative control, then one negative of your own. Restore the tree after each.
+- Never write, push or open a PR under the owned path. Codex owns some of these paths.
+
+Report the same six points and end with `VERDICT: PASS | PASS-HOLD | FAIL`.

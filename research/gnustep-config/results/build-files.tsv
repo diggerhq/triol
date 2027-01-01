@@ -1,0 +1,610 @@
+# candidate	file	result	global_symbols	first_error
+gnustep-base	libs-base/Source/Additions/GCArray.m	ok	13	
+gnustep-base	libs-base/Source/Additions/GCDictionary.m	ok	14	
+gnustep-base	libs-base/Source/Additions/GCObject.m	ok	5	
+gnustep-base	libs-base/Source/Additions/GSBoxWeak.m	ok	3	
+gnustep-base	libs-base/Source/Additions/GSFunctions.m	ok	1	
+gnustep-base	libs-base/Source/Additions/GSInsensitiveDictionary.m	ok	13	
+gnustep-base	libs-base/Source/Additions/GSMime.m	ok	83	
+gnustep-base	libs-base/Source/Additions/GSMinHeap.m	ok	3	
+gnustep-base	libs-base/Source/Additions/GSObjCRuntime.m	fail	0	$WORK/objc4-include/objc/NSObject.h:53:1: error: duplicate interface definition for class 'NSObject'
+gnustep-base	libs-base/Source/Additions/GSOperation.m	fail	0	$WORK/hdr/gnustep-base/GNUstepBase/GSOperation.h:70:1: error: duplicate interface definition for class 'GSOperation'
+gnustep-base	libs-base/Source/Additions/GSStandaloneXMLParser.m	ok	33	
+gnustep-base	libs-base/Source/Additions/GSTypeEncoding.c	ok	15	
+gnustep-base	libs-base/Source/Additions/GSURITemplate.m	ok	41	
+gnustep-base	libs-base/Source/Additions/GSXML.m	ok	14	
+gnustep-base	libs-base/Source/Additions/NSArray+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSAttributedString+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSBundle+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSCalendarDate+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSData+GNUstepBase.m	ok	1	
+gnustep-base	libs-base/Source/Additions/NSDebug+GNUstepBase.m	ok	2	
+gnustep-base	libs-base/Source/Additions/NSError+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSFileHandle+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSHashTable+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSHost+GNUstepBase.m	ok	15	
+gnustep-base	libs-base/Source/Additions/NSMutableString+GNUstepBase.m	ok	3	
+gnustep-base	libs-base/Source/Additions/NSNumber+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSObject+GNUstepBase.m	fail	0	$SRC/libs-base/Source/Additions/NSObject+GNUstepBase.m:216:15: error: too many arguments to function call, expected 0, have 2
+gnustep-base	libs-base/Source/Additions/NSProcessInfo+GNUstepBase.m	ok	1	
+gnustep-base	libs-base/Source/Additions/NSProgress+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSPropertyList+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSStream+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSString+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSTask+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSThread+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/NSURL+GNUstepBase.m	ok	0	
+gnustep-base	libs-base/Source/Additions/Unicode.m	ok	19	
+gnustep-base	libs-base/Source/CXXException.m	ok	0	
+gnustep-base	libs-base/Source/GSArray.m	fail	0	$SRC/libs-base/Source/GSArray.m:328:46: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/GSAttributedString.m	fail	0	$SRC/libs-base/Source/GSAttributedString.m:155:7: error: too many arguments to function call, expected 0, have 2
+gnustep-base	libs-base/Source/GSAvahiClient.m	fail	0	$SRC/libs-base/Source/GSAvahiRunLoopIntegration.h:32:10: fatal error: 'avahi-common/watch.h' file not found
+gnustep-base	libs-base/Source/GSAvahiNetService.m	fail	0	$SRC/libs-base/Source/GSAvahiRunLoopIntegration.h:32:10: fatal error: 'avahi-common/watch.h' file not found
+gnustep-base	libs-base/Source/GSAvahiNetServiceBrowser.m	fail	0	$SRC/libs-base/Source/GSAvahiRunLoopIntegration.h:32:10: fatal error: 'avahi-common/watch.h' file not found
+gnustep-base	libs-base/Source/GSAvahiRunLoopIntegration.m	fail	0	$SRC/libs-base/Source/GSAvahiRunLoopIntegration.h:32:10: fatal error: 'avahi-common/watch.h' file not found
+gnustep-base	libs-base/Source/GSBlocks.m	ok	2	
+gnustep-base	libs-base/Source/GSConcreteValue.m	ok	21	
+gnustep-base	libs-base/Source/GSConcreteValueTemplate.m	fail	0	GSConcreteValueTemplate.m:28:39: error: cannot find interface declaration for 'NSValue', superclass of 'GSNonretainedObjectValue'
+gnustep-base	libs-base/Source/GSCountedSet.m	fail	0	$SRC/libs-base/Source/GSCountedSet.m:171:11: error: too many arguments to function call, expected 0, have 4
+gnustep-base	libs-base/Source/GSDictionary.m	fail	0	$SRC/libs-base/Source/GSDictionary.m:142:11: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/GSFFCallInvocation.m	fail	0	$SRC/libs-base/Source/GSFFCallInvocation.m:29:9: fatal error: 'avcall.h' file not found
+gnustep-base	libs-base/Source/GSFFIInvocation.m	fail	0	$SRC/libs-base/Source/GSFFIInvocation.m:27:12: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/GSFTPURLHandle.m	ok	19	
+gnustep-base	libs-base/Source/GSFileHandle.m	ok	31	
+gnustep-base	libs-base/Source/GSFormat.m	ok	1	
+gnustep-base	libs-base/Source/GSHTTPAuthentication.m	ok	10	
+gnustep-base	libs-base/Source/GSHTTPURLHandle.m	ok	32	
+gnustep-base	libs-base/Source/GSICUString.m	ok	8	
+gnustep-base	libs-base/Source/GSLocale.m	ok	7	
+gnustep-base	libs-base/Source/GSMDNSNetServices.m	fail	0	$SRC/libs-base/Source/GSMDNSNetServices.m:36:9: fatal error: 'dns_sd.h' file not found
+gnustep-base	libs-base/Source/GSOrderedSet.m	ok	16	
+gnustep-base	libs-base/Source/GSPrivateHash.m	ok	3	
+gnustep-base	libs-base/Source/GSQuickSort.m	ok	2	
+gnustep-base	libs-base/Source/GSRunLoopCtxt.m	fail	0	$SRC/libs-base/Source/GSRunLoopCtxt.m:36:14: error: too many arguments to function call, expected 0, have 2
+gnustep-base	libs-base/Source/GSRunLoopScheduler.m	ok	3	
+gnustep-base	libs-base/Source/GSRunLoopWatcher.m	ok	8	
+gnustep-base	libs-base/Source/GSSet.m	fail	0	$SRC/libs-base/Source/GSSet.m:212:11: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/GSShellSort.m	ok	2	
+gnustep-base	libs-base/Source/GSSocketStream.m	ok	70	
+gnustep-base	libs-base/Source/GSSocksParser/GSSocks4Parser.m	ok	2	
+gnustep-base	libs-base/Source/GSSocksParser/GSSocks5Parser.m	ok	6	
+gnustep-base	libs-base/Source/GSSocksParser/GSSocksParser.m	ok	6	
+gnustep-base	libs-base/Source/GSSocksParser/GSSocksParserPrivate.m	ok	0	
+gnustep-base	libs-base/Source/GSStream.m	ok	77	
+gnustep-base	libs-base/Source/GSString.m	fail	0	$SRC/libs-base/Source/GSString.m:75:19: error: tentative definition has type 'struct objc_class' that is never completed
+gnustep-base	libs-base/Source/GSTLS.m	ok	1	
+gnustep-base	libs-base/Source/GSTimSort.m	fail	0	$SRC/libs-base/Source/GSTimSort.m:644:33: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/GSValue.m	ok	4	
+gnustep-base	libs-base/Source/NSAffineTransform.m	ok	11	
+gnustep-base	libs-base/Source/NSAppleEventDescriptor.m	ok	2	
+gnustep-base	libs-base/Source/NSAppleEventManager.m	ok	2	
+gnustep-base	libs-base/Source/NSAppleScript.m	ok	2	
+gnustep-base	libs-base/Source/NSArchiver.m	fail	0	$SRC/libs-base/Source/NSArchiver.m:29:12: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/NSArray.m	fail	0	$SRC/libs-base/Source/NSArray.m:451:25: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/NSAssertionHandler.m	ok	3	
+gnustep-base	libs-base/Source/NSAttributedString.m	fail	0	$SRC/libs-base/Source/NSAttributedString.m:482:30: error: too many arguments to function call, expected 0, have 4
+gnustep-base	libs-base/Source/NSAutoreleasePool.m	fail	0	$SRC/libs-base/Source/NSAutoreleasePool.m:377:21: error: too many arguments to function call, expected 0, have 2
+gnustep-base	libs-base/Source/NSBackgroundActivityScheduler.m	ok	13	
+gnustep-base	libs-base/Source/NSBundle.m	ok	15	
+gnustep-base	libs-base/Source/NSByteCountFormatter.m	ok	11	
+gnustep-base	libs-base/Source/NSCache.m	ok	22	
+gnustep-base	libs-base/Source/NSCachedURLResponse.m	ok	7	
+gnustep-base	libs-base/Source/NSCalendar.m	ok	10	
+gnustep-base	libs-base/Source/NSCalendarDate.m	ok	7	
+gnustep-base	libs-base/Source/NSCallBacks.m	ok	30	
+gnustep-base	libs-base/Source/NSCharacterSet.m	ok	38	
+gnustep-base	libs-base/Source/NSClassDescription.m	ok	2	
+gnustep-base	libs-base/Source/NSCoder.m	fail	0	$SRC/libs-base/Source/NSCoder.m:31:12: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/NSConcreteHashTable.m	ok	45	
+gnustep-base	libs-base/Source/NSConcreteMapTable.m	ok	55	
+gnustep-base	libs-base/Source/NSConcretePointerFunctions.m	ok	3	
+gnustep-base	libs-base/Source/NSConnection.m	fail	0	$SRC/libs-base/Source/NSConnection.m:34:12: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/NSCopyObject.m	ok	1	
+gnustep-base	libs-base/Source/NSCountedSet.m	fail	0	$SRC/libs-base/Source/NSCountedSet.m:148:16: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/NSData.m	fail	0	$SRC/libs-base/Source/NSData.m:76:12: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/NSDate.m	ok	18	
+gnustep-base	libs-base/Source/NSDateComponentsFormatter.m	ok	12	
+gnustep-base	libs-base/Source/NSDateFormatter.m	ok	15	
+gnustep-base	libs-base/Source/NSDateInterval.m	ok	8	
+gnustep-base	libs-base/Source/NSDateIntervalFormatter.m	ok	8	
+gnustep-base	libs-base/Source/NSDebug.m	ok	22	
+gnustep-base	libs-base/Source/NSDecimal.m	ok	17	
+gnustep-base	libs-base/Source/NSDecimalNumber.m	ok	13	
+gnustep-base	libs-base/Source/NSDictionary.m	fail	0	$SRC/libs-base/Source/NSDictionary.m:187:28: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/NSDistantObject.m	fail	0	$WORK/objc4-include/objc/NSObject.h:53:1: error: duplicate interface definition for class 'NSObject'
+gnustep-base	libs-base/Source/NSDistributedLock.m	ok	6	
+gnustep-base	libs-base/Source/NSDistributedNotificationCenter.m	ok	22	
+gnustep-base	libs-base/Source/NSEnergyFormatter.m	ok	5	
+gnustep-base	libs-base/Source/NSEnumerator.m	fail	0	$SRC/libs-base/Source/NSEnumerator.m:60:25: error: too many arguments to function call, expected 0, have 2
+gnustep-base	libs-base/Source/NSError.m	ok	9	
+gnustep-base	libs-base/Source/NSException.m	ok	32	
+gnustep-base	libs-base/Source/NSExtensionContext.m	ok	3	
+gnustep-base	libs-base/Source/NSExtensionItem.m	ok	6	
+gnustep-base	libs-base/Source/NSFileCoordinator.m	ok	9	
+gnustep-base	libs-base/Source/NSFileHandle.m	ok	2	
+gnustep-base	libs-base/Source/NSFileManager.m	fail	0	$SRC/libs-base/Source/NSFileManager.m:914:36: error: too many arguments to function call, expected 0, have 2
+gnustep-base	libs-base/Source/NSFileVersion.m	ok	14	
+gnustep-base	libs-base/Source/NSFileWrapper.m	ok	8	
+gnustep-base	libs-base/Source/NSFormatter.m	ok	6	
+gnustep-base	libs-base/Source/NSGarbageCollector.m	ok	2	
+gnustep-base	libs-base/Source/NSGeometry.m	ok	40	
+gnustep-base	libs-base/Source/NSHFSFileTypes.m	ok	3	
+gnustep-base	libs-base/Source/NSHTTPCookie.m	ok	4	
+gnustep-base	libs-base/Source/NSHTTPCookieStorage.m	ok	4	
+gnustep-base	libs-base/Source/NSHashTable.m	ok	8	
+gnustep-base	libs-base/Source/NSHost.m	ok	4	
+gnustep-base	libs-base/Source/NSISO8601DateFormatter.m	ok	7	
+gnustep-base	libs-base/Source/NSIndexPath.m	ok	9	
+gnustep-base	libs-base/Source/NSIndexSet.m	ok	23	
+gnustep-base	libs-base/Source/NSInvocation.m	ok	28	
+gnustep-base	libs-base/Source/NSInvocationOperation.m	ok	6	
+gnustep-base	libs-base/Source/NSItemProvider.m	ok	4	
+gnustep-base	libs-base/Source/NSItemProviderReadingWriting.m	ok	2	
+gnustep-base	libs-base/Source/NSJSONSerialization.m	ok	2	
+gnustep-base	libs-base/Source/NSKVOSupport.m	ok	39	
+gnustep-base	libs-base/Source/NSKVOSwizzling.m	fail	0	$SRC/libs-base/Source/NSKVOSwizzling.m:68:9: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/NSKeyValueCoding+Caching.m	fail	0	$SRC/libs-base/Source/NSKeyValueCoding+Caching.m:25:9: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/NSKeyValueCoding.m	fail	0	$SRC/libs-base/Source/NSKeyValueCoding.m:362:12: error: too many arguments to function call, expected 0, have 4
+gnustep-base	libs-base/Source/NSKeyValueMutableArray.m	ok	17	
+gnustep-base	libs-base/Source/NSKeyValueMutableSet.m	fail	0	$SRC/libs-base/Source/NSKeyValueMutableSet.m:28:35: error: attempting to use the forward class 'NSMutableSet' as superclass of 'NSKeyValueMutableSet'
+gnustep-base	libs-base/Source/NSKeyValueObserving.m	ok	35	
+gnustep-base	libs-base/Source/NSKeyedArchiver.m	ok	14	
+gnustep-base	libs-base/Source/NSKeyedUnarchiver.m	ok	22	
+gnustep-base	libs-base/Source/NSLengthFormatter.m	ok	5	
+gnustep-base	libs-base/Source/NSLinguisticTagger.m	ok	46	
+gnustep-base	libs-base/Source/NSLocale.m	ok	8	
+gnustep-base	libs-base/Source/NSLock.m	ok	43	
+gnustep-base	libs-base/Source/NSLog.m	fail	0	$SRC/libs-base/Source/NSLog.m:446:14: error: too many arguments to function call, expected 0, have 2
+gnustep-base	libs-base/Source/NSMapTable.m	ok	8	
+gnustep-base	libs-base/Source/NSMassFormatter.m	ok	5	
+gnustep-base	libs-base/Source/NSMeasurement.m	ok	8	
+gnustep-base	libs-base/Source/NSMeasurementFormatter.m	ok	8	
+gnustep-base	libs-base/Source/NSMessagePort.m	ok	28	
+gnustep-base	libs-base/Source/NSMessagePortNameServer.m	ok	3	
+gnustep-base	libs-base/Source/NSMetadata.m	ok	36	
+gnustep-base	libs-base/Source/NSMetadataAttributes.m	ok	181	
+gnustep-base	libs-base/Source/NSMethodSignature.m	fail	0	$SRC/libs-base/Source/NSMethodSignature.m:32:12: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/NSNetServices.m	ok	10	
+gnustep-base	libs-base/Source/NSNotification.m	ok	6	
+gnustep-base	libs-base/Source/NSNotificationCenter.m	ok	17	
+gnustep-base	libs-base/Source/NSNotificationQueue.m	ok	13	
+gnustep-base	libs-base/Source/NSNull.m	ok	6	
+gnustep-base	libs-base/Source/NSNumber.m	ok	29	
+gnustep-base	libs-base/Source/NSNumberFormatter.m	ok	25	
+gnustep-base	libs-base/Source/NSObjCRuntime.m	fail	0	$SRC/libs-base/Source/NSObjCRuntime.m:29:12: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/NSObject+NSComparisonMethods.m	ok	0	
+gnustep-base	libs-base/Source/NSObject.m	fail	0	$WORK/objc4-include/objc/NSObject.h:53:1: error: duplicate interface definition for class 'NSObject'
+gnustep-base	libs-base/Source/NSObjectScripting.m	ok	0	
+gnustep-base	libs-base/Source/NSOperation.m	ok	48	
+gnustep-base	libs-base/Source/NSOrderedSet.m	fail	0	$SRC/libs-base/Source/NSOrderedSet.m:727:36: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/NSOrthography.m	ok	8	
+gnustep-base	libs-base/Source/NSPage.m	ok	8	
+gnustep-base	libs-base/Source/NSPathUtilities.m	fail	0	$SRC/libs-base/Source/NSPathUtilities.m:576:5: error: unexpected '@' in program
+gnustep-base	libs-base/Source/NSPersonNameComponents.m	ok	13	
+gnustep-base	libs-base/Source/NSPersonNameComponentsFormatter.m	ok	5	
+gnustep-base	libs-base/Source/NSPipe.m	ok	4	
+gnustep-base	libs-base/Source/NSPointerArray.m	fail	0	$SRC/libs-base/Source/NSPointerArray.m:212:25: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/NSPointerFunctions.m	ok	4	
+gnustep-base	libs-base/Source/NSPort.m	ok	8	
+gnustep-base	libs-base/Source/NSPortCoder.m	fail	0	$SRC/libs-base/Source/NSPortCoder.m:38:12: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/NSPortMessage.m	ok	6	
+gnustep-base	libs-base/Source/NSPortNameServer.m	ok	2	
+gnustep-base	libs-base/Source/NSPredicate.m	ok	116	
+gnustep-base	libs-base/Source/NSProcessInfo.m	ok	7	
+gnustep-base	libs-base/Source/NSProgress.m	ok	57	
+gnustep-base	libs-base/Source/NSPropertyList.m	fail	0	$SRC/libs-base/Source/NSPropertyList.m:2269:29: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/NSProtocolChecker.m	fail	0	$WORK/objc4-include/objc/NSObject.h:53:1: error: duplicate interface definition for class 'NSObject'
+gnustep-base	libs-base/Source/NSProxy.m	fail	0	$SRC/libs-base/Source/NSProxy.m:423:13: error: call to undeclared function 'objc_msg_lookup'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+gnustep-base	libs-base/Source/NSRange.m	ok	3	
+gnustep-base	libs-base/Source/NSRegularExpression.m	ok	9	
+gnustep-base	libs-base/Source/NSRunLoop.m	ok	24	
+gnustep-base	libs-base/Source/NSScanner.m	ok	12	
+gnustep-base	libs-base/Source/NSScriptClassDescription.m	ok	2	
+gnustep-base	libs-base/Source/NSScriptCoercionHandler.m	ok	2	
+gnustep-base	libs-base/Source/NSScriptCommand.m	ok	2	
+gnustep-base	libs-base/Source/NSScriptCommandDescription.m	ok	2	
+gnustep-base	libs-base/Source/NSScriptExecutionContext.m	ok	2	
+gnustep-base	libs-base/Source/NSScriptKeyValueCoding.m	ok	2	
+gnustep-base	libs-base/Source/NSScriptObjectSpecifiers.m	ok	2	
+gnustep-base	libs-base/Source/NSScriptStandardSuiteCommands.m	ok	2	
+gnustep-base	libs-base/Source/NSScriptSuiteRegistry.m	ok	2	
+gnustep-base	libs-base/Source/NSSerializer.m	fail	0	$SRC/libs-base/Source/NSSerializer.m:309:29: error: too many arguments to function call, expected 0, have 2
+gnustep-base	libs-base/Source/NSSet.m	ok	17	
+gnustep-base	libs-base/Source/NSSocketPort.m	ok	38	
+gnustep-base	libs-base/Source/NSSocketPortNameServer.m	ok	13	
+gnustep-base	libs-base/Source/NSSortDescriptor.m	ok	18	
+gnustep-base	libs-base/Source/NSSpellServer.m	ok	10	
+gnustep-base	libs-base/Source/NSString.m	ok	24	
+gnustep-base	libs-base/Source/NSTask.m	ok	23	
+gnustep-base	libs-base/Source/NSTextCheckingResult.m	ok	7	
+gnustep-base	libs-base/Source/NSThread.m	ok	50	
+gnustep-base	libs-base/Source/NSTimeZone.m	ok	27	
+gnustep-base	libs-base/Source/NSTimer.m	ok	13	
+gnustep-base	libs-base/Source/NSURL.m	ok	38	
+gnustep-base	libs-base/Source/NSURLAuthenticationChallenge.m	ok	3	
+gnustep-base	libs-base/Source/NSURLCache.m	ok	3	
+gnustep-base	libs-base/Source/NSURLConnection.m	ok	11	
+gnustep-base	libs-base/Source/NSURLCredential.m	ok	5	
+gnustep-base	libs-base/Source/NSURLCredentialStorage.m	ok	3	
+gnustep-base	libs-base/Source/NSURLDownload.m	ok	17	
+gnustep-base	libs-base/Source/NSURLHandle.m	ok	11	
+gnustep-base	libs-base/Source/NSURLProtectionSpace.m	ok	5	
+gnustep-base	libs-base/Source/NSURLProtocol.m	ok	55	
+gnustep-base	libs-base/Source/NSURLRequest.m	ok	16	
+gnustep-base	libs-base/Source/NSURLResponse.m	ok	9	
+gnustep-base	libs-base/Source/NSURLSession.m	fail	0	$SRC/libs-base/Source/NSURLSession.m:34:9: fatal error: 'curl/curl.h' file not found
+gnustep-base	libs-base/Source/NSURLSessionConfiguration.m	fail	0	$SRC/libs-base/Source/NSURLSessionConfiguration.m:36:10: fatal error: 'curl/curl.h' file not found
+gnustep-base	libs-base/Source/NSURLSessionTask.m	fail	0	$SRC/libs-base/Source/NSURLSessionTask.m:35:10: fatal error: 'curl/curl.h' file not found
+gnustep-base	libs-base/Source/NSUUID.m	ok	7	
+gnustep-base	libs-base/Source/NSUbiquitousKeyValueStore.m	ok	7	
+gnustep-base	libs-base/Source/NSUnarchiver.m	fail	0	$SRC/libs-base/Source/NSUnarchiver.m:30:12: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/NSUndoManager.m	ok	18	
+gnustep-base	libs-base/Source/NSUnit.m	ok	59	
+gnustep-base	libs-base/Source/NSUserActivity.m	ok	27	
+gnustep-base	libs-base/Source/NSUserDefaults.m	fail	0	$SRC/libs-base/Source/NSUserDefaults.m:1530:24: error: too many arguments to function call, expected 0, have 3
+gnustep-base	libs-base/Source/NSUserNotification.m	ok	36	
+gnustep-base	libs-base/Source/NSUserScriptTask.m	ok	2	
+gnustep-base	libs-base/Source/NSValue.m	ok	8	
+gnustep-base	libs-base/Source/NSValueTransformer.m	ok	10	
+gnustep-base	libs-base/Source/NSXMLDTD.m	ok	0	
+gnustep-base	libs-base/Source/NSXMLDTDNode.m	ok	0	
+gnustep-base	libs-base/Source/NSXMLDocument.m	ok	2	
+gnustep-base	libs-base/Source/NSXMLElement.m	ok	0	
+gnustep-base	libs-base/Source/NSXMLNode.m	ok	4	
+gnustep-base	libs-base/Source/NSXMLParser.m	ok	37	
+gnustep-base	libs-base/Source/NSXPCConnection.m	ok	12	
+gnustep-base	libs-base/Source/NSZone.m	ok	17	
+gnustep-base	libs-base/Source/ObjectiveC2/NSBlocks.m	fail	0	$SRC/libs-base/Headers/ObjectiveC2/objc/runtime.h:55:16: error: redefinition of 'objc_object'
+gnustep-base	libs-base/Source/ObjectiveC2/autorelease.m	ok	2	
+gnustep-base	libs-base/Source/ObjectiveC2/blocks_runtime.m	ok	5	
+gnustep-base	libs-base/Source/ObjectiveC2/caps.c	ok	1	
+gnustep-base	libs-base/Source/ObjectiveC2/properties.m	ok	3	
+gnustep-base	libs-base/Source/ObjectiveC2/runtime.c	fail	0	$WORK/objc4-include/objc/objc.h:147:35: error: conflicting types for 'sel_getName'
+gnustep-base	libs-base/Source/ObjectiveC2/sync.m	fail	0	$SRC/libs-base/Source/ObjectiveC2/sync.m:27:10: fatal error: 'objc/thr.h' file not found
+gnustep-base	libs-base/Source/ObjectiveC2/weak.m	ok	12	
+gnustep-base	libs-base/Source/callframe.m	fail	0	$SRC/libs-base/Source/callframe.m:72:11: error: call to undeclared function 'objc_skip_type_qualifiers'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+gnustep-base	libs-base/Source/cifframe.m	fail	0	$SRC/libs-base/Source/cifframe.m:28:12: fatal error: 'objc/encoding.h' file not found
+gnustep-base	libs-base/Source/externs.m	ok	396	
+gnustep-base	libs-base/Source/inet_ntop.m	fail	0	$SRC/libs-base/Source/inet_ntop.m:73:1: error: conflicting types for 'inet_ntop'
+gnustep-base	libs-base/Source/inet_pton.m	ok	1	
+gnustep-base	libs-base/Source/libgnustep-base-entry.m	fail	0	$SRC/libs-base/Source/libgnustep-base-entry.m:40:1: error: unknown type name 'WINBOOL'
+gnustep-base	libs-base/Source/objc-load.m	fail	0	$SRC/libs-base/Source/objc-load.m:47:10: fatal error: 'dynamic-load.h' file not found
+gnustep-base	libs-base/Source/preface.m	ok	1	
+gnustep-base	libs-base/Source/unix/GSRunLoopCtxt.m	ok	5	
+gnustep-base	libs-base/Source/unix/NSStream.m	ok	19	
+gnustep-base	libs-base/Source/win32/GSFileHandle.m	fail	0	$SRC/libs-base/Source/win32/GSFileHandle.m:61:10: fatal error: 'io.h' file not found
+gnustep-base	libs-base/Source/win32/GSRunLoopCtxt.m	fail	0	$SRC/libs-base/Source/win32/GSRunLoopCtxt.m:58:9: error: use of undeclared identifier 'ET_HANDLE'
+gnustep-base	libs-base/Source/win32/NSMessagePort.m	fail	0	$SRC/libs-base/Source/win32/NSMessagePort.m:107:3: error: unknown type name 'HANDLE'
+gnustep-base	libs-base/Source/win32/NSMessagePortNameServer.m	fail	0	$SRC/libs-base/Source/win32/NSMessagePortNameServer.m:54:8: error: unknown type name 'HKEY'
+gnustep-base	libs-base/Source/win32/NSStream.m	fail	0	$SRC/libs-base/Source/win32/NSStream.m:63:3: error: unknown type name 'HANDLE'
+gnustep-base	libs-base/Source/win32/NSString+Win32Additions.m	ok	0	
+gnustep-base	libs-base/Source/win32/NSUserDefaults.m	fail	0	$SRC/libs-base/Source/win32/NSUserDefaults.m:43:3: error: unknown type name 'HKEY'
+gnustep-gui	libs-gui/Source/Functions.m	ok	49	
+gnustep-gui	libs-gui/Source/GSAVUtils.m	fail	0	$SRC/libs-gui/Source/GSAVUtils.h:37:10: fatal error: 'libavcodec/avcodec.h' file not found
+gnustep-gui	libs-gui/Source/GSAnimator.m	ok	10	
+gnustep-gui	libs-gui/Source/GSAudioPlayer.m	fail	0	$SRC/libs-gui/Source/GSAudioPlayer.h:65:3: error: unknown type name 'AVCodecContext'
+gnustep-gui	libs-gui/Source/GSAutoLayoutEngine.m	ok	21	
+gnustep-gui	libs-gui/Source/GSAutoLayoutVFLParser.m	ok	13	
+gnustep-gui	libs-gui/Source/GSAutocompleteWindow.m	ok	10	
+gnustep-gui	libs-gui/Source/GSCSConstraint.m	ok	6	
+gnustep-gui	libs-gui/Source/GSCSEditInfo.m	ok	7	
+gnustep-gui	libs-gui/Source/GSCSEditVariableManager.m	ok	5	
+gnustep-gui	libs-gui/Source/GSCSFloatComparator.m	ok	3	
+gnustep-gui	libs-gui/Source/GSCSLinearExpression.m	ok	7	
+gnustep-gui	libs-gui/Source/GSCSSolution.m	ok	3	
+gnustep-gui	libs-gui/Source/GSCSStrength.m	ok	10	
+gnustep-gui	libs-gui/Source/GSCSTableau.m	ok	8	
+gnustep-gui	libs-gui/Source/GSCSVariable.m	ok	6	
+gnustep-gui	libs-gui/Source/GSCassowarySolver.m	ok	10	
+gnustep-gui	libs-gui/Source/GSCharacterPanel.m	ok	8	
+gnustep-gui	libs-gui/Source/GSColorSliderCell.m	ok	4	
+gnustep-gui	libs-gui/Source/GSControllerTreeProxy.m	ok	3	
+gnustep-gui	libs-gui/Source/GSDisplayServer.m	ok	10	
+gnustep-gui	libs-gui/Source/GSDragView.m	ok	23	
+gnustep-gui	libs-gui/Source/GSEPSPrintOperation.m	ok	2	
+gnustep-gui	libs-gui/Source/GSFontAssetDownloader.m	ok	8	
+gnustep-gui	libs-gui/Source/GSFontAssetInstaller.m	ok	2	
+gnustep-gui	libs-gui/Source/GSFontInfo.m	ok	34	
+gnustep-gui	libs-gui/Source/GSGModelLoader.m	ok	2	
+gnustep-gui	libs-gui/Source/GSGhostscriptImageRep.m	ok	5	
+gnustep-gui	libs-gui/Source/GSGormLoader.m	ok	3	
+gnustep-gui	libs-gui/Source/GSGormLoading.m	ok	49	
+gnustep-gui	libs-gui/Source/GSHbox.m	ok	4	
+gnustep-gui	libs-gui/Source/GSHelpAttachment.m	ok	7	
+gnustep-gui	libs-gui/Source/GSHelpManagerPanel.m	ok	3	
+gnustep-gui	libs-gui/Source/GSHorizontalTypesetter.m	ok	24	
+gnustep-gui	libs-gui/Source/GSIconManager.m	ok	9	
+gnustep-gui	libs-gui/Source/GSImageMagickImageRep.m	ok	0	
+gnustep-gui	libs-gui/Source/GSInfoPanel.m	ok	4	
+gnustep-gui	libs-gui/Source/GSKeyBindingAction.m	ok	11	
+gnustep-gui	libs-gui/Source/GSKeyBindingTable.m	ok	4	
+gnustep-gui	libs-gui/Source/GSLayoutManager.m	ok	28	
+gnustep-gui	libs-gui/Source/GSMemoryPanel.m	ok	11	
+gnustep-gui	libs-gui/Source/GSModelLoaderFactory.m	ok	4	
+gnustep-gui	libs-gui/Source/GSMovieView.m	fail	0	$SRC/libs-gui/Source/GSMovieView.h:72:3: error: unknown type name 'AVCodecContext'
+gnustep-gui	libs-gui/Source/GSNibLoader.m	ok	3	
+gnustep-gui	libs-gui/Source/GSNibLoading.m	ok	101	
+gnustep-gui	libs-gui/Source/GSPDFPrintOperation.m	ok	2	
+gnustep-gui	libs-gui/Source/GSPrintOperation.m	ok	3	
+gnustep-gui	libs-gui/Source/GSPrinting.m	ok	4	
+gnustep-gui	libs-gui/Source/GSServicesManager.m	ok	27	
+gnustep-gui	libs-gui/Source/GSSlideView.m	ok	3	
+gnustep-gui	libs-gui/Source/GSStandardWindowDecorationView.m	ok	13	
+gnustep-gui	libs-gui/Source/GSStoryboardTransform.m	ok	24	
+gnustep-gui	libs-gui/Source/GSTable.m	ok	21	
+gnustep-gui	libs-gui/Source/GSTextFinder.m	ok	10	
+gnustep-gui	libs-gui/Source/GSTextStorage.m	fail	0	$SRC/libs-gui/Source/GSTextStorage.m:208:3: error: too many arguments to function call, expected 0, have 2
+gnustep-gui	libs-gui/Source/GSTheme.m	ok	63	
+gnustep-gui	libs-gui/Source/GSThemeDrawing.m	ok	0	
+gnustep-gui	libs-gui/Source/GSThemeInspector.m	ok	2	
+gnustep-gui	libs-gui/Source/GSThemeMenu.m	ok	0	
+gnustep-gui	libs-gui/Source/GSThemeOpenSavePanels.m	ok	0	
+gnustep-gui	libs-gui/Source/GSThemePanel.m	ok	5	
+gnustep-gui	libs-gui/Source/GSThemePrintPanels.m	ok	4	
+gnustep-gui	libs-gui/Source/GSThemeTools.m	ok	9	
+gnustep-gui	libs-gui/Source/GSThemeWindow.m	ok	0	
+gnustep-gui	libs-gui/Source/GSTitleView.m	ok	11	
+gnustep-gui	libs-gui/Source/GSToolTips.m	ok	13	
+gnustep-gui	libs-gui/Source/GSToolbarCustomizationPalette.m	ok	14	
+gnustep-gui	libs-gui/Source/GSToolbarView.m	ok	11	
+gnustep-gui	libs-gui/Source/GSTrackingRect.m	ok	9	
+gnustep-gui	libs-gui/Source/GSTypesetter.m	ok	2	
+gnustep-gui	libs-gui/Source/GSVbox.m	ok	4	
+gnustep-gui	libs-gui/Source/GSWindowDecorationView.m	ok	11	
+gnustep-gui	libs-gui/Source/GSXib5KeyedUnarchiver.m	ok	16	
+gnustep-gui	libs-gui/Source/GSXibElement.m	ok	7	
+gnustep-gui	libs-gui/Source/GSXibKeyedUnarchiver.m	ok	7	
+gnustep-gui	libs-gui/Source/GSXibLoader.m	ok	3	
+gnustep-gui	libs-gui/Source/GSXibLoading.m	ok	80	
+gnustep-gui	libs-gui/Source/NSAccessibility.m	ok	315	
+gnustep-gui	libs-gui/Source/NSAccessibilityCustomAction.m	ok	6	
+gnustep-gui	libs-gui/Source/NSAccessibilityCustomRotor.m	ok	4	
+gnustep-gui	libs-gui/Source/NSAccessibilityElement.m	ok	2	
+gnustep-gui	libs-gui/Source/NSActionCell.m	ok	6	
+gnustep-gui	libs-gui/Source/NSAffineTransform.m	ok	0	
+gnustep-gui	libs-gui/Source/NSAlert.m	ok	56	
+gnustep-gui	libs-gui/Source/NSAnimation.m	ok	54	
+gnustep-gui	libs-gui/Source/NSAnimationContext.m	ok	4	
+gnustep-gui	libs-gui/Source/NSAppearance.m	ok	8	
+gnustep-gui	libs-gui/Source/NSApplication.m	fail	0	$SRC/libs-gui/Source/NSApplication.m:2323:21: error: too many arguments to function call, expected 0, have 3
+gnustep-gui	libs-gui/Source/NSArrayController.m	ok	10	
+gnustep-gui	libs-gui/Source/NSAttributedString.m	fail	0	$SRC/libs-gui/Source/NSAttributedString.m:365:3: error: too many arguments to function call, expected 0, have 3
+gnustep-gui	libs-gui/Source/NSAutoresizingMaskLayoutConstraint.m	ok	2	
+gnustep-gui	libs-gui/Source/NSBezierPath.m	ok	22	
+gnustep-gui	libs-gui/Source/NSBitmapImageRep+GIF.m	ok	0	
+gnustep-gui	libs-gui/Source/NSBitmapImageRep+ICNS.m	ok	0	
+gnustep-gui	libs-gui/Source/NSBitmapImageRep+JPEG.m	fail	0	$SRC/libs-gui/Source/nsimage-tiff.h:39:10: fatal error: 'tiffio.h' file not found
+gnustep-gui	libs-gui/Source/NSBitmapImageRep+PNG.m	fail	0	$SRC/libs-gui/Source/nsimage-tiff.h:39:10: fatal error: 'tiffio.h' file not found
+gnustep-gui	libs-gui/Source/NSBitmapImageRep+PNM.m	ok	0	
+gnustep-gui	libs-gui/Source/NSBitmapImageRep.m	fail	0	$SRC/libs-gui/Source/NSBitmapImageRep.m:33:10: fatal error: 'tiff.h' file not found
+gnustep-gui	libs-gui/Source/NSBox.m	ok	17	
+gnustep-gui	libs-gui/Source/NSBrowser.m	fail	0	$SRC/libs-gui/Source/NSBrowser.m:3842:20: error: too many arguments to function call, expected 0, have 4
+gnustep-gui	libs-gui/Source/NSBrowserCell.m	ok	3	
+gnustep-gui	libs-gui/Source/NSBundleAdditions.m	ok	0	
+gnustep-gui	libs-gui/Source/NSButton.m	ok	2	
+gnustep-gui	libs-gui/Source/NSButtonCell.m	ok	18	
+gnustep-gui	libs-gui/Source/NSButtonImageSource.m	fail	0	$SRC/libs-gui/Source/NSButtonImageSource.m:47:51: error: 'NSMutableDictionary' does not have a member named 'imageName'
+gnustep-gui	libs-gui/Source/NSButtonTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSCIImageRep.m	ok	2	
+gnustep-gui	libs-gui/Source/NSCachedImageRep.m	ok	6	
+gnustep-gui	libs-gui/Source/NSCandidateListTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSCell.m	ok	17	
+gnustep-gui	libs-gui/Source/NSClickGestureRecognizer.m	ok	2	
+gnustep-gui	libs-gui/Source/NSClipView.m	ok	8	
+gnustep-gui	libs-gui/Source/NSCollectionView.m	ok	53	
+gnustep-gui	libs-gui/Source/NSCollectionViewCompositionalLayout.m	ok	2	
+gnustep-gui	libs-gui/Source/NSCollectionViewFlowLayout.m	ok	19	
+gnustep-gui	libs-gui/Source/NSCollectionViewGridLayout.m	ok	8	
+gnustep-gui	libs-gui/Source/NSCollectionViewItem.m	ok	8	
+gnustep-gui	libs-gui/Source/NSCollectionViewLayout.m	ok	32	
+gnustep-gui	libs-gui/Source/NSCollectionViewTransitionLayout.m	ok	5	
+gnustep-gui	libs-gui/Source/NSColor.m	ok	43	
+gnustep-gui	libs-gui/Source/NSColorList.m	ok	10	
+gnustep-gui	libs-gui/Source/NSColorPanel.m	ok	20	
+gnustep-gui	libs-gui/Source/NSColorPicker.m	ok	5	
+gnustep-gui	libs-gui/Source/NSColorPickerTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSColorSampler.m	ok	3	
+gnustep-gui	libs-gui/Source/NSColorSpace.m	ok	7	
+gnustep-gui	libs-gui/Source/NSColorWell.m	ok	11	
+gnustep-gui	libs-gui/Source/NSComboBox.m	ok	2	
+gnustep-gui	libs-gui/Source/NSComboBoxCell.m	ok	23	
+gnustep-gui	libs-gui/Source/NSControl.m	ok	5	
+gnustep-gui	libs-gui/Source/NSController.m	ok	6	
+gnustep-gui	libs-gui/Source/NSCursor.m	ok	8	
+gnustep-gui	libs-gui/Source/NSCustomImageRep.m	ok	4	
+gnustep-gui	libs-gui/Source/NSCustomTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSDataAsset.m	ok	8	
+gnustep-gui	libs-gui/Source/NSDataLink.m	ok	19	
+gnustep-gui	libs-gui/Source/NSDataLinkManager.m	ok	13	
+gnustep-gui	libs-gui/Source/NSDataLinkPanel.m	ok	16	
+gnustep-gui	libs-gui/Source/NSDatePicker.m	ok	2	
+gnustep-gui	libs-gui/Source/NSDatePickerCell.m	ok	16	
+gnustep-gui	libs-gui/Source/NSDictionaryController.m	ok	16	
+gnustep-gui	libs-gui/Source/NSDiffableDataSource.m	ok	32	
+gnustep-gui	libs-gui/Source/NSDockTile.m	ok	9	
+gnustep-gui	libs-gui/Source/NSDocument.m	ok	22	
+gnustep-gui	libs-gui/Source/NSDocumentController.m	ok	16	
+gnustep-gui	libs-gui/Source/NSDraggingItem.m	ok	5	
+gnustep-gui	libs-gui/Source/NSDrawer.m	ok	24	
+gnustep-gui	libs-gui/Source/NSEPSImageRep.m	ok	5	
+gnustep-gui	libs-gui/Source/NSEvent.m	ok	13	
+gnustep-gui	libs-gui/Source/NSFileWrapperExtensions.m	ok	0	
+gnustep-gui	libs-gui/Source/NSFont.m	ok	23	
+gnustep-gui	libs-gui/Source/NSFontAssetRequest.m	ok	11	
+gnustep-gui	libs-gui/Source/NSFontCollection.m	ok	11	
+gnustep-gui	libs-gui/Source/NSFontDescriptor.m	ok	7	
+gnustep-gui	libs-gui/Source/NSFontManager.m	ok	14	
+gnustep-gui	libs-gui/Source/NSFontPanel.m	ok	25	
+gnustep-gui	libs-gui/Source/NSForm.m	ok	3	
+gnustep-gui	libs-gui/Source/NSFormCell.m	ok	7	
+gnustep-gui	libs-gui/Source/NSGestureRecognizer.m	ok	2	
+gnustep-gui	libs-gui/Source/NSGlyphGenerator.m	ok	2	
+gnustep-gui	libs-gui/Source/NSGlyphInfo.m	ok	8	
+gnustep-gui	libs-gui/Source/NSGradient.m	ok	10	
+gnustep-gui	libs-gui/Source/NSGraphicsContext.m	ok	26	
+gnustep-gui	libs-gui/Source/NSGridView.m	ok	38	
+gnustep-gui	libs-gui/Source/NSGroupTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSHelpManager.m	ok	3	
+gnustep-gui	libs-gui/Source/NSHelpPanel.m	ok	2	
+gnustep-gui	libs-gui/Source/NSImage.m	fail	0	$SRC/libs-gui/Source/NSImage.m:407:29: error: too many arguments to function call, expected 0, have 2
+gnustep-gui	libs-gui/Source/NSImageCell.m	ok	6	
+gnustep-gui	libs-gui/Source/NSImageRep.m	ok	13	
+gnustep-gui	libs-gui/Source/NSImageView.m	ok	6	
+gnustep-gui	libs-gui/Source/NSInputManager.m	ok	12	
+gnustep-gui	libs-gui/Source/NSInputServer.m	ok	6	
+gnustep-gui	libs-gui/Source/NSInterfaceStyle.m	ok	4	
+gnustep-gui	libs-gui/Source/NSKeyValueBinding.m	ok	12	
+gnustep-gui	libs-gui/Source/NSLayoutAnchor.m	ok	17	
+gnustep-gui	libs-gui/Source/NSLayoutConstraint.m	ok	18	
+gnustep-gui	libs-gui/Source/NSLayoutGuide.m	ok	10	
+gnustep-gui	libs-gui/Source/NSLayoutManager.m	ok	16	
+gnustep-gui	libs-gui/Source/NSLevelIndicator.m	ok	2	
+gnustep-gui	libs-gui/Source/NSLevelIndicatorCell.m	ok	11	
+gnustep-gui	libs-gui/Source/NSMagnificationGestureRecognizer.m	ok	2	
+gnustep-gui	libs-gui/Source/NSMatrix.m	fail	0	$SRC/libs-gui/Source/NSMatrix.m:518:40: error: too many arguments to function call, expected 0, have 3
+gnustep-gui	libs-gui/Source/NSMediaLibraryBrowserController.m	ok	2	
+gnustep-gui	libs-gui/Source/NSMenu.m	ok	31	
+gnustep-gui	libs-gui/Source/NSMenuItem.m	ok	34	
+gnustep-gui	libs-gui/Source/NSMenuItemCell.m	ok	20	
+gnustep-gui	libs-gui/Source/NSMenuToolbarItem.m	ok	4	
+gnustep-gui	libs-gui/Source/NSMenuView.m	ok	26	
+gnustep-gui	libs-gui/Source/NSMovie.m	ok	10	
+gnustep-gui	libs-gui/Source/NSMovieView.m	ok	8	
+gnustep-gui	libs-gui/Source/NSNib.m	ok	8	
+gnustep-gui	libs-gui/Source/NSNibAXAttributeConnector.m	ok	9	
+gnustep-gui	libs-gui/Source/NSNibAXRelationshipConnector.m	ok	2	
+gnustep-gui	libs-gui/Source/NSNibBindingConnector.m	ok	6	
+gnustep-gui	libs-gui/Source/NSNibConnector.m	ok	7	
+gnustep-gui	libs-gui/Source/NSNibControlConnector.m	ok	2	
+gnustep-gui	libs-gui/Source/NSNibOutletConnector.m	ok	3	
+gnustep-gui	libs-gui/Source/NSObjectController.m	ok	16	
+gnustep-gui	libs-gui/Source/NSOpenGLContext.m	ok	2	
+gnustep-gui	libs-gui/Source/NSOpenGLPixelFormat.m	ok	4	
+gnustep-gui	libs-gui/Source/NSOpenGLView.m	ok	5	
+gnustep-gui	libs-gui/Source/NSOpenPanel.m	ok	5	
+gnustep-gui	libs-gui/Source/NSOutlineView.m	ok	11	
+gnustep-gui	libs-gui/Source/NSPDFImageRep.m	ok	5	
+gnustep-gui	libs-gui/Source/NSPDFInfo.m	ok	12	
+gnustep-gui	libs-gui/Source/NSPDFPanel.m	ok	5	
+gnustep-gui	libs-gui/Source/NSPICTImageRep.m	ok	5	
+gnustep-gui	libs-gui/Source/NSPageController.m	ok	7	
+gnustep-gui	libs-gui/Source/NSPageLayout.m	ok	47	
+gnustep-gui	libs-gui/Source/NSPanGestureRecognizer.m	ok	2	
+gnustep-gui	libs-gui/Source/NSPanel.m	ok	2	
+gnustep-gui	libs-gui/Source/NSParagraphStyle.m	ok	35	
+gnustep-gui	libs-gui/Source/NSPasteboard.m	ok	31	
+gnustep-gui	libs-gui/Source/NSPasteboardItem.m	ok	14	
+gnustep-gui	libs-gui/Source/NSPathCell.m	ok	11	
+gnustep-gui	libs-gui/Source/NSPathComponentCell.m	ok	5	
+gnustep-gui	libs-gui/Source/NSPathControl.m	ok	8	
+gnustep-gui	libs-gui/Source/NSPathControlItem.m	ok	5	
+gnustep-gui	libs-gui/Source/NSPersistentDocument.m	ok	4	
+gnustep-gui	libs-gui/Source/NSPickerTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSPopUpButton.m	ok	3	
+gnustep-gui	libs-gui/Source/NSPopUpButtonCell.m	ok	4	
+gnustep-gui	libs-gui/Source/NSPopover.m	ok	15	
+gnustep-gui	libs-gui/Source/NSPopoverTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSPredicateEditor.m	ok	3	
+gnustep-gui	libs-gui/Source/NSPredicateEditorRowTemplate.m	ok	14	
+gnustep-gui	libs-gui/Source/NSPressGestureRecognizer.m	ok	2	
+gnustep-gui	libs-gui/Source/NSPrintInfo.m	ok	7	
+gnustep-gui	libs-gui/Source/NSPrintOperation.m	ok	15	
+gnustep-gui	libs-gui/Source/NSPrintPanel.m	ok	13	
+gnustep-gui	libs-gui/Source/NSPrinter.m	ok	9	
+gnustep-gui	libs-gui/Source/NSProgressIndicator.m	ok	18	
+gnustep-gui	libs-gui/Source/NSResponder.m	fail	0	$SRC/libs-gui/Source/NSResponder.m:117:21: error: too many arguments to function call, expected 0, have 3
+gnustep-gui	libs-gui/Source/NSRotationGestureRecognizer.m	ok	2	
+gnustep-gui	libs-gui/Source/NSRuleEditor.m	ok	24	
+gnustep-gui	libs-gui/Source/NSRulerMarker.m	ok	14	
+gnustep-gui	libs-gui/Source/NSRulerView.m	ok	28	
+gnustep-gui	libs-gui/Source/NSRunningApplication.m	ok	2	
+gnustep-gui	libs-gui/Source/NSSavePanel.m	ok	31	
+gnustep-gui	libs-gui/Source/NSScreen.m	ok	7	
+gnustep-gui	libs-gui/Source/NSScrollView.m	ok	30	
+gnustep-gui	libs-gui/Source/NSScroller.m	ok	16	
+gnustep-gui	libs-gui/Source/NSScrubber.m	ok	2	
+gnustep-gui	libs-gui/Source/NSScrubberItemView.m	ok	4	
+gnustep-gui	libs-gui/Source/NSScrubberLayout.m	ok	8	
+gnustep-gui	libs-gui/Source/NSSearchField.m	ok	2	
+gnustep-gui	libs-gui/Source/NSSearchFieldCell.m	ok	10	
+gnustep-gui	libs-gui/Source/NSSecureTextField.m	ok	12	
+gnustep-gui	libs-gui/Source/NSSegmentedCell.m	ok	17	
+gnustep-gui	libs-gui/Source/NSSegmentedControl.m	ok	2	
+gnustep-gui	libs-gui/Source/NSSelection.m	ok	7	
+gnustep-gui	libs-gui/Source/NSShadow.m	ok	9	
+gnustep-gui	libs-gui/Source/NSSharingService.m	ok	4	
+gnustep-gui	libs-gui/Source/NSSharingServicePickerToolbarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSSharingServicePickerTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSSlider.m	ok	2	
+gnustep-gui	libs-gui/Source/NSSliderAccessory.m	ok	11	
+gnustep-gui	libs-gui/Source/NSSliderCell.m	ok	16	
+gnustep-gui	libs-gui/Source/NSSliderTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSSound.m	ok	26	
+gnustep-gui	libs-gui/Source/NSSpeechRecognizer.m	ok	13	
+gnustep-gui	libs-gui/Source/NSSpeechSynthesizer.m	ok	40	
+gnustep-gui	libs-gui/Source/NSSpellChecker.m	ok	22	
+gnustep-gui	libs-gui/Source/NSSplitView.m	ok	14	
+gnustep-gui	libs-gui/Source/NSSplitViewController.m	ok	5	
+gnustep-gui	libs-gui/Source/NSSplitViewItem.m	ok	19	
+gnustep-gui	libs-gui/Source/NSStackView.m	ok	28	
+gnustep-gui	libs-gui/Source/NSStatusBar.m	ok	3	
+gnustep-gui	libs-gui/Source/NSStatusBarButton.m	ok	3	
+gnustep-gui	libs-gui/Source/NSStatusItem.m	ok	7	
+gnustep-gui	libs-gui/Source/NSStepper.m	ok	3	
+gnustep-gui	libs-gui/Source/NSStepperCell.m	ok	7	
+gnustep-gui	libs-gui/Source/NSStepperTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSStoryboard.m	ok	3	
+gnustep-gui	libs-gui/Source/NSStoryboardSegue.m	ok	12	
+gnustep-gui	libs-gui/Source/NSStringDrawing.m	ok	2	
+gnustep-gui	libs-gui/Source/NSSwitch.m	ok	14	
+gnustep-gui	libs-gui/Source/NSTabView.m	ok	15	
+gnustep-gui	libs-gui/Source/NSTabViewController.m	ok	5	
+gnustep-gui	libs-gui/Source/NSTabViewItem.m	ok	14	
+gnustep-gui	libs-gui/Source/NSTableCellView.m	ok	8	
+gnustep-gui	libs-gui/Source/NSTableColumn.m	ok	19	
+gnustep-gui	libs-gui/Source/NSTableHeaderCell.m	ok	2	
+gnustep-gui	libs-gui/Source/NSTableHeaderView.m	ok	4	
+gnustep-gui	libs-gui/Source/NSTableRowView.m	ok	15	
+gnustep-gui	libs-gui/Source/NSTableView.m	ok	61	
+gnustep-gui	libs-gui/Source/NSTableViewRowAction.m	ok	2	
+gnustep-gui	libs-gui/Source/NSText.m	ok	6	
+gnustep-gui	libs-gui/Source/NSTextAlternatives.m	ok	5	
+gnustep-gui	libs-gui/Source/NSTextAttachment.m	ok	14	
+gnustep-gui	libs-gui/Source/NSTextBlock.m	ok	13	
+gnustep-gui	libs-gui/Source/NSTextCheckingController.m	ok	4	
+gnustep-gui	libs-gui/Source/NSTextContainer.m	ok	9	
+gnustep-gui	libs-gui/Source/NSTextField.m	ok	5	
+gnustep-gui	libs-gui/Source/NSTextFieldCell.m	ok	8	
+gnustep-gui	libs-gui/Source/NSTextFinder.m	ok	12	
+gnustep-gui	libs-gui/Source/NSTextInputContext.m	ok	8	
+gnustep-gui	libs-gui/Source/NSTextList.m	ok	9	
+gnustep-gui	libs-gui/Source/NSTextStorage.m	ok	8	
+gnustep-gui	libs-gui/Source/NSTextTable.m	ok	6	
+gnustep-gui	libs-gui/Source/NSTextTableBlock.m	ok	7	
+gnustep-gui	libs-gui/Source/NSTextView.m	ok	51	
+gnustep-gui	libs-gui/Source/NSTextView_actions.m	ok	0	
+gnustep-gui	libs-gui/Source/NSTitlebarAccessoryViewController.m	ok	2	
+gnustep-gui	libs-gui/Source/NSTokenField.m	ok	2	
+gnustep-gui	libs-gui/Source/NSTokenFieldCell.m	ok	7	
+gnustep-gui	libs-gui/Source/NSToolbar.m	ok	33	
+gnustep-gui	libs-gui/Source/NSToolbarItem.m	ok	51	
+gnustep-gui	libs-gui/Source/NSToolbarItemGroup.m	ok	7	
+gnustep-gui	libs-gui/Source/NSTouch.m	ok	2	
+gnustep-gui	libs-gui/Source/NSTouchBar.m	ok	2	
+gnustep-gui	libs-gui/Source/NSTouchBarItem.m	ok	2	
+gnustep-gui	libs-gui/Source/NSTrackingArea.m	ok	9	
+gnustep-gui	libs-gui/Source/NSTreeController.m	ok	19	
+gnustep-gui	libs-gui/Source/NSTreeNode.m	ok	9	
+gnustep-gui	libs-gui/Source/NSUserDefaultsController.m	ok	10	
+gnustep-gui	libs-gui/Source/NSUserInterfaceCompression.m	ok	6	
+gnustep-gui	libs-gui/Source/NSUserInterfaceItemSearching.m	ok	0	
+gnustep-gui	libs-gui/Source/NSView.m	ok	52	
+gnustep-gui	libs-gui/Source/NSViewController.m	ok	17	
+gnustep-gui	libs-gui/Source/NSVisualEffectView.m	ok	6	
+gnustep-gui	libs-gui/Source/NSWindow.m	fail	0	$SRC/libs-gui/Source/NSWindow.m:4110:28: error: too many arguments to function call, expected 0, have 4
+gnustep-gui	libs-gui/Source/NSWindowController.m	ok	18	
+gnustep-gui	libs-gui/Source/NSWorkspace.m	ok	11	
+gnustep-gui	libs-gui/Source/externs.m	ok	566	
+gnustep-gui	libs-gui/Source/linking.m	ok	1	
+gnustep-gui	libs-gui/Source/tiff.m	fail	0	$SRC/libs-gui/Source/nsimage-tiff.h:39:10: fatal error: 'tiffio.h' file not found
+gnustep-gui	libs-gui/Source/win32-entry.c	fail	0	$SRC/libs-gui/Source/win32-entry.c:28:10: fatal error: 'windows.h' file not found

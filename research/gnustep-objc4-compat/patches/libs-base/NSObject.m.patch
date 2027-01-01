@@ -1,0 +1,51 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+Patch to GNUstep libs-base Source/NSObject.m at base-1_32_0
+(15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). It modifies a file of the GNUstep
+Base Library and stays under that file's licence (GNU LGPL, version 2 or any
+later version; see the notice at the top of NSObject.m and libs-base COPYING.LIB).
+Tirol N01-1-1, gap G3: call every IMP through a cast to the exact prototype
+of the method it was looked up for. objc4 on arm64 declares IMP as
+void (*)(void) (OBJC_OLD_DISPATCH_PROTOTYPES 0), so the uncast calls do not
+compile; restoring the old variadic IMP would pass the arguments after SEL on
+the stack under the Darwin arm64 variadic convention, where the method reads
+them from registers. Each cast matches the declaration of the selector in
+libs-base's headers (tools/layer.py audit checks this).
+
+--- a/Source/NSObject.m
++++ b/Source/NSObject.m
+@@ -1503,7 +1503,7 @@
+ 
+       if (newDestructor != destructor)
+ 	{
+-	  newDestructor(self, cxx_destruct);
++	  ((void (*)(id, SEL))newDestructor)(self, cxx_destruct);
+ 	  destructor = newDestructor;
+ 	}
+     }
+@@ -2090,7 +2090,7 @@
+ 		     sel_getName(aSelector), sel_getName(_cmd)];
+       return nil;
+     }
+-  return (*msg)(self, aSelector);
++  return ((id (*)(id, SEL))msg)(self, aSelector);
+ }
+ 
+ /**
+@@ -2124,7 +2124,7 @@
+       return nil;
+     }
+ 
+-  return (*msg)(self, aSelector, anObject);
++  return ((id (*)(id, SEL, id))msg)(self, aSelector, anObject);
+ }
+ 
+ /**
+@@ -2160,7 +2160,7 @@
+       return nil;
+     }
+ 
+-  return (*msg)(self, aSelector, object1, object2);
++  return ((id (*)(id, SEL, id, id))msg)(self, aSelector, object1, object2);
+ }
+ 
+ /**
