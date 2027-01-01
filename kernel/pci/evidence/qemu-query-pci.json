@@ -1,0 +1,190 @@
+[
+ {
+  "bus": 0,
+  "devices": [
+   {
+    "irq_pin": 0,
+    "bus": 0,
+    "qdev_id": "",
+    "slot": 0,
+    "class_info": {
+     "class": 1536,
+     "desc": "Host bridge"
+    },
+    "id": {
+     "device": 8,
+     "subsystem-vendor": 6900,
+     "vendor": 6966,
+     "subsystem": 4352
+    },
+    "function": 0,
+    "regions": []
+   },
+   {
+    "irq_pin": 1,
+    "bus": 0,
+    "pci_bridge": {
+     "bus": {
+      "prefetchable_range": {
+       "limit": 1048575,
+       "base": 4293918720
+      },
+      "memory_range": {
+       "limit": 269484031,
+       "base": 268435456
+      },
+      "secondary": 1,
+      "io_range": {
+       "limit": 4095,
+       "base": 61440
+      },
+      "number": 0,
+      "subordinate": 1
+     },
+     "devices": [
+      {
+       "irq_pin": 1,
+       "bus": 1,
+       "qdev_id": "",
+       "irq": 0,
+       "slot": 0,
+       "class_info": {
+        "class": 264
+       },
+       "id": {
+        "device": 16,
+        "subsystem-vendor": 6900,
+        "vendor": 6966,
+        "subsystem": 4352
+       },
+       "function": 0,
+       "regions": [
+        {
+         "prefetch": false,
+         "mem_type_64": true,
+         "bar": 0,
+         "size": 16384,
+         "address": 268435456,
+         "type": "memory"
+        }
+       ]
+      }
+     ]
+    },
+    "qdev_id": "rp0",
+    "irq": 0,
+    "slot": 1,
+    "class_info": {
+     "class": 1540,
+     "desc": "PCI bridge"
+    },
+    "id": {
+     "device": 12,
+     "vendor": 6966
+    },
+    "function": 0,
+    "regions": [
+     {
+      "prefetch": false,
+      "mem_type_64": false,
+      "bar": 0,
+      "size": 4096,
+      "address": 270532608,
+      "type": "memory"
+     }
+    ]
+   },
+   {
+    "irq_pin": 1,
+    "bus": 0,
+    "pci_bridge": {
+     "bus": {
+      "prefetchable_range": {
+       "limit": 549756862463,
+       "base": 549755813888
+      },
+      "memory_range": {
+       "limit": 270532607,
+       "base": 269484032
+      },
+      "secondary": 2,
+      "io_range": {
+       "limit": 4095,
+       "base": 61440
+      },
+      "number": 0,
+      "subordinate": 2
+     },
+     "devices": [
+      {
+       "irq_pin": 1,
+       "bus": 2,
+       "qdev_id": "",
+       "irq": 0,
+       "slot": 0,
+       "class_info": {
+        "class": 512,
+        "desc": "Ethernet controller"
+       },
+       "id": {
+        "device": 4161,
+        "subsystem-vendor": 6900,
+        "vendor": 6900,
+        "subsystem": 4352
+       },
+       "function": 0,
+       "regions": [
+        {
+         "prefetch": false,
+         "mem_type_64": false,
+         "bar": 1,
+         "size": 4096,
+         "address": 269746176,
+         "type": "memory"
+        },
+        {
+         "prefetch": true,
+         "mem_type_64": true,
+         "bar": 4,
+         "size": 16384,
+         "address": 549755813888,
+         "type": "memory"
+        },
+        {
+         "prefetch": false,
+         "mem_type_64": false,
+         "bar": 6,
+         "size": 262144,
+         "address": -1,
+         "type": "memory"
+        }
+       ]
+      }
+     ]
+    },
+    "qdev_id": "rp1",
+    "irq": 0,
+    "slot": 2,
+    "class_info": {
+     "class": 1540,
+     "desc": "PCI bridge"
+    },
+    "id": {
+     "device": 12,
+     "vendor": 6966
+    },
+    "function": 0,
+    "regions": [
+     {
+      "prefetch": false,
+      "mem_type_64": false,
+      "bar": 0,
+      "size": 4096,
+      "address": 270536704,
+      "type": "memory"
+     }
+    ]
+   }
+  ]
+ }
+]

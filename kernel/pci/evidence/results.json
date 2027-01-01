@@ -1,0 +1,50 @@
+{
+ "ticket": "EC01",
+ "qemu": "QEMU emulator version 11.1.2",
+ "machine": "virt-8.2,gic-version=3,virtualization=off,secure=off",
+ "devices": [
+  "-device",
+  "pcie-root-port,id=rp0,chassis=1,slot=0",
+  "-device",
+  "nvme,bus=rp0,serial=ec01,msix_qsize=9",
+  "-device",
+  "pcie-root-port,id=rp1,chassis=2,slot=1",
+  "-device",
+  "virtio-net-pci,bus=rp1,vectors=3"
+ ],
+ "cases": {
+  "boot": {
+   "result": "pass",
+   "wall_s": 0.31,
+   "functions": 5,
+   "bars": 6,
+   "bridges": 2,
+   "msix": {
+    "00:01.0": 1,
+    "01:00.0": 9,
+    "00:02.0": 1,
+    "02:00.0": 3
+   }
+  },
+  "mcfg-over-ram": {
+   "result": "pass",
+   "wall_s": 0.11,
+   "record": "TIROL PCI FAIL MCFG_OVERLAPS_RAM MCFG 0x40000000"
+  },
+  "bar-no-fit": {
+   "result": "pass",
+   "wall_s": 0.11,
+   "record": "TIROL PCI FAIL BAR_NO_FIT 01:00.0 bar=0 size=0x4000 window=0x10000000-0x10000fff of=00:01.0"
+  },
+  "mcfg-bus-range": {
+   "result": "pass",
+   "wall_s": 0.11,
+   "record": "TIROL PCI FAIL CRS_BUS_RANGE DSDT 0x4010000000"
+  },
+  "no-mcfg": {
+   "result": "pass",
+   "wall_s": 0.11,
+   "record": "TIROL PCI NONE reason=NO_MCFG"
+  }
+ }
+}

@@ -1,0 +1,23 @@
+[package]
+name = "tirol-pci"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tirol-pci"
+path = "src/guest/main.rs"
+test = false
+bench = false
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1

@@ -1,0 +1,3 @@
+TIROL PCI FIRMWARE dtb=erased ram=0x40000000-0x5fffffff mode=m
+TIROL PCI NONE reason=NO_MCFG
+T0 BOOT 14
