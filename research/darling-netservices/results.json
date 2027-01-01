@@ -1,0 +1,114 @@
+{
+  "added": [
+    "_DNSServiceAddRecord",
+    "_DNSServiceDiscoveryDeallocate",
+    "_DNSServiceDiscoveryMachPort",
+    "_DNSServiceDiscovery_handleReply",
+    "_DNSServiceRegistrationCreate",
+    "_DNSServiceRegistrationUpdateRecord",
+    "_DNSServiceRemoveRecord",
+    "_DNSServiceResolverResolve",
+    "_DNSServiceUpdateRecord",
+    "_SCDynamicStoreCopyLocalHostName",
+    "_TXTRecordCreate",
+    "_TXTRecordDeallocate",
+    "_TXTRecordGetBytesPtr",
+    "_TXTRecordGetCount",
+    "_TXTRecordGetItemAtIndex",
+    "_TXTRecordGetLength",
+    "_TXTRecordSetValue",
+    "_gss_delete_sec_context",
+    "_gss_import_name",
+    "_gss_init_sec_context",
+    "_gss_release_buffer",
+    "_gss_release_name",
+    "_krb5_cc_close",
+    "_krb5_cc_default",
+    "_krb5_cc_get_principal",
+    "_krb5_free_context",
+    "_krb5_free_principal",
+    "_krb5_init_context",
+    "_krb5_sname_to_principal"
+  ],
+  "before": 624,
+  "compiled": 513,
+  "controls": {
+    "darling-cfnetwork/src/NetServices/CFNetServices.c": {
+      "without_dns_sd": "error: 'dns_sd.h' file not found",
+      "without_legacy": "error: 'DNSServiceDiscovery.h' file not found"
+    },
+    "darling-cfnetwork/src/NetServices/DeprecatedDNSServiceDiscovery.c": {
+      "without_dns_sd": "object",
+      "without_legacy": "error: 'DNSServiceDiscovery.h' file not found"
+    }
+  },
+  "failures": {
+    "darling-cfnetwork/src/JavaScriptGlue.c": "error: 'JavaScriptGlue/JavaScriptGlue.h' file not found",
+    "darling-cfnetwork/src/Stream/CFSocketStream.c": "error: 'SecureTransportPriv.h' file not found",
+    "darling-corefoundation/CFBasicHashFindBucket.m": "error: All of FIND_BUCKET_NAME, FIND_BUCKET_HASH_STYLE, FIND_BUCKET_FOR_REHASH, and FIND_BUCKET_FOR_INDIRECT_KEY must be defined before #including this file.",
+    "darling-corefoundation/GSFFIInvocation.m": "error: duplicate member '_frame'"
+  },
+  "inputs": {
+    "e04_matrix": "46eba7f43a14e430221053bb96cfeae2b6b4a50b35271b530edf5775720b028c",
+    "failures.tsv": "c27ea60a907d6c3195c7dc470eb6b7cf57e3830fe4d8542b3a1b6d44f004101b",
+    "objc-surface.tsv": "e66a24a940a8e4f9e24e8a8ae2dcf349097f151a29455e9566b67db2638fa4a2",
+    "stub": "d53d866fe3e67d3e3f5bdd23635a0fe84c8f5baa6de800504b4b02267759d627",
+    "symbols.tsv": "610dc5b288c64e2351d4e50f7c8ce15f5caf251255ae1592150d35fd505b86d5"
+  },
+  "recovered": {
+    "darling-cfnetwork/src/HTTP/SPNEGO/spnegoKrb.cpp": [
+      "_GetSvcTicketForHost"
+    ],
+    "darling-cfnetwork/src/NetServices/CFNetServices.c": [
+      "_CFNetServiceCancel",
+      "_CFNetServiceCreate",
+      "_CFNetServiceCreateCopy",
+      "_CFNetServiceCreateDictionaryWithTXTData",
+      "_CFNetServiceCreateTXTDataWithDictionary",
+      "_CFNetServiceGetAddressing",
+      "_CFNetServiceGetDomain",
+      "_CFNetServiceGetInfo",
+      "_CFNetServiceGetName",
+      "_CFNetServiceGetProtocolSpecificInformation",
+      "_CFNetServiceGetTXTData",
+      "_CFNetServiceGetTargetHost",
+      "_CFNetServiceGetType",
+      "_CFNetServiceGetTypeID",
+      "_CFNetServiceRegister",
+      "_CFNetServiceRegisterWithOptions",
+      "_CFNetServiceResolve",
+      "_CFNetServiceResolveWithTimeout",
+      "_CFNetServiceScheduleWithRunLoop",
+      "_CFNetServiceSetClient",
+      "_CFNetServiceSetInfo",
+      "_CFNetServiceSetProtocolSpecificInformation",
+      "_CFNetServiceSetTXTData",
+      "_CFNetServiceUnscheduleFromRunLoop",
+      "__CFNetServiceCreateCommon",
+      "__CFNetServiceGetDNSServiceDiscovery",
+      "__CFNetServiceSetInfoNoPublish",
+      "_kCFStreamErrorDomainMach",
+      "_kCFStreamErrorDomainNetServices"
+    ],
+    "darling-cfnetwork/src/NetServices/DeprecatedDNSServiceDiscovery.c": [
+      "_DNSServiceDiscoveryDeallocate_Deprecated",
+      "_DNSServiceDiscoveryMachPort_Deprecated",
+      "_DNSServiceRegistrationCreate_Deprecated",
+      "_DNSServiceRegistrationUpdateRecord_Deprecated",
+      "_DNSServiceResolverResolve_Deprecated"
+    ]
+  },
+  "resolved": [
+    "_GetSvcTicketForHost",
+    "__CFNetServiceCreateCommon",
+    "__CFNetServiceSetInfoNoPublish"
+  ],
+  "total": 517,
+  "trees": {
+    "discovery": "206c0bab05b1a8870df3ca4337831ba4d1799ae8292761d020240b4c9436f2f9",
+    "heimdal": "7f34431836461761465d93dd6e5167ba1ff0cfe3c792b79d447ded70e1989b03",
+    "mdns": "63740de5cff6a669c61e6fa86e70efa0f030e7dc76428003c90fa0b17f7ae441"
+  },
+  "unresolved": 650,
+  "v": 0
+}

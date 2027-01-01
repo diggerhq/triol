@@ -1,0 +1,147 @@
+{
+ "v": 0,
+ "owner": "N01-3-1-1",
+ "records": [
+  {
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "N01-3-1-1 worker for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "OpenComputer and GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "yes",
+   "generated_by": "Codex on OpenComputer, N01-3-1-1",
+   "id": "n01-3-1-1-tools",
+   "paths": [
+    "README.md",
+    "PROVENANCE.json",
+    "overlay.py",
+    "headers.json",
+    "check.sh"
+   ],
+   "notes": "Original scripts and declarations. Public interface sources and pin chain in README.md."
+  },
+  {
+   "location": "repo",
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": [
+    "N01-3-1-1 worker for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "OpenComputer and GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "yes",
+   "generated_by": "Codex on OpenComputer, N01-3-1-1",
+   "id": "n01-3-1-1-results",
+   "paths": [
+    "results.json"
+   ],
+   "notes": "N01-3 first errors, clang 19 diagnostics, llvm-nm names and frozen closure measurements."
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "https://github.com/apple-oss-distributions/mDNSResponder contributors"
+   ],
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/mDNSResponder",
+    "revision": "61de0bf443286e23638b49252cda929ddfae637c"
+   },
+   "license": "BSD-3-Clause",
+   "redistribution": "not-distributed",
+   "service_use": "Scratch headers via git fetch",
+   "notices": [
+    "mDNSShared/dns_sd.h"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "no",
+   "generated_by": "",
+   "id": "n01-3-1-1-mdns",
+   "paths": [],
+   "license_evidence": "mDNSShared/dns_sd.h"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "https://github.com/apple-oss-distributions/mDNSResponder contributors"
+   ],
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/mDNSResponder",
+    "revision": "61de0bf443286e23638b49252cda929ddfae637c"
+   },
+   "license": "APSL-2.0",
+   "redistribution": "not-distributed",
+   "service_use": "Scratch headers via git fetch",
+   "notices": [
+    "APPLE_LICENSE",
+    "mDNSWindows/DNSServices/DNSServiceDiscovery.h"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "no",
+   "generated_by": "",
+   "id": "n01-3-1-1-discovery",
+   "paths": [],
+   "license_evidence": "APPLE_LICENSE, mDNSWindows/DNSServices/DNSServiceDiscovery.h"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "https://github.com/heimdal/heimdal contributors"
+   ],
+   "upstream": {
+    "url": "https://github.com/heimdal/heimdal",
+    "revision": "1c0dbcaed7bc243b994564e79eac88e6c55d6efd"
+   },
+   "license": "BSD-3-Clause",
+   "redistribution": "not-distributed",
+   "service_use": "Scratch headers via git fetch",
+   "notices": [
+    "LICENSE",
+    "lib/gssapi/gssapi/gssapi.h",
+    "lib/gssapi/gssapi/gssapi_oid.h"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "no",
+   "generated_by": "",
+   "id": "n01-3-1-1-heimdal",
+   "paths": [],
+   "license_evidence": "LICENSE, lib/gssapi/gssapi/gssapi.h, lib/gssapi/gssapi/gssapi_oid.h"
+  }
+ ]
+}
