@@ -5,12 +5,8 @@ use crate::config::Bdf;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
-    // Firmware tables (STUB side, until AZ03's parser is linked).
-    RsdpSignature,
-    RsdpChecksum,
-    TableUnmapped,
-    TableLength,
-    TableChecksum,
+    /// A refusal from AZ03's table parser (`tirol_acpi`), under its own name.
+    Acpi(tirol_acpi::Kind),
     MissingTable,
     // MCFG.
     McfgLength,
@@ -52,11 +48,7 @@ pub enum Kind {
 impl Kind {
     pub fn name(self) -> &'static str {
         match self {
-            Kind::RsdpSignature => "RSDP_SIGNATURE",
-            Kind::RsdpChecksum => "RSDP_CHECKSUM",
-            Kind::TableUnmapped => "TABLE_UNMAPPED",
-            Kind::TableLength => "TABLE_LENGTH",
-            Kind::TableChecksum => "ACPI_CHECKSUM",
+            Kind::Acpi(k) => k.name(),
             Kind::MissingTable => "MISSING_TABLE",
             Kind::McfgLength => "MCFG_LENGTH",
             Kind::McfgEmpty => "MCFG_EMPTY",
@@ -134,5 +126,11 @@ impl Error {
     }
     pub fn name(&self) -> &'static str {
         self.kind.name()
+    }
+}
+
+impl From<tirol_acpi::Error> for Error {
+    fn from(e: tirol_acpi::Error) -> Self {
+        Error::table(Kind::Acpi(e.kind), e.sig, e.addr)
     }
 }

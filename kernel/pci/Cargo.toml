@@ -21,3 +21,7 @@ debug = 1
 [profile.release]
 panic = "abort"
 debug = 1
+
+[dependencies]
+# AZ03's ACPI table parser (kernel/acpi): RSDP, XSDT, checksums.
+tirol-acpi = { path = "../acpi" }
