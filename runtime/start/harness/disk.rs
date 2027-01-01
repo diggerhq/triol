@@ -107,7 +107,7 @@ fn save(fs: &mut Vfs, driver: &mut dyn RootFiles, now: u32) -> Result<(), ()> {
 
 #[no_mangle]
 pub extern "C" fn c05_mount(files: &mut Files) -> u32 {
-    // SAFETY: one boot CPU owns all slots. Both address spaces reserve the
+    // SAFETY: one boot CPU owns all slots. All address spaces reserve the
     // device page and coherent identity-mapped static DMA for EL1 until halt.
     let Ok(mut disk) = (unsafe { tirol_virt_disk::take() }) else {
         return 1;

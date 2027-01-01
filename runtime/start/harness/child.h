@@ -1,4 +1,4 @@
-/* Opt-in, child-first C05 scheduling. Only one EL0 task runs at a time.
+/* Opt-in, child-first C05 scheduling. One EL0 task runs per turn.
  * Save private writable frames in EL1 memory, including protected pages.
  * Read-only images remain shared. No host process or host syscalls. */
 extern u32 c05_suspend(struct files *, struct ports *);
@@ -55,7 +55,15 @@ static void checkpoint_memory(int restore) {
 static struct exited_child { u64 id, group; u32 status; } exited[MAX_EXITED];
 static unsigned nexited;
 
+static struct context {
+  u64 id, parent, group, tid, tsd, frame[34], *arena;
+  u32 bank, tables, signing, alt;
+  struct tirol_fp_state fp;
+} parked;
+static u64 stream_ino;
+
 static int has_group(int group) {
+  if (parked.id && group == (int)parked.group) return 1;
   for (unsigned i = 0; i < nexited; ++i)
     if (group == (int)exited[i].group) return 1;
   return 0;
@@ -82,7 +90,7 @@ static u32 reap_child(u64 *f) {
 }
 
 static u32 start_child(u64 *f) {
-  if (suspended.parent_pid || nexited == MAX_EXITED) return 35; /* EAGAIN */
+  if (suspended.parent_pid || nexited + !!parked.id >= MAX_EXITED) return 35; /* EAGAIN */
   if (!pid || pid >= 0x7ffffffful || suspended.next_pid >= 0x7ffffffful) return 35;
   u32 err = c05_suspend(&C05_FILES, &C05_PORTS);
   if (err) return err;
@@ -102,19 +110,97 @@ static u32 start_child(u64 *f) {
 
 #include "exec.h"
 
-static void finish_child(u64 *f, u32 status) {
+/* One live exec producer may outlast its fork. Bank 0 remains the shell
+ * (or its unexeced child), bank 1 the producer, bank 2 an exec reader.
+ * A reader only yields on the corresponding empty pipe. Both retry SVC
+ * from EL0, so no guest pointers or partial copyouts span a switch. */
+extern u64 c05_blocking_pipe(struct files *, int);
+extern void c05_park(struct files *, struct ports *);
+extern void c05_exchange(struct files *, struct ports *, u32);
+
+static void capture(struct context *c, u64 *f) {
+  c->id = pid;
+  c->parent = suspended.parent_pid;
+  c->group = suspended.child_group;
+  c->tid = SYSREG_R(TPIDR_EL0);
+  c->tsd = SYSREG_R(TPIDRRO_EL0);
+  c->alt = on_alt_stack;
+  c->signing = signing_status;
+  c->bank = replaced;
+  c->tables = ntab;
+  c->arena = arena_entries;
+  copy_words(c->frame, f, sizeof c->frame);
+  copy_words(&c->fp, &task_fp, sizeof task_fp);
+}
+
+static void exchange(u64 *f, int exiting) {
+  struct context next;
+  copy_words(&next, &parked, sizeof next);
+  if (exiting) parked.id = 0;
+  else capture(&parked, f);
+  c05_exchange(&C05_FILES, &C05_PORTS, exiting);
+  pid = next.id;
+  suspended.parent_pid = next.parent;
+  suspended.child_group = next.group;
+  SYSREG_W(TPIDR_EL0, next.tid);
+  SYSREG_W(TPIDRRO_EL0, next.tsd);
+  on_alt_stack = next.alt;
+  signing_status = next.signing;
+  replaced = next.bank;
+  ntab = next.tables;
+  arena_entries = next.arena;
+  copy_words(f, next.frame, sizeof next.frame);
+  copy_words(&task_fp, &next.fp, sizeof task_fp);
+  switch_space();
+}
+
+static void return_to_shell(u64 *f) {
   if (replaced) restore_space();
   checkpoint_memory(1);
-  c05_resume(&C05_FILES, &C05_PORTS);
   SYSREG_W(TPIDR_EL0, suspended.tid);
   on_alt_stack = suspended.on_stack;
   copy_words(&task_fp, &suspended.fp, sizeof task_fp);
   copy_words(f, suspended.frame, sizeof suspended.frame);
-  exited[nexited++] = (struct exited_child){pid, suspended.child_group, status};
   f[0] = pid;
   pid = suspended.parent_pid;
   suspended.parent_pid = 0;
   f[1] = 0;
+}
+
+static int yield_pipe(u64 nr, u64 *f) {
+  int writing = nr == 4 || nr == 397;
+  if (!writing && nr != 3 && nr != 396) return 0;
+  u64 ino = c05_blocking_pipe(&C05_FILES, (int)f[0]);
+  if (!ino) return 0;
+  if (parked.id) {
+    if (ino != stream_ino || writing != (replaced == 1)) return 0;
+    if (writing && (parked.frame[16] == 7 || parked.frame[16] == 400)) {
+      /* A blocking wait with no running reader cannot make progress. */
+      parked.frame[31] += 4;
+      parked.frame[0] = 35;
+      parked.frame[32] |= 1ul << 29;
+    }
+    f[31] -= 4;
+    exchange(f, 0);
+    return 1;
+  }
+  if (!writing || replaced != 1) return 0;
+  f[31] -= 4;
+  stream_ino = ino;
+  capture(&parked, f);
+  c05_park(&C05_FILES, &C05_PORTS);
+  return_to_shell(f);
+  return 1;
+}
+
+static void finish_child(u64 *f, u32 status) {
+  exited[nexited++] = (struct exited_child){pid, suspended.child_group, status};
+  if (replaced == 1 && parked.id) {
+    exchange(f, 1);
+    return;
+  }
+  c05_resume(&C05_FILES, &C05_PORTS);
+  return_to_shell(f);
 }
 
 static int child_call(u64 nr, u64 *f) {
@@ -146,6 +232,18 @@ static int child_call(u64 nr, u64 *f) {
     }
   } else if (nr == 7 || nr == 400) {
     err = reap_child(f);
+    int target = (int)f[0];
+    if (err == 10 && !suspended.parent_pid && parked.id &&
+        (target == -1 || target == (int)parked.id ||
+         (!target && parked.group == pid) || target == -(int)parked.group)) {
+      if (f[3] || ((u32)f[2] & ~0x13u)) err = 78;
+      else if (f[2] & 1) { f[0] = f[1] = 0; err = 0; }
+      else {
+        f[31] -= 4;
+        exchange(f, 0);
+        return 1;
+      }
+    }
   } else return 0;
   if (err) {
     f[0] = err;

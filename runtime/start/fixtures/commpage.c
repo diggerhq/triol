@@ -282,6 +282,8 @@ int main(int argc, char **argv) {
     }
     case 'b': return child_probe();
     case 'v': return exec_probe();
+    case 'S': return stream_probe();
+    case 'W': case 'Q': case 'N': case 'E': return stream_stage(argv[1][0]);
     case 'a': {
       u64 stack[4] = {~0ul, ~0ul, ~0ul, 0x12345678};
       u64 dst = (u64)stack;

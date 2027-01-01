@@ -316,6 +316,16 @@ with tempfile.TemporaryDirectory() as tmp:
                 or "C05 K EXIT status=37 via=libSystem" not in serial):
             raise RuntimeError(serial[-2000:])
         print("PASS fork exec wait twice", label)
+        dest = out / ("stream-" + label)
+        rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
+                                       args=[run["MAIN"], "S"])
+        if rc:
+            raise RuntimeError((result, err))
+        pack(catalog, [dest])
+        serial = run["qemu"](str(dest), str(child / "kernel.elf"), 10, catalog=catalog)
+        if "C05 K EXIT status=37 via=libSystem" not in serial or "el1_traps=0" not in serial:
+            raise RuntimeError(serial[-2000:])
+        print("PASS 32 KiB pipe, WNOHANG, nonblocking and broken reader", label)
         for mode, ec, far in [("b", None, None), ("a", None, None), ("g", None, None), ("s", None, None), ("i", None, None), ("c", None, None), ("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),

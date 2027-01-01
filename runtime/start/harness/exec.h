@@ -77,7 +77,7 @@ long c05_catalog_id(const u8 *path, u64 len) {
     while (j < len && path[j] == cat->item[i].path[j]) ++j;
     if (j != len) continue;
     u64 off = cat->item[i].offset;
-    if (off < 16384 || off > 0xfff0000 || (off & 0x3fff)) return -8;
+    if (off < 16384 || off > 0xe7f0000 || (off & 0x3fff)) return -8;
     return i + 1;
   }
   return 0;
@@ -93,7 +93,7 @@ static u32 replace_child(u64 *f) {
   if (id <= 0) return id ? -id : 2;
   const u64 *d = (const u64 *)((const u8 *)cat + cat->item[id-1].offset);
   if (d[0] != DESC_MAGIC || d[6] != 6 || d[4] || !d[15] || d[5] > MAX_PAGES ||
-      (u64)d + 65536 + d[5]*16384 > 0x60000000ul) return 8;
+      (u64)d + 65536 + d[5]*16384 > 0x5e800000ul) return 8;
   args.n = 1;
   args.used = 0;
   err = vector_in(f[1]);
@@ -103,13 +103,13 @@ static u32 replace_child(u64 *f) {
   err = vector_in(f[2]);
   if (err) return err;
 
-  /* Commit. The second bank has identical EL1 mappings and a separate
+  /* Commit. Each exec bank has identical EL1 mappings and a separate
    * arena. Copy pristine frames so repeated launches cannot share writes. */
   original.arena = arena_entries;
   original.tables = ntab;
   original.signing = signing_status;
   original.tsd = SYSREG_R(TPIDRRO_EL0);
-  replaced = 1;
+  replaced = parked.id ? 2 : 1;
   ntab = 0;
   clear_words(l1, sizeof l1);
   clear_words(tabs, sizeof tabs);
@@ -120,7 +120,7 @@ static u32 replace_child(u64 *f) {
   arena_entries = next_table(l2, (VM_BASE >> 25) & (ENT-1));
   u64 *handoff = 0;
   for (u64 i = 0; i < d[5]; ++i) {
-    u64 va = d[16+3*i], pa = 0x4a000000ul + i*16384;
+    u64 va = d[16+3*i], pa = (replaced == 2 ? 0x5e800000ul : 0x4a000000ul) + i*16384;
     copy_words((void *)pa, (const u8 *)d + 65536 + i*16384, 16384);
     map_user(va, pa, d[18+3*i]);
     if (va == d[3]) handoff = (u64 *)pa;

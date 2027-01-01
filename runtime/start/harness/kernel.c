@@ -40,8 +40,8 @@ static struct tirol_fp_state task_fp; /* zero: B08 FpState::INITIAL */
 static u64 entry_frame[34] __attribute__((aligned(16)));
 
 #ifdef C05_SINGLE_CHILD
-static u64 roots[2][ENT] __attribute__((aligned(16384)));
-static u64 banks[2][NTAB][ENT] __attribute__((aligned(16384)));
+static u64 roots[3][ENT] __attribute__((aligned(16384)));
+static u64 banks[3][NTAB][ENT] __attribute__((aligned(16384)));
 static u32 replaced;
 #define l1 roots[replaced]
 #define tabs banks[replaced]
@@ -222,7 +222,7 @@ static int user_readable(u64 va, u64 len) {
 #define VM_BASE 0x120000000ul
 static u8 pool[ENT * 16384ul] __attribute__((aligned(16384)));
 #ifdef C05_SINGLE_CHILD
-#define ACTIVE_POOL (replaced ? (u8 *)0x4c000000ul : pool)
+#define ACTIVE_POOL (replaced == 2 ? (u8 *)0x4e000000ul : replaced ? (u8 *)0x4c000000ul : pool)
 #else
 #define ACTIVE_POOL pool
 #endif
@@ -527,6 +527,7 @@ static void serve(u64 kind, u64 *f) {
          nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 461 || nr == 470)) {
       long n = file_call(nr, f);
 #ifdef C05_SINGLE_CHILD
+      if (n == -35 && yield_pipe(nr, f)) return;
       if (nr == 42 && n >= 0) {
         f[1] = (u64)n >> 32;
         n = (u32)n;
