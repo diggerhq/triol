@@ -257,12 +257,14 @@ def main():
                 f.write(image[fo:fo + fs])
             loaders += ["-device", "loader,file=%s,addr=0x%x,force-raw=on" % (blob, va)]
         cmd = ["qemu-system-aarch64", "-M", "virt", "-cpu", "cortex-a57", "-m", "512", "-nographic",
-               "-monitor", "none", "-serial", "stdio", "-kernel", elf] + loaders
+               "-monitor", "none", "-serial", "stdio", "-nic", "none", "-no-reboot", "-kernel", elf] + loaders
         try:
             p = subprocess.run(cmd, capture_output=True, timeout=a.timeout)
             serial = p.stdout.decode("ascii", "replace").replace("\r\n", "\n")
+            qerr = p.stderr.decode("ascii", "replace").strip()
         except subprocess.TimeoutExpired as e:
             serial = (e.stdout or b"").decode("ascii", "replace") + "C04 HOST TIMEOUT\n"
+            qerr = (e.stderr or b"").decode("ascii", "replace").strip()
         start = serial.find("C04 K BOOT")
         serial = serial[start:] if start >= 0 else serial
         with open(os.path.join(g, "serial.txt"), "w") as f:
@@ -274,6 +276,8 @@ def main():
             expected = serial
         ok = serial == expected
         detail = "" if ok else first_diff(expected, serial)
+        if not ok and qerr:
+            detail += "; qemu stderr: " + " | ".join(qerr.splitlines()[-3:])[:300]
         step("guest_slide_0x%x" % slide, ok, detail)
     step("guest_slides_identical", len(transcripts) == 2 and transcripts[0] == transcripts[1])
 
