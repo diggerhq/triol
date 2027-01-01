@@ -9,7 +9,7 @@ copied: `tools/record.py` reads a public XNU tag once and writes facts, and
 ```sh
 runtime/libsystem_kernel/check.sh                 # everything; exit 0 = pass
 python3 -I tools/run.py --out build               # generate, build, inspect, round-trip, guest run
-python3 -I tools/mutants.py --out build/mutants   # 8 planted bugs, each must fail
+python3 -I tools/mutants.py --out build/mutants   # 9 planted bugs, each must fail
 python3 -I tools/run.py --out build --write-vectors   # re-pin (review the diff)
 python3 -I tools/record.py --xnu DIR --check      # re-record facts from an XNU checkout, compare
 ```
@@ -23,7 +23,7 @@ library's sha256.
 
 | Part | Count | Shape |
 |---|---|---|
-| BSD stubs | 446 (442 real, 4 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
+| BSD stubs | 446 (443 real, 3 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
 | Mach trap stubs | 63 | `movn x16,#(n-1); svc #0x80; ret` (x0 is the `kern_return_t`) |
 | MIG routines | 159 of 203 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
@@ -63,7 +63,12 @@ The arm64 `___sigreturn` stub forwards all three arguments to syscall 184
 and reports errors through `_cerror`. Signal context restoration depends
 on the guest kernel.
 
-**Unsupported entry points trap.** BSD rows that need custom assembly (fork, vfork, pipe,
+The arm64 `___fork` wrapper checks carry before reading the child flag
+in x1. It passes the child PID to the parent and returns zero in the child.
+Errors use `_cerror`. L04 has no PID cache. The scripted guest checks both
+return paths and errno without creating a process.
+
+**Unsupported entry points trap.** BSD rows that need custom assembly (vfork, pipe,
 ptrace) become `movz x16,#n; brk #0x4c04`. MIG routines whose
 types the generator does not handle (out-of-line data, port arrays, variable-size inline
 data) become `movz x16,#id; brk #0x4c05`. The kernel reports these as T0 UNSUPPORTED.
@@ -103,6 +108,7 @@ Negative controls (`tools/mutants.py`):
 
 | Mutant | Caught by |
 |---|---|
+| `fork_child` | instruction check and nonzero raw PID in the child |
 | `clock_x2` | instruction check and nonzero x2 sentinel in the BSD sweep |
 | `no_carry` (stubs ignore C) | shape round trip and the errno vector |
 | `carry_inverted` | errno vector |
