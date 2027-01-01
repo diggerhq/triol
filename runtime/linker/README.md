@@ -42,6 +42,9 @@ The library is `no_std` + `alloc`, `forbid(unsafe_code)`, and has no external cr
   must point inside its own image and a bind inside the image it came from. An unresolved bind is
   allowed only when weak, with value 0. Anything else fails with `fixup_escape` before any page is mapped.
 - In the aliases profile the loader recomputes the full plan against the store.
+  It reuses the validated bytes for each planned image and checks the store for
+  earlier run-path matches. Chained weak lookups, executable run paths and
+  initializer offsets require this profile and an exact match to the new plan.
   For verified C++ RTTI name rebases in dylibs, bit 63 identifies a non-unique name.
   The mapping check uses the unmarked address and the guest receives the marked
   value. The loader tests read back the vtable, marker and name at two slides
