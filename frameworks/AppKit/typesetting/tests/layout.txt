@@ -1,0 +1,250 @@
+# U04-2 layout vectors. Stub metrics (tests/stub_metrics.c): at size 10,
+# font 0 letters 10, font 1 letters 12, space 5, ellipsis 10; height 10,
+# baseline 8 (size 20: letters 20, space 10, ascent 16, descent 4).
+# Expectations below were derived by hand from those widths.
+#
+# vector <name> / width <units>
+# style <align> <mode> <first> <head> <tail> <spacing> <before> <after> <min> <max>
+#   (ids from 1; style 0 is the default)
+# attr <font> <size> <style>   (ids from 1; attr 0 is font 0, size 12, style 0)
+# text <attr> "<escaped>"      (appended)
+# line <start> <len> <x> <y> <width> <height> <baseline> <flags> [<elided start> <len>]
+#   flags: 1 truncated, 2 clipped, 4 emergency (word longer than the line)
+# seg <start> <len> <x> <width> <attr> [e]   (segments of the previous line)
+# edit replace <start> <len> <attr> "<escaped>" | edit attrs <start> <len> <attr>
+#   each edit is relaid out incrementally and compared with a full layout
+# relaid <paragraphs> <start> <len> [<advance calls>]
+# end
+
+vector wrap-word
+width 100
+style left word 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "The quick brown fox jumps"
+line 0 10 0 0 85 10 8 0
+seg 0 10 0 90 1
+line 10 10 0 10 85 10 8 0
+line 20 5 0 20 50 10 8 0
+end
+
+vector mixed-runs-one-line
+width 100
+style left word 0 0 0 0 0 0 0 0
+attr 0 10 1
+attr 1 10 1
+attr 0 20 1
+text 1 "ab "
+text 2 "cd "
+text 3 "ef"
+line 0 8 0 0 94 20 16 0
+seg 0 3 0 25 1
+seg 3 3 25 29 2
+seg 6 2 54 40 3
+end
+
+vector word-across-runs
+width 50
+style left word 0 0 0 0 0 0 0 0
+attr 0 10 1
+attr 1 10 1
+text 1 "aa bb"
+text 2 "cc dd"
+line 0 3 0 0 20 10 8 0
+line 3 5 0 10 44 10 8 0
+seg 3 2 0 20 1
+seg 5 3 20 29 2
+line 8 2 0 20 24 10 8 0
+end
+
+vector nbsp-keeps-pair
+width 60
+style left word 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "aaa bb\u00A0cc"
+line 0 4 0 0 30 10 8 0
+line 4 5 0 10 45 10 8 0
+end
+
+vector align-indent-justify
+width 100
+style right word 0 0 0 0 0 0 0 0
+style center word 20 10 -10 0 0 0 0 0
+style justified word 0 0 0 0 0 0 0 0
+attr 0 10 1
+attr 0 10 2
+attr 0 10 3
+text 1 "ab\n"
+text 2 "aaaa bbbb cccc\n"
+text 3 "aa bb cc dd ee ff gg hh"
+line 0 3 80 0 20 10 8 0
+line 3 5 35 10 40 10 8 0
+line 8 5 30 20 40 10 8 0
+line 13 5 30 30 40 10 8 0
+line 18 12 0 40 100 10 8 0
+seg 18 12 0 105 3
+line 30 11 0 50 95 10 8 0
+end
+
+vector spacing-min-height
+width 30
+style left word 0 0 0 3 4 6 15 0
+attr 0 10 1
+text 1 "aa bb cc\nd"
+line 0 3 0 0 20 15 13 0
+line 3 3 0 18 20 15 13 0
+line 6 3 0 36 20 15 13 0
+line 9 1 0 61 10 15 13 0
+end
+
+vector max-height
+width 100
+style left word 0 0 0 0 0 0 0 8
+attr 0 10 1
+text 1 "ab"
+line 0 2 0 0 20 8 6 0
+end
+
+vector truncate-tail
+width 50
+style left tail 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "abcdefghij\nabc"
+line 0 11 0 0 50 10 8 1 4 6
+seg 0 4 0 40 1
+seg 4 0 40 10 1 e
+seg 10 1 50 0 1
+line 11 3 0 10 30 10 8 0
+end
+
+vector truncate-head
+width 50
+style left head 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "abcdefghij"
+line 0 10 0 0 50 10 8 1 0 6
+seg 0 0 0 10 1 e
+seg 6 4 10 40 1
+end
+
+vector truncate-middle
+width 50
+style left middle 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "abcdefghij"
+line 0 10 0 0 50 10 8 1 2 6
+seg 0 2 0 20 1
+seg 2 0 20 10 1 e
+seg 8 2 30 20 1
+end
+
+vector clip
+width 50
+style left clip 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "abcdefghij"
+line 0 10 0 0 100 10 8 2
+end
+
+vector char-wrap
+width 35
+style left char 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "abcdefg"
+line 0 3 0 0 30 10 8 0
+line 3 3 0 10 30 10 8 0
+line 6 1 0 20 10 10 8 0
+end
+
+vector emergency-word
+width 35
+style left word 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "abcdefg hi"
+line 0 3 0 0 30 10 8 4
+line 3 3 0 10 30 10 8 4
+line 6 4 0 20 35 10 8 0
+end
+
+vector line-separator
+width 100
+style left word 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "ab\u2028cd"
+line 0 3 0 0 20 10 8 0
+line 3 2 0 10 20 10 8 0
+end
+
+vector trailing-empty-paragraph
+width 100
+style left word 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "ab\n"
+line 0 3 0 0 20 10 8 0
+line 3 0 0 10 0 10 8 0
+end
+
+vector empty-text
+width 100
+line 0 0 0 0 0 11 9 0
+end
+
+vector edit-touches-one-paragraph
+width 100
+style left word 0 0 0 0 0 0 0 0
+attr 0 10 1
+attr 1 10 1
+text 1 "The quick brown fox\njumps over the lazy dog\nend"
+# "jumps" -> "jumping": only paragraph 2 ([20,46) after the edit) is laid
+# out again: 25 scalars, 25 advance calls (terminators are not measured).
+edit replace 24 1 1 "ing"
+relaid 1 20 26 25
+# Remove the first terminator: paragraphs 1 and 2 merge.
+edit replace 19 1 1 ""
+relaid 1 0 45
+# Split it again inside "The quick".
+edit replace 3 1 1 "\n"
+relaid 2 0 45
+# Bold "The": attribute-only edit of paragraph 1.
+edit attrs 0 3 2
+relaid 1 0 4 3
+# Type at the very end: only the last paragraph.
+edit replace 48 0 1 "!"
+relaid 1 45 4 4
+line 0 4 0 0 36 10 8 0
+seg 0 3 0 36 2
+seg 3 1 36 0 1
+line 4 6 0 10 50 10 8 0
+line 10 6 0 20 50 10 8 0
+line 16 11 0 30 100 10 8 0
+line 27 9 0 40 75 10 8 0
+line 36 9 0 50 75 10 8 0
+line 45 4 0 60 40 10 8 0
+end
+
+vector edit-crlf-join
+width 100
+style left word 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "ab\rcd\nef"
+# LF typed after a lone CR joins it into one CRLF terminator, so the
+# paragraph before the insertion point is laid out again too.
+edit replace 3 0 1 "\n"
+relaid 2 0 7
+edit replace 3 1 1 ""
+relaid 2 0 6
+end
+
+vector edit-height-shifts-later
+width 60
+style left word 0 0 0 0 0 0 0 0
+attr 0 10 1
+text 1 "one\ntwo\nthree"
+edit replace 3 0 1 " more words here"
+relaid 1 0 20
+line 0 4 0 0 30 10 8 0
+line 4 5 0 10 40 10 8 0
+line 9 6 0 20 50 10 8 0
+line 15 5 0 30 40 10 8 0
+line 20 4 0 40 30 10 8 0
+line 24 5 0 50 50 10 8 0
+end

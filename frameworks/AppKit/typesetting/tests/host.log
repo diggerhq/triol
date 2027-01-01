@@ -1,0 +1,93 @@
+# host: Linux x86_64, cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, base 725378f
+# command: frameworks/AppKit/typesetting/check.sh
+ok linebreak LB4-bk
+ok linebreak LB5-crlf
+ok linebreak LB5-lone-cr
+ok linebreak LB5-nl
+ok linebreak LB6-lf-at-end
+ok linebreak LB7-sp
+ok linebreak LB7-zw
+ok linebreak LB8-zw-sp
+ok linebreak LB8-before-LB13
+ok linebreak LB8a-zwj
+ok linebreak LB9-cm-keeps-op
+ok linebreak LB9-zwj-emoji
+ok linebreak LB10-cm-after-sp
+ok linebreak LB11-wj
+ok linebreak LB12-gl-id
+ok linebreak LB12-nbsp-word
+ok linebreak LB12-nb-hyphen
+ok linebreak LB12a-sp-gl
+ok linebreak LB12a-ba-gl
+ok linebreak LB13-ex
+ok linebreak LB13-cl
+ok linebreak LB13-is
+ok linebreak LB14-op-sp
+ok linebreak LB15-qu-sp-op
+ok linebreak LB16-cp-sp-ns
+ok linebreak LB17-b2-sp-b2
+ok linebreak LB18-sp
+ok linebreak LB19-qu
+ok linebreak LB20-cb
+ok linebreak LB21-hy
+ok linebreak LB21-ns
+ok linebreak LB21-bb
+ok linebreak LB21a-hl-hy
+ok linebreak LB21b-sy-hl
+ok linebreak LB22-in
+ok linebreak LB23-al-nu
+ok linebreak LB23a-pr-id
+ok linebreak LB24-pr-al
+ok linebreak LB25-number
+ok linebreak LB25-paren
+ok linebreak LB25-hy-nu
+ok linebreak LB26-jamo
+ok linebreak LB26-h2-jt
+ok linebreak LB26-h3-jt
+ok linebreak LB26-h2-h2
+ok linebreak LB27-hangul-po
+ok linebreak LB28-al-al
+ok linebreak LB29-is-al
+ok linebreak LB30-op-cp
+ok linebreak LB30-wide-brackets
+ok linebreak LB30a-ri-pairs
+ok linebreak LB30a-ri-odd
+ok linebreak LB30b-eb-em
+ok linebreak LB30b-id-em
+ok linebreak LB31-id-id
+ok linebreak kana-small
+linebreak vectors: 56
+ok layout wrap-word (0 edits)
+ok layout mixed-runs-one-line (0 edits)
+ok layout word-across-runs (0 edits)
+ok layout nbsp-keeps-pair (0 edits)
+ok layout align-indent-justify (0 edits)
+ok layout spacing-min-height (0 edits)
+ok layout max-height (0 edits)
+ok layout truncate-tail (0 edits)
+ok layout truncate-head (0 edits)
+ok layout truncate-middle (0 edits)
+ok layout clip (0 edits)
+ok layout char-wrap (0 edits)
+ok layout emergency-word (0 edits)
+ok layout line-separator (0 edits)
+ok layout trailing-empty-paragraph (0 edits)
+ok layout empty-text (0 edits)
+  edit-touches-one-paragraph after edit 1: relaid 1 paragraph(s) [20,+26), reused 2, 25 advance calls
+  edit-touches-one-paragraph after edit 2: relaid 1 paragraph(s) [0,+45), reused 1, 44 advance calls
+  edit-touches-one-paragraph after edit 3: relaid 2 paragraph(s) [0,+45), reused 1, 43 advance calls
+  edit-touches-one-paragraph after edit 4: relaid 1 paragraph(s) [0,+4), reused 2, 3 advance calls
+  edit-touches-one-paragraph after edit 5: relaid 1 paragraph(s) [45,+4), reused 2, 4 advance calls
+ok layout edit-touches-one-paragraph (5 edits)
+  edit-crlf-join after edit 1: relaid 2 paragraph(s) [0,+7), reused 1, 4 advance calls
+  edit-crlf-join after edit 2: relaid 2 paragraph(s) [0,+6), reused 1, 4 advance calls
+ok layout edit-crlf-join (2 edits)
+  edit-height-shifts-later after edit 1: relaid 1 paragraph(s) [0,+20), reused 2, 19 advance calls
+ok layout edit-height-shifts-later (1 edits)
+layout vectors: 19, edits: 8
+ok fuzz 3000 edits, final length 218, 16 paragraphs; advance calls incremental 86637 vs full 1449991; max paragraphs per relayout 5
+RESULT PASS
+negative no-lb12: FAIL linebreak LB12-gl-id: before scalar 2 expected x got /
+negative stale-anchor: FAIL layout edit-touches-one-paragraph after edit 1: incremental differs from full at paragraph 2
+negative stale-merge: FAIL layout edit-crlf-join after edit 2: expected relayout of 2 paragraph(s) [0,+6) -1 calls, got 1 [0,+3) 2 calls
+U04-2 typesetting: PASS
