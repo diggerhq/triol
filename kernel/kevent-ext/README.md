@@ -64,7 +64,7 @@ trait), `port_changed` / `port_gone` (Mach receive rights, through the
   fail, with `mach source timed out: the EVFILT_MACHPORT wakeup was lost`.
 - `mutants.py`: 19 planted engine/ABI bugs, each must make the tests fail;
   the unmodified copy must pass.
-- `qemu/`: the guest harness, see [qemu/README.md](qemu/README.md).
+- `qemu/`: EL0 guest under QEMU, with calls through `svc #0x80` 369/374/375. Six cases: a mach source waking a blocked `kevent64`, dispatch_after on the workq with a servicer thread, a timer on a workloop, a read source, EVFILT_USER, and T0 UNSUPPORTED lines. Each passes 5 runs plus one `-icount` run. With `drop-machport-wake`, it must print `K04Q CASE mach_source FAIL timeout`. See [qemu/README.md](qemu/README.md).
 
 ## Stubs
 
