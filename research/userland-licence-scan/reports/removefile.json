@@ -100,6 +100,11 @@
 "kind": "submodule",
 "path": "src/external/removefile",
 "revision": "7d56598980f0d16112d1950a9a116aac6e88a4c6",
+"stock_counts": {
+"BSD-3-Clause": 1,
+"MIT": 19
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "BSD-3-Clause": 1,
