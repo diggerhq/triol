@@ -1,2 +1,2 @@
 L06 unsupported probe
-UNSUPPORTED libpthread:pthread_kill
+T0 UNSUPPORTED {launch} pthread_kill

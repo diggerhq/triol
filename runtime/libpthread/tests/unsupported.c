@@ -1,6 +1,6 @@
 /* L06 unsupported probe. Apache-2.0, original code.
  * pthread_kill needs signals (K01 leaves the call unsupported): the guest must
- * report T0 UNSUPPORTED libpthread:pthread_kill and end the run there. */
+ * report T0 UNSUPPORTED <launch> pthread_kill and end the run there. */
 #ifdef __APPLE__
 #include <pthread.h>
 #include <signal.h>

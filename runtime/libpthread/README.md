@@ -41,7 +41,7 @@ Keys are capped at 256 (slots 256..511) so every key lies inside the 512-word la
 - QoS: `pthread_set_qos_class_self_np` updates TSD slot 4 only (K01 has no `bsdthread_ctl`).
 - Cancellation is deferred only (asynchronous treated as deferred); no `__pthread_markcancel`,
   so a thread blocked in the kernel is not woken by `pthread_cancel`.
-- Unsupported (trap `brk #0x4c06`, guest prints `UNSUPPORTED libpthread:<name>`):
+- Unsupported (trap `brk #0x4c06`, guest prints `T0 UNSUPPORTED <launch> <what>`):
   `pthread_kill`, `pthread_sigmask`, `pthread_cond_timedwait(_relative_np)`, `pthread_rwlock_*`,
   `pthread_setname_np`, `pthread_atfork`, workqueue threads, `pthread_exit` on the main thread.
 - Scheduling: `pthread_setschedparam` and the attr sched param are recorded and reported back;

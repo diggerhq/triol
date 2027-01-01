@@ -117,6 +117,7 @@ def guest_run(elf, loaders, timeout):
 def judge(serial, timed_out, expected, seeds, end_code):
     """Every seed must print exactly the expected lines and end with end_code, clean."""
     lines = {}
+    problems = []
     stats = {}
     for l in serial.splitlines():
         m = re.match(r"^L06 STAT s=(\d+) (.*)$", l)
@@ -125,16 +126,23 @@ def judge(serial, timed_out, expected, seeds, end_code):
             continue
         m = re.match(r"^L06 s=(\d+) (.*)$", l)
         if m:
-            lines.setdefault(int(m.group(1)), []).append(m.group(2))
-    problems = []
+            lines.setdefault(int(m.group(1)), []).append(l)
+        elif l.startswith("T0"):
+            # Launch numbers are one-based. Keep kernel records distinct from EL0 text.
+            launch = len(stats) + 1
+            if launch > seeds or not re.fullmatch(r"T0 UNSUPPORTED %d [0-9a-z_]{1,32}" % launch, l):
+                problems.append("unexpected record: " + l)
+            lines.setdefault(launch - 1, []).append(l)
     if timed_out:
         problems.append("timeout after seed %s" % (max(stats) if stats else "none"))
     if "L06 END unclean=0" not in serial and end_code == 0:
         problems.append("no clean END")
     for sd in range(seeds):
         got = lines.get(sd, [])
-        if got != expected:
-            problems.append("seed %d: %s" % (sd, first_diff(expected, got)))
+        want = [line.replace("{launch}", str(sd + 1)) if line.startswith("T0 ")
+                else "L06 s=%d %s" % (sd, line) for line in expected]
+        if got != want:
+            problems.append("seed %d: %s" % (sd, first_diff(want, got)))
             break
         st = stats.get(sd)
         if not st or st.get("end") != str(end_code) or st.get("clean") != "true":
@@ -261,6 +269,11 @@ def main():
                 f.write(serial)
             expected = open(os.path.join(HERE, "vectors", name + ".expected")).read().splitlines()
             problems, stats = judge(serial, timed_out, expected, seeds, end_code)
+            if name == "unsupported" and not problems:
+                legacy = serial.replace("T0 UNSUPPORTED 1 pthread_kill",
+                                        "L06 s=0 UNSUPPORTED libpthread:pthread_kill", 1)
+                rejected, _ = judge(legacy, timed_out, expected, seeds, end_code)
+                step("reject_legacy_unsupported_slide_0x%x" % slide, bool(rejected))
             sw = sum(int(s.get("switches", 0)) for s in stats.values())
             step("guest_%s_slide_0x%x" % (name, slide), not problems,
                  "; ".join(problems)[:600] or "%d seeds, %d switches" % (seeds, sw))

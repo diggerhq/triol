@@ -14,7 +14,7 @@
 //! with probability 1/2.
 //!
 //! `brk #0x4c06` from the dylib is an entry point L06 does not implement:
-//! it is reported as `UNSUPPORTED libpthread:<name>` and ends the seed.
+//! it is reported as `T0 UNSUPPORTED <launch> <what>` and ends the seed.
 //!
 //! Prints `L06 s=<seed> <line>` for each line the program writes, and
 //! `L06 STAT s=<seed> ...` when a seed ends. When every thread is blocked the
@@ -439,7 +439,7 @@ fn user_svc(f: &mut TrapFrame, imm: u16) -> Outcome {
                     return switch(k, f, false);
                 }
                 K01::Unsupported(w) => {
-                    out!("L06 s={} UNSUPPORTED kernel:{w}", k.seed);
+                    out!("T0 UNSUPPORTED {} {w}", k.seed + 1);
                     return Outcome::Exit(END_UNSUPPORTED);
                 }
                 K01::NotMine => {
@@ -462,7 +462,7 @@ fn unsupported_name(id: u64) -> &'static str {
         1 => "pthread_kill",
         2 => "pthread_sigmask",
         3 => "pthread_cond_timedwait",
-        4 => "pthread_cond_timedwait_relative_np",
+        4 => "pthread_cond_timedwait_relative", // v0 limits what to 32 bytes
         5 => "pthread_rwlock",
         6 => "pthread_setname_np",
         7 => "pthread_atfork",
@@ -471,7 +471,7 @@ fn unsupported_name(id: u64) -> &'static str {
         10 => "tsd_base_zero",
         11 => "kernel_features",
         12 => "internal",
-        _ => "?",
+        _ => "unknown",
     }
 }
 
@@ -479,8 +479,8 @@ fn user_fault(f: &mut TrapFrame, _: &ExceptionInfo, fault: Fault) -> Outcome {
     let k = k();
     if let Fault::Breakpoint(0x4c06) = fault {
         out!(
-            "L06 s={} UNSUPPORTED libpthread:{}",
-            k.seed,
+            "T0 UNSUPPORTED {} {}",
+            k.seed + 1,
             unsupported_name(f.x[16])
         );
         return Outcome::Exit(END_UNSUPPORTED);
