@@ -797,6 +797,12 @@
 "kind": "submodule",
 "path": "src/external/libxpc",
 "revision": "12de628b8d1c9a62cb705d3a1832ab2c65d7ce5d",
+"stock_counts": {
+"BSD-3-Clause": 1,
+"GPL-3.0-or-later": 124,
+"NOASSERTION": 60
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "BSD-3-Clause": 1,
