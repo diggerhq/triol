@@ -67,7 +67,7 @@ static void script(struct script *s, u64 x16, u64 carry, u64 x0) {
   s->check_args = 0;
   s->carry = carry;
   s->x0 = x0;
-  s->fork_child = 0;
+  s->result_x1 = 0;
   s->resume_after_exit = 0;
   s->armed = 1;
   ctl(CTL_SCRIPT, (u64)s, 0);
@@ -231,22 +231,31 @@ static void bsd_sweep(void) {
     *err = 555;
     script(&s, (u64)b->nr, 1, e);
     s.check_args = 1;
-    s.want_x0 = (u64)b->nr;
+    i32 pair[4] = {-7, -8, -9, -10};
+    s.want_x0 = b->nr == 42 ? (u64)&pair[1] : (u64)b->nr;
     s.want_x1 = ~(u64)b->nr;
     /* Supply a non-null sentinel. The two-argument clock stub must discard it. */
     s.want_x2 = b->nr == 116 ? 0 : 0x5a;
-    u64 r = call_checked(b->addr, (u64)b->nr, ~(u64)b->nr, 0x5a, &fl);
+    u64 r = call_checked(b->addr, s.want_x0, ~(u64)b->nr, 0x5a, &fl);
     all |= fl;
     int ok = r == (u64)-1 && *err == (i32)e && !s.armed;
     *err = 555;
     script(&s, (u64)b->nr, 0, 0x100000000ul | (u64)b->nr);
-    r = call_checked(b->addr, 1, 2, 3, &fl);
+    if (b->nr == 42) {
+      ok = ok && pair[1] == -8 && pair[2] == -9;
+      s.result_x1 = 57;
+      r = call_checked(b->addr, (u64)&pair[1], 2, 3, &fl);
+      ok = ok && !r && pair[0] == -7 && pair[1] == 42 && pair[2] == 57 && pair[3] == -10;
+    } else {
+      r = call_checked(b->addr, 1, 2, 3, &fl);
+      ok = ok && r == (0x100000000ul | (u64)b->nr);
+    }
     all |= fl;
-    ok = ok && r == (0x100000000ul | (u64)b->nr) && *err == 555 && !s.armed;
+    ok = ok && *err == 555 && !s.armed;
     u64 calls = 2;
     if (b->nr == 2) {
       script(&s, 2, 0, 1200);
-      s.fork_child = 1;
+      s.result_x1 = 1;
       r = call_checked(b->addr, 0, 0, 0, &fl);
       all |= fl;
       ok = ok && !r && *err == 555 && !s.armed;
