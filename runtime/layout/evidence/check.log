@@ -1,0 +1,28 @@
+# host checks, 2027-01-01T07:44:26Z, commit base 8672c51
+PASS build: 198 images, 14597 exports
+PASS positive_all_apps_bind: 34 apps, 67889 binds
+PASS positive_g6_bind: G6: periphery,sourcery,swiftgen,swiftlint,xcbeautify,xcodegen,xcodes-cli
+BLOCKED g8_bind: no G8 target app exists yet (project-owned AppKit app needs a Mac build)
+PASS second_reader_llvm_objdump: 198 images, exports/id/re-exports equal
+PASS every_code_export_traps
+PASS negative_returning_stub_caught: _notify_cancel
+PASS negative_drop umbrella libSystem -> libsystem_malloc, all apps: libSystem.B.dylib _malloc: E04 34 apps, failed 34
+PASS negative_drop nested umbrella Accelerate -> vecLib -> libvDSP: Accelerate _vDSP_create_fftsetup: E04 2 apps, failed 2
+PASS negative_drop libc++ -> libc++abi: libc++.1.dylib ___cxa_throw: E04 9 apps, failed 9
+PASS negative_drop CoreServices -> LaunchServices: CoreServices _kUTTypeApplication: E04 6 apps, failed 6
+PASS negative_drop Foundation Swift overlay, few apps: Foundation _$s10Foundation10CocoaErrorV4CodeV14fileNoSuchFileAEvgZ: E04 5 apps, failed 5
+PASS negative_drop G6-only symbol: libswiftCore.dylib _$sSr10initialize4from8IteratorQyd___Sitqd___t7ElementQyd__RszSTRd__lF: E04 4 apps, failed 4
+PASS negative_drop single-app private framework: DisplayServices _DisplayServicesGetBrightness: E04 1 apps, failed 1
+PASS negative_drop ObjC class, AppKit: AppKit _OBJC_CLASS_$_NSApplication: E04 28 apps, failed 28
+PASS weak_import_tolerated: _dispatch_once_f: 32 apps bind it, 3 only weakly, failed 29
+PASS negative_versions_current_removed: Foundation.framework/Foundation dangles without Versions/Current
+PASS negative_umbrella_reexport_removed: libSystem without libsystem_malloc: 34 apps fail, 34 expected
+PASS negative_compat_version_too_low: CoreFoundation compat 1.0.0 (demanded up to 150.0.0): 34 apps fail, 34 expected
+PASS negative_install_name_mismatch: libz.1.dylib with LC_ID_DYLIB libz.dylib: 18 apps fail, 18 expected
+PASS provider_replaces_stub: _getpid from provider object, other 207 names stay stubs, all apps bind
+PASS reproducible_build: MANIFEST.tsv sha256 374b80c0854b1ed98bf08b3598a61d7c63ed5f17ca89b4a0585b4fbccd7111fa
+{"v": 0, "ticket": "L03", "host_checks": "pass", "guest_run": "pending", "g8": "blocked", "steps": 21, "failed": []}
+
+real	7m27.638s
+user	2m48.448s
+sys	3m8.513s

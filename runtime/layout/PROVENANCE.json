@@ -1,0 +1,31 @@
+{
+ "v": 0,
+ "note": "L03 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l03-layout",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer L03 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L03 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "facts/structure.json (umbrella membership, sub-library placement, bundle identifiers) is inferred from public descriptions of macOS, not observed; it needs a reference-profile dump on the reference Mac.",
+    "Stub kind (code vs data) is a name heuristic (ObjC class/ivar symbols, Swift mangling suffixes, k-prefixed and NS...Key constants). Imports carry no type; a wrong call makes a data name read as code bytes or a function name fault on call instead of trapping."
+   ],
+   "notes": "Inputs are project data only: E04 research/v2-demand/matrix.tsv (symbol names and app ids), E01 detail (LC_LOAD_DYLIB versions, weak flags; read from the pinned corpus outside Git, digests in vectors/versions.json) and L04 runtime/libsystem_kernel/facts/xnu-l04.json (call names). No SDK, TBD stub, shared cache, Apple header or Apple binary was read or stored. Generated images are built under a temp directory with LLVM 19 (clang, ld64.lld) and never committed."
+  }
+ ]
+}
