@@ -1,0 +1,102 @@
+== fmt
+== clippy
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+    Finished `release` profile [optimized] target(s) in 0.08s
+== unit and integration tests
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (build/m03-host/debug/deps/tirol_quartzcore-0c0ed6ccbc817468)
+
+running 28 tests
+test anim::tests::group_and_subkeys ... ok
+test anim::tests::basic_from_to_by ... ok
+test anim::tests::keyframes_linear_discrete ... ok
+test anim::tests::unsupported_features_are_named ... ok
+test backend::tests::rects ... ok
+test geom::tests::concat_order_is_first_then_second ... ok
+test geom::tests::decompose_round_trips ... ok
+test geom::tests::inverse ... ok
+test geom::tests::rotation_about_z_matches_public_layout ... ok
+test layer::tests::defaults_are_well_typed ... ok
+test math::tests::trig_matches_std ... ok
+test timing::tests::local_time_formula ... ok
+test timing::tests::phases_and_fill ... ok
+test timing::tests::repeat_and_autoreverse ... ok
+test timing::tests::timing_functions ... ok
+test transaction::tests::nested_transactions_inherit_and_commit_once ... ok
+test transaction::tests::implicit_transaction_and_actions ... ok
+test transaction::tests::validation ... ok
+test transaction::tests::repeated_set_keeps_first_from ... ok
+test value::tests::nil_color_animates_as_clear ... ok
+test value::tests::key_paths_round_trip ... ok
+test value::tests::sub_keys ... ok
+test unsupported::tests::names_fit_t0 ... ok
+test value::tests::transform_interpolation_rotates_not_shears ... ok
+test wire::tests::bad_headers_and_limits ... ok
+test wire::tests::group_depth_limited ... ok
+test wire::tests::round_trip ... ok
+test wire::tests::every_truncation_is_rejected ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scene.rs (build/m03-host/debug/deps/scene-d12fff0c160783cb)
+
+running 1 test
+test scene_v0 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.45s
+
+     Running tests/server.rs (build/m03-host/debug/deps/server-71858527459a90b4)
+
+running 8 tests
+test identical_record_delivered_twice_is_rejected ... ok
+test wrong_class_is_refused_by_client ... ok
+test unsupported_features_are_reported_by_name ... ok
+test damage_is_the_changed_layer_only ... ok
+test static_scene_presents_once ... ok
+test disabled_actions_change_in_one_frame ... ok
+test shapes_without_coregraphics_trap_as_unsupported ... ok
+test implicit_action_animates_then_completes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tirol_quartzcore
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== guest-target core (no_std)
+    Finished `release` profile [optimized] target(s) in 0.04s
+== scene-v0 (clean, double-commit)
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running tests/scene.rs (build/m03-host/release/deps/scene-4010cc7bd11a7101)
+
+running 1 test
+frames presented: 128 of 151 ticks; apply errors: []
+test scene_v0 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running tests/scene.rs (build/m03-neg-host/release/deps/scene-28d835c554a1846c)
+
+running 1 test
+frames presented: 145 of 151 ticks; apply errors: []
+test scene_v0 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s
+
+oracle: 128 frames of 151 ticks; 8 captures
+clean frames: pass (128 presented, oracle 128)
+clean t000: PASS (max delta 0.0)
+clean t010: PASS (max delta 0.0)
+clean t035: PASS (max delta 0.19)
+clean t060: PASS (max delta 0.19)
+clean t100: PASS (max delta 0.19)
+clean t145: PASS (max delta 0.12)
+clean t170: PASS (max delta 0.12)
+clean t250: PASS (max delta 0.12)
+negative frames: fail (145 presented, oracle 128, extra ticks [134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150], missing [], apply errors 0)
+negative pixels: fail
+SCENE PASS
+CHECK PASS

@@ -497,7 +497,7 @@ impl<'a> Renderer<'a> {
 
         match l.kind {
             LayerKind::Gradient => self.draw_gradient(l, &b, inv, area, dst, inner_clip),
-            LayerKind::Shape => self.draw_shape(l, map, inv, dst, clip),
+            LayerKind::Shape => self.draw_shape(l, map, inv, dst, inner_clip),
             LayerKind::Text => self.draw_text(l, &b, inv, area, dst, inner_clip),
             LayerKind::Layer => {}
         }

@@ -1,0 +1,185 @@
+{
+ "v": 0,
+ "ticket": "M03",
+ "scene": "scene-v0",
+ "clean": {
+  "frames": {
+   "status": "pass",
+   "expected_frames": 128,
+   "actual_frames": 128,
+   "extra_ticks": [],
+   "missing_ticks": [],
+   "apply_errors": []
+  },
+  "pixels": {
+   "status": "pass",
+   "captures": {
+    "t000": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.0
+    },
+    "t010": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.0
+    },
+    "t035": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.19
+    },
+    "t060": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.19
+    },
+    "t100": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.19
+    },
+    "t145": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.12
+    },
+    "t170": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.12
+    },
+    "t250": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.12
+    }
+   }
+  },
+  "completed": [
+   [
+    0,
+    1
+   ],
+   [
+    46,
+    4
+   ],
+   [
+    67,
+    2
+   ],
+   [
+    133,
+    5
+   ]
+  ],
+  "unsupported": []
+ },
+ "negative_double_commit": {
+  "frames": {
+   "status": "fail",
+   "expected_frames": 128,
+   "actual_frames": 145,
+   "extra_ticks": [
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150
+   ],
+   "missing_ticks": [],
+   "apply_errors": []
+  },
+  "pixels": {
+   "status": "fail",
+   "captures": {
+    "t000": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.0
+    },
+    "t010": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.0
+    },
+    "t035": {
+     "status": "pass",
+     "summary": "PASS",
+     "max_delta": 0.19
+    },
+    "t060": {
+     "status": "fail",
+     "summary": "FAIL (background) (619 px, max delta 77.68, first at [34, 75])",
+     "max_delta": 77.68
+    },
+    "t100": {
+     "status": "fail",
+     "summary": "FAIL (background) (458 px, max delta 77.68, first at [47, 71])",
+     "max_delta": 77.68
+    },
+    "t145": {
+     "status": "fail",
+     "summary": "FAIL (background) (465 px, max delta 77.68, first at [38, 69])",
+     "max_delta": 77.68
+    },
+    "t170": {
+     "status": "fail",
+     "summary": "FAIL (background) (457 px, max delta 77.68, first at [39, 69])",
+     "max_delta": 77.68
+    },
+    "t250": {
+     "status": "fail",
+     "summary": "FAIL (background) (44 px, max delta 10.83, first at [56, 77])",
+     "max_delta": 10.83
+    }
+   }
+  },
+  "completed": [
+   [
+    0,
+    1
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    31,
+    4
+   ],
+   [
+    46,
+    6
+   ],
+   [
+    67,
+    3
+   ],
+   [
+    88,
+    7
+   ],
+   [
+    133,
+    8
+   ]
+  ],
+  "unsupported": []
+ },
+ "result": "pass",
+ "scope": "host proxy: stub CoreGraphics and stub X01 surface, graded against an independent Python oracle; not a Mac capture and not a guest run"
+}

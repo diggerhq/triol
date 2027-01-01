@@ -1,0 +1,82 @@
+{
+  "v": 0,
+  "name": "scene-v0",
+  "comment": "Original test scene for M03. Layer geometry is macOS (y up). Turn times are deliberately off the 60 Hz tick grid so no animation starts or ends on a tick.",
+  "width": 160,
+  "height": 120,
+  "tick_hz": 60,
+  "ticks": 151,
+  "turns": [
+    {"time": 0.0, "ops": [
+      ["create", "root", "CALayer"],
+      ["set", "root", "bounds", [0, 0, 160, 120]],
+      ["set", "root", "position", [80, 60]],
+      ["set", "root", "backgroundColor", [0.1, 0.1, 0.15, 1]],
+      ["root", "root"],
+
+      ["create", "grad", "CAGradientLayer"],
+      ["set", "grad", "bounds", [0, 0, 70, 24]],
+      ["set", "grad", "position", [80, 60]],
+      ["set", "grad", "colors", [[0.1, 0.3, 0.9, 1], [0.1, 0.8, 0.3, 1]]],
+      ["set", "grad", "startPoint", [0, 0.5]],
+      ["set", "grad", "endPoint", [1, 0.5]],
+      ["add", "root", "grad"],
+
+      ["create", "box", "CALayer"],
+      ["set", "box", "bounds", [0, 0, 36, 36]],
+      ["set", "box", "position", [28, 88]],
+      ["set", "box", "backgroundColor", [0.9, 0.2, 0.2, 1]],
+      ["set", "box", "cornerRadius", 8],
+      ["set", "box", "borderWidth", 2],
+      ["set", "box", "borderColor", [1, 1, 1, 1]],
+      ["add", "root", "box"],
+
+      ["create", "tri", "CAShapeLayer"],
+      ["set", "tri", "bounds", [0, 0, 40, 40]],
+      ["set", "tri", "position", [40, 28]],
+      ["set", "tri", "path", [["M", 4, 6], ["L", 36, 6], ["L", 20, 36], ["Z"]]],
+      ["set", "tri", "fillColor", [1, 0.85, 0.1, 1]],
+      ["set", "tri", "strokeColor", [1, 1, 1, 1]],
+      ["set", "tri", "lineWidth", 2],
+      ["add", "root", "tri"],
+
+      ["create", "label", "CATextLayer"],
+      ["set", "label", "bounds", [0, 0, 48, 16]],
+      ["set", "label", "position", [120, 28]],
+      ["set", "label", "string", "M03"],
+      ["set", "label", "fontSize", 12],
+      ["set", "label", "alignmentMode", "center"],
+      ["set", "label", "foregroundColor", [1, 1, 1, 1]],
+      ["add", "root", "label"]
+    ]},
+    {"time": 0.105, "comment": "explicit animation, model updated with actions disabled", "ops": [
+      ["begin"],
+      ["disableActions", true],
+      ["set", "box", "position", [132, 88]],
+      ["anim", "box", "move", {"type": "basic", "keyPath": "position", "from": [28, 88], "to": [132, 88], "duration": 1.0, "function": "easeInEaseOut"}],
+      ["commit"]
+    ]},
+    {"time": 0.205, "comment": "keyframes held by fill mode forwards", "ops": [
+      ["anim", "tri", "spin", {"type": "keyframe", "keyPath": "transform.rotation.z", "values": [0, 1.5707963267948966, 3.141592653589793], "keyTimes": [0, 0.25, 1], "duration": 2.0, "fillMode": "forwards", "removedOnCompletion": false}]
+    ]},
+    {"time": 0.505, "comment": "implicit action: default duration and timing function", "ops": [
+      ["set", "grad", "opacity", 0.3]
+    ]},
+    {"time": 1.205, "comment": "group, autoreverses", "ops": [
+      ["anim", "label", "pulse", {"type": "group", "duration": 0.5, "autoreverses": true, "animations": [
+        {"type": "basic", "keyPath": "opacity", "from": 1, "to": 0.2, "duration": 0.5},
+        {"type": "basic", "keyPath": "transform.scale", "from": 1, "to": 1.5, "duration": 0.5}
+      ]}]
+    ]}
+  ],
+  "captures": [
+    {"name": "t000", "tick": 0},
+    {"name": "t010", "tick": 6},
+    {"name": "t035", "tick": 21},
+    {"name": "t060", "tick": 36},
+    {"name": "t100", "tick": 60},
+    {"name": "t145", "tick": 87},
+    {"name": "t170", "tick": 102},
+    {"name": "t250", "tick": 150}
+  ]
+}

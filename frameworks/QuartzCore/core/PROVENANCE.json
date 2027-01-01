@@ -1,0 +1,66 @@
+{
+ "v": 0,
+ "note": "M03 sidecar for frameworks/QuartzCore/core. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "m03-quartzcore-source",
+   "paths": [
+    "src/**",
+    "tests/**",
+    "oracle/**",
+    "vectors/**",
+    "check.py",
+    "check.sh",
+    "Cargo.toml",
+    "Cargo.lock",
+    ".gitignore",
+    "README.md",
+    "PROVENANCE.json"
+   ],
+   "kind": "source",
+   "origin": "original",
+   "generated_by": "claude-opus-5-5 in the M03 OpenComputer worker thread, 2027-01-01",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer",
+   "notes": "Original code written from public descriptions of the Core Animation model (layer geometry, CAMediaTiming, timing functions, transactions). No Apple code, headers, SDK or artwork; no code from any other Core Animation implementation. No Rust crates. The oracle is a separate Python model written from the same public description, not a translation of the Rust code; it uses qa/visual/png.py from this repository. tests/stubs are test-only stand-ins for Q01 and X01.",
+   "location": "repo",
+   "lane": "original-support",
+   "authors": [
+    "Claude via OpenComputer thread for ticket M03"
+   ],
+   "generated": "yes",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": []
+  },
+  {
+   "id": "m03-quartzcore-evidence",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "origin": "observation",
+   "generated_by": "frameworks/QuartzCore/core/check.sh on Linux with Rust 1.90.0 and Python 3",
+   "service_use": "Produced locally; re-run by GitHub Actions",
+   "notes": "Rendered captures, expected oracle PNGs, diffs, verdict.json and the check log. Host proxy only: not a Mac capture and not a guest run.",
+   "location": "repo",
+   "lane": "original-support",
+   "authors": [
+    "Claude via OpenComputer thread for ticket M03"
+   ],
+   "generated": "yes",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": []
+  }
+ ]
+}
