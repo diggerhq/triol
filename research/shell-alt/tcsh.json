@@ -1,0 +1,8 @@
+{
+  "name": "tcsh",
+  "type": "tarball",
+  "url": "https://astron.com/pub/tcsh/tcsh-6.24.13.tar.gz",
+  "revision": "sha256:1e927d52e9c85d162bf985f24d13c6ccede9beb880d86fec492ed15480a5c71a",
+  "authors": ["The Regents of the University of California", "tcsh contributors"],
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 open-source policy subject to I01 checks"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "dash",
+  "type": "tarball",
+  "url": "https://deb.debian.org/debian/pool/main/d/dash/dash_0.5.12.orig.tar.gz",
+  "revision": "sha256:6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a",
+  "authors": [
+    "The Regents of the University of California",
+    "Christos Zoulas",
+    "Herbert Xu",
+    "Free Software Foundation"
+  ],
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 open-source policy subject to I01 checks",
+  "overrides": [
+    {
+      "glob": "src/mksignames.c",
+      "license": "GPL-2.0-or-later",
+      "evidence": "Explicit GNU Bash grant in file header and COPYING. Generator output linked into dash."
+    }
+  ]
+}
