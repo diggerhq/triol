@@ -13,7 +13,7 @@ jobs:
   check:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    container: debian:trixie-slim
+    container: public.ecr.aws/docker/library/debian:trixie-slim
     env:
       HOME: /root
     timeout-minutes: 30
