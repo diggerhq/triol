@@ -174,14 +174,17 @@ class EvidenceCheck(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             check = shutil.copy(Path(LIBC) / "check.sh", root)
-            shutil.copytree(Path(LIBC) / "evidence", root / "evidence")
+            evidence = root / "evidence"
+            evidence.mkdir()
+            shutil.copy(Path(LIBC) / "evidence/grade.txt", evidence)
+            report = evidence / "abi.txt"
+            report.write_text("PASS first\nPASS second\n")
             # Avoid recursively running this suite in the copied check.
             (root / "tests").mkdir()
             (root / "tests/test_tools.py").touch()
             env = dict(os.environ, L05_FETCH="0")
             subprocess.run([check], env=env, check=True, capture_output=True)
 
-            report = root / "evidence/abi.txt"
             report.write_text(report.read_text().replace("PASS ", "FAIL ", 1))
             result = subprocess.run([check], env=env, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0, result.stdout)
