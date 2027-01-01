@@ -1,0 +1,157 @@
+{
+ "artifact_sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+ "cases": {
+  "arg-null-input": {
+   "divergence": [],
+   "exit": 0,
+   "expect": "valid",
+   "observed_class": "valid",
+   "record_sha256": "8ad1eee7687b4efb4a9dccc47c6a1275887e60a49fa336f1107e4a1bb548b360",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-error-builtin": {
+   "divergence": [],
+   "exit": 5,
+   "expect": "invalid",
+   "observed_class": "invalid",
+   "record_sha256": "4016ea1f90c85fc03c2931e002f0442dd694ae33ea11d25167a89dc4a8c89474",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-exit-status-null": {
+   "divergence": [],
+   "exit": 1,
+   "expect": "invalid",
+   "observed_class": "invalid",
+   "record_sha256": "8f64c1e1804362c9a9f7bfdf3372aad74216c0e0dffff2ad17546d46448ed80f",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-filter-syntax": {
+   "divergence": [],
+   "exit": 3,
+   "expect": "invalid",
+   "observed_class": "invalid",
+   "record_sha256": "b11fea12176d04d986f873759b1b51374b42a454b3748a2aab03ab5c1517b039",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-halt-error-7": {
+   "divergence": [],
+   "exit": 7,
+   "expect": "invalid",
+   "observed_class": "invalid",
+   "record_sha256": "eee9226bab2b90514d60efe1d31eac024cf7ab276583cbf5a57ed0df40f8d219",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-missing-file": {
+   "divergence": [],
+   "exit": 2,
+   "expect": "invalid",
+   "observed_class": "invalid",
+   "record_sha256": "5a2d1653fb4090612b1c71c7026cafe194acb1a2386aec67e993f62d43f8981a",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-truncated-json": {
+   "divergence": [],
+   "exit": 5,
+   "expect": "invalid",
+   "observed_class": "invalid",
+   "record_sha256": "5fe2417ac298e186d2b9879c159c87bd63863acfa5e4f0c7bd5f47bfffc1d8a3",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-type-error": {
+   "divergence": [],
+   "exit": 5,
+   "expect": "invalid",
+   "observed_class": "invalid",
+   "record_sha256": "175edcb05f35846c09da44b909abf083aa81f0a7f98e858a2c4d1b3f0c0a0446",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-unknown-option": {
+   "divergence": [],
+   "exit": 2,
+   "expect": "invalid",
+   "observed_class": "invalid",
+   "record_sha256": "536b60c5310363d7c010339eef261385a7c9a2787092c5f4cf9b4f48953877a5",
+   "result": "captured",
+   "signal": null
+  },
+  "group-count": {
+   "divergence": [],
+   "exit": 0,
+   "expect": "valid",
+   "observed_class": "valid",
+   "record_sha256": "385a5f7b60b39a22402d2a17f4cb656c8adc1166aa74f16732d02675b4873a23",
+   "result": "captured",
+   "signal": null
+  },
+  "normal-add": {
+   "divergence": [],
+   "exit": 0,
+   "expect": "valid",
+   "observed_class": "valid",
+   "record_sha256": "0262e4aa0d1c8bb117ec422177b2aab4b937407bc75ad362059d2251a84e8cfb",
+   "result": "captured",
+   "signal": null
+  },
+  "raw-csv": {
+   "divergence": [],
+   "exit": 0,
+   "expect": "valid",
+   "observed_class": "valid",
+   "record_sha256": "f3e0d3f520a373c43198beca3f758522dd23ca152b7a2bef861b8e353492bbc4",
+   "result": "captured",
+   "signal": null
+  },
+  "select-map": {
+   "divergence": [],
+   "exit": 0,
+   "expect": "valid",
+   "observed_class": "valid",
+   "record_sha256": "876a28f4789f27b09a57d18cecea1f0efaa9062ad3587d630193c0941f7a89ab",
+   "result": "captured",
+   "signal": null
+  },
+  "slurp-file": {
+   "divergence": [],
+   "exit": 0,
+   "expect": "valid",
+   "observed_class": "valid",
+   "record_sha256": "236e12184466a42b9b27390c60610e05fd72978718d4e17c550f9ca1ef53f724",
+   "result": "captured",
+   "signal": null
+  },
+  "unicode-explode": {
+   "divergence": [],
+   "exit": 0,
+   "expect": "valid",
+   "observed_class": "valid",
+   "record_sha256": "fa4f766ee6bf9fa10b8b71d12592f3b4a29f27186d0f5c724bce9be607bf814b",
+   "result": "captured",
+   "signal": null
+  }
+ },
+ "corpus": "primary",
+ "host": {
+  "arch": "arm64",
+  "build_version": "26B131",
+  "cpu_brand": "Apple M4 (Virtual)",
+  "hw_model": "VirtualMac2,1",
+  "kernel": "27.2.0",
+  "kernel_version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE",
+  "os": "darwin",
+  "page_size": "16384",
+  "product_version": "27.2.1",
+  "python": "3.9.6",
+  "translated": "0"
+ },
+ "native_status": "native",
+ "repeat": 3,
+ "v": 0
+}

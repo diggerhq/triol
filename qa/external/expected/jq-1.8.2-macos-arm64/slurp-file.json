@@ -1,0 +1,76 @@
+{
+ "artifact": {
+  "corpus": "primary",
+  "name": "jq-macos-arm64",
+  "provenance": "jq 1.8.2 release asset jq-macos-arm64, fetched by research/targets/acquire.sh, unmodified",
+  "sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e"
+ },
+ "capture": {
+  "host": {
+   "arch": "arm64",
+   "build_version": "26B131",
+   "cpu_brand": "Apple M4 (Virtual)",
+   "hw_model": "VirtualMac2,1",
+   "kernel": "27.2.0",
+   "kernel_version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE",
+   "os": "darwin",
+   "page_size": "16384",
+   "product_version": "27.2.1",
+   "python": "3.9.6",
+   "translated": "0"
+  },
+  "kind": "native-reference",
+  "native_status": "native",
+  "tools": {
+   "cc": null,
+   "harness_v": 0
+  }
+ },
+ "case_id": "slurp-file",
+ "class": "file-input",
+ "expect": "valid",
+ "input": {
+  "argv": [
+   "jq",
+   "-M",
+   "-c",
+   "-s",
+   "map(.x) | add",
+   "in.json"
+  ],
+  "cwd": "$CASE_DIR",
+  "env": {},
+  "fixtures": [
+   {
+    "hex": "7b2278223a327d0a7b2278223a34307d0a",
+    "path": "in.json"
+   }
+  ],
+  "stdin_hex": "",
+  "timeout_s": 10
+ },
+ "normalization": {
+  "pid_labels": [
+   "RUNNER",
+   "SELF"
+  ],
+  "rules": [
+   "pid-marker-v0"
+  ]
+ },
+ "outcome": {
+  "exit": 0,
+  "file_effects": [],
+  "signal": null,
+  "stderr_hex": "",
+  "stdout_hex": "34320a",
+  "timed_out": false
+ },
+ "raw": {
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 3,
+  "stdout_sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0"
+ },
+ "v": 0
+}
