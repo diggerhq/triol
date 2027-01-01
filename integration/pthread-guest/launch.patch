@@ -1,0 +1,48 @@
+--- src/main.rs
++++ src/main.rs
+@@ -59,7 +59,7 @@
+ const UART: usize = 0x0900_0000;
+ /// Where tools/run.py links the EL0 program; its header comes first.
+ const PROG: u64 = 0x4400_0000;
+-const MAGIC: u64 = u64::from_le_bytes(*b"L06PROG1");
++const MAGIC: u64 = u64::from_le_bytes(*b"L065V000");
+ /// Anonymous memory for mmap: thread stacks and pthread_t regions.
+ const ARENA: core::ops::Range<u64> = 0x5000_0000..0x5C00_0000;
+ const MAIN_STACK_TOP: u64 = 0x5C10_0000;
+@@ -93,6 +93,8 @@
+ struct Header {
+     magic: u64,
+     entry: u64,
++    sp: u64,
++    x0: u64,
+     seeds: u64,
+     nranges: u64,
+     /// (va, bytes with content, bytes in total; the rest is zero fill)
+@@ -368,12 +370,17 @@
+                 } else if k.n < k.line.len() {
+                     k.line[k.n] = c;
+                     k.n += 1;
++                } else {
++                    return Outcome::Exit(97);
+                 }
+             }
+             ok(f, len);
+         }
+         SYS_EXIT => {
+             let code = f.x[0];
++            if k.n != 0 {
++                return Outcome::Exit(98);
++            }
+             if k.threads.current() != k.main {
+                 out!("L06 s={} FAIL exit from a secondary thread", k.seed);
+                 return Outcome::Exit(94);
+@@ -565,7 +572,8 @@
+     // address in TPIDRRO_EL0, and a stack. libpthread's __pthread_init adopts it.
+     fill(LAUNCH_TSD, LAUNCH_TSD_BYTES, 0);
+     let _ = RawMem.write_u64(LAUNCH_TSD, LAUNCH_TSD);
+-    let f0 = TrapFrame::new_user(h.entry, MAIN_STACK_TOP);
++    let mut f0 = TrapFrame::new_user(h.entry, h.sp);
++    f0.x[0] = h.x0;
+     k.main = k.threads.adopt_main(f0);
+     k.threads.set_tpidrro(k.main, LAUNCH_TSD);
+     set_tpidrro(LAUNCH_TSD);
