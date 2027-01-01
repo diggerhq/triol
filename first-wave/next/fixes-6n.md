@@ -70,6 +70,7 @@ Done when `check.sh` runs the committed vectors unmodified, exits 0 on glibc, mu
 
 ## I04 (PR #191, branch worker/I04)
 Claim: cs_c02sq7c51w2tyvh2 on worker/I04, 2027-01-01.
+Report: [PR #191](https://github.com/diggerhq/triol/pull/191) ready at 0d15db69. CF fork label updated to APSL-2.0 AND GPL-3.0-or-later. All 25 paths match R03 #253 at df9f05c0. Retained the compiled licence breakdown and all other I04-1 rows. check.sh rejected AGPL-3.0-only (exit 1), then passed all 16 tests (exit 0). Both runs are in the PR body. make verify passed.
 
 Small fix only, as the last step before accept. In `research/userland-choice/`, the CoreFoundation fork's top-level licence label reads "AGPL-3.0-only". Replace it with "APSL-2.0 AND GPL-3.0-or-later" and list the 25 GPL-3.0-or-later files by path. R03's PR (#253, `worker/R03`) already has that list; copy it with a citation.
 
