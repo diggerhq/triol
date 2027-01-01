@@ -5,7 +5,10 @@
   "type": "git",
   "approved_by": "Mohamed Habib, S01 and docs/decisions.md 2027-01-01 open-source licence policy",
   "exclude": [
-    {"glob": "util/**/testdata/**", "reason": "Prebuilt archive and object fixtures for upstream tooling"},
+    {
+      "glob": "util/**/testdata/**",
+      "reason": "Prebuilt archive and object fixtures for upstream tooling"
+    },
     {
       "glob": "_agents/**",
       "reason": "Unused by crypto and ssl targets with tests disabled"
@@ -34,5 +37,6 @@
       "glob": "third_party/googletest/**",
       "reason": "Unused by crypto and ssl targets with tests disabled"
     }
-  ]
+  ],
+  "tree_sha256": "4152a4b3dc0c7925b55556fd9482e2d8ee58d9b05656bf6f55a89506041e89de"
 }
