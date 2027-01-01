@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-l05-3-libc-stdio",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5), 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Darwin rows are from public man pages and Apple's public ARM64 ABI document; none was observed on a Mac."],
+    "notes": "Original runner, vectors and LD_PRELOAD shims. Expectations come from C11 (ISO/IEC 9899:2011), POSIX.1-2017 XSH, FreeBSD man pages printf(3), fflush(3), fgetln(3), funopen(3) and Apple's public 'Writing ARM64 code for Apple platforms'. glibc, musl and libbsd were run on the host as reference libraries only; none of their source was read or copied and none is committed. evidence/ holds runner reports only. No SDK, Apple header, Apple source or Apple binary was used."
+  }]
+}

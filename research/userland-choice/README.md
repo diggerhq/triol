@@ -30,21 +30,17 @@ measured.
 - **Foundation: Darling `darling-foundation` provides 502 of 1,721 demanded
   names** (gap 1,219). N01 owns the Foundation base; this row is its input,
   not a final call.
-- **Licences:** CoreFoundation is labelled per file:
-  `APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception`
-  (of its 145 compiled files: 75 APSL-2.0, 56 MPL-2.0, 12 GPL-3.0-or-later, 2
-  Apache-2.0 with the Runtime Library Exception). I02's AGPL-3.0-only label was
-  wrong: CF's LICENSE is MPL-2.0 for files without their own licence text, and
-  the MPL text mentions the AGPL. The 12 GPL files are in `cf-gpl-files.txt`.
-  This agrees file for file with R03's `frameworks/CoreFoundation/LICENSE-MAP.json`
-  (PR #253) on the 143 compiled files it covers (its 25 GPL files are these 12
-  plus 13 headers and tests; the 2 files it lacks are from the swift-corelibs
-  submodule). Every other Darling library keeps I02's top-level label (29
-  AGPL-3.0-or-later, plus LGPL, MIT, BSD-2-Clause, Apache-2.0; `libsystem_dnssd`
-  NOASSERTION), allowed by `docs/decisions.md` rows 16 to 18. Those labels are
-  likely wrong the same way: the per-file scan in
-  `inputs/darling-source-licences.json` finds no AGPL file in any of them.
-  Relabelling them is follow-up ticket I04-1 (#307).
+- **Licences** — I04 uses `APSL-2.0 AND GPL-3.0-or-later` as the CoreFoundation
+  fork label. [R03 PR #253 at df9f05c0](https://github.com/diggerhq/triol/blob/df9f05c082558e9276fcea33d299b2d5c9d71de4/frameworks/CoreFoundation/LICENSE-MAP.json)
+  supplies all 25 paths in `cf-gpl-files.txt` from
+  `copyleft_to_review["GPL-3.0-or-later"]`, relative to Darling CF at
+  `d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba`. They include 12 compiled
+  sources, eight headers and five tests. The fork label is a summary.
+  `compiled_licence` covers all 145 compiled files, including 75 APSL-2.0,
+  56 MPL-2.0, 12 GPL-3.0-or-later and two Apache-2.0 WITH Swift-exception.
+  I02 mistook an AGPL reference in the MPL text for a licence grant.
+  I04-1 flags an APSL/GPL compatibility conflict. See
+  `research/userland-licence-scan/labels.json` for details and other libraries.
 - 14 sub-libraries have no E04 demand (`libcorecrypto`,
   `libsystem_configuration`, `libsystem_sandbox`, ...). They are chosen only
   because the umbrella re-exports them.
@@ -94,8 +90,7 @@ reproduce.
   load a re-exporting umbrella yet (A12 rejects `LC_REEXPORT_DYLIB`). Status
   for that evidence: **blocked**.
 
-- Licence labels for the 39 Darling libraries other than CF are I02's
-  top-level labels, not per file (follow-up ticket I04-1, #307). measure.py's
+- measure.py's
   scanner reads file headers, then the nearest directory LICENSE; it does not
   count headers (.h), and 26 MIG-generated build files are NOASSERTION.
 

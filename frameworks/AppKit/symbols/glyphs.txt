@@ -1,0 +1,166 @@
+# Tirol system symbol outlines, v0. Original geometry; no Apple artwork and no
+# SF Symbols data. Drawn on a 16x16 unit grid, y down, baseline at y=13.5.
+#
+# One glyph per "name:" line, primitives separated by ";". Numbers are grid
+# units; angles are degrees, clockwise from east. Options: w=stroke width
+# (default 1.5), c=corner radius. A leading "-" erases instead of inking
+# (erasers keep their size at every weight).
+#   L x0 y0 x1 y1        line              P x y x y ...    open polyline
+#   Q x y x y ...        closed polyline   G x y x y ...    filled polygon
+#   R cx cy r            ring              D cx cy r        disc
+#   A cx cy r a0 a1      arc               O cx cy rx ry    ellipse outline
+#   E cx cy rx ry        filled ellipse    B x0 y0 x1 y1    filled box
+#   F x0 y0 x1 y1        box outline       T cx cy r0 r1 n  n radial spokes
+#   V x0 y0 x1 y1 n r    n dots along a line
+#   @name s=1 x=0 y=0    another glyph, scaled about (8,8) then moved
+
+# -- U10's original twenty (kept, some redrawn for the weight model)
+checkmark: P 2.5 8.5 6.5 12.5 13.5 3.5 w=1.8
+xmark: L 3.5 3.5 12.5 12.5 w=1.8; L 12.5 3.5 3.5 12.5 w=1.8
+plus: L 8 2.5 8 13.5 w=1.8; L 2.5 8 13.5 8 w=1.8
+minus: L 2.5 8 13.5 8 w=1.8
+chevron.left: P 10.5 2.5 5 8 10.5 13.5 w=1.8
+chevron.right: P 5.5 2.5 11 8 5.5 13.5 w=1.8
+chevron.up: P 2.5 10.5 8 5 13.5 10.5 w=1.8
+chevron.down: P 2.5 5.5 8 11 13.5 5.5 w=1.8
+circle: R 8 8 6.25
+circle.fill: D 8 8 6.75
+square: F 2 2 14 14 c=2
+square.fill: B 1.5 1.5 14.5 14.5 c=2.5
+magnifyingglass: R 6.5 6.5 4.5 w=1.6; L 9.8 9.8 14 14 w=2
+info.circle: R 8 8 6.5 w=1.3; D 8 4.9 1; L 8 7.3 8 11.8 w=1.6
+exclamationmark.triangle: Q 8 1.5 15 14 1 14 w=1.3; L 8 6 8 9.8 w=1.6; D 8 12 0.9
+folder: Q 1.5 3 6 3 7.5 4.5 14.5 4.5 14.5 13.5 1.5 13.5 w=1.3; L 1.5 6.5 14.5 6.5 w=1.1
+doc: Q 3 1.5 9.5 1.5 13 5 13 14.5 3 14.5 w=1.3; P 9.5 1.5 9.5 5 13 5 w=1.1
+star.fill: G 8 1 9.9 5.6 14.8 6 11 9.1 12.2 14 8 11.3 3.8 14 5 9.1 1.2 6 6.1 5.6
+trash: L 2 4 14 4 w=1.4; B 6 1.5 10 3; Q 3.5 4 12.5 4 11.8 14.5 4.2 14.5 w=1.3; L 6.5 6.5 6.5 12 w=1.1; L 9.5 6.5 9.5 12 w=1.1
+gearshape: R 8 8 4.6 w=2.2; T 8 8 5.4 7.2 6 w=2.6; R 8 8 1.7 w=1.2
+
+# -- E04 demand (see names.tsv)
+apple.terminal: F 1 2 15 14 c=2 w=1.3; P 4 6 6.5 8.5 4 11 w=1.3; L 8 11 12 11 w=1.3
+applescript.fill: B 1.5 1.5 14.5 14.5 c=3; -A 8 5.8 2.2 20 270 w=1.4; -A 8 10.2 2.2 200 450 w=1.4
+archivebox: F 1.5 2 14.5 5.5 c=1 w=1.3; Q 2.5 5.5 13.5 5.5 13.5 14 2.5 14 w=1.3; L 6 8 10 8 w=1.4
+arrow.clockwise: A 8 8.5 5.5 -60 220; G 11.2 1.5 14.2 4.5 10.2 5.8
+arrow.down.circle: R 8 8 6.5 w=1.3; L 8 4 8 11.5; P 5 8.5 8 11.5 11 8.5
+arrow.down.forward.and.arrow.up.backward.rectangle: F 1 2.5 15 13.5 c=2 w=1.3; L 4 5 7 7.5 w=1.2; P 7 5.2 7 7.5 4.7 7.5 w=1.2; L 12 11 9 8.5 w=1.2; P 9 10.8 9 8.5 11.3 8.5 w=1.2
+arrow.left: L 2.5 8 13.5 8; P 7 3.5 2.5 8 7 12.5
+arrow.right: L 2.5 8 13.5 8; P 9 3.5 13.5 8 9 12.5
+arrow.triangle.2.circlepath: A 8 8 5.5 195 330; G 12 3.2 15.2 6.8 11 7.4; A 8 8 5.5 15 150; G 4 12.8 0.8 9.2 5 8.6
+arrow.triangle.pull: D 4 3 1.6; D 4 13 1.6; L 4 4.5 4 11.5 w=1.3; D 12 13 1.6; P 12 11.5 12 5 8 5 w=1.3; G 8.5 2.5 5.8 5 8.5 7.5
+battery.100: F 1 4.5 13 11.5 c=1.8 w=1.3; B 2.8 6.3 11.2 9.7 c=0.6; B 13.8 6.5 15 9.5 c=0.5
+bell.badge: A 7 7 4.3 180 360 w=1.3; L 2.7 7 2.7 11 w=1.3; L 11.3 7 11.3 11 w=1.3; L 1.5 11.5 12.5 11.5 w=1.3; D 7 13.5 1.2; D 13 3 2.4
+bolt.circle: R 8 8 6.5 w=1.3; G 9 2.8 4.8 9 7.8 9 7 13.2 11.2 7 8.2 7
+book: Q 1.5 2.5 8 3.5 8 14 1.5 13 w=1.3; Q 14.5 2.5 8 3.5 8 14 14.5 13 w=1.3
+bubbles.and.sparkles: R 5.5 10.5 3.5 w=1.2; R 10.5 12 2 w=1.2; G 12 1 12.8 3.2 15 4 12.8 4.8 12 7 11.2 4.8 9 4 11.2 3.2
+calendar: F 1.5 2.5 14.5 14 c=2 w=1.3; B 1.5 2.5 14.5 5.5 c=1; D 5 8.5 0.8; D 8 8.5 0.8; D 11 8.5 0.8; D 5 11.5 0.8; D 8 11.5 0.8
+chart.bar.fill: B 2 9 5 14 c=0.6; B 6.5 5 9.5 14 c=0.6; B 11 2 14 14 c=0.6
+checkmark.circle: R 8 8 6.5 w=1.3; P 5 8.2 7.2 10.5 11 5.8
+checkmark.circle.fill: D 8 8 7; -P 5 8.2 7.2 10.5 11 5.8 w=1.5
+checkmark.rectangle: F 1.5 3 14.5 13 c=2 w=1.3; P 5 8 7 10 11 6
+chevron.compact.right: P 6.5 3 9.5 8 6.5 13 w=1.6
+chevron.down.circle: R 8 8 6.5 w=1.3; P 5 6.8 8 9.8 11 6.8
+circle.grid.3x3.fill: D 3.5 3.5 1.6; D 8 3.5 1.6; D 12.5 3.5 1.6; D 3.5 8 1.6; D 8 8 1.6; D 12.5 8 1.6; D 3.5 12.5 1.6; D 8 12.5 1.6; D 12.5 12.5 1.6
+circlebadge: R 8 8 4
+circlebadge.2.fill: D 5.5 8 3.5; D 11.5 8 3
+circlebadge.fill: D 8 8 4.5
+clock: R 8 8 6.5 w=1.3; P 8 4.5 8 8 10.5 9.5 w=1.3
+command: R 4.5 4.5 2 w=1.3; R 11.5 4.5 2 w=1.3; R 4.5 11.5 2 w=1.3; R 11.5 11.5 2 w=1.3; F 4.5 4.5 11.5 11.5 w=1.3
+desktopcomputer: F 1 2 15 11 c=1.5 w=1.3; L 8 11 8 14 w=1.3; L 5.5 14 10.5 14 w=1.4
+display.2: F 0.8 2 9 8.5 c=1 w=1.2; F 6 5.5 15.2 12 c=1 w=1.2; L 8.5 12 8.5 14 w=1.2; L 6.5 14 11 14 w=1.2
+doc.on.doc: @doc s=0.8 x=-1.8 y=-1.8; -B 4.6 3.8 14.5 15.8; @doc s=0.8 x=1.8 y=1.8
+doc.on.doc.fill: G 1.5 0.5 6.7 0.5 9.5 3.3 9.5 12 1.5 12; -B 4.6 3.8 14.5 15.8; G 5.1 4.1 10.3 4.1 13.1 6.9 13.1 15.6 5.1 15.6
+doc.richtext: @doc; L 5.5 7.5 10.5 7.5 w=1; L 5.5 10 10.5 10 w=1; L 5.5 12.5 8.5 12.5 w=1
+document.on.document: @doc.on.doc
+dot.radiowaves.right: D 4 8 1.6; A 4 8 4.5 -50 50 w=1.4; A 4 8 8 -45 45 w=1.4
+ellipsis: D 3 8 1.3; D 8 8 1.3; D 13 8 1.3
+ellipsis.circle: R 8 8 6.5 w=1.3; D 5 8 0.9; D 8 8 0.9; D 11 8 0.9
+envelope: F 1 3 15 13 c=1.5 w=1.3; P 1.5 3.5 8 9 14.5 3.5 w=1.2
+exclamationmark.circle.fill: D 8 8 7; -L 8 4 8 9 w=1.6; -D 8 11.5 1
+exclamationmark.icloud: A 5.5 10 3 90 270 w=1.2; A 9 7.5 4 190 330 w=1.2; A 12 10.5 2.5 -90 90 w=1.2; L 5.5 13 12 13 w=1.2; L 9 6 9 9.6 w=1.4; D 9 11.3 0.8
+exclamationmark.triangle.fill: G 8 1 15.5 14.5 0.5 14.5; -L 8 6 8 10 w=1.6; -D 8 12.2 1
+eye: O 8 8 6.8 4 w=1.3; D 8 8 2.2
+eye.fill: E 8 8 7 4.3; -D 8 8 2.6; D 8 8 1.5
+eye.slash: @eye; -L 2.5 1.2 13.5 14.8 w=3; L 3 2 13 14 w=1.3
+eyedropper: L 2.5 13.5 9 7 w=1.6; L 8 5 11 8 w=2.6; D 12 4 2.2
+eyedropper.halffull: @eyedropper; L 3 13 6 10 w=2.6
+eyeglasses: R 4.5 9.5 2.8 w=1.3; R 11.5 9.5 2.8 w=1.3; A 8 9.5 1.6 200 340 w=1.2; L 1.7 9 0.8 5.5 w=1.2; L 14.3 9 15.2 5.5 w=1.2
+filemenu.and.cursorarrow: F 1 1.5 12 8.5 c=1 w=1.2; L 3 4 7 4 w=1; L 3 6 9 6 w=1; G 9 7 9 15 11 13 13.5 15.5 14.5 14.5 12 12 14.5 11.5
+flag: L 2.5 1.5 2.5 15 w=1.4; Q 2.5 2 13.5 2 11 5.5 13.5 9 2.5 9 w=1.3
+flag.fill: L 2.5 1.5 2.5 15 w=1.4; G 2.5 2 13.5 2 11 5.5 13.5 9 2.5 9
+folder.badge.plus: @folder; -D 12.5 12.5 3.8; L 12.5 10 12.5 15 w=1.4; L 10 12.5 15 12.5 w=1.4
+folder.fill: G 1 2.5 6.2 2.5 7.7 4 15 4 15 14 1 14
+gear: R 8 8 4.5 w=2.5; T 8 8 5.5 7.2 8 w=2.2; -D 8 8 1.6
+gearshape.2: @gearshape s=0.6 x=-2.8 y=-2.8; @gearshape s=0.45 x=3.6 y=3.6
+gearshape.fill: D 8 8 5.8; T 8 8 5.4 7.2 6 w=2.6; -D 8 8 2
+globe: R 8 8 6.5 w=1.3; O 8 8 3 6.5 w=1.2; L 1.5 8 14.5 8 w=1.2; L 2.5 4.8 13.5 4.8 w=1; L 2.5 11.2 13.5 11.2 w=1
+hand.raised: L 4.5 9 4.5 4 w=1.6; L 7 8 7 2 w=1.6; L 9.5 8 9.5 2.5 w=1.6; L 12 9 12 4.5 w=1.6; A 8.2 10 3.8 0 180 w=1.5; L 4.4 10 2.5 7.5 w=1.5
+keyboard: F 0.8 3.5 15.2 12.5 c=1.5 w=1.2; V 3.5 6 12.5 6 5 0.7; V 3.5 8.2 12.5 8.2 5 0.7; L 5 10.4 11 10.4 w=1.2
+laptopcomputer.and.iphone: F 1 3 11.5 10 c=1 w=1.2; L 0.2 12 12.2 12 w=1.5; F 12.3 6 15.5 13.5 c=0.8 w=1.1
+largecircle.fill.circle: R 8 8 6.8 w=1.3; D 8 8 4
+latch.2.case.fill: B 1 5 15 14 c=2; F 5.5 2 10.5 5 c=1 w=1.2; -B 3.5 6.5 5 9 c=0.3; -B 11 6.5 12.5 9 c=0.3
+lightbulb: A 8 6.5 4.5 140 400 w=1.3; P 4.6 9.4 6 11 6 12.2 w=1.3; P 11.4 9.4 10 11 10 12.2 w=1.3; L 6 12.5 10 12.5 w=1.2; L 6.5 14.3 9.5 14.3 w=1.2
+line.horizontal.3.decrease.circle: R 8 8 6.5 w=1.3; L 4.5 5.5 11.5 5.5 w=1.2; L 5.8 8 10.2 8 w=1.2; L 7 10.5 9 10.5 w=1.2
+line.horizontal.3.decrease.circle.fill: D 8 8 7; -L 4.5 5.5 11.5 5.5 w=1.2; -L 5.8 8 10.2 8 w=1.2; -L 7 10.5 9 10.5 w=1.2
+link: L 3.5 12.5 7.5 8.5 w=4.6; -L 3.5 12.5 7.5 8.5 w=1.6; L 8.5 7.5 12.5 3.5 w=4.6; -L 8.5 7.5 12.5 3.5 w=1.6; L 6.5 9.5 9.5 6.5 w=1.3
+list.bullet.rectangle: F 1 2 15 14 c=2 w=1.3; D 4.2 5.5 0.8; L 6.5 5.5 12 5.5 w=1.2; D 4.2 8 0.8; L 6.5 8 12 8 w=1.2; D 4.2 10.5 0.8; L 6.5 10.5 12 10.5 w=1.2
+lock: F 3 7 13 14.5 c=1.5 w=1.3; A 8 5.2 3 180 360 w=1.3; L 5 5.2 5 7 w=1.3; L 11 5.2 11 7 w=1.3
+lock.display: F 1 1.5 15 11.5 c=1.5 w=1.2; L 8 11.5 8 14 w=1.2; L 5.5 14 10.5 14 w=1.2; B 6 6 10 9.5 c=0.6; A 8 6 1.4 180 360 w=1
+lock.fill: B 2.5 7 13.5 15 c=1.5; A 8 5.2 3 180 360 w=1.6; L 5 5.2 5 7 w=1.6; L 11 5.2 11 7 w=1.6
+macwindow: F 1 2 15 14 c=1.8 w=1.3; L 1 5 15 5 w=1.2; D 3.2 3.5 0.5; D 4.8 3.5 0.5
+macwindow.badge.plus: @macwindow; -D 12.5 12.5 4; L 12.5 10 12.5 15 w=1.4; L 10 12.5 15 12.5 w=1.4
+message: O 8 7.2 6.8 5.5 w=1.3; G 3 10.5 2 14.5 6.5 12
+moon.zzz: D 6.5 9 5.5; -D 9.5 6.5 4.2; P 10 1.5 13 1.5 10 4.5 13 4.5 w=1
+music.note.house: P 1.5 7.5 8 1.5 14.5 7.5 w=1.3; P 3 6.5 3 14.5 13 14.5 13 6.5 w=1.3; D 7 11.5 1.5; L 8.3 11.5 8.3 7 w=1.2; L 8.3 7 10.5 7.8 w=1.2
+network: D 8 3 1.8; D 3.5 12.5 1.8; D 12.5 12.5 1.8; L 8 3 3.5 12.5 w=1.2; L 8 3 12.5 12.5 w=1.2; L 3.5 12.5 12.5 12.5 w=1.2
+paintbrush: L 11.5 2.5 6.5 9 w=2; G 7.5 8 4.5 11 2.5 14 6.5 13.5 9 10.5
+paperclip: A 8 11 2.5 0 180 w=1.2; L 5.5 11 5.5 4 w=1.2; A 7.5 4 2 180 360 w=1.2; L 9.5 4 9.5 10.5 w=1.2; L 10.5 11 10.5 5 w=1.2
+paperplane: Q 1.5 7 14.5 1.5 9.5 14.5 7.5 8.5 w=1.3; L 7.5 8.5 14.5 1.5 w=1.2
+paperplane.fill: G 1.5 7 14.5 1.5 9.5 14.5 7.5 8.5
+pencil.line: L 3.5 11 12 2.5 w=2.6; G 2 13 2.6 10.2 4.8 12.4; L 1.5 15 14.5 15 w=1.2
+person.3: D 8 4.5 2.2; A 8 12.5 4.3 180 360 w=1.4; D 3 6 1.5; A 3 12.5 2.5 190 300 w=1.2; D 13 6 1.5; A 13 12.5 2.5 240 350 w=1.2
+person.3.sequence: D 3 6 1.6; A 3 12 2.2 180 360 w=1.2; D 8 6 1.6; A 8 12 2.2 180 360 w=1.2; D 13 6 1.6; A 13 12 2.2 180 360 w=1.2
+photo: F 1 2.5 15 13.5 c=1.8 w=1.3; G 2.5 12 6.5 7 9 10 11 8 13.5 12; D 11 5.8 1.2
+pin: Q 5.5 2 10.5 2 11.5 8 4.5 8 w=1.2; L 3.5 8.5 12.5 8.5 w=1.3; L 8 8.5 8 15 w=1.2
+pin.fill: G 5.5 2 10.5 2 11.5 8 4.5 8; L 3.5 8.5 12.5 8.5 w=1.3; L 8 8.5 8 15 w=1.2
+play.fill: G 4 2 13.5 8 4 14
+point.3.connected.trianglepath.dotted: D 8 2.5 1.6; D 2.5 13 1.6; D 13.5 13 1.6; V 7 4.5 3.5 11 4 0.5; V 9 4.5 12.5 11 4 0.5; V 4.5 13 11.5 13 4 0.5
+questionmark.app.dashed: V 3 1.5 13 1.5 5 0.6; V 3 14.5 13 14.5 5 0.6; V 1.5 3 1.5 13 5 0.6; V 14.5 3 14.5 13 5 0.6; A 8 6 2.6 160 420 w=1.4; L 8 8.6 8 10 w=1.4; D 8 12.2 0.9
+record.circle: R 8 8 6.5 w=1.3; D 8 8 3.5
+rectangle.badge.plus: F 1 3 13 12.5 c=1.8 w=1.3; -D 12.5 12.5 4; L 12.5 10 12.5 15 w=1.4; L 10 12.5 15 12.5 w=1.4
+rectangle.bottomhalf.inset.filled: F 1 2 15 14 c=2 w=1.3; B 3 8.5 13 12 c=1
+rectangle.compress.vertical: F 1.5 6.5 14.5 9.5 c=1 w=1.2; L 8 1 8 4.5 w=1.2; P 6 2.8 8 4.8 10 2.8 w=1.2; L 8 15 8 11.5 w=1.2; P 6 13.2 8 11.2 10 13.2 w=1.2
+rectangle.expand.vertical: F 1.5 5.5 14.5 10.5 c=1 w=1.2; L 8 4.5 8 1 w=1.2; P 6 3 8 1 10 3 w=1.2; L 8 11.5 8 15 w=1.2; P 6 13 8 15 10 13 w=1.2
+rectangle.leadinghalf.inset.filled: F 1 2 15 14 c=2 w=1.3; B 3 4 7.5 12 c=1
+rectangle.righthalf.inset.filled: F 1 2 15 14 c=2 w=1.3; B 8.5 4 13 12 c=1
+rectangle.split.2x1: F 1 2.5 15 13.5 c=1.8 w=1.3; L 8 2.5 8 13.5 w=1.2
+rectangle.stack: F 1 5 15 14.5 c=1.8 w=1.3; L 3 3 13 3 w=1.2; L 4.5 1 11.5 1 w=1.2
+rectangle.stack.fill: B 1 5 15 14.5 c=1.8; L 3 3 13 3 w=1.2; L 4.5 1 11.5 1 w=1.2
+rectangle.tophalf.inset.filled: F 1 2 15 14 c=2 w=1.3; B 3 4 13 7.5 c=1
+scope: R 8 8 5 w=1.3; L 8 1 8 4.5 w=1.2; L 8 11.5 8 15 w=1.2; L 1 8 4.5 8 w=1.2; L 11.5 8 15 8 w=1.2; D 8 8 1
+sidebar.leading: F 1 2 15 14 c=2 w=1.3; L 5.5 2 5.5 14 w=1.2; L 2.6 5 4 5 w=1; L 2.6 7 4 7 w=1
+sidebar.left: @sidebar.leading
+sidebar.right: F 1 2 15 14 c=2 w=1.3; L 10.5 2 10.5 14 w=1.2; L 12 5 13.4 5 w=1; L 12 7 13.4 7 w=1
+sidebar.trailing: @sidebar.right
+slider.vertical.3: L 3.5 2 3.5 14 w=1.2; B 2 9 5 11 c=0.8; L 8 2 8 14 w=1.2; B 6.5 4 9.5 6 c=0.8; L 12.5 2 12.5 14 w=1.2; B 11 7 14 9 c=0.8
+sparkles: G 7 2 8.3 6.7 13 8 8.3 9.3 7 14 5.7 9.3 1 8 5.7 6.7; G 12.5 1 13.1 2.4 14.5 3 13.1 3.6 12.5 5 11.9 3.6 10.5 3 11.9 2.4
+speaker.slash: G 2 5.5 5 5.5 9.5 2 9.5 14 5 10.5 2 10.5; -L 1.5 0.5 15.5 14.5 w=3; L 1.5 1.5 14.5 14.5 w=1.3
+square.and.arrow.down: P 5.5 5.5 3 5.5 3 14.5 13 14.5 13 5.5 10.5 5.5 w=1.3; L 8 1 8 10; P 5.5 7.5 8 10 10.5 7.5
+square.and.arrow.up: P 5.5 6 3 6 3 14.5 13 14.5 13 6 10.5 6 w=1.3; L 8 1.5 8 10; P 5.5 4 8 1.5 10.5 4
+square.and.pencil: P 8 2.5 2.5 2.5 2.5 13.5 13.5 13.5 13.5 8 w=1.3; L 7 9 14 2 w=1.8
+square.grid.3x1.folder.badge.plus: F 1 1.5 4.5 5 c=0.8 w=1; F 6.2 1.5 9.7 5 c=0.8 w=1; F 11.5 1.5 15 5 c=0.8 w=1; Q 1 7 4 7 5 8 11 8 11 14.5 1 14.5 w=1.2; L 13 9.5 13 14.5 w=1.3; L 10.5 12 15.5 12 w=1.3
+square.split.1x2.fill: B 1.5 1.5 14.5 14.5 c=2; -L 1 8 15 8 w=1.2
+square.split.2x1.fill: B 1.5 1.5 14.5 14.5 c=2; -L 8 1 8 15 w=1.2
+square.stack.3d.up: Q 8 1.5 14.5 5 8 8.5 1.5 5 w=1.2; P 1.5 8 8 11.5 14.5 8 w=1.2; P 1.5 11 8 14.5 14.5 11 w=1.2
+star: Q 8 1 9.9 5.6 14.8 6 11 9.1 12.2 14 8 11.3 3.8 14 5 9.1 1.2 6 6.1 5.6 w=1.2
+sun.max.fill: D 8 8 3.5; T 8 8 5.3 7.3 8 w=1.5
+switch.2: L 2 5 14 5 w=1.2; D 10.5 5 2.2; L 2 11 14 11 w=1.2; R 5.5 11 2 w=1.2
+tag: Q 1.5 2 8 2 14.5 8.5 8.5 14.5 1.5 8 w=1.3; D 4.8 5.2 1
+text.alignleft: L 2 3 14 3 w=1.4; L 2 6.3 10 6.3 w=1.4; L 2 9.6 14 9.6 w=1.4; L 2 12.9 9 12.9 w=1.4
+text.and.command.macwindow: @macwindow; L 3.5 8 8 8 w=1; L 3.5 10.5 7 10.5 w=1; R 11.3 10 1.3 w=1
+textformat.size: P 1 14 5 3 9 14 w=1.3; L 2.5 10 7.5 10 w=1.3; P 9.5 14 12.2 7 15 14 w=1.1; L 10.5 11.6 14 11.6 w=1.1
+timer: R 8 9 5.8 w=1.3; L 8 9 8 5.5 w=1.3; L 6.5 1.8 9.5 1.8 w=1.3
+tray.and.arrow.down: P 1.5 9 1.5 14 14.5 14 14.5 9 w=1.3; P 1.5 9 5 9 6 10.5 10 10.5 11 9 14.5 9 w=1.2; L 8 1 8 7.5; P 5.5 5 8 7.5 10.5 5
+wand.and.rays: L 2 14 10 6 w=1.8; L 12 0.8 12 2.2 w=1; L 15.2 4 13.8 4 w=1; L 14.3 1.7 13.5 2.5 w=1; L 9.7 1.7 10.5 2.5 w=1; L 14.3 6.3 13.5 5.5 w=1
+wrench.adjustable: L 3 13 9 7 w=2.6; R 11 5 3 w=2; -L 11 5 15.5 0.5 w=2.2
+xmark.circle: R 8 8 6.5 w=1.3; L 5.5 5.5 10.5 10.5; L 10.5 5.5 5.5 10.5
+xmark.rectangle: F 1.5 3 14.5 13 c=2 w=1.3; L 6 5.5 10 10.5; L 10 5.5 6 10.5

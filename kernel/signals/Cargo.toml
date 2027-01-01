@@ -1,0 +1,27 @@
+[package]
+name = "tirol-signals"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# No dependencies: F06 (kernel/process) and F04 (kernel/mach) are bound by the kernel
+# glue through the small traits in src/env.rs, so this crate builds alone.
+[dependencies]
+
+[features]
+# Planted bug for the guest negative control only: the SIGSEGV siginfo carries the
+# fault address plus 8. Never enabled by check.sh's positive runs.
+planted-si-addr = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]
+exclude = ["qemu"]

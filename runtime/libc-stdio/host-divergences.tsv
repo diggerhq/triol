@@ -1,0 +1,5 @@
+# Known bugs in host reference libraries (not in Tirol). check.sh reports a
+# listed row as xfail, not pass, when it fails on a matching host, and fails
+# the check for any other failure. A listed row that passes is fine.
+# id	libc	below-version	reference
+fflush.input.ungetc	glibc	2.42	glibc bug 5994 (fflush after ungetc on seekable input stream), fixed in glibc 2.42; observed failing on Debian trixie glibc 2.41, passing on glibc 2.44
