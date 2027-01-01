@@ -42,14 +42,23 @@ The normal QEMU run (`check.py`) attaches no host mount and refuses one in its a
   over a case-sensitive host directory, reads, listing, xattrs mapped to the host's `user.`
   namespace, and EROFS on a read-only export. Two negatives must fail it: a writable export
   (line 22 succeeds instead of EROFS), and the `swap-case` guest (line 7, `hello.TXT`, is ENOENT).
-- **Not proven yet:** the positive acceptance, a Mac-built tool matching the Mac byte for byte.
-  `tools/attrprobe.c` is that tool: a C port of the same script interpreter, built against the Mac's
-  own headers. It has never run on a Mac. Until `vectors/darwin.out` is captured, `check.py` reports
-  `PENDING mac`.
-- **Not a reference profile yet:** `tirol.out` is this crate's own output, not something observed
-  on the Mac.
+- **Positive acceptance, Mac byte for byte:** `vectors/darwin.out` is `tools/attrprobe.c`'s output
+  on macOS 27.2.1 (26B131), on its case-insensitive APFS volume. It is committed verbatim (88 lines,
+  sha256 `71b62066…ffb41ca`) and never blessed from Tirol. The guest's `ops` output must equal it
+  (`PASS mac`), and so must the host run (`tests/scenario.rs` `scenario_matches_mac`).
+  `tirol.out` is the pinned Tirol output and now equals it too.
+- **What the capture changed:** the first diff had 12 differing lines (43–49, 53, 55, 75). Each
+  came from one of the observed behaviours listed at the top of `src/attr.rs`, and each was fixed
+  in the code, not the vectors:
+  - ACCESSMASK carries the S_IFMT bits.
+  - BKUPTIME does not read back.
+  - FNDRINFO is left out (space kept at the end) for a directory or symlink with no Finder
+    info.
+  - There are no PACK_INVAL placeholders for the other object kind's attributes.
+  - In bulk, TOTALSIZE is the data fork only.
+  - The length word is always the full length.
 
-## Mac capture (pending, one run)
+## Mac capture (done once; to repeat)
 
 On the reference Mac, on its case-insensitive APFS volume:
 
@@ -102,7 +111,6 @@ prints `PASS mac` or the first differing line. Any difference is reported, not p
 
 ## Stubs
 
-- **Mac capture:** `vectors/darwin.out` is pending (above).
 - **clonefile of a directory** returns `Unsupported("clonefile_dir")` and traps as T0 UNSUPPORTED.
   `vectors/unsup.txt` proves the trap.
 - **Host shares, not yet done:**
@@ -135,27 +143,27 @@ prints `PASS mac` or the first differing line. Any difference is reported, not p
   read.
 - **Risk:** newer macOS can add `com.apple.provenance` to files a tool creates. If it shows up in
   the capture, it is reported as a difference.
-- **Written from knowledge, not yet observed:**
-  - 8-byte record alignment in `getattrlistbulk`
-  - the ERANGE cases
-  - `ATTR_CMN_SCRIPT` value 0x7E
-  - FULLPATH through `/tmp`
-  - a wrong-size FinderInfo giving ERANGE
-  - clonefile preserving times
-
-  The Mac capture settles each of these.
+- **Written from knowledge, not observed:** the scenario does not request `ATTR_CMN_SCRIPT` (0x7E)
+  or read times after clonefile. The capture confirmed 8-byte bulk alignment, the ERANGE cases,
+  FULLPATH through `/private/tmp`, and ERANGE for a wrong-size FinderInfo.
+- **Masking caveat:** with FSOPT_PACK_INVAL_ATTRS the masker in `src/script.rs` and
+  `tools/attrprobe.c` walks the requested dir and file groups, though the Mac packs only the
+  returned ones. No scenario line masks a field in those groups, so nothing differs. It is left
+  as is so the probe stays the one that made the capture.
+- **Backup time:** a set BKUPTIME reads back as 0 here. On the Mac it reads back outside the
+  fixture's time band and is masked, so the exact Mac value is not observed.
 
 ## Evidence (last run, `./check.sh --qemu`)
 
 ```
 PASS boot rc=0 clean power-off
-PASS stack untouched=193040
+PASS stack untouched=193024
 PASS ops 88 lines = tirol.out
 PASS case-ci 17 lines = case-ci.expect
 PASS case-cs 16 lines = case-cs.expect
 PASS unsup 3 lines = unsup.expect
 PASS t0-unsupported clonefile_dir
-PENDING mac vectors/darwin.out not captured yet (tools/attrprobe.c)
+PASS mac ops output vs vectors/darwin.out
 ```
 
 Swap-case negative (the same run, `--features swap-case`):
@@ -164,6 +172,7 @@ Swap-case negative (the same run, `--features swap-case`):
 FAIL ops first difference: got '59 err ENOENT' want '59 ok same'
 FAIL case-ci first difference: got '4 err ENOENT' want '4 ok'
 FAIL case-cs first difference: got '4 ok' want '4 err ENOENT'
+FAIL mac ops output vs vectors/darwin.out
 ```
 
 No-NFD negative (`--features no-nfd`):

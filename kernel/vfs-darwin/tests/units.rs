@@ -45,10 +45,11 @@ fn getattrlist_record_layout() {
         b'f', 0, 0, 0,                        // name, padded to 4
     ];
     assert_eq!(&buf[..n], &want[..]);
-    // Truncated without FSOPT_REPORT_FULLSIZE: the length says what was written.
+    // Truncated: the length word is the full length, with or without FSOPT_REPORT_FULLSIZE
+    // (observed on macOS 27.2.1, vectors/darwin.out line 49).
     let mut small = [0u8; 8];
     assert_eq!(fs.getattrlist(&p, b"/f", &al, &mut small, 0).unwrap(), 8);
-    assert_eq!(u32_at(&small, 0), 8);
+    assert_eq!(u32_at(&small, 0), 40);
     let n = fs
         .getattrlist(&p, b"/f", &al, &mut small, FSOPT_REPORT_FULLSIZE)
         .unwrap();

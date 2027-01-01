@@ -5,8 +5,18 @@
 //! part of every returned attribute in group order (common, volume, directory, file) and bit
 //! order, each 4-byte aligned, then variable data (names, paths), each 4-byte aligned and
 //! referenced by an `attrreference_t {i32 offset from the reference, u32 length incl. NUL}`.
-//! Directory attributes are not returned for non-directories and file attributes are not
-//! returned for directories, unless FSOPT_PACK_INVAL_ATTRS asks for zero-filled space.
+//! Directory attributes are not returned, and take no space, for non-directories, and file
+//! attributes likewise for directories, with or without FSOPT_PACK_INVAL_ATTRS.
+//!
+//! Observed on macOS 27.2.1 (vectors/darwin.out), and modelled here:
+//! - ATTR_CMN_ACCESSMASK carries the file-type bits (S_IFMT) as well as the permissions.
+//! - ATTR_CMN_BKUPTIME set with setattrlist does not read back; it reads as 0.
+//! - getattrlist without FSOPT_PACK_INVAL_ATTRS on a directory or symlink with no Finder info
+//!   does not return ATTR_CMN_FNDRINFO; its 32 bytes stay reserved, zero, at the end of the
+//!   fixed part, so variable data starts where the requested layout puts it.
+//! - getattrlistbulk reports ATTR_FILE_TOTALSIZE as the data fork only; getattrlist adds the
+//!   resource fork.
+//! - The length word is the full record length even when the buffer truncates it.
 //!
 //! Attributes in a group's valid mask that this layer does not model return
 //! `Error::Unsupported("attr_<group>_<hex bit>")`, which the guest traps as T0 UNSUPPORTED.
@@ -375,7 +385,7 @@ impl DarwinFs {
         f: &Found,
         al: &AttrList,
         opts: u32,
-        align: usize,
+        bulk: bool,
         out: &mut [u8; REC_MAX],
     ) -> Result<usize> {
         let st = f.stat;
@@ -383,9 +393,20 @@ impl DarwinFs {
         let inval = opts & FSOPT_PACK_INVAL_ATTRS != 0;
         let dir_ret = if is_dir { al.dir } else { 0 };
         let file_ret = if is_dir { 0 } else { al.file };
+        // Finder info that getattrlist leaves out (see the module notes).
+        let no_finder = !bulk
+            && !inval
+            && al.common & ATTR_CMN_FNDRINFO != 0
+            && st.mode & S_IFMT != S_IFREG
+            && self.xattrs.finder_info(st.ino) == [0u8; FINDER_INFO_LEN];
+        let common_ret = if no_finder {
+            al.common & !ATTR_CMN_FNDRINFO
+        } else {
+            al.common
+        };
         let mut r = Rec::new();
         if al.common & ATTR_CMN_RETURNED_ATTRS != 0 {
-            r.u32(al.common);
+            r.u32(common_ret);
             r.u32(al.vol);
             r.u32(dir_ret);
             r.u32(file_ret);
@@ -397,7 +418,7 @@ impl DarwinFs {
             f.path.name()
         };
         for b in 0..31 {
-            if al.common & (1 << b) == 0 {
+            if common_ret & (1 << b) == 0 {
                 continue;
             }
             match b {
@@ -422,11 +443,11 @@ impl DarwinFs {
                 10 => r.time(st.mtime),
                 11 => r.time(st.ctime),
                 12 => r.time(st.atime),
-                13 => r.time(self.bkuptime(st.ino)),
+                13 => r.time(Timespec::default()),
                 14 => r.put(&self.xattrs.finder_info(st.ino)),
                 15 => r.u32(st.uid),
                 16 => r.u32(st.gid),
-                17 => r.u32(u32::from(st.mode & 0o7777)),
+                17 => r.u32(u32::from(st.mode)),
                 18 => r.u32(st.flags),
                 19 | 20 => r.u32(0),
                 21 => r.u32(7),
@@ -473,11 +494,6 @@ impl DarwinFs {
                 continue;
             }
             if dir_ret & (1 << b) == 0 {
-                if inval {
-                    if let Shape::Fixed(n) = shape(Group::Dir, b) {
-                        r.zeros(n);
-                    }
-                }
                 continue;
             }
             match b {
@@ -496,19 +512,13 @@ impl DarwinFs {
                 continue;
             }
             if file_ret & (1 << b) == 0 {
-                if inval {
-                    match shape(Group::File, b) {
-                        Shape::Fixed(n) => r.zeros(n),
-                        Shape::Ref => r.zeros(8),
-                        _ => {}
-                    }
-                }
                 continue;
             }
             let alloc = (st.blocks * 512) as u64;
             let rsrc_alloc = (rsrc + 4095) & !4095;
             match b {
                 0 => r.u32(u32::from(st.nlink)),
+                1 if bulk => r.u64(st.size as u64),
                 1 => r.u64(st.size as u64 + rsrc),
                 2 => r.u64(alloc + rsrc_alloc),
                 3 => r.u32(st.blksize as u32),
@@ -520,21 +530,21 @@ impl DarwinFs {
                 _ => return Err(unsupported(Group::File, b)),
             }
         }
-        Ok(r.finish(out, align))
+        if no_finder {
+            r.zeros(FINDER_INFO_LEN);
+        }
+        // Bulk records are 8-byte aligned, getattrlist records 4.
+        Ok(r.finish(out, if bulk { 8 } else { 4 }))
     }
 
-    fn copy_out(rec: &[u8; REC_MAX], full: usize, buf: &mut [u8], opts: u32) -> Result<usize> {
+    /// Copies what fits; the length word stays the full length, with or without
+    /// FSOPT_REPORT_FULLSIZE (observed).
+    fn copy_out(rec: &[u8; REC_MAX], full: usize, buf: &mut [u8]) -> Result<usize> {
         if buf.len() < 4 {
             return err(Errno::ERANGE);
         }
         let n = full.min(buf.len());
         buf[..n].copy_from_slice(&rec[..n]);
-        let reported = if opts & FSOPT_REPORT_FULLSIZE != 0 {
-            full
-        } else {
-            n
-        };
-        buf[..4].copy_from_slice(&(reported as u32).to_le_bytes());
         Ok(n)
     }
 
@@ -558,8 +568,8 @@ impl DarwinFs {
         let f = self.find(p, AT_FDCWD, path, opts & FSOPT_NOFOLLOW == 0)?;
         self.vol_root_check(&f, al)?;
         let mut rec = [0u8; REC_MAX];
-        let full = self.pack(p, &f, al, opts, 4, &mut rec)?;
-        Self::copy_out(&rec, full, buf, opts)
+        let full = self.pack(p, &f, al, opts, false, &mut rec)?;
+        Self::copy_out(&rec, full, buf)
     }
 
     /// `fgetattrlist(2)`.
@@ -580,8 +590,8 @@ impl DarwinFs {
         };
         self.vol_root_check(&f, al)?;
         let mut rec = [0u8; REC_MAX];
-        let full = self.pack(p, &f, al, opts, 4, &mut rec)?;
-        Self::copy_out(&rec, full, buf, opts)
+        let full = self.pack(p, &f, al, opts, false, &mut rec)?;
+        Self::copy_out(&rec, full, buf)
     }
 
     /// `getattrlistbulk(2)`: packs records for the entries of directory `dirfd` from its
@@ -636,7 +646,7 @@ impl DarwinFs {
                 stat: self.merge(cst),
             };
             let mut rec = [0u8; REC_MAX];
-            let full = self.pack(p, &f, al, opts, 8, &mut rec)?;
+            let full = self.pack(p, &f, al, opts, true, &mut rec)?;
             if at + full > buf.len() {
                 if count == 0 {
                     return err(Errno::ERANGE);
@@ -752,9 +762,8 @@ impl DarwinFs {
                 if let Some(x) = v.ac {
                     m.atime = Some(x);
                 }
-                if let Some(x) = v.bk {
-                    m.bkuptime = x;
-                }
+                // Accepted, not kept: BKUPTIME does not read back (observed).
+                let _ = v.bk;
                 if let Some(x) = v.uid {
                     m.uid = x;
                 }
