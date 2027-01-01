@@ -1,0 +1,15 @@
+[package]
+name = "tirol-mig"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# The crate itself has no dependencies: it is guest runtime code that reaches the kernel
+# only through the `Mach` trait. Host tests drive it through F04's real trap layer.
+[dev-dependencies]
+tirol-mach = { path = "../../kernel/mach" }
+tirol-memory = { path = "../../kernel/memory" }
+
+# Standalone until the coordinator links crates.
+[workspace]

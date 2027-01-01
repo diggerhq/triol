@@ -1,0 +1,59 @@
+{
+ "v": 0,
+ "note": "F05 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-f05-mig",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer F05 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer F05 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "interface_sources": [
+    {
+     "note": "Read for interface facts only (MIG header/NDR layout, reply id offset, MIG error codes, descriptor layout). No code or text copied. Fetched from apple-oss-distributions/xnu tag xnu-12377.121.6 into a temp directory outside the repository.",
+     "license": "APSL-2.0",
+     "files": {
+      "osfmk/mach/message.h": "ce1b7c102909919c8a15e984ab4279c2a54f09301c3641b0a3151dd4d7242465",
+      "osfmk/mach/mig.h": "f28d4093d58f9ea2e8f4b8fdc0a4d34793bbca0f963a15f54b5bb96012fde380",
+      "osfmk/mach/mig_errors.h": "5f9b82c31996cb2929d7bca5acb91ff5ffb1959e74da7e47deef1e25033a89c6",
+      "osfmk/mach/ndr.h": "2fe22ecac00808ca9c927748c58f51844fdb3b70f4d0f95cebe1e7fe15ff400c"
+     }
+    },
+    {
+     "note": "Read for interface facts only (subsystem and routine numbers, argument order and types, bootstrap error codes). No .defs or header text copied; the codec is written from these facts. Fetched from apple-oss-distributions/launchd tag launchd-842.92.1 into a temp directory outside the repository.",
+     "license": "Apache-2.0",
+     "files": {
+      "liblaunch/bootstrap.h": "09df12bc837869eb13f5520407448d3d9a6037142dd1e6fdccdc9aa890c57fef",
+      "src/job.defs": "a177ddb03afbe5ef4483ff4c6173759bdff055327b03d3a186944c78a08d245f",
+      "src/job_types.defs": "4f0913150edc5a4fc41f51f63ffcfc64c65723769253fa39437f8698975f861b",
+      "src/protocol_jobmgr.defs": "65993526c0a8fa5da6385418136c404a0338957af2d7da4970084ca34d4ce196"
+     }
+    }
+   ],
+   "unknowns": [
+    "No independence review of these interface facts exists yet (A11 open decision 2)",
+    "Bootstrap wire format is launchd-842.92.1's MIG interface; current macOS serves bootstrap over XPC and its behaviour was not observed"
+   ],
+   "notes": "no_std Rust MIG codec and bootstrap check-in/look-up server, host tests over F04's trap layer, random-walk explorer, wire vectors and a mutant script. No external crates; dev-depends on kernel/mach (F04) and kernel/memory (A06) by path. tests/common/mod.rs is adapted from kernel/mach/tests/common (F04, same origin and licence) as a stand-in for the B05 launcher."
+  }
+ ]
+}
