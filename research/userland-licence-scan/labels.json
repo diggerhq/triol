@@ -9,7 +9,7 @@
    "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 75,
-    "Apache-2.0": 2,
+    "Apache-2.0 WITH Swift-exception": 2,
     "GPL-3.0-or-later": 12,
     "MPL-2.0": 56
    },
@@ -28,9 +28,9 @@
     "src/external/corefoundation/FoundationExceptions.m",
     "src/external/corefoundation/NSForwarding.m"
    ],
-   "licence": "APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0",
+   "licence": "APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception",
    "licence_class": "strong",
-   "tree_files": 1809,
+   "tree_files": 1731,
    "unknown_compiled": []
   },
   "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
@@ -138,31 +138,23 @@
   },
   "/usr/lib/libSystem.B.dylib": {
    "base": "src/external/libsystem@1b0507057a4d",
-   "compiled_files": 8,
-   "conflicts": [
-    "GPL-3.0-only with APSL-2.0: APSL is not GPL-compatible (FSF list)"
-   ],
+   "compiled_files": 4,
+   "conflicts": [],
    "deny_compiled": [
     "src/external/libsystem/CompatibilityHacks.c: APPLE_NON_OPEN_TERMS",
     "src/external/libsystem/init.c: APPLE_NON_OPEN_TERMS"
    ],
    "files_by_licence": {
     "APSL-2.0": 2,
-    "GPL-3.0-only": 1,
-    "NOASSERTION": 5
+    "NOASSERTION": 2
    },
    "fork": "libsystem",
-   "gpl_compiled": [
-    "src/external/libsystem/containermanager/query.c"
-   ],
-   "licence": "APSL-2.0 AND GPL-3.0-only",
-   "licence_class": "strong",
+   "gpl_compiled": [],
+   "licence": "APSL-2.0",
+   "licence_class": "weak-file",
    "tree_files": 36,
    "unknown_compiled": [
     "src/external/libsystem/chkstk_darwin_stub.S",
-    "src/external/libsystem/containermanager/container.c",
-    "src/external/libsystem/containermanager/error.c",
-    "src/external/libsystem/containermanager/persona.c",
     "src/external/libsystem/darling/src/dummy.c"
    ]
   },
@@ -531,7 +523,7 @@
    "fork": "libclosure",
    "gpl_compiled": [],
    "licence": "NOASSERTION",
-   "licence_class": "permissive",
+   "licence_class": "unknown",
    "tree_files": 142,
    "unknown_compiled": [
     "src/external/libclosure/data.c",
@@ -542,7 +534,7 @@
   },
   "/usr/lib/system/libsystem_c.dylib": {
    "base": "src/external/libc@e3e74289b243",
-   "compiled_files": 585,
+   "compiled_files": 573,
    "conflicts": [
     "GPL-3.0-or-later with APSL-2.0: APSL is not GPL-compatible (FSF list)"
    ],
@@ -551,13 +543,13 @@
     "src/external/libc/emulated/brk.c: APPLE_NON_OPEN_TERMS"
    ],
    "files_by_licence": {
-    "APSL-2.0": 115,
+    "APSL-2.0": 104,
     "BSD-2-Clause": 139,
     "BSD-2-Clause-FreeBSD": 1,
     "BSD-3-Clause": 257,
     "GPL-3.0-or-later": 1,
     "MIT": 1,
-    "NOASSERTION": 71
+    "NOASSERTION": 70
    },
    "fork": "libc",
    "gpl_compiled": [
@@ -595,7 +587,6 @@
     "src/external/libc/gen/FreeBSD/sysctlbyname.c",
     "src/external/libc/gen/nftw.c",
     "src/external/libc/gen/utmpx-darwin.c",
-    "src/external/libc/libdarwin/ctl.c",
     "src/external/libc/locale/FreeBSD/nomacros.c",
     "src/external/libc/net/FreeBSD/addr2ascii.c",
     "src/external/libc/net/FreeBSD/ascii2addr.c",
@@ -660,32 +651,24 @@
   },
   "/usr/lib/system/libsystem_containermanager.dylib": {
    "base": "src/external/libsystem@1b0507057a4d",
-   "compiled_files": 8,
-   "conflicts": [
-    "GPL-3.0-only with APSL-2.0: APSL is not GPL-compatible (FSF list)"
-   ],
-   "deny_compiled": [
-    "src/external/libsystem/CompatibilityHacks.c: APPLE_NON_OPEN_TERMS",
-    "src/external/libsystem/init.c: APPLE_NON_OPEN_TERMS"
-   ],
+   "compiled_files": 4,
+   "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
-    "APSL-2.0": 2,
     "GPL-3.0-only": 1,
-    "NOASSERTION": 5
+    "NOASSERTION": 3
    },
    "fork": "libsystem",
    "gpl_compiled": [
     "src/external/libsystem/containermanager/query.c"
    ],
-   "licence": "APSL-2.0 AND GPL-3.0-only",
+   "licence": "GPL-3.0-only",
    "licence_class": "strong",
    "tree_files": 36,
    "unknown_compiled": [
-    "src/external/libsystem/chkstk_darwin_stub.S",
     "src/external/libsystem/containermanager/container.c",
     "src/external/libsystem/containermanager/error.c",
-    "src/external/libsystem/containermanager/persona.c",
-    "src/external/libsystem/darling/src/dummy.c"
+    "src/external/libsystem/containermanager/persona.c"
    ]
   },
   "/usr/lib/system/libsystem_coreservices.dylib": {
@@ -733,102 +716,20 @@
   },
   "/usr/lib/system/libsystem_darwin.dylib": {
    "base": "src/external/libc@e3e74289b243",
-   "compiled_files": 585,
-   "conflicts": [
-    "GPL-3.0-or-later with APSL-2.0: APSL is not GPL-compatible (FSF list)"
-   ],
-   "deny_compiled": [
-    "src/external/libc/darwin/compatibility_hacks.c: APPLE_NON_OPEN_TERMS",
-    "src/external/libc/emulated/brk.c: APPLE_NON_OPEN_TERMS"
-   ],
+   "compiled_files": 12,
+   "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
-    "APSL-2.0": 115,
-    "BSD-2-Clause": 139,
-    "BSD-2-Clause-FreeBSD": 1,
-    "BSD-3-Clause": 257,
-    "GPL-3.0-or-later": 1,
-    "MIT": 1,
-    "NOASSERTION": 71
+    "APSL-2.0": 11,
+    "NOASSERTION": 1
    },
    "fork": "libc",
-   "gpl_compiled": [
-    "src/external/libc/stdio/percent_n_old_sdk.c"
-   ],
-   "licence": "BSD-3-Clause AND BSD-2-Clause AND APSL-2.0 AND BSD-2-Clause-FreeBSD AND GPL-3.0-or-later AND MIT",
-   "licence_class": "strong",
+   "gpl_compiled": [],
+   "licence": "APSL-2.0",
+   "licence_class": "weak-file",
    "tree_files": 2830,
    "unknown_compiled": [
-    "src/external/libc/darling/src/empty.c",
-    "src/external/libc/darwin/forceLibcToBuild.c",
-    "src/external/libc/gdtoa/FreeBSD/gdtoa-dmisc.c",
-    "src/external/libc/gdtoa/FreeBSD/gdtoa-dtoa.c",
-    "src/external/libc/gdtoa/FreeBSD/gdtoa-gdtoa.c",
-    "src/external/libc/gdtoa/FreeBSD/gdtoa-gmisc.c",
-    "src/external/libc/gdtoa/FreeBSD/gdtoa-misc.c",
-    "src/external/libc/gdtoa/FreeBSD/gdtoa-smisc.c",
-    "src/external/libc/gdtoa/FreeBSD/gdtoa-sum.c",
-    "src/external/libc/gdtoa/FreeBSD/gdtoa-ulp.c",
-    "src/external/libc/gdtoa/FreeBSD/glue.c",
-    "src/external/libc/gen/FreeBSD/_rand48.c",
-    "src/external/libc/gen/FreeBSD/arc4random.c",
-    "src/external/libc/gen/FreeBSD/drand48.c",
-    "src/external/libc/gen/FreeBSD/erand48.c",
-    "src/external/libc/gen/FreeBSD/getprogname.c",
-    "src/external/libc/gen/FreeBSD/jrand48.c",
-    "src/external/libc/gen/FreeBSD/lcong48.c",
-    "src/external/libc/gen/FreeBSD/lrand48.c",
-    "src/external/libc/gen/FreeBSD/mrand48.c",
-    "src/external/libc/gen/FreeBSD/nrand48.c",
-    "src/external/libc/gen/FreeBSD/readpassphrase.c",
-    "src/external/libc/gen/FreeBSD/seed48.c",
-    "src/external/libc/gen/FreeBSD/setprogname.c",
-    "src/external/libc/gen/FreeBSD/srand48.c",
-    "src/external/libc/gen/FreeBSD/sysctlbyname.c",
-    "src/external/libc/gen/nftw.c",
-    "src/external/libc/gen/utmpx-darwin.c",
-    "src/external/libc/libdarwin/ctl.c",
-    "src/external/libc/locale/FreeBSD/nomacros.c",
-    "src/external/libc/net/FreeBSD/addr2ascii.c",
-    "src/external/libc/net/FreeBSD/ascii2addr.c",
-    "src/external/libc/net/FreeBSD/inet_net_ntop.c",
-    "src/external/libc/net/FreeBSD/inet_net_pton.c",
-    "src/external/libc/net/FreeBSD/inet_neta.c",
-    "src/external/libc/net/FreeBSD/nsap_addr.c",
-    "src/external/libc/net/inet_pton.c",
-    "src/external/libc/nls/FreeBSD/msgcat.c",
-    "src/external/libc/os/assumes_ppc.c",
-    "src/external/libc/regex/TRE/lib/regcomp.c",
-    "src/external/libc/regex/TRE/lib/regexec.c",
-    "src/external/libc/regex/TRE/lib/tre-ast.c",
-    "src/external/libc/regex/TRE/lib/tre-compile.c",
-    "src/external/libc/regex/TRE/lib/tre-match-backtrack.c",
-    "src/external/libc/regex/TRE/lib/tre-match-parallel.c",
-    "src/external/libc/regex/TRE/lib/tre-mem.c",
-    "src/external/libc/regex/TRE/lib/tre-parse.c",
-    "src/external/libc/regex/TRE/lib/tre-stack.c",
-    "src/external/libc/stdlib/FreeBSD/_Exit_.c",
-    "src/external/libc/stdlib/FreeBSD/insque.c",
-    "src/external/libc/stdlib/FreeBSD/lsearch.c",
-    "src/external/libc/stdlib/FreeBSD/qsort_r.c",
-    "src/external/libc/stdlib/FreeBSD/remque.c",
-    "src/external/libc/stdlib/FreeBSD/strhash.c",
-    "src/external/libc/stdlib/FreeBSD/strtonum.c",
-    "src/external/libc/stdlib/FreeBSD/tdelete.c",
-    "src/external/libc/stdlib/FreeBSD/tfind.c",
-    "src/external/libc/stdlib/FreeBSD/tsearch.c",
-    "src/external/libc/stdlib/FreeBSD/twalk.c",
-    "src/external/libc/stdlib/OpenBSD/ecvt.c",
-    "src/external/libc/stdlib/OpenBSD/gcvt.c",
-    "src/external/libc/stdlib/a64l.c",
-    "src/external/libc/stdlib/l64a.c",
-    "src/external/libc/stdlib/qsort_b.c",
-    "src/external/libc/stdtime/FreeBSD/asctime.c",
-    "src/external/libc/stdtime/FreeBSD/difftime.c",
-    "src/external/libc/stdtime/FreeBSD/localtime.c",
-    "src/external/libc/stdtime/FreeBSD/strftime.c",
-    "src/external/libc/stdtime/FreeBSD/time32.c",
-    "src/external/libc/string/FreeBSD/strrchr.c",
-    "src/external/libc/string/FreeBSD/timingsafe_bcmp.c"
+    "src/external/libc/libdarwin/ctl.c"
    ]
   },
   "/usr/lib/system/libsystem_dnssd.dylib": {
@@ -933,11 +834,11 @@
   },
   "/usr/lib/system/libsystem_kernel.dylib": {
    "base": "runtime/libsystem_kernel@main",
-   "compiled_files": 20,
+   "compiled_files": 2,
    "conflicts": [],
    "deny_compiled": [],
    "files_by_licence": {
-    "Apache-2.0": 20
+    "Apache-2.0": 2
    },
    "fork": "libsystem_kernel",
    "gpl_compiled": [],
