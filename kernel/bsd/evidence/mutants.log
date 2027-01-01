@@ -1,0 +1,20 @@
+# 2027-01-01T00:35:09Z rustc 1.90.0 (1159e78c4 2025-09-14)
+killed   success keeps a stale carry
+killed   error returns -1 like libc
+killed   success leaves x1
+killed   out-of-table fd writes stdout
+killed   read-only fd is writable
+killed   buffer not probed
+killed   wrapping end
+killed   zero length touches the sink
+killed   no INT_MAX limit
+killed   no sink budget check
+killed   unknown call succeeds
+killed   calls after exit
+killed   wait code keeps 7 bits
+killed   x16 truncated to 16 bits
+killed   svc immediate ignored
+killed   exit keeps descriptors
+killed   DATA records not split
+killed   upper-case hex
+18/18 mutants killed
