@@ -124,3 +124,7 @@ Negative controls (`tools/mutants.py`):
   `task_register_dyld_shared_cache\u005fimage_info` as a JSON escape. A11's marker scan
   forbids the shared-cache file prefix (that word plus an underscore), and this name
   happens to contain it. The parsed name is exact.
+
+## L04-2
+
+Claimed [L04-2](../../first-wave/next/L04-2.md) on `worker/L04-2` for the I02-1 relink gaps.
