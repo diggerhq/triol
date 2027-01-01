@@ -1,0 +1,10 @@
+{
+ "v": 0,
+ "host": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.44",
+ "python": "3.14.11",
+ "qemu": "QEMU emulator version 11.1.2",
+ "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+ "machine": "virt-8.2,gic-version=3,virtualization=off,secure=off,highmem=off",
+ "accel": "tcg",
+ "note": "X01-1 worker thread host (OpenComputer), not CI; CI repeats it on debian:trixie-slim with QEMU 10"
+}
