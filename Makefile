@@ -7,7 +7,7 @@ PANIC := build/panic/$(TARGET)/debug/tirol-boot
 RAM ?= 512
 RUNS ?= 10
 
-.PHONY: check fmt test kernel boot panic smoke bench plan verify doctor
+.PHONY: check fmt test kernel boot panic smoke bench plan provenance verify doctor
 
 doctor:
 	rustc -Vv
@@ -51,4 +51,8 @@ plan:
 	python3 tools/render_plan.py --check
 	python3 planning/selftest.py
 
-verify: fmt check test smoke plan
+provenance:
+	python3 policy/provenance/test_check.py
+	python3 policy/provenance/check.py --repo
+
+verify: provenance fmt check test smoke plan
