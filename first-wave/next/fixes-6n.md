@@ -55,3 +55,13 @@ The verifier FAILed @1483a478. A restrictive "All rights reserved" header wrongl
 Claim: cs_a1e3zfj9a07w97bq on worker/N01-1-1-2-2, 2027-01-01.
 Report: [PR #406](https://github.com/diggerhq/triol/pull/406) ready @58792a18. Reproduced 8 UNCOVERED errors at 6a3e0492. Added research/gnustep-dispatch-profile/PROVENANCE.json separating original Apache-2.0 work and pinned LGPL-2.0-or-later patches. python3 policy/provenance/check.py --repo passed (2963 files, 0 errors, 46 existing warnings). make verify passed. research/gnustep-dispatch-profile/check.sh matched results.txt exactly, including 3 thin arm64 objects and all negative controls. Compile only.
 The verifier FAILed @6a3e049: all 8 new files lack provenance (8 UNCOVERED errors). Add provenance records so that `policy/provenance/check.py --repo` passes with no UNCOVERED file under the owned path.
+
+## L05-4 round 2 (PR #303, branch worker/L05-4)
+
+Re-verify at 222970e3 FAILED: `check.sh` passes only because `gen_vectors.py` relaxes 16 host assertions; running the committed vectors directly exits 1 (7 musl, 9 libbsd failures). The ticket says the runner passes every iso and posix row against glibc and musl, and every darwin row libbsd provides.
+
+Fix: no relaxed host expectations. For each of the 16 rows, do one of the following:
+- If the expected value is Darwin/BSD behaviour, tag the row `darwin` and cite the public source. Darwin rows run on the host only for the functions libbsd provides (strlcpy, strlcat, strnstr, heapsort, mergesort, strtonum); otherwise they are skipped on the host and listed as guest-only in the report.
+- If glibc or musl differs from an iso/posix requirement, the row is mis-specified. Correct the vector to what the standard requires, citing the clause.
+
+Done when `check.sh` runs the committed vectors unmodified, exits 0 on glibc, musl and libbsd, and both ticket negatives still fail by row name. Put the row-by-row disposition table in the PR body.
