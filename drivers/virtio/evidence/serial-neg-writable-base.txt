@@ -1,0 +1,9 @@
+F9 BOOT
+F9 DEV 29 scratch sectors=32 ro=0
+F9 DEV 30 input sectors=4 ro=1
+F9 DEV 31 base sectors=4 ro=0
+F9 JOB ERR Role("base writable")
+F9 STATS base requests=1 recoveries=0 errors=0
+F9 STATS input requests=1 recoveries=0 errors=0
+F9 STATS scratch requests=1 recoveries=0 errors=0
+F9 OFF

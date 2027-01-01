@@ -1,0 +1,32 @@
+[package]
+name = "tirol-virtio"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tirol-virtio"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: the writer keeps no sector for the terminator and writes no `full` record.
+no-full-reserve = []
+# Negative control: the driver trusts a completion's status and ignores a short length.
+trust-length = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

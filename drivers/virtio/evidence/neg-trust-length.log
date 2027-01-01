@@ -1,0 +1,37 @@
+   Compiling tirol-virtio v0.1.0 (/w/drivers/virtio)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
+     Running unittests src/lib.rs (build/f09-host/debug/deps/tirol_virtio-39af840281e0bf74)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/host.rs (build/f09-host/debug/deps/host-3a75fba14887eb96)
+
+running 2 tests
+test short_read_never_returns_stale_bytes ... FAILED
+test short_io_requires_recovery ... FAILED
+
+failures:
+
+---- short_read_never_returns_stale_bytes stdout ----
+
+thread 'short_read_never_returns_stale_bytes' panicked at tests/host.rs:424:5:
+assertion failed: b.read(1, &mut buf).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- short_io_requires_recovery stdout ----
+
+thread 'short_io_requires_recovery' panicked at tests/host.rs:377:5:
+assertion `left == right` failed: Short
+  left: Ok(())
+ right: Err(ShortIo { got: 512, want: 513 })
+
+
+failures:
+    short_io_requires_recovery
+    short_read_never_returns_stale_bytes
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test host`

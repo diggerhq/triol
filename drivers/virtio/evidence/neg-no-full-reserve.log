@@ -1,0 +1,3 @@
+PASS staged-input-reproducible
+FAIL disk-full: Bad: no terminator (sector 7)
+QEMU FAIL 1/2

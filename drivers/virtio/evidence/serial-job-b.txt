@@ -1,0 +1,12 @@
+F9 BOOT
+F9 DEV 29 scratch sectors=256 ro=0
+F9 DEV 30 input sectors=4 ro=1
+F9 DEV 31 base sectors=4 ro=1
+F9 OP log job b
+F9 OP copy in:note.txt note.txt
+F9 OP exit 7
+F9 JOB END status=7 records=2 resets=0
+F9 STATS base requests=7 recoveries=0 errors=0
+F9 STATS input requests=13 recoveries=0 errors=0
+F9 STATS scratch requests=8 recoveries=0 errors=0
+F9 OFF

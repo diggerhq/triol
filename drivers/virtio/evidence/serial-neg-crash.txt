@@ -1,0 +1,11 @@
+F9 BOOT
+F9 DEV 29 scratch sectors=32 ro=0
+F9 DEV 30 input sectors=3 ro=1
+F9 DEV 31 base sectors=4 ro=1
+F9 OP log partial
+F9 OP crash
+F9 JOB CRASH
+F9 STATS base requests=7 recoveries=0 errors=0
+F9 STATS input requests=7 recoveries=0 errors=0
+F9 STATS scratch requests=4 recoveries=0 errors=0
+F9 OFF
