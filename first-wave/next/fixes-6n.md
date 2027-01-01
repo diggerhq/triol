@@ -57,6 +57,7 @@ Report: [PR #406](https://github.com/diggerhq/triol/pull/406) ready @58792a18. R
 The verifier FAILed @6a3e049: all 8 new files lack provenance (8 UNCOVERED errors). Add provenance records so that `policy/provenance/check.py --repo` passes with no UNCOVERED file under the owned path.
 
 ## L05-4 round 2 (PR #303, branch worker/L05-4)
+Claim: cs_3kt9qhxmqc0kwhr2 on worker/L05-4, 2027-01-01.
 
 Re-verify at 222970e3 FAILED: `check.sh` passes only because `gen_vectors.py` relaxes 16 host assertions; running the committed vectors directly exits 1 (7 musl, 9 libbsd failures). The ticket says the runner passes every iso and posix row against glibc and musl, and every darwin row libbsd provides.
 
