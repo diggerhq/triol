@@ -1,0 +1,11 @@
+[package]
+name = "tirol-abort-payload"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+tirol-bsd = { path = "../bsd" }
+tirol-memory = { path = "../memory" }
+
+[workspace]
