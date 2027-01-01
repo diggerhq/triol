@@ -39,7 +39,7 @@ done
 # shellcheck disable=SC2086
 # Retried: dozens of parallel fetches hit transient network errors; a retry resumes.
 for try in 1 2 3 4 5; do
-  GIT_LFS_SKIP_SMUDGE=1 git -C "$SRC" -c protocol.file.allow=never submodule update --init --force --depth 1 --jobs 4 -- $want && break
+  GIT_LFS_SKIP_SMUDGE=1 git -C "$SRC" -c protocol.file.allow=never submodule update --init --recursive --force --depth 1 --jobs 4 -- $want && break
   [ "$try" = 5 ] && exit 1
   sleep 10
 done
