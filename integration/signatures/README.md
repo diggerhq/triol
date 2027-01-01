@@ -37,3 +37,43 @@ from integration/dynamic/fixtures and its in-tree C04/C05 dependencies.
 Format references are the public Mach-O load command and CodeDirectory
 definitions (XNU loader.h and cs_blobs.h). No SDK, external binary or
 private capture is needed. Keep generated images out of Git.
+
+## Plain ad hoc process without entitlement blobs
+
+Two reported runs of the [self-only probe at 90eb2b73](https://github.com/diggerhq/triol/tree/90eb2b73ea7a8ed6173198f89bd1d04a65ee83aa/integration/signatures/reference)
+on one authorized arm64 Device Mac returned identical [short facts](reference/adhoc.json)
+on macOS 27.2.1 build 26B131. The probe verified plain ad hoc signing and
+the absence of both entitlement slots before querying its own PID.
+
+| csops operation | Bytes | Return | Saved errno | Buffer result |
+| --- | --- | --- | --- | --- |
+| STATUS (0) | 4 | 0 | 0 | Flags `0x22000201` |
+| XML (7) | 8 and 4096 | 0 | 0 | All bytes remained `0xa5` |
+| DER (16) | 8 and 4096 | 0 | 0 | All bytes remained `0xa5` |
+
+The reporter cleared errno before each call. Success does not guarantee
+that errno will be cleared. The sentinel detects changes in value only.
+The observations concern absent slots. A present empty dictionary is a
+different input.
+
+### Reproduce the host comparison
+
+With the fixture tools above, Rust and the [#267 source revision](https://github.com/diggerhq/triol/commit/d0c7e3f3aad6629f4d36fc9fc0656d94a127ed08)
+available in local Git, run from the repository root.
+
+```sh
+python3 -I -B integration/signatures/reference/compare.py
+```
+
+The check builds that revision's `kernel/codesign/src` in a temporary
+directory and passes the public `c06prog.signed` bytes to `load_enforced`.
+It tests self queries through the Rust `csops` API. Each successful Rust
+result is compared as return 0 with the precleared errno unchanged.
+The library itself has no syscall errno register. The five queries
+matched and changing each of the 36 recorded query fields independently
+caused rejection.
+
+This comparison runs on the host. It does not execute the Mach-O or
+establish guest syscall behavior, Developer ID status, entitlement-bearing
+policy, trust or notarization. No Mac access or signing identity is needed
+for this comparison.
