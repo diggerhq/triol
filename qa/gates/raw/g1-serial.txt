@@ -1,0 +1,19 @@
+# Tirol G1 (independent evaluator): one cold boot of B06, serial console (PL011)
+# commit 386037946442e9240877a4323f2955683a97e1e3  builder local  QEMU emulator version 11.1.2
+# machine virt-8.2, cpu max, 512 MiB, TCG; challenge d30ae0d174297b014391ad0a8819cea2
+# kernel ELF sha256 ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a
+# serial sha256 e128fda8ea794d78510d2bbbb81d6d69718f9aef308141cbe5a71ea5258c94d1; T0 runner verdict pass
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+T0 START 1
+T0 DATA 1 1 d30ae0d174297b014391ad0a8819cea2
+T0 EXIT 1 37
+T0 START 2
+T0 FAULT 2 GUARD
+T0 START 3
+T0 DATA 3 1 d30ae0d174297b014391ad0a8819cea2
+T0 EXIT 3 37
+T0 CLEAN 0 0
+T0 END

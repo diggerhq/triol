@@ -1,0 +1,528 @@
+{
+ "v": 0,
+ "gate": "G1",
+ "title": "Audit synthetic execution",
+ "graded_ticket": "B06",
+ "verdict": "pass",
+ "scope": "synthetic execution only: original Mach-O payloads at EL0 under QEMU virt-8.2 TCG; no compatibility, hardware or performance claim",
+ "graded": {
+  "repo": "diggerhq/triol",
+  "commit": "386037946442e9240877a4323f2955683a97e1e3",
+  "integration_raw_tree": "a1a7e022b5fa8f0441bdc8482972e18f20e0a71d",
+  "qa_runner_tree": "9bf2122de52efceaaacac26a4f43522ffcea8fc0",
+  "clean_worktree": true
+ },
+ "environment": {
+  "builder": "local",
+  "os": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "qemu": "QEMU emulator version 11.1.2",
+  "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+  "llvm_mc": "LLVM (http://llvm.org/):"
+ },
+ "failed_checks": [],
+ "checks": {
+  "worktree clean under integration/raw and qa/runner": {
+   "ok": true,
+   "status": ""
+  },
+  "B06 check.sh from a clean tree": {
+   "ok": true,
+   "seconds": 12.4,
+   "tail": [
+    "CHECK PASS: B06"
+   ]
+  },
+  "kernel ELF built": {
+   "ok": true
+  },
+  "rebuild in a second target dir": {
+   "ok": true,
+   "same_elf": true,
+   "rebuild_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "info_only": true
+  },
+  "10 consecutive clean cold boots": {
+   "ok": true,
+   "clean": 10
+  },
+  "every boot had a different challenge": {
+   "ok": true
+  },
+  "chosen challenge values echoed exactly (own driver)": {
+   "ok": true,
+   "runs": {
+    "zeros": {
+     "challenge": "00000000000000000000000000000000",
+     "qemu_rc": 0,
+     "timed_out": false,
+     "problems": []
+    },
+    "ones": {
+     "challenge": "ffffffffffffffffffffffffffffffff",
+     "qemu_rc": 0,
+     "timed_out": false,
+     "problems": []
+    },
+    "ascending": {
+     "challenge": "000102030405060708090a0b0c0d0e0f",
+     "qemu_rc": 0,
+     "timed_out": false,
+     "problems": []
+    },
+    "newlines": {
+     "challenge": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+     "qemu_rc": 0,
+     "timed_out": false,
+     "problems": []
+    },
+    "T0 text": {
+     "challenge": "543020454e440a54302050414e494320",
+     "qemu_rc": 0,
+     "timed_out": false,
+     "problems": []
+    },
+    "random": {
+     "challenge": "555db9b1bb43b3ea986a288c9d13c985",
+     "qemu_rc": 0,
+     "timed_out": false,
+     "problems": []
+    }
+   }
+  },
+  "trap evidence: one EL0 translation abort in the guard page, 10 EL0 SVCs, no kernel fault": {
+   "ok": true,
+   "exceptions": 12,
+   "el0_svc": 10,
+   "el0_data_aborts": 1,
+   "el1_faults": [],
+   "other_el0": [],
+   "abort": {
+    "from": "0x0",
+    "to": "0x1",
+    "esr": "0x92000007",
+    "far": "0x7ffffffe8000",
+    "elr": "0x1000001a4"
+   },
+   "diag_stack_top": "0x7fffffff0000",
+   "own_judge": []
+  },
+  "diag: every task returns frames, tables and descriptors to the baseline": {
+   "ok": true,
+   "baseline": [
+    "0",
+    "0"
+   ],
+   "ends": [
+    [
+     "1",
+     "5",
+     "3",
+     "3",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "2",
+     "0",
+     "3",
+     "3",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "3",
+     "5",
+     "3",
+     "3",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "launches": [
+    [
+     "1",
+     "1",
+     "3",
+     "5"
+    ],
+    [
+     "2",
+     "2",
+     "3",
+     "5"
+    ],
+    [
+     "3",
+     "3",
+     "3",
+     "5"
+    ]
+   ]
+  },
+  "kernel.md negatives rejected, each for its own reason": {
+   "ok": true,
+   "runs": {
+    "deliberate kernel panic (corrupt Mach-O in the real ELF)": {
+     "ok": true,
+     "runner_rc": 1,
+     "runner": "guest_failure panic PANIC",
+     "want_reason": "panic",
+     "serial_tail": [
+      "T0 EXIT 1 37",
+      "T0 PANIC image Magic"
+     ]
+    },
+    "timeout (task 2 spins forever)": {
+     "ok": true,
+     "runner_rc": 1,
+     "runner": "guest_failure timeout no END before deadline",
+     "want_reason": "timeout"
+    },
+    "wrong exit code (payload exits 36)": {
+     "ok": true,
+     "runner_rc": 1,
+     "runner": "guest_failure wrong_status got 'T0 EXIT 1 36', want 'T0 EXIT 1 37'",
+     "want_reason": "wrong_status"
+    },
+    "missing terminal record (EXIT 3 dropped from real serial)": {
+     "ok": true,
+     "runner_rc": 1,
+     "runner": "guest_failure missing_terminal launch 3 never ended",
+     "want_reason": "missing_terminal"
+    },
+    "forged output (second EXIT 1 injected into real serial)": {
+     "ok": true,
+     "runner_rc": 1,
+     "runner": "guest_failure duplicate_terminal launch 1 ended twice",
+     "want_reason": "duplicate_terminal"
+    },
+    "unexpected panic (panic line injected into real serial)": {
+     "ok": true,
+     "runner_rc": 1,
+     "runner": "guest_failure panic kernel panic: injected",
+     "want_reason": "panic"
+    },
+    "forged output (replay of boot 1's transcript)": {
+     "ok": true,
+     "runner_rc": 1,
+     "runner": "guest_failure wrong_challenge got 'T0 DATA 1 1 d30ae0d174297b014391ad0a8819cea2', want 'T0 DATA 1 1 9ba0bdf013d0a8f3179b49f749ad602d'",
+     "want_reason": "wrong_challenge"
+    },
+    "stale challenge (replay of boot 1, declared stale)": {
+     "ok": true,
+     "runner_rc": 1,
+     "runner": "guest_failure stale_challenge got 'T0 DATA 1 1 d30ae0d174297b014391ad0a8819cea2', want 'T0 DATA 1 1 cb30c87810b6bbe4d90fa2fd46250cbe'",
+     "want_reason": "stale_challenge"
+    },
+    "privileged page (EL0 load from kernel text) not reported as GUARD": {
+     "ok": true,
+     "runner_rc": 1,
+     "runner": "guest_failure wrong_status got 'T0 FAULT 2 PROTECTION', want 'T0 FAULT 2 GUARD'",
+     "want_reason": "wrong_status"
+    },
+    "privileged page contained and recovered": {
+     "ok": true,
+     "fault_record": "T0 FAULT 2 PROTECTION",
+     "el0_abort": {
+      "from": "0x0",
+      "to": "0x1",
+      "esr": "0x9200000f",
+      "far": "0xffff800040200000",
+      "elr": "0x1000001a4"
+     }
+    }
+   }
+  },
+  "B06 negative vectors rejected, each for its own reason": {
+   "ok": true,
+   "runs": {
+    "neg-leak": {
+     "ok": true,
+     "runner": "guest_failure cleanup_delta got 'T0 CLEAN 8 3', want 'T0 CLEAN 0 0'",
+     "want": "cleanup_delta",
+     "own_judge": [
+      "records differ from G1: ['T0 BOOT 14', 'T0 START 1', 'T0 DATA 1 1 20bec94ee46ee5d25c1d7b86118482fc', 'T0 EXIT 1 37', 'T0 START 2', 'T0 FAULT 2 GUARD', 'T0 START 3', 'T0 DATA 3 1 20bec94ee46ee5d25c1d7b86118482fc', 'T0 EXIT 3 37', 'T0 CLEAN 8 3', 'T0 END']",
+      "no full recovery (CLEAN 0 0)"
+     ]
+    },
+    "neg-zero-challenge": {
+     "ok": true,
+     "runner": "guest_failure wrong_challenge got 'T0 DATA 1 1 00000000000000000000000000000000', want 'T0 DATA 1 1 554e0e12dcd89836ee913ef3cfe6d665'",
+     "want": "wrong_challenge",
+     "own_judge": [
+      "records differ from G1: ['T0 BOOT 14', 'T0 START 1', 'T0 DATA 1 1 00000000000000000000000000000000', 'T0 EXIT 1 37', 'T0 START 2', 'T0 FAULT 2 GUARD', 'T0 START 3', 'T0 DATA 3 1 00000000000000000000000000000000', 'T0 EXIT 3 37', 'T0 CLEAN 0 0', 'T0 END']"
+     ]
+    },
+    "neg-resume-fault": {
+     "ok": true,
+     "runner": "guest_failure wrong_status got 'T0 EXIT 2 80', want 'T0 FAULT 2 GUARD'",
+     "want": "wrong_status",
+     "own_judge": [
+      "records differ from G1: ['T0 BOOT 14', 'T0 START 1', 'T0 DATA 1 1 fb8afe73b0690abc89ea2992b595d778', 'T0 EXIT 1 37', 'T0 START 2', 'T0 EXIT 2 80', 'T0 START 3', 'T0 DATA 3 1 fb8afe73b0690abc89ea2992b595d778', 'T0 EXIT 3 37', 'T0 CLEAN 0 0', 'T0 END']",
+      "not exactly one fault"
+     ]
+    },
+    "neg-same-pid": {
+     "ok": true,
+     "runner": "guest_failure wrong_challenge got 'T0 DATA 2 1 01000000', want 'T0 DATA 2 1 02000000'",
+     "want": "wrong_challenge"
+    },
+    "diag-rejected": {
+     "ok": true,
+     "runner": "guest_failure untyped_output TIROL DIAG BASELINE frames=0 tables=0",
+     "want": "untyped_output",
+     "own_judge": [
+      "untyped output after BOOT"
+     ]
+    },
+    "diag-leak": {
+     "ok": true,
+     "diag": "diag: launch 2 never ended (no task exit, descriptors and frames kept)",
+     "want": "launch 2 never ended"
+    }
+   }
+  },
+  "corrupted transcripts rejected by t0 replay": {
+   "ok": true,
+   "runs": {
+    "exit_code_edited": {
+     "ok": true,
+     "replay_rc": 3,
+     "replay": "tus\n  serial transcript hash mismatch\n  verdict differs: recorded {'class': 'pass', 'detail': '11 records', 'line': None, 'reason': 'pass', 'status': 'pass'}, replay {'status': 'fail', 'class': 'guest_failure', 'reason': 'wrong_status', 'detail': \"got 'T0 EXIT 1 36', want 'T0 EXIT 1 37'\", 'line': 7}"
+    },
+    "exit_code_edited_hash_fixed": {
+     "ok": true,
+     "replay_rc": 3,
+     "replay": "REPRODUCED guest_failure wrong_status\n  verdict differs: recorded {'class': 'pass', 'detail': '11 records', 'line': None, 'reason': 'pass', 'status': 'pass'}, replay {'status': 'fail', 'class': 'guest_failure', 'reason': 'wrong_status', 'detail': \"got 'T0 EXIT 1 36', want 'T0 EXIT 1 37'\", 'line': 7}"
+    },
+    "challenge_edited": {
+     "ok": true,
+     "replay_rc": 3,
+     "replay": "'class': 'pass', 'detail': '11 records', 'line': None, 'reason': 'pass', 'status': 'pass'}, replay {'status': 'fail', 'class': 'guest_failure', 'reason': 'wrong_challenge', 'detail': \"got 'T0 DATA 1 1 d30ae0d174297b014391ad0a8819cea2', want 'T0 DATA 1 1 00000000000000000000000000000000'\", 'line': 6}"
+    },
+    "events_dropped": {
+     "ok": true,
+     "replay_rc": 3,
+     "replay": "guest_failure truncated_record\n  serial transcript hash mismatch\n  verdict differs: recorded {'class': 'pass', 'detail': '11 records', 'line': None, 'reason': 'pass', 'status': 'pass'}, replay {'status': 'fail', 'class': 'guest_failure', 'reason': 'truncated_record', 'detail': \"b'T0 E'\", 'line': 14}"
+    }
+   }
+  }
+ },
+ "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+ "boots": [
+  {
+   "boot": 1,
+   "runner_rc": 0,
+   "runner": "pass pass 11 records",
+   "challenge": "d30ae0d174297b014391ad0a8819cea2",
+   "verdict": {
+    "class": "pass",
+    "detail": "11 records",
+    "line": null,
+    "reason": "pass",
+    "status": "pass"
+   },
+   "stop": "end",
+   "after_end": "host_stop",
+   "serial_sha256": "e128fda8ea794d78510d2bbbb81d6d69718f9aef308141cbe5a71ea5258c94d1",
+   "elapsed_s": 0.52,
+   "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "replay_rc": 0,
+   "own_judge": [],
+   "ok": true
+  },
+  {
+   "boot": 2,
+   "runner_rc": 0,
+   "runner": "pass pass 11 records",
+   "challenge": "67e32b58d8f53b245047e17fdecd26b7",
+   "verdict": {
+    "class": "pass",
+    "detail": "11 records",
+    "line": null,
+    "reason": "pass",
+    "status": "pass"
+   },
+   "stop": "end",
+   "after_end": "host_stop",
+   "serial_sha256": "8cd9503b06ba6a204649f142a995c3eee3513df7bec7924aad3f6820fd9ca1ab",
+   "elapsed_s": 0.342,
+   "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "replay_rc": 0,
+   "own_judge": [],
+   "ok": true
+  },
+  {
+   "boot": 3,
+   "runner_rc": 0,
+   "runner": "pass pass 11 records",
+   "challenge": "264d011630545b5e96b782e3f4dc9a17",
+   "verdict": {
+    "class": "pass",
+    "detail": "11 records",
+    "line": null,
+    "reason": "pass",
+    "status": "pass"
+   },
+   "stop": "end",
+   "after_end": "host_stop",
+   "serial_sha256": "0ebd8fb3e9eafdbd6f8e7caa475ab962d532e65eb86b831e1377bfd1726a5825",
+   "elapsed_s": 0.439,
+   "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "replay_rc": 0,
+   "own_judge": [],
+   "ok": true
+  },
+  {
+   "boot": 4,
+   "runner_rc": 0,
+   "runner": "pass pass 11 records",
+   "challenge": "037c5bcd6f30c6a3c90182a39ffc6104",
+   "verdict": {
+    "class": "pass",
+    "detail": "11 records",
+    "line": null,
+    "reason": "pass",
+    "status": "pass"
+   },
+   "stop": "end",
+   "after_end": "host_stop",
+   "serial_sha256": "ec4880bfa29ec373b0ef372d46a076f6a6e639c48b1f47be945940e78f678442",
+   "elapsed_s": 0.395,
+   "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "replay_rc": 0,
+   "own_judge": [],
+   "ok": true
+  },
+  {
+   "boot": 5,
+   "runner_rc": 0,
+   "runner": "pass pass 11 records",
+   "challenge": "fd443a00d35d4f2d088387a4741d4e8a",
+   "verdict": {
+    "class": "pass",
+    "detail": "11 records",
+    "line": null,
+    "reason": "pass",
+    "status": "pass"
+   },
+   "stop": "end",
+   "after_end": "host_stop",
+   "serial_sha256": "411a2093e32eadc63c9adee9307456d419c79c933c5a8f435e09ec2d6d2ad649",
+   "elapsed_s": 0.365,
+   "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "replay_rc": 0,
+   "own_judge": [],
+   "ok": true
+  },
+  {
+   "boot": 6,
+   "runner_rc": 0,
+   "runner": "pass pass 11 records",
+   "challenge": "37009a0f735618eac3f3753461de68f4",
+   "verdict": {
+    "class": "pass",
+    "detail": "11 records",
+    "line": null,
+    "reason": "pass",
+    "status": "pass"
+   },
+   "stop": "end",
+   "after_end": "host_stop",
+   "serial_sha256": "163445f6ea4391c3cdd6389b14847eb8bd4882e2edd9c3f61ebea59547fe46a3",
+   "elapsed_s": 0.395,
+   "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "replay_rc": 0,
+   "own_judge": [],
+   "ok": true
+  },
+  {
+   "boot": 7,
+   "runner_rc": 0,
+   "runner": "pass pass 11 records",
+   "challenge": "37ed7e40d8b62bd7aea723ceb99e22a0",
+   "verdict": {
+    "class": "pass",
+    "detail": "11 records",
+    "line": null,
+    "reason": "pass",
+    "status": "pass"
+   },
+   "stop": "end",
+   "after_end": "guest_exit",
+   "serial_sha256": "6127f30fe2c1567a5fc03b07b492fb4e7fd12112e673bc4360d4b9e16c5c4ea5",
+   "elapsed_s": 0.35,
+   "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "replay_rc": 0,
+   "own_judge": [],
+   "ok": true
+  },
+  {
+   "boot": 8,
+   "runner_rc": 0,
+   "runner": "pass pass 11 records",
+   "challenge": "7f0240be0cf712019b7848f81c3c8d2d",
+   "verdict": {
+    "class": "pass",
+    "detail": "11 records",
+    "line": null,
+    "reason": "pass",
+    "status": "pass"
+   },
+   "stop": "end",
+   "after_end": "host_stop",
+   "serial_sha256": "c6089a2b35028a513d1325648648693045c0f59a49794e213a0b393df2108cc7",
+   "elapsed_s": 0.362,
+   "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "replay_rc": 0,
+   "own_judge": [],
+   "ok": true
+  },
+  {
+   "boot": 9,
+   "runner_rc": 0,
+   "runner": "pass pass 11 records",
+   "challenge": "67ecd59a6a1b8296bc276da6fdf5e76e",
+   "verdict": {
+    "class": "pass",
+    "detail": "11 records",
+    "line": null,
+    "reason": "pass",
+    "status": "pass"
+   },
+   "stop": "end",
+   "after_end": "host_stop",
+   "serial_sha256": "dead00890406beb724d181471d82a5285c361f8bd629ce0055465ea4defc53cf",
+   "elapsed_s": 0.424,
+   "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "replay_rc": 0,
+   "own_judge": [],
+   "ok": true
+  },
+  {
+   "boot": 10,
+   "runner_rc": 0,
+   "runner": "pass pass 11 records",
+   "challenge": "f199c4daad6b4c7de40f299e838a7cfc",
+   "verdict": {
+    "class": "pass",
+    "detail": "11 records",
+    "line": null,
+    "reason": "pass",
+    "status": "pass"
+   },
+   "stop": "end",
+   "after_end": "host_stop",
+   "serial_sha256": "fb80654944d838bbae0458e36d5380cc9575a7a978e33c8efc8e4aa048f2669f",
+   "elapsed_s": 0.8,
+   "elf_sha256": "ca9de2c7591fbf84a13970dad0b292696f4f03226cf1c54e6411e93ce6c18f3a",
+   "replay_rc": 0,
+   "own_judge": [],
+   "ok": true
+  }
+ ]
+}
