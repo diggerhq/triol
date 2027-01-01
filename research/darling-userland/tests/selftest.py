@@ -70,6 +70,20 @@ def main():
     assert r.returncode == 1 and "REJECT not reproduced by build: src/external/libfoo/libinvented.dylib" in r.stdout, r.stdout
     print("PASS negative: unreproduced row rejected by name")
 
+    # Negative control: a failure the build log does not record.
+    log = os.path.join(t, "ninja.log")
+    open(log, "w").write("[1/2] Linking x\nFAILED: src/a/real\nld: library not found for -lX\n")
+    r = run(os.path.join(HERE, "table.py"), inv, src, subs, table, log, os.path.join(t, "TABLE.md"))
+    assert r.returncode == 0, r.stderr
+    doc = json.load(open(table))
+    assert doc["failures"] == [{"target": "src/a/real", "cause": "ld: library not found for -lX"}], doc["failures"]
+    assert run(os.path.join(HERE, "verify.py"), table, inv, log).returncode == 0
+    doc["failures"].append({"target": "src/a/invented", "cause": "x"})
+    json.dump(doc, open(table, "w"))
+    r = run(os.path.join(HERE, "verify.py"), table, inv, log)
+    assert r.returncode == 1 and "REJECT failure not in build log: src/a/invented" in r.stdout, r.stdout
+    print("PASS negative: failure missing from build log rejected by name")
+
 
 if __name__ == "__main__":
     main()
