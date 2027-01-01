@@ -18,10 +18,12 @@ typedef unsigned char u8;
 #define MAX_ARGS 256u
 #define MAX_ENV 256u
 #define MAX_APPLE 16u
-#define MAX_STORE 32u
+#define MAX_STORE 64u
 #define KIND_EXEC 1u
 #define KIND_INTERP 3u
 #define FLAG_EXIT_PC 1u
+#define FLAG_TLV 2u
+#include "../../tlv/guest/tlv.h"
 
 void tstart_raw_exit(u64 status) __attribute__((noreturn));
 int tstart_call_main(int, char **, char **, char **, u64 main_pc);
@@ -75,6 +77,34 @@ struct tvars {
 typedef void (*init_fn)(int, char **, char **, char **, const struct tvars *);
 typedef void (*exit_fn)(int);
 
+void tstart_unregistered(void) __attribute__((noreturn));
+
+static void register_images(const u8 *h, u64 total, u32 nimg) {
+  u64 off = rd64(h + 120);
+  if (off < 128 || !inside(off, 8, total)) fail(1);
+  u64 n = rd64(h + off);
+  if (!n || n > nimg || !inside(off + 8, n * 56, total)) fail(1);
+  for (u64 i = 0; i < n; i++) {
+    const u8 *p = h + off + 8 + i * 56;
+    __typeof__(&tirol_tlv_register) reg = (__typeof__(&tirol_tlv_register))rd64(p);
+    if (!reg || reg((const void *)rd64(p + 8), rd64(p + 16), rd64(p + 24),
+                    rd64(p + 32), (struct tlv_descriptor *)rd64(p + 40), rd64(p + 48)) < 0)
+      tstart_unregistered();
+  }
+}
+
+/* Called only after validating the header, initializer range and image count. */
+static void initialize(const u8 *h, char **apple, const struct tvars *vars) {
+  u64 init_off = rd64(h + 104);
+  u32 flags = rd32(h + 12), ninit = rd32(h + 80);
+  char **argv = *vars->argv, **envp = *vars->envp;
+  if (flags & FLAG_TLV) register_images(h, rd32(h + 8), rd32(h + 84));
+  for (u32 i = 0; i < ninit; i++) {
+    init_fn f = (init_fn)rd64(h + init_off + (u64)i * 8);
+    f(*vars->argc, argv, envp, apple, vars);
+  }
+}
+
 void tstart_c(const u8 *h, u64 *block) __attribute__((noreturn));
 void tstart_c(const u8 *h, u64 *block) {
   /* 1. Handoff header. */
@@ -90,7 +120,7 @@ void tstart_c(const u8 *h, u64 *block) {
   u32 ninit = rd32(h + 80), nimg = rd32(h + 84);
   u64 mpo = rd32(h + 88), mpl = rd32(h + 92), ipo = rd32(h + 96), ipl = rd32(h + 100);
   u64 init_off = rd64(h + 104), img_off = rd64(h + 112);
-  if (flags & ~FLAG_EXIT_PC) fail(1);
+  if (flags & ~(FLAG_EXIT_PC | FLAG_TLV)) fail(1);
   if ((flags & FLAG_EXIT_PC) != (exit_pc != 0)) fail(1);
   if (ninit > MAX_INIT || nimg == 0 || nimg > MAX_IMAGES) fail(1);
   if (!inside(init_off, (u64)ninit * 8, total) || !inside(img_off, (u64)nimg * 16, total)) fail(1);
@@ -127,10 +157,7 @@ void tstart_c(const u8 *h, u64 *block) {
   char **iargv = argv, **ienvp = envp;
   const char *prog = argv[0];
   struct tvars vars = {(const void *)main_mh, &iargc, &iargv, &ienvp, &prog};
-  for (u32 i = 0; i < ninit; i++) {
-    init_fn f = (init_fn)rd64(h + init_off + (u64)i * 8);
-    f(iargc, argv, envp, apple, &vars);
-  }
+  initialize(h, apple, &vars);
   int r = tstart_call_main(iargc, argv, envp, apple, entry);
   if (exit_pc) ((exit_fn)exit_pc)(r);
   tstart_raw_exit((u64)(unsigned)r);
