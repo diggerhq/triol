@@ -19,7 +19,8 @@ REFUSED = """___darling_sandbox_mark_applied ___darling_get_process_responsibili
 _posix_spawnattr_setexceptionports_np _posix_spawnattr_setmacpolicyinfo_np
 _getiopolicy_np _mach_msg_server_once _mach_port_get_context _mach_port_set_context
 _mig_dealloc_special_reply_port _mig_deallocate _mig_get_special_reply_port
-_mig_put_reply_port _proc_get_dirty _proc_set_dirty _proc_track_dirty _syscall _utimensat""".split()
+_mig_put_reply_port _proc_get_dirty _proc_set_dirty _proc_track_dirty _syscall _utimensat
+_posix_spawn_file_actions_addopen _posix_spawnattr_setbinpref_np""".split()
 STRINGS = {"_mig_strncpy", "_mig_strncpy_zerofill"}
 
 
@@ -35,7 +36,7 @@ def exports(lib):
 def verify(lib):
     table = exports(lib)
     assert REQUIRED <= table.keys(), REQUIRED - table.keys()
-    assert len({table[x] for x in REQUIRED}) == 28
+    assert len({table[x] for x in REQUIRED}) == 30
     assert not run("llvm-nm", "-u", lib).strip()
     text = run("llvm-objdump", "--macho", "--disassemble", lib)
     code = {int(a, 16): int.from_bytes(bytes.fromhex(b), "little")
@@ -73,7 +74,8 @@ with tempfile.TemporaryDirectory() as out:
     binds = run("llvm-objdump", "--macho", "--bind", "consumer")
     assert {s.split()[-1] for s in binds.splitlines() if "libsystem_kernel " in s} == REQUIRED
     # Drop one provider at a time without mutating either prerequisite.
-    for missing in ("___darling_sandbox_mark_applied", "_mig_strncpy_zerofill", "_openat", "_utimensat"):
+    for missing in ("___darling_sandbox_mark_applied", "_mig_strncpy_zerofill", "_openat", "_utimensat",
+                    "_posix_spawn_file_actions_addopen", "_posix_spawnattr_setbinpref_np"):
         run("ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
             "-dylib", "-unexported_symbol", missing, "-o", "minus.dylib",
             *[p for p in sorted(Path(out).glob("*.o")) if p.name != "consumer.o"])
@@ -114,4 +116,4 @@ adapter:
     run("clang", "--target=aarch64-linux-gnu", "-nostdlib", "-static", "-fuse-ld=lld",
         "mode.S", "-o", "mode")
     run("qemu-aarch64", "./mode")
-    print("PASS 28 provider bindings, 9 routes, 17 refusal sequences, 4 missing exports, 20 copy cases, 2 shm_open mode cases")
+    print("PASS 30 provider bindings, 9 routes, 19 refusal sequences, 6 missing exports, 20 copy cases, 2 shm_open mode cases")

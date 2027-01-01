@@ -26,3 +26,5 @@ _shm_open
 _syscall
 _unlinkat
 _utimensat
+_posix_spawn_file_actions_addopen
+_posix_spawnattr_setbinpref_np

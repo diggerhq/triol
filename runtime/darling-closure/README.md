@@ -26,9 +26,9 @@ python3 -I check.py
 The second command retains both the expanded provider and closure.dylib
 in the chosen scratch directory. Point the disposable store's existing
 /usr/lib/system/libsystem_kernel.dylib entry at closure.dylib. Do not
-change the frozen #430 archive. The test checks that all 28 import addresses
+change the frozen #430 archive. The test checks that all 30 import addresses
 are distinct, verifies branch destinations and refusal sequences in the
-linked Mach-O, links an address consumer, hides four providers individually
+linked Mach-O, links an address consumer, hides six providers individually
 and checks each corresponding link fails. The two string routines and both shm_open mode paths are
 executed by the freestanding arm64 unit test.
 
@@ -47,7 +47,7 @@ executed by the freestanding arm64 unit test.
   for spawn attributes, dirty tracking, special reply ports or other
   unimplemented services. #428's own host-only decisions still apply.
 
-## Indirect libSystem import
+## Indirect libSystem imports
 
 The 28th name is a lazy import of libc++.1 via libSystem. llvm-objdump
 shows _utimensat at 0xb05e0 in __DATA_CONST,__la_symbol_ptr. Walking
@@ -58,8 +58,19 @@ must also break the consumer link.
 
 With LLVM 21 here, the expanded provider digest was
 20a0d01afbc24e264d2ccfe1d1f89908eeb026703ac26298a9ced5cb3be61790 and
-the experimental closure digest was
+the 28-name closure digest at 08e73d62 was
 a9032a0739a776344937721301d835a744b709522a3c9e92d6c03c70673e28e3.
-Using #508 395a25e0 tstart --aliases with 16 MiB spacing, echo, jq and
-cat finish planning and stop at LC_CODE_SIGNATURE on each executable.
-ls stops at a TLV export in ncurses. No guest success is claimed.
+
+The 45-image ls store also needs two lazy libutil1.0 imports via
+libSystem. _posix_spawn_file_actions_addopen (0xc190) and
+_posix_spawnattr_setbinpref_np (0xc1b0) use selectors 60117 and 60118.
+Both fail closed. The link test hides each in turn. No spawn state is
+modified. In the C05 snapshot harness an unsupported selector can fault
+at BRK 0x4c05, as observed for _utimensat in the 28-name build.
+
+With these two additions the LLVM 21 digest is
+1f0c79ca157422e3c587a3e6d24be707d008459e90a7bfe9832c80c6ea93d531.
+Using #510 7c3351a2 plus #511 6feac137 and tstart --aliases
+--verify-signatures with 16 MiB spacing, echo, jq and cat stop at
+LC_SEGMENT_SPLIT_INFO in libSystem. ls stops at the same command in
+libutil1.0. No guest success is claimed.
