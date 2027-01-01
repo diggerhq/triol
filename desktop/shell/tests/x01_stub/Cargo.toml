@@ -1,0 +1,26 @@
+[package]
+name = "tirol-shell-x01-stub"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Test stand-in for X01's window management: three stub apps, cascade placement, stacking, exits. Replaced by an X01 adapter once X01 has WM hooks."
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "x03-sim"
+path = "src/bin/sim.rs"
+
+[features]
+stale-running = ["tirol-shell/stale-running"]
+
+[dependencies]
+tirol-shell = { path = "../.." }
+tirol-bootscreen = { path = "../../../../kernel/bootscreen" }
+
+[profile.release]
+panic = "abort"

@@ -1,0 +1,27 @@
+{
+  "v": 0,
+  "comment": "X03 screen layout, kept by hand in step with src/layout.rs (checked by the layout_matches_vector test). The grader derives every probe from these numbers.",
+  "width": 800, "height": 600,
+  "palette": {
+    "WALL": "35506a", "BAR": "141c26", "RAIL": "1c2733", "RUNNING": "f2c14e",
+    "RING": "f2f5f7", "TITLE_IDLE": "56616e", "PANEL": "232f3c", "SWITCHER": "0e141b",
+    "BADGE": "e05a47", "TOAST": "f4f1e8"
+  },
+  "apps": [
+    {"name": "NOTES", "accent": "5fb3a1"},
+    {"name": "SKETCH", "accent": "e07a5f"},
+    {"name": "TALLY", "accent": "81b1e0"},
+    {"name": "FILES", "accent": "c9a6e0"},
+    {"name": "SETTINGS", "accent": "9aa5b1"}
+  ],
+  "bar_h": 28,
+  "chip": {"x": 36, "y": 4, "h": 20, "pad": 8, "advance": 6},
+  "menu": {"gap": 12, "w": 56, "drop_w": 160, "item_h": 24},
+  "bell": {"x": 764, "y": 4, "w": 28, "h": 20},
+  "rail": {"w": 64, "tile": 48, "tile_x": 8, "tile_y0": 40, "step": 60, "run_x": 2, "run_w": 4, "run_h": 24},
+  "window": {"x0": 96, "dx": 40, "y0": 60, "dy": 36, "w": 360, "h": 260, "title_h": 22},
+  "switcher": {"tile": 64, "gap": 16, "y": 240, "h": 112},
+  "files": {"x": 72, "y": 36, "w": 280, "h": 320, "row_h": 24, "row_y0": 68},
+  "toast": {"x": 552, "y": 36, "w": 240, "h": 48},
+  "center": {"x": 552, "y": 36, "w": 240, "h": 200}
+}
