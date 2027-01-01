@@ -98,3 +98,29 @@ remains at file offsets 139888..141152. No dylib bytes are rewritten.
 - Lazy binds are bound eagerly, as the plan resolves them. The dylinker path is recorded only.
 - No Mac is available, so nothing is compared with native dyld.
 - When an A06 mapping fails part-way, the caller must destroy the address space.
+
+### A12-1-1 · C05 TLV handoff
+
+After `load_c05` or `plan_and_load`, inspect each `Program.images[i].tlv_v0`.
+Existing images without descriptors yield `None`. For `Some(TlvV0)`,
+`descriptors` is the slid guest VA of `count` contiguous 24-byte records.
+The ordinary fixup loop has bound each first word to `__tlv_bootstrap`.
+C05 can pass `template.va`, `template.init_size`, `template.total_size`,
+`template.align_log2`, `descriptors` and `count` to L01 before initializers.
+The mapped template contains fixed-up initial bytes and zero-fill. C03
+allocates no live thread block and does no registration. Noncontiguous
+descriptor arrays and arrays overlapping the template fail before mapping.
+For externally supplied TLV plans, C03 re-plans from the same immutable
+store and slides to detect dropped, redirected or forged binds. The direct
+planning path builds the plan once.
+
+`tests/tlv.rs` uses the A12 fixture writer and synthetic exports. For the
+optional I02 host check, run from the repository root with LLVM available.
+A12 checks the digest and creates its test-only import provider in target.
+This checks mapping and binding only. No jq instructions execute.
+
+```sh
+export JQ="$(research/targets/acquire.sh jq-1.8.2-macos-arm64 /tmp)"
+(cd runtime/plan && cargo build --locked --bin tplan && python3 -I check.py)
+cargo test --locked --manifest-path runtime/linker/Cargo.toml --test tlv -- --include-ignored
+```
