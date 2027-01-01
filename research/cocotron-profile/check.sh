@@ -1,6 +1,7 @@
 #!/bin/sh
 # N01-2-1 test command.
 #   ./check.sh          offline: unit tests (tamper negatives) + verify header, declarations and report
+#                       + clang -fsyntax-only probe per declaration, with and without its line (needs clang)
 #   ./check.sh --full   also build against N01-2 (pinned commit, read-only): baseline, positive,
 #                       one negative per declaration, full AppKit rebuild; the report must be
 #                       byte-equal to results/report.json.
@@ -12,6 +13,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 cd "$here"
 python3 -I -m unittest discover -s tests -v
 python3 -I tools/check.py verify
+python3 -I tools/check.py probe
 [ "${1:-}" = "--full" ] || exit 0
 commit=$(python3 -I -c 'import json; print(json.load(open("declarations.json"))["n01_2"]["commit"])')
 tmp=$(mktemp -d)

@@ -34,9 +34,15 @@ and shim unchanged), darling-cocotron `28b9a60`.
 ## Check
 
 ```sh
-./check.sh          # offline: 12 unit tests (tampered header/declarations/report rejected) + verify
+./check.sh          # offline: 12 unit tests + verify + clang -fsyntax-only probe per declaration
 CC=clang NM=llvm-nm ./check.sh --full   # fetch N01-2 + its inputs, rebuild, report byte-equal
 ```
+
+The probe (`tools/check.py probe`, needs only `clang`) compiles each
+declaration's `probe` line from `declarations.json` against the header and
+again with that declaration's line removed: it must pass, then fail naming it.
+A renamed macro or a wrong type (`-Werror=incompatible-pointer-types`) fails
+the default check.
 
 `--full` takes N01-2 from this repository at the pinned commit (`git archive`),
 runs its `tools/fetch.sh` (network), then `tools/check.py full`. Build products

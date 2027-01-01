@@ -6,6 +6,11 @@
       one `decl:` marker per line; each file N01-2 needs it for is listed with
       the names it uses; and results/report.json agrees with both and records
       baseline fail, positive ok and every negative failing with its error.
+  check.py probe
+      Offline, needs only clang (CC). For each declaration, compiles its
+      `probe` line from declarations.json (used the way its upstream user
+      uses it) with -fsyntax-only against the header: it must pass with the
+      header and fail, naming the declaration, with that line removed.
   check.py full SRC N012 WORK [--all]
       SRC is N01-2's fetched tree (tools/fetch.sh), N012 its
       research/cocotron-appkit at the pinned commit. Compiles each needing
@@ -169,6 +174,44 @@ def full(src, n012, work, all_files):
     return errs
 
 
+PROBE_TARGET = "arm64-apple-macosx11"
+
+
+def compile_probe(cc, header_text, probe, work, tag):
+    """Syntax-check one probe: `@class NSString;`, the header text, the probe."""
+    p = os.path.join(work, "probe-%s.m" % tag)
+    with open(p, "w") as f:
+        f.write("@class NSString;\n" + header_text + "\n" + probe + "\n")
+    r = subprocess.run([cc, "-target", PROBE_TARGET, "-nostdinc", "-fsyntax-only", "-Werror=incompatible-pointer-types", "-x", "objective-c", p],
+                       capture_output=True, text=True)
+    return r.returncode == 0, r.stderr
+
+
+def probe(cc=None):
+    import tempfile
+    cc = cc or os.environ.get("CC", "clang")
+    decls = load(DECLS)
+    with open(header_path(decls)) as f:
+        text = f.read()
+    errs = []
+    with tempfile.TemporaryDirectory() as work:
+        for x in decls["declarations"]:
+            n = x["name"]
+            if not x.get("probe"):
+                errs.append("REJECT %s: no probe" % n)
+                continue
+            ok, err = compile_probe(cc, text, x["probe"], work, n)
+            print("probe %s with header: %s" % (n, "ok" if ok else "fail"))
+            if not ok:
+                errs.append("REJECT probe %s: does not compile with the header: %s" % (n, err.strip()[:300]))
+            ok, err = compile_probe(cc, without(text, n), x["probe"], work, n + "-without")
+            named = "'%s'" % n in err
+            print("probe %s without its line: %s%s" % (n, "ok" if ok else "fail", " (names it)" if named else ""))
+            if ok or not named:
+                errs.append("REJECT probe %s: removing its line does not fail the probe naming it" % n)
+    return errs
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "verify"
     if cmd == "verify":
@@ -176,6 +219,8 @@ def main():
         with open(header_path(decls)) as f:
             text = f.read()
         errs = verify(decls, text, load(REPORT) if os.path.exists(REPORT) else None)
+    elif cmd == "probe":
+        errs = probe()
     elif cmd == "full":
         errs = full(sys.argv[2], sys.argv[3], sys.argv[4], "--all" in sys.argv[5:])
     else:
