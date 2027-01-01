@@ -18,8 +18,18 @@ typedef unsigned char u8;
 #define DESC_PA 0x47ff0000ul
 #define DESC_MAGIC 0x3048434e55414c54ul /* "TLAUNCH0" */
 #define ENT 2048u
+#ifdef C05_EXT2
+#define NTAB 49u /* one extra L3 table for the virtio-mmio window */
+#else
 #define NTAB 48u
+#endif
 #define MAX_PAGES 1536u
+#define LARGE_DESC_PA 0x47fc0000ul
+#define LARGE_PAGES 8192u
+_Static_assert((16 + 3 * LARGE_PAGES) * sizeof(u64) <= 0x48000000ul - LARGE_DESC_PA,
+               "large launch descriptor must fit before guest frames");
+_Static_assert(0x48000000ul + LARGE_PAGES * 16384ul <= 0x50000000ul,
+               "large frames must fit before the catalog");
 _Static_assert((16 + 3 * MAX_PAGES) * sizeof(u64) <= 0x48000000ul - DESC_PA,
                "launch descriptor must fit before guest frames");
 
@@ -30,8 +40,8 @@ static struct tirol_fp_state task_fp; /* zero: B08 FpState::INITIAL */
 static u64 entry_frame[34] __attribute__((aligned(16)));
 
 #ifdef C05_SINGLE_CHILD
-static u64 roots[2][ENT] __attribute__((aligned(16384)));
-static u64 banks[2][NTAB][ENT] __attribute__((aligned(16384)));
+static u64 roots[3][ENT] __attribute__((aligned(16384)));
+static u64 banks[3][NTAB][ENT] __attribute__((aligned(16384)));
 static u32 replaced;
 #define l1 roots[replaced]
 #define tabs banks[replaced]
@@ -172,6 +182,11 @@ static void install_initial_thread(u64 tsd) {
   if (!port) die("thread right allocation failed");
   slots[3] = port;
   if (c05_seed && c05_seed(&C05_FILES)) die("guest seed failed");
+#ifdef C05_EXT2
+  extern u32 c05_mount(struct files *);
+  if (c05_mount(&C05_FILES)) die("ext2 mount failed");
+  puts_("C05 K ext2 ready\n");
+#endif
   thread_ready = 1;
   SYSREG_W(TPIDRRO_EL0, tsd);
   __asm__ volatile("isb" ::: "memory");
@@ -181,6 +196,12 @@ static void map_kernel(void) {
   u64 *l2 = next_table(l1, 0);
   /* 32 MiB blocks: UART region (device) and RAM 0x40000000..0x60000000 (normal). */
   l2[UART >> 25] = (UART & ~((1ul << 25) - 1)) | VALID | AF | ATTR_DEV | AP_EL1RW | UXN | PXN;
+#ifdef C05_EXT2
+  /* Reserve only the 32 QEMU virtio-mmio slots. map_user rejects
+   * collisions with this leaf in both initial and exec address spaces. */
+  u64 *io = next_table(l2, 0x0a000000ul >> 25);
+  io[0] = 0x0a000000ul | PAGE | AF | ATTR_DEV | AP_EL1RW | UXN | PXN;
+#endif
   for (u64 a = 0x40000000ul; a < 0x60000000ul; a += 1ul << 25)
     l2[a >> 25] = a | VALID | AF | SH_INNER | ATTR_MEM | AP_EL1RW | UXN;
 }
@@ -201,7 +222,7 @@ static int user_readable(u64 va, u64 len) {
 #define VM_BASE 0x120000000ul
 static u8 pool[ENT * 16384ul] __attribute__((aligned(16384)));
 #ifdef C05_SINGLE_CHILD
-#define ACTIVE_POOL (replaced ? (u8 *)0x4c000000ul : pool)
+#define ACTIVE_POOL (replaced == 2 ? (u8 *)0x4e000000ul : replaced ? (u8 *)0x4c000000ul : pool)
 #else
 #define ACTIVE_POOL pool
 #endif
@@ -371,6 +392,23 @@ static void fini(const char *what) {
 
 #ifdef C05_SINGLE_CHILD
 #include "child.h"
+
+extern u32 c05_sysctl(const int *, const u64 *, u64, u64, u64);
+static u32 sysctl_call(const u64 *f) {
+  int mib[12] = {0};
+  u32 count = (u32)f[1];
+  if (count < 2 || count > 12) return 22;
+  u64 len = 0;
+  if (f[0] >= (1ul << 47) || !user_readable(f[0], count*4)) return 14;
+  for (u32 i = 0; i < count*4; ++i)
+    ((u8 *)mib)[i] = ((const volatile u8 *)f[0])[i];
+  if (f[3]) {
+    if (f[3] >= (1ul << 47) || !user_readable(f[3], 8)) return 14;
+    for (u32 i = 0; i < 8; ++i)
+      ((u8 *)&len)[i] = ((const volatile u8 *)f[3])[i];
+  }
+  return c05_sysctl(mib, f, len, SYSREG_R(CTR_EL0), hz);
+}
 #endif
 
 static void serve(u64 kind, u64 *f) {
@@ -403,6 +441,11 @@ static void serve(u64 kind, u64 *f) {
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
 #ifdef C05_SINGLE_CHILD
+    if (thread_ready && nr == 202) {
+      f[0] = sysctl_call(f);
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
     if (thread_ready && child_call(nr, f)) return;
 #endif
     if (thread_ready && signing_status && nr == 169 && (u32)f[1] == 0) {
@@ -458,6 +501,14 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     if (nr == 1) {
+#ifdef C05_EXT2
+      if (thread_ready) {
+        extern u32 c05_save(struct files *, u32);
+        if (c05_save(&C05_FILES, *(volatile const u32 *)0x09010000ul))
+          die("ext2 save failed");
+        puts_("C05 K ext2 saved\n");
+      }
+#endif
       puts_("C05 K EXIT status=");
       putdec(f[0] & 0xff);
       puts_(" via=");
@@ -476,6 +527,7 @@ static void serve(u64 kind, u64 *f) {
          nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 461 || nr == 470)) {
       long n = file_call(nr, f);
 #ifdef C05_SINGLE_CHILD
+      if (n == -35 && yield_pipe(nr, f)) return;
       if (nr == 42 && n >= 0) {
         f[1] = (u64)n >> 32;
         n = (u32)n;
@@ -539,12 +591,25 @@ void trap(u64 kind, u64 *f) {
 void kmain(void) {
   const u64 *d = (const u64 *)DESC_PA;
   puts_("C05 K BOOT\n");
+  /* Only one descriptor is loaded. The large array may span DESC_PA. */
+  const u64 *large = (const u64 *)LARGE_DESC_PA;
+  u64 limit = MAX_PAGES;
+  if (large[0] == DESC_MAGIC) {
+#ifdef C05_SINGLE_CHILD
+    die("large launch overlaps child memory");
+#else
+    if ((large[6] & 6) != 6 || !large[15] || large[12] != 0x48000000ul ||
+        large[13] != LARGE_PAGES * 16384ul) die("bad large launch");
+    d = large;
+    limit = LARGE_PAGES;
+#endif
+  }
   if (d[0] != DESC_MAGIC) die("bad launch descriptor");
   u64 pc = d[1], sp = d[2], x0 = d[3], spsr = d[4], n = d[5], flags = d[6];
   exit_lo = d[7];
   exit_hi = d[8];
   pid = d[11];
-  if (n > MAX_PAGES) die("too many pages");
+  if (n > limit) die("too many pages");
   map_kernel();
   if (flags & 2) map_commpage();
   for (u64 i = 0; i < n; i++) map_user(d[16 + 3 * i], d[17 + 3 * i], d[18 + 3 * i]);

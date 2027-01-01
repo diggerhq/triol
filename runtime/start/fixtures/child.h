@@ -1,7 +1,33 @@
 /* Signed EL0 single-child probe. No host-side process substitution. */
 static volatile u64 private_word = 47;
 
+static long query(u64 mib, u64 count, u64 dst, u64 len, u64 newp) {
+  register u64 x0 __asm__("x0") = mib, x1 __asm__("x1") = count;
+  register u64 x2 __asm__("x2") = dst, x3 __asm__("x3") = len;
+  register u64 x4 __asm__("x4") = newp, x5 __asm__("x5") = newp ? 4 : 0;
+  register long nr __asm__("x16") = 202;
+  __asm__ volatile("svc #0x80\n\tcneg %0, %0, cs" : "+r"(x0), "+r"(x1)
+                   : "r"(x2), "r"(x3), "r"(x4), "r"(x5), "r"(nr) : "memory", "cc");
+  return (long)x0;
+}
+
 static int redirect_probe(void) {
+  int mib[2] = {6, 7};
+  u64 len = 0;
+  int out[2] = {-1, 91};
+  if (query((u64)mib, 2, 0, (u64)&len, 0) || len != 4 ||
+      query((u64)mib, 2, (u64)out, (u64)&len, 0) || out[0] != 16384 ||
+      out[1] != 91 || len != 4 || query(1, 2, 0, 0, 0) != -14 ||
+      query((u64)mib, 13, 0, 0, 0) != -22 ||
+      query((u64)mib, 2, 1, (u64)&len, 0) != -14 ||
+      query((u64)mib, 2, 0, 1, 0) != -14 ||
+      query((u64)mib, 2, 0, 0, (u64)out) != -1) return 188;
+  len = 3;
+  out[0] = 17;
+  if (query((u64)mib, 2, (u64)out, (u64)&len, 0) != -12 ||
+      out[0] != 17 || len != 3) return 189;
+  mib[1] = 2;
+  if (query((u64)mib, 2, 0, 0, 0) != -78) return 190;
   if (file_call(12, (u64)"sample", 0, 0, 0) ||
       file_call(12, (u64)"message", 0, 0, 0) != -20 ||
       file_call(12, (u64)"missing", 0, 0, 0) != -2 ||
@@ -188,6 +214,76 @@ static int exec_probe(void) {
     unsigned status = 0;
     if (file_call(7, child, (u64)&status, 0x12, 0) != child ||
         status != 37*256 || current_pid() != parent) return 153;
+  }
+  return 37;
+}
+
+static int stream_stage(char mode) {
+  char buf[1024];
+  long me = current_pid();
+  private_word = me;
+  if (mode == 'Q') {
+    unsigned total = 0;
+    for (;;) {
+      long n = file_call(396, 0, (u64)buf, 733, 0);
+      if (n < 0 || n > 733 || private_word != (u64)me || current_pid() != me) return 200;
+      if (!n) return total == 32*1024 ? 24 : 201;
+      for (long j = 0; j < n; ++j, ++total)
+        if (buf[j] != 'A' + total/1024) return 202;
+    }
+  }
+  if (mode == 'N' && file_call(92, 1, 4, 4, 0)) return 203;
+  for (unsigned i = 0; i < 32; ++i) {
+    for (int j = 0; j < 1024; ++j) buf[j] = 'A' + i;
+    long n = file_call(397, 1, (u64)buf, 1024, 0);
+    if (i == 4 && mode == 'N') return n == -35 ? 25 : 204;
+    if (i == 4 && mode == 'E') return n == -32 ? 26 : 205;
+    if (n != 1024 || private_word != (u64)me || current_pid() != me) return 206;
+  }
+  return 23;
+}
+
+static int stream_probe(void) {
+  long parent = current_pid();
+  for (int pass = 0; pass < 3; ++pass) {
+    register long r __asm__("x0"), w __asm__("x1");
+    register long nr __asm__("x16") = 42;
+    unsigned failed;
+    __asm__ volatile("svc #0x80\n\tcset %w2, cs" : "=r"(r), "=r"(w), "=r"(failed)
+                     : "r"(nr) : "memory", "cc");
+    if (failed || r < 3 || w != r+1) return 207;
+    long reader = r, writer = w;
+    long first = file_call(2, 0, 0, 0, 0);
+    if (current_pid() != parent) {
+      const char *args[] = {"stream", pass == 0 ? "W" : pass == 1 ? "N" : "E", 0};
+      if (file_call(6, reader, 0, 0, 0) || file_call(90, writer, 1, 0, 0) != 1 ||
+          file_call(6, writer, 0, 0, 0) || file_call(82, 0, 0, 0, 0)) return 208;
+      file_call(59, (u64)"/bin/c05prog", (u64)args, (u64)(args+2), 0);
+      return 209;
+    }
+    if (first < 0 || file_call(6, writer, 0, 0, 0)) return 210;
+    unsigned status = 0;
+    long ready = file_call(7, first, (u64)&status, 1, 0);
+    if (pass == 1) {
+      if (ready != first || status != 25*256 || file_call(6, reader, 0, 0, 0)) return 211;
+      continue;
+    }
+    if (ready != 0) return 212;
+    if (!pass || pass == 2) {
+      long second = file_call(2, 0, 0, 0, 0);
+      if (current_pid() != parent) {
+        if (pass == 2) return 24; /* early exit without reading */
+        const char *args[] = {"stream", "Q", 0};
+        if (file_call(90, reader, 0, 0, 0) || file_call(6, reader, 0, 0, 0) ||
+            file_call(82, 0, first, 0, 0)) return 213;
+        file_call(59, (u64)"/bin/c05prog", (u64)args, (u64)(args+2), 0);
+        return 214;
+      }
+      if (second <= first || file_call(7, second, (u64)&status, 0, 0) != second ||
+          status != 24*256) return 215;
+    }
+    if (file_call(6, reader, 0, 0, 0) || file_call(7, -first, (u64)&status, 0, 0) != first ||
+        status != (pass ? 26u : 23u)*256 || private_word != 47) return 216;
   }
   return 37;
 }

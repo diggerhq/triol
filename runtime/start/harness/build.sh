@@ -7,7 +7,9 @@ fp="$here/../../../kernel/fpsimd"
 out=$1
 KF="--target=aarch64-none-elf -ffreestanding -fno-builtin -nostdlib -mgeneral-regs-only -mstrict-align -ffixed-x18 -fno-pic -O1"
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then KF="$KF -DC05_SERIAL_STDIN"; fi
+if [ "${C05_EXT2:-0}" = 1 ]; then C05_SINGLE_CHILD=1; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then KF="$KF -DC05_SINGLE_CHILD"; fi
+if [ "${C05_EXT2:-0}" = 1 ]; then KF="$KF -DC05_EXT2"; fi
 clang $KF -I "$fp/include" -c "$here/kernel.c" -o "$out/kernel.o"
 clang --target=aarch64-none-elf -c "$here/boot.S" -o "$out/boot.o"
 clang --target=aarch64-none-elf -c "$here/enter_el0.S" -o "$out/enter_el0.o"
@@ -20,6 +22,7 @@ set --
 if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- --features sample-files; fi
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then set -- "$@" --features serial-stdin; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then set -- "$@" --features single-child; fi
+if [ "${C05_EXT2:-0}" = 1 ]; then set -- "$@" --features ext2; fi
 cargo build "$@" --locked --release --manifest-path "$here/Cargo.toml" --target "$target" \
   --target-dir "$out/el1"
 # Other fixtures link kernel.c alone, so its Rust references are weak.

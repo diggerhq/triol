@@ -1,4 +1,4 @@
-//! Single-block creation and replacement on the probe's exclusive, trusted image.
+//! Direct-block creation and replacement on the probe's exclusive, trusted image.
 use super::*;
 
 fn put16(b: &mut [u8], off: usize, value: u16) {
@@ -39,7 +39,7 @@ fn insert(dir: &mut Block, name: &[u8], ino: u32) -> Result<()> {
         }
         let span = half(entry, 4) as usize;
         let keep = (8 + entry[6] as usize).next_multiple_of(4);
-        if span < keep || span > entry.len() || span % 4 != 0 {
+        if span < keep || span > entry.len() || span & 3 != 0 {
             return Err(Error::Directory);
         }
         if word(entry, 0) != 0 && span - keep >= 8 + name.len() {
@@ -75,7 +75,7 @@ fn store(d: &mut impl BlockIo, name: &[u8], bytes: &[u8], now: u32, create: bool
     if d.read_only() {
         return Err(Error::ReadOnly);
     }
-    if bytes.len() > BS {
+    if bytes.len() > MAX_FILE {
         return Err(Error::Length);
     }
     if name.len() > 255 || name == b"." || name == b".." {
@@ -111,27 +111,27 @@ fn store(d: &mut impl BlockIo, name: &[u8], bytes: &[u8], now: u32, create: bool
     let (index, old, directory) = if let Some((ino, ptr, _)) = existing {
         (ino - 1, ptr, None)
     } else {
-        let (root, _) = layout.inode(d, 2, 0x4000)?;
+        let root = layout.root(d)?;
         read(d, root, &mut dir)?;
         let index = reserve(&mut layout.live, layout.inodes, 10)?;
         insert(&mut dir, name, index + 1)?;
         ni -= 1;
-        (index, 0, Some(root))
+        (index, [0; DIRECT], Some(root))
     };
-    // Block zero holds the superblock. An empty inode has no data block.
-    let block = match (old, bytes.is_empty()) {
-        (0, false) => {
-            let new = reserve(&mut layout.used, layout.blocks, layout.data)?;
+    // Plan the entire change in memory. A full volume must fail before
+    // writing the dirty marker or modifying any existing file data.
+    let count = bytes.len().div_ceil(BS);
+    let mut blocks = old;
+    for (index, block) in blocks.iter_mut().enumerate() {
+        if index < count && *block == 0 {
+            *block = reserve(&mut layout.used, layout.blocks, layout.data)?;
             nb -= 1;
-            new
-        }
-        (n, true) if n != 0 => {
-            layout.used[n as usize / 8] &= !(1 << (n % 8));
+        } else if index >= count && *block != 0 {
+            layout.used[*block as usize / 8] &= !(1 << (*block % 8));
             nb += 1;
-            0
+            *block = 0;
         }
-        _ => old,
-    };
+    }
     put16(&mut group, 12, nb as u16);
     put16(&mut group, 14, ni as u16);
     let table = 4 + index / 16;
@@ -148,24 +148,26 @@ fn store(d: &mut impl BlockIo, name: &[u8], bytes: &[u8], now: u32, create: bool
     put32(inode, 4, bytes.len() as u32);
     put32(inode, 12, now);
     put32(inode, 16, now);
-    put32(inode, 28, if block == 0 { 0 } else { SECTORS as u32 });
-    put32(inode, 40, block);
-    let mut data = [0; BS];
-    data[..bytes.len()].copy_from_slice(bytes);
+    put32(inode, 28, (count as u32) * SECTORS as u32);
+    for (index, block) in blocks.iter().enumerate() {
+        put32(inode, 40 + 4 * index, *block);
+    }
 
     // Flush the dirty marker before changing data. Publish clean only
     // after flushing all new data and allocation metadata.
     put16(&mut header, 1024 + 58, 0);
     write(d, 0, &header)?;
     d.flush().map_err(Error::Device)?;
-    if block != 0 {
+    for (chunk, block) in bytes.chunks(BS).zip(blocks) {
+        let mut data = [0; BS];
+        data[..chunk.len()].copy_from_slice(chunk);
         write(d, block, &data)?;
     }
     write(d, table, &nodes)?;
-    if block != old {
+    if blocks != old {
         write(d, 2, &layout.used)?;
     }
-    if create || block != old {
+    if create || blocks != old {
         write(d, 1, &group)?;
     }
     if let Some(root) = directory {

@@ -127,11 +127,27 @@ object as a provider behind a separate umbrella. Both slides must reject
 the default launch and missing provider, then run the provider initializer
 and exit through libSystem under QEMU with opt-in.
 
-The C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
+For larger inputs, `tstart --aliases --verify-signatures --large-store`
+raises the aggregate store input limit from 16 to 64 MiB, including the
+entry table, paths and padding allowance. It keeps signature enforcement
+and the 64-entry limit. This allows planning and diagnostics for images
+larger than the default store. Successful launch still requires the
+mapped images, read-only store copy and startup state to fit in guest RAM.
+
+By default the C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
 additional virtual slot for the stack guard. Its QEMU harness allows 48
 translation tables and 1,536 mapped pages. A full descriptor occupies
 36,992 bytes of the 64 KiB gap before the default RAM base. The table
 budget depends on virtual spacing as well as page count.
+
+For verified standalone launches, `--large-store` also allows 8,192 frames
+(128 MiB). If all mappings fit the default pool, the launcher emits the
+original 24 MiB RAM image. Otherwise the QEMU driver loads the descriptor
+at 0x47fc0000. At capacity its 196,736 bytes fit below RAM at 0x48000000.
+The larger frame pool ends at 0x50000000. It overlaps the child replacement
+area, so the single-child kernel rejects this layout before mapping.
+The translation table budget is unchanged. A signed fixture fills the
+larger pool with stack pages and tests rejection at 8,193 pages.
 
 The startup check runs capacity.py at 16 MiB library spacing. With 42
 images plus dyld it grows the stack to model the 1,222 and 1,317 mapped
@@ -178,8 +194,8 @@ With the initial thread enabled, the initial task leads its own process group.
 The no-argument getpgrp (81) returns the launch PID, inherited by a child.
 The default harness does not create children.
 
-Set `C05_SINGLE_CHILD=1` when running `harness/build.sh` to enable one
-synchronous child on the initial-thread profile. On fork (2), EL1 saves
+Set `C05_SINGLE_CHILD=1` when running `harness/build.sh` to enable child-first
+scheduling on the initial-thread profile. On fork (2), EL1 saves
 the parent's trap frame, FP/SIMD, TLS, alternate stack flag, writable
 image pages, arena pages and permissions. The checkpoint reserves 56 MiB
 for pages in the QEMU virt kernel. The child runs first at the same
@@ -192,7 +208,7 @@ to create its own group or return to the parent’s group. The parent is
 the session leader. Wait selectors use the child's group at exit.
 WUNTRACED and WCONTINUED allow collection of normal exit status. This
 profile produces no stop or continue events. Normal exit (1) closes
-child descriptors, restores the suspended parent and leaves an exit status
+child descriptors, resumes the waiting task and leaves an exit status
 for wait4 (7 or 400). A failed status copy leaves that status available.
 Up to eight completed children can await collection. Later stages can
 join a group retained by an earlier stage. A nested fork or a full exit
@@ -200,14 +216,18 @@ queue returns EAGAIN. Children cannot reap siblings.
 
 In this profile, pipe (42) returns read and write descriptors in x0 and
 x1. F01 stages reads until the user copy succeeds. Writes up to 512 bytes
-are atomic. A stage must fit its unread output into a 4096-byte pipe.
-An operation that would block returns EAGAIN, and a write without a
-reader returns EPIPE without signal delivery. The signed probe connects
-two sequential children through stdout and stdin, checks copyout failure,
-data and EOF, then collects their statuses in reverse order.
+are atomic. An exec producer that fills a 4096-byte pipe yields to the
+shell so it can start a reader. When the reader drains that same pipe,
+EL1 resumes the producer. A blocking wait can also resume the producer,
+for example after the shell closes the last read descriptor. WNOHANG
+returns zero for a live producer. A write without readers returns EPIPE
+without signal delivery. The signed probe checks 32 KiB of ordered data
+with uneven read sizes, EOF, independent PIDs, groups and exit statuses,
+nonblocking writes and a broken pipe at the first blocked write.
 
-This is a bounded guest harness. The parent cannot run until the child
-exits. A child fault still stops the guest. There is no rusage,
+Only one producer and one reader can stream at a time. Nonblocking calls,
+unsupported blocking patterns and waits that cannot make progress return
+EAGAIN. A child fault still stops the guest. There is no rusage,
 signal delivery, cross-process Mach messaging or terminal job control.
 The general scheduler and process subsystem are unchanged.
 
@@ -226,8 +246,9 @@ Do not load untrusted snapshots.
 A fork child may execve (59) once. The kernel copies up to 256 arguments,
 256 environment entries and 64 KiB of combined strings before switching
 address spaces. Both vectors must be terminated and argv must be nonempty.
-The replacement gets fresh frames at 0x4a000000, a private 32 MiB VM
-arena at 0x4c000000, a new Mach namespace, reset TLS and FP state, and the
+The first exec uses frames at 0x4a000000 and a 32 MiB arena at 0x4c000000.
+The second uses frames at 0x5e800000 above the catalog and an arena at
+0x4e000000. Each gets a new Mach namespace, reset TLS and FP state, and the
 selected image's signing status and Apple strings. Open descriptions
 survive except for close-on-exec slots. The parent resumes on normal exit.
 In the single-child profile, stat64, lstat64, fstatat64 and access
@@ -246,6 +267,12 @@ UC_RESET_ALT_STACK. These update the initial thread's on-stack bit without
 reading a context. A read-only sigaltstack (53) query reports this bit and
 SS_DISABLE. Installing an alternate stack or restoring a signal frame
 returns ENOSYS. The harness does not deliver signals.
+
+The single-child profile routes numeric sysctl (202) to F02's guest
+platform table. The harness checks the MIB and length pointers with
+the active EL0 mappings. CTL_HW/HW_PAGESIZE returns a four-byte integer
+(16384). Size-only queries, short buffers and denied writes use F02
+negotiation. Unknown MIBs and unsupported identity queries return ENOSYS.
 
 The test kernel serves read-only csops (169) STATUS (0) for
 PID zero or its own PID. It copies exactly four bytes, rejecting unknown
@@ -489,3 +516,35 @@ requests above 256 bytes and returns errors for unavailable or failed
 sources. EL1 checks the entire destination before copying any bytes.
 The guest probe checks the carry flag, EINVAL, EFAULT, zero length,
 independent full-size reads and boundary bytes without logging samples.
+
+### Disposable ext2 disk for the child profile
+
+Build with `C05_EXT2=1 C05_SERIAL_STDIN=1 sh harness/build.sh OUT`.
+This enables the single-child profile. Use one CPU and one exclusive,
+trusted, disposable ext2 image in the [driver's supported format](../../drivers/ext2/README.md).
+Add these QEMU arguments to the usual signed launch and boot catalog.
+
+```
+-global virtio-mmio.force-legacy=false
+-drive file=guest.img,format=raw,id=d,if=none
+-device virtio-blk-device,drive=d
+```
+
+EL1 reserves the 16 KiB virtio-mmio page at 0x0a000000 in all address
+spaces. The boot CPU claims the device once. The driver enumerates root
+regular files and stages their bytes in F01 under `/disk`. Read-only
+volumes are refused. Names and contents are preserved, with F01 permissions
+during the boot. Directories on disk are skipped.
+
+Only normal exit of the initial process saves changed and new files.
+Look for `C05 K ext2 saved` before accepting the result. Child exit,
+reset and faults do not save. There is no deletion, metadata sync or
+crash recovery. F01 limits each file to 32 KiB. Nested directories in /disk
+fail the save before writing. A device or capacity error can leave a
+partial set of updates. Check or discard the image after any error.
+Paths outside /disk remain temporary. Disk execution is unsupported.
+
+Run `C05_TEST_DISK=1 bash check.sh` with e2fsprogs on PATH. Two signed
+boots test a 32 KiB file, redirected child output, truncation of an existing file,
+fresh-boot readback, unchanged neighbors and a byte-identical second disk
+after a read-only workload. The test creates its own temporary image.

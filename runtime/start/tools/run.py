@@ -79,11 +79,19 @@ def tstart(out, files, s, extra=(), images=None, interp=None, main=MAIN, args=AR
     return p.returncode, json.loads(line), p.stderr
 
 
-def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None, serial_input=None, catalog=None):
+def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None, serial_input=None, catalog=None, disk=None):
+    ram_bytes = os.path.getsize(os.path.join(out, "ram.bin"))
+    desc_pa = 0x47FC0000 if ram_bytes > 24 << 20 else DESC_PA
+    if os.path.getsize(os.path.join(out, "launch.bin")) > RAM_PA - desc_pa:
+        raise ValueError("descriptor overlaps guest frames")
     cmd = ["qemu-system-aarch64", "-accel", "tcg", "-M", "virt", "-cpu", "max", "-m", "512", "-nographic",
            "-monitor", "none", "-serial", "stdio", "-nic", "none", "-no-reboot", "-kernel", kernel,
-           "-device", "loader,file=%s,addr=0x%x,force-raw=on" % (os.path.join(out, "launch.bin"), DESC_PA),
+           "-device", "loader,file=%s,addr=0x%x,force-raw=on" % (os.path.join(out, "launch.bin"), desc_pa),
            "-device", "loader,file=%s,addr=0x%x,force-raw=on" % (os.path.join(out, "ram.bin"), RAM_PA)]
+    if disk:
+        cmd += ["-global", "virtio-mmio.force-legacy=false",
+                "-drive", f"file={disk},format=raw,id=d,if=none",
+                "-device", "virtio-blk-device,drive=d"]
     if catalog:
         cmd += ["-device", f"loader,file={catalog},addr=0x50000000,force-raw=on"]
     if rtc_base:

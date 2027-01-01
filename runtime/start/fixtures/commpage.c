@@ -240,9 +240,50 @@ int main(int argc, char **argv) {
   u64 counter;
   __asm__ volatile("mrs %0, cntvct_el0" : "=r"(counter));
   if (!counter || argc != 2 || current_pid() <= 0) return 84;
+  if (argv[1][0] == 'D' || argv[1][0] == 'R') {
+    int writing = argv[1][0] == 'D';
+    long fd = file_call(5, (u64)"/disk/large", writing ? 0xa01 : 0, 0600, 0);
+    char block[1024];
+    if (fd < 3) return 188;
+    for (int i = 0; i < 32; ++i) {
+      if (writing)
+        for (int j = 0; j < 1024; ++j) block[j] = 'A' + i;
+      if (file_call(writing ? 4 : 3, fd, (u64)block, 1024, 0) != 1024) return 189;
+      for (int j = 0; j < 1024; ++j) if (block[j] != 'A' + i) return 190;
+    }
+    if (file_call(writing ? 4 : 3, fd, (u64)block, 1, 0) != (writing ? -27 : 0) ||
+        file_call(6, fd, 0, 0, 0)) return 191;
+  }
   switch (argv[1][0]) {
+    case 'D': {
+      if (file_call(12, (u64)"/disk", 0, 0, 0)) return 180;
+      long parent = current_pid();
+      long child = file_call(2, 0, 0, 0, 0);
+      if (child < 0) return 181;
+      if (current_pid() != parent) {
+        long fd = file_call(398, (u64)"new", 0xa01, 0600, 0);
+        if (fd < 0 || file_call(90, fd, 1, 0, 0) != 1 ||
+            file_call(4, 1, (u64)"persisted", 9, 0) != 9) return 182;
+        return 8;
+      }
+      unsigned status;
+      if (file_call(7, child, (u64)&status, 0, 0) != child || status != 8*256) return 183;
+      long fd = file_call(5, (u64)"original", 0x401, 0, 0);
+      return fd >= 0 && file_call(397, fd, (u64)"ok", 2, 0) == 2 ? 37 : 184;
+    }
+    case 'R': {
+      char bytes[10];
+      long fd = file_call(5, (u64)"/disk/new", 0, 0, 0);
+      if (fd < 0 || file_call(3, fd, (u64)bytes, 10, 0) != 9) return 185;
+      for (int i = 0; i < 9; ++i) if (bytes[i] != "persisted"[i]) return 186;
+      fd = file_call(5, (u64)"/disk/original", 0, 0, 0);
+      return fd >= 0 && file_call(3, fd, (u64)bytes, 10, 0) == 2 &&
+             bytes[0] == 'o' && bytes[1] == 'k' ? 37 : 187;
+    }
     case 'b': return child_probe();
     case 'v': return exec_probe();
+    case 'S': return stream_probe();
+    case 'W': case 'Q': case 'N': case 'E': return stream_stage(argv[1][0]);
     case 'a': {
       u64 stack[4] = {~0ul, ~0ul, ~0ul, 0x12345678};
       u64 dst = (u64)stack;
