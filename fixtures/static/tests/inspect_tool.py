@@ -25,7 +25,10 @@ class InspectError(Exception):
 
 
 def _run(cmd):
-    return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode or "error" in r.stderr.lower():
+        raise InspectError(f"{cmd[0]} rejected the file: {r.stderr.strip()[:200]}")
+    return r.stdout
 
 
 def load_commands(path):
