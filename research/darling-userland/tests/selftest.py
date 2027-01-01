@@ -3,7 +3,7 @@
 
 Positive: inventory.py reads synthesized thin and fat arm64 Mach-O dylibs
 (install name, deps, re-exports); table.py + verify.py accept rows from it.
-Negative control: a table row the build did not produce is rejected by name.
+Negative controls: a row the build did not produce, a real image with the wrong\ninstall name or type, and a failure missing from the build log are rejected by name.
 """
 import json, os, struct, subprocess, sys, tempfile
 
@@ -69,6 +69,15 @@ def main():
     r = run(os.path.join(HERE, "verify.py"), table, inv)
     assert r.returncode == 1 and "REJECT not reproduced by build: src/external/libfoo/libinvented.dylib" in r.stdout, r.stdout
     print("PASS negative: unreproduced row rejected by name")
+
+    # Negative control: a real image path whose install name or type the build does not match.
+    for field, value in (("install_name", "/usr/lib/libwrong.dylib"), ("type", "bundle")):
+        bad = [dict(x) for x in rows[:2]]
+        bad[0][field] = value
+        json.dump({"rows": bad}, open(table, "w"))
+        r = run(os.path.join(HERE, "verify.py"), table, inv)
+        assert r.returncode == 1 and f"REJECT not reproduced by build: {bad[0]['image']}" in r.stdout, (field, r.stdout)
+    print("PASS negative: row with wrong install name or type rejected by name")
 
     # Negative control: a failure the build log does not record.
     log = os.path.join(t, "ninja.log")
