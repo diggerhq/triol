@@ -1,6 +1,6 @@
 //! Bundled XPC services (`xpc_main`) and file descriptors over XPC.
 //!
-//! `xpc_main` follows Darling's `main.m`: the main bundle must be an XPC service
+//! `xpc_main` follows Darling's `runtime.m`: the main bundle must be an XPC service
 //! (`CFBundlePackageType` = `XPC!`), its `CFBundleIdentifier` is the service name, it
 //! checks in with launchd under that name and hands every peer to the handler. Reading
 //! the bundle's Info.plist is the caller's job until CoreFoundation lands (see

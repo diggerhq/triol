@@ -1,0 +1,1 @@
+{"dylibs": {"libxpc.dylib": ["runtime/xpc/third_party/darling-libxpc/src/**", "runtime/xpc/src/**"]}}

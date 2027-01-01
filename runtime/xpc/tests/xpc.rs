@@ -424,3 +424,53 @@ fn service_death_interrupts_named_connection() {
     w.as_task(APP, |m, _, _, _| c.cancel(m));
     w.teardown();
 }
+
+#[test]
+fn rights_no_object_claims_are_released() {
+    use tirol_xpc::codec::{encode, OutPort};
+    use tirol_xpc::msg;
+    let mut w = World::new();
+    let mut main = w
+        .as_task(SVC, |m, bp, r, _| XpcMain::start(m, bp, r, &info(ECHO)))
+        .unwrap();
+    let mut c = Connection::mach_service(ECHO);
+    w.as_task(APP, |m, bp, r, _| c.activate(m, bp, r));
+    w.as_task(SVC, |m, _, _, _| main.step(m, |_, _, _| {}));
+    let base = w.g.names(SVC);
+    // A message carrying a send right to a fresh port, which no object names.
+    let (payload, _) = encode(&Dict::new().with(b"n", Object::Int64(5))).unwrap();
+    let send = c.ports().0;
+    let fresh = w.as_task(APP, |m, _, _, _| m.reply_port());
+    w.as_task(APP, |m, _, _, _| {
+        let ports = [OutPort {
+            name: fresh,
+            disp: tirol_mig::wire::MAKE_SEND,
+        }];
+        let kr = msg::send(
+            m,
+            send,
+            tirol_mig::wire::COPY_SEND,
+            0,
+            0,
+            tirol_xpc::wire::ID_MESSAGE,
+            &payload,
+            &ports,
+        );
+        assert_eq!(kr, 0);
+    });
+    let mut got = vec![];
+    w.as_task(SVC, |m, _, _, _| {
+        main.step(m, |_, _, ev| {
+            if let Event::Message(msg) = ev {
+                got.push((msg.dict.int64(b"n"), msg.dropped_rights))
+            }
+        })
+    });
+    assert_eq!(got, vec![(Some(5), 1)]);
+    assert_eq!(w.g.names(SVC), base, "extra right kept");
+    w.as_task(APP, |m, _, _, _| {
+        m.mod_refs(fresh, tirol_mig::wire::RIGHT_RECEIVE, -1)
+    });
+    w.as_task(APP, |m, _, _, _| c.cancel(m));
+    w.teardown();
+}

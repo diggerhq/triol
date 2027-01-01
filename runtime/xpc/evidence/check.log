@@ -1,0 +1,76 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (target/debug/deps/tirol_xpc-f374a21bdd7fb762)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/codec.rs (target/debug/deps/codec-77c079611aeaa840)
+
+running 9 tests
+test unsupported_names_follow_t0_rule ... ok
+test unsupported_types_are_named ... ok
+test round_trip_every_inline_type ... ok
+test deep_but_bounded_nesting_decodes ... ok
+test rejects_malformed ... ok
+test keys_replace_and_refuse_nul ... ok
+test oversized_data_is_unsupported_not_truncated ... ok
+test port_objects_take_rights_in_order ... ok
+test mutated_payloads_never_panic_and_never_leak_ports ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/vectors.rs (target/debug/deps/vectors-b7865503283e6f3f)
+
+running 1 test
+test wire_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/xpc.rs (target/debug/deps/xpc-6065700e588d7992)
+
+running 6 tests
+test anonymous_listener_via_endpoint ... ok
+test undeclared_service_is_connection_invalid ... ok
+test rights_no_object_claims_are_released ... ok
+test named_service_echo_and_fd ... ok
+test service_death_interrupts_named_connection ... ok
+test xpc_main_refuses_non_service_bundle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests tirol_xpc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+model.py: 6/6 messages match
+killed   failed look-up not INVALID
+killed   check-in sends a send right instead of the receive right
+killed   reply does not move the send-once right
+killed   untaken rights kept
+killed   peer death not noticed on poll
+killed   named service death is INVALID, not INTERRUPTED
+killed   cancel keeps the ports
+killed   no reconnect after interruption
+killed   string length not checked
+killed   container count not bounded
+killed   nesting bound off by one
+killed   container length counts its own field
+killed   two ports of one disposition sent inline
+killed   oversized data inlined
+killed   dead names not detected
+killed   descriptor disposition misplaced
+killed   xpc_main runs a non-service bundle
+killed   dead peers kept
+killed   message rights not released
+19/19 mutants killed
+PASS {"files": 97, "licenses": {"BSD-3-Clause": 1, "GPL-3.0-or-later": 96}, "tree_sha256": "7b88346ac505438f757f44392da2d7582d435b143868da395c8c9c938149a795"}
+| dylib | inputs | licences | copyleft |
+|---|---|---|---|
+| libxpc.dylib | 49 | Apache-2.0 (8), BSD-3-Clause (1), GPL-3.0-or-later (40) | strong |
+PASS 
+L14 check: pass
