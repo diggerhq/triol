@@ -9,7 +9,7 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer C04 worker thread", "Codex for C04-1 and protected L01 linking"],
+   "authors": ["Claude via OpenComputer C04 worker thread", "Codex for C04-1, protected L01 linking and the I07 route check"],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer C04 worker thread), 2027-01-01",
    "upstream": {},
