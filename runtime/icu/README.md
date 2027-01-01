@@ -35,6 +35,51 @@ brk  #0x5204
 
 so a call stops instead of running wrong code. The kernel still has to map `brk #0x5204` to `T0 UNSUPPORTED icu_<index>` (L04 uses `0x4c04`/`0x4c05` the same way); see "Children".
 
+## N01-3-2-1 Foundation demand
+
+[PR #390](https://github.com/diggerhq/triol/pull/390) covers 207 of the 215
+[ICU rows at 062acbfd](https://github.com/diggerhq/triol/blob/062acbfd481326de4bd01ca868339e14b0fe1722/research/icu-xpc-surface/libicucore.tsv).
+The caller names are the importing parts recorded there. All nine rows below
+have zero direct E04 app imports.
+
+* **darling-corefoundation** calls `ubrk_safeClone`. ICU 78.3 declares it
+  `U_DEPRECATED` in common/unicode/ubrk.h:321, outside our `U_CAPI` scan.
+  common/ubrk.cpp implements it and even delegates `ubrk_clone` to it.
+  Export the existing definition, preserving its buffer-size preflight and
+  allocation warning. The host test moves both cursors independently.
+* **darling-corefoundation** also imports `uadatpg_remapPatternWithOptions`
+  and `ualoc_localizationsToUse`. Neither exists in ICU 78.3. Generating a
+  best pattern from a skeleton does not implement remapping an existing
+  pattern with options. Locale canonicalization alone cannot select a set
+  of available localizations from language preferences.
+* **darling-foundation** imports `uameasfmt_open`, `uameasfmt_close`,
+  `uameasfmt_format`, `uameasfmt_formatGetPosition`,
+  `uameasfmt_formatMultiple` and `uameasfmt_getUnitName`. Upstream has
+  C++ MeasureFormat but lacks this C handle and unit mapping. Implementing
+  the family requires consistent ownership, field positions, multi-unit
+  formatting and localized names. All six stay absent together.
+
+No new traps. The eight extension names occur in neither the pinned
+common/i18n/io sources nor their arm64 definitions. To reproduce with
+both commits available, from the repository root run
+
+```sh
+w=$(mktemp -d)
+git worktree add --detach "$w" 062acbfd481326de4bd01ca868339e14b0fe1722
+surface="$w/research/icu-xpc-surface"
+"$surface/check.sh"
+TIROL_ICU_SURFACE="$surface/libicucore.tsv" runtime/icu/check.sh
+git show daa04e36:runtime/icu/vectors/exports.json > "$w/before.json"
+# Expected exit 1 naming _ubrk_safeClone
+python3 -I runtime/icu/tests/surface.py "$surface/libicucore.tsv" "$w/before.json"
+```
+
+The pinned check regenerates the TSV and TBD fixtures without reading R04.
+It succeeds even with the old vector installed under runtime/icu in its
+checkout. The digest-checked comparison in tests/surface.py supplies the
+missing provider check. Without TIROL_ICU_SURFACE the local check still
+requires the clone export.
+
 ## Checks
 
 | Step | Positive | Negative control |
@@ -42,7 +87,7 @@ so a call stops instead of running wrong code. The kernel still has to map `brk 
 | `tests/test_dat.py` | synthetic archives parse, round-trip and pass | Unicode 18 items, mixed versions, wrong package, denied item, non-archive all fail |
 | `tools/dat.py version` | shipped data: package `icudt78l`, Unicode 17.0 in all five property items, no `cjdict` | ICU 79.1 data (Unicode 18.0) rejected, also renamed to `icudt78l.dat`; upstream archive with `cjdict` rejected |
 | `tools/dat.py roundtrip` | rewriting the upstream archive reproduces it byte for byte | |
-| `tools/macho.py --mutants` | install name, arm64 dylib, deps, no `_78` names, exports = vector, corpus + uregex/ucal/ucol/udat present, traps | 7 mutants (wrong install name, wrong arch, extra dependency, versioned name, extra C++ export, missing `uregex_findNext`, trap replaced by `ret`) each rejected |
+| `tools/macho.py --mutants` | install name, arm64 dylib, deps, no `_78` names, exports = vector, corpus + uregex/ucal/ucol/udat present, traps | 8 mutants (wrong install name, wrong arch, extra dependency, versioned name, extra C++ export, missing `uregex_findNext` or `ubrk_safeClone`, trap replaced by `ret`) each rejected |
 | `tools/probe.py link` | `probe/probe.c` as an arm64 Mach-O binds 32 ICU symbols, all to libicucore | |
 | `tools/probe.py host` + `grade` | the same ICU sources built for Linux, with the shipped data: 38/38 keys match `vectors/probe-candidate.tsv` | same probe on 79.1 data: 13 failures, grade 5/38 |
 
