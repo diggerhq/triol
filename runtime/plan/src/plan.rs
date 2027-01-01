@@ -8,7 +8,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 pub const PAGE: u64 = 0x4000;
-pub const MAX_IMAGES: usize = 32;
+pub const MAX_IMAGES: usize = 64;
 /// Exclusive upper bound of user virtual addresses in this profile.
 pub const USER_VA_END: u64 = 1 << 47;
 

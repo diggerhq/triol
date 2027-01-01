@@ -146,6 +146,17 @@ Hard failures are `malformed`, `missing_dylib`, `not_a_dylib`, `not_an_executabl
 
 ## Limits
 
+A12 accepts up to 128 load commands and 64 dependency commands per image,
+and up to 64 distinct images including the executable. Repeated paths still
+use one image. The limits leave room for the 36 direct dependencies reported
+in #401 and the 40–44 store entries in #430. C03 and C05 have separate
+mapping and store limits. Re-export resolution remains unsupported.
+
+A single 24-byte `LC_ENCRYPTION_INFO_64` with zero padding and an in-file
+range is inactive only when `cryptid` is zero. The parser checks the range
+even for an empty interval and rechecks it when the loader parses the bytes.
+Nonzero IDs remain unsupported. No bytes are decrypted or rewritten.
+
 - The planner refuses dependency cycles, which dyld accepts.
 - The caller chooses the slides. An unlisted image gets slide 0, and for a dylib that overlaps the
   executable's `__PAGEZERO`, so the plan fails with `image_overlap`.
