@@ -416,7 +416,7 @@ fn flat_lookup(exports: &[Vec<Export>], symbol: &str) -> Option<usize> {
 }
 
 pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan, PlanError> {
-    build(store, req, Profile::Strict)
+    build(store, req, Profile::Strict, None).map(|(plan, _)| plan)
 }
 
 /// Plan whole-dylib re-exports for independent analysis. The default loader
@@ -425,7 +425,7 @@ pub fn plan_with_reexports<S: Store + ?Sized>(
     store: &S,
     req: &Request<'_>,
 ) -> Result<LinkPlan, PlanError> {
-    build(store, req, Profile::Reexports)
+    build(store, req, Profile::Reexports, None).map(|(plan, _)| plan)
 }
 
 /// Experimental whole-dylib re-exports plus required upward dependencies.
@@ -434,7 +434,7 @@ pub fn plan_with_upward<S: Store + ?Sized>(
     store: &S,
     req: &Request<'_>,
 ) -> Result<LinkPlan, PlanError> {
-    build(store, req, Profile::Upward)
+    build(store, req, Profile::Upward, None).map(|(plan, _)| plan)
 }
 
 /// Opt in to checked classic weak-definition pointer overlays.
@@ -442,7 +442,7 @@ pub fn plan_with_weak<S: Store + ?Sized>(
     store: &S,
     req: &Request<'_>,
 ) -> Result<LinkPlan, PlanError> {
-    build(store, req, Profile::Weak)
+    build(store, req, Profile::Weak, None).map(|(plan, _)| plan)
 }
 
 /// Include checked prefix terminals and direct export aliases.
@@ -450,7 +450,20 @@ pub fn plan_with_aliases<S: Store + ?Sized>(
     store: &S,
     req: &Request<'_>,
 ) -> Result<LinkPlan, PlanError> {
-    build(store, req, Profile::Aliases)
+    build(store, req, Profile::Aliases, None).map(|(plan, _)| plan)
+}
+
+/// Build the aliases plan and look up one regular export in the named image's
+/// two-level scope. The index is the final provider in the returned plan.
+/// An absent image or symbol gives None. The caller checks actual mappings
+/// and permissions before using the slid address as code or data.
+pub fn plan_with_lookup<S: Store + ?Sized>(
+    store: &S,
+    req: &Request<'_>,
+    image: &str,
+    symbol: &str,
+) -> Result<(LinkPlan, Option<(usize, u64)>), PlanError> {
+    build(store, req, Profile::Aliases, Some((image, symbol)))
 }
 
 // Precompute local-first, depth-first search in load-command order. Visit
@@ -479,7 +492,8 @@ fn build<S: Store + ?Sized>(
     store: &S,
     req: &Request<'_>,
     profile: Profile,
-) -> Result<LinkPlan, PlanError> {
+    lookup: Option<(&str, &str)>,
+) -> Result<(LinkPlan, Option<(usize, u64)>), PlanError> {
     let imgs = load(store, req, profile)?;
     let order = init_order(&imgs, profile)?;
 
@@ -610,6 +624,13 @@ fn build<S: Store + ?Sized>(
                             .map(|idx| (j, idx))
                     })
                     .ok_or_else(|| err(path, ErrorKind::UnresolvedSymbol, symbol))?;
+                if exports[j][idx].thread_local {
+                    return Err(err(
+                        path,
+                        ErrorKind::Unsupported(Unsupported::TlvExport),
+                        symbol,
+                    ));
+                }
                 if exports[j][idx].alias.is_some() || j == i {
                     return Err(err(
                         path,
@@ -621,13 +642,25 @@ fn build<S: Store + ?Sized>(
             }
         }
     }
+    let resolve = |root: usize, symbol: &str| {
+        let scope = search
+            .get(root)
+            .map(Vec::as_slice)
+            .unwrap_or(core::slice::from_ref(&root));
+        scope.iter().find_map(|&t| {
+            let ex = &exports[t];
+            ex.binary_search_by(|e| e.name.as_str().cmp(symbol))
+                .ok()
+                .map(|k| {
+                    let (j, idx) = aliases.get(&(t, k)).copied().unwrap_or((t, k));
+                    (j, &exports[j][idx])
+                })
+        })
+    };
     let mut actions: Vec<FixupAction> = Vec::new();
     for (ii, l) in imgs.iter().enumerate() {
-        let raw = fixups::decode_profile(
-            &l.img,
-            profile == Profile::Aliases && l.img.kind == Kind::Dylib,
-        )
-        .map_err(|e| fixup_err(&l.path, e))?;
+        let raw = fixups::decode_profile(&l.img, profile == Profile::Aliases)
+            .map_err(|e| fixup_err(&l.path, e))?;
         let slide = planned[ii].slide;
         let flat = l.img.is_flat();
         let start = actions.len();
@@ -717,22 +750,15 @@ fn build<S: Store + ?Sized>(
                     if addend != 0 {
                         addend_addrs.push(addr);
                     }
-                    let found = from.and_then(|root| {
-                        let scope = search
-                            .get(root)
-                            .map(Vec::as_slice)
-                            .unwrap_or(core::slice::from_ref(&root));
-                        scope.iter().find_map(|&t| {
-                            let ex = &exports[t];
-                            ex.binary_search_by(|e| e.name.as_str().cmp(symbol))
-                                .ok()
-                                .map(|k| {
-                                    let (j, idx) = aliases.get(&(t, k)).copied().unwrap_or((t, k));
-                                    (j, &exports[j][idx])
-                                })
-                        })
-                    });
+                    let found = from.and_then(|root| resolve(root, symbol));
                     match found {
+                        Some((_, e)) if e.thread_local => {
+                            return Err(err(
+                                &l.path,
+                                ErrorKind::Unsupported(Unsupported::TlvExport),
+                                symbol,
+                            ))
+                        }
                         Some((t, e)) => {
                             let v = if e.absolute {
                                 e.offset
@@ -883,6 +909,25 @@ fn build<S: Store + ?Sized>(
         }
         planned[ii].tlv = tlv::plan_image(&l.img, slide, &actions[start..], &addend_addrs)
             .map_err(|(kind, detail)| err(&l.path, kind, detail))?;
+        // Only unused dylib exports of actual descriptor starts are supported.
+        // Never let a normal pointer bind consume a thread-local symbol.
+        for e in exports[ii].iter().filter(|e| e.thread_local) {
+            let image = &planned[ii];
+            let descriptor = image.base.checked_add(e.offset).is_some_and(|addr| {
+                image.tlv.as_ref().is_some_and(|t| {
+                    t.descriptors
+                        .binary_search_by_key(&addr, |d| d.addr)
+                        .is_ok()
+                })
+            });
+            if l.img.kind != Kind::Dylib || !descriptor {
+                return Err(err(
+                    &l.path,
+                    ErrorKind::Unsupported(Unsupported::TlvExport),
+                    &e.name,
+                ));
+            }
+        }
     }
 
     let exec_va = |ii: usize, pc: u64| {
@@ -967,14 +1012,54 @@ fn build<S: Store + ?Sized>(
         ));
     }
 
-    Ok(LinkPlan {
-        images: planned,
-        dylinker: main.img.dylinker.map(|s| s.to_string()),
-        entry_pc,
-        stack_size,
-        init_order: inits,
-        fixups: actions,
-    })
+    // Validate the entire plan even for a missing lookup.
+    let result = if let Some((image, symbol)) = lookup {
+        let found = planned
+            .iter()
+            .position(|p| p.path == image)
+            .and_then(|root| resolve(root, symbol));
+        match found {
+            None => None,
+            Some((i, e)) => {
+                let provider = &planned[i];
+                if e.thread_local || e.absolute {
+                    let kind = if e.thread_local {
+                        Unsupported::TlvExport
+                    } else {
+                        Unsupported::ExportFlags(trie::KIND_ABSOLUTE)
+                    };
+                    return Err(err(&provider.path, ErrorKind::Unsupported(kind), symbol));
+                }
+                let va = provider
+                    .base
+                    .checked_add(e.offset)
+                    .filter(|&v| v < USER_VA_END)
+                    .ok_or_else(|| {
+                        err(
+                            &provider.path,
+                            ErrorKind::Slide {
+                                why: "export address out of range",
+                            },
+                            symbol,
+                        )
+                    })?;
+                Some((i, va))
+            }
+        }
+    } else {
+        None
+    };
+    Ok((
+        LinkPlan {
+            images: planned,
+            dylinker: main.img.dylinker.map(|s| s.to_string()),
+            entry_pc,
+            stack_size,
+            init_order: inits,
+            fixups: actions,
+        },
+        result,
+    ))
 }
 
 // A weak stream refines an existing pointer, never creates a new write.
@@ -1044,7 +1129,7 @@ fn apply_weak(
             if e.alias.is_some() {
                 continue;
             }
-            if e.absolute {
+            if e.absolute || e.thread_local {
                 return Err(fail());
             }
             let value = planned[i].base.checked_add(e.offset).ok_or_else(fail)?;

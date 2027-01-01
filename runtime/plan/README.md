@@ -280,9 +280,9 @@ The strict, re-export, upward and weak profiles keep their existing behavior.
 The aliases profile accepts a zero-size ordinary binding stream in a dylib
 after checking its file offset. It also accepts a final decoded DO_BIND
 (0x90) at the exact end of an eight-byte-sized stream. The latter occurs in
-libsystem_c, libmacho and libxpc in the fresh arm64 build. The rule does
-not extend to weak streams, executable ordinary streams or incomplete
-operands. A resolved weak import is eligible for lazy-pointer pairing only
+libsystem_c, libmacho, libxpc and the 112-byte ordinary bind stream of
+/bin/ls in the fresh arm64 build. Executables still require a nonempty
+ordinary stream. Weak streams and incomplete operands remain excluded. A resolved weak import is eligible for lazy-pointer pairing only
 with its actual provider. An unresolved weak import still fails the pair.
 
 In the aliases profile, a classic two-level dylib can rebase a non-unique
@@ -295,3 +295,22 @@ digits or underscores followed by NUL. The planner checks the slide on
 the low address before restoring bit 63. Consumers must recompute the
 exact plan before accepting a marked rebase and preserve the full word
 on write. This does not authorize tagged pointers in general.
+
+The aliases profile allows an unused thread-local export in a dylib when
+its slid value exactly matches a validated descriptor start. For example,
+the fresh ncurses dylib exports __nc_abiver at 0x50000, with a bootstrap
+bind and a four-byte template. A normal bind, weak overlay or named
+re-export cannot consume a thread-local symbol. The default profile
+continues to refuse this export kind.
+
+### Lookup for startup
+
+`plan_with_lookup(store, req, image, symbol)` builds the complete aliases
+plan and returns it alongside an optional (provider index, slid VA).
+Lookup starts at the exact loaded image path, follows the same ordered
+whole-dylib re-exports and checked named aliases as a two-level bind,
+and applies no bind addend. An absent image or symbol yields None only
+after the full plan succeeds. Absolute exports, thread-local exports and
+out-of-range or overflowing virtual addresses fail. The consumer must
+verify the returned plan against the loaded plan and check the provider's
+actual mapping and permissions for the intended code or data access.

@@ -695,6 +695,25 @@ fn sized_classic_bind_streams_require_complete_records() {
             },
         )
     };
+    // An executable can end on a full pointer bind, never an empty stream.
+    let mut executable = case("base");
+    let b = &executable[MAIN];
+    let read = |i| u32::from_le_bytes(b[i..i + 4].try_into().unwrap());
+    let mut info = 32;
+    while read(info) != tirol_link_plan::macho::LC_DYLD_INFO_ONLY {
+        info += read(info + 4) as usize;
+    }
+    let at = read(info + 16) as usize;
+    let size = info + 20;
+    let b = executable.get_mut(MAIN).unwrap();
+    b[at..at + 8].copy_from_slice(&[0x51, 0x72, 0, 0x41, b'_', b'a', 0, 0x90]);
+    for len in [0u32, 7, 8] {
+        executable.get_mut(MAIN).unwrap()[size..size + 4].copy_from_slice(&len.to_le_bytes());
+        assert!(run(&executable, &std_slides()).is_err());
+        assert_eq!(opt(&executable).is_ok(), len == 8);
+    }
+    executable.get_mut(MAIN).unwrap()[at + 7] = 0x91;
+    assert!(opt(&executable).is_err());
     let expected = run(&c, &std_slides()).unwrap();
     let lib = &c[LIB];
     let word = |i| u32::from_le_bytes(lib[i..i + 4].try_into().unwrap());
@@ -731,5 +750,75 @@ fn sized_classic_bind_streams_require_complete_records() {
     for tail in [[0, 0x51], [0x80, 0x90], [0, 0x91]] {
         c.get_mut(LIB).unwrap()[original + 6..original + 8].copy_from_slice(&tail);
         assert!(opt(&c).is_err());
+    }
+}
+
+#[test]
+fn lookup_uses_the_same_scope_and_final_provider_as_binds() {
+    use tirol_link_plan::{plan_with_aliases, plan_with_lookup};
+    let out = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/lookup");
+    std::fs::create_dir_all(&out).unwrap();
+    let status = Command::new("python3").args(["-I", "-c", r#"
+import runpy, sys
+from pathlib import Path
+g = runpy.run_path('fixtures/gen.py')
+lib, exe, load = g['lib'], g['exe'], g['LC_LOAD_DYLIB']
+reexport = 0x8000001f
+out = Path(sys.argv[1])
+(out/'main').write_bytes(exe(binds=[('got', 0, 1, '_alias', False, 0)]))
+(out/'root').write_bytes(lib(deps=[(load, '/hidden'), (reexport, '/mid'), (reexport, '/last')],
+    exports={'_alias':(8,(2,'_exit')), '_local':(0,0x1018)}))
+(out/'hidden').write_bytes(lib(install='/hidden', exports={'_hidden':(0,0x1000), '_exit':(0,0x1000)}))
+(out/'mid').write_bytes(lib(install='/mid', deps=[(reexport,'/leaf')], exports={}))
+(out/'last').write_bytes(lib(install='/last', exports={'_exit':(0,0x1020), '__tlv_bootstrap':(0,0x1000)}))
+(out/'leaf').write_bytes(lib(install='/leaf', deps=[(load,'/last')],
+    binds=[('tlv',0,1,'__tlv_bootstrap',False,0)], tlv=dict(offsets=[0],data=bytes(4),bss=0),
+    exports={'_exit':(0,0x1010), '_local':(0,0x1000), '_thread':(1,0x4200), '_abs':(2,3),
+             '_overflow':(0,(1<<64)-1), '_high':(0,1<<47)}))
+"#]).arg(&out).status().unwrap();
+    assert!(status.success());
+    let names = [MAIN, LIB, "/hidden", "/mid", "/last", "/leaf"];
+    let bytes = ["main", "root", "hidden", "mid", "last", "leaf"]
+        .map(|n| std::fs::read(out.join(n)).unwrap());
+    let store: Vec<_> = names
+        .into_iter()
+        .zip(bytes.iter().map(Vec::as_slice))
+        .collect();
+    for stride in [SLIDE_LIB, SLIDE_LIB * 2] {
+        let slides: Vec<_> = names
+            .iter()
+            .enumerate()
+            .map(|(i, &n)| (n, i as u64 * stride))
+            .collect();
+        let req = Request {
+            main: MAIN,
+            slides: &slides,
+        };
+        let expected = plan_with_aliases(store.as_slice(), &req).unwrap();
+        let lookup =
+            |image: &str, symbol: &str| plan_with_lookup(store.as_slice(), &req, image, symbol);
+        let value = 5 * stride + 0x1010;
+        assert!(expected.fixups.iter().any(|f|matches!(&f.action, Action::Bind{symbol,from:Some(5),value:v,..} if symbol=="_alias" && *v==value)));
+        for (root, symbol, want) in [
+            (LIB, "_exit", Some((5, value))),
+            (LIB, "_alias", Some((5, value))),
+            (LIB, "_local", Some((1, stride + 0x1018))),
+            (LIB, "_hidden", None),
+            ("/absent", "_exit", None),
+            (LIB, "_missing", None),
+        ] {
+            let (p, answer) = lookup(root, symbol).unwrap();
+            assert_eq!(p, expected);
+            assert_eq!(answer, want);
+        }
+        for (symbol, reason) in [
+            ("_abs", "export_flags"),
+            ("_thread", "tlv_export"),
+            ("_overflow", "bad_slide"),
+            ("_high", "bad_slide"),
+        ] {
+            assert_eq!(lookup(LIB, symbol).unwrap_err().reason(), reason);
+        }
+        assert!(plan_with_lookup(&store[..5], &req, LIB, "_missing").is_err());
     }
 }

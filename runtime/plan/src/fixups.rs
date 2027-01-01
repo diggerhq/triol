@@ -211,7 +211,7 @@ fn bind_stream<'a>(
     let s = blob(img, b);
     // In the opt-in profile, a zero-length ordinary stream has no records.
     // LC_DYLD_INFO has already validated the full file range.
-    if sized && s.is_empty() {
+    if sized && img.kind == crate::macho::Kind::Dylib && s.is_empty() {
         return Ok(());
     }
     let w = "bind opcodes";

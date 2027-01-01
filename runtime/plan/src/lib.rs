@@ -18,8 +18,9 @@ pub mod tlv;
 pub mod trie;
 
 pub use plan::{
-    plan, plan_with_aliases, plan_with_reexports, plan_with_upward, plan_with_weak, survey, Action,
-    FixupAction, LinkPlan, PlannedDep, PlannedImage, PlannedSegment, Request, Store,
+    plan, plan_with_aliases, plan_with_lookup, plan_with_reexports, plan_with_upward,
+    plan_with_weak, survey, Action, FixupAction, LinkPlan, PlannedDep, PlannedImage,
+    PlannedSegment, Request, Store,
 };
 pub use tlv::{PlannedTlv, TlvDescriptor, TlvRange, TlvTemplate, TlvThunk};
 
