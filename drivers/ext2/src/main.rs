@@ -7,13 +7,9 @@ mod guest {
     #[cfg(not(feature = "create-probe"))]
     use tirol_ext2::overwrite;
     use tirol_ext2::{read_file, Error};
-    use tirol_virtio::{
-        blk::{Blk, DmaArea, F_FLUSH},
-        mmio::{Mmio, Regs, DEVICE_ID, MAGIC, MAGIC_VALUE},
-        BlockIo,
-    };
+    use tirol_virt_disk::{Disk, InitError};
+    use tirol_virtio::{blk::F_FLUSH, BlockIo};
     global_asm!(include_str!("../../virtio/src/entry.S"));
-    static mut DMA: DmaArea = DmaArea::new();
     fn print(bytes: &[u8]) {
         for &byte in bytes {
             // SAFETY: PL011 on QEMU virt, with the MMU off.
@@ -42,7 +38,7 @@ mod guest {
         stop(b"FAULT\n")
     }
     #[cfg(feature = "create-probe")]
-    fn exercise(d: &mut Blk<Mmio>) -> Result<(), Error> {
+    fn exercise(d: &mut Disk) -> Result<(), Error> {
         use tirol_ext2::{create_file, load_file, replace_file, Ext2};
         use tirol_fs_api::{Error as FsError, Name, RootFiles, WriteMode};
         fn check_driver(fs: &mut dyn RootFiles, name: Name<'_>, expected: &[u8]) {
@@ -134,7 +130,7 @@ mod guest {
         Ok(())
     }
     #[cfg(not(feature = "create-probe"))]
-    fn exercise(d: &mut Blk<Mmio>) -> Result<(), Error> {
+    fn exercise(d: &mut Disk) -> Result<(), Error> {
         let mut bytes = [0; 22];
         read_file(d, b"test.txt", &mut bytes)?;
         if d.read_only() {
@@ -156,23 +152,28 @@ mod guest {
     }
     #[no_mangle]
     extern "C" fn harness_main() -> ! {
-        for slot in 0..32 {
-            // SAFETY: single CPU scans QEMU virt's MMIO slots once, no other driver active.
-            let mut regs = unsafe { Mmio::new(0x0a000000 + slot * 512) };
-            if regs.read(MAGIC) != MAGIC_VALUE || regs.read(DEVICE_ID) != 2 {
-                continue;
-            }
-            let area = core::ptr::addr_of_mut!(DMA);
-            // SAFETY: sole device, private static DMA region, identity mapped until poweroff.
-            let mut disk = unsafe { Blk::init(regs, area, area as u64) }.unwrap();
-            match exercise(&mut disk) {
-                Ok(()) => stop(b"\n"),
-                Err(Error::Layout) => stop(b"BAD LAYOUT\n"),
-                Err(Error::Directory) => stop(b"BAD DIRECTORY\n"),
-                Err(Error::Inode) => stop(b"BAD INODE\n"),
-                Err(_) => stop(b"ERROR\n"),
-            }
+        // SAFETY: sole boot CPU on QEMU virt, MMU off, no other MMIO or
+        // DMA users. The private static remains reserved until poweroff.
+        let first = unsafe { tirol_virt_disk::take() };
+        // SAFETY: same boot environment. Reentry must not touch the device.
+        assert!(matches!(
+            unsafe { tirol_virt_disk::take() },
+            Err(InitError::AlreadyTaken)
+        ));
+        let mut disk = match first {
+            Ok(disk) => disk,
+            Err(InitError::Missing) => stop(b"NO DISK\n"),
+            Err(InitError::Multiple) => stop(b"MULTIPLE DISKS\n"),
+            Err(InitError::Transport(_)) => stop(b"TRANSPORT ERROR\n"),
+            Err(InitError::NoFlush) => stop(b"NO FLUSH\n"),
+            Err(InitError::AlreadyTaken) => panic!(),
+        };
+        match exercise(&mut disk) {
+            Ok(()) => stop(b"\n"),
+            Err(Error::Layout) => stop(b"BAD LAYOUT\n"),
+            Err(Error::Directory) => stop(b"BAD DIRECTORY\n"),
+            Err(Error::Inode) => stop(b"BAD INODE\n"),
+            Err(_) => stop(b"ERROR\n"),
         }
-        stop(b"NO DISK\n")
     }
 }

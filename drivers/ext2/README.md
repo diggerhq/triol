@@ -57,3 +57,24 @@ are unchanged. The writer flushes a dirty marker, then data and metadata,
 then the clean superblock. Host tests inject a timeout at each write and
 flush. After an I/O error, discard the image or check it offline. Even a
 visible clean header cannot establish durability if the last flush failed.
+
+## Boot transport for QEMU virt
+
+The standalone `tirol-virt-disk` crate under `virt-disk/` exposes
+`unsafe { tirol_virt_disk::take() }` for a single boot-time caller.
+The returned `Disk` implements F09 BlockIo. Pass a mutable borrow to
+`tirol_ext2::Ext2::open` to check the layout and obtain a RootFiles driver.
+The guest checks a second claim is refused even after failed discovery.
+Never retry or hotplug during a boot.
+
+Map 0x0a000000 through 0x0a003fff as kernel-only device memory before
+calling with the MMU enabled. Keep that range reserved in all address
+spaces. The UART mapping alone does not cover it. The DMA area lives in
+kernel static storage and requires an identity mapping and coherent RAM.
+Use a single boot CPU and exclusively owned slots. The probe runs with
+the MMU off and a 256 KiB stack. This does not test the shell's mappings.
+
+Use one disposable virtio-blk-device with virtio-mmio.force-legacy=false.
+No disk, two disks and a legacy transport are tested in separate boots.
+Writable devices must negotiate flush support. The missing-feature case
+is checked on the host because QEMU can still offer flush with caching off.

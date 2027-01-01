@@ -13,15 +13,20 @@ def run(*args, cwd=None):
                           stdout=subprocess.PIPE).stdout
 
 
-def boot(folder, expected, ro=False):
+def boot(folder, expected, ro=False, disks=1, legacy=False):
+    devices = []
+    for i in range(disks):
+        path = "disk.img" if i == 0 else "other.img"
+        devices.extend(["-drive", f"file={path},format=raw,id=d{i},if=none" +
+                        (",readonly=on" if ro else ""),
+                        "-device", f"virtio-blk-device,drive=d{i}"])
     result = run(os.environ.get("QEMU", "qemu-system-aarch64"),
                  "-machine", "virt,gic-version=3,virtualization=off,secure=off",
                  "-cpu", "max", "-accel", "tcg", "-smp", "1", "-m", "256M",
                  "-display", "none", "-nodefaults", "-nic", "none", "-no-reboot",
                  "-serial", "stdio", "-monitor", "none",
-                 "-global", "virtio-mmio.force-legacy=false",
-                 "-drive", "file=disk.img,format=raw,id=d,if=none" + (",readonly=on" if ro else ""),
-                 "-device", "virtio-blk-device,drive=d",
+                 "-global", "virtio-mmio.force-legacy=" + ("true" if legacy else "false"),
+                 *devices,
                  "-kernel", Path(sys.argv[1]).resolve(), cwd=folder)
     if result != expected + b"\n":
         raise RuntimeError((result, expected))
@@ -72,6 +77,14 @@ def check(folder):
             if disk.read_bytes() != damaged:
                 raise RuntimeError("damaged volume modified")
         return
+    other = folder / "other.img"
+    other.write_bytes(original)
+    for expected, options in [(b"NO DISK", dict(disks=0)),
+                              (b"MULTIPLE DISKS", dict(disks=2)),
+                              (b"TRANSPORT ERROR", dict(legacy=True))]:
+        boot(folder, expected, **options)
+        if disk.read_bytes() != original or other.read_bytes() != original:
+            raise RuntimeError("rejected transport modified media")
     boot(folder, b"FLUSHED " + after)
     boot(folder, b"READ " + after, ro=True)
     if disk.read_bytes() != original.replace(before, after):
