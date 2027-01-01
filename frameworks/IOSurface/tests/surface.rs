@@ -132,6 +132,7 @@ fn ports_name_the_surface_and_reject_other_ports() {
     let p1 = s.root.create_port(&mut s.ipc, a, id).unwrap();
     let p2 = s.root.create_port(&mut s.ipc, a, id).unwrap();
     assert_eq!(p1, p2, "same port, same name in the caller");
+    let names = s.ipc.live_names(s.root.server());
     // A port that is not a surface port.
     let other = s.ipc.alloc_receive(a.task).unwrap();
     assert_eq!(
@@ -142,8 +143,8 @@ fn ports_name_the_surface_and_reject_other_ports() {
         svi!(s, lookup_port, a, 0x1234_5600),
         Err(Fail::Io(K_IO_RETURN_BAD_ARGUMENT))
     );
-    // Lookup leaves the service space with no stray rights.
-    let names = s.ipc.live_names(s.root.server());
+    // Lookups leave the service space with no stray rights.
+    assert_eq!(s.ipc.live_names(s.root.server()), names);
     let pb = transfer(&mut s.ipc, a, p1, b);
     let (got, _) = svi!(s, lookup_port, b, pb).unwrap();
     assert_eq!(got, id);
