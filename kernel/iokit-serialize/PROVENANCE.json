@@ -1,0 +1,55 @@
+{
+ "v": 0,
+ "note": "K07-1 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-k07-1-iokit-serialize",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer K07-1 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer K07-1 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "interface_sources": {
+    "note": "Read for interface facts only under A11 decision 2: the OSSerializeBinary signature, type codes, END bit, length field, padding and reference numbering; which objects the kernel writer shares (uniqued OSSymbols, the two OSBoolean instances); the XML element and attribute spellings, ID/IDREF numbering, escapes, integer and base64 formatting; the XML reader's lexical rules, limits and lenient cases. No code or comment text was copied; the decoders, encoders and tests are written from these facts. Files from the public apple-oss-distributions/xnu tag xnu-12377.121.6 (the A02 pin), fetched into a temp directory outside the repository.",
+    "license": "APSL-2.0",
+    "files": {
+     "libkern/c++/OSSerializeBinary.cpp": "59f49215c745a15996271193204a927b7bf06eedeb16d33cd78778f96101cc03",
+     "libkern/c++/OSSerialize.cpp": "85e56f1000705227a70d6df660cb04ca17a306d3eba686bea5e47129ae9f2cee",
+     "libkern/c++/OSUnserializeXML.y": "de132f53f181ac1936d93e2ec24667c06da7437a7c2b8a6ef10bdb98b2242338",
+     "libkern/c++/OSNumber.cpp": "6c2ae0ff44ab98698495a2adf257784e064305f4091cd4c5bf270f5bd69694cf",
+     "libkern/c++/OSData.cpp": "e9b37d8530407369e3cbad3a5433919eabd9eeb20beff2e9ffed94243ce4b6c1",
+     "libkern/c++/OSString.cpp": "69e8ac4ed887dabed58661555d44d3ef12a7254f4034de98ebf8a92351d4b00d",
+     "libkern/c++/OSBoolean.cpp": "0b827491def35bccb88fc67511e7ce0494d5e53c07a2c70061b170c095d4c32f",
+     "libkern/c++/OSDictionary.cpp": "af1101cc146ec006eb19b475bbbb8848f5abab3117f349081c263b00ba754d5b",
+     "libkern/c++/OSArray.cpp": "4bc4f0d03a0f62a773d5df59747672d37ef886a9fa5cd91d294b2f8326c6681a",
+     "libkern/c++/OSSet.cpp": "1f8b38fd64f39502b5ea33417526a62f945a164a56536c44c251478a5d540fa7",
+     "libkern/c++/OSSymbol.cpp": "d7b15b44fd3afa0925acec49591db3825c90370199acbfef0cbad914d517ff55"
+    }
+   },
+   "unknowns": [
+    "No Mac observation was made. Every vector in vectors/v0.json is hand-written from the facts above; the Mac IORegistryEntryCreateCFProperties captures are listed there as PENDING.",
+    "Not confirmed on a device: that the kernel writer always emits a reference for a repeated OSSymbol or OSBoolean (read from the sources; Builder::kernel_like and the XML decoder assume it, the binary decoder does not depend on it).",
+    "No independence review of these interface facts exists yet (A11 open decision 2)."
+   ],
+   "notes": "no_std, forbid(unsafe_code), no allocation, no external crates. Original tests, vectors, mutant script and a std example (examples/roundtrip.rs) for checking future captures. The base64 table is the standard RFC 4648 alphabet."
+  }
+ ]
+}
