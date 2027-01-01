@@ -1,7 +1,9 @@
 /* L06-1 host vectors: register probe for setjmp/longjmp. Apache-2.0, original code.
- * int jmp_probe(void *buf, u64 out[19], int (*set)(void *), void (*jump)(void *, int),
- *               int val)
- * Loads known values into x19-x28 and d8-d15, calls set(buf). On the first return it
+ * int jmp_probe(void *buf, u64 out[19], int (*set)(void *, int), void (*jump)(void *, int),
+ *               int val, int arg)
+ * Loads known values into x19-x28 and d8-d15, calls set(buf, arg) from this frame, which
+ * stays live until after the jump (so sigsetjmp is called directly, never through a
+ * wrapper whose frame would be dead by the time of the jump). On the first return it
  * clobbers all of them and calls jump(buf, val). On the second return it stores the
  * return value and the registers into out (the second return is reported even when
  * the value is 0, so a broken longjmp cannot loop): out[0] value, out[1..10] x19-x28,
@@ -25,7 +27,8 @@ jmp_probe:
     stp     d14, d15, [sp, #176]
     stp     x0, x1, [sp, #0]
     stp     x2, x3, [sp, #16]
-    str     x4, [sp, #32]
+    str     w4, [sp, #32]
+    str     w5, [sp, #36]
     str     xzr, [sp, #40]      /* returns from set so far */
     movz    x19, #0x1919
     movk    x19, #0xa019, lsl #48
@@ -55,6 +58,7 @@ jmp_probe:
     add     x9, x9, #1
     fmov    d15, x9
     ldr     x0, [sp, #0]
+    ldr     w1, [sp, #36]
     ldr     x9, [sp, #16]
     blr     x9
     ldr     x9, [sp, #40]       /* memory survives the jump */

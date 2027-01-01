@@ -78,7 +78,7 @@ int setjmp(void *);
 void longjmp(void *, int);
 int sigsetjmp(void *, int);
 void siglongjmp(void *, int);
-int jmp_probe(void *buf, u64 out[19], int (*set)(void *), void (*jump)(void *, int), int val);
+int jmp_probe(void *buf, u64 out[19], void *set, void (*jump)(void *, int), int val, int arg);
 
 typedef void *sstr;
 sstr _simple_salloc(void);
@@ -467,27 +467,27 @@ static void osqueue_lifo(void) {
 
 /* ---- setjmp ---------------------------------------------------------------------- */
 static u64 jbuf[25];
-static void probe_check(int (*set)(void *), void (*jump)(void *, int), int val, int want) {
+/* set is _setjmp, setjmp (extra arg ignored) or sigsetjmp (arg = savemask); the probe calls it
+ * directly so the frame longjmp returns to is still live. */
+static void probe_check(void *set, int arg, void (*jump)(void *, int), int val, int want) {
   u64 o[19];
   for (int i = 0; i < 19; i++) o[i] = 0;
-  CHECK(jmp_probe(jbuf, o, set, jump, val) == 0);
+  CHECK(jmp_probe(jbuf, o, set, jump, val, arg) == 0);
   CHECK((int)o[0] == want);
   for (int i = 0; i < 10; i++) CHECK(o[1 + i] == 0xa019000000001919ul + (u64)i);
   for (int i = 0; i < 8; i++) CHECK(o[11 + i] == 0xa019000000001a19ul + (u64)i);
 }
-static int sigsetjmp1(void *b) { return sigsetjmp(b, 1); }
-static int sigsetjmp0(void *b) { return sigsetjmp(b, 0); }
 
 static void setjmp_restores_callee_saved(void) {
-  probe_check(_setjmp, _longjmp, 42, 42);
-  probe_check(setjmp, longjmp, -3, -3);
-  probe_check(sigsetjmp1, siglongjmp, 7, 7);
-  probe_check(sigsetjmp0, siglongjmp, 8, 8);
+  probe_check(_setjmp, 0, _longjmp, 42, 42);
+  probe_check(setjmp, 0, longjmp, -3, -3);
+  probe_check(sigsetjmp, 1, siglongjmp, 7, 7);
+  probe_check(sigsetjmp, 0, siglongjmp, 8, 8);
 }
 
 static void longjmp_zero_returns_one(void) {
-  probe_check(_setjmp, _longjmp, 0, 1);
-  probe_check(setjmp, longjmp, 0, 1);
+  probe_check(_setjmp, 0, _longjmp, 0, 1);
+  probe_check(setjmp, 0, longjmp, 0, 1);
 }
 
 static void setjmp_mask_saved_and_restored(void) {
@@ -497,18 +497,18 @@ static void setjmp_mask_saved_and_restored(void) {
   /* setjmp: SIG_BLOCK with no set reads the mask; longjmp sets it back. The probe's
    * clobber path does not touch the mask, so change it from here first. */
   fake.current_mask = 0x55;
-  jmp_probe(jbuf, o, setjmp, longjmp, 5);
+  jmp_probe(jbuf, o, setjmp, longjmp, 5, 0);
   CHECK(fake.nmask == n + 2);
   struct mask_call *s = &fake.mask[n & 7], *r = &fake.mask[(n + 1) & 7];
   CHECK(s->how == 1 && s->set == 0 && s->old == (u32 *)((u8 *)jbuf + 176));
   CHECK(r->how == 3 && r->set == (const u32 *)((u8 *)jbuf + 176) && r->old == 0);
   CHECK(r->set_value == 0x55);
   n = fake.nmask;
-  jmp_probe(jbuf, o, _setjmp, _longjmp, 5);
-  jmp_probe(jbuf, o, sigsetjmp0, siglongjmp, 5);
-  jmp_probe(jbuf, o, _setjmp, longjmp, 5); /* flag clear: longjmp skips the mask */
+  jmp_probe(jbuf, o, _setjmp, _longjmp, 5, 0);
+  jmp_probe(jbuf, o, sigsetjmp, siglongjmp, 5, 0);
+  jmp_probe(jbuf, o, _setjmp, longjmp, 5, 0); /* flag clear: longjmp skips the mask */
   CHECK(fake.nmask == n);
-  jmp_probe(jbuf, o, sigsetjmp1, siglongjmp, 5);
+  jmp_probe(jbuf, o, sigsetjmp, siglongjmp, 5, 1);
   CHECK(fake.nmask == n + 2);
 }
 
