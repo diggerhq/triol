@@ -37,11 +37,14 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
     let (fs, p) = files.task();
     let fd = a as i32;
     #[cfg(feature = "single-child")]
-    if matches!(nr, 33 | 338 | 340 | 470) && path.starts_with(b"/") {
+    if matches!(nr, 5 | 398 | 33 | 338 | 340 | 470) && path.starts_with(b"/") {
         // SAFETY: path is the checked kernel copy. Lookup reads only len bytes
         // synchronously and retains no pointer. Catalog slots are immutable.
         let id = unsafe { c05_catalog_id(path.as_ptr(), path.len()) };
         if id > 0 {
+            if matches!(nr, 5 | 398) {
+                return Ok(-13); // execute-only catalog
+            }
             if nr == 33 {
                 return Ok(match b as u32 {
                     0 | 1 => 0,   // F_OK, X_OK
@@ -77,6 +80,19 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
                 _ => -78,
             });
         }
+        #[cfg(feature = "single-child")]
+        4 | 397 => {
+            if !matches!(p.slot(fd), Slot::File { .. }) {
+                return Err(Errno::EBADF.into());
+            }
+            return fs.write(p, fd, path).map(|n| n as i64);
+        }
+        #[cfg(feature = "single-child")]
+        41 => return fs.dup(p, fd).map(i64::from),
+        #[cfg(feature = "single-child")]
+        90 => return fs.dup2(p, fd, b as i32).map(i64::from),
+        #[cfg(feature = "single-child")]
+        92 | 406 => return fs.fcntl(p, fd, b as i32, c).map(|n| n as i64),
         60 => return Ok(i64::from(p.set_umask(a as u16))),
         136 => return fs.mkdir(p, AT_FDCWD, path, b as u32).map(|()| 0),
         199 => {
@@ -102,10 +118,13 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
         461 => return bulk(fs, p, fd, path, c, d, opts),
         344 => return entries(fs, p, fd, b, c, d),
         5 | 398 => {
+            #[cfg(not(feature = "single-child"))]
             if b as u32 & !(O_CLOEXEC | O_DIRECTORY | O_NONBLOCK) != 0 {
                 return Err(Error::Unsupported("open_flags"));
             }
-            return fs.open(p, AT_FDCWD, path, b as u32, 0).map(i64::from);
+            return fs
+                .open(p, AT_FDCWD, path, b as u32, c as u32)
+                .map(i64::from);
         }
         3 | 396 => {
             if c > i32::MAX as u64 {

@@ -314,7 +314,7 @@ PL031 supplies Unix seconds at startup with one-second precision. Elapsed
 time comes from CNTVCT_EL0 and CNTFRQ_EL0. The clock probe sets a known
 QEMU RTC date and checks both slides, nullable outputs and EFAULT.
 
-The initial thread uses F01 for read-only open (5, 398), read (3, 396),
+The default profile uses F01 for read-only open (5, 398), read (3, 396),
 stat (338, 339, 340, 470), fchdir (13), lseek (199), umask (60), mkdir (136)
 and close. Directory creation uses the process mask and lasts for one boot.
 Console seeks return ESPIPE. Console fstat reports a
@@ -341,13 +341,22 @@ The default harness captures serial bytes and returns EOF on stdin. Its F01
 streams report zero queued input for FIONREAD. TIOCGETA and TIOCGWINSZ
 return ENOTTY without writing user memory. Closed slots return EBADF.
 
-BSD write (4) and write_nocancel (397) share the synchronous serial path.
+In the default profile, BSD write (4) and write_nocancel (397) share the synchronous serial path.
 Both accept up to 4096 readable bytes on stdout or stderr. The harness
 returns EBADF for other descriptors and EFAULT for invalid or oversized buffers.
 With the initial thread installed, close (6) and close_nocancel (399)
 release F01 descriptor slots. Both write calls check that their stream
 is still live. Each boot starts with its own console descriptors.
 There is no thread cancellation.
+
+The single-child profile also exposes F01 writable open, dup (41),
+dup2 (90) and fcntl (92, 406). Writes follow the descriptor to a
+console or a regular file. File writes stage up to 1024 bytes and
+return the actual count, so callers must handle short writes. Catalog
+images remain execute-only. Creation, truncation and append affect
+the shared in-memory filesystem for this boot. The signed child probe
+saves stdout, redirects it, tests bad copyin, appends, reads back and
+truncates. The parent checks the resulting file and its own streams.
 
 For raw console input, build with `C05_SERIAL_STDIN=1 sh harness/build.sh OUT`
 and connect QEMU virt with `-monitor none -serial stdio`. This can be combined
