@@ -71,7 +71,7 @@ M1_CASES=mmio-2d,pci-2d drivers/virtio-gpu/check.sh --qemu   # without Venus
 ```
 
 Debian trixie packages for `--qemu`, beyond the base CI set: `qemu-system-modules-opengl
-qemu-system-gui mesa-vulkan-drivers libgl1-mesa-dri xvfb xauth`. The Venus case runs QEMU
+qemu-system-gui mesa-vulkan-drivers libgl1-mesa-dri virgl-server xvfb xauth`. The Venus case runs QEMU
 with `-display sdl,gl=on` under `xvfb-run` when `DISPLAY` is unset. It needs no GPU:
 virglrenderer renders Venus on lavapipe. `egl-headless` needs a render node, and CI has none.
 
