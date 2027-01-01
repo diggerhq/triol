@@ -107,6 +107,7 @@ jobs:
           - { name: "F10 drivers/network QEMU", run: "drivers/network/check.sh --qemu" }
           - { name: "R01 runtime/objc", run: "runtime/objc/check.sh", apt: "clang libc++-19-dev qemu-user" }
           - { name: "X01 desktop/compositor QEMU", run: "desktop/compositor/check.sh --qemu", apt: "libwayland-dev wayland-protocols pkg-config" }
+          - { name: "Q01-2 frameworks/CoreGraphics/blend", run: "CGB_REQUIRE_PIXMAN=1 frameworks/CoreGraphics/blend/check.sh", apt: "clang pkg-config libpixman-1-dev" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
