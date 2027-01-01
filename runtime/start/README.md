@@ -112,9 +112,9 @@ checks their mapped text regions and boots 39, 42 and 63 program images with
 dyld at both slide sets. This exercises actual dependencies in addition
 to the existing store-only 65th-entry refusal. No Darling files are used.
 
-### Whole-dylib re-exports
+### Dependency profiles
 
-Use `tstart --reexports` or `launch::launch_with_reexports` for the A12
+Use `tstart --reexports` or `launch::launch_with_profile` for the A12
 whole-dylib profile. Only dylibs may use LC_REEXPORT_DYLIB. C03 repeats
 planning against the store before mapping, compares the complete plan,
 then checks the resolved value against the final provider. Normal and
@@ -137,3 +137,11 @@ images plus dyld it grows the stack to model the 1,222 and 1,317 mapped
 pages projected for echo and jq. These fixtures do not reproduce the exact
 segment layouts or run those binaries. A separate sweep checks 1,536 pages
 and rejection at 1,537 by both launcher and harness.
+
+The separate `tstart --upward` mode selects `LinkProfile::Upward`. This
+adds required upward loads on dylibs and uses the planner's bounded
+initializer-free cycle policy. Revalidation covers initializer order,
+ordinals and providers. The unsigned test provider uses an upward
+libSystem import for getpid in its constructor. Re-export-only mode
+must refuse it before mapping. Weak definition coalescing is still
+unsupported. The protected paths remain strict.

@@ -1,6 +1,7 @@
 """Exercise C05 with a real constructor reached through a dylib umbrella."""
 from pathlib import Path
 import runpy
+import struct
 import subprocess
 import sys
 import tempfile
@@ -44,3 +45,34 @@ with tempfile.TemporaryDirectory() as tmp:
                 if "init_pid_matches=1" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
                     raise RuntimeError(serial[-500:])
             print("PASS reexports", label, name)
+
+    # Turn the generated unsigned provider's getpid dependency into an
+    # upward load without changing the ordinal or its bound pointer.
+    data = bytearray(provider.read_bytes())
+    offset = 32
+    loads = []
+    for _ in range(struct.unpack_from("<I", data, 16)[0]):
+        cmd, size = struct.unpack_from("<II", data, offset)
+        if cmd == 0xc:
+            loads.append(offset)
+        offset += size
+    if len(loads) != 1:
+        raise RuntimeError("expected exactly one normal dependency")
+    struct.pack_into("<I", data, loads[0], 0x80000023)
+    provider.write_bytes(data)
+    for label, slides in runner["SLIDES"].items():
+        extra = ["--slide", f"{leaf}={slides['fix'] + 0x100000:#x}"]
+        for mode in ("--reexports", "--upward"):
+            dest = out / (label + mode)
+            rc, launch, err = runner["tstart"](str(dest), files, slides,
+                                               extra=extra + [mode], images=images)
+            if mode == "--reexports":
+                if rc != 1 or launch.get("reason") != "upward_dylib" or (dest / "launch.bin").exists():
+                    raise RuntimeError((launch, err))
+            else:
+                if rc:
+                    raise RuntimeError((launch, err))
+                serial = runner["qemu"](str(dest), files["kernel.elf"], 10)
+                if "init_pid_matches=1" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
+                    raise RuntimeError(serial[-500:])
+            print("PASS upward fixture", label, mode)

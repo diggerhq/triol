@@ -11,8 +11,8 @@ pub(crate) fn registrations(
     program: &Program,
     store: &GuestStore,
 ) -> Result<Vec<Registration>, StartError> {
-    // Match A12's postorder, including images without constructors. The linker
-    // bounds the loaded graph to tirol_linker::MAX_IMAGES and A12 rejects cycles.
+    // Register each loaded image once, including inert cycles. Registration
+    // precedes all constructors, whose ordering is determined by A12.
     fn visit(plan: &LinkPlan, i: usize, seen: &mut [bool], order: &mut Vec<usize>) {
         if seen[i] {
             return;

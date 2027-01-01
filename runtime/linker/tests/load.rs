@@ -372,7 +372,8 @@ fn reexport_profile_checks_final_provider_before_mapping() {
         *from = Some(0);
         *value = p.images[0].base + 0x1000;
     }
-    let result = tirol_linker::load_c05_with_reexports(
+    let result = tirol_linker::load_c05_profile(
+        tirol_linker::LinkProfile::Reexports,
         &p,
         &st[..],
         &mut space,
@@ -383,7 +384,7 @@ fn reexport_profile_checks_final_provider_before_mapping() {
     assert!(matches!(
         result,
         Err(LoadError::Image {
-            why: "re-export plan differs from store",
+            why: "profile plan differs from store",
             ..
         })
     ));

@@ -8,7 +8,8 @@
 //! On refusal it prints {"status":..,"reason":..} and exits 1.
 use std::collections::BTreeMap;
 use tirol_memory::{Action, AddressSpace, FrameAllocator, Granule, HwSink, Layout, SliceMemory};
-use tirol_start::{launch, GuestStore, Kind, LaunchRequest, StartError};
+use tirol_start::launch::{launch_with_profile, LinkProfile};
+use tirol_start::{GuestStore, Kind, LaunchRequest, StartError};
 
 const FRAMES: usize = 1536;
 const SLOTS: usize = FRAMES + 1; // The stack guard consumes a slot without a frame.
@@ -72,7 +73,7 @@ fn main() {
         ("lo", 0x1_0000_0000),
     ]);
     let (mut args, mut env, mut mutate, mut fp_off) = (Vec::new(), Vec::new(), Vec::new(), false);
-    let mut reexports = false;
+    let mut profile = LinkProfile::Strict;
     while let Some(k) = a.next() {
         let mut v = || a.next().unwrap_or_else(|| die("missing value for", &k));
         match k.as_str() {
@@ -95,7 +96,16 @@ fn main() {
             "--arg" => args.push(v()),
             "--env" => env.push(v()),
             "--mutate" => mutate.push(v()),
-            "--reexports" => reexports = true,
+            "--reexports" | "--upward" => {
+                if profile != LinkProfile::Strict {
+                    die("duplicate dependency profile", &k);
+                }
+                profile = if k == "--upward" {
+                    LinkProfile::Upward
+                } else {
+                    LinkProfile::Reexports
+                };
+            }
             "--fp-off" => fp_off = true,
             k2 if vals.contains_key(&k2[2.min(k2.len())..]) => {
                 let key = *vals.keys().find(|x| **x == &k2[2..]).unwrap();
@@ -154,13 +164,16 @@ fn main() {
         args: &argv,
         env: &envp,
     };
-    let run = if reexports {
-        tirol_start::launch::launch_with_reexports
-    } else {
-        launch
-    };
-    let l = run(&store, &req, &mut space, &mut *frames, &mut mem, &mut hw)
-        .unwrap_or_else(|e| refuse(&e));
+    let l = launch_with_profile(
+        profile,
+        &store,
+        &req,
+        &mut space,
+        &mut *frames,
+        &mut mem,
+        &mut hw,
+    )
+    .unwrap_or_else(|e| refuse(&e));
     let mut entry = l.entry;
 
     // Test-only mutations of a correct launch (negative controls for the guest checks).
