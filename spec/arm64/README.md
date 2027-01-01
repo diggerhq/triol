@@ -10,6 +10,7 @@ Mach traps, Mach messages, machdep and library layers.
 |---|---|
 | `facts.json` | 62 facts: id, per-fact `rev`, layer, key, value, basis, source + anchor, confidence, status, open question |
 | `sources.json` | Pinned sources: XNU `xnu-12377.121.6` (commit `9b6e759…`) with a SHA-256 per file, Apple's arm64 doc, Go 1.12 notes |
+| `PROVENANCE.json` | A11 sidecar: this directory as original model-generated support work; XNU, Go notes and LLVM as external records (XNU pending A11 decision 2) |
 | `vectors.json` | 4 success + 6 error register vectors, each with a `macos` and a `tirol-v0` expectation |
 | `callsite.json` | 3 original call sites (hex words + source) with expected decoding and ABI reading |
 | `decode.py` | Minimal A64 decoder (MOVZ/MOVN, SVC, B.cond, BL, RET) written from the Arm ARM field layouts |
