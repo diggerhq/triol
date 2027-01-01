@@ -1,0 +1,378 @@
+guest	symbol	ordinal_dylib	expected_provider	status	owner	binding
+c06prog	_c06_pid_seen	/usr/lib/libc06.dylib	/usr/lib/libc06.dylib	main	C06	direct
+c06prog	_c06_unmask	/usr/lib/libc06.dylib	/usr/lib/libc06.dylib	main	C06	direct
+c06prog	_getpid	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+c06prog	_write	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	___error	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	___stack_chk_fail	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	___stack_chk_guard	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	__exit	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	_abort	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	_atoi	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_bsearch	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_chdir	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_close	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	C04	direct
+dash	_closedir	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_dup2	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_environ	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	missing	L05	no re-export
+dash	_execve	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+dash	_faccessat	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_fcntl	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+dash	_fnmatch	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_fork	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_free	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+dash	_fstat	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_getcwd	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_getegid	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_geteuid	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_getgid	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_getpgrp	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_getpid	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	_getppid	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_getpwnam	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_info.dylib	missing	L11	no re-export
+dash	_getrlimit	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+dash	_getuid	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_isalnum	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_isalpha	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_isatty	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_isspace	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_kill	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+dash	_killpg	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_longjmp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+dash	_lstat	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_malloc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+dash	_memchr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+dash	_memcpy	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+dash	_memmove	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+dash	_memset	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+dash	_memset_pattern16	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+dash	_open	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	_opendir	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_pipe	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_qsort	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_raise	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_read	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	C04	direct
+dash	_readdir	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_realloc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+dash	_setjmp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+dash	_setpgid	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_setrlimit	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+dash	_sigaction	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_sigemptyset	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_sigfillset	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_signal	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_sigprocmask	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_sigsuspend	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+dash	_stat	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_stpcpy	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_stpncpy	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_strcasecmp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_strchr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+dash	_strcmp	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	_strcpy	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+dash	_strcspn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_strdup	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_strerror	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	_strlen	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	_strpbrk	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_strsignal	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_strspn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_strstr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+dash	_strtod	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_strtoimax	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_strtok	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_strtoumax	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_sysconf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_tcgetpgrp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_tcsetpgrp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_times	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_umask	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	direct
+dash	_vfork	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export (wrong dylib: /usr/lib/system/libsystem_c.dylib)
+dash	_vsnprintf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_wait3	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+dash	_write	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dash	dyld_stub_binder	/usr/lib/libSystem.B.dylib	/usr/lib/system/libdyld.dylib	missing	L02	no re-export
+dispatch_after	__Block_object_assign	flat	/usr/lib/system/libsystem_blocks.dylib	missing	L09	flat lookup
+dispatch_after	__Block_object_dispose	flat	/usr/lib/system/libsystem_blocks.dylib	missing	L09	flat lookup
+dispatch_after	__NSConcreteStackBlock	flat	/usr/lib/system/libsystem_blocks.dylib	missing	L09	flat lookup
+dispatch_after	__dispatch_main_q	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_after	__test_long_less_than	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_after	_dispatch_after	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_after	_dispatch_async	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_after	_dispatch_async_f	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_after	_dispatch_main	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_after	_dispatch_test_start	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_after	_dispatch_time	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_after	_sleep	flat	/usr/lib/system/libsystem_c.dylib	PR #229	L05	flat lookup
+dispatch_after	_strrchr	flat	/usr/lib/system/libsystem_c.dylib	PR #229	L05	flat lookup
+dispatch_after	_test_stop	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_deadname	__NSConcreteGlobalBlock	flat	/usr/lib/system/libsystem_blocks.dylib	missing	L09	flat lookup
+dispatch_deadname	__NSConcreteStackBlock	flat	/usr/lib/system/libsystem_blocks.dylib	missing	L09	flat lookup
+dispatch_deadname	___assert_rtn	flat	/usr/lib/system/libsystem_c.dylib	PR #229	L05	flat lookup
+dispatch_deadname	___stack_chk_fail	flat	/usr/lib/libSystem.B.dylib	main	C04	flat lookup
+dispatch_deadname	___stack_chk_guard	flat	/usr/lib/libSystem.B.dylib	main	C04	flat lookup
+dispatch_deadname	__dispatch_main_q	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	__dispatch_source_type_mach_recv	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_deadname	__dispatch_source_type_mach_send	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_deadname	__test_long	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_deadname	__test_mach_error	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_deadname	__test_ptr_notnull	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_deadname	_bzero	flat	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	flat lookup
+dispatch_deadname	_dispatch_async	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	_dispatch_get_global_queue	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	_dispatch_group_create	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	_dispatch_group_enter	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	_dispatch_group_leave	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	_dispatch_group_wait	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	_dispatch_main	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	_dispatch_mig_server	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_deadname	_dispatch_release	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	_dispatch_resume	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	_dispatch_source_cancel	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_deadname	_dispatch_source_create	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_deadname	_dispatch_source_get_handle	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_deadname	_dispatch_source_set_cancel_handler	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_deadname	_dispatch_source_set_event_handler	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_deadname	_dispatch_test_start	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_deadname	_mach_msg_receive	flat	/usr/lib/system/libsystem_kernel.dylib	missing	L04	flat lookup
+dispatch_deadname	_mach_msg_send	flat	/usr/lib/system/libsystem_kernel.dylib	missing	L04	flat lookup
+dispatch_deadname	_mach_port_allocate	flat	/usr/lib/system/libsystem_kernel.dylib	missing	L04	flat lookup
+dispatch_deadname	_mach_port_deallocate	flat	/usr/lib/system/libsystem_kernel.dylib	missing	L04	flat lookup
+dispatch_deadname	_mach_port_insert_right	flat	/usr/lib/system/libsystem_kernel.dylib	missing	L04	flat lookup
+dispatch_deadname	_mach_port_mod_refs	flat	/usr/lib/system/libsystem_kernel.dylib	missing	L04	flat lookup
+dispatch_deadname	_mach_task_self_	flat	/usr/lib/system/libsystem_kernel.dylib	missing	L04	flat lookup
+dispatch_deadname	_pthread_mach_thread_np	/usr/lib/system/libsystem_pthread.dylib	/usr/lib/system/libsystem_pthread.dylib	PR #211	L06	direct
+dispatch_deadname	_pthread_self	/usr/lib/system/libsystem_pthread.dylib	/usr/lib/system/libsystem_pthread.dylib	PR #211	L06	direct
+dispatch_deadname	_strrchr	flat	/usr/lib/system/libsystem_c.dylib	PR #229	L05	flat lookup
+dispatch_deadname	_test_stop	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_deadname	_usleep	flat	/usr/lib/system/libsystem_c.dylib	PR #229	L05	flat lookup
+dispatch_read	__NSConcreteStackBlock	flat	/usr/lib/system/libsystem_blocks.dylib	missing	L09	flat lookup
+dispatch_read	___assert_rtn	flat	/usr/lib/system/libsystem_c.dylib	PR #229	L05	flat lookup
+dispatch_read	___error	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dispatch_read	___stderrp	flat	/usr/lib/libSystem.B.dylib	main	C04	flat lookup
+dispatch_read	__dispatch_main_q	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_read	__dispatch_source_type_read	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_read	__test_double_less_than_or_equal	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	__test_errno	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	__test_long	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	__test_ptr	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	__test_ptr_notnull	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	__test_sizet	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	__test_skip	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	_dispatch_main	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_read	_dispatch_release	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_read	_dispatch_resume	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_read	_dispatch_set_context	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_read	_dispatch_set_finalizer_f	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_read	_dispatch_source_cancel	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_read	_dispatch_source_create	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_read	_dispatch_source_get_data	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_read	_dispatch_source_set_cancel_handler	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_read	_dispatch_source_set_event_handler	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_read	_dispatch_test_check_evfilt_read_for_fd	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	_dispatch_test_fd_close	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	_dispatch_test_fd_lseek	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	_dispatch_test_fd_open	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	_dispatch_test_fd_read	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	_dispatch_test_get_large_file	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	_dispatch_test_release_large_file	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	_dispatch_test_start	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_read	_exit	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+dispatch_read	_fcntl	flat	/usr/lib/system/libsystem_kernel.dylib	missing	L04	flat lookup
+dispatch_read	_fprintf	flat	/usr/lib/libSystem.B.dylib	main	C04	flat lookup
+dispatch_read	_free	flat	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	flat lookup
+dispatch_read	_perror	flat	/usr/lib/system/libsystem_c.dylib	PR #229	L05	flat lookup
+dispatch_read	_printf	flat	/usr/lib/libSystem.B.dylib	main	C04	flat lookup
+dispatch_read	_strrchr	flat	/usr/lib/system/libsystem_c.dylib	PR #229	L05	flat lookup
+dispatch_read	_test_stop	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_timer	__Block_object_assign	flat	/usr/lib/system/libsystem_blocks.dylib	missing	L09	flat lookup
+dispatch_timer	__Block_object_dispose	flat	/usr/lib/system/libsystem_blocks.dylib	missing	L09	flat lookup
+dispatch_timer	__NSConcreteStackBlock	flat	/usr/lib/system/libsystem_blocks.dylib	missing	L09	flat lookup
+dispatch_timer	___stderrp	flat	/usr/lib/libSystem.B.dylib	main	C04	flat lookup
+dispatch_timer	__dispatch_main_q	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_timer	__dispatch_source_type_timer	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #388	R02	direct
+dispatch_timer	__test_long	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_timer	__test_long_less_than	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_timer	__test_ptr	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_timer	__test_ptr_notnull	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_timer	_dispatch_get_global_queue	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_timer	_dispatch_main	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_timer	_dispatch_release	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_timer	_dispatch_resume	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_timer	_dispatch_set_context	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_timer	_dispatch_set_finalizer_f	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_timer	_dispatch_source_cancel	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_timer	_dispatch_source_create	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_timer	_dispatch_source_set_cancel_handler	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_timer	_dispatch_source_set_event_handler	flat	/usr/lib/system/libdispatch.dylib	missing	R02	flat lookup
+dispatch_timer	_dispatch_source_set_timer	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #388	R02	direct
+dispatch_timer	_dispatch_test_start	flat	test harness	missing	K04-2-2	flat lookup
+dispatch_timer	_dispatch_time	/usr/lib/system/libdispatch.dylib	/usr/lib/system/libdispatch.dylib	PR #235	R02	direct
+dispatch_timer	_fprintf	flat	/usr/lib/libSystem.B.dylib	main	C04	flat lookup
+dispatch_timer	_strrchr	flat	/usr/lib/system/libsystem_c.dylib	PR #229	L05	flat lookup
+dispatch_timer	_test_stop	flat	test harness	missing	K04-2-2	flat lookup
+four	___stack_chk_fail	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+four	___stack_chk_guard	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+four	__tlv_bootstrap	/usr/lib/libSystem.B.dylib	/usr/lib/system/libdyld.dylib	missing	L01	no re-export
+four	_pthread_create	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_pthread.dylib	PR #211	L06	no re-export
+four	_pthread_join	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_pthread.dylib	PR #211	L06	no re-export
+four	_write	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jobctl	_getpid	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	__DefaultRuneLocale	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	___assert_rtn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	___chkstk_darwin	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	___error	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	___exp10	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	___maskrune	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	___memcpy_chk	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	___stack_chk_fail	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	___stack_chk_guard	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	___stderrp	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	___stdinp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	___stdoutp	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	__tlv_bootstrap	/usr/lib/libSystem.B.dylib	/usr/lib/system/libdyld.dylib	missing	L01	no re-export
+jq	_abort	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_acos	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_acosh	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_arc4random	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_asin	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_asinh	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_atan	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_atan2	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_atanh	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_atexit	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_atoi	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_bzero	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+jq	_calloc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+jq	_cbrt	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_clearerr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_close	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_cos	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_cosh	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_dirname	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_environ	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	missing	L05	no re-export
+jq	_erf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_erfc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_exit	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_exp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_exp2	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_expm1	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_fclose	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_fdim	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_fdopen$DARWIN_EXTSN	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_feof	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_ferror	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_fflush	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_fgets	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_fileno	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_fmod	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_fopen$DARWIN_EXTSN	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_fprintf	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_fputc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_fputs	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_fread	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_free	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+jq	_frexp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_fstat	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+jq	_fwrite	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_getc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_getenv	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_gettimeofday	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_gmtime_r	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_hypot	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_isatty	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_j0	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_j1	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_jn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_ldexp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_lgamma	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_lgamma_r	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_localtime_r	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_log	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_log10	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_log1p	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_log2	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_logb	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_malloc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+jq	_memchr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+jq	_memcmp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+jq	_memcpy	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+jq	_memmem	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_memmove	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+jq	_memset	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+jq	_memset_pattern16	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+jq	_mktime	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_modf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_nextafter	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_nexttoward	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_open	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_pathconf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+jq	_perror	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_pow	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_printf	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_pthread_create	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_pthread.dylib	PR #211	L06	no re-export
+jq	_pthread_getspecific	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_pthread.dylib	PR #211	L06	no re-export
+jq	_pthread_join	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_pthread.dylib	PR #211	L06	no re-export
+jq	_pthread_key_create	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_pthread.dylib	PR #211	L06	no re-export
+jq	_pthread_once	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_pthread.dylib	PR #211	L06	no re-export
+jq	_pthread_setspecific	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_pthread.dylib	PR #211	L06	no re-export
+jq	_putchar	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_puts	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_qsort	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_raise	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_realloc	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_malloc.dylib	PR #193	L07	no re-export
+jq	_realpath$DARWIN_EXTSN	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_remainder	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_scalb	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_scalbln	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_setenv	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_setlocale	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_sin	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_sinh	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_snprintf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_stat	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+jq	_strchr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+jq	_strcmp	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_strcpy	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+jq	_strdup	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_strerror	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_strftime	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_strlen	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_strncmp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_platform.dylib	missing	L06-1	no re-export
+jq	_strptime	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_strrchr	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_strspn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_strtol	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+jq	_tan	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_tanh	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_tgamma	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_time	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_timegm	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_unsetenv	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_vsnprintf	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+jq	_y0	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_y1	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+jq	_yn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_m.dylib	main	L12	no re-export
+probe	_c06_pid_seen	/usr/lib/libc06.dylib	/usr/lib/libc06.dylib	main	C06	direct
+probe	_getpid	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+spawn	___error	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+spawn	_close	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+spawn	_getpgrp	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+spawn	_getpid	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+spawn	_posix_spawn	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawn_file_actions_addclose	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawn_file_actions_adddup2	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawn_file_actions_addopen	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawn_file_actions_destroy	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawn_file_actions_init	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawnattr_destroy	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawnattr_init	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawnattr_setflags	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawnattr_setpgroup	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawnattr_setsigdefault	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_posix_spawnattr_setsigmask	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	missing	L04	no re-export
+spawn	_read	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct
+spawn	_signal	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+spawn	_sigprocmask	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	main	L04	no re-export
+spawn	_waitpid	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_c.dylib	PR #229	L05	no re-export
+spawn	_write	/usr/lib/libSystem.B.dylib	/usr/lib/libSystem.B.dylib	main	C04	direct

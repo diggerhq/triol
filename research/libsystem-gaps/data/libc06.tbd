@@ -1,0 +1,9 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-macos ]
+flags:           [ not_app_extension_safe ]
+install-name:    '/usr/lib/libc06.dylib'
+exports:
+  - targets:         [ arm64-macos ]
+    symbols:         [ _c06_pid_seen, _c06_unmask ]
+...

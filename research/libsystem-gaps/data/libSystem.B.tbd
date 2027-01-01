@@ -1,0 +1,13 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-macos ]
+flags:           [ not_app_extension_safe ]
+install-name:    '/usr/lib/libSystem.B.dylib'
+exports:
+  - targets:         [ arm64-macos ]
+    symbols:         [ ___chkstk_darwin, ___error, ___open, ___stack_chk_fail, ___stack_chk_guard,
+                       ___stderrp, ___stdoutp, ___udivti3, __exit, _abort, _close,
+                       _exit, _fflush, _fprintf, _fputs, _fwrite, _getpid, _open,
+                       _printf, _putchar, _read, _strcmp, _strerror, _strlen, _strtol,
+                       _strtoul, _write ]
+...
