@@ -74,10 +74,12 @@ fn main() {
     ]);
     let (mut args, mut env, mut mutate, mut fp_off) = (Vec::new(), Vec::new(), Vec::new(), false);
     let mut verify = false;
+    let mut large_store = false;
     let mut profile = LinkProfile::Strict;
     while let Some(k) = a.next() {
         let mut v = || a.next().unwrap_or_else(|| die("missing value for", &k));
         match k.as_str() {
+            "--large-store" if !large_store => large_store = true,
             "--verify-signatures" if !verify => verify = true,
             "--main" => main_path = Some(v()),
             "--out" => out = Some(v()),
@@ -120,7 +122,14 @@ fn main() {
     let main_path = main_path.unwrap_or_else(|| die("missing", "--main"));
     let out = out.unwrap_or_else(|| die("missing", "--out"));
 
-    let mut store = GuestStore::new();
+    if large_store && !verify {
+        die("requires --verify-signatures", "--large-store");
+    }
+    let mut store = if large_store {
+        GuestStore::large()
+    } else {
+        GuestStore::new()
+    };
     for (p, f, interp) in &images {
         let bytes = std::fs::read(f).unwrap_or_else(|e| die(&e.to_string(), f));
         let kind = if *interp {
