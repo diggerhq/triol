@@ -752,21 +752,9 @@ mod commands {
                     assert_eq!(result.unwrap_err().reason(), "image_mismatch", "{name}");
                     continue;
                 }
-                for image in result.unwrap().images {
-                    let end = store(&c)
-                        .into_iter()
-                        .find(|(path, _)| *path == image.path)
-                        .unwrap()
-                        .1
-                        .len() as u64;
-                    assert_eq!(
-                        image.signature,
-                        (image.path != TWO).then_some(end - 16..end)
-                    );
-                }
+                assert_eq!(result.unwrap_err().reason(), "load_command");
             }
         }
-        assert_eq!(run_case(&case("signed"), &SLIDES_B), run(&SLIDES_B));
     }
 
     #[test]
@@ -777,7 +765,7 @@ mod commands {
             let end = b.len() as u32;
             let at = metadata(b, cmd, end - 16, 0);
             let p = planned(&c);
-            attempt(&c, &p, false).unwrap();
+            assert_eq!(attempt(&c, &p, false).unwrap_err().reason(), "load_command");
             put(&mut c[0].1, at + 12, 1);
             reject_metadata(&c, &p);
         }
@@ -807,7 +795,7 @@ mod commands {
         c[0].1.extend_from_slice(&[0; 16]);
         let at = metadata(&mut c[0].1, LC_CODE_SIGNATURE, end, 0);
         let p = planned(&c);
-        attempt(&c, &p, false).unwrap();
+        assert_eq!(attempt(&c, &p, false).unwrap_err().reason(), "load_command");
         put(&mut c[0].1, at + 12, 1);
         reject_metadata(&c, &p);
     }
@@ -838,13 +826,7 @@ mod commands {
             )
             .unwrap();
             for c05 in [false, true] {
-                let program =
-                    attempt(&c, &p, c05).unwrap_or_else(|e| panic!("{file} c05={c05}: {e:?}"));
-                assert_eq!(program.images.len(), 2);
-                assert_eq!(program.images[0].signature.is_some(), file == "main");
-                assert_eq!(program.images[1].path, lib);
-                assert!(program.images[1].signature.is_some());
-                eprintln!("loaded {file} + L04 c05={c05}");
+                assert_eq!(attempt(&c, &p, c05).unwrap_err().reason(), "load_command");
             }
         }
     }

@@ -34,7 +34,6 @@ pub const MEASURED_IGNORED: &[u32] = &[
     macho::LC_SOURCE_VERSION,
     macho::LC_FUNCTION_STARTS,
     macho::LC_DATA_IN_CODE,
-    macho::LC_CODE_SIGNATURE,
 ];
 /// Largest number of images and fixups the loader accepts (matches A12's bounds).
 pub const MAX_IMAGES: usize = 32;
@@ -160,6 +159,14 @@ pub struct Mapped {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TlvV0 {
+    /// Slid start of a contiguous array of 24-byte descriptors.
+    pub descriptors: u64,
+    pub count: u64,
+    pub template: tirol_link_plan::TlvTemplate,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LoadedImage {
     pub path: String,
     pub slide: u64,
@@ -168,6 +175,8 @@ pub struct LoadedImage {
     pub mapped: Vec<Mapped>,
     /// Half-open file range only. Its contents are never verified.
     pub signature: Option<core::ops::Range<u64>>,
+    /// Registration input for C05, available before initializers. No thread storage.
+    pub tlv_v0: Option<TlvV0>,
     pub reserved: Vec<(u64, u64)>,
 }
 
@@ -363,6 +372,49 @@ fn valid_commands<'a>(bytes: &'a [u8], segments: &[macho::Segment]) -> Option<Me
     Some(metadata)
 }
 
+// Segment copying supplies the template bytes. Require a single readable template
+// and a contiguous descriptor array so C05 can register the image in one call.
+fn handoff(
+    li: &LoadedImage,
+    tlv: &tirol_link_plan::PlannedTlv,
+) -> Result<Option<TlvV0>, LoadError> {
+    let bad = |why| LoadError::Image {
+        image: li.path.clone(),
+        why,
+    };
+    let Some(template) = &tlv.template else {
+        return Ok(None);
+    };
+    let end =
+        span_end(template.va, template.total_size).ok_or_else(|| bad("TLV template overflow"))?;
+    if !li
+        .mapped
+        .iter()
+        .any(|m| m.va <= template.va && end <= m.va + m.len && m.perm & 1 != 0)
+    {
+        return Err(bad("unmapped TLV template"));
+    }
+    let Some(first) = tlv.descriptors.first() else {
+        return Ok(None);
+    };
+    let mut next = first.addr;
+    for d in &tlv.descriptors {
+        if d.addr != next {
+            return Err(bad("noncontiguous TLV descriptors"));
+        }
+        next = span_end(next, tirol_link_plan::tlv::DESCRIPTOR_SIZE)
+            .ok_or_else(|| bad("TLV descriptor overflow"))?;
+        if d.addr < end && template.va < next {
+            return Err(bad("TLV descriptor overlaps template"));
+        }
+    }
+    Ok(Some(TlvV0 {
+        descriptors: first.addr,
+        count: tlv.descriptors.len() as u64,
+        template: template.clone(),
+    }))
+}
+
 /// Check the whole plan against the bytes and the subset before touching memory.
 fn validate<'a, S: Store + ?Sized>(
     plan: &LinkPlan,
@@ -408,7 +460,7 @@ fn validate<'a, S: Store + ?Sized>(
         }
         // Check both sources so omitting a command cannot hide its diagnostic.
         for &cmd in img.ignored.iter().chain(&im.ignored) {
-            if ii == 0 && verified.is_some() && cmd == macho::LC_CODE_SIGNATURE {
+            if cmd == macho::LC_CODE_SIGNATURE {
                 continue;
             }
             if !MEASURED_IGNORED.contains(&cmd) && !(c05 && cmd == macho::LC_DYSYMTAB) {
@@ -426,6 +478,12 @@ fn validate<'a, S: Store + ?Sized>(
                 why: "ignored commands differ or invalid metadata",
             });
         };
+        if metadata.signature.is_some() && !(ii == 0 && verified.is_some()) {
+            return Err(LoadError::UnsupportedCommand {
+                image: p.to_string(),
+                cmd: macho::LC_CODE_SIGNATURE,
+            });
+        }
         if let Some(dysym) = metadata.dysymtab {
             if metadata
                 .symtab
@@ -460,6 +518,7 @@ fn validate<'a, S: Store + ?Sized>(
             base: im.base,
             mapped: Vec::new(),
             reserved: Vec::new(),
+            tlv_v0: None,
             signature: metadata.signature,
         };
         for s in &im.segments {
@@ -543,6 +602,24 @@ fn validate<'a, S: Store + ?Sized>(
             }
         }
         sources.push(bytes);
+        let has_tlv = img.flags & macho::MH_HAS_TLV_DESCRIPTORS != 0
+            || img.sections.iter().any(|s| {
+                matches!(
+                    s.ty,
+                    macho::S_THREAD_LOCAL_REGULAR
+                        | macho::S_THREAD_LOCAL_ZEROFILL
+                        | macho::S_THREAD_LOCAL_VARIABLES
+                )
+            });
+        if has_tlv != im.tlv.is_some() {
+            return Err(LoadError::Image {
+                image: p.to_string(),
+                why: "TLV presence differs from image",
+            });
+        }
+        if let Some(tlv) = &im.tlv {
+            li.tlv_v0 = handoff(&li, tlv)?;
+        }
         out.push(li);
     }
     Ok((out, sources))
@@ -643,7 +720,7 @@ pub fn load<S: Store + ?Sized, const P: usize>(
 }
 
 /// Like [`load`], with C05's measured LC_DYSYMTAB metadata. Pass the intact
-/// A12 plan. Both profiles record LC_CODE_SIGNATURE without verification.
+/// A12 plan. Unverified signatures are refused.
 pub fn load_c05<S: Store + ?Sized, const P: usize>(
     plan: &LinkPlan,
     store: &S,
@@ -702,6 +779,26 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
     c05: bool,
     mut verified: Option<&mut enforce::Verified<'_, '_>>,
 ) -> Result<Program, LoadError> {
+    // An externally supplied plan can drop a thunk or forge its value in both
+    // records. Re-resolve against the immutable store before trusting TLV ranges.
+    if plan.images.len() <= MAX_IMAGES && plan.images.iter().any(|im| im.tlv.is_some()) {
+        let slides: Vec<_> = plan
+            .images
+            .iter()
+            .map(|im| (im.path.as_str(), im.slide))
+            .collect();
+        let req = Request {
+            main: &plan.images[0].path,
+            slides: &slides,
+        };
+        let expected = tirol_link_plan::plan(store, &req).map_err(LoadError::Plan)?;
+        if expected != *plan {
+            return Err(LoadError::Image {
+                image: req.main.to_string(),
+                why: "TLV plan differs from store",
+            });
+        }
+    }
     let page = space.granule().size();
     let (imgs, sources) = validate(plan, store, page, c05, verified.as_deref())?;
     check_fixups(plan, &imgs)?;
@@ -757,6 +854,23 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
             space
                 .kernel_write(mem, hw, s.va, &bytes[off..off + n])
                 .map_err(|e| merr("copy", e))?;
+        }
+        // A zerofill section may fall inside the segment's copied file prefix.
+        // Clear only that intersection. A06 already zeroed the virtual tail.
+        if let Some(tlv) = &im.tlv {
+            for bss in &tlv.bss {
+                for seg in &im.segments {
+                    let mut va = bss.va.max(seg.va);
+                    let end = (bss.va + bss.size).min(seg.va + seg.filesize);
+                    while va < end {
+                        let n = (end - va).min(256);
+                        space
+                            .kernel_write(mem, hw, va, &[0; 256][..n as usize])
+                            .map_err(|e| merr("TLV zerofill", e))?;
+                        va += n;
+                    }
+                }
+            }
         }
     }
     let mut fixups = Vec::with_capacity(plan.fixups.len());

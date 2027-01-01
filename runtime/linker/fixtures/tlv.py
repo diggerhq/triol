@@ -11,12 +11,16 @@ for chained in (False, True):
         "tplan": gen["exe"](chained=chained),
         "libtplan.dylib": gen["lib"](
             chained=chained, deps=[(gen["LC_LOAD_DYLIB"], provider)],
-            tlv=dict(offsets=[8, 32], data=struct.pack("<QQ", 0, 12345), bss=32),
+            tlv=dict(offsets=[8, 32], data=struct.pack("<QQ", 0x1000, 12345), bss=32),
             rebases_data=[(0x180, 0x1000)],
             binds=[("tlv", i, 1, "__tlv_bootstrap", False, 0) for i in range(2)],
         ),
         "bootstrap.dylib": gen["stub_lib"](provider, ["__tlv_bootstrap"]),
     }
+    # Poison file padding covered by S_THREAD_LOCAL_ZEROFILL.
+    payload = bytearray(images["libtplan.dylib"])
+    payload[0x4290:0x42b0] = b"\xaa" * 32
+    images["libtplan.dylib"] = payload
     cases = {"chained" if chained else "opcodes": images}
     if not chained:
         for name, section, field, fmt, value in [
