@@ -45,13 +45,14 @@ def build(out, guest):
 
 def run(elf, blob):
     cmd = ["qemu-system-aarch64", "-M", "virt", "-cpu", "cortex-a57", "-m", "256M",
-           "-nographic", "-monitor", "none", "-kernel", elf,
+           "-nographic", "-monitor", "none", "-nic", "none", "-kernel", elf,
            "-device", f"loader,file={blob},addr=0x48000000,force-raw=on"]
     try:
         r = subprocess.run(cmd, capture_output=True, timeout=180)
     except subprocess.TimeoutExpired:
-        return "TIMEOUT\n"
-    return r.stdout.decode(errors="replace").replace("\r", "")
+        return "TIMEOUT\n", "", None
+    return (r.stdout.decode(errors="replace").replace("\r", ""),
+            r.stderr.decode(errors="replace"), r.returncode)
 
 
 def main():
@@ -70,11 +71,13 @@ def main():
         if not build(os.path.join(tmp, "base"), os.path.join(HERE, "guest")):
             print("fail: harness build")
             return 1
-        got = run(os.path.join(tmp, "base", "tlv.elf"), blob)
+        got, err, rc = run(os.path.join(tmp, "base", "tlv.elf"), blob)
         if got == golden:
             print(f"pass: qemu transcript matches vectors/v0.txt ({golden.count(chr(10))} lines)")
         else:
-            print("fail: qemu transcript differs from vectors/v0.txt")
+            print(f"fail: qemu transcript differs from vectors/v0.txt (qemu exit {rc})")
+            if err.strip():
+                print("qemu stderr:\n" + err.rstrip())
             sys.stdout.writelines(difflib.unified_diff(golden.splitlines(True), got.splitlines(True),
                                                        "vectors/v0.txt", "qemu"))
             fails += 1
@@ -94,8 +97,11 @@ def main():
                     print(f"fail: mutant {name} does not build")
                     fails += 1
                     continue
-                got = run(os.path.join(out, "tlv.elf"), blob)
-                if got == golden:
+                got, err, rc = run(os.path.join(out, "tlv.elf"), blob)
+                if not got.startswith("L01 K BOOT"):
+                    print(f"fail: mutant {name}: harness did not boot (qemu exit {rc}) {err.strip()[:200]}")
+                    fails += 1
+                elif got == golden:
                     print(f"fail: mutant {name} NOT caught")
                     fails += 1
                 else:
