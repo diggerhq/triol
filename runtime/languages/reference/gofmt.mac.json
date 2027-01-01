@@ -1,0 +1,8 @@
+{
+ "v": 0,
+ "status": "pending",
+ "note": "STUB. No Mac is available to F08. The coordinator (or A09 on an authorized Mac) fills this in by running the pinned subject (go/gofmt.pin.json subject.sha256) with the argv, cwd and stdin of tests/cases/cases.json and recording exit, stdout and stderr per case. Until then no Mac parity is claimed; the host oracle in cases.json is the same gofmt source built for the check host, which is not Mac evidence.",
+ "subject_sha256": "c12f60a5053c83f508a0de9380f65fee05b114c6c1e23a7f63a39a14b557b10b",
+ "capture": null,
+ "cases": {"format_ok": null, "syntax_error": null}
+}
