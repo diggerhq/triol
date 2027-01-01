@@ -1,0 +1,93 @@
+{
+ "planner": "runtime/plan tplan (A12)",
+ "runs": {
+  "diag_notlv_full_provider": {
+   "exit": 0,
+   "note": "DIAGNOSTIC: with TLV cleared and all 135 names exported, A12 plans every fixup; not a success of the target",
+   "result": {
+    "entry": {
+     "image": 0,
+     "pc": "0x1000088a8",
+     "stack_size": "0x0"
+    },
+    "ignored_commands": [
+     "0x2",
+     "0xb",
+     "0x1b",
+     "0x32",
+     "0x2a",
+     "0x26",
+     "0x29",
+     "0x1d"
+    ],
+    "init_order": [
+     {
+      "image": 1,
+      "pc": "0x200001008"
+     }
+    ],
+    "main_binds": 135,
+    "main_rebases": 1232,
+    "status": "ok",
+    "unresolved_binds": 0
+   }
+  },
+  "diag_notlv_missing_malloc": {
+   "exit": 1,
+   "note": "DIAGNOSTIC negative: one missing export fails the whole load",
+   "result": {
+    "detail": "_malloc in /usr/lib/libSystem.B.dylib",
+    "image": "/usr/bin/jq",
+    "reason": "unresolved_symbol",
+    "status": "fail",
+    "v": 0
+   }
+  },
+  "diag_notlv_no_provider": {
+   "exit": 1,
+   "note": "DIAGNOSTIC copy with TLV markers cleared (temp only): next divergence is the missing provider",
+   "result": {
+    "detail": "/usr/lib/libSystem.B.dylib",
+    "image": "/usr/bin/jq",
+    "reason": "missing_dylib",
+    "status": "fail",
+    "v": 0
+   }
+  },
+  "plan_untouched": {
+   "exit": 2,
+   "note": "first divergence of the untouched target; no provider in the store",
+   "result": {
+    "detail": "",
+    "image": "/usr/bin/jq",
+    "reason": "thread_local_variables",
+    "status": "unsupported",
+    "v": 0
+   }
+  },
+  "plan_untouched_with_provider": {
+   "exit": 2,
+   "note": "untouched target with a synthetic flat provider: TLV still stops it",
+   "result": {
+    "detail": "",
+    "image": "/usr/bin/jq",
+    "reason": "thread_local_variables",
+    "status": "unsupported",
+    "v": 0
+   }
+  },
+  "survey_untouched": {
+   "exit": 0,
+   "note": "every unsupported mechanism in the untouched target",
+   "result": {
+    "unsupported": [
+     "thread_local_variables"
+    ],
+    "v": 0
+   }
+  }
+ },
+ "sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+ "target": "jq-1.8.2-macos-arm64",
+ "v": 0
+}

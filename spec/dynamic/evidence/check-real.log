@@ -1,0 +1,46 @@
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.043s
+
+OK
+PASS tls_claimed_implemented          expect FALSE_SUCCESS                got ['FALSE_SUCCESS']
+PASS tls_marked_modeled_while_blocked expect FALSE_SUCCESS                got ['FALSE_SUCCESS']
+PASS tlv_import_link_modeled          expect FALSE_SUCCESS                got ['FALSE_SUCCESS']
+PASS stub_sample_passes               expect FALSE_SUCCESS                got ['FALSE_SUCCESS']
+PASS import_dropped                   expect COVERAGE                     got ['COVERAGE']
+PASS import_weak_flipped              expect COVERAGE                     got ['COVERAGE']
+PASS import_unassigned                expect UNASSIGNED                   got ['UNASSIGNED']
+PASS provider_invented                expect PROVIDER_UNKNOWN             got ['PROVIDER_UNKNOWN']
+PASS unsupported_without_blocker      expect UNSUPPORTED_WITHOUT_BLOCKER  got ['UNSUPPORTED_WITHOUT_BLOCKER']
+PASS not_required_without_reason      expect NOT_REQUIRED_WITHOUT_REASON  got ['NOT_REQUIRED_WITHOUT_REASON']
+PASS missing_class_without_sample     expect MISSING_SAMPLE               got ['MISSING_SAMPLE']
+PASS rank_swapped                     expect RANK                         got ['RANK']
+PASS ranked_node_dropped              expect RANK                         got ['RANK']
+PASS evidence_digest_rewritten        expect DIGEST                       got ['DIGEST']
+PASS other_target                     expect DIGEST                       got ['DIGEST']
+build.py: 25 ranked nodes, 135 imports
+check.py: PASS (0 errors)
+PASS tls_claimed_implemented          expect FALSE_SUCCESS                got ['FALSE_SUCCESS']
+PASS tls_marked_modeled_while_blocked expect FALSE_SUCCESS                got ['FALSE_SUCCESS']
+PASS tlv_import_link_modeled          expect FALSE_SUCCESS                got ['FALSE_SUCCESS']
+PASS stub_sample_passes               expect FALSE_SUCCESS                got ['FALSE_SUCCESS']
+PASS import_dropped                   expect COVERAGE                     got ['COVERAGE']
+PASS import_weak_flipped              expect COVERAGE                     got ['COVERAGE']
+PASS import_unassigned                expect UNASSIGNED                   got ['UNASSIGNED']
+PASS provider_invented                expect PROVIDER_UNKNOWN             got ['PROVIDER_UNKNOWN']
+PASS unsupported_without_blocker      expect UNSUPPORTED_WITHOUT_BLOCKER  got ['UNSUPPORTED_WITHOUT_BLOCKER']
+PASS not_required_without_reason      expect NOT_REQUIRED_WITHOUT_REASON  got ['NOT_REQUIRED_WITHOUT_REASON']
+PASS missing_class_without_sample     expect MISSING_SAMPLE               got ['MISSING_SAMPLE']
+PASS rank_swapped                     expect RANK                         got ['RANK']
+PASS ranked_node_dropped              expect RANK                         got ['RANK']
+PASS evidence_digest_rewritten        expect DIGEST                       got ['DIGEST']
+PASS other_target                     expect DIGEST                       got ['DIGEST']
+check.py: negative vectors, 0 failed
+PASS m.tlv_flag               {"exit": 2, "reason": "thread_local_variables", "status": "unsupported"} control=ok
+PASS m.tlv_section            {"exit": 2, "reason": "thread_local_variables", "status": "unsupported"} control=ok
+PASS m.no_guest_libsystem     {"detail": "/usr/lib/libSystem.B.dylib", "exit": 1, "reason": "missing_dylib", "status": "fail"} control=ok
+PASS m.umbrella_reexport      {"exit": 2, "reason": "reexport_dylib", "status": "unsupported"} control=ok
+PASS m.strong_export_missing  {"detail": "___stdoutp in /usr/lib/libSystem.B.dylib", "exit": 1, "reason": "unresolved_symbol", "status": "fail"} control=ok
+samples.py: 5 macho samples, 0 failed
+real.py: observation matches spec/dynamic/evidence/real-jq.json
+spec/dynamic: PASS
