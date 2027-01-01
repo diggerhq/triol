@@ -94,8 +94,12 @@ fn wait(e: E, nb: bool, timeout_us: u64, expired: bool) -> Fail {
 
 /// EPIPE from a send raises SIGPIPE unless the socket or the call opted out.
 fn pipe(e: E, nosigpipe: bool, flags: i32) -> Fail {
+    let quiet = nosigpipe || flags & MSG_NOSIGNAL != 0;
+    // Negative-control build only (`qemu/check-qemu.sh`): SIGPIPE and EPIPE swapped.
+    #[cfg(feature = "neg-swap-sigpipe")]
+    let quiet = !quiet;
     match e {
-        E::Errno(EPIPE) if !nosigpipe && flags & MSG_NOSIGNAL == 0 => Fail::Sigpipe,
+        E::Errno(EPIPE) if !quiet => Fail::Sigpipe,
         e => Fail::E(e),
     }
 }

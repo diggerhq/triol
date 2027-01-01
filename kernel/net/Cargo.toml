@@ -17,7 +17,9 @@ tirol-vfs = { path = "../vfs" }
 tirol-network = { path = "build/f10/network", features = ["fixtures"] }
 
 [features]
-# Negative controls planted by mutants.py are source edits, not features.
+# Negative control for the QEMU guest (qemu/check-qemu.sh): SIGPIPE and EPIPE swapped.
+# Host-side controls (mutants.py) are source edits.
+neg-swap-sigpipe = []
 
 [profile.dev]
 panic = "abort"
