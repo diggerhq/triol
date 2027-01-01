@@ -1,0 +1,835 @@
+{
+ "agreement": {
+  "fields": [
+   "arch arm64",
+   "thin MH_MAGIC_64 executable",
+   "non-arm64e subtype",
+   "not encrypted",
+   "platform macos",
+   "dyld interpreter",
+   "minos",
+   "sdk",
+   "dylibs",
+   "imports",
+   "bind_count",
+   "rebase_count",
+   "lazy_bind_count",
+   "weak_bind_count",
+   "initializer_and_tls_sections",
+   "imports (r2)"
+  ],
+  "result": "all readers agree",
+  "tolerated_r2_omissions": []
+ },
+ "arch": "arm64",
+ "cpusubtype": "CPU_SUBTYPE_ARM64_ALL",
+ "dylibs": [
+  {
+   "compat_version": "1.0.0",
+   "current_version": "1345.120.2",
+   "kind": "LC_LOAD_DYLIB",
+   "path": "/usr/lib/libSystem.B.dylib"
+  }
+ ],
+ "dylinker": "/usr/lib/dyld",
+ "entry": {
+  "entryoff": "0x8a8",
+  "kind": "LC_MAIN",
+  "stacksize": 0
+ },
+ "filetype": "MH_EXECUTE",
+ "fixups": {
+  "bind_count": 135,
+  "imports_format": 1,
+  "kind": "LC_DYLD_CHAINED_FIXUPS",
+  "lazy_bind_count": 0,
+  "pointer_formats": [
+   6
+  ],
+  "rebase_count": 1232,
+  "weak_bind_count": 0,
+  "weak_imports": []
+ },
+ "header_flags": "0xa00085",
+ "imports": [
+  {
+   "lib_ordinal": 1,
+   "name": "__DefaultRuneLocale",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___assert_rtn",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___chkstk_darwin",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___error",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___exp10",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___maskrune",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___memcpy_chk",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___stack_chk_fail",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___stack_chk_guard",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___stderrp",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___stdinp",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "___stdoutp",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_abort",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_acos",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_acosh",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_arc4random",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_asin",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_asinh",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_atan",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_atan2",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_atanh",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_atexit",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_atoi",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_bzero",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_calloc",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_cbrt",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_clearerr",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_close",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_cos",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_cosh",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_dirname",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_environ",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_erf",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_erfc",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_exit",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_exp",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_exp2",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_expm1",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fclose",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fdim",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fdopen$DARWIN_EXTSN",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_feof",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_ferror",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fflush",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fgets",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fileno",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fmod",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fopen$DARWIN_EXTSN",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fprintf",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fputc",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fputs",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fread",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_free",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_frexp",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fstat",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_fwrite",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_getc",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_getenv",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_gettimeofday",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_gmtime_r",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_hypot",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_isatty",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_j0",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_j1",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_jn",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_ldexp",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_lgamma",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_lgamma_r",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_localtime_r",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_log",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_log10",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_log1p",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_log2",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_logb",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_malloc",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_memchr",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_memcmp",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_memcpy",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_memmem",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_memmove",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_memset",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_memset_pattern16",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_mktime",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_modf",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_nextafter",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_nexttoward",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_open",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_pathconf",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_perror",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_pow",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_printf",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_pthread_create",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_pthread_getspecific",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_pthread_join",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_pthread_key_create",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_pthread_once",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_pthread_setspecific",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_putchar",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_puts",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_qsort",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_raise",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_realloc",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_realpath$DARWIN_EXTSN",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_remainder",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_scalb",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_scalbln",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_setenv",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_setlocale",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_sin",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_sinh",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_snprintf",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_stat",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strchr",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strcmp",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strcpy",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strdup",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strerror",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strftime",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strlen",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strncmp",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strptime",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strrchr",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strspn",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_strtol",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_tan",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_tanh",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_tgamma",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_time",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_timegm",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_unsetenv",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_vsnprintf",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_y0",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_y1",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "_yn",
+   "weak": false
+  },
+  {
+   "lib_ordinal": 1,
+   "name": "__tlv_bootstrap",
+   "weak": false
+  }
+ ],
+ "initializer_and_tls_sections": [
+  {
+   "section": "__thread_vars",
+   "segment": "__DATA",
+   "size": 24,
+   "type": "S_THREAD_LOCAL_VARIABLES"
+  },
+  {
+   "section": "__thread_bss",
+   "segment": "__DATA",
+   "size": 4,
+   "type": "S_THREAD_LOCAL_ZEROFILL"
+  }
+ ],
+ "load_commands": [
+  "LC_SEGMENT_64",
+  "LC_SEGMENT_64",
+  "LC_SEGMENT_64",
+  "LC_SEGMENT_64",
+  "LC_SEGMENT_64",
+  "LC_DYLD_CHAINED_FIXUPS",
+  "LC_DYLD_EXPORTS_TRIE",
+  "LC_SYMTAB",
+  "LC_DYSYMTAB",
+  "LC_LOAD_DYLINKER",
+  "LC_UUID",
+  "LC_BUILD_VERSION",
+  "LC_SOURCE_VERSION",
+  "LC_MAIN",
+  "LC_LOAD_DYLIB",
+  "LC_FUNCTION_STARTS",
+  "LC_DATA_IN_CODE",
+  "LC_CODE_SIGNATURE"
+ ],
+ "minos": "14.0",
+ "platform": "macos",
+ "readers": {
+  "llvm": "LLVM version 19.1.7",
+  "probe": "research/targets/tools/machoprobe.py",
+  "r2": "rabin2 6.2.6"
+ },
+ "rpaths": [],
+ "sdk": "14.5",
+ "segments": [
+  {
+   "fileoff": 0,
+   "filesize": 0,
+   "initprot": 0,
+   "maxprot": 0,
+   "name": "__PAGEZERO",
+   "vmaddr": "0x0",
+   "vmsize": "0x100000000"
+  },
+  {
+   "fileoff": 0,
+   "filesize": 770048,
+   "initprot": 5,
+   "maxprot": 5,
+   "name": "__TEXT",
+   "vmaddr": "0x100000000",
+   "vmsize": "0xbc000"
+  },
+  {
+   "fileoff": 770048,
+   "filesize": 16384,
+   "initprot": 3,
+   "maxprot": 3,
+   "name": "__DATA_CONST",
+   "vmaddr": "0x1000bc000",
+   "vmsize": "0x4000"
+  },
+  {
+   "fileoff": 786432,
+   "filesize": 32768,
+   "initprot": 3,
+   "maxprot": 3,
+   "name": "__DATA",
+   "vmaddr": "0x1000c0000",
+   "vmsize": "0x8000"
+  },
+  {
+   "fileoff": 819200,
+   "filesize": 22304,
+   "initprot": 1,
+   "maxprot": 1,
+   "name": "__LINKEDIT",
+   "vmaddr": "0x1000c8000",
+   "vmsize": "0x8000"
+  }
+ ],
+ "sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+ "signature": {
+  "adhoc": true,
+  "cms": false,
+  "flags": 131074,
+  "hardened_runtime": false,
+  "kind": "adhoc",
+  "linker_signed": true,
+  "present": true,
+  "team_id": null
+ },
+ "size": 841504,
+ "uuid": "159d1fd31d733b028f3d624b82612214",
+ "v": 0
+}

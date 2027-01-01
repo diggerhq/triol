@@ -167,6 +167,155 @@ def parse_chained(b, off, size, segments):
             "imports": imports, "bind_count": binds, "rebase_count": rebases}
 
 
+def uleb(b, p, end):
+    v = shift = 0
+    while True:
+        if p >= end:
+            raise Reject("uleb128 past end of opcode stream")
+        byte = b.d[p]
+        p += 1
+        if shift > 63:
+            raise Reject("uleb128 too long")
+        v |= (byte & 0x7F) << shift
+        shift += 7
+        if byte < 0x80:
+            return v, p
+
+
+def sleb(b, p, end):
+    v = shift = 0
+    while True:
+        if p >= end:
+            raise Reject("sleb128 past end of opcode stream")
+        byte = b.d[p]
+        p += 1
+        if shift > 63:
+            raise Reject("sleb128 too long")
+        v |= (byte & 0x7F) << shift
+        shift += 7
+        if byte < 0x80:
+            if byte & 0x40:
+                v -= 1 << shift
+            return v, p
+
+
+def parse_bind_stream(b, off, size, lazy, nseg):
+    """Count bind actions in a classic dyld-info bind stream; return (symbols, actions)."""
+    b.need(off, size)
+    p, end = off, off + size
+    ordinal, name, weak, seg = 0, None, False, None
+    syms, actions = {}, 0
+
+    def act(n):
+        nonlocal actions
+        if name is None or seg is None:
+            raise Reject("bind before symbol or segment set")
+        if seg >= nseg:
+            raise Reject("bind segment index out of range")
+        actions += n
+        if actions > MAX_FIXUPS:
+            raise Reject("too many bind actions")
+        syms.setdefault(name, {"name": name, "lib_ordinal": ordinal, "weak": weak})
+    while p < end:
+        byte = b.d[p]
+        p += 1
+        op, imm = byte & 0xF0, byte & 0x0F
+        if op == 0x00:
+            if not lazy:
+                break
+        elif op == 0x10:
+            ordinal = imm
+        elif op == 0x20:
+            ordinal, p = uleb(b, p, end)
+        elif op == 0x30:
+            ordinal = (imm | 0xF0) - 0x100 if imm else 0
+        elif op == 0x40:
+            name = b.cstr(p, end - p)
+            p += len(name.encode()) + 1
+            weak = bool(imm & 0x1)
+        elif op == 0x50:
+            pass
+        elif op == 0x60:
+            _, p = sleb(b, p, end)
+        elif op == 0x70:
+            seg = imm
+            _, p = uleb(b, p, end)
+        elif op == 0x80:
+            _, p = uleb(b, p, end)
+        elif op == 0x90:
+            act(1)
+        elif op == 0xA0:
+            act(1)
+            _, p = uleb(b, p, end)
+        elif op == 0xB0:
+            act(1)
+        elif op == 0xC0:
+            n, p = uleb(b, p, end)
+            _, p = uleb(b, p, end)
+            act(n)
+        else:
+            raise Reject(f"unsupported bind opcode {byte:#x}")
+    return list(syms.values()), actions
+
+
+def parse_rebase_stream(b, off, size, nseg):
+    b.need(off, size)
+    p, end, count, seg = off, off + size, 0, None
+
+    def add(n):
+        nonlocal count
+        if seg is None or seg >= nseg:
+            raise Reject("rebase segment unset or out of range")
+        count += n
+        if count > MAX_FIXUPS:
+            raise Reject("too many rebases")
+    while p < end:
+        byte = b.d[p]
+        p += 1
+        op, imm = byte & 0xF0, byte & 0x0F
+        if op == 0x00:
+            break
+        elif op == 0x10:
+            pass
+        elif op == 0x20:
+            seg = imm
+            _, p = uleb(b, p, end)
+        elif op == 0x30:
+            _, p = uleb(b, p, end)
+        elif op == 0x40:
+            pass
+        elif op == 0x50:
+            add(imm)
+        elif op == 0x60:
+            n, p = uleb(b, p, end)
+            add(n)
+        elif op == 0x70:
+            add(1)
+            _, p = uleb(b, p, end)
+        elif op == 0x80:
+            n, p = uleb(b, p, end)
+            _, p = uleb(b, p, end)
+            add(n)
+        else:
+            raise Reject(f"unsupported rebase opcode {byte:#x}")
+    return count
+
+
+def parse_dyld_info(b, fields, nseg):
+    r_off, r_sz, b_off, b_sz, w_off, w_sz, l_off, l_sz = fields
+    binds, nbind = parse_bind_stream(b, b_off, b_sz, False, nseg) if b_sz else ([], 0)
+    lazy, nlazy = parse_bind_stream(b, l_off, l_sz, True, nseg) if l_sz else ([], 0)
+    weakb, nweak = parse_bind_stream(b, w_off, w_sz, False, nseg) if w_sz else ([], 0)
+    seen, imports = set(), []
+    for s in binds + lazy:
+        if s["name"] not in seen:
+            seen.add(s["name"])
+            imports.append(s)
+    return {"bind_count": nbind, "lazy_bind_count": nlazy, "weak_bind_count": nweak,
+            "rebase_count": parse_rebase_stream(b, r_off, r_sz, nseg) if r_sz else 0,
+            "imports": imports}
+
+
 def parse_signature(b, off, size):
     b.need(off, size)
     if size < 12 or b.be32(off) != 0xFADE0CC0:
@@ -222,6 +371,7 @@ def probe(data):
            "encrypted": False, "signature": {"present": False}}
     p, end = 32, 32 + sizeofcmds
     chained = None
+    dyld_info = None
     sig = None
     for _ in range(ncmds):
         if p + 8 > end:
@@ -270,6 +420,8 @@ def probe(data):
             res["encrypted"] = b.u32(p + 16) != 0
         elif cmd == 0x80000034:
             chained = (b.u32(p + 8), b.u32(p + 12))
+        elif cmd in (0x22, 0x80000022):
+            dyld_info = tuple(b.u32(p + 8 + 4 * i) for i in range(8))
         elif cmd == 0x1D:
             sig = (b.u32(p + 8), b.u32(p + 12))
         p += csz
@@ -277,6 +429,10 @@ def probe(data):
         raise Reject("encrypted image")
     if chained:
         res["chained_fixups"] = parse_chained(b, chained[0], chained[1], res["segments"])
+    if chained and dyld_info:
+        raise Reject("both chained fixups and classic dyld info present")
+    if dyld_info:
+        res["dyld_info"] = parse_dyld_info(b, dyld_info, len(res["segments"]))
     if sig:
         res["signature"] = parse_signature(b, sig[0], sig[1])
     return res
