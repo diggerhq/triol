@@ -1,0 +1,25 @@
+[package]
+name = "tirol-machvm"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+# A06 ownership model and B01 real stage-1 tables (both merged).
+tirol-memory = { path = "../memory" }
+tirol-mmu = { path = "../mmu" }
+# F04: task ports (kernelrpc target check).
+tirol-mach = { path = "../mach" }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]
+exclude = ["qemu"]
