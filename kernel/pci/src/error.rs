@@ -37,6 +37,16 @@ pub enum Kind {
     BarNoFit,
     BridgeWindowNoFit,
     MsixTable,
+    // Interrupt routing.
+    MadtMalformed,
+    IortMalformed,
+    IortNoMapping,
+    IortNotIts,
+    ItsNoTable,
+    ItsTimeout,
+    LpiNotDelivered,
+    IntxNotDelivered,
+    NoInterrupt,
 }
 
 impl Kind {
@@ -70,6 +80,15 @@ impl Kind {
             Kind::BarNoFit => "BAR_NO_FIT",
             Kind::BridgeWindowNoFit => "BRIDGE_WINDOW_NO_FIT",
             Kind::MsixTable => "MSIX_TABLE",
+            Kind::MadtMalformed => "MADT_MALFORMED",
+            Kind::IortMalformed => "IORT_MALFORMED",
+            Kind::IortNoMapping => "IORT_NO_MAPPING",
+            Kind::IortNotIts => "IORT_NOT_ITS",
+            Kind::ItsNoTable => "ITS_NO_TABLE",
+            Kind::ItsTimeout => "ITS_TIMEOUT",
+            Kind::LpiNotDelivered => "LPI_NOT_DELIVERED",
+            Kind::IntxNotDelivered => "INTX_NOT_DELIVERED",
+            Kind::NoInterrupt => "NO_INTERRUPT",
         }
     }
 }

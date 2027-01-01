@@ -58,8 +58,10 @@ pub struct Found {
     /// arrives over VMBus): a clean "no PCI" result, not an error.
     pub mcfg: Option<u64>,
     pub dsdt: u64,
-    /// MADT, for the GICv3 ITS (msix::its_from_madt).
+    /// MADT, for the GIC and its ITSes (gic::madt).
     pub madt: Option<u64>,
+    /// IORT, for requester ID -> ITS DeviceID (gic::iort_map).
+    pub iort: Option<u64>,
     /// SSDTs, which may also hold host bridge devices.
     pub ssdt: [u64; 4],
     pub nssdt: usize,
@@ -84,6 +86,7 @@ pub fn find<P: Phys + ?Sized>(mem: &P, rsdp: u64) -> Result<Found, Error> {
         mcfg: None,
         dsdt: 0,
         madt: None,
+        iort: None,
         ssdt: [0; 4],
         nssdt: 0,
     };
@@ -94,6 +97,7 @@ pub fn find<P: Phys + ?Sized>(mem: &P, rsdp: u64) -> Result<Found, Error> {
         match &t[..4] {
             b"MCFG" => f.mcfg = Some(a),
             b"APIC" => f.madt = Some(a),
+            b"IORT" => f.iort = Some(a),
             b"SSDT" if f.nssdt < f.ssdt.len() => {
                 f.ssdt[f.nssdt] = a;
                 f.nssdt += 1;

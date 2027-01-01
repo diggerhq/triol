@@ -88,6 +88,8 @@ pub struct HostBridge {
     pub bus: (u8, u8),
     pub res: Resources,
     pub uid: u64,
+    /// The host bridge's `_PRT` package: (body, start, end), for INTx.
+    pub prt: Option<(usize, usize, usize)>,
 }
 
 /// Pair an MCFG entry with the host bridge device of the same segment
@@ -139,6 +141,7 @@ pub fn host_bridge(
             }
         }
         return Ok(HostBridge {
+            prt: d.prt.map(|(a, b)| (d.block, a, b)),
             name: d.name,
             pcie: d.pcie,
             ecam: *entry,

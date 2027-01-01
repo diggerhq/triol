@@ -29,6 +29,10 @@ pub struct HostDevice {
     pub crs: Crs,
     /// Which walked body (0 = DSDT, 1.. = SSDTs) `crs` indexes.
     pub block: usize,
+    /// The `_PRT` package (offset of its PackageOp, end) when it is a Name;
+    /// `Crs::Method`-like cases are `prt_method`.
+    pub prt: Option<(usize, usize)>,
+    pub prt_method: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -37,6 +41,10 @@ pub struct Found {
     pub count: usize,
     /// Term lists the walk gave up on (unknown opcode); reported, not fatal.
     pub partial: usize,
+    /// When set, the `_CRS` of the device with this name (an INTx link
+    /// device named by a `_PRT`) is recorded in `want_crs`.
+    pub want: Option<[u8; 4]>,
+    pub want_crs: Crs,
 }
 
 impl Default for Found {
@@ -56,9 +64,13 @@ impl Found {
                 uid: 0,
                 crs: Crs::None,
                 block: 0,
+                prt: None,
+                prt_method: false,
             }; MAX_BRIDGES],
             count: 0,
             partial: 0,
+            want: None,
+            want_crs: Crs::None,
         }
     }
     pub fn iter(&self) -> impl Iterator<Item = &HostDevice> {
@@ -235,6 +247,8 @@ struct Dev {
     bbn: u64,
     uid: u64,
     crs: Crs,
+    prt: Option<(usize, usize)>,
+    prt_method: bool,
 }
 
 fn terms(
@@ -277,8 +291,12 @@ fn term(
         }
         0x08 => {
             let n = c.name()?;
+            let at = c.i;
             let v = data(c)?;
             if let (Some(d), Some(n)) = (dev, n) {
+                if &n == b"_PRT" && matches!(c.b[at], 0x12 | 0x13) {
+                    d.prt = Some((at, c.i));
+                }
                 match &n {
                     b"_HID" => d.hid = is_bridge_id(c, &v),
                     b"_CID" => d.cid = is_bridge_id(c, &v),
@@ -307,6 +325,9 @@ fn term(
                 if &n == b"_CRS" {
                     d.crs = Crs::Method;
                 }
+                if &n == b"_PRT" {
+                    d.prt_method = true;
+                }
             }
             c.i = e;
         }
@@ -331,9 +352,14 @@ fn term(
                     bbn: 0,
                     uid: 0,
                     crs: Crs::None,
+                    prt: None,
+                    prt_method: false,
                 };
                 if depth < MAX_DEPTH {
                     terms(c, e, d.name, Some(&mut d), block, out, depth + 1);
+                }
+                if out.want == Some(n) && d.hid.or(d.cid).is_none() {
+                    out.want_crs = d.crs;
                 }
                 if let Some(pcie) = d.hid.or(d.cid) {
                     if out.count < MAX_BRIDGES {
@@ -345,6 +371,8 @@ fn term(
                             uid: d.uid,
                             crs: d.crs,
                             block,
+                            prt: d.prt,
+                            prt_method: d.prt_method,
                         };
                         out.count += 1;
                     }
@@ -370,4 +398,88 @@ fn term(
         _ => return None,
     }
     (c.i <= end).then_some(())
+}
+
+/// Where a `_PRT` entry sends an INTx (ACPI 6.5 section 6.2.13).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PrtSource {
+    /// Source 0: the index is the GSI.
+    Gsi(u32),
+    /// A link device (PNP0C0F) whose `_CRS` interrupt number `index` is used.
+    Link([u8; 4], u32),
+}
+
+/// Look up device `slot`, pin `pin` (0 = INTA) in the `_PRT` package at
+/// `at` (from `HostDevice::prt`) of body `aml`.
+pub fn prt_lookup(aml: &[u8], at: (usize, usize), slot: u8, pin: u8) -> Option<PrtSource> {
+    let mut c = Cur {
+        b: aml.get(..at.1)?,
+        i: at.0,
+    };
+    let op = c.u8()?;
+    let end = c.pkg_end()?;
+    // Package: NumElements is a byte; VarPackage: a TermArg integer.
+    match op {
+        0x12 => c.u8().map(u64::from)?,
+        0x13 => c.int()?,
+        _ => return None,
+    };
+    while c.i < end {
+        if c.u8()? != 0x12 {
+            return None;
+        }
+        let e = c.pkg_end()?;
+        let mut p = Cur {
+            b: &c.b[..e],
+            i: c.i,
+        };
+        if p.u8()? != 4 {
+            return None;
+        }
+        let adr = p.int()?;
+        let epin = p.int()?;
+        let src = match p.peek()? {
+            0x00 | 0x01 | 0x0a | 0x0b | 0x0c | 0x0e | 0xff => {
+                p.int()?;
+                None
+            }
+            _ => Some(p.name()??),
+        };
+        let index = p.int()? as u32;
+        if (adr >> 16) as u8 == slot && adr & 0xffff == 0xffff && epin == pin as u64 {
+            return Some(match src {
+                None => PrtSource::Gsi(index),
+                Some(n) => PrtSource::Link(n, index),
+            });
+        }
+        c.i = e;
+    }
+    None
+}
+
+/// The first interrupt of an Extended Interrupt descriptor (tag 0x89) in a
+/// link device's `_CRS` template.
+pub fn crs_interrupt(b: &[u8], index: u32) -> Option<u32> {
+    let mut i = 0;
+    while i < b.len() {
+        let t = b[i];
+        if t & 0x80 == 0 {
+            if t >> 3 == 0x0f {
+                return None;
+            }
+            i += 1 + (t & 7) as usize;
+            continue;
+        }
+        let l = u16::from_le_bytes([*b.get(i + 1)?, *b.get(i + 2)?]) as usize;
+        if t == 0x89 && l >= 6 {
+            let n = *b.get(i + 4)? as u32;
+            if index < n {
+                let o = i + 5 + 4 * index as usize;
+                return Some(u32::from_le_bytes(b.get(o..o + 4)?.try_into().ok()?));
+            }
+            return None;
+        }
+        i += 3 + l;
+    }
+    None
 }

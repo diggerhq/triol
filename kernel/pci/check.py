@@ -32,7 +32,30 @@ DEVICES = ["-device", "pcie-root-port,id=rp0,chassis=1,slot=0",
 MSIX = {(0x1b36, 0x0010): NVME_VECTORS, (0x1af4, 0x1041): NET_VECTORS,
         (0x1b36, 0x000c): ROOT_PORT_VECTORS}
 
-# case -> (mode byte, expected last records)
+# virt routes INTx pin P (0 = A) of root-bus slot S to SPI 3 + (S + P) % 4,
+# INTID 35 + ..., through _PRT link devices L000-L003 (hw/arm/virt-acpi-build.c).
+def virt_gsi(slot, pin=0):
+    return 35 + (slot + pin) % 4
+
+
+def nvme_intx(pci):
+    """no-its: the NVMe's INTA, swizzled through its root port (device 0
+    below it, so unchanged), must arrive as that port slot's SPI."""
+    nvme, port = nvme_and_port(pci)
+    return [f"TIROL PCI IRQ DELIVERED {nvme} intx pin=A intid={virt_gsi(port['slot'])} "
+            "identify_vid=0x1b36", "T0 BOOT 14"]
+
+
+def nvme_and_port(pci):
+    for b in pci:
+        for d in b["devices"]:
+            for c in d.get("pci_bridge", {}).get("devices", []):
+                if (c["id"]["vendor"], c["id"]["device"]) == (0x1b36, 0x0010):
+                    return f"{c['bus']:02x}:{c['slot']:02x}.{c['function']}", d
+    raise Fail("no NVMe below a root port in query-pci")
+
+
+# case -> (mode byte, expected last records, or a function of query-pci)
 NEGATIVE = {
     "mcfg-over-ram": ("r", ["TIROL PCI FAIL MCFG_OVERLAPS_RAM MCFG 0x40000000",
                             "T0 PANIC pci MCFG_OVERLAPS_RAM"]),
@@ -43,6 +66,15 @@ NEGATIVE = {
                              "T0 PANIC pci CRS_BUS_RANGE"]),
     # Not a failure: a platform without MCFG (Azure Arm64) boots with no PCI.
     "no-mcfg": ("m", ["TIROL PCI NONE reason=NO_MCFG", "T0 BOOT 14"]),
+    # Not a failure: a GIC without an ITS (Azure Arm64) falls back to INTx,
+    # and the NVMe's completion must still arrive, on its _PRT GSI.
+    "no-its": ("i", nvme_intx),
+    "iort-no-mapping": ("o", ["TIROL PCI FAIL IORT_NO_MAPPING 00:01.0",
+                              "T0 PANIC pci IORT_NO_MAPPING"]),
+    # DeviceIDs off by one: MSIs are dropped by the ITS, and the delivery
+    # test must say so rather than pass on setup alone.
+    "iort-wrong-devid": ("d", ["TIROL PCI FAIL LPI_NOT_DELIVERED 01:00.0",
+                               "T0 PANIC pci LPI_NOT_DELIVERED"]),
 }
 
 
@@ -95,8 +127,9 @@ def run(qemu, elf, mode, out, case, deadline=60, devices=DEVICES):
         lines = []
         while time.time() - t0 < deadline:
             with open(serial, errors="replace") as f:
-                lines = f.read().splitlines()
-            if any(l.startswith(("T0 BOOT", "T0 PANIC")) for l in lines):
+                text = f.read()
+            lines = text.splitlines()
+            if text.endswith("\n") and any(l.startswith(("T0 BOOT", "T0 PANIC")) for l in lines):
                 break
             if p.poll() is not None:
                 break
@@ -202,7 +235,40 @@ def grade_positive(lines, pci):
         exp = MSIX.get((v, dev))
         if exp is not None and msix.get(bdf) != exp:
             raise Fail(f"{bdf}: MSI-X vectors {msix.get(bdf)} want {exp}")
-    return {"functions": len(want), "bars": n, "bridges": len(bridges), "msix": msix}
+    irq = grade_its(lines, want, msix)
+    return {"functions": len(want), "bars": n, "bridges": len(bridges), "msix": msix, **irq}
+
+
+def grade_its(lines, want, msix):
+    """Every MSI-X function mapped through the ITS with DeviceID = RID (QEMU's
+    IORT is an identity map), disjoint LPI ranges of the right size, and the
+    NVMe's admin completion delivered as the first of its LPIs."""
+    gic = [l for l in lines if l.startswith("TIROL PCI IRQ GIC ")]
+    if len(gic) != 1 or not gic[0].endswith(" its=1 iort=1 mode=its"):
+        raise Fail(f"irq: GIC record {gic!r}, want one ITS, mode=its")
+    mapped, used = {}, set()
+    for l in lines:
+        if l.startswith("TIROL PCI MSI "):
+            w = l.split()
+            kv = dict(x.split("=") for x in w[4:])
+            bus, rest = w[3].split(":")
+            dev, fn = rest.split(".")
+            rid = int(bus, 16) << 8 | int(dev, 16) << 3 | int(fn)
+            if int(kv["devid"], 16) != rid:
+                raise Fail(f"irq: {w[3]} DeviceID {kv['devid']} want RID {rid:#x}")
+            a, b = (int(x) for x in kv["lpi"].split("-"))
+            lpis = set(range(a, b + 1))
+            if a < 8192 or lpis & used:
+                raise Fail(f"irq: {w[3]} LPIs {kv['lpi']} overlap or below 8192")
+            used |= lpis
+            mapped[w[3]] = (int(kv["vectors"]), a)
+    if {k: v for k, (v, _) in mapped.items()} != msix:
+        raise Fail(f"irq: mapped {mapped} but MSI-X functions {msix}")
+    nvme = next(b for b, d in want.items() if (d["id"]["vendor"], d["id"]["device"]) == (0x1b36, 0x0010))
+    rec = f"TIROL PCI IRQ DELIVERED {nvme} msix vector=0 intid={mapped[nvme][1]} identify_vid=0x1b36"
+    if rec not in lines:
+        raise Fail(f"irq: no {rec!r}")
+    return {"lpis": len(used), "delivered": rec}
 
 
 def main():
@@ -224,14 +290,17 @@ def main():
         detail = grade_positive(lines, pci)
         results["boot"] = {"result": "pass", "wall_s": round(wall, 2), **detail}
         print(f"PASS boot: {detail['functions']} functions, {detail['bars']} BARs and "
-              f"{detail['bridges']} bridges match QEMU query-pci; MSI-X {detail['msix']}")
+              f"{detail['bridges']} bridges match QEMU query-pci; MSI-X {detail['msix']}; "
+              f"{detail['lpis']} LPIs mapped; {detail['delivered']}")
     except Fail as e:
         ok = False
         results["boot"] = {"result": "fail", "why": str(e)}
         print(f"FAIL boot: {e}")
     for name, (mode, want) in NEGATIVE.items():
         try:
-            lines, _, _, wall = run(qemu, a.elf, mode, a.out, name)
+            lines, qpci, _, wall = run(qemu, a.elf, mode, a.out, name)
+            if callable(want):
+                want = want(qpci)
             if lines[-len(want):] != want:
                 raise Fail(f"last lines {lines[-len(want):]!r}, want {want!r}")
             results[name] = {"result": "pass", "wall_s": round(wall, 2), "record": want[0]}

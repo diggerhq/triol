@@ -9,6 +9,7 @@
 #![no_std]
 #![no_main]
 
+mod irq;
 mod loader;
 
 use core::arch::{asm, global_asm};
@@ -259,6 +260,52 @@ fn fix_checksum(t: &mut [u8]) {
 
 /// Mutate the loaded tables as a broken firmware would have left them.
 fn inject(f: &tables::Found, mode: u8) {
+    match (mode, f.madt, f.iort) {
+        // The MADT's ITS structures retyped as reserved: a GIC without an
+        // ITS, as on Azure Arm64. MSI-X is off; INTx must carry interrupts.
+        (b'i', Some(a), _) => {
+            let t = table_mut(a);
+            let mut o = 44;
+            while o + 2 <= t.len() && t[o + 1] >= 2 {
+                if t[o] == 0x0f {
+                    t[o] = 0x7f;
+                }
+                o += t[o + 1] as usize;
+            }
+            fix_checksum(t);
+        }
+        // IORT root complex ID mappings broken: 'o' moves every input base to
+        // 0x8000 (no RID below maps: refused by name); 'd' moves every output
+        // base to 1 (each DeviceID off by one: the ITS drops the NVMe's MSI,
+        // which the delivery test must notice).
+        (b'o' | b'd', _, Some(a)) => {
+            let (field, v) = if mode == b'o' { (0, 0x8000u32) } else { (8, 1) };
+            let t = table_mut(a);
+            if t.len() >= 48 {
+                let mut o = tables::u32_at(t, 40) as usize;
+                for _ in 0..tables::u32_at(t, 36).min(64) {
+                    let Some(l) = t.get(o + 1..o + 3) else { break };
+                    let l = u16::from_le_bytes([l[0], l[1]]) as usize;
+                    if l < 16 {
+                        break;
+                    }
+                    if t[o] == 2 {
+                        let (n, at) =
+                            (tables::u32_at(t, o + 8), tables::u32_at(t, o + 12) as usize);
+                        for i in 0..n.min(64) as usize {
+                            let m = o + at + 20 * i + field;
+                            if m + 4 <= (o + l).min(t.len()) {
+                                t[m..m + 4].copy_from_slice(&v.to_le_bytes());
+                            }
+                        }
+                    }
+                    o += l;
+                }
+                fix_checksum(t);
+            }
+        }
+        _ => {}
+    }
     let Some(mcfg) = f.mcfg else { return };
     let m = table_mut(mcfg);
     let d = table_mut(f.dsdt);
@@ -392,6 +439,21 @@ extern "C" fn boot() -> ! {
     }
     if functions == 0 {
         panic_line("pci", "NO_FUNCTIONS");
+    }
+    // Interrupts for the (single, on virt) host bridge's functions.
+    let sdt = |a: Option<u64>| a.and_then(|a| tables::table(&GuestMem, a).ok().map(|b| (b, a)));
+    let acpi = irq::Acpi {
+        madt: sdt(t.madt),
+        iort: sdt(t.iort),
+        bodies: &bodies,
+    };
+    // SAFETY: single-threaded boot; the enumeration above is finished.
+    if let Some(topo) = unsafe { &*core::ptr::addr_of!(TOPO) } {
+        let mut cfg = Ecam {
+            base: topo.host.ecam.base,
+            start: topo.host.ecam.start,
+        };
+        irq::setup(&mut cfg, topo, &acpi);
     }
     let _ = Uart.write_str("T0 BOOT 14\n");
     halt()

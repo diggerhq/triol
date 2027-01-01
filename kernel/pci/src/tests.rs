@@ -41,6 +41,7 @@ fn qemu_host() -> HostBridge {
             extra: 0,
         },
         uid: 0,
+        prt: Some((0, 2733, 4586)),
     }
 }
 
@@ -353,4 +354,137 @@ fn enumeration_is_repeatable() {
     let a = text(&t);
     enumerate(&mut m, &mut t).unwrap();
     assert_eq!(a, text(&t));
+}
+
+const MADT: &[u8] = include_bytes!("../vectors/qemu-virt-8.2-apic.aml");
+const IORT: &[u8] = include_bytes!("../vectors/qemu-virt-8.2-iort.aml");
+
+#[test]
+fn qemu_madt_names_its() {
+    use crate::gic;
+    let g = gic::madt(MADT, 0).unwrap();
+    assert_eq!((g.gicd, g.gicr), (0x0800_0000, 0x080a_0000));
+    assert_eq!(g.its(), &[(0, 0x0808_0000)]);
+    // Without its ITS structure the MADT still parses: INTx only.
+    let mut b = MADT.to_vec();
+    let i = b.len() - 20;
+    assert_eq!(b[i], 0x0f);
+    b.truncate(i);
+    assert_eq!(gic::madt(&b, 0).unwrap().nits, 0);
+    let mut b = MADT.to_vec();
+    b[44 + 1] = 200;
+    assert_eq!(gic::madt(&b, 0).unwrap_err().kind, Kind::MadtMalformed);
+}
+
+#[test]
+fn qemu_iort_maps_rids_to_its() {
+    use crate::gic::{iort_map, MsiTarget};
+    let t = iort_map(IORT, 0, 0, Bdf::new(1, 0, 0).rid()).unwrap();
+    assert_eq!(
+        t,
+        MsiTarget {
+            its_id: 0,
+            device_id: 0x100
+        }
+    );
+    assert_eq!(
+        iort_map(IORT, 0, 1, 0).unwrap_err().kind,
+        Kind::IortNoMapping
+    );
+    // Output base moved: DeviceID follows.
+    let mut b = IORT.to_vec();
+    let m = 0x48 + 0x24;
+    b[m + 8..m + 12].copy_from_slice(&0x1_0000u32.to_le_bytes());
+    assert_eq!(iort_map(&b, 0, 0, 0x208).unwrap().device_id, 0x1_0208);
+    // Mapping points at the root complex node itself, not an ITS group.
+    b[m + 12..m + 16].copy_from_slice(&0x48u32.to_le_bytes());
+    assert_eq!(iort_map(&b, 0, 0, 0).unwrap_err().kind, Kind::IortNotIts);
+    for cut in 0..IORT.len() {
+        let _ = iort_map(&IORT[..cut], 0, 0, 0x100);
+    }
+}
+
+#[test]
+fn its_commands_encode() {
+    use crate::gic::*;
+    assert_eq!(mapd(0x100, 0x4410_0000, 5)[0], 0x100_0000_0008);
+    assert_eq!(mapd(0x100, 0x4410_0000, 5)[1], 4);
+    assert_eq!(mapd(0x100, 0x4410_0000, 5)[2], 1 << 63 | 0x4410_0000);
+    assert_eq!(mapti(0x100, 2, 8194, 0)[1], 8194 << 32 | 2);
+    assert_eq!(mapc(0, 0x080a_0000, true)[2], 1 << 63 | 0x080a_0000);
+    assert_eq!(mapc(3, 0, false)[2], 1 << 63 | 3);
+    assert_eq!(prop_size(14), 8192);
+    assert_eq!(baser_type(0x0107_0000_0000_0000), BASER_TYPE_DEVICE);
+    assert_eq!(baser_entry_size(0x0107_0000_0000_0000), 8);
+}
+
+#[test]
+fn qemu_prt_routes_slot_pins_to_link_gsis() {
+    let body = &DSDT[36..];
+    let mut f = aml::Found::new();
+    aml::walk(body, 0, &mut f);
+    let d = f.dev[0];
+    let at = d.prt.expect("PCI0 has a _PRT");
+    // QEMU virt: GSI = 35 + (slot + pin) % 4 through links L000-L003.
+    for slot in 0..4u8 {
+        for pin in 0..4u8 {
+            let s = aml::prt_lookup(body, at, slot, pin).expect("entry");
+            let aml::PrtSource::Link(n, 0) = s else {
+                panic!("{s:?}")
+            };
+            let mut g = aml::Found::new();
+            g.want = Some(n);
+            aml::walk(body, 0, &mut g);
+            let Crs::Buffer(o, l) = g.want_crs else {
+                panic!("{:?} _CRS {:?}", n, g.want_crs)
+            };
+            let gsi = aml::crs_interrupt(&body[o..o + l], 0).unwrap();
+            assert_eq!(gsi, 35 + ((slot + pin) % 4) as u32, "slot {slot} pin {pin}");
+        }
+    }
+    assert_eq!(aml::prt_lookup(body, at, 0, 4), None);
+}
+
+#[test]
+fn intx_swizzle_and_event_bits() {
+    use crate::irq::{event_bits, intx_root};
+    use crate::{Bridge, Function};
+    let mut t = Topology::new(qemu_host());
+    let bridge = |bdf, sec| Function {
+        bdf,
+        header: 1,
+        bridge: Some(Bridge {
+            secondary: sec,
+            subordinate: sec,
+            ..Bridge::default()
+        }),
+        ..Function::default()
+    };
+    t.funcs[0] = bridge(Bdf::new(0, 2, 0), 1);
+    t.funcs[1] = bridge(Bdf::new(1, 3, 0), 2);
+    t.funcs[2] = Function {
+        bdf: Bdf::new(2, 1, 0),
+        pin: 2, // INTB
+        ..Function::default()
+    };
+    t.funcs[3] = Function {
+        bdf: Bdf::new(0, 4, 0),
+        pin: 4,
+        ..Function::default()
+    };
+    t.funcs[4] = Function {
+        bdf: Bdf::new(7, 0, 0),
+        pin: 1,
+        ..Function::default()
+    };
+    t.count = 5;
+    // INTB (1) +1 at bus 2 dev 1 -> 2, +3 at bus 1 dev 3 -> 1; slot 2.
+    assert_eq!(intx_root(&t, &t.funcs[2]), Some((2, 1)));
+    assert_eq!(intx_root(&t, &t.funcs[3]), Some((4, 3)));
+    assert_eq!(intx_root(&t, &t.funcs[0]), None, "no pin");
+    assert_eq!(intx_root(&t, &t.funcs[4]), None, "orphan bus");
+    assert_eq!(
+        [1, 2, 3, 4, 9, 16, 17].map(event_bits),
+        [1, 1, 2, 2, 4, 4, 5]
+    );
 }
