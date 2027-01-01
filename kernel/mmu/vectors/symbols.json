@@ -1,0 +1,8 @@
+{
+ "__boot_start": "0xffff800040200000",
+ "__rodata_end": "0xffff80004021c000",
+ "__rw_end": "0xffff8000402a4000",
+ "__stack_bottom": "0xffff8000402a8000",
+ "__stack_top": "0xffff8000402c8000",
+ "__text_end": "0xffff800040218000"
+}

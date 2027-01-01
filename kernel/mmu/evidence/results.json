@@ -1,0 +1,18 @@
+[
+  {
+    "case": "clean-256",
+    "result": "pass"
+  },
+  {
+    "case": "clean-512",
+    "result": "pass"
+  },
+  {
+    "case": "negative-skip-tlbi",
+    "result": "pass"
+  },
+  {
+    "case": "negative-keep-alias",
+    "result": "pass"
+  }
+]

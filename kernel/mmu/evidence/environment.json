@@ -1,0 +1,15 @@
+{
+  "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.90.0\nLLVM version: 20.1.8",
+  "cargo": "cargo 1.90.0 (840b83a10 2025-07-30)",
+  "python": "3.13.5",
+  "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "host_arch": "x86_64",
+  "board": "virt-8.2",
+  "cpu": "max (TCG)",
+  "elf_sha256": {
+    "clean": "f53067336988ddcbb0975c2d2122598a7133d30081851f6bf0f61e9bcd8b2221",
+    "skip-tlbi": "19048c66003253008cbaf99c45851dcf75e44c3f2b60f55f83d35377ea6f8020",
+    "keep-alias": "722b1d79739d1fd834db66431ee6693e4cacbe47f6e20aae450fda46b6366771"
+  }
+}

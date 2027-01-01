@@ -1,0 +1,48 @@
+{
+ "v": 0,
+ "note": "B01 sidecar for kernel/mmu. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "b01-mmu-source",
+   "location": "repo",
+   "paths": ["src/**", "tests/**", "link.ld", "build.rs", "check.py", "check.sh", "test_check.py", "vectors/symbols.json", "Cargo.toml", "Cargo.lock", "README.md", "PROVENANCE.json"],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket B01"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the B01 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions (builds, QEMU) and Claude via OpenComputer; built and run in a local debian:trixie-slim container",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from the Arm ARM descriptions of VMSAv8-64 translation (16 KiB granule, descriptors, TCR_EL1, MAIR_EL1, SCTLR_EL1, TTBRn_EL1, PAR_EL1, ESR_EL1), the TLBI, DC and IC instructions and the break-before-make and W^X rules, plus the QEMU virt board docs. No external crates; depends only on kernel/boot (A01) and kernel/memory (A06) in this repository. No code copied."
+  },
+  {
+   "id": "b01-mmu-evidence",
+   "location": "repo",
+   "paths": ["evidence/**", "vectors/serial-*.txt"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": ["Claude via OpenComputer thread for ticket B01"],
+   "generated": "yes",
+   "generated_by": "evidence/: kernel/mmu/check.sh --qemu in debian:trixie-slim with the Actions components install steps (QEMU 10.0.13, Rust 1.90.0); vectors/: serial output of the same guest under local QEMU 11.1.2",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced in a local container; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Serial transcripts, readelf output, symbols, results and tool versions. Observation data, not code."
+  }
+ ]
+}
