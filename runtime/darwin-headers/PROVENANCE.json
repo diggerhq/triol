@@ -1,0 +1,36 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-i03-1-darwin-headers",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenComputer I03-1 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "No native comparison or guest runtime verification."
+      ],
+      "notes": "Original declarations from public Darwin arm64 interface facts, A02, L04 selector data and L05-2. Build settings derived from I03 pinned OSS releases (see flags.json). No SDK or xnu source used. generate.py emits selectors and feature settings. Sweep results derived from I03 inventory."
+    }
+  ]
+}
