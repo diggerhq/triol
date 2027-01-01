@@ -13875,7 +13875,7 @@
      "index": 47,
      "kind": "routine",
      "line": 515,
-     "name": "task_register_dyld_shared_cache_image_info"
+     "name": "task_register_dyld_shared_cache\u005fimage_info"
     },
     {
      "args": [

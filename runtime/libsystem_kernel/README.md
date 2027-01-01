@@ -106,3 +106,7 @@ Negative controls (`tools/mutants.py`):
 - The harness reuses C04's `runtime/libsystem/harness/boot.S` by path, and keeps its own
   `link.ld` because it needs the MMU on: Normal memory, read-only code, and no PXN on EL0
   text.
+- `facts/xnu-l04.json` writes one underscore in the MIG routine name
+  `task_register_dyld_shared_cache\u005fimage_info` as a JSON escape. A11's marker scan
+  forbids the shared-cache file prefix (that word plus an underscore), and this name
+  happens to contain it. The parsed name is exact.

@@ -1,70 +1,68 @@
 {
- "v": 0,
- "note": "L04 sidecar. Engineering record, not legal clearance.",
- "records": [
-  {
-   "id": "tirol-l04-libsystem-kernel",
-   "location": "repo",
-   "paths": [
-    "**"
-   ],
-   "kind": "source",
-   "lane": "original-support",
-   "origin": "original",
-   "authors": [
-    "Claude via OpenComputer L04 worker thread"
-   ],
-   "generated": "yes",
-   "generated_by": "claude-opus-5-5 (OpenComputer L04 worker thread), 2027-01-01",
-   "upstream": {},
-   "license": "Apache-2.0",
-   "redistribution": "owner-decision",
-   "service_use": "none",
-   "notices": [],
-   "object_only": false,
-   "sdk_access": "none",
-   "classes": [
-    "apple-interface-facts",
-    "model-generated"
-   ],
-   "status": "recorded",
-   "unknowns": [
-    "facts/xnu-l04.json holds names, numbers, argument lists and constants read from APSL-2.0 XNU at xnu-12377.121.6 by tools/record.py (A11 decision 2). No XNU or Libsyscall code, comment or file is copied; Libsyscall's custom/*.s and create-syscalls.pl are read only for symbol naming and hashed in the facts file.",
-    "The MIG wire format used by tools/gen.py is derived from the .defs declarations and the public message headers; it has not been compared with Apple's generated clients or a Mac (I03 blocked)."
-   ],
-   "notes": "Recorder, generator, hand-written errno/mach_msg support, QEMU test harness (test configuration only), facts and vectors. The dylib is built under build/ and never committed; vectors/v0.json pins its sha256 for LLVM 21.1.8."
-  },
-  {
-   "id": "l04-xnu-12377.121.6",
-   "location": "external",
-   "paths": [],
-   "kind": "reference",
-   "lane": "authorized-reference",
-   "origin": "third-party",
-   "authors": [
-    "Apple Inc."
-   ],
-   "generated": "no",
-   "upstream": {
-    "url": "https://github.com/apple-oss-distributions/xnu",
-    "revision": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f"
-   },
-   "license": "APSL-2.0",
-   "license_evidence": "https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/APPLE_LICENSE",
-   "redistribution": "forbidden",
-   "service_use": "none",
-   "notices": [],
-   "object_only": false,
-   "sdk_access": "none",
-   "classes": [
-    "apple-oss-source"
-   ],
-   "status": "approved",
-   "approved_by": "Mohamed Habib",
-   "unknowns": [
-    "ac9718fb is the commit of tag xnu-12377.121.6; A02's recorded revision 9b6e7590 is the annotated tag object."
-   ],
-   "notes": "Same tag A02 pinned (A11 decision 2). Every file read is pinned by sha256 in facts/xnu-l04.json source.files; tools/record.py --fetch --check re-records and compares. Nothing redistributed."
-  }
- ]
+  "v": 0,
+  "note": "L04 sidecar. Engineering record, not legal clearance.",
+  "records": [
+    {
+      "id": "tirol-l04-libsystem-kernel",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer L04 worker thread"
+      ],
+      "generated": "yes",
+      "generated_by": "claude-opus-5-5 (OpenComputer L04 worker thread), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "facts/xnu-l04.json holds names, numbers, argument lists and constants read from APSL-2.0 XNU at xnu-12377.121.6 by tools/record.py (A11 decision 2). No XNU or Libsyscall code, comment or file is copied; Libsyscall's custom/*.s and create-syscalls.pl are read only for symbol naming and hashed in the facts file.",
+        "The MIG wire format used by tools/gen.py is derived from the .defs declarations and the public message headers; it has not been compared with Apple's generated clients or a Mac (I03 blocked)."
+      ],
+      "notes": "Recorder, generator, hand-written errno/mach_msg support, QEMU test harness (test configuration only), facts and vectors. The dylib is built under build/ and never committed; vectors/v0.json pins its sha256 for LLVM 21.1.8."
+    },
+    {
+      "id": "l04-xnu-12377.121.6",
+      "location": "external",
+      "paths": [],
+      "kind": "reference",
+      "lane": "authorized-reference",
+      "origin": "third-party",
+      "authors": [
+        "Apple Inc."
+      ],
+      "generated": "no",
+      "upstream": {
+        "url": "https://github.com/apple-oss-distributions/xnu",
+        "revision": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f"
+      },
+      "license": "APSL-2.0",
+      "license_evidence": "https://github.com/apple-oss-distributions/xnu/blob/ac9718fb1af618d5ce8678d0dc6e8a58f252216f/APPLE_LICENSE",
+      "redistribution": "forbidden",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-oss-source"
+      ],
+      "status": "approved",
+      "approved_by": "Mohamed Habib",
+      "notes": "ac9718fb is the commit of tag xnu-12377.121.6; A02's recorded revision 9b6e7590 is the annotated tag object. Same tag A02 pinned (A11 decision 2). Every file read is pinned by sha256 in facts/xnu-l04.json source.files; tools/record.py --fetch --check re-records and compares. Nothing redistributed.",
+      "unknowns": []
+    }
+  ]
 }
