@@ -1,0 +1,66 @@
+{
+ "v": 0,
+ "owner": "U10-4-2",
+ "records": [
+  {
+   "id": "u10-4-2-tools-and-tests",
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "generated": "yes",
+   "authors": [
+    "U10-4-2 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_xp85yyv9ycv3dmbd (U10-4-2 worker)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [
+    "NIBArchive and Assets.car (BOM/CSI) layouts come from public community descriptions, not vendor documentation; they were checked only by parsing every such file in the pinned corpus."
+   ],
+   "paths": [
+    "tools/**",
+    "tests/**",
+    "check.sh",
+    "README.md",
+    "PROVENANCE.json"
+   ],
+   "notes": "Original nib, asset-catalog and arm64 call-site extractors, written from public format facts (Arm ARM instruction encodings, Mach-O load commands and chained fixups, Objective-C CFString and selector-reference layouts, Swift String ABI). Uses E01's own tools (research/v2-targets/tools) for pinning, extraction and Mach-O slices. The fixture app is built from scratch by tools/fixture.py at test time; no fixture files are committed."
+  },
+  {
+   "id": "u10-4-2-observations",
+   "location": "repo",
+   "kind": "data",
+   "lane": "authorized-reference",
+   "origin": "observation",
+   "generated": "yes",
+   "authors": [
+    "U10-4-2 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "generated_by": "tools/demand.py over the archives pinned in research/v2-targets/corpus.json",
+   "upstream": {
+    "corpus": "research/v2-targets/corpus.json"
+   },
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "archives fetched to a cache outside the repository, scanned, then deleted from the temp dir",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": [
+    "names.tsv",
+    "apps.tsv",
+    "custom.tsv"
+   ],
+   "notes": "Symbol names (short identifiers such as 'gearshape') and per-app counts observed in the public release archives of the E01 corpus, with the app id and source kind of each. No app bytes, code, artwork or resources copied."
+  }
+ ]
+}
