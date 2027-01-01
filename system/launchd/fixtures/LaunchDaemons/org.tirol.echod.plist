@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>org.tirol.echod</string>
+	<key>MachServices</key>
+	<dict>
+		<key>org.tirol.echo</key>
+		<true/>
+	</dict>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/local/libexec/echod</string>
+		<string>org.tirol.echo</string>
+	</array>
+</dict>
+</plist>
