@@ -1,0 +1,28 @@
+{
+ "v": 0,
+ "note": "N01-2-1 non-Darling profile header for Cocotron AppKit. Original header, declarations table, checker and measured report. Upstream sources are fetched at pinned commits into scratch by N01-2's fetch.sh; none are committed.",
+ "records": [
+  {
+   "id": "n01-2-1-cocotron-profile",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude Opus 5.5 for Mohamed Habib (ticket N01-2-1)"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_91nr2ty3f3x5ygx1 (ticket N01-2-1 worker)",
+   "license": "Apache-2.0",
+   "status": "recorded",
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "check.sh --full runs N01-2's tools/fetch.sh (worker/N01-2 a055d0f6), which fetches darlinghq/darling-cocotron 28b9a60d and the other pinned Darling repos plus apple-oss-distributions/objc4 ebfe77e6 into scratch; nothing fetched is committed",
+   "notes": "include/tirol_cocotron_profile.h is written from interface facts of darling-cocotron 28b9a60 (MIT): names, types and where they are used, listed per declaration in declarations.json. No upstream text is copied. results/report.json holds names, statuses and first compiler error lines only."
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "clang": "clang version 21.1.8",
+ "declarations": [
+  {
+   "facts": [
+    "AppKit/include/AppKit/NSNibLoading.h:24-37 defines NIBDEBUG(desc, ...) only inside #ifndef IBOutlet; the non-debug branch (#if 0 ... #else) expands to nothing",
+    "AppKit/include/AppKit/NSNibLoading.h:39-41 gives the same empty NIBDEBUG only under defined(DARLING)",
+    "clang predefines IBOutlet for Apple targets (observed: N01-2 results/build-files.tsv, NSNib.m and NSNibLoading.m fail with 'call to undeclared function NIBDEBUG' on arm64-apple-macosx11)",
+    "AppKit/nib.subproj/NSNib.m:142 and AppKit/nib.subproj/NSNibLoading.m:99 call it as a statement with a format string and arguments"
+   ],
+   "name": "NIBDEBUG",
+   "users": [
+    "AppKit/nib.subproj/NSNib.m",
+    "AppKit/nib.subproj/NSNibLoading.m"
+   ]
+  },
+  {
+   "facts": [
+    "AppKit/include/AppKit/NSWindow.h:235-241 declares it as APPKIT_EXPORT const NSNotificationName only under #ifdef DARLING, with the note that the macOS SDK does not declare it",
+    "AppKit/NSWindow.m:160 defines it as a const NSNotificationName (NSNotificationName is NSString *)",
+    "AppKit/NSAccessibilityServer.m:730 takes its address as NSString *const *"
+   ],
+   "name": "NSWindowWillOrderOnScreenNotification",
+   "users": [
+    "AppKit/NSAccessibilityServer.m"
+   ]
+  },
+  {
+   "facts": [
+    "AppKit/include/AppKit/NSWindow.h:235-241 declares it as APPKIT_EXPORT const NSNotificationName only under #ifdef DARLING, with the note that the macOS SDK does not declare it",
+    "AppKit/NSWindow.m:161 defines it as a const NSNotificationName",
+    "AppKit/NSAccessibilityServer.m:731 takes its address as NSString *const *"
+   ],
+   "name": "NSWindowWillOrderOffScreenNotification",
+   "users": [
+    "AppKit/NSAccessibilityServer.m"
+   ]
+  }
+ ],
+ "files": {
+  "AppKit/NSAccessibilityServer.m": {
+   "baseline": "fail",
+   "baseline_error": "error: use of undeclared identifier 'NSWindowWillOrderOnScreenNotification'; did you mean 'NSWindowWillEnterFullScreenNotification'?",
+   "positive": "ok"
+  },
+  "AppKit/nib.subproj/NSNib.m": {
+   "baseline": "fail",
+   "baseline_error": "error: call to undeclared function 'NIBDEBUG'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+   "positive": "ok"
+  },
+  "AppKit/nib.subproj/NSNibLoading.m": {
+   "baseline": "fail",
+   "baseline_error": "error: call to undeclared function 'NIBDEBUG'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+   "positive": "ok"
+  }
+ },
+ "full": {
+  "compiled_after": 415,
+  "compiled_before": 412,
+  "fail_to_ok": [
+   "AppKit/NSAccessibilityServer.m",
+   "AppKit/nib.subproj/NSNib.m",
+   "AppKit/nib.subproj/NSNibLoading.m"
+  ],
+  "new_classes": [
+   "NSNib",
+   "_NSAccessibilityNotifier",
+   "_NSAccessibilityToken"
+  ],
+  "ok_to_fail": [],
+  "total": 437
+ },
+ "n01_2_commit": "a055d0f6849615e965acb1d847ae039b065ceb78",
+ "negatives": {
+  "NIBDEBUG": {
+   "AppKit/nib.subproj/NSNib.m": {
+    "error": "error: call to undeclared function 'NIBDEBUG'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+    "status": "fail"
+   },
+   "AppKit/nib.subproj/NSNibLoading.m": {
+    "error": "error: call to undeclared function 'NIBDEBUG'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+    "status": "fail"
+   }
+  },
+  "NSWindowWillOrderOffScreenNotification": {
+   "AppKit/NSAccessibilityServer.m": {
+    "error": "error: use of undeclared identifier 'NSWindowWillOrderOffScreenNotification'; did you mean 'NSWindowWillOrderOnScreenNotification'?",
+    "status": "fail"
+   }
+  },
+  "NSWindowWillOrderOnScreenNotification": {
+   "AppKit/NSAccessibilityServer.m": {
+    "error": "error: use of undeclared identifier 'NSWindowWillOrderOnScreenNotification'; did you mean 'NSWindowWillOrderOffScreenNotification'?",
+    "status": "fail"
+   }
+  }
+ },
+ "v": 0
+}
