@@ -25,25 +25,56 @@ formatter, reader and consistency checker.
 Use only with trusted, disposable images under exclusive control. The probe
 supports one block group, 4096-byte blocks, 256-byte inodes, the filetype
 feature alone and the contiguous metadata layout created by this test.
-Root and file must each occupy one direct block. Writes preserve length,
-padding and metadata, including timestamps. No subdirectories, file growth,
+Root occupies one block. Regular files occupy zero or one direct block.
+The original overwrite API preserves length, padding and metadata,
+including timestamps. No subdirectories, multi-block files,
 permissions enforcement, general mount, shell integration or crash recovery.
 The checks do not detect arbitrary corruption such as cross-linked data
 blocks. Never attach real storage to this harness. Persistence here means
 survival across clean QEMU power cycles on a file-backed virtual disk.
 
 
-## File creation
+## File creation and replacement
 
 The second scenario starts on a fresh volume. It creates a root file with
 a randomized name, allocating one inode and one block. A read-only reboot
-verifies all 4096 bytes. The host checks the new file, both existing files
+verifies all 4096 bytes. Two more write and reboot pairs verify truncation
+to zero and growth to 17 bytes, keeping the same inode. The host checks the new file, both existing files
 and filesystem consistency. Incorrect free counts and dirty volumes must
 be rejected before writes.
 
-Creation supports 1–4096 bytes and requires directory slack. The test uses
+Use `load_file` with a 4096-byte buffer to read a root file of unknown
+length. It returns the number of bytes copied. A short buffer is rejected
+without changing it. `create_file` requires a new name and directory slack.
+`replace_file` requires an existing regular file and updates its contents,
+size, mtime and ctime. Both accept 0–4096 bytes. Empty files have no block.
+Truncating to zero frees the block without securely erasing it. Subsequent
+allocation writes the entire block with zero padding.
+
+The test uses
 a fixed timestamp, root ownership and mode 0600. Parent directory timestamps
 are unchanged. The writer flushes a dirty marker, then data and metadata,
 then the clean superblock. Host tests inject a timeout at each write and
 flush. After an I/O error, discard the image or check it offline. Even a
 visible clean header cannot establish durability if the last flush failed.
+
+## Boot transport for QEMU virt
+
+The standalone `tirol-virt-disk` crate under `virt-disk/` exposes
+`unsafe { tirol_virt_disk::take() }` for a single boot-time caller.
+The returned `Disk` implements F09 BlockIo. Pass a mutable borrow to
+`tirol_ext2::Ext2::open` to check the layout and obtain a RootFiles driver.
+The guest checks a second claim is refused even after failed discovery.
+Never retry or hotplug during a boot.
+
+Map 0x0a000000 through 0x0a003fff as kernel-only device memory before
+calling with the MMU enabled. Keep that range reserved in all address
+spaces. The UART mapping alone does not cover it. The DMA area lives in
+kernel static storage and requires an identity mapping and coherent RAM.
+Use a single boot CPU and exclusively owned slots. The probe runs with
+the MMU off and a 256 KiB stack. This does not test the shell's mappings.
+
+Use one disposable virtio-blk-device with virtio-mmio.force-legacy=false.
+No disk, two disks and a legacy transport are tested in separate boots.
+Writable devices must negotiate flush support. The missing-feature case
+is checked on the host because QEMU can still offer flush with caching off.

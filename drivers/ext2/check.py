@@ -13,15 +13,20 @@ def run(*args, cwd=None):
                           stdout=subprocess.PIPE).stdout
 
 
-def boot(folder, expected, ro=False):
+def boot(folder, expected, ro=False, disks=1, legacy=False):
+    devices = []
+    for i in range(disks):
+        path = "disk.img" if i == 0 else "other.img"
+        devices.extend(["-drive", f"file={path},format=raw,id=d{i},if=none" +
+                        (",readonly=on" if ro else ""),
+                        "-device", f"virtio-blk-device,drive=d{i}"])
     result = run(os.environ.get("QEMU", "qemu-system-aarch64"),
                  "-machine", "virt,gic-version=3,virtualization=off,secure=off",
                  "-cpu", "max", "-accel", "tcg", "-smp", "1", "-m", "256M",
                  "-display", "none", "-nodefaults", "-nic", "none", "-no-reboot",
                  "-serial", "stdio", "-monitor", "none",
-                 "-global", "virtio-mmio.force-legacy=false",
-                 "-drive", "file=disk.img,format=raw,id=d,if=none" + (",readonly=on" if ro else ""),
-                 "-device", "virtio-blk-device,drive=d",
+                 "-global", "virtio-mmio.force-legacy=" + ("true" if legacy else "false"),
+                 *devices,
                  "-kernel", Path(sys.argv[1]).resolve(), cwd=folder)
     if result != expected + b"\n":
         raise RuntimeError((result, expected))
@@ -43,15 +48,26 @@ def check(folder):
     if original.count(before) != 1:
         raise RuntimeError("ambiguous input")
     if "--create" in sys.argv:
-        boot(folder, b"CREATED " + nonce)
-        boot(folder, b"FOUND " + nonce, ro=True)
         data = bytes(nonce[i % 16] ^ (i % 256) for i in range(4096))
-        for path, contents in [(nonce.decode(), data), ("test.txt", before),
-                               ("neighbor", b"leave me alone")]:
-            if run("debugfs", "-R", "cat /" + path, disk) != contents:
-                raise RuntimeError("wrong contents for " + path)
-        run("e2fsck", "-fn", disk)
-        print("PASS creation, neighbors and e2fsck")
+        inode = None
+        for change, state, expected in [(b"CREATED ", b"FOUND ", data),
+                                        (b"TRUNCATED ", b"EMPTY ", b""),
+                                        (b"REGROWN ", b"SHORT ", data[:17])]:
+            boot(folder, change + nonce)
+            image = disk.read_bytes()
+            boot(folder, state + nonce, ro=True)
+            if disk.read_bytes() != image:
+                raise RuntimeError("read-only reboot changed disk")
+            current = run("debugfs", "-R", "stat /" + nonce.decode(), disk).split()[1]
+            if inode is not None and current != inode:
+                raise RuntimeError("inode changed")
+            inode = current
+            for path, contents in [(nonce.decode(), expected), ("test.txt", before),
+                                   ("neighbor", b"leave me alone")]:
+                if run("debugfs", "-R", "cat /" + path, disk) != contents:
+                    raise RuntimeError("wrong contents for " + path)
+            run("e2fsck", "-fn", disk)
+        print("PASS creation, truncation, regrowth, neighbors and e2fsck")
         for offset, patch in [(1024 + 58, bytes(2)), (4096 + 12, bytes(2)),
                               (1024 + 16, bytes(4))]:
             damaged = bytearray(original)
@@ -61,6 +77,14 @@ def check(folder):
             if disk.read_bytes() != damaged:
                 raise RuntimeError("damaged volume modified")
         return
+    other = folder / "other.img"
+    other.write_bytes(original)
+    for expected, options in [(b"NO DISK", dict(disks=0)),
+                              (b"MULTIPLE DISKS", dict(disks=2)),
+                              (b"TRANSPORT ERROR", dict(legacy=True))]:
+        boot(folder, expected, **options)
+        if disk.read_bytes() != original or other.read_bytes() != original:
+            raise RuntimeError("rejected transport modified media")
     boot(folder, b"FLUSHED " + after)
     boot(folder, b"READ " + after, ro=True)
     if disk.read_bytes() != original.replace(before, after):
@@ -78,6 +102,7 @@ def check(folder):
         (1024 + 56, bytes(2), b"BAD LAYOUT"),
         (1024 + 96, struct.pack("<I", 0x42), b"BAD LAYOUT"),
         (root_block * 4096 + 4, bytes(2), b"BAD DIRECTORY"),
+        (pointer - 36, bytes(4), b"BAD INODE"),
         (pointer, struct.pack("<I", 4), b"BAD INODE"),
         (pointer, struct.pack("<I", root_block), b"BAD INODE"),
         (pointer, struct.pack("<I", 2048), b"BAD INODE"),
