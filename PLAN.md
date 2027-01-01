@@ -2769,6 +2769,86 @@ Align libsystem_kernel with Darwin's TSD layout (decisions 2027-01-01, L06 TSD r
 
 **Acceptance** — Positive: A guest thread calling a failing syscall through libsystem_kernel sees errno through the int* stored in TSD slot 1 (L06's per-thread err_no), and the TSD slot 1 word itself is not overwritten with the errno value. Negative control: An __error() that writes the errno value into slot 1 instead of through the pointer fails the vector. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
+### L05-3 · Darwin stdio behaviour vectors
+
+**Needs** A02
+
+**Owns** `runtime/libc-stdio/`
+
+Host-runnable oracle for L05's stdio slice: a vector file and an original C runner for the printf/scanf families (%a, %g, %e rounding, %n, %ls, positional args, truncation return values, long double = double on Darwin arm64 per A02), FILE buffering (setvbuf modes, ungetc across fseek, fflush on input, EOF/error flags, fmemopen/open_memstream) and the BSD extensions Darwin exports (fgetln, funopen, fpurge, fpurge-after-ungetc, asprintf). Each row is tagged iso, posix or darwin and cites its public source (C standard, POSIX, Darwin/FreeBSD man page). No Apple headers or captures committed. L05 later runs the same runner against its Darling libsystem_c in the guest; until L02 lands the darwin rows run against libbsd on the host as a stand-in.
+
+**Acceptance** — Positive: Built with clang on ubuntu, the runner passes every iso and posix row against glibc and musl (musl-gcc), and every darwin row that libbsd implements (fgetln, funopen, fpurge) against libbsd; the report lists per-row pass, skip and source. Negative control: An LD_PRELOAD shim whose snprintf returns the truncated length instead of the would-be length, or whose ungetc byte survives an fseek, fails the runner on the named rows with a non-zero exit.
+
+### L05-4 · Darwin string, ctype and conversion vectors
+
+**Needs** A02
+
+**Owns** `runtime/libc-strings/`
+
+Host-runnable oracle for L05's string and stdlib slice beyond L05-1's C01 subset: string.h/strings.h (memmem, strnstr, strlcpy/strlcat return values, strsep, strcasecmp in the C locale, ffs/fls), stdlib conversions (strtod/strtof hex floats, inf/nan spellings, denormals and ERANGE, strtoll/strtoull bases 0/2/16/36, strtonum), sorting with Darwin/BSD argument order (qsort_r thunk first, heapsort, mergesort) and ctype in the C locale for 0..255 and EOF. Vectors tagged iso, posix or darwin with a cited public source; original C runner. L05 consumes the runner for its guest gate; until then darwin rows run against libbsd on the host.
+
+**Acceptance** — Positive: Built with clang on ubuntu, the runner passes every iso and posix row against glibc and musl and every darwin row that libbsd provides (strlcpy, strlcat, strnstr, heapsort, mergesort, strtonum), with a per-row report. Negative control: A shim qsort_r that passes the thunk last (glibc order) fails the darwin qsort_r row by name, and a strtod that returns 0 instead of the nearest denormal fails the named ERANGE row; the runner exits non-zero.
+
+### L05-5 · Darwin locale data files for C and en_US.UTF-8
+
+**Needs** I01
+
+**Owns** `runtime/libc-locale/`
+
+Original generator and reader for the FreeBSD/Darwin on-disk locale formats L05's xlocale loads from /usr/share/locale: LC_CTYPE rune files (RuneMagi header, runetype/maplower/mapupper ranges, wcwidth bits), LC_NUMERIC, LC_MONETARY, LC_TIME, LC_MESSAGES and LC_COLLATE for C/POSIX and en_US.UTF-8. Character data comes from the Unicode Character Database (Unicode-3.0 licence) imported through I01 at a pinned version; format facts from FreeBSD/Darling Libc sources (BSD/APSL, read, not copied). Output is built in CI, not committed as Apple data. L05 installs these files in its guest image and points its loader at them.
+
+**Acceptance** — Positive: The generated en_US.UTF-8 LC_CTYPE, read back by the original reader and by a host build of FreeBSD's BSD-licensed rune loader (fetched through I01, not committed), gives the same class, case-mapping and width answers as the pinned UCD for every code point 0..0x10FFFF; the C locale files match POSIX-defined values. Negative control: A file with a corrupted magic or overlapping rune ranges is rejected by name by both readers, and a generator that drops one case mapping (U+00B5 or U+0130) fails the UCD comparison at that code point.
+
+### N01-1 · Generate GNUstep target config for arm64-apple-macosx
+
+**Needs** A02, E04
+
+**Owns** `research/gnustep-config/`
+
+Unblock GNUstep in N01's comparison: an original script that produces libs-base config.h and GSConfig.h (and libs-gui config.h) for arm64-apple-macosx without running target code, answering configure's size, alignment, endianness and feature questions from A02's ABI facts and a recorded answer table, each answer citing its source. Fetch libs-base/libs-gui at pinned commits through the N01 fetch method; do not commit upstream source. Report per-TU compile results with the R01 stand-in N01 used (public objc4 headers) until R01 lands. N01 consumes the generated headers and re-runs its ranking.
+
+**Acceptance** — Positive: With the generated headers, clang -target arm64-apple-macosx11 compiles libs-base's NSObject.m, NSString.m, NSArray.m and NSDictionary.m to arm64 objects, and a script reproduces the full per-TU compile count recorded in the result file. Negative control: A GSConfig.h with GS_SIZEOF_LONG or GS_SIZEOF_VOIDP set to 4 fails the checker's static asserts against A02 facts, and a hand-edited compile count not reproduced by the script is rejected.
+
+### N01-2 · Compile Darling's Cocotron AppKit core for arm64
+
+**Needs** E04
+
+**Owns** `research/cocotron-appkit/`
+
+Unblock N01's AppKit column: make Darling's Cocotron AppKit (MIT) core compile for arm64-apple-macosx with original shim declarations only (the missing __NSInitializeProcess and similar process-init hooks), fetched at a pinned commit, not committed. Measure per-subsystem compile and defined-class counts (application and event loop, windows and views, controls, text, menus) against E04 demand. Use public objc4 headers as the R01 stand-in until R01 lands. N01 consumes the counts and shim list in its decision record; U01 later takes the shim as its starting point.
+
+**Acceptance** — Positive: NSApplication.m, NSWindow.m, NSView.m and NSEvent.m compile to arm64 objects with the shim, llvm-nm shows _OBJC_CLASS_$_NSApplication defined, and a script reproduces the per-subsystem counts in the result file. Negative control: Removing the __NSInitializeProcess shim declaration makes NSApplication.m fail with the named undeclared-identifier error reported by the checker, and an edited class count not reproduced by the script is rejected.
+
+### N01-3 · Objective-C runtime link surface for the Foundation candidates
+
+**Needs** E04, I01
+
+**Owns** `research/objc-link-surface/`
+
+Replace N01's unresolved _objc_getClass dead end with a link closure: from the selected candidates' arm64 objects, list every undefined symbol and classify it as objc runtime ABI (from public objc4 headers and the documented objc ABI), libSystem (L05-2 names or E04's libSystem list), another candidate framework, or unresolved. Generate an original text-based stub library (.tbd) for the objc runtime surface so ld64.lld can link a minimal Foundation consumer for arm64-apple-macosx. Use the stub until R01 lands; R01 can then be graded against the same surface. N01 consumes the closure as its linked column.
+
+**Acceptance** — Positive: ld64.lld links a minimal consumer (NSObject alloc/init, NSString, NSArray) against darling-foundation objects and the generated stub, and the closure report classifies every undefined symbol with a reproducible count. Negative control: Removing _objc_msgSend (or _objc_getClass) from the stub makes the link fail, and the report names the symbol as unresolved; a report whose counts do not match the script's rerun is rejected.
+
+### Q01-1 · CoreGraphics path geometry and coverage rasterizer
+
+**Needs** I01
+
+**Owns** `frameworks/CoreGraphics/raster/`
+
+Standalone C library with no CF or Foundation dependency that Q01 will call behind its cg_rasterize boundary: flatten lines, quadratic and cubic Béziers and arcs under an affine transform, stroke with butt/round/square caps, miter/round/bevel joins, miter limit and dashes (closed-path dashes rejoin across the start), and rasterize to an A8 coverage mask with nonzero and even-odd rules and analytic-area anti-aliasing plus an aliased mode. Original code; Cairo runs only as a separate host-side oracle process. Q01 later swaps its internal rasterizer for this library.
+
+**Acceptance** — Positive: For a frozen set of path vectors (fills, strokes, dashes, joins, self-intersections), the library's A8 masks match Cairo-rendered masks within the recorded tolerance, and filled rect and circle coverage equals the analytic area within 0.5%. Negative control: Swapping nonzero and even-odd makes every fill-rule vector fail by name, and a dash that does not rejoin across a closed path's start fails the named dash vector.
+
+### Q01-2 · Fixed-point compositor for CG blend modes and layers
+
+**Needs** I01
+
+**Owns** `frameworks/CoreGraphics/blend/`
+
+Standalone C library that replaces Q01's per-pixel double-precision compositor: premultiplied RGBA8 span compositing with coverage and global alpha for all 28 CGBlendModes (Porter-Duff, separable, non-separable HSL, PlusLighter and PlusDarker) and transparency-layer group compositing, in integer arithmetic with an optional NEON/SSE path. An original double-precision reference built from the public PDF (ISO 32000) blend formulas is the oracle; pixman runs host-side for the modes it shares. Q01 later calls this library for every span it fills.
+
+**Acceptance** — Positive: For every mode, on an exhaustive 8-bit grid of source/destination values at several alphas, results are within 1/255 of the reference, agree with pixman for the shared modes, and a 512x512 span benchmark is recorded beside the double-precision reference. Negative control: Swapping Overlay and HardLight operands, or applying a blend to non-premultiplied values, fails the named mode vectors, and PlusDarker implemented as PlusLighter fails its vector.
+
 ---
 
 # Reference index and evidence policy
