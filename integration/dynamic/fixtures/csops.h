@@ -14,7 +14,8 @@ static long query(long nr, int pid, unsigned op, void *buf, size_t len, unsigned
 
 static int check_signing(void) {
   unsigned flags = 0, token[8] = {0};
-  unsigned char buf[20];
+  unsigned char buf[44];
+  for (int i = 0; i < 44; ++i) buf[i] = 0xa5;
   int pid = p_getpid();
   token[5] = pid;
   if (query(169, 0, 0, &flags, 4, 0) || flags != 0x22000201 ||
@@ -22,8 +23,8 @@ static int check_signing(void) {
       query(169, 0, 0, (void *)1, 4, 0) != -14 ||
       query(169, 0, 5, buf, 19, 0) != -22 ||
       query(169, 0, 5, buf, 20, 0) ||
-      query(169, 0, 11, buf, 8, 0) != -34 || buf[7] != 16 ||
-      query(169, 0, 11, buf, 16, 0) || buf[8] != 'c' || buf[15] ||
+      query(169, 0, 11, buf + 20, 8, 0) != -34 ||
+      query(169, 0, 11, buf + 28, 16, 0) ||
       query(170, pid, 0, &flags, 4, (unsigned *)1) != -14 ||
       query(170, pid, 0, &flags, 4, 0) != -22 ||
       query(170, pid, 0, &flags, 4, token) != -3) return 0;
@@ -34,5 +35,5 @@ static int check_signing(void) {
     token[7] = 2;
     rc = query(170, pid, 0, &flags, 4, token);
   }
-  return !rc && flags == 0x22000201;
+  return !rc && flags == 0x22000201 && p_write(1, buf, sizeof buf) == sizeof buf;
 }

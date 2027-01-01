@@ -1,5 +1,7 @@
 """Grade the diagnostic guest, including same-PID reuse and a refused launch."""
 
+import hashlib
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -8,7 +10,29 @@ sys.path.insert(0, str(Path("integration/dynamic/tools").resolve()))
 from diag import run, diag, images, inside, text_of, MAIN
 
 
-def grade(challenge, lines):
+def expected_payload(image):
+    # Parse the final signed fixture independently of the Rust verifier.
+    cursor = 32
+    commands = []
+    for _ in range(struct.unpack_from("<I", image, 16)[0]):
+        cmd, size = struct.unpack_from("<II", image, cursor)
+        assert size >= 8
+        if cmd == 0x1D:
+            commands.append(struct.unpack_from("<II", image, cursor + 8))
+        cursor += size
+    ((offset, size),) = commands
+    blob = image[offset:]
+    assert len(blob) == size
+    magic, length, count, kind, pos = struct.unpack_from(">5I", blob)
+    assert (magic, length, count, kind) == (0xFADE0CC0, size, 1, 0)
+    directory = blob[pos:]
+    assert struct.unpack_from(">II", directory) == (0xFADE0C02, len(directory))
+    assert directory[36:38] == bytes([32, 2])
+    header = struct.pack(">II", 0, 16)
+    return hashlib.sha256(directory).digest()[:20] + header + header + b"c06prog\0"
+
+
+def grade(challenge, lines, payload):
     launches = [(int(row["pid"]), int(row["asid"])) for row in diag(lines, "LAUNCH")]
     assert launches == [(41, 1), (41, 3), (42, 4)]
     assert diag(lines, "FILES") == [{"launch": str(n), "open": "0"} for n in (1, 3, 4)]
@@ -25,6 +49,7 @@ def grade(challenge, lines):
             expected.extend(
                 [
                     f"LIFE ACTIVE {n} {pid} {gen} 22000201",
+                    f"T0 DATA {n} 1 {payload.hex()}",
                     f"T0 DATA {n} 1 {challenge}",
                     f"T0 EXIT {n} 37",
                     f"LIFE CLEARED {n} {pid} {gen}",
@@ -66,12 +91,17 @@ if __name__ == "__main__":
             symbols[fields[2]] = int(fields[0], 16)
     assert symbols["__stack_top"] - symbols["__stack_bottom"] == 0x20000
     assert symbols["__stack_bottom"] - symbols["__rw_end"] == 0x4000
+    payload = expected_payload((Path(sys.argv[1]) / "images/c06prog.signed").read_bytes())
     for boot in range(2):
         challenge, lines = run(elf, str(Path(sys.argv[1]) / f"lifetime-{boot}.log"))
-        grade(challenge, lines)
+        grade(challenge, lines, payload)
         extra = lines.copy()
         extra.insert(lines.index("T0 START 2"), "TIROL DIAG LAUNCH pid=41 asid=2")
         controls = [("publication on refusal", extra)]
+        for label, lo, hi in [("CDHash", 0, 20), ("short header", 20, 28),
+                              ("identity header", 28, 36), ("identity", 36, 44)]:
+            bad = payload[:lo] + bytes(hi - lo) + payload[hi:]
+            controls.append((label, [x.replace(payload.hex(), bad.hex()) for x in lines]))
         for old, new in [
             ("x16=170", "x16=169"),
             ("x16=169", "x16=99"),
@@ -88,7 +118,7 @@ if __name__ == "__main__":
             controls.append((old, [x.replace(old, new) for x in lines]))
         for label, altered in controls:
             try:
-                grade(challenge, altered)
+                grade(challenge, altered, payload)
             except (AssertionError, ValueError):
                 continue
             raise SystemExit(f"missed control {label}")
