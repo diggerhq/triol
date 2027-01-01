@@ -12,6 +12,7 @@ here: only the build script, the tooling and the resulting table.
 | `table.py` | One row per arm64 dylib: source submodule + revision, detected licence, Tirol status |
 | `verify.py` | Rejects any table row the build does not reproduce |
 | `check.sh` | Offline self-test (positive + negative control); with `RESULTS=<out>` also verifies `table.json` |
+| `submodules.lock` | Commit of each of the 190 submodules; `build.sh` fails on any mismatch |
 | `table.json`, `TABLE.md` | The measured table |
 
 Reproduce:

@@ -51,6 +51,9 @@ for p in $want; do
 done
 [ -z "$empty" ] || { echo "EMPTY SUBMODULES:$empty"; exit 1; }
 git -C "$SRC" submodule status > "$OUT/logs/submodules.txt"
+# Every top-level submodule must sit at the revision pinned in submodules.lock.
+awk '{sub(/^[+ U-]/,"",$1); print $1, $2}' "$OUT/logs/submodules.txt" | diff "$HERE/submodules.lock" - \
+  || { echo "SUBMODULE PINS DIFFER from submodules.lock"; exit 1; }
 
 # Policy patch (recorded in README): src/external/swift ships prebuilt Swift
 # runtime and overlay dylibs, unmodified from swift.org packages (Apple-built
