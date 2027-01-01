@@ -134,7 +134,8 @@ pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export
             }
             // ld64 may encode a prefix symbol as a final empty edge
             // to a terminal child rather than on its branching parent.
-            if edge.is_empty() && t[child] == 0 {
+            let mut terminal = child;
+            if edge.is_empty() && uleb(t, &mut terminal, "export terminal size")? == 0 {
                 return Err(bad("empty nonterminal edge", child));
             }
             let mut nm = name.clone();
@@ -168,6 +169,9 @@ mod tests {
         let out = walk(&t, 0, true).unwrap();
         assert_eq!((out[0].name.as_str(), out[0].offset), ("_a", 1));
         assert_eq!((out[1].name.as_str(), out[1].offset), ("_ab", 2));
+        let mut zero = t[..17].to_vec();
+        zero.extend_from_slice(&[0x80, 0, 0]);
+        assert!(walk(&zero, 0, true).is_err());
         for (i, v) in [(17, 0), (8, 0), (12, 13), (12, 6), (12, 21)] {
             let mut bad = t;
             bad[i] = v;
