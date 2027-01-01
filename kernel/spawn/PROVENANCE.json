@@ -50,6 +50,14 @@
       "bsd/sys/proc.h": "bf5c7214b8ff8a4022ca31f17d9002ba57cb4382c71213a29dcec0239bd0b73b"
      }
     }
+   ],
+   "pending_captures": [
+    {
+     "what": "posix_spawn with undefined attribute flag bits 0x0010, 0x0020, 0x1000 (alone and with SETPGROUP/SETSID/START_SUSPENDED)",
+     "expected": "Spawn succeeds; undefined bits have no effect; known flags beside them apply as without them (vectors/attr.tsv rows 0x0010..0x1402). Derived from xnu-12377.1.9 bsd/kern/kern_exec.c, which never checks px_flags for unknown bits.",
+     "decision": "Coordinator (thread cs_39jnw55nwwd2dts8), 2027-01-01: match xnu, replacing the brief's EINVAL.",
+     "status": "pending: Mac capture for the coordinator"
+    }
    ]
   }
  ]

@@ -158,13 +158,22 @@ impl Sys {
 }
 
 #[test]
-fn negative_control_undefined_flag_einval_no_child() {
+fn undefined_flags_ignored_unmodelled_flags_refused() {
     let mut s = Sys::new();
+    // Undefined bits are ignored, as on xnu; SETPGROUP beside one still applies.
     for f in [0x0010u16, 0x0020, 0x1000] {
-        let r = s.spawn(1, "/bin/true", &["true"], &[], &Attr::flags(f));
-        assert_eq!(r, Err(Errno::EINVAL.into()), "{f:#x}");
+        let pid = s
+            .spawn(
+                1,
+                "/bin/true",
+                &["true"],
+                &[],
+                &Attr::flags(f | POSIX_SPAWN_SETPGROUP),
+            )
+            .unwrap();
+        assert_eq!(s.s.getpgid(lc!(s), 1, pid), Ok(pid), "{f:#x}");
     }
-    assert_eq!(s.t.processes(), 1);
+    assert_eq!(s.t.processes(), 4);
     // Unmodelled Darwin flags are T0 UNSUPPORTED, never success.
     let r = s.spawn(
         1,
@@ -174,7 +183,7 @@ fn negative_control_undefined_flag_einval_no_child() {
         &Attr::flags(POSIX_SPAWN_START_SUSPENDED),
     );
     assert_eq!(r, Err(Error::Unsupported("spawn_start_suspended")));
-    assert_eq!(s.t.processes(), 1);
+    assert_eq!(s.t.processes(), 4);
 }
 
 #[test]

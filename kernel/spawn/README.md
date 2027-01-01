@@ -39,7 +39,7 @@ parent's `wait4`.
 
 | Input | Result |
 |---|---|
-| Undefined flag bit `0x10`, `0x20`, `0x1000` | **EINVAL** and no child. This is the brief's negative control. **It diverges from the Mac:** xnu ignores unknown bits. |
+| Undefined flag bit `0x10`, `0x20`, `0x1000` | Ignored, as on xnu; the known flags beside it still apply. Coordinator decision (2027-01-01); the Mac capture is pending. |
 | `START_SUSPENDED`, `_DISABLE_ASLR`, `_NANO_ALLOCATOR`, `_RESLIDE`, `_ALLOW_DATA_EXEC`, `_HIGH_BITS_ASLR` | `spawn_start_suspended`, `spawn_disable_aslr`, … |
 | `SETSIGMASK` with a mask other than SIGKILL/SIGSTOP | `spawn_sigmask` (K03) |
 | `SETEXEC` with file actions or `CLOEXEC_DEFAULT` | `spawn_setexec_actions` |
@@ -63,13 +63,12 @@ sets the child's ids to the parent's real uid and gid.
 
 ## Known divergences from the Mac
 
-1. Undefined spawn flags return EINVAL, as the brief asks (xnu ignores them). Coordinator decision.
-2. `SETEXEC` with `SETPGROUP`/`SETSID`: the group and session checks run on a copy before the exec. xnu fails after the exec.
-3. `pbi_nfiles` is F06's descriptor table size (32) for a live process. xnu reports the size of its own allocated table.
-4. There is no controlling terminal. `e_tdev` is NODEV, `e_tpgid` is 0, and `PROC_TTY_ONLY` matches nothing.
-5. The text path is stored as given, without realpath. It holds at most 256 bytes.
-6. Zombies in `proc_listpids` are ordered by the time `Spawner` noticed the exit. F06 does not expose the exit order.
-7. pid 1 is the launchd stand-in and never exec'd here, so it lacks `PROC_FLAG_EXEC`.
+1. `SETEXEC` with `SETPGROUP`/`SETSID`: the group and session checks run on a copy before the exec. xnu fails after the exec.
+2. `pbi_nfiles` is F06's descriptor table size (32) for a live process. xnu reports the size of its own allocated table.
+3. There is no controlling terminal. `e_tdev` is NODEV, `e_tpgid` is 0, and `PROC_TTY_ONLY` matches nothing.
+4. The text path is stored as given, without realpath. It holds at most 256 bytes.
+5. Zombies in `proc_listpids` are ordered by the time `Spawner` noticed the exit. F06 does not expose the exit order.
+6. pid 1 is the launchd stand-in and never exec'd here, so it lacks `PROC_FLAG_EXEC`.
 
 ## Tests
 
@@ -79,7 +78,7 @@ sets the child's ids to the parent's real uid and gid.
 2. clippy `-D warnings`
 3. the host tests
 4. the `aarch64-unknown-none-softfloat` build
-5. `mutants.py`: 23 planted bugs, each of which must fail the tests
+5. `mutants.py`: 24 planted bugs, each of which must fail the tests
 6. the F06 adapter, when `../process` exists
 
 `tools/with-f06.sh` runs all of it on a temporary tree made of `worker/F06`'s `kernel/`
@@ -87,7 +86,7 @@ plus this crate. The log is in `evidence/check.log`.
 
 - `tests/common/mod.rs` is a test-only stub of F06's table (the brief allows stubbing the
   lifecycle under tests/).
-- `vectors/attr.tsv` (21 rows) and `vectors/shebang.tsv` (18 rows) are replayed by
+- `vectors/attr.tsv` (22 rows) and `vectors/shebang.tsv` (18 rows) are replayed by
   `tests/vectors.rs`.
 - `f06/tests/f06.rs` runs the same behaviour against the real F06 and F01.
 
