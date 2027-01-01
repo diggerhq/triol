@@ -1,0 +1,16 @@
+{
+  "v": 0,
+  "note": "K02 host transcript (tests/vector.rs): shared memory entry, malloc region tags, EXC_BAD_ACCESS codes. subcode is relative to the mapping. Regenerate only with TIROL_WRITE_VECTOR=1 and say why in the PR.",
+  "steps": [
+    {"op": "make_memory_entry", "size": "0x4000"},
+    {"op": "B reads", "data": "66726f6d2041"},
+    {"op": "A reads", "data": "66726f6d2042"},
+    {"op": "region B", "basic_info_64": "030000000300000000000000010000000000000000000000000000000000000000000000"},
+    {"op": "region tag 7", "extended_info": "030000000700000001000000000000000000000000000000010000000000000200000000"},
+    {"op": "region tag 2", "extended_info": "030000000200000001000000000000000000000000000000010000000000000200000000"},
+    {"op": "region tag 3", "extended_info": "030000000300000001000000000000000000000000000000010000000000000200000000"},
+    {"op": "region tag 11", "extended_info": "030000000b00000001000000000000000000000000000000010000000000000200000000"},
+    {"op": "store to read-only", "exception": 1, "code": 2, "subcode": "0x10"},
+    {"op": "load unmapped", "exception": 1, "code": 1}
+  ]
+}

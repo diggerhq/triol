@@ -1,0 +1,56 @@
+# tirol-machvm (K02)
+
+The Mach VM interface for Tirol: `mach_vm_allocate`, `deallocate`, `protect`, `map` (anonymous
+or from a memory entry), `region` (basic and extended info), `read`, `write`/`copy` (byte copies
+between maps), `purgable_control`, `mach_make_memory_entry_64`, and the arm64 user fault that
+resolves lazy zero-fill and copy-on-write or raises `EXC_BAD_ACCESS`. `no_std`,
+`forbid(unsafe_code)`, no allocation, no external crates.
+
+Built on A06 (`kernel/memory`) for frames, B01 (`kernel/mmu`) for every page-table change
+(TLB maintenance and kernel aliases included), and F04 (`kernel/mach`) for task ports: the
+kernelrpc traps (`trap::kernelrpc`, x16 = -10, -11, -12, -14, -15) act only when the target name
+is the caller's own task port, otherwise `MACH_SEND_INVALID_DEST`, as the reference does.
+
+```sh
+kernel/machvm/check.sh   # fmt, clippy -D warnings, host tests, vector, mutants, aarch64 build
+```
+
+## Tests
+
+- Positive: two tasks map one memory entry and see each other's writes
+  (`tests/vm.rs::positive_two_tasks_share_…`, pinned in `vectors/v0.json`).
+- Negative control: an EL0 store through a read-only mapping gives
+  `EXC_BAD_ACCESS`, code 2 (`KERN_PROTECTION_FAILURE`), subcode = fault address; an unmapped
+  address gives code 1 (`KERN_INVALID_ADDRESS`).
+- `vm_region` reports the `VM_MEMORY_MALLOC_*` user tag, share mode and protections.
+- COW through `mach_vm_read` and copy entries, purgeable states, clipping, teardown returning
+  every frame and table, and the kernel alias restored after an executable page is freed.
+- `mutants.py` plants 14 bugs; each must fail a test.
+- `./check.sh --qemu` boots `qemu/` (debug build, QEMU virt, TCG) and runs real EL0 code:
+  two tasks, a `mach_vm_allocate` kernelrpc trap, a shared memory entry read and written
+  from both tasks, `vm_region`, a COW break, then the negative controls (store to read-only
+  → code 2, load from unmapped → code 1, allocate on a foreign task → `MACH_SEND_INVALID_DEST`)
+  and teardown to zero frames. The transcript must equal `qemu/expect/pass.txt`, and the same
+  run must fail against a copy with the wrong bad-access code. Boot code is adapted from B06.
+
+## Facts and assumptions
+
+Values come from xnu-12377.121.6 sources (hashes in `PROVENANCE.json`), not from a Mac:
+
+- The EXC_BAD_ACCESS code is the `vm_fault` return: 2 for a write to read-only, 1 for unmapped.
+- `VM_REGION_BASIC_INFO_COUNT_64` and `VM_REGION_EXTENDED_INFO_COUNT` are both 9 (36 bytes).
+- Assumed: a fixed address outside the window gives `KERN_INVALID_ADDRESS`, and a fixed overlap
+  without `VM_FLAGS_OVERWRITE` gives `KERN_NO_SPACE`.
+
+## Unsupported (reported as `Fail::Unsupported`, never faked)
+
+W+X protections (`vm_prot_wx`), `VM_PROT_COPY`, superpage/4GB-chunk/random-address/permanent
+flags, unaligned entry offsets, ranges spanning entries for `read`, a bad user pointer in a
+kernelrpc trap (`kernelrpc_bad_user_pointer`), and touching a purged page (`vm_purged_touch`).
+
+## Hooks needed from other tickets
+
+- F04: kernel-object ports, so a memory entry can be a real send right with no-senders.
+- F04: MIG dispatch on the task port for `mach_vm_region/read/write/copy/map` with an entry and
+  `mach_make_memory_entry_64`; today those are kernel-side calls.
+- F02: `mmap` and these calls need one map per task; F02's `Vm` should route through this crate.

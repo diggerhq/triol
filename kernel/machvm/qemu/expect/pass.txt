@@ -1,0 +1,15 @@
+K02Q BEGIN page=16384
+K02Q TASKS a.code=missing b.code=missing
+K02Q TRAP mach_vm_allocate kr=0 lazy=missing
+K02Q A store resolved=1 leaf=u-rw
+K02Q ENTRY size=0x4000
+K02Q B load 0x41414141 same_frame=true
+K02Q A load 0x42424242
+K02Q REGION a tag=7 prot=3/7 share_mode=4 resident=1
+K02Q COW before a=u-r b.snap=missing
+K02Q COW break resolved=1 a=u-rw snap=0x41414141 shared=0x43434343
+K02Q NEGATIVE store_to_read_only exception=1 code=2 subcode=+0x10 leaf=u-r
+K02Q NEGATIVE load_unmapped exception=1 code=1
+K02Q NEGATIVE foreign_task_allocate kr=0x10000003
+K02Q TEARDOWN frames=0 tables=0 objects=0 exec_frames=0
+K02Q END
