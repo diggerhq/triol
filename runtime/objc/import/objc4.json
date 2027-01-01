@@ -1,0 +1,173 @@
+{
+ "name": "objc4",
+ "type": "git",
+ "url": "https://github.com/apple-oss-distributions/objc4",
+ "revision": "ebfe77e64331034c867285a95d3ac205203291d5",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (APSL allowed; pinned source, notices and PROVENANCE.json required); R01 brief: objc4 is APSL-2.0, reuse allowed",
+ "authors": [
+  "Apple Inc."
+ ],
+ "class": "apple-oss-source",
+ "exclude": [
+  {
+   "glob": "ObjectiveC/**",
+   "reason": "Swift overlay; Tirol has no Swift toolchain (out of R01 scope)"
+  },
+  {
+   "glob": "ObjectiveC-swiftoverlay-Test-Dylib/**",
+   "reason": "Swift overlay test dylib; out of scope"
+  },
+  {
+   "glob": "ObjectiveCTests/**",
+   "reason": "XCTest suite; needs Xcode"
+  },
+  {
+   "glob": "ObjectiveC.xctestplan",
+   "reason": "Xcode test plan"
+  },
+  {
+   "glob": "objc.xcodeproj/**",
+   "reason": "Xcode project; Tirol builds with tools/build.py"
+  },
+  {
+   "glob": "objc.sln",
+   "reason": "Windows build"
+  },
+  {
+   "glob": "objcrt/**",
+   "reason": "Windows build"
+  },
+  {
+   "glob": "prebuild.bat",
+   "reason": "Windows build"
+  },
+  {
+   "glob": "version.bat",
+   "reason": "Windows build"
+  },
+  {
+   "glob": "version.rc",
+   "reason": "Windows build"
+  },
+  {
+   "glob": "objcdt/**",
+   "reason": "objcdt debugging tool; not part of libobjc"
+  },
+  {
+   "glob": "objc-vfs-overlay/**",
+   "reason": "Xcode VFS overlay"
+  },
+  {
+   "glob": "objc.xcconfig",
+   "reason": "Xcode config"
+  },
+  {
+   "glob": "objc4.plist",
+   "reason": "Apple build-system metadata"
+  },
+  {
+   "glob": "ReleaseNotes.rtf",
+   "reason": "release notes, not source"
+  },
+  {
+   "glob": "scripts/**",
+   "reason": "Apple build scripts; Tirol builds with tools/build.py"
+  },
+  {
+   "glob": "markgc.cpp",
+   "reason": "Apple build-time tool; not needed by the Tirol build"
+  },
+  {
+   "glob": "test/**",
+   "reason": "upstream test suite needs Apple's test harness; deferred to a child ticket"
+  },
+  {
+   "glob": ".editorconfig",
+   "reason": "editor settings, not source"
+  },
+  {
+   "glob": "runtime/Messengers.subproj/objc-msg-win32.m",
+   "reason": "Windows messenger; not built for arm64"
+  },
+  {
+   "glob": "runtime/dummy-library-mac-i386.c",
+   "reason": "i386 placeholder; not built for arm64"
+  },
+  {
+   "glob": "runtime/Module/**",
+   "reason": "Clang module maps and API notes; Tirol builds without modules"
+  },
+  {
+   "glob": "runtime/ModulePrivate/**",
+   "reason": "Clang module maps and API notes; Tirol builds without modules"
+  },
+  {
+   "glob": "runtime/llvm-*.h",
+   "reason": "LLVM ADT copies under the University of Illinois/NCSA licence, which is not on the A11 allowlist yet (coordinator asked); tools/build.py fetches them at this pinned revision into build/ and checks their sha256"
+  }
+ ],
+ "overrides": [
+  {
+   "glob": "runtime/NSObjCRuntime.h",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "runtime/NSObject.h",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "runtime/hashtable.h",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "runtime/objc-blocktramps-arm.s",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "runtime/objc-blocktramps-arm64.s",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "runtime/objc-class.h",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "runtime/objc-env.h",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "runtime/objc-probes.d",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "runtime/objc-runtime.h",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "runtime/objc-sel-table.s",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "runtime/objcrt.h",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  },
+  {
+   "glob": "unexported_symbols",
+   "license": "APSL-2.0",
+   "evidence": "objc4 is published by Apple at apple-oss-distributions/objc4 under the top-level APPLE_LICENSE (APSL-2.0); this file carries no header of its own"
+  }
+ ],
+ "license_texts": {},
+ "modifications": []
+}

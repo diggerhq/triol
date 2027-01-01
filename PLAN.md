@@ -2849,6 +2849,286 @@ Standalone C library that replaces Q01's per-pixel double-precision compositor: 
 
 **Acceptance** — Positive: For every mode, on an exhaustive 8-bit grid of source/destination values at several alphas, results are within 1/255 of the reference, agree with pixman for the shared modes, and a 512x512 span benchmark is recorded beside the double-precision reference. Negative control: Swapping Overlay and HardLight operands, or applying a blend to non-premultiplied values, fails the named mode vectors, and PlusDarker implemented as PlusLighter fails its vector.
 
+### U01-3 · AppKit core interface declarations
+
+**Needs** E04
+
+**Owns** `frameworks/AppKit/interface/`
+
+Answer the U01 interface request in U03 #291: one declarations-only header set for NSResponder, NSView, NSWindow, NSEvent and NSApplication with the selectors U01's siblings already call through their private stubs: mouse-up/dragged and key responder methods, NSEvent characters/modifierFlags/locationInWindow, NSView bounds/setFrame:/setFrameSize:/convertPoint:fromView:/convertRect:toView:/setNeedsDisplay:/subviews/addSubview:, NSWindow contentView/makeFirstResponder:, and NSApplication nextEventMatchingMask:untilDate:inMode:dequeue:/sendEvent:, with Apple's public signatures and enum values (public documentation facts only). Plus a compile matrix that runs the sibling sources at pinned commits (worker/U03 6317855, worker/U07 c1519f9, worker/U10 be094f3, worker/U01 265783f) with -fsyntax-only against it. U01 adopts these headers as its public interface; U03, U07 and U10 drop their private stubs.
+
+**Acceptance** — Positive: clang -x objective-c -fsyntax-only for arm64-apple-macosx compiles U03's Controls.m, U07's Layout.m, U10's Appearance.m and U01's Core.h consumers at the pinned commits against these headers and a minimal Foundation declaration stub, and a static-assert file checks the enum values (NSEventType, NSEventModifierFlags, NSWindowStyleMask) against a cited table. Negative control: Removing convertPoint:fromView: from NSView makes Controls.m fail at the named line and the matrix reports FAIL for U03, and a changed NSEventTypeLeftMouseUp value fails the enum check by name.
+
+### U07-3 · Cassowary edit variables and live resize
+
+**Needs** A11
+
+**Owns** `frameworks/AppKit/layout-solver/`
+
+Standalone C constraint solver U07 will link instead of its private solver.c: start from U07's original Cassowary solver (worker/U07 c1519f9, copied with its provenance record), then add edit variables with suggestValue and the dual simplex for incremental re-solve during live window resize, strict lexicographic priority handling as an option beside U07's weighted mode, pixel rounding to the backing scale, and RTL leading/trailing mapping. No Objective-C or AppKit dependency. U07 consumes it by replacing solver.{h,c}.
+
+**Acceptance** — Positive: For a frozen set of systems (U07's 13 sets plus edit-variable sequences that resize a window from 100x100 to 1000x1000 in 50 steps), incremental results equal a full re-solve at every step, rounded frames land on the pixel grid at scales 1 and 2, and RTL sets mirror their LTR frames. Negative control: A solver that skips the dual simplex after suggestValue (stale solution) fails the named step, and a mutant that maps leading to left under RTL fails the named RTL vector.
+
+### N03-1 · Run loop observers and perform blocks
+
+**Needs** A11
+
+**Owns** `frameworks/Foundation/runloop-observers/`
+
+Add the run loop pieces AppKit's display and layout cycle need, without mach ports: CFRunLoopObserver activities (entry, beforeTimers, beforeSources, beforeWaiting, afterWaiting, exit) with order, repeats and invalidation, and CFRunLoopPerformBlock with mode sets and wake-up, as a C module over N03's trl.h engine interface (worker/N03 6bf3b23, pinned as a stub until N03 lands; clang -fblocks with libBlocksRuntime as a stand-in for L09). Port and mach sources stay with R02. N03 merges it into its engine; U01 and U07 use the beforeWaiting observer for their display and needsLayout passes.
+
+**Acceptance** — Positive: A frozen trace (observers in two modes, a timer, a perform block queued from another thread, nested runs) matches the hand-derived reference 50 of 50 runs under ASan and UBSan, and a performed block wakes a sleeping loop within the stated bound. Negative control: A build that fires beforeWaiting after the wait, or runs a perform block queued for the tracking mode in the default mode, fails the grader at the named trace line.
+
+### U10-3 · Dynamic colors and drawing appearance scope
+
+**Needs** A11
+
+**Owns** `frameworks/AppKit/dynamic-color/`
+
+The block-based half of U10-3: NSColor colorWithName:dynamicProvider: resolution against the current drawing appearance, NSAppearance performAsCurrentDrawingAppearance: with nesting and restore on exit, and per-appearance caching and invalidation when the effective appearance changes. Built over U10's appearance interface (worker/U10 be094f3, pinned as a stub until U10 lands) with host clang -fblocks and libBlocksRuntime standing in for L09. NSColorSpace and colorUsingColorSpace: stay with Q02. U10 consumes the module; U03 controls draw through it.
+
+**Acceptance** — Positive: A dynamic color resolves to its Aqua and DarkAqua values inside nested performAsCurrentDrawingAppearance: scopes, the provider runs once per appearance until invalidated, and the previous appearance is restored after a block returns or raises. Negative control: A build that does not restore the outer appearance after a nested scope, or that caches across appearances, fails the named check, and a provider returning another dynamic color traps with T0 UNSUPPORTED.
+
+### U10-4 · System symbol configurations and symbol set
+
+**Needs** E04
+
+**Owns** `frameworks/AppKit/symbols/`
+
+Extend U10's 20 original symbols to the symbol names the E04 corpus asks for through imageWithSystemSymbolName:accessibilityDescription: (original vector outlines, no Apple artwork or SF Symbols data), and implement NSImageSymbolConfiguration point size, weight, scale (small/medium/large) and configuration combining, rendered to bitmaps through a small original outline renderer. U10 consumes the symbol table and renderer; names not covered return nil as on the Mac for unknown names.
+
+**Acceptance** — Positive: Every symbol name in the committed list (derived from E04's demand, with counts) resolves, and rendered bitmaps at three point sizes, three weights and three scales meet the recorded metric checks (bounding box, stroke weight ordering, baseline offset) and match frozen hashes. Negative control: A configuration combiner that lets the base configuration override the applied one fails the named vector, and a weight table where bold renders thinner than regular fails the stroke-weight ordering check by symbol name.
+
+### L15-3 · MIG headers for the Swift backtracer
+
+**Needs** A02, I01
+
+**Owns** `runtime/swift-backtrace/`
+
+Produce the MIG-generated Mach headers and user stubs (mach_exc, task, thread_act, mach_vm) that Swift's macOS backtracer needs, by building the APSL bootstrap_cmds mig on the Linux host and running it on xnu's public .defs imported through I01 at pinned versions, for arm64 Darwin. Nothing generated from an SDK. L15 consumes them to turn backtracing on (its first divergence); F05 may adopt the host mig build.
+
+**Acceptance** — Positive: The generated headers and stubs compile for arm64-apple-macosx with Swift's Runtimes backtracing sources at L15's pinned commit (-c, no link), and the resulting objects define _swift_backtrace_demangle and _swift_backtrace_isThunkFunction, the two exports L15 lists as known missing. Negative control: A header generated from a .defs with a changed routine number, or with the request struct packing changed, fails the checker's msgh_id and size/offset table (derived from the .defs) by routine name.
+
+### L02-3-1 · Lift the Mach VM map entry cap for multi-image dyld
+
+**Needs** K02
+
+**Owns** `kernel/machvm/`
+
+Follow-up to K02 found by L02-3 (PR #311): K02 holds 32 entries per map (MAX_ENTRIES in kernel/machvm/src/vm.rs), and dyld leaves three per image, so the 8th image's __TEXT clip gets KERN_RESOURCE_SHORTAGE. Raise the cap to at least 256 or make the entry table growable with a documented bound, keeping K02's semantics (coalescing, clipping, protection, teardown) and no_std constraints. Update K02's tests, README and PROVENANCE. Do not touch runtime/dyld-exec; L02-3 owns it.
+
+**Acceptance** — Positive: K02's map holds at least 256 entries (or a growable table with a documented bound): a new host test maps 40 images' worth of regions (3 entries each plus dyld, store, handoff and stack) into one map and every vm_map/vm_protect succeeds with the expected layout; L02-3's repro at runtime/dyld-exec/repro (PR #311, worker/L02-3) passes twelve_images_fit when pointed at this branch; K02's existing check.sh and QEMU row still pass. Negative control: Past the new bound, vm_map still fails with KERN_RESOURCE_SHORTAGE and leaves the map unchanged (named test), and a mutant that drops the bound check is caught by that test.
+
+### N01-2-2 · Measure Darling UIFoundation for the AppKit text classes
+
+**Needs** I01, A11
+
+**Owns** `research/uifoundation/`
+
+From N01-2 #310's proposal: pin Darling's src/private-frameworks/UIFoundation through the I01 import pipeline (licence scanned per file, fork kept under its upstream licence), build it for the host where it builds, and measure which of the text app-class cells (NSTextStorage, NSParagraphStyle, NSLayoutManager, NSTextContainer, NSAttributedString drawing, NSFont glue) it closes against E04's ranking. Record per class: builds, links, passes a small behaviour probe, or the missing dependency. No Apple SDK headers; facts only. U04 and N01 consume the report.
+
+**Acceptance** — Positive: A machine-readable report lists every E04-ranked text class with builds/links/probe status and the blocking dependency, the I01 pin and per-file licence scan are recorded, and at least one class passes its probe on the host. Negative control: A probe expecting a wrong paragraph-style default, or an import whose per-file licence scan is deleted, fails the check.
+
+### N01-2-1 · Non-Darling profile header for Cocotron AppKit
+
+**Needs** A11
+
+**Owns** `research/cocotron-profile/`
+
+From N01-2 #310's proposal: an original profile header (and build flags) that supplies the DARLING-gated declarations Cocotron AppKit needs (window-order notifications and the like) and a NIBDEBUG guard, so NSAccessibilityServer.m and NSNib build in the N01-2 measurement without DARLING defined. Consumed by N01-2 as an include; does not edit research/cocotron-appkit.
+
+**Acceptance** — Positive: With the header on the include path, NSAccessibilityServer.m and NSNib compile on the host in the N01-2 configuration, and a report lists each declaration supplied with its source fact. Negative control: Removing one supplied declaration makes the named file fail to compile, and the check reports it.
+
+### U12-1 · Asset catalog payload codecs
+
+**Needs** A11, I01
+
+**Owns** `frameworks/AppKit/asset-codecs/`
+
+From U12 #299's proposal: decoders for the compiled-asset payloads U12 reads: LZFSE and LZVN (import the BSD-3-Clause lzfse through I01, or write an original decoder), zip, palette images and deepmap2, plus the GA8/GA16/RGBW pixel formats. Pure library with host tests; inputs are produced by the upstream open-source lzfse encoder and original generators, never Apple files. U12 consumes it.
+
+**Acceptance** — Positive: Round trips through the upstream lzfse encoder decode byte-exact for LZFSE and LZVN over a generated corpus, and every pixel format decodes its original vectors to the expected RGBA. Negative control: A truncated or bit-flipped stream is rejected with a named error instead of returning data, and a decoder with a swapped channel order fails the pixel-format vectors.
+
+### U04-2 · Attributed line breaking and incremental layout
+
+**Needs** A11, E04
+
+**Owns** `frameworks/AppKit/typesetting/`
+
+From U04 #281's proposal, the layout half that does not need CoreText: UAX #14 line breaking, attribute runs, paragraph style (alignment, head/tail indent, line spacing, truncation) and incremental relayout of only the edited paragraphs, over a font-metrics interface with a deterministic stub standing in for Q03. U04 consumes it.
+
+**Acceptance** — Positive: Line-break and paragraph-style vectors (including UAX #14 test cases and mixed-attribute runs) produce the expected line fragments, and an edit relays out only the touched paragraph while the result equals a full relayout. Negative control: A build that breaks inside a non-breaking pair, or reuses stale fragments after an edit, fails the named vector.
+
+### U11-2 · AX attribute setting and observer notifications
+
+**Needs** E04
+
+**Owns** `frameworks/AppKit/ax-observer/`
+
+From U11 #295's proposal: AXUIElementSetAttributeValue and AXUIElementIsAttributeSettable over an in-process element tree interface, and AXObserver create/add/remove notification routing (value changed, focus, window created/moved) with run-loop-free delivery for host tests. U11 binds it to real cells.
+
+**Acceptance** — Positive: Setting a settable value updates the element and delivers exactly one value-changed notification to each registered observer; removing an observer stops delivery. Negative control: Setting a read-only attribute returns kAXErrorAttributeUnsupported, and a build that delivers to removed observers or twice fails the named check.
+
+### N03-2 · Notification queue posting styles and coalescing
+
+**Needs** A11
+
+**Owns** `frameworks/Foundation/notification-queue/`
+
+From N03 #278's proposal: an original C core for NSNotificationQueue: PostNow, PostASAP and PostWhenIdle, coalescing on name and/or sender, dequeue matching, and per-thread queues, over a run-loop hook interface stubbed for host tests (N03-1 observers will drive it). N03 consumes it.
+
+**Acceptance** — Positive: Queued notifications post in the documented order for each style, coalescing merges exactly the matching entries, and dequeueNotificationsMatching removes only matches. Negative control: A build that coalesces on name when asked for sender only, or posts idle notifications before ASAP ones, fails the named vector.
+
+### I04-1 · Per-file licence scan of every userland fork
+
+**Needs** I04, I01
+
+**Owns** `research/userland-licence-scan/`
+
+Follow-up to I04 #191 (builder decision 2027-01-01): I04 fixes only CF's top-level label (APSL-2.0 AND GPL-3.0-or-later, 25 GPL-3.0+ files listed). This ticket runs I01's import scan per file over every other fork I04 chose, records the result as a machine-readable report, reconciles each top-level label, and resolves compiler-rt's false GPL-3.0 hit. Findings that change shipping go on the counsel list; nothing here gates internal builds.
+
+**Acceptance** — Positive: Every imported fork (Foundation, compiler-rt, libdispatch, objc4, CF, the Darling frameworks and the rest) has a per-file licence report from the I01 scan, each top-level label in research/userland-choice agrees with it, and compiler-rt's GPL-3.0 hit is resolved with the file and reason recorded. Negative control: A fork whose top-level label disagrees with its per-file scan (for example CF relabelled AGPL-3.0-only, or a planted GPL-3.0+ file in a fork labelled Apache-2.0) fails the check by name.
+
+### N01-1-1 · objc4 runtime path for GNUstep libs-base on arm64
+
+**Needs** A02, I01
+
+**Owns** `research/gnustep-objc4-compat/`
+
+From N01-1 #315: NSObject.m, NSArray.m and NSDictionary.m in libs-base do not compile against the objc4 arm64 runtime API (uncast IMP calls, a second NSObject from objc/Protocol.h, GNU objc_msg_lookup). Provide an original compatibility layer (header shims and, where needed, a small set of libs-base patches kept under libs-base's LGPL as a fork) so those three TUs compile for arm64-apple-macosx with N01-1's configuration, and record each API gap and its fix. Consumed by N01-1 and N01.
+
+**Acceptance** — Positive: NSObject.m, NSArray.m and NSDictionary.m compile to arm64 objects with N01-1's flags through the layer, each gap is listed with its fix, and the patched files keep their upstream licence. Negative control: Removing one shim (for example the IMP cast or the objc_msg_lookup mapping) makes the named TU fail to compile, and the check reports it.
+
+### L05-5-1 · LC_COLLATE for C and en_US.UTF-8
+
+**Needs** I01
+
+**Owns** `runtime/libc-collate/`
+
+From L05-5 #313: collation data and strcoll/strxfrm/wcscoll behaviour for the C and en_US.UTF-8 locales in the Darwin on-disk format, generated from pinned public sources through I01 (UCD/CLDR), with vectors graded on the host and a loader that reads the generated files.
+
+**Acceptance** — Positive: strcoll, strxfrm and wcscoll vectors for C and en_US.UTF-8 produce the expected order through the generated files, and strxfrm results compare like strcoll on every vector. Negative control: A generated table with two weights swapped, or a truncated file, fails the named vectors or is rejected with a named error.
+
+### F07-1 · Move F07's guest to the A07 vectors and catch lost wakeups in the race test
+
+**Needs** F07
+
+**Owns** `kernel/events/`
+
+Follow-up from F07's acceptance: F03-2 deleted F03's stub vector table, so switch kernel/events/qemu to the A07 vectors, delete qemu/stubs/vectors.S and fix the stale 'F03 keeps the same stub' README lines; make tests/races.rs resume only the waits that were actually woken, so the 120-ordering test sees lost wakeups.
+
+**Acceptance** — Positive: kernel/events/check.sh --qemu passes on the A07 vectors with the stub deleted, and races.rs still passes on the correct implementation. Negative control: An activate() that queues the knote without waking waiters fails races.rs every_ordering_keeps_invariants by name.
+
+### A12-1 · Plan thread-local variables (TLV) in the dynamic-link planner
+
+**Needs** A12, F08-1
+
+**Owns** `runtime/plan/`
+
+Stop runtime/plan refusing images with MH_HAS_TLV_DESCRIPTORS (src/macho.rs:264). Record each image's __thread_vars, __thread_data and __thread_bss ranges, the template init/total size and alignment, in the LinkPlan, and plan the descriptor thunk bind to __tlv_bootstrap, so C03 can map them and C05 can call L01's tirol_tlv_register(image, descs, n, template, init_size, total_size, align) once per image before initializers. Define the LinkPlan fields as the contract for C03/C05/L01; do not edit those paths. Follow-ups for the C03 map, the C05 registration and the C04 __tlv_bootstrap export are separate tickets.
+
+**Acceptance** — Positive: `tplan --main /usr/bin/jq --image /usr/bin/jq=jq-macos-arm64` gives status ok, not unsupported/thread_local_variables, and its TLV record matches the ranges and counts read independently from jq's load commands; existing A12/F08-1 vectors are unchanged. Negative control: a planner that drops one __thread_vars descriptor, or miscounts the template size, fails check.sh.
+
+### L01-1 · TLV T0 UNSUPPORTED stops and the real TLS stage for jq
+
+**Needs** L01
+
+**Owns** `runtime/tlv/`
+
+Make unimplemented TLV paths stop with a T0 UNSUPPORTED reason (x16 code + brk #0x4c01) instead of silently continuing, keep a nonzero template word, and drive the TLS stage through the real K01 Process::dispatch over F03. The jq TLS stage on the guest waits for A12-1 plus the C03 map, C05 registration and C04 __tlv_bootstrap export follow-ups.
+
+**Acceptance** — Positive: the runtime/tlv check passes, with each unimplemented TLV path reporting its T0 UNSUPPORTED reason through K01 dispatch, and the template word preserved. Negative control: a half-copied template, or dropping the UNSUPPORTED stop, fails check.sh.
+
+### K11-3 · Route process syscalls from the BSD trap layer to F06 and K11
+
+**Needs** B02, F03, F01
+
+**Owns** `kernel/bsd-proc/`
+
+From K11 #323 (K11-3) and F06 #166 ('BSD layer: syscall mapping'). Build a no_std crate that decodes BSD numbers from kernel/bsd's TrapFrame and routes them: posix_spawn 244, execve 59, wait4 7, kill 37, pipe 42, exit 1, setpgid 82, setsid 147 and proc_info 336. It reaches F06 through its Lifecycle/Exec traits and K11 through its spawn API, and returns Option<Outcome> for the numbers it owns so the B02 owner can chain it without this ticket editing kernel/bsd. When either engine returns Block, park the F03 thread and wake it on the matching event: a child exit for wait4, a pipe becoming readable or writable. Run an EL0 guest under QEMU that spawns a child, reaps it with wait4 and reads across a pipe.
+
+**Acceptance** — Positive: the QEMU guest issues svc #0x80 244/7/42/1 and prints a T0 transcript. It shows the child's exit status 3<<8 from wait4, pipe bytes delivered in order, a wait4 that blocks and is woken by the child's exit rather than by spinning, and Darwin carry/errno on ESRCH and ECHILD. Negative control: a router that drops the F03 wake after a child exits makes the wait4 case time out by name, and an unknown number returns None instead of being claimed.
+
+### K04-1 · Route kevent64, kevent_qos and kevent_id from the BSD trap layer to K04
+
+**Needs** B02, F07, K01, F04
+
+**Owns** `kernel/kevent-syscalls/`
+
+From K04 #200 (child 1). Build a crate that decodes BSD numbers 369, 374 and 375 from kernel/bsd's TrapFrame and calls K04's calls::syscall/resume, returning Option<Outcome> so the B02 owner can chain it. Park the calling F03 thread on K04's Block and resume it on wake. Port K04's six EL0 QEMU cases (mach source, dispatch_after on the workq, workloop timer, read source, EVFILT_USER, unsupported) from harness-only svc #0 setup to this routing wherever B02/F04 numbers exist.
+
+**Acceptance** — Positive: the six K04 EL0 cases pass under QEMU through this router over 5 runs and one -icount run, with the same T0 transcript as K04's harness. Negative control: routing 374 to the 369 decoder, or resuming without re-reading the eventlist, fails a named case, and an unowned number returns None.
+
+### L06-1 · libsystem_platform: mem*, os_unfair_lock, OSAtomic and setjmp
+
+**Needs** L04, A02, E04
+
+**Owns** `runtime/libplatform/`
+
+From L06 #211 (L06-1 libplatform split) and L05 #229, whose libsystem_c links a libsystem_platform that nobody builds (memcpy/strlen/bzero and os_unfair_lock are missing). Write an original arm64 Mach-O /usr/lib/system/libsystem_platform.dylib with the _platform_* string/memory routines and the public mem*/bzero/memset_pattern{4,8,16} names, os_unfair_lock_*, OSAtomic*/OSSpinLock*, os_once and _setjmp/_longjmp/sigsetjmp. Also emit a linkable object so C04's protected libSystem can take the jq memory family. Take the export list from E04 demand joined with the libsystem_platform imports of L05's built libsystem_c.
+
+**Acceptance** — Positive: every libsystem_platform import of L05's libsystem_c (pinned worker/L05 4da6297) and all 8 non-malloc jq memory imports resolve against the dylib. Host vectors for the mem* edge cases (overlap, zero length, unaligned heads and tails) pass. A C06-launched caller linked to the object runs memmove/memset_pattern16 under QEMU. Negative control: an overlapping memmove that copies forward, or an os_unfair_lock_unlock by a non-owner that does not trap, fails a named vector, and removing one export makes the resolve check name it.
+
+### K10-1 · Supply arc4random over getentropy for the jq profile
+
+**Needs** K10, L04, C04, C06, C02
+
+**Owns** `runtime/arc4random/`
+
+C02's jq graph ranks svc.entropy #2 with no provider (arc4random; init.runtime is blocked on it too). Write an original arm64 object with arc4random, arc4random_buf and arc4random_uniform on a ChaCha20 keystream. It rekeys from getentropy (BSD 500, served by K10 on FEAT_RNG), reseeds after fork and gives uniform without modulo bias. Like the L05-1 providers, it links into C04's protected libSystem only in a temporary build, and the integration notes go to the C04 owner.
+
+**Acceptance** — Positive: under QEMU -cpu max a C06-launched caller draws arc4random_buf output whose first bytes match the ChaCha20 RFC 8439 vector when K10's test entropy seed is injected. arc4random_uniform(n) passes a chi-square test on host runs, and with -cpu cortex-a76 (no RNG) the call gives T0 UNSUPPORTED entropy_source, never predictable bytes. Negative control: a provider that never rekeys, or uses `r % n` in uniform, fails a named vector, and the check names a missing _arc4random export.
+
+### L16-1 · Build libswift_Concurrency for arm64-apple-macosx
+
+**Needs** I01, K01, A11
+
+**Owns** `runtime/swift-concurrency/`
+
+From L16 #268 (L16-1), whose minimal link first fails on swift_job_run and swift_task_get* once dispatch is present. Import the Concurrency runtime from the swift tag L15 pins, through I01 (Apache-2.0 with Runtime Library Exception). Build libswift_Concurrency.dylib for arm64-apple-macosx against the TBDs of L15's libswiftCore and R02's libdispatch, with the global executor on dispatch. Grade the exports against a recorded public list and check that L16's minimal link closes.
+
+**Acceptance** — Positive: the dylib builds reproducibly (two clean builds, same sha256), exports every name in the recorded list (swift_task_create, swift_job_run, swift_task_getCurrent, swift_continuation_*, swift_task_enqueueGlobal hooks…), and L16's pinned minimal link resolves all of its Concurrency names. Negative control: removing one export makes the L16 link fail naming that symbol, and an import spec without the runtime-exception licence is rejected by I01.
+
+### L15-4 · Generate link TBDs from built Tirol dylibs
+
+**Needs** C04, I01, L04, L12
+
+**Owns** `runtime/tbd/`
+
+From L15 #270 (L15-4), which links against hand-written TBD stubs for L08, R01 and C04; N01-3 #320 ships its own libobjc.tbd stub too. Write a host tool that turns a built Mach-O dylib into a TAPI v4/v5 .tbd (install name, current/compat version, arm64-macos target, exports, re-exports, weak defs) and a shared directory of generated TBDs for the merged dylibs (C04 libSystem, L04, L12). Pinned worker commits of L08, R01 and L06 produce TBDs marked provisional. Consumers switch their -L path to runtime/tbd; this ticket does not edit them.
+
+**Acceptance** — Positive: for each merged dylib, llvm-readtapi --compare of the generated TBD against the dylib reports no difference, and L15's pinned link succeeds with runtime/tbd in place of its stubs. Negative control: a TBD missing one export, or with a wrong install name, fails the compare by name, and L15's link fails on the removed symbol.
+
+### U10-4-2 · Measure SF Symbol name demand across the E01 corpus
+
+**Needs** E01, E01-1, E04
+
+**Owns** `research/symbol-demand/`
+
+From U10-4 #328 (U10-4-2). Scan the E01 corpus for symbol names in nib and storyboard archives, asset catalogs, string literals passed to imageWithSystemSymbolName: and SwiftUI Image(systemName:) call sites, and explain the 2 apps with no literal names. Publish a ranked names.tsv (name, apps, sources) that U10-4's symbol set can be checked against.
+
+**Acceptance** — Positive: names.tsv is generated reproducibly from the pinned corpus, every row cites its app and source kind, and the 2 apps without literal names are explained (dynamic names or none). Negative control: a planted fixture app with one known name in a storyboard and one in a Swift literal must appear in the output, and the check fails by name when either extractor is disabled.
+
+### U10-4-3 · Symbol text-style, hierarchical, palette and multicolor configurations
+
+**Needs** E04, A11
+
+**Owns** `frameworks/AppKit/symbol-styles/`
+
+From U10-4 #328 (U10-4-3). Implement the configuration layer U10-4 leaves out: text-style sizing (pointSize/weight/scale from the text style table), hierarchical opacity per layer, palette colour assignment per layer and multicolor fallback. It resolves a configuration plus a layered symbol to per-layer (colour, opacity, transform) and is consumed by U10-4's renderer. Host vectors come from public documentation facts.
+
+**Acceptance** — Positive: host vectors cover configuration combining (applyingConfiguration precedence), all four rendering modes on a three-layer symbol, and text-style sizing for each style and scale. U10-4's renderer at its pinned commit draws the palette case through the adapter. Negative control: swapping the palette layer order, or letting hierarchical ignore layer level, fails named vectors.
+
+### U04-2-1 · UAX #14 line-break classes and conformance from the UCD
+
+**Needs** I01, A11
+
+**Owns** `frameworks/AppKit/linebreak-ucd/`
+
+From U04-2 #334 (U04-2-1). Import UCD LineBreak.txt and LineBreakTest.txt (Unicode-3.0) at a pinned version through I01. Generate a compact class table and implement the full UAX #14 rule set, including the 15.1 rules, behind the break-opportunity function U04-2's core calls. Run the whole conformance file on the host.
+
+**Acceptance** — Positive: every line of LineBreakTest.txt at the pinned version passes, the generated table is reproducible from the import lock, and U04-2's pinned core wraps its vectors unchanged through this table. Negative control: dropping one rule (for example LB25 numeric or LB30a regional indicators) or mis-classing one code point fails the named conformance lines.
+
 ---
 
 # Reference index and evidence policy
