@@ -5,5 +5,9 @@
 # qemu-system-aarch64. Reuses runtime/libsystem/harness/boot.S (C04) by path.
 set -euo pipefail
 cd "$(dirname "$0")"
+mkdir -p build
+clang -std=c11 -Wall -Wextra -Werror -Isrc tests/spawn.c -o build/test-spawn
+build/test-spawn
+python3 -I tools/run.py --legacy --out build/legacy
 python3 -I tools/run.py --out build
 python3 -I tools/mutants.py --out build/mutants

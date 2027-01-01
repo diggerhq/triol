@@ -1,0 +1,10 @@
+{
+ "v": 0,
+ "note": "Pinned outputs of tools/run.py. Library bytes are compared only when clang reports the same version; everything else on every run.",
+ "install_name": "/usr/lib/system/libsystem_kernel.dylib",
+ "clang": "Debian clang version 19.1.7 (3+b1)",
+ "lib_sha256": "aecf76e26a81207e68cb034f82188dc981b6f7b01c8d6ff3419632d8f6cf0085",
+ "table_sha256": "0e4cb78e2aadb96fccc306d4c624196fcc8387c3fa62a2927149ad11eac1b394",
+ "exports": 891,
+ "transcript_sha256": "5ad770ab9d5ca225335a6fd8fa645add1164caf23341040e6efa772a988fbd3a"
+}

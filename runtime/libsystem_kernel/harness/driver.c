@@ -499,6 +499,10 @@ static void mig_exact(void) {
         block[0] == 0 && (u32)(block[2] >> 32) == 0 && block[3] == 0);
 }
 
+#ifdef ADDR_kill
+#include "public_guest.h"
+#endif
+
 void el0_main(void) {
   errno_vector();
   errno_tsd_vector();
@@ -506,6 +510,9 @@ void el0_main(void) {
   mach_sweep();
   mig_exact();
   mig_sweep();
+#ifdef ADDR_kill
+  public_guest();
+#endif
   struct kstat k = kst();
   check("kernel_notes_none", k.mismatches == 0);
   check("no_failures", failures == 0);

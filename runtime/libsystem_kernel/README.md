@@ -9,7 +9,7 @@ copied: `tools/record.py` reads a public XNU tag once and writes facts, and
 ```sh
 runtime/libsystem_kernel/check.sh                 # everything; exit 0 = pass
 python3 -I tools/run.py --out build               # generate, build, inspect, round-trip, guest run
-python3 -I tools/mutants.py --out build/mutants   # 7 planted bugs, each must fail
+python3 -I tools/mutants.py --out build/mutants   # 9 planted bugs, each must fail
 python3 -I tools/run.py --out build --write-vectors   # re-pin (review the diff)
 python3 -I tools/record.py --xnu DIR --check      # re-record facts from an XNU checkout, compare
 ```
@@ -28,7 +28,7 @@ library's sha256.
 | MIG routines | 159 of 203 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
 
-789 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+The original 789 exports remain in the expanded 891-export library. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
 table slots, 61 user trap prototypes, 203 MIG routines and 30 constants, recorded from
 xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
 
@@ -59,7 +59,7 @@ data) become `movz x16,#id; brk #0x4c05`. The kernel reports these as T0 UNSUPPO
 
 ## Tests
 
-`tools/run.py` runs 24 checks:
+`tools/run.py` checks both builds via check.sh:
 
 - **Inspect.** An arm64 dylib with the right install name, no dependencies, no undefined
   symbols, no rebases or binds, and exports exactly equal to `table.json`.
@@ -92,6 +92,8 @@ Negative controls (`tools/mutants.py`):
 
 | Mutant | Caught by |
 |---|---|
+| `drop_unlink` | required export list and separate Darling replay |
+| `wrong_kill` | public selector check identifies `_kill` |
 | `no_carry` (stubs ignore C) | shape round trip and the errno vector |
 | `carry_inverted` | errno vector |
 | `wrong_nr` | round trip and the errno vector |
@@ -115,8 +117,7 @@ Negative controls (`tools/mutants.py`):
 - **L06 stub.** L06 (#211) is not on main, so `tests/l06_tsd_stub.h` models its thread:
   slot 0 self, slot 1 `&err_no` in the thread structure. The threads are TSDs switched by
   the fake kernel, not threads made by `pthread_create`. Replace with L06's header once it lands.
-- There is no `mach_port` subsystem, no `mach_task_self_` startup initialisation and no
-  Libc wrappers (see the PR's Stubs).
+- The port and startup coverage added by L04-2 is partial (below).
 - The harness reuses C04's `runtime/libsystem/harness/boot.S` by path, and keeps its own
   `link.ld` because it needs the MMU on: Normal memory, read-only code, and no PXN on EL0
   text.
@@ -128,3 +129,68 @@ Negative controls (`tools/mutants.py`):
 ## L04-2
 
 Claimed [L04-2](../../first-wave/next/L04-2.md) on `worker/L04-2` for the I02-1 relink gaps.
+
+The pinned I02-1 [inventory](https://github.com/diggerhq/triol/blob/f68c3c84446db38357bfa8bacf2b30060ab07f58/research/darling-l04/gaps.json)
+has 123 names. [owners.tsv](owners.tsv) assigns 99 to this library. The other 24 are
+the 14 I02-1 private hooks plus ten additional DARLING-only definitions in the pinned
+Darling XNU submodule (`libsyscall/mach/mach_init.c` and
+`libsyscall/wrappers/work_interval.c`). The latter use fork and dserver protocols
+absent from the target XNU. The library also exports `_mach_init`, `___libkernel_init`
+and `___libkernel_voucher_init` to initialize the globals and callbacks.
+
+### Interface sources
+
+Original code, Apache-2.0. [XNU ac9718fb](https://github.com/apple-oss-distributions/xnu/tree/ac9718fb1af618d5ce8678d0dc6e8a58f252216f)
+(APSL-2.0) supplies interface facts. [wrappers.tsv](facts/wrappers.tsv) joins public
+spellings to the recorded entry names. Positive selectors come from
+`bsd/kern/syscalls.master`, negative ones from `osfmk/kern/syscall_sw.c` and the
+two clock selectors from `osfmk/mach/arm/traps.h`. A02 `machdep.nr` supplies
+the TSD platform call and x3 operation. The test decodes x16 and SVC from the
+linked image. For spawn it checks the raw stub and exercises the public call in EL0.
+
+- Darwin arm64 stack varargs, flags and value conversions follow the interfaces in
+  `libsyscall/wrappers` and `bsd/sys/{fcntl,mman,resource}.h`. Approximate clocks
+  use the corresponding precise trap fallback. Wall time uses BSD 116.
+- Spawn uses `bsd/sys/spawn_internal.h` LP64 fields, anonymous mappings for private
+  handles and the descriptor passed to BSD 244. Setter functions change user memory.
+  The host test inspects bytes and allocation failures with test-only providers.
+- Process and interval control use `bsd/sys/{proc_info,proc_info_private,process_policy,work_interval}.h`.
+  RPCs use `osfmk/mach/{task,mach_port,mach_eventlink}.defs` and `message.h`.
+  Eventlink results use `mach_eventlink_types.h`. Callback layouts come from
+  `libsyscall/wrappers/_libkernel_init.h`. Clock and CPU data use
+  `osfmk/arm/cpu_capabilities.h`.
+- Data, callbacks and local helpers have no distinct syscall number. Guest startup must
+  call `mach_init` or `__libkernel_init` and supply the arm64 commpage. Page globals assume
+  the 16 KiB profile. Missing kernel services remain visible at the real trap.
+  Tests cover linking and selected ABIs, not complete Darwin behavior. There is no
+  remote port fallback for direct traps, full Mach error catalog, syscall logging,
+  pthread cancellation or QoS reset. Only the listed spawn fields are supported.
+  Unsupported complex message descriptors and requested late compatibility/filter
+  modes break explicitly. The `fd_set` check bounds conservatively without pthread data.
+
+### Reproduction and result
+
+`check.sh` builds the legacy profile against unchanged v0 pins and the default
+expanded profile against `vectors/l04-2.*`. The only transcript change is seven
+additional guest traps, including three RPCs. Both run twice at different slides.
+LLVM 19.1.7 reproduced the expanded bytes. The original byte pin requires LLVM 21.1.8.
+
+From the repository root, prepare a scratch tree with the pinned research inputs.
+Mount it at /repo in the I02-1 Debian trixie environment, keeping the checkout at
+/base read-only. Use the same /out throughout.
+
+```sh
+mkdir -p /tmp/l04-replay
+git archive f68c3c84 research/darling-userland research/darling-l04 research/v2-demand/matrix.tsv | tar -xC /tmp/l04-replay
+# Inside the container with the I02-1 README packages installed
+ln -s /base/runtime /repo/runtime
+ln -s /base/spec /repo/spec
+DARLING_APT=1 JOBS=16 /repo/research/darling-l04/run.sh /out
+PATH=/usr/lib/llvm-19/bin:$PATH python3 -I /repo/runtime/libsystem_kernel/tools/replay.py /repo/research/darling-l04 /out
+```
+
+All 11 relinks verified. Failed links fell from 10 to 7 and references from
+211 to 38. libdyld, libsystem_info and libxpc now link. libsystem_blocks retains
+its original flat link. Removing unlink restored exactly that diagnostic for
+libsystem_c. The measured gaps.json SHA-256 was
+`f3370bb05f51101e395d07dfc11e7ca18809635f841d1e7bc80f80d8d031efd1`.
