@@ -685,6 +685,127 @@ mod commands {
         result.map(|_| ())
     }
 
+    const METADATA: [u32; 3] = [LC_SOURCE_VERSION, LC_FUNCTION_STARTS, LC_DATA_IN_CODE];
+    // gen.py places __LINKEDIT after two 16 KiB pages, extending to EOF.
+    const START: u32 = 0x8000;
+
+    fn metadata(b: &mut [u8], cmd: u32, offset: u32, length: u32) -> usize {
+        let at = append(b, cmd, 16, 0);
+        put(b, at + 8, offset);
+        put(b, at + 12, length);
+        at
+    }
+
+    fn reject_metadata(c: &Case, p: &LinkPlan) {
+        for profile in [false, true] {
+            assert_eq!(
+                attempt(c, p, profile).unwrap_err().reason(),
+                "image_mismatch"
+            );
+        }
+    }
+
+    #[test]
+    fn metadata_at_both_layouts() {
+        let expected = run(&SLIDES_A);
+        for mask in 0..8 {
+            let mut c = case("base");
+            for (i, (_, b)) in c.iter_mut().enumerate() {
+                let end = b.len() as u32;
+                if mask & 1 != 0 {
+                    append(b, LC_SOURCE_VERSION, 16, [0, 1, 255][i]);
+                }
+                for (bit, cmd) in [(2, LC_FUNCTION_STARTS), (4, LC_DATA_IN_CODE)] {
+                    if mask & bit != 0 {
+                        let (offset, len) = [(START, end - START), (START, 0), (end, 0)][i];
+                        metadata(b, cmd, offset, len);
+                    }
+                }
+            }
+            for slides in [&SLIDES_A, &SLIDES_B] {
+                let p = plan(&store(&c)[..], &Request { main: MAIN, slides }).unwrap();
+                attempt(&c, &p, true).unwrap();
+                assert_eq!(run_case(&c, slides), expected);
+            }
+        }
+    }
+
+    #[test]
+    fn malformed_metadata_and_stale_plans() {
+        for cmd in METADATA {
+            for size in [8, 24] {
+                let mut c = case("base");
+                append(&mut c[0].1, cmd, size, 0);
+                reject_metadata(&c, &planned(&c));
+            }
+            let mut c = case("base");
+            let omitted = planned(&c);
+            let at = metadata(&mut c[1].1, cmd, START, 0);
+            reject_metadata(&c, &omitted);
+            let p = planned(&c);
+            let mut truncated = c.clone();
+            truncated[1].1.truncate(at + 15);
+            reject_metadata(&truncated, &p);
+            metadata(&mut c[1].1, cmd, START, 1);
+            reject_metadata(&c, &planned(&c));
+        }
+    }
+
+    #[test]
+    fn metadata_requires_file_backed_linkedit() {
+        for cmd in [LC_FUNCTION_STARTS, LC_DATA_IN_CODE] {
+            let mut c = case("base");
+            let b = &mut c[2].1;
+            let end = b.len() as u32;
+            b.extend_from_slice(&[0; 16]); // bytes after __LINKEDIT, still in file
+            let at = metadata(b, cmd, end - 1, 1);
+            let p = planned(&c);
+            for profile in [false, true] {
+                attempt(&c, &p, profile).unwrap();
+            }
+            for (offset, len) in [
+                (START - 1, 0),
+                (START - 1, 1),
+                (end, 1),
+                (end + 1, 0),
+                (end - 1, 2),
+                (end, 17),
+                (u32::MAX, 1),
+                (START, u32::MAX),
+            ] {
+                put(&mut c[2].1, at + 8, offset);
+                put(&mut c[2].1, at + 12, len);
+                reject_metadata(&c, &p);
+            }
+            let b = &mut c[2].1;
+            let name = b.windows(10).position(|w| w == b"__LINKEDIT").unwrap();
+            b[name] = b'X';
+            put(b, at + 8, START);
+            for len in [0, 1] {
+                put(&mut c[2].1, at + 12, len);
+                reject_metadata(&c, &planned(&c));
+            }
+        }
+    }
+
+    #[test]
+    fn linkedit_must_be_unambiguous_even_for_empty_ranges() {
+        let mut c = case("base");
+        let b = &mut c[0].1;
+        metadata(b, LC_DATA_IN_CODE, START, 0);
+        let name = b.windows(10).position(|w| w == b"__LINKEDIT").unwrap();
+        // Segment filesize is 48 bytes from the command start, 40 from segname.
+        b[name + 40..name + 48].fill(0);
+        let p = planned(&c);
+        for profile in [false, true] {
+            attempt(&c, &p, profile).unwrap();
+        }
+        let b = &mut c[0].1;
+        let other = b.windows(6).position(|w| w == b"__DATA").unwrap();
+        b[other..other + 10].copy_from_slice(b"__LINKEDIT");
+        reject_metadata(&c, &planned(&c));
+    }
+
     #[test]
     fn uuid_is_metadata_at_both_layouts() {
         let mut c = case("base");
@@ -774,14 +895,14 @@ mod commands {
 
     #[test]
     fn omission_cannot_hide_unsupported_commands() {
-        for cmd in [LC_CODE_SIGNATURE, LC_FUNCTION_STARTS, 0x7777, LC_RPATH] {
+        for cmd in [LC_CODE_SIGNATURE, LC_SEGMENT_SPLIT_INFO, 0x7777, LC_RPATH] {
             let mut c = case("base");
             let p = planned(&c);
             append(&mut c[2].1, cmd, 16, 0);
             for c05 in [false, true] {
                 let e = attempt(&c, &p, c05).unwrap_err();
                 assert_eq!(e.status(), "unsupported");
-                if matches!(cmd, LC_CODE_SIGNATURE | LC_FUNCTION_STARTS) {
+                if matches!(cmd, LC_CODE_SIGNATURE | LC_SEGMENT_SPLIT_INFO) {
                     assert_eq!(
                         e,
                         LoadError::UnsupportedCommand {
