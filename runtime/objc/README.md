@@ -11,8 +11,8 @@
 | `port/include/` | Original shim headers: the Darwin interface facts objc4 needs to compile (mach-o, mach, os/lock, pthread TSD, ptrauth, libkern…). |
 | `port/libcxx/__config_site` | libc++ configuration for the host libc++ headers (19 and 21 layouts). |
 | `port/src/` | Port code linked into the dylib, all symbols hidden: `dyld_glue.c`, `lock.c`, `platform.c`, `unsupported.c`. |
-| `tools/build.py` | Compiles 33 objc4 sources + 4 port sources, links with ld64.lld, writes `build/imports.json` and `build/exports.txt`. |
-| `tools/inspect.py` | Checks MH_DYLIB, arm64 cpusubtype 0, install name, `vectors/required-exports.txt`, hidden port symbols, imports per owner vs `vectors/imports.json`. |
+| `tools/build.py` | Compiles 33 objc4 sources + 5 port sources (two objc4 files through wrappers, see below), links with ld64.lld, writes `build/imports.json` and `build/exports.txt`. |
+| `tools/inspect.py` | Checks MH_DYLIB, arm64 cpusubtype 0, install name, `vectors/required-exports.txt`, hidden port symbols, imports per owner vs `vectors/imports.json`, no `_dlopen`/`_dlsym`, block-trampoline page layout inside `__TEXT`. |
 | `tests/tagged/` | Tagged-pointer probe: runs objc4's own encoder with the table and obfuscator read from the built dylib. |
 | `tests/port/` | Port glue tests (aarch64-linux under qemu-aarch64) against real Mach-O fixtures. |
 | `tests/stubs/` | Stand-ins for L02, L06 and L09 (see Stubs). |
@@ -50,3 +50,10 @@ Test-only, never linked into the dylib:
 - Pass: build (LLVM 21.1.8 and 19.1.7), inspection, tagged probe and its swapped-slot negative, port tests and their three negatives.
 - Blocked: the guest run of a Mac-built ObjC tool. It needs merged L02/L06, malloc (L07), libc, libc++abi/libunwind, and a Mac reference capture.
 - Pending: `vectors/tagged.expected` comes from the arm64 macOS layout with the obfuscator off, not from a Mac capture.
+
+## Wrappers
+
+Upstream stays pristine; two objc4 files compile through original wrappers in `port/src`:
+
+- `retain_release_helpers.S` includes `retain-release-helpers-arm64.s` with `ISA_MASK_NOSIG` set to the arm64 (non-e) `ISA_MASK` `0x0000000ffffffff8`; upstream's value is the arm64e mask. Test: `tests/port` `retain_release`, with a negative that patches the arm64e mask back.
+- `block_trampolines.mm` includes `objc-block-trampolines.mm` with dlopen/dlsym/image/segment lookups routed to `trampolines.c`, which serves the trampolines linked into libobjc itself. Tests: `trampoline`, plus a negative laid out from the whole `__TEXT`.

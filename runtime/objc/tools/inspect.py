@@ -12,7 +12,13 @@ from macho import MachO
 PORT_INTERNAL = ["__dyld_lookup_section_info", "__dyld_objc_register_callbacks", "_getsectiondata",
                  "_getsegmentdata", "_dyld_program_sdk_at_least", "_os_unfair_recursive_lock_unlock",
                  "_os_unfair_lock_lock_with_options", "_sandbox_check", "_CRSetCrashLogMessage",
-                 "_tirol_objc_unsupported", "_dispatch_queue_get_label"]
+                 "_tirol_objc_unsupported", "_dispatch_queue_get_label", "_tirol_tramp_dlopen",
+                 "_tirol_tramp_dlsym", "_tirol_tramp_image", "_tirol_tramp_segment"]
+# Block trampolines are linked in (port/src/block_trampolines.mm): libobjc must
+# not look anything up with dlopen/dlsym, the path that reached the separate
+# libobjc-trampolines.dylib.
+FORBIDDEN_IMPORTS = ["_dlopen", "_dlsym"]
+PAGE = 0x4000
 
 def main():
     build = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "build")
@@ -30,6 +36,14 @@ def main():
     fails += [f"missing export {s}" for s in req if s not in exports]
     fails += [f"port symbol exported {s}" for s in PORT_INTERNAL if s in exports]
     got = json.load(open(os.path.join(build, "imports.json")))
+    imported = {x for v in got["by_owner"].values() for x in v}
+    fails += [f"imports {s}: block trampolines must come from libobjc itself" for s in FORBIDDEN_IMPORTS
+              if s in imported]
+    # The trampoline page layout port/src/trampolines.c relies on.
+    text = next(sg for sg in m.segments if sg[0] == "__TEXT")
+    impl, last = m.symbol("__objc_blockTrampolineImpl"), m.symbol("__objc_blockTrampolineLast")
+    if impl % PAGE or last + 8 != impl + PAGE or impl - PAGE < text[1] or impl + PAGE > text[1] + text[2]:
+        fails.append(f"trampoline page Impl {impl:#x} Last {last:#x} not one 16 KiB page inside __TEXT after a page")
     want = json.load(open(os.path.join(HERE, "vectors", "imports.json")))
     if got["by_owner"] != want["by_owner"]:
         for o in sorted(set(got["by_owner"]) | set(want["by_owner"])):
