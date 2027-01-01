@@ -134,3 +134,13 @@ int __signbitf(float x) { union { float f; uint32_t i; } u = {x}; return (int)(u
 /* math_errhandling on Darwin is MATH_ERREXCEPT (2): libm reports through the floating-point
  * exception flags and never writes errno, so this library needs no libsystem_kernel. */
 int __math_errhandling(void) { return 2; }
+
+/* acosh: musl v1.2.5's acosh.c (built as __l12_musl_acosh, tools/build.py WRAP) gives a
+ * finite result for most x < -1. The domain is x >= 1: below it, NaN and FE_INVALID. */
+double __l12_musl_acosh(double);
+double acosh(double x)
+{
+	if (x < 1)
+		return (x - x) / (x - x);
+	return __l12_musl_acosh(x);
+}
