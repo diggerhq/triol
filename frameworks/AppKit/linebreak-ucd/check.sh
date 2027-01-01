@@ -2,7 +2,7 @@
 # U04-2-1 check. Offline by default; host only. Needs a C11 compiler and
 # Python 3.10+.
 #   check.sh            import lock, table reproducibility, full conformance,
-#                       negative controls, U04-2 pinned core through this table
+#                       negative controls, merged U04-2 core through this table
 #   check.sh --online   also re-fetch UCD.zip through import/fetch.py and
 #                       require the identical import tree
 set -eu
@@ -76,34 +76,25 @@ fi
 grep -q "^LOCK_MISMATCH: LineBreak.txt" "$tmp/gen.out" || fail "tamper: wrong error"
 echo "negative tampered-input: $(cat "$tmp/gen.out")" | cut -c1-100
 
-# 5. U04-2's pinned core wraps its vectors through this table (adapter
-# replaces its linebreak.c; nothing in frameworks/AppKit/typesetting changes).
-U042=e369a4ec10a88516e39806a7e2f698bb0cec10f3
-core=$tmp/u04-2
-mkdir -p "$core"
-if [ -f ../typesetting/layout.c ]; then
-    cp -r ../typesetting/. "$core/"; src="frameworks/AppKit/typesetting (working tree)"
-else
-    git -C "$repo" cat-file -e "$U042^{commit}" 2>/dev/null ||
-        git -C "$repo" fetch -q --depth=1 origin "$U042" 2>/dev/null || true
-    if git -C "$repo" cat-file -e "$U042^{commit}" 2>/dev/null; then
-        git -C "$repo" archive "$U042" frameworks/AppKit/typesetting | tar -x -C "$core" --strip-components=3
-        src="U04-2 pinned $U042"
-    else
-        echo "BLOCKED u04-2: pinned core $U042 not available (no network, not merged)"; exit 1
-    fi
+# 5. Run the merged core twice. Its Unicode 15.0 expectation must fail
+# by name before we apply the single versioned vector for Unicode 15.1.
+core=../typesetting
+$CC $WARN ${CFLAGS:-} -I"$core" -I"$core/tests" -I. adapter/ts_linebreak.c \
+    lb.c lb_table.c "$core/text.c" "$core/layout.c" "$core/tests/stub_metrics.c" \
+    "$core/tests/run.c" -o "$tmp/run"
+if "$tmp/run" "$core/tests" > "$tmp/legacy.out"; then
+    fail "Unicode 15.0 LB15 vector unexpectedly passed"
 fi
-(cd "$core" && $CC $WARN ${CFLAGS:-} -I. -Itests -I"$here" "$here/adapter/ts_linebreak.c" \
-    "$here/lb.c" "$here/lb_table.c" text.c layout.c tests/stub_metrics.c tests/run.c -o run)
-(cd "$core" && ./run tests) > "$tmp/u042.out" || true
-# Known divergence (reported, not papered over): U04-2's vector encodes
-# Unicode 15.0 LB15 (QU SP* x OP); 15.1 replaced it with LB15a/LB15b and
-# LineBreakTest-15.1.0 line 6202 requires 0022 x 0020 / 0028.
-known='FAIL linebreak LB15-qu-sp-op: before scalar 2 expected x got /'
-grep '^FAIL' "$tmp/u042.out" | grep -vxF "$known" > "$tmp/u042.bad" || true
-if [ -s "$tmp/u042.bad" ]; then cat "$tmp/u042.bad"; fail "U04-2 core through this table"; fi
+grep -qxF 'FAIL linebreak LB15-qu-sp-op: before scalar 2 expected x got /' "$tmp/legacy.out" &&
+    grep -qx 'RESULT FAIL 1' "$tmp/legacy.out" || { cat "$tmp/legacy.out"; fail "legacy control"; }
+echo "negative Unicode 15.0 LB15-qu-sp-op: rejected at scalar 2"
+
+cp "$core/tests/layout.txt" "$tmp/"
+sed '/^LB15-qu-sp-op /d' "$core/tests/linebreak.txt" > "$tmp/linebreak.txt"
+cat tests/linebreak-15.1.txt >> "$tmp/linebreak.txt"
+"$tmp/run" "$tmp" > "$tmp/u042.out" || { cat "$tmp/u042.out"; fail "U04-2 core"; }
+grep -qx 'ok linebreak LB15-qu-sp-op' "$tmp/u042.out" || fail "missing LB15 vector"
 grep -q '^ok fuzz' "$tmp/u042.out" || fail "U04-2 fuzz did not run"
-echo "u04-2 core ($src): $(grep -c '^ok linebreak' "$tmp/u042.out") linebreak and" \
-     "$(grep -c '^ok layout' "$tmp/u042.out") layout vectors ok, fuzz ok;" \
-     "$(grep -cxF "$known" "$tmp/u042.out") known 15.0-vs-15.1 divergence (LB15-qu-sp-op)"
+echo "u04-2 core: $(grep -c '^ok linebreak' "$tmp/u042.out") linebreak and" \
+     "$(grep -c '^ok layout' "$tmp/u042.out") layout vectors ok, fuzz ok"
 echo "U04-2-1 linebreak-ucd: PASS"

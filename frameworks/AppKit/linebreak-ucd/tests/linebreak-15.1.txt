@@ -1,0 +1,4 @@
+# UAX #14 rev 51 https://www.unicode.org/reports/tr14/tr14-51.html#LB18
+# U+0022 is neither Pi nor Pf. LB15a/b do not apply, so LB18 breaks after SP.
+# Unicode 15.1.0, third_party/ucd/auxiliary/LineBreakTest.txt line 6202.
+LB15-qu-sp-op       0022 x 0020 / 0028 x 0061 x 0029 x 0022 /

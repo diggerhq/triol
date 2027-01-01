@@ -20,7 +20,7 @@ typesetting core calls. C11, no allocation, no dependencies.
 ## Run
 
 ```sh
-frameworks/AppKit/linebreak-ucd/check.sh              # offline except the U04-2 core fetch
+frameworks/AppKit/linebreak-ucd/check.sh              # offline
 frameworks/AppKit/linebreak-ucd/check.sh --online     # also re-imports UCD.zip, requires the same tree
 CFLAGS='-O1 -fsanitize=address,undefined -fno-sanitize-recover=all' frameworks/AppKit/linebreak-ucd/check.sh
 python3 frameworks/AppKit/linebreak-ucd/import/fetch.py   # re-import (writes third_party/ucd)
@@ -33,9 +33,9 @@ python3 frameworks/AppKit/linebreak-ucd/gen/gen_table.py  # regenerate lb_table.
 negative controls: dropping LB25, LB30a or LB28a, or mis-classing U+0028 or
 U+1F1E6 as AL, must fail named test lines; dropping each of the 34 rules must
 fail some line; a `LineBreak.txt` edited after import must be refused by the
-generator (`LOCK_MISMATCH`). Last it builds U04-2's core at its pinned commit
+generator (`LOCK_MISMATCH`). Last it builds the merged U04-2 core
 with `adapter/ts_linebreak.c` in place of its `linebreak.c` and runs its
-vectors and fuzz unchanged.
+vectors and fuzz with the Unicode 15.1 expectation below.
 
 ## Model
 
@@ -50,13 +50,18 @@ vectors and fuzz unchanged.
   AK/AP/AS/VI/VF: the adapter reports them as AL/AL/AL/CM/CM (Example 8), the
   rules still see the real class.
 
-## Findings
+## Unicode 15.1 vector
 
-- U04-2 vector `LB15-qu-sp-op` (`0022 x 0020 x 0028`) encodes Unicode 15.0
-  LB15. 15.1 replaced LB15 by LB15a/LB15b, and `LineBreakTest-15.1.0.txt`
-  line 6202 requires `0022 × 0020 ÷ 0028`. The other 55 linebreak vectors,
-  19 layout vectors and the fuzz pass through this table. `check.sh` tolerates
-  exactly this one failure and no other; the vector is U04-2's to change.
+[UAX #14 revision 51](https://www.unicode.org/reports/tr14/tr14-51.html#LB15a)
+replaced LB15 with LB15a and LB15b. U+0022 is neither initial nor final
+punctuation, so LB18 allows a break after the space. The pinned
+[LineBreakTest.txt line 6202](third_party/ucd/auxiliary/LineBreakTest.txt#L6202)
+requires `0022 × 0020 ÷ 0028`.
+
+The merged core's Unicode 15.0 suite serves as a negative control. It must
+fail only at scalar 2 of `LB15-qu-sp-op`. For the positive run,
+[the 15.1 vector](tests/linebreak-15.1.txt) replaces that row in a temporary
+copy. All 56 linebreak cases, 19 layout cases and 3,000 fuzz edits must pass.
 
 ## Stubs
 
@@ -67,5 +72,3 @@ vectors and fuzz unchanged.
 - I01 writes a tarball `revision` unchanged, but A11 accepts only
   `sha256:<hex>`, while I01's own fetch wants bare hex. The spec uses
   `sha256:<hex>`, which only `fetch.py` can verify.
-- U04-2 (#334) is unmerged. `check.sh` uses `frameworks/AppKit/typesetting`
-  when present, else U04-2's pinned commit `e369a4ec`.
