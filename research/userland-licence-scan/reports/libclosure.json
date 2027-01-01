@@ -587,6 +587,11 @@
 "kind": "submodule",
 "path": "src/external/libclosure",
 "revision": "a66953bf8820ab3e8ea241122a57fb58ce8f6c9e",
+"stock_counts": {
+"MIT": 2,
+"NOASSERTION": 140
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "MIT": 2,
