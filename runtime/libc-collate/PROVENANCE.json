@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-l05-5-1-libc-collate",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude Opus 5.5, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Darwin en_US.UTF-8 collation answers not captured from a Mac; the generated table follows the CLDR 46 root policy in README.md, not Apple's shipped en_US.UTF-8 LC_COLLATE"],
+    "notes": "Original generator, loader/engine (src/), oracle, tests, vectors and host shims. The DARWIN 1.0 on-disk layout and the strcoll/strxfrm/wcscoll semantics were read from darling-libc e3e74289 (locale/FreeBSD/collate.c, collate.h; string/FreeBSD/strcoll.c, strxfrm.c, wcscoll.c; BSD-2-Clause); no code copied. CLDR 46 allkeys_CLDR.txt and CollationTest_CLDR_NON_IGNORABLE_SHORT.txt, UCD 16.0.0 (both Unicode-3.0) and the five darling-libc files are fetched at check time through I01 (imports/*.json), built in a temp directory and never committed. No generated locale data or Apple SDK files are committed."
+  }]
+}

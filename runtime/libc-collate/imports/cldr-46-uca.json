@@ -1,0 +1,25 @@
+{
+ "name": "cldr-46-uca",
+ "type": "files",
+ "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-46/common/uca/",
+ "revision": "sha256:ad69ec9b235ac281143bf9473e44dea8ab074b31ac4f1e98415e98121c6c94bc",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); ticket L05-5-1 names UCD/CLDR via I01",
+ "authors": [
+  "Unicode, Inc."
+ ],
+ "class": "permissive-oss-source",
+ "files": {
+  "allkeys_CLDR.txt": "4867f8a1569ac9913fe0ca2a4c06937261f0ffe7143e2eb7ecceb212ec0cb90b",
+  "CollationTest_CLDR_NON_IGNORABLE_SHORT.txt": "e8f485b9e1377157690077b66c68c8fc21a1662bd867f88905b181df43789873"
+ },
+ "exclude": [],
+ "overrides": [
+  {
+   "glob": "*.txt",
+   "license": "Unicode-3.0",
+   "evidence": "CLDR 46 root collation (DUCET with CLDR root tailoring, UCA 16.0.0); CLDR is under UNICODE LICENSE V3, https://github.com/unicode-org/cldr/blob/release-46/LICENSE"
+  }
+ ],
+ "license_texts": {},
+ "modifications": []
+}

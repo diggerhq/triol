@@ -1,0 +1,27 @@
+{
+ "name": "en_US.UTF-8",
+ "order": "uca",
+ "note": "Expected order is written by hand and checked against the independent UCA oracle (uca_oracle.py) before the engine is graded. Each list is strictly increasing unless an entry is [\"=\", s]. All strings are NFD-stable or have canonical equivalents with identical table weights.",
+ "vectors": [
+  {"name": "latin-lowercase", "list": ["a", "b", "c", "m", "y", "z"]},
+  {"name": "case", "list": ["a", "A", "b", "B", "z", "Z"]},
+  {"name": "words", "list": ["apple", "Apple", "apples", "banana", "Banana", "cherry"]},
+  {"name": "prefix", "list": ["", "a", "aa", "ab", "b"]},
+  {"name": "accents", "list": ["e", "E", "\u00e9", "\u00c9", "f"]},
+  {"name": "accent-vs-case-levels", "list": ["resume", "Resume", "r\u00e9sum\u00e9", "R\u00e9sum\u00e9", "resumes"]},
+  {"name": "canonical-equivalent", "list": ["\u00e9", ["=", "e\u0301"], "f"]},
+  {"name": "punctuation-digits-letters", "list": [" ", "-", ".", "0", "1", "9", "a"]},
+  {"name": "digits-lexical", "list": ["1", "10", "2", "20"]},
+  {"name": "hyphen-non-ignorable", "list": ["co op", "co-op", "coop"]},
+  {"name": "ignorable", "list": ["ab", ["=", "a\u200bb"], "ac"]},
+  {"name": "expansion-ligature", "list": ["ae", "\u00e6", "af", "fi", "\ufb01", "fj"]},
+  {"name": "expansion-sharp-s", "list": ["ss", "\u00df", "st"]},
+  {"name": "contraction-middle-dot", "list": ["l", "l\u00b7", "la"]},
+  {"name": "contraction-cyrillic-short-i", "list": ["\u0438", "\u0439", ["=", "\u0438\u0306"], "\u043a"]},
+  {"name": "scripts", "list": ["z", "\u03b1", "\u0430", "\u05d0", "\u0627", "\u0905", "\u3042"]},
+  {"name": "hangul", "list": ["\uac00", ["=", "\u1100\u1161"], "\uac01", "\ub098"]},
+  {"name": "han-implicit", "list": ["\u4e00", "\u2f00", "\u4e01", "\u4e03", "\u9fff", "\ud840\udc00"]},
+  {"name": "siniform-implicit", "list": ["\u3042", "\ud81c\udc00", "\ud82c\udd70", "\ud822\udf00", "\u4e00"]},
+  {"name": "unassigned-last", "list": ["\u4e00", "\u0378"]}
+ ]
+}
