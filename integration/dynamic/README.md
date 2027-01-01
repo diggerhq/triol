@@ -75,7 +75,8 @@ The shared path never prints guard values or consumes test descriptor fields.
 
 The extra `tools/protected.py` runs compile `fixtures/protected.c` with
 `-fstack-protector-all` and embed it in the same diagnostic kernel. Each
-slide must reach READY after the dylib initializer and observe a nonzero
+caller must import `___udivti3` and verify the quotient and remainder of
+(2^128 − 2) / 3 at both slides. Each slide must reach READY after the dylib initializer and observe a nonzero
 guard. Both paths write READY to stdout and ERR to stderr. A normal return reaches POST and exits 37. A damaged saved guard
 must emit DAMAGED and exit 127 from the slid failure handler before POST.
 The check also requires both loader refusals and clean teardown. It uses

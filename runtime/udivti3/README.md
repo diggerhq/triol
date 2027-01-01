@@ -4,11 +4,9 @@ Run `runtime/udivti3/check.sh` from the root with the C04-3 toolchain.
 The original leaf implements unsigned 128-bit quotient only. Callers must
 reject a zero divisor. Clang computes the remainder in the caller.
 
-`sh runtime/udivti3/build.sh OUT` stages the protected C04 objects plus
-`udivti3.o` under /usr/lib/libSystem.B.dylib. The unextended provider is
-retained as without.dylib for the refusal test. For shared integration,
-C04 should add this object once to build-protected.sh and retire the local
-relink. If L08 supplies the same symbol, select one provider before linking.
+The positive tests use C04's shared protected libSystem. The local build
+relinks without the helper solely for the missing-export control.
+If L08 supplies the same symbol, select one provider before linking.
 
 ## Public evidence on main base 6d65ca8
 
@@ -27,8 +25,6 @@ harness records separate EL0 writes and exit status.
 - Without the export, startup refused both layouts with unresolved_symbol
   for ___udivti3 before entry. Flipping quotient bit 127 in the helper
   failed grading on both layouts.
-- Baseline runtime/libsystem/check.sh and integration/dynamic/check.sh
-  passed separately. They still use their existing providers.
-
-No private C01 replay. The next divergence remains unknown pending
-independent evaluation after C04 integration.
+- The shared C06 caller checks a full-width quotient and remainder before
+  READY at both slides. See the [private replay procedure](../../integration/native/README.md)
+  for the remaining C07 blocker.
