@@ -1,0 +1,161 @@
+{
+ "cases": {
+  "empty-no-args": {
+   "divergence": [],
+   "exit": 0,
+   "record_sha256": "50a2cb1f95b11f01e074b045124cffb503665f256276200da2c76ebe750af708",
+   "result": "captured",
+   "signal": null
+  },
+  "empty-stdin-ignored": {
+   "divergence": [],
+   "exit": 0,
+   "record_sha256": "5fa749a2b974a7b043b349cc33e109b36e6088cb31285e41a62ac2d05e71a86f",
+   "result": "captured",
+   "signal": null
+  },
+  "empty-string-arg": {
+   "divergence": [],
+   "exit": 0,
+   "record_sha256": "7ac52613133b16ce9340780777a0829b4623f18357f86d5e4377e2dd407825d4",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-abort-signal": {
+   "divergence": [],
+   "exit": null,
+   "record_sha256": "d85059db741dec7bb9755e1b711332c75fba3627c1144f56196f0648fbb136ac",
+   "result": "captured",
+   "signal": 6
+  },
+  "fail-bad-code": {
+   "divergence": [],
+   "exit": 65,
+   "record_sha256": "419a942a4076e347d8e52ece7c94832829da2b4ba27c0138c899f63ba8a42f8f",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-badfd": {
+   "divergence": [],
+   "exit": 4,
+   "record_sha256": "1f3dc643d2775d55afc7b779a744df47c0364545f1f6792e282da50856c1e0bf",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-code-255": {
+   "divergence": [],
+   "exit": 255,
+   "record_sha256": "50a87a71b365c112c7a2581a92f871b9b1a100d53b8c4950c1c7c77450a30aa5",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-code-9": {
+   "divergence": [],
+   "exit": 9,
+   "record_sha256": "022b8c4e492f9ad8dbe0b3b3e5be190be6485b6469cd232c4564c2b57bde63a8",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-divide-zero": {
+   "divergence": [],
+   "exit": 66,
+   "record_sha256": "e155444ecec5105fa66b003b2f63e49c7dd945532bdec36ad10b75d7574b8ffd",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-open-missing": {
+   "divergence": [],
+   "exit": 2,
+   "record_sha256": "a73f41d897c94bb02f060220a44f19e59f1882ed0424fb1df0f2dd8bda44a616",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-read-directory": {
+   "divergence": [],
+   "exit": 2,
+   "record_sha256": "0ff4f0d0b5d27fc6d9e7d307203af10873452b94d51b5352395c19de725053a1",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-split-streams": {
+   "divergence": [],
+   "exit": 3,
+   "record_sha256": "39b77b49506e9e9e7f9a1e7a96453d439383d157c6f3265899f9175be0178fbb",
+   "result": "captured",
+   "signal": null
+  },
+  "fail-unknown-mode": {
+   "divergence": [],
+   "exit": 64,
+   "record_sha256": "f4286c5b907b680e0c264f60130bb773fc5c4f59c9535a1026c912e0f4628fe1",
+   "result": "captured",
+   "signal": null
+  },
+  "long-100000": {
+   "divergence": [],
+   "exit": 0,
+   "record_sha256": "b9cdc60ee11b5de13b1a4995a8652e9f61ee1d105f9f482e94b96c73f0125e1d",
+   "result": "captured",
+   "signal": null
+  },
+  "long-arg-4096": {
+   "divergence": [],
+   "exit": 0,
+   "record_sha256": "9b9fdaaed6111921d3780a12b68abe4354d261f87e0b4e4cdbbf01065df8a572",
+   "result": "captured",
+   "signal": null
+  },
+  "normal-divide-u128": {
+   "divergence": [],
+   "exit": 0,
+   "record_sha256": "d6b8dfc0fed065ca190f7342ba08dc195b15f3cd0ca998d11beac96747213614",
+   "result": "captured",
+   "signal": null
+  },
+  "normal-echo": {
+   "divergence": [],
+   "exit": 0,
+   "record_sha256": "c3e1b6db71b9c5db49ec0ae53c944fc6c7e21235a8b1a55bcbf700e3cecb5cbc",
+   "result": "captured",
+   "signal": null
+  },
+  "normal-open-fixture": {
+   "divergence": [],
+   "exit": 0,
+   "record_sha256": "15c3f7e2ed21492f14a22efe7fd78be5b712e3aa88223edfe747bb4b11e6d7fa",
+   "result": "captured",
+   "signal": null
+  },
+  "unicode-bytes": {
+   "divergence": [],
+   "exit": 0,
+   "record_sha256": "b6823c9202a3baafbf6ba0630e289770840aa34156af82e456743d8e41b78cd5",
+   "result": "captured",
+   "signal": null
+  },
+  "unicode-echo": {
+   "divergence": [],
+   "exit": 0,
+   "record_sha256": "434b4cb70413bc07167ca7aeeba46db1dcd636687bd120f9202554d7bdcaa769",
+   "result": "captured",
+   "signal": null
+  }
+ },
+ "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode-27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+ "host": {
+  "arch": "arm64",
+  "build_version": "26B131",
+  "cpu_brand": "Apple M4 (Virtual)",
+  "hw_model": "VirtualMac2,1",
+  "kernel": "27.2.0",
+  "kernel_version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE",
+  "os": "darwin",
+  "page_size": "16384",
+  "product_version": "27.2.1",
+  "python": "3.9.6",
+  "translated": "0"
+ },
+ "native_status": "native",
+ "repeat": 3,
+ "v": 0
+}

@@ -1,0 +1,83 @@
+{
+ "artifact": {
+  "build_argv": [
+   "cc",
+   "-std=c11",
+   "-D_POSIX_C_SOURCE=200809L",
+   "-O1",
+   "-Wall",
+   "-Wextra",
+   "-Werror",
+   "-o",
+   "probe",
+   "src/probe.c"
+  ],
+  "probe": "probe",
+  "provenance": "original Tirol C01 probe (fixtures/native/src/probe.c), normal cc link, built on the capture host",
+  "sha256": "ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b",
+  "source_sha256": "cbbb0af028091dd9017c358de6304e96eaa267a74f5b687cdd99cfd3440a75f7"
+ },
+ "capture": {
+  "host": {
+   "arch": "arm64",
+   "build_version": "26B131",
+   "cpu_brand": "Apple M4 (Virtual)",
+   "hw_model": "VirtualMac2,1",
+   "kernel": "27.2.0",
+   "kernel_version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE",
+   "os": "darwin",
+   "page_size": "16384",
+   "product_version": "27.2.1",
+   "python": "3.9.6",
+   "translated": "0"
+  },
+  "kind": "native-reference",
+  "native_status": "native",
+  "tools": {
+   "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode-27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+   "harness_v": 0
+  }
+ },
+ "case_id": "normal-open-fixture",
+ "input": {
+  "argv": [
+   "probe",
+   "open",
+   "data.bin"
+  ],
+  "cwd": "$CASE_DIR",
+  "env": {},
+  "fixtures": [
+   {
+    "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+    "path": "data.bin"
+   }
+  ],
+  "stdin_hex": "",
+  "timeout_s": 10
+ },
+ "normalization": {
+  "pid_labels": [
+   "RUNNER",
+   "SELF"
+  ],
+  "rules": [
+   "pid-marker-v0"
+  ]
+ },
+ "outcome": {
+  "exit": 0,
+  "file_effects": [],
+  "signal": null,
+  "stderr_hex": "",
+  "stdout_hex": "73697a652037363820666e76316133322036323137636563350a",
+  "timed_out": false
+ },
+ "raw": {
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 26,
+  "stdout_sha256": "418269ed264e079f295bb5108529b90a9301a77d0e9b6ca16d7aa2d18781a184"
+ },
+ "v": 0
+}

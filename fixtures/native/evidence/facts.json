@@ -1,0 +1,305 @@
+{
+ "binds": [
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "___chkstk_darwin"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "___error"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "___stack_chk_fail"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "___stack_chk_guard"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "___stderrp"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "___stdoutp"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "___udivti3"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "__exit"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_abort"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_close"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_fflush"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_fprintf"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_fputs"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_fwrite"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_open"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_printf"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_putchar"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_read"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_strcmp"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_strerror"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_strlen"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_strtol"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_strtoul"
+  },
+  {
+   "library": "libSystem",
+   "section": "__DATA_CONST,__got",
+   "symbol": "_write"
+  }
+ ],
+ "build": {
+  "argv": [
+   "cc",
+   "-std=c11",
+   "-D_POSIX_C_SOURCE=200809L",
+   "-O1",
+   "-Wall",
+   "-Wextra",
+   "-Werror",
+   "-o",
+   "probe",
+   "src/probe.c"
+  ],
+  "build_log_sha256": "98993638bcf91435df4eb574eb16ced45d38497ecbd25130d568682f074b76aa",
+  "cwd": "fixtures/native",
+  "env": {
+   "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"
+  },
+  "probe_sha256": "ee6089470ea3569c36e44cbd30689b81fe24118775adcaad2b5f2c332bcf6b6b",
+  "probe_size": 34632,
+  "source_sha256": "cbbb0af028091dd9017c358de6304e96eaa267a74f5b687cdd99cfd3440a75f7"
+ },
+ "layout": {
+  "build_version": {
+   "minos": "27.2",
+   "platform": 1,
+   "sdk": "27.2"
+  },
+  "cpusubtype": "ALL",
+  "cputype": "ARM64",
+  "dylibs": [
+   "/usr/lib/libSystem.B.dylib"
+  ],
+  "dylinker": [
+   "/usr/lib/dyld"
+  ],
+  "entryoff": 1200,
+  "filetype": "EXECUTE",
+  "flags": [
+   "NOUNDEFS",
+   "DYLDLINK",
+   "TWOLEVEL",
+   "PIE"
+  ],
+  "load_commands": [
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_SEGMENT_64",
+   "LC_DYLD_CHAINED_FIXUPS",
+   "LC_DYLD_EXPORTS_TRIE",
+   "LC_SYMTAB",
+   "LC_DYSYMTAB",
+   "LC_LOAD_DYLINKER",
+   "LC_UUID",
+   "LC_BUILD_VERSION",
+   "LC_SOURCE_VERSION",
+   "LC_MAIN",
+   "LC_LOAD_DYLIB",
+   "LC_FUNCTION_STARTS",
+   "LC_DATA_IN_CODE",
+   "LC_CODE_SIGNATURE"
+  ],
+  "sections": [
+   "__TEXT,__text",
+   "__TEXT,__stubs",
+   "__TEXT,__cstring",
+   "__TEXT,__const",
+   "__TEXT,__unwind_info",
+   "__DATA_CONST,__got"
+  ],
+  "segments": [
+   {
+    "fileoff": 0,
+    "filesize": 0,
+    "initprot": 0,
+    "maxprot": 0,
+    "name": "__PAGEZERO",
+    "vmaddr": "0",
+    "vmsize": "100000000"
+   },
+   {
+    "fileoff": 0,
+    "filesize": 16384,
+    "initprot": 5,
+    "maxprot": 5,
+    "name": "__TEXT",
+    "vmaddr": "100000000",
+    "vmsize": "4000"
+   },
+   {
+    "fileoff": 16384,
+    "filesize": 16384,
+    "initprot": 3,
+    "maxprot": 3,
+    "name": "__DATA_CONST",
+    "vmaddr": "100004000",
+    "vmsize": "4000"
+   },
+   {
+    "fileoff": 32768,
+    "filesize": 1864,
+    "initprot": 1,
+    "maxprot": 1,
+    "name": "__LINKEDIT",
+    "vmaddr": "100008000",
+    "vmsize": "4000"
+   }
+  ],
+  "thin": true,
+  "undefined": [
+   "___chkstk_darwin",
+   "___error",
+   "___stack_chk_fail",
+   "___stack_chk_guard",
+   "___stderrp",
+   "___stdoutp",
+   "___udivti3",
+   "__exit",
+   "_abort",
+   "_close",
+   "_fflush",
+   "_fprintf",
+   "_fputs",
+   "_fwrite",
+   "_open",
+   "_printf",
+   "_putchar",
+   "_read",
+   "_strcmp",
+   "_strerror",
+   "_strlen",
+   "_strtol",
+   "_strtoul",
+   "_write"
+  ]
+ },
+ "link_plan": {
+  "arch": "arm64",
+  "compiler_rt_archive": true,
+  "custom_entry": false,
+  "dynamic": true,
+  "libs": [
+   "-lSystem"
+  ],
+  "platform_version": [
+   "macos",
+   "27.2.0",
+   "27.2"
+  ]
+ },
+ "os": {
+  "build_version": "26B131",
+  "cpu_brand": "Apple M4 (Virtual)",
+  "feat_pauth": "1",
+  "hw_model": "VirtualMac2,1",
+  "hw_optional_arm64": "1",
+  "kernel_release": "27.2.0",
+  "ncpu": "8",
+  "page_size": "16384",
+  "product_name": "macOS",
+  "product_version": "27.2.1",
+  "translated": "0"
+ },
+ "signature": {
+  "flags": [
+   "adhoc",
+   "linker-signed"
+  ],
+  "format": "Mach-O thin (arm64)"
+ },
+ "toolchain": {
+  "clang": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "clt_pkg_version": "27.3.0.0.1796019205",
+  "ld": "ld-27106.1",
+  "python": "3.9.6",
+  "sdk_build_version": "26B118",
+  "sdk_version": "27.2",
+  "xcode": "Xcode 27.2 Build version 27B52"
+ },
+ "v": 0
+}
