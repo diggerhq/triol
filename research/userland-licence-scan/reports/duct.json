@@ -1,0 +1,119 @@
+{
+"compiled": [
+"src/CRGetCrashLogMessage.c",
+"src/acl.c",
+"src/commpage.c",
+"src/libnotify.c",
+"src/numcpus.c",
+"src/os_log.c",
+"src/sa_dst_compare.c"
+],
+"compiled_counts": {
+"GPL-3.0-only": 7
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_duct.dylib"
+],
+"files": {
+"include/CrashReporterClient.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/magmallocProvider.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/CRGetCrashLogMessage.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/acl.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/commpage.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/libnotify.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/numcpus.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/os_log.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/sa_dst_compare.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+]
+},
+"fork": "duct",
+"governing": {
+"LICENSE": "GPL-3.0-only"
+},
+"kind": "darling-tree",
+"path": "src/duct",
+"revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"stock_counts": {
+"AGPL-3.0-or-later": 10
+},
+"stock_differences": {
+"include/CrashReporterClient.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/magmallocProvider.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/CRGetCrashLogMessage.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/acl.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/commpage.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/libnotify.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/numcpus.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/os_log.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/sa_dst_compare.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+]
+},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"GPL-3.0-only": 10
+},
+"tree_sha256": "ee1fc0363c6c36e94a9bc50f421ebacc20c68139db2e8e49033f39592e9a3983",
+"url": "https://github.com/darlinghq/darling",
+"v": 0
+}

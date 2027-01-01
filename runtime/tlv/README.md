@@ -12,7 +12,8 @@ Run `./check.sh` (exit 0 = pass).
 |---|---|
 | `src/` | `ttlv FILE [--blob OUT]`: v0 JSON plan of the image's TLV sections (template, descriptors, thunk binds); `no_std` library. Exit 0 ok, 1 fail, 2 unsupported. |
 | `guest/` | The runtime, freestanding C + arm64 assembly, builds as Mach-O and ELF. |
-| `harness/` | Test configuration only: a preemptive EL1 kernel (K01 stub) and the EL0 test program. |
+| `harness/` | Test configuration only: the EL0 test program (`driver.c`), its Darwin-call shim (`el0.c`) and the ELF link. |
+| `k01/` | Test configuration only: the harness kernel, on A07's traps, K01's `Process::dispatch` and F03's scheduler (path dependencies on `kernel/`). |
 | `tools/qemu.py` | Runs the harness in QEMU, compares with `vectors/v0.txt`, then runs the mutants. |
 | `tests/plan.rs` | Planner tests on synthetic Mach-O fixtures. |
 | `evidence/` | Clang output showing which registers compiled code keeps live across a TLV access. |
@@ -34,29 +35,59 @@ Run `./check.sh` (exit 0 = pass).
   rest zeroed. `TPIDRRO_EL0 == 0` is the initial thread.
 - A thread calls `_tlv_exit()` as it ends: `_tlv_atexit` destructors run newest first, in
   rounds (up to 8), then every block is freed.
-- Traps (`brk`): 0x101 unregistered descriptor, 0x102 out of memory, 0x103 bad key,
-  0x104 destructors still registering after 8 rounds.
+- Stops: the runtime sets x16 to a reason and executes `brk #0x4c01`; the kernel reports
+  `T0 UNSUPPORTED <launch> <what>` (contracts v0 addendum) and ends the task. `what` is
+  `tlv_unregistered_image` (1: a thunk still bound to `_tlv_bootstrap`), `tlv_arena_full`
+  (2), `tlv_bad_key` (3) or `tlv_atexit_rounds` (4: destructors still registering after 8
+  rounds). Any other `brk` is a plain trap, never a record.
 
 **TSD keys, for the coordinator:** this ticket uses keys 0x70-0x7f (one per image, 16
 images) and 0x80 (destructor list); a TSD needs ≥ 0x81 slots. Darwin's real split is
 owned by the pthread ABI, not defined yet in Tirol; these move when it is.
 
-## Stubs
+## Stubs and what blocks the real TLS stage
 
-- **C05** (dyld interpreter, PR 41, not merged): nothing calls `tirol_tlv_register` from a
-  real load yet. The harness does it with jq's own template and descriptor, taken from
-  the untouched binary by `ttlv --blob`.
-- **K01** (threads, not started): the harness kernel gives each EL0 thread a TSD in
-  `TPIDRRO_EL0`, a timer-preempted round-robin scheduler and `spawn/exit/yield`.
+C05 and K01 are on main, but jq's TLS stage cannot run through them yet, and the
+reasons lie outside this path:
+
+- **A12** (`runtime/plan/src/macho.rs:264`) refuses any image with
+  `MH_HAS_TLV_DESCRIPTORS`: `tplan --main /usr/bin/jq --image /usr/bin/jq=<jq>` prints
+  `"status":"unsupported","reason":"thread_local_variables"`, so C05's `launch()` stops
+  before mapping.
+- **C03** maps neither `__thread_vars`, `__thread_data` nor `__thread_bss`, and does not
+  apply their thunk bind. **C05** does not call `tirol_tlv_register`. **C04** does not
+  export `__tlv_bootstrap`.
+- No kernel yet serves C05 launches and K01 calls together. C05's harness serves only
+  exit, write and getpid.
+
+Threads are real: `k01/` runs the driver on A07's trap vectors and sends every pthread
+call to K01's `Process::dispatch` over F03's scheduler, preempted by the EL1 physical
+timer. `el0.c` makes threads with `bsdthread_register`/`bsdthread_create`
+(`PTHREAD_START_CUSTOM`, TSD at `pthread_t + 0xe0`), ends them with
+`bsdthread_terminate` and joins with `ulock_wait`/`ulock_wake`. K01 sets each thread's
+`TPIDRRO_EL0`, which is what the runtime reads.
+
+Stand-ins that remain (none of them TLV):
+- The loader side: the driver calls `tirol_tlv_register` with jq's own template and
+  descriptor (taken from the untouched binary by `ttlv --blob`), as C05 would.
+- The initial thread's setup (dyld/C04): `TPIDRRO_EL0 = 0`.
+- `write`, `exit`, `swtch_pri` (as a yield) and a tick count (`svc #0x7e`) in `k01/`.
+- `el0.c` in place of libpthread.
+- FP/SIMD switching in `k01/`: K01's `F03Threads` does not switch it, so the harness
+  kernel does with F03's `save_fp`/`restore_fp`. To test isolation independently of
+  timer timing, the parent clears FPSR before spawning the reuse worker. The worker
+  sets the sticky QC bit before it returns. After join, QC must still be clear in
+  the parent. The kernel mutant must complete the run and fail this specific check.
 
 ## Status
 
 | Gate | Result |
 |---|---|
 | jq's TLS: plan of the untouched binary | pass (1 descriptor → `__tlv_bootstrap`, 4-byte zerofill) |
-| c.tlv_access (`x += 1` through jq's descriptor → 1, initial thread) | pass in QEMU with the stubs |
-| 4 preempted threads, per-thread values, destructors, teardown, reuse | pass in QEMU |
+| c.tlv_access (`x += 1` through jq's descriptor → 1, initial thread) | pass in QEMU (registration stand-in) |
+| 4 preempted threads, per-thread values, destructors, teardown, reuse | pass in QEMU on K01 `Process::dispatch` over F03 (7 `bsdthread_create`, 7 `bsdthread_terminate`) |
+| Stops reported as `T0 UNSUPPORTED` (4 runtime stops, 1 K01 `Unsupported`) | pass in QEMU |
 | Negative control: one TLV block shared by two threads | caught by the per-thread value test |
-| Mutants (10) | all caught |
-| jq running unmodified in the guest | blocked on C05, K01 and A12 (`runtime/plan` rejects TLV sections) |
+| Mutants (12 runtime, incl. a half-template copy and a stop without its reason; 1 kernel: FP/SIMD not switched) | all caught; the kernel one every run (each worker's FP result is compared with bits the initial thread computed first, and the test requires workers' FP loops to interleave) |
+| jq's TLS stage through the real C05 dyld path | blocked on A12 (A12-1 is planning it), C03, C05, C04 and a combined kernel (see above) |
 | Mac-built `__thread` program, 4 threads, against the Mac | pending: needs a Mac run |

@@ -104,6 +104,12 @@ jobs:
           - { name: "L05-2 runtime/libc-abi", run: "runtime/libc-abi/check.sh", apt: "clang" }
           - { name: "L02-2 runtime/dyld-paths", run: "runtime/dyld-paths/check.sh", apt: "clang" }
           - { name: "I04 research/userland-choice", run: "sh research/userland-choice/check.sh" }
+          - { name: "F10 drivers/network QEMU", run: "drivers/network/check.sh --qemu" }
+          - { name: "R01 runtime/objc", run: "runtime/objc/check.sh", apt: "clang libc++-19-dev qemu-user" }
+          - { name: "X01 desktop/compositor QEMU", run: "desktop/compositor/check.sh --qemu", apt: "libwayland-dev wayland-protocols pkg-config" }
+          - { name: "Q01-2 frameworks/CoreGraphics/blend", run: "CGB_REQUIRE_PIXMAN=1 frameworks/CoreGraphics/blend/check.sh", apt: "clang pkg-config libpixman-1-dev" }
+          - { name: "K06 kernel/net", run: "kernel/net/check.sh --qemu" }
+          - { name: "I04-1 licence scan", run: "research/userland-licence-scan/check.sh" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

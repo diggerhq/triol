@@ -20,6 +20,9 @@ MUTANTS = [
      "        mov     x0, x17\n"),
     ("tail_not_zeroed", "tlv.c", "    for (; i < im->size; i++) b[i] = 0;\n", ""),
     ("init_not_copied", "tlv.c", "    for (; i < im->init_size; i++) b[i] = im->init[i];\n", ""),
+    ("half_template_copy", "tlv.c", "    for (; i < im->init_size; i++) b[i] = im->init[i];\n",
+     "    for (; i < im->init_size / 2; i++) b[i] = im->init[i];\n"),
+    ("stop_without_reason", "tlv_thunk.S", "        mov     x16, #TLV_STOP_UNBOUND\n", ""),
     ("alignment_ignored", "tlv.c", "  u64 b = ((u64)raw + 8 + align - 1) & ~(align - 1);",
      "  u64 b = (u64)raw + 16;"),
     ("teardown_keeps_blocks", "tlv.c", "      block_free((void *)t[key]);\n", "      (void)block_free;\n"),
@@ -34,8 +37,14 @@ MUTANTS = [
 ]
 
 
-def build(out, guest):
-    env = dict(os.environ, GUEST=guest)
+# (name, k01 cargo feature, required failure line): harness-kernel negative controls.
+KERNEL_MUTANTS = [
+    ("kernel_fp_not_switched", "break-fp-switch", "L01 T worker FPSR.QC isolated across join FAIL"),
+]
+
+
+def build(out, guest, features=""):
+    env = dict(os.environ, GUEST=guest, K01_FEATURES=features)
     r = subprocess.run([os.path.join(HERE, "harness", "build.sh"), out], env=env,
                        capture_output=True, text=True)
     if r.returncode:
@@ -44,7 +53,7 @@ def build(out, guest):
 
 
 def run(elf, blob):
-    cmd = ["qemu-system-aarch64", "-M", "virt", "-cpu", "cortex-a57", "-m", "256M",
+    cmd = ["qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "cortex-a57", "-m", "256M",
            "-nographic", "-monitor", "none", "-nic", "none", "-kernel", elf,
            "-device", f"loader,file={blob},addr=0x48000000,force-raw=on"]
     try:
@@ -82,6 +91,19 @@ def main():
                                                        "vectors/v0.txt", "qemu"))
             fails += 1
         if mutants:
+            for name, feature, expected in KERNEL_MUTANTS:
+                out = os.path.join(tmp, "k_" + name)
+                if not build(out, os.path.join(HERE, "guest"), feature):
+                    print(f"fail: mutant {name} does not build")
+                    fails += 1
+                    continue
+                got, err, rc = run(os.path.join(out, "tlv.elf"), blob)
+                if (rc != 0 or not got.startswith("L01 K BOOT\n") or
+                        not got.endswith("L01 K END\n") or expected not in got.splitlines()):
+                    print(f"fail: mutant {name} NOT caught (qemu exit {rc})")
+                    fails += 1
+                else:
+                    print(f"pass: mutant {name} caught: {expected}")
             for name, f, old, new in MUTANTS:
                 g = os.path.join(tmp, "g_" + name)
                 shutil.copytree(os.path.join(HERE, "guest"), g)

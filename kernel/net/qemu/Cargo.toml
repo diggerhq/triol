@@ -1,0 +1,36 @@
+[package]
+name = "tirol-net-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+# Standalone guest harness for kernel/net (K06) only. Not the Tirol kernel.
+[[bin]]
+name = "tirol-net-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-net = { path = ".." }
+# STUB path, as in ../Cargo.toml (F10 not on main).
+tirol-network = { path = "../build/f10/network", features = ["fixtures"] }
+tirol-vfs = { path = "../../vfs" }
+
+[features]
+# Negative control: SIGPIPE and EPIPE swapped in the socket layer. check-qemu.sh
+# requires exactly the sigpipe and nosigpipe cases to fail.
+neg-swap-sigpipe = ["tirol-net/neg-swap-sigpipe"]
+
+[profile.dev]
+panic = "abort"
+debug = 1
+opt-level = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]
