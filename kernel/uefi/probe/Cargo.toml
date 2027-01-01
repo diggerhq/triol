@@ -1,0 +1,15 @@
+[package]
+name = "tirol-uefi-probe"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[[bin]]
+name = "tirol-uefi-probe"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-uefi-handoff = { path = "../handoff" }

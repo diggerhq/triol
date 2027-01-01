@@ -1,0 +1,48 @@
+{
+ "v": 0,
+ "note": "AZ02 under kernel/uefi. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "az02-uefi-source",
+   "location": "repo",
+   "paths": ["handoff/**", "stub/**", "probe/**", "Cargo.toml", "Cargo.lock", "check.py", "check.sh", "test_check.py", "README.md", "PROVENANCE.json"],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket AZ02"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the AZ02 OpenComputer thread",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub and GitHub Actions (builds, QEMU) and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from the UEFI 2.10 specification (system table, boot services, memory map, configuration table, loaded image, simple file system and file protocols, text output, ExitBootServices), ACPI 6.5 section 5.2.5 (RSDP), the ELF-64 object format, ISO 3309 CRC-32, the Arm ARM (CurrentEL, SCTLR_EL1, DAIF, CTR_EL0, DC CIVAC, IC IALLU, CNTV/CNTP_CTL) and Arm DEN0022 PSCI. No edk2, uefi-rs or Linux EFI stub code copied; no external crates."
+  },
+  {
+   "id": "az02-uefi-vectors",
+   "location": "repo",
+   "paths": ["vectors/**", "evidence/**"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": ["Claude via OpenComputer thread for ticket AZ02"],
+   "generated": "yes",
+   "generated_by": "kernel/uefi/check.sh: serial transcripts of QEMU virt-8.2 TCG booting the stub under EDK2 ArmVirtQemu firmware (edk2-stable202408 as shipped with QEMU, BSD-2-Clause-Patent; only its serial output is recorded, no firmware bytes)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced on an OpenComputer thread host; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Serial transcripts, T0 run records and the grader summary. Observation data, not code."
+  }
+ ]
+}

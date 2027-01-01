@@ -1,0 +1,12 @@
+# Local workspace for AZ02 only (not linked into a root workspace).
+[workspace]
+resolver = "2"
+members = ["handoff", "stub", "probe"]
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
