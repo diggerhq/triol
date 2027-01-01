@@ -219,6 +219,11 @@ flowchart TD
   EC03["EC03 ENA networking for EC2"]
   EC04["EC04 EC2 AMI build"]
   GEC["GEC Tirol boots natively on EC2 Graviton"]
+  L02-1["L02-1 Chained fixups, export tries and bind opcodes for dyld"]
+  L02-2["L02-2 dyld image search paths"]
+  L05-2["L05-2 Darwin libc layout and symbol-variant vectors"]
+  K07-1["K07-1 IOKit property serialization"]
+  X01-1["X01-1 Frame readback grader for the guest display"]
   A01 --> A01-1
   A07 --> A07-1
   A10 --> A10-R
@@ -722,3 +727,9 @@ flowchart TD
   EC03 --> GEC
   EC04 --> GEC
   G1 --> GEC
+  C06 --> L02-1
+  C06 --> L02-2
+  L04 --> L05-2
+  K02 --> K07-1
+  V01 --> X01-1
+  M01 --> X01-1

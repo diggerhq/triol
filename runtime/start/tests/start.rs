@@ -295,11 +295,14 @@ fn built() -> &'static PathBuf {
 }
 
 fn store() -> GuestStore {
+    store_with_program(std::fs::read(built().join("c05prog")).unwrap())
+}
+
+fn store_with_program(program: Vec<u8>) -> GuestStore {
     let d = built();
     let mut s = GuestStore::new();
     let rd = |n: &str| std::fs::read(d.join(n)).unwrap();
-    s.add("/bin/c05prog", Kind::Executable, rd("c05prog"))
-        .unwrap();
+    s.add("/bin/c05prog", Kind::Executable, program).unwrap();
     s.add(
         "/usr/lib/libSystem.B.dylib",
         Kind::Dylib,
@@ -487,14 +490,12 @@ fn launch_refuses_before_mapping_unknown_interpreter() {
     });
 }
 
-/// Ad-hoc-signed main (LC_CODE_SIGNATURE, cmd 0x1d): the loader skips the command and
-/// K08 verifies the signature. Negative control: the unsigned build carries no 0x1d.
 #[test]
-fn launch_accepts_code_signature_command() {
+fn signature_command_is_refused_before_mapping() {
     let d = built();
-    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let signed = d.join("c05prog-signed");
-    let st = Command::new("ld64.lld")
+    let signed = "c05prog-signed";
+    assert!(Command::new("ld64.lld")
+        .current_dir(d)
         .args([
             "-arch",
             "arm64",
@@ -510,20 +511,15 @@ fn launch_accepts_code_signature_command() {
             "-pagezero_size",
             "0x4000",
             "-o",
+            signed,
+            "prog_s.o",
+            "prog.o",
+            "libSystem.B.dylib",
+            "libc05fix.dylib"
         ])
-        .arg(&signed)
-        .args([d.join("prog_s.o"), d.join("prog.o")])
-        .args([d.join("libSystem.B.dylib"), d.join("libc05fix.dylib")])
         .status()
-        .expect("ld64.lld");
-    assert!(st.success());
-    let st = Command::new("python3")
-        .arg("-I")
-        .arg(here.join("tools/round_linkedit.py"))
-        .arg(&signed)
-        .status()
-        .expect("python3");
-    assert!(st.success());
+        .unwrap()
+        .success());
     let has_cs = |b: &[u8]| {
         let (ncmds, mut off) = (u32_at(b, 16), 32usize);
         (0..ncmds).any(|_| {
@@ -532,22 +528,18 @@ fn launch_accepts_code_signature_command() {
             cmd == 0x1d
         })
     };
-    let exe = std::fs::read(&signed).unwrap();
+    let exe = std::fs::read(d.join(signed)).unwrap();
     assert!(has_cs(&exe), "signed build carries LC_CODE_SIGNATURE");
     assert!(!has_cs(&std::fs::read(d.join("c05prog")).unwrap()));
-    let mut s = GuestStore::new();
-    let rd = |n: &str| std::fs::read(d.join(n)).unwrap();
-    s.add("/bin/c05prog", Kind::Executable, exe).unwrap();
-    for (p, n) in [
-        ("/usr/lib/libSystem.B.dylib", "libSystem.B.dylib"),
-        ("/usr/lib/libc05fix.dylib", "libc05fix.dylib"),
-    ] {
-        s.add(p, Kind::Dylib, rd(n)).unwrap();
+    let s = store_with_program(exe);
+    for slide in [0, 0x7_0000_c000] {
+        run_launch(&s, slide, |space, _, result| {
+            assert!(matches!(
+                result.unwrap_err(),
+                StartError::Load(tirol_linker::LoadError::UnsupportedCommand { image, cmd: 0x1d })
+                    if image == "/bin/c05prog"
+            ));
+            assert_eq!(space.mapped_pages(), 0);
+        });
     }
-    s.add("/usr/lib/dyld", Kind::Interpreter, rd("dyld"))
-        .unwrap();
-    run_launch(&s, 0, |_, _, r| {
-        let l = r.expect("signed main launches");
-        assert_eq!(l.entry.x0, 0x5_8000_0000);
-    });
 }
