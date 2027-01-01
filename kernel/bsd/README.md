@@ -145,3 +145,26 @@ adapts the K04-1 harness under the same license.
 Claim against [L03-1-1](https://github.com/diggerhq/triol/blob/f7c8be0d/first-wave/next/L03-1-1.md)
 on B02-1 197ce51b. The standalone `abort/` adapter links B02 with
 L03-1 08a1ebdb, which already imports B02. Only `kernel/bsd/` is owned here.
+
+Call `tirol_bsd_abort::handle_svc` with the task, original ESR and frame,
+launch and memory context, live-PID lookup, infallible diagnostic writer,
+and descriptor output. B02 checks task state before offering 521
+(abort_with_payload) or 520 (terminate_with_payload) to L03-1. That pin
+has no separate abort_with_reason selector. L03-1 alone checks user bytes
+and emits diagnostics. The adapter maps Resume directly and maps signal
+death to B02's `Terminate { signal, diagnostic }` with optional namespace,
+code and flags. The escaped reason stays in the writer. The supervisor
+must consume the task on Terminate without resuming, recording an exit
+code, or repeating SIGNAL. B02's Task does not reap itself on this path.
+
+`calls::dispatch_extended` takes separate kevent and payload hooks.
+The diagnostic type defaults to Infallible, so existing v0 and kevent-only
+callers cannot receive Terminate. The payload-only adapter declines kevents.
+The decoder stays unchanged because both handlers use it to claim calls.
+
+Run `kernel/bsd/abort/check.sh` with the L03-1 commit available locally
+(see the pin in the script). It extracts the unmodified handler into a
+temporary tree, checks the adapter, rejects two mutations there and runs
+L03-1's full check. The adapter test is hosted. The guest runs prove
+compatibility with the two predecessor suites, not supervisor integration.
+Original Apache-2.0 code using the pinned L03-1 interface.

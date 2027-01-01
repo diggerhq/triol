@@ -5,6 +5,7 @@ use crate::decode::{decode, Request, Trap, Unsupported};
 use crate::errno::{EBADF, EFAULT, EINVAL, ENOSYS};
 use crate::frame::{Diagnostics, TrapFrame};
 use crate::task::{Descriptor, RunState, Stream, Task};
+use core::convert::Infallible;
 use tirol_memory::{Access, AddressSpace, PhysMem, Probe};
 
 /// Largest write XNU accepts (`nbyte > INT_MAX` is EINVAL, `bsd/kern/sys_generic.c`).
@@ -25,10 +26,13 @@ pub trait Output {
 /// What the trap layer must do next (the A07 v0 outcomes B02 can produce).
 #[must_use]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Outcome<Parked = core::convert::Infallible> {
+pub enum Outcome<Parked = Infallible, Diagnostic = Infallible> {
     /// Keep the frame untouched. Park on the wait id and resume with the
     /// saved token and fresh context on every wake (including spurious ones).
     Block(Parked),
+    /// Signal death, distinct from exit. Never resume this frame. Without
+    /// a termination context the diagnostic type makes this arm unreachable.
+    Terminate { signal: u8, diagnostic: Diagnostic },
     /// Return to the guest with the frame as updated.
     Resume,
     /// The task called exit. Do not return to it. `code` is the wait status (rval & 0xff).
@@ -93,6 +97,19 @@ pub fn dispatch_with<P>(
     serve_write: impl FnOnce(&Task, &mut TrapFrame, i32, u64, u64) -> Outcome<P>,
     kevent: impl FnOnce(&mut TrapFrame) -> Option<Outcome<P>>,
 ) -> Outcome<P> {
+    dispatch_extended(task, f, req, serve_write, kevent, |_| None)
+}
+
+/// Offer each extension only its exact BSD selectors before ENOSYS.
+/// Keep the original frame intact for the handler's own claim check.
+pub fn dispatch_extended<P, D>(
+    task: &mut Task,
+    f: &mut TrapFrame,
+    req: Request,
+    serve_write: impl FnOnce(&Task, &mut TrapFrame, i32, u64, u64) -> Outcome<P, D>,
+    kevent: impl FnOnce(&mut TrapFrame) -> Option<Outcome<P, D>>,
+    payload: impl FnOnce(&mut TrapFrame) -> Option<Outcome<P, D>>,
+) -> Outcome<P, D> {
     if task.state() != RunState::Running {
         return Outcome::KernelPanic(Panic::TaskNotRunning);
     }
@@ -112,17 +129,20 @@ pub fn dispatch_with<P>(
         Request::Unsupported(u @ Unsupported::Bsd(369 | 374 | 375)) => {
             kevent(f).unwrap_or_else(|| unsupported(f, u))
         }
+        Request::Unsupported(u @ Unsupported::Bsd(520 | 521)) => {
+            payload(f).unwrap_or_else(|| unsupported(f, u))
+        }
         Request::Unsupported(u) => unsupported(f, u),
     }
 }
 
-fn unsupported<P>(f: &mut TrapFrame, u: Unsupported) -> Outcome<P> {
+fn unsupported<P, D>(f: &mut TrapFrame, u: Unsupported) -> Outcome<P, D> {
     f.set_err(ENOSYS);
     Outcome::Unsupported(u)
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn write<const P: usize, Parked>(
+pub fn write<const P: usize, Parked, D>(
     task: &Task,
     space: &AddressSpace<P>,
     mem: &impl PhysMem,
@@ -131,7 +151,7 @@ pub fn write<const P: usize, Parked>(
     fd: i32,
     buf: u64,
     len: u64,
-) -> Outcome<Parked> {
+) -> Outcome<Parked, D> {
     // Order follows XNU write_internal: size limit, then descriptor, then the buffer.
     if len > WRITE_MAX {
         f.set_err(EINVAL);
