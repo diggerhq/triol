@@ -15,6 +15,10 @@ bench = false
 force-panic = []
 # Print the structured v0 boot record before READY (see check.py).
 layout-record = []
+# A01-1 negative controls: corrupt the real AZ02 block before it is checked.
+uefi-tamper-magic = []
+uefi-tamper-rsdp = []
+uefi-tamper-st = []
 
 [profile.dev]
 panic = "abort"
