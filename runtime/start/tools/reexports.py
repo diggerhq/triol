@@ -76,3 +76,61 @@ with tempfile.TemporaryDirectory() as tmp:
                 if "init_pid_matches=1" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
                     raise RuntimeError(serial[-500:])
             print("PASS upward fixture", label, mode)
+
+    # Force the constructor to read a real coalesced data pointer.
+    src = (root / "fixtures/fix.c").read_text().replace(
+        "int getpid(void);", """int getpid(void);
+__attribute__((weak)) int fixture_enabled = 1;
+static int *volatile enabled_ptr = &fixture_enabled;""").replace(
+        "st.pid = fix_getpid();", "st.pid = *enabled_ptr ? fix_getpid() : -1;")
+    subprocess.run(["clang", "-target", "arm64-apple-macos14", "-ffreestanding",
+                    "-x", "c", "-c", "-", "-o", out / "weak.o"], input=src, text=True, check=True)
+    subprocess.run(ld + ["-no_fixup_chains", "-install_name", leaf, "-o", provider,
+                         out / "weak.o", files["libSystem.B.dylib"]], check=True)
+    subprocess.run([sys.executable, "-I", root / "tools/round_linkedit.py", provider], check=True)
+
+    def verify(name, mode, reason=None):
+        for label, slides in runner["SLIDES"].items():
+            dest = out / (name + label + mode)
+            extra = ["--slide", f"{leaf}={slides['fix'] + 0x100000:#x}", mode]
+            rc, launch, err = runner["tstart"](str(dest), files, slides, extra=extra, images=images)
+            if reason:
+                if rc != 1 or launch.get("reason") != reason or (dest / "launch.bin").exists():
+                    raise RuntimeError((launch, err))
+            else:
+                if rc:
+                    raise RuntimeError((launch, err))
+                serial = runner["qemu"](str(dest), files["kernel.elf"], 10)
+                if "init_pid_matches=1" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
+                    raise RuntimeError(serial[-500:])
+            print("PASS", name, label, mode)
+
+    verify("weak", "--upward", "weak_definition_coalescing")
+    verify("weak", "--weak")
+
+    # Give the generated umbrella space for a direct export alias.
+    subprocess.run(["clang", "-target", "arm64-apple-macos14", "-ffreestanding",
+                    "-x", "c", "-c", "-", "-o", out / "alias.o"],
+                   input="int placeholder_for_export_trie;", text=True, check=True)
+    subprocess.run(ld + ["-install_name", runner["FIX"], "-o", umbrella,
+                         out / "alias.o", provider], check=True)
+    subprocess.run([sys.executable, "-I", root / "tools/round_linkedit.py", umbrella], check=True)
+    data = bytearray(umbrella.read_bytes())
+    offset = 32
+    for _ in range(struct.unpack_from("<I", data, 16)[0]):
+        cmd, size = struct.unpack_from("<II", data, offset)
+        if cmd == 0x80000033:
+            start, length = struct.unpack_from("<II", data, offset + 8)
+            # One edge to a re-export terminal, ordinal 1, same spelling.
+            edge = b"\x00\x01_fix_state\x00"
+            trie = edge + bytes([len(edge) + 1, 3, 8, 1, 0, 0])
+            if len(trie) > length:
+                raise RuntimeError("short export trie")
+            data[start:start+length] = trie.ljust(length, b"\0")
+            break
+        offset += size
+    else:
+        raise RuntimeError("missing export trie")
+    umbrella.write_bytes(data)
+    verify("alias", "--weak", "export_reexport")
+    verify("alias", "--aliases")

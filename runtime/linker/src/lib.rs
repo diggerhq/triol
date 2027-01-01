@@ -421,6 +421,8 @@ pub enum LinkProfile {
     Strict,
     Reexports,
     Upward,
+    Weak,
+    Aliases,
 }
 
 impl LinkProfile {
@@ -433,6 +435,8 @@ impl LinkProfile {
             Self::Strict => tirol_link_plan::plan(store, req),
             Self::Reexports => tirol_link_plan::plan_with_reexports(store, req),
             Self::Upward => tirol_link_plan::plan_with_upward(store, req),
+            Self::Weak => tirol_link_plan::plan_with_weak(store, req),
+            Self::Aliases => tirol_link_plan::plan_with_aliases(store, req),
         }
     }
 }
@@ -475,7 +479,12 @@ fn validate<'a, S: Store + ?Sized>(
         let unsupported = if profile != LinkProfile::Strict && img.kind == macho::Kind::Dylib {
             img.unsupported.iter().find(|reason| match reason {
                 tirol_link_plan::Unsupported::ReexportDylib => false,
-                tirol_link_plan::Unsupported::UpwardDylib => profile != LinkProfile::Upward,
+                tirol_link_plan::Unsupported::UpwardDylib => profile == LinkProfile::Reexports,
+                tirol_link_plan::Unsupported::WeakCoalescing => {
+                    !matches!(profile, LinkProfile::Weak | LinkProfile::Aliases)
+                        || img.dyld_info.is_none()
+                        || img.flags & macho::MH_BINDS_TO_WEAK == 0
+                }
                 _ => true,
             })
         } else {
@@ -780,7 +789,7 @@ pub fn load_c05<S: Store + ?Sized, const P: usize>(
     )
 }
 
-/// In either extended profile, re-plan every bind against the store to verify that
+/// In every extended profile, re-plan every bind against the store to verify that
 /// its final provider is reachable through the original umbrella ordinal.
 pub fn load_c05_profile<S: Store + ?Sized, const P: usize>(
     profile: LinkProfile,

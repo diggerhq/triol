@@ -96,14 +96,15 @@ fn main() {
             "--arg" => args.push(v()),
             "--env" => env.push(v()),
             "--mutate" => mutate.push(v()),
-            "--reexports" | "--upward" => {
+            "--reexports" | "--upward" | "--weak" | "--aliases" => {
                 if profile != LinkProfile::Strict {
                     die("duplicate dependency profile", &k);
                 }
-                profile = if k == "--upward" {
-                    LinkProfile::Upward
-                } else {
-                    LinkProfile::Reexports
+                profile = match k.as_str() {
+                    "--aliases" => LinkProfile::Aliases,
+                    "--weak" => LinkProfile::Weak,
+                    "--upward" => LinkProfile::Upward,
+                    _ => LinkProfile::Reexports,
                 };
             }
             "--fp-off" => fp_off = true,

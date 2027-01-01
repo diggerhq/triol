@@ -145,3 +145,15 @@ ordinals and providers. The unsigned test provider uses an upward
 libSystem import for getpid in its constructor. Re-export-only mode
 must refuse it before mapping. Weak definition coalescing is still
 unsupported. The protected paths remain strict.
+
+The experimental `--weak` profile adds classic weak pointer coalescing for
+dylibs. `--aliases` also enables direct export aliases, prefix terminals and
+checked lazy pointer pairs. Select exactly one extended profile. As with
+`--upward`, the loader recomputes the plan before mapping. These options
+affect launch planning only. Direct symbol lookup still uses the strict
+export reader. Protected launches remain strict.
+
+The C05 generated provider reads weak data in its constructor. A second
+fixture directs the executable's `_fix_state` import through an explicit
+alias. Each requires the previous profile to refuse before launch and the
+selected profile to report a matching PID and exit 37 at both slides.
