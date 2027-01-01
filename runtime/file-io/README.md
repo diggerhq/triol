@@ -1,14 +1,15 @@
 # F01-1 · Read-only guest files
 
 Run `runtime/file-io/check.sh` with Rust 1.90.0 (aarch64-unknown-none-softfloat),
-Clang/LLD and LLVM tools (tested with 21.1.8), Python 3, GNU patch and
+Clang/LLD and LLVM tools (tested with 21.1.8), Python 3 and
 qemu-system-aarch64 (tested with 11.1.2). The check builds in a temporary
-directory. It applies guest.patch only to a copy of C06 and links file.S
-with the protected C04 objects. Shared wiring remains with the coordinator.
+directory. It boots the shared C06 kernel with the file-fixture diagnostic
+feature and the protected C04 library. Only that feature seeds data.bin
+from the public case vector. The ordinary kernel starts with an empty VFS.
 
 ## Integration
 
-* Include file.S once in protected libSystem. It supplies the L04 names
+* The protected libSystem links file.S once. It supplies the L04 names
   _read, _close and ___open, plus variadic _open. Exclude duplicate L04
   stubs and use C04's ___error for both initial and thread-local errno.
   BSD selectors 3, 5 and 6 follow runtime/libsystem_kernel/facts/xnu-l04.json.
@@ -32,7 +33,7 @@ guest.py consumes fixtures/native/cases.json and the four corresponding
 expected JSON records. The public data.bin SHA-256 is
 `f3a25aa93aa2fbba28d79260535bbd6a5eb0fc1c24a8b0f04e12b484c1dfe363`.
 
-Both C06 slides produced 768 bytes and FNV-1a 6217cec5 after 17 and 751
+Both C06 slides matched the full 768-byte payload and FNV-1a 6217cec5 after 17 and 751
 byte reads, then EOF. Errors matched ENOENT and EISDIR through the colon
 before L05 error text, both status 2. After close(9) and clearing errno,
 write(9) produced `write -1 errno 9 EBADF` plus LF and status 4.

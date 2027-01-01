@@ -20,6 +20,6 @@
     "classes": ["apple-interface-facts"],
     "status": "recorded",
     "unknowns": [],
-    "notes": "Original read-only adapter and controls. Guest patch derives from the in-tree C06 kernel. Public C01 vectors, A02 and L04 facts, F01 constants and C04 errno. No SDK or private inputs."
+    "notes": "Original read-only adapter and controls. Guest tests use the shared C06 kernel. Public C01 vectors, A02 and L04 facts, F01 constants and C04 errno. No SDK or private inputs."
   }]
 }

@@ -1,4 +1,4 @@
-"""Boot only public fixtures in a temporary C06 tree."""
+"""Boot only public fixtures in a shared C06 kernel."""
 import json
 import os
 from pathlib import Path
@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path("../../integration/dynamic/tools").resolve()))
 from diag import LIBSYSTEM, diag, images, run
 
 work = Path(sys.argv[1])
-kernel = work / "integration/dynamic/kernel"
+kernel = Path("../../integration/dynamic/kernel")
 store = work / "images"
 objects = work / "objects"
 provider = store / "libSystem.B.dylib"
@@ -20,7 +20,7 @@ cases = json.loads((native / "cases.json").read_text())["cases"]
 fixture, = next(c["fixtures"] for c in cases if c["id"] == "normal-open-fixture")
 payload = bytes.fromhex(fixture["hex"])
 assert fixture["path"] == "data.bin" and len(payload) == 768
-data = kernel / "src/data.bin"
+data = store / "data.bin"
 data.write_bytes(payload)
 
 
@@ -38,7 +38,7 @@ def link(dest, *args):
 def library(*defines, source="file.S"):
     build("clang", "--target=arm64-apple-macos14", *defines, "-c", source, "-o", work / "file.o")
     link(provider, "-dylib", "-compatibility_version", "1.0.0", "-current_version", "1.0.0",
-         "-install_name", LIBSYSTEM, *sorted(objects.glob("*.o")), work / "file.o")
+         "-install_name", LIBSYSTEM, *(p for p in sorted(objects.glob("*.o")) if p.name != "file.o"), work / "file.o")
 
 
 def caller(case):
@@ -50,8 +50,8 @@ def caller(case):
 
 def boot(case):
     os.environ["TIROL_C06_FIXTURES"] = str(store)
-    build("cargo", "build", "--quiet", "--offline", "--manifest-path", kernel / "Cargo.toml",
-          "--target", target, "--features", "diag,neg-with-dylib")
+    build("cargo", "build", "--quiet", "--locked", "--offline", "--manifest-path", kernel / "Cargo.toml",
+          "--target", target, "--features", "file-fixture,neg-with-dylib")
     lines = run(work / "target" / target / "debug/tirol-dynamic", work / (case + ".log"))[1]
     print(case, [s for s in lines if s.startswith(("T0 EXIT", "T0 SIGNAL", "T0 FAULT"))], flush=True)
     assert lines[-2:] == ["T0 CLEAN 0 0", "T0 END"], lines[-10:]
@@ -64,7 +64,7 @@ def grade(lines, terminal, stdout=b"", stderr=b""):
     assert records.pop(0) == "T0 BOOT 14"
     for n in (1, 2, 3):
         assert records.pop(0) == f"T0 START {n}"
-        assert diag(lines, "FILES", n) == [dict(launch=str(n), left="0")]
+        assert diag(lines, "FILES", n) == [dict(launch=str(n), open="0")]
         end, = diag(lines, "END", n)
         assert all(end[key] == "0" for key in ("left", "frames", "tables"))
         streams = {"1": bytearray(), "2": bytearray()}
@@ -86,7 +86,9 @@ def reference(name):
     return "T0 EXIT {n} " + str(ref["exit"]), bytes.fromhex(ref["stdout_hex"]), err
 
 
-library()
+# Use the shared provider unchanged for all positive file outcomes.
+caller("EXACT")
+grade(boot("exact"), "T0 EXIT {n} 0", payload)
 for case, name in [("MISSING", "fail-open-missing"), ("DIRECTORY", "fail-read-directory"),
                    ("BADFD", "fail-badfd"), ("NORMAL", "normal-open-fixture")]:
     caller(case)
@@ -98,7 +100,7 @@ changed = boot("changed")
 for n in (1, 2):
     assert f"T0 EXIT {n} 0" in changed
     actual = b"".join(bytes.fromhex(s.split()[-1]) for s in changed if s.startswith(f"T0 DATA {n} 1 "))
-    assert actual.startswith(b"size 768 fnv1a32 ") and actual != reference("normal-open-fixture")[1]
+    assert actual == b"size 768 fnv1a32 6117cd32\n" and actual != reference("normal-open-fixture")[1]
 data.write_bytes(payload)
 
 # Change only the provider. Both mutations must trip the closed-read check.
