@@ -1,0 +1,49 @@
+# EVFILT_MACHPORT: the mach-source pattern, direct receive, vanished.
+kqueue
+port
+port
+# dispatch mach recv source: no RCV_MSG, data is the queue length
+kevent 64 a 3 4 inf 0 machport,259,add|dispatch,0,0,11
+send 259 24
+resume a
+send 259 24
+kevent 64 b 3 4 0 0
+# re-enable: still queued, active again
+kevent 64 c 3 4 0 0 machport,259,enable,0,0,11
+recv 259
+recv 259
+recv 259
+kevent 64 d 3 4 0 0
+# direct receive into a buffer (RCV_MSG), one message per collect
+kevent qos e 3 4 - 0 machport,515,add,rcv_msg,0,12,4,4096,64
+send 515 16
+send 515 100
+resume e
+kevent qos f 3 4 - immediate
+# too large without RCV_LARGE destroys, with RCV_LARGE keeps
+send 515 200
+kevent qos g 3 4 - immediate machport,515,add|clear,rcv_msg|rcv_large,0,12,4,4096,64
+send 515 1
+kevent qos h 3 4 - immediate
+kevent qos i 3 4 - immediate machport,515,add,rcv_msg,0,12,4,4096,64
+kevent qos j 3 4 - immediate
+recv 515
+# stack receive is unsupported; bad names and options
+kevent qos k 3 4 - 0 machport,259,add,rcv_msg,0,1 machport,999,add,0,0,1 machport,259,add,0x8,0,1
+# vanished: udata-specific knote with VANISHED reports then goes away
+kevent qos l 3 4 - immediate machport,259,add|udata_specific|vanished,0,0,13 machport,259,add|vanished,0,0,14
+kevent qos m 3 4 - 0
+destroy 259
+resume m
+kevent qos n 3 4 - immediate
+destroy 515
+destroy 515
+send 515 1
+# hooks activate in creation order, not knote-slot order: A takes a low
+# slot, B a higher one; A is deleted and C reuses A's slot
+port
+kevent qos o 3 4 - immediate machport,771,add,0,0,31 machport,771,add|udata_specific,0,0,32
+kevent qos p 3 4 - immediate machport,771,delete,0,0,31 machport,771,add|udata_specific,0,0,33
+send 771 4
+kevent qos q 3 4 - immediate
+check

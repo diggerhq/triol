@@ -1,0 +1,22 @@
+# READ/WRITE through kevent64 and kevent_qos on F01 pipes; close hooks.
+kqueue
+pipe
+kevent 64 a 3 4 inf 0 read,4,add,0,0,1
+write 5 10
+resume a
+kevent qos b 3 4 - immediate write,5,add|oneshot,0,0,2,9 read,4,add|clear,0,0,3
+kevent qos c 3 4 - immediate
+write 5 60
+kevent qos d 3 4 - immediate
+kevent 64 e 3 4 0 0 read,5,add,0,0,0 read,12,add,0,0,0 write,4,add,0,0,0 read,4,add,0x1,0,0
+kevent 64 f 3 4 inf 0
+close 5
+resume f
+close 4
+kevent 64 g 3 4 0 0
+# closing the kqueue wakes its waiter with EBADF
+kevent 64 h 3 4 inf 0
+close 3
+resume h
+kevent 64 i 3 4 0 0
+check
