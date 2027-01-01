@@ -66,8 +66,9 @@ treated as a syscall). This is trap-layer evidence only; integrated success is B
 faults), `set_irq_hook` (timer tick, pick, save/load `ThreadContext`) and a `run_user`
 loop. It also moves `qemu/planted.py`'s teardown pattern to the new fault callback.
 `f03/run.sh` applies it to a temporary copy of `kernel/`, checks the ELF links
-`tirol_trap_vectors` and not the stub, runs F03's own `check.sh --qemu` there, and
-builds two negatives through cargo features of this crate that must fail F03's
+`tirol_trap_vectors` and not the stub, runs F03's own `check.sh --qemu` there (skip with `--no-f03-check`), replays the
+pass transcript under `-icount`, and
+builds two negatives (also under `-icount`, so deterministic) through cargo features of this crate that must fail F03's
 `preserve` case: `break-irq-hook` (hook never called: the timer is never re-armed and
 preserve never finishes) and `break-irq-frame` (the hook's frame is dropped before
 eret: FP/TLS of the next thread with the GPRs of the last, preserve exits non-zero).

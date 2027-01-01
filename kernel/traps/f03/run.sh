@@ -42,20 +42,26 @@ if [ "${1:-}" != "--no-f03-check" ]; then
     CARGO_TARGET_DIR="$tmp/threads-target" "$tmp/kernel/threads/check.sh" --qemu
 fi
 
-echo "== A07-1 negatives (must fail F03's transcript in preserve)"
 want="$q/expect/pass.txt"
+echo "== A07-1 positive under -icount (deterministic): F03's pass transcript on A07 vectors"
+python3 -I "$q/run.py" "$elf" --expect "$want" --icount --timeout 60 >"$tmp/pass-icount.txt" 2>&1 ||
+    { cat "$tmp/pass-icount.txt"; fail "patched harness does not match pass.txt under -icount"; }
+echo "icount pass: transcript matches pass.txt"
+
+echo "== A07-1 negatives under -icount (must fail F03's transcript in preserve)"
 for f in break-irq-hook break-irq-frame; do
     elf=$(build "a07-$f" "a07-$f")
-    if python3 -I "$q/run.py" "$elf" --expect "$want" --timeout 20 >"$tmp/$f.txt" 2>&1; then
+    if python3 -I "$q/run.py" "$elf" --expect "$want" --icount --timeout 60 >"$tmp/$f.txt" 2>&1; then
         fail "negative $f: transcript matched pass.txt"
     fi
-    # First difference must be in the preserve case (line 3 of pass.txt).
-    got=$(grep '^F03Q' "$tmp/$f.txt" | grep -v '^F03Q STAT' | sed -n 3p)
-    case $got in
-        "F03Q CASE preserve exit=0 "*) fail "negative $f: preserve passed ($got)" ;;
-    esac
-    [ "$(sed -n 1,2p "$want")" = "$(grep '^F03Q' "$tmp/$f.txt" | grep -v '^F03Q STAT' | sed -n 1,2p)" ] ||
+    # First difference must be in the preserve case: lines 1-2 of pass.txt
+    # match, lines 3-4 (preserve's CASE and CHECK) do not.
+    lines=$(grep '^F03Q' "$tmp/$f.txt" | grep -v '^F03Q STAT' || true)
+    [ "$(sed -n 1,2p "$want")" = "$(sed -n 1,2p <<<"$lines")" ] ||
         fail "negative $f: diverged before preserve"
+    [ "$(sed -n 3,4p "$want")" != "$(sed -n 3,4p <<<"$lines")" ] ||
+        fail "negative $f: preserve passed"
+    got=$(sed -n 3,4p <<<"$lines" | tr '\n' ' ')
     echo "negative $f: caught in preserve (${got:-no CASE line: preserve never finished})"
 done
 echo "A07-1 F03 PASS"
