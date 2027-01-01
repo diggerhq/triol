@@ -66,6 +66,27 @@ static void outer(const void *mh, long slide) {
   }
 }
 
+typedef void (*mapped_fn)(unsigned, const char **, const void **);
+typedef void (*event_fn)(const char *, const void *);
+static unsigned phase;
+
+static void mapped(unsigned count, const char **paths, const void **headers) {
+  if (phase || count != 1 || !equal(paths[0], "/bin/c05prog") ||
+      headers[0] != (const void *)images[0])
+    failed = 1;
+  phase = 1;
+}
+static void ready(const char *path, const void *header) {
+  if (phase != 1 || !equal(path, "/bin/c05prog") || header != (const void *)images[0])
+    failed = 1;
+  phase = 2;
+}
+static void removed(const char *path, const void *header) {
+  (void)path;
+  (void)header;
+  failed = 1;
+}
+
 static int verify(int initialized) {
   if (!slot[1] || slot[0] || pid() <= 0)
     return 71;
@@ -103,11 +124,22 @@ static int verify(int initialized) {
     return 79;
   if (lookup("__dyld_register_func_for_add_image_extra", &fn) || fn)
     return 80;
+  if (lookup("__dyld_objc_notify_register_extra", &fn) || fn ||
+      !lookup("__dyld_objc_notify_register", &fn) || !fn)
+    return 81;
+  if (initialized && phase != 2)
+    return 82;
+  phase = 0;
+  ((void (*)(mapped_fn, event_fn, event_fn))fn)(mapped, ready, removed);
+  if (failed || phase != (initialized ? 2u : 1u))
+    return 83;
   return 37;
 }
 __attribute__((constructor)) static void init(void) { checked = verify(0); }
 int check(void) { return checked == 37 ? verify(1) : checked; }
 #else
+__attribute__((used, section("__DATA,__objc_imageinfo")))
+static const unsigned metadata[2] = {0, 0};
 extern int check(void);
 static int (*volatile test)(void) = check;
 int main(void) { return test(); }

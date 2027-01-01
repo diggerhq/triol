@@ -88,6 +88,9 @@ pub(crate) fn extend(
     let platform = platform(&main.bytes).ok_or_else(bad)?;
     h.extend_from_slice(&slot.to_le_bytes());
     h.extend_from_slice(&platform.to_le_bytes());
+    let events = objc_events(plan, store)?;
+    h.push((events.len() / 2) as u8);
+    h.extend_from_slice(&events);
     for img in &plan.images {
         h.extend_from_slice(img.path.as_bytes());
         h.push(0);
@@ -99,4 +102,54 @@ pub(crate) fn extend(
     h[8..12].copy_from_slice(&len.to_le_bytes());
     h[12] |= FLAG_LOOKUP;
     Ok(Some(slot))
+}
+
+// Include images without constructors. Rebuild the dependency walk from the
+// checked plan, and require its constructor projection to agree with A12.
+fn objc_events(plan: &LinkPlan, store: &GuestStore) -> Result<Vec<u8>, StartError> {
+    fn visit(i: usize, deps: &[Vec<usize>], seen: &mut [bool], order: &mut Vec<usize>) {
+        if core::mem::replace(&mut seen[i], true) {
+            return;
+        }
+        for &j in &deps[i] {
+            visit(j, deps, seen, order);
+        }
+        order.push(i);
+    }
+    let n = plan.images.len();
+    let mut deps = alloc::vec![Vec::new(); n];
+    for (i, image) in plan.images.iter().enumerate() {
+        for dep in &image.deps {
+            let Some(j) = dep.image else { continue };
+            if dep.kind == "upward" {
+                deps[j].push(i);
+            } else {
+                deps[i].push(j);
+            }
+        }
+    }
+    deps[0].extend(1..n);
+    let mut order = Vec::new();
+    visit(0, &deps, &mut alloc::vec![false; n], &mut order);
+    let mut events = Vec::new();
+    let mut cursor = 0;
+    for i in order {
+        let entry = store.entry(&plan.images[i].path).ok_or_else(bad)?;
+        let image = macho::parse(&entry.bytes).map_err(|_| bad())?;
+        if image
+            .sections
+            .iter()
+            .any(|s| s.segname.starts_with(b"__DATA") && s.sectname == *b"__objc_imageinfo")
+        {
+            events.push(u8::try_from(i).map_err(|_| bad())?);
+            events.push(u8::try_from(cursor).map_err(|_| bad())?);
+        }
+        while plan.init_order.get(cursor).is_some_and(|v| v.0 == i) {
+            cursor += 1;
+        }
+    }
+    if cursor != plan.init_order.len() {
+        return Err(bad());
+    }
+    Ok(events)
 }

@@ -108,6 +108,9 @@ static void initialize(const u8 *h, char **apple, const struct tvars *vars) {
   char **argv = *vars->argv, **envp = *vars->envp;
   if (flags & FLAG_TLV) register_images(h, rd32(h + 8), rd32(h + 84));
   for (u32 i = 0; i < ninit; i++) {
+#ifdef C05_LOOKUP
+    if (flags & FLAG_LOOKUP) before_constructor(i);
+#endif
     init_fn f = (init_fn)rd64(h + init_off + (u64)i * 8);
     f(*vars->argc, argv, envp, apple, vars);
   }
@@ -170,7 +173,10 @@ void tstart_c(const u8 *h, u64 *block) {
 #endif
   initialize(h, apple, &vars);
 #ifdef C05_LOOKUP
-  if (flags & FLAG_LOOKUP) list.initialized = 1;
+  if (flags & FLAG_LOOKUP) {
+    before_constructor(rd32(h + 80));
+    list.initialized = 1;
+  }
 #endif
   int r = tstart_call_main(iargc, argv, envp, apple, entry);
   if (exit_pc) ((exit_fn)exit_pc)(r);

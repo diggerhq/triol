@@ -283,7 +283,10 @@ lookup section, supply the `guest/build.sh` output `dyld-lookup` as
 `/usr/lib/dyld`. The ordinary interpreter retains the original page count
 and refuses this extension. TSH0 flag 4 appends a little-endian u64 slot
 address and u32 platform after the interpreter path terminator, followed
-by one NUL-terminated path per planned image in header order.
+by a byte count of Objective-C events, that many pairs of bytes (image
+index and number of preceding constructors), and one NUL-terminated
+path per planned image in header order. Rebuild the launcher and
+lookup interpreter together when regenerating snapshots.
 The launcher verifies the second pointer of the unique writable,
 file-backed `__DATA,__dyld` section is empty and free of fixups.
 Before TLV registration and constructors the EL0 interpreter installs
@@ -301,6 +304,14 @@ each observer once per bound image, in launch order, with its mapped header
 and slide. Nested registration has its own cursor. The interpreter is outside
 this list. The image set is fixed for the process lifetime, with no later
 loads, unloads or general symbol lookup.
+
+`__dyld_objc_notify_register` reports images containing
+`__objc_imageinfo` in a segment starting with `__DATA`. The mapped
+callback receives a nonempty batch in dependency order. The init
+callback runs at each image’s constructor boundary, including for images
+without constructors. Registration replays boundaries already reached.
+The launcher verifies that its dependency walk reproduces the planner’s
+constructor order. No unmap events occur in this fixed image set.
 
 Verified C05 startup routes BSD getentropy (500) through K10. The guest
 uses RNDR only when the virtual CPU advertises FEAT_RNG. K10 rejects

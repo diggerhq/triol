@@ -53,6 +53,43 @@ static const void *shared_cache_range(__SIZE_TYPE__ *length) {
   return 0;
 }
 
+typedef void (*objc_event)(const char *, const void *);
+static objc_event objc_init;
+static const u8 *events;
+static unsigned event_count, ready_count;
+
+static void notify_init(unsigned i) {
+  const struct image_info *image = &records[events[2 * i]];
+  objc_init(image->path, image->header);
+}
+
+static void before_constructor(unsigned index) {
+  while (ready_count < event_count && events[2 * ready_count + 1] == index) {
+    unsigned i = ready_count++;
+    if (objc_init)
+      notify_init(i);
+  }
+}
+
+static void objc_register(void (*mapped)(unsigned, const char **, const void **),
+                          objc_event init, objc_event unmapped) {
+  (void)unmapped; // No image can leave this fixed closure.
+  objc_init = init;
+  if (mapped && event_count) {
+    const char *paths[MAX_IMAGES];
+    const void *headers[MAX_IMAGES];
+    for (unsigned i = 0; i < event_count; ++i) {
+      const struct image_info *image = &records[events[2 * i]];
+      paths[i] = image->path;
+      headers[i] = image->header;
+    }
+    mapped(event_count, paths, headers);
+  }
+  if (init)
+    for (unsigned i = 0; i < ready_count; ++i)
+      notify_init(i);
+}
+
 static int matches(const char *name, const char *key) {
   while (*key && *key == *name) {
     key++;
@@ -75,6 +112,8 @@ static int lookup(const char *name, void **result) {
     *result = (void *)register_add_image;
   else if (matches(name, "__dyld_get_shared_cache_range"))
     *result = (void *)shared_cache_range;
+  else if (matches(name, "__dyld_objc_notify_register"))
+    *result = (void *)objc_register;
   return *result != 0;
 }
 
@@ -84,6 +123,21 @@ static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count)
   u64 slot = rd64(h + at + 1);
   list.platform = rd32(h + at + 9);
   at += 13;
+  if (at >= end || h[at] > count)
+    fail(1);
+  event_count = h[at++];
+  if (!inside(at, 2 * event_count, end))
+    fail(1);
+  events = h + at;
+  u64 seen = 0;
+  for (unsigned i = 0; i < event_count; ++i) {
+    unsigned image = events[2 * i], pos = events[2 * i + 1];
+    if (image >= count || (seen & (1ul << image)) || pos > rd32(h + 80) ||
+        (i && pos < events[2 * i - 1]))
+      fail(1);
+    seen |= 1ul << image;
+  }
+  at += 2 * event_count;
   if (!slot || (slot & 7) || !list.platform)
     fail(1);
   list.version = 16;
