@@ -1,0 +1,34 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-l04-darling-closure",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenAI Codex"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original assembly, bounded C string copies and host checks. Uses pinned read-only Tirol L04-2 and L04-2-1 objects for local linking. Interface facts from the fresh #503 import inventory and repository-generated stubs. No upstream code or binaries copied."
+    }
+  ]
+}
