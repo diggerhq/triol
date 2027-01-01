@@ -37,3 +37,33 @@ from integration/dynamic/fixtures and its in-tree C04/C05 dependencies.
 Format references are the public Mach-O load command and CodeDirectory
 definitions (XNU loader.h and cs_blobs.h). No SDK, external binary or
 private capture is needed. Keep generated images out of Git.
+
+## Guest enforcement controls
+
+From the repository root run `sh integration/signatures/guest.sh`. It builds
+an opt-in public fixture and runs three debug kernels twice each. Ordinary
+C06 and the default C05 loader continue to refuse signed mains. The guest
+supports one live task, plain ad hoc main signatures and read-only csops
+queries. Signed dependencies and entitlements remain unsupported.
+
+The loader verifies the immutable input and compares staged text before
+initial RX. Before EL0 runs, the guest places an additional execute hold on
+main text in the hardware tables. The software map retains its intended RX
+permission. An EL0 instruction permission fault triggers a second check of
+the actual 16 KiB frame against all four signing slots. The user leaf must
+match the software frame and both the user and linear mappings must be
+read-only. Only a valid frame regains execute permission.
+
+Two diagnostic builds change the last byte of the mapped page after execute
+permission is revoked, one layout per build. The immutable file stays
+unchanged. The dylib initializer calls getpid before the main instruction
+fault. The verifier records an invalid page, the trap ends the task with
+signal 9, and the next clean program must run. Preflight refusal alone
+cannot pass this test.
+
+On success the guest writes the CDHash, short identity header and full
+identity before its ordinary challenge. The host parses the public signed
+image independently and compares all 44 bytes. It checks that query sites
+lie in main text, without requiring a particular instruction offset.
+This is fixture-only evidence. It does not establish production dispatch,
+full policy support, or agreement with a Mac reference.

@@ -7,7 +7,10 @@ use tirol_codesign::{
     CsProcess,
 };
 
-pub struct Pending<'s>(pub(super) alloc::boxed::Box<CsProcess<'s>>);
+pub struct Pending<'s>(
+    pub(super) alloc::boxed::Box<CsProcess<'s>>,
+    pub(super) alloc::vec::Vec<(u64, u64, u64)>,
+);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Identity {
@@ -17,11 +20,16 @@ pub struct Identity {
 
 #[derive(Default)]
 pub struct TaskSlot<'s> {
+    text: alloc::vec::Vec<(u64, u64, u64)>,
     active: Option<alloc::boxed::Box<CsProcess<'s>>>,
 }
 
 impl<'s> TaskSlot<'s> {
-    pub fn publish(&mut self, pid: i32, Pending(mut verified): Pending<'s>) -> Option<Identity> {
+    pub fn publish(
+        &mut self,
+        pid: i32,
+        Pending(mut verified, text): Pending<'s>,
+    ) -> Option<Identity> {
         if pid <= 0 || self.active.is_some() {
             return None;
         }
@@ -35,8 +43,37 @@ impl<'s> TaskSlot<'s> {
         verified.pid = pid;
         verified.pidversion = generation;
 
+        self.text = text;
         self.active = Some(verified);
         Some(Identity { pid, generation })
+    }
+
+    /// Executable main ranges from the validated plan, never from the guest.
+    pub fn text_ranges(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
+        self.text.iter().map(|&(base, len, _)| (base, len))
+    }
+
+    pub fn killed(&self) -> Option<tirol_codesign::KillReason> {
+        self.active.as_ref()?.killed()
+    }
+
+    /// The guest maps 16 KiB pages. Verify every signing slot on that page.
+    pub fn check_text(
+        &mut self,
+        va: u64,
+        page: &[u8; 16384],
+    ) -> Option<tirol_codesign::PageVerdict> {
+        if va % 16384 != 0 {
+            return None;
+        }
+        let offset = self.text.iter().find_map(|&(base, len, off)| {
+            let delta = va.checked_sub(base)?;
+            if delta.checked_add(16384)? > len {
+                return None;
+            }
+            off.checked_add(delta)
+        })?;
+        Some(self.active.as_mut()?.on_map(offset, page, true))
     }
 
     /// Only read-only operations are available on the guest query path.
@@ -103,6 +140,7 @@ impl<'s> TaskSlot<'s> {
         {
             return false;
         }
+        self.text.clear();
         self.active = None;
         true
     }

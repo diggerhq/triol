@@ -33,6 +33,8 @@ tirol-start = { path = "../../../runtime/start" }
 # slides, frame counts). The T0 runner must reject it; tools/diag.py reads it.
 diag = []
 signature-fixture = ["diag"]
+signature-bad-a = ["signature-fixture"]
+signature-bad-b = ["signature-fixture"]
 file-fixture = ["diag"]
 stdin-fixture = ["diag"]
 neg-no-entropy = []

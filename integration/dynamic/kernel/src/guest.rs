@@ -559,6 +559,33 @@ fn serve_fault(frame: &mut TrapFrame, info: &ExceptionInfo, fault: Fault) -> Out
     let r = running();
     // SAFETY: set by kmain for this run.
     let space = unsafe { &*r.space };
+    if matches!(
+        fault,
+        Fault::Instruction {
+            kind: AbortKind::Permission(_),
+            far_valid: true
+        }
+    ) && frame.elr_el1 == info.far_el1
+        && cfg!(feature = "signature-fixture")
+    {
+        diag!(
+            "TIROL DIAG FETCH launch={} esr={:#x} far={:#x} elr={:#x}",
+            r.launch,
+            info.esr_el1,
+            info.far_el1,
+            frame.elr_el1
+        );
+        // SAFETY: the machine lives for this entire synchronous trap.
+        if let Some(out) = signing::instruction(
+            &mut r.signing,
+            space,
+            unsafe { &*MACHINE },
+            info.far_el1,
+            r.launch,
+        ) {
+            return out;
+        }
+    }
     r.fault = fault_name(fault, info.far_el1, space);
     diag!(
         "TIROL DIAG FAULT launch={} esr={:#x} far={:#x} elr={:#x} sp_el0={:#x} name={}",
@@ -982,6 +1009,7 @@ impl Kernel<'_> {
                 out!("T0 FAULT {n} SIGNATURE_PUBLICATION");
                 return exit.handles_left;
             };
+            signing::gate(&slots, task.space(), self.cell, n);
             let status = slots.status(key).unwrap();
             if let Some(old) = *previous {
                 assert!(slots.status(old).is_none());
@@ -1044,6 +1072,17 @@ impl Kernel<'_> {
         // SAFETY: the run is over; nothing else references RUNNING.
         let mut r = unsafe { (*addr_of_mut!(RUNNING)).take() }.unwrap();
         match outcome {
+            Outcome::Exit(_) if r.signing.killed().is_some() => {
+                let reason = r.signing.killed().unwrap();
+                assert!(r.bsd.exit_code().is_none() && r.signals.signal().is_none());
+                diag!(
+                    "LIFE KILL {n} {} {} {}",
+                    reason.namespace,
+                    reason.code,
+                    reason.description
+                );
+                out!("T0 SIGNAL {n} {}", reason.signal);
+            }
             Outcome::Exit(_) if r.signals.signal().is_some() => {
                 if r.bsd.exit_code().is_some() {
                     panic_record(format_args!("both signal and exit"));
@@ -1064,7 +1103,12 @@ impl Kernel<'_> {
         let svcs = r.svcs;
         if let Some((key, status)) = published {
             let slots = &mut r.signing;
-            assert_eq!(slots.status(key), Some(status));
+            if slots.killed().is_some() {
+                let flags = slots.status(key).unwrap();
+                diag!("LIFE INVALID {n} {flags:x}");
+            } else {
+                assert_eq!(slots.status(key), Some(status));
+            }
             assert!(slots.remove(key));
             assert!(slots.status(key).is_none() && !slots.remove(key));
             *previous = Some(key);

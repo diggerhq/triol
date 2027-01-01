@@ -1,5 +1,7 @@
 //! Read-only Darwin code-signing calls for the current verified task.
+use super::alloc;
 use super::{AddressSpace, TaskSlot, SLOTS};
+use super::{Console, Write};
 use tirol_bsd::{
     errno::{EFAULT, EINVAL, ENOSYS},
     Outcome, TrapFrame, Unsupported,
@@ -64,4 +66,100 @@ pub(super) fn handle(
         f.set_ok(0);
     }
     Outcome::Resume
+}
+
+use super::{desc, table, Action, Mach, Phys, RefCell, KOFF, PAGE};
+use tirol_memory::Perm;
+use tirol_start::launch::PageVerdict;
+
+// The software mapping records intended RX. Hold the actual EL0 leaf at R
+// until the first instruction permission fault. The linear alias stays RO.
+fn check_leaf(m: &Mach, space: &AddressSpace<SLOTS>, va: u64, rx: bool) {
+    let table::Walk::Page { desc: d, .. } = table::walk(&m.mem, m.root(space.asid()).unwrap(), va)
+    else {
+        panic!("missing text")
+    };
+    // The verifier reads through the software map. Require that the CPU's
+    // leaf maps precisely that physical frame before and after validation.
+    assert_eq!(space.translate(va), Some((desc::oa(d), Perm::RX)));
+    let a = desc::access(d);
+    assert!(a.el0_r && !a.writable() && a.el0_x == rx);
+    let table::Walk::Page { desc: k, .. } = table::walk(&m.mem, m.kroot, desc::oa(d) + KOFF) else {
+        panic!("missing alias")
+    };
+    assert_eq!(desc::oa(k), desc::oa(d));
+    assert!(!desc::access(k).writable());
+}
+
+fn permission(m: &mut Mach, space: &AddressSpace<SLOTS>, va: u64, perm: Perm) {
+    let asid = space.asid();
+    if perm.exec() {
+        m.apply(Action::SyncInstructions {
+            asid,
+            va,
+            len: PAGE,
+        })
+        .unwrap();
+    }
+    m.apply(Action::Protect { asid, va, perm }).unwrap();
+    m.apply(Action::InvalidateVa { asid, va }).unwrap();
+    m.apply(Action::Barrier).unwrap();
+    check_leaf(m, space, va, perm.exec());
+}
+
+pub(super) fn gate(slot: &TaskSlot<'_>, space: &AddressSpace<SLOTS>, cell: &RefCell<Mach>, n: u32) {
+    for (base, len) in slot.text_ranges() {
+        assert!(base % PAGE == 0 && len % PAGE == 0);
+        for va in (base..base + len).step_by(PAGE as usize) {
+            permission(&mut cell.borrow_mut(), space, va, Perm::R);
+            diag!("LIFE NX {n} {va:#x}");
+            #[cfg(any(feature = "signature-bad-a", feature = "signature-bad-b"))]
+            if (n == 1 && cfg!(feature = "signature-bad-a"))
+                || (n == 3 && cfg!(feature = "signature-bad-b"))
+            {
+                // Test-only corruption after NX and TLBI, before any EL0 access.
+                use tirol_memory::PhysMem;
+                let mut mem = Phys(cell);
+                let mut byte = [0];
+                let last = va + PAGE - 1;
+                space.copy_in(&mem, last, &mut byte).unwrap();
+                let pa = space.translate(last).unwrap().0;
+                mem.write(pa, &[byte[0] ^ 1]).unwrap();
+                check_leaf(&cell.borrow(), space, va, false);
+            }
+        }
+    }
+}
+
+pub(super) fn instruction(
+    slot: &mut TaskSlot<'_>,
+    space: &AddressSpace<SLOTS>,
+    cell: &RefCell<Mach>,
+    pc: u64,
+    n: u32,
+) -> Option<super::Outcome> {
+    let va = pc & !(PAGE - 1);
+    if !slot
+        .text_ranges()
+        .any(|(base, len)| va >= base && va - base < len)
+    {
+        return None;
+    }
+    check_leaf(&cell.borrow(), space, va, false);
+    let mut bytes = alloc::vec![0; PAGE as usize];
+    space.copy_in(&Phys(cell), va, &mut bytes).ok()?;
+    let verdict = slot.check_text(va, bytes.as_slice().try_into().ok()?)?;
+    diag!("LIFE CHECK {n} {va:#x}");
+    match verdict {
+        PageVerdict::Valid => {
+            permission(&mut cell.borrow_mut(), space, va, Perm::RX);
+            diag!("LIFE RX {n} {va:#x}");
+            Some(super::Outcome::Resume)
+        }
+        PageVerdict::Kill(_) => {
+            check_leaf(&cell.borrow(), space, va, false);
+            Some(super::Outcome::Exit(0))
+        }
+        PageVerdict::Tolerated => None,
+    }
 }

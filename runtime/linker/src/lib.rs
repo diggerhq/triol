@@ -18,7 +18,7 @@ mod enforce;
 pub use enforce::Report;
 mod lifecycle;
 pub use lifecycle::{Identity, Pending, TaskSlot};
-pub use tirol_codesign::CsopsError;
+pub use tirol_codesign::{CsopsError, PageVerdict};
 
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -551,7 +551,13 @@ pub fn load_c05_enforced<'a, S: Store + ?Sized, const P: usize>(
         true,
         Some(&mut verified),
     )?;
-    Ok((program, lifecycle::Pending(verified.process)))
+    let text = main
+        .segments
+        .iter()
+        .filter(|s| s.initprot & 4 != 0)
+        .map(|s| (s.va, s.filesize, s.fileoff))
+        .collect();
+    Ok((program, lifecycle::Pending(verified.process, text)))
 }
 
 fn load_profile<S: Store + ?Sized, const P: usize>(

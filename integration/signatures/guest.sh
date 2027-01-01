@@ -10,6 +10,8 @@ cd "$TIROL_C06_FIXTURES"
 python3 -I "$OLDPWD/integration/dynamic/tools/malform.py" libc06.dylib libc06-badfixup.dylib
 cp c06prog.signed c06prog
 cd "$OLDPWD"
-cargo build --manifest-path integration/dynamic/kernel/Cargo.toml --locked --offline \
-    --features signature-fixture --target aarch64-unknown-none-softfloat
-python3 -I integration/signatures/guest.py "$tmp"
+for pair in signature-fixture:0 signature-bad-a:1 signature-bad-b:3; do
+  cargo build --manifest-path integration/dynamic/kernel/Cargo.toml --locked --offline \
+    --features "${pair%:*}" --target aarch64-unknown-none-softfloat
+  python3 -I integration/signatures/guest.py "$tmp" "${pair#*:}"
+done
