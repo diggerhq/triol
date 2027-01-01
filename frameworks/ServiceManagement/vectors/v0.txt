@@ -1,0 +1,41 @@
+# Tirol U19 ServiceManagement vector, v=0. One step per line: <op> [args] [-> expected].
+# Services: main | login | agent | daemon (the fixture app in tests/stubs/mod.rs).
+# "restart" drops launchd and every client, keeps the guest file system, opens gui/501
+# and starts the next launch number. "running <domain> <label>" asserts launchd started it.
+v=0
+status login -> not_registered
+status agent -> not_registered
+register login -> ok
+register agent -> ok
+register agent -> already_registered
+status login -> enabled
+status agent -> enabled
+restart
+login -> loaded=2 failed=0
+running gui org.example.helper
+running gui org.example.agent
+status login -> enabled
+status agent -> enabled
+register daemon -> ok
+status daemon -> requires_approval
+boot -> loaded=0 failed=0
+unregister login -> ok
+unregister agent -> ok
+unregister agent -> job_not_found
+status login -> not_registered
+status agent -> not_registered
+unregister daemon -> ok
+restart
+login -> loaded=0 failed=0
+jobs -> 0
+legacy org.example.helper on -> true
+legacy org.example.missing on -> false
+restart
+login -> loaded=1 failed=0
+running gui org.example.helper
+legacy org.example.helper off -> true
+jobs -> 0
+check -> pass
+call SMJobBless -> unsupported
+trap -> T0 UNSUPPORTED 4 sm_smjobbless
+check -> fail
