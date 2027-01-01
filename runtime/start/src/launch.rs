@@ -6,9 +6,9 @@ use crate::interp;
 use crate::stack;
 use crate::store::GuestStore;
 use crate::StartError;
+use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
-use alloc::format;
 use tirol_link_plan::Request;
 use tirol_linker::{LoadError, Mapped, Program};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
@@ -109,7 +109,8 @@ pub fn launch<const P: usize>(
     }
 
     // 2. Program images, fixups applied (C03).
-    let program = tirol_linker::load(&plan, store, space, frames, mem, hw).map_err(StartError::Load)?;
+    let program =
+        tirol_linker::load(&plan, store, space, frames, mem, hw).map_err(StartError::Load)?;
 
     // 3. Interpreter, mapped on its own at its own slide.
     let mut interp_mapped = Vec::new();
@@ -117,9 +118,11 @@ pub fn launch<const P: usize>(
         if *vmsize == 0 {
             continue;
         }
-        let va = vmaddr.checked_add(req.interp_slide).ok_or(StartError::Layout {
-            why: "interpreter slide overflows".to_string(),
-        })?;
+        let va = vmaddr
+            .checked_add(req.interp_slide)
+            .ok_or(StartError::Layout {
+                why: "interpreter slide overflows".to_string(),
+            })?;
         let perm = Perm::from_bits(*initprot as u8).map_err(mem_err("interp perm"))?;
         let max = Perm::from_bits(*maxprot as u8).map_err(mem_err("interp perm"))?;
         if *initprot == 0 {
@@ -136,7 +139,9 @@ pub fn launch<const P: usize>(
             path: ie.path.clone(),
             why: "segment bytes outside the image",
         })?;
-        space.kernel_write(mem, hw, va, bytes).map_err(mem_err("interp copy"))?;
+        space
+            .kernel_write(mem, hw, va, bytes)
+            .map_err(mem_err("interp copy"))?;
         interp_mapped.push(Mapped {
             name: name.clone(),
             va,
@@ -169,15 +174,31 @@ pub fn launch<const P: usize>(
         .map_err(mem_err("store copy"))?;
 
     // 6. Stack with a guard page below, and the argument block at its top.
-    let stack_lo = req.stack_top.checked_sub(req.stack_size).ok_or(StartError::Layout {
-        why: "stack below zero".to_string(),
-    })?;
-    let guard = (stack_lo.checked_sub(page).ok_or(StartError::Layout {
-        why: "no room for the stack guard".to_string(),
-    })?, page);
-    space.map_guard(guard.0, guard.1).map_err(mem_err("stack guard"))?;
+    let stack_lo = req
+        .stack_top
+        .checked_sub(req.stack_size)
+        .ok_or(StartError::Layout {
+            why: "stack below zero".to_string(),
+        })?;
+    let guard = (
+        stack_lo.checked_sub(page).ok_or(StartError::Layout {
+            why: "no room for the stack guard".to_string(),
+        })?,
+        page,
+    );
     space
-        .map_zeroed(frames, mem, hw, stack_lo, req.stack_size, Perm::RW, Perm::RW)
+        .map_guard(guard.0, guard.1)
+        .map_err(mem_err("stack guard"))?;
+    space
+        .map_zeroed(
+            frames,
+            mem,
+            hw,
+            stack_lo,
+            req.stack_size,
+            Perm::RW,
+            Perm::RW,
+        )
         .map_err(mem_err("stack map"))?;
     let apple = alloc::vec![
         format!("executable_path={}", req.main),

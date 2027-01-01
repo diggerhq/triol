@@ -1,0 +1,230 @@
+/* C05 test harness kernel (test configuration only). Original code, Apache-2.0.
+ *
+ * Reads the launch descriptor written by `tstart`, builds AArch64 stage-1 tables with the
+ * 16 KiB granule (identity blocks for itself and the UART, EL1-only; the task's pages
+ * from the A06 page list, EL0 permissions), enables the MMU, optionally enables FP/SIMD
+ * for EL0 (CPACR_EL1.FPEN), enters EL0 through the B05 stub and serves the A02 BSD raw
+ * calls exit(1), write(4), getpid(20). Built with -mgeneral-regs-only: it never touches
+ * FP/SIMD registers, so a task's FP/SIMD state survives every trap untouched. */
+typedef unsigned long u64;
+typedef unsigned int u32;
+typedef unsigned char u8;
+
+#define UART 0x09000000ul
+#define DESC_PA 0x47ff0000ul
+#define DESC_MAGIC 0x3048434e55414c54ul /* "TLAUNCH0" */
+#define ENT 2048u
+#define NTAB 24u
+#define MAX_PAGES 1024u
+
+void power_off(void) __attribute__((noreturn));
+void b05_enter_el0(u64 pc, u64 sp, u64 x0, u64 spsr) __attribute__((noreturn));
+
+static u64 l1[ENT] __attribute__((aligned(16384)));
+static u64 tabs[NTAB][ENT] __attribute__((aligned(16384)));
+static u32 ntab;
+static u64 el0_traps, el1_traps, writes;
+static u64 exit_lo, exit_hi, pid;
+
+static void putc_(char c) {
+  volatile u32 *dr = (volatile u32 *)UART;
+  *dr = (u32)c;
+}
+static void puts_(const char *s) {
+  while (*s) putc_(*s++);
+}
+static void puthex(u64 v) {
+  char b[19];
+  int i = 18;
+  b[i] = 0;
+  do {
+    b[--i] = "0123456789abcdef"[v & 15];
+    v >>= 4;
+  } while (v);
+  b[--i] = 'x';
+  b[--i] = '0';
+  puts_(b + i);
+}
+static void putdec(u64 v) {
+  char b[21];
+  int i = 20;
+  b[i] = 0;
+  do {
+    b[--i] = (char)('0' + v % 10);
+    v /= 10;
+  } while (v);
+  puts_(b + i);
+}
+static void die(const char *why) __attribute__((noreturn));
+static void die(const char *why) {
+  puts_("C05 K PANIC ");
+  puts_(why);
+  puts_("\n");
+  power_off();
+}
+
+#define SYSREG_W(r, v) __asm__ volatile("msr " #r ", %0" ::"r"((u64)(v)) : "memory")
+#define SYSREG_R(r) ({ u64 _v; __asm__ volatile("mrs %0, " #r : "=r"(_v)); _v; })
+
+/* Descriptor bits. */
+#define VALID 1ul
+#define TABLE 3ul
+#define PAGE 3ul
+#define AF (1ul << 10)
+#define SH_INNER (3ul << 8)
+#define ATTR_DEV (0ul << 2)
+#define ATTR_MEM (1ul << 2)
+#define AP_EL1RW (0ul << 6)
+#define AP_RW (1ul << 6)
+#define AP_RO (3ul << 6)
+#define NG (1ul << 11)
+#define PXN (1ul << 53)
+#define UXN (1ul << 54)
+#define OA_MASK 0x0000ffffffffc000ul
+
+static u64 *next_table(u64 *t, u32 i) {
+  if (t[i] & VALID) {
+    if ((t[i] & 3) != TABLE) die("user page inside a kernel block");
+    return (u64 *)(t[i] & OA_MASK);
+  }
+  if (ntab >= NTAB) die("out of page tables");
+  u64 *n = tabs[ntab++];
+  t[i] = (u64)n | TABLE;
+  return n;
+}
+
+static void map_user(u64 va, u64 pa, u64 perm) {
+  if (va >> 47) die("user va above 2^47");
+  u64 *l2 = next_table(l1, (u32)(va >> 36) & (ENT - 1));
+  u64 *l3 = next_table(l2, (u32)(va >> 25) & (ENT - 1));
+  u32 i = (u32)(va >> 14) & (ENT - 1);
+  if (l3[i] & VALID) die("page mapped twice");
+  u64 d = (pa & OA_MASK) | PAGE | AF | SH_INNER | ATTR_MEM | NG | PXN;
+  switch (perm) {
+    case 1: d |= AP_RO | UXN; break;          /* R   */
+    case 3: d |= AP_RW | UXN; break;          /* RW  */
+    case 5: d |= AP_RO; break;                /* RX  */
+    default: die("page permission outside R, RW, RX");
+  }
+  l3[i] = d;
+}
+
+static void map_kernel(void) {
+  u64 *l2 = next_table(l1, 0);
+  /* 32 MiB blocks: UART region (device) and RAM 0x40000000..0x60000000 (normal). */
+  l2[UART >> 25] = (UART & ~((1ul << 25) - 1)) | VALID | AF | ATTR_DEV | AP_EL1RW | UXN | PXN;
+  for (u64 a = 0x40000000ul; a < 0x60000000ul; a += 1ul << 25)
+    l2[a >> 25] = a | VALID | AF | SH_INNER | ATTR_MEM | AP_EL1RW | UXN;
+}
+
+/* EL0 may read [va, va+len): checked with the MMU itself (AT S1E0R), page by page. */
+static int user_readable(u64 va, u64 len) {
+  if (len == 0) return 1;
+  if (va + len < va) return 0;
+  for (u64 p = va & ~0x3ffful; p < va + len; p += 0x4000) {
+    __asm__ volatile("at s1e0r, %0; isb" ::"r"(p));
+    if (SYSREG_R(PAR_EL1) & 1) return 0;
+  }
+  return 1;
+}
+
+static void fini(const char *what) __attribute__((noreturn));
+static void fini(const char *what) {
+  puts_(" el0_traps=");
+  putdec(el0_traps);
+  puts_(" el1_traps=");
+  putdec(el1_traps);
+  puts_(" ");
+  puts_(what);
+  puts_("\n");
+  power_off();
+}
+
+void trap(u64 kind, u64 *f) {
+  u64 esr = SYSREG_R(ESR_EL1), ec = esr >> 26, elr = f[31], spsr = f[32];
+  if (kind != 8 || (spsr & 0xf) != 0) {
+    el1_traps++;
+    puts_("C05 K PANIC trap kind=");
+    putdec(kind);
+    puts_(" ec=");
+    puthex(ec);
+    puts_(" elr=");
+    puthex(elr);
+    fini("panic");
+  }
+  el0_traps++;
+  if (ec == 0x15 && (esr & 0xffff) == 0x80) {
+    u64 nr = f[16];
+    f[32] &= ~(1ul << 29); /* carry clear: success */
+    if (nr == 1) {
+      puts_("C05 K EXIT status=");
+      putdec(f[0] & 0xff);
+      puts_(" via=");
+      puts_(elr - 4 >= exit_lo && elr - 4 < exit_hi ? "libSystem" : "other");
+      puts_(" pc=");
+      puthex(elr - 4);
+      fini("done");
+    }
+    if (nr == 4) {
+      u64 fd = f[0], buf = f[1], len = f[2];
+      if ((fd != 1 && fd != 2) || len > 4096 || !user_readable(buf, len)) {
+        f[0] = 14; /* EFAULT or EBADF: the test programs never take this path */
+        f[32] |= 1ul << 29;
+        return;
+      }
+      for (u64 i = 0; i < len; i++) putc_(((const char *)buf)[i]);
+      writes++;
+      f[0] = len;
+      return;
+    }
+    if (nr == 20) {
+      f[0] = pid;
+      return;
+    }
+    f[0] = 78; /* ENOSYS */
+    f[32] |= 1ul << 29;
+    return;
+  }
+  puts_("C05 K FAULT ec=");
+  puthex(ec);
+  puts_(" iss=");
+  puthex(esr & 0x1ffffff);
+  puts_(" elr=");
+  puthex(elr);
+  if (ec == 0x24 || ec == 0x20) {
+    puts_(" far=");
+    puthex(SYSREG_R(FAR_EL1));
+  }
+  fini("fault");
+}
+
+void kmain(void) {
+  const u64 *d = (const u64 *)DESC_PA;
+  puts_("C05 K BOOT\n");
+  if (d[0] != DESC_MAGIC) die("bad launch descriptor");
+  u64 pc = d[1], sp = d[2], x0 = d[3], spsr = d[4], n = d[5], flags = d[6];
+  exit_lo = d[7];
+  exit_hi = d[8];
+  pid = d[11];
+  if (n > MAX_PAGES) die("too many pages");
+  map_kernel();
+  for (u64 i = 0; i < n; i++) map_user(d[16 + 3 * i], d[17 + 3 * i], d[18 + 3 * i]);
+
+  SYSREG_W(MAIR_EL1, 0xff00ul); /* attr0 device nGnRnE, attr1 normal WB */
+  u64 tcr = 17ul | (1ul << 8) | (1ul << 10) | (3ul << 12) | (2ul << 14) /* TG0 16K */
+            | (17ul << 16) | (1ul << 23) /* EPD1 */ | (1ul << 30) /* TG1 16K */ | (2ul << 32);
+  SYSREG_W(TCR_EL1, tcr);
+  SYSREG_W(TTBR0_EL1, (u64)l1);
+  __asm__ volatile("dsb ish; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  u64 sctlr = 0x30d00800ul | 1ul /* M */ | (1ul << 2) /* C */ | (1ul << 12) /* I */ |
+              (1ul << 3) /* SA */ | (1ul << 4) /* SA0 */;
+  SYSREG_W(SCTLR_EL1, sctlr);
+  __asm__ volatile("isb");
+  /* FP/SIMD for EL0 and EL1 (FPEN = 0b11) unless the negative control asks otherwise. */
+  SYSREG_W(CPACR_EL1, (flags & 1) ? 0ul : (3ul << 20));
+  __asm__ volatile("isb");
+  puts_("C05 K ENTER pages=");
+  putdec(n);
+  puts_(flags & 1 ? " fp=off\n" : " fp=on\n");
+  b05_enter_el0(pc, sp, x0, spsr);
+}

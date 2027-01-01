@@ -25,13 +25,30 @@ pub enum StartError {
     /// The executable names no interpreter (static executables are outside v0).
     NoInterpreter,
     /// The interpreter path is not recognized, or the store has no interpreter there.
-    UnknownInterpreter { path: String, why: &'static str },
-    InterpreterShape { path: String, why: &'static str },
-    Store { path: String, why: &'static str },
-    Args { why: &'static str, what: &'static str },
-    Layout { why: String },
+    UnknownInterpreter {
+        path: String,
+        why: &'static str,
+    },
+    InterpreterShape {
+        path: String,
+        why: &'static str,
+    },
+    Store {
+        path: String,
+        why: &'static str,
+    },
+    Args {
+        why: &'static str,
+        what: &'static str,
+    },
+    Layout {
+        why: String,
+    },
     Load(tirol_linker::LoadError),
-    Memory { op: &'static str, err: tirol_memory::Error },
+    Memory {
+        op: &'static str,
+        err: tirol_memory::Error,
+    },
 }
 
 impl StartError {

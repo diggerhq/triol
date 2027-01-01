@@ -91,6 +91,12 @@ static void puthex(u64 v) {
     }
   }
 }
+static void raw(const char *k, u64 v) {
+  put(k);
+  putb('=');
+  puthex(v);
+  putb('\n');
+}
 static void kv(const char *k, u64 v, int good) {
   put(k);
   putb('=');
@@ -172,6 +178,12 @@ int cmain(int argc, char **argv, char **envp, char **apple) {
   kv("main_sp_mod16", entry_state[0] & 15, (entry_state[0] & 15) == 0);
   kv("main_x18", entry_state[1], entry_state[1] == 0);
   kv("main_lr_nonzero", entry_state[3] != 0, entry_state[3] != 0);
+  /* Raw addresses; the driver maps each into its image ("dyld:__TEXT+0x..") and checks it. */
+  raw("main_lr", entry_state[3]);
+  raw("main_sp", entry_state[0]);
+  raw("argv0_at", (u64)argv[0]);
+  raw("bound_write", (u64)p_write);
+  raw("bound_fix_state", (u64)p_fix_state);
   kv("main_fpcr", entry_state[4], entry_state[4] == 0);
   kv("main_fpsr", entry_state[5], entry_state[5] == 0);
   int depth = 0, aligned = 1;

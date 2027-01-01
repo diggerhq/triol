@@ -86,7 +86,9 @@ pub fn shape(e: &Entry) -> Result<InterpShape, StartError> {
         .find(|x| x.name == ENTRY_SYMBOL && !x.absolute)
         .ok_or_else(|| bad("no entry symbol"))?;
     let base = img.base();
-    let pc = base.checked_add(ent.offset).ok_or_else(|| bad("entry overflows"))?;
+    let pc = base
+        .checked_add(ent.offset)
+        .ok_or_else(|| bad("entry overflows"))?;
     let in_text = img
         .segments
         .iter()
@@ -101,7 +103,15 @@ pub fn shape(e: &Entry) -> Result<InterpShape, StartError> {
             .segments
             .iter()
             .map(|s| {
-                (s.name().to_string(), s.vmaddr, s.vmsize, s.fileoff, s.filesize, s.initprot, s.maxprot)
+                (
+                    s.name().to_string(),
+                    s.vmaddr,
+                    s.vmsize,
+                    s.fileoff,
+                    s.filesize,
+                    s.initprot,
+                    s.maxprot,
+                )
             })
             .collect(),
     })

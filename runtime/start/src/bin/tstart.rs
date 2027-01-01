@@ -79,12 +79,16 @@ fn main() {
             "--out" => out = Some(v()),
             "--image" | "--interp" => {
                 let s = v();
-                let (p, f) = s.split_once('=').unwrap_or_else(|| die("want PATH=FILE", &s));
+                let (p, f) = s
+                    .split_once('=')
+                    .unwrap_or_else(|| die("want PATH=FILE", &s));
                 images.push((p.into(), f.into(), k == "--interp"));
             }
             "--slide" => {
                 let s = v();
-                let (p, x) = s.split_once('=').unwrap_or_else(|| die("want PATH=HEX", &s));
+                let (p, x) = s
+                    .split_once('=')
+                    .unwrap_or_else(|| die("want PATH=HEX", &s));
                 slides.push((p.into(), hex(x)));
             }
             "--arg" => args.push(v()),
@@ -118,11 +122,20 @@ fn main() {
 
     let ram_base = vals["ram-base"];
     let mut ram = vec![0u8; FRAMES * PAGE as usize];
-    let mut frames =
-        Box::new(FrameAllocator::<FRAMES>::new(Granule::K16, ram_base, ram.len() as u64, &[]).unwrap());
+    let mut frames = Box::new(
+        FrameAllocator::<FRAMES>::new(Granule::K16, ram_base, ram.len() as u64, &[]).unwrap(),
+    );
     let mut hw = Rec::default();
     let mut space = Box::new(
-        AddressSpace::<SLOTS>::new(&mut *frames, 1, Layout { lo: vals["lo"], hi: 1 << 47 }).unwrap(),
+        AddressSpace::<SLOTS>::new(
+            &mut *frames,
+            1,
+            Layout {
+                lo: vals["lo"],
+                hi: 1 << 47,
+            },
+        )
+        .unwrap(),
     );
     let mut mem = SliceMemory::new(ram_base, &mut ram).unwrap();
     let sl: Vec<(&str, u64)> = slides.iter().map(|(p, s)| (p.as_str(), *s)).collect();
@@ -139,7 +152,8 @@ fn main() {
         args: &argv,
         env: &envp,
     };
-    let l = launch(&store, &req, &mut space, &mut *frames, &mut mem, &mut hw).unwrap_or_else(|e| refuse(&e));
+    let l = launch(&store, &req, &mut space, &mut *frames, &mut mem, &mut hw)
+        .unwrap_or_else(|e| refuse(&e));
     let mut entry = l.entry;
 
     // Test-only mutations of a correct launch (negative controls for the guest checks).
@@ -152,14 +166,21 @@ fn main() {
                 // Point the main path at the interpreter's path: present, wrong kind.
                 let mut h = [0u8; 104];
                 space.copy_in(&mem, l.handoff.0, &mut h).unwrap();
-                space.kernel_write(&mut mem, &mut hw, l.handoff.0 + 88, &h[96..104]).unwrap();
+                space
+                    .kernel_write(&mut mem, &mut hw, l.handoff.0 + 88, &h[96..104])
+                    .unwrap();
             }
             "argv-unterminated" => {
                 let mut w = [0u8; 8];
                 space.copy_in(&mem, entry.sp, &mut w).unwrap();
                 let argc = u64::from_le_bytes(w);
                 space
-                    .kernel_write(&mut mem, &mut hw, entry.sp + 8 + 8 * argc, &entry.sp.to_le_bytes())
+                    .kernel_write(
+                        &mut mem,
+                        &mut hw,
+                        entry.sp + 8 + 8 * argc,
+                        &entry.sp.to_le_bytes(),
+                    )
                     .unwrap();
             }
             "sp-misalign" => entry.sp -= 8,
@@ -253,7 +274,12 @@ fn main() {
     );
     j += &regions
         .iter()
-        .map(|(n, va, len, p)| format!("{{\"name\":{},\"va\":\"0x{va:x}\",\"len\":\"0x{len:x}\",\"perm\":{p}}}", js(n)))
+        .map(|(n, va, len, p)| {
+            format!(
+                "{{\"name\":{},\"va\":\"0x{va:x}\",\"len\":\"0x{len:x}\",\"perm\":{p}}}",
+                js(n)
+            )
+        })
         .collect::<Vec<_>>()
         .join(",");
     j += &format!(

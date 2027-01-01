@@ -42,7 +42,9 @@ pub fn valid_path(p: &str) -> bool {
         && p.len() <= MAX_PATH
         && p.starts_with('/')
         && !p.contains('\0')
-        && p[1..].split('/').all(|c| !c.is_empty() && c != "." && c != "..")
+        && p[1..]
+            .split('/')
+            .all(|c| !c.is_empty() && c != "." && c != "..")
 }
 
 impl GuestStore {
@@ -64,7 +66,11 @@ impl GuestStore {
         if self.entries.len() >= MAX_STORE_ENTRIES {
             return Err(bad("too many entries"));
         }
-        let used: usize = self.entries.iter().map(|e| e.bytes.len() + e.path.len()).sum();
+        let used: usize = self
+            .entries
+            .iter()
+            .map(|e| e.bytes.len() + e.path.len())
+            .sum();
         if used + bytes.len() + path.len() + HEADER + ENTRY * (self.entries.len() + 1) + 8 * 64
             > MAX_STORE_BYTES
         {
