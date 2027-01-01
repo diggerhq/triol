@@ -1,53 +1,11 @@
-# Submodules left out of the cli build: GUI apps, Swift, language runtimes,
-# WebKit, emulators and media. Add back if configure asks for one.
-WebKit
-openjdk
-swift
-swift-foundation
-swift-crypto
-swift-cmark
-swift-system
-swift-log
-swift-runtime
-swift-runtime-headers
-swift-argument-parser
-swift-atomics
-swift-async-algorithms
-swift-protobuf
-swift-collections
+# Submodules left out of the build. Only ones Darling's configure reports it
+# can do without (it prints "not checked out"), plus the OpenSwiftUI family,
+# which build.sh turns off with -DDARLING_BUILD_OPENSWIFTUI=OFF. Everything
+# else is fetched: configure checks SDK headers from WebKit, Metal, Ruby, Java.
+astc-encoder
+multiversal
 OpenSwiftUI
 OpenAttributeGraph
 OpenRenderBox
 OpenObservation
 OpenCoreGraphics
-OpenCombine
-dolphin-ppc
-dynarmic
-moira
-sljit
-multiversal
-iterm
-TextEdit
-Chess
-Console
-pyobjc
-python
-python_modules
-ruby
-perl
-tinyusdz
-Quesa
-libjxl
-highway
-skcms
-astc-encoder
-harfbuzz
-fluidsynth
-speexdsp
-unar
-darling-ascript
-openal-soft
-OpenAL
-glut
-metal
-dbuskit
