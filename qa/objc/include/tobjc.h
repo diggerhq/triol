@@ -17,7 +17,7 @@ typedef struct objc_class *Class;
 typedef struct objc_object { Class isa; } *id;
 typedef struct objc_selector *SEL;
 typedef id (*IMP)(id, SEL, ...);
-typedef signed char BOOL;
+typedef _Bool BOOL;            /* arm64 Darwin: BOOL is bool */
 #define YES ((BOOL)1)
 #define NO ((BOOL)0)
 #define nil ((id)0)
@@ -115,6 +115,7 @@ struct objc_method_description protocol_getMethodDescription(Protocol *, SEL, BO
 struct objc_method_description *protocol_copyMethodDescriptionList(Protocol *, BOOL, BOOL, unsigned *);
 Protocol **protocol_copyProtocolList(Protocol *, unsigned *);
 const char *protocol_getName(Protocol *);
+BOOL protocol_conformsToProtocol(Protocol *, Protocol *);
 
 /* blocks as IMPs */
 IMP imp_implementationWithBlock(id);
@@ -166,6 +167,7 @@ void objc_setProperty_atomic_copy(id, SEL, id, ptrdiff_t);
 void objc_setProperty_nonatomic_copy(id, SEL, id, ptrdiff_t);
 void objc_copyStruct(void *, const void *, ptrdiff_t, BOOL, BOOL);
 void objc_enumerationMutation(id);
+void objc_setEnumerationMutationHandler(void (*)(id));
 
 /* exceptions */
 void objc_exception_throw(id);

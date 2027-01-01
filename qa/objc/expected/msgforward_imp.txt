@@ -1,0 +1,6 @@
+known: 55
+unknown imp is msgForward: 1
+known imp is not: 1
+known imp matches method: 1
+default forwarding target nil: 1
+respondsToSelector unknown: 0

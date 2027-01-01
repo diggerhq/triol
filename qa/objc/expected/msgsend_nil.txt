@@ -1,0 +1,4 @@
+nil int: 0
+nil obj: 1
+nil double is 0: 1
+nil long: 0

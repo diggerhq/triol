@@ -1,0 +1,5 @@
+stored: 1 rc 2
+rc owned by slot: 1
+replaced: 1 deallocs 1
+same again rc: 2
+cleared: 1 deallocs 2

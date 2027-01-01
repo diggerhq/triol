@@ -1,0 +1,15 @@
+opt_self obj: 1
+opt_self class: 1
+opt_self nil: 1
+opt_class obj: R5Obj
+opt_class class: 1
+opt_class nil: 1
+isKind self: 1
+isKind NSObject: 1
+isKind other: 0
+isKind nil: 0
+class isKind NSObject: 1
+responds tag: 1
+responds nope: 0
+responds nil: 0
+class responds withTag: 1

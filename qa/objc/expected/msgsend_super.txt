@@ -1,0 +1,6 @@
+sub2 who: 102003
+sub classWho: 1020
+explicit super (Base): 1
+explicit super (Sub): 102
+super2 from Sub2: 102
+explicit class super: 10

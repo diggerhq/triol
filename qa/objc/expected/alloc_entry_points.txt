@@ -1,0 +1,8 @@
+objc_alloc class: R5Obj
+objc_allocWithZone class: R5Obj
+objc_alloc_init class: R5Obj
+objc_opt_new class: R5Obj
+distinct: 1
+zeroed tag: 0 0
+objc_alloc(Nil): 1
+objc_opt_new(Nil): 1

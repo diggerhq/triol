@@ -1,0 +1,7 @@
+autorelease returns: 1
+inner live: 0
+after inner pop: 5000
+after outer pop: 5001
+after _pop: 5002
+after nested pop: 5004
+autorelease nil: 1
