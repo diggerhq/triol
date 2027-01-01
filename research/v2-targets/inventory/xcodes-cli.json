@@ -1,0 +1,224 @@
+{
+ "archive_sha256": "b7e60a095dcba4235a4634e6c996dbb7bbb65e3b580c79c3ed7eb5cf02e57ce3",
+ "bundle": null,
+ "detail_sha256": "a4fc99beff3cfefbaf5ad70419380fdeb9ed74967bd122c94f2f071cdbe265bd",
+ "eligible_gates": [
+  "G6"
+ ],
+ "executable": "xcodes",
+ "frameworks": {
+  "/System/Library/Frameworks/Combine.framework/Versions/A/Combine": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 3,
+   "total": 3,
+   "weak": 3
+  },
+  "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation": {
+   "c": 8,
+   "objc_class": 4,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 12,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 16,
+   "total": 16,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
+   "c": 22,
+   "objc_class": 26,
+   "objc_ivar": 0,
+   "swift": 330,
+   "total": 378,
+   "weak": 1
+  },
+  "/System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication": {
+   "c": 0,
+   "objc_class": 1,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Security.framework/Versions/A/Security": {
+   "c": 93,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 93,
+   "weak": 0
+  },
+  "/usr/lib/libSystem.B.dylib": {
+   "c": 133,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 133,
+   "weak": 3
+  },
+  "/usr/lib/libc++.1.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/usr/lib/libcompression.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/usr/lib/libobjc.A.dylib": {
+   "c": 14,
+   "objc_class": 2,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 16,
+   "weak": 0
+  },
+  "/usr/lib/swift/libswiftCompression.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftCore.dylib": {
+   "c": 74,
+   "objc_class": 2,
+   "objc_ivar": 0,
+   "swift": 1498,
+   "total": 1574,
+   "weak": 42
+  },
+  "/usr/lib/swift/libswiftCoreFoundation.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftDarwin.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 11,
+   "total": 12,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftDispatch.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftIOKit.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftObjectiveC.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 2,
+   "total": 3,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftXPC.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswift_Concurrency.dylib": {
+   "c": 23,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 97,
+   "total": 120,
+   "weak": 17
+  },
+  "/usr/lib/swift/libswift_StringProcessing.dylib": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 1,
+   "total": 1,
+   "weak": 0
+  },
+  "/usr/lib/swift/libswiftos.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 10,
+   "total": 11,
+   "weak": 1
+  }
+ },
+ "id": "xcodes-cli",
+ "images": {
+  "by_role": {
+   "executable": 1
+  },
+  "count": 1,
+  "skipped": []
+ },
+ "main": {
+  "arches": [
+   "arm64",
+   "x86_64"
+  ],
+  "entitlements": {},
+  "fixups": "chained",
+  "minos": "13.0.0",
+  "sdk": "26.5.0",
+  "signature": {
+   "flags": [
+    "runtime"
+   ],
+   "kind": "developer-id",
+   "team_id": "ZU6GR6B2FY"
+  },
+  "subtype": "arm64"
+ },
+ "metallibs": [],
+ "totals": {
+  "imports": 2382,
+  "objc_classes_defined": 150,
+  "objc_classes_referenced": 33,
+  "objc_selectors_referenced": 204,
+  "swift_symbols_imported": 1968,
+  "system_libraries": 21
+ },
+ "uses": {
+  "appkit": false,
+  "metal": false,
+  "metal_device_images": [],
+  "swift": true,
+  "swiftui": false,
+  "webkit": false,
+  "wkwebview_images": []
+ },
+ "v": 0
+}

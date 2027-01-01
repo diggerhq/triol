@@ -1,0 +1,193 @@
+{
+ "archive_sha256": "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b",
+ "bundle": null,
+ "detail_sha256": "e3443b88e285a74555731e94c1ffa7340fac09f0a9c79fb6ae20b0627dc44ffb",
+ "eligible_gates": [
+  "G6"
+ ],
+ "executable": "xcodegen/bin/xcodegen",
+ "frameworks": {
+  "/System/Library/Frameworks/Combine.framework/Versions/A/Combine": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 3,
+   "total": 3,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation": {
+   "c": 6,
+   "objc_class": 5,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 11,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 7,
+   "total": 7,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
+   "c": 5,
+   "objc_class": 18,
+   "objc_ivar": 0,
+   "swift": 204,
+   "total": 227,
+   "weak": 2
+  },
+  "/usr/lib/libSystem.B.dylib": {
+   "c": 44,
+   "objc_class": 1,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 45,
+   "weak": 4
+  },
+  "/usr/lib/libc++.1.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/usr/lib/libobjc.A.dylib": {
+   "c": 8,
+   "objc_class": 2,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 10,
+   "weak": 0
+  },
+  "/usr/lib/swift/libswiftCore.dylib": {
+   "c": 99,
+   "objc_class": 2,
+   "objc_ivar": 0,
+   "swift": 1111,
+   "total": 1212,
+   "weak": 42
+  },
+  "/usr/lib/swift/libswiftCoreFoundation.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftDarwin.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 2,
+   "total": 3,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftDispatch.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 23,
+   "total": 24,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftIOKit.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftObjectiveC.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 6,
+   "total": 7,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftXPC.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswift_Concurrency.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 4,
+   "total": 7,
+   "weak": 0
+  },
+  "/usr/lib/swift/libswift_StringProcessing.dylib": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 2,
+   "total": 2,
+   "weak": 0
+  },
+  "/usr/lib/swift/libswiftos.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  }
+ },
+ "id": "xcodegen",
+ "images": {
+  "by_role": {
+   "executable": 1
+  },
+  "count": 1,
+  "skipped": []
+ },
+ "main": {
+  "arches": [
+   "arm64",
+   "x86_64"
+  ],
+  "entitlements": {},
+  "fixups": "chained",
+  "minos": "14.0.0",
+  "sdk": "14.0.0",
+  "signature": {
+   "flags": [
+    "adhoc",
+    "linker-signed"
+   ],
+   "kind": "linker-signed",
+   "team_id": null
+  },
+  "subtype": "arm64"
+ },
+ "metallibs": [],
+ "totals": {
+  "imports": 1564,
+  "objc_classes_defined": 159,
+  "objc_classes_referenced": 26,
+  "objc_selectors_referenced": 175,
+  "swift_symbols_imported": 1362,
+  "system_libraries": 17
+ },
+ "uses": {
+  "appkit": false,
+  "metal": false,
+  "metal_device_images": [],
+  "swift": true,
+  "swiftui": false,
+  "webkit": false,
+  "wkwebview_images": []
+ },
+ "v": 0
+}
