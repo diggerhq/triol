@@ -1,0 +1,27 @@
+N05 2703cb638802eeaeed6fe7cdbc12ae3ed106b0a6
+PASS scalars byte-identical
+PASS wide-table byte-identical
+PASS string byte-identical
+PASS shared byte-identical
+PASS uid-cycle byte-identical
+PASS wrong-archiver 3840
+PASS wrong-version 3840
+PASS bad-top 3840
+PASS bad-objects 3840
+PASS integer-root 4864
+PASS past-end 4864
+PASS wide-uid 4864
+PASS bad-member 4864
+PASS bad-class 4864
+PASS unknown-class 4864
+PASS raw-bool byte-identical
+PASS self 3840
+PASS mutual 3840
+PASS bad-ref 3840
+PASS offset-header 3840
+PASS offset-table 3840
+PASS table-past-end 3840
+PASS object-count 3840
+PASS array-count 3840
+PASS dict-count 3840
+PASS caught narrowing reader: wide-uid: accepted malformed input
