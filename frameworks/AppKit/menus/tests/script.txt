@@ -1,0 +1,29 @@
+# U06 replay v0. Mods: 100000 cmd, 120000 shift-cmd, 140000 ctrl-cmd, 180000 opt-cmd.
+KEY 100000 k     # no window: Add One has no target, stays disabled
+KEY 100000 n     # File > New
+KEY 100000 k     # Edit > Add One
+KEY 180000 k     # Edit > Add Ten (option-command, same key)
+KEY 120000 K     # Edit > Reset (upper-case equivalent implies shift)
+KEY 120000 K     # negative: Reset is disabled at 0, must not fire
+KEY 100000 z     # Edit > Undo
+KEY 0 k          # no command key: not an equivalent
+KEY 140000 k     # extra control: no match
+KEY 100000 d     # hidden item: no match
+KEY 100000 b     # negative: Format > Bold disabled by hand (autoenables off)
+KEY 100000 p     # Format > Plain
+ACT 2.2          # menu bar: Edit > Add One
+ACT 1.1          # menu bar: Open Recent has no action
+ACT 2            # menu bar: a top-level menu is not an action
+ACT 9.9          # menu bar: no such item
+CTX 5 5          # contextual menu on the tally view
+PICK 1           # Reset
+CTX 5 5
+PICK 1           # negative: Reset is disabled now
+CTX 5 5
+PICK -           # dismissed
+ACT 2.0          # menu bar: Undo
+KEY 100000 w     # File > Close (nil target, found on the key window)
+ACT 2.0          # negative: Undo with no window
+KEY 100000 h     # Hide Tally
+KEY 100000 q     # Quit Tally
+KEY 100000 n     # after quit: never read

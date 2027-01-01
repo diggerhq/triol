@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u06-appkit-menus",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer U06 worker"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5), U06, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "OpenComputer and GitHub Actions",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Selector names, NSEventModifierFlag values and the validation order are public interface facts from model knowledge. No SDK, reference capture or Mac observation. Cocotron and GNUstep were allowed but not used."],
+    "notes": "Original Objective-C and synthetic tests under the repository license. No source imports, no artwork. Clang and GNU libobjc are external host tools only."
+  }]
+}
