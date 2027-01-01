@@ -57,6 +57,8 @@ def load_cmds(path):
 EXPECT = {
     "libc++.1.dylib": ("/usr/lib/libc++.1.dylib",
                        [("LC_LOAD_DYLIB", "/usr/lib/libSystem.B.dylib"),
+                        # ld64.lld emits a load ordinal as well as the re-export.
+                        ("LC_LOAD_DYLIB", "/usr/lib/libc++abi.dylib"),
                         ("LC_REEXPORT_DYLIB", "/usr/lib/libc++abi.dylib")]),
     "libc++abi.dylib": ("/usr/lib/libc++abi.dylib", [("LC_LOAD_DYLIB", "/usr/lib/libSystem.B.dylib")]),
     "libunwind.dylib": ("/usr/lib/system/libunwind.dylib", [("LC_LOAD_DYLIB", "/usr/lib/libSystem.B.dylib")]),
@@ -69,6 +71,7 @@ def main():
     lib, src = sys.argv[1], sys.argv[2]
     for name, (inst, deps) in EXPECT.items():
         p = os.path.join(lib, name)
+        before = len(fails)
         hdr, cmds = load_cmds(p)
         if "ARM64" not in hdr or "DYLIB" not in hdr:
             fail(f"{name}: header is not an arm64 MH_DYLIB")
@@ -87,7 +90,8 @@ def main():
         secs = run("llvm-objdump", "--macho", "--section-headers", p)
         if "__unwind_info" not in secs:
             fail(f"{name}: no __unwind_info")
-        print(f"ok   {name}: {inst}, deps {[d[1] for d in deps]}")
+        if len(fails) == before:
+            print(f"ok   {name}: {inst}, deps {[d[1] for d in deps]}")
 
     ab = [ast.literal_eval(l) for l in
           open(os.path.join(src, "libcxx/lib/abi/arm64-apple-darwin.libcxxabi.v1.stable.exceptions.nonew.abilist"))]
@@ -115,6 +119,10 @@ def main():
         fail(f"libc++abi exports differ from .exp lists: -{sorted(explist - abi)[:10]} +{sorted(abi - explist)[:10]}")
     print(f"{'ok  ' if abi == explist else 'FAIL'} libc++abi exports {len(abi)} (re-exported by libc++: {len(indirect)})")
 
+    symbols = run("llvm-nm", os.path.join(lib, "libunwind.dylib"))
+    for method in ("getInfoFromDwarfSection", "stepWithCompactEncoding"):
+        if method not in symbols:
+            fail(f"libunwind lacks {method}")
     unw, _ = exports(os.path.join(lib, "libunwind.dylib"))
     api = ["__Unwind_RaiseException", "__Unwind_Resume", "__Unwind_DeleteException", "__Unwind_GetIP",
            "__Unwind_SetIP", "__Unwind_GetGR", "__Unwind_SetGR", "__Unwind_GetLanguageSpecificData",

@@ -1,0 +1,34 @@
+{
+ "v": 0,
+ "note": "L08 build recipes only. I01 writes per-file source records, SPDX.json and NOTICE to OUT/third_party/llvm-runtimes before compilation.",
+ "import": {
+  "name": "llvm-runtimes",
+  "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.8/llvm-project-21.1.8.src.tar.xz",
+  "revision": "sha256:4633a23617fa31a3ea51242586ea7fb1da7140e426bd62fc164261fe036aa142",
+  "tree_sha256": "e7a14269aeda77fc3eac62b17f89d36d29e771a8cb336d494f92d069a87f89d6",
+  "license": "Apache-2.0 WITH LLVM-exception",
+  "modifications": []
+ },
+ "records": [{
+  "id": "tirol-l08-llvm-rt",
+  "location": "repo",
+  "paths": ["**"],
+  "kind": "source",
+  "lane": "original-support",
+  "origin": "original",
+  "authors": ["Tirol L08 workers via OpenComputer"],
+  "generated": "yes",
+  "generated_by": "OpenComputer L08 workers, including Codex, 2027-01-01",
+  "upstream": {},
+  "license": "Apache-2.0",
+  "redistribution": "owner-decision",
+  "service_use": "none",
+  "notices": ["NOTICE"],
+  "object_only": false,
+  "sdk_access": "public-docs",
+  "classes": ["apple-interface-facts"],
+  "status": "recorded",
+  "unknowns": ["Build headers and install versions have no authorized Mac comparison."],
+  "notes": "Original declarations, compiler configuration, source filenames, symbol inventories, probes and build checks. Generated logs contain tool output only. No upstream source or binaries tracked."
+ }]
+}

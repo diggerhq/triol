@@ -1,7 +1,7 @@
 // Tirol L08: libc++ site configuration for arm64-apple-macosx, matching the
 // options in the pinned libcxx/cmake/caches/Apple.cmake (ABI v1, libc++abi,
 // pthreads, vendor availability annotations, libdispatch PSTL backend).
-// Written by hand from __config_site.in; Apache-2.0 WITH LLVM-exception.
+// Original site settings for the __config_site.in interface. Apache-2.0.
 #ifndef _LIBCPP___CONFIG_SITE
 #define _LIBCPP___CONFIG_SITE
 

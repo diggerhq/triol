@@ -1,6 +1,7 @@
 {
  "v": 0,
  "llvm_version": "21.1.8",
+ "tree_sha256": "e7a14269aeda77fc3eac62b17f89d36d29e771a8cb336d494f92d069a87f89d6",
  "tag": "llvmorg-21.1.8",
  "license": "Apache-2.0 WITH LLVM-exception",
  "approved_by": "docs/decisions.md 2027-01-01 A11 question 3 (permissive allowlist includes Apache-2.0 WITH LLVM-exception)",

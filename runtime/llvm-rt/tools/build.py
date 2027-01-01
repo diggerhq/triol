@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """L08 build driver: LLVM runtimes for arm64-apple-macosx as Mach-O dylibs.
 
-Fetches the pinned upstream tarballs (pins.json), checks their sha256, extracts
-them under OUT/src, compiles against Tirol's own Darwin headers (include/) and
+Fetches the pinned upstream tarballs (pins.json), checks their sha256, stages
+them through I01 under OUT/third_party, compiles against Tirol's own Darwin headers (include/) and
 links four dylibs at Apple's install names with ld64.lld. No SDK, no CMake.
 
   python3 -I tools/build.py --out build [--only NAME] [--cache DIR] [-j N]
@@ -42,7 +42,6 @@ def fetch(out, cache):
     """Fetch the pinned monorepo tarball, check sha256, extract only pins.json's paths."""
     pins = json.load(open(os.path.join(HERE, "pins.json")))
     p = pins["tarball"]
-    src = os.path.join(out, "src")
     os.makedirs(cache, exist_ok=True)
     tb = os.path.join(cache, os.path.basename(p["url"]))
     if not os.path.exists(tb) or sha256(tb) != p["sha256"]:
@@ -52,12 +51,10 @@ def fetch(out, cache):
     got = sha256(tb)
     if got != p["sha256"]:
         sys.exit(f"FAIL fetch: sha256 {got} != pinned {p['sha256']}")
-    stamp = os.path.join(src, ".tirol-pin")
-    want = got + "\n" + "\n".join(pins["extract"])
-    if os.path.exists(stamp) and open(stamp).read() == want:
-        return src
-    shutil.rmtree(src, ignore_errors=True)
-    os.makedirs(src)
+    # Extract into a fresh directory so the hash covers every staged input.
+    import tempfile
+    os.makedirs(out, exist_ok=True)
+    src = tempfile.mkdtemp(prefix="extract-", dir=out)
     top = p["top"] + "/"
     with tarfile.open(tb) as t:
         for m in t:
@@ -67,11 +64,16 @@ def fetch(out, cache):
             if any(rel == e or rel.startswith(e) for e in pins["extract"]):
                 m.name = rel
                 t.extract(m, src, filter="data")
-    open(stamp, "w").write(want)
-    return src
+    from import_llvm import stage
+    try:
+        return stage(out, src)
+    finally:
+        shutil.rmtree(src)
 
 
 def resource_include():
+    if os.environ.get("CLANG_RESOURCE_DIR"):
+        return os.path.join(os.environ["CLANG_RESOURCE_DIR"], "include")
     rc, o = sh(["clang", "-print-resource-dir"])
     return os.path.join(o.strip(), "include")
 
@@ -118,7 +120,7 @@ def sources(src):
         res["unwind"].append((p, fl))
 
     # __assertion_handler is generated from the vendor default, as libc++'s CMake does.
-    gen = os.path.join(src, "tirol-gen")
+    gen = os.path.join(src, "..", "..", "tirol-gen")
     os.makedirs(gen, exist_ok=True)
     shutil.copyfile(os.path.join(cxx, "vendor", "llvm", "default_assertion_handler.in"),
                     os.path.join(gen, "__assertion_handler"))
@@ -201,7 +203,7 @@ def link(out, lib, objs):
         for line in open(exp).read().split("\n"):
             line = line.strip()
             if line and not line.startswith("#"):
-                cmd += [a.replace("@SRC@", os.path.join(out, "src")).replace("@HERE@", HERE)
+                cmd += [a.replace("@SRC@", os.path.join(out, "third_party", "llvm-runtimes")).replace("@HERE@", HERE)
                         for a in line.split()]
     cmd += objs
     rc, o = sh(cmd)
@@ -215,26 +217,29 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--cache")
-    ap.add_argument("--only")
+    ap.add_argument("--only", choices=ORDER)
     ap.add_argument("-j", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--keep-going", action="store_true")
     ap.add_argument("--no-link", action="store_true")
     a = ap.parse_args()
     out = os.path.abspath(a.out)
-    src = fetch(out, a.cache or os.path.join(out, "cache"))
     sys.path.insert(0, os.path.join(HERE, "tools"))
+    src = fetch(out, a.cache or os.path.join(out, "cache"))
     import gen_tbd
     gen_tbd.write(os.path.join(HERE, "config", "libsystem-imports.txt"), os.path.join(out, "tbd", "libSystem.B.tbd"),
                   LIBSYSTEM)
     allsrc = sources(src)
+    failed = False
     for lib in ORDER:
         if a.only and lib != a.only:
             continue
         objs = build_lib(out, src, lib, allsrc[lib], a.j, a.keep_going)
+        failed |= objs is None
         if objs and not a.no_link:
             d = link(out, lib, objs)
             print(f"built {lib}: {d} {sha256(d)}")
-
+    if failed:
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
