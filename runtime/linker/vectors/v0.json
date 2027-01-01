@@ -47,8 +47,8 @@
   },
   "signed": {
    "detail": "",
-   "reason": "ok",
-   "status": "ok"
+   "reason": "unsupported_command",
+   "status": "unsupported"
   },
   "unknown_command": {
    "detail": "",
