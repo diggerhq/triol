@@ -881,9 +881,19 @@ Implement the default-disposition self-abort subset of F06 svc.signals for a sin
 
 **Acceptance** — On both shared layouts run a compiled caller importing _abort. Match C01 fail-abort-signal with signal 6, null exit, empty stdout and stderr and no timeout. Verify kernel task termination, no return to the caller, zero leaked resources and a subsequent healthy launch. Reject a wrong target and unsupported signal without terminating an unrelated task. Require independent grading to reject exit 134, a trap and an ordinary return. Removing the export must fail before entry. Keep C04 and C06 green and replay frozen C01 privately at both layouts with refusal controls. Record the next divergence without claiming C07, F06, K03 or L05. No private inputs or captures in Git or CI.
 
+### F01-1 · Connect Darwin open, read and close to the guest VFS
+
+**Needs** F06-1, F01, L04, C06, C01
+
+**Owns** `runtime/file-io/`
+
+Supply _open, _read and _close through protected C04 libSystem for the C01 read-only subset. Use the existing F01 VFS and reconcile L04 stubs and ___open with the Darwin variadic _open ABI and C04 thread errno. Provide a freestanding kernel adapter in this subtree. Coordinate shared kernel routing, checked copyin and copyout, descriptor lifecycle and C04 linking with the coordinator. Keep console descriptors consistent with B02 and release per-task state on exit, signal and fault. Seed the filesystem from public fixtures only. Never access host paths or special-case probe names. Leave general libc error text to L05.
+
+**Acceptance** — At both shared slides use a compiled caller to open the public C01 data.bin, verify its 768 bytes and FNV-1a 6217cec5, short reads, EOF, close and descriptor reuse. Check missing file ENOENT, directory read EISDIR, closed read, duplicate close and write EBADF, invalid user memory EFAULT and no descriptor leaks across launches. Compare the C01 file results before strerror formatting. For fail-badfd close(9), reset errno, then verify write(9) returns -1 with EBADF and the exact output and status 4. Reject a changed byte, a read after close that succeeds and wrong errno. Removing _close must fail before entry. Keep C04, C06 and F01 green. Independently replay frozen C01 privately at both layouts with controls and record the next divergence. No private inputs or captures in Git or CI.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1
 
 **Owns** `integration/native/`
 
