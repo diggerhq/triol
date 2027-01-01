@@ -70,8 +70,8 @@ def reproduce(tmp, probe):
         for n, reason, detail in [
             (3, "MISSING_DYLIB", "MissingDylib"),
             (4, "IMAGE_OVERLAP", "ImageOverlap"),
-            (1, "UNRESOLVED_SYMBOL", "___chkstk_darwin in /usr/lib/libSystem.B.dylib"),
-            (2, "UNRESOLVED_SYMBOL", "___chkstk_darwin in /usr/lib/libSystem.B.dylib"),
+            (1, "UNRESOLVED_SYMBOL", "___stack_chk_fail in /usr/lib/libSystem.B.dylib"),
+            (2, "UNRESOLVED_SYMBOL", "___stack_chk_fail in /usr/lib/libSystem.B.dylib"),
         ]:
             refusals = [l for l in lines if l.startswith(f"TIROL DIAG REFUSED launch={n} ")]
             require(len(refusals) == 1 and detail in refusals[0]
@@ -79,7 +79,7 @@ def reproduce(tmp, probe):
                     f"launch {n} changed: inspect the next divergence privately")
         require(not any(l.startswith(("TIROL DIAG SVC ", "TIROL DIAG LAUNCH ")) for l in lines),
                 "unexpected guest execution")
-        print(f"boot {boot + 1}: reproduced unresolved ___chkstk_darwin, both controls distinct")
+        print(f"boot {boot + 1}: reproduced unresolved ___stack_chk_fail, both controls distinct")
 
 
 if __name__ == "__main__":

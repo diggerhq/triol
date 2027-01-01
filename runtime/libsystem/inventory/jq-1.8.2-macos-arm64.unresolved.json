@@ -1,8 +1,8 @@
 {
  "counts": {
   "imports": 135,
-  "resolved": 2,
-  "unresolved": 133
+  "resolved": 3,
+  "unresolved": 132
  },
  "imports": [
   {
@@ -28,7 +28,7 @@
   {
    "c02_blockers": [],
    "c02_status": "planned",
-   "c04": "unresolved",
+   "c04": "exported",
    "family": "hardening",
    "lib_ordinal": 1,
    "symbol": "___chkstk_darwin",
@@ -1315,6 +1315,7 @@
   }
  ],
  "library_exports": [
+  "___chkstk_darwin",
   "___error",
   "__exit",
   "_exit",
@@ -1328,7 +1329,7 @@
  "unresolved_by_family": {
   "ctype-locale": 3,
   "filesystem": 7,
-  "hardening": 5,
+  "hardening": 4,
   "libm": 46,
   "memory": 12,
   "process-env": 9,

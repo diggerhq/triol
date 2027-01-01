@@ -27,7 +27,7 @@ import tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 INSTALL_NAME = "/usr/lib/libSystem.B.dylib"
-EXPORTS = ["___error", "__exit", "_exit", "_getpid", "_write"]
+EXPORTS = ["___chkstk_darwin", "___error", "__exit", "_exit", "_getpid", "_write"]
 STUBS = {"_write": "bsd.nr.write", "_getpid": "bsd.nr.getpid", "_exit": "bsd.nr.exit"}
 SLIDES = [0x48000000, 0x4C000000]
 EXE_SLIDE = 0x50000000
