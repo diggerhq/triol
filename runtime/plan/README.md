@@ -268,3 +268,11 @@ and 134 aliases (22 in libsystem_c and 112 in libxpc). With the interpreter
 kept separate and 16 MiB slide spacing, echo stops at duplicate_fixup
 0x20000c000. LLVM lists both a rebase and lazy bind for that slot. The jq
 store stops at unresolved_symbol for _open. Neither reaches guest entry.
+
+### Lazy pointer pairs in the aliases profile
+
+A classic lazy pointer slot may have a rebase to a file-backed executable
+__TEXT,__stub_helper and a second, ordinary or lazy, resolved bind. Keep
+only the final eager value for an aligned S_LAZY_SYMBOL_POINTERS slot.
+Reject weak imports, nonzero addends and unrelated duplicate writes.
+The strict, re-export, upward and weak profiles keep their existing behavior.

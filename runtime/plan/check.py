@@ -333,6 +333,23 @@ def reexport_cases():
         check(run({**store, root: bad}, "--aliases")[1].get("reason") == reason, "alias control " + reason)
 
 
+    lazy = ("la", 0, 1, "_tp_add", False, 0)
+    for eager in (False, True):
+        fixture = {"/bin/tplan": exe(helper=0x1080, eager=eager, binds=[lazy]), root: lib()}
+        check(run(fixture, "--weak")[1].get("reason") == "duplicate_fixup", "pair requires opt-in")
+        code, p = run(fixture, "--aliases")
+        check(code == 0, "lazy pointer with ordinary or lazy bind")
+        if not code:
+            f, = [f for f in p["fixups"] if int(f["addr"], 16) == 0x100004040]
+            check(f["kind"] == "bind" and f["lazy"] != eager and int(f["value"], 16) == 0x200001000,
+                  "keep only the final bind")
+    for helper, binds in [(0x1000, [lazy]), (0x1082, [lazy]), (0x1090, [lazy]),
+                          (0x1080, [lazy, lazy]), (0x1080, [lazy[:-1] + (8,)]),
+                          (0x1080, [lazy[:-2] + (True, 0)])]:
+        bad = {"/bin/tplan": exe(helper=helper, binds=binds), root: lib()}
+        check(run(bad, "--aliases")[1].get("reason") == "duplicate_fixup", "reject unchecked pair")
+
+
 def jq_case():
     """A12-1 positive: the untouched jq 1.8.2 (MH_HAS_TLV_DESCRIPTORS, one __thread_vars
     descriptor) plans ok. Its one dependency, libSystem, is not in Tirol's store, so a test-only
