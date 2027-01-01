@@ -1,0 +1,28 @@
+{
+  "v": 0,
+  "note": "U05 engineering record. Legal clearance remains with the owner.",
+  "records": [
+    {
+      "id": "tirol-u05-appkit-tables",
+      "location": "repo",
+      "paths": ["**"],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": ["Codex via OpenComputer U05 worker thread"],
+      "generated": "yes",
+      "generated_by": "GPT-6 Codex via OpenComputer U05 worker thread, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": ["apple-interface-facts", "model-generated"],
+      "status": "recorded",
+      "unknowns": ["Guest execution and comparison with the Mac reference trace are pending."],
+      "notes": "Original Objective-C implementation and test doubles based on public AppKit selector conventions and the U05 brief. Includes documentation, synthetic vector, check script and Linux replay output. GNU libobjc is used only on the host. No external code, SDK headers, artwork or binaries imported."
+    }
+  ]
+}
