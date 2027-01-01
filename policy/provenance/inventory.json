@@ -83,6 +83,7 @@
    "location": "repo",
    "paths": [
     "*.md",
+    "LICENSE",
     "docs/*.md",
     "first-wave/**",
     "examples/**"
