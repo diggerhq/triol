@@ -52,6 +52,18 @@ done
 [ -z "$empty" ] || { echo "EMPTY SUBMODULES:$empty"; exit 1; }
 git -C "$SRC" submodule status > "$OUT/logs/submodules.txt"
 
+# Policy patch (recorded in README): src/external/swift ships prebuilt Swift
+# runtime and overlay dylibs, unmodified from swift.org packages (Apple-built
+# binaries, delivered through Git LFS). Tirol takes no prebuilt Apple binaries,
+# so they are removed from the scratch tree and their install step is skipped.
+# With no Swift toolchain nothing else here builds Swift.
+SW="$SRC/src/external/swift"
+if [ -f "$SW/prebuilt_install.cmake" ]; then
+  find "$SW" -maxdepth 1 -name 'libswift*.dylib' -delete
+  sed -i 's|^include(prebuilt_install.cmake)$|# I02: prebuilt Swift dylibs removed (no Apple binaries)|' "$SW/CMakeLists.txt"
+  ! grep -q '^include(prebuilt_install.cmake)$' "$SW/CMakeLists.txt"
+fi
+
 # Host build dependencies, from Darling's own debian/control (as its CI does).
 if [ "${DARLING_APT:-0}" = 1 ]; then
   (cd /tmp && DEBIAN_FRONTEND=noninteractive mk-build-deps -i -r -t "apt-get --no-install-recommends -y" "$SRC/debian/control")

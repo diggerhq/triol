@@ -9,30 +9,26 @@ owning source tree's licence file and marked "detected" until I01's SPDX scan.
 """
 import json, os, re, sys
 
-LICENSE_FILES = ("LICENSE", "LICENSE.txt", "LICENSE.md", "COPYING", "COPYING.LIB", "APPLE_LICENSE", "License.txt", "LICENSE.TXT")
-PATTERNS = [  # order matters: most specific first
-    ("APSL-2.0", r"Apple Public Source License"),
-    ("LGPL-2.1-or-later", r"GNU (LESSER|LIBRARY) GENERAL PUBLIC LICENSE|GNU LESSER GENERAL PUBLIC LICENSE"),
-    ("GPL-3.0-or-later", r"GNU GENERAL PUBLIC LICENSE\s+Version 3"),
-    ("GPL-2.0-or-later", r"GNU GENERAL PUBLIC LICENSE\s+Version 2"),
-    ("Apache-2.0", r"Apache License,?\s+Version 2\.0"),
-    ("MPL-2.0", r"Mozilla Public License"),
-    ("MIT", r"Permission is hereby granted, free of charge"),
-    ("BSD", r"Redistribution and use in source and binary forms"),
-    ("Zlib", r"This software is provided 'as-is'"),
-]
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "policy", "imports"))
+import imports as i01  # noqa: E402  (I01's scanner: SPDX tags and licence-text fingerprints)
+
+RULES = i01.load_rules()
 
 
 def detect(dirpath):
-    for fn in LICENSE_FILES:
-        p = os.path.join(dirpath, fn)
-        if os.path.isfile(p):
-            text = open(p, errors="replace").read(200000)
-            for spdx, pat in PATTERNS:
-                if re.search(pat, text, re.I):
-                    return spdx, os.path.relpath(p, os.path.dirname(dirpath))
-            return "unknown", fn
-    return None
+    """Licence of a source tree from its top-level licence files, via I01's scanner."""
+    if not os.path.isdir(dirpath):
+        return None
+    files = sorted(f for f in os.listdir(dirpath)
+                   if os.path.isfile(os.path.join(dirpath, f)) and i01.is_license_file(f, RULES))
+    if not files:
+        return None
+    res = i01.scan_licenses(dirpath, files, RULES)
+    ids = sorted({v["license"] for v in res.values() if v["license"] != "NOASSERTION"})
+    if not ids:
+        return "NOASSERTION", files[0]
+    return " AND ".join(ids), ",".join(files)
 
 
 def owner(build_rel, subs):
@@ -68,7 +64,8 @@ def main(inv, src, subs_txt, out):
             "source": own,
             "source_rev": subs.get(own, "superproject"),
             "license": lic[0],
-            "license_status": "detected",
+            "license_class": i01.license_class(lic[0], RULES),
+            "license_status": "detected (I01 scanner, licence files only; per-file scan at import)",
             "license_file": lic[1],
             "deps": s["deps"],
             "reexports": s["reexports"],

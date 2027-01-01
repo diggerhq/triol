@@ -1,9 +1,13 @@
 {
- "ticket": "I02",
- "files": {
-  "build.sh run.sh inventory.py table.py verify.py check.sh tests/selftest.py skip.txt": {"origin": "original, written for I02", "license": "Apache-2.0"}
- },
- "fetched_not_committed": {
-  "darlinghq/darling": {"url": "https://github.com/darlinghq/darling.git", "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0", "license": "GPL-3.0 superproject; submodules per table.json", "note": "built in a container, never committed; binaries not distributed"}
- }
+ "v": 0,
+ "note": "I02 darling-userland spike. Original build script, tooling and synthetic test vectors, plus the measured table. Darling source is fetched at a pinned revision into a scratch directory to build; no Darling source or binary is committed.",
+ "records": [
+  {"id": "i02-darling-userland-tools", "location": "repo", "paths": ["**"], "kind": "source", "lane": "original-support",
+   "origin": "original", "authors": ["Claude Opus 5.5 for Mohamed Habib (ticket I02)"],
+   "generated": "yes", "generated_by": "claude-opus-5-5 in OpenComputer thread (ticket I02 worker)",
+   "license": "Apache-2.0", "status": "recorded", "upstream": {}, "notices": [], "object_only": false,
+   "unknowns": [], "classes": [], "sdk_access": "none", "redistribution": "owner-decision",
+   "service_use": "build.sh fetches darlinghq/darling 2e20fd3dfb6c93ffa52a38288c779be77bd256a0 and its submodules into a local container; nothing fetched is committed",
+   "notes": "build.sh, run.sh, inventory.py, table.py, verify.py, check.sh, tests/selftest.py (synthesized Mach-O headers), skip.txt, README."}
+ ]
 }
