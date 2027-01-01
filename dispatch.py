@@ -31,7 +31,9 @@ def validate(items):
     list(TopologicalSorter({i:j['needs'] for i,j in ids.items()}).static_order())
     for x,y in combinations(ids.values(),2):
         a=x['owns']+'/'; b=y['owns']+'/'
-        require(not (a.startswith(b) or b.startswith(a)),x['id']+' ownership overlaps '+y['id'])
+        if a.startswith(b) or b.startswith(a):
+            # A follow-up may own an accepted ticket's path only if it needs that ticket (docs/decisions.md).
+            require(x['id'] in y['needs'] or y['id'] in x['needs'],x['id']+' ownership overlaps '+y['id'])
     return ids
 
 @contextmanager

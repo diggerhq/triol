@@ -672,6 +672,16 @@ Enable FP/SIMD access for EL0 (CPACR_EL1.FPEN) and save and restore V0-V31, FPCR
 
 **Acceptance** — Positive: C05's compiled main that uses floating point and SIMD runs under QEMU and matches its expected output. Negative control: a trap path that clobbers one vector register is caught by a register-preservation test.
 
+### B05-1 · Let a task map more thread stacks
+
+**Needs** B05
+
+**Owns** `kernel/tasks/`
+
+Follow-up to B05 on its path. Extend B05's public API so code outside kernel/tasks can add and remove mappings in a live task: Task::space_mut (or an equivalent map/unmap entry) and a Backend unmap that returns frames. F03 needs it to give every thread after the first its own stack. B05's launch, exit and teardown behaviour stays unchanged, and B05's own acceptance must still pass.
+
+**Acceptance** — Positive: F03's kernel/threads/b05/blocked/second_stack.rs example runs under QEMU: a second thread gets its own stack in the task, runs, exits, and teardown returns every frame; B05's check.sh still passes. Negative control: an unmap that leaks one frame, or a mapping that overlaps an existing one, is caught by B05's baseline frame and descriptor accounting.
+
 ### V01 · Show a Tirol boot screen under QEMU
 
 **Needs** A01
