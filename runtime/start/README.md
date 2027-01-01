@@ -11,7 +11,7 @@ Run `./check.sh` (host tests, no_std build, QEMU EL0 run at two slide sets).
 
 | Path | What |
 |---|---|
-| `src/store.rs` | Guest store v0: ≤32 entries, ≤16 MiB, exact absolute paths (no `.`, `..`, `//`, NUL), kinds executable/dylib/interpreter; `blob()` serializes it for the guest (`TST0`). Interpreter entries are invisible to planner and loader. |
+| `src/store.rs` | Guest store v0: ≤64 entries, ≤16 MiB, exact absolute paths (no `.`, `..`, `//`, NUL), kinds executable/dylib/interpreter; `blob()` serializes it for the guest (`TST0`). Interpreter entries are invisible to planner and loader. |
 | `src/stack.rs` | Argument block v0 at the stack top: `argc, argv…, 0, envp…, 0, apple…, 0`, then strings; sp 16-aligned; ≤256 args, ≤256 env, ≤16 apple, ≤64 KiB strings. |
 | `src/handoff.rs` | Handoff v0 (`TSH0`), one read-only page, address in x0 at entry. Field table in the module doc. |
 | `src/interp.rs` | Interpreter policy: only `/usr/lib/dyld`, only from the store as kind interpreter; must be a self-contained dylib exporting `__tirol_start`. Any other path → `unknown_interpreter`; nothing is ever looked up on the host. |
@@ -53,30 +53,48 @@ translation, handoff read-only to EL0, B05 `exit` still releases everything; ref
 frame nor memory; A05 refuses MH_DYLDLINK/MH_PIE. `check.sh` runs it when
 `kernel/tasks` exists and prints `NOT RUN` otherwise.
 
-C05 passes the intact A12 plan to `tirol_linker::load_c05`. The loader
-checks the recorded commands against each stored image. C05 permits one
-additional command, `LC_DYSYMTAB` (0xb), because A12 resolves binds from
-dyld information without reading the indirect symbol table. The launcher
-refuses `LC_CODE_SIGNATURE` (0x1d) before mapping. This supersedes the
-C05-1 launch behavior introduced by #209. Its test allowed an ad-hoc
-signed executable to launch after removing the command from the plan.
-C05 and C06 have no verified K08 enforcement path. The regression test
-checks that the signed fixture contains the command, the unsigned control
-lacks it, and refusal leaves zero mapped pages at both slides.
+C05 passes the intact A12 plan to C03. Both ordinary loaders reject
+`LC_CODE_SIGNATURE` before mapping. Only the protected enforced path can
+launch a signed main, after K08 verifies the original bytes and C03 checks
+the staged text. Signed dependencies remain unsupported.
 
-### Separate K08 verification work
-
-Before enabling signed launches, route the intact signature command and
-the exact mapped bytes through K08. Use a valid signed fixture and a copy
-with one covered byte changed while keeping the signature unchanged.
-Check successful execution and observed flags for the valid image, then
-verify the altered page cannot execute and capture the actual enforcement
-outcome and cleanup on both layouts. Also reject malformed signature
-ranges before mapping. Keep unknown commands refused independently.
-The current refusal test establishes no signature verification.
+The host test links an ad hoc executable and preserves the entire signed
+file, including its partial last link-edit page. It rounds only the unsigned
+protected provider. On both slides the ordinary call must refuse the signed
+main, the enforced call must report the exact half-open signature range,
+and both must reject a signature one byte past EOF without mapping pages.
+Run `sh integration/signatures/guest.sh` from the repository root to check
+instruction fetch, damaged frames, termination and clean recovery.
 
 ## Known gaps worked around here (reported in the PR)
 
-- C03 requires page-rounded `__LINKEDIT` vmsize; ld64.lld emits unrounded → `tools/round_linkedit.py`.
 - A12 rejects `__init_offsets`, empty classic bind streams and lld's lazy rebase+bind pair
   → fixtures use `-no_fixup_chains` and call imports through bound pointers.
+
+## TLV registration (A12-1-2)
+
+After C03 applies fixups, C05 visits dependencies in A12 ordinal postorder,
+including images with no constructor. For each loaded image with a
+`tlv_v0` descriptor array, it resolves `_tirol_tlv_register` in the image
+that supplied `__tlv_bootstrap`. This requires the two exports to live
+together. Only an aligned executable address qualifies.
+
+TSH0 flag bit 1 enables a table at the byte offset stored in header word
+120. It contains a little-endian u64 count followed by seven u64s per
+image (provider PC, template VA, initial bytes, total bytes, log2 alignment,
+descriptor VA, descriptor count). Without TLVs the offset and flag stay zero
+and the existing page layout is unchanged.
+
+At EL0 on the main thread, the interpreter validates the table bounds, then
+calls L01 once per row **before the first initializer**. The same thread
+runs the constructors and main. A missing registration export or negative
+L01 result stops immediately via L01-1. The harness reports
+`T0 UNSUPPORTED 1 tlv_unregistered_image`. A missing bootstrap bind itself
+is still a planning error.
+
+`check.sh` builds a synthetic C04 + L01 provider and two TLV images.
+The host replays the guest dispatch loop against native callbacks and checks
+arguments against Mach-O symbols. In TCG both constructors read initialized
+and zero-fill storage and increment the initialized values. Main checks both
+images for those increments and zero-fill. Three controls hide the export,
+move registration after constructors or remove it in temporary builds.

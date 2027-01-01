@@ -9,7 +9,7 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer C05 worker thread"],
+   "authors": ["Claude via OpenComputer C05 worker thread", "Codex via OpenComputer A12-1-2"],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer C05 worker thread), 2027-01-01",
    "upstream": {},
@@ -24,7 +24,7 @@
    "unknowns": [
     "Mach-O load commands, the argc/argv/envp/apple stack convention, the /usr/lib/dyld interpreter path, BSD syscall numbers and the A64 system register encodings were written from the model's knowledge of public formats and checked against LLVM 21.1.8 and QEMU 11.1.2 behaviour (host tools, not vendored); no APSL source was opened in this thread, but no independence review of those interface facts exists yet (A11 open decision 2)"
    ],
-   "notes": "Rust launch crate (no external crates; depends on in-repo runtime/plan, runtime/linker, kernel/memory), original guest startup (C, asm), EL1 QEMU test kernel (test double; links B08 kernel/fpsimd at build time), fixtures and Python driver. The fixture libSystem is built from runtime/libsystem sources at test time. All binaries are built under target/ or out/ and never committed; their sha256 values are printed by tools/run.py and pinned in vectors/v0.json."
+   "notes": "Rust launch crate (no external crates; depends on in-repo runtime/plan, runtime/linker, kernel/memory), original guest startup (C, asm), EL1 QEMU test kernel (test double; links B08 kernel/fpsimd at build time), fixtures and Python driver. A12-1-2 uses the project L01 interface and original synthetic TLV fixtures. The fixture libSystem is built from runtime/libsystem sources at test time. All binaries are built under target/ or out/ and never committed; their sha256 values are printed by tools/run.py and pinned in vectors/v0.json."
   }
  ]
 }
