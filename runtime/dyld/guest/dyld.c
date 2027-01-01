@@ -1044,7 +1044,9 @@ static void do_rebase(struct image *im) {
   }
 }
 
-/* Classic bind streams. kind: 0 regular, 1 lazy, 2 weak. Returns nonzero on a soft error. */
+/* Classic bind streams. kind: 0 regular, 1 lazy, 2 weak, 3 lazy checked but left unbound
+ * (lazy mode: a missing symbol still fails at launch, as on macOS, not at the first call).
+ * Returns nonzero on a soft error. */
 static int do_bind_stream(i32 ii, u32 off, u32 size, int kind, u64 only_at) {
   struct image *im = &imgs[ii];
   if (!size) return 0;
@@ -1065,7 +1067,7 @@ static int do_bind_stream(i32 ii, u32 off, u32 size, int kind, u64 only_at) {
     u64 count = 1, skip = 0;
     switch (op) {
       case 0x00: /* DONE: lazy streams keep going past it */
-        if (kind == 1 && only_at == ~0ul) break;
+        if ((kind == 1 || kind == 3) && only_at == ~0ul) break;
         return 0;
       case 0x10: ordinal = imm; break;
       case 0x20: ordinal = (i64)uleb(&r); break;
@@ -1102,7 +1104,7 @@ static int do_bind_stream(i32 ii, u32 off, u32 size, int kind, u64 only_at) {
           } else {
             int rc = bind_lookup(ii, ordinal, name, symflags & 0x1, &v);
             if (rc < 0) return 1;
-            *p = rc ? v + (u64)addend : 0;
+            if (kind != 3) *p = rc ? v + (u64)addend : 0;
           }
           soff += 8 + skip;
         }
@@ -1398,8 +1400,8 @@ static int fixup_one(i32 ii) {
   } else if (im->info_present) {
     do_rebase(im);
     if (do_bind_stream(ii, im->bind_off, im->bind_size, 0, ~0ul)) return 1;
-    if (!(hflags & H_FLAG_LAZY) || !in_launch)
-      if (do_bind_stream(ii, im->lazy_off, im->lazy_size, 1, ~0ul)) return 1;
+    int lazy = (hflags & H_FLAG_LAZY) && in_launch;
+    if (do_bind_stream(ii, im->lazy_off, im->lazy_size, lazy ? 3 : 1, ~0ul)) return 1;
   } else if (!(im->flags & MH_NOUNDEFS) && im->nsyms) {
     unsupported("relocations_only_image", im);
   }
@@ -1653,6 +1655,29 @@ static void dlerr_cat(const char *t) {
   while (*t && n < sizeof dlerr - 1) dlerr[n++] = *t++;
   dlerr[n] = 0;
 }
+static void dlerr_hex(u64 v) {
+  char b[19];
+  int i = 18;
+  b[i] = 0;
+  do {
+    b[--i] = "0123456789abcdef"[v & 15];
+    v >>= 4;
+  } while (v);
+  b[--i] = 'x';
+  b[--i] = '0';
+  dlerr_cat(b + i);
+}
+/* dyld's forms: "dlsym(0x..., name): symbol not found", "dlclose(0x...): invalid handle". */
+static void dlerr_handle(const char *fn, void *h, const char *sym, const char *what) {
+  set_dlerror(fn, "(");
+  dlerr_hex((u64)h);
+  if (sym) {
+    dlerr_cat(", ");
+    dlerr_cat(sym);
+  }
+  dlerr_cat("): ");
+  dlerr_cat(what);
+}
 static void *handle_of(i32 ii) { return (void *)&imgs[ii]; }
 static i32 image_of_handle(void *h) {
   u64 a = (u64)h, b = (u64)&imgs[0];
@@ -1675,7 +1700,7 @@ void *dlopen(const char *path, int mode) {
   if (have < 0 && resolve(path, caller, full, &data, &dlen)) have = find_loaded_path(full);
   if (have == self_img && have >= 0) return handle_of(have);
   if (have >= 0) {
-    if (!(mode & RTLD_NOLOAD)) imgs[have].refs++;
+    imgs[have].refs++; /* RTLD_NOLOAD handles are counted too; dlclose them */
     if (mode & RTLD_GLOBAL) imgs[have].global = 1;
     if (mode & RTLD_NODELETE) imgs[have].nodelete = 1;
     return handle_of(have);
@@ -1773,13 +1798,13 @@ void *dlsym(void *handle, const char *symbol) {
   else {
     i32 ii = image_of_handle(handle);
     if (ii < 0) {
-      set_dlerror("dlsym(", "invalid handle)");
+      dlerr_handle("dlsym", handle, symbol, "invalid handle");
       return 0;
     }
     ok = dlsym_in_tree(ii, name, &s);
   }
   if (!ok) {
-    set_dlerror("dlsym: symbol not found: ", symbol);
+    dlerr_handle("dlsym", handle, symbol, "symbol not found");
     return 0;
   }
   return (void *)interpose(s.addr, caller);
@@ -1821,12 +1846,12 @@ int dlclose(void *handle);
 int dlclose(void *handle) {
   i32 ii = image_of_handle(handle);
   if (ii < 0) {
-    set_dlerror("dlclose(", "invalid handle)");
+    dlerr_handle("dlclose", handle, 0, "invalid handle");
     return -1;
   }
   if (ii == self_img || !imgs[ii].from_dlopen) return 0;
   if (imgs[ii].refs <= 0) {
-    set_dlerror("dlclose: handle already closed: ", imgs[ii].path);
+    dlerr_handle("dlclose", handle, 0, "invalid handle");
     return -1;
   }
   unref_tree(ii, 0);

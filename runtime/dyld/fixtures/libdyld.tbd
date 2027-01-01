@@ -1,0 +1,14 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-macos ]
+install-name:    '/usr/lib/system/libdyld.dylib'
+current-version: 1
+exports:
+  - targets:         [ arm64-macos ]
+    symbols:         [ _dlopen, _dlsym, _dlclose, _dlerror, _dladdr, dyld_stub_binder,
+                       __dyld_image_count, __dyld_get_image_header, __dyld_get_image_vmaddr_slide,
+                       __dyld_get_image_name, __dyld_get_prog_image_header,
+                       __dyld_register_func_for_add_image, __dyld_register_func_for_remove_image,
+                       __dyld_objc_notify_register, _dyld_image_header_containing_address,
+                       _dyld_image_path_containing_address, __NSGetExecutablePath ]
+...
