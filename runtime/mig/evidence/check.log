@@ -1,7 +1,7 @@
     Checking tirol-mig v0.1.0 (/workspace/triol/runtime/mig)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
    Compiling tirol-mig v0.1.0 (/workspace/triol/runtime/mig)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
      Running unittests src/lib.rs (target/debug/deps/tirol_mig-3b371d1cd8af73b1)
 
 running 0 tests
@@ -12,9 +12,9 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 5 tests
 test check_in_look_up_and_talk ... ok
+test rights_carried_by_bad_requests_are_released ... ok
 test look_up_after_owner_exits_is_unknown ... ok
 test undelivered_check_in_commits_nothing ... ok
-test rights_carried_by_bad_requests_are_released ... ok
 test invalid_payloads_get_mig_errors_and_leak_nothing ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -22,11 +22,11 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/codec.rs (target/debug/deps/codec-f1a9ff857a3ad12e)
 
 running 6 tests
-test names_and_table_are_bounded ... ok
-test success_reply_layout ... ok
-test rights_checked_before_acting ... ok
 test client_rejects_wrong_replies_and_releases_rights ... ok
+test rights_checked_before_acting ... ok
+test success_reply_layout ... ok
 test unaligned_size_is_not_framed ... ok
+test names_and_table_are_bounded ... ok
 test parse_never_panics_and_always_lists_rights ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -36,7 +36,7 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test random_walks_conserve_rights ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
 
      Running tests/vectors.rs (target/debug/deps/vectors-2493a84f504c870a)
 
@@ -52,7 +52,7 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
    Compiling tirol-mig v0.1.0 (/workspace/triol/runtime/mig)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
 v0.json: 6 messages
 killed   local port not checked
 killed   local right type not checked
