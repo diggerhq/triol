@@ -28,7 +28,7 @@ library's sha256.
 | MIG routines | 159 of 203 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
 
-789 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+790 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
 table slots, 61 user trap prototypes, 203 MIG routines and 30 constants, recorded from
 xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
 
@@ -50,7 +50,9 @@ L04-1). `TPIDRRO_EL0` points at the thread's TSD, an array of 64-bit words. Slot
 still NULL (a launch TSD seeded before libpthread runs), errno is a static word in this image.
 
 **MIG reply port** (Tirol-defined, as in C04): the 32-bit name at TSD offset 16 (slot 2), or a
-static word when `TPIDRRO_EL0` is 0.
+static word when `TPIDRRO_EL0` is 0. After an RPC, `mig_put_reply_port` leaves
+the cached receive right intact. The explicit deallocation path handles
+receive errors.
 
 The two-argument arm64 `___gettimeofday` entry clears x2 before syscall
 116, so only the timeval and timezone pointers reach the kernel. The raw

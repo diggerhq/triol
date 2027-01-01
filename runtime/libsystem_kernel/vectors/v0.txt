@@ -29,6 +29,7 @@ L04 T PASS mach_sweep_registers_preserved
 L04 T PASS mig_task_info_request_bytes_and_reply
 L04 T PASS mig_task_info_options_and_sizes
 L04 T PASS mig_reply_port_cached_in_static_slot
+L04 T PASS mig_put_preserves_static_reply
 L04 T PASS mig_task_info_countinout_overflow
 L04 T PASS mig_task_info_count_clamped_and_retcode
 L04 T PASS mig_task_info_bad_size
@@ -45,6 +46,7 @@ L04 T PASS mig_host_info_reply_mismatch
 L04 T PASS mig_host_info_server_died
 L04 T PASS mig_host_page_size
 L04 T PASS mig_mach_vm_allocate_64bit_packing
+L04 T PASS mig_put_preserves_thread_reply
 L04 T PASS mig_reply_port_per_thread
 L04 T PASS mig_sweep routines=159
 L04 K UNSUPPORTED 1 mig_403

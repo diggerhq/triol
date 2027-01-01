@@ -514,7 +514,7 @@ def main():
                        ("mach", list(mach)), ("mig", list(mig)),
                        ("support", ["_cerror", "_cerror_nocancel", "___error", "_mach_msg",
                                     "_mach_msg_overwrite", "_mig_get_reply_port",
-                                    "_mig_dealloc_reply_port"])):
+                                    "_mig_put_reply_port", "_mig_dealloc_reply_port"])):
         for y in syms:
             if y in names:
                 die("symbol %s from %s clashes with %s" % (y, kind, names[y]))
