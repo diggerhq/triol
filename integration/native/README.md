@@ -99,7 +99,7 @@ inside main. It confers no K08 acceptance or identity claim.
 ## Shared enforcement replay
 
 Use the same private handling as above. The full checkout must contain
-`f611ccee435f58467bc73b67c05532c97c60a4c3` from #267. Run locally only.
+`19006c5c4f499702bfb1bb8f03bde2492cccefaa` from the G2 integration branch. Run locally only.
 
 ```sh
 python3 -I -B integration/native/private.py --shared "$C01_PROBE"

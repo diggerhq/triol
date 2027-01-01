@@ -16,7 +16,7 @@ from grade import check, entry, grade, inputs, signing
 from observe import instrument, replace
 
 REPO = Path(__file__).resolve().parents[2]
-SHARED = "f611ccee435f58467bc73b67c05532c97c60a4c3"
+SHARED = "19006c5c4f499702bfb1bb8f03bde2492cccefaa"
 BASE = "b4dae4d50a2b45aaabbb84ebc4e250ca697287ef"
 VERIFIER = "49a6036bf38cb617cd753d7ba3ebcb1deced2ed5"
 LAB = "9368d5d0f0158d1dc64376f463a239426849f442"
