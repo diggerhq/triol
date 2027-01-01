@@ -208,6 +208,8 @@ def vectors():
     add("entry_zerofill", std(pc=BASE + PAGE), err("Entry"), "entry in zero-fill page")
     add("entry_past_file", std(pc=BASE + FILE), err("Entry"), "entry in zero-filled tail of text")
     add("entry_partial", std(pc=BASE + FILE - 2), err("Entry"), "entry unaligned near end")
+    add("entry_straddles_file_end", std(text=seg(BASE, PAGE, 0, FILE - 2, 5), size=FILE - 2, pc=BASE + FILE - 4),
+        err("Entry"), "aligned pc with only two initialized bytes left")
     add("entry_unaligned", std(pc=PC + 1), err("Entry"), "pc not 4-aligned")
     add("entry_in_header", std(pc=BASE), err("Entry"), "pc at file offset 0")
     add("entry_in_commands", std(pc=BASE + 32 + 72 * 2 + 288 - 4), err("Entry"),
