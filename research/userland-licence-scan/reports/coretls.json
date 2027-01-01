@@ -895,6 +895,11 @@
 "kind": "submodule",
 "path": "src/external/coretls",
 "revision": "e3ee97176d5b6f5c2cbc9a7bd704fafc757ef1f4",
+"stock_counts": {
+"APSL-2.0": 54,
+"NOASSERTION": 158
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-2.0": 54,
