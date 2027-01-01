@@ -111,6 +111,7 @@ jobs:
           - { name: "K06 kernel/net", run: "kernel/net/check.sh --qemu" }
           - { name: "I04-1 licence scan", run: "research/userland-licence-scan/check.sh" }
           - { name: "F06 kernel/process", run: "kernel/process/check.sh" }
+          - { name: "N01-2-2 research/uifoundation", run: "python3 research/uifoundation/check.py", apt: "clang libgnustep-base-dev libgnustep-gui0.32" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

@@ -1,0 +1,35 @@
+{
+  "v": 0,
+  "owner": "N01-2-2",
+  "records": [
+    {
+      "generated": "yes",
+      "authors": [
+        "Tirol N01-2-2 worker"
+      ],
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "Original harness and measurement data sent to GitHub",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "status": "recorded",
+      "unknowns": [],
+      "generated_by": "Codex on OpenComputer",
+      "id": "n01-2-2-host",
+      "location": "repo",
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "paths": [
+        "*.json",
+        "*.py",
+        "*.md",
+        "*.m",
+        "host/**"
+      ],
+      "notes": "Original declarations and host probe. Data derived from E04, #310 and I01 scan of the Darling revision in spec.json. No imported code shipped."
+    }
+  ]
+}
