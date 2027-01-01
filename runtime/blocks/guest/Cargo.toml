@@ -1,0 +1,32 @@
+[package]
+name = "tirol-blocks-guest"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Guest kernel for the L09 Blocks runtime run: K02's probe boot with a loader for the EL0
+# image built by ../tools/build_guest.sh. Not the Tirol kernel.
+[[bin]]
+name = "tirol-blocks-guest"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-boot = { path = "../../../kernel/boot" }
+tirol-memory = { path = "../../../kernel/memory" }
+tirol-mmu = { path = "../../../kernel/mmu" }
+tirol-traps = { path = "../../../kernel/traps" }
+tirol-mach = { path = "../../../kernel/mach" }
+tirol-machvm = { path = "../../../kernel/machvm" }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]
