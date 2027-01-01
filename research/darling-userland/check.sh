@@ -6,5 +6,5 @@ set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 python3 -I "$HERE/tests/selftest.py"
 if [ -n "${RESULTS:-}" ]; then
-  python3 -I "$HERE/verify.py" "$HERE/table.json" "$RESULTS/inventory.json"
+  python3 -I "$HERE/verify.py" "$HERE/table.json" "$RESULTS/inventory.json" "$RESULTS/logs/ninja.log"
 fi
