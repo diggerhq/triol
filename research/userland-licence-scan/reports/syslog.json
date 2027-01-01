@@ -395,6 +395,13 @@
 "kind": "submodule",
 "path": "src/external/syslog",
 "revision": "8d4e8b85c7fac62afb33daf69792fa94d3755790",
+"stock_counts": {
+"APSL-2.0": 45,
+"BSD-2-Clause": 3,
+"BSD-3-Clause": 3,
+"NOASSERTION": 40
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-2.0": 45,
