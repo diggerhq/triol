@@ -11,7 +11,7 @@ Run `./check.sh` (host tests, no_std build, QEMU EL0 run at two slide sets).
 
 | Path | What |
 |---|---|
-| `src/store.rs` | Guest store v0: ≤32 entries, ≤16 MiB, exact absolute paths (no `.`, `..`, `//`, NUL), kinds executable/dylib/interpreter; `blob()` serializes it for the guest (`TST0`). Interpreter entries are invisible to planner and loader. |
+| `src/store.rs` | Guest store v0: ≤64 entries, ≤16 MiB, exact absolute paths (no `.`, `..`, `//`, NUL), kinds executable/dylib/interpreter; `blob()` serializes it for the guest (`TST0`). Interpreter entries are invisible to planner and loader. |
 | `src/stack.rs` | Argument block v0 at the stack top: `argc, argv…, 0, envp…, 0, apple…, 0`, then strings; sp 16-aligned; ≤256 args, ≤256 env, ≤16 apple, ≤64 KiB strings. |
 | `src/handoff.rs` | Handoff v0 (`TSH0`), one read-only page, address in x0 at entry. Field table in the module doc. |
 | `src/interp.rs` | Interpreter policy: only `/usr/lib/dyld`, only from the store as kind interpreter; must be a self-contained dylib exporting `__tirol_start`. Any other path → `unknown_interpreter`; nothing is ever looked up on the host. |
