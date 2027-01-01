@@ -39,6 +39,31 @@
 "kind": "darling-tree",
 "path": "src/networkextension",
 "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"stock_counts": {
+"AGPL-3.0-or-later": 5
+},
+"stock_differences": {
+"CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"NEHelperClient.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/NEHelperClient.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/ne_session.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"ne_session.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+]
+},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "GPL-3.0-only": 5
