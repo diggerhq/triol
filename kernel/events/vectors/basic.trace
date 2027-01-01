@@ -1,0 +1,19 @@
+# Level-triggered READ, edge (CLEAR) WRITE, EOF on peer close.
+pipe
+kqueue
+kevent a 5 4 0 read,3,add,0,0,7 write,4,add|clear,0,0,8
+# write end is writable at once; CLEAR makes it inactive after delivery
+kevent b 5 4 0
+write 4 10
+# read stays active (level) and is reported again
+kevent c 5 4 0
+kevent d 5 1 0
+read 3 4
+kevent e 5 4 0
+read 3 6
+# drained: read knote goes inactive, write re-armed by read
+kevent f 5 4 0
+close 4
+# writer gone: read EOF with data 0
+kevent g 5 4 0
+check

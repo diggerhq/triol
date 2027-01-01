@@ -64,6 +64,8 @@ jobs:
           - { name: "B07 kernel/launch", run: "kernel/launch/check.sh", apt: "clang" }
           - { name: "F03 kernel/threads QEMU", run: "kernel/threads/check.sh --qemu" }
           - { name: "K01 kernel/pthread QEMU", run: "kernel/pthread/check.sh" }
+          - { name: "F07 kernel/events", run: "kernel/events/check.sh" }
+          - { name: "F07 kernel/events QEMU", run: "kernel/events/check.sh --qemu" }
           - { name: "K10 kernel/commpage QEMU", run: "kernel/commpage/check.sh --qemu" }
           - { name: "L04 runtime/libsystem_kernel", run: "runtime/libsystem_kernel/check.sh", apt: "clang" }
           - { name: "E01 research/v2-targets", run: "research/v2-targets/check.sh", apt: "7zip bzip2" }

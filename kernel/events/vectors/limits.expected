@@ -1,0 +1,37 @@
+kqueue 3
+kevent a = 0
+kevent b = 3
+  ev 2 timer 0 0x0 5 2
+  ev 3 timer 0 0x0 5 3
+  ev 1 timer 0 0x0 3 1
+kqueue 4
+kqueue 5
+kqueue 6
+kqueue err EMFILE
+pipe 7 8
+pipe 9 10
+pipe 11 12
+pipe 13 14
+pipe err EMFILE
+kqueue err EMFILE
+kevent c = 14
+  ev 1 user error 0x0 0 0
+  ev 2 user error 0x0 0 0
+  ev 3 user error 0x0 0 0
+  ev 4 user error 0x0 0 0
+  ev 5 user error 0x0 0 0
+  ev 6 user error 0x0 0 0
+  ev 7 user error 0x0 0 0
+  ev 8 user error 0x0 0 0
+  ev 9 user error 0x0 0 0
+  ev 10 user error 0x0 0 0
+  ev 11 user error 0x0 0 0
+  ev 12 user error 0x0 0 0
+  ev 13 user error 0x0 0 0
+  ev 14 user error 0x0 12 0
+kevent w1 blocked
+kevent w2 blocked
+kevent w3 blocked
+poll w4 blocked
+poll w5 err ENOMEM
+check ok kqueues=4 knotes=16 waits=4
