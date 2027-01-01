@@ -1,0 +1,37 @@
+{
+  "v": 0,
+  "note": "U11-2 sidecar. Engineering record, not legal clearance.",
+  "records": [
+    {
+      "id": "tirol-u11-2-ax-observer",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer U11-2 worker thread"
+      ],
+      "generated": "yes",
+      "generated_by": "Claude (OpenComputer U11-2 worker thread cs_vnwsw3v639yvfd4e), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Function names, kAXError* values and notification strings are public macOS ApplicationServices interface facts from the model's knowledge of Apple's documentation; no SDK header was read or copied. The error values match U11's AXUIElement.h (worker/U11).",
+        "Routing (application-element registrations receive every element's notifications), posting on every successful set, and the accepted notification set are Tirol choices; not checked against a Mac."
+      ],
+      "notes": "Standalone C99 AX attribute setting and AXObserver notification routing with run-loop-free delivery, its stub element tree and host checks."
+    }
+  ]
+}

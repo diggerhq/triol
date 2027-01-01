@@ -1,0 +1,32 @@
+{
+  "v": 0,
+  "ticket": "U11-2",
+  "test": "tests/observer_test.c",
+  "checks": [
+    {"name": "set_value_updates", "expect": "setting a settable AXValue succeeds and reads back"},
+    {"name": "value_changed_once_each", "expect": "three observers (two on the field, one on the app) get exactly one AXValueChanged each, with their refcon"},
+    {"name": "no_delivery_before_drain", "expect": "nothing is delivered until TirolAXObserverDrain; one drain delivers once"},
+    {"name": "removed_observer_stops", "expect": "a removed registration gets nothing; a second remove reports kAXErrorNotificationNotRegistered; re-add works"},
+    {"name": "removed_before_drain", "expect": "a registration removed after the post but before the drain gets nothing"},
+    {"name": "readonly_set_unsupported", "expect": "setting read-only AXValue or AXRole returns kAXErrorAttributeUnsupported (-25205), leaves the value, reaches no set_value and posts nothing"},
+    {"name": "unknown_attribute", "expect": "set or settable-query of an attribute the node lacks returns kAXErrorAttributeUnsupported"},
+    {"name": "is_settable", "expect": "settable field AXValue 1, field AXRole 0, label AXValue 0; NULL arguments kAXErrorIllegalArgument"},
+    {"name": "wrong_kind_and_args", "expect": "wrong value kind, NULL or non-box value, NULL attribute: kAXErrorIllegalArgument, no set, no notification"},
+    {"name": "invalid_element", "expect": "missing node or pid without a tree: kAXErrorInvalidUIElement"},
+    {"name": "focus_changed", "expect": "AXFocused=true posts one AXFocusedUIElementChanged for the field to an app registration; false posts none; app-side post delivered"},
+    {"name": "window_moved", "expect": "AXPosition on a window posts one AXWindowMoved to the window's registration, not to another element's; app-side move delivered"},
+    {"name": "window_created", "expect": "app-side AXWindowCreated for a new window reaches the app registration, not the first window's"},
+    {"name": "registration_errors", "expect": "duplicate add, unknown remove, unknown notification, other pid, bad observer, NULL callback give the public error codes"},
+    {"name": "callback_reentrancy", "expect": "a registration removed inside another callback is skipped; a set inside a callback is delivered in the same drain, once"},
+    {"name": "observer_release", "expect": "releasing an observer cancels its pending deliveries, also when released inside its own callback; no leak"},
+    {"name": "queue_full", "expect": "the 257th pending notification returns kAXErrorCannotComplete and is counted; 256 are delivered"},
+    {"name": "unregister_tree", "expect": "unregistering an app drops its pending notifications; its elements then report kAXErrorInvalidUIElement"},
+    {"name": "no_leaks", "expect": "no live elements, boxes or observers at the end"}
+  ],
+  "mutants": [
+    {"define": "TIROL_AX_MUTANT_SETTABLE_BYPASS", "bug": "set ignores is_settable", "first_fail": "readonly_set_unsupported"},
+    {"define": "TIROL_AX_MUTANT_DOUBLE_POST", "bug": "a set posts its notification twice", "first_fail": "value_changed_once_each"},
+    {"define": "TIROL_AX_MUTANT_REMOVE_NOOP", "bug": "remove reports success but keeps the registration", "first_fail": "removed_observer_stops"},
+    {"define": "TIROL_AX_MUTANT_DELIVER_STALE", "bug": "delivery does not recheck that the registration still exists", "first_fail": "removed_before_drain"}
+  ]
+}

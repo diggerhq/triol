@@ -1,0 +1,28 @@
+# debian:trixie-slim, Debian clang version 19.1.7 (3+b1)
+== checks (-fsanitize=address,undefined -fno-sanitize-recover=all)
+ok set_value_updates
+ok value_changed_once_each
+ok no_delivery_before_drain
+ok removed_observer_stops
+ok removed_before_drain
+ok readonly_set_unsupported
+ok unknown_attribute
+ok is_settable
+ok wrong_kind_and_args
+ok invalid_element
+ok focus_changed
+ok window_moved
+ok window_created
+ok registration_errors
+ok callback_reentrancy
+ok observer_release
+ok queue_full
+ok unregister_tree
+ok no_leaks
+PASS 0 failed
+== mutants
+mutant TIROL_AX_MUTANT_SETTABLE_BYPASS: caught at: FAIL readonly_set_unsupported: set read-only AXValue returned 0, want -25205
+mutant TIROL_AX_MUTANT_DOUBLE_POST: caught at: FAIL value_changed_once_each: a got 2
+mutant TIROL_AX_MUTANT_REMOVE_NOOP: caught at: FAIL removed_observer_stops: removed observer a got 1
+mutant TIROL_AX_MUTANT_DELIVER_STALE: caught at: FAIL removed_before_drain: b removed after post, before drain, still got 1
+PASS U11-2 host check
