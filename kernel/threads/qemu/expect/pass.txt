@@ -1,0 +1,21 @@
+F03Q BEGIN
+F03Q START preserve
+F03Q CASE preserve exit=0 spawned=4 released=4 failed_spawns=0 pool=9/9 CLEAN
+F03Q CHECK preserve preempted_in_worker_loop OK
+F03Q START handoff
+F03Q CASE handoff exit=0 spawned=2 released=2 failed_spawns=0 pool=9/9 CLEAN
+F03Q START wake_before_wait
+F03Q CASE wake_before_wait exit=0 spawned=3 released=3 failed_spawns=0 pool=9/9 CLEAN
+F03Q START cancel
+F03Q CASE cancel exit=0 spawned=3 released=3 failed_spawns=0 pool=9/9 CLEAN
+F03Q START capacity
+F03Q CASE capacity exit=0 spawned=8 released=8 failed_spawns=1 pool=9/9 CLEAN
+F03Q START teardown_on_fault
+F03Q FAULT ec=00
+F03Q CASE teardown_on_fault fault spawned=4 released=4 failed_spawns=0 pool=9/9 CLEAN
+F03Q START last_thread_exit
+F03Q CASE last_thread_exit exit=0 (last thread) spawned=2 released=2 failed_spawns=0 pool=9/9 CLEAN
+F03Q CHECK last_thread_exit detached_ran OK
+F03Q START deadlock
+F03Q CASE deadlock deadlock spawned=1 released=1 failed_spawns=0 pool=9/9 CLEAN
+F03Q END
