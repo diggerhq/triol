@@ -1,0 +1,20 @@
+[package]
+name = "tirol-commpage"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+tirol-memory = { path = "../memory" }
+# B01: stage-1 tables and the software walker (merged).
+tirol-mmu = { path = "../mmu" }
+
+[features]
+# Negative control: NCPUS/active CPU count is written one byte late. The independent layout
+# probe (probe.py) must reject a guest built with this feature.
+wrong-offset = []
+
+# Standalone until the coordinator links crates.
+[workspace]
+exclude = ["qemu"]
