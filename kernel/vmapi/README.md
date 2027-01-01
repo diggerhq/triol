@@ -73,5 +73,5 @@ copying when a new value is given.
 
 - `tests/`: 21 host tests. `tests/common` holds the recording `HwSink` stand-in for B01.
 - `mutants.py`: 22 planted bugs, each must fail a test.
-- `qemu/`: guest probe; transcripts in `evidence/`.
+- `qemu/`: guest probe on QEMU virt (MMU off, EL1). Four transcripts must match `qemu/expect/`: default, `-smp 2` (CPU count changes the answers), `virt-10.0` (1 GHz counter: timebase 1/1), and `-cpu cortex-a53` (no 16 KiB granule: refused). `F02Q MEASURED` lines (timings, wall seconds) are logged, not compared. Logs of the run cited in the PR are in `evidence/`.
 - `stubs/README.md`: what stands in for B01.

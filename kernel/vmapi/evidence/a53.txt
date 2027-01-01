@@ -1,0 +1,6 @@
+# QEMU emulator version 11.1.2
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu cortex-a53 -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/qemu/aarch64-unknown-none-softfloat/debug/tirol-vmapi-qemu
+F02Q BEGIN
+F02Q RAW tgran16=0 dminline=4 cntfrq=62500000 dt_cpus=1 dt_mem=0x20000000
+F02Q PLATFORM error Granule16Absent
+F02Q END

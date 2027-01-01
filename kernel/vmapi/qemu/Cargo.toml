@@ -1,0 +1,26 @@
+[package]
+name = "tirol-vmapi-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone probe kernel for kernel/vmapi only. Not the Tirol kernel.
+[[bin]]
+name = "tirol-vmapi-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-vmapi = { path = ".." }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]
