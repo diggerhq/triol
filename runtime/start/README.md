@@ -289,7 +289,11 @@ This does not imply SIP, a credential transition or entitlement support.
 The version 16 list describes this fixed launch, with platform from
 the main executable, zero timestamps for in-memory files and no shared
 cache. The initialization byte becomes true after all initializers return.
-There is no dynamic loading, notification service or general symbol lookup.
+Registration via `__dyld_register_func_for_add_image` synchronously calls
+each observer once per bound image, in launch order, with its mapped header
+and slide. Nested registration has its own cursor. The interpreter is outside
+this list. The image set is fixed for the process lifetime, with no later
+loads, unloads or general symbol lookup.
 
 Verified C05 startup routes BSD getentropy (500) through K10. The guest
 uses RNDR only when the virtual CPU advertises FEAT_RNG. K10 rejects

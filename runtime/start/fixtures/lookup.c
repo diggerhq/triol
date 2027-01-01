@@ -17,6 +17,43 @@ static int equal(const char *a, const char *b) {
   return *a == *b;
 }
 
+typedef void (*callback)(const void *, long);
+static void (*add_image)(callback);
+static const word *images;
+static unsigned outer_count, nested_count;
+static int failed;
+
+// Derive each expected slide independently from the mapped LC_SEGMENT_64.
+static int valid_image(const void *mh, long slide, unsigned i) {
+  if (i >= 3 || images[3 * i] != (word)mh)
+    return 0;
+  const unsigned *header = mh;
+  const unsigned *cmd = header + 8;
+  for (unsigned n = 0; n < header[4]; n++) {
+    if (cmd[0] == 0x19 && cmd[1] >= 72 && cmd[10] == 0 && cmd[11] == 0 && (cmd[12] || cmd[13])) {
+      word vmaddr = cmd[6] | ((word)cmd[7] << 32);
+      return vmaddr + slide == (word)mh;
+    }
+    cmd += cmd[1] / 4;
+  }
+  return 0;
+}
+
+static void nested(const void *mh, long slide) {
+  if (!valid_image(mh, slide, nested_count++))
+    failed = 1;
+}
+
+static void outer(const void *mh, long slide) {
+  if (!valid_image(mh, slide, outer_count++))
+    failed = 1;
+  if (outer_count == 1) {
+    add_image(nested);
+    if (nested_count != 3)
+      failed = 1;
+  }
+}
+
 static int verify(int initialized) {
   if (!slot[1] || slot[0] || pid() <= 0)
     return 71;
@@ -40,10 +77,20 @@ static int verify(int initialized) {
         !equal((const char *)records[i * 3 + 1], path))
       return 75;
   }
-  if (!lookup("__dyld_process_is_restricted", &fn) || !fn || !((_Bool (*)(void))fn)())
+  if (!lookup("__dyld_process_is_restricted", &fn) || !fn || !((_Bool(*)(void))fn)())
     return 76;
   if (lookup("__dyld_process_is_restricte", &fn) || fn)
     return 77;
+  if (!lookup("__dyld_register_func_for_add_image", &fn) || !fn)
+    return 78;
+  add_image = fn;
+  images = records;
+  outer_count = nested_count = 0;
+  add_image(outer);
+  if (failed || outer_count != 3 || nested_count != 3)
+    return 79;
+  if (lookup("__dyld_register_func_for_add_image_extra", &fn) || fn)
+    return 80;
   return 37;
 }
 __attribute__((constructor)) static void init(void) { checked = verify(0); }

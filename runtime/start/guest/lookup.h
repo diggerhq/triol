@@ -32,6 +32,21 @@ static const struct image_list *all_images(void) { return &list; }
 static _Bool store_only;
 static _Bool process_is_restricted(void) { return store_only; }
 
+/* All planned images are already bound. No later loads occur in this
+ * profile. Iterate the read-only handoff with a cursor per registration
+ * so a callback can synchronously register another observer. */
+static const u8 *bound_images;
+static u32 bound_count;
+
+static void register_add_image(void (*notify)(const void *, long)) {
+  const u8 *table = bound_images;
+  u32 count = bound_count;
+  for (u32 i = 0; i < count; ++i) {
+    const u8 *image = table + 16 * i;
+    notify((const void *)rd64(image), (long)rd64(image + 8));
+  }
+}
+
 static int matches(const char *name, const char *key) {
   while (*key && *key == *name) {
     key++;
@@ -50,6 +65,8 @@ static int lookup(const char *name, void **result) {
     *result = (void *)all_images;
   else if (matches(name, "__dyld_process_is_restricted"))
     *result = (void *)process_is_restricted;
+  else if (matches(name, "__dyld_register_func_for_add_image"))
+    *result = (void *)register_add_image;
   return *result != 0;
 }
 
@@ -91,6 +108,8 @@ static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count)
   }
   if (at != end || *(volatile u64 *)slot)
     fail(1);
+  bound_images = h + img_off;
+  bound_count = count;
   store_only = 1;
   *(volatile u64 *)slot = (u64)lookup;
 }
