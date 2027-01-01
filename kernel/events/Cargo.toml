@@ -1,0 +1,27 @@
+[package]
+name = "tirol-events"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "F07: kqueue/kevent and poll for Tirol (event hub, Darwin ABI)"
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+# Builds the trace runner (src/trace.rs) and the `trace` binary.
+std = []
+
+[[bin]]
+name = "trace"
+path = "src/bin/trace.rs"
+required-features = ["std"]
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+[workspace]
