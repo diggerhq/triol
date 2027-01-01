@@ -44,13 +44,6 @@ def build(session):
                 cmd.append("-fblocks")
             if root == "R01":
                 cmd.append("-lobjc")
-            if root == "K03":
-                sdk = subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip()
-                defs = Path(sdk) / "usr/include/mach/mach_exc.defs"
-                subprocess.run(["xcrun", "mig", "-arch", "arm64", "-isysroot", sdk,
-                                "-user", "/dev/null", "-server", "server.c", str(defs)],
-                               cwd=session, check=True)
-                cmd.append("server.c")
         cmd += ["-o", root]
         subprocess.run(cmd, cwd=session, check=True)
         manifest["probes"][root] = dict(sha256=digest(session / root), build=cmd,
