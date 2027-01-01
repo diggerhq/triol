@@ -63,6 +63,17 @@
     "accept": "Compile objects for bare metal and inspect offsets. Host tests distinguish EL0 SVC, user abort and privileged panic. Provide a real EL0 probe and expected register sentinels for integration. Do not report hardware success until B03."
   },
   {
+    "id": "A07-1",
+    "track": "core",
+    "title": "Route EL0 timer IRQs to a scheduler hook",
+    "needs": [
+      "A07"
+    ],
+    "owns": "kernel/traps",
+    "work": "Follow-up to A07 on its path. Classify an EL0 timer IRQ (PPI 30, and the IRQ vector in general) as handled instead of Unsupported, acknowledge it through the GIC, and call a registered hook with `&mut TrapFrame` that may replace the frame before eret. F03 supplies the hook (tick, pick, save and load ThreadContext); kernel/threads/stubs/vectors.S shows the expected shape and is retired once this lands. Keep one vector table: A07's entry.S stays the only owner of VBAR_EL1. A07's own acceptance must still pass.",
+    "accept": "Positive: F03's kernel/threads check.sh --qemu passes with A07's real vectors instead of stubs/vectors.S (preemption of a spinning EL0 thread, FP state kept across the switch); A07's check.sh still passes. Negative control: a hook that is not called, or a frame replacement that is dropped before eret, makes F03's preemption test fail."
+  },
+  {
     "id": "A08",
     "track": "core",
     "title": "Build a host verdict runner",
