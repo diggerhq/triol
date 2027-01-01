@@ -40,6 +40,8 @@ The verifier gave PASS-HOLD @34a9a3f5. The reference loader accepts overlapping 
 The verifier gave PASS-HOLD. It waits on U04-2 #334, which is queued to merge, and on a vector update for LB15 (quote, space, open punctuation). Rebase onto main once #334 lands, update the LB15-qu-sp-op vectors to the pinned UAX #14 revision with the source cited, and rerun the full conformance suite.
 
 ## L06-5 (PR #441, branch worker/L06-5)
+Claim: cs_xyh0bdqspkvh7ga0 on worker/L06-5, 2027-01-01.
+
 The verifier FAILed @9c42d504: all 8 new files lack provenance coverage. Add provenance records so that `python3 policy/provenance/check.py --repo` reports no UNCOVERED file under the owned path. The PR still stacks on L06 #211, so keep that hold stated in the body.
 
 ## I01-1-1 (PR #433, branch worker/I01-1-1)
