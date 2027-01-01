@@ -1,0 +1,39 @@
+K04Q BEGIN each case is one process; its tasks are EL0 threads of that process, not separate processes
+K04Q START mach_source
+K04Q CHECK mach_source round=1 kevent64 woke n=1 filter=-8 data=1 flags=0x80 fflags=0x0
+K04Q CHECK mach_source round=1 received kr=0 size=40 id=0x4b04 body=k04-ping
+K04Q CHECK mach_source round=2 kevent64 woke n=1 fflags(kr)=0x0 data=0 ext0=rbuf:true ext1=40 id=0x4b05 body=k04-pong
+K04Q CASE mach_source PASS
+K04Q START dispatch_after
+K04Q CHECK dispatch_after kevent_qos(-1, WORKQ) = Ok(0) returned_before_deadline=true
+K04Q CHECK dispatch_after workq thread kind=workq n=1 ident=0xda01 filter=-7 udata=0xd15a7c40 data=1 flags=0x110 after_deadline=true
+K04Q CHECK dispatch_after workq threads done=1
+K04Q CHECK dispatch_after idle_in_wfi=OK
+K04Q CASE dispatch_after PASS
+K04Q START timer_workloop
+K04Q CHECK timer_workloop kevent_id(add 2 ms repeating timer) = Ok(0)
+K04Q CHECK timer_workloop delivery=1 kind=workloop id=0xb0b10000001 ident=0x71 filter=-7 expirations>=1:true
+K04Q CHECK timer_workloop delivery=2 kind=workloop id=0xb0b10000001 ident=0x71 filter=-7 expirations>=1:true
+K04Q CHECK timer_workloop delivery=3 kind=workloop id=0xb0b10000001 ident=0x71 filter=-7 expirations>=1:true
+K04Q CHECK timer_workloop EV_DELETE from delivery=3 = Ok(0)
+K04Q CHECK timer_workloop done=3 deliveries=3 kevent_id(MUST_EXIST) = ENOENT
+K04Q CASE timer_workloop PASS
+K04Q START read_source
+K04Q CHECK read_source kevent_qos(-1, WORKQ, add EVFILT_READ) = Ok(0)
+K04Q CHECK read_source workq thread n=1 filter=-1 ident=rfd:true udata=0x5ead data=12 flags=0x180
+K04Q CHECK read_source writer=0 workq threads done=1
+K04Q CASE read_source PASS
+K04Q START user
+K04Q CHECK user kevent_qos woke = Ok(1) after_trigger=true ident=7 filter=-10 fflags=0x123 flags=0x20
+K04Q CASE user PASS
+K04Q START unsupported
+T0 UNSUPPORTED unsupported kevent_flag
+K04Q CHECK unsupported kevent_qos(WORKQ|STACK_DATA) = ENOTSUP
+T0 UNSUPPORTED unsupported kevent_flag
+K04Q CHECK unsupported kevent_id(WORKLOOP|PARKING) = ENOTSUP
+T0 UNSUPPORTED unsupported kevent_filter_17
+K04Q CHECK unsupported kevent_id(EVFILT_WORKLOOP) = ENOTSUP
+T0 UNSUPPORTED unsupported kevent_rcv_stack
+K04Q CHECK unsupported kevent64(MACHPORT MACH_RCV_MSG ext0=0) = ENOTSUP
+K04Q CASE unsupported PASS
+K04Q PASS

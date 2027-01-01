@@ -1,0 +1,43 @@
+[package]
+name = "tirol-kevent-ext-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone guest harness for kernel/kevent-ext (K04) only. Not the Tirol
+# kernel. Adapted from kernel/events/qemu (F07).
+[[bin]]
+name = "tirol-kevent-ext-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-kevent-ext = { path = ".." }
+tirol-events = { path = "../../events" }
+tirol-mach = { path = "../../mach" }
+tirol-traps = { path = "../../traps" }
+tirol-vfs = { path = "../../vfs" }
+tirol-threads = { path = "../../threads" }
+
+[features]
+# Negative control (engine-side): the engine drops the first
+# port_changed wake; mach_source must fail with `timeout` (see README.md).
+drop-machport-wake = ["tirol-kevent-ext/drop-machport-wake"]
+
+[profile.dev]
+panic = "abort"
+debug = 1
+opt-level = 1
+
+# tirol-traps' global_asm size check (.if end - start) only assembles at
+# opt-level 0; keep A07's crate as its own harness builds it (as F03/F07 do).
+[profile.dev.package.tirol-traps]
+opt-level = 0
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]

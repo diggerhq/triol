@@ -1,0 +1,152 @@
+kqueue 3
+pipe 4 5
+kevent u1 = 0
+kevent u2 = 2
+  ev 7 user clear 0x5 0 1 0 0 0
+  ev 7 user clear|udata_specific 0x0 0 11 6 0 0
+kevent u3 = 1
+  ev 7 user error 0x0 2 12 0 0 0
+kevent u4 = 1
+  ev 7 user error 0x0 2 99 0 0 0
+kevent u5 = 1
+  ev 7 user error 0x0 2 0 0 0 0
+kevent u6 = 6
+  ev 8 user error 0x0 22 1 0 0 0
+  ev 8 user error 0x0 45 1 0 0 0
+  ev 1 -99 error 0x0 22 0 0 0 0
+  ev 1 -5 error 0x0 45 0 0 0 0
+  ev 1 -17 error 0x0 45 0 0 0 0
+  ev 1 machport error 0x0 22 0 0 0 0
+unsupported kevent_filter_5
+unsupported kevent_filter_17
+kevent u7 = 0
+check ok kqueues=1 knotes=0 waits=0
+kevent t1 = 0
+kevent t2 = 1
+  ev 3 timer 0 0x0 1 3 0 0 0
+kevent t3 = 1
+  ev 1 timer 0 0x0 3 1 0 0 0
+kevent t4 = 2
+  ev 1 timer 0 0x0 2 1 0 0 0
+  ev 2 timer udata_specific 0x0 1 2 0 0 0
+kevent t5 = 1
+  ev 1 timer 0 0x0 5 1 0 0 0
+kevent t6 = 3
+  ev 4 timer error 0x0 22 0 0 0 0
+  ev 4 timer error 0x0 22 0 0 0 0
+  ev 4 timer error 0x0 45 0 0 0 0
+kevent t7 = 1
+  ev 1 timer error 0x0 22 99 0 0 0
+kevent t8 = 2
+  ev 2 timer udata_specific 0x0 1 2 0 0 0
+  ev 1 timer 0 0x0 2 1 0 0 0
+kevent t9 = 0
+kevent t10 = 1
+  ev 1 timer 0 0x0 8 1 0 0 0
+kevent t11 = 0
+check ok kqueues=1 knotes=0 waits=0
+kevent r1 = 1
+  ev 20 user error 0x0 0 1 0 0 0
+kevent r2 = 1
+  ev 23 user error 0x0 2 2 0 0 0
+kevent r3 err ENOENT
+kevent r4 = 0
+check ok kqueues=1 knotes=0 waits=0
+kevent e1 = 0
+kevent e2 = 1
+  ev 99 user error 0x0 2 0 0 0 0
+kevent e3 = 0
+kevent e4 = 0
+kevent c1 err EINVAL
+kevent c2 err ENOTSUP
+unsupported kevent_flag
+kevent c3 err ENOTSUP
+unsupported kevent_flag
+kevent c4 err EINVAL
+kevent c5 err EBADF
+kevent c6 err EINVAL
+kevent c7 err EBADF
+kevent c8 err EINVAL
+kevent c9 err EINVAL
+kevent c10 err EINVAL
+kevent c11 err EINVAL
+kevent c12 err EINVAL
+kevent c13 = 4
+  ev 0 read error 0x0 22 1 0 0 0
+  ev 2 write error 0x0 22 2 0 0 0
+  ev 4 write error 0x0 22 3 0 0 0
+  ev 3 read error 0x0 45 4 0 0 0
+port 259
+port 515
+kevent m1 = 1
+  ev 259 machport error 0x0 45 1 0 0 0
+unsupported kevent_rcv_stack
+kevent m2 = 3
+  ev 1027 machport error 0x0 22 3 0 0 0
+  ev 4294967299 machport error 0x0 22 4 0 0 0
+  ev 259 machport error 0x0 45 5 0 0 0
+send 259 ok
+send 259 ok
+send 515 ok
+send 515 ok
+kevent m3 = 2
+  ev 259 machport 0 0x0 0 1 4 4096 12
+  ev 515 machport clear 0x0 2 2 0 0 0
+kevent m4 = 1
+  ev 259 machport 0 0x10004004 0 1 4 4096 28
+kevent m5 = 0
+kevent m6 = 0
+send 259 ok
+kevent m7 = 1
+  ev 259 machport dispatch 0x10004004 0 7 0 4096 38
+kevent m8 = 1
+  ev 259 machport dispatch 0x10004004 0 7 0 4096 38
+recv 259 30
+kevent m9 = 0
+send 259 ok
+send 259 ok
+send 259 ok
+send 259 ok
+send 259 err ENOSPC
+recv 259 0
+kevent m10 = 0
+kevent v1 = 0
+destroy 515 ok
+destroy 515 err EINVAL
+send 515 err EINVAL
+recv 515 err EINVAL
+kevent v2 = 1
+  ev 515 machport udata_specific|vanished|eof 0x0 0 40 2 0 0
+kevent v3 = 1
+  ev 515 machport error 0x0 22 41 0 0 0
+kevent v4 = 0
+port 771
+port 1027
+port 1283
+check ok kqueues=1 knotes=0 waits=0
+kqueue 6
+kevent w1 blocked
+kevent w2 blocked
+kevent w3 blocked
+cancel w2 live
+close 6 ok
+wake w1
+kevent w1 err EBADF
+resume w2 err ENOWAIT
+write 5 10
+kevent w3 blocked
+kevent w4 = 1
+  ev 4 read clear 0x0 10 1 0 0 0
+wake w3
+kevent w5 blocked
+write 5 1
+wake w3 w5
+kevent w5 = 1
+  ev 4 read clear 0x0 11 1 0 0 0
+wake w3
+kevent w6 blocked
+wake w3 w6
+kevent w6 = 0
+cancel w6 dead
+kevent w3 = 0
+check ok kqueues=1 knotes=1 waits=0

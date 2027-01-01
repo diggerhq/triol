@@ -1,0 +1,33 @@
+[package]
+name = "tirol-kevent-syscalls"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "K04-1: route BSD 369/374/375 from B02's trap frame to K04's call layer"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# B02: TrapFrame, the svc decoder (ESR + x16) and the carry convention.
+tirol-bsd = { path = "../bsd" }
+# K04 (#200, pinned at worker/K04 until it merges): calls::syscall/resume.
+tirol-kevent-ext = { path = "../kevent-ext" }
+
+[features]
+# Negative controls (see README.md). Each must make a named QEMU case fail.
+# 374 is decoded with the kevent64 (369) argument layout.
+neg-374-as-369 = []
+# resume returns the earlier result without re-running the engine or
+# copying the event list out again.
+neg-stale-resume = []
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+# Standalone until the coordinator links crates.
+[workspace]

@@ -1,0 +1,28 @@
+kqueue 3
+kevent a = 0
+kevent b = 0
+kevent c = 1
+  ev 1 timer 0 0x0 1 7 0 0 0
+kevent d = 1
+  ev 1 timer 0 0x0 3 7 0 0 0
+kevent e = 0
+kevent f = 0
+kevent g = 2
+  ev 1 timer 0 0x0 1 7 0 0 0
+  ev 2 timer oneshot 0x0 1 8 21 0 0
+kevent h = 0
+kevent i = 1
+  ev 3 timer 0 0x0 1 9 0 0 0
+kevent j = 0
+kevent k blocked
+kevent k blocked
+wake k
+kevent k = 1
+  ev 4 timer oneshot 0x0 1 10 0 0 0
+kevent l = 3
+  ev 5 timer error 0x0 22 0 0 0 0
+  ev 5 timer error 0x0 22 0 0 0 0
+  ev 5 timer error 0x0 45 0 0 0 0
+kevent m = 1
+  ev 5 timer 0 0x0 1 0 0 0 0
+check ok kqueues=1 knotes=2 waits=0

@@ -1,0 +1,49 @@
+[package]
+name = "tirol-kevent-syscalls-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# K04-1: K04's guest harness (kernel/kevent-ext/qemu at worker/K04
+# 14d7bd10) with its Darwin calls routed through tirol-kevent-syscalls.
+# Not the Tirol kernel.
+[[bin]]
+name = "tirol-kevent-syscalls-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-kevent-ext = { path = "../../kevent-ext" }
+tirol-kevent-syscalls = { path = ".." }
+tirol-bsd = { path = "../../bsd" }
+tirol-events = { path = "../../events" }
+tirol-mach = { path = "../../mach" }
+tirol-traps = { path = "../../traps" }
+tirol-vfs = { path = "../../vfs" }
+tirol-threads = { path = "../../threads" }
+
+[features]
+# Negative control (engine-side): the engine drops the first
+# port_changed wake; mach_source must fail with `timeout` (see README.md).
+drop-machport-wake = ["tirol-kevent-ext/drop-machport-wake"]
+# K04-1 router negative controls (see ../README.md).
+neg-374-as-369 = ["tirol-kevent-syscalls/neg-374-as-369"]
+neg-stale-resume = ["tirol-kevent-syscalls/neg-stale-resume"]
+
+[profile.dev]
+panic = "abort"
+debug = 1
+opt-level = 1
+
+# tirol-traps' global_asm size check (.if end - start) only assembles at
+# opt-level 0; keep A07's crate as its own harness builds it (as F03/F07 do).
+[profile.dev.package.tirol-traps]
+opt-level = 0
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]

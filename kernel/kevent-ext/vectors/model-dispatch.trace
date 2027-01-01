@@ -1,0 +1,95 @@
+# Model-authored edge cases: workq kqueue, workloops, thread requests.
+# --- workq: created on first use, one request at a time
+service wq
+kevent qos q1 -1 0 - workq user,1,add,0,0,1 user,2,add|clear,0,0,2
+kevent qos q2 -1 0 - workq user,1,0,trigger,0,0
+kevent qos q3 -1 0 - workq user,2,0,trigger,0,0
+service wq
+# level-triggered user knote stays active: re-posted after every service
+service wq
+kevent qos q4 -1 0 - workq user,1,disable,0,0,0
+service wq
+service wq
+# the servicer: own activation posts, it clears, collects, re-posts
+kevent qos q5 -1 4 - workq user,1,enable,0,0,0
+kevent qos q6 -1 4 - workq user,1,delete,0,0,0 user,2,add|oneshot,trigger,0,22,-3
+kevent qos q7 -1 4 - workq
+# receipt: not a servicer, the request stays outstanding
+kevent qos q8 -1 4 - workq user,3,add|receipt,trigger,0,3
+kevent qos q9 -1 4 - workq|immediate user,3,delete,0,0,0
+kevent qos q10 -1 4 - workq|error_events user,3,add|dispatch,trigger,0,3
+service wq
+kevent qos q11 -1 4 - workq user,3,enable,0,0,3
+# workq timer fires on the clock: request from a clock line
+kevent qos q12 -1 0 - workq timer,9,add,useconds,1500,9,5
+clock 1
+clock 2
+clock 4
+service wq
+kevent qos q13 -1 0 - workq timer,9,delete,0,0,0
+kevent qos q14 -1 0 - workq|workloop
+kevent qos q15 -1 0 - workq|must_exist
+kevent 64 q16 -1 0 0 workq
+check
+# --- workloops: create/destroy rules
+kevent id l1 7 0 - workloop|must_exist
+kevent id l2 7 0 - workloop|must_not_exist
+service wl:7
+kevent id l3 7 4 - workloop|must_not_exist user,1,add,0,0,1
+service wl:7
+kevent id l4 7 0 - workloop|must_not_exist
+kevent id l5 7 0 - workloop|must_exist user,1,0,trigger,0,0
+kevent id l6 7 0 - workloop user,1,delete,0,0,0
+check
+service wl:7
+service wl:7
+check
+# the servicing kevent_id collects and then destroys (oneshot consumed)
+kevent id l7 8 4 - workloop user,5,add|oneshot,trigger,0,55,9
+service wl:8
+# workloop left empty by hooks: stays until the next kevent_id or service
+pipe
+kevent id l8 9 0 - workloop read,3,add,0,0,1
+close 3
+check
+write 4 1
+kevent id l9 9 0 - workloop|must_not_exist
+kevent id l10 9 0 - workloop|must_exist
+close 4
+# hook removes the only knote while a request is outstanding
+pipe
+kevent id l11 12 0 - workloop read,3,add|udata_specific,0,0,1,4
+write 4 5
+close 3
+kevent id l12 12 0 - workloop|must_exist
+service wl:12
+service wl:12
+close 4
+# --- vanished port on a workloop
+port
+kevent id p1 10 0 - workloop machport,259,add|udata_specific|vanished,rcv_msg,0,1,0,512,64 machport,259,add,0,0,2
+send 259 8
+service wl:10
+destroy 259
+service wl:10
+service wl:10
+# --- stack receive unsupported on a workloop, receipt with no room
+port
+kevent id p2 11 0 - workloop|must_not_exist machport,515,add,rcv_msg,0,1
+kevent id p3 11 1 - workloop machport,515,add|receipt,rcv_msg,0,1,0,0,64 user,1,add|receipt,0,0,2
+kevent id p4 11 1 - workloop user,1,delete,0,0,0
+check
+# --- kqueue table limit: descriptor kqueues, workq and workloops share 6
+kevent id x1 20 0 - workloop user,1,add,0,0,0
+kevent id x2 21 0 - workloop user,1,add,0,0,0
+kqueue
+kqueue
+kqueue
+kevent id x3 22 0 - workloop
+check
+close 5
+kevent id x4 22 0 - workloop|must_not_exist user,1,add,0,0,0
+kevent id x5 20 4 - workloop|must_exist user,1,delete,0,0,0
+kevent id x6 21 4 - workloop user,1,delete,0,0,0
+kevent id x7 22 4 - workloop user,1,delete,0,0,0
+check
