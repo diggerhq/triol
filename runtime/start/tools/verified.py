@@ -250,6 +250,8 @@ with tempfile.TemporaryDirectory() as tmp:
     reject("tsd-overlap", inputs, opts, "initial TSD")
     slides = dict(slides, handoff=0x4000000000)
     reject("vm-arena-overlap", inputs, opts, "Mach VM arena overlap")
+    slides = dict(slides, handoff=0x4001ffc000)
+    reject("vm-arena-last-page", inputs, opts, "Mach VM arena overlap")
 
     subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
                     "-fno-stack-protector", "-c", root / "fixtures/rpc.c",

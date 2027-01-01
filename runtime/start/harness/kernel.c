@@ -179,9 +179,9 @@ static int user_readable(u64 va, u64 len) {
 }
 
 /* The private, zero-initialized EL1 pool is mapped on demand, once per
- * frame. One 32 MiB L3 table covers the complete 16 MiB virtual window. */
+ * frame. One 32 MiB L3 table covers the complete 32 MiB virtual window. */
 #define VM_BASE 0x4000000000ul
-static u8 pool[16ul << 20] __attribute__((aligned(16384)));
+static u8 pool[ENT * 16384ul] __attribute__((aligned(16384)));
 static u64 *arena_entries;
 extern __attribute__((weak)) u32 c05_rpc(struct ports *, u8 *, const u64 *, u64, const u64 *, u64 *, u32);
 

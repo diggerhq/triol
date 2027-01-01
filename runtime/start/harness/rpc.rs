@@ -15,7 +15,7 @@ fn wide(data: &[u8], at: usize) -> u64 {
 
 // The harness provides the reserved arena and its live level-three entries.
 // Validate every argument before returning any pages to install.
-fn anonymous(data: &[u8], base: u64, pages: &[u64; 1024]) -> Result<(u64, u64), u32> {
+fn anonymous(data: &[u8], base: u64, pages: &[u64; 2048]) -> Result<(u64, u64), u32> {
     let size = wide(data, 16);
     let flags = word(data, 32);
     let current = word(data, 48);
@@ -40,7 +40,7 @@ fn free_range(
     size: u64,
     mask: u64,
     base: u64,
-    pages: &[u64; 1024],
+    pages: &[u64; 2048],
 ) -> Result<(u64, u64), u32> {
     // Match K02 placement, rejecting masks whose alignment overflows.
     let alignment = mask
@@ -50,7 +50,7 @@ fn free_range(
         .max(0x4000);
     let bytes = size.checked_add(0x3fff).ok_or(vm::KERN_INVALID_ARGUMENT)? & !0x3fff;
     // K02 find_space searches from the truncated hint, then from the
-    // bottom. Only the first half of this L3 table belongs to the arena.
+    // bottom. The reserved arena spans exactly one level-three table.
     let hint = address.saturating_sub(base) >> 14;
     for start in [hint as usize, 0] {
         let mut run = 0;
@@ -80,7 +80,7 @@ pub extern "C" fn c05_rpc(
     buf: &mut [u8; 100],
     args: &[u64; 7],
     base: u64,
-    pages: &[u64; 1024],
+    pages: &[u64; 2048],
     out: &mut [u64; 3],
     writable_port_reply: u32,
 ) -> u32 {

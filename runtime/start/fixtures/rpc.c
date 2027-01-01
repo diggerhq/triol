@@ -117,7 +117,7 @@ static u64 protect(u64 addr, u64 len, u64 perm) {
 static int aligned_maps(u32 task, u32 reply) {
   // A partially occupied first MiB, a hint within the arena, an end-of-arena
   // retry, and a repeated hint must all preserve previous allocations.
-  const u64 hints[] = {0x160000000ul, 0x4000340000ul, 0x4000ffc000ul, 0x160000000ul};
+  const u64 hints[] = {0x160000000ul, 0x4000340000ul, 0x4001ffc000ul, 0x160000000ul};
   const u32 offsets[] = {0x100000, 0x400000, 0x200000, 0x300000};
   for (unsigned i = 0; i < 6; i++) {
     u64 hint = i < 4 ? hints[i] : 0;
@@ -128,7 +128,7 @@ static int aligned_maps(u32 task, u32 reply) {
     if (i == 4)
       msg[16] = msg[17] = ~0u;
     if (i == 5)
-      msg[16] = 0xffffff;
+      msg[16] = 0x1ffffff;
     if (trap(-31, (u64)msg, 3, 100, 52, reply) || msg[5] != 4911)
       return 133;
     if (i >= 4) {
@@ -149,6 +149,29 @@ static int aligned_maps(u32 task, u32 reply) {
     if (p[0] != i + 1 || p[0xfffff] != i + 5)
       return 137;
   }
+  // Fill all remaining aligned regions. The last request must fail without
+  // disturbing the first page of the upper half or the final mapped byte.
+  for (u32 i = 5; i <= 32; ++i) {
+    u32 msg[25] = {0x80001513, 100, task, reply, 0, 4811, 1, 0, 0, 19 << 16,
+                   0, 1, 0, 0, 0x100000, 0, 0xfffff, 0, 0x07000001, 0, 0, 0, 3, 7, 1};
+    if (trap(-31, (u64)msg, 3, 100, 52, reply) || msg[5] != 4911)
+      return 138;
+    if (i == 32) {
+      if (msg[1] != 36 || msg[8] != 3)
+        return 139;
+      break;
+    }
+    if (msg[1] != 44 || msg[8] || msg[9] != i * 0x100000 || msg[10] != 0x40)
+      return 140;
+    volatile unsigned char *p = (void *)(0x4000000000ul + msg[9]);
+    if (p[0] || p[0xfffff])
+      return 141;
+    p[0] = i;
+    p[0xfffff] = i + 1;
+  }
+  volatile unsigned char *base = (void *)0x4000000000ul;
+  if (base[0x1000000] != 16 || base[0x1ffffff] != 32)
+    return 142;
   return 37;
 }
 
@@ -294,7 +317,7 @@ int main(int argc, char **argv) {
     if (i == 0) msg[2] = reply;
     if (i == 1) msg[3] = task;
     if (i == 3) msg[22] = 7;
-    if (i == 4) msg[14] = 0x2000000;
+    if (i == 4) msg[14] = 0x2000001;
     if (i == 5) msg[11] = 0;
     if (i == 6) {
       msg[12] = 0x4000;
@@ -306,7 +329,7 @@ int main(int argc, char **argv) {
           fixed[5] != 4911 || fixed[8] != 46) return 94;
     }
     if (i == 7) { msg[12] = 0x20001; msg[13] = 0x40; }
-    if (i == 8) { msg[12] = 0xffc000; msg[13] = 0x40; }
+    if (i == 8) { msg[12] = 0x1ffc000; msg[13] = 0x40; }
     u64 ret = trap(-31, (u64)msg, 3, 100, i == 2 ? 51 : 52, msg[3]);
     if (i < 3) {
       if (ret != (i == 0 ? 0x10000003 : i == 1 ? 0x10000009 : 0x10004004)) return 82;
