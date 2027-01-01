@@ -51,4 +51,5 @@ step negative
 $AR --system neg --exe /work/bin/jq-macos-amd64 --prefix /work/scion/bin/scion --out /work/out/neg; echo "neg-wrong-hash rc=$? (expect 2)"
 step pack
 tar -czf /work/out.tgz -C /work out && sha256sum /work/out.tgz
+echo '-----BEGIN D02 OUT-----'; base64 -w 76 /work/out.tgz; echo '-----END D02 OUT-----'
 step done
