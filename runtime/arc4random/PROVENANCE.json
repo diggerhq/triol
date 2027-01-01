@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-k10-1-arc4random",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude Opus 5.5, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": [],
+    "notes": "Original ChaCha20 (from the RFC 8439 text and its section 2.3.2 test vector) arc4random, arc4random_buf and arc4random_uniform. Public interface facts only: the three prototypes and getentropy as BSD 500. Guest harness adapted from runtime/c-strings (Apache-2.0). No SDK, libc or BSD source consulted or copied."
+  }]
+}
