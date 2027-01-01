@@ -1,0 +1,23 @@
+killed   failed send keeps partial copyin
+killed   failed copyout keeps partial names
+killed   COPY_SEND not counted
+killed   MOVE_SEND of one of several urefs not counted
+killed   send-once right reusable
+killed   copyout merge double-counts
+killed   task_self right not counted
+killed   stale names not detected
+killed   no dead names
+killed   queued messages outlive their port
+killed   receive waiter misses port death
+killed   circular receive rights accepted
+killed   kernel-object messages queued
+killed   queue limit off by one
+killed   too-large message left queued
+killed   voucher field dropped
+killed   kernelrpc on any task
+killed   unknown mach_msg options ignored
+killed   deadline off by one
+killed   unaligned size accepted
+killed   MOVE_RECEIVE accepted as reply
+killed   bad voucher disposition ignored
+22/22 mutants killed
