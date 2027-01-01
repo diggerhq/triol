@@ -77,17 +77,19 @@ sha256, the expected `llvm-objdump` view and the expected outcome of each case.
 ## L04 integration probe
 
 From `runtime/linker` with clang and ld64.lld on PATH, build the unchanged L04 dylib
-and an original signed caller. The tests are opt-in because they require this build.
+with the signed C03-3 caller and the empty C caller from I02-eval #340.
+Test the latter both as linked and after #340's caller-only rounding step.
+The tests are opt-in because they require this build.
 
 ```sh
 python3 -IB l04.py
 cargo test --locked l04_ -- --ignored --nocapture
 ```
 
-With LLVM 19.1.7 the metadata test passes. The full-load test reproduces two remaining
-blockers on base 8760202d. Plain `load` refuses command 11 (`LC_DYSYMTAB`).
-`load_c05` accepts the metadata, then refuses the dylib's `__LINKEDIT` virtual
-size of 0xa760 because it is not a multiple of 16 KiB.
+With LLVM 19.1.7 both entry points load all three callers with L04. Its
+`__LINKEDIT` has declared size 0xa760 (`Mapped.len`) and occupies 0xc000
+bytes of zero-initialized mapping at a 16 KiB granule. The L04 signature
+remains at file offsets 139888..141152. No dylib bytes are rewritten.
 
 ## Limits
 
