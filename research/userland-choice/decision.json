@@ -1870,11 +1870,11 @@
     "arm64": "builds",
     "available": true,
     "c01_provides": 0,
+    "compiled_licence": "APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception",
     "exports": 2655,
     "host_bridge": false,
-    "i02_licence": "AGPL-3.0-only",
     "image": "src/external/corefoundation/CoreFoundation",
-    "licence": "APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception",
+    "licence": "APSL-2.0 AND GPL-3.0-or-later",
     "licence_class": "strong",
     "licence_files": {
      "APSL-2.0": 75,
@@ -1896,7 +1896,7 @@
    },
    "gap": 0,
    "lib": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
-   "licence": "APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception",
+   "licence": "APSL-2.0 AND GPL-3.0-or-later",
    "licence_class": "strong",
    "tickets": [
     "R03"

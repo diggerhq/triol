@@ -1,0 +1,16 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSKeyValueCoding.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/NSKeyValueCoding.m
++++ b/Source/NSKeyValueCoding.m
+@@ -362 +362 @@
+-      (*o)(self, @selector(takeValue:forKey:), anObject, aKey);
++      ((void (*)(id, SEL, id, id))o)(self, @selector(takeValue:forKey:), anObject, aKey);
+@@ -395 +395 @@
+-      (*o)(self, @selector(takeValue:forKeyPath:), anObject, aKey);
++      ((void (*)(id, SEL, id, id))o)(self, @selector(takeValue:forKeyPath:), anObject, aKey);
