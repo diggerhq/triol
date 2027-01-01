@@ -12,6 +12,7 @@ pub const STORE_MAGIC: u32 = 0x3054_5354; // "TST0"
 pub const STORE_VERSION: u32 = 0;
 pub const MAX_STORE_ENTRIES: usize = 64;
 pub const MAX_STORE_BYTES: usize = 16 << 20;
+pub const LARGE_STORE_BYTES: usize = 64 << 20;
 pub const MAX_PATH: usize = 1024;
 const HEADER: usize = 16;
 const ENTRY: usize = 32;
@@ -34,6 +35,7 @@ pub struct Entry {
 #[derive(Clone, Debug, Default)]
 pub struct GuestStore {
     entries: Vec<Entry>,
+    large: bool,
 }
 
 /// Absolute, no empty, `.` or `..` component, no NUL, bounded.
@@ -50,6 +52,15 @@ pub fn valid_path(p: &str) -> bool {
 impl GuestStore {
     pub fn new() -> Self {
         GuestStore::default()
+    }
+
+    /// Larger input budget for preflight. This does not increase the
+    /// launcher's physical frame or mapping budget.
+    pub fn large() -> Self {
+        Self {
+            large: true,
+            ..Self::default()
+        }
     }
 
     pub fn add(&mut self, path: &str, kind: Kind, bytes: Vec<u8>) -> Result<(), StartError> {
@@ -75,7 +86,12 @@ impl GuestStore {
         // Keep the v0 allowance for small stores. Each path and payload can
         // independently require up to seven bytes of padding in blob().
         let padding = 512.max(2 * 7 * count);
-        if used + bytes.len() + path.len() + HEADER + ENTRY * count + padding > MAX_STORE_BYTES {
+        let limit = if self.large {
+            LARGE_STORE_BYTES
+        } else {
+            MAX_STORE_BYTES
+        };
+        if used + bytes.len() + path.len() + HEADER + ENTRY * count + padding > limit {
             return Err(bad("store size bound exceeded"));
         }
         self.entries.push(Entry {
