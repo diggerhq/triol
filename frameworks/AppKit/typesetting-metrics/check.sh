@@ -9,7 +9,7 @@ archive() {
     if ! git cat-file -e "$rev^{commit}" 2>/dev/null; then
         git fetch --no-tags --depth=1 origin "$rev"
     fi
-    git archive "$rev" "$path" | tar -xC "$tmp"
+    git -C ../../.. archive "$rev" "$path" | tar -xC "$tmp"
 }
 archive e369a4ec10a88516e39806a7e2f698bb0cec10f3 frameworks/AppKit/typesetting
 archive c199b3ef18ff07789f0c6bcba12c41439729f915 frameworks/CoreText
