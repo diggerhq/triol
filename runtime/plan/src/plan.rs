@@ -125,9 +125,11 @@ fn first_unsupported(path: &str, img: &Image<'_>, profile: Profile) -> Result<()
         img.kind != Kind::Dylib
             || !match u {
                 Unsupported::ReexportDylib => profile != Profile::Strict,
-                Unsupported::UpwardDylib => matches!(profile, Profile::Upward | Profile::Weak),
+                Unsupported::UpwardDylib => {
+                    matches!(profile, Profile::Upward | Profile::Weak | Profile::Aliases)
+                }
                 Unsupported::WeakCoalescing => {
-                    profile == Profile::Weak
+                    matches!(profile, Profile::Weak | Profile::Aliases)
                         && img.dyld_info.is_some()
                         && img.flags & macho::MH_BINDS_TO_WEAK != 0
                 }
@@ -178,15 +180,16 @@ fn trie_err(path: &str, e: TrieError) -> PlanError {
     }
 }
 
-fn exports_of(img: &Image<'_>) -> Result<Vec<Export>, TrieError> {
+fn exports_of(img: &Image<'_>, aliases: bool) -> Result<Vec<Export>, TrieError> {
     let b = img
         .dyld_info
         .map(|d| d.export)
         .or(img.exports_trie)
         .unwrap_or_default();
-    trie::exports(
+    trie::walk(
         &img.bytes[b.off as usize..b.off as usize + b.size as usize],
         b.off as u64,
+        aliases,
     )
 }
 
@@ -194,7 +197,7 @@ fn exports_of(img: &Image<'_>) -> Result<Vec<Export>, TrieError> {
 pub fn survey(bytes: &[u8]) -> Result<Vec<Unsupported>, Malformed> {
     let img = macho::parse(bytes)?;
     let mut out = img.unsupported.clone();
-    if let Err(TrieError::Unsupported(u)) = exports_of(&img) {
+    if let Err(TrieError::Unsupported(u)) = exports_of(&img, false) {
         out.push(u);
     }
     if let Err(FixupError::Unsupported(u)) = fixups::decode(&img) {
@@ -350,7 +353,7 @@ fn init_order(imgs: &[Loaded<'_>], profile: Profile) -> Result<Vec<usize>, PlanE
             }
         }
     }
-    let inert = if matches!(profile, Profile::Upward | Profile::Weak) {
+    let inert = if matches!(profile, Profile::Upward | Profile::Weak | Profile::Aliases) {
         inert_components(imgs, &before)
     } else {
         alloc::vec![0; imgs.len()]
@@ -401,6 +404,7 @@ enum Profile {
     Reexports,
     Upward,
     Weak,
+    Aliases,
 }
 
 /// First loaded image, in load order (main first, then breadth-first), that exports
@@ -439,6 +443,14 @@ pub fn plan_with_weak<S: Store + ?Sized>(
     req: &Request<'_>,
 ) -> Result<LinkPlan, PlanError> {
     build(store, req, Profile::Weak)
+}
+
+/// Include checked prefix terminals and direct export aliases.
+pub fn plan_with_aliases<S: Store + ?Sized>(
+    store: &S,
+    req: &Request<'_>,
+) -> Result<LinkPlan, PlanError> {
+    build(store, req, Profile::Aliases)
 }
 
 // Precompute local-first, depth-first search in load-command order. Visit
@@ -564,7 +576,9 @@ fn build<S: Store + ?Sized>(
 
     let mut exports = Vec::new();
     for l in &imgs {
-        exports.push(exports_of(&l.img).map_err(|e| trie_err(&l.path, e))?);
+        exports.push(
+            exports_of(&l.img, profile == Profile::Aliases).map_err(|e| trie_err(&l.path, e))?,
+        );
     }
 
     let search: Vec<_> = if profile != Profile::Strict {
@@ -572,6 +586,41 @@ fn build<S: Store + ?Sized>(
     } else {
         Vec::new()
     };
+    let mut aliases = alloc::collections::BTreeMap::new();
+    if profile == Profile::Aliases {
+        for (i, list) in exports.iter().enumerate() {
+            for (k, e) in list.iter().enumerate() {
+                let Some((ordinal, rename)) = &e.alias else {
+                    continue;
+                };
+                let path = &imgs[i].path;
+                let dep = imgs[i]
+                    .deps
+                    .get(ordinal - 1)
+                    .copied()
+                    .flatten()
+                    .ok_or_else(|| err(path, ErrorKind::BadOrdinal(*ordinal as i64), &e.name))?;
+                let symbol = if rename.is_empty() { &e.name } else { rename };
+                let (j, idx) = search[dep]
+                    .iter()
+                    .find_map(|&j| {
+                        exports[j]
+                            .binary_search_by(|x| x.name.cmp(symbol))
+                            .ok()
+                            .map(|idx| (j, idx))
+                    })
+                    .ok_or_else(|| err(path, ErrorKind::UnresolvedSymbol, symbol))?;
+                if exports[j][idx].alias.is_some() || j == i {
+                    return Err(err(
+                        path,
+                        ErrorKind::Unsupported(Unsupported::ExportReexport),
+                        symbol,
+                    ));
+                }
+                aliases.insert((i, k), (j, idx));
+            }
+        }
+    }
     let mut actions: Vec<FixupAction> = Vec::new();
     for (ii, l) in imgs.iter().enumerate() {
         let raw = fixups::decode(&l.img).map_err(|e| fixup_err(&l.path, e))?;
@@ -640,7 +689,10 @@ fn build<S: Store + ?Sized>(
                             let ex = &exports[t];
                             ex.binary_search_by(|e| e.name.as_str().cmp(symbol))
                                 .ok()
-                                .map(|k| (t, &ex[k]))
+                                .map(|k| {
+                                    let (j, idx) = aliases.get(&(t, k)).copied().unwrap_or((t, k));
+                                    (j, &exports[j][idx])
+                                })
                         })
                     });
                     match found {
@@ -694,7 +746,7 @@ fn build<S: Store + ?Sized>(
             });
         }
         actions[start..].sort_by_key(|a| a.addr);
-        if profile == Profile::Weak {
+        if matches!(profile, Profile::Weak | Profile::Aliases) {
             if let Some(info) = l.img.dyld_info.filter(|d| d.weak_bind.size != 0) {
                 let overlays = fixups::decode_weak(&l.img, info.weak_bind)
                     .map_err(|e| fixup_err(&l.path, e))?;
@@ -879,6 +931,9 @@ fn apply_weak(
                 continue;
             };
             let e = &list[k];
+            if e.alias.is_some() {
+                continue;
+            }
             if e.absolute {
                 return Err(fail());
             }

@@ -151,7 +151,11 @@ def build_trie(exports):
             out = uleb(0)
         else:
             flags, off = n.term
-            info = uleb(flags) + uleb(off)
+            if flags == 8:
+                ordinal, rename = off
+                info = uleb(flags) + uleb(ordinal) + rename.encode() + b"\0"
+            else:
+                info = uleb(flags) + uleb(off)
             out = uleb(len(info)) + info
         out += bytes([len(n.kids)])
         for edge, k in n.kids:

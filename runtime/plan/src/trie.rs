@@ -24,6 +24,8 @@ pub struct Export {
     pub offset: u64,
     pub absolute: bool,
     pub weak_def: bool,
+    /// Only produced in the explicit alias profile. Ordinal and optional rename.
+    pub(crate) alias: Option<(usize, String)>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -40,6 +42,10 @@ impl From<Malformed> for TrieError {
 
 /// Walk the whole trie. Exports come back sorted by name.
 pub fn exports(t: &[u8], base_off: u64) -> Result<Vec<Export>, TrieError> {
+    walk(t, base_off, false)
+}
+
+pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export>, TrieError> {
     let mut out = Vec::new();
     if t.is_empty() {
         return Ok(out);
@@ -70,28 +76,44 @@ pub fn exports(t: &[u8], base_off: u64) -> Result<Vec<Export>, TrieError> {
         if term != 0 {
             let flags = uleb(t, &mut p, "export flags")?;
             if flags & FLAG_REEXPORT != 0 {
-                return Err(TrieError::Unsupported(Unsupported::ExportReexport));
+                if !extended || flags != FLAG_REEXPORT {
+                    return Err(TrieError::Unsupported(Unsupported::ExportReexport));
+                }
+                let ordinal = uleb(t, &mut p, "re-export ordinal")? as usize;
+                let rename = stream_cstr(t, &mut p, "re-export name")?;
+                if ordinal == 0 || rename.len() > MAX_NAME || name.is_empty() || p != children_at {
+                    return Err(bad("invalid re-export terminal", node));
+                }
+                out.push(Export {
+                    name: name.clone(),
+                    offset: 0,
+                    absolute: false,
+                    weak_def: false,
+                    alias: Some((ordinal, String::from(rename))),
+                });
+            } else {
+                if flags & FLAG_STUB_AND_RESOLVER != 0 {
+                    return Err(TrieError::Unsupported(Unsupported::ExportResolver));
+                }
+                let kind = flags & EXPORT_SYMBOL_FLAGS_KIND_MASK;
+                if kind == KIND_THREAD_LOCAL {
+                    return Err(TrieError::Unsupported(Unsupported::TlvExport));
+                }
+                if kind == 3 || flags & !0x1f != 0 {
+                    return Err(TrieError::Unsupported(Unsupported::ExportFlags(flags)));
+                }
+                let offset = uleb(t, &mut p, "export offset")?;
+                if p != children_at {
+                    return Err(bad("export terminal size mismatch", node));
+                }
+                out.push(Export {
+                    name: name.clone(),
+                    offset,
+                    absolute: kind == KIND_ABSOLUTE,
+                    weak_def: flags & FLAG_WEAK_DEFINITION != 0,
+                    alias: None,
+                });
             }
-            if flags & FLAG_STUB_AND_RESOLVER != 0 {
-                return Err(TrieError::Unsupported(Unsupported::ExportResolver));
-            }
-            let kind = flags & EXPORT_SYMBOL_FLAGS_KIND_MASK;
-            if kind == KIND_THREAD_LOCAL {
-                return Err(TrieError::Unsupported(Unsupported::TlvExport));
-            }
-            if kind == 3 || flags & !0x1f != 0 {
-                return Err(TrieError::Unsupported(Unsupported::ExportFlags(flags)));
-            }
-            let offset = uleb(t, &mut p, "export offset")?;
-            if p != children_at {
-                return Err(bad("export terminal size mismatch", node));
-            }
-            out.push(Export {
-                name: name.clone(),
-                offset,
-                absolute: kind == KIND_ABSOLUTE,
-                weak_def: flags & FLAG_WEAK_DEFINITION != 0,
-            });
         }
         p = children_at;
         let n = *t.get(p).ok_or(bad("export child count", p))?;
@@ -99,14 +121,21 @@ pub fn exports(t: &[u8], base_off: u64) -> Result<Vec<Export>, TrieError> {
         if n > 0 && depth >= MAX_DEPTH {
             return Err(bad("export trie too deep", node));
         }
-        for _ in 0..n {
+        for index in 0..n {
             let edge = stream_cstr(t, &mut p, "export edge")?;
-            if edge.is_empty() {
+            if edge.is_empty()
+                && (!extended || term != 0 || name.is_empty() || n < 2 || index + 1 != n)
+            {
                 return Err(bad("empty export edge", p));
             }
             let child = uleb(t, &mut p, "export child")? as usize;
             if child == 0 || child >= t.len() {
                 return Err(bad("export child offset", p));
+            }
+            // ld64 may encode a prefix symbol as a final empty edge
+            // to a terminal child rather than on its branching parent.
+            if edge.is_empty() && t[child] == 0 {
+                return Err(bad("empty nonterminal edge", child));
             }
             let mut nm = name.clone();
             nm.push_str(edge);
@@ -130,6 +159,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn prefix_terminal_requires_a_final_empty_edge_to_a_terminal() {
+        // Prefix _a and longer _ab.
+        let t = [
+            0, 1, b'_', b'a', 0, 6, 0, 2, b'b', 0, 13, 0, 17, 2, 0, 2, 0, 2, 0, 1, 0,
+        ];
+        assert!(exports(&t, 0).is_err());
+        let out = walk(&t, 0, true).unwrap();
+        assert_eq!((out[0].name.as_str(), out[0].offset), ("_a", 1));
+        assert_eq!((out[1].name.as_str(), out[1].offset), ("_ab", 2));
+        for (i, v) in [(17, 0), (8, 0), (12, 13), (12, 6), (12, 21)] {
+            let mut bad = t;
+            bad[i] = v;
+            assert!(walk(&bad, 0, true).is_err());
+        }
+    }
+
+    #[test]
     fn single_export() {
         // root: no terminal, 1 child "_a" -> node at 6; node: terminal {flags 0, off 0x10}, 0 children
         let t = [0, 1, b'_', b'a', 0, 6, 2, 0, 0x10, 0];
@@ -140,6 +186,7 @@ mod tests {
                 name: "_a".into(),
                 offset: 0x10,
                 absolute: false,
+                alias: None,
                 weak_def: false
             }]
         );
