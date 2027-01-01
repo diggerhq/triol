@@ -1,0 +1,30 @@
+[package]
+name = "tirol-commpage-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone probe kernel for kernel/commpage only. Not the Tirol kernel.
+[[bin]]
+name = "tirol-commpage-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: build the page with ACTIVE_CPUS one byte late; probe.py must reject it.
+wrong-offset = ["tirol-commpage/wrong-offset"]
+
+[dependencies]
+tirol-commpage = { path = ".." }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]

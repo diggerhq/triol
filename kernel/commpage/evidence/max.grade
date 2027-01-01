@@ -1,0 +1,125 @@
+GRADE pass transcript_complete
+GRADE pass no_guest_panic
+GRADE pass raw_present
+GRADE pass no_guest_failure None
+GRADE pass map_rw va=0xfffffc000 prot=u-r frame=own
+GRADE pass map_ro va=0xfffff4000 prot=u-r frame=own
+GRADE pass map_neighbor_unmapped
+GRADE pass rw_dump_complete
+GRADE pass rw_signature off=0x0 got=0x7469622d343620656761706d6d6f63 want=0x7469622d343620656761706d6d6f63
+GRADE pass rw_caps64 off=0x10 got=0x3f77f038701f728 want=0x3f77f038701f728
+GRADE pass rw_version off=0x1e got=0x3 want=0x3
+GRADE pass rw_caps32 off=0x20 got=0x8701f728 want=0x8701f728
+GRADE pass rw_user_shift32 off=0x24 got=0xe want=0xe
+GRADE pass rw_user_shift64 off=0x25 got=0xe want=0xe
+GRADE pass rw_cache_line off=0x26 got=0x40 want=0x40
+GRADE pass rw_clusters off=0x2f got=0x1 want=0x1
+GRADE pass rw_mem_pressure off=0x30 got=0x0 want=0x0
+GRADE pass rw_active_cpus off=0x34 got=0x1 want=0x1
+GRADE pass rw_physical_cpus off=0x35 got=0x1 want=0x1
+GRADE pass rw_logical_cpus off=0x36 got=0x1 want=0x1
+GRADE pass rw_kernel_shift off=0x37 got=0xe want=0xe
+GRADE pass rw_memsize off=0x38 got=0x20000000 want=0x20000000
+GRADE pass rw_timeofday off=0x40 got=0x0 want=0x0
+GRADE pass rw_cpufamily off=0x80 got=0x0 want=0x0
+GRADE pass rw_dev_firm_legacy off=0x84 got=0x0 want=0x0
+GRADE pass rw_timebase_offset off=0x88 got=0x0 want=0x0
+GRADE pass rw_user_timebase off=0x90 got=0x1 want=0x1
+GRADE pass rw_cont_hwclock off=0x91 got=0x0 want=0x0
+GRADE pass rw_cont_timebase off=0x98 got=0x0 want=0x0
+GRADE pass rw_boottime_usec off=0xa0 got=0x663f89c06e240 want=0x663f89c06e240
+GRADE pass rw_cont_hw_timebase off=0xa8 got=0x0 want=0x0
+GRADE pass rw_approx_time off=0xc0 got=0x0 want=0x0
+GRADE pass rw_approx_supported off=0xc8 got=0x0 want=0x0
+GRADE pass rw_newtimeofday off=0x120 got=0x0 want=0x0
+GRADE pass rw_cpu_to_cluster off=0x200 got=0x0 want=0x0
+GRADE pass rw_ncpus_byte got=1
+GRADE pass rw_no_stray_bytes
+GRADE pass rw_tail_zero
+GRADE pass ro_dump_complete
+GRADE pass ro_user_shift32 off=0x24 got=14 want=14
+GRADE pass ro_user_shift64 off=0x25 got=14 want=14
+GRADE pass ro_kernel_shift off=0x37 got=14 want=14
+GRADE pass ro_dev_firm off=0x84 got=0 want=0
+GRADE pass ro_no_stray_bytes
+GRADE pass abs_monotonic_1e6 [['reads=1000000', 'backwards=0']]
+GRADE pass abs_negative_detected reads=100 backwards=1
+GRADE pass continuous_time
+GRADE pass timebase_info [['16', '1']]
+GRADE pass abs_no_user_timebase_traps
+GRADE pass rng_decoded
+GRADE pass getentropy_0 ok len=0 distinct_ge_0=true
+GRADE pass getentropy_1 ok len=1 distinct_ge_0=true
+GRADE pass getentropy_32 ok len=32 distinct_ge_8=true
+GRADE pass getentropy_256 ok len=256 distinct_ge_64=true
+GRADE pass getentropy_257_einval
+GRADE pass getentropy_fault_efault
+GRADE pass getentropy_fresh
+GRADE pass sysctl_type hw.optional.arm64 I 1
+GRADE pass sysctl_type hw.cpu64bit_capable I 1
+GRADE pass sysctl_type hw.ncpu I 1
+GRADE pass sysctl_type hw.activecpu I 1
+GRADE pass sysctl_type hw.logicalcpu_max I 1
+GRADE pass sysctl_type hw.pagesize Q 16384
+GRADE pass sysctl_type hw.memsize Q 536870912
+GRADE pass sysctl_type hw.tbfrequency Q 62500000
+GRADE pass sysctl_type hw.machine A arm64
+GRADE pass sysctl_type kern.usrstack64 Q 6171918336
+GRADE pass sysctl_type kern.boottime S 1798769281 0
+GRADE pass sysctl_value hw.optional.arm64 I 1
+GRADE pass sysctl_value hw.cpu64bit_capable I 1
+GRADE pass sysctl_value hw.ncpu I 1
+GRADE pass sysctl_value hw.activecpu I 1
+GRADE pass sysctl_value hw.logicalcpu_max I 1
+GRADE pass sysctl_value hw.pagesize Q 16384
+GRADE pass sysctl_value hw.memsize Q 536870912
+GRADE pass sysctl_value hw.tbfrequency Q 62500000
+GRADE pass sysctl_value hw.machine A arm64
+GRADE pass sysctl_value kern.boottime
+GRADE pass sysctl_feat hw.optional.arm.FEAT_FP16 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_CRC32 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_AES I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_PMULL I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_SHA1 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_SHA256 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_SHA512 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_SHA3 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_LSE I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_LSE2 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_RDM I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_DotProd I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_FHM I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_FlagM I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_FlagM2 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_RNG I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_DPB I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_DPB2 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_JSCVT I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_FCMA I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_LRCPC I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_LRCPC2 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_FRINTTS I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_SB I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_SPECRES I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_BF16 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_I8MM I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_DIT I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_CSV2 I 1
+GRADE pass sysctl_feat hw.optional.arm.FEAT_CSV3 I 1
+GRADE pass sysctl_legacy hw.optional.floatingpoint I 1
+GRADE pass sysctl_legacy hw.optional.neon I 1
+GRADE pass sysctl_legacy hw.optional.neon_hpfp I 1
+GRADE pass sysctl_legacy hw.optional.neon_fp16 I 1
+GRADE pass sysctl_legacy hw.optional.armv8_crc32 I 1
+GRADE pass sysctl_legacy hw.optional.armv8_1_atomics I 1
+GRADE pass sysctl_legacy hw.optional.armv8_2_fhm I 1
+GRADE pass sysctl_legacy hw.optional.armv8_2_sha512 I 1
+GRADE pass sysctl_legacy hw.optional.armv8_2_sha3 I 1
+GRADE pass sysctl_legacy hw.optional.armv8_3_compnum I 1
+GRADE pass sysctl_refused hw.optional.arm.caps ERR 2 sysctl_arm_caps
+GRADE pass sysctl_refused kern.osproductversion ERR 2 sysctl_kern_osproductversion
+GRADE pass sysctl_refused kern.osversion ERR 2 sysctl_kern_osversion
+GRADE pass sysctl_refused hw.optional.arm.FEAT_NOPE ERR 2 sysctl_unknown
+GRADE pass t0_tags_valid
+GRADE pass t0_unsupported_set
+RESULT pass
