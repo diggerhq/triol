@@ -1,0 +1,9 @@
+{
+  "name": "darling-uifoundation",
+  "type": "git",
+  "url": "https://github.com/darlinghq/darling",
+  "revision": "f3e10bd76ad4880ac5bfaa94d96116fbb755cc6a",
+  "subtree": "src/private-frameworks/UIFoundation",
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 Darling open parts via I01",
+  "authors": ["Darling and Cocotron contributors"]
+}
