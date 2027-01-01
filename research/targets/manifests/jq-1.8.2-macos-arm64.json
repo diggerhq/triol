@@ -1,0 +1,177 @@
+{
+ "v": 0,
+ "id": "tirol-target-jq-1.8.2-macos-arm64",
+ "role": "primary",
+ "status": "frozen-metadata; expected outputs pending native capture",
+ "project": {
+  "name": "jq",
+  "version": "1.8.2",
+  "homepage": "https://jqlang.org",
+  "source_repo": "https://github.com/jqlang/jq",
+  "tag": "jq-1.8.2",
+  "tag_commit": "34f7186b86743a083a589741b6cea95293524108",
+  "release_published": "2026-06-20T14:11:27Z"
+ },
+ "artifact": {
+  "name": "jq-macos-arm64",
+  "release_url": "https://github.com/jqlang/jq/releases/tag/jq-1.8.2",
+  "download_url": "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-arm64",
+  "sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+  "size": 841504,
+  "digest_evidence": [
+   "GitHub release asset digest field (api.github.com .../releases/tags/jq-1.8.2)",
+   "vendor sha256sum.txt in the same release, line for jq-macos-arm64"
+  ],
+  "untouched": "vendor asset as downloaded; never patched, re-signed, stripped or rebuilt",
+  "build_recorded_in_binary": "configure --host=arm64-apple-darwin23.6.0 --with-oniguruma=builtin --enable-all-static (from embedded configure string)"
+ },
+ "license_evidence": {
+  "source_tarball": {
+   "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-1.8.2.tar.gz",
+   "sha256": "71b8d6e8f5fe81f6c6d0d110e3892251f6ce76ed095abd315e26e6e1193af3af"
+  },
+  "files": [
+   {
+    "path": "jq-1.8.2/COPYING",
+    "sha256": "ad2b4a266b2268939c1446979759706077421cf906a203aa188c6f396e8cfd74",
+    "summary": "jq MIT; docs CC BY 3.0; Lucent dtoa notice; decNumber ICU license"
+   },
+   {
+    "path": "jq-1.8.2/vendor/oniguruma/COPYING",
+    "sha256": "70ba5469ea0bab6e18a32d7009068f996503168d27be57747e08da34337ff26f",
+    "summary": "Oniguruma BSD-style, statically linked (builtin)"
+   }
+  ],
+  "note": "Recorded evidence only. No legal clearance is claimed; A11 decides permitted use. Binary is not redistributed by this repository."
+ },
+ "image": {
+  "format": "Mach-O 64-bit thin",
+  "arch": "arm64",
+  "cpusubtype": "CPU_SUBTYPE_ARM64_ALL (not arm64e)",
+  "filetype": "MH_EXECUTE",
+  "platform": "macos",
+  "minos": "14.0",
+  "sdk": "14.5",
+  "entry": "LC_MAIN via /usr/lib/dyld",
+  "page_size_in_fixups": 16384,
+  "signature": "ad-hoc, linker-signed, no CMS, no team id, no hardened runtime",
+  "inventory": "inventory/jq-1.8.2-macos-arm64.json",
+  "import_families": "inventory/jq-1.8.2-macos-arm64.families.json"
+ },
+ "dependencies": {
+  "direct": [
+   {
+    "path": "/usr/lib/libSystem.B.dylib",
+    "current_version": "1345.120.2",
+    "compat_version": "1.0.0",
+    "weak": false
+   }
+  ],
+  "interpreter": "/usr/lib/dyld",
+  "rpaths": [],
+  "weak_imports": [],
+  "imports": 135,
+  "fixups": "chained, DYLD_CHAINED_PTR_64_OFFSET, 135 binds, 1232 rebases, all non-lazy",
+  "initializers": "none in image (no __mod_init_func / __init_offsets); libSystem initializers still run",
+  "tls": "__thread_vars (1 descriptor, 24 bytes) + __thread_bss 4 bytes; needs _tlv_bootstrap",
+  "transitive": {
+   "status": "unknown",
+   "reason": "libSystem re-exports live in the OS shared cache, which Tirol may not copy; provider per symbol needs a lawful reference observation (A12/C02)"
+  }
+ },
+ "cases": [
+  {
+   "id": "normal-add",
+   "description": "sum a small array from stdin",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    ".a | add"
+   ],
+   "env": {
+    "PATH": "/usr/bin:/bin",
+    "HOME": "/var/empty",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+   },
+   "cwd": "<fresh empty directory>",
+   "stdin_hex": "7b2261223a5b312c322c335d7d0a",
+   "fixture_files": [],
+   "expected": null,
+   "expected_class": "success",
+   "normalization": [
+    "none: byte-exact stdout, stderr and exit status"
+   ],
+   "file_effects": "none expected; capture must confirm cwd unchanged",
+   "capture": {
+    "status": "blocked",
+    "reason": "no macOS arm64 reference host in this environment; native capture belongs to A09",
+    "required": [
+     "capture OS version and build",
+     "hardware arch",
+     "stdout_hex",
+     "stderr_hex",
+     "exit or signal",
+     "file effects"
+    ]
+   }
+  },
+  {
+   "id": "fail-truncated-json",
+   "description": "truncated JSON on stdin must fail with a parse error",
+   "argv": [
+    "jq",
+    "-M",
+    "-c",
+    ".a | add"
+   ],
+   "env": {
+    "PATH": "/usr/bin:/bin",
+    "HOME": "/var/empty",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+   },
+   "cwd": "<fresh empty directory>",
+   "stdin_hex": "7b2261223a0a",
+   "fixture_files": [],
+   "expected": null,
+   "expected_class": "nonzero-exit parse error",
+   "normalization": [
+    "none: byte-exact stdout, stderr and exit status"
+   ],
+   "file_effects": "none expected; capture must confirm cwd unchanged",
+   "capture": {
+    "status": "blocked",
+    "reason": "no macOS arm64 reference host in this environment; native capture belongs to A09",
+    "required": [
+     "capture OS version and build",
+     "hardware arch",
+     "stdout_hex",
+     "stderr_hex",
+     "exit or signal",
+     "file effects"
+    ]
+   }
+  }
+ ],
+ "acquisition": {
+  "recipe": "research/targets/acquire.sh jq-1.8.2-macos-arm64 <dir outside git>",
+  "lawful_basis": "public vendor release download; each user fetches it themselves"
+ },
+ "comparison_rules": [
+  "compare only the vendor artifact with this sha256",
+  "never compare a rebuilt or Linux substitute",
+  "a --version or --help run is not success evidence"
+ ],
+ "provenance": {
+  "selected_by": "A03 worker thread cs_2pma91r7p2w3b7yb",
+  "date": "2027-01-01",
+  "readers": [
+   "research/targets/tools/machoprobe.py (original)",
+   "LLVM 19.1.7 llvm-objdump",
+   "radare2 6.2.6 rabin2"
+  ],
+  "inspection_env": "Linux x86_64 host, no execution of the binary"
+ }
+}
