@@ -1,4 +1,4 @@
-#import <AppKit/NSTableColumn.h>
+#import <AppKit/NSCell.h>
 #import <Foundation/NSArray.h>
 #include <assert.h>
 #include <stdio.h>
@@ -12,6 +12,7 @@ extern Class class_getSuperclass(Class);
 @implementation NSObject
 + (Class)class { return self; }
 + (id)alloc { return [class_createInstance(self, 0) retain]; }
+- (id)init { return self; }
 - (id)retain { refs++; return self; }
 - (void)release { if (--refs == 0) [self dealloc]; }
 - (void)dealloc { object_dispose(self); }
@@ -50,13 +51,6 @@ extern Class class_getSuperclass(Class);
 @end
 @implementation NSCell
 - (void)setObjectValue:(id)object { value = object; }
-@end
-@implementation NSTableColumn
-- (NSCell *)dataCell {
-    if (!cell) cell = [NSCell alloc];
-    return cell;
-}
-- (void)dealloc { [cell release]; [super dealloc]; }
 @end
 @implementation NSArray
 - (id)copy { return [self retain]; }

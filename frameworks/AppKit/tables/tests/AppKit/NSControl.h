@@ -15,6 +15,7 @@ __attribute__((objc_root_class))
 }
 + (Class)class;
 + (id)alloc;
+- (id)init;
 - (id)retain;
 - (void)release;
 - (void)dealloc;

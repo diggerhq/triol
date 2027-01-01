@@ -1,5 +1,5 @@
 #import "../Tables.h"
-#import <AppKit/NSTableColumn.h>
+#import "../NSTableColumn.h"
 #import <Foundation/NSArray.h>
 #include <assert.h>
 #include <stdio.h>
@@ -70,7 +70,13 @@ int main(int argc, char **argv) {
     NSScrollView *scroll = [[NSScrollView alloc] initWithFrame:frame];
     NSTableView *table = [[NSTableView alloc] initWithFrame:frame];
     Model *model = [Model alloc];
-    model->column = [NSTableColumn alloc];
+    NSArray *identifier = [NSArray alloc];
+    model->column = [[NSTableColumn alloc] initWithIdentifier:identifier];
+    assert([model->column identifier] == identifier);
+    [identifier release];
+    NSCell *prototype = [[NSCell alloc] init];
+    [model->column setDataCell:prototype];
+    [prototype release];
     model->mutant = !strcmp(argv[6], "mutant");
     [table addTableColumn:model->column];
     [table setRowHeight:h];
@@ -137,6 +143,7 @@ int main(int argc, char **argv) {
     assert([clip bounds].size.height == h);
     [scroll setDocumentView:nil];
     assert(![table superview]);
+    assert([scroll documentVisibleRect].size.height == 0);
     [scroll release];
     [table release];
     [down release];

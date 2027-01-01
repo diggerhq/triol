@@ -1,6 +1,25 @@
 #import "Tables.h"
-#import <AppKit/NSTableColumn.h>
+#import "NSTableColumn.h"
 #import <Foundation/NSArray.h>
+
+@implementation NSTableColumn
+- (id)initWithIdentifier:(id)identifier {
+    if ((self = [super init])) _identifier = [identifier copy];
+    return self;
+}
+- (id)identifier { return _identifier; }
+- (void)setDataCell:(NSCell *)cell {
+    [cell retain];
+    [_dataCell release];
+    _dataCell = cell;
+}
+- (NSCell *)dataCell { return _dataCell; }
+- (void)dealloc {
+    [_identifier release];
+    [_dataCell release];
+    [super dealloc];
+}
+@end
 
 @implementation NSClipView
 - (BOOL)isFlipped { return YES; }
@@ -13,6 +32,7 @@
     [self scrollToPoint:(NSPoint){0, 0}];
 }
 - (NSRect)documentVisibleRect {
+    if (!_document) return (NSRect){0};
     NSRect rect = [self bounds];
     NSSize size = [_document frame].size;
     if (rect.size.width > size.width) rect.size.width = size.width;
@@ -22,7 +42,7 @@
 - (void)scrollToPoint:(NSPoint)point {
     if (!__builtin_isfinite(point.y) || point.x != 0)
         TirolTablesUnsupported("u05_scroll");
-    CGFloat limit = [_document frame].size.height - [self bounds].size.height;
+    CGFloat limit = _document ? [_document frame].size.height - [self bounds].size.height : 0;
     if (point.y > limit) point.y = limit;
     if (point.y < 0) point.y = 0;
     [self setBoundsOrigin:point];
@@ -49,6 +69,7 @@
 }
 - (NSRect)tirolThumbRect {
     NSSize size = [_clip bounds].size;
+    if (![self documentView]) return (NSRect){0};
     CGFloat extent = [[self documentView] frame].size.height;
     if (extent <= size.height || size.height <= 0 || size.width <= 0)
         return (NSRect){0};
@@ -125,6 +146,7 @@
     if (!_column || ![(id)_source respondsToSelector:@selector(tableView:objectValueForTableColumn:row:)])
         TirolTablesUnsupported("u05_cell");
     NSCell *cell = [_column dataCell];
+    if (!cell) TirolTablesUnsupported("u05_cell");
     [cell setObjectValue:[_source tableView:self objectValueForTableColumn:_column row:row]];
     return cell;
 }
