@@ -64,6 +64,51 @@
 "kind": "darling-tree",
 "path": "src/duct",
 "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"stock_counts": {
+"AGPL-3.0-or-later": 10
+},
+"stock_differences": {
+"include/CrashReporterClient.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"include/magmallocProvider.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/CRGetCrashLogMessage.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/acl.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/commpage.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/libnotify.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/numcpus.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/os_log.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/sa_dst_compare.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+]
+},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "GPL-3.0-only": 10
