@@ -11,6 +11,10 @@ path = "src/main.rs"
 test = false
 bench = false
 
+[dev-dependencies]
+# Host tests only: pin this crate's decoder to AZ02's header encoder.
+tirol-uefi-handoff = { path = "../uefi/handoff" }
+
 [features]
 force-panic = []
 # Print the structured v0 boot record before READY (see check.py).
