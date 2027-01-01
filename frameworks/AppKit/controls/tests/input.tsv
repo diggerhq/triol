@@ -1,0 +1,87 @@
+# v type x y [characters]. Types: 1 left down, 2 left up, 6 left dragged,
+# 10 key down; 900 print frames, 901 draw pass. Window points, y up.
+0	900	0	0
+# push: click inside -> one action after mouse-up
+0	1	30	290
+0	2	30	290
+# push: press, drag out, release outside -> no action
+0	1	30	290
+0	6	30	330
+0	2	30	330
+# push: press, leave, come back, release inside -> one action
+0	1	30	290
+0	6	30	330
+0	6	35	291
+0	2	35	291
+# disabled push: nothing
+0	1	130	290
+0	2	130	290
+# toggle push on/off
+0	1	210	290
+0	2	210	290
+# checkbox with mixed state, three clicks
+0	1	25	255
+0	2	25	255
+0	1	25	255
+0	2	25	255
+0	1	25	255
+0	2	25	255
+# radio group: Left then Right
+0	1	25	225
+0	2	25	225
+0	1	105	225
+0	2	105	225
+# label passes the click up the chain
+0	1	25	195
+0	2	25	195
+# editable field: focus, type, delete, type, return
+0	1	90	195
+0	2	90	195
+0	10	0	0	d
+0	10	0	0	DEL
+0	10	0	0	xy
+0	10	0	0	RET
+# slider: press at the left end, drag to the middle, release
+0	1	30	160
+0	6	130	160
+0	2	130	160
+# popup: press, drag to Blue, release
+0	1	30	120
+0	6	30	75
+0	2	30	75
+# popup: click opens, second click on Red
+0	1	30	120
+0	2	30	120
+0	1	30	160
+0	2	30	160
+# popup: click opens, click outside every item cancels
+0	1	30	120
+0	2	30	120
+0	1	300	300
+0	2	300	300
+# segmented: click Two, then press Three and release on One
+0	1	80	75
+0	2	80	75
+0	1	110	75
+0	6	30	75
+0	2	30	75
+# stepper: up x4 wraps at max 3, then down
+0	1	255	78
+0	2	255	78
+0	1	255	78
+0	2	255	78
+0	1	255	78
+0	2	255	78
+0	1	255	78
+0	2	255	78
+0	1	255	63
+0	2	255	63
+# image view and progress bar pass clicks to the window
+0	1	310	110
+0	2	310	110
+0	1	50	40
+0	2	50	40
+# box content button with nil target reaches the window through the chain
+0	1	280	170
+0	2	280	170
+0	901	0	0

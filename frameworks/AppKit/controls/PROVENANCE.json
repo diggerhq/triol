@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u03-appkit-controls",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer U03 worker"],
+    "generated": "yes",
+    "generated_by": "Claude (Anthropic), U03, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "OpenComputer and GitHub Actions",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["AppKit selector, enum and default-value facts and the regular-size metrics are from model knowledge of public documentation. No SDK, no reference capture, compatibility unverified."],
+    "notes": "Original Objective-C and synthetic tests under the repository license. No Cocotron, GNUstep or Darling source imported. No Apple artwork or look. Clang and GNU libobjc are external host tools only."
+  }]
+}
