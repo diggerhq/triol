@@ -98,3 +98,7 @@ EC04 waits on EC01–EC03 for the real NVMe/ENA path, so use stubs listed under 
 ## Claim
 
 Claimed 2027-01-01 by thread cs_21m2r0a2fwf7vh20 on worker/EC04 (PR #132), rebuilding from 056dec8 against AZ02 at 9f593cc. Offline only.
+
+## Report (2027-01-01)
+
+Offline part done on worker/EC04 at aa0091a (draft PR #132; the full return is in the PR body). `cloud/aws/image/check.sh` passes locally. Two builds from the same inputs give the same image bytes. sgdisk, fsck.fat and mtools agree with the builder. QEMU with AAVMF boots the raw image from NVMe through the real AZ02 stub, and the T0 run passes AZ02's grader. The negative controls hold: bad stubs, kernels and images are refused with zero `aws` calls, and a failed create rolls back. No AWS call was made. Waiting on the coordinator for: (1) approval of one live create → delete → verify-clean run with no instance, (2) a CI row, (3) an AZ02 child ticket, because the stub build is not reproducible (the PE timestamp changes every build).
