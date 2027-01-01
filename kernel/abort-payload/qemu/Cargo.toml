@@ -1,0 +1,16 @@
+[package]
+name = "payload-guest"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+tirol-abort-payload = { path = ".." }
+tirol-bsd = { path = "../../bsd" }
+tirol-memory = { path = "../../memory" }
+tirol-traps = { path = "../../traps" }
+
+[profile.release]
+panic = "abort"
+
+[workspace]

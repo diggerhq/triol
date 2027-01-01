@@ -1,0 +1,54 @@
+rustc 1.90.0 (1159e78c4 2025-09-14)
+QEMU emulator version 11.1.2
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+
+running 4 tests
+test tests::description_stops_at_nul_and_discards_faulted_prefix ... ok
+test tests::register_widths_and_positions ... ok
+test tests::routing ... ok
+test tests::bounds ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ELF sha256 f8985da21e5c8624d2c7639b27d527e741a44db6ede649e4ffcfea2351a934ef
+T0 BOOT 14
+T0 START 1
+T0 DATA 1 2 756e696d706c656d656e746564205f73747562210a
+T0 UNSUPPORTED 1 dyld_stub
+T0 REASON 1 6 127 flags=0 reason="_missing"
+T0 SIGNAL 1 6
+T0 START 2
+T0 REASON 2 6 4 flags=0 reason="Symbol not found: _foo"
+T0 SIGNAL 2 6
+T0 START 3
+T0 REASON 3 6 1 flags=0 reason=absent
+T0 SIGNAL 3 6
+T0 START 4
+T0 REASON 4 8 77 flags=9 reason="stop"
+T0 SIGNAL 4 9
+T0 START 5
+T0 REASON 5 5 127 flags=0 reason="a\nT0 END"
+T0 SIGNAL 5 6
+T0 START 6
+T0 REASON 6 6 7 flags=0 reason=absent
+T0 SIGNAL 6 6
+T0 START 7
+T0 EXIT 7 37
+T0 CLEAN 0 0
+T0 END
+PASS 1 host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+PASS 2 host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+PASS 3 host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+PASS 4 host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+PASS 5 host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+PASS icount host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+FAIL stub expected b'T0 START 2', saw b'T0 EXIT 1 134'
+REJECTED stub T0 EXIT 1 134
+FAIL non-dyld expected b'T0 REASON 5 5 127 flags=0 reason="a\\nT0 END"', saw b'T0 UNSUPPORTED 5 dyld_stub'
+REJECTED non-dyld T0 UNSUPPORTED 5 dyld_stub
+REJECTED bounds payload overread at 2049

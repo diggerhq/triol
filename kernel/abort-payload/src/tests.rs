@@ -52,7 +52,7 @@ fn register_widths_and_positions() {
 
 #[test]
 fn bounds() {
-    for (size, expected) in [(0, 0), (4, 4), (2048, 2048), (u32::MAX, 2048)] {
+    for (size, expected) in [(u32::MAX, 2048), (0, 0), (4, 4), (2048, 2048)] {
         let mut a = decode(SVC, &frame(520)).unwrap();
         a.size = size;
         let (mut payload, mut reason) = (0, 0);
@@ -122,4 +122,23 @@ fn routing() {
         assert_eq!((f.carry(), f.x(0), f.x(1)), (true, err, 0));
     }
     assert_eq!(log, "T0 UNSUPPORTED 3 terminate_with_payload_other\n");
+}
+
+#[test]
+fn description_stops_at_nul_and_discards_faulted_prefix() {
+    let mut a = decode(SVC, &frame(520)).unwrap();
+    a.size = 0;
+    a.reason = u64::MAX - 1;
+    let mut buf = [0; DESCRIPTION_MAX];
+    let result = a.description(&mut buf, |addr, dst| {
+        dst[0] = if addr == u64::MAX { 0 } else { b'a' };
+        Some(())
+    });
+    assert_eq!(result, Some(&b"a"[..]));
+    assert!(a
+        .description(&mut buf, |_, dst| {
+            dst.fill(b'x');
+            Some(())
+        })
+        .is_none());
 }
