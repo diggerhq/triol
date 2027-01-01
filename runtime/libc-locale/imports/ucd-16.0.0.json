@@ -2,7 +2,7 @@
  "name": "ucd-16.0.0",
  "type": "files",
  "url": "https://www.unicode.org/Public/16.0.0/ucd/",
- "revision": "43f368ae7316b8733fc5dd5b0d9fb84f7c257eb84af5416d1adaa6efdbdad1fc",
+ "revision": "sha256:43f368ae7316b8733fc5dd5b0d9fb84f7c257eb84af5416d1adaa6efdbdad1fc",
  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); ticket L05-5 names the UCD (Unicode-3.0) via I01",
  "authors": ["Unicode, Inc."],
  "class": "permissive-oss-source",
