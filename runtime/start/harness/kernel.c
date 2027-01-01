@@ -445,7 +445,8 @@ static void serve(u64 kind, u64 *f) {
       f[0] = len;
       return;
     }
-    if (nr == 20) {
+    /* The lone initial task leads its own immutable process group. */
+    if (nr == 20 || (thread_ready && nr == 81)) {
       f[0] = pid;
       return;
     }

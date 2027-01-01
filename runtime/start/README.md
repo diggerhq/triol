@@ -174,6 +174,10 @@ The launch JSON reports main signing slots and compared text bytes.
 After successful loading, tstart publishes the verified main in a temporary
 K08 task slot and queries its status using the assigned PID and generation.
 Descriptor word 15 holds the resulting 32-bit flags. Zero means unavailable.
+With the initial thread enabled, the sole task leads its own process group.
+The no-argument getpgrp (81) returns the launch PID. Group changes, child
+processes and terminal job control remain unsupported in this harness.
+
 The single-task test kernel serves read-only csops (169) STATUS (0) for
 PID zero or its own PID. It copies exactly four bytes, rejecting unknown
 PIDs, short buffers and invalid memory. Other operations return ENOSYS.
