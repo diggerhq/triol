@@ -1,0 +1,75 @@
+{
+ "v": 0,
+ "note": "Y01 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-y01-launchd",
+   "location": "repo",
+   "paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "src/**",
+    "tests/**",
+    "fixtures/**",
+    "vectors/**",
+    "check.sh",
+    "mutants.py",
+    "README.md",
+    "evidence/**",
+    "import/**",
+    ".gitignore"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer Y01 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer Y01 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "interface_sources": [
+    {
+     "note": "Behavioural reference for the Rust implementation (check_in2/look_up2 rules, domain search, MachServices options, job routine table, bootstrap error and flag values). Imported and pinned through I01 in third_party/launchd-842 (see its PROVENANCE.json). The Rust code is written from these facts, not translated from core.c; JOB_ROUTINES lists the routine names of job.defs.",
+     "license": "Apache-2.0",
+     "files": {
+      "third_party/launchd-842": "tree_sha256 9153d6fd737882122df67d866a2de066bb461e00b6f94859cd9e5d0b6fdc53fe"
+     }
+    }
+   ],
+   "unknowns": [
+    "No independence review of these interface facts exists yet (A11 open decision 2)",
+    "Current macOS launchd (libxpc pipe protocol, launchctl output text and exit codes) was not observed: no Mac capture exists",
+    "fixtures/ plists are written by Python plistlib (fixtures/gen.py) in the form macOS writes them; they are not captured from a Mac"
+   ],
+   "notes": "no_std Rust launchd core (plist readers, job model, bootstrap server, launchctl subset). Depends on runtime/mig (F05); dev-depends on kernel/mach (F04) and kernel/memory (A06) by path. tests/common/mod.rs is adapted from runtime/mig/tests/common (F05, same origin and licence) as a stand-in for B05/F06 process creation."
+  },
+  {
+   "id": "tirol-y01-launchd-842-import",
+   "location": "repo",
+   "paths": [
+    "third_party/launchd-842/**"
+   ],
+   "kind": "source",
+   "lane": "imported-reference",
+   "origin": "apple-oss-distributions/launchd@49a9c79b2949192dfca697b1054245cdfb645788 (launchd-842.92.1)",
+   "license": "Apache-2.0",
+   "notices": [
+    "third_party/launchd-842/NOTICE",
+    "third_party/launchd-842/LICENSES/Apache-2.0.txt"
+   ],
+   "status": "recorded",
+   "notes": "Imported by policy/imports/imports.py from import/launchd-842.json; its own PROVENANCE.json and SPDX.json are authoritative. Not compiled: building the C launchd needs a libSystem userland (L tickets)."
+  }
+ ]
+}

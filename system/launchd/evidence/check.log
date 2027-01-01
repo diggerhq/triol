@@ -1,0 +1,93 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (/tmp/tgt-ld/debug/deps/tirol_launchd-1105c99c839bb168)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/launchctl.rs (/tmp/tgt-ld/debug/deps/launchctl-e4e637ea85486015)
+
+running 5 tests
+test bootstrap_print_bootout ... ok
+test kickstart_and_list ... ok
+test unknown_verbs_are_unsupported ... ok
+test legacy_load_unload ... ok
+test users_are_confined_to_their_session ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/launchd.rs (/tmp/tgt-ld/debug/deps/launchd-18eba2647454fc28)
+
+running 15 tests
+test duplicate_service_name_is_refused ... ok
+test on_demand_pair_declared_in_plist ... ok
+test keepalive_restarts_then_throttles ... ok
+test disabled_service_is_not_found_or_launched ... ok
+test check_in_by_another_process_is_not_privileged ... ok
+test other_routines_trap_unsupported ... ok
+test hide_until_check_in ... ok
+test launched_app_sees_its_xpc_services ... ok
+test unload_drops_ports_and_stops_the_job ... ok
+test refused_plist_keys_are_unsupported ... ok
+test spawn_failure_throttles_demand ... ok
+test second_check_in_is_service_active ... ok
+test per_user_session_domains ... ok
+test undeclared_service_is_unknown ... ok
+test xpc_bundle_is_visible_to_its_app_only ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/plist.rs (/tmp/tgt-ld/debug/deps/plist-ba9e9a3566a74942)
+
+running 6 tests
+test binary_cycle_is_rejected ... ok
+test depth_is_bounded ... ok
+test rejects_malformed ... ok
+test xml_and_binary_agree ... ok
+test xml_details ... ok
+test mutated_inputs_do_not_panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors.rs (/tmp/tgt-ld/debug/deps/vectors-ee09501a120be8e3)
+
+running 1 test
+test replay_v0 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests tirol_launchd
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+model: 7 cases, 30 steps, 0 mismatches
+PASS {"files": 32, "licenses": {"Apache-2.0": 32}, "tree_sha256": "9153d6fd737882122df67d866a2de066bb461e00b6f94859cd9e5d0b6fdc53fe"}
+killed   check-in by any process
+killed   second check-in allowed
+killed   HideUntilCheckIn ignored
+killed   disabled service still found
+killed   gui skips user domain
+killed   check-in searches parent domains
+killed   look-up ignores the caller's pid domain
+killed   launch without demand
+killed   demand never throttles
+killed   keepalive never throttles
+killed   service port not renewed after exit
+killed   unload leaks idle receive rights
+killed   pid domain outlives its app
+killed   unknown routine not reported
+killed   RunAtLoad ignored
+killed   duplicate service name loads
+killed   launchctl lets users act on system
+killed   kickstart ignores disable
+killed   refused plist key accepted
+killed   session type ignored
+killed   xpc Application service not per-app
+killed   binary cycle not detected
+killed   xml depth unbounded
+23/23 mutants killed
+Y01 check: pass

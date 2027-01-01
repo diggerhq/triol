@@ -7,7 +7,9 @@
 use std::collections::BTreeMap;
 use tirol_launchd::job::Job;
 use tirol_launchd::launchd::{Fs, Host, Launchd};
-use tirol_mach::abi::{TRAP_MACH_MSG, TRAP_PORT_DEALLOCATE, TRAP_PORT_MOD_REFS, TRAP_REPLY_PORT, TRAP_TASK_SELF};
+use tirol_mach::abi::{
+    TRAP_MACH_MSG, TRAP_PORT_DEALLOCATE, TRAP_PORT_MOD_REFS, TRAP_REPLY_PORT, TRAP_TASK_SELF,
+};
 use tirol_mach::*;
 use tirol_memory::*;
 use tirol_mig::codec::Request;
@@ -57,7 +59,8 @@ pub fn proc_of(pid: u32) -> usize {
 
 impl Guest {
     pub fn new() -> Guest {
-        let ram: &'static mut [u8] = Box::leak(vec![0xAAu8; FRAMES * PAGE as usize].into_boxed_slice());
+        let ram: &'static mut [u8] =
+            Box::leak(vec![0xAAu8; FRAMES * PAGE as usize].into_boxed_slice());
         let mut g = Guest {
             ipc: Ipc::new(),
             mem: SliceMemory::new(BASE, ram).unwrap(),
@@ -73,9 +76,21 @@ impl Guest {
 
     pub fn add_proc(&mut self, program: &str, args: &[String]) -> usize {
         let i = self.procs.len();
-        let layout = Layout { lo: PAGE, hi: 1 << 47 };
+        let layout = Layout {
+            lo: PAGE,
+            hi: 1 << 47,
+        };
         let mut s = AddressSpace::<8>::new(&mut self.frames, 1 + i as u16, layout).unwrap();
-        s.map_zeroed(&mut self.frames, &mut self.mem, &mut NoHw, BUF, PAGE, Perm::RW, Perm::RW).unwrap();
+        s.map_zeroed(
+            &mut self.frames,
+            &mut self.mem,
+            &mut NoHw,
+            BUF,
+            PAGE,
+            Perm::RW,
+            Perm::RW,
+        )
+        .unwrap();
         let id = self.ipc.create_task().unwrap();
         self.procs.push(Some(Proc {
             id,
@@ -145,19 +160,42 @@ pub struct Port<'a> {
 
 impl<'a> Port<'a> {
     pub fn new(g: &'a mut Guest, p: usize) -> Self {
-        Port { g, p, on_block: None }
+        Port {
+            g,
+            p,
+            on_block: None,
+        }
     }
 }
 
 impl Mach for Port<'_> {
-    fn msg(&mut self, buf: &mut [u8], option: u32, send: u32, rcv: u32, name: u32, timeout: u32) -> u32 {
+    fn msg(
+        &mut self,
+        buf: &mut [u8],
+        option: u32,
+        send: u32,
+        rcv: u32,
+        name: u32,
+        timeout: u32,
+    ) -> u32 {
         let n = (send.max(rcv) as usize).min(buf.len());
         let pr = self.g.procs[self.p].as_ref().unwrap();
         pr.space.copy_out(&mut self.g.mem, BUF, &buf[..n]).unwrap();
-        let args = [BUF, u64::from(option), u64::from(send), u64::from(rcv), u64::from(name), u64::from(timeout), 0];
+        let args = [
+            BUF,
+            u64::from(option),
+            u64::from(send),
+            u64::from(rcv),
+            u64::from(name),
+            u64::from(timeout),
+            0,
+        ];
         let mut t = self.g.call(self.p, TRAP_MACH_MSG, &args);
         if matches!(t, Trap::Block) {
-            let f = self.on_block.as_mut().expect("blocked with nothing else to run");
+            let f = self
+                .on_block
+                .as_mut()
+                .expect("blocked with nothing else to run");
             f(self.g);
             t = self.g.resume(self.p);
         }
@@ -174,11 +212,24 @@ impl Mach for Port<'_> {
     }
     fn deallocate(&mut self, name: u32) -> u32 {
         let me = self.g.p(self.p).me;
-        ret(self.g.call(self.p, TRAP_PORT_DEALLOCATE, &[u64::from(me), u64::from(name)]))
+        ret(self.g.call(
+            self.p,
+            TRAP_PORT_DEALLOCATE,
+            &[u64::from(me), u64::from(name)],
+        ))
     }
     fn mod_refs(&mut self, name: u32, right: u32, delta: i32) -> u32 {
         let me = self.g.p(self.p).me;
-        ret(self.g.call(self.p, TRAP_PORT_MOD_REFS, &[u64::from(me), u64::from(name), u64::from(right), delta as u32 as u64]))
+        ret(self.g.call(
+            self.p,
+            TRAP_PORT_MOD_REFS,
+            &[
+                u64::from(me),
+                u64::from(name),
+                u64::from(right),
+                delta as u32 as u64,
+            ],
+        ))
     }
 }
 
@@ -202,7 +253,14 @@ impl Host for Port<'_> {
         0
     }
     fn unsupported(&mut self, what: &str) {
-        assert!(!what.is_empty() && what.len() <= 32 && what.bytes().all(|c| c.is_ascii_digit() || c.is_ascii_lowercase() || c == b'_'), "bad T0 name {what}");
+        assert!(
+            !what.is_empty()
+                && what.len() <= 32
+                && what
+                    .bytes()
+                    .all(|c| c.is_ascii_digit() || c.is_ascii_lowercase() || c == b'_'),
+            "bad T0 name {what}"
+        );
         self.g.unsupported.push(what.into());
     }
 }
@@ -252,7 +310,8 @@ pub struct World {
 pub fn run_system(g: &mut Guest, ld: &mut Launchd, programs: &BTreeMap<String, Program>) {
     for _ in 0..64 {
         let n = ld.serve(&mut Port::new(g, LAUNCHD));
-        let next = (0..g.procs.len()).find(|&i| g.procs[i].as_ref().is_some_and(|p| !p.ran && i != LAUNCHD));
+        let next = (0..g.procs.len())
+            .find(|&i| g.procs[i].as_ref().is_some_and(|p| !p.ran && i != LAUNCHD));
         let Some(c) = next else {
             if n == 0 {
                 return;
@@ -265,7 +324,11 @@ pub fn run_system(g: &mut Guest, ld: &mut Launchd, programs: &BTreeMap<String, P
         let status = match programs.get(&prog) {
             Some(f) => {
                 let mut inner = |g: &mut Guest| run_system_inner(g, ld, programs);
-                let mut port = Port { g: &mut *g, p: c, on_block: Some(&mut inner) };
+                let mut port = Port {
+                    g: &mut *g,
+                    p: c,
+                    on_block: Some(&mut inner),
+                };
                 f(&mut port, bp)
             }
             None => 127 << 8, // exec failed
@@ -282,17 +345,34 @@ fn run_system_inner(g: &mut Guest, ld: &mut Launchd, programs: &BTreeMap<String,
 
 impl World {
     pub fn new() -> World {
-        World { g: Guest::new(), ld: Launchd::new(), fs: MapFs::default(), programs: BTreeMap::new(), outside: BTreeMap::new() }
+        World {
+            g: Guest::new(),
+            ld: Launchd::new(),
+            fs: MapFs::default(),
+            programs: BTreeMap::new(),
+            outside: BTreeMap::new(),
+        }
     }
 
     pub fn boot(&mut self) -> u32 {
-        let p = self.ld.boot(&mut Port::new(&mut self.g, LAUNCHD), &mut self.fs).unwrap();
+        let p = self
+            .ld
+            .boot(&mut Port::new(&mut self.g, LAUNCHD), &mut self.fs)
+            .unwrap();
         self.settle();
         p
     }
 
     pub fn login(&mut self, uid: u32, home: &str) -> u32 {
-        let p = self.ld.login(&mut Port::new(&mut self.g, LAUNCHD), &mut self.fs, uid, home).unwrap();
+        let p = self
+            .ld
+            .login(
+                &mut Port::new(&mut self.g, LAUNCHD),
+                &mut self.fs,
+                uid,
+                home,
+            )
+            .unwrap();
         self.settle();
         p
     }
@@ -305,7 +385,11 @@ impl World {
     pub fn outsider(&mut self, domain_port: u32) -> usize {
         let c = self.g.add_proc("/usr/bin/client", &[]);
         self.g.p(c).ran = true;
-        let b = self.g.ipc.insert_send(self.g.id(LAUNCHD), domain_port, self.g.id(c)).unwrap();
+        let b = self
+            .g
+            .ipc
+            .insert_send(self.g.id(LAUNCHD), domain_port, self.g.id(c))
+            .unwrap();
         self.g.p(c).bootstrap = b;
         c
     }
@@ -315,18 +399,29 @@ impl World {
         let bp = self.g.p(p).bootstrap;
         let (g, ld, programs) = (&mut self.g, &mut self.ld, &self.programs);
         let mut inner = |g: &mut Guest| run_system(g, ld, programs);
-        let mut port = Port { g, p, on_block: Some(&mut inner) };
+        let mut port = Port {
+            g,
+            p,
+            on_block: Some(&mut inner),
+        };
         f(&mut port, bp)
     }
 
     pub fn exit(&mut self, p: usize, status: i32) {
         self.g.kill_task(p);
-        self.ld.exited(&mut Port::new(&mut self.g, LAUNCHD), pid_of(p), status);
+        self.ld
+            .exited(&mut Port::new(&mut self.g, LAUNCHD), pid_of(p), status);
         self.settle();
     }
 
     pub fn launchctl(&mut self, uid: u32, argv: &[&str]) -> tirol_launchd::launchctl::Out {
-        let out = tirol_launchd::launchctl::run(&mut self.ld, &mut Port::new(&mut self.g, LAUNCHD), &mut self.fs, uid, argv);
+        let out = tirol_launchd::launchctl::run(
+            &mut self.ld,
+            &mut Port::new(&mut self.g, LAUNCHD),
+            &mut self.fs,
+            uid,
+            argv,
+        );
         self.settle();
         out
     }
@@ -363,7 +458,14 @@ pub fn echo_call(m: &mut Port, svc: u32, payload: &[u8]) -> std::result::Result<
         body.push(0);
     }
     let len = tirol_mig::codec::request(&mut buf, svc, reply, ECHO_ID, &body);
-    let kr = m.msg(&mut buf, SEND_MSG | RCV_MSG, len as u32, (MAX_MSG + TRAILER_SIZE) as u32, reply, 0);
+    let kr = m.msg(
+        &mut buf,
+        SEND_MSG | RCV_MSG,
+        len as u32,
+        (MAX_MSG + TRAILER_SIZE) as u32,
+        reply,
+        0,
+    );
     m.mod_refs(reply, RIGHT_RECEIVE, -1);
     if kr != 0 {
         return Err(kr);
@@ -376,7 +478,14 @@ pub fn echo_call(m: &mut Port, svc: u32, payload: &[u8]) -> std::result::Result<
 /// Server side: answer one request on `port` with its body, id + 100.
 pub fn echo_serve(m: &mut Port, port: u32) -> u32 {
     let mut buf = [0u8; MAX_MSG + TRAILER_SIZE];
-    let kr = m.msg(&mut buf, RCV_MSG, 0, (MAX_MSG + TRAILER_SIZE) as u32, port, 0);
+    let kr = m.msg(
+        &mut buf,
+        RCV_MSG,
+        0,
+        (MAX_MSG + TRAILER_SIZE) as u32,
+        port,
+        0,
+    );
     if kr != 0 {
         return kr;
     }
@@ -384,7 +493,14 @@ pub fn echo_serve(m: &mut Port, port: u32) -> u32 {
     let body = r.body.to_vec();
     let mut out = [0u8; MAX_MSG];
     let size = HEADER_SIZE + body.len();
-    let words = [u32::from(r.reply.ty), size as u32, r.reply.name, 0, 0, (r.id + 100) as u32];
+    let words = [
+        u32::from(r.reply.ty),
+        size as u32,
+        r.reply.name,
+        0,
+        0,
+        (r.id + 100) as u32,
+    ];
     for (i, w) in words.iter().enumerate() {
         out[i * 4..i * 4 + 4].copy_from_slice(&w.to_le_bytes());
     }
