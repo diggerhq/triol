@@ -3,5 +3,20 @@
 version = 4
 
 [[package]]
+name = "tirol-acpi"
+version = "0.1.0"
+dependencies = [
+ "tirol-uefi-handoff",
+]
+
+[[package]]
 name = "tirol-spcr"
+version = "0.1.0"
+dependencies = [
+ "tirol-acpi",
+ "tirol-uefi-handoff",
+]
+
+[[package]]
+name = "tirol-uefi-handoff"
 version = "0.1.0"

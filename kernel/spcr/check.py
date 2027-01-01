@@ -1,139 +1,224 @@
 #!/usr/bin/env python3
-"""AZ04 QEMU cases: the console is found through SPCR alone, and every bad
-table ends in one named TIROL FAIL line on the early console, never silence.
+"""AZ04 guest cases and grading.
 
-Stdlib only. Usage: check.py <probe-elf> [--out DIR]
-Each case boots the probe with two PL011s wired to separate files and waits
-for a terminal line (READY, FAIL, PANIC) or a timeout.
+Usage: check.py <guest-elf> --stub <AZ02 stub.efi> --firmware <AAVMF code.fd> --out <dir>
+
+Each case boots QEMU virt-8.2 (GICv3, TCG) with AAVMF firmware from a FAT ESP
+holding AZ02's UEFI stub and the guest as /TIROL/KERNEL.ELF, through the
+reference T0 runner (qa/runner/t0.py). The ESP, firmware and reference-DTB
+helpers are AZ03's (kernel/acpi/check.py), imported, not copied.
+
+Positive cases: the console is found through SPCR alone. The guest's lines
+(`TIROL SPCR ...`, `T0 BOOT 14`, `T0 END`) must appear on the UART SPCR names
+and nowhere else. `boot` checks that UART against QEMU's own device tree;
+`uart1` moves SPCR to virt's second PL011 (checksum fixed) and wires that
+port to the runner, while port 0 (firmware, stub) must carry no guest line.
+
+Negative cases: a broken SPCR ends in one `TIROL ACPI FAIL <NAME> SPCR <addr>`
+line and `T0 PANIC spcr <NAME>` on the early console, never silence and
+never `T0 BOOT`. A case selects its fault by patching the `SPCRMODE` marker
+in a copy of the ELF; the same `u` fault is the positive `uart1` case when a
+second UART exists and `spcr-unmapped` when it does not.
 """
 import argparse
+import importlib.util
 import json
 import os
-from pathlib import Path
-import re
+import shutil
 import subprocess
 import sys
 import tempfile
-import time
+from pathlib import Path
 
-QEMU = os.environ.get("QEMU", "qemu-system-aarch64")
-TIMEOUT = float(os.environ.get("SPCR_TIMEOUT", "30"))
-SPCR_RE = re.compile(
-    r"TIROL SPCR v=0 rev=([0-9]+) type=0x([0-9a-f]{2}) iface=(pl011|sbsa32|sbsa) "
-    r"base=0x([0-9a-f]{16}) width=(8|32) access=([0-9]) baud=([0-9]+) gsiv=([0-9]+) table=0x([0-9a-f]+)")
-TERMINAL = re.compile(r"^TIROL (READY|FAIL .*|PANIC)$", re.M)
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from qa.runner import t0  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("az03_check", ROOT / "kernel/acpi/check.py")
+az03 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(az03)
+
+MACHINE = az03.MACHINE
+BASE = az03.BASE
+EXPECTED = ["T0 BOOT 14", "T0 END"]
+MARKER = b"SPCRMODEn" + b"\0" * 7
+UART1, RTC, RAM_LO = 0x09040000, 0x09010000, 0x40000000
+GUEST = ("TIROL SPCR ", "TIROL ACPI ", "T0 ")
+
+# case -> (mode byte, expected refusal name, address or None)
+NEGATIVE = {
+    "wrong-interface": ("t", "SPCR_INTERFACE", None),
+    "spcr-checksum": ("c", "ACPI_CHECKSUM", None),
+    "spcr-unmapped": ("u", "SPCR_UNMAPPED", UART1),
+    "spcr-not-uart": ("r", "SPCR_NOT_UART", RTC),
+    "spcr-in-ram": ("m", "SPCR_ADDRESS", RAM_LO),
+}
 
 
-class CheckError(Exception):
+class Fail(Exception):
     pass
 
 
-def lines(text):
-    out = text.split("\n")
-    if out and out[-1] == "":
-        out.pop()
-    return [line.removesuffix("\r") for line in out]
+def kv(line):
+    return dict(p.split("=", 1) for p in line.split() if "=" in p)
 
 
-def grade_ok(text, base):
-    """A positive transcript: exactly four lines, SPCR-derived base as given."""
-    got = lines(text)
-    if len(got) != 4 or got[0] != "TIROL BOOT" or got[2:] != ["TIROL CONSOLE SPCR", "TIROL READY"]:
-        raise CheckError(f"positive transcript differs: {got}")
-    m = SPCR_RE.fullmatch(got[1])
-    if not m:
-        raise CheckError(f"bad SPCR record {got[1]!r}")
-    if int(m[4], 16) != base or m[2] != "03" or m[3] != "pl011":
-        raise CheckError(f"SPCR record names base 0x{int(m[4], 16):x} type {m[2]}, expected PL011 at 0x{base:x}")
-    table = int(m[9], 16)
-    if not 0x4000_0000 <= table < 0x6000_0000:
-        raise CheckError(f"SPCR table address 0x{table:x} is not in guest RAM")
-    return {"rev": int(m[1]), "type": m[2], "iface": m[3], "base": hex(base), "baud": int(m[7]),
-            "gsiv": int(m[8]), "table": hex(table)}
+def stub_rsdp(lines):
+    s = [r.split() for r in lines if r.startswith("TIROL UEFI STUB RSDP ")]
+    if len(s) != 1:
+        raise Fail("no AZ02 stub RSDP line: not booted through the UEFI hand-off")
+    return int(s[0][4], 16), s[0][6]
 
 
-def grade_fail(text, expected):
-    """A negative transcript: one named failure line and nothing else."""
-    got = lines(text)
-    if got != [expected]:
-        raise CheckError(f"expected only {expected!r}, got {got}")
-    return {"line": expected}
+def grade_boot(console, port0, want_base, ref_uart=None):
+    """Positive: guest lines only on the SPCR console, naming that console."""
+    rec = az03.records(console)
+    if any(r.startswith("T0 PANIC") or " FAIL " in r for r in rec):
+        raise Fail("refusal in a positive case: " + next(r for r in rec if "PANIC" in r or " FAIL " in r))
+    guest = [r for r in rec if r.startswith(GUEST)]
+    if len(guest) != 4 or guest[2:] != EXPECTED:
+        raise Fail(f"console lines {guest}, want HANDOFF, CONSOLE, {EXPECTED}")
+    if not guest[0].startswith("TIROL SPCR HANDOFF ") or not guest[1].startswith("TIROL SPCR CONSOLE "):
+        raise Fail(f"console lines {guest[:2]}")
+    ho, con = kv(guest[0]), kv(guest[1])
+    rsdp, dtb = stub_rsdp(port0)
+    if ho["dtb"] != "0x0" or dtb != "0x0":
+        raise Fail(f"firmware published a device tree (dtb={ho['dtb']})")
+    if int(ho["rsdp"], 16) != rsdp or rsdp == 0:
+        raise Fail("RSDP differs between the stub and the hand-off block")
+    base = int(con["base"], 16)
+    if base != want_base or con["type"] != "pl011":
+        raise Fail(f"console {con['type']} at {hex(base)}, want pl011 at {hex(want_base)}")
+    if ref_uart is not None and base != ref_uart:
+        raise Fail(f"SPCR console {hex(base)} is not QEMU's stdout-path UART {hex(ref_uart)}")
+    if port0 is not console:
+        leaked = [r for r in port0 if r.startswith(GUEST)]
+        if leaked:
+            raise Fail(f"guest lines on the early console: {leaked}")
+    return {k: con[k] for k in ("type", "base", "access", "width", "gsiv", "baud", "rev", "table")}
 
 
-CASES = [
-    # name, machine, mutation, grader on (serial0, serial1)
-    ("spcr-virt-8.2", "virt-8.2", None, lambda s0, s1: grade_ok(s0, 0x0900_0000) | empty(s1)),
-    ("spcr-virt", "virt", None, lambda s0, s1: grade_ok(s0, 0x0900_0000) | empty(s1)),
-    ("spcr-moved-to-uart1", "virt", "uart1", lambda s0, s1: empty(s0) | grade_ok(s1, 0x0904_0000)),
-    ("neg-wrong-interface", "virt", "type", lambda s0, s1: grade_fail(s0, "TIROL FAIL SPCR_INTERFACE 0x0") | empty(s1)),
-    ("neg-checksum", "virt", "checksum", lambda s0, s1: grade_fail(s0, "TIROL FAIL SPCR_CHECKSUM") | empty(s1)),
-    ("neg-base-in-ram", "virt", "ram", lambda s0, s1: grade_fail(s0, "TIROL FAIL SPCR_IN_RAM 0x40000000") | empty(s1)),
-    ("neg-base-not-uart", "virt", "rtc", lambda s0, s1: grade_fail(s0, "TIROL FAIL SPCR_NOT_PL011 0x9010000") | empty(s1)),
-    ("neg-no-acpi", "virt,acpi=off", None, lambda s0, s1: grade_fail(s0, "TIROL FAIL ACPI_FW_CFG") | empty(s1)),
-]
+def grade_negative(lines, name, addr):
+    """Negative: one named refusal on the early console, then T0 PANIC spcr <NAME>."""
+    rec = az03.records(lines)
+    if any(r.startswith(("T0 BOOT", "TIROL SPCR ")) for r in rec):
+        raise Fail("console selected despite the injected fault")
+    fails = [r for r in rec if r.startswith("TIROL ACPI FAIL ")]
+    if len(fails) != 1:
+        raise Fail(f"expected one refusal line, got {fails}")
+    f = fails[0].split()
+    if f[3] != name or f[4] != "SPCR" or (addr is not None and int(f[5], 16) != addr):
+        raise Fail(f"refusal {fails[0]!r}, want {name} SPCR {addr and hex(addr)}")
+    stub_rsdp(lines)
+    if rec[-1] != f"T0 PANIC spcr {name}":
+        raise Fail(f"last record {rec[-1]!r}, want 'T0 PANIC spcr {name}'")
+    return fails[0]
 
 
-def empty(text):
-    if text:
-        raise CheckError(f"expected no output on this port, got {lines(text)}")
-    return {}
+def patched(elf_bytes, mode):
+    if elf_bytes.count(MARKER) != 1:
+        raise Fail("guest ELF: SPCRMODE marker not found exactly once")
+    k = elf_bytes.index(MARKER)
+    return elf_bytes[:k + 8] + mode.encode() + elf_bytes[k + 9:]
 
 
-def boot(elf, machine, mutation, tmp):
-    s0, s1 = Path(tmp, "serial0.txt"), Path(tmp, "serial1.txt")
-    for p in (s0, s1):
-        p.write_bytes(b"")
-    name, _, extra = machine.partition(",")
-    cmd = [QEMU, "-machine", f"{name},gic-version=3,virtualization=off,secure=off" + (f",{extra}" if extra else ""),
-           "-cpu", "max", "-accel", "tcg", "-m", "512M", "-smp", "1", "-display", "none", "-monitor", "none",
-           "-serial", f"file:{s0}", "-serial", f"file:{s1}", "-nic", "none", "-no-reboot", "-kernel", str(elf)]
-    if mutation:
-        cmd += ["-fw_cfg", f"name=opt/tirol/spcr-mutation,string={mutation}"]
-    proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    start = time.monotonic()
+def clean(raw):
+    text = az03.ANSI.sub(b"", raw).replace(b"\r", b"").decode("ascii", "replace")
+    return [line.strip() for line in text.split("\n") if line.strip()]
+
+
+def run(qemu, a, mode, case, uart1=False, timeout=120.0):
+    """Boot one case; returns (runner lines, port-0 lines, verdict, seconds).
+
+    With `uart1`, port 0 goes to a file and the second UART to the runner.
+    """
+    work = Path(tempfile.mkdtemp(prefix=f"az04-{case}-"))
     try:
-        while time.monotonic() - start < TIMEOUT:
-            if proc.poll() is not None:
-                raise CheckError(f"QEMU exited {proc.returncode}: {proc.stderr.read().decode(errors='replace')}")
-            both = s0.read_text(errors="replace") + s1.read_text(errors="replace")
-            if TERMINAL.search(both):
-                time.sleep(0.3)  # let any stray bytes after the terminal line land
-                break
-            time.sleep(0.1)
-        else:
-            raise CheckError(f"no terminal line within {TIMEOUT}s")
+        kernel, esp, code, vars_, port0 = (work / n for n in
+                                           ("kernel.elf", "esp.img", "code.fd", "vars.fd", "port0.txt"))
+        kernel.write_bytes(patched(Path(a.elf).read_bytes(), mode))
+        az03.make_esp(esp, a.stub, kernel)
+        code.write_bytes(Path(a.firmware).read_bytes())
+        with open(code, "r+b") as f:  # pflash wants exactly 64 MiB
+            f.truncate(64 << 20)
+        with open(vars_, "wb") as f:
+            f.truncate(64 << 20)
+        serial = ["-serial", f"file:{port0}", "-serial", "stdio"] if uart1 else ["-serial", "stdio"]
+        template = [
+            qemu, "-machine", MACHINE, *BASE,
+            "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
+            "-drive", f"if=pflash,format=raw,file={vars_}",
+            "-drive", f"if=none,id=esp,format=raw,file={esp}",
+            "-device", "virtio-blk-pci,drive=esp",
+            # The runner's fresh challenge; unused by this guest.
+            "-fw_cfg", f"name=opt/tirol/challenge,file={t0.PLACEHOLDER}",
+            *serial,
+        ]
+        rec_path = Path(a.out) / f"run-{case}.json"
+        if rec_path.exists():
+            rec_path.unlink()
+        record = t0.run(template, rec_path, expected=EXPECTED, timeout=timeout,
+                        profile={"name": "az04-qemu-aavmf", "machine": MACHINE, "ram_mib": 512})
+        lines = clean(b"".join(bytes.fromhex(e[2]) for e in record["events"] if e[0] == "serial"))
+        p0 = clean(port0.read_bytes()) if uart1 else lines
     finally:
-        proc.kill()
-        proc.wait()
-    return s0.read_text(errors="replace"), s1.read_text(errors="replace"), cmd, time.monotonic() - start
+        shutil.rmtree(work, ignore_errors=True)
+    Path(a.out, f"serial-{case}.txt").write_text("\n".join(lines) + "\n")
+    if uart1:
+        Path(a.out, f"serial-{case}-port0.txt").write_text("\n".join(p0) + "\n")
+    return lines, p0, record["verdict"], record["elapsed_s"]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("elf")
-    ap.add_argument("--out", default="build/az04-evidence")
-    args = ap.parse_args()
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    results, failed = [], 0
-    for name, machine, mutation, grade in CASES:
-        with tempfile.TemporaryDirectory() as tmp:
-            try:
-                s0, s1, cmd, secs = boot(args.elf, machine, mutation, tmp)
-                (out / f"{name}.serial0.txt").write_text(s0)
-                (out / f"{name}.serial1.txt").write_text(s1)
-                facts = grade(s0, s1)
-                status = "pass"
-            except CheckError as e:
-                facts, status, secs, cmd = {"error": str(e)}, "fail", 0.0, []
-                failed += 1
-        print(f"{status.upper():4} {name} {json.dumps(facts)}")
-        results.append({"case": name, "machine": machine, "mutation": mutation, "status": status,
-                        "seconds": round(secs, 2), "facts": facts, "argv": cmd[1:]})
-    qemu_version = subprocess.run([QEMU, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
-    (out / "results.json").write_text(json.dumps({"v": 0, "ticket": "AZ04", "qemu": qemu_version,
-                                                  "cases": results}, indent=1) + "\n")
-    return 1 if failed else 0
+    ap.add_argument("--stub", required=True, help="AZ02 UEFI stub (.efi)")
+    ap.add_argument("--firmware", required=True, help="AAVMF / edk2-aarch64 code image")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    qemu = os.environ.get("QEMU", "qemu-system-aarch64")
+    os.makedirs(a.out, exist_ok=True)
+    results, ok = [], True
+
+    dtb = os.path.join(a.out, "reference.dtb")
+    subprocess.run([qemu, "-machine", MACHINE + f",dumpdtb={dtb}", *BASE], capture_output=True)
+    ref = az03.reference(open(dtb, "rb").read())
+    version = subprocess.run([qemu, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
+
+    def case(name, fn):
+        nonlocal ok
+        try:
+            detail = fn()
+            results.append({"case": name, "result": "pass", **(detail or {})})
+            print(f"PASS {name}")
+        except Fail as e:
+            ok = False
+            results.append({"case": name, "result": "fail", "reason": str(e)})
+            print(f"FAIL {name}: {e}")
+
+    def positive(mode, name, want, uart1, ref_uart):
+        lines, p0, v, wall = run(qemu, a, mode, name, uart1=uart1)
+        if v["class"] != "pass":
+            raise Fail(f"T0 runner: {v['class']} {v['reason']} {v.get('detail', '')}")
+        return {"console": grade_boot(lines, p0, want, ref_uart), "t0": v["class"], "wall_s": wall}
+
+    case("boot", lambda: positive("n", "boot", ref["uart"], False, ref["uart"]))
+    case("uart1", lambda: positive("u", "uart1", UART1, True, None))
+    for name, (mode, want, addr) in NEGATIVE.items():
+        def neg(mode=mode, want=want, addr=addr, name=name):
+            lines, _, v, wall = run(qemu, a, mode, name)
+            if v["class"] == "pass":
+                raise Fail("T0 runner passed a negative control")
+            line = grade_negative(lines, want, addr)
+            return {"refusal": line, "t0": f"{v['class']}/{v['reason']}", "wall_s": wall}
+        case(name, neg)
+
+    with open(os.path.join(a.out, "results.json"), "w") as f:
+        json.dump({"ticket": "AZ04", "qemu": version, "machine": MACHINE,
+                   "reference_uart": hex(ref["uart"]), "cases": results}, f, indent=1)
+        f.write("\n")
+    print("CHECK PASS" if ok else "CHECK FAIL")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

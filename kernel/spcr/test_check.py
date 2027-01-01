@@ -7,35 +7,46 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check  # noqa: E402
 
-GOOD = ("TIROL BOOT\nTIROL SPCR v=0 rev=2 type=0x03 iface=pl011 base=0x0000000009000000 width=32 "
-        "access=3 baud=9600 gsiv=33 table=0x402117c7\nTIROL CONSOLE SPCR\nTIROL READY\n")
+STUB = ["BdsDxe: loading Boot0001", "TIROL UEFI STUB RSDP 0x5bef0018 DTB 0x0 ok"]
+GUEST = ["TIROL SPCR HANDOFF block=0x5bd00000 rsdp=0x5bef0018 dtb=0x0 ram_spans=3",
+         "TIROL SPCR CONSOLE type=pl011 base=0x9000000 access=3 width=32 gsiv=33 baud=3 rev=2 table=0x5bee0000",
+         "T0 BOOT 14", "T0 END"]
+FAIL = ["TIROL ACPI FAIL SPCR_INTERFACE SPCR 0x5bee0000", "T0 PANIC spcr SPCR_INTERFACE"]
 
 
 class Graders(unittest.TestCase):
     def test_good(self):
-        self.assertEqual(check.grade_ok(GOOD, 0x0900_0000)["base"], "0x9000000")
-        self.assertEqual(check.grade_ok(GOOD.replace("\n", "\r\n"), 0x0900_0000)["type"], "03")
+        lines = STUB + GUEST
+        self.assertEqual(check.grade_boot(lines, lines, 0x9000000, 0x9000000)["base"], "0x9000000")
 
     def test_wrong_base_rejected(self):
-        with self.assertRaises(check.CheckError):
-            check.grade_ok(GOOD, 0x0904_0000)
+        with self.assertRaises(check.Fail):
+            check.grade_boot(STUB + GUEST, STUB + GUEST, 0x9040000)
+        with self.assertRaises(check.Fail):
+            check.grade_boot(STUB + GUEST, STUB + GUEST, 0x9000000, 0x9040000)
 
-    def test_extra_or_missing_lines_rejected(self):
-        for text in ["", GOOD + "junk\n", GOOD.replace("TIROL CONSOLE SPCR\n", ""), "TIROL BOOT\n"]:
-            with self.assertRaises(check.CheckError):
-                check.grade_ok(text, 0x0900_0000)
+    def test_missing_or_extra_lines_rejected(self):
+        for g in [GUEST[:3], GUEST[1:], GUEST + ["T0 END"], GUEST[:2] + ["TIROL ACPI FAIL X SPCR 0x0"] + GUEST[2:]]:
+            with self.assertRaises(check.Fail):
+                check.grade_boot(STUB + g, STUB + g, 0x9000000)
+
+    def test_not_through_the_stub_rejected(self):
+        with self.assertRaises(check.Fail):
+            check.grade_boot(GUEST, GUEST, 0x9000000)
+
+    def test_guest_line_on_the_early_port_rejected(self):
+        moved = [GUEST[0], GUEST[1].replace("0x9000000", "0x9040000")] + GUEST[2:]
+        self.assertEqual(check.grade_boot(moved, STUB, 0x9040000)["base"], "0x9040000")
+        with self.assertRaises(check.Fail):
+            check.grade_boot(moved, STUB + ["T0 BOOT 14"], 0x9040000)
 
     def test_silence_is_not_a_named_failure(self):
-        with self.assertRaises(check.CheckError):
-            check.grade_fail("", "TIROL FAIL SPCR_INTERFACE 0x0")
-        with self.assertRaises(check.CheckError):
-            check.grade_fail("TIROL PANIC\n", "TIROL FAIL SPCR_INTERFACE 0x0")
-        self.assertEqual(check.grade_fail("TIROL FAIL SPCR_INTERFACE 0x0\n", "TIROL FAIL SPCR_INTERFACE 0x0"),
-                         {"line": "TIROL FAIL SPCR_INTERFACE 0x0"})
-
-    def test_output_on_wrong_port_rejected(self):
-        with self.assertRaises(check.CheckError):
-            check.empty(GOOD)
+        self.assertTrue(check.grade_negative(STUB + FAIL, "SPCR_INTERFACE", None))
+        for lines in [STUB, STUB + FAIL[1:], STUB + FAIL[:1], STUB + FAIL + GUEST[2:], FAIL]:
+            with self.assertRaises(check.Fail):
+                check.grade_negative(lines, "SPCR_INTERFACE", None)
+        with self.assertRaises(check.Fail):
+            check.grade_negative(STUB + FAIL, "SPCR_NOT_UART", None)
 
 
 if __name__ == "__main__":

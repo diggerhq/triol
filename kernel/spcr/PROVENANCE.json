@@ -5,13 +5,27 @@
   {
    "id": "az04-spcr-source",
    "location": "repo",
-   "paths": ["src/**", "check.py", "check.sh", "test_check.py", "build.rs", "link.ld", "Cargo.toml", "Cargo.lock", ".gitignore", "README.md", "PROVENANCE.json"],
+   "paths": [
+    "src/**",
+    "check.py",
+    "check.sh",
+    "test_check.py",
+    "build.rs",
+    "link.ld",
+    "Cargo.toml",
+    "Cargo.lock",
+    ".gitignore",
+    "README.md",
+    "PROVENANCE.json"
+   ],
    "kind": "source",
    "lane": "original-kernel",
    "origin": "original",
-   "authors": ["Claude via OpenComputer thread for ticket AZ04"],
+   "authors": [
+    "Claude via OpenComputer thread for ticket AZ04"
+   ],
    "generated": "yes",
-   "generated_by": "claude-opus-5-5 in the AZ04 OpenComputer thread; link.ld and entry.S adapted from kernel/boot (A01) in this repository",
+   "generated_by": "claude-opus-5-5 in the AZ04 OpenComputer thread; link.ld and src/entry.S copied from kernel/acpi (AZ03) in this repository; main.rs hand-off, memory-view and probe code adapted from kernel/acpi/src/main.rs (AZ03)",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",
@@ -21,18 +35,22 @@
    "sdk_access": "public-docs",
    "status": "recorded",
    "unknowns": [],
-   "notes": "Written from the public Microsoft SPCR and DBG2 table specifications (field offsets, interface subtypes, baud codes), the ACPI 6.x RSDP/XSDT/GAS layout, the Arm PL011 TRM (DR, FR, ID registers), the SBSA generic UART description and QEMU's docs/specs/fw_cfg.rst (MMIO interface, file directory, table-loader commands). No code copied."
+   "notes": "Written from the public Microsoft SPCR and DBG2 table specifications (interface subtypes), the Arm PL011 TRM (DR, FR, ID registers) and the SBSA generic UART description. SPCR discovery and parsing are AZ03's tirol-acpi; the boot-info block is AZ02's tirol-uefi-handoff; check.py imports AZ03's kernel/acpi/check.py helpers. No external code copied."
   },
   {
    "id": "az04-spcr-evidence",
    "location": "repo",
-   "paths": ["evidence/**"],
+   "paths": [
+    "evidence/**"
+   ],
    "kind": "data",
    "lane": "original-support",
    "origin": "observation",
-   "authors": ["Claude via OpenComputer thread for ticket AZ04"],
+   "authors": [
+    "Claude via OpenComputer thread for ticket AZ04"
+   ],
    "generated": "yes",
-   "generated_by": "kernel/spcr/check.sh --qemu on an OpenComputer thread host (QEMU 11.1.2 from nixpkgs, Rust 1.90.0)",
+   "generated_by": "kernel/spcr/check.sh --qemu on an OpenComputer thread host (QEMU 11.1.2 and its edk2-aarch64 firmware from nixpkgs, Rust 1.90.0)",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",
@@ -42,7 +60,7 @@
    "sdk_access": "none",
    "status": "recorded",
    "unknowns": [],
-   "notes": "Serial transcripts per port and results.json. Observation data, not code."
+   "notes": "Serial transcripts, T0 runner records and results.json from the seven AAVMF cases. Observation data, not code."
   }
  ]
 }
