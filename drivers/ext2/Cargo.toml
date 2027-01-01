@@ -12,3 +12,6 @@ tirol-virtio = { path = "../virtio" }
 panic = "abort"
 
 [workspace]
+
+[features]
+create-probe = []

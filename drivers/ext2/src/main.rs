@@ -4,7 +4,9 @@ fn main() {}
 #[cfg(target_os = "none")]
 mod guest {
     use core::arch::{asm, global_asm};
-    use tirol_ext2::{overwrite, read_file, Error};
+    #[cfg(not(feature = "create-probe"))]
+    use tirol_ext2::overwrite;
+    use tirol_ext2::{read_file, Error};
     use tirol_virtio::{
         blk::{Blk, DmaArea, F_FLUSH},
         mmio::{Mmio, Regs, DEVICE_ID, MAGIC, MAGIC_VALUE},
@@ -39,6 +41,35 @@ mod guest {
     extern "C" fn harness_exception() -> ! {
         stop(b"FAULT\n")
     }
+    #[cfg(feature = "create-probe")]
+    fn exercise(d: &mut Blk<Mmio>) -> Result<(), Error> {
+        use tirol_ext2::create_file;
+        let mut challenge = [0; 22];
+        read_file(d, b"test.txt", &mut challenge)?;
+        let name = &challenge[6..];
+        let mut data = [0; 4096];
+        for (i, byte) in data.iter_mut().enumerate() {
+            *byte = name[i % 16] ^ (i as u8);
+        }
+        let now = 1798761600;
+        if d.read_only() {
+            assert_eq!(create_file(d, name, &data, now), Err(Error::ReadOnly));
+            let mut actual = [0; 4096];
+            read_file(d, name, &mut actual)?;
+            assert!(actual == data);
+            print(b"FOUND ");
+        } else {
+            assert_ne!(d.features() & F_FLUSH, 0);
+            assert_eq!(create_file(d, b"../x", &data, now), Err(Error::Directory));
+            assert_eq!(create_file(d, name, &[], now), Err(Error::Length));
+            create_file(d, name, &data, now)?;
+            assert_eq!(create_file(d, name, b"x", now), Err(Error::Exists));
+            print(b"CREATED ");
+        }
+        print(name);
+        Ok(())
+    }
+    #[cfg(not(feature = "create-probe"))]
     fn exercise(d: &mut Blk<Mmio>) -> Result<(), Error> {
         let mut bytes = [0; 22];
         read_file(d, b"test.txt", &mut bytes)?;
