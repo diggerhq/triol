@@ -891,9 +891,19 @@ Supply _open, _read and _close through protected C04 libSystem for the C01 read-
 
 **Acceptance** — At both shared slides use a compiled caller to open the public C01 data.bin, verify its 768 bytes and FNV-1a 6217cec5, short reads, EOF, close and descriptor reuse. Check missing file ENOENT, directory read EISDIR, closed read, duplicate close and write EBADF, invalid user memory EFAULT and no descriptor leaks across launches. Compare the C01 file results before strerror formatting. For fail-badfd close(9), reset errno, then verify write(9) returns -1 with EBADF and the exact output and status 4. Reject a changed byte, a read after close that succeeds and wrong errno. Removing _close must fail before entry. Keep C04, C06 and F01 green. Independently replay frozen C01 privately at both layouts with controls and record the next divergence. No private inputs or captures in Git or CI.
 
+### L05-1 · Supply the C01 string and numeric conversion subset
+
+**Needs** F01-1, C04-3, C06, C01
+
+**Owns** `runtime/c-strings/`
+
+Implement original freestanding Darwin arm64 _strcmp, _strlen, _strtol, _strtoul and _strerror for the C01 subset. Use unsigned byte comparison, byte lengths, C locale decimal conversion with LP64 limits and end pointers, and reference-backed Darwin error text for ENOENT and EISDIR. Use C04 thread errno. Mark unsupported cases explicitly. Coordinate the shared protected libSystem link with C04 and reconcile these exports with I04 before combining providers. Do not specialize for probe commands or alter the frozen caller. L05 retains general libc and locale support.
+
+**Acceptance** — At both slides exercise actual imports from a compiled guest. Verify empty, unequal, prefix, high-byte and UTF-8 strings, a NUL at a page boundary, signed and unsigned limits, signs, whitespace, suffixes, no digits and ERANGE with correct end pointers. Match C01 missing-file and directory stderr and status including strerror text. Reject wrong comparison, byte count, overflow, end pointer and error text. Removing _strcmp must prevent entry. Keep C04, F01-1 and C06 green. Independently replay private unchanged C01 at both layouts with refusal controls and record the first observable mismatch or actual guest outcome. No private inputs or captures in Git or CI. Do not infer C07 or L05 acceptance from import resolution.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1
 
 **Owns** `integration/native/`
 
