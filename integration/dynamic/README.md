@@ -64,7 +64,12 @@ refused space is torn down before the next launch.
 
 ## Stubs
 
-None. G1, B07, B08, C03, C04 and C05 (`runtime/start`, b513c63) are used from main unchanged.
+C04 links the stack protector into libSystem with `build-protected.sh`.
+C05's `launch_protected` locates the slid guard word after fixups and
+checks its alignment, writable segment, zero initial state and readback.
+Before task publication, C06 supplies K10 with RNDR when FEAT_RNG is present.
+The `neg-no-entropy` control requires a T0 refusal before EL0 entry.
+The shared path never prints guard values or consumes test descriptor fields.
 
 ## Limits
 
