@@ -71,7 +71,7 @@ pass transcript under `-icount`, and
 builds two negatives (also under `-icount`, so deterministic) through cargo features of this crate that must fail F03's
 `preserve` case: `break-irq-hook` (hook never called: the timer is never re-armed and
 preserve never finishes) and `break-irq-frame` (the hook's frame is dropped before
-eret: FP/TLS of the next thread with the GPRs of the last, preserve exits non-zero).
+eret: FP/TLS of the next thread with the GPRs of the last, preserve ends with the wrong exit or too few in-loop preemptions).
 F03's owner applies the patch and deletes the stub; this tree never edits
 `kernel/threads`.
 
