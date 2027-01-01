@@ -1,0 +1,11 @@
+# rust-lang/libc 0.2.169 from https://static.crates.io/crates/libc/libc-0.2.169.crate
+# sha256 b5aba8db14291edd000dfcc4d620c7ebfb122c613afb886ca8803fa4e128a20a, unpacked to $TMPDIR/ext (not committed)
+# rustup toolchain install 1.90.0 --profile minimal --target aarch64-apple-darwin
+$ python3 -I tools/rust_crosscheck.py $TMPDIR/ext/libc-0.2.169 $TMPDIR/xc
+rust-libc crosscheck: PASS 105 assertions
+
+$ python3 -I tools/rust_crosscheck.py $TMPDIR/ext/libc-0.2.169 $TMPDIR/xc2 --mutate stat.st_uid.offset=20 --mutate stat.st_gid.offset=16
+error[E0080]: evaluation panicked: stat.st_uid.offset
+error[E0080]: evaluation panicked: stat.st_gid.offset
+rust-libc crosscheck: FAIL (105 assertions) stat.st_gid.offset stat.st_uid.offset
+rustc 1.90.0 (1159e78c4 2025-09-14)
