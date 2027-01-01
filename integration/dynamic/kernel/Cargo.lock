@@ -14,15 +14,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "tirol-commpage"
+version = "0.1.0"
+dependencies = [
+ "tirol-memory",
+ "tirol-mmu",
+ "tirol-vmapi",
+]
+
+[[package]]
 name = "tirol-dynamic"
 version = "0.1.0"
 dependencies = [
  "tirol-boot",
  "tirol-bsd",
+ "tirol-commpage",
  "tirol-fpsimd",
  "tirol-launch",
  "tirol-memory",
  "tirol-mmu",
+ "tirol-stack-protector",
  "tirol-start",
  "tirol-tasks",
  "tirol-traps",
@@ -70,6 +81,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "tirol-stack-protector"
+version = "0.1.0"
+dependencies = [
+ "tirol-commpage",
+]
+
+[[package]]
 name = "tirol-start"
 version = "0.1.0"
 dependencies = [
@@ -92,3 +110,11 @@ dependencies = [
 [[package]]
 name = "tirol-traps"
 version = "0.1.0"
+
+[[package]]
+name = "tirol-vmapi"
+version = "0.1.0"
+dependencies = [
+ "tirol-memory",
+ "tirol-mmu",
+]

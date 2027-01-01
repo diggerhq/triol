@@ -10,6 +10,7 @@
   {"name": "dynamic", "features": "diag"}
  ],
  "negatives": [
+  {"name": "neg-no-entropy", "features": "neg-no-entropy", "reason": "unsupported", "got": "T0 UNSUPPORTED 1 entropy_source"},
   {"name": "neg-with-dylib", "features": "neg-with-dylib", "reason": "unexpected_record", "got": "T0 DATA 3 1 "},
   {"name": "neg-good-fixup", "features": "neg-good-fixup", "reason": "unexpected_record", "got": "T0 DATA 4 1 "},
   {"name": "neg-no-init", "features": "neg-no-init", "reason": "wrong_challenge", "got": "T0 DATA 1 1 "},
