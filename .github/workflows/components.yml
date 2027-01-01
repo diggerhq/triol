@@ -67,6 +67,7 @@ jobs:
           - { name: "E03 qa/visual", run: "qa/visual/check.sh" }
           - { name: "F05 runtime/mig", run: "runtime/mig/check.sh" }
           - { name: "I02 research/darling-userland", run: "research/darling-userland/check.sh" }
+          - { name: "AZ05 drivers/vmbus", run: "drivers/vmbus/check.sh --qemu" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

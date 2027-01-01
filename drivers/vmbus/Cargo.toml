@@ -1,0 +1,34 @@
+[package]
+name = "tirol-vmbus"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tirol-vmbus"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: the ring reader trusts the host's write index (no range or alignment
+# check). The corrupted-write-index tests must fail with this feature.
+no-index-check = []
+# Negative control: a SynIC message with an unknown type is treated as a VMBus message.
+# The unknown-message tests must fail with this feature.
+no-type-check = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

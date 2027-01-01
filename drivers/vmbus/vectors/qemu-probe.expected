@@ -1,0 +1,7 @@
+VMBUS start az05
+VMBUS probe uid=ffffffff-00000000-00000000-00000000
+T0 UNSUPPORTED vmbus hyperv_absent
+VMBUS ring a=Err(Ring(BadWriteIndex(4160))) a_read_index=0
+VMBUS ring b=Ok(Some(Packet { kind: 6, flags: 0, trans_id: 11, len: 16 })) b_write_index=40
+VMBUS ring-isolation pass
+VMBUS end

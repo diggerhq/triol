@@ -1,0 +1,65 @@
+{
+ "v": 0,
+ "note": "AZ05 sidecar for drivers/vmbus. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "az05-vmbus-source",
+   "location": "repo",
+   "paths": [
+    "src/**",
+    "tests/**",
+    "link.ld",
+    "build.rs",
+    "check.sh",
+    "Cargo.toml",
+    "Cargo.lock",
+    ".gitignore",
+    "README.md",
+    "PROVENANCE.json"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket AZ05"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the AZ05 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions (builds, QEMU) and Claude via OpenComputer; built and run on the thread's host",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Original code. The interface facts in src/abi.rs (hypercall control/status words, SynIC message layout, Arm64 synthetic register numbers, SMCCC hvc convention and vendor-hypervisor ids, VMBus channel message, GPADL and ring-buffer wire layouts, device-class GUIDs) were written from the model's general knowledge of the public Hyper-V TLFS, Arm SMCCC (DEN0028) and how open VMBus drivers (BSD-2-Clause FreeBSD hyperv, GPL Linux hv) lay out the wire format. No document or source file was fetched or consulted during this ticket and no code was copied from any implementation; a fact-only cross-check against the TLFS and the Azure capture is still due (values marked CONFIRM first). entry.S and link.ld are adapted from this repository's drivers/virtio (F09). tests/model is test-only and restates the layouts independently of src/."
+  },
+  {
+   "id": "az05-vmbus-vectors",
+   "location": "repo",
+   "paths": [
+    "vectors/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket AZ05"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the AZ05 OpenComputer worker thread, 2027-01-01; qemu-probe.expected captured from QEMU 10 TCG",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Sent to GitHub and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Model offer set (public device-class GUIDs, invented instance ids) and the expected QEMU probe transcript."
+  }
+ ]
+}
