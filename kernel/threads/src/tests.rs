@@ -301,3 +301,56 @@ fn explorer_replays_a_counterexample_deterministically() {
     assert_eq!(a, crate::explore::replay(sc, "..P.P"));
     assert!(a.is_ok());
 }
+
+/// One readable word at 0x1000 (value 5); everything else faults.
+struct OneWord;
+impl crate::user::UserWords for OneWord {
+    fn load_u64(&self, va: u64) -> Option<u64> {
+        (va == 0x1000).then_some(5)
+    }
+}
+
+#[test]
+fn user_wait_reads_through_the_task_and_faults_without_side_effects() {
+    use crate::user::{ulock_wait_user, WaitError};
+    let (mut s, main) = started();
+    let _peer = s.spawn(1, R).unwrap();
+    assert_eq!(
+        ulock_wait_user(&mut s, &OneWord, 0x1000, 4),
+        Err(WaitError::Sched(Error::Again))
+    );
+    // A pending cancel survives a fault and a misaligned address...
+    s.cancel(main).unwrap();
+    assert_eq!(
+        ulock_wait_user(&mut s, &OneWord, 0x2000, 5),
+        Err(WaitError::Fault)
+    );
+    assert_eq!(
+        ulock_wait_user(&mut s, &OneWord, 0x1004, 5),
+        Err(WaitError::Misaligned)
+    );
+    assert_eq!(s.state(main.slot), State::Running);
+    assert_eq!(s.queued(), 1);
+    s.check().unwrap();
+    // ...and is delivered at the next real wait.
+    assert_eq!(
+        ulock_wait_user(&mut s, &OneWord, 0x1000, 5),
+        Err(WaitError::Sched(Error::Canceled))
+    );
+    assert_eq!(
+        ulock_wait_user(&mut s, &OneWord, 0x1000, 5),
+        Ok(Call::Blocked)
+    );
+    assert_eq!(s.state(main.slot), State::Blocked(Wait::Ulock(0x1000)));
+}
+
+#[test]
+fn first_thread_takes_the_launch_frame_unchanged() {
+    let mut f = tirol_traps::TrapFrame::new_user(0x1_0000_0000, 0x7fff_ffff_0000);
+    f.x[0] = 0x7fff_fff0_0000;
+    f.x[1] = 16;
+    let c = ThreadContext::from_entry(f);
+    assert_eq!(c.frame, f);
+    assert_eq!(c.fp, FpState::ZERO);
+    assert_eq!(c.tls, TlsState::default());
+}
