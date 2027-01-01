@@ -1,0 +1,11 @@
+{
+  "v": 0,
+  "references": ["normal-echo", "unicode-echo", "unicode-bytes", "fail-code-9", "long-100000"],
+  "synthetic": [
+    ["mixed", 1, "2d31202d3220313233203030303030303066610062636465ff", "6f6f70733a39"],
+    ["partial", 2, "616263", ""],
+    ["zero", 3, "", ""],
+    ["unsupported", 0, null, null],
+    ["invalid", 0, null, null]
+  ]
+}
