@@ -1,0 +1,72 @@
+integration/dynamic/threads/check.sh
+workers 168865ebb7f4d960e668b7f7960e6a549e8647d6b3ede7aa22c0cb3cacf4076b
+before (False, b'', b'', 'T0 EXIT 1 61', ['T0 UNSUPPORTED 1 bsd_197'])
+T0 BOOT 14
+T0 START 1
+T0 UNSUPPORTED 1 bsd_197
+T0 EXIT 1 61
+T0 CLEAN 0 0
+T0 END
+join-ulock (False, b'', b'', 'T0 EXIT 1 37', [])
+T0 BOOT 14
+T0 START 1
+T0 EXIT 1 37
+T0 CLEAN 0 0
+T0 END
+unknown (False, b'', b'', 'T0 EXIT 1 37', ['T0 UNSUPPORTED 1 bsd_999'])
+T0 BOOT 14
+T0 START 1
+T0 UNSUPPORTED 1 bsd_999
+T0 EXIT 1 37
+T0 CLEAN 0 0
+T0 END
+guard (False, b'', b'', 'T0 FAULT 1 GUARD', [])
+T0 BOOT 14
+T0 START 1
+T0 FAULT 1 GUARD
+T0 CLEAN 0 0
+T0 END
+workq (False, b'', b'', 'T0 EXIT 1 37', [])
+T0 BOOT 14
+T0 START 1
+T0 EXIT 1 37
+T0 CLEAN 0 0
+T0 END
+shared-stack (False, b'', b'', 'T0 EXIT 1 71', [])
+T0 BOOT 14
+T0 START 1
+T0 EXIT 1 71
+T0 CLEAN 0 0
+T0 END
+
+integration/dynamic/check-pthread.sh (original profile)
+pthread a82fee8b6900061f6c92aa4d628734be4ce7d2476bf5bc18dd643ec14a11a826
+baseline (False, b'', b'', 'T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 mach_27', 'T0 UNSUPPORTED 1 bsd_372', 'T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'])
+thread-fixed (False, b'', b'', 'T0 FAULT 1 BREAKPOINT', [])
+pthread (False, b'', b'', 'T0 EXIT 1 37', [])
+unknown (False, b'', b'', 'T0 EXIT 1 37', ['T0 UNSUPPORTED 1 bsd_999'])
+terminate (False, b'', b'', 'T0 EXIT 1 0', [])
+blocked (False, b'', b'', 'T0 FAULT 1 UNSUPPORTED', ['T0 UNSUPPORTED 1 pthread_blocked'])
+workq (False, b'', b'', 'T0 EXIT 1 37', ['T0 UNSUPPORTED 1 workq_stack'])
+drop366 (False, b'', b'', 'T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'])
+
+integration/dynamic/check.sh (original profile)
+dynamic run 1: pass pass 13 records
+dynamic run 2: pass pass 13 records
+CHECK PASS: B06
+CHECK PASS: C06
+
+integration/dynamic/check.sh (threaded stage)
+dynamic run 1: pass pass 13 records
+dynamic run 2: pass pass 13 records
+diag dynamic: ok (challenge b9ff0ca83ab95a596ad82993bfa9ff11, main at 0x100004000 and 0x723404000, libc06 at 0x210000000 and 0x800008000)
+neg-no-entropy rejected: guest_failure unsupported got 'T0 UNSUPPORTED 1 entropy_source', want 'T0 DATA 1 1 48b1c23e07fe079c0d3efd40b880d44c'
+neg-with-dylib rejected: guest_failure unexpected_record got 'T0 DATA 3 1 7f6c9f176314fbe6cd9a8365f81b9bfe', want 'T0 FAULT 3 MISSING_DYLIB'
+neg-good-fixup rejected: guest_failure unexpected_record got 'T0 DATA 4 1 5c8eab286260c92d0170d323a3205e7b', want 'T0 FAULT 4 FIXUP_BOUNDS'
+neg-no-init rejected: guest_failure wrong_challenge got 'T0 DATA 1 1 7233da61c2aa8c52618c44dbee07abde', want 'T0 DATA 1 1 d5eab188bd43e78bc625ff62415e70b7'
+neg-no-fp rejected: guest_failure unexpected_record got 'T0 FAULT 1 UNSUPPORTED', want 'T0 DATA 1 1 d2fb3a9c01c9e894fbb9d88c89c14de4'
+neg-leak rejected: guest_failure cleanup_delta got 'T0 CLEAN 2 0', want 'T0 CLEAN 0 0'
+diag-rejected rejected: guest_failure untyped_output TIROL DIAG BASELINE frames=0 tables=0
+diag-same-slide rejected: diag: launches 1 and 2 share the /bin/c06prog address 0x100004000
+CHECK PASS: B06
+CHECK PASS: C06
