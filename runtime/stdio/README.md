@@ -21,9 +21,8 @@ and the Clang-generated caller in the check. No SDK headers are needed.
 
 Run `runtime/stdio/check.sh` from the root with Rust 1.90.0 and the
 aarch64-unknown-none-softfloat target, Clang/LLD/LLVM 19, Python 3 and
-qemu-system-aarch64. The isolated build relinks C04's two objects with
-`stdio.o` under the same install name. For shared integration add that object
-to the protected link only. No extra startup callback is needed. C05 must
+qemu-system-aarch64. The adapter and C06 both use
+C04's protected build with `stdio.o`. No extra startup callback is needed. C05 must
 continue to supply the stack guard before initializers.
 
 On x86-64 Linux with LLVM 19.1.7 and QEMU 11.1.2, all ten vectors passed
@@ -45,7 +44,7 @@ raise SVC 0xc043 (B02 `T0 UNSUPPORTED 1 svc_49219` in this harness), then
 trap if resumed. Supported conversions are %s, %d, %zd, %zu, %lu, %02x
 and %08x. As in C, pointers and argument types must be valid.
 
-C04, C04-2 and C06 passed separately on the unchanged shared path. This
-test uses C05's test launcher and C04-2 seed wrapper, not a shared C06
-deployment. No frozen executable, private replay, exit-status equivalence
-with C01, general FILE ABI, C07 or L05 claim.
+The isolated suite uses C05's test launcher and C04-2 seed wrapper.
+C06 separately verifies the two stream rebases and actual writes to both
+descriptors through shared protected startup. This covers the C01 output
+subset only. General FILE layout, C07 and L05 remain separate.
