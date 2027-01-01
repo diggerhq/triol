@@ -38,6 +38,8 @@ jobs:
           - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh" }
           - { name: "C04 runtime/libsystem",  run: "runtime/libsystem/check.sh", apt: "clang" }
           - { name: "D01 qa/external", run: "sh qa/external/check.sh" }
+          - { name: "A01 kernel/boot QEMU", run: "kernel/boot/check.sh --qemu" }
+          - { name: "C01 fixtures/native", run: "sh fixtures/native/check.sh" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
