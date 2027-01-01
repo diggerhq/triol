@@ -65,6 +65,39 @@ def linkage(arm, thin):
     }
 
 
+def framework_probe(tmp, app, arm, args):
+    # The first direct dependency (libc++) can mask a broken @rpath lookup.
+    # Isolate the second one using the real run paths and bundled framework.
+    main = macho.read(arm)
+    install = main["dylibs"][1]["name"]
+    require_equal("Sparkle install name", install, "@rpath/Sparkle.framework/Versions/B/Sparkle")
+    rel = "Contents/Frameworks/" + install.removeprefix("@rpath/")
+    source = app / rel
+    if not inventory.inside(app, source):
+        sys.exit("Framework outside Ghostty.app")
+    data = source.read_bytes()
+    (_, _, off, size), _ = macho.pick_arm64(data)
+    sparkle = data[off:off + size]
+    require_equal("Sparkle digest", hashlib.sha256(sparkle).hexdigest(), PIN["sparkle_sha256"])
+    require_equal("Sparkle ID", macho.read(sparkle)["id"], install)
+    thin = tmp / "Sparkle"
+    thin.write_bytes(sparkle)
+    image = ["--image", f"/Applications/Ghostty.app/{rel}={thin}"]
+
+    control = tmp / "rpath-control"
+    paths = [gen.cstr_cmd(0x8000001c, [12], path) for path in main["rpaths"]]
+    control.write_bytes(gen.exe(deps=[(gen.LC_LOAD_DYLIB, install)], extra_cmds=paths, chained=True))
+    synthetic = ["--aliases", "--main", MAIN, "--image", f"{MAIN}={control}"]
+    out = tmp / "large"
+    return {
+        "large_start": run(START, "--verify-signatures", "--large-store", *args,
+                           *image, "--out", out),
+        "large_launch_files": sorted(p.name for p in out.glob("*")),
+        "control_without_sparkle": run(PLAN, *synthetic),
+        "control_with_sparkle": run(PLAN, *synthetic, *image),
+    }
+
+
 def probe(tmp, download):
     corpus = json.loads(Path(acquire.CORPUS).read_text())
     entry = next(e for e in corpus["apps"] if e["id"] == "ghostty")
@@ -95,6 +128,7 @@ def probe(tmp, download):
     args = ["--aliases", "--main", MAIN, "--image", f"{MAIN}={thin}"]
     out = tmp / "out"
     return {
+        **framework_probe(tmp, app, arm, args),
         "linkage": linkage(arm, thin),
         "survey": run(PLAN, "--survey", thin),
         "plan": run(PLAN, *args),

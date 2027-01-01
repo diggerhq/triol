@@ -1,9 +1,11 @@
 # Ghostty for macOS 1.4.0
 
-This host probe reproduces two independent refusals on the official ARM64
-main executable. At d5c637bd, startup rejects the 22,031,024-byte slice
-at the 16 MiB store limit. The planner reports weak definition coalescing
-as unsupported. No launch files are produced.
+The unchanged ARM64 main stops at its first dependency,
+`/usr/lib/libc++.1.dylib`, with the aliases planner and with verified
+large-store startup including the bundled Sparkle framework. The default
+16 MiB store still rejects the 22,031,024-byte executable. Neither startup
+mode writes launch files. These observations combine planner 74978e05
+with startup ece3ff48.
 
 ## Reproduce
 
@@ -29,17 +31,20 @@ library produces missing_dylib.
 
 ## Scope
 
-Only the main image is supplied. The survey lists features from strict
-inspection. The actual planner uses --aliases, so the survey list alone
-does not predict the order of subsequent failures. The startup command
-also selects --verify-signatures. Neither refusal establishes signature
-acceptance, framework availability, guest execution or window rendering.
+The planner and default startup get only the executable. The second
+startup uses --large-store with --verify-signatures and the original
+ARM64 Sparkle image from the same pinned DMG. The executable requests
+libc++ before Sparkle, so this test alone cannot establish run-path lookup.
+
+A separate generated executable uses the original two run paths and just
+the Sparkle dependency. Without the framework it fails on the @rpath name.
+Adding the bundled framework moves the failure into Sparkle, which asks for
+`/usr/lib/libcompression.dylib`. This isolates lookup from the rest of
+Ghostty. Neither case demonstrates symbol binding, signature acceptance,
+initializer execution or rendering. The strict survey remains independent
+of the aliases profile.
 
 The main header has WEAK_DEFINES and BINDS_TO_WEAK set. Of 2,723 chained
 import table entries, 17 use ordinal -3 (weak lookup). These are table
 entries, independent of the number of bind sites. LLVM marks eight of
 3,478 exports as weak definitions. The counts concern the main image only.
-
-With the separate tstart change at 67e7e8f7, adding --large-store to the
-same verified invocation reached weak_definition_coalescing (exit 1).
-The default invocation retained the original store refusal.

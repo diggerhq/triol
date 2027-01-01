@@ -1,6 +1,7 @@
 {
-  "revision": "d5c637bdc0e83b46490045729d23d47bb5366ef4",
+  "revision": "74978e0561d899b59a36c2a9f5853ce52e4f831a",
   "archive_sha256": "3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8",
+  "sparkle_sha256": "88509b64a869e45bc02ffea26219caf3824c0003356cd0f8d0bb9798480b9148",
   "offset": 23134208,
   "size": 22031024,
   "sha256": "45580c2ba25c9c3d8ea5b900521af8364776b5c3f54c066137a6d10b440f3a80",
@@ -16,17 +17,23 @@
       "exit": 0,
       "json": {
         "v": 0,
-        "unsupported": ["weak_definition_coalescing", "init_func_offsets", "relative_dylib_path", "lc_rpath", "chained_high8"]
+        "unsupported": [
+          "weak_definition_coalescing",
+          "init_func_offsets",
+          "relative_dylib_path",
+          "lc_rpath",
+          "chained_high8"
+        ]
       }
     },
     "plan": {
-      "exit": 2,
+      "exit": 1,
       "json": {
         "v": 0,
-        "status": "unsupported",
-        "reason": "weak_definition_coalescing",
+        "status": "fail",
+        "reason": "missing_dylib",
         "image": "/Applications/Ghostty.app/Contents/MacOS/ghostty",
-        "detail": ""
+        "detail": "/usr/lib/libc++.1.dylib"
       }
     },
     "start": {
@@ -38,6 +45,37 @@
         "detail": "Store { path: \"/Applications/Ghostty.app/Contents/MacOS/ghostty\", why: \"store size bound exceeded\" }"
       }
     },
-    "launch_files": []
-  }
+    "launch_files": [],
+    "large_start": {
+      "exit": 1,
+      "json": {
+        "v": 0,
+        "status": "fail",
+        "reason": "missing_dylib",
+        "detail": "Load(Plan(PlanError { image: \"/Applications/Ghostty.app/Contents/MacOS/ghostty\", kind: MissingDylib, detail: \"/usr/lib/libc++.1.dylib\" }))"
+      }
+    },
+    "large_launch_files": [],
+    "control_without_sparkle": {
+      "exit": 1,
+      "json": {
+        "v": 0,
+        "status": "fail",
+        "reason": "missing_dylib",
+        "image": "/Applications/Ghostty.app/Contents/MacOS/ghostty",
+        "detail": "@rpath/Sparkle.framework/Versions/B/Sparkle"
+      }
+    },
+    "control_with_sparkle": {
+      "exit": 1,
+      "json": {
+        "v": 0,
+        "status": "fail",
+        "reason": "missing_dylib",
+        "image": "/Applications/Ghostty.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle",
+        "detail": "/usr/lib/libcompression.dylib"
+      }
+    }
+  },
+  "startup_revision": "ece3ff48"
 }
