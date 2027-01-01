@@ -102,7 +102,7 @@ def picker(img, target):
 def choice(word, regs):
     a, b = regs.get((word >> 5) & 31), regs.get((word >> 16) & 31)
     if not isinstance(a, int) or not isinstance(b, int):
-        return None
+        return ("unknown-choice",)
     if word & 0x400:  # csinc (including cinc)
         b += 1
     mask = calls.MASK64 if word >> 31 else 0xffffffff
@@ -133,9 +133,7 @@ class Scan:
                                            "_objc_retainAutoreleasedReturnValue", "_objc_retain"):
                 self.retain.add(pc)
         self.start, size, off = img.sect("__text")
-        self.words = memoryview(img.d)[off:off+size].cast("I")
-        if sys.byteorder != "little":
-            raise ValueError("requires little-endian host")
+        self.words = struct.unpack_from(f"<{size // 4}I", img.d, off)
 
     def index(self):
         indirect = []
@@ -209,13 +207,15 @@ class Scan:
                 regs[w & 31] = choice(w, regs)
                 continue
             action = calls.step(w, addr, regs)
+            if w & 0xffe0ffe0 == 0xaa0003e0 and regs.get(w & 31) is None:
+                regs[w & 31] = ("untracked", (w >> 16) & 31, addr)
             regs.pop(31, None)
             if action in (calls.BRANCH, calls.RET):
                 regs, entry = {}, None
             elif action:
                 result = self.result(action[1] if action[0] == "bl" else None, regs, addr)
                 regs = {r: v for r, v in regs.items() if 19 <= r <= 28}
-                regs[0] = result
+                regs[0] = result if result is not None else ("return", addr)
         return entry, regs
 
     def follow(self, pc, reg, limit, path=(), swift=False):
@@ -252,7 +252,14 @@ class Scan:
         if not all(n and re.fullmatch(rb'[a-zA-Z0-9_.-]+', n) for n in names):
             reason = {"unknown-index": "nonconstant-or-out-of-range-index",
                       "table": "invalid-table-slot", "ld": "indirect-load"}.get(tag)
-            yield path, reason or ("unknown-string-pair" if swift else f"unknown-x{reg}"), None
+            if tag == "return":
+                reason = f"opaque-call-result@{value[1]:#x}"
+            elif tag == "untracked":
+                reason = f"untracked-x{value[1]}@{value[2]:#x}"
+            elif tag == "unknown-choice":
+                reason = "nonconstant-choice"
+            yield path, reason or (f"unknown-swift-x{reg}:x{reg+1}" if swift
+                                   else f"nonliteral-x{reg}"), None
             return
         for i, name in enumerate(names):
             detail = kind
@@ -269,7 +276,7 @@ class Scan:
                 yield from self.follow(pc, reg, depth, swift=api == "swift")
 
 
-def scan_app(entry, cache, known):
+def scan_app(entry, cache, known, reports):
     archive = acquire.fetch(entry, cache)
     with tempfile.TemporaryDirectory() as tmp:
         inventory.extract(archive, tmp)
@@ -294,7 +301,7 @@ def scan_app(entry, cache, known):
                 if name and source not in ("literal", "swift") and (app, name) not in known:
                     yield (name, app, digest, ">".join(map(hex, chain)), source)
             if app == "iterm2" and Path(path).name == "iTerm2":
-                report(scan, digest)
+                reports.extend(report(scan, digest))
 
 
 def report(scan, digest):
@@ -306,6 +313,8 @@ def report(scan, digest):
                 raise ValueError("different iTerm2 image")
             swift = item["argument"].startswith("swift")
             reg = int(item["argument"][-1])
+            if swift and pc not in scan.callers[int(item["target"], 16)]:
+                raise ValueError(f"missing Swift wrapper call at {pc:#x}")
             if not swift and pc not in scan.callers["objc"]:
                 raise ValueError(f"missing objc call at {pc:#x}")
             results = list(scan.follow(pc, reg, 4, swift=swift))
@@ -317,16 +326,23 @@ def report(scan, digest):
                         if r["app"] == "iterm2")
     if expected != f"objc-call:{len(rows)}" or len({r[0] for r in rows}) != len(rows):
         raise ValueError("dynamic call count drift")
-    write("iterm2.tsv", ("pc", "names", "evidence_or_reason"), rows)
+    return rows
 
 
-def write(filename, header, rows):
-    with (HERE / filename).open("w") as f:
-        for row in [header, *sorted(set(rows))]:
-            print(*row, sep="\t", file=f)
+def write(filename, header, rows, check):
+    path = HERE / filename
+    data = "".join("\t".join(row) + "\n" for row in [header, *sorted(set(rows))]).encode()
+    if check:
+        if path.read_bytes() != data:
+            raise SystemExit(f"DRIFT {filename}")
+    else:
+        path.write_bytes(data)
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
     cache = acquire.default_cache()
     acquire.check_cache(cache)
     with (BASE / "names.tsv").open() as f:
@@ -334,11 +350,14 @@ def main():
                  for source in r["app_sources"].split(";")}
     with open(acquire.CORPUS) as f:
         entries = json.load(f)["apps"]
-    rows = []
+    rows, reports = [], []
     for e in entries:
         print(e["id"], flush=True)
-        rows.extend(scan_app(e, cache, known))
-    write("names-wrappers.tsv", ("name", "app", "image_sha256", "api_to_caller", "source"), rows)
+        rows.extend(scan_app(e, cache, known, reports))
+    if not reports:
+        raise SystemExit("missing iTerm2 report")
+    write("iterm2.tsv", ("pc", "names", "evidence_or_reason"), reports, args.check)
+    write("names-wrappers.tsv", ("name", "app", "image_sha256", "api_to_caller", "source"), rows, args.check)
 
 
 if __name__ == "__main__":

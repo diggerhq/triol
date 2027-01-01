@@ -68,6 +68,19 @@ class TestScan(unittest.TestCase):
         code[1] = 0xaa0303e9  # mov x9,x3 (unknown)
         self.assertEqual([n for _, _, n in image(code).evidence()], [None])
 
+    def test_swift_csel(self):
+        data = bytearray(fixture.swift_macho("sun"))
+        sun, high = fixture.swift_small("sun")
+        sky, _ = fixture.swift_small("sky")
+        code = (fixture._movs(8, sun) + fixture._movs(9, sky) + [0x9a890100]
+                + fixture._movs(1, high) + send(0x400, 0x600)[2:])
+        # Address the SwiftUI import via the GOT, relative to the new call.
+        code[-4] = adr(0x400 + (len(code)-4)*4, 16, 0x4000)
+        struct.pack_into("<Q", data, 32+72+40, len(code)*4)
+        struct.pack_into(f"<{len(code)}I", data, 0x400, *code)
+        scan = Scan(calls.Image(bytes(data), macho))
+        self.assertEqual([n for _, _, n in scan.evidence()], ["sun", "sky"])
+
     def test_depth(self):
         code = [0xaa0003e2] + send(0x404) + [0xaa0303e0, bl(0x420, 0x400), RET,
                                           adr(0x428, 3, 0x710), bl(0x42c, 0x41c), RET]
