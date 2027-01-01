@@ -901,9 +901,19 @@ Implement original freestanding Darwin arm64 _strcmp, _strlen, _strtol, _strtoul
 
 **Acceptance** — At both slides exercise actual imports from a compiled guest. Verify empty, unequal, prefix, high-byte and UTF-8 strings, a NUL at a page boundary, signed and unsigned limits, signs, whitespace, suffixes, no digits and ERANGE with correct end pointers. Match C01 missing-file and directory stderr and status including strerror text. Reject wrong comparison, byte count, overflow, end pointer and error text. Removing _strcmp must prevent entry. Keep C04, F01-1 and C06 green. Independently replay private unchanged C01 at both layouts with refusal controls and record the first observable mismatch or actual guest outcome. No private inputs or captures in Git or CI. Do not infer C07 or L05 acceptance from import resolution.
 
+### C03-1 · Validate LC_UUID against the stored Mach-O image
+
+**Needs** C03, A12, C06, L05-1
+
+**Owns** `runtime/linker/`
+
+Before mapping or publication, parse each stored image and compare its ordered ignored command IDs, including multiplicity, with its A12 plan. Check the actual load command bytes within the declared header bounds using checked arithmetic. Permit at most one LC_UUID per image with cmdsize exactly 24. Treat its payload only as metadata. Preserve refusal of unhandled commands and leave code signatures and trust policy to K08. Do not alter A12 or specialize for any image name or UUID.
+
+**Acceptance** — At two slides load synthetic executables and dylibs with distinct UUIDs, a changed UUID payload and no UUID. Reject duplicates, short, oversized or truncated commands, invalid command counts or bounds, plan omissions, insertions and reordering, including an omitted unsupported command. Prove rejection before any mapping and preserve unsupported-command and signature controls. Run C03 mutation tests and C06 regressions. Independently replay unchanged C01 privately at both layouts with missing-library and overlap controls, verify cleanup and record the next divergence. Keep private material out of Git and CI. No C07 acceptance from metadata or binding alone.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1, C03-1
 
 **Owns** `integration/native/`
 
