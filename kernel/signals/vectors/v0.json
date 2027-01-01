@@ -1,0 +1,51 @@
+{
+ "v": 0,
+ "note": "K03 reference profile as data: the EL0 observations the guest probe (qemu/src/probe.S) must make, in order, plus the Darwin arm64 layouts the kernel writes. Written from public xnu sources/headers, not captured on a Mac. Same content as reference/mac-el0.txt; check.sh keeps them equal.",
+ "layout": {
+  "siginfo_size": 104,
+  "si_addr": 24,
+  "ucontext_size": 56,
+  "uc_mcontext": 48,
+  "mcontext_size": 816,
+  "mc_pc": 272,
+  "frame_size": 976,
+  "handler_regs": "pc=tramp x0=handler x1=infostyle(30 SA_SIGINFO, 1 otherwise) x2=sig x3=siginfo x4=ucontext x5=ucontext^salt"
+ },
+ "messages": {
+  "mach_exception_raise": {
+   "id": 2405,
+   "size": 84
+  },
+  "exception_raise": {
+   "id": 2401,
+   "size": 76
+  },
+  "reply": {
+   "id_delta": 100,
+   "size": 36
+  },
+  "task_set_exception_ports": {
+   "id": 3413,
+   "size": 60
+  }
+ },
+ "el0": [
+  "K03Q EL0 task_set_exception_ports case=0 kr=4",
+  "K03Q EL0 task_set_exception_ports case=1 kr=0",
+  "K03Q EL0 server id=2405 exc=1 code=0x1 subcode=0xdead0000",
+  "K03Q EL0 sigsegv signo=11 si_code=1 si_addr=0xdead0000 ss_flags=1",
+  "K03Q EL0 mark 1",
+  "K03Q EL0 server id=2405 exc=1 code=0x2 subcode=<target>",
+  "K03Q EL0 server mprotect ret=0 carry=0",
+  "K03Q EL0 store retried value=0x77",
+  "K03Q EL0 sigalrm signo=14",
+  "K03Q EL0 sigsuspend errno=4 carry=1",
+  "K03Q EL0 mark 2",
+  "K03Q EL0 sigpending set=0x20000000",
+  "K03Q EL0 sigusr signo=30 si_code=0 si_pid=0",
+  "K03Q EL0 mark 3",
+  "K03Q EL0 sigusr signo=31 si_code=0 si_pid=0",
+  "K03Q EL0 mark 4",
+  "K03Q EL0 server id=2405 exc=1 code=0x1 subcode=0xdead0000"
+ ]
+}
