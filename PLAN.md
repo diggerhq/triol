@@ -470,6 +470,16 @@ Extend the existing kernel/boot probe. Export BootInfo with the v0 physical rang
 
 **Acceptance** — Two RAM sizes reach a structured boot record. A forced panic is unambiguously different. Attach readelf output and device map. No normal boot claim until a guest really runs. Verify disjoint reserved spans and a usable frame range at both RAM sizes. The starter READY line alone does not complete this assignment.
 
+### A01-1 · Accept a UEFI boot-info handoff in kernel/boot
+
+**Needs** A01
+
+**Owns** `kernel/boot/`
+
+Follow-up to A01 on its path. entry.S keeps x0 when it points at a valid AZ02 boot-info block (magic TIROLUEF, kernel/uefi/handoff layout v0) and skips the fixed DTB read at 0x40000000; otherwise boot is unchanged. Hand the block (RSDP, memory map) to kmain so AZ03/AZ04 can find ACPI without a DTB. A01's own acceptance must still pass.
+
+**Acceptance** — Positive: the G1 kernel boots under QEMU with edk2 AAVMF in ACPI mode (no DTB) through AZ02's loader and reaches T0 with the RSDP from the block; the existing DTB boot path and A01's check.sh still pass. Negative control: a block with a wrong magic or checksum is not trusted (falls back or panics with a named T0 line) and is caught by the check.
+
 ### A02 · Establish the ARM64 ABI facts
 
 **Needs** No predecessors
