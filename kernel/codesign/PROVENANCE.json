@@ -1,0 +1,66 @@
+{
+  "v": 0,
+  "note": "K08 sidecar. Engineering record, not legal clearance.",
+  "records": [
+    {
+      "id": "tirol-k08-codesign",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer K08 worker thread"
+      ],
+      "generated": "yes",
+      "generated_by": "Claude (OpenComputer K08 worker thread), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Signature layouts, flag bits and csops numbers are written from public interface facts and checked against the output of open signers (LLVM lld 19, rcodesign 0.29.0, ldid 2.1.5); no Apple source or SDK was opened in this thread, and no independence review exists yet (A11 open decision 2)",
+        "Mac facts come from one capture (macOS 27.2.1 26B131, coordinator's Limrun VM); Developer-ID STATUS, KILL_MARKED_INVALID's code and the ad-hoc-with-entitlements kill trigger were not observed"
+      ],
+      "notes": "Rust code-signing crate (parser, page verification, csflags, csops), no external crates. Tests build and sign Mach-O inputs in memory; check.sh signs fixtures/exit0.s with independent tools into a temp dir, and tools/adhoc_sign.py (stdlib, original) signs C05's fixture program. A bare-metal QEMU harness (guest/) runs the same checks on aarch64; c05/ drives exec, on_map and csops around runtime/start's launch and runs the program in C05's EL1 harness. No binaries are committed."
+    },
+    {
+      "id": "k08-devid-gh-2.108.0-macos-arm64",
+      "location": "external",
+      "kind": "binary",
+      "lane": "external-oss",
+      "origin": "third-party",
+      "authors": [
+        "GitHub CLI contributors (cli/cli)"
+      ],
+      "generated": "no",
+      "upstream": {
+        "url": "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_arm64.zip",
+        "revision": "sha256:1d64e18a3b08c9c22109179b4c7e71efee59851afdcf36a67f0dbedbb77dc509"
+      },
+      "license": "MIT",
+      "license_evidence": "LICENSE in the release zip (MIT, Copyright (c) 2019 GitHub Inc.), sha256 6da4adc42392c8485e40b4251c7e332fc3352df1947c9ffade71dd60b14a7a4f; bin/gh sha256 c4e10bba44aa5b8cc93233174b03479b85c9bb312c415d9757bac1dfbc51ad70",
+      "redistribution": "not-distributed",
+      "service_use": "fetched by check.sh into a temp dir for tests/devid.rs (signature parse and page hashes only, never executed); never committed",
+      "notices": [],
+      "object_only": true,
+      "sdk_access": "none",
+      "status": "pending",
+      "unknowns": [
+        "A11 allowlist not settled",
+        "bundled Go module licences not enumerated (only the top-level MIT LICENSE checked)"
+      ],
+      "class": "developer-id-sample",
+      "paths": []
+    }
+  ]
+}

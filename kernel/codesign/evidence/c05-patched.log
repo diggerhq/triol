@@ -1,0 +1,106 @@
+# c05/tools/qemu.py run WITH the one-line outside-path patch runtime/start/src/launch.rs: C05_EXTRA_IGNORED = [0xb, 0x1d]
+# Without it the run stops at BLOCKED (loader refuses LC_CODE_SIGNATURE). 2027-01-01
+adhoc_sign c05prog.adhoc cdhash b59869a96834fffd8a8ba7ac1f40a66af52dd629
+signer apple-codesign 0.29.0
+flip __text byte at file offset 0x53c
+SHA256 adhoc 15a8afdf2158e0c0006b9936b26e40d604d4c04022ac9ac4b8532044ee440698
+SHA256 flipped 924acc27f2dbde5f3919b459a29934b32ab1bb04d948432db522ec91b616e083
+SHA256 rcodesign 24f4dfc0a868007e6b89e910a8095dac115316cdd8117caf68bbf02151d5105e
+SHA256 unsigned 61c8f943f8474f05c625e3118819144547ebff242b6b6bebc812b6354147d2c7
+PASS s1_c05_reference_exit_37
+CASE s1 adhoc enforce
+  K08 EXEC mode=Enforce csflags=0x22000201
+  K08 MAP pages=2 verdict=Valid csflags=0x22000201
+  K08 CSOPS status=0x22000201 (ok) cdhash=b59869a96834fffd8a8ba7ac1f40a66af52dd629 (ok)
+  K08 RUN pc=0x300000200 pages=40
+PASS s1_adhoc_enforce_pages_valid
+PASS s1_adhoc_csops_valid_adhoc
+PASS s1_adhoc_csops_cdhash_eq_independent
+PASS s1_adhoc_exit_37_el0
+PASS s1_adhoc_serial_equals_c05_reference
+LAST s1 adhoc C05 K EXIT status=37 via=libSystem pc=0x2000002bc el0_traps=6 el1_traps=0 done
+CASE s1 rcodesign enforce
+  K08 EXEC mode=Enforce csflags=0x22000201
+  K08 MAP pages=2 verdict=Valid csflags=0x22000201
+  K08 CSOPS status=0x22000201 (ok) cdhash=89ff709c43190badbca9230ba1a2e309621da0dd (ok)
+  K08 RUN pc=0x300000200 pages=40
+PASS s1_rcodesign_enforce_pages_valid
+PASS s1_rcodesign_csops_valid_adhoc
+PASS s1_rcodesign_csops_cdhash_eq_independent
+PASS s1_rcodesign_exit_37_el0
+PASS s1_rcodesign_serial_equals_c05_reference
+LAST s1 rcodesign C05 K EXIT status=37 via=libSystem pc=0x2000002bc el0_traps=6 el1_traps=0 done
+CASE s1 flipped enforce
+  K08 EXEC mode=Enforce csflags=0x22000201
+  K08 MAP pages=1 verdict=Kill(KillReason { signal: 9, namespace: "CODESIGNING", code: 2, description: "Invalid Page" }) csflags=0x23000200
+  K08 CSOPS status=0x23000200 (ok) cdhash=b59869a96834fffd8a8ba7ac1f40a66af52dd629 (ok)
+  K08 KILLED signal=9 namespace=CODESIGNING code=2 "Invalid Page"
+PASS s1_flipped_enforce_killed
+PASS s1_flipped_enforce_csflags_killed_not_valid
+CASE s1 flipped warn
+  K08 EXEC mode=Warn csflags=0x22000201
+  K08 MAP pages=2 verdict=Tolerated csflags=0x22000200
+  K08 CSOPS status=0x22000200 (ok) cdhash=b59869a96834fffd8a8ba7ac1f40a66af52dd629 (ok)
+  K08 RUN pc=0x300000200 pages=40
+PASS s1_flipped_warn_tolerated
+PASS s1_flipped_warn_ran_at_el0
+LAST s1 flipped-warn C05 K EXIT status=1 via=libSystem pc=0x2000002bc el0_traps=6 el1_traps=0 done
+CASE s1 flipped record
+  K08 EXEC mode=Record csflags=0x22000201
+  K08 MAP pages=2 verdict=Tolerated csflags=0x22000201
+  K08 CSOPS status=0x22000201 (ok) cdhash=b59869a96834fffd8a8ba7ac1f40a66af52dd629 (ok)
+  K08 RUN pc=0x300000200 pages=40
+PASS s1_flipped_record_tolerated
+PASS s1_flipped_record_ran_at_el0
+LAST s1 flipped-record C05 K EXIT status=1 via=libSystem pc=0x2000002bc el0_traps=6 el1_traps=0 done
+  K08 DENIED ExecDenied(Unsigned)
+PASS s1_unsigned_enforce_denied
+PASS s2_c05_reference_exit_37
+CASE s2 adhoc enforce
+  K08 EXEC mode=Enforce csflags=0x22000201
+  K08 MAP pages=2 verdict=Valid csflags=0x22000201
+  K08 CSOPS status=0x22000201 (ok) cdhash=b59869a96834fffd8a8ba7ac1f40a66af52dd629 (ok)
+  K08 RUN pc=0xabcd00200 pages=40
+PASS s2_adhoc_enforce_pages_valid
+PASS s2_adhoc_csops_valid_adhoc
+PASS s2_adhoc_csops_cdhash_eq_independent
+PASS s2_adhoc_exit_37_el0
+PASS s2_adhoc_serial_equals_c05_reference
+LAST s2 adhoc C05 K EXIT status=37 via=libSystem pc=0x9876042bc el0_traps=6 el1_traps=0 done
+CASE s2 rcodesign enforce
+  K08 EXEC mode=Enforce csflags=0x22000201
+  K08 MAP pages=2 verdict=Valid csflags=0x22000201
+  K08 CSOPS status=0x22000201 (ok) cdhash=89ff709c43190badbca9230ba1a2e309621da0dd (ok)
+  K08 RUN pc=0xabcd00200 pages=40
+PASS s2_rcodesign_enforce_pages_valid
+PASS s2_rcodesign_csops_valid_adhoc
+PASS s2_rcodesign_csops_cdhash_eq_independent
+PASS s2_rcodesign_exit_37_el0
+PASS s2_rcodesign_serial_equals_c05_reference
+LAST s2 rcodesign C05 K EXIT status=37 via=libSystem pc=0x9876042bc el0_traps=6 el1_traps=0 done
+CASE s2 flipped enforce
+  K08 EXEC mode=Enforce csflags=0x22000201
+  K08 MAP pages=1 verdict=Kill(KillReason { signal: 9, namespace: "CODESIGNING", code: 2, description: "Invalid Page" }) csflags=0x23000200
+  K08 CSOPS status=0x23000200 (ok) cdhash=b59869a96834fffd8a8ba7ac1f40a66af52dd629 (ok)
+  K08 KILLED signal=9 namespace=CODESIGNING code=2 "Invalid Page"
+PASS s2_flipped_enforce_killed
+PASS s2_flipped_enforce_csflags_killed_not_valid
+CASE s2 flipped warn
+  K08 EXEC mode=Warn csflags=0x22000201
+  K08 MAP pages=2 verdict=Tolerated csflags=0x22000200
+  K08 CSOPS status=0x22000200 (ok) cdhash=b59869a96834fffd8a8ba7ac1f40a66af52dd629 (ok)
+  K08 RUN pc=0xabcd00200 pages=40
+PASS s2_flipped_warn_tolerated
+PASS s2_flipped_warn_ran_at_el0
+LAST s2 flipped-warn C05 K EXIT status=1 via=libSystem pc=0x9876042bc el0_traps=6 el1_traps=0 done
+CASE s2 flipped record
+  K08 EXEC mode=Record csflags=0x22000201
+  K08 MAP pages=2 verdict=Tolerated csflags=0x22000201
+  K08 CSOPS status=0x22000201 (ok) cdhash=b59869a96834fffd8a8ba7ac1f40a66af52dd629 (ok)
+  K08 RUN pc=0xabcd00200 pages=40
+PASS s2_flipped_record_tolerated
+PASS s2_flipped_record_ran_at_el0
+LAST s2 flipped-record C05 K EXIT status=1 via=libSystem pc=0x9876042bc el0_traps=6 el1_traps=0 done
+  K08 DENIED ExecDenied(Unsigned)
+PASS s2_unsigned_enforce_denied
+RESULT PASS (36 steps, 0 failed)
