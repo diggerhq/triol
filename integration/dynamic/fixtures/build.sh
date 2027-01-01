@@ -12,7 +12,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 out=$1
-START=${C06_START:-$here/../stub/start}
+START=${C06_START:-$here/../../../runtime/start}
 mkdir -p "$out"
 T=arm64-apple-macos14
 BASE="-arch arm64 -platform_version macos 14.0 14.0 -no_uuid -no_adhoc_codesign -no_function_starts -no_data_in_code_info"

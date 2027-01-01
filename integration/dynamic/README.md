@@ -61,16 +61,10 @@ refused space is torn down before the next launch.
   behavioural and does not pin hashes; check.sh prints the hashes in its log.
 - `tools/malform.py`: makes the malformed-fixup library by moving its one classic
   bind onto `__TEXT`.
-- `stub/start/`: the C05 stub (see below).
 
 ## Stubs
 
-- **C05 `runtime/start`** is vendored from PR #41 (`worker/C05` @ 1966e7c) into
-  `stub/start/`. Only the dependency paths changed (see `stub/start/STUB.md`). When
-  C05 merges, point `kernel/Cargo.toml` and `fixtures/build.sh` at `runtime/start`,
-  delete `stub/start/` and rerun. **C06 is not accepted while this stub is in place.**
-
-G1, B07, B08, C03 and C04 are used from main unchanged.
+None. G1, B07, B08, C03, C04 and C05 (`runtime/start`, b513c63) are used from main unchanged.
 
 ## Limits
 

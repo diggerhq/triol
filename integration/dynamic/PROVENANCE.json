@@ -8,9 +8,6 @@
    "paths": [
     "**"
    ],
-   "exclude": [
-    "stub/start/**"
-   ],
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
@@ -34,7 +31,7 @@
     "kernel/src/guest.rs, link.ld and entry.S start from integration/raw (B06, same repository and licence); the C06 additions are the heap, the table-building sink, the store and the launch order",
     "Mach-O classic bind opcodes (tools/malform.py) and the dylib/executable link flags were written from the model's knowledge of the public format and checked against LLVM 19.1.7 (llvm-objdump, ld64.lld) and QEMU 11.1.2; no Apple binary, header or source was opened in this thread"
    ],
-   "notes": "QEMU kernel glue, original C guest fixtures (libc06, c06prog), a Python fixture mutator and checker. All guest images are built into build/ by fixtures/build.sh and never committed; check.sh prints their sha256 values. stub/start is a vendored copy of C05 (PR #41) with its own PROVENANCE.json, to be deleted when C05 merges."
+   "notes": "QEMU kernel glue, original C guest fixtures (libc06, c06prog), a Python fixture mutator and checker. All guest images are built into build/ by fixtures/build.sh and never committed; check.sh prints their sha256 values. C05 is used from runtime/start on main."
   }
  ]
 }

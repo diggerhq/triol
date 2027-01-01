@@ -23,9 +23,7 @@ tirol-bsd = { path = "../../../kernel/bsd" }
 tirol-tasks = { path = "../../../kernel/tasks" }
 tirol-launch = { path = "../../../kernel/launch" }
 tirol-fpsimd = { path = "../../../kernel/fpsimd" }
-# STUB: C05 is PR #41, vendored under ../stub/start until it merges; then this
-# becomes ../../../runtime/start (see ../README.md, Stubs).
-tirol-start = { path = "../stub/start" }
+tirol-start = { path = "../../../runtime/start" }
 
 [features]
 # Diagnostic build: extra untyped TIROL DIAG lines (image bases, SVC call sites,
