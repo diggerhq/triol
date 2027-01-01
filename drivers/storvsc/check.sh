@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# AZ06 checks. Usage: drivers/storvsc/check.sh [out-dir]   (from anywhere)
+# AZ06 checks. Usage: drivers/storvsc/check.sh [--qemu] [out-dir]   (from anywhere; QEMU always runs,
+# --qemu is accepted for the CI row convention)
 # fmt, clippy (host and guest), test disk built with sgdisk/mkfs.fat/mtools, 27 host tests
 # (driver against the storvsp host model, GPT/FAT32 on the disk), two negative-control builds
 # that must fail exactly their tests, guest build and W+X check, then three QEMU runs:
@@ -9,6 +10,7 @@
 # sgdisk (gdisk), mkfs.fat (dosfstools), mtools, qemu-system-aarch64 >= 8.2 with virt-8.2.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+[ "${1:-}" = "--qemu" ] && shift
 OUT=${1:-build/az06-evidence}
 T=aarch64-unknown-none-softfloat
 M=drivers/storvsc/Cargo.toml
