@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # V01 checks. Usage: kernel/bootscreen/check.sh [--qemu] [out-dir]   (from anywhere)
 # Host: fmt, clippy (host and guest target), Rust host tests, checker tests and
-# the three guest builds (clean, skip-display, wrong-stride).
+# the four guest builds (clean, skip-display, wrong-stride, skip-input).
 # --qemu: boots each build with a ramfb display, takes a QMP screendump and reads
-# it back (check.py). Both negative builds must fail on the screen alone.
+# it back (check.py). Both display negatives must fail on the screen alone; the
+# skip-input negative must fail on the echoed challenge.
 # Needs rustup 1.90.0 with aarch64-unknown-none-softfloat, clippy, rustfmt, python3
 # and, for --qemu, qemu-system-aarch64 10 listing virt-8.2 and the ramfb device.
 set -euo pipefail
@@ -27,7 +28,7 @@ cargo test $F --manifest-path $M --lib --target-dir build/v01-host
 python3 -I kernel/bootscreen/test_check.py -v
 echo "== guest builds"
 cargo build $F --manifest-path $M --release --target $T --target-dir build/v01
-for f in skip-display wrong-stride; do
+for f in skip-display wrong-stride skip-input; do
     cargo build $F --manifest-path $M --release --target $T --target-dir build/v01-$f --features $f
 done
 C=build/v01/$T/release/tirol-bootscreen
@@ -36,6 +37,6 @@ readelf -h -l -W "$C" > "$OUT/readelf.txt"
 if [ $QEMU_RUN = 1 ]; then
     echo "== QEMU screen cases"
     python3 -I kernel/bootscreen/check.py "$C" build/v01-skip-display/$T/release/tirol-bootscreen \
-        build/v01-wrong-stride/$T/release/tirol-bootscreen --out "$OUT" "$@"
+        build/v01-wrong-stride/$T/release/tirol-bootscreen build/v01-skip-input/$T/release/tirol-bootscreen --out "$OUT" "$@"
 fi
 echo "CHECK PASS"
