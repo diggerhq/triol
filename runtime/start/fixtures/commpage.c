@@ -57,6 +57,32 @@ static int check_thread(int execute) {
   return 37;
 }
 
+static int check_write(long nr, u64 fd, const char *buf, u64 len, u64 error) {
+  register u64 x0 __asm__("x0") = fd;
+  register u64 x1 __asm__("x1") = (u64)buf;
+  register u64 x2 __asm__("x2") = len;
+  register long x16 __asm__("x16") = nr;
+  u64 carry;
+  __asm__ volatile("svc #0x80\n\tcset %1, cs" : "+r"(x0), "=r"(carry), "+r"(x1)
+                   : "r"(x2), "r"(x16) : "memory", "cc");
+  return carry == !!error && x0 == (error ? error : len);
+}
+
+static int check_output(void) {
+  const long calls[] = {4, 397};
+  for (unsigned i = 0; i < 2; ++i) {
+    long nr = calls[i];
+    if (!check_write(nr, 1, "C05-out:", 8, 0) ||
+        !check_write(nr, 2, "err\n", 4, 0) ||
+        !check_write(nr, 1, 0, 0, 0) ||
+        !check_write(nr, 3, "bad", 3, 9) ||
+        !check_write(nr, 1, 0, 1, 14) ||
+        !check_write(nr, 1, (const char *)~0ul, 2, 14) ||
+        !check_write(nr, 2, "bad", 4097, 14)) return 96;
+  }
+  return 37;
+}
+
 int main(int argc, char **argv) {
   volatile unsigned char *rw = (void *)0xfffffc000ul;
   volatile unsigned char *ro = (void *)0xfffff4000ul;
@@ -76,6 +102,7 @@ int main(int argc, char **argv) {
     case 'y': ((void (*)(void))ro)(); break;
     case 't': return check_thread(0);
     case 'z': return check_thread(1);
+    case 'o': return check_output();
     case 'p': return 37;
     case 'e': return check_entropy();
   }

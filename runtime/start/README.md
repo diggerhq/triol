@@ -18,7 +18,7 @@ Run `./check.sh` (host tests, no_std build, QEMU EL0 run at two slide sets).
 | `src/launch.rs` | `launch()`: plan → resolve interpreter → C03 load → map interpreter → bind `_exit` → map store (R), guard + stack (RW), handoff (R). Returns the EL0 entry state. |
 | `src/bin/tstart.rs` | Host CLI producing a RAM image + launch descriptor for the QEMU harness. |
 | `guest/` | The interpreter (`/usr/lib/dyld`): `__tirol_start` checks handoff, argument block and read-only store lookups, runs initializers, calls `main`, exits with its result. No x18, no FP/SIMD. |
-| `harness/` | Minimal EL1 test kernel for QEMU `virt`: 16 KiB granule, user pages per descriptor, serves `exit`/`write`/`getpid`, reports faults. FP/SIMD through B08 (`kernel/fpsimd`: enable, initial state, save/restore around every trap). `enter_el0.S` installs an A07 `TrapFrame` and `eret`s. Test double for the kernel, not a stand-in for B05/B07/B08. |
+| `harness/` | Minimal EL1 test kernel for QEMU `virt`: 16 KiB granule, user pages per descriptor, serves `exit`/`write`/`write_nocancel`/`getpid`, reports faults. FP/SIMD through B08 (`kernel/fpsimd`: enable, initial state, save/restore around every trap). `enter_el0.S` installs an A07 `TrapFrame` and `eret`s. Test double for the kernel, not a stand-in for B05/B07/B08. |
 | `b05/` | Test-only C05 → B05 adapter crate (needs `kernel/tasks`). |
 | `fixtures/` | Test program, one dylib with a constructor, and a libSystem built from C04. |
 | `tools/run.py` | Builds everything, runs guest and refusal cases, compares against `vectors/v0.json`. |
@@ -237,6 +237,11 @@ round out to whole pages within this arena. Holes and zero length are
 allowed. The harness invalidates translations and clears the backing before
 reuse. Requests crossing the arena boundary or releasing the synchronous
 reply buffer are unsupported, as is fixed placement.
+
+BSD write (4) and write_nocancel (397) share the synchronous serial path.
+Both accept up to 4096 readable bytes on stdout or stderr. The harness
+returns EBADF for other descriptors and EFAULT for invalid or oversized buffers.
+There is no cancellation or blocking in this single-threaded harness.
 
 BSD mprotect (74) supports NONE, read and read/write on pages initially
 mapped RW/NX. Write implies read. EL1 checks the full page range before

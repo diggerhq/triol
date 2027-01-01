@@ -5,7 +5,7 @@
  * 16 KiB granule (identity blocks for itself and the UART, EL1-only; the task's pages
  * from the A06 page list, EL0 permissions), enables the MMU, optionally enables FP/SIMD
  * for EL0 through B08 (kernel/fpsimd), enters EL0 with the A07 frame B07 accepts and
- * serves the A02 BSD raw calls exit(1), write(4), getpid(20). Every EL0 trap saves and
+ * serves the A02 BSD raw calls exit(1), write(4, 397), getpid(20). Every EL0 trap saves and
  * restores the task's FP/SIMD state with B08's routines (its `preserve` pattern); the
  * kernel itself is built with -mgeneral-regs-only. */
 #include "tirol_fpsimd.h"
@@ -331,10 +331,10 @@ static void serve(u64 kind, u64 *f) {
       puthex(elr - 4);
       fini("done");
     }
-    if (nr == 4) {
+    if (nr == 4 || nr == 397) {
       u64 fd = f[0], buf = f[1], len = f[2];
       if ((fd != 1 && fd != 2) || len > 4096 || !user_readable(buf, len)) {
-        f[0] = 14; /* EFAULT or EBADF: the test programs never take this path */
+        f[0] = (fd != 1 && fd != 2) ? 9 : 14; /* EBADF or EFAULT */
         f[32] |= 1ul << 29;
         return;
       }

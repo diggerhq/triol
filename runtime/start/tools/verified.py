@@ -196,7 +196,7 @@ with tempfile.TemporaryDirectory() as tmp:
                          files["libSystem.B.dylib"]], check=True)
     inputs = dict(files, c05prog=str(probe))
     for label, slides in run["SLIDES"].items():
-        for mode, ec, far in [("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
+        for mode, ec, far in [("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),
                               ("t", None, None), ("z", "20", "7fffffe000e0")]:
@@ -206,6 +206,8 @@ with tempfile.TemporaryDirectory() as tmp:
             if rc:
                 raise RuntimeError((result, err))
             serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            if mode == "o" and serial.count("C05-out:err\n") != 2:
+                raise RuntimeError((label, mode, serial[-500:]))
             if ec is None:
                 passed = "C05 K EXIT status=37 via=libSystem" in serial
             else:
