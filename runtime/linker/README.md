@@ -26,9 +26,16 @@ The library is `no_std` + `alloc`, `forbid(unsafe_code)`, and has no external cr
   Both profiles record the half-open file range in `Program.images[i].signature` and skip
   the payload. No verification or enforcement occurs. Invalid metadata yields
   `image_mismatch` before mapping. A12 can reject malformed command framing earlier.
-- Only `load_c05` allows C05's measured `LC_DYSYMTAB` (0xb).
-- Segments must be granule-aligned, inside the user VA range, with file bytes inside the image and
-  valid protections. A zero-protection segment (`__PAGEZERO`) is reserved, not mapped. Images may
+- C03-3-1 profile for both `load` and `load_c05`: one optional 80-byte
+  `LC_DYSYMTAB` (0xb) requires a single 24-byte `LC_SYMTAB`. The local, external
+  and undefined symbol ranges must fit its symbol count. The nlist_64 and string
+  tables and all six auxiliary arrays must fit the file, including the starting
+  offsets of empty ranges. Contents are opaque. Invalid ranges report
+  `image_mismatch` naming `LC_DYSYMTAB` before mapping.
+- Segment starts and sizes must be granule-aligned, inside the user VA range, with file bytes inside the image and
+  valid protections. Only mapped `__LINKEDIT` may end mid-page. Round its mapping
+  up to the granule and zero-fill after filesize. File bytes must still fit the
+  declared vmsize, and padding cannot authorize fixups, symbols or initializers. A zero-protection segment (`__PAGEZERO`) is reserved, not mapped. Images may
   not overlap each other or a reserved range.
 - The plan is checked against the bytes: segments are re-parsed and must equal bytes plus slide.
 - Every fixup must be 8-byte aligned and inside a writable mapped segment of its own image. A rebase
@@ -70,17 +77,19 @@ sha256, the expected `llvm-objdump` view and the expected outcome of each case.
 ## L04 integration probe
 
 From `runtime/linker` with clang and ld64.lld on PATH, build the unchanged L04 dylib
-and an original signed caller. The tests are opt-in because they require this build.
+with the signed C03-3 caller and the empty C caller from I02-eval #340.
+Test the latter both as linked and after #340's caller-only rounding step.
+The tests are opt-in because they require this build.
 
 ```sh
 python3 -IB l04.py
 cargo test --locked l04_ -- --ignored --nocapture
 ```
 
-With LLVM 19.1.7 the metadata test passes. The full-load test reproduces two remaining
-blockers on base 8760202d. Plain `load` refuses command 11 (`LC_DYSYMTAB`).
-`load_c05` accepts the metadata, then refuses the dylib's `__LINKEDIT` virtual
-size of 0xa760 because it is not a multiple of 16 KiB.
+With LLVM 19.1.7 both entry points load all three callers with L04. Its
+`__LINKEDIT` has declared size 0xa760 (`Mapped.len`) and occupies 0xc000
+bytes of zero-initialized mapping at a 16 KiB granule. The L04 signature
+remains at file offsets 139888..141152. No dylib bytes are rewritten.
 
 ## Limits
 

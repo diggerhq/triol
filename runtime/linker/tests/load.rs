@@ -772,27 +772,35 @@ mod commands {
     fn l04_load() {
         let dir = std::path::PathBuf::from("target/l04");
         let lib = "/usr/lib/system/libsystem_kernel.dylib";
-        let c = vec![
-            (MAIN.into(), std::fs::read(dir.join("main")).unwrap()),
-            (
-                lib.into(),
-                std::fs::read(dir.join("libsystem_kernel.dylib")).unwrap(),
-            ),
-        ];
-        let p = plan(
-            &store(&c)[..],
-            &Request {
-                main: MAIN,
-                slides: &[(MAIN, 0), (lib, 0x2_0000_0000)],
-            },
-        )
-        .unwrap();
-        let results = [false, true].map(|c05| attempt(&c, &p, c05));
-        for result in &results {
-            let program = result
-                .as_ref()
-                .unwrap_or_else(|_| panic!("load, load_c05: {results:?}"));
-            assert!(program.images.iter().all(|image| image.signature.is_some()));
+        for (file, main, slide) in [
+            ("main", MAIN, 0),
+            ("probe", "/bin/probe", 0x1_0000_0000),
+            ("probe.raw", "/bin/probe", 0x1_0000_0000),
+        ] {
+            let c = vec![
+                (main.into(), std::fs::read(dir.join(file)).unwrap()),
+                (
+                    lib.into(),
+                    std::fs::read(dir.join("libsystem_kernel.dylib")).unwrap(),
+                ),
+            ];
+            let p = plan(
+                &store(&c)[..],
+                &Request {
+                    main,
+                    slides: &[(main, slide), (lib, 0x2_0000_0000)],
+                },
+            )
+            .unwrap();
+            for c05 in [false, true] {
+                let program =
+                    attempt(&c, &p, c05).unwrap_or_else(|e| panic!("{file} c05={c05}: {e:?}"));
+                assert_eq!(program.images.len(), 2);
+                assert_eq!(program.images[0].signature.is_some(), file == "main");
+                assert_eq!(program.images[1].path, lib);
+                assert!(program.images[1].signature.is_some());
+                eprintln!("loaded {file} + L04 c05={c05}");
+            }
         }
     }
 
@@ -1008,19 +1016,124 @@ mod commands {
     }
 
     #[test]
-    fn dysymtab_requires_c05_and_intact_plan() {
+    fn dysymtab_requires_intact_plan() {
         let mut c = case("base");
         let stripped = planned(&c);
         append(&mut c[0].1, LC_DYSYMTAB, 80, 0);
         let p = planned(&c);
+        for profile in [false, true] {
+            assert_eq!(
+                attempt(&c, &stripped, profile).unwrap_err().reason(),
+                "image_mismatch"
+            );
+            attempt(&c, &p, profile).unwrap();
+        }
+    }
+
+    #[test]
+    fn dysymtab_checks_symbol_groups_and_file_arrays() {
+        let mut c = case("base");
+        let b = &mut c[0].1;
+        let sym = b
+            .windows(8)
+            .position(|w| w == [2, 0, 0, 0, 24, 0, 0, 0])
+            .unwrap();
+        let at = append(b, LC_DYSYMTAB, 80, 0);
+        let end = b.len() as u32;
+        put(b, sym + 8, end - 48);
+        put(b, sym + 12, 3);
+        put(b, sym + 16, end);
+        for i in 0..3 {
+            put(b, at + 8 + i * 8, i as u32);
+            put(b, at + 12 + i * 8, 1);
+        }
+        let widths = [8, 56, 4, 4, 8, 8];
+        for (i, width) in widths.into_iter().enumerate() {
+            put(b, at + 32 + i * 8, end - width);
+            put(b, at + 36 + i * 8, 1);
+        }
+        let p = planned(&c);
+        attempt(&c, &p, false).unwrap();
+        let reject = |field, value| {
+            let mut bad = c.clone();
+            put(&mut bad[0].1, field, value);
+            for profile in [false, true] {
+                let err = attempt(&bad, &p, profile).unwrap_err();
+                assert!(
+                    matches!(err, LoadError::Image {why, ..} if why.contains("LC_DYSYMTAB")),
+                    "{err:?}"
+                );
+            }
+        };
+        for group in [8, 16, 24] {
+            reject(at + group, 3);
+            reject(at + group + 4, u32::MAX);
+        }
+        for (i, width) in widths.into_iter().enumerate() {
+            reject(at + 32 + i * 8, end - width + 1);
+            reject(at + 36 + i * 8, u32::MAX);
+        }
+        reject(sym + 12, 4);
+        reject(sym + 20, 1);
+        append(&mut c[0].1, LC_DYSYMTAB, 80, 0);
+        reject_metadata(&c, &planned(&c));
+    }
+
+    #[test]
+    fn partial_linkedit_preserves_file_and_logical_bounds() {
+        let mut c = case("base");
+        let b = &mut c[0].1;
+        let seg = b.windows(10).position(|w| w == b"__LINKEDIT").unwrap() - 8;
+        let size = word(b, seg + 48);
+        put(b, seg + 32, size + 1);
+        b.extend_from_slice(&[0xab; 16]); // beyond filesize, must never be copied
+        let p = planned(&c);
+        let le = p.images[0]
+            .segments
+            .iter()
+            .find(|s| s.name == "__LINKEDIT")
+            .unwrap();
+        let mut m = Machine::new();
+        let mut space = m.space();
+        let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+        load(
+            &p,
+            &store(&c)[..],
+            &mut space,
+            &mut m.frames,
+            &mut mem,
+            &mut m.hw,
+        )
+        .unwrap();
+        let mut tail = vec![1; 0x4000 - size as usize];
+        space.copy_in(&mem, le.va + le.filesize, &mut tail).unwrap();
+        assert!(tail.iter().all(|x| *x == 0));
+        space.destroy(&mut m.frames, &mut m.hw).unwrap();
+        let mut forged = p.clone();
+        let f = forged
+            .fixups
+            .iter_mut()
+            .find(|f| f.image == 0 && matches!(f.action, Action::Rebase { .. }))
+            .unwrap();
+        f.action = Action::Rebase {
+            value: le.va + le.vmsize,
+        };
         assert_eq!(
-            attempt(&c, &p, false).unwrap_err().reason(),
-            "unsupported_command"
+            attempt(&c, &forged, false).unwrap_err().reason(),
+            "fixup_escape"
         );
+        let mut renamed = c.clone();
+        renamed[0].1[seg + 8] = b'X';
         assert_eq!(
-            attempt(&c, &stripped, true).unwrap_err().reason(),
-            "image_mismatch"
+            attempt(&renamed, &planned(&renamed), false)
+                .unwrap_err()
+                .reason(),
+            "unsupported_segment"
         );
-        attempt(&c, &p, true).unwrap();
+        reject_metadata(&renamed, &p); // forged plan name cannot grant the exception
+
+        put(&mut c[0].1, seg + 32, size - 1);
+        assert!(parse(&c[0].1).is_err());
+        reject_metadata(&c, &p);
     }
 }

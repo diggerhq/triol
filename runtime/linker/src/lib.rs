@@ -23,6 +23,7 @@ use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
 /// Metadata permitted in both profiles. Payloads confer no trust.
 pub const MEASURED_IGNORED: &[u32] = &[
     macho::LC_SYMTAB,
+    macho::LC_DYSYMTAB,
     macho::LC_BUILD_VERSION,
     macho::LC_UUID,
     macho::LC_SOURCE_VERSION,
@@ -148,6 +149,7 @@ pub trait Cpu {
 pub struct Mapped {
     pub name: String,
     pub va: u64,
+    /// Declared extent, excluding any zero padding in the final page.
     pub len: u64,
     pub perm: u8,
 }
@@ -195,12 +197,39 @@ fn span_end(va: u64, len: u64) -> Option<u64> {
 }
 
 #[derive(Default)]
-struct Metadata {
+struct Metadata<'a> {
+    symtab: Option<&'a [u8]>,
+    dysymtab: Option<&'a [u8]>,
     signature: Option<core::ops::Range<u64>>,
 }
 
 fn word(bytes: &[u8]) -> Option<u32> {
     Some(u32::from_le_bytes(bytes.get(..4)?.try_into().ok()?))
+}
+
+// TOC, modules, references, indirect symbols, external and local relocations.
+const AUX_WIDTHS: [u64; 6] = [8, 56, 4, 4, 8, 8];
+
+fn valid_dysymtab(sym: &[u8], dysym: &[u8], file_len: u64) -> Option<()> {
+    if sym.len() != 24 || dysym.len() != 80 {
+        return None;
+    }
+    // Widen both u32 fields before arithmetic (largest entry is 56 bytes).
+    let fits = |cmd: &[u8], at: usize, width: u64, limit: u64| {
+        let start = u64::from(word(&cmd[at..])?);
+        let count = u64::from(word(&cmd[at + 4..])?);
+        (start + count * width <= limit).then_some(())
+    };
+    fits(sym, 8, 16, file_len)?;
+    fits(sym, 16, 1, file_len)?;
+    let nsyms = u64::from(word(&sym[12..])?);
+    for at in [8, 16, 24] {
+        fits(dysym, at, 1, nsyms)?;
+    }
+    for (i, width) in AUX_WIDTHS.into_iter().enumerate() {
+        fits(dysym, 32 + 8 * i, width, file_len)?;
+    }
+    Some(())
 }
 
 /// Check only intersections with the signature. Offsets are relative to
@@ -237,8 +266,7 @@ fn disjoint_signature(mut commands: &[u8], signature: &core::ops::Range<u64>) ->
                 check(16, 1)?; // strings
             }
             macho::LC_DYSYMTAB => {
-                // TOC, modules, references, indirect symbols, external and local relocations.
-                for (i, width) in [8, 56, 4, 4, 8, 8].into_iter().enumerate() {
+                for (i, width) in AUX_WIDTHS.into_iter().enumerate() {
                     check(32 + 8 * i, width)?;
                 }
             }
@@ -255,7 +283,7 @@ fn disjoint_signature(mut commands: &[u8], signature: &core::ops::Range<u64>) ->
 
 /// A12 records IDs but discards command sizes. Walk only the declared command
 /// area of the parsed image. Never interpret a UUID payload as a command.
-fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<Metadata> {
+fn valid_commands<'a>(bytes: &'a [u8], segments: &[macho::Segment]) -> Option<Metadata<'a>> {
     let mut metadata = Metadata::default();
     let mut seen_signature = false;
     let (header, rest) = bytes.split_at_checked(32)?;
@@ -274,6 +302,17 @@ fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<Metadata>
         }
         let (command, rest) = commands.split_at_checked(size)?;
         commands = rest;
+        if cmd == macho::LC_SYMTAB || cmd == macho::LC_DYSYMTAB {
+            let slot = if cmd == macho::LC_SYMTAB {
+                &mut metadata.symtab
+            } else {
+                &mut metadata.dysymtab
+            };
+            if slot.replace(command).is_some() {
+                return None;
+            }
+            continue;
+        }
         if cmd == macho::LC_UUID {
             if seen_uuid || size != 24 {
                 return None;
@@ -324,7 +363,6 @@ fn validate<S: Store + ?Sized>(
     plan: &LinkPlan,
     store: &S,
     page: u64,
-    c05: bool,
 ) -> Result<Vec<LoadedImage>, LoadError> {
     if plan.images.is_empty() || plan.images.len() > MAX_IMAGES {
         return Err(LoadError::TooMany { what: "images" });
@@ -357,7 +395,7 @@ fn validate<S: Store + ?Sized>(
         }
         // Check both sources so omitting a command cannot hide its diagnostic.
         for &cmd in img.ignored.iter().chain(&im.ignored) {
-            if !MEASURED_IGNORED.contains(&cmd) && !(c05 && cmd == macho::LC_DYSYMTAB) {
+            if !MEASURED_IGNORED.contains(&cmd) {
                 return Err(LoadError::UnsupportedCommand {
                     image: p.to_string(),
                     cmd,
@@ -372,9 +410,22 @@ fn validate<S: Store + ?Sized>(
                 why: "ignored commands differ or invalid metadata",
             });
         };
+        if let Some(dysym) = metadata.dysymtab {
+            if metadata
+                .symtab
+                .and_then(|sym| valid_dysymtab(sym, dysym, bytes.len() as u64))
+                .is_none()
+            {
+                return Err(LoadError::Image {
+                    image: p.to_string(),
+                    why: "invalid LC_DYSYMTAB or backing LC_SYMTAB",
+                });
+            }
+        }
         let same = img.segments.len() == im.segments.len()
             && img.segments.iter().zip(&im.segments).all(|(a, b)| {
                 a.vmaddr.checked_add(im.slide) == Some(b.va)
+                    && a.name() == b.name
                     && a.vmsize == b.vmsize
                     && a.fileoff == b.fileoff
                     && a.filesize == b.filesize
@@ -409,10 +460,14 @@ fn validate<S: Store + ?Sized>(
                 }
                 continue;
             }
-            if s.va % page != 0 || s.vmsize % page != 0 {
+            let partial_ok = s.name == "__LINKEDIT" && s.initprot != 0;
+            if s.va % page != 0 || (!partial_ok && s.vmsize % page != 0) {
                 return bad("segment not aligned to the translation granule");
             }
-            if span_end(s.va, s.vmsize).is_none_or(|e| e > USER_VA_END) {
+            let Some(len) = s.vmsize.checked_next_multiple_of(page) else {
+                return bad("segment size overflow");
+            };
+            if span_end(s.va, len).is_none_or(|e| e > USER_VA_END) {
                 return bad("segment outside user VA");
             }
             let file_end = s.fileoff.checked_add(s.filesize);
@@ -447,7 +502,8 @@ fn validate<S: Store + ?Sized>(
                 why: "image maps nothing",
             }));
         }
-        // No overlap with anything already accepted, mapped or reserved.
+        // All starts are page-aligned, so no other segment can start in
+        // final-page padding. Logical and rounded overlap tests are equivalent.
         let mine = li
             .mapped
             .iter()
@@ -566,33 +622,8 @@ pub fn load<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
-    load_profile(plan, store, space, frames, mem, hw, false)
-}
-
-/// Like [`load`], with C05's measured LC_DYSYMTAB metadata. Pass the intact
-/// A12 plan. Both profiles record LC_CODE_SIGNATURE without verification.
-pub fn load_c05<S: Store + ?Sized, const P: usize>(
-    plan: &LinkPlan,
-    store: &S,
-    space: &mut AddressSpace<P>,
-    frames: &mut impl FrameSource,
-    mem: &mut impl PhysMem,
-    hw: &mut impl HwSink,
-) -> Result<Program, LoadError> {
-    load_profile(plan, store, space, frames, mem, hw, true)
-}
-
-fn load_profile<S: Store + ?Sized, const P: usize>(
-    plan: &LinkPlan,
-    store: &S,
-    space: &mut AddressSpace<P>,
-    frames: &mut impl FrameSource,
-    mem: &mut impl PhysMem,
-    hw: &mut impl HwSink,
-    c05: bool,
-) -> Result<Program, LoadError> {
     let page = space.granule().size();
-    let imgs = validate(plan, store, page, c05)?;
+    let imgs = validate(plan, store, page)?;
     check_fixups(plan, &imgs)?;
     for (ii, pi) in plan.init_order.iter().enumerate() {
         let (img, pc) = *pi;
@@ -625,8 +656,10 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
         {
             let perm = Perm::from_bits(s.initprot as u8).map_err(|e| merr("perm", e))?;
             let max = Perm::from_bits(s.maxprot as u8).map_err(|e| merr("perm", e))?;
+            // validate checked this round-up and the resulting user VA end.
+            let len = s.vmsize.next_multiple_of(page);
             space
-                .map_zeroed(frames, mem, hw, s.va, s.vmsize, perm, max)
+                .map_zeroed(frames, mem, hw, s.va, len, perm, max)
                 .map_err(|e| merr("map", e))?;
             let (off, n) = (s.fileoff as usize, s.filesize as usize);
             space
@@ -658,6 +691,9 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
         init: InitState::Pending,
     })
 }
+
+/// C05 uses the same validated metadata profile as [`load`].
+pub use load as load_c05;
 
 impl Program {
     /// Run every initializer once, dependencies first. A second call, or a call after an

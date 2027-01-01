@@ -27,7 +27,7 @@ MUTANTS = [
     ("unmeasured command accepted",
      "!MEASURED_IGNORED.contains(&cmd)", "false"),
     ("plan not compared with bytes", "if !same || (ii == 0)", "if false && (ii == 0)"),
-    ("segment alignment unchecked", "if s.va % page != 0 || s.vmsize % page != 0 {", "if false {"),
+    ("segment alignment unchecked", "if s.va % page != 0 || (!partial_ok && s.vmsize % page != 0) {", "if false {"),
     ("overlap unchecked", "if va < ova.saturating_add(olen) && ova < va.saturating_add(len) {", "if false {"),
     ("write into non-writable segment", "m.perm & 2 != 0 && addr >= m.va", "addr >= m.va"),
     ("write past segment end", ".is_some_and(|e| e <= m.va + m.len)", ".is_some_and(|_| true)"),
