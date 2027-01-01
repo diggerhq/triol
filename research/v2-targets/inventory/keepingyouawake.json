@@ -1,0 +1,232 @@
+{
+ "archive_sha256": "8001a149b4490c008fdac19898bce9902d516c4aa6412a7eb0f9a37443b15c6b",
+ "bundle": "KeepingYouAwake.app",
+ "detail_sha256": "5fb640f6ab3912b3b4bcef72ba8c08a047b0ff49aeb762aecae54430009099b6",
+ "eligible_gates": [
+  "G9"
+ ],
+ "frameworks": {
+  "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit": {
+   "c": 26,
+   "objc_class": 59,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 85,
+   "weak": 1
+  },
+  "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation": {
+   "c": 57,
+   "objc_class": 57,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 114,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics": {
+   "c": 4,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 4,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices": {
+   "c": 6,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 6,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
+   "c": 63,
+   "objc_class": 100,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 163,
+   "weak": 1
+  },
+  "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit": {
+   "c": 5,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 5,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO": {
+   "c": 16,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 16,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Security.framework/Versions/A/Security": {
+   "c": 28,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 28,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement": {
+   "c": 9,
+   "objc_class": 1,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 10,
+   "weak": 1
+  },
+  "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers": {
+   "c": 6,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 6,
+   "weak": 6
+  },
+  "/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications": {
+   "c": 0,
+   "objc_class": 3,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 3
+  },
+  "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit": {
+   "c": 0,
+   "objc_class": 6,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 6,
+   "weak": 0
+  },
+  "/usr/lib/libSystem.B.dylib": {
+   "c": 256,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 256,
+   "weak": 7
+  },
+  "/usr/lib/libbz2.1.0.dylib": {
+   "c": 6,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 6,
+   "weak": 0
+  },
+  "/usr/lib/libc++.1.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/usr/lib/libcompression.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 0
+  },
+  "/usr/lib/libobjc.A.dylib": {
+   "c": 119,
+   "objc_class": 14,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 133,
+   "weak": 0
+  },
+  "/usr/lib/libxar.1.dylib": {
+   "c": 20,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 20,
+   "weak": 1
+  }
+ },
+ "id": "keepingyouawake",
+ "images": {
+  "by_role": {
+   "executable": 2,
+   "framework": 3,
+   "xpc": 2
+  },
+  "count": 7,
+  "skipped": []
+ },
+ "info": {
+  "build": "1060800",
+  "bundle_id": "info.marcel-dierkes.KeepingYouAwake",
+  "document_types": 0,
+  "executable": "KeepingYouAwake",
+  "main_nib": "MainMenu",
+  "main_storyboard": null,
+  "min_os_plist": "10.13",
+  "principal_class": "NSApplication",
+  "ui_element": true,
+  "version": "1.6.8"
+ },
+ "main": {
+  "arches": [
+   "arm64",
+   "x86_64"
+  ],
+  "entitlements": {
+   "com.apple.security.app-sandbox": true,
+   "com.apple.security.temporary-exception.mach-lookup.global-name": "list"
+  },
+  "fixups": "opcodes",
+  "minos": "11.0.0",
+  "sdk": "26.0.0",
+  "signature": {
+   "flags": [
+    "runtime"
+   ],
+   "kind": "developer-id",
+   "team_id": "5KESHV9W85"
+  },
+  "subtype": "arm64"
+ },
+ "metallibs": [],
+ "totals": {
+  "imports": 868,
+  "objc_classes_defined": 146,
+  "objc_classes_referenced": 98,
+  "objc_selectors_referenced": 1377,
+  "swift_symbols_imported": 0,
+  "system_libraries": 20
+ },
+ "uses": {
+  "appkit": true,
+  "metal": false,
+  "metal_device_images": [],
+  "swift": false,
+  "swiftui": false,
+  "webkit": true,
+  "wkwebview_images": []
+ },
+ "v": 0
+}
