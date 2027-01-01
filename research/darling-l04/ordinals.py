@@ -1,10 +1,10 @@
 """Cross-check llvm-nm's kernel attribution with raw Mach-O nlist ordinals."""
 from struct import unpack_from
 
-from facts import L04
+from facts import L04, darling_private
 
 
-def kernel_symbols(path):
+def ordinal_imports(path):
     data = path.read_bytes()
     magic, cpu, subtype, kind, count, size, flags = unpack_from("<7I", data)
     if (magic, cpu, subtype, kind) != (0xfeedfacf, 0x100000c, 0, 6):
@@ -29,15 +29,18 @@ def kernel_symbols(path):
     offset, n, strings, length = symtab
     if strings + length > len(data) or offset + n * 16 > len(data):
         raise ValueError("truncated symbols")
-    symbols = set()
+    symbols, private = set(), set()
     for i in range(n):
         idx, typ, _, desc, _ = unpack_from("<IBBHQ", data, offset + i * 16)
-        if typ != 1 or not flags & 0x80:  # N_UNDF | N_EXT, MH_TWOLEVEL
+        if typ != 1:  # N_UNDF | N_EXT
             continue
+        start = strings + idx
+        name = data[start:data.index(b"\0", start, strings + length)].decode()
+        if darling_private(name):
+            private.add(name)
         ordinal = desc >> 8
-        if ordinal in (0, 254, 255):
+        if not flags & 0x80 or ordinal in (0, 254, 255):  # flat or special
             continue
         if providers[ordinal] == L04["INSTALL_NAME"]:
-            start = strings + idx
-            symbols.add(data[start:data.index(b"\0", start, strings + length)].decode())
-    return symbols
+            symbols.add(name)
+    return symbols, private

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Replay final Ninja links with both Darling kernel inputs redirected to L04."""
+import hashlib
 import json
 import re
 import shlex
@@ -10,7 +11,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from facts import I02, L04, NAMES, TABLE, demand, image, imports
+from facts import I02, L04, MATRIX, NAMES, TABLE, demand, image, imports
 
 
 def pins(out):
@@ -24,31 +25,47 @@ def pins(out):
         raise ValueError("I02 submodule drift")
 
 
-def command(build, target, output, kernel):
-    # Ask Ninja for this edge alone. Keep the install name on the left
-    # of -dylib_file intact, replacing only the physical path on the right.
-    cmd = subprocess.check_output(["ninja", "-t", "commands", "-s", target],
-                                  cwd=build, text=True).strip()
-    if "\n" in cmd or not cmd:
-        raise ValueError(f"expected one link edge for {target}")
-    cmd, count = re.subn(r"(?<= -o )\S+", shlex.quote(str(output)), cmd)
-    if count != 1:
-        raise ValueError(f"unexpected link output for {target}")
+def edges(build, targets):
+    """Read the graph once. Drop CMake post-link signing and interface writes."""
+    lines = subprocess.check_output(["ninja", "-t", "commands", "-s", *targets],
+                                    cwd=build, text=True).splitlines()
+    result = {}
+    for line in lines:
+        # No shell replay. Only the driver command with the actual -o target.
+        driver, = (shlex.split(part) for part in line.split(" && ") if " -o " in part)
+        target = driver[driver.index("-o") + 1]
+        if target not in targets or target in result:
+            raise ValueError(f"unexpected Ninja output: {target}")
+        result[target] = driver
+    if set(targets) != result.keys():
+        raise ValueError("missing link edge")
+    return result
+
+
+def command(driver, output, kernel):
+    args = driver.copy()
+    args[args.index("-o") + 1] = str(output)
     if kernel:
-        cmd = re.sub(r"(?<![\w./])(?:[\w.\-]+/|/)*libsystem_kernel(?:_firstpass)?\.dylib\b",
-                     lambda m: m[0] if m[0] == L04["INSTALL_NAME"] else shlex.quote(str(kernel)), cmd)
-        if ("libsystem_kernel_firstpass.dylib" in cmd or "-lsystem_kernel" in cmd
-                or ("libsystem_kernel" in cmd and str(kernel) not in cmd)):
-            raise ValueError(f"unhandled kernel input for {target}")
-    return cmd
+        # Preserve the install name to the left of -dylib_file's colon.
+        path = re.compile(r"(^|[:,])(?:[^,:]*/)?libsystem_kernel(?:_firstpass)?\.dylib$")
+        def redirect(match):
+            if match[0][len(match[1]):] == L04["INSTALL_NAME"]:
+                return match[0]
+            return match[1] + str(kernel)
+        args = [path.sub(redirect, arg) for arg in args]
+        if (not any(arg.endswith(str(kernel)) for arg in args)
+                or any("libsystem_kernel_firstpass.dylib" in arg or "-lsystem_kernel" in arg
+                       for arg in args)):
+            raise ValueError(f"unhandled kernel input for {output}")
+    return args
 
 
-def link(build, name, dest, kernel):
+def link(build, driver, name, dest, kernel):
     output = dest / (name + ".dylib")
-    cmd = command(build, image(name)["image"], output, kernel)
+    cmd = command(driver, output, kernel)
     with (dest / (name + ".log")).open("w") as log:
-        print(cmd, file=log, flush=True)
-        result = subprocess.run(cmd, cwd=build, shell=True, stdout=log, stderr=subprocess.STDOUT)
+        print(shlex.join(cmd), file=log, flush=True)
+        result = subprocess.run(cmd, cwd=build, stdout=log, stderr=subprocess.STDOUT)
     if result.returncode:
         errors = (dest / (name + ".log")).read_text()
         if not kernel or not re.search(r"Undefined symbols|undefined symbol:", errors):
@@ -59,6 +76,31 @@ def link(build, name, dest, kernel):
     return True
 
 
+def unresolved(log):
+    # cctools ld64 and the offline test linker (ld64.lld), respectively.
+    errors = log.read_text()
+    names = set(re.findall(r'^  "([^"]+)", referenced from:', errors, re.M))
+    names.update(re.findall(r"^ld64.lld: error: undefined symbol: (\S+)", errors, re.M))
+    if not names:
+        raise ValueError(f"no symbol diagnostics in {log}")
+    return names
+
+
+def kernel_gaps(build, control, needed, exports, log):
+    missing = needed - exports
+    reported = unresolved(log)
+    # Re-exporting umbrellas can bind their own imports to SELF. Confirm
+    # any extra diagnostic against both the control and the old provider.
+    if reported - missing:
+        provider = build / image("libsystem_kernel")["image"]
+        old = set(subprocess.check_output(["llvm-nm", "-gUj", provider], text=True).split())
+        refs = set(subprocess.check_output(["llvm-nm", "-uj", control], text=True).split())
+        missing.update((reported & old & refs) - exports)
+    if reported != missing:
+        raise ValueError(f"{log}: unexplained link/import differences {reported ^ missing}")
+    return missing
+
+
 def ranked(symbols, counts):
     return [{"symbol": s, "apps": counts.get(s, 0)}
             for s in sorted(symbols, key=lambda s: (-counts.get(s, 0), s))]
@@ -66,14 +108,25 @@ def ranked(symbols, counts):
 
 def markdown(table):
     lines = ["# I02-1 · arm64 link gaps", "",
-             "Counts are distinct E04 apps per symbol. Links are independent.", "",
-             "| Dylib | L04 link | Missing kernel imports | Darling private imports |",
-             "|---|---|---|---|"]
-    for row in table["rows"]:
-        def cell(key):
-            return "<br>".join(f"`{r['symbol']}` ({r['apps']})" for r in row[key]) or "—"
-        lines.append(f"| {row['name']} | {row['link']} | {cell('missing')} | {cell('private')} |")
-    return "\n".join(lines) + "\n"
+             f"Darling `{table['darling_rev'][:12]}` · {table['l04_exports']} L04 exports. "
+             "Each link keeps the other I02 inputs fixed.", "",
+             "| Dylib | L04 link | Kernel gaps | Private imports |",
+             "|---|---|---:|---:|"]
+    for r in table["rows"]:
+        lines.append(f"| {r['name']} | {r['link']} | {len(r['missing'])} | {len(r['private'])} |")
+    lines += ["", "## Ranked imports", "",
+              "The Apps column counts distinct E04 applications by exact name. "
+              "Private imports can also be kernel gaps. Failed links use the control image. "
+              "Flat lookups have no kernel ordinal.", ""]
+    for r in table["rows"]:
+        if not (r["missing"] or r["private"]):
+            continue
+        lines.extend([f"### {r['name']}", "", "| Category | Apps | Symbol |", "|---|---:|---|"])
+        for key, label in [("missing", "Kernel gap"), ("private", "Private")]:
+            for entry in r[key]:
+                lines.append(f"| {label} | {entry['apps']} | `{entry['symbol']}` |")
+        lines.append("")
+    return "\n".join(lines)
 
 
 def measure(out, dest, stub=None):
@@ -90,21 +143,31 @@ def measure(out, dest, stub=None):
     counts = demand()
     base = dest / "baseline"
     base.mkdir()
+    drivers = edges(build, [image(n)["image"] for n in NAMES])
     rows = []
     for name in NAMES:
-        link(build, name, base, None)
+        driver = drivers[image(name)["image"]]
+        link(build, driver, name, base, None)
         needed, private = imports(base / (name + ".dylib"))
         if (needed, private) != imports(build / image(name)["image"]):
             raise ValueError(f"{name}: control link changed I02 imports")
-        linked = link(build, name, dest, kernel)
-        if linked:
+        linked = link(build, driver, name, dest, kernel)
+        missing = needed - exports
+        if not linked:
+            missing = kernel_gaps(build, base / (name + ".dylib"), needed, exports,
+                                  dest / (name + ".log"))
+        else:
             after, private = imports(dest / (name + ".dylib"))
             if after - exports:
                 raise ValueError(f"{name}: relink retained absent kernel bindings")
-        rows.append(dict(name=name, license=image(name)["license"],
-                         link="linked" if linked else "failed",
-                         missing=ranked(needed - exports, counts), private=ranked(private, counts)))
-    return dict(v=0, darling_rev=TABLE["darling_rev"], rows=rows)
+        status = "linked" if linked else "failed"
+        if linked and "-Wl,-flat_namespace" in driver:
+            status = "linked (flat)"
+        rows.append(dict(name=name, image=image(name)["image"], license=image(name)["license"],
+                         link=status,
+                         missing=ranked(missing, counts), private=ranked(private, counts)))
+    return dict(v=0, darling_rev=TABLE["darling_rev"], l04_exports=len(exports),
+                e04_sha256=hashlib.sha256(MATRIX.read_bytes()).hexdigest(), rows=rows)
 
 
 if __name__ == "__main__":

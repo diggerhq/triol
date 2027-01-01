@@ -30,6 +30,14 @@ def demand():
     return {k: len(v) for k, v in apps.items()}
 
 
+def darling_private(symbol):
+    # Non-prefixed hooks in the DARLING branches of Libsystem init.c and
+    # xnu's darling/src/libsystem_kernel/libsyscall/os/tsd.h (arm64).
+    if symbol in {"_sys_thread_get_tsd_base", "_kqueue_atfork", "_kqueue_close", "_kqueue_closed_fd"}:
+        return True
+    return re.match(r"_*(?:darling|dserver_|mldr|linux_|(?:dyld_get_)?elfcalls?(?:_|$))", symbol)
+
+
 def imports(path):
     out = subprocess.check_output(["llvm-nm", "--arch=arm64", "-um", path], text=True)
     kernel, private = set(), set()
@@ -40,6 +48,6 @@ def imports(path):
         symbol, provider = match.groups()
         if provider == "libsystem_kernel":
             kernel.add(symbol)
-        if re.match(r"_*(?:darling|dserver_|mldr|linux_|elfcalls?_)", symbol):
+        if darling_private(symbol):
             private.add(symbol)
     return kernel, private

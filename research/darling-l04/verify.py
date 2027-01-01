@@ -8,15 +8,15 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from relink import markdown, measure, pins
-from ordinals import kernel_symbols
+from ordinals import ordinal_imports
 from facts import NAMES, image, imports
 
 
 def verify(out, report, md, **kwargs):
     for name in NAMES:
         path = out / "build" / image(name)["image"]
-        if kernel_symbols(path) != imports(path)[0]:
-            raise ValueError(f"{name}: kernel ordinal mismatch")
+        if ordinal_imports(path) != imports(path):
+            raise ValueError(f"{name}: nlist import mismatch")
     with tempfile.TemporaryDirectory(dir=out) as scratch:
         expected = measure(out, Path(scratch), **kwargs)
     if report != expected:
@@ -31,5 +31,6 @@ def verify(out, report, md, **kwargs):
 if __name__ == "__main__":
     out = Path(sys.argv[1]).resolve()
     pins(out)
-    verify(out, json.loads((out / "gaps.json").read_text()), (out / "GAPS.md").read_text())
+    reports = Path(sys.argv[2]) if len(sys.argv) > 2 else out
+    verify(out, json.loads((reports / "gaps.json").read_text()), (reports / "GAPS.md").read_text())
     print("PASS replayed all links and verified both gap tables")
