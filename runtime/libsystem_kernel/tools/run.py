@@ -211,7 +211,12 @@ def main():
             if ok:
                 tramp = ad + 8 + d2["offset"] if "offset" in d2 else None
                 ok = tramp is not None and b_target(tramp) == trie.get(row["cerror"])
-            ok = ok and dec(ad + 12) == {"op": "ret", "rn": 30}
+            ret = ad + 12
+            if sym == "___fork":
+                # cmp x1, #0 then csel x0, x0, xzr, eq
+                ok = ok and word(ret) == 0xf100003f and word(ret + 4) == 0x9a9f0000
+                ret += 8
+            ok = ok and dec(ret) == {"op": "ret", "rn": 30}
         if not ok:
             bad.append(sym + ":shape")
         decoded_bsd[sym] = nr
