@@ -21,13 +21,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "A04 fixtures/static",    run: "fixtures/static/check.sh", apt: "binutils-aarch64-linux-gnu" }
+          - { name: "A04 fixtures/static",    run: "fixtures/static/check.sh", apt: "binutils-aarch64-linux-gnu python3-venv", pip: "fixtures/static/requirements-test.txt" }
           - { name: "A05 kernel/image",       run: "kernel/image/check.sh" }
           - { name: "A06 kernel/memory",      run: "kernel/memory/check.sh" }
           - { name: "A07 kernel/traps",       run: "kernel/traps/check.sh" }
           - { name: "A07 kernel/traps QEMU",  run: "kernel/traps/check.sh --qemu" }
           - { name: "A02 spec/arm64",         run: "python3 spec/arm64/check.py --llvm" }
-          - { name: "A03 research/targets",   run: "research/targets/check.sh", apt: "radare2" }
+          - { name: "A03 research/targets",   run: "research/targets/check.sh", r2: "6.2.6" }
           - { name: "A08 qa/runner",          run: "qa/runner/check.sh" }
           - { name: "A09 qa/reference",       run: "qa/reference/check.sh" }
           - { name: "A11 provenance",         run: "python3 policy/provenance/test_check.py && python3 policy/provenance/check.py --repo" }
@@ -56,6 +56,19 @@ jobs:
           if command -v aarch64-linux-gnu-as >/dev/null; then
             for t in as ld objcopy objdump readelf; do ln -sf "$(command -v aarch64-linux-gnu-$t)" /usr/local/bin/aarch64-unknown-linux-gnu-$t; done
           fi
+      - name: Install radare2 (pinned release .deb, sha256-checked)
+        if: matrix.r2
+        run: |
+          curl -sSfL -o /tmp/r2.deb "https://github.com/radareorg/radare2/releases/download/${{ matrix.r2 }}/radare2_${{ matrix.r2 }}_amd64.deb"
+          echo "0dddf90e217e38a6a658881b9ec7e217198487c75b7f82a332b3cbd30834636f  /tmp/r2.deb" | sha256sum -c
+          apt-get install -y /tmp/r2.deb
+          rabin2 -v | head -1
+      - name: Install Python test dependencies (pinned)
+        if: matrix.pip
+        run: |
+          python3 -m venv /opt/venv
+          /opt/venv/bin/pip install -q -r ${{ matrix.pip }}
+          echo "/opt/venv/bin" >> "$GITHUB_PATH"
       - name: Versions
         run: rustc -V; qemu-system-aarch64 --version | head -1; llvm-objdump --version | head -2; python3 --version
       - name: Check
