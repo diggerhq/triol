@@ -2443,6 +2443,14 @@
 "kind": "submodule",
 "path": "src/external/mDNSResponder",
 "revision": "a318ce5d4cd0611c2a8d9c7a6c9ca4b9fa38ac19",
+"stock_counts": {
+"AML": 8,
+"APSL-2.0": 1,
+"Apache-2.0": 367,
+"BSD-3-Clause": 8,
+"NOASSERTION": 220
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "AML": 8,
