@@ -1,0 +1,35 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/GSTimSort.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/GSTimSort.m
++++ b/Source/GSTimSort.m
+@@ -451,2 +451,2 @@
+-#define GS_TIMSORT_CACHED_MSG(recv, sel) sel ## Imp(recv,@selector(sel))
+-#define GS_TIMSORT_CACHED_MSGV(recv, imp, sel, ...) imp(recv, @selector(sel), __VA_ARGS__)
++/* Use separate fixed prototypes. NSRange arguments must follow the
++ * Darwin arm64 non-variadic calling convention. */
+@@ -454,2 +454,2 @@
+-#define GS_TIMSORT_SUGGEST_MERGE(desc) GS_TIMSORT_CACHED_MSG(desc, suggestMerge)
+-#define GS_TIMSORT_FORCE_MERGE(desc) GS_TIMSORT_CACHED_MSG(desc, forceMerge)
++#define GS_TIMSORT_SUGGEST_MERGE(desc) ((void (*)(id, SEL))suggestMergeImp)(desc, @selector(suggestMerge))
++#define GS_TIMSORT_FORCE_MERGE(desc) ((void (*)(id, SEL))forceMergeImp)(desc, @selector(forceMerge))
+@@ -457 +457 @@
+-  GS_TIMSORT_CACHED_MSGV(desc, pushRunImp, pushRun:, run)
++  ((void (*)(id, SEL, NSRange))pushRunImp)(desc, @selector(pushRun:), run)
+@@ -459 +459 @@
+-  GS_TIMSORT_CACHED_MSGV(desc, mergeAtIndexImp, mergeAtIndex:, n)
++  ((void (*)(id, SEL, NSUInteger))mergeAtIndexImp)(desc, @selector(mergeAtIndex:), n)
+@@ -461 +461 @@
+-  GS_TIMSORT_CACHED_MSGV(desc, mergeLowImp, mergeLowRun:withRun:, r1, r2)
++  ((void (*)(id, SEL, NSRange, NSRange))mergeLowImp)(desc, @selector(mergeLowRun:withRun:), r1, r2)
+@@ -463 +463 @@
+-  GS_TIMSORT_CACHED_MSGV(desc, mergeHighImp, mergeHighRun:withRun:, r1, r2)
++  ((void (*)(id, SEL, NSRange, NSRange))mergeHighImp)(desc, @selector(mergeHighRun:withRun:), r1, r2)
+@@ -465 +465 @@
+-  GS_TIMSORT_CACHED_MSGV(desc, ensureCapImp, ensureTempCapacity:, length)
++  ((void (*)(id, SEL, NSUInteger))ensureCapImp)(desc, @selector(ensureTempCapacity:), length)

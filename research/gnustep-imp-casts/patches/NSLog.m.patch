@@ -1,0 +1,16 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSLog.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/NSLog.m
++++ b/Source/NSLog.m
+@@ -446 +446 @@
+-  (*lockImp)(myLock, @selector(lock));
++  ((void (*)(id, SEL))lockImp)(myLock, @selector(lock));
+@@ -450 +450 @@
+-  (*unlockImp)(myLock, @selector(unlock));
++  ((void (*)(id, SEL))unlockImp)(myLock, @selector(unlock));

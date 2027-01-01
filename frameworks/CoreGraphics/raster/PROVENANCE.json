@@ -1,0 +1,71 @@
+{
+ "v": 0,
+ "note": "Q01-1 sidecar: path geometry, stroker and coverage rasterizer written for Tirol; no imported source. Cairo (pycairo) runs only as a separate host-side oracle process to produce the frozen reference masks.",
+ "records": [
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer Q01-1 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket Q01-1 (2027-01-01)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [
+    "CGPathAddArc/AddArcToPoint sweep and tangent behaviour written from public Apple documentation as interface facts; no independence review yet"
+   ],
+   "lane": "original-support",
+   "id": "q01-1-cgraster-source",
+   "kind": "source",
+   "paths": [
+    "include/**",
+    "src/**",
+    "tests/**",
+    "tools/**",
+    "vectors/**",
+    "check.sh",
+    "README.md",
+    ".gitignore",
+    "PROVENANCE.json"
+   ],
+   "note": "original flattener, stroker, dasher and exact-area scanline rasterizer; no CF/Foundation"
+  },
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer Q01-1 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "tools/oracle_cairo.py run on the host with cairo 1.18.6 / pycairo 1.29.0 (2027-01-01)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "classes": [],
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "q01-1-cgraster-oracle-masks",
+   "kind": "data",
+   "paths": [
+    "reference/**",
+    "evidence/**"
+   ],
+   "note": "A8 masks rendered by Cairo from our own vectors; Cairo itself is not committed or linked"
+  }
+ ]
+}

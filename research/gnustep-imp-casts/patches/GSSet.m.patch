@@ -1,0 +1,31 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/GSSet.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/GSSet.m
++++ b/Source/GSSet.m
+@@ -212 +212 @@
+-	  (*imp)(aCoder, sel, node->key.obj);
++	  ((void (*)(id, SEL, id))imp)(aCoder, sel, node->key.obj);
+@@ -243 +243 @@
+-      (*imp)(aCoder, sel, @encode(unsigned), &count);
++      ((void (*)(id, SEL, const char*, void*))imp)(aCoder, sel, @encode(unsigned), &count);
+@@ -248 +248 @@
+-	  (*imp)(aCoder, sel, type, &value);
++	  ((void (*)(id, SEL, const char*, void*))imp)(aCoder, sel, type, &value);
+@@ -349 +349 @@
+-      if ((*imp)(otherSet, memberSel, node->key.obj) != nil)
++      if (((id (*)(id, SEL, id))imp)(otherSet, memberSel, node->key.obj) != nil)
+@@ -434 +434 @@
+-		  if ((*imp)(other, memberSel, node->key.obj) == nil)
++		  if (((id (*)(id, SEL, id))imp)(other, memberSel, node->key.obj) == nil)
+@@ -442 +442 @@
+-                       countImp(other,privateCountOfSel,node->key.obj);
++                       ((NSUInteger (*)(id, SEL, id))countImp)(other,privateCountOfSel,node->key.obj);
+@@ -703 +703 @@
+-              if (nil == (*imp)(other, sel, node->key.obj))
++              if (nil == ((id (*)(id, SEL, id))imp)(other, sel, node->key.obj))

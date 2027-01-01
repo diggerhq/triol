@@ -1,0 +1,40 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSCountedSet.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/NSCountedSet.m
++++ b/Source/NSCountedSet.m
+@@ -148 +148 @@
+-	    (*addImp)(self, @selector(addObject:), objs[i]);
++	    ((void (*)(id, SEL, id))addImp)(self, @selector(addObject:), objs[i]);
+@@ -184 +184 @@
+-  while ((o = (*next)(e, @selector(nextObject))) != nil)
++  while ((o = ((id (*)(id, SEL))next)(e, @selector(nextObject))) != nil)
+@@ -203 +203 @@
+-	    (*addImp)(self, @selector(addObject:), os[j]);
++	    ((void (*)(id, SEL, id))addImp)(self, @selector(addObject:), os[j]);
+@@ -275 +275 @@
+-      (*lockImp)(uniqueLock, @selector(lock));
++      ((void (*)(id, SEL))lockImp)(uniqueLock, @selector(lock));
+@@ -280 +280 @@
+-      (*unlockImp)(uniqueLock, @selector(unlock));
++      ((void (*)(id, SEL))unlockImp)(uniqueLock, @selector(unlock));
+@@ -300 +300 @@
+-      (*lockImp)(uniqueLock, @selector(lock));
++      ((void (*)(id, SEL))lockImp)(uniqueLock, @selector(lock));
+@@ -333 +333 @@
+-      (*unlockImp)(uniqueLock, @selector(unlock));
++      ((void (*)(id, SEL))unlockImp)(uniqueLock, @selector(unlock));
+@@ -351 +351 @@
+-	  (*lockImp)(uniqueLock, @selector(lock));
++	  ((void (*)(id, SEL))lockImp)(uniqueLock, @selector(lock));
+@@ -353 +353 @@
+-      anObject = (*uniqueImp)(uniqueSet, @selector(unique:), anObject);
++      anObject = ((id (*)(id, SEL, id))uniqueImp)(uniqueSet, @selector(unique:), anObject);
+@@ -356 +356 @@
+-	  (*unlockImp)(uniqueLock, @selector(unlock));
++	  ((void (*)(id, SEL))unlockImp)(uniqueLock, @selector(unlock));

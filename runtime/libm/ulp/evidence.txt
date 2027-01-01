@@ -1,0 +1,42 @@
+PASS build: f9a365c3069b84e06d31f2c447baceb7cc2fcbb0a16f008a9f81fae3f3f45607
+PASS build_reproducible
+PASS inspect_dylib_arm64
+PASS inspect_install_name
+PASS inspect_no_dependencies
+PASS inspect_no_undefined
+PASS inspect_no_rebase_or_bind
+PASS inspect_exact_exports: 295 exports; extra [] missing []
+PASS inspect_aliases: 64 aliases; wrong []
+PASS inspect_text_identity_mapped
+PASS inspect_unsupported_traps: 66 entries; wrong []
+PASS vectors_cover_exports: 149 functions; unexported []
+PASS guest_batches_clean: 16 batches; bad []
+PASS guest_directed: 64 lines;
+PASS guest_unsupported_trap_index: want ['30', '1', '44'] got ['30', '1', '44']
+PASS grade_within_documented_ulp: 149 functions;
+INFO ulp histogram over 15057494 results: {'u0': 14099096, 'u1': 795219, 'u2': 106871, 'u4': 37625, 'u16': 15153, 'u1k': 3468, 'ubig': 62}
+SKIPPED pinned steps (no pin for n=101728)
+RESULT PASS 16/16
+vector SHA256 85c9ec1ce2d997be037d63cdd748e40f48088831aeb3502e11867fc0c9937ed4
+295 exports, 149 numeric kernels, 31 proposals
+PASS table reproduced. Expect one grade failure for the sin mutant.
+PASS build: 0df2e290b7d0f8fac503f3e5c360084c6d3c796b11cbac48db1724c47c3d13ba
+PASS build_reproducible
+PASS inspect_dylib_arm64
+PASS inspect_install_name
+PASS inspect_no_dependencies
+PASS inspect_no_undefined
+PASS inspect_no_rebase_or_bind
+PASS inspect_exact_exports: 295 exports; extra [] missing []
+PASS inspect_aliases: 64 aliases; wrong []
+PASS inspect_text_identity_mapped
+PASS inspect_unsupported_traps: 66 entries; wrong []
+PASS vectors_cover_exports: 1 functions; unexported []
+PASS guest_batches_clean: 1 batches; bad []
+PASS guest_directed: 64 lines;
+PASS guest_unsupported_trap_index: want ['30', '1', '44'] got ['30', '1', '44']
+FAIL grade_within_documented_ulp: 1 functions; sin(max=5>1 worst=16478)
+INFO ulp histogram over 101728 results: {'u0': 98428, 'u1': 2706, 'u2': 0, 'u4': 582, 'u16': 12, 'u1k': 0, 'ubig': 0}
+SKIPPED pinned steps (no pin for n=101728)
+RESULT FAIL 15/16
+PASS sin range mutant rejected at 0x1.746e1fbf3c8e0p-1 (5 ULP)

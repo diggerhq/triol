@@ -1,0 +1,31 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/Additions/NSObject+GNUstepBase.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/Additions/NSObject+GNUstepBase.m
++++ b/Source/Additions/NSObject+GNUstepBase.m
+@@ -216 +216 @@
+-	      (*msg)(tmp->obj, tmp->sel);
++	      ((void (*)(id, SEL))msg)(tmp->obj, tmp->sel);
+@@ -578 +578 @@
+-      (*dealloc)(self, _cmd);
++      ((void (*)(id, SEL))dealloc)(self, _cmd);
+@@ -611 +611 @@
+-      (*dealloc)(self, _cmd);
++      ((void (*)(id, SEL))dealloc)(self, _cmd);
+@@ -627 +627 @@
+-      (*release)(self, _cmd);
++      ((void (*)(id, SEL))release)(self, _cmd);
+@@ -634 +634 @@
+-      (*release)(self, _cmd);
++      ((void (*)(id, SEL))release)(self, _cmd);
+@@ -651 +651 @@
+-      result = (*retain)(self, _cmd);
++      result = ((id (*)(id, SEL))retain)(self, _cmd);
+@@ -655 +655 @@
+-      result = (*retain)(self, _cmd);
++      result = ((id (*)(id, SEL))retain)(self, _cmd);
