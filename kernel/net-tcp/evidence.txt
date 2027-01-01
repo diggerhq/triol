@@ -1,0 +1,45 @@
+rustc 1.90.0 (1159e78c4 2025-09-14)
+Python 3.12.3
+QEMU emulator version 11.1.2
+349a6aca5beea37d0d76234e186a9e2543f7ab4e9fae6da9764675cc16cbd615  tests/link.rs
+516688f89acf0771dc1cfab6e8882dc456bc195fa0f1bf90a0807952cdb2dc6e  guest.py
+e1a6305b334fed5a54868b7f6a21b81c1bf61d8cbda0f8b7b249f6c2880409f3  vector.json
+   Compiling tirol-tcp v0.1.0 (/workspace/triol/kernel/net-tcp)
+    Finished `release` profile [optimized] target(s) in 0.59s
+     Running unittests src/lib.rs (target/release/deps/tirol_tcp-f9d60581bda9c8b8)
+
+running 2 tests
+test rto::karn_and_backoff ... ok
+test wire::validate_before_delivery ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/link.rs (target/release/deps/link-02582a09631e1944)
+
+running 8 tests
+test crossed_syns ... ok
+test reopen_after_lost_window_update ... ok
+test route_policy ... ok
+test refusal_reset_and_timeout ... ok
+test simultaneous_close_and_time_wait ... ok
+test stale_stream ... ok
+test pinned_k06_gap ... ok
+100 seeds x 1048576 bytes each way, 15209/304567 dropped, 61899 swaps, both CLOSED
+test lossy_stream ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+   Doc-tests tirol_tcp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+lossy_stream killed: lossy deadline seed 1 received [2920, 5840]
+stale_stream killed: assertion `left == right` failed: stale stream corruption
+   Compiling tirol-tcp v0.1.0 (/workspace/triol/kernel/net-tcp)
+    Finished `release` profile [optimized] target(s) in 0.39s
+K06-1 echo 13 TIME_WAIT
+K06-1 ECONNREFUSED 61
+K06-1 PASS
+host verified 5469726f6c004b30362d31ff21 EOF
