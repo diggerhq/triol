@@ -25,7 +25,8 @@ if [ ! -d "$SRC/.git" ]; then
   git init -q "$SRC"
   git -C "$SRC" remote add origin https://github.com/darlinghq/darling.git
 fi
-git -C "$SRC" fetch -q --depth 1 origin "$DARLING_REV"
+retry() { for t in 1 2 3 4 5 6; do "$@" && return 0; sleep 15; done; return 1; }
+retry git -C "$SRC" fetch -q --depth 1 origin "$DARLING_REV"
 git -C "$SRC" checkout -q FETCH_HEAD
 test "$(git -C "$SRC" rev-parse HEAD)" = "$DARLING_REV"
 
