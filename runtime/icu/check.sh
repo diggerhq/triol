@@ -7,6 +7,9 @@ cd "$(dirname "$0")"
 PY="python3 -I"
 step() { printf '\n== %s\n' "$*"; }
 
+step "CoreFoundation export (optionally check the full pinned surface)"
+$PY tests/surface.py ${TIROL_ICU_SURFACE:+"$TIROL_ICU_SURFACE"}
+
 step "unit tests (synthetic archives)"
 $PY tests/test_dat.py
 
@@ -30,6 +33,19 @@ if $PY tools/dat.py version $UP --deny brkitr/cjdict.dict; then
 
 step "Mach-O: install name, dependencies, exports, traps (+ mutants)"
 $PY tools/macho.py --mutants
+
+step "ubrk_safeClone: independent cursors and shared-state negative control"
+clone_test() {
+  "${TIROL_HOST_CC:-cc}" -DU_DISABLE_RENAMING=1 -Wno-deprecated-declarations \
+    -Ibuild/src/icu/source/common "$@" tests/clone.c build/host/libicucore-host.a \
+    -lstdc++ -lm -lpthread -ldl -o build/clone-test
+}
+clone_test
+ICU_DATA="$PWD/build/root/usr/share/icu" build/clone-test
+clone_test -DTEST_SHARED_CURSOR
+rc=0
+ICU_DATA="$PWD/build/root/usr/share/icu" build/clone-test || rc=$?
+[ "$rc" = 2 ] || { echo "FAIL: shared cursor returned $rc"; exit 1; }
 
 step "probe: arm64 Mach-O links against libicucore"
 $PY tools/probe.py link

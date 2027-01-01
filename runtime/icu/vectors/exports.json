@@ -1,6 +1,6 @@
 {
  "apple_only_traps": 14,
- "count": 1222,
+ "count": 1223,
  "declared_not_built": [
   "uplug_getConfiguration",
   "uplug_getContext",
@@ -299,6 +299,7 @@
   "_ubrk_preceding",
   "_ubrk_previous",
   "_ubrk_refreshUText",
+  "_ubrk_safeClone",
   "_ubrk_setText",
   "_ubrk_setUText",
   "_ucal_add",

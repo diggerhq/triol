@@ -329,6 +329,8 @@ def main(argv=None):
 
     defined, undefined = nm(nmtool, objs)
     capi = capi_names(s)
+    # N01-3-2: ICU declares this CoreFoundation import U_DEPRECATED, not U_CAPI.
+    capi.add("ubrk_safeClone")
     exports = sorted({"_" + n for n in capi} & defined | {"_" + n for n in apple})
     missing = sorted(n for n in capi if "_" + n not in defined)
     cxxsyms = sorted(x for x in undefined if CXX_RE.match(x))

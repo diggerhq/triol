@@ -73,7 +73,7 @@ def required():
             f = line.rstrip("\n").split("\t")
             if len(f) >= 5 and f[3] == build.INSTALL_NAME:
                 syms.add(f[4])
-    for s in ("_uregex_open", "_uregex_matches", "_uregex_replaceAll", "_ucal_open",
+    for s in ("_ubrk_safeClone", "_uregex_open", "_uregex_matches", "_uregex_replaceAll", "_ucal_open",
               "_ucal_getNow", "_ucal_getTimeZoneDisplayName", "_ucol_open", "_ucol_strcoll",
               "_ucol_getSortKey", "_udat_open", "_udat_format", "_udat_parse",
               "_udat_toPattern", "_u_getVersion", "_u_getUnicodeVersion", "_u_charName"):
@@ -115,12 +115,13 @@ def rules(f):
 
 def mutants(f):
     """Each broken variant must fail with the named rule."""
-    def m(code, **ch):
+    def m(code, symbol=None, **ch):
         g = json.loads(json.dumps(f))
         for k, v in ch.items():
             g[k] = v(g[k])
         got = rules(g)
-        return code, any(e.startswith(code) for e in got)
+        return (f"{code} {symbol}" if symbol else code,
+                any(e.startswith(code) and (not symbol or symbol in e) for e in got))
     return [
         m("INSTALL_NAME", id=lambda _: "/usr/lib/libicucore.78.dylib"),
         m("ARCH", cpu=lambda _: False),
@@ -128,6 +129,7 @@ def mutants(f):
         m("VERSIONED", exports=lambda e: sorted(e + ["_uregex_open_78"])),
         m("EXPORTS", exports=lambda e: sorted(e + ["__ZN6icu_7813UnicodeStringC1Ev"])),
         m("REQUIRED", exports=lambda e: [s for s in e if s != "_uregex_findNext"]),
+        m("REQUIRED", "_ubrk_safeClone", exports=lambda e: [s for s in e if s != "_ubrk_safeClone"]),
         m("TRAPS", traps=lambda t: {**t, "uatimezone_open": ["ret"]}),
     ]
 
