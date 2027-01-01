@@ -1,0 +1,35 @@
+F07Q BEGIN each case is one process; its tasks are EL0 threads of that process, not separate processes
+F07Q START pingpong
+F07Q CHECK pingpong rounds=100 messages=200 bytes=3200 data=OK via=kevent(EVFILT_READ)
+F07Q CASE pingpong PASS
+F07Q START poll
+F07Q CHECK poll rounds=100 messages=200 bytes=3200 data=OK via=poll(POLLIN)
+F07Q CASE poll PASS
+F07Q START timeout
+F07Q CHECK timeout poll_20ms ret=0 elapsed>=20ms OK
+F07Q CHECK timeout kevent_20ms ret=0 elapsed>=20ms OK
+F07Q CHECK timeout timer_5ms deliveries=4 expirations_in_bounds OK
+F07Q CHECK timeout idle_in_wfi=OK rewaits<=blocks=OK
+F07Q CASE timeout PASS
+F07Q START close_race
+F07Q CHECK close_race B: close(read end)=1 reused_fd=1 write(new)=1 write(old w)=EPIPE
+F07Q CHECK close_race A: kevent(30ms)=0 ok then kevent(0)=0 ok (no stale event)
+F07Q CHECK close_race A: kevent(forever) after close(kq)=-1 EBADF close(kq)=1
+F07Q CASE close_race PASS
+F07Q START reuse
+F07Q CHECK reuse fd=3 new_fd=3 old_knote_events=0 new_knote_events=1 data=1
+F07Q CASE reuse PASS
+F07Q START order
+F07Q CHECK order A(blocked first) got timer ident=9; B(blocked second) got user ident=7
+F07Q CHECK order wake_order=A,B,A,B rewaits=M:0,A:0,B:1
+F07Q CASE order PASS
+F07Q START unsupported
+F07Q CHECK unsupported select(93) -> ENOSYS
+F07Q CHECK unsupported kevent64(369) -> ENOSYS
+F07Q CHECK unsupported kevent_qos(374) -> ENOSYS
+F07Q CHECK unsupported kevent_id(375) -> ENOSYS
+F07Q CHECK unsupported workq_open(367) -> ENOSYS
+F07Q CHECK unsupported workq_kernreturn(368) -> ENOSYS
+F07Q CHECK unsupported EVFILT_PROC kevent=1 flags=0x4000 data=45 (ENOTSUP)
+F07Q CASE unsupported PASS
+F07Q PASS

@@ -249,9 +249,12 @@ impl<const Q: usize, const K: usize, const W: usize, const P: usize> Hub<Q, K, W
     pub fn is_kqueue(&self, fd: i32) -> bool {
         self.kq_of(fd).is_some()
     }
-    /// Earliest timer or wait deadline: when the caller must call
-    /// [`advance`](Self::advance) next. None: nothing is time-bound.
-    pub fn next_deadline(&self) -> Option<u64> {
+    /// Earliest timer or wait deadline after `now` (the time of the last
+    /// [`advance`](Self::advance)): when the caller must advance next. None:
+    /// nothing is time-bound. Deadlines at or before `now` are excluded:
+    /// `advance(now)` already fired those timers and woke those waits, which
+    /// only have to be resumed.
+    pub fn next_deadline(&self, now: u64) -> Option<u64> {
         let t = self
             .knotes
             .iter()
@@ -263,7 +266,7 @@ impl<const Q: usize, const K: usize, const W: usize, const P: usize> Hub<Q, K, W
             .iter()
             .filter(|w| w.live && w.gone.is_none())
             .filter_map(|w| w.deadline);
-        t.chain(w).min()
+        t.chain(w).filter(|&d| d > now).min()
     }
 
     fn kq_of(&self, fd: i32) -> Option<u8> {

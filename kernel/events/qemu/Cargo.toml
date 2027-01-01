@@ -1,0 +1,40 @@
+[package]
+name = "tirol-events-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone guest harness for kernel/events (F07) only. Not the Tirol kernel.
+[[bin]]
+name = "tirol-events-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-events = { path = ".." }
+tirol-traps = { path = "../../traps" }
+
+[features]
+# Negative controls: each plants one harness-side bug that check-qemu.sh
+# must see fail with a specific line (see README.md).
+break-wake = []  # every hub wake callback is dropped
+break-close = [] # close() skips hub.fd_closed
+break-idle = []  # idle spins and re-resumes every blocked wait each tick
+
+[profile.dev]
+panic = "abort"
+debug = 1
+opt-level = 1
+
+# tirol-traps' global_asm size check (.if end - start) only assembles at
+# opt-level 0; keep A07's crate as its own harness builds it (as F03 does).
+[profile.dev.package.tirol-traps]
+opt-level = 0
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]

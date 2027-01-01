@@ -45,7 +45,7 @@ The hub (`src/events.rs`) never blocks and never touches a scheduler. A call tha
 F01 (file descriptors, PR #32) and F03 (threads, PR #31) are not merged. Nothing here path-depends on them.
 
 - Host: `src/trace.rs` is a fake descriptor table with pipes and kqueues, used under the `std` feature for tests only. F01's table replaces it by implementing `Files` and calling `fd_changed` and `fd_closed`.
-- Guest: `qemu/stubs/` holds a copy of F03's exception vectors, a minimal scheduler stub and a pipe table. See `qemu/README.md` for sources and commits. F03's scheduler replaces the stub: block on `WaitId`, wake by `WaitId`, and idle until `next_deadline()`.
+- Guest: `qemu/stubs/` holds a copy of F03's exception vectors, a minimal scheduler stub and a pipe table. See `qemu/README.md` for sources and commits. F03's scheduler replaces the stub: block on `WaitId`, wake by `WaitId`, and idle until `next_deadline(now)`.
 
 ## Unknowns
 
