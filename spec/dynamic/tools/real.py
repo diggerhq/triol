@@ -31,11 +31,14 @@ def observe(binary):
         if doc and doc.get("status") == "ok":
             fx = doc["fixups"]
             img0 = [f for f in fx if f["image"] == 0]
+            tlv = doc["images"][0].get("tlv")
             doc = {"status": "ok", "entry": doc["entry"], "init_order": doc["init_order"],
                    "main_rebases": sum(1 for f in img0 if f["kind"] == "rebase"),
                    "main_binds": sum(1 for f in img0 if f["kind"] == "bind"),
                    "unresolved_binds": sum(1 for f in img0 if f["kind"] == "bind" and not f["resolved"]),
                    "ignored_commands": doc["images"][0].get("ignored_commands", [])}
+            if tlv:
+                doc["tlv"] = tlv
         runs[name] = {"exit": code, "result": doc, "note": note}
 
     with tempfile.TemporaryDirectory() as d:
@@ -55,7 +58,7 @@ def observe(binary):
             "first divergence of the untouched target; no provider in the store")
         rec("plan_untouched_with_provider",
             ["--main", MAIN, "--image", MAIN + "=" + binary, "--image", LIB + "=" + full] + SLIDES,
-            "untouched target with a synthetic flat provider: TLV still stops it")
+            "untouched target with a synthetic flat provider, including __tlv_bootstrap")
         rec("diag_notlv_no_provider", ["--main", MAIN, "--image", MAIN + "=" + notlv] + SLIDES,
             "DIAGNOSTIC copy with TLV markers cleared (temp only): next divergence is the missing provider")
         rec("diag_notlv_full_provider",
