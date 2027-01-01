@@ -352,7 +352,10 @@ impl<N: Nic, V: Env> Bsd<N, V> {
                 } else {
                     read_addr(m, a[1], a[2])?
                 };
-                self.net.connect(s, &ad)?;
+                let (_, timeout) = self.net.timeouts_us(s)?;
+                self.net
+                    .connect(s, &ad)
+                    .map_err(|e| wait(e, false, timeout, expired))?;
                 Ok(0)
             }
             LISTEN => {

@@ -13,6 +13,7 @@ pub mod abi;
 pub mod addr;
 pub mod dns;
 pub mod fdt;
+pub mod protocol;
 pub mod route;
 pub mod stack;
 pub mod sys;

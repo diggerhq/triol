@@ -17,7 +17,9 @@ use tirol_network::{Env, Ipv4, NetError, Nic, Policy, SockAddr};
 use crate::abi::errno::*;
 use crate::abi::*;
 use crate::addr::{Addr, UnixName, IN6_ANY, IN6_LOOPBACK};
+use crate::protocol::{Link, StreamProtocol};
 use crate::route;
+mod en0;
 
 /// Sockets alive at once (including pending connections and sockets in flight).
 pub const NSOCK: usize = 32;
@@ -191,6 +193,9 @@ struct Opts {
 }
 
 struct Sock {
+    external: bool,
+    parent: Option<SockId>,
+    reported: bool,
     gen: u32,
     live: bool,
     refs: u16,
@@ -230,6 +235,9 @@ impl Sock {
     const fn new() -> Sock {
         Sock {
             gen: 0,
+            external: false,
+            parent: None,
+            reported: false,
             live: false,
             refs: 0,
             dom: 0,
@@ -282,6 +290,9 @@ impl Sock {
         rx.head = head;
         self.gen = gen;
         self.live = false;
+        self.external = false;
+        self.parent = None;
+        self.reported = false;
         self.refs = 0;
         self.local = Addr::None;
         self.peer = Addr::None;
@@ -336,7 +347,8 @@ pub struct Config {
 pub struct Net<N: Nic, V: Env> {
     socks: [Sock; NSOCK],
     names: [Option<NameEnt>; NNAMES],
-    seg: Option<Endpoint<N>>,
+    seg: Option<Endpoint<Link<N>>>,
+    protocol: Option<&'static mut dyn StreamProtocol>,
     pub env: V,
     policy: Policy,
     next_port: u16,
@@ -376,7 +388,7 @@ impl<N: Nic, V: Env> Net<N, V> {
     /// A stack with `policy`. `nic` is used only when the policy has a segment.
     pub fn new(policy: Policy, nic: Option<N>, env: V) -> Result<Self, NetError> {
         let mut seg = match (policy.segment(), nic) {
-            (Some(_), Some(n)) => Some(Endpoint::new(n, policy)?),
+            (Some(_), Some(n)) => Some(Endpoint::new(Link::new(n), policy)?),
             _ => None,
         };
         let mac = seg.as_mut().map(|s| s.nic().mac());
@@ -385,6 +397,7 @@ impl<N: Nic, V: Env> Net<N, V> {
             socks: [const { Sock::new() }; NSOCK],
             names: [None; NNAMES],
             seg,
+            protocol: None,
             env,
             policy,
             next_port: PORT_FIRST,
@@ -396,7 +409,7 @@ impl<N: Nic, V: Env> Net<N, V> {
         })
     }
 
-    pub fn segment(&mut self) -> Option<&mut Endpoint<N>> {
+    pub fn segment(&mut self) -> Option<&mut Endpoint<Link<N>>> {
         self.seg.as_mut()
     }
 
@@ -583,6 +596,18 @@ impl<N: Nic, V: Env> Net<N, V> {
 
     fn teardown(&mut self, s: SockId) {
         let i = s.idx as usize;
+        if self.socks[i].external {
+            let abort = self.socks[i].rx.len != 0 || self.socks[i].o.linger == Some(0);
+            self.protocol.as_mut().unwrap().close(s, abort);
+            let _ = self.flush_transport();
+        }
+        if self.socks[i].listening {
+            for j in 0..NSOCK {
+                if self.socks[j].parent == Some(s) {
+                    self.release(self.id(j));
+                }
+            }
+        }
         // Pending connections die with the listener; their clients see a reset.
         let q = core::mem::replace(&mut self.socks[i].acceptq, [None; BACKLOG_MAX]);
         for p in q.into_iter().flatten() {
@@ -916,6 +941,9 @@ impl<N: Nic, V: Env> Net<N, V> {
         if k.is_stream() && (k.connected || k.was_connected) {
             return Err(EISCONN.into());
         }
+        if k.external {
+            return self.dial(s, *a);
+        }
         match (k.dom, k.ty) {
             (AF_UNIX, SOCK_STREAM) => {
                 let l = self.lookup_name(a, SOCK_STREAM)?;
@@ -940,8 +968,7 @@ impl<N: Nic, V: Env> Net<N, V> {
                 }
                 if !self.is_local_ip(&dst) {
                     self.route_check(&dst)?;
-                    // TCP on the segment is K06-1.
-                    return Err(E::Unsupported("tcp_segment"));
+                    return self.dial(s, dst);
                 }
                 let l = self
                     .find_listener(k.dom, &dst)
@@ -1049,6 +1076,9 @@ impl<N: Nic, V: Env> Net<N, V> {
 
     /// `accept(s)`: the new socket (its reference passes to the caller) and its peer.
     pub fn accept(&mut self, s: SockId) -> R<(SockId, Addr)> {
+        if self.get(s)?.external || self.get(s)?.listening {
+            self.tick()?;
+        }
         let k = self.get_mut(s)?;
         if !k.listening {
             return Err(EINVAL.into());
@@ -1064,6 +1094,9 @@ impl<N: Nic, V: Env> Net<N, V> {
 
     /// `shutdown(s, how)`.
     pub fn shutdown(&mut self, s: SockId, how: i32) -> R<()> {
+        if self.get(s)?.external || self.get(s)?.listening {
+            self.tick()?;
+        }
         if !(SHUT_RD..=SHUT_RDWR).contains(&how) {
             return Err(EINVAL.into());
         }
@@ -1078,6 +1111,10 @@ impl<N: Nic, V: Env> Net<N, V> {
         if how != SHUT_RD {
             let k = self.get_mut(s)?;
             k.cant_send = true;
+            if k.external {
+                self.protocol.as_mut().unwrap().shutdown(s);
+                return self.flush_transport();
+            }
             if let (true, Some(p)) = (k.is_stream(), k.peer_sock) {
                 if let Ok(pk) = self.get_mut(p) {
                     pk.eof = true;
@@ -1093,6 +1130,9 @@ impl<N: Nic, V: Env> Net<N, V> {
     /// to pass (Unix only); on success the stack owns one reference to each, which the
     /// caller must have taken. On failure the caller keeps them.
     pub fn send(&mut self, s: SockId, data: &[u8], to: Option<&Addr>, rights: &[Obj]) -> R<usize> {
+        if self.get(s)?.external || self.get(s)?.listening {
+            self.tick()?;
+        }
         let k = self.get_mut(s)?;
         if k.cant_send {
             return Err(EPIPE.into());
@@ -1128,6 +1168,11 @@ impl<N: Nic, V: Env> Net<N, V> {
         }
         if to.is_some() && k.dom == AF_UNIX {
             return Err(EISCONN.into());
+        }
+        if k.external {
+            let n = self.protocol.as_mut().unwrap().write(s, data)?;
+            self.flush_transport()?;
+            return Ok(n);
         }
         let Some(p) = k.peer_sock else {
             if k.peer_closed {
@@ -1360,6 +1405,9 @@ impl<N: Nic, V: Env> Net<N, V> {
         from: &mut Addr,
         rights: &mut Rights,
     ) -> R<(usize, i32)> {
+        if self.get(s)?.external || self.get(s)?.listening {
+            self.tick()?;
+        }
         *from = Addr::None;
         *rights = Rights::none();
         let peek = flags & MSG_PEEK != 0;
@@ -1489,6 +1537,9 @@ impl<N: Nic, V: Env> Net<N, V> {
 
     /// `SO_NREAD`: stream bytes waiting, or the size of the first datagram.
     pub fn nread(&mut self, s: SockId) -> R<usize> {
+        if self.get(s)?.external || self.get(s)?.listening {
+            self.tick()?;
+        }
         self.pump(s);
         let k = self.get(s)?;
         Ok(if k.is_stream() {
@@ -1502,6 +1553,9 @@ impl<N: Nic, V: Env> Net<N, V> {
 
     /// `FIONREAD`: all data bytes waiting.
     pub fn fionread(&mut self, s: SockId) -> R<usize> {
+        if self.get(s)?.external || self.get(s)?.listening {
+            self.tick()?;
+        }
         self.pump(s);
         Ok(self.get(s)?.rx.len)
     }
@@ -1594,6 +1648,9 @@ impl<N: Nic, V: Env> Net<N, V> {
 
     /// `getsockopt`: writes the value into `out`, returns its length.
     pub fn getsockopt(&mut self, s: SockId, level: i32, name: i32, out: &mut [u8; 16]) -> R<usize> {
+        if self.get(s)?.external || self.get(s)?.listening {
+            self.tick()?;
+        }
         *out = [0; 16];
         let b = |x: bool| i32::from(x);
         if level == SOL_SOCKET && name == SO_NREAD {

@@ -80,6 +80,24 @@ def main():
         print(f"mutant '{name}': {'killed' if killed else 'SURVIVED'}")
         with open(path, "w") as f:
             f.write(clean)
+    adapter = os.path.join(root, "adapter")
+    code, out = run_tests(adapter, target)
+    if code:
+        print("adapter control failed", out)
+        return 1
+    path = os.path.join(adapter, "src/lib.rs")
+    with open(path) as fh:
+        clean = fh.read()
+    exact = ".find(|f| f.path == path)"
+    if clean.count(exact) != 1:
+        return 1
+    with open(path, "w") as fh:
+        fh.write(clean.replace(exact, ".find(|f| f.path.local.ip == path.local.ip && f.path.remote == path.remote)"))
+    code, out = run_tests(adapter, target)
+    if not code or "SYN-ACK must reach the matching client port" not in out:
+        print("port mutant survived or failed elsewhere", out)
+        return 1
+    print("mutant ignoring local port killed by same_ips_different_ports")
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"mutants: {len(MUTANTS) - survivors}/{len(MUTANTS)} killed")
     return 1 if survivors else 0
