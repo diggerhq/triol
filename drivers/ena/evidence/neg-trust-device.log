@@ -1,0 +1,40 @@
+   Compiling tirol-ena v0.1.0 (drivers/ena)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (build/ec03-host/debug/deps/tirol_ena-f539abf7c5f953fa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/host.rs (build/ec03-host/debug/deps/host-caac7e0072d89b67)
+
+running 7 tests
+test io_interrupts_fire_and_rearm ... ok
+test malformed_rx_is_dropped_and_counted ... FAILED
+test dhcp_lease_and_tcp_handshake ... ok
+test probe_brings_up_queues_and_link ... ok
+test unknown_admin_completion_is_dropped_and_counted ... FAILED
+test rings_wrap_and_keep_receiving ... ok
+test refusals_are_named_errors ... ok
+
+failures:
+
+---- malformed_rx_is_dropped_and_counted stdout ----
+
+thread 'malformed_rx_is_dropped_and_counted' panicked at drivers/ena/src/dev.rs:556:9:
+index out of bounds: the len is 64 but the index is 999
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- unknown_admin_completion_is_dropped_and_counted stdout ----
+
+thread 'unknown_admin_completion_is_dropped_and_counted' panicked at tests/host.rs:17:45:
+probe: QueueDepth(0)
+
+
+failures:
+    malformed_rx_is_dropped_and_counted
+    unknown_admin_completion_is_dropped_and_counted
+
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test host`

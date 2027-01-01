@@ -1,0 +1,9 @@
+[ 0.000000] ena: version 0.2 controller 0x00010000 dma width 48
+[ 0.000000] ena: mac 02:1e:c3:00:00:01 max mtu 9001 features 0x4004016
+[ 0.000000] ena: up, 64 rx buffers posted
+[ 0.001000] ena: link up
+[ 0.001000] dhcp: offer 172.31.5.9 from 172.31.0.1
+[ 0.001000] dhcp: lease 172.31.5.9 mask 255.255.240.0 router 172.31.0.1 dns 172.31.0.2 server 172.31.0.1 for 3600s
+[ 0.001000] tcp: handshake with 203.0.113.10:443 complete (local 172.31.5.9:49152, isn 0x10000000, peer isn 0x5eed0001)
+-- driver stats Stats { tx_packets: 5, rx_packets: 3, rx_malformed: 0, tx_bad_completion: 0, admin_unknown: 0, aenq_events: 2, aenq_keep_alive: 1, aenq_unknown: 0, irq_admin: 0, irq_io: 0 }
+-- model violations []
