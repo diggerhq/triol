@@ -6,7 +6,7 @@ rust-version = "1.85"
 publish = false
 
 [dependencies]
-# A01 BootInfo (worker/A01, not merged yet) and A06 ownership model (merged).
+# A01 BootInfo and A06 ownership model (both merged).
 tirol-boot = { path = "../boot" }
 tirol-memory = { path = "../memory" }
 
