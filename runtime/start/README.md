@@ -198,6 +198,14 @@ Up to eight completed children can await collection. Later stages can
 join a group retained by an earlier stage. A nested fork or a full exit
 queue returns EAGAIN. Children cannot reap siblings.
 
+In this profile, pipe (42) returns read and write descriptors in x0 and
+x1. F01 stages reads until the user copy succeeds. Writes up to 512 bytes
+are atomic. A stage must fit its unread output into a 4096-byte pipe.
+An operation that would block returns EAGAIN, and a write without a
+reader returns EPIPE without signal delivery. The signed probe connects
+two sequential children through stdout and stdin, checks copyout failure,
+data and EOF, then collects their statuses in reverse order.
+
 This is a bounded guest harness. The parent cannot run until the child
 exits. A child fault still stops the guest. There is no rusage,
 signal delivery, cross-process Mach messaging or terminal job control.

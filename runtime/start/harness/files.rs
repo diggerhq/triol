@@ -88,6 +88,12 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
             return fs.write(p, fd, path).map(|n| n as i64);
         }
         #[cfg(feature = "single-child")]
+        42 => {
+            let (reader, writer) = fs.pipe(p)?;
+            // Both descriptors are bounded by FDS. C returns them in x0/x1.
+            return Ok((i64::from(writer) << 32) | i64::from(reader));
+        }
+        #[cfg(feature = "single-child")]
         41 => return fs.dup(p, fd).map(i64::from),
         #[cfg(feature = "single-child")]
         90 => return fs.dup2(p, fd, b as i32).map(i64::from),
@@ -140,6 +146,15 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
                 return Ok(0);
             }
             let mut buf = [0; 4096];
+            #[cfg(feature = "single-child")]
+            if fs.is_pipe(p, fd) {
+                let n = fs.pipe_peek(p, fd, &mut buf[..4096.min(c as usize)])?;
+                if !copy(b, &buf[..n]) {
+                    return Ok(-14);
+                }
+                fs.pipe_consume(p, fd, n)?;
+                return Ok(n as i64);
+            }
             let off = fs.lseek(p, fd, 0, SEEK_CUR)?;
             let n = fs.pread(p, fd, &mut buf[..4096.min(c as usize)], off)?;
             if !copy(b, &buf[..n]) {

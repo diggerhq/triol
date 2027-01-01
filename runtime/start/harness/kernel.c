@@ -469,12 +469,18 @@ static void serve(u64 kind, u64 *f) {
     if (thread_ready && c05_file && &C05_FILES &&
         (nr == 3 || nr == 396 || nr == 5 || nr == 398 || nr == 13 ||
 #ifdef C05_SINGLE_CHILD
-         nr == 41 || nr == 90 || nr == 92 || nr == 406 ||
+         nr == 41 || nr == 42 || nr == 90 || nr == 92 || nr == 406 ||
          ((nr == 4 || nr == 397) && !c05_output(&C05_FILES, (int)f[0])) ||
 #endif
          nr == 33 || nr == 60 || nr == 136 || nr == 199 ||
          nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 461 || nr == 470)) {
       long n = file_call(nr, f);
+#ifdef C05_SINGLE_CHILD
+      if (nr == 42 && n >= 0) {
+        f[1] = (u64)n >> 32;
+        n = (u32)n;
+      }
+#endif
       if (n < 0) f[32] |= 1ul << 29;
       f[0] = n < 0 ? -n : n;
       return;

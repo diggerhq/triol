@@ -22,6 +22,39 @@ static int redirect_probe(void) {
   return 0;
 }
 
+static int pipeline_probe(long parent) {
+  register long r __asm__("x0"), w __asm__("x1");
+  register long nr __asm__("x16") = 42;
+  unsigned failed;
+  __asm__ volatile("svc #0x80\n\tcset %w2, cs" : "=r"(r), "=r"(w), "=r"(failed)
+                   : "r"(nr) : "memory", "cc");
+  if (failed || r < 3 || w != r+1) return 168;
+  long reader = r, writer = w;
+  char data[4];
+  if (file_call(3, reader, (u64)data, 4, 0) != -35) return 169;
+  long first = file_call(2, 0, 0, 0, 0);
+  if (current_pid() != parent) {
+    if (file_call(6, reader, 0, 0, 0) || file_call(90, writer, 1, 0, 0) != 1 ||
+        file_call(6, writer, 0, 0, 0) || file_call(397, 1, (u64)"pipe", 4, 0) != 4)
+      return 170;
+    return 11;
+  }
+  if (first < 0 || file_call(6, writer, 0, 0, 0)) return 171;
+  long second = file_call(2, 0, 0, 0, 0);
+  if (current_pid() != parent) {
+    if (file_call(90, reader, 0, 0, 0) || file_call(6, reader, 0, 0, 0) ||
+        file_call(3, 0, 1, 4, 0) != -14 || file_call(396, 0, (u64)data, 4, 0) != 4 ||
+        data[0] != 'p' || data[1] != 'i' || data[2] != 'p' || data[3] != 'e' ||
+        file_call(3, 0, (u64)data, 4, 0)) return 172;
+    return 12;
+  }
+  unsigned status;
+  if (second <= first || file_call(6, reader, 0, 0, 0) ||
+      file_call(7, second, (u64)&status, 0, 0) != second || status != 12*256 ||
+      file_call(7, first, (u64)&status, 0, 0) != first || status != 11*256) return 173;
+  return 37;
+}
+
 static int queue_probe(long parent) {
   long ids[8];
   unsigned status;
@@ -46,7 +79,7 @@ static int queue_probe(long parent) {
     if (file_call(7, i % 2 ? -1 : -ids[0], (u64)&status, 0, 0) != ids[i] ||
         status != (unsigned)(20+i)*256) return 163;
   }
-  return file_call(7, -1, 0, 0, 0) == -10 ? 37 : 164;
+  return file_call(7, -1, 0, 0, 0) == -10 ? pipeline_probe(parent) : 164;
 }
 
 static int child_probe(void) {
