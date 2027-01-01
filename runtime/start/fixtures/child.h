@@ -25,6 +25,14 @@ static int child_probe(void) {
       if (child_tid <= 0 || child_tid == parent_tid ||
           child_tid != ((1L << 32) | current_pid()) ||
           file_call(372, 0, 0, 0, 0) != child_tid) return 143;
+      long me = current_pid();
+      if (file_call(82, parent, me, 0, 0) != -3 ||
+          file_call(82, 0, -1, 0, 0) != -22 ||
+          file_call(82, me, me+1, 0, 0) != -1 ||
+          file_call(82, me, me, 0, 0) || file_call(81, 0, 0, 0, 0) != me ||
+          file_call(39, 0, 0, 0, 0) != parent ||
+          file_call(82, 0, parent, 0, 0) || file_call(81, 0, 0, 0, 0) != parent ||
+          (pass && file_call(82, 0, 0, 0, 0))) return 148;
       if (private_word != 47 || local != 11) return 135;
       local = 22;
       private_word = 91;
@@ -41,9 +49,13 @@ static int child_probe(void) {
     u64 alt[3] = {0};
     if (file_call(53, 0, (u64)alt, 0, 0) || alt[2] != 4) return 139;
     unsigned status[2] = {0, 321};
-    if (file_call(7, child+1, 0, 0, 0) != -10 ||
-        file_call(7, child, 1, 0, 0) != -14 ||
-        file_call(pass ? 400 : 7, pass ? ~0ul : (u64)child, (u64)status, 1, 0) != child ||
+    if (file_call(81, 0, 0, 0, 0) != parent ||
+        file_call(7, pass ? -parent : -child, 0, 0, 0) != -10 ||
+        (pass && file_call(7, 0, 0, 0, 0) != -10) ||
+        file_call(7, -1, 0, 0x20, 0) != -78 ||
+        file_call(7, child+1, 0, 0, 0) != -10 ||
+        file_call(7, pass ? -child : 0, 1, 0, 0) != -14 ||
+        file_call(pass ? 7 : 400, pass ? ~0ul : (u64)child, (u64)status, pass ? 0x12 : 1, 0) != child ||
         status[0] != (unsigned)(7+pass)*256 || status[1] != 321 ||
         file_call(7, child, 0, 0, 0) != -10) return 140;
     if (file_call(3, fd, (u64)&byte, 1, 0) != 1 || byte != "rm"[pass] ||

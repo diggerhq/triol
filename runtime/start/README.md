@@ -187,7 +187,11 @@ virtual addresses, with a private copy of the Mach namespace and a new PID.
 Each process has one thread. In this profile, thread_selfid (372) returns
 a stable 64-bit ID with bit 32 set and the process ID in the low bits.
 The parent retains its ID across forks. The child inherits descriptors referencing the same open file descriptions.
-The child sees its parent through getppid (39). Normal exit (1) closes
+The child sees its parent through getppid (39). It can use setpgid (82)
+to create its own group or return to the parent’s group. The parent is
+the session leader. Wait selectors use the child's group at exit.
+WUNTRACED and WCONTINUED allow collection of normal exit status. This
+profile produces no stop or continue events. Normal exit (1) closes
 child descriptors, restores the suspended parent and leaves an exit status
 for wait4 (7 or 400). A failed status copy leaves that status available.
 A second fork before reaping, including a nested fork, returns EAGAIN.

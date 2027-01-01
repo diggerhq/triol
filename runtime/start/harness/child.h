@@ -5,7 +5,7 @@ extern u32 c05_suspend(struct files *, struct ports *);
 extern void c05_resume(struct files *, struct ports *);
 
 static struct {
-  u64 frame[34], tid, parent_pid, next_pid, zombie;
+  u64 frame[34], tid, parent_pid, next_pid, zombie, child_group;
   u32 on_stack, status;
   struct tirol_fp_state fp;
   u64 image[MAX_PAGES], arena[ENT];
@@ -55,6 +55,7 @@ static u32 start_child(u64 *f) {
   u32 err = c05_suspend(&C05_FILES, &C05_PORTS);
   if (err) return err;
   checkpoint_memory(0);
+  suspended.child_group = pid;
   suspended.parent_pid = pid;
   suspended.tid = SYSREG_R(TPIDR_EL0);
   suspended.on_stack = on_alt_stack;
@@ -93,12 +94,28 @@ static int child_call(u64 nr, u64 *f) {
   } else if (nr == 1 && suspended.parent_pid) {
     finish_child(f, (f[0] & 255) << 8);
   } else if ((nr == 39 || nr == 81) && suspended.parent_pid) {
-    f[0] = suspended.parent_pid; /* getppid or inherited group */
+    f[0] = nr == 39 ? suspended.parent_pid : suspended.child_group;
+  } else if (nr == 82) {
+    /* The parent is the session leader. Only its running child can
+     * move between the inherited group and a new group of its own. */
+    int target = (int)f[0], group = (int)f[1];
+    if (target && target != (int)pid) err = 3; /* ESRCH */
+    else if (!suspended.parent_pid) err = 1; /* EPERM */
+    else if (group < 0) err = 22;
+    else if (group && group != (int)pid && group != (int)suspended.parent_pid) err = 1;
+    else {
+      suspended.child_group = group ? (u64)group : pid;
+      f[0] = 0;
+    }
   } else if (nr == 7 || nr == 400) {
     int target = (int)f[0];
+    int match_group = target == 0 ? suspended.child_group == pid :
+                      target < -1 && target == -(int)suspended.child_group;
     if (!suspended.zombie || (target != -1 && target != (int)suspended.zombie &&
-        target != 0 && target != -(int)pid)) err = 10; /* ECHILD */
-    else if (f[3] || ((u32)f[2] & ~3u)) err = 78; /* no rusage or continued events */
+        !match_group)) err = 10; /* ECHILD */
+    /* WNOHANG, WUNTRACED and WCONTINUED all permit an exited child.
+     * No stopped or continued events arise in this scheduler. */
+    else if (f[3] || ((u32)f[2] & ~0x13u)) err = 78;
     else if (f[1] && c05_copyout(f[1], (const u8 *)&suspended.status, 4)) err = 14;
     else {
       f[0] = suspended.zombie;
