@@ -147,6 +147,9 @@ extern u32 c05_output(struct files *, int) __attribute__((weak));
 extern long c05_file(struct files *, const u64 *, const u8 *, u64) __attribute__((weak));
 extern u32 c05_seed(struct files *) __attribute__((weak));
 static int thread_ready;
+static u32 on_alt_stack;
+#define UC_SET_ALT_STACK 0x40000000u
+#define UC_RESET_ALT_STACK 0x80000000u
 
 static void install_initial_thread(u64 tsd) {
   if (!tsd) die("missing TSD address");
@@ -379,6 +382,22 @@ static void serve(u64 kind, u64 *f) {
       if (target && target != pid) f[0] = 3; /* ESRCH */
       else if (f[3] < sizeof signing_status) f[0] = 22; /* EINVAL */
       else f[0] = c05_copyout(f[2], (const u8 *)&signing_status, sizeof signing_status);
+      f[1] = 0;
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
+    /* longjmp updates the sole thread's on-stack bit without a signal frame.
+     * Other sigreturn styles must still fail until context restore is wired. */
+    if (thread_ready && nr == 184 &&
+        ((u32)f[1] == UC_SET_ALT_STACK || (u32)f[1] == UC_RESET_ALT_STACK)) {
+      on_alt_stack = (u32)f[1] == UC_SET_ALT_STACK;
+      f[0] = f[1] = 0;
+      return;
+    }
+    if (thread_ready && nr == 53 && !f[0]) {
+      /* Query only. No alternate stack is installed (SS_DISABLE). */
+      const u64 stack[3] = {0, 0, 4u | on_alt_stack};
+      f[0] = f[1] ? c05_copyout(f[1], (const u8 *)stack, sizeof stack) : 0;
       f[1] = 0;
       if (f[0]) f[32] |= 1ul << 29;
       return;

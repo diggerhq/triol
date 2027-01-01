@@ -223,6 +223,23 @@ int main(int argc, char **argv) {
   __asm__ volatile("mrs %0, cntvct_el0" : "=r"(counter));
   if (!counter || argc != 2 || current_pid() <= 0) return 84;
   switch (argv[1][0]) {
+    case 'a': {
+      u64 stack[4] = {~0ul, ~0ul, ~0ul, 0x12345678};
+      u64 dst = (u64)stack;
+      if (file_call(53, 0, dst, 0, 0) || stack[0] || stack[1] || stack[2] != 4) return 128;
+      if (file_call(184, ~0ul, 0x40000000, ~0ul, 0) ||
+          file_call(53, 0, dst, 0, 0) || stack[2] != 5) return 129;
+      if (file_call(184, 0, 30, 0, 0) != -78 ||
+          file_call(184, 0, 0xc0000000, 0, 0) != -78 ||
+          file_call(53, dst, 0, 0, 0) != -78 ||
+          file_call(53, 0, (u64)ro, 0, 0) != -14 ||
+          file_call(53, 0, dst, 0, 0) || stack[2] != 5) return 130;
+      if (file_call(184, 0, 0x80000000, 0, 0) ||
+          file_call(184, 0, 0x80000000, 0, 0) ||
+          file_call(53, 0, dst, 0, 0) || stack[2] != 4 ||
+          stack[3] != 0x12345678) return 131;
+      return 37;
+    }
     case 'g': {
       long leader = current_pid();
       if (file_call(81, ~0ul, 1, 2, 3) != leader ||

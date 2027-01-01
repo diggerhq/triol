@@ -178,6 +178,12 @@ With the initial thread enabled, the sole task leads its own process group.
 The no-argument getpgrp (81) returns the launch PID. Group changes, child
 processes and terminal job control remain unsupported in this harness.
 
+For nonlocal jumps, sigreturn (184) supports only UC_SET_ALT_STACK and
+UC_RESET_ALT_STACK. These update the initial thread's on-stack bit without
+reading a context. A read-only sigaltstack (53) query reports this bit and
+SS_DISABLE. Installing an alternate stack or restoring a signal frame
+returns ENOSYS. The harness does not deliver signals.
+
 The single-task test kernel serves read-only csops (169) STATUS (0) for
 PID zero or its own PID. It copies exactly four bytes, rejecting unknown
 PIDs, short buffers and invalid memory. Other operations return ENOSYS.
