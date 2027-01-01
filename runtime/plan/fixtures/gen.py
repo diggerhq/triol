@@ -274,7 +274,7 @@ RET = 0xD65F03C0
 
 def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), rebases_data=(),
           init_ptrs=1, chained=False, extra_cmds=(), entry_off=0x1000, pie=True, twolevel=True,
-          extra_seg=None, tlv=None, weak_stream=None):
+          extra_seg=None, tlv=None, weak_stream=None, helper=None, eager=False):
     """Build one image. Layout (segment index: name):
     exe: 0 __PAGEZERO, 1 __TEXT, 2 __DATA, 3 __LINKEDIT  (base 0x100000000)
     dylib: 0 __TEXT, 1 __DATA, 2 __LINKEDIT               (base 0)
@@ -323,10 +323,13 @@ def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), re
         for i, o in enumerate(tlv["offsets"]):
             struct.pack_into("<QQ", f, data_fileoff + 0x200 + 24 * i + 8, 0, o)
         f[data_fileoff + 0x280:data_fileoff + 0x280 + len(tlv["data"])] = tlv["data"]
+    if helper is not None:
+        struct.pack_into("<Q", f, data_fileoff + 0x40, text_vm + helper)
+        rebases.append((data_seg, 0x40))
     for slot, idx, ordinal, sym, weak, addend in binds:
         off = {"got": 0x0, "la": 0x40, "tlv": 0x200}[slot] + (24 if slot == "tlv" else 8) * idx
         entry = dict(seg=data_seg, off=off, ordinal=ordinal, name=sym, weak=weak, addend=addend)
-        (nb if slot == "got" else lb).append(entry)
+        (nb if slot == "got" or eager else lb).append(entry)
         if chained:
             imports.append((ordinal, weak, sym))
             fix_chain.append((off, "bind", (len(imports) - 1, addend)))
@@ -377,7 +380,10 @@ def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), re
                                       S_TLV_INIT))
     if exe:
         cmds.append(segment("__PAGEZERO", 0, base, 0, 0, 0, 0, []))
-    cmds.append(segment("__TEXT", text_vm, PAGE, 0, PAGE, 5, 5, [text_s]))
+    code = [text_s]
+    if helper is not None:
+        code.append(section("__stub_helper", "__TEXT", text_vm + 0x1080, 0x10, 0x1080, S_REGULAR, 2))
+    cmds.append(segment("__TEXT", text_vm, PAGE, 0, PAGE, 5, 5, code))
     cmds.append(segment("__DATA", data_vm, PAGE, data_fileoff, PAGE, 3, 3, data_sects))
     cmds.append(segment("__LINKEDIT", base + 2 * PAGE, link_vmsize, link_fileoff, link_len, 1, 1, []))
     tail = b""

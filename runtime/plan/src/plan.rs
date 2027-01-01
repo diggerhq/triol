@@ -762,6 +762,32 @@ fn build<S: Store + ?Sized>(
                 )?;
             }
         }
+        if profile == Profile::Aliases && l.img.dyld_info.is_some() {
+            // Stable address sort preserves rebase-before-bind stream order.
+            // Keep only the eager result, never publish the helper pointer.
+            actions.dedup_by(|next, prior| {
+                if prior.image != ii || next.image != ii || prior.addr != next.addr {
+                    return false;
+                }
+                let Action::Rebase { value } = prior.action else {
+                    return false;
+                };
+                if !matches!(
+                    next.action,
+                    Action::Bind {
+                        resolved: true,
+                        weak_import: false,
+                        ..
+                    }
+                ) || addend_addrs.contains(&prior.addr)
+                    || !lazy_pair(&l.img, prior.addr - slide, value - slide)
+                {
+                    return false;
+                }
+                core::mem::swap(prior, next);
+                true
+            });
+        }
         for w in actions[start..].windows(2) {
             if w[0].addr == w[1].addr {
                 return Err(err(
@@ -979,4 +1005,38 @@ fn apply_weak(
         a.image == ii && b.image == ii && a.addr == b.addr && slots.contains_key(&a.addr)
     });
     Ok(())
+}
+
+// Accept only a pointer-sized lazy slot and a file-backed executable helper
+// in the same image. Reject ambiguous section overlaps and other duplicate writes.
+fn lazy_pair(img: &Image<'_>, slot: u64, helper: u64) -> bool {
+    let section = |va: u64, width: u64| {
+        let mut hits = img
+            .sections
+            .iter()
+            .filter(|s| va < s.addr.saturating_add(s.size) && s.addr < va.saturating_add(width));
+        let s = hits.next()?;
+        let end = va.checked_add(width)?;
+        let seg = &img.segments[s.segment];
+        if hits.next().is_some()
+            || va < s.addr
+            || end > s.addr.checked_add(s.size)?
+            || va < seg.vmaddr
+            || end > seg.vmaddr.checked_add(seg.filesize)?
+        {
+            return None;
+        }
+        Some((s, seg))
+    };
+    let Some((ptr, _)) = section(slot, 8) else {
+        return false;
+    };
+    let Some((stub, code)) = section(helper, 4) else {
+        return false;
+    };
+    ptr.ty == 0x7
+        && (slot - ptr.addr) % 8 == 0
+        && helper % 4 == 0
+        && code.initprot & VM_PROT_EXECUTE != 0
+        && stub.name() == "__TEXT,__stub_helper"
 }
