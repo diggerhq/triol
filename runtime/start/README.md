@@ -119,7 +119,7 @@ Use `tstart --reexports` or `launch::launch_with_profile` for the A12
 whole-dylib profile. Only dylibs may use LC_REEXPORT_DYLIB. C03 repeats
 planning against the store before mapping, compares the complete plan,
 then checks the resolved value against the final provider. Normal and
-signature-enforced startup retain strict planning. Upward dependencies
+protected startup retain strict planning. Upward dependencies
 and signed images remain unsupported in this profile.
 
 `tools/reexports.py` runs from check.sh. It links the original C05 fixture
@@ -158,3 +158,29 @@ The C05 generated provider reads weak data in its constructor. A second
 fixture directs the executable's `_fix_state` import through an explicit
 alias. Each requires the previous profile to refuse before launch and the
 selected profile to report a matching PID and exit 37 at both slides.
+
+### Signed aliases replay
+
+Use `tstart --aliases --verify-signatures` to prepare a C05 harness image
+with K08 preflight. The main executable must have a supported ad hoc
+signature. Each signed dependency must independently pass the same checks.
+Unsigned dependencies remain permitted. The loader compares staged code
+for every planned image with its source before enabling execution. The
+separate interpreter follows the existing C05 interpreter rules. Other
+profiles and guest mutations cannot be combined with this verification flag.
+
+The launch JSON reports main signing slots and compared text bytes.
+`launch_verified_aliases` returns pending main task state to its caller.
+The host harness writes a snapshot only. It does not transfer that state
+into the guest or provide ongoing instruction-fetch checks. This test
+does not establish signer trust or a production signing policy.
+
+`tools/verified.py` links a signed main and fixture dylib, runs them at
+two slides, and checks unsigned main, default, aliases-only and separate
+main and dylib tamper refusals.
+
+Only signed dylibs in this verified aliases mode may carry a single
+16-byte `LC_SEGMENT_SPLIT_INFO` command. Its payload must fit the unique
+file-backed `__LINKEDIT` range and stay outside the signature. K08 checks
+the covered bytes. C03 slides whole images together and never interprets
+the split-segment payload or uses it to make extra writes.

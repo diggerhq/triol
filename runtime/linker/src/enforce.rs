@@ -114,28 +114,38 @@ impl<'a, 'r> Verified<'a, 'r> {
         space: &AddressSpace<P>,
         mem: &impl PhysMem,
     ) -> Result<(), LoadError> {
-        let im = &plan.images[0];
-        let fail = || LoadError::Image {
-            image: im.path.clone(),
-            why: "staged text mismatch",
-        };
-        let mut buf = [0u8; 512];
-        for s in im.segments.iter().filter(|s| s.maxprot & 4 != 0) {
-            let start = s.fileoff as usize;
-            for (i, chunk) in self.bytes[start..start + s.filesize as usize]
-                .chunks(512)
-                .enumerate()
-            {
-                let dst = &mut buf[..chunk.len()];
-                space
-                    .copy_in(mem, s.va + (i * 512) as u64, dst)
-                    .map_err(|_| fail())?;
-                if dst != chunk {
-                    return Err(fail());
-                }
-                self.report.compared += chunk.len() as u64;
-            }
-        }
+        self.report.compared = compare_text(&plan.images[0], self.bytes, space, mem)?;
         Ok(())
     }
+}
+
+pub(super) fn compare_text<const P: usize>(
+    im: &tirol_link_plan::PlannedImage,
+    bytes: &[u8],
+    space: &AddressSpace<P>,
+    mem: &impl PhysMem,
+) -> Result<u64, LoadError> {
+    let mut compared = 0;
+    let fail = || LoadError::Image {
+        image: im.path.clone(),
+        why: "staged text mismatch",
+    };
+    let mut buf = [0u8; 512];
+    for s in im.segments.iter().filter(|s| s.maxprot & 4 != 0) {
+        let start = s.fileoff as usize;
+        for (i, chunk) in bytes[start..start + s.filesize as usize]
+            .chunks(512)
+            .enumerate()
+        {
+            let dst = &mut buf[..chunk.len()];
+            space
+                .copy_in(mem, s.va + (i * 512) as u64, dst)
+                .map_err(|_| fail())?;
+            if dst != chunk {
+                return Err(fail());
+            }
+            compared += chunk.len() as u64;
+        }
+    }
+    Ok(compared)
 }

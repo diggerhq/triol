@@ -73,10 +73,12 @@ fn main() {
         ("lo", 0x1_0000_0000),
     ]);
     let (mut args, mut env, mut mutate, mut fp_off) = (Vec::new(), Vec::new(), Vec::new(), false);
+    let mut verify = false;
     let mut profile = LinkProfile::Strict;
     while let Some(k) = a.next() {
         let mut v = || a.next().unwrap_or_else(|| die("missing value for", &k));
         match k.as_str() {
+            "--verify-signatures" if !verify => verify = true,
             "--main" => main_path = Some(v()),
             "--out" => out = Some(v()),
             "--image" | "--interp" => {
@@ -165,15 +167,36 @@ fn main() {
         args: &argv,
         env: &envp,
     };
-    let l = launch_with_profile(
-        profile,
-        &store,
-        &req,
-        &mut space,
-        &mut *frames,
-        &mut mem,
-        &mut hw,
-    )
+    let mut report = tirol_start::launch::Report::default();
+    let (l, _pending) = if verify {
+        if profile != LinkProfile::Aliases || !mutate.is_empty() {
+            die(
+                "signature verification requires --aliases and no mutations",
+                "--verify-signatures",
+            );
+        }
+        tirol_start::launch::launch_verified_aliases(
+            &store,
+            &req,
+            &mut space,
+            &mut *frames,
+            &mut mem,
+            &mut hw,
+            &mut report,
+        )
+        .map(|(task, pending)| (task, Some(pending)))
+    } else {
+        launch_with_profile(
+            profile,
+            &store,
+            &req,
+            &mut space,
+            &mut *frames,
+            &mut mem,
+            &mut hw,
+        )
+        .map(|task| (task, None))
+    }
     .unwrap_or_else(|e| refuse(&e));
     let mut entry = l.entry;
 
@@ -303,8 +326,15 @@ fn main() {
         })
         .collect::<Vec<_>>()
         .join(",");
+    j.push(']');
+    if verify {
+        j += &format!(
+            ",\"k08_main_slots\":{},\"k08_main_text_bytes\":{}",
+            report.checked, report.compared
+        );
+    }
     j += &format!(
-        "],\"stack_top\":\"0x{:x}\",\"guard\":\"0x{:x}\",\"apple\":[{}]}}",
+        ",\"stack_top\":\"0x{:x}\",\"guard\":\"0x{:x}\",\"apple\":[{}]}}",
         l.stack.1,
         l.guard.0,
         l.apple.iter().map(|s| js(s)).collect::<Vec<_>>().join(",")
