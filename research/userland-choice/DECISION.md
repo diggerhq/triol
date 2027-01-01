@@ -44,7 +44,7 @@ Rule: per library, the available candidate providing the most demanded names; ti
 | `libsystem_networkextension.dylib` | 0 / 0 / 0 | 0 | 0, 2, GPL-3.0-only | - | - | **darling** | 0 |
 | `libsystem_duct.dylib` | 1 / 7 / 7 | 0 | 1, 7, GPL-3.0-only | - | - | **darling** | 0 |
 | `libobjc.A.dylib` | 110 / 34 / 1167 | 0 | 110, 44, APSL-2.0 | 9/39, not attempted | - | **darling** | 0 |
-| `CoreFoundation` | 425 / 34 / 1977 | 0 | 425, 145, APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception | 2/77, not attempted | - | **darling** | 0 |
+| `CoreFoundation` | 425 / 34 / 1977 | 0 | 425, 145, APSL-2.0 AND GPL-3.0-or-later | 2/77, not attempted | - | **darling** | 0 |
 | `Foundation` | 1721 / 34 / 7823 | 0 | 502, 280, LGPL-2.1-only AND GPL-3.0-or-later AND MIT AND LGPL-2.0-or-later | - | - | **darling** | 1219 |
 
 libSystem names no Darling sub-library exports (1): `___chkstk_darwin`

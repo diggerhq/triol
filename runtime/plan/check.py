@@ -171,6 +171,168 @@ def plan_fixups(plan, image):
     return out
 
 
+def reexport_cases():
+    """An umbrella, a nested re-export and a second provider in ordinal order."""
+    import runpy
+    from pathlib import Path
+    g = runpy.run_path(os.path.join(HERE, "fixtures", "gen.py"))
+    lib, exe = g["lib"], g["exe"]
+    root, mid, leaf, other = g["LIB"], "/mid", "/leaf", "/other"
+    reexport, load = 0x8000001f, g["LC_LOAD_DYLIB"]
+    deps = [(reexport, mid), (reexport, other)]
+    images = {
+        "/bin/tplan": exe(),
+        root: lib(deps=deps, exports={"_tp_add": (0, 0x1020)}),
+        mid: lib(install=mid, deps=[(reexport, leaf)], exports={}),
+        other: lib(install=other),
+        leaf: lib(install=leaf),
+    }
+
+    def run(store, mode="--reexports"):
+        args = ([mode] if mode else []) + ["--main", "/bin/tplan"]
+        for i, (path, data) in enumerate(store.items()):
+            f = Path(OUT) / ("umbrella-%d" % i)
+            f.write_bytes(data)
+            args += ["--image", f"{path}={f}", "--slide", f"{path}={i * 0x200000000:#x}"]
+        return tplan(args)
+
+    check(run(images, None)[1].get("reason") == "reexport_dylib", "default remains strict")
+    for chained in (False, True):
+        code, p = run({**images, "/bin/tplan": exe(chained=chained)})
+        check(code == 0, "umbrella plan chained=%s %s" % (chained, p.get("reason")))
+        if code:
+            continue
+        binds = {f["symbol"]: f for f in p["fixups"] if f["kind"] == "bind"}
+        for sym, src, value in [("_tp_add", 1, 0x200001020), ("_tp_sub", 4, 0x800001010),
+                                ("_tp_value", 4, 0x800004108)]:
+            f = binds[sym]
+            check((f["ordinal"], f["from"], int(f["value"], 16)) == (1, src, value),
+                  "original ordinal and final provider for " + sym)
+        check(not binds["_tp_maybe"]["resolved"] and int(binds["_tp_maybe"]["value"], 16) == 0,
+              "missing weak remains zero")
+    for store, reason in [
+        ({k: v for k, v in images.items() if k != mid}, "missing_dylib"),
+        ({**images, mid: lib(install=other)}, "install_name_mismatch"),
+        ({**images, root: lib(deps=[(load, mid), (load, other)], exports={})}, "unresolved_symbol"),
+        ({**images, mid: lib(install=mid, deps=[(reexport, root)])}, "dependency_cycle"),
+        ({**images, root: lib(deps=deps + [(0x80000023, leaf)])}, "upward_dylib"),
+    ]:
+        code, p = run(store)
+        check(code != 0 and p.get("reason") == reason, "umbrella control %s got %s" % (reason, p.get("reason")))
+
+    # The client imports through ordinal 2. The upward target also imports
+    # the client normally, so load order is cyclic but init precedence is not.
+    up = 0x80000023
+    for chained in (False, True):
+        client = lib(deps=[(load, other), (up, mid)], chained=chained,
+                     binds=[("got", 0, 2, "_tp_value", False, 8)])
+        target = lib(install=mid, deps=[(load, root), (reexport, leaf)], exports={})
+        store = {**images, root: client, mid: target}
+        for mode in (None, "--reexports"):
+            check(run(store, mode)[1].get("reason") == "upward_dylib", "upward requires opt-in")
+        code, p = run(store, "--upward")
+        check(code == 0, "upward plan chained=%s %s" % (chained, p.get("reason")))
+        if code:
+            continue
+        dep = p["images"][1]["deps"][1]
+        check(dep == dict(ordinal=2, kind="upward", path=mid, image=3), "upward dependency ordinal")
+        check([i["image"] for i in p["init_order"]] == [2, 1, 4, 3, 0],
+              "client before upward target, ordinary children first, each once")
+        bind, = [f for f in p["fixups"] if f["kind"] == "bind" and f["image"] == 1]
+        check((bind["ordinal"], bind["from"], int(bind["value"], 16)) == (2, 4, 0x800004108),
+              "upward bind selects final re-export provider")
+    for store, reason in [
+        ({**images, root: lib(deps=[(up, "/absent")])}, "missing_dylib"),
+        ({**images, root: lib(deps=[(up, mid)]), mid: lib(install=leaf)}, "install_name_mismatch"),
+        ({**images, root: lib(deps=[(up, mid)], exports={})}, "unresolved_symbol"),
+        ({**images, root: lib(deps=[(up, mid)]), mid: lib(install=mid, deps=[(up, root)])}, "dependency_cycle"),
+        ({**images, root: lib(deps=[(load, mid)]), mid: lib(install=mid, deps=[(load, root)])}, "dependency_cycle"),
+        ({**images, "/bin/tplan": exe(deps=[(up, root)])}, "upward_dylib"),
+    ]:
+        code, p = run(store, "--upward")
+        check(code != 0 and p.get("reason") == reason, "upward control %s got %s" % (reason, p.get("reason")))
+
+
+    # Both branches return to root. A constructor on the branch reached
+    # after the first back edge must disqualify the entire component.
+    def inert(path, edges):
+        return lib(install=path, deps=edges, init_ptrs=0)
+
+    edges = [(load, mid), (load, other)]
+    group = {**images, root: inert(root, edges),
+             mid: inert(mid, [(load, root), (load, leaf)]),
+             other: inert(other, [(load, root), (up, mid)])}
+    plain = {**group, other: inert(other, [(load, root)])}
+    for mode in (None, "--reexports"):
+        check(run(plain, mode)[1].get("reason") == "dependency_cycle", "ordinary cycle remains strict")
+    for store in (group, plain):
+        code, p = run(store, "--upward")
+        check(code == 0 and [x["image"] for x in p["init_order"]] == [4, 0],
+              "inert cycle retains external initializer before main")
+    for store in [
+        {**group, other: lib(install=other, deps=[(load, root)])},
+        {**group, root: inert(root, edges + [(load, root)])},
+        {**group, root: inert(root, edges + [(reexport, mid)])},
+        {**group, other: inert(other, []), mid: inert(mid, [(load, root), (up, other)])},
+    ]:
+        check(run(store, "--upward")[1].get("reason") == "dependency_cycle",
+              "reject unsafe cycle")
+
+    # Data pointer at offset 0x100 originally rebases to a local weak definition.
+    slot = b"@_candidate\0\x51\x71\x80\x02\x90\0"
+    weak = dict(g["LIB_EXPORTS"], _candidate=(4, 0x1000))
+    client = lib(deps=[(load, mid)], exports=weak, weak_stream=slot)
+    for flag, source, value in [(4, 1, 0x200001000), (0, 2, 0x400001010)]:
+        provider = lib(install=mid, exports={"_candidate": (flag, 0x1010)})
+        store = {"/bin/tplan": exe(), root: client, mid: provider}
+        check(run(store, "--upward")[1].get("reason") == "weak_definition_coalescing", "weak requires opt-in")
+        code, p = run(store, "--weak")
+        check(code == 0, "classic weak rebase overlay")
+        if not code:
+            f, = [f for f in p["fixups"] if f.get("symbol") == "_candidate"]
+            check((f["from"], int(f["value"], 16)) == (source, value), "strong before weak, then load order")
+    single = b"@_candidate\0\x51\x71\0\x90"
+    pair = single + single + b"\0"
+    entry = ("got", 0, 1, "_candidate", False, 0)
+    provider = lib(install=mid, exports={"_candidate": (4, 0x1010)})
+    def overlay(stream, binds):
+        return {"/bin/tplan": exe(), mid: provider,
+                root: lib(deps=[(load, mid)], binds=binds, weak_stream=stream)}
+    code, p = run(overlay(pair, [entry, entry]), "--weak")
+    check(code == 0 and len([f for f in p["fixups"] if f.get("symbol") == "_candidate"]) == 1,
+          "repeated exact bind and overlay pairs collapse once")
+    for bad in [
+        overlay(pair, [entry]), overlay(single + b"\0", [entry, entry]),
+        overlay(single + b"\0", []), overlay(single + b"\0\x90", [entry]),
+        overlay(single, [entry]), overlay(b"\x11" + single + b"\0", [entry]),
+        overlay(b"\x48" + single[1:] + b"\0", [entry]),
+        overlay(single + b"@_other\0\x71\0\x90\0", [entry, entry]),
+        overlay(single + b"\0", [entry[:-1] + (8,)]),
+        {**store, root: lib(exports=weak, weak_stream=slot, rebases_data=[(0, 0x1010)])},
+    ]:
+        check(run(bad, "--weak")[0] != 0, "reject unverified weak overlay")
+
+
+    aliases = dict(g["LIB_EXPORTS"], _tp_add=(8, (1, "_forward")), _tp_value=(8, (1, "")))
+    proxy = lib(deps=[(load, mid)], exports=aliases)
+    end = lib(install=mid, exports={"_forward": (0, 0x1020), "_tp_value": (0, 0x4100)})
+    for chained in (False, True):
+        store = {"/bin/tplan": exe(chained=chained), root: proxy, mid: end}
+        check(run(store, "--weak")[1].get("reason") == "export_reexport", "alias requires opt-in")
+        code, p = run(store, "--aliases")
+        check(code == 0, "direct alias plan")
+        if not code:
+            binds = {x["symbol"]: x for x in p["fixups"] if x["kind"] == "bind"}
+            for sym, expected in [("_tp_add", 0x400001020), ("_tp_value", 0x400004108)]:
+                b = binds[sym]
+                check((b["ordinal"], b["from"], int(b["value"], 16)) == (1, 2, expected),
+                      "alias provider and addend for " + sym)
+    for ordinal, name, reason in [(0, "", "malformed"), (2, "", "bad_ordinal"),
+                                  (1, "_absent", "unresolved_symbol")]:
+        bad = lib(deps=[(load, mid)], exports=dict(aliases, _tp_add=(8, (ordinal, name))))
+        check(run({**store, root: bad}, "--aliases")[1].get("reason") == reason, "alias control " + reason)
+
+
 def jq_case():
     """A12-1 positive: the untouched jq 1.8.2 (MH_HAS_TLV_DESCRIPTORS, one __thread_vars
     descriptor) plans ok. Its one dependency, libSystem, is not in Tirol's store, so a test-only
@@ -274,6 +436,8 @@ def main():
                 check(ll is None, "llvm also rejects %s: %s" % (case, err))
 
             jq_case()
+
+    reexport_cases()
 
     # 3. planner output against the vector
     for name, c in sorted(vec["cases"].items()):

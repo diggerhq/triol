@@ -1,0 +1,24 @@
+Debian clang version 19.1.7 (3+b1)
+libbsd0:amd64	0.12.2-2
+libc6:amd64	2.41-12+deb13u6
+musl:amd64	1.2.5-3.1~deb13u1
+run glibc: glibc 2.41
+run musl: musl
+run libbsd: glibc 2.41
+run neg-snprintf: glibc 2.41
+run neg-ungetc: glibc 2.41
+ok   glibc: every row reported
+xfail glibc: fflush.input.ungetc (glibc bug 5994 (fflush after ungetc on seekable input stream), fixed in glibc 2.42; observed failing on Debian trixie glibc 2.41, passing on glibc 2.44)
+ok   glibc: every iso/posix row passes (xfail aside) 
+ok   glibc: exit 1, {'pass': 95, 'fail': 1, 'skip': 15, 'error': 0}
+ok   musl: every row reported
+ok   musl: every iso/posix row passes (xfail aside) 
+ok   musl: exit 0, {'pass': 96, 'fail': 0, 'skip': 15, 'error': 0}
+ok   libbsd: every row reported
+xfail libbsd: fflush.input.ungetc (glibc bug 5994 (fflush after ungetc on seekable input stream), fixed in glibc 2.42; observed failing on Debian trixie glibc 2.41, passing on glibc 2.44)
+ok   libbsd: every iso/posix row passes (xfail aside) 
+ok   libbsd: exit 1, {'pass': 101, 'fail': 1, 'skip': 9, 'error': 0}
+ok   neg-snprintf: exit 1, fails exactly ['pf.trunc', 'pf.trunc.multi', 'pf.trunc.null0', 'pf.trunc.short1', 'pf.trunc.size1']
+ok   neg-ungetc: exit 1, fails exactly ['ungetc.fseek', 'ungetc.fseek.cur']
+reports: /o
+L05-3 PASS

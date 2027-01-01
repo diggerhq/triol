@@ -1,0 +1,66 @@
+{
+ "v": 0,
+ "owner": "U10-4-2-2",
+ "records": [
+  {
+   "id": "u10-4-2-2-tools-and-tests",
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "generated": "yes",
+   "authors": [
+    "U10-4-2-2 worker (Codex via OpenComputer) for Mohamed Habib"
+   ],
+   "generated_by": "Codex in OpenComputer thread cs_q8g61y5pgsd2emdv",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Original host scanner and synthetic tests via OpenComputer, source pushed to GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [
+    "AppShortcut ABI and asset formats may change in other compiler versions."
+   ],
+   "paths": [
+    "scan.py",
+    "test_scan.py",
+    "README.md",
+    "PROVENANCE.json",
+    "check.sh"
+   ],
+   "notes": "Uses existing E01 archive and Mach-O readers and U10-4-2 calls, car and fixture modules. Arm64 register use checked against E01 observed metadata. No imported app code."
+  },
+  {
+   "id": "u10-4-2-2-observations",
+   "location": "repo",
+   "kind": "data",
+   "lane": "authorized-reference",
+   "origin": "observation",
+   "generated": "yes",
+   "authors": [
+    "U10-4-2-2 worker (Codex via OpenComputer) for Mohamed Habib"
+   ],
+   "generated_by": "scan.py using pinned E01 release data and U10-4-2 and U10-4 tables",
+   "upstream": {
+    "corpus": "research/v2-targets/corpus.json"
+   },
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Pinned archives verified and extracted in local scratch space",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": [
+    "names-apis.tsv",
+    "custom-apis.tsv",
+    "notes-apis.tsv"
+   ],
+   "notes": "Observed identifiers, relative paths, call addresses and document pointers only. No application binaries, artwork or SDK content."
+  }
+ ]
+}
