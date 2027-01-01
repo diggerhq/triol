@@ -342,6 +342,12 @@
 "kind": "submodule",
 "path": "src/external/libnotify",
 "revision": "b01dce8283413efa50a7f6f672093254a656fd5d",
+"stock_counts": {
+"APSL-1.1": 1,
+"APSL-2.0": 20,
+"NOASSERTION": 60
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-1.1": 1,
