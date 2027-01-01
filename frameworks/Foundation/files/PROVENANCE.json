@@ -30,7 +30,7 @@
       "unknowns": [
         "Original host models and probe from public Foundation interface facts. Mac semantics, ABI and guest support remain unverified. No SDK or third-party code imported."
       ],
-      "notes": "Rust crate with no external crates; depends on F01 (kernel/vfs) and F09 (drivers/virtio) by path. src/entry.S, link.ld, build.rs and parts of src/guest.rs are adapted from F09's harness in this repository (same licence). tools/attrprobe.c is original C that includes only the build machine's system headers; tools/shim/darwin.h is an original stand-in for a Linux syntax check. vectors/tirol.out is this crate's own output; vectors/*.expect are hand-written expectations. The NFD table is not committed: build.rs generates it from the build host's Python unicodedata (record tirol-k05-host-unicodedata). src/virtiofs.rs follows the structure of F09's drivers/virtio/src/blk.rs (same repository and licence). check_share.py runs the host's virtiofsd at test time only (record tirol-k05-host-virtiofsd)."
+      "notes": "Original Rust host models for files, file URLs, bundles, defaults and process information use the standard library. tests/host.rs supplies test doubles. tests/fixture.py builds fixtures from hand-derived expectations in tests/vector.json. The optional check-y02.sh uses Python plistlib to write binary Info.plist and tests src/y02.rs against the pinned Tirol Y02 client, daemon and test harness in a temporary tree. tests/probe.m is original Objective-C source for a future reference capture."
     }
   ]
 }
