@@ -616,3 +616,6 @@ pub fn write_records(h: &Handoff, out: &mut impl core::fmt::Write) -> core::fmt:
         h.map.start, h.desc_count, h.desc_size
     )
 }
+
+#[cfg(test)]
+mod tests;
