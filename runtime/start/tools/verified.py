@@ -190,7 +190,8 @@ with tempfile.TemporaryDirectory() as tmp:
     for label, slides in run["SLIDES"].items():
         for mode, ec, far in [("p", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
-                              ("y", "20", "fffff4000")]:
+                              ("y", "20", "fffff4000"),
+                              ("t", None, None), ("z", "20", "7fffffe00000")]:
             dest = out / ("comm-" + label + mode)
             rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
                                            args=[run["MAIN"], mode])
@@ -205,7 +206,16 @@ with tempfile.TemporaryDirectory() as tmp:
                           and f"far=0x{far} " in serial)
             if not passed:
                 raise RuntimeError((label, mode, serial[-500:]))
-            print("PASS commpage", label, mode)
+            print("PASS startup probe", label, mode)
+            if mode == "t":
+                desc = dest / "launch.bin"
+                data = bytearray(desc.read_bytes())
+                data[6 * 8] &= ~4
+                desc.write_bytes(data)
+                serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+                if "C05 K EXIT status=86 via=libSystem" not in serial:
+                    raise RuntimeError(("absent TSD", serial[-500:]))
+                print("PASS detected missing TPIDRRO_EL0", label)
             if mode == "p":
                 # Negative control on the temporary harness descriptor only.
                 desc = dest / "launch.bin"
@@ -218,3 +228,5 @@ with tempfile.TemporaryDirectory() as tmp:
                 print("PASS absent commpage translation fault", label)
     slides = dict(slides, handoff=0xfffffc000)
     reject("commpage-overlap", inputs, opts, "commpage nesting overlap")
+    slides = dict(slides, handoff=0x7fffffe00000)
+    reject("tsd-overlap", inputs, opts, "initial TSD")

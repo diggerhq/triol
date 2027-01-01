@@ -206,3 +206,13 @@ disabled. The harness has no RTC input and uses K10's zero boot time.
 The two kernel-owned frames are outside the descriptor page count.
 The launcher rejects user mappings and stack guards in K10's nesting
 region. Rebuild both tstart and harness/kernel.elf together.
+
+Bit 2 requests the initial thread on verified aliases launches. Only with
+that bit set does descriptor word 14 hold the TSD address. A06 maps a
+zeroed RW/NX granule at the F08-4 probe address, sets slot 0 to self and
+refuses collisions. EL1 supplies slot 3 with an F04 send right for the
+sole thread and installs TPIDRRO_EL0. EL1 retains the receive right in a
+separate space for this boot. Thread self (-27), task self (-28) and
+port deallocation (-18) use that same IPC state. This harness supports
+one thread and no thread-port messages. L01 uses the remaining TSD
+slots for registered TLS images. Rebuild the host tool and kernel together.

@@ -134,6 +134,28 @@ static void map_commpage(void) {
   SYSREG_W(CNTKCTL_EL1, SYSREG_R(CNTKCTL_EL1) | 2ul);
 }
 
+struct ports;
+extern struct ports C05_PORTS __attribute__((weak));
+extern __attribute__((weak)) u32 c05_thread_init(struct ports *);
+extern __attribute__((weak)) u32 c05_self_trap(struct ports *, long, u32, u32);
+static int thread_ready;
+
+static void install_initial_thread(u64 tsd) {
+  if (!tsd) die("missing TSD address");
+  if (!c05_thread_init || !c05_self_trap || !&C05_PORTS) die("thread ports unavailable");
+  if ((tsd & 0x3fff) || tsd >> 47) die("invalid TSD address");
+  __asm__ volatile("at s1e0w, %0; isb" :: "r"(tsd) : "memory");
+  if (SYSREG_R(PAR_EL1) & 1) die("TSD not user writable");
+  volatile u64 *slots = (volatile u64 *)tsd;
+  if (slots[0] != tsd || slots[3]) die("invalid initial TSD");
+  u32 port = c05_thread_init(&C05_PORTS);
+  if (!port) die("thread right allocation failed");
+  slots[3] = port;
+  thread_ready = 1;
+  SYSREG_W(TPIDRRO_EL0, tsd);
+  __asm__ volatile("isb" ::: "memory");
+}
+
 static void map_kernel(void) {
   u64 *l2 = next_table(l1, 0);
   /* 32 MiB blocks: UART region (device) and RAM 0x40000000..0x60000000 (normal). */
@@ -184,6 +206,10 @@ static void serve(u64 kind, u64 *f) {
   }
   if (ec == 0x15 && (esr & 0xffff) == 0x80) {
     u64 nr = f[16];
+    if (thread_ready && (nr == (u64)-27 || nr == (u64)-28 || nr == (u64)-18)) {
+      f[0] = c05_self_trap(&C05_PORTS, (long)nr, (u32)f[0], (u32)f[1]);
+      return;
+    }
     f[32] &= ~(1ul << 29); /* carry clear: success */
     if (nr == 1) {
       puts_("C05 K EXIT status=");
@@ -256,6 +282,7 @@ void kmain(void) {
               (1ul << 3) /* SA */ | (1ul << 4) /* SA0 */;
   SYSREG_W(SCTLR_EL1, sctlr);
   __asm__ volatile("isb");
+  if (flags & 4) install_initial_thread(d[14]);
   /* B08: FP/SIMD for EL0 (FPEN = 0b11), or EL1 only for the negative control; then the
    * task starts from the initial FP state (B08 start_task). */
   if (flags & 1)

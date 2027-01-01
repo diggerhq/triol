@@ -199,6 +199,28 @@ fn main() {
     }
     .unwrap_or_else(|e| refuse(&e));
     let mut entry = l.entry;
+    // Same initial layout as kernel/launch F08-4. A06 checks all mappings
+    // and the stack guard before the kernel can install the thread port.
+    let tsd: u64 = if verify { 0x7fff_ffe0_0000 } else { 0 };
+    if verify {
+        use tirol_memory::Perm;
+        space
+            .map_zeroed(
+                &mut *frames,
+                &mut mem,
+                &mut hw,
+                tsd,
+                PAGE,
+                Perm::RW,
+                Perm::RW,
+            )
+            .and_then(|()| space.kernel_write(&mut mem, &mut hw, tsd, &tsd.to_le_bytes()))
+            .unwrap_or_else(|e| {
+                refuse(&StartError::Layout {
+                    why: format!("initial TSD: {e:?}"),
+                })
+            });
+    }
 
     // Test-only mutations of a correct launch (negative controls for the guest checks).
     for m in &mutate {
@@ -270,6 +292,9 @@ fn main() {
     for m in &l.interp_mapped {
         regions.push((format!("dyld:{}", m.name), m.va, m.len, m.perm));
     }
+    if verify {
+        regions.push(("tsd".into(), tsd, PAGE, 3));
+    }
     regions.push(("store".into(), l.store.0, l.store.1, 1));
     regions.push(("handoff".into(), l.handoff.0, l.handoff.1, 1));
     regions.push(("stack".into(), l.stack.0, l.stack.1 - l.stack.0, 3));
@@ -289,7 +314,7 @@ fn main() {
         entry.x0,
         entry.spsr,
         pages.len() as u64,
-        fp_off as u64 | ((verify as u64) << 1),
+        fp_off as u64 | if verify { 2 | 4 } else { 0 },
         exit_text.0,
         exit_text.1,
         l.store.0,
@@ -297,7 +322,7 @@ fn main() {
         PID,
         ram_base,
         ram.len() as u64,
-        0,
+        tsd,
         0,
     ];
     for (va, (pa, perm)) in &pages {

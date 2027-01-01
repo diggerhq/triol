@@ -2,6 +2,35 @@
 typedef unsigned long u64;
 extern int getpid(void);
 static int (*volatile current_pid)(void) = getpid;
+static u64 mach(long selector, u64 target, u64 name) {
+  register u64 result __asm__("x0") = target;
+  register u64 right __asm__("x1") = name;
+  register long nr __asm__("x16") = selector;
+  __asm__ volatile("svc #0x80" : "+r"(result) : "r"(right), "r"(nr) : "memory", "cc");
+  return result;
+}
+
+static int check_thread(int execute) {
+  u64 base;
+  __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(base));
+  if (!base || (base & 0x3fff)) return 86;
+  volatile u64 *slots = (volatile u64 *)base;
+  if (slots[0] != base || !slots[3]) return 87;
+  for (unsigned i = 1; i < 512; i++)
+    if (i != 3 && slots[i]) return 88;
+  if (execute) ((void (*)(void))base)();
+  u64 thread = mach(-27, 0, 0), task = mach(-28, 0, 0);
+  if (thread != slots[3] || !task || task == thread) return 89;
+  if (mach(-18, task, thread) != 0) return 90;
+  // Changing user memory cannot change the kernel's thread identity.
+  slots[3] = task;
+  slots[511] = 42;
+  if (mach(-27, 0, 0) != thread || slots[511] != 42) return 91;
+  slots[3] = thread;
+  slots[511] = 0;
+  return 37;
+}
+
 int main(int argc, char **argv) {
   volatile unsigned char *rw = (void *)0xfffffc000ul;
   volatile unsigned char *ro = (void *)0xfffff4000ul;
@@ -19,6 +48,8 @@ int main(int argc, char **argv) {
     case 'r': ro[0x25] = 1; break;
     case 'x': ((void (*)(void))rw)(); break;
     case 'y': ((void (*)(void))ro)(); break;
+    case 't': return check_thread(0);
+    case 'z': return check_thread(1);
     case 'p': return 37;
   }
   return 85;

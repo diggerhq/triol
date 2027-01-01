@@ -1,13 +1,9 @@
-//! Standalone C05 EL1 bridge to the K10 page builder. The harness owns its
-//! translation tables and needs only the allocation-free page format.
+//! C05 EL1 bridges to the kernel commpage builder and Mach port space.
 #![no_std]
+#![deny(unsafe_op_in_unsafe_fn)]
 
-#[path = "../../../kernel/commpage/src/caps.rs"]
-pub mod caps;
-#[path = "../../../kernel/commpage/src/layout.rs"]
-pub mod layout;
-#[path = "../../../kernel/commpage/src/page.rs"]
-pub mod page;
+use tirol_commpage::{caps, layout, page};
+use tirol_mach::{Ipc, TaskId};
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -45,4 +41,55 @@ pub extern "C" fn c05_commpage(
     *ro = pages.ro;
     *bases = [layout::RW_BASE, layout::RO_BASE];
     1
+}
+
+// EL1 owns this state for a single boot. The C entry point passes its
+// opaque address exclusively during boot and synchronous traps on one CPU.
+pub struct Ports {
+    ipc: Ipc,
+    thread: Option<(TaskId, u32, TaskId)>,
+}
+
+#[no_mangle]
+pub static mut C05_PORTS: Ports = Ports {
+    ipc: Ipc::new(),
+    thread: None,
+};
+
+#[no_mangle]
+pub extern "C" fn c05_thread_init(ports: &mut Ports) -> u32 {
+    if ports.thread.is_some() {
+        return 0;
+    }
+    let ipc = &mut ports.ipc;
+    let Some(owner) = ipc.create_task() else {
+        return 0;
+    };
+    let Some(task) = ipc.create_task() else {
+        return 0;
+    };
+    // The sole initial thread has a dedicated receive right held by EL1.
+    let Some(receive) = ipc.alloc_receive(owner) else {
+        return 0;
+    };
+    let Some(send) = ipc.insert_send(owner, receive, task) else {
+        return 0;
+    };
+    ports.thread = Some((owner, receive, task));
+    send
+}
+
+#[no_mangle]
+pub extern "C" fn c05_self_trap(ports: &mut Ports, selector: i64, x0: u32, x1: u32) -> u32 {
+    use tirol_mach::abi::SEND_INVALID_DEST;
+    let Some((owner, receive, task)) = ports.thread else {
+        return 0;
+    };
+    let ipc = &mut ports.ipc;
+    match selector {
+        -27 => ipc.insert_send(owner, receive, task).unwrap_or(0),
+        -28 => ipc.task_self(task).unwrap_or(0),
+        -18 if ipc.task_of_name(task, x0) == Some(task) => ipc.deallocate(task, x1),
+        _ => SEND_INVALID_DEST,
+    }
 }
