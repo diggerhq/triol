@@ -1,0 +1,508 @@
+# section	name	value	basis	source
+gsconfig	BASE_NATIVE_OBJC_EXCEPTIONS	1	table	cfg: native @try when the compiler supports it; clang arm64 Darwin ObjC ABI 2 uses zero-cost native exceptions (OBJC2RUNTIME probe)
+gsconfig	BUGGY_PTR_LIMITS	0	probe	compile-only probe: const INTPTR_MAX > 0 && INTPTR_MIN < 0 && UINTPTR_MAX > 0 ? 0 : 1 [default]
+gsconfig	DEFINE_INT16_T	""	table	same as DEFINE_INT8_T (cfg: empty when inttypes.h provides the type)
+gsconfig	DEFINE_INT32_T	""	table	same as DEFINE_INT8_T (cfg: empty when inttypes.h provides the type)
+gsconfig	DEFINE_INT64_T	""	table	same as DEFINE_INT8_T (cfg: empty when inttypes.h provides the type)
+gsconfig	DEFINE_INT8_T	""	table	cfg: empty when inttypes.h provides the type
+gsconfig	DEFINE_INTPTR_T	""	table	same as DEFINE_INT8_T (cfg: empty when inttypes.h provides the type)
+gsconfig	DEFINE_UINT16_T	""	table	same as DEFINE_INT8_T (cfg: empty when inttypes.h provides the type)
+gsconfig	DEFINE_UINT32_T	""	table	same as DEFINE_INT8_T (cfg: empty when inttypes.h provides the type)
+gsconfig	DEFINE_UINT64_T	""	table	same as DEFINE_INT8_T (cfg: empty when inttypes.h provides the type)
+gsconfig	DEFINE_UINT8_T	""	table	same as DEFINE_INT8_T (cfg: empty when inttypes.h provides the type)
+gsconfig	DEFINE_UINTPTR_T	""	table	same as DEFINE_INT8_T (cfg: empty when inttypes.h provides the type)
+gsconfig	GCC_VERSION	"4.9.4"	table	cfg: libs-base Version file GCC_VERSION
+gsconfig	GS_ALIGNOF_COND_MUTEX_T	8	probe	same as GS_ALIGNOF_MUTEX_T (compile-only probe: const _Alignof(pthread_mutex_t) [pthread])
+gsconfig	GS_ALIGNOF_COND_T	8	probe	compile-only probe: const _Alignof(pthread_cond_t) [pthread]
+gsconfig	GS_ALIGNOF_MUTEX_T	8	probe	compile-only probe: const _Alignof(pthread_mutex_t) [pthread]
+gsconfig	GS_FAKE_MAIN	0	table	cfg: darwin* never gets the fake main
+gsconfig	GS_FLT32	"float"	table	cfg: sizeof(float) == 4
+gsconfig	GS_FLT64	"double"	table	cfg: sizeof(double) == 8
+gsconfig	GS_HAVE_I128	0	table	cfg: as GS_SINT128
+gsconfig	GS_HAVE_I64	1	table	cfg: a 64-bit integer type exists
+gsconfig	GS_HAVE_NSURLSESSION	0	table	cfg: requires libcurl (HAVE_LIBCURL is 0)
+gsconfig	GS_HAVE_OBJC_ROOT_CLASS_ATTR	1	probe	compile-only probe: const __has_attribute(objc_root_class)
+gsconfig	GS_INTPTR_MAX	"INT64_MAX"	table	cfg: only used when BUGGY_PTR_LIMITS
+gsconfig	GS_INTPTR_MIN	"INT64_MIN"	table	cfg: only used when BUGGY_PTR_LIMITS
+gsconfig	GS_NONFRAGILE	1	probe	same as OBJC2RUNTIME (compile-only probe: const __OBJC2__)
+gsconfig	GS_PASS_ARGUMENTS	0	table	cfg: pass-arguments only defaults on for cygwin
+gsconfig	GS_SADDR	"long"	table	cfg: as GS_UADDR
+gsconfig	GS_SINT128	"struct { gsu8 a[16]; }"	table	cfg: neither long nor long long is 16 bytes, so configure uses the byte-array fallback
+gsconfig	GS_SINT16	"signed short"	table	cfg: first type of size 2 (short)
+gsconfig	GS_SINT32	"signed int"	table	cfg: first type of size 4 (int)
+gsconfig	GS_SINT64	"signed long"	table	cfg: first type of size 8 is long
+gsconfig	GS_SINT8	"signed char"	table	cfg: fixed
+gsconfig	GS_SIZEOF_COND_MUTEX_T	64	probe	same as GS_SIZEOF_MUTEX_T (compile-only probe: const sizeof(pthread_mutex_t) [pthread])
+gsconfig	GS_SIZEOF_COND_T	48	probe	compile-only probe: const sizeof(pthread_cond_t) [pthread]
+gsconfig	GS_SIZEOF_MUTEX_T	64	probe	compile-only probe: const sizeof(pthread_mutex_t) [pthread]
+gsconfig	GS_UADDR	"unsigned long"	table	cfg: first of int/long/long long with sizeof == sizeof(void *) is long
+gsconfig	GS_UINT128	"struct { gsu8 a[16]; }"	table	cfg: as GS_SINT128
+gsconfig	GS_UINT16	"unsigned short"	table	cfg: first type of size 2 (short)
+gsconfig	GS_UINT32	"unsigned int"	table	cfg: first type of size 4 (int)
+gsconfig	GS_UINT64	"unsigned long"	table	cfg: first type of size 8 is long
+gsconfig	GS_UINT8	"unsigned char"	table	cfg: fixed
+gsconfig	GS_UINTPTR_MAX	"UINT64_MAX"	table	cfg: only used when BUGGY_PTR_LIMITS
+gsconfig	GS_WORDS_BIGENDIAN	0	a02	A02 facts.json target.byte_order = little
+gsconfig	HAVE_AVAHI	false	probe	compile-only probe: header avahi-client/client.h
+gsconfig	HAVE_GNUTLS	0	table	policy: no GnuTLS in the macOS profile; gnutls headers absent from the env
+gsconfig	HAVE_ICU	true	probe	compile-only probe: header unicode/uloc.h
+gsconfig	HAVE_LIBCURL	false	probe	compile-only probe: header curl/curl.h
+gsconfig	HAVE_LIBDISPATCH	true	probe	compile-only probe: header dispatch/dispatch.h
+gsconfig	HAVE_LIBDISPATCH_RUNLOOP	false	probe	compile-only probe: decl _dispatch_main_queue_callback_4CF [dispatch]
+gsconfig	HAVE_LIBXML	false	probe	compile-only probe: header libxml/SAX2.h
+gsconfig	HAVE_MDNS	false	probe	compile-only probe: header dns_sd.h
+gsconfig	HAVE_WIN32_THREADS_AND_LOCKS	0	table	cfg: only mingw/windows targets
+gsconfig	INCLUDE_INTTYPES	"#include <inttypes.h>"	table	cfg: inttypes.h present (see base HAVE_INTTYPES_H probe)
+gsconfig	MAJOR_VERSION	1	table	cfg: libs-base Version file
+gsconfig	MINOR_VERSION	32	table	cfg: libs-base Version file
+gsconfig	NX_CONST_STRING_CLASS	"NSConstantString"	table	cfg: non-GNU runtime branch uses NSConstantString
+gsconfig	OBJC2RUNTIME	1	probe	compile-only probe: const __OBJC2__
+gsconfig	OBJCFASTENUMERATION	true	probe	compile-only probe: decl objc_enumerationMutation [objc]
+gsconfig	OBJCSETFASTENUMERATION	true	probe	compile-only probe: decl objc_setEnumerationMutationHandler [objc]
+gsconfig	SUBMINOR_VERSION	0	table	cfg: libs-base Version file
+gsconfig	USE_GMP	false	probe	compile-only probe: header gmp.h
+gsconfig	USE_ZLIB	true	probe	compile-only probe: header zlib.h
+gsconfig	VERSION	"1.32.0"	table	cfg: libs-base Version file
+gsconfig	_GSC_S_INT	"_GSC_I32"	table	cfg: sizeof(int) == 4 selects _GSC_I32
+gsconfig	_GSC_S_LNG	"_GSC_I64"	table	cfg: sizeof(long) == 8 selects _GSC_I64
+gsconfig	_GSC_S_LNG_LNG	"_GSC_I64"	table	cfg: sizeof(long long) == 8 selects _GSC_I64
+gsconfig	_GSC_S_SHT	"_GSC_I16"	table	cfg: sizeof(short) == 2 selects _GSC_I16
+gsconfig	ac_cv_sizeof_double	8	probe	compile-only probe: const sizeof(double)
+gsconfig	ac_cv_sizeof_float	4	probe	compile-only probe: const sizeof(float)
+gsconfig	ac_cv_sizeof_int	4	probe	compile-only probe: const sizeof(int)
+gsconfig	ac_cv_sizeof_long	8	probe	compile-only probe: const sizeof(long); matches LP64 on a 64-bit Mach-O target: sizeof(long) == pointer width from A02 (8)
+gsconfig	ac_cv_sizeof_long_long	8	probe	compile-only probe: const sizeof(long long)
+gsconfig	ac_cv_sizeof_short	2	probe	compile-only probe: const sizeof(short)
+gsconfig	ac_cv_sizeof_voidp	8	probe	compile-only probe: const sizeof(void *); matches A02 image.cputype 0x100000c has CPU_ARCH_ABI64 and image.consts magic 0xfeedfacf is MH_MAGIC_64: 64-bit pointers
+base	AC_APPLE_UNIVERSAL_BUILD	null	table	A02: target is a thin arm64 image (image.cputype 0x0100000c); no universal build
+base	ALIGNOF_CONDITION_VARIABLE	null	table	cfg: Win32 only
+base	ALIGNOF_GS_MUTEX_T	null	table	cfg: Win32 locks only
+base	ALIGNOF_OBJC_OBJECT	8	probe	compile-only probe: const _Alignof(struct objc_object) [objc]
+base	ALIGNOF_PTHREAD_COND_T	8	probe	compile-only probe: const _Alignof(pthread_cond_t) [pthread]
+base	ALIGNOF_PTHREAD_MUTEX_T	8	probe	compile-only probe: const _Alignof(pthread_mutex_t) [pthread]
+base	ALIGNOF_SRWLOCK	null	table	cfg: Win32 only
+base	BROKEN_SO_REUSEADDR	null	table	crosscfg: cross_reuseaddr_ok=0 would define it; overridden: XNU sockets honour SO_REUSEADDR (run test not executed; Tirol network stack undecided)
+base	CMDLINE_TERMINATED	null	table	crosscfg: cross_CMDLINE_TERMINATED=0; only consulted with procfs, which Darwin lacks
+base	CON_AUTOLOAD	null	table	cfg: --enable-autoload-classes not given
+base	GNUSTEP_TARGET_CONFIG_FILE	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_ADMIN_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_ADMIN_TOOLS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_DOC	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_DOC_INFO	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_DOC_MAN	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_HEADERS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_LIBRARIES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_LIBRARY	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_RESOURCES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_SERVICES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_TOOLS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_USERS_DIR	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_LOCAL_WEB_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_MAKEFILES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_ADMIN_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_ADMIN_TOOLS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_DOC	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_DOC_INFO	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_DOC_MAN	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_HEADERS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_LIBRARIES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_LIBRARY	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_RESOURCES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_SERVICES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_TOOLS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_USERS_DIR	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_NETWORK_WEB_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_ADMIN_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_ADMIN_TOOLS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_DOC	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_DOC_INFO	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_DOC_MAN	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_HEADERS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_LIBRARIES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_LIBRARY	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_RESOURCES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_SERVICES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_TOOLS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_USERS_DIR	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_SYSTEM_WEB_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_CONFIG_FILE	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DEFAULTS_DIR	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_ADMIN_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_ADMIN_TOOLS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_DOC	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_DOC_INFO	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_DOC_MAN	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_HEADERS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_LIBRARIES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_LIBRARY	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_RESOURCES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_SERVICES	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_TOOLS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GNUSTEP_TARGET_USER_DIR_WEB_APPS	null	table	policy: Tirol filesystem domains undecided; libs-base then reads GNUstep.conf / built-in defaults at runtime
+base	GS_GETHOSTBYNAME_R_ARGS	null	table	cfg: only set when gethostbyname_r exists (probe: not declared)
+base	HAVE_ALLOCA_H	true	probe	compile-only probe: header alloca.h
+base	HAVE_AVAHI_CLIENT_CLIENT_H	false	probe	compile-only probe: header avahi-client/client.h
+base	HAVE_BACKTRACE	true	probe	compile-only probe: decl backtrace [posix]
+base	HAVE_BFD_H	false	probe	compile-only probe: header bfd.h
+base	HAVE_BFD_SECTION_VMA	null	table	cfg: needs libbfd; --disable-bfd default
+base	HAVE_CALLBACK_H	false	probe	compile-only probe: header callback.h
+base	HAVE_CLOSEFROM	false	probe	compile-only probe: decl closefrom [posix]
+base	HAVE_CTIME	true	probe	compile-only probe: decl ctime [posix]
+base	HAVE_CURL_CURL_H	false	probe	compile-only probe: header curl/curl.h
+base	HAVE_CURRENCY_SYMBOL_IN_LCONV	true	probe	compile-only probe: member struct lconv|currency_symbol [posix]
+base	HAVE_DBGHELP_H	false	probe	compile-only probe: header dbghelp.h
+base	HAVE_DECL_GETHOSTBYNAME_R	false	probe	compile-only probe: decl gethostbyname_r [posix]
+base	HAVE_DECL_STRERROR_R	true	probe	compile-only probe: decl strerror_r [posix]
+base	HAVE_DIRENT_H	true	probe	compile-only probe: header dirent.h
+base	HAVE_DISPATCH_AUTORELEASE_POOL_HOOKS	null	table	cfg: libdispatch extension not in Apple's public dispatch headers
+base	HAVE_DISPATCH_CANCEL	false	probe	compile-only probe: decl dispatch_cancel [dispatch]
+base	HAVE_DISPATCH_DISPATCH_H	true	probe	compile-only probe: header dispatch/dispatch.h
+base	HAVE_DISPATCH_GET_MAIN_QUEUE_HANDLE_NP	false	probe	compile-only probe: decl dispatch_get_main_queue_handle_np [dispatch]
+base	HAVE_DISPATCH_H	false	probe	compile-only probe: header dispatch.h
+base	HAVE_DISPATCH_MAIN_QUEUE_DRAIN_NP	false	probe	compile-only probe: decl dispatch_main_queue_drain_np [dispatch]
+base	HAVE_DISPATCH_PRIVATE_H	true	probe	compile-only probe: header dispatch/private.h
+base	HAVE_DLADDR	true	probe	compile-only probe: decl dladdr [posix]
+base	HAVE_DNS_SD_H	false	probe	compile-only probe: header dns_sd.h
+base	HAVE_EXECINFO_H	true	probe	compile-only probe: header execinfo.h
+base	HAVE_FCNTL_H	true	probe	compile-only probe: header fcntl.h
+base	HAVE_FFI_PREP_CLOSURE_LOC	true	probe	compile-only probe: decl ffi_prep_closure_loc [ffi]
+base	HAVE_FLOAT_H	true	probe	compile-only probe: header float.h
+base	HAVE_FORWARD2	1	table	cfg: defined with the libffi forwarding path (__objc_msg_forward2 hook); Apple runtime forwarding used instead, see README
+base	HAVE_FSEEKO	true	probe	compile-only probe: decl fseeko [posix]
+base	HAVE_GCC_ATOMIC_BUILTINS	1	probe	compile-only probe: const __GCC_ATOMIC_INT_LOCK_FREE == 2
+base	HAVE_GETADDRINFO	true	probe	compile-only probe: decl getaddrinfo [posix]
+base	HAVE_GETCWD	true	probe	compile-only probe: decl getcwd [posix]
+base	HAVE_GETEUID	true	probe	compile-only probe: decl geteuid [posix]
+base	HAVE_GETGRGID	true	probe	compile-only probe: decl getgrgid [posix]
+base	HAVE_GETGRGID_R	true	probe	compile-only probe: decl getgrgid_r [posix]
+base	HAVE_GETGRNAM	true	probe	compile-only probe: decl getgrnam [posix]
+base	HAVE_GETGRNAM_R	true	probe	compile-only probe: decl getgrnam_r [posix]
+base	HAVE_GETHOSTBYADDR_R	false	probe	compile-only probe: decl gethostbyaddr_r [posix]
+base	HAVE_GETHOSTBYNAME	true	probe	compile-only probe: decl gethostbyname [posix]
+base	HAVE_GETHOSTBYNAME_R	false	probe	compile-only probe: decl gethostbyname_r [posix]
+base	HAVE_GETLOGIN	true	probe	compile-only probe: decl getlogin [posix]
+base	HAVE_GETOPT	true	probe	compile-only probe: decl getopt [posix]
+base	HAVE_GETOPT_H	true	probe	compile-only probe: header getopt.h
+base	HAVE_GETPWNAM	true	probe	compile-only probe: decl getpwnam [posix]
+base	HAVE_GETPWNAM_R	true	probe	compile-only probe: decl getpwnam_r [posix]
+base	HAVE_GETPWUID	true	probe	compile-only probe: decl getpwuid [posix]
+base	HAVE_GETPWUID_R	true	probe	compile-only probe: decl getpwuid_r [posix]
+base	HAVE_GETTID	false	probe	compile-only probe: decl gettid [posix]
+base	HAVE_GICONV	null	table	cfg: giconv is the GNU iconv alternative; not in the env
+base	HAVE_GMP_H	false	probe	compile-only probe: header gmp.h
+base	HAVE_GNUTLS	null	table	policy: no GnuTLS (gsconfig HAVE_GNUTLS)
+base	HAVE_GNUTLS_TRANSPORT_SET_ERRNO	null	table	policy: no GnuTLS
+base	HAVE_GNUTLS_X509_PRIVKEY_IMPORT2	null	table	policy: no GnuTLS
+base	HAVE_GNU_LIBICONV_ICONV_H	false	probe	compile-only probe: header gnu-libiconv/iconv.h
+base	HAVE_GRANTPT	true	probe	compile-only probe: decl grantpt [posix]
+base	HAVE_GRP_H	true	probe	compile-only probe: header grp.h
+base	HAVE_ICONV	true	probe	compile-only probe: decl iconv [posix]
+base	HAVE_ICU_H	false	probe	compile-only probe: header icu.h
+base	HAVE_INET_ATON	true	probe	compile-only probe: decl inet_aton [posix]
+base	HAVE_INET_NTOP	true	probe	compile-only probe: decl inet_ntop [posix]
+base	HAVE_INET_PTON	true	probe	compile-only probe: decl inet_pton [posix]
+base	HAVE_INITIALIZE	1	table	crosscfg inverted: cross_safe_initialize=no is the conservative default; Apple's runtime serialises +initialize (objc4 objc-initialize.mm), so it is safe
+base	HAVE_INTTYPES_H	true	probe	compile-only probe: header inttypes.h
+base	HAVE_KILLPG	true	probe	compile-only probe: decl killpg [posix]
+base	HAVE_KVM_ENV	null	table	crosscfg: cross_have_kvm_env=0
+base	HAVE_LANGINFO_CODESET	1	probe	compile-only probe: const (int)sizeof(CODESET) > 0 [posix]
+base	HAVE_LANGINFO_H	true	probe	compile-only probe: header langinfo.h
+base	HAVE_LIBATOMIC	null	table	cfg: clang lowers 8-byte atomics inline on arm64 (probe HAVE_GCC_ATOMIC_BUILTINS); no -latomic
+base	HAVE_LIBBFD	null	table	cfg: --disable-bfd default
+base	HAVE_LIBC_H	true	probe	compile-only probe: header libc.h
+base	HAVE_LIBDL	null	table	cfg: dl* are in libSystem on Darwin, no separate -ldl
+base	HAVE_LIBIBERTY	null	table	cfg: --disable-bfd
+base	HAVE_LIBINTL	null	table	cfg: no libintl in the env
+base	HAVE_LIBKVM	null	table	cfg: BSD libkvm, not on Darwin
+base	HAVE_LIBM	null	table	cfg: libm is in libSystem on Darwin
+base	HAVE_LIBRT	null	table	cfg: no librt on Darwin
+base	HAVE_LIBSOCKET	null	table	cfg: Solaris only
+base	HAVE_LIBXML	false	probe	compile-only probe: header libxml/SAX2.h
+base	HAVE_LIBXML_SAX2_H	false	probe	compile-only probe: header libxml/SAX2.h
+base	HAVE_LIBXSLT	false	probe	compile-only probe: header libxslt/xslt.h
+base	HAVE_LIBXSLT_XSLT_H	false	probe	compile-only probe: header libxslt/xslt.h
+base	HAVE_LIBZ	true	probe	compile-only probe: header zlib.h
+base	HAVE_LIBZSTD	null	table	cfg: no zstd headers in the env
+base	HAVE_LIMITS_H	true	probe	compile-only probe: header limits.h
+base	HAVE_LINK	true	probe	compile-only probe: decl link [posix]
+base	HAVE_LOAD_METHOD	1	table	crosscfg inverted: Apple's runtime calls +load before main (objc4 objc-loadmethod.mm); run test not executed
+base	HAVE_LOCALE_H	true	probe	compile-only probe: header locale.h
+base	HAVE_MALLOC_H	false	probe	compile-only probe: header malloc.h
+base	HAVE_MALLOC_USABLE_SIZE	false	probe	compile-only probe: decl malloc_usable_size [posix]
+base	HAVE_MEMORY_H	true	probe	compile-only probe: header memory.h
+base	HAVE_MINIX_CONFIG_H	false	probe	compile-only probe: header minix/config.h
+base	HAVE_MKSTEMP	true	probe	compile-only probe: decl mkstemp [posix]
+base	HAVE_MMAP	true	probe	compile-only probe: decl mmap [posix]
+base	HAVE_MPROTECT	true	probe	compile-only probe: decl mprotect [posix]
+base	HAVE_NANOSLEEP	true	probe	compile-only probe: decl nanosleep [posix]
+base	HAVE_NDIR_H	false	probe	compile-only probe: header ndir.h
+base	HAVE_NETINET_IN_H	true	probe	compile-only probe: header netinet/in.h
+base	HAVE_OBJC_AUTORELEASEPOOLPUSH	false	probe	compile-only probe: decl objc_autoreleasePoolPush [objc]
+base	HAVE_OBJC_ENUMERATIONMUTATION	true	probe	compile-only probe: decl objc_enumerationMutation [objc]
+base	HAVE_OBJC_GET_UNINSTALLED_DTABLE	null	table	cfg: GNU runtime function; not in Apple's runtime
+base	HAVE_OBJC_OBJC_H	true	probe	compile-only probe: header objc/objc.h
+base	HAVE_OBJC_ROOT_CLASS_ATTRIBUTE	1	probe	compile-only probe: const __has_attribute(objc_root_class)
+base	HAVE_OBJC_RUNTIME_H	true	probe	compile-only probe: header objc/runtime.h
+base	HAVE_OBJC_SETENUMERATIONMUTATIONHANDLER	true	probe	compile-only probe: decl objc_setEnumerationMutationHandler [objc]
+base	HAVE_OBJC_SETPROPERTY	false	probe	compile-only probe: decl objc_setProperty [objc]
+base	HAVE_OBJC_SYNC_ENTER	true	probe	compile-only probe: decl objc_sync_enter [objc]
+base	HAVE_POLL	null	table	crosscfg: cross_have_poll=no; Darwin poll() does not work on devices, so configure's run test fails there as well
+base	HAVE_POLL_F	null	table	cfg: set only together with HAVE_POLL
+base	HAVE_POLL_H	true	probe	compile-only probe: header poll.h
+base	HAVE_POSIX_MEMALIGN	true	probe	compile-only probe: decl posix_memalign [posix]
+base	HAVE_PROCFS	null	table	cfg: Darwin has no /proc
+base	HAVE_PROCFS_H	false	probe	compile-only probe: header procfs.h
+base	HAVE_PROCFS_PSINFO	null	table	cfg: Darwin has no /proc
+base	HAVE_PROGRAM_INVOCATION_NAME	null	table	crosscfg: cross_gs_cv_program_invocation_name_worked=no (glibc only)
+base	HAVE_PTHREAD_GETTHREADID_NP	false	probe	compile-only probe: decl pthread_getthreadid_np [posix]
+base	HAVE_PTHREAD_H	true	probe	compile-only probe: header pthread.h
+base	HAVE_PTHREAD_MAIN_NP	true	probe	compile-only probe: decl pthread_main_np [posix]
+base	HAVE_PTHREAD_MUTEX_OWNER	false	probe	compile-only probe: member pthread_mutex_t|__data.__owner [pthread]
+base	HAVE_PTHREAD_NP_H	false	probe	compile-only probe: header pthread_np.h
+base	HAVE_PTHREAD_SPIN_LOCK	false	probe	compile-only probe: decl pthread_spin_lock [posix]
+base	HAVE_PTS_STREAM_MODULES	null	table	cfg: SysV STREAMS only
+base	HAVE_PWD_H	true	probe	compile-only probe: header pwd.h
+base	HAVE_PW_GECOS_IN_PASSWD	true	probe	compile-only probe: member struct passwd|pw_gecos [posix]
+base	HAVE_READLINK	true	probe	compile-only probe: decl readlink [posix]
+base	HAVE_REALPATH	true	probe	compile-only probe: decl realpath [posix]
+base	HAVE_REGISTER_PRINTF_FUNCTION	false	probe	compile-only probe: decl register_printf_function [posix]
+base	HAVE_REGISTER_PRINTF_SPECIFIER	false	probe	compile-only probe: decl register_printf_specifier [posix]
+base	HAVE_RESOLV_H	true	probe	compile-only probe: header resolv.h
+base	HAVE_RES_NQUERY	true	probe	compile-only probe: decl res_nquery [posix]
+base	HAVE_RINT	true	probe	compile-only probe: decl rint [posix]
+base	HAVE_SA_LEN	true	probe	compile-only probe: member struct sockaddr|sa_len [posix]
+base	HAVE_SETPGID	true	probe	compile-only probe: decl setpgid [posix]
+base	HAVE_SETPGRP	true	probe	compile-only probe: decl setpgrp [posix]
+base	HAVE_SETRLIMIT	true	probe	compile-only probe: decl setrlimit [posix]
+base	HAVE_SETSID	true	probe	compile-only probe: decl setsid [posix]
+base	HAVE_SET_UNCAUGHT_EXCEPTION_HANDLER	null	table	cfg: GNU runtime hook; not in Apple's runtime
+base	HAVE_SET_UNEXPECTED	null	table	crosscfg: cross_have_unexpected=no
+base	HAVE_SHMCTL	true	probe	compile-only probe: decl shmctl [posix]
+base	HAVE_SIGACTION	true	probe	compile-only probe: decl sigaction [posix]
+base	HAVE_SIGNAL_H	true	probe	compile-only probe: header signal.h
+base	HAVE_SIGSETJMP	true	probe	compile-only probe: decl sigsetjmp [posix]
+base	HAVE_SLEEP	true	probe	compile-only probe: decl sleep [posix]
+base	HAVE_SLOGF	false	probe	compile-only probe: decl slogf [posix]
+base	HAVE_SNPRINTF	true	probe	compile-only probe: decl snprintf [posix]
+base	HAVE_SOCKLEN_T	true	probe	compile-only probe: type socklen_t [posix]
+base	HAVE_STATVFS	true	probe	compile-only probe: decl statvfs [posix]
+base	HAVE_STDBOOL_H	true	probe	compile-only probe: header stdbool.h
+base	HAVE_STDINT_H	true	probe	compile-only probe: header stdint.h
+base	HAVE_STDIO_H	true	probe	compile-only probe: header stdio.h
+base	HAVE_STDLIB_H	true	probe	compile-only probe: header stdlib.h
+base	HAVE_STRERROR	true	probe	compile-only probe: decl strerror [posix]
+base	HAVE_STRERROR_R	true	probe	compile-only probe: decl strerror_r [posix]
+base	HAVE_STRINGS_H	true	probe	compile-only probe: header strings.h
+base	HAVE_STRING_H	true	probe	compile-only probe: header string.h
+base	HAVE_STRUCT_SOCKADDR_STORAGE	true	probe	compile-only probe: type struct sockaddr_storage [posix]
+base	HAVE_STRUCT_STAT64_ST_BIRTHTIMESPEC	false	probe	compile-only probe: member struct stat64|st_birthtimespec [stat]
+base	HAVE_STRUCT_STAT_ST_BIRTHTIM	false	probe	compile-only probe: member struct stat|st_birthtim [stat]
+base	HAVE_STRUCT_STAT_ST_BIRTHTIME	true	probe	compile-only probe: member struct stat|st_birthtime [stat]
+base	HAVE_STRUCT_STAT_ST_BIRTHTIMESPEC	true	probe	compile-only probe: member struct stat|st_birthtimespec [stat]
+base	HAVE_STRUCT_STAT_ST_MTIM	false	probe	compile-only probe: member struct stat|st_mtim [stat]
+base	HAVE_SYMLINK	true	probe	compile-only probe: decl symlink [posix]
+base	HAVE_SYSCTLBYNAME	true	probe	compile-only probe: decl sysctlbyname [posix]
+base	HAVE_SYSLOG	true	probe	compile-only probe: decl syslog [posix]
+base	HAVE_SYSLOG_H	true	probe	compile-only probe: header syslog.h
+base	HAVE_SYS_CDEFS_H	true	probe	compile-only probe: header sys/cdefs.h
+base	HAVE_SYS_DIR_H	true	probe	compile-only probe: header sys/dir.h
+base	HAVE_SYS_EVENTFD_H	false	probe	compile-only probe: header sys/eventfd.h
+base	HAVE_SYS_FCNTL_H	true	probe	compile-only probe: header sys/fcntl.h
+base	HAVE_SYS_FILE_H	true	probe	compile-only probe: header sys/file.h
+base	HAVE_SYS_FILIO_H	true	probe	compile-only probe: header sys/filio.h
+base	HAVE_SYS_INTTYPES_H	false	probe	compile-only probe: header sys/inttypes.h
+base	HAVE_SYS_IOCTL_H	true	probe	compile-only probe: header sys/ioctl.h
+base	HAVE_SYS_MMAN_H	true	probe	compile-only probe: header sys/mman.h
+base	HAVE_SYS_MOUNT_H	true	probe	compile-only probe: header sys/mount.h
+base	HAVE_SYS_NDIR_H	false	probe	compile-only probe: header sys/ndir.h
+base	HAVE_SYS_PARAM_H	true	probe	compile-only probe: header sys/param.h
+base	HAVE_SYS_RESOURCE_H	true	probe	compile-only probe: header sys/resource.h
+base	HAVE_SYS_RUSAGE_H	false	probe	compile-only probe: header sys/rusage.h
+base	HAVE_SYS_SIGNAL_H	true	probe	compile-only probe: header sys/signal.h
+base	HAVE_SYS_SLOGCODES_H	false	probe	compile-only probe: header sys/slogcodes.h
+base	HAVE_SYS_SLOG_H	false	probe	compile-only probe: header sys/slog.h
+base	HAVE_SYS_SOCKET_H	true	probe	compile-only probe: header sys/socket.h
+base	HAVE_SYS_STATFS_H	false	probe	compile-only probe: header sys/statfs.h
+base	HAVE_SYS_STATVFS_H	true	probe	compile-only probe: header sys/statvfs.h
+base	HAVE_SYS_STAT_H	true	probe	compile-only probe: header sys/stat.h
+base	HAVE_SYS_STROPTS_H	false	probe	compile-only probe: header sys/stropts.h
+base	HAVE_SYS_SYSCTL_H	true	probe	compile-only probe: header sys/sysctl.h
+base	HAVE_SYS_SYSLIMITS_H	true	probe	compile-only probe: header sys/syslimits.h
+base	HAVE_SYS_TIME_H	true	probe	compile-only probe: header sys/time.h
+base	HAVE_SYS_TYPES_H	true	probe	compile-only probe: header sys/types.h
+base	HAVE_SYS_UTSNAME_H	true	probe	compile-only probe: header sys/utsname.h
+base	HAVE_SYS_VFS_H	false	probe	compile-only probe: header sys/vfs.h
+base	HAVE_SYS_WAIT_H	true	probe	compile-only probe: header sys/wait.h
+base	HAVE_TIME	true	probe	compile-only probe: decl time [posix]
+base	HAVE_TIMES	true	probe	compile-only probe: decl times [posix]
+base	HAVE_TIME_H	true	probe	compile-only probe: header time.h
+base	HAVE_TZFILE_H	true	probe	compile-only probe: header tzfile.h
+base	HAVE_TZSET	true	probe	compile-only probe: decl tzset [posix]
+base	HAVE_UCBINCLUDE_SYS_RESOURCE_H	false	probe	compile-only probe: header ucbinclude/sys/resource.h
+base	HAVE_UINTMAX_T	true	probe	compile-only probe: type uintmax_t [default]
+base	HAVE_UNEXPECTED	null	table	crosscfg: cross_have_unexpected=no
+base	HAVE_UNICODE_UBRK_H	true	probe	compile-only probe: header unicode/ubrk.h
+base	HAVE_UNICODE_UCAL_H	true	probe	compile-only probe: header unicode/ucal.h
+base	HAVE_UNICODE_UCNV_H	true	probe	compile-only probe: header unicode/ucnv.h
+base	HAVE_UNICODE_UCOL_H	true	probe	compile-only probe: header unicode/ucol.h
+base	HAVE_UNICODE_UCURR_H	true	probe	compile-only probe: header unicode/ucurr.h
+base	HAVE_UNICODE_UDATPG_H	true	probe	compile-only probe: header unicode/udatpg.h
+base	HAVE_UNICODE_UDAT_H	true	probe	compile-only probe: header unicode/udat.h
+base	HAVE_UNICODE_ULOCDATA_H	true	probe	compile-only probe: header unicode/ulocdata.h
+base	HAVE_UNICODE_ULOC_H	true	probe	compile-only probe: header unicode/uloc.h
+base	HAVE_UNICODE_UNORM2_H	true	probe	compile-only probe: header unicode/unorm2.h
+base	HAVE_UNICODE_UNUM_H	true	probe	compile-only probe: header unicode/unum.h
+base	HAVE_UNICODE_UREGEX_H	true	probe	compile-only probe: header unicode/uregex.h
+base	HAVE_UNICODE_USEARCH_H	true	probe	compile-only probe: header unicode/usearch.h
+base	HAVE_UNICODE_USTRING_H	true	probe	compile-only probe: header unicode/ustring.h
+base	HAVE_UNICODE_UTEXT_H	true	probe	compile-only probe: header unicode/utext.h
+base	HAVE_UNICODE_UTYPES_H	true	probe	compile-only probe: header unicode/utypes.h
+base	HAVE_UNISTD_H	true	probe	compile-only probe: header unistd.h
+base	HAVE_UNWIND_H	true	probe	compile-only probe: header unwind.h
+base	HAVE_USLEEP	true	probe	compile-only probe: decl usleep [posix]
+base	HAVE_UTIMENSAT	true	probe	compile-only probe: decl utimensat [posix]
+base	HAVE_UTIME_H	true	probe	compile-only probe: header utime.h
+base	HAVE_VALLOC	true	probe	compile-only probe: decl valloc [posix]
+base	HAVE_VASPRINTF	true	probe	compile-only probe: decl vasprintf [posix]
+base	HAVE_VISIBILITY_ATTRIBUTE	1	probe	compile-only probe: const __has_attribute(visibility)
+base	HAVE_VSNPRINTF	true	probe	compile-only probe: decl vsnprintf [posix]
+base	HAVE_VSPRINTF	true	probe	compile-only probe: decl vsprintf [posix]
+base	HAVE_WCHAR_H	true	probe	compile-only probe: header wchar.h
+base	HAVE_WIDE_PRINTF_FUNCTION	null	table	crosscfg: cross_wide_register_printf needs register_printf_function (glibc only; probe: not declared)
+base	HAVE_WINDOWS_H	false	probe	compile-only probe: header windows.h
+base	HAVE_WS2TCPIP_H	false	probe	compile-only probe: header ws2tcpip.h
+base	HAVE_XMLCTXTGETOPTIONS	false	probe	compile-only probe: decl xmlCtxtGetOptions [xml]
+base	HAVE_XMLSTOPPARSER	false	probe	compile-only probe: decl xmlStopParser [xml]
+base	HAVE_ZLIB_H	true	probe	compile-only probe: header zlib.h
+base	HAVE__BLOCK_COPY	true	probe	compile-only probe: decl _Block_copy [blocks]
+base	HAVE__DISPATCH_GET_MAIN_QUEUE_HANDLE_4CF	false	probe	compile-only probe: decl _dispatch_get_main_queue_handle_4CF [dispatch]
+base	HAVE__DISPATCH_MAIN_QUEUE_CALLBACK_4CF	false	probe	compile-only probe: decl _dispatch_main_queue_callback_4CF [dispatch]
+base	HAVE__UNWIND_GETIP	true	probe	compile-only probe: decl _Unwind_GetIP [unwind]
+base	HAVE___BUILTIN_EXTRACT_RETURN_ADDRESS	1	probe	compile-only probe: const __has_builtin(__builtin_extract_return_addr)
+base	NEED_WORD_ALIGNMENT	1	table	crosscfg: cross_NEED_WORD_ALIGNMENT=1 (conservative; arm64 tolerates unaligned normal loads)
+base	OPTION_NO_ENVIRONMENT	null	table	cfg: --disable-environment-config-file not given
+base	PACKAGE_BUGREPORT	"\"bug-gnustep@gnu.org\""	table	cfg: AC_INIT
+base	PACKAGE_NAME	"\"gnustep-base\""	table	cfg: AC_INIT
+base	PACKAGE_STRING	"\"gnustep-base 1.32.0\""	table	cfg: AC_INIT
+base	PACKAGE_TARNAME	"\"gnustep-base\""	table	cfg: AC_INIT
+base	PACKAGE_URL	"\"\""	table	cfg: AC_INIT
+base	PACKAGE_VERSION	"\"1.32.0\""	table	cfg: AC_INIT
+base	PROCFS_EXE_LINK	null	table	cfg: Darwin has no /proc
+base	PTHREAD_GETNAME	null	table	cfg: Darwin pthread_getname_np takes (thread, buf, len) so configure would define PTHREAD_GETNAME(b,c); left undefined: macro with arguments, see README unknowns
+base	PTHREAD_SETNAME	null	table	cfg: Darwin pthread_setname_np takes only the name; the generic form does not match, configure's darwin branch is not in this template as a value
+base	SETPGRP_VOID	1	table	crosscfg: ac_cv_func_setpgrp_void=yes for cross builds; Darwin setpgrp takes no arguments
+base	SIZEOF_CONDITION_VARIABLE	null	table	cfg: Win32 only
+base	SIZEOF_DOUBLE	8	probe	compile-only probe: const sizeof(double)
+base	SIZEOF_FLOAT	4	probe	compile-only probe: const sizeof(float)
+base	SIZEOF_GS_MUTEX_T	null	table	cfg: Win32 locks only
+base	SIZEOF_INT	4	probe	compile-only probe: const sizeof(int)
+base	SIZEOF_LONG	8	probe	compile-only probe: const sizeof(long); matches LP64 on a 64-bit Mach-O target: sizeof(long) == pointer width from A02 (8)
+base	SIZEOF_LONG_LONG	8	probe	compile-only probe: const sizeof(long long)
+base	SIZEOF_PTHREAD_COND_T	48	probe	compile-only probe: const sizeof(pthread_cond_t) [pthread]
+base	SIZEOF_PTHREAD_MUTEX_T	64	probe	compile-only probe: const sizeof(pthread_mutex_t) [pthread]
+base	SIZEOF_SHORT	2	probe	compile-only probe: const sizeof(short)
+base	SIZEOF_SRWLOCK	null	table	cfg: Win32 only
+base	SIZEOF_VOIDP	8	probe	compile-only probe: const sizeof(void *); matches A02 image.cputype 0x100000c has CPU_ARCH_ABI64 and image.consts magic 0xfeedfacf is MH_MAGIC_64: 64-bit pointers
+base	STDC_HEADERS	1	table	cfg: ISO C89 headers present (probes)
+base	STRERROR_R_CHAR_P	null	table	cfg: Darwin strerror_r is the XSI int form
+base	USE_ATOMIC_BUILTINS	1	probe	same as HAVE_GCC_ATOMIC_BUILTINS (compile-only probe: const __GCC_ATOMIC_INT_LOCK_FREE == 2)
+base	USE_BFD	null	table	cfg: --disable-bfd default
+base	USE_FFCALL	null	table	cfg: ffcall is the non-default alternative to libffi
+base	USE_LIBFFI	true	probe	compile-only probe: header ffi.h
+base	VASPRINTF_RETURNS_LENGTH	1	table	crosscfg: cross_VASPRINTF_RETURNS_LENGTH=1 (C99/POSIX behaviour)
+base	VSPRINTF_RETURNS_LENGTH	1	table	crosscfg: cross_VSPRINTF_RETURNS_LENGTH=1 (C99 behaviour)
+base	WITH_UNWIND	null	table	cfg: libunwind path only when --with-unwind
+base	_FILE_OFFSET_BITS	null	table	cfg: off_t is already 64-bit on Darwin
+base	_LARGEFILE_SOURCE	null	table	cfg: not needed on Darwin
+base	_LARGE_FILES	null	table	cfg: AIX only
+base	_TIME_BITS	null	table	cfg: time_t is already 64-bit on arm64 Darwin
+base	__MINGW_USE_VC2005_COMPAT	null	table	cfg: mingw only
+base	inline	null	table	cfg: C99 compiler understands inline
+base	off_t	null	table	cfg: off_t defined by sys/types.h
+base	size_t	null	table	cfg: size_t defined by stddef.h
+gui	HAVE_AO_AO_H	false	probe	compile-only probe: header ao/ao.h
+gui	HAVE_ASPELL	null	table	policy: no aspell (header probe false)
+gui	HAVE_ASPELL_H	false	probe	compile-only probe: header aspell.h
+gui	HAVE_ATAN2F	true	probe	compile-only probe: decl atan2f [gui]
+gui	HAVE_CUPS_CUPS_H	false	probe	compile-only probe: header cups/cups.h
+gui	HAVE_FLITE_FLITE_H	false	probe	compile-only probe: header flite/flite.h
+gui	HAVE_FLOORF	true	probe	compile-only probe: decl floorf [gui]
+gui	HAVE_GETMNTENT	false	probe	compile-only probe: decl getmntent [gui]
+gui	HAVE_GETMNTINFO	true	probe	compile-only probe: decl getmntinfo [gui]
+gui	HAVE_GIFQUANTIZEBUFFER	null	table	cfg: needs giflib
+gui	HAVE_IMAGEMAGICK	null	table	policy: no ImageMagick
+gui	HAVE_INTTYPES_H	true	probe	compile-only probe: header inttypes.h
+gui	HAVE_JPEGLIB_H	false	probe	compile-only probe: header jpeglib.h
+gui	HAVE_LIBASPELL	null	table	policy: no aspell
+gui	HAVE_LIBAVCODEC_AVCODEC_H	false	probe	compile-only probe: header libavcodec/avcodec.h
+gui	HAVE_LIBAVCODEC_CODEC_H	false	probe	compile-only probe: header libavcodec/codec.h
+gui	HAVE_LIBGIF	null	table	cfg: no gif_lib.h in env
+gui	HAVE_LIBICNS	null	table	cfg: no libicns in env
+gui	HAVE_LIBJPEG	false	probe	compile-only probe: header jpeglib.h
+gui	HAVE_LIBM	null	table	cfg: libm is in libSystem on Darwin
+gui	HAVE_LIBPNG	false	probe	compile-only probe: header png.h
+gui	HAVE_LIBTIFF	false	probe	compile-only probe: header tiffio.h
+gui	HAVE_LIBUNGIF	null	table	cfg: no gif_lib.h in env
+gui	HAVE_LIBZ	true	probe	compile-only probe: header zlib.h
+gui	HAVE_MNTENT_H	false	probe	compile-only probe: header mntent.h
+gui	HAVE_PNG_H	false	probe	compile-only probe: header png.h
+gui	HAVE_POCKETSPHINX_POCKETSPHINX_EXPORT_H	false	probe	compile-only probe: header pocketsphinx/pocketsphinx_export.h
+gui	HAVE_QUANTIZEBUFFER	null	table	cfg: needs giflib
+gui	HAVE_RINT	true	probe	compile-only probe: decl rint [gui]
+gui	HAVE_RINTF	true	probe	compile-only probe: decl rintf [gui]
+gui	HAVE_SNDFILE_H	false	probe	compile-only probe: header sndfile.h
+gui	HAVE_STATFS	true	probe	compile-only probe: decl statfs [gui]
+gui	HAVE_STATVFS	true	probe	compile-only probe: decl statvfs [gui]
+gui	HAVE_STDINT_H	true	probe	compile-only probe: header stdint.h
+gui	HAVE_STDIO_H	true	probe	compile-only probe: header stdio.h
+gui	HAVE_STDLIB_H	true	probe	compile-only probe: header stdlib.h
+gui	HAVE_STRINGS_H	true	probe	compile-only probe: header strings.h
+gui	HAVE_STRING_H	true	probe	compile-only probe: header string.h
+gui	HAVE_STRUCT_STATFS_F_FLAGS	true	probe	compile-only probe: member struct statfs|f_flags [fs]
+gui	HAVE_STRUCT_STATFS_F_OWNER	true	probe	compile-only probe: member struct statfs|f_owner [fs]
+gui	HAVE_STRUCT_STATVFS_F_FLAG	true	probe	compile-only probe: member struct statvfs|f_flag [fs]
+gui	HAVE_STRUCT_STATVFS_F_OWNER	false	probe	compile-only probe: member struct statvfs|f_owner [fs]
+gui	HAVE_SYS_INOTIFY_H	false	probe	compile-only probe: header sys/inotify.h
+gui	HAVE_SYS_MNTENT_H	false	probe	compile-only probe: header sys/mntent.h
+gui	HAVE_SYS_STATVFS_H	true	probe	compile-only probe: header sys/statvfs.h
+gui	HAVE_SYS_STAT_H	true	probe	compile-only probe: header sys/stat.h
+gui	HAVE_SYS_TYPES_H	true	probe	compile-only probe: header sys/types.h
+gui	HAVE_SYS_VFS_H	false	probe	compile-only probe: header sys/vfs.h
+gui	HAVE_UNICODE_UBRK_H	true	probe	compile-only probe: header unicode/ubrk.h
+gui	HAVE_UNICODE_UCAL_H	true	probe	compile-only probe: header unicode/ucal.h
+gui	HAVE_UNICODE_UCHAR_H	true	probe	compile-only probe: header unicode/uchar.h
+gui	HAVE_UNICODE_UCNV_H	true	probe	compile-only probe: header unicode/ucnv.h
+gui	HAVE_UNICODE_UCOL_H	true	probe	compile-only probe: header unicode/ucol.h
+gui	HAVE_UNICODE_UCURR_H	true	probe	compile-only probe: header unicode/ucurr.h
+gui	HAVE_UNICODE_UDATPG_H	true	probe	compile-only probe: header unicode/udatpg.h
+gui	HAVE_UNICODE_UDAT_H	true	probe	compile-only probe: header unicode/udat.h
+gui	HAVE_UNICODE_ULOCDATA_H	true	probe	compile-only probe: header unicode/ulocdata.h
+gui	HAVE_UNICODE_ULOC_H	true	probe	compile-only probe: header unicode/uloc.h
+gui	HAVE_UNICODE_UNORM2_H	true	probe	compile-only probe: header unicode/unorm2.h
+gui	HAVE_UNICODE_UNUM_H	true	probe	compile-only probe: header unicode/unum.h
+gui	HAVE_UNICODE_UREGEX_H	true	probe	compile-only probe: header unicode/uregex.h
+gui	HAVE_UNICODE_USEARCH_H	true	probe	compile-only probe: header unicode/usearch.h
+gui	HAVE_UNICODE_USTRING_H	true	probe	compile-only probe: header unicode/ustring.h
+gui	HAVE_UNICODE_UTEXT_H	true	probe	compile-only probe: header unicode/utext.h
+gui	HAVE_UNICODE_UTYPES_H	true	probe	compile-only probe: header unicode/utypes.h
+gui	HAVE_UNISTD_H	true	probe	compile-only probe: header unistd.h
+gui	MAGICKCORE_7_OR_NEWER	null	table	policy: no ImageMagick
+gui	MNT_FSNAME	null	table	cfg: mntent only (Linux); Darwin uses getmntinfo
+gui	MNT_MEMB	null	table	cfg: mntent only
+gui	PACKAGE_BUGREPORT	"\"bug-gnustep@gnu.org\""	table	cfg: AC_INIT
+gui	PACKAGE_NAME	"\"gnustep-gui\""	table	cfg: AC_INIT
+gui	PACKAGE_STRING	"\"gnustep-gui 0.33.0\""	table	cfg: AC_INIT
+gui	PACKAGE_TARNAME	"\"gnustep-gui\""	table	cfg: AC_INIT
+gui	PACKAGE_URL	"\"\""	table	cfg: AC_INIT
+gui	PACKAGE_VERSION	"\"0.33.0\""	table	cfg: AC_INIT
+gui	STDC_HEADERS	1	table	cfg: ISO C89 headers present (probes)
+guiversion	GNUSTEP_GUI_MAJOR_VERSION	0	table	cfg: libs-gui Version:12 at the pin
+guiversion	GNUSTEP_GUI_MINOR_VERSION	33	table	cfg: libs-gui Version:13 at the pin
+guiversion	GNUSTEP_GUI_SUBMINOR_VERSION	0	table	cfg: libs-gui Version:14 at the pin
+guiversion	GNUSTEP_GUI_VERSION	"0.33.0"	table	cfg: libs-gui Version:17 at the pin
+cflags	NeXT_RUNTIME	1	table	cfg: libs-base configure.ac:1372 adds -DNeXT_RUNTIME when OBJC_RUNTIME_LIB is nx/apple; the target runtime is Apple objc4 (R01 stand-in)
+cflags	OS_OBJECT_USE_OBJC	0	table	policy: darling os/object.h:50 documented opt-out; with 1, dispatch.h pulls objc4 objc/NSObject.h, a second @interface NSObject beside GNUstep's
