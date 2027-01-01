@@ -1,0 +1,12 @@
+# F09 job: read base and input, transform, exercise recovery, write outputs.
+log job start
+hash base:words.txt
+hash in:greeting.txt
+copy base:words.txt words.txt
+upper in:greeting.txt greeting.upper
+probe-base-write
+probe-short
+reset
+fill 3000 pattern.bin
+log job done
+exit 0
