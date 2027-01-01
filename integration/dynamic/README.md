@@ -107,3 +107,12 @@ file-fixture feature to seed public bytes once per boot.
 - The kernel has a 4 MiB bump heap that never reuses memory apart from the last
   block. The four launches peak at about 1.5 MiB.
 - This result needs no Mac and cannot certify Mac parity.
+
+### C06-1 thread startup
+
+Mach selector -27 is `thread_self_trap` (port result, no arguments), per
+[Apple XNU syscall table](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/kern/syscall_sw.c)
+entry 27. Interface fact only, no source imported. At L06 af357169,
+`__pthread_init` tests the BSD 366 return mask (0x4000001e required)
+and the registration copyout (TSD offset 224). `U_KERNEL_FEATURES` is
+its failure breakpoint, not a commpage address. K01 supplies the word.
