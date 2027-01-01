@@ -52,4 +52,5 @@ Report: [PR #433](https://github.com/diggerhq/triol/pull/433) ready at 13290a9b.
 The verifier FAILed @1483a478. A restrictive "All rights reserved" header wrongly inherited LicenseRef-Zsh, with no error. Detect restrictive per-file notices and report them as an error instead of inheriting the package licence. Add that header as a negative vector that must fail.
 
 ## N01-1-1-2-2 (PR #406, branch worker/N01-1-1-2-2)
+Claim: cs_a1e3zfj9a07w97bq on worker/N01-1-1-2-2, 2027-01-01.
 The verifier FAILed @6a3e049: all 8 new files lack provenance (8 UNCOVERED errors). Add provenance records so that `policy/provenance/check.py --repo` passes with no UNCOVERED file under the owned path.
