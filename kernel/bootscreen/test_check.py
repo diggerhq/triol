@@ -19,6 +19,11 @@ def load():
     return img, lines
 
 
+def recorded_challenge():
+    results = json.loads((EVIDENCE / "results.json").read_text())
+    return next(r["challenge"] for r in results if r["case"] == "clean-512")
+
+
 def with_pixels(img, changes):
     rgb = bytearray(img.rgb)
     for (x, y), c in changes.items():
@@ -43,7 +48,9 @@ class Check(unittest.TestCase):
     def test_recorded_screen_passes(self):
         r = check.analyze(self.img, self.lines, GOLDEN)
         self.assertEqual(r["wordmark"], "TIROL")
-        self.assertEqual(r["console"], check.expected_serial(512))
+        want = check.expected_serial(512, recorded_challenge())
+        self.assertEqual(self.lines, want)
+        self.assertEqual(r["console"], [line.upper() for line in want])
 
     def test_png_round_trip(self):
         again = check.parse_png(check.png_bytes(self.img))
@@ -93,6 +100,13 @@ class Check(unittest.TestCase):
         self.rejects(self.img, self.lines[:-1], prefix="CONSOLE")
         other = list(self.lines)
         other[2] = "TIROL RAM_MIB 256"
+        self.rejects(self.img, other, prefix="CONSOLE")
+
+    def test_screen_shows_a_different_challenge(self):
+        # Serial echoes another challenge than the one drawn: the screen is not this run's.
+        other = list(self.lines)
+        i = other.index(f"T0 DATA 1 1 {recorded_challenge()}")
+        other[i] = "T0 DATA 1 1 " + bytes(16).hex()
         self.rejects(self.img, other, prefix="CONSOLE")
 
     def test_font_vector_rejects_duplicates(self):

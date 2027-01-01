@@ -24,3 +24,4 @@
 | 2027-01-01 | V01-1 follow-up: the boot screen echoes the E07 challenge so rung 1 can be bound; E07 accepts after V01-1 and G3 | coordinator |
 | 2027-01-01 | A07-1 follow-up: EL0 timer IRQs route through A07 vectors to a scheduler hook F03 supplies; one vector table (VBAR_EL1 stays A07). F03 accept waits on B05-1 and A07-1. | coordinator, per F03 worker |
 | 2027-01-01 | A01-1 follow-up: kernel/boot accepts the AZ02 UEFI boot-info block in x0 (no DTB under ACPI); needed for AZ03/AZ04 on real UEFI. | coordinator, per AZ02 worker |
+| 2027-01-01 | V01-1 merge carries a coordinator change to qa/demos test_demo.py and check.sh: V01 rung-1 capture is now bound (accepted pending at T0 END) instead of unbound. | coordinator |

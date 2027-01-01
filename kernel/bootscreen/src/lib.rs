@@ -57,12 +57,12 @@ pub const PANEL_RECT: Rect = Rect {
     h: 204,
 };
 pub const TEXT_X: usize = 40;
-pub const TEXT_Y: usize = 396;
+pub const TEXT_Y: usize = 386;
 pub const TEXT_SCALE: usize = 2;
 pub const CELL_W: usize = 6 * TEXT_SCALE;
 pub const CELL_H: usize = 9 * TEXT_SCALE;
 pub const COLS: usize = 60;
-pub const ROWS: usize = 10;
+pub const ROWS: usize = 11;
 // The text grid fits inside the panel.
 const _: () = assert!(TEXT_X + COLS * CELL_W <= PANEL_RECT.x + PANEL_RECT.w);
 const _: () = assert!(TEXT_Y + ROWS * CELL_H <= PANEL_RECT.y + PANEL_RECT.h);
@@ -294,6 +294,18 @@ impl fmt::Write for History {
         }
         Ok(())
     }
+}
+
+/// E07 rung-1 binding: the v0 T0 block that echoes the 16 challenge bytes
+/// the runner loaded into A01's input page, as one launch with status 0
+/// (`qa/demos/expect/boot-screen-proposed.json`). It comes after `TIROL READY`
+/// because A08 rejects untyped lines after `T0 BOOT` and anything after `T0 END`.
+pub fn write_challenge(challenge: &[u8; 16], out: &mut impl fmt::Write) -> fmt::Result {
+    out.write_str("T0 BOOT 14\nT0 START 1\nT0 DATA 1 1 ")?;
+    for byte in challenge {
+        write!(out, "{byte:02x}")?;
+    }
+    out.write_str("\nT0 EXIT 1 0\nT0 END\n")
 }
 
 /// fw_cfg items and DMA control bits (QEMU docs/specs/fw_cfg.rst).

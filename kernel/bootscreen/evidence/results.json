@@ -2,15 +2,21 @@
  {
   "case": "clean-512",
   "ram_mib": 512,
+  "challenge": "3cee49067f04c6e17cb0e4f90470aab4",
   "serial": [
    "TIROL BOOT",
    "TIROL EL 1",
    "TIROL RAM_MIB 512",
    "TIROL GRANULE_KIB 16",
    "TIROL DISPLAY RAMFB 800X600",
-   "TIROL READY"
+   "TIROL READY",
+   "T0 BOOT 14",
+   "T0 START 1",
+   "T0 DATA 1 1 3cee49067f04c6e17cb0e4f90470aab4",
+   "T0 EXIT 1 0",
+   "T0 END"
   ],
-  "png_bytes": 5208,
+  "png_bytes": 6071,
   "wordmark": "TIROL",
   "logo_sha256": "3d86d53a4d3a2f85c0f8cd1110f7f0049379cbaecac7de74d843460b968a6eaa",
   "console": [
@@ -19,7 +25,12 @@
    "TIROL RAM_MIB 512",
    "TIROL GRANULE_KIB 16",
    "TIROL DISPLAY RAMFB 800X600",
-   "TIROL READY"
+   "TIROL READY",
+   "T0 BOOT 14",
+   "T0 START 1",
+   "T0 DATA 1 1 3CEE49067F04C6E17CB0E4F90470AAB4",
+   "T0 EXIT 1 0",
+   "T0 END"
   ],
   "verdict": "pass",
   "expected": "pass"
@@ -27,15 +38,21 @@
  {
   "case": "clean-256",
   "ram_mib": 256,
+  "challenge": "55e0baad8f6f2ab76e4260cd78108ae5",
   "serial": [
    "TIROL BOOT",
    "TIROL EL 1",
    "TIROL RAM_MIB 256",
    "TIROL GRANULE_KIB 16",
    "TIROL DISPLAY RAMFB 800X600",
-   "TIROL READY"
+   "TIROL READY",
+   "T0 BOOT 14",
+   "T0 START 1",
+   "T0 DATA 1 1 55e0baad8f6f2ab76e4260cd78108ae5",
+   "T0 EXIT 1 0",
+   "T0 END"
   ],
-  "png_bytes": 5213,
+  "png_bytes": 6033,
   "wordmark": "TIROL",
   "logo_sha256": "3d86d53a4d3a2f85c0f8cd1110f7f0049379cbaecac7de74d843460b968a6eaa",
   "console": [
@@ -44,7 +61,12 @@
    "TIROL RAM_MIB 256",
    "TIROL GRANULE_KIB 16",
    "TIROL DISPLAY RAMFB 800X600",
-   "TIROL READY"
+   "TIROL READY",
+   "T0 BOOT 14",
+   "T0 START 1",
+   "T0 DATA 1 1 55E0BAAD8F6F2AB76E4260CD78108AE5",
+   "T0 EXIT 1 0",
+   "T0 END"
   ],
   "verdict": "pass",
   "expected": "pass"
@@ -52,13 +74,19 @@
  {
   "case": "negative-skip-display",
   "ram_mib": 512,
+  "challenge": "9cb61fc496c5ef752d0e4499cef4336d",
   "serial": [
    "TIROL BOOT",
    "TIROL EL 1",
    "TIROL RAM_MIB 512",
    "TIROL GRANULE_KIB 16",
    "TIROL DISPLAY RAMFB 800X600",
-   "TIROL READY"
+   "TIROL READY",
+   "T0 BOOT 14",
+   "T0 START 1",
+   "T0 DATA 1 1 9cb61fc496c5ef752d0e4499cef4336d",
+   "T0 EXIT 1 0",
+   "T0 END"
   ],
   "png_bytes": 1481,
   "verdict": "fail",
@@ -68,17 +96,44 @@
  {
   "case": "negative-wrong-stride",
   "ram_mib": 512,
+  "challenge": "c42980b117f63af04707ed92078fb414",
   "serial": [
    "TIROL BOOT",
    "TIROL EL 1",
    "TIROL RAM_MIB 512",
    "TIROL GRANULE_KIB 16",
    "TIROL DISPLAY RAMFB 800X600",
-   "TIROL READY"
+   "TIROL READY",
+   "T0 BOOT 14",
+   "T0 START 1",
+   "T0 DATA 1 1 c42980b117f63af04707ed92078fb414",
+   "T0 EXIT 1 0",
+   "T0 END"
   ],
-  "png_bytes": 5777,
+  "png_bytes": 6653,
   "verdict": "fail",
   "reason": "PROBE: (799,599) is 0x000000, expected 0x0e1a2b",
+  "expected": "fail"
+ },
+ {
+  "case": "negative-skip-input",
+  "ram_mib": 512,
+  "challenge": "10d5a164e6348b8857af59c49d90b044",
+  "serial": [
+   "TIROL BOOT",
+   "TIROL EL 1",
+   "TIROL RAM_MIB 512",
+   "TIROL GRANULE_KIB 16",
+   "TIROL DISPLAY RAMFB 800X600",
+   "TIROL READY",
+   "T0 BOOT 14",
+   "T0 START 1",
+   "T0 DATA 1 1 00000000000000000000000000000000",
+   "T0 EXIT 1 0",
+   "T0 END"
+  ],
+  "verdict": "fail",
+  "reason": "SERIAL: ['TIROL BOOT', 'TIROL EL 1', 'TIROL RAM_MIB 512', 'TIROL GRANULE_KIB 16', 'TIROL DISPLAY RAMFB 800X600', 'TIROL READY', 'T0 BOOT 14', 'T0 START 1', 'T0 DATA 1 1 00000000000000000000000000000000', 'T0 EXIT 1 0', 'T0 END'] != ['TIROL BOOT', 'TIROL EL 1', 'TIROL RAM_MIB 512', 'TIROL GRANULE_KIB 16', 'TIROL DISPLAY RAMFB 800X600', 'TIROL READY', 'T0 BOOT 14', 'T0 START 1', 'T0 DATA 1 1 10d5a164e6348b8857af59c49d90b044', 'T0 EXIT 1 0', 'T0 END']",
   "expected": "fail"
  }
 ]
