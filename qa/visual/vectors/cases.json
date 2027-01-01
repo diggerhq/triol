@@ -1,0 +1,37 @@
+{
+ "v": 0,
+ "note": "Machine-readable E03 vectors. Expected image: demo.build(reference state) rendered with grid4. Actual: the listed state or image edit rendered with `aa`. `fail` lists regions that must fail; `may_fail` regions may also fail; any other failing region is an error. `ax_missing` lists AX paths that must be reported missing.",
+ "positive": [
+  {"id": "aa-grid4-vs-rooks8", "state": {}, "aa": "rooks8"},
+  {"id": "aa-grid4-vs-grid8", "state": {}, "aa": "grid8"},
+  {"id": "aa-grid4-vs-grid4", "state": {}, "aa": "grid4"},
+  {"id": "aa-filled-rooks8", "ref": {"text": "ADA ROSE", "checked": true, "progress": 0.7, "focus": "name.field"}, "state": {}, "aa": "rooks8"},
+  {"id": "aa-clicked-grid8", "ref": {"clicked": true}, "state": {}, "aa": "grid8"}
+ ],
+ "negative": [
+  {"id": "row-shift-frame", "state": {}, "aa": "rooks8", "edit": {"shift_rows": 1},
+   "fail": ["text:title", "button:ok", "text:ok", "checkbox:save", "text:save"], "may_fail": ["*"]},
+  {"id": "row-deleted-y60", "state": {}, "aa": "rooks8", "edit": {"delete_row": 60},
+   "fail": ["checkbox:save", "text:save", "progressindicator:progress", "button:ok"], "may_fail": ["*"]},
+  {"id": "row-shift-ok-button", "state": {"offset": {"ok": [0, 1]}}, "aa": "rooks8",
+   "fail": ["button:ok", "text:ok"], "may_fail": [], "shifted_by": {"button:ok": [0, 1]}},
+  {"id": "row-shift-save", "state": {"offset": {"save": [0, -1]}}, "aa": "grid8",
+   "fail": ["checkbox:save", "text:save"], "may_fail": ["(background)"], "shifted_by": {"checkbox:save": [0, -1]}},
+  {"id": "glyph-swap-ok-O-Q", "state": {"label": {"ok": "QK"}}, "aa": "rooks8", "fail": ["text:ok"], "may_fail": []},
+  {"id": "glyph-swap-save-V-U", "state": {"label": {"save": "SAUE"}}, "aa": "grid8", "fail": ["text:save"], "may_fail": []},
+  {"id": "glyph-swap-more-O-D", "state": {"label": {"more": "MDRE"}}, "aa": "rooks8", "fail": ["text:more"], "may_fail": []},
+  {"id": "glyph-swap-status-E-F", "state": {"label": {"status": "RFADY"}}, "aa": "grid8", "fail": ["statictext:status"], "may_fail": []},
+  {"id": "missing-ok", "state": {"omit": ["ok"]}, "aa": "rooks8", "fail": ["button:ok", "text:ok"], "may_fail": [],
+   "ax_missing": ["window[main]/button[ok]"]},
+  {"id": "missing-lamp", "state": {"omit": ["lamp"]}, "aa": "grid8", "fail": ["image:lamp"], "may_fail": [],
+   "ax_missing": ["window[main]/image[lamp]"]},
+  {"id": "missing-checkbox", "state": {"omit": ["save"]}, "aa": "rooks8", "fail": ["checkbox:save", "text:save"], "may_fail": [],
+   "ax_missing": ["window[main]/checkbox[save]"]}
+ ],
+ "tolerance_controls": [
+  {"id": "no-aa-mask-fails-positive", "note": "with the AA allowance off, the AA-only pair must fail: the mask does real work",
+   "state": {}, "aa": "rooks8", "defaults": {"aa_ratio": 0.0}, "expect": "fail"},
+  {"id": "ignore-mask-hides-lamp", "note": "an ignore region over the lamp hides a missing lamp, and only that",
+   "state": {"omit": ["lamp"]}, "aa": "rooks8", "ignore": ["image:lamp"], "expect": "pass"}
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "v": 0,
+ "regions": [
+  {
+   "name": "titlebar",
+   "rect": [
+    0,
+    0,
+    240,
+    20
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "text:title",
+   "rect": [
+    7,
+    6,
+    70,
+    10
+   ],
+   "kind": "text"
+  },
+  {
+   "name": "button:close",
+   "rect": [
+    220,
+    3,
+    14,
+    14
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "statictext:name.label",
+   "rect": [
+    9,
+    31,
+    28,
+    9
+   ],
+   "kind": "text"
+  },
+  {
+   "name": "textfield:name.field",
+   "rect": [
+    49,
+    26,
+    122,
+    19
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "checkbox:save",
+   "rect": [
+    9,
+    55,
+    42,
+    12
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "text:save",
+   "rect": [
+    25,
+    57,
+    28,
+    10
+   ],
+   "kind": "text"
+  },
+  {
+   "name": "image:lamp",
+   "rect": [
+    192,
+    54,
+    16,
+    16
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "progressindicator:progress",
+   "rect": [
+    9,
+    79,
+    162,
+    10
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "disclosure:more",
+   "rect": [
+    177,
+    79,
+    42,
+    11
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "text:more",
+   "rect": [
+    189,
+    80,
+    28,
+    10
+   ],
+   "kind": "text"
+  },
+  {
+   "name": "statictext:status",
+   "rect": [
+    9,
+    116,
+    35,
+    9
+   ],
+   "kind": "text"
+  },
+  {
+   "name": "button:ok",
+   "rect": [
+    119,
+    109,
+    52,
+    22
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "text:ok",
+   "rect": [
+    138,
+    115,
+    14,
+    10
+   ],
+   "kind": "text"
+  },
+  {
+   "name": "button:cancel",
+   "rect": [
+    179,
+    109,
+    54,
+    22
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "text:cancel",
+   "rect": [
+    185,
+    115,
+    42,
+    10
+   ],
+   "kind": "text"
+  }
+ ]
+}
