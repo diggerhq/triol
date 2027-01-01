@@ -5,11 +5,30 @@
   {
    "id": "k04-kevent-ext-source",
    "location": "repo",
-   "paths": ["src/**", "tests/**", "vectors/fds.*", "vectors/machport.*", "vectors/timer.*", "vectors/udata.*", "vectors/workq.*", "vectors/model-*.expected", "check.sh", "mutants.py", "SEMANTICS.md", "README.md", "Cargo.toml", "Cargo.lock", ".gitignore", "PROVENANCE.json"],
+   "paths": [
+    "src/**",
+    "tests/**",
+    "vectors/fds.*",
+    "vectors/machport.*",
+    "vectors/timer.*",
+    "vectors/udata.*",
+    "vectors/workq.*",
+    "vectors/model-*.expected",
+    "check.sh",
+    "mutants.py",
+    "SEMANTICS.md",
+    "README.md",
+    "Cargo.toml",
+    "Cargo.lock",
+    ".gitignore",
+    "PROVENANCE.json"
+   ],
    "kind": "source",
    "lane": "original-kernel",
    "origin": "original",
-   "authors": ["Claude via OpenComputer thread for ticket K04"],
+   "authors": [
+    "Claude via OpenComputer thread for ticket K04"
+   ],
    "generated": "yes",
    "generated_by": "claude-opus-5-5 in the K04 OpenComputer worker thread, 2027-01-01",
    "upstream": {},
@@ -20,17 +39,25 @@
    "object_only": false,
    "sdk_access": "public-docs",
    "status": "recorded",
-   "unknowns": ["Rules tagged 'choice' in SEMANTICS.md are not yet observed on macOS (A09 native capture)"],
+   "unknowns": [
+    "Rules tagged 'choice' in SEMANTICS.md are not yet observed on macOS (A09 native capture)"
+   ],
    "notes": "Written from the public kevent(2)/kqueue(2) interfaces and public header facts (sys/event.h constants and the kevent64_s / kevent_qos_s layouts, KEVENT_FLAG_* values, mach/message.h header and trailer layout, Darwin syscall numbers 369/374/375). No xnu, libdispatch or other external source was read or copied. No external crates; depends on this repository's kernel/events (F07) and kernel/vfs (F01), and for tests kernel/mach (F04)."
   },
   {
    "id": "k04-kevent-ext-model",
    "location": "repo",
-   "paths": ["tools/model.py", "vectors/model-edges.trace", "vectors/model-dispatch.trace"],
+   "paths": [
+    "tools/model.py",
+    "vectors/model-edges.trace",
+    "vectors/model-dispatch.trace"
+   ],
    "kind": "source",
    "lane": "original-kernel",
    "origin": "original",
-   "authors": ["Claude via OpenComputer thread for ticket K04 (separate subagent)"],
+   "authors": [
+    "Claude via OpenComputer thread for ticket K04 (separate subagent)"
+   ],
    "generated": "yes",
    "generated_by": "claude-opus-5-5 subagent, given SEMANTICS.md only and no access to src/, 2027-01-01",
    "upstream": {},
@@ -43,6 +70,31 @@
    "status": "recorded",
    "unknowns": [],
    "notes": "Independent reference model used for differential testing. Python standard library only."
+  },
+  {
+   "id": "k04-kevent-ext-qemu",
+   "location": "repo",
+   "paths": [
+    "qemu/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket K04 (subagent)"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 subagent in the K04 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "As above; booted under QEMU locally and in GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Test harness only, adapted from this repository's F07 harness (kernel/events/qemu). stubs/vectors.S is F07's copy of F03's stub vectors with symbols renamed. Depends on kernel/traps (A07), kernel/vfs (F01), kernel/threads (F03), kernel/mach (F04) and kernel/events (F07)."
   }
  ]
 }
