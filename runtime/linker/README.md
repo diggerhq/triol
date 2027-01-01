@@ -20,8 +20,13 @@ The library is `no_std` + `alloc`, `forbid(unsafe_code)`, and has no external cr
 - Pass an intact A12 plan. Before mapping, the loader checks each stored image's ignored IDs
   in order, including repeats, and walks the declared command area to check metadata sizes and bounds.
   A12's unsupported mechanisms are refused even when a caller supplies a stale plan.
-- `load_c05` additionally allows C05's measured `LC_DYSYMTAB` (0xb). Both profiles refuse
-  `LC_CODE_SIGNATURE` as `unsupported_command`, even if the plan omits it.
+- C03-3 accepts one 16-byte `LC_CODE_SIGNATURE` (0x1d) per image under the same
+  file and link-edit bounds. Its range must be disjoint from dyld streams, chained fixups,
+  exports, symbol and string tables, relocation records, function starts and data-in-code.
+  Both profiles record the half-open file range in `Program.images[i].signature` and skip
+  the payload. No verification or enforcement occurs. Invalid metadata yields
+  `image_mismatch` before mapping. A12 can reject malformed command framing earlier.
+- Only `load_c05` allows C05's measured `LC_DYSYMTAB` (0xb).
 - Segments must be granule-aligned, inside the user VA range, with file bytes inside the image and
   valid protections. A zero-protection segment (`__PAGEZERO`) is reserved, not mapped. Images may
   not overlap each other or a reserved range.
@@ -35,7 +40,7 @@ The library is `no_std` + `alloc`, `forbid(unsafe_code)`, and has no external cr
 
 ```sh
 runtime/linker/check.sh           # fmt, tests, no_std build, no-ELF grep, check.py; exit 0 = pass
-MUTATE=1 runtime/linker/check.sh  # also run mutate.py (28 source mutants, all must be killed)
+MUTATE=1 runtime/linker/check.sh  # also run mutate.py (30 source mutants, all must be killed)
 cargo test --locked               # tests/load.rs and tests/a12.rs (host)
 python3 -I check.py               # fixture hashes, llvm-objdump cross-check, outcome vector
 python3 -I fixtures/gen.py OUT    # regenerate fixtures and OUT/manifest.json
@@ -51,7 +56,9 @@ check.sh needs Rust 1.85 or later, python3, llvm-objdump (skip with `TIROL_LINKE
 `_tl_get` through a bound pointer; and `libtlink`, whose initializer increments `_tl_counter` and
 whose `_tl_get(x)` returns `x + counter` through a rebased pointer. The executable initializer
 records the counter, and `main` returns `_two_get(seen + 40)` = 42. Negative cases drop a library,
-add a strong bind to an absent symbol, or add an unknown or unmeasured load command.
+add a strong bind to an absent symbol, add an unknown command or corrupt signature metadata.
+The signed case adds opaque bytes to the executable and libtlink. Both profiles must
+record the ranges and leave libtwo unsigned.
 
 C03-1 and C03-2 tests in `tests/load.rs` extend the base images in memory, including distinct UUIDs at
 two layouts, all eight metadata combinations, boundary ranges, malformed headers and stale plans. Rejections must leave page
@@ -59,6 +66,21 @@ and frame counts unchanged and emit no hardware actions.
 
 Bytes are generated under `target/` at test time and never committed; `vectors/v0.json` pins their
 sha256, the expected `llvm-objdump` view and the expected outcome of each case.
+
+## L04 integration probe
+
+From `runtime/linker` with clang and ld64.lld on PATH, build the unchanged L04 dylib
+and an original signed caller. The tests are opt-in because they require this build.
+
+```sh
+python3 -IB l04.py
+cargo test --locked l04_ -- --ignored --nocapture
+```
+
+With LLVM 19.1.7 the metadata test passes. The full-load test reproduces two remaining
+blockers on base 8760202d. Plain `load` refuses command 11 (`LC_DYSYMTAB`).
+`load_c05` accepts the metadata, then refuses the dylib's `__LINKEDIT` virtual
+size of 0xa760 because it is not a multiple of 16 KiB.
 
 ## Limits
 

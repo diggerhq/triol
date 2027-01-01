@@ -12,13 +12,16 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MUTANTS = [
+    ("signature bounds skipped", "metadata.signature = Some(u64::from(offset)..end);",
+     "metadata.signature = Some(u64::from(offset)..end); continue;"),
+    ("signature overlap accepted", "disjoint_signature(area, signature)?;", ""),
     ("duplicate metadata accepted", "*seen || size != 16", "size != 16"),
     ("oversized metadata accepted", "*seen || size != 16", "*seen || size < 16"),
     ("before linkedit accepted", "u64::from(offset) < segment.fileoff", "false"),
     ("virtual tail accepted", "segment.fileoff.checked_add(segment.filesize)", "segment.fileoff.checked_add(segment.vmsize)"),
     ("duplicate UUID accepted", "seen_uuid || size != 24", "size != 24"),
     ("wrong UUID size accepted", "seen_uuid || size != 24", "seen_uuid"),
-    ("ignored sequence unchecked", "img.ignored != im.ignored || ", ""),
+    ("ignored sequence unchecked", ".filter(|_| img.ignored == im.ignored)", ""),
     ("actual ignored IDs unchecked", "img.ignored.iter().chain(&im.ignored)", "im.ignored.iter()"),
     ("unsupported mechanism omitted", "img.unsupported.first()", "img.unsupported.first().filter(|_| false)"),
     ("unmeasured command accepted",

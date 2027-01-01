@@ -33,6 +33,7 @@ pub const MEASURED_IGNORED: &[u32] = &[
     macho::LC_SOURCE_VERSION,
     macho::LC_FUNCTION_STARTS,
     macho::LC_DATA_IN_CODE,
+    macho::LC_CODE_SIGNATURE,
 ];
 /// Largest number of images and fixups the loader accepts (matches A12's bounds).
 pub const MAX_IMAGES: usize = 32;
@@ -163,6 +164,8 @@ pub struct LoadedImage {
     pub base: u64,
     /// Mapped segments. A prot-0 reserve (`__PAGEZERO`) is listed in `reserved` instead.
     pub mapped: Vec<Mapped>,
+    /// Half-open file range only. Its contents are never verified.
+    pub signature: Option<core::ops::Range<u64>>,
     pub reserved: Vec<(u64, u64)>,
 }
 
@@ -196,15 +199,74 @@ fn span_end(va: u64, len: u64) -> Option<u64> {
     va.checked_add(len)
 }
 
+#[derive(Default)]
+struct Metadata {
+    signature: Option<core::ops::Range<u64>>,
+}
+
+fn word(bytes: &[u8]) -> Option<u32> {
+    Some(u32::from_le_bytes(bytes.get(..4)?.try_into().ok()?))
+}
+
+/// Check only intersections with the signature. Offsets are relative to
+/// the command, widths are bytes per entry for the 64-bit Mach-O format.
+fn disjoint_signature(mut commands: &[u8], signature: &core::ops::Range<u64>) -> Option<()> {
+    if signature.is_empty() {
+        return Some(());
+    }
+    while !commands.is_empty() {
+        let size = word(commands.get(4..)?)? as usize;
+        if size < 8 {
+            return None;
+        }
+        let (command, rest) = commands.split_at_checked(size)?;
+        commands = rest;
+        let check = |at: usize, width: u64| {
+            let start = u64::from(word(command.get(at..)?)?);
+            let count = u64::from(word(command.get(at + 4..)?)?);
+            let end = start + count * width; // u32 fields, width <= 56
+            (count == 0 || end <= signature.start || start >= signature.end).then_some(())
+        };
+        match word(command)? {
+            macho::LC_FUNCTION_STARTS
+            | macho::LC_DATA_IN_CODE
+            | macho::LC_DYLD_EXPORTS_TRIE
+            | macho::LC_DYLD_CHAINED_FIXUPS => check(8, 1)?,
+            macho::LC_DYLD_INFO | macho::LC_DYLD_INFO_ONLY => {
+                for at in (8..48).step_by(8) {
+                    check(at, 1)?;
+                }
+            }
+            macho::LC_SYMTAB => {
+                check(8, 16)?; // nlist_64
+                check(16, 1)?; // strings
+            }
+            macho::LC_DYSYMTAB => {
+                // TOC, modules, references, indirect symbols, external and local relocations.
+                for (i, width) in [8, 56, 4, 4, 8, 8].into_iter().enumerate() {
+                    check(32 + 8 * i, width)?;
+                }
+            }
+            macho::LC_SEGMENT_64 => {
+                for section in 0..word(command.get(64..)?)? as usize {
+                    check(72 + section * 80 + 56, 8)?; // relocation_info
+                }
+            }
+            _ => {}
+        }
+    }
+    Some(())
+}
+
 /// A12 records IDs but discards command sizes. Walk only the declared command
 /// area of the parsed image. Never interpret a UUID payload as a command.
-fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<()> {
-    fn word(bytes: &[u8]) -> Option<u32> {
-        Some(u32::from_le_bytes(bytes.get(..4)?.try_into().ok()?))
-    }
+fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<Metadata> {
+    let mut metadata = Metadata::default();
+    let mut seen_signature = false;
     let (header, rest) = bytes.split_at_checked(32)?;
     let count = word(&header[16..])?;
     let mut commands = rest.get(..word(&header[20..])? as usize)?;
+    let area = commands;
     let mut seen_source = false;
     let mut seen_functions = false;
     let mut seen_data = false;
@@ -225,6 +287,7 @@ fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<()> {
             continue;
         }
         let seen = match cmd {
+            macho::LC_CODE_SIGNATURE => &mut seen_signature,
             macho::LC_SOURCE_VERSION => &mut seen_source,
             macho::LC_FUNCTION_STARTS => &mut seen_functions,
             macho::LC_DATA_IN_CODE => &mut seen_data,
@@ -237,6 +300,9 @@ fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<()> {
         if cmd != macho::LC_SOURCE_VERSION {
             let offset = word(&command[8..])?;
             let end = u64::from(offset.checked_add(word(&command[12..])?)?);
+            if cmd == macho::LC_CODE_SIGNATURE {
+                metadata.signature = Some(u64::from(offset)..end);
+            }
             let mut matches = segments.iter().filter(|s| s.name() == "__LINKEDIT");
             let segment = matches.next()?;
             // Reject ambiguous intervals. Empty ranges can sit at either boundary.
@@ -249,7 +315,13 @@ fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<()> {
             }
         }
     }
-    commands.is_empty().then_some(())
+    if !commands.is_empty() {
+        return None;
+    }
+    if let Some(signature) = &metadata.signature {
+        disjoint_signature(area, signature)?;
+    }
+    Some(metadata)
 }
 
 /// Check the whole plan against the bytes and the subset before touching memory.
@@ -307,12 +379,14 @@ fn validate<'a, S: Store + ?Sized>(
                 });
             }
         }
-        if img.ignored != im.ignored || valid_commands(bytes, &img.segments).is_none() {
+        let Some(metadata) =
+            valid_commands(bytes, &img.segments).filter(|_| img.ignored == im.ignored)
+        else {
             return Err(LoadError::Image {
                 image: p.to_string(),
                 why: "ignored commands differ or invalid metadata",
             });
-        }
+        };
         let same = img.segments.len() == im.segments.len()
             && img.segments.iter().zip(&im.segments).all(|(a, b)| {
                 a.vmaddr.checked_add(im.slide) == Some(b.va)
@@ -334,6 +408,7 @@ fn validate<'a, S: Store + ?Sized>(
             base: im.base,
             mapped: Vec::new(),
             reserved: Vec::new(),
+            signature: metadata.signature,
         };
         for s in &im.segments {
             let bad = |why| {
@@ -511,7 +586,7 @@ pub fn load<S: Store + ?Sized, const P: usize>(
 }
 
 /// Like [`load`], with C05's measured LC_DYSYMTAB metadata. Pass the intact
-/// A12 plan. Both profiles refuse LC_CODE_SIGNATURE.
+/// A12 plan. Both profiles record LC_CODE_SIGNATURE without verification.
 pub fn load_c05<S: Store + ?Sized, const P: usize>(
     plan: &LinkPlan,
     store: &S,
@@ -734,4 +809,20 @@ impl Program {
         cpu.call(pc, args)
             .map_err(|fault| LoadError::CallFault { pc, fault })
     }
+}
+
+#[cfg(test)]
+#[test]
+#[ignore = "requires the L04 build, see README"]
+fn l04_signature_metadata() {
+    extern crate std;
+    let bytes = std::fs::read("target/l04/libsystem_kernel.dylib").unwrap();
+    let img = macho::parse(&bytes).unwrap();
+    let range = valid_commands(&bytes, &img.segments)
+        .unwrap()
+        .signature
+        .unwrap();
+    std::eprintln!("L04 signature {range:?}");
+    assert!(!range.is_empty());
+    assert_eq!(range.end, bytes.len() as u64);
 }
