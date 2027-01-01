@@ -15,7 +15,7 @@ fn wide(data: &[u8], at: usize) -> u64 {
 
 // The harness provides the reserved arena and its live level-three entries.
 // Validate every argument before returning any pages to install.
-fn anonymous(data: &[u8], base: u64, pages: &[u64; 2048]) -> Result<(u64, u64), u32> {
+fn anonymous(data: &[u8], base: u64, pages: &[u64]) -> Result<(u64, u64), u32> {
     let size = wide(data, 16);
     let flags = word(data, 32);
     let current = word(data, 48);
@@ -40,7 +40,7 @@ fn free_range(
     size: u64,
     mask: u64,
     base: u64,
-    pages: &[u64; 2048],
+    pages: &[u64],
 ) -> Result<(u64, u64), u32> {
     // Match K02 placement, rejecting masks whose alignment overflows.
     let alignment = mask
@@ -50,12 +50,20 @@ fn free_range(
         .max(0x4000);
     let bytes = size.checked_add(0x3fff).ok_or(vm::KERN_INVALID_ARGUMENT)? & !0x3fff;
     // K02 find_space searches from the truncated hint, then from the
-    // bottom. The reserved arena spans exactly one level-three table.
+    // bottom. A nonzero leaf includes an untouched reservation.
     let hint = address.saturating_sub(base) >> 14;
-    for start in [hint as usize, 0] {
+    // In the expanded exec window, prefer the lower half for requests
+    // smaller than half the window. An ANYWHERE hint in the upper half
+    // must not fragment the last large aligned run unnecessarily.
+    let end = pages.len();
+    let half = end / 2;
+    let prefer_low = end > 2048 && bytes < (half as u64) << 14;
+    let hint = hint as usize;
+    let starts = [(hint, half), (0, half), (hint, end), (0, end)];
+    for &(start, limit) in &starts[if prefer_low { 0 } else { 2 }..] {
         let mut run = 0;
-        for (index, entry) in pages.iter().enumerate().skip(start) {
-            if entry & 1 != 0 {
+        for (index, entry) in pages[..limit].iter().enumerate().skip(start) {
+            if *entry != 0 {
                 run = 0;
                 continue;
             }
@@ -75,15 +83,21 @@ fn free_range(
 // The caller provides a private kernel copy and verifies both user ranges
 // before dispatch. No queued traffic can race this direct send-once reply.
 #[no_mangle]
-pub extern "C" fn c05_rpc(
+/// # Safety
+/// The caller supplies count contiguous initialized L3 entries, held
+/// immutable until the RPC returns.
+pub unsafe extern "C" fn c05_rpc(
     ports: &mut Ports,
     buf: &mut [u8; 100],
     args: &[u64; 7],
     base: u64,
-    pages: &[u64; 2048],
+    entries: *const u64,
+    count: usize,
     out: &mut [u64; 4],
     writable_port_reply: u32,
 ) -> u32 {
+    // SAFETY: EL1 supplies the active arena while EL0 is stopped.
+    let pages = unsafe { core::slice::from_raw_parts(entries, count) };
     let Some((owner, _, task)) = ports.thread else {
         return SEND_INVALID_DEST;
     };

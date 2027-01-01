@@ -94,6 +94,8 @@ static u32 replace_child(u64 *f) {
   const u64 *d = (const u64 *)((const u8 *)cat + cat->item[id-1].offset);
   if (d[0] != DESC_MAGIC || d[6] != 6 || d[4] || !d[15] || d[5] > MAX_PAGES ||
       (u64)d + 65536 + d[5]*16384 > 0x5e800000ul) return 8;
+  for (u64 i = 0; i < d[5]; ++i)
+    if (d[16+3*i] - VM_BASE < EXEC_PAGES * 16384ul) return 8;
   args.n = 1;
   args.used = 0;
   err = vector_in(f[1]);
@@ -113,11 +115,14 @@ static u32 replace_child(u64 *f) {
   ntab = 0;
   clear_words(l1, sizeof l1);
   clear_words(tabs, sizeof tabs);
-  clear_words(ACTIVE_POOL, sizeof pool);
+  clear_words(resident[replaced-1], ENT);
+  arena_entries = exec_pt[replaced-1];
+  clear_words(arena_entries, sizeof exec_pt[0]);
   map_kernel();
   map_commpage();
   u64 *l2 = next_table(l1, VM_BASE >> 36);
-  arena_entries = next_table(l2, (VM_BASE >> 25) & (ENT-1));
+  for (u32 i = 0; i < EXEC_PAGES / ENT; ++i)
+    l2[((VM_BASE >> 25) & (ENT-1)) + i] = (u64)(arena_entries + i*ENT) | TABLE;
   u64 *handoff = 0;
   for (u64 i = 0; i < d[5]; ++i) {
     u64 va = d[16+3*i], pa = (replaced == 2 ? 0x5e800000ul : 0x4a000000ul) + i*16384;
