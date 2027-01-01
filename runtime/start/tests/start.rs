@@ -295,11 +295,14 @@ fn built() -> &'static PathBuf {
 }
 
 fn store() -> GuestStore {
+    store_with_program(std::fs::read(built().join("c05prog")).unwrap())
+}
+
+fn store_with_program(program: Vec<u8>) -> GuestStore {
     let d = built();
     let mut s = GuestStore::new();
     let rd = |n: &str| std::fs::read(d.join(n)).unwrap();
-    s.add("/bin/c05prog", Kind::Executable, rd("c05prog"))
-        .unwrap();
+    s.add("/bin/c05prog", Kind::Executable, program).unwrap();
     s.add(
         "/usr/lib/libSystem.B.dylib",
         Kind::Dylib,
@@ -485,4 +488,47 @@ fn launch_refuses_before_mapping_unknown_interpreter() {
         assert_eq!(r.unwrap_err().reason(), "unknown_interpreter");
         assert_eq!(space.mapped_pages(), 0, "nothing mapped");
     });
+}
+
+#[test]
+fn signature_command_is_refused_before_mapping() {
+    let d = built();
+    let signed = "c05prog-signed";
+    assert!(Command::new("ld64.lld")
+        .current_dir(d)
+        .args([
+            "-arch",
+            "arm64",
+            "-platform_version",
+            "macos",
+            "14.0",
+            "14.0",
+            "-no_uuid",
+            "-adhoc_codesign",
+            "-no_function_starts",
+            "-no_data_in_code_info",
+            "-no_fixup_chains",
+            "-pagezero_size",
+            "0x4000",
+            "-o",
+            signed,
+            "prog_s.o",
+            "prog.o",
+            "libSystem.B.dylib",
+            "libc05fix.dylib"
+        ])
+        .status()
+        .unwrap()
+        .success());
+    let s = store_with_program(std::fs::read(d.join(signed)).unwrap());
+    for slide in [0, 0x7_0000_c000] {
+        run_launch(&s, slide, |space, _, result| {
+            assert!(matches!(
+                result.unwrap_err(),
+                StartError::Load(tirol_linker::LoadError::UnsupportedCommand { image, cmd: 0x1d })
+                    if image == "/bin/c05prog"
+            ));
+            assert_eq!(space.mapped_pages(), 0);
+        });
+    }
 }
