@@ -1,0 +1,52 @@
+{
+ "note": "I01 negative control: synthetic tree with a driver-licence file, an Apple-named font and a Mach-O dylib. Every byte is generated; no Apple file is used.",
+ "files": {
+  "LICENSE": {
+   "text": "Copyright (C) 2027 Example Upstream\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted.\n"
+  },
+  "src/ok.c": {
+   "text": "int ok(void) { return 0; }\n"
+  },
+  "drivers/ExampleDriver/APPLE_DRIVER_LICENSE.txt": {
+   "text": "SYNTHETIC STAND-IN. Not the real terms. Redistribution of the binaries in this directory is not permitted.\n"
+  },
+  "drivers/ExampleDriver/ExampleDriver.bin": {
+   "hex": "00112233"
+  },
+  "fonts/SFPro-Regular.ttf": {
+   "sfnt": {
+    "0": "Copyright (c) 2027 Apple Inc. (synthetic)",
+    "1": "SF Pro",
+    "8": "Apple Inc."
+   }
+  },
+  "lib/libexample.dylib": {
+   "macho": "dylib"
+  },
+  "tools/prebuilt-tool": {
+   "macho": "execute"
+  }
+ },
+ "expect": [
+  {
+   "code": "APPLE_DRIVER_LICENSE",
+   "file": "drivers/ExampleDriver/APPLE_DRIVER_LICENSE.txt"
+  },
+  {
+   "code": "APPLE_DRIVER_LICENSE",
+   "file": "drivers/ExampleDriver/ExampleDriver.bin"
+  },
+  {
+   "code": "APPLE_FONT",
+   "file": "fonts/SFPro-Regular.ttf"
+  },
+  {
+   "code": "APPLE_BINARY",
+   "file": "lib/libexample.dylib"
+  },
+  {
+   "code": "APPLE_BINARY",
+   "file": "tools/prebuilt-tool"
+  }
+ ]
+}

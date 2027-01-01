@@ -1,0 +1,50 @@
+{
+ "v": 0,
+ "note": "I01 sidecar for policy/imports/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-i01-import-pipeline",
+   "location": "repo",
+   "paths": ["*.py", "*.sh", "*.md", "rules.json", "specs/**", "vectors/**", "PROVENANCE.json"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer I01 worker thread"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket I01 (worker/I01), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "classes": ["model-generated"],
+   "unknowns": [],
+   "notes": "Licence fingerprints are short lowercase phrases of public licence grants; vectors are synthetic (fake driver-licence text, generated sfnt and Mach-O headers built in test_imports.py). No Apple file is used."
+  },
+  {
+   "id": "tirol-i01-indium-evidence",
+   "location": "repo",
+   "paths": ["evidence/**"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Tirol I01 import pipeline"],
+   "generated": "yes",
+   "generated_by": "policy/imports/imports.py v0 importing darlinghq/indium 27ca5c6ce766a32d1ec32c130eda2654a2be89e5",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "classes": ["model-generated"],
+   "unknowns": [],
+   "notes": "Pipeline output copied for review: file names, digests, SPDX ids and upstream copyright lines (facts). The imported source itself is not committed here."
+  }
+ ]
+}
