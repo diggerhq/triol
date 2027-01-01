@@ -332,6 +332,164 @@
 "kind": "darling-tree",
 "path": "src/launchd",
 "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"stock_counts": {
+"AGPL-3.0-or-later": 38,
+"Apache-2.0": 40
+},
+"stock_differences": {
+"CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"SystemStarter/StartupItemContext": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"SystemStarter/StartupItemContext.8": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"SystemStarter/SystemStarter.8": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"SystemStarter/com.apple.SystemStarter.plist": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"SystemStarter/hostconfig": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"launchd.xcodeproj/project.pbxproj": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"liblaunch/CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"liblaunch/helper.defs": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"liblaunch/launchd.ops": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/launchctl.1": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/launchd.8": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/launchd.conf.5": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/launchd.plist.5": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/launchproxy.8": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/rc.8": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man/wait4path.1": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"rc/rc.common": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"rc/rc.netboot": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/config.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/darling_session_user.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/helper.defs": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ktrace.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/ktrace.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/log.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/log.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/service_stats.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"src/service_stats.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"support/CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcconfigs/common.xcconfig": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcconfigs/launchctl.xcconfig": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcconfigs/launchd.xcconfig": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcconfigs/liblaunch.xcconfig": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcscripts/SystemStarter-postflight.sh": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcscripts/launchctl-postflight.sh": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcscripts/launchd-postflight.sh": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"xcscripts/liblaunch-postflight.sh": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+]
+},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "Apache-2.0": 40,
