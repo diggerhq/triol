@@ -93,6 +93,13 @@ static void register_images(const u8 *h, u64 total, u32 nimg) {
   }
 }
 
+#ifdef C05_LOOKUP
+#define FLAG_LOOKUP 4u
+#include "lookup.h"
+#else
+#define FLAG_LOOKUP 0u
+#endif
+
 /* Called only after validating the header, initializer range and image count. */
 static void initialize(const u8 *h, char **apple, const struct tvars *vars) {
   u64 init_off = rd64(h + 104);
@@ -120,7 +127,7 @@ void tstart_c(const u8 *h, u64 *block) {
   u32 ninit = rd32(h + 80), nimg = rd32(h + 84);
   u64 mpo = rd32(h + 88), mpl = rd32(h + 92), ipo = rd32(h + 96), ipl = rd32(h + 100);
   u64 init_off = rd64(h + 104), img_off = rd64(h + 112);
-  if (flags & ~(FLAG_EXIT_PC | FLAG_TLV)) fail(1);
+  if (flags & ~(FLAG_EXIT_PC | FLAG_TLV | FLAG_LOOKUP)) fail(1);
   if ((flags & FLAG_EXIT_PC) != (exit_pc != 0)) fail(1);
   if (ninit > MAX_INIT || nimg == 0 || nimg > MAX_IMAGES) fail(1);
   if (!inside(init_off, (u64)ninit * 8, total) || !inside(img_off, (u64)nimg * 16, total)) fail(1);
@@ -157,7 +164,13 @@ void tstart_c(const u8 *h, u64 *block) {
   char **iargv = argv, **ienvp = envp;
   const char *prog = argv[0];
   struct tvars vars = {(const void *)main_mh, &iargc, &iargv, &ienvp, &prog};
+#ifdef C05_LOOKUP
+  if (flags & FLAG_LOOKUP) install_lookup(h, total, ipo + ipl, img_off, nimg);
+#endif
   initialize(h, apple, &vars);
+#ifdef C05_LOOKUP
+  if (flags & FLAG_LOOKUP) list.initialized = 1;
+#endif
   int r = tstart_call_main(iargc, argv, envp, apple, entry);
   if (exit_pc) ((exit_fn)exit_pc)(r);
   tstart_raw_exit((u64)(unsigned)r);

@@ -8,7 +8,7 @@
 //! | 4 | 2 | version, 0 |
 //! | 6 | 2 | header size, 128 |
 //! | 8 | 4 | total size (header + tables + paths, at most one page) |
-//! | 12 | 4 | flags: bit 0 = `exit_pc` valid; bit 1 = TLV table |
+//! | 12 | 4 | flags: bit 0 = `exit_pc` valid; bit 1 = TLV table, bit 2 = lookup trailer (dyld.rs) |
 //! | 16 | 8 | page size |
 //! | 24 | 8 | main executable Mach header (slid) |
 //! | 32 | 8 | main entry pc (LC_MAIN, slid) |

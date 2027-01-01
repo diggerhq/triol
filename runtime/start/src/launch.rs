@@ -313,7 +313,7 @@ fn launch_inner<'a, const P: usize>(
     let main = &program.images[0];
     let inits: Vec<u64> = program.init_order.iter().map(|&(_, pc)| pc).collect();
     let images: Vec<(u64, u64)> = program.images.iter().map(|l| (l.base, l.slide)).collect();
-    let h = Handoff {
+    let mut h = Handoff {
         page_size: page,
         main_header: main.base,
         main_entry: program.entry_pc,
@@ -336,6 +336,19 @@ fn launch_inner<'a, const P: usize>(
     .ok_or(StartError::Layout {
         why: "handoff does not fit one page".to_string(),
     })?;
+    if verified_aliases {
+        if let Some(slot) = crate::dyld::extend(&mut h, &plan, store, page)? {
+            let mut current = [0; 8];
+            space
+                .copy_in(mem, slot, &mut current)
+                .map_err(mem_err("libdyld lookup slot"))?;
+            if current != [0; 8] {
+                return Err(StartError::Layout {
+                    why: "occupied libdyld lookup slot".into(),
+                });
+            }
+        }
+    }
     space
         .map_zeroed(frames, mem, hw, req.handoff_va, page, Perm::R, Perm::R)
         .map_err(mem_err("handoff map"))?;

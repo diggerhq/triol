@@ -269,3 +269,33 @@ with tempfile.TemporaryDirectory() as tmp:
             if expected not in serial:
                 raise RuntimeError((label, mode, serial[-500:]))
             print("PASS task RPC", label, mode)
+
+    provider = "/usr/lib/system/libdyld.dylib"
+    cc = ["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
+          "-fno-stack-protector", "-c", root / "fixtures/lookup.c"]
+    subprocess.run(cc + ["-o", out / "client.o"], check=True)
+    for initial in (0, 1):
+        subprocess.run(cc + ["-DPROVIDER", f"-DINITIAL={initial}", "-o", obj], check=True)
+        subprocess.run(ld + ["-dylib", "-install_name", provider, "-compatibility_version",
+                             "1.0.0", "-current_version", "1.0.0", "-o", lib, obj,
+                             files["libSystem.B.dylib"]], check=True)
+        subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", main, out / "client.o",
+                             files["libSystem.B.dylib"], lib], check=True)
+        images = [(run["MAIN"], str(main)), (run["LIBSYS"], files["libSystem.B.dylib"]),
+                  (provider, str(lib))]
+        for label, slides in run["SLIDES"].items():
+            dest = out / f"lookup-{label}-{initial}"
+            rc, result, err = run["tstart"](str(dest), files, slides, images=images,
+                interp=[(run["DYLD"], str(build / "dyld-lookup"))],
+                extra=opts + ["--slide", f"{provider}={slides['fix']:#x}"])
+            if initial:
+                if rc != 1 or "occupied libdyld lookup slot" not in result.get("detail", ""):
+                    raise RuntimeError((result, err))
+                print("PASS refused occupied libdyld slot", label)
+                continue
+            if rc:
+                raise RuntimeError((result, err))
+            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            if "C05 K EXIT status=37 via=libSystem" not in serial:
+                raise RuntimeError((label, serial[-500:]))
+            print("PASS libdyld lookup before constructors", label)

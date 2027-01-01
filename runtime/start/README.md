@@ -263,3 +263,18 @@ single-thread harness. Timed waits and clock alarms remain unsupported.
 EL1 retains the receive endpoints and reuses semaphore slots only after
 the last guest right is released. The probe checks clock progress, right
 lifetime, independent counts, exhaustion and failed reply copyout.
+
+For verified aliases with a legacy `/usr/lib/system/libdyld.dylib`
+lookup section, supply the `guest/build.sh` output `dyld-lookup` as
+`/usr/lib/dyld`. The ordinary interpreter retains the original page count
+and refuses this extension. TSH0 flag 4 appends a little-endian u64 slot
+address and u32 platform after the interpreter path terminator, followed
+by one NUL-terminated path per planned image in header order.
+The launcher verifies the second pointer of the unique writable,
+file-backed `__DATA,__dyld` section is empty and free of fixups.
+Before TLV registration and constructors the EL0 interpreter installs
+its lookup function there. Only `__dyld_get_all_image_infos` resolves.
+The version 16 list describes this fixed launch, with platform from
+the main executable, zero timestamps for in-memory files and no shared
+cache. The initialization byte becomes true after all initializers return.
+There is no dynamic loading, notification service or general symbol lookup.
