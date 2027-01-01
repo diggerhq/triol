@@ -313,6 +313,18 @@ def tlink(extra_binds=(), extra_cmds=()):
                  extra_cmds=extra_cmds)
 
 
+def signed(blob):
+    """Append opaque bytes to the last segment and describe them in header padding."""
+    b = bytearray(blob)
+    count, size = struct.unpack_from("<II", b, 16)
+    segment = b.index(name16("__LINKEDIT")) - 8
+    payload = b"opaque signature"
+    struct.pack_into("<Q", b, segment + 48, len(b) - 2 * PAGE + len(payload))
+    struct.pack_into("<II", b, 16, count + 1, size + 16)
+    struct.pack_into("<IIII", b, 32 + size, LC_CODE_SIGNATURE, 16, len(b), len(payload))
+    return bytes(b) + payload
+
+
 def cases():
     lib, _ = libtlink()
     two, _ = libtwo()
@@ -323,8 +335,17 @@ def cases():
     out["missing_symbol"] = dict(full, tlink=tlink(extra_binds=[("got_absent", 2, "_tl_absent")])[0])
     out["unknown_command"] = dict(full, tlink=tlink(
         extra_cmds=[struct.pack("<IIII", LC_UNKNOWN, 16, 0, 0)])[0])
-    out["unmeasured_command"] = dict(full, tlink=tlink(
-        extra_cmds=[struct.pack("<IIII", LC_CODE_SIGNATURE, 16, 0, 0)])[0])
+    out["signed"] = dict(full, tlink=signed(exe), **{"libtlink.dylib": signed(lib)})
+    for name, offset, length in [
+        ("signature_before", 0, 0),
+        ("signature_past_eof", len(exe), 1),
+        ("signature_overlap", 2 * PAGE, 1),
+        ("signature_overflow", len(exe), 0xffffffff),
+    ]:
+        cmd = struct.pack("<IIII", LC_CODE_SIGNATURE, 16, offset, length)
+        out[name] = dict(full, tlink=tlink(extra_cmds=[cmd])[0])
+    short = struct.pack("<II", LC_CODE_SIGNATURE, 8)
+    out["signature_short"] = dict(full, tlink=tlink(extra_cmds=[short])[0])
     return out
 
 
