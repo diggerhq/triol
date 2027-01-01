@@ -55,6 +55,13 @@ git -C "$SRC" submodule status > "$OUT/logs/submodules.txt"
 awk '{sub(/^[+ U-]/,"",$1); print $1, $2}' "$OUT/logs/submodules.txt" | diff "$HERE/submodules.lock" - \
   || { echo "SUBMODULE PINS DIFFER from submodules.lock"; exit 1; }
 
+# LFS content, allowlisted per submodule. Only icu (Unicode data) is fetched;
+# swift's LFS files are the prebuilt Apple-built dylibs removed below.
+for p in src/external/icu; do
+  retry git -C "$SRC/$p" lfs install --local
+  retry git -C "$SRC/$p" lfs pull
+done
+
 # Policy patch (recorded in README): src/external/swift ships prebuilt Swift
 # runtime and overlay dylibs, unmodified from swift.org packages (Apple-built
 # binaries, delivered through Git LFS). Tirol takes no prebuilt Apple binaries,

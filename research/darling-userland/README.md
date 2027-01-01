@@ -28,6 +28,8 @@ driver setup and ld64 (cctools-port); no Mac is involved.
 
 ## Policy patch
 
+Git LFS content is fetched only for `src/external/icu` (Unicode data).
+
 `src/external/swift` ships 36 prebuilt Swift runtime and overlay dylibs,
 unmodified from swift.org packages, through Git LFS. They are Apple-built
 binaries, which Tirol does not take, so `build.sh` deletes them from the
