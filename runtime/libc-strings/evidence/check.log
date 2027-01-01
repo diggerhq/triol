@@ -1,0 +1,136 @@
+# host: x86_64 debian 13.8; Debian clang version 19.1.7 (3+b1); glibc 2.41-12+deb13u6; musl 1.2.5-3.1~deb13u1; libbsd 0.12.2-2
+Debian clang version 19.1.7 (3+b1)
+== glibc+libbsd
+FAIL        strtonum.errno.too_large                   darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.too_small                   darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.letters                     darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.trailing_junk               darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.empty                       darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.hex_is_invalid              darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.min_above_max               darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.past_llong_max              darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.past_llong_min              darwin libbsd  : errno 0, expected ERANGE
+UNAVAILABLE fls.0x0                                    darwin none   
+UNAVAILABLE fls.0x1                                    darwin none   
+UNAVAILABLE fls.0xc                                    darwin none   
+UNAVAILABLE fls.0x7fffffff                             darwin none   
+UNAVAILABLE fls.0x80000000                             darwin none   
+UNAVAILABLE qsort_r.thunk_first_asc                    darwin none   
+UNAVAILABLE qsort_r.thunk_first_desc                   darwin none   
+L05-4 glibc+libbsd: pass=195 fail=9 unavailable=7
+L05-4 grade glibc+libbsd: darwin=59/9/7 iso=89/0/0 posix=47/0/0; OK (9 known divergences failed as listed)
+== musl
+FAIL        strtod.hex.overflow                        iso    musl    : errno 0, expected ERANGE
+FAIL        strtod.nan.negative                        iso    musl    : bits 0x7ff8000000000000, expected -nan
+FAIL        strtod.erange.denormal_nearest             posix  musl    : errno 0, expected ERANGE
+FAIL        strtod.erange.above_half_min               posix  musl    : errno 0, expected ERANGE
+FAIL        strtof.hex.tie_overflows                   iso    musl    : errno 0, expected ERANGE
+FAIL        strtof.nan.negative                        iso    musl    : bits 0x7fc00000, expected -nan
+FAIL        strtof.erange.denormal_nearest             posix  musl    : errno 0, expected ERANGE
+UNAVAILABLE strtonum.in_range                          darwin none   
+UNAVAILABLE strtonum.negative_in_range                 darwin none   
+UNAVAILABLE strtonum.leading_space                     darwin none   
+UNAVAILABLE strtonum.too_large                         darwin none   
+UNAVAILABLE strtonum.too_small                         darwin none   
+UNAVAILABLE strtonum.letters                           darwin none   
+UNAVAILABLE strtonum.trailing_junk                     darwin none   
+UNAVAILABLE strtonum.empty                             darwin none   
+UNAVAILABLE strtonum.hex_is_invalid                    darwin none   
+UNAVAILABLE strtonum.min_above_max                     darwin none   
+UNAVAILABLE strtonum.past_llong_max                    darwin none   
+UNAVAILABLE strtonum.past_llong_min                    darwin none   
+UNAVAILABLE strtonum.errno.too_large                   darwin none   
+UNAVAILABLE strtonum.errno.too_small                   darwin none   
+UNAVAILABLE strtonum.errno.letters                     darwin none   
+UNAVAILABLE strtonum.errno.trailing_junk               darwin none   
+UNAVAILABLE strtonum.errno.empty                       darwin none   
+UNAVAILABLE strtonum.errno.hex_is_invalid              darwin none   
+UNAVAILABLE strtonum.errno.min_above_max               darwin none   
+UNAVAILABLE strtonum.errno.past_llong_max              darwin none   
+UNAVAILABLE strtonum.errno.past_llong_min              darwin none   
+UNAVAILABLE strnstr.found                              darwin none   
+UNAVAILABLE strnstr.len_cuts_match                     darwin none   
+UNAVAILABLE strnstr.len_exact                          darwin none   
+UNAVAILABLE strnstr.empty_little                       darwin none   
+UNAVAILABLE strnstr.stops_at_nul                       darwin none   
+UNAVAILABLE strnstr.little_longer                      darwin none   
+UNAVAILABLE strnstr.last_char_excluded                 darwin none   
+UNAVAILABLE strnstr.last_char_included                 darwin none   
+UNAVAILABLE fls.0x0                                    darwin none   
+UNAVAILABLE fls.0x1                                    darwin none   
+UNAVAILABLE fls.0xc                                    darwin none   
+UNAVAILABLE fls.0x7fffffff                             darwin none   
+UNAVAILABLE fls.0x80000000                             darwin none   
+UNAVAILABLE qsort_r.thunk_first_asc                    darwin none   
+UNAVAILABLE qsort_r.thunk_first_desc                   darwin none   
+UNAVAILABLE heapsort.sorts                             darwin none   
+UNAVAILABLE heapsort.empty                             darwin none   
+UNAVAILABLE heapsort.width_zero_einval                 darwin none   
+UNAVAILABLE mergesort.sorts                            darwin none   
+UNAVAILABLE mergesort.empty                            darwin none   
+UNAVAILABLE mergesort.width_zero_einval                darwin none   
+UNAVAILABLE mergesort.width_below_half_pointer_einval  darwin none   
+UNAVAILABLE mergesort.stable                           darwin none   
+L05-4 musl: pass=160 fail=7 unavailable=44
+L05-4 grade musl: darwin=31/0/44 iso=85/4/0 posix=44/3/0; OK (7 known divergences failed as listed)
+== glibc+libbsd+thunk-first-adapter
+FAIL        strtonum.errno.too_large                   darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.too_small                   darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.letters                     darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.trailing_junk               darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.empty                       darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.hex_is_invalid              darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.min_above_max               darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.past_llong_max              darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.past_llong_min              darwin libbsd  : errno 0, expected ERANGE
+UNAVAILABLE fls.0x0                                    darwin none   
+UNAVAILABLE fls.0x1                                    darwin none   
+UNAVAILABLE fls.0xc                                    darwin none   
+UNAVAILABLE fls.0x7fffffff                             darwin none   
+UNAVAILABLE fls.0x80000000                             darwin none   
+L05-4 glibc+libbsd+thunk-first-adapter: pass=197 fail=9 unavailable=5
+L05-4 grade glibc+libbsd+thunk-first-adapter: darwin=61/9/5 iso=89/0/0 posix=47/0/0; OK (9 known divergences failed as listed)
+== negative:qsort_r-thunk-last
+FAIL        strtonum.errno.too_large                   darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.too_small                   darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.letters                     darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.trailing_junk               darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.empty                       darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.hex_is_invalid              darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.min_above_max               darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.past_llong_max              darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.past_llong_min              darwin libbsd  : errno 0, expected ERANGE
+UNAVAILABLE fls.0x0                                    darwin none   
+UNAVAILABLE fls.0x1                                    darwin none   
+UNAVAILABLE fls.0xc                                    darwin none   
+UNAVAILABLE fls.0x7fffffff                             darwin none   
+UNAVAILABLE fls.0x80000000                             darwin none   
+FAIL        qsort_r.thunk_first_asc                    darwin shim:thunk-last : thunk not first argument in 9 of 9 comparator calls; element 0 is 5, expected -2147483648
+FAIL        qsort_r.thunk_first_desc                   darwin shim:thunk-last : thunk not first argument in 9 of 9 comparator calls; element 0 is 5, expected 2147483647
+L05-4 negative:qsort_r-thunk-last: pass=195 fail=11 unavailable=5
+L05-4 grade negative:qsort_r-thunk-last: darwin=59/11/5 iso=89/0/0 posix=47/0/0; OK (9 known divergences failed as listed)
+== negative:strtod-flush-denormal
+FAIL        strtod.denormal.hex_min                    iso    shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000001
+FAIL        strtod.denormal.hex_tie_even               iso    shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000002
+FAIL        strtod.erange.denormal_nearest             posix  shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000001
+FAIL        strtod.erange.denormal_mid                 posix  shim:flush-denormal : bits 0x0000000000000000, expected 0x000012688b70e62b
+FAIL        strtod.erange.above_half_min               posix  shim:flush-denormal : bits 0x0000000000000000, expected 0x0000000000000001
+FAIL        strtonum.errno.too_large                   darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.too_small                   darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.letters                     darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.trailing_junk               darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.empty                       darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.hex_is_invalid              darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.min_above_max               darwin libbsd  : errno 0, expected EINVAL
+FAIL        strtonum.errno.past_llong_max              darwin libbsd  : errno 0, expected ERANGE
+FAIL        strtonum.errno.past_llong_min              darwin libbsd  : errno 0, expected ERANGE
+UNAVAILABLE fls.0x0                                    darwin none   
+UNAVAILABLE fls.0x1                                    darwin none   
+UNAVAILABLE fls.0xc                                    darwin none   
+UNAVAILABLE fls.0x7fffffff                             darwin none   
+UNAVAILABLE fls.0x80000000                             darwin none   
+UNAVAILABLE qsort_r.thunk_first_asc                    darwin none   
+UNAVAILABLE qsort_r.thunk_first_desc                   darwin none   
+L05-4 negative:strtod-flush-denormal: pass=190 fail=14 unavailable=7
+L05-4 grade negative:strtod-flush-denormal: darwin=59/9/7 iso=87/2/0 posix=44/3/0; OK (9 known divergences failed as listed)
+L05-4 check: OK

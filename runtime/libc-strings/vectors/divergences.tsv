@@ -1,0 +1,20 @@
+# L05-4 known host divergences: rows a host library fails against its cited
+# source. check.sh requires each listed row to FAIL on that backend (so a
+# fixed library flags a stale entry) and every other required row to PASS.
+# backend	row id	observation
+glibc+libbsd	strtonum.errno.too_large	libbsd 0.12.2 strtonum leaves errno unchanged; OpenBSD and FreeBSD strtonum(3) set ERANGE
+glibc+libbsd	strtonum.errno.too_small	libbsd 0.12.2 strtonum leaves errno unchanged; ERANGE expected
+glibc+libbsd	strtonum.errno.letters	libbsd 0.12.2 strtonum leaves errno unchanged; EINVAL expected
+glibc+libbsd	strtonum.errno.trailing_junk	libbsd 0.12.2 strtonum leaves errno unchanged; EINVAL expected
+glibc+libbsd	strtonum.errno.empty	libbsd 0.12.2 strtonum leaves errno unchanged; EINVAL expected
+glibc+libbsd	strtonum.errno.hex_is_invalid	libbsd 0.12.2 strtonum leaves errno unchanged; EINVAL expected
+glibc+libbsd	strtonum.errno.min_above_max	libbsd 0.12.2 strtonum leaves errno unchanged; EINVAL expected
+glibc+libbsd	strtonum.errno.past_llong_max	libbsd 0.12.2 strtonum leaves errno unchanged; ERANGE expected
+glibc+libbsd	strtonum.errno.past_llong_min	libbsd 0.12.2 strtonum leaves errno unchanged; ERANGE expected
+musl	strtod.hex.overflow	musl 1.2.5 returns HUGE_VAL for 0x1p1024 without ERANGE; C11 7.22.1.3p10 requires ERANGE
+musl	strtof.hex.tie_overflows	musl 1.2.5 returns HUGE_VALF for 0x1.ffffffp127 without ERANGE; C11 7.22.1.3p10 requires ERANGE
+musl	strtod.nan.negative	musl 1.2.5 returns +NaN for -nan although it defines __STDC_IEC_559__; C11 7.22.1.3p5 negates the result
+musl	strtof.nan.negative	musl 1.2.5 returns +NaN for -NAN; as strtod.nan.negative
+musl	strtod.erange.denormal_nearest	musl 1.2.5 returns the correct denormal without ERANGE; POSIX.1-2024 strtod requires ERANGE on underflow
+musl	strtod.erange.above_half_min	musl 1.2.5 returns the correct denormal without ERANGE; as above
+musl	strtof.erange.denormal_nearest	musl 1.2.5 returns the correct denormal without ERANGE; as above
