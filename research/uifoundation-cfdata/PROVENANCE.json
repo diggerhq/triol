@@ -1,0 +1,33 @@
+{
+  "v": 0,
+  "owner": "N01-2-2-1-1",
+  "records": [
+    {
+      "generated": "yes",
+      "authors": [
+        "Tirol N01-2-2-1-1 worker"
+      ],
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "Original harness and measurement data sent to GitHub",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "status": "recorded",
+      "unknowns": [],
+      "generated_by": "Codex on OpenComputer",
+      "id": "n01-2-2-1-1-cfdata",
+      "location": "repo",
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "paths": [
+        "*.md",
+        "*.py",
+        "*.json"
+      ],
+      "notes": "Original host harness and generated measurements from the pinned N01-2-2 E04 matrix and I01 scans. Temporary Darling imports have individual I01 sidecars. No upstream code shipped."
+    }
+  ]
+}
