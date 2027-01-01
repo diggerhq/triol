@@ -1,0 +1,37 @@
+# The workq kqueue and workloops: thread requests and servicing.
+kevent qos a -1 4 - workq user,1,add|clear,0,0,21,17
+kevent qos b -1 4 - workq user,1,0,trigger,0,21
+kevent qos c -1 4 - workq user,1,0,trigger,0,21
+service wq
+service wq
+check
+# two sources, one request; servicer with 1 slot reposts
+kevent qos d -1 4 - workq|error_events timer,2,add,0,5,22 timer,3,add,0,5,23
+clock 5
+kevent qos e -1 1 - workq
+check
+kevent qos f -1 1 - workq
+kevent qos g -1 1 - workq timer,2,delete,0,0,0 timer,3,delete,0,0,0
+# bad targets
+kevent qos h 3 1 - workq
+kevent 64 i -1 1 0 workq
+kevent qos j -1 1 - workq|workloop
+# workloops: created on demand, destroyed when empty
+kevent id k 0 1 - workloop
+kevent id l 77 1 - 0
+kevent id m 77 1 - workloop|must_exist
+kevent id n 77 1 - workloop|must_exist|must_not_exist
+kevent id o 77 1 - workloop user,5,add|dispatch,0,0,30,33
+kevent id p 77 1 - workloop|must_not_exist
+kevent id q 77 1 - workloop user,5,0,trigger,0,30
+service wl:77
+service wl:77
+kevent id r 77 1 - workloop user,5,enable,0,0,30
+check
+kevent id s 77 1 - workloop user,5,delete,0,0,30
+service wl:77
+check
+# unsupported call flags
+kevent qos t -1 1 - 0x4
+kevent qos u -1 1 - workq|0x800
+check
