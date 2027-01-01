@@ -1022,6 +1022,15 @@
 "kind": "submodule",
 "path": "src/external/Libinfo",
 "revision": "74143a229546e9e1a6e1eba1d846b5fdba9ac9ed",
+"stock_counts": {
+"APSL-1.1": 98,
+"APSL-2.0": 28,
+"BSD-2-Clause": 2,
+"BSD-3-Clause": 31,
+"LGPL-3.0-only": 3,
+"NOASSERTION": 62
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-1.1": 98,
