@@ -1,6 +1,27 @@
 /* Signed EL0 single-child probe. No host-side process substitution. */
 static volatile u64 private_word = 47;
 
+static int redirect_probe(void) {
+  u64 path = (u64)"sample/redir";
+  long saved = file_call(92, 1, 0, 10, 0);
+  long fd = file_call(398, path, 0x601, 0666, 0);
+  if (saved != 10 || fd < 3 || file_call(90, fd, 1, 0, 0) != 1 ||
+      file_call(6, fd, 0, 0, 0) || file_call(4, 1, 1, 2, 0) != -14 ||
+      file_call(397, 1, (u64)"one", 3, 0) != 3 ||
+      file_call(90, saved, 1, 0, 0) != 1 || file_call(6, saved, 0, 0, 0) ||
+      file_call(5, path, 0xa01, 0600, 0) != -17) return 156;
+  fd = file_call(5, path, 0xa, 0, 0);
+  char data[5];
+  if (fd < 3 || file_call(4, fd, (u64)"!", 1, 0) != 1 ||
+      file_call(199, fd, 0, 0, 0) || file_call(3, fd, (u64)data, 5, 0) != 4 ||
+      data[0] != 'o' || data[1] != 'n' || data[2] != 'e' || data[3] != '!' ||
+      file_call(6, fd, 0, 0, 0)) return 157;
+  fd = file_call(5, path, 0x402, 0, 0);
+  if (fd < 3 || file_call(3, fd, (u64)data, 1, 0) ||
+      file_call(6, fd, 0, 0, 0)) return 158;
+  return 0;
+}
+
 static int child_probe(void) {
   long parent = current_pid();
   long parent_tid = file_call(372, 0, 0, 0, 0);
@@ -21,6 +42,8 @@ static int child_probe(void) {
       if (x1 != 1 || x0 != (u64)parent || current_pid() == parent ||
           file_call(39, 0, 0, 0, 0) != parent || file_call(81, 0, 0, 0, 0) != parent ||
           file_call(2, 0, 0, 0, 0) != -35) return 134;
+      int redir = redirect_probe();
+      if (redir) return redir;
       long child_tid = file_call(372, 0, 0, 0, 0);
       if (child_tid <= 0 || child_tid == parent_tid ||
           child_tid != ((1L << 32) | current_pid()) ||
@@ -45,6 +68,9 @@ static int child_probe(void) {
     if (child <= last || child == parent || current_pid() != parent ||
         private_word != 47 || local != 11 || file_call(2, 0, 0, 0, 0) != -35) return 138;
     if (parent_tid <= 0 || file_call(372, 0, 0, 0, 0) != parent_tid) return 144;
+    long shared = file_call(5, (u64)"sample/redir", 0, 0, 0);
+    if (shared < 3 || file_call(3, shared, (u64)&byte, 1, 0) ||
+        file_call(6, shared, 0, 0, 0)) return 159;
     last = child;
     u64 alt[3] = {0};
     if (file_call(53, 0, (u64)alt, 0, 0) || alt[2] != 4) return 139;
