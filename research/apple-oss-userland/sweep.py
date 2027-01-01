@@ -47,6 +47,9 @@ LANG = {".c": [], ".m": ["-x", "objective-c", "-fobjc-runtime=macosx-14.0"],
 CFLAGS = ["-O2", "-fno-common", "-fno-builtin-malloc", "-D__DARWIN_UNIX03=1", "-DPRIVATE=1",
           "-D__APPLE_API_PRIVATE=1", "-Wno-everything", "-ferror-limit=1"]
 MISSING = re.compile(r"fatal error: '([^']+)' file not found")
+# Reproducible objects: clang 18+ takes __DATE__/__TIME__/__TIMESTAMP__ from SOURCE_DATE_EPOCH
+# (CF's CFVersion.c embeds them). Pinned, not inherited, so two sweeps give the same objects_sha256.
+SOURCE_DATE_EPOCH = "1735689600"  # 2025-01-01T00:00:00Z
 ERROR = re.compile(r"(?:^|\n)[^\n]*?(?:error|fatal error): [^\n]*")
 
 
@@ -219,7 +222,9 @@ def compile_one(args):
         return res
     obj = os.path.join(objdir, rel + ".o")
     os.makedirs(os.path.dirname(obj), exist_ok=True)
+    out = os.path.dirname(os.path.dirname(clean))
     cmd = [CC, "--target=" + TARGET, "-isysroot", sdk, "-nostdlibinc", "-isystem", os.path.join(sdk, "usr", "include")] + CFLAGS
+    cmd += ["-ffile-prefix-map=%s=." % out]
     for d in incs + [os.path.dirname(os.path.join(clean, rel))]:
         cmd += ["-I", d]
     cmd += LANG[ext] + ["-c", os.path.join(clean, rel), "-o", obj]
@@ -314,13 +319,15 @@ def main():
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
     a = ap.parse_args()
+    os.environ["SOURCE_DATE_EPOCH"] = SOURCE_DATE_EPOCH
     out = os.path.abspath(a.out)
     os.makedirs(os.path.join(out, "logs"), exist_ok=True)
     with open(os.path.join(HERE, "sweep.json")) as f:
         conf = json.load(f)
     libs = [l for l in conf["libraries"] if not a.only or l["name"] in a.only]
     kernel = kernel_dylib(out)
-    inv = {"v": 0, "target": TARGET, "tools": {}, "kernel": {"path": os.path.relpath(kernel, out), "sha256": sha256(kernel)}, "libraries": []}
+    inv = {"v": 0, "target": TARGET, "tools": {}, "kernel": {"path": os.path.relpath(kernel, out), "sha256": sha256(kernel)}, "libraries": [],
+           "source_date_epoch": SOURCE_DATE_EPOCH}
     for t in (CC, LD):
         inv["tools"][t] = subprocess.run([t, "--version"], capture_output=True, text=True).stdout.splitlines()[0]
     scans = {}
