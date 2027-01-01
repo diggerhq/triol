@@ -1,0 +1,37 @@
+{
+ "v": 0,
+ "what": "N01-1-1 objc4 compat layer inputs: the three libs-base TUs, their pinned upstream digests, the patch per TU, and for every typed IMP call the selector it must match",
+ "libs_base": {"repo": "https://github.com/gnustep/libs-base", "ref": "refs/tags/base-1_32_0", "rev": "15dd3752e86c84bbc10665d64a8b3a8fb0367cf1"},
+ "n01_1": {"branch": "worker/N01-1", "pr": 315, "rev": "c7637b5b6eeee3968325fb0a308485d9d75fc3bc", "path": "research/gnustep-config"},
+ "layer_flags": ["-I", "research/gnustep-objc4-compat/include", "-include", "GSObjC4Compat.h"],
+ "audit": {
+  "typedefs": {"NSUInteger": "unsigned long", "NSInteger": "long", "BOOL": "signed char"}
+ },
+ "tus": [
+  {
+   "file": "NSObject.m",
+   "upstream_sha256": "55848f1d8cf0ff66bf4a5cfdff0e50300f77a13255be184b631ee0ce264a8255",
+   "patch": "patches/libs-base/NSObject.m.patch",
+   "casts": 4,
+   "sel_vars": {},
+   "dynamic": {
+    "aSelector": {"why": "-performSelector:, -performSelector:withObject:, -performSelector:withObject:withObject: call an arbitrary selector; their contract (and Apple's) is id arguments and an id result, so the cast is the performing method's own signature", "allowed": [["id", "id, SEL"], ["id", "id, SEL, id"], ["id", "id, SEL, id, id"]]},
+    "cxx_destruct": {"why": "-.cxx_destruct is emitted by the compiler as void (id, SEL); it has no header declaration", "allowed": [["void", "id, SEL"]]}
+   }
+  },
+  {
+   "file": "NSArray.m",
+   "upstream_sha256": "177d230943782b180eb5e19fa5e60cf59e78095c5c342ea034d820c1d73ddf00",
+   "patch": "patches/libs-base/NSArray.m.patch",
+   "casts": 31,
+   "sel_vars": {"addSel": "addObject:", "oaiSel": "objectAtIndex:", "remSel": "removeObjectAtIndex:", "rlSel": "removeLastObject"}
+  },
+  {
+   "file": "NSDictionary.m",
+   "upstream_sha256": "f47326581fee1f99a15934c32508602d4be300fe30a91ee99401429f4cde4122",
+   "patch": "patches/libs-base/NSDictionary.m.patch",
+   "casts": 35,
+   "sel_vars": {"addObjectSelector": "addObject:", "nxtSel": "nextObject", "objSel": "objectForKey:", "objectForKeySelector": "objectForKey:", "remSel": "removeObjectForKey:", "setSel": "setObject:forKey:"}
+  }
+ ]
+}
