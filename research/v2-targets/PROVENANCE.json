@@ -1,0 +1,942 @@
+{
+ "v": 0,
+ "owner": "E01",
+ "records": [
+  {
+   "generated": "yes",
+   "authors": [
+    "E01 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_bmxy1b6sfcn4ce7h (E01 worker)",
+   "id": "e01-tools-and-tests",
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "paths": [
+    "tools/**",
+    "tests/**",
+    "check.sh",
+    "README.md",
+    "PROVENANCE.json"
+   ],
+   "notes": "Original Mach-O reader, archive pinning and inventory tools written from public format facts; no external source imported. Tests build synthetic Mach-O bytes in memory; no fixture files."
+  },
+  {
+   "generated": "yes",
+   "authors": [
+    "E01 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_bmxy1b6sfcn4ce7h (E01 worker)",
+   "id": "e01-observations",
+   "location": "repo",
+   "kind": "data",
+   "lane": "authorized-reference",
+   "origin": "observation",
+   "paths": [
+    "corpus.json",
+    "frameworks.json",
+    "inventory/**"
+   ],
+   "notes": "Metadata observed from the public release archives listed below (URLs, digests, tag commits, licence blob ids, load commands, imported symbol names and counts, Info.plist keys, entitlement key names). No app bytes, code, resources or licence text copied."
+  },
+  {
+   "id": "e01-host-readers",
+   "location": "external",
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "LLVM project",
+    "Igor Pavlov (7-Zip)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/llvm/llvm-project",
+    "revision": "LLVM 19.1.7 / 7-Zip 26.04 (host packages), unpinned"
+   },
+   "license": "Apache-2.0 WITH LLVM-exception AND LGPL-2.1-or-later AND BSD-3-Clause",
+   "license_evidence": "LLVM LICENSE.TXT; 7-Zip License.txt (LGPL with unRAR restriction and BSD-3-Clause parts)",
+   "redistribution": "not-distributed",
+   "service_use": "run as separate host processes by tools/inventory.py (llvm-nm, llvm-objdump as the second reader; 7zz to unpack .zip/.dmg); never committed or linked",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "host tool revisions are version numbers, not hashes"
+   ],
+   "paths": []
+  },
+  {
+   "id": "e01-maccy",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "p0deje and contributors (p0deje/Maccy)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/p0deje/Maccy/releases/download/2.8.0/Maccy.app.zip",
+    "revision": "sha256:e684e1ce0c60d7cffd3a2b182dc37bd7e88c29967a64a431a2c71be65b1d27e0"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 5c2d9c3af0c8b7de11cf22dc540f7bcbcaaafdfc at p0deje/Maccy@7c1644bfbed1dd0d703ecdbaf4a1b9a3a1d0b295 (tag 2.8.0)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-alttab",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "lwouis and contributors (lwouis/alt-tab-macos)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/lwouis/alt-tab-macos/releases/download/v11.13.0/AltTab-11.13.0.zip",
+    "revision": "sha256:d15759e22c164b17b0831157093d5d93838c61d23290fb2f21ddca239e225790"
+   },
+   "license": "GPL-3.0-or-later",
+   "license_evidence": "LICENCE.md git blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 at lwouis/alt-tab-macos@c7ac48e33d8777bdf5d4588a60cbdc980d172bba (tag v11.13.0)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-aerospace",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "nikitabobko and contributors (nikitabobko/AeroSpace)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/nikitabobko/AeroSpace/releases/download/v0.23.0-Beta/AeroSpace-v0.23.0-Beta.zip",
+    "revision": "sha256:fb0e882b84ec27db4e191324b14fa00ad0d0994e5c17e11048f9ca6518929f32"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE.txt git blob de422e92b81d62bd327af68aaa83c1cc6e542880 at nikitabobko/AeroSpace@fa7f7c087344477ddf13810760977c7b93fccb6b (tag v0.23.0-Beta)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-amethyst",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "ianyh and contributors (ianyh/Amethyst)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/ianyh/Amethyst/releases/download/v0.25.1/Amethyst.zip",
+    "revision": "sha256:ab1a290a40bb4d31bf589f74246683660789a2c988110aadc6d7e2c24a7f7835"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE.md git blob d1a23c3c6f9ac41e387f98cca4f30d4602a95922 at ianyh/Amethyst@0d20cf14a97486129dbf073c397bbf1b0e316baa (tag v0.25.1)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-hammerspoon",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Hammerspoon and contributors (Hammerspoon/hammerspoon)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/Hammerspoon/hammerspoon/releases/download/1.1.1/Hammerspoon-1.1.1.zip",
+    "revision": "sha256:11bb1c90faf5427f37c7bd4fe7eab9774ae43e1d5cb020c5b3088dac32849efa"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob a1119e08ade00aedc2df850a7e8d53b09cae521c at Hammerspoon/hammerspoon@1469832361b4c3687ec7d589c1b4efe4d3b742ee (tag 1.1.1)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-keepingyouawake",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "newmarcel and contributors (newmarcel/KeepingYouAwake)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/newmarcel/KeepingYouAwake/releases/download/1.6.8/KeepingYouAwake-1.6.8.zip",
+    "revision": "sha256:8001a149b4490c008fdac19898bce9902d516c4aa6412a7eb0f9a37443b15c6b"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 631931d9132b480bffe8865c3ca125196acb6977 at newmarcel/KeepingYouAwake@cca86d604835ad4fda1acab4b4807d4c7a1db856 (tag 1.6.8)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-rectangle",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "rxhanson and contributors (rxhanson/Rectangle)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/rxhanson/Rectangle/releases/download/v2.0.7/Rectangle2.0.7.zip",
+    "revision": "sha256:f8d41552c7e6eb6baacee332abdd09140ec594aaeeae9b1437fc25654aa8f17b"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob e54d4324dd661839eb1dec8d881ff7bb5cab8dd6 at rxhanson/Rectangle@78d51e5aee7859a84c5bf58d1f3556162832eca9 (tag v2.0.7)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-hiddenbar",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "dwarvesf and contributors (dwarvesf/hidden)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/consolelabs/hidden/releases/download/v1.15.0/Hidden-Bar-v1.15.0-macos.zip",
+    "revision": "sha256:a857a08ec8d4465ea6a38b7cb890b01ad33d3617875253900fd894a1dc7ee1d8"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 0a2f00647c819ab36ce2dc68533ff0e2e7a15641 at dwarvesf/hidden@1c9585ad3deee6be82bacc10dc733320f3b0f344 (tag v1.15.0)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-ice",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "jordanbaird and contributors (jordanbaird/Ice)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/jordanbaird/Ice/releases/download/0.11.12/Ice.zip",
+    "revision": "sha256:d770e81597566dd2d2363feb350f808c7a92e363df95c51e48140eb30e452cc9"
+   },
+   "license": "GPL-3.0-only",
+   "license_evidence": "LICENSE git blob da2a18cf77281fdf2f2f4bba6386f61b85645b1b at jordanbaird/Ice@d567f1ecac68936a090d6b47d6f0b882c489c6f4 (tag 0.11.12)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-xcodes-app",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "XcodesOrg and contributors (XcodesOrg/XcodesApp)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/XcodesOrg/XcodesApp/releases/download/v4.2.1b43/Xcodes.zip",
+    "revision": "sha256:a2d4f182560893ab2b554c09b1fe55e1e88fe6087ac3775717a3996bb8a2fe09"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 0ed967d27be47ef84deb1ff4d22480d06a81eca6 at XcodesOrg/XcodesApp@3231e33afdd39691c837cdd5c50546bb53903c33 (tag v4.2.1b43)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-stats",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "exelban and contributors (exelban/stats)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/exelban/stats/releases/download/v3.1.6/Stats.dmg",
+    "revision": "sha256:a6de60051f0d17b01f270c7813c9f2e79942e1dbf272b67c7a2504ba5dfd7026"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 8d52fad8031dcc174be72b302f6e3bebf74eb58b at exelban/stats@15584a028df8278ac7941f8afa215fb946d40d9a (tag v3.1.6)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-monitorcontrol",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "MonitorControl and contributors (MonitorControl/MonitorControl)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/MonitorControl/MonitorControl/releases/download/v4.4.0/MonitorControl.4.4.0.dmg",
+    "revision": "sha256:e058da598b92f6ca674f4398c0b6fa49b3b5567ccfddccf6c6a5b23c5c625612"
+   },
+   "license": "MIT",
+   "license_evidence": "License.txt git blob f9e5824c41bde670e7f857208eaee03ddd62b67e at MonitorControl/MonitorControl@fa7ed0abef68c3e5320936259779775f22d40dbb (tag v4.4.0)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-meetingbar",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "leits and contributors (leits/MeetingBar)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/leits/MeetingBar/releases/download/v5.0.0/MeetingBar.dmg",
+    "revision": "sha256:26d4759f73f429c2aa93d225704bf85cdde8b1c035c12aadeb63d4dddbdae1e4"
+   },
+   "license": "Apache-2.0",
+   "license_evidence": "LICENSE git blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64 at leits/MeetingBar@93a0071b826c088f55ff177d20de1e9cc7ae3374 (tag v5.0.0)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-sequel-ace",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "sequel-ace and contributors (sequel-ace/Sequel-Ace)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/Sequel-Ace/Sequel-Ace/releases/download/production/6.1.0-20117/Sequel-Ace-6.1.0.zip",
+    "revision": "sha256:8337d0d45e631bb1850ba33eef596916e5dc99aeb58c623313e4b657482bc2fd"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 9c75c1bb7fcf1050348928ccb413f502b53dc17a at sequel-ace/Sequel-Ace@91c3339b0908a1166a116886264b41188cb40ac6 (tag production/6.1.0-20117)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-lulu",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "objective-see and contributors (objective-see/LuLu)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/objective-see/LuLu/releases/download/v4.6.0/LuLu_4.6.0.dmg",
+    "revision": "sha256:dae17df4829c0974376cba7d4340a6d69f0d54ab02e7f763cac81ba3f735c6f9"
+   },
+   "license": "GPL-3.0-only",
+   "license_evidence": "LICENSE.md git blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 at objective-see/LuLu@88479660fe27086ff6572f859376c852d283dd25 (tag v4.6.0)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-finicky",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "johnste and contributors (johnste/finicky)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/johnste/finicky/releases/download/v4.2.2/Finicky.dmg",
+    "revision": "sha256:5f0020782c9075d27411d6083d7be8663891e3146c86eafad118c44acc12208f"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 5671e4c47f481097e5eb4e60f0802efea8957951 at johnste/finicky@53414af0c1caba2a606e512848486366baa9c366 (tag v4.2.2)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-whisky",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Whisky-App and contributors (Whisky-App/Whisky)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/Whisky-App/Whisky/releases/download/v2.3.5/Whisky.zip",
+    "revision": "sha256:62fce6aa7034cc84e4809a35cb46af37e7932368102450dd2b3d4a18cbc7b94e"
+   },
+   "license": "GPL-3.0-only",
+   "license_evidence": "LICENSE git blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 at Whisky-App/Whisky@01997b2a72126d153ea35b15bad1c12a5e32c25f (tag v2.3.5)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-textmate",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "textmate and contributors (textmate/textmate)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/textmate/textmate/releases/download/v2.0.23/TextMate_2.0.23.tbz",
+    "revision": "sha256:f8dba933209bd01070028892474bf0b72f36c673f7bcb8da5973f93ddc387420"
+   },
+   "license": "GPL-3.0-or-later",
+   "license_evidence": "LICENSE git blob 94a9ed024d3859793618152ea559a168bbcbb5e2 at textmate/textmate@1e85a16eff2478fcae96ccd91137af6c19819752 (tag v2.0.23)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-markedit",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "MarkEdit-app and contributors (MarkEdit-app/MarkEdit)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/MarkEdit-app/MarkEdit/releases/download/v1.38.0/MarkEdit-1.38.0-apple-silicon.dmg",
+    "revision": "sha256:9af851af07b3bd4fd99bb54533688adce69b461c776e3b13bce3168a7f447035"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob fc09584a53d10e9c5b88ca92b69a181e90cbc0f3 at MarkEdit-app/MarkEdit@61d9ab22d21ab4181786830ae35533d86b8812e3 (tag v1.38.0)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-codeedit",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "CodeEditApp and contributors (CodeEditApp/CodeEdit)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/CodeEditApp/CodeEdit/releases/download/v0.3.6/CodeEdit.dmg",
+    "revision": "sha256:fa5478f80d591c15f08f5e7a93662b5baf33012718768bf0ae800b44ac4eeac9"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE.md git blob e47d690968a2677d566214632fa7492b6a5051f2 at CodeEditApp/CodeEdit@05704cb7d2b19892ffcb9742b0ab3cc6116af165 (tag v0.3.6)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-fsnotes",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "glushchenko and contributors (glushchenko/fsnotes)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/glushchenko/fsnotes/releases/download/v7.6.5/FSNotes_v7.6.5.zip",
+    "revision": "sha256:ac4b4800de725fb155d255988efa8f2dfdf4cf19c8c120be8d7d049ad959ae0b"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob c05ac35d7db01275be4c8093fd3ba8e7c11cd857 at glushchenko/fsnotes@9ac1c03266d1db3c6565273dd0437b014b2f4be3 (tag v7.6.5)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-macvim",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "macvim-dev and contributors (macvim-dev/macvim)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/macvim-dev/macvim/releases/download/release-184/MacVim.dmg",
+    "revision": "sha256:9e980b758b3855deb8dca78b05335c85bfd3592a79d5d52ce104b3f20ed4f6e8"
+   },
+   "license": "LicenseRef-Vim",
+   "license_evidence": "LICENSE git blob 6c5c05b0130f70cbd86f1c174b42c349c8ca6f0f at macvim-dev/macvim@287a5cf3d5727e0c15882d1df9d0c3a6c3882fcb (tag release-184)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "Vim licence (charityware, GPL-compatible) is not on the policy allowlist; owner decision needed before MacVim counts as a target"
+   ],
+   "paths": []
+  },
+  {
+   "id": "e01-iina",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "iina and contributors (iina/iina)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/iina/iina/releases/download/v1.5.2/IINA.v1.5.2.dmg",
+    "revision": "sha256:59f72c0ce3d70f929ced4e4343124705db55fb2aa1acf46d7c8dd1e5b7134b17"
+   },
+   "license": "GPL-3.0-only",
+   "license_evidence": "LICENSE git blob 9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc at iina/iina@ac79c17c27c090f1347f913ce14733e290bbc258 (tag v1.5.2)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-netnewswire",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Ranchero-Software and contributors (Ranchero-Software/NetNewsWire)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/Ranchero-Software/NetNewsWire/releases/download/mac-7.4.1/NetNewsWire7.4.1.zip",
+    "revision": "sha256:0c5d0be27f90cdaf52668719ad3d827c60b6fe33b8eb507d4cadacdd5330e6e5"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob ea433ea9133640b18b0450f4e21e9b0a026d8a03 at Ranchero-Software/NetNewsWire@9db0a80830379f41adb49738136c942c76d5c98b (tag mac-7.4.1)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-vienna",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "ViennaRSS and contributors (ViennaRSS/vienna-rss)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/ViennaRSS/vienna-rss/releases/download/v/3.10.8/Vienna3.10.8.dmg",
+    "revision": "sha256:6833fecb70c23c1ba98868086e2245c9a05a4f5a4960b019b64ca3728aaa85bd"
+   },
+   "license": "Apache-2.0",
+   "license_evidence": "LICENCE.md git blob 5c304d1a4a7b439f767990bf1360d3283e45d0ee at ViennaRSS/vienna-rss@0294d2075df6a68bb6e9be887e0196969d839ed4 (tag v/3.10.8)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-swiftlint",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "realm and contributors (realm/SwiftLint)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/realm/SwiftLint/releases/download/0.65.1/portable_swiftlint.zip",
+    "revision": "sha256:c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 0b64fb61dbfa6a071a126558088c4e06bd569076 at realm/SwiftLint@6aba03e3d8302b33f106e0f922210f35ca4b52cf (tag 0.65.1)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-xcbeautify",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "cpisciotta and contributors (cpisciotta/xcbeautify)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/cpisciotta/xcbeautify/releases/download/3.2.1/xcbeautify-3.2.1-arm64-apple-macosx.zip",
+    "revision": "sha256:ed32972e41bc3aa19588f8b0f4a0209ef70c663ad60bbf4ad84a2de73355d637"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 95da8bbe017996ec9cbee5df81992af8663334ea at cpisciotta/xcbeautify@b54d5a5359e3ff744293e3d749b122afe3b2d145 (tag 3.2.1)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-periphery",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "peripheryapp and contributors (peripheryapp/periphery)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/peripheryapp/periphery/releases/download/3.8.0/periphery-3.8.0.zip",
+    "revision": "sha256:07d4e286e31dd79164df39097e0b59f533c94badbe18158464a455ea88a166d7"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE.md git blob 161304e6c27087d9d6e6b8934c535f87380ce26e at peripheryapp/periphery@a2db299196ae774cd644c79fa6b1f67556d78de8 (tag 3.8.0)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-xcodegen",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "yonaskolb and contributors (yonaskolb/XcodeGen)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip",
+    "revision": "sha256:85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 0197e918db1fbdc3eeccbae8b01c2222ca76005f at yonaskolb/XcodeGen@9a5e725b6f576216344d5d8f90e3ecab26672501 (tag 2.49.1)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-swiftgen",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "SwiftGen and contributors (SwiftGen/SwiftGen)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/SwiftGen/SwiftGen/releases/download/6.6.3/swiftgen-6.6.3.zip",
+    "revision": "sha256:94391c1b5a845150284be69fa9499fb2600231ac8f6a3ea5da53a4b55ee174df"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENCE git blob 6003a718b782ad40ea406fee5cba8fd25e9e44e4 at SwiftGen/SwiftGen@f7c23b63053e5a8aab4a4dbb633b24920bbb9436 (tag 6.6.3)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-sourcery",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "krzysztofzablocki and contributors (krzysztofzablocki/Sourcery)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/krzysztofzablocki/Sourcery/releases/download/2.4.1/sourcery-2.4.1.zip",
+    "revision": "sha256:fc9a4ea40ce78842a3c25afc13cdbec5edc44af9d1672d0c08905a99fe69dd65"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 80fbc237245baa6fcac999a142c9adb1803f7a6c at krzysztofzablocki/Sourcery@17e8b64afdde81227354d151eec967a36bbbcfc5 (tag 2.4.1)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-xcodes-cli",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "XcodesOrg and contributors (XcodesOrg/xcodes)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/XcodesOrg/xcodes/releases/download/2.2.1/xcodes.zip",
+    "revision": "sha256:b7e60a095dcba4235a4634e6c996dbb7bbb65e3b580c79c3ed7eb5cf02e57ce3"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 178da0767fe9d66621027076ad86ae286d106f6a at XcodesOrg/xcodes@9002b35356345e109dc76d19a888c1157bb55783 (tag 2.2.1)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-ghostty",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "ghostty-org and contributors (ghostty-org/ghostty)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://release.files.ghostty.org/1.4.0/Ghostty.dmg",
+    "revision": "sha256:3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8"
+   },
+   "license": "MIT",
+   "license_evidence": "LICENSE git blob 0a07a66cd1ad6ea35cc3b8150e2c37702fe5989d at ghostty-org/ghostty@83fb95624b0439ee660c2679b43b38c8b63769cd (tag v1.4.0)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  },
+  {
+   "id": "e01-iterm2",
+   "location": "external",
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "gnachman and contributors (gnachman/iTerm2)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://iterm2.com/downloads/stable/iTerm2-3_7_11.zip",
+    "revision": "sha256:78cb4c07841388b04b4d632554c7bed4e6d94f1b1864fc85e1e21ec6e39cee58"
+   },
+   "license": "GPL-2.0-or-later",
+   "license_evidence": "COPYING git blob 220aac3aff3450cef5105d609c6e5982d8e015eb at gnachman/iTerm2@7589db17ed990383ed7ffa5d9fded88fc99fc8d1 (tag v3.7.11)",
+   "redistribution": "not-distributed",
+   "service_use": "fetched by each checker into a cache outside the repository with research/v2-targets/tools/acquire.py; never committed",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "paths": []
+  }
+ ]
+}

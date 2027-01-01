@@ -1,0 +1,664 @@
+{
+ "archive_sha256": "59f72c0ce3d70f929ced4e4343124705db55fb2aa1acf46d7c8dd1e5b7134b17",
+ "bundle": "IINA/IINA.app",
+ "detail_sha256": "b31db573b071756ab621a59ee2951193494cf450525940064d244341fa3ac87c",
+ "eligible_gates": [
+  "G9",
+  "G10",
+  "G11"
+ ],
+ "frameworks": {
+  "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation": {
+   "c": 8,
+   "objc_class": 9,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 17,
+   "weak": 1
+  },
+  "/System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate": {
+   "c": 29,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 29,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit": {
+   "c": 80,
+   "objc_class": 177,
+   "objc_ivar": 0,
+   "swift": 6,
+   "total": 263,
+   "weak": 10
+  },
+  "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox": {
+   "c": 18,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 18,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit": {
+   "c": 13,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 13,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon": {
+   "c": 8,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 8,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Combine.framework/Versions/A/Combine": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 24,
+   "total": 24,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio": {
+   "c": 15,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 15,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation": {
+   "c": 219,
+   "objc_class": 85,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 304,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics": {
+   "c": 78,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 78,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage": {
+   "c": 9,
+   "objc_class": 5,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 14,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia": {
+   "c": 34,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 34,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText": {
+   "c": 65,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 65,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo": {
+   "c": 118,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 118,
+   "weak": 1
+  },
+  "/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 7,
+   "total": 7,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration": {
+   "c": 4,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 4,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
+   "c": 96,
+   "objc_class": 165,
+   "objc_ivar": 0,
+   "swift": 5,
+   "total": 266,
+   "weak": 9
+  },
+  "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit": {
+   "c": 4,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 4,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO": {
+   "c": 8,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 8,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/JavaScriptCore": {
+   "c": 1,
+   "objc_class": 3,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 4,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/MediaPlayer.framework/Versions/A/MediaPlayer": {
+   "c": 14,
+   "objc_class": 7,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 21,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Metal.framework/Versions/A/Metal": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL": {
+   "c": 22,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 22,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore": {
+   "c": 11,
+   "objc_class": 7,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 18,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/QuickLookThumbnailing.framework/Versions/A/QuickLookThumbnailing": {
+   "c": 0,
+   "objc_class": 2,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/SafariServices.framework/Versions/A/SafariServices": {
+   "c": 0,
+   "objc_class": 3,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Security.framework/Versions/A/Security": {
+   "c": 90,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 90,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement": {
+   "c": 8,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 8,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 314,
+   "total": 314,
+   "weak": 21
+  },
+  "/System/Library/Frameworks/Symbols.framework/Versions/A/Symbols": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 6,
+   "total": 6,
+   "weak": 6
+  },
+  "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox": {
+   "c": 52,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 52,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/VisionKit.framework/Versions/A/VisionKit": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 40,
+   "total": 40,
+   "weak": 40
+  },
+  "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit": {
+   "c": 0,
+   "objc_class": 11,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 11,
+   "weak": 0
+  },
+  "/System/Library/PrivateFrameworks/PIP.framework/Versions/A/PIP": {
+   "c": 0,
+   "objc_class": 2,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/usr/lib/libSystem.B.dylib": {
+   "c": 2489,
+   "objc_class": 2,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2491,
+   "weak": 34
+  },
+  "/usr/lib/libbz2.1.0.dylib": {
+   "c": 9,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 9,
+   "weak": 0
+  },
+  "/usr/lib/libc++.1.dylib": {
+   "c": 185,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 185,
+   "weak": 0
+  },
+  "/usr/lib/libcompression.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 0
+  },
+  "/usr/lib/libexpat.1.dylib": {
+   "c": 11,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 11,
+   "weak": 0
+  },
+  "/usr/lib/libiconv.2.dylib": {
+   "c": 15,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 15,
+   "weak": 0
+  },
+  "/usr/lib/libobjc.A.dylib": {
+   "c": 197,
+   "objc_class": 19,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 216,
+   "weak": 0
+  },
+  "/usr/lib/libxar.1.dylib": {
+   "c": 20,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 20,
+   "weak": 1
+  },
+  "/usr/lib/libz.1.dylib": {
+   "c": 44,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 44,
+   "weak": 0
+  },
+  "/usr/lib/swift/libswiftAVFoundation.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftAppKit.dylib": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 5,
+   "total": 5,
+   "weak": 0
+  },
+  "/usr/lib/swift/libswiftCore.dylib": {
+   "c": 251,
+   "objc_class": 8,
+   "objc_ivar": 0,
+   "swift": 864,
+   "total": 1123,
+   "weak": 3
+  },
+  "/usr/lib/swift/libswiftCoreAudio.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftCoreFoundation.dylib": {
+   "c": 5,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 5,
+   "total": 10,
+   "weak": 5
+  },
+  "/usr/lib/swift/libswiftCoreGraphics.dylib": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 10,
+   "total": 10,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftCoreImage.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 3
+  },
+  "/usr/lib/swift/libswiftCoreMIDI.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftDarwin.dylib": {
+   "c": 5,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 1,
+   "total": 6,
+   "weak": 5
+  },
+  "/usr/lib/swift/libswiftDispatch.dylib": {
+   "c": 5,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 53,
+   "total": 58,
+   "weak": 5
+  },
+  "/usr/lib/swift/libswiftFoundation.dylib": {
+   "c": 5,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 456,
+   "total": 461,
+   "weak": 5
+  },
+  "/usr/lib/swift/libswiftIOKit.dylib": {
+   "c": 5,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 5,
+   "weak": 5
+  },
+  "/usr/lib/swift/libswiftMetal.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 3
+  },
+  "/usr/lib/swift/libswiftNetwork.dylib": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 75,
+   "total": 75,
+   "weak": 0
+  },
+  "/usr/lib/swift/libswiftOSLog.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 3
+  },
+  "/usr/lib/swift/libswiftObjectiveC.dylib": {
+   "c": 5,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 8,
+   "total": 13,
+   "weak": 5
+  },
+  "/usr/lib/swift/libswiftQuartzCore.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 3
+  },
+  "/usr/lib/swift/libswiftSafariServices.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftSpatial.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 3
+  },
+  "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 13,
+   "total": 16,
+   "weak": 3
+  },
+  "/usr/lib/swift/libswiftXPC.dylib": {
+   "c": 5,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 5,
+   "weak": 5
+  },
+  "/usr/lib/swift/libswift_Concurrency.dylib": {
+   "c": 8,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 14,
+   "total": 22,
+   "weak": 0
+  },
+  "/usr/lib/swift/libswiftos.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 9,
+   "total": 12,
+   "weak": 3
+  },
+  "/usr/lib/swift/libswiftsimd.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 3
+  }
+ },
+ "id": "iina",
+ "images": {
+  "by_role": {
+   "dylib": 44,
+   "executable": 4,
+   "framework": 3,
+   "plugin": 1,
+   "xpc": 2
+  },
+  "count": 54,
+  "skipped": []
+ },
+ "info": {
+  "build": "184",
+  "bundle_id": "com.colliderli.iina",
+  "document_types": 27,
+  "executable": "IINA",
+  "main_nib": "MainMenu",
+  "main_storyboard": null,
+  "min_os_plist": "12",
+  "principal_class": "NSApplication",
+  "ui_element": false,
+  "version": "1.5.2"
+ },
+ "main": {
+  "arches": [
+   "arm64",
+   "x86_64"
+  ],
+  "entitlements": {
+   "com.apple.security.cs.allow-unsigned-executable-memory": true,
+   "com.apple.security.cs.disable-library-validation": true
+  },
+  "fixups": "chained",
+  "minos": "12.0.0",
+  "sdk": "27.2.0",
+  "signature": {
+   "flags": [
+    "runtime"
+   ],
+   "kind": "developer-id",
+   "team_id": "67CQ77V27R"
+  },
+  "subtype": "arm64"
+ },
+ "metallibs": [],
+ "totals": {
+  "imports": 6732,
+  "objc_classes_defined": 544,
+  "objc_classes_referenced": 221,
+  "objc_selectors_referenced": 3314,
+  "swift_symbols_imported": 1462,
+  "system_libraries": 73
+ },
+ "uses": {
+  "appkit": true,
+  "metal": true,
+  "metal_device_images": [
+   "Contents/Frameworks/libavfilter.12.dylib"
+  ],
+  "swift": true,
+  "swiftui": true,
+  "webkit": true,
+  "wkwebview_images": [
+   "Contents/MacOS/IINA"
+  ]
+ },
+ "v": 0
+}

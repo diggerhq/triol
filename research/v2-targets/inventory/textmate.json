@@ -1,0 +1,268 @@
+{
+ "archive_sha256": "f8dba933209bd01070028892474bf0b72f36c673f7bcb8da5973f93ddc387420",
+ "bundle": "TextMate.app",
+ "detail_sha256": "5d05d9ec48ced2229dc1703e542f85c3c63650c1d2f4a3c5e5d6b8545416cbe1",
+ "eligible_gates": [
+  "G9",
+  "G11"
+ ],
+ "frameworks": {
+  "/System/Library/Frameworks/AddressBook.framework/Versions/A/AddressBook": {
+   "c": 1,
+   "objc_class": 1,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit": {
+   "c": 221,
+   "objc_class": 209,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 430,
+   "weak": 14
+  },
+  "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox": {
+   "c": 4,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 4,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon": {
+   "c": 4,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 4,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation": {
+   "c": 321,
+   "objc_class": 77,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 398,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics": {
+   "c": 79,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 79,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices": {
+   "c": 54,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 54,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText": {
+   "c": 24,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 24,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
+   "c": 80,
+   "objc_class": 155,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 235,
+   "weak": 1
+  },
+  "/System/Library/Frameworks/OSAKit.framework/Versions/A/OSAKit": {
+   "c": 0,
+   "objc_class": 1,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Quartz.framework/Versions/A/Quartz": {
+   "c": 7,
+   "objc_class": 1,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 8,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore": {
+   "c": 6,
+   "objc_class": 12,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 18,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Security.framework/Versions/A/Security": {
+   "c": 50,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 50,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications": {
+   "c": 0,
+   "objc_class": 3,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 3
+  },
+  "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit": {
+   "c": 3,
+   "objc_class": 8,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 11,
+   "weak": 0
+  },
+  "/usr/lib/libSystem.B.dylib": {
+   "c": 779,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 779,
+   "weak": 10
+  },
+  "/usr/lib/libc++.1.dylib": {
+   "c": 334,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 334,
+   "weak": 0
+  },
+  "/usr/lib/libcurl.4.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/usr/lib/libiconv.2.dylib": {
+   "c": 9,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 9,
+   "weak": 0
+  },
+  "/usr/lib/libobjc.A.dylib": {
+   "c": 173,
+   "objc_class": 18,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 191,
+   "weak": 0
+  },
+  "/usr/lib/libsqlite3.dylib": {
+   "c": 51,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 51,
+   "weak": 0
+  },
+  "/usr/lib/libz.1.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 0
+  }
+ },
+ "id": "textmate",
+ "images": {
+  "by_role": {
+   "executable": 9,
+   "plugin": 1
+  },
+  "count": 10,
+  "skipped": []
+ },
+ "info": {
+  "build": "9800",
+  "bundle_id": "com.macromates.TextMate",
+  "document_types": 103,
+  "executable": "TextMate",
+  "main_nib": "MainMenu",
+  "main_storyboard": null,
+  "min_os_plist": "10.12",
+  "principal_class": "NSApplication",
+  "ui_element": false,
+  "version": "2.0.23"
+ },
+ "main": {
+  "arches": [
+   "arm64",
+   "x86_64"
+  ],
+  "entitlements": {
+   "com.apple.security.automation.apple-events": true,
+   "com.apple.security.cs.disable-library-validation": true,
+   "com.apple.security.get-task-allow": false,
+   "com.apple.security.personal-information.addressbook": true
+  },
+  "fixups": "opcodes",
+  "minos": "10.12.0",
+  "sdk": "11.1.0",
+  "signature": {
+   "flags": [
+    "runtime"
+   ],
+   "kind": "developer-id",
+   "team_id": "45TL96F76G"
+  },
+  "subtype": "arm64"
+ },
+ "metallibs": [],
+ "totals": {
+  "imports": 2693,
+  "objc_classes_defined": 246,
+  "objc_classes_referenced": 183,
+  "objc_selectors_referenced": 3632,
+  "swift_symbols_imported": 0,
+  "system_libraries": 24
+ },
+ "uses": {
+  "appkit": true,
+  "metal": false,
+  "metal_device_images": [],
+  "swift": false,
+  "swiftui": false,
+  "webkit": true,
+  "wkwebview_images": [
+   "Contents/MacOS/TextMate"
+  ]
+ },
+ "v": 0
+}
