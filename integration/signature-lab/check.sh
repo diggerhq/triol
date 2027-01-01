@@ -12,5 +12,8 @@ cd "$tmp"
 git apply "$here/enforce.patch"
 cargo test --offline --manifest-path runtime/linker/Cargo.toml
 sh integration/signatures/build.sh "$tmp/images"
+sed -i 's/-pagezero_size/-headerpad 0x4000 -pagezero_size/' integration/dynamic/fixtures/build.sh
+sh integration/signatures/build.sh "$tmp/wide"
+cp wide/c06prog.signed images/c06prog.wide
 python3 -I integration/dynamic/tools/malform.py images/libc06.dylib images/libc06-badfixup.dylib
 python3 -I "$here/run.py"

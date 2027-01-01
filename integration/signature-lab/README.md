@@ -23,10 +23,26 @@ The loader copies from the same slices it validated. It stages program
 text read-only, applies data fixups and reads back every main text byte
 before enabling execution. The diagnostic sink checks B01 page tables
 for writable aliases at each executable map or protection change. For
-the signed main the grader requires all 32 reads, instruction sync,
+the signed main the grader requires all 32 or 64 reads, instruction sync,
 RX protection, VA invalidation and barrier in order. On refusal C06
-destroys the unpublished address space. Its T0 START record also appears
+destroys the unpublished address space and reports remaining frames and tables separately. Its T0 START record also appears
 for refused attempts, so the grader checks for actual task launch and SVCs.
+
+## Report lifetime and rollback
+
+Both public enforced entry points clear the report before validation.
+The same report is reused for a successful launch and a missing-library
+planning failure. The latter must report zero counts and flags. A host
+test also checks direct loader refusal when the main is absent.
+Preflight flags describe verification only. A staged mismatch can retain
+these flags while the launch returns an error.
+
+The second fixture uses extra linker header padding to span two 16 KiB
+text pages. Both must be compared before the first RX transition.
+The late fault corrupts the final staged byte on page two. It must
+produce no protection changes or executable maps. The grader compares
+every protection event with the expected sequence and tests injected
+events with each possible permission value.
 
 ## Limits
 

@@ -14,12 +14,12 @@ index bd47a14..16b2712 100644
 + "tirol-codesign",
   "tirol-link-plan",
 diff --git a/integration/dynamic/kernel/src/guest.rs b/integration/dynamic/kernel/src/guest.rs
-index ef682b5..08d64a1 100644
+index ef682b5..e5b5dc6 100644
 --- a/integration/dynamic/kernel/src/guest.rs
 +++ b/integration/dynamic/kernel/src/guest.rs
-@@ -651,2 +651,25 @@ fn heap_high() -> usize {
+@@ -651,2 +651,28 @@ fn heap_high() -> usize {
  /// frees them with the rest of the tree. Errors stay sticky in `Machine::error`.
-+struct Staged<'a>(Phys<'a, Lin, Cpu>, bool);
++struct Staged<'a>(Phys<'a, Lin, Cpu>, usize);
 +impl tirol_memory::PhysMem for Staged<'_> {
 +    fn zero(&mut self, pa: u64, len: u64) -> Result<()> {
 +        self.0.zero(pa, len)
@@ -33,8 +33,11 @@ index ef682b5..08d64a1 100644
 +    }
 +    fn write(&mut self, pa: u64, b: &[u8]) -> Result<()> {
 +        self.0.write(pa, b)?;
-+        if self.1 && b.starts_with(&0xfeedfacfu32.to_le_bytes()) {
-+            self.1 = false;
++        if self.1 > 0 {
++            self.1 -= 1;
++            if self.1 != 0 {
++                return Ok(());
++            }
 +            let i = b.len() - 1;
 +            self.0.write(pa + i as u64, &[b[i] ^ 1])?;
 +            diag!("SIG INJECT {pa:x} {i}");
@@ -43,7 +46,7 @@ index ef682b5..08d64a1 100644
 +    }
 +}
  struct Tabled<'a> {
-@@ -675,2 +698,22 @@ impl HwSink for Tabled<'_> {
+@@ -675,2 +701,22 @@ impl HwSink for Tabled<'_> {
          }
 +        if m.error.is_none() {
 +            if matches!(a,Action::Protect{perm,..}|Action::Map{perm,..} if perm.exec()) {
@@ -66,12 +69,12 @@ index ef682b5..08d64a1 100644
 +            }
 +        }
      }
-@@ -716,3 +759,3 @@ enum Lib {
+@@ -716,3 +762,3 @@ enum Lib {
 
 -fn store(lib: Lib) -> GuestStore {
 +fn store(lib: Lib, program: &[u8], dependency: bool) -> GuestStore {
      let mut s = GuestStore::new();
-@@ -727,6 +770,14 @@ fn store(lib: Lib) -> GuestStore {
+@@ -727,6 +773,14 @@ fn store(lib: Lib) -> GuestStore {
      };
 -    add(MAIN, Kind::Executable, PROG);
 +    add(MAIN, Kind::Executable, program);
@@ -88,7 +91,18 @@ index ef682b5..08d64a1 100644
 +            },
 +        ),
          Lib::BadFixup => add(LIBC06_PATH, Kind::Dylib, LIBC06_BADFIXUP),
-@@ -827,3 +878,8 @@ impl Kernel<'_> {
+@@ -824,6 +878,18 @@ impl Kernel<'_> {
+     /// checks it and makes the task. A C05 refusal tears the space down here.
+-    fn prepare(&mut self, n: u32, lib: Lib, set: &Slides, leak: bool) -> Prepared {
++    fn prepare(
++        &mut self,
++        n: u32,
++        lib: Lib,
++        set: &Slides,
++        leak: bool,
++        report: &mut tirol_start::launch::Report,
++    ) -> Prepared {
+         let asid = n as Asid;
          let s = &set.0;
 -        let store = store(lib);
 +        let program = if n <= 2 {
@@ -98,7 +112,7 @@ index ef682b5..08d64a1 100644
 +        };
 +        let store = store(lib, program, n <= 2 && option_env!("LAB_DEP") == Some("1"));
          let mut space = self
-@@ -856,11 +912,38 @@ impl Kernel<'_> {
+@@ -856,11 +922,41 @@ impl Kernel<'_> {
              };
 -            launch_protected(
 -                &store,
@@ -109,8 +123,7 @@ index ef682b5..08d64a1 100644
 -                &mut hw,
 -                seed_guard,
 -            )
-+            use tirol_start::launch::{launch_protected_enforced, Report};
-+            let mut report = Report::default();
++            use tirol_start::launch::launch_protected_enforced;
 +            let result = if n <= 2 && option_env!("LAB_PLAIN") == Some("1") {
 +                launch_protected(
 +                    &store,
@@ -129,31 +142,67 @@ index ef682b5..08d64a1 100644
 +                    &mut self.frames,
 +                    &mut Staged(
 +                        Phys(self.cell),
-+                        n <= 2 && option_env!("LAB_STAGE") == Some("1"),
++                        if n <= 2 {
++                            env!("LAB_STAGE").parse().unwrap()
++                        } else {
++                            0
++                        },
 +                    ),
 +                    &mut hw,
 +                    seed_guard,
-+                    &mut report,
++                    report,
 +                )
 +            };
 +            diag!(
-+                "SIG REPORT {n} {} {} {:x} {} {:?}",
++                "SIG PREFLIGHT {n} {} {} {:x} {} {:?}",
 +                report.checked,
 +                report.compared,
-+                report.flags,
++                report.preflight_flags,
 +                report.entitlements,
 +                report.denied
 +            );
 +            result
          };
-@@ -1164,4 +1247,4 @@ extern "C" fn kmain() -> ! {
-         (2, Lib::Good, second),
+@@ -880,2 +976,7 @@ impl Kernel<'_> {
+                 }
++                diag!(
++                    "SIG ROLLBACK {n} {} {}",
++                    self.frames.live_frames(),
++                    self.tables.live_frames()
++                );
+                 if matches!(e, StartError::EntropyUnavailable) {
+@@ -1146,11 +1247,7 @@ extern "C" fn kmain() -> ! {
+     };
+-    let missing = if cfg!(feature = "neg-with-dylib") {
+-        Lib::Good
+-    } else {
++    let mut report = tirol_start::launch::Report::default();
++    let second_lib = if option_env!("LAB_REUSE") == Some("1") {
+         Lib::Missing
+-    };
+-    let malformed = if cfg!(feature = "neg-good-fixup") {
+-        Lib::Good
+     } else {
+-        Lib::BadFixup
++        Lib::Good
+     };
+@@ -1158,13 +1255,15 @@ extern "C" fn kmain() -> ! {
+     let mut descriptors = 0usize;
+-    // 1, 2: the program under two slide sets. 3: libc06 absent. 4: libc06 with a
+-    // bind moved onto its read-only text (malformed fixup). Each is prepared just
+-    // before it runs, so only one space is live at a time.
++    // Reuse one report across both attempts and healthy successors.
+     for (n, lib, set) in [
+         (1, Lib::Good, &SET_A),
+-        (2, Lib::Good, second),
 -        (3, missing, &SET_A),
 -        (4, malformed, &SET_A),
++        (2, second_lib, second),
 +        (3, Lib::Good, &SET_A),
 +        (4, Lib::Good, second),
      ] {
-@@ -1169,2 +1252,6 @@ extern "C" fn kmain() -> ! {
+-        let p = k.prepare(n, lib, set, leak);
++        let p = k.prepare(n, lib, set, leak, &mut report);
          descriptors += k.run(n, p);
 +        diag!(
 +            "SIG RECOVER {n} {} {descriptors}",
@@ -170,7 +219,7 @@ index ee96510..f38d72a 100644
  tirol-link-plan = { path = "../plan" }
 diff --git a/runtime/linker/src/enforce.rs b/runtime/linker/src/enforce.rs
 new file mode 100644
-index 0000000..6f36559
+index 0000000..f375ac3
 --- /dev/null
 +++ b/runtime/linker/src/enforce.rs
 @@ -0,0 +1,141 @@
@@ -180,7 +229,8 @@ index 0000000..6f36559
 +
 +#[derive(Debug, Default)]
 +pub struct Report {
-+    pub flags: u32,
++    /// Code-signing state during preflight only. Launch status comes from Result.
++    pub preflight_flags: u32,
 +    pub entitlements: bool,
 +    pub checked: u32,
 +    pub denied: Option<tirol_codesign::KillReason>,
@@ -203,7 +253,6 @@ index 0000000..6f36559
 +        asid: u16,
 +        report: &'a mut Report,
 +    ) -> Result<Self, LoadError> {
-+        *report = Report::default();
 +        let fail = |why| LoadError::Image {
 +            image: path.to_string(),
 +            why,
@@ -271,7 +320,7 @@ index 0000000..6f36559
 +                .ok_or_else(|| fail("slot bounds"))?;
 +            if process.on_map(a, page, code) != PageVerdict::Valid {
 +                report.denied = process.killed();
-+                report.flags = process.flags();
++                report.preflight_flags = process.flags();
 +                return Err(fail("signature preflight denied"));
 +            }
 +            covered = b;
@@ -280,7 +329,7 @@ index 0000000..6f36559
 +        if covered != cd.code_limit {
 +            return Err(fail("partial coverage"));
 +        }
-+        report.flags = process.flags();
++        report.preflight_flags = process.flags();
 +        Ok(Self { bytes, report })
 +    }
 +
@@ -316,7 +365,7 @@ index 0000000..6f36559
 +    }
 +}
 diff --git a/runtime/linker/src/lib.rs b/runtime/linker/src/lib.rs
-index 9a97272..1ca69ea 100644
+index 9a97272..faafa13 100644
 --- a/runtime/linker/src/lib.rs
 +++ b/runtime/linker/src/lib.rs
 @@ -16,2 +16,4 @@
@@ -370,7 +419,7 @@ index 9a97272..1ca69ea 100644
 -    load_profile(plan, store, space, frames, mem, hw, false)
 +    load_profile(plan, store, space, frames, mem, hw, false, None)
  }
-@@ -506,3 +519,23 @@ pub fn load_c05<S: Store + ?Sized, const P: usize>(
+@@ -506,3 +519,24 @@ pub fn load_c05<S: Store + ?Sized, const P: usize>(
  ) -> Result<Program, LoadError> {
 -    load_profile(plan, store, space, frames, mem, hw, true)
 +    load_profile(plan, store, space, frames, mem, hw, true, None)
@@ -385,6 +434,7 @@ index 9a97272..1ca69ea 100644
 +    hw: &mut impl HwSink,
 +    report: &mut Report,
 +) -> Result<Program, LoadError> {
++    *report = Report::default();
 +    let main = plan.images.first().ok_or(LoadError::TooMany {
 +        what: "missing main",
 +    })?;
@@ -395,7 +445,7 @@ index 9a97272..1ca69ea 100644
 +    let verified = enforce::Verified::check(bytes, &main.path, space.asid(), report)?;
 +    load_profile(plan, store, space, frames, mem, hw, true, Some(verified))
  }
-@@ -517,5 +550,6 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
+@@ -517,5 +551,6 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
      c05: bool,
 +    mut verified: Option<enforce::Verified>,
  ) -> Result<Program, LoadError> {
@@ -403,14 +453,14 @@ index 9a97272..1ca69ea 100644
 -    let imgs = validate(plan, store, page, c05)?;
 +    let (imgs, sources) = validate(plan, store, page, c05, verified.as_ref())?;
      check_fixups(plan, &imgs)?;
-@@ -538,4 +572,4 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
+@@ -538,4 +573,4 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
 
 -    for (im, li) in plan.images.iter().zip(&imgs) {
 -        let bytes = store.get(&im.path).unwrap_or_default();
 +    for (i, (im, li)) in plan.images.iter().zip(&imgs).enumerate() {
 +        let bytes = sources[i];
          let merr = |op, err| LoadError::Memory {
-@@ -553,3 +587,15 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
+@@ -553,3 +588,15 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
              space
 -                .map_zeroed(frames, mem, hw, s.va, s.vmsize, perm, max)
 +                .map_zeroed(
@@ -427,7 +477,7 @@ index 9a97272..1ca69ea 100644
 +                    max,
 +                )
                  .map_err(|e| merr("map", e))?;
-@@ -576,2 +622,20 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
+@@ -576,2 +623,20 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
      }
 +    if let Some(v) = verified.as_mut() {
 +        v.compare(plan, space, mem)?;
@@ -448,6 +498,58 @@ index 9a97272..1ca69ea 100644
 +        }
 +    }
      Ok(Program {
+diff --git a/runtime/linker/tests/load.rs b/runtime/linker/tests/load.rs
+index 1d496a5..73975b5 100644
+--- a/runtime/linker/tests/load.rs
++++ b/runtime/linker/tests/load.rs
+@@ -663,2 +663,47 @@ mod commands {
+
++    #[test]
++    fn enforced_missing_main_clears_preflight() {
++        let mut m = Machine::new();
++        let mut space = m.space();
++        let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
++        let mut report = tirol_linker::Report {
++            checked: 9,
++            compared: 16384,
++            preflight_flags: 0x22000201,
++            entitlements: true,
++            denied: None,
++        };
++        let p = planned(&case("base"));
++        let empty: &[(&str, &[u8])] = &[];
++        let err = tirol_linker::load_c05_enforced(
++            &p,
++            empty,
++            &mut space,
++            &mut m.frames,
++            &mut mem,
++            &mut m.hw,
++            &mut report,
++        )
++        .err()
++        .unwrap();
++        assert!(matches!(
++            err,
++            LoadError::Image {
++                why: "missing main",
++                ..
++            }
++        ));
++        assert_eq!(
++            (
++                report.checked,
++                report.compared,
++                report.preflight_flags,
++                report.entitlements
++            ),
++            (0, 0, 0, false)
++        );
++        assert!(report.denied.is_none() && m.hw.0.is_empty());
++        space.destroy(&mut m.frames, &mut m.hw).unwrap();
++    }
++
+     fn attempt(c: &Case, p: &LinkPlan, c05: bool) -> Result<(), LoadError> {
 diff --git a/runtime/start/Cargo.lock b/runtime/start/Cargo.lock
 index 761a3e2..f8bd904 100644
 --- a/runtime/start/Cargo.lock
@@ -464,7 +566,7 @@ index 761a3e2..f8bd904 100644
 + "tirol-codesign",
   "tirol-link-plan",
 diff --git a/runtime/start/src/launch.rs b/runtime/start/src/launch.rs
-index eb92e26..5b80dd9 100644
+index eb92e26..4333078 100644
 --- a/runtime/start/src/launch.rs
 +++ b/runtime/start/src/launch.rs
 @@ -83,2 +83,14 @@ pub fn launch<const P: usize>(
@@ -492,7 +594,7 @@ index eb92e26..5b80dd9 100644
 +    }
 +    .map_err(StartError::Load)?;
 
-@@ -280,3 +295,27 @@ pub fn launch_protected<const P: usize>(
+@@ -280,3 +295,28 @@ pub fn launch_protected<const P: usize>(
  ) -> Result<Launched, StartError> {
 -    let task = launch(store, req, space, frames, mem, hw)?;
 +    protected_inner(store, req, space, frames, mem, hw, initialize, None)
@@ -507,6 +609,7 @@ index eb92e26..5b80dd9 100644
 +    initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
 +    report: &mut Report,
 +) -> Result<Launched, StartError> {
++    *report = Report::default();
 +    protected_inner(store, req, space, frames, mem, hw, initialize, Some(report))
 +}
 +fn protected_inner<const P: usize>(
