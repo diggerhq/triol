@@ -1,0 +1,84 @@
+[
+ {
+  "case": "clean-512",
+  "ram_mib": 512,
+  "serial": [
+   "TIROL BOOT",
+   "TIROL EL 1",
+   "TIROL RAM_MIB 512",
+   "TIROL GRANULE_KIB 16",
+   "TIROL DISPLAY RAMFB 800X600",
+   "TIROL READY"
+  ],
+  "png_bytes": 5208,
+  "wordmark": "TIROL",
+  "logo_sha256": "3d86d53a4d3a2f85c0f8cd1110f7f0049379cbaecac7de74d843460b968a6eaa",
+  "console": [
+   "TIROL BOOT",
+   "TIROL EL 1",
+   "TIROL RAM_MIB 512",
+   "TIROL GRANULE_KIB 16",
+   "TIROL DISPLAY RAMFB 800X600",
+   "TIROL READY"
+  ],
+  "verdict": "pass",
+  "expected": "pass"
+ },
+ {
+  "case": "clean-256",
+  "ram_mib": 256,
+  "serial": [
+   "TIROL BOOT",
+   "TIROL EL 1",
+   "TIROL RAM_MIB 256",
+   "TIROL GRANULE_KIB 16",
+   "TIROL DISPLAY RAMFB 800X600",
+   "TIROL READY"
+  ],
+  "png_bytes": 5213,
+  "wordmark": "TIROL",
+  "logo_sha256": "3d86d53a4d3a2f85c0f8cd1110f7f0049379cbaecac7de74d843460b968a6eaa",
+  "console": [
+   "TIROL BOOT",
+   "TIROL EL 1",
+   "TIROL RAM_MIB 256",
+   "TIROL GRANULE_KIB 16",
+   "TIROL DISPLAY RAMFB 800X600",
+   "TIROL READY"
+  ],
+  "verdict": "pass",
+  "expected": "pass"
+ },
+ {
+  "case": "negative-skip-display",
+  "ram_mib": 512,
+  "serial": [
+   "TIROL BOOT",
+   "TIROL EL 1",
+   "TIROL RAM_MIB 512",
+   "TIROL GRANULE_KIB 16",
+   "TIROL DISPLAY RAMFB 800X600",
+   "TIROL READY"
+  ],
+  "png_bytes": 1481,
+  "verdict": "fail",
+  "reason": "SIZE: display is 640x480, expected 800x600",
+  "expected": "fail"
+ },
+ {
+  "case": "negative-wrong-stride",
+  "ram_mib": 512,
+  "serial": [
+   "TIROL BOOT",
+   "TIROL EL 1",
+   "TIROL RAM_MIB 512",
+   "TIROL GRANULE_KIB 16",
+   "TIROL DISPLAY RAMFB 800X600",
+   "TIROL READY"
+  ],
+  "png_bytes": 5777,
+  "verdict": "fail",
+  "reason": "PROBE: (799,599) is 0x000000, expected 0x0e1a2b",
+  "expected": "fail"
+ }
+]
