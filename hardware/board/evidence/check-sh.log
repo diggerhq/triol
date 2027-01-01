@@ -1,0 +1,46 @@
+ok   transcript good                     expect=pass          got=pass
+ok   transcript good-a53-unsupported     expect=pass          got=pass
+ok   transcript no-probe                 expect=NO_PROBE      got=NO_PROBE
+ok   transcript wrong-media              expect=WRONG_MEDIA   got=WRONG_MEDIA
+ok   transcript missing-end              expect=TRUNCATED     got=TRUNCATED
+ok   transcript unterminated             expect=TRUNCATED     got=TRUNCATED
+ok   transcript extra-after-end          expect=EXTRA         got=EXTRA
+ok   transcript garbage-after-end        expect=EXTRA         got=EXTRA
+ok   transcript crlf-after-probe         expect=MALFORMED     got=MALFORMED
+ok   transcript reordered                expect=MALFORMED     got=MALFORMED
+ok   transcript uppercase-hex            expect=MALFORMED     got=MALFORMED
+ok   transcript short-hex                expect=MALFORMED     got=MALFORMED
+ok   transcript tgran-mismatch           expect=INCONSISTENT  got=INCONSISTENT
+ok   transcript forged-verdict           expect=INCONSISTENT  got=INCONSISTENT
+ok   transcript probe-mid-line           expect=MALFORMED     got=MALFORMED
+ok   transcript non-ascii                expect=MALFORMED     got=MALFORMED
+ok   script magic
+ok   script hcrc
+ok   script dcrc
+ok   script type
+ok   image ok
+ok   image bad magic
+ok   image bad size
+ok   image short
+H01 unit: ok
+ok   select as-recorded                                expect=mnt-reform2-rcore-rk3588 got=mnt-reform2-rcore-rk3588
+ok   select winner-buyable-unknown                     expect=NONE       got=NONE
+ok   select winner-docs_public-unknown                 expect=NONE       got=NONE
+ok   select winner-removable_boot_no_internal_write-unknown expect=NONE       got=NONE
+ok   select winner-recovery_path-unknown               expect=NONE       got=NONE
+ok   select winner-debug_uart-unknown                  expect=NONE       got=NONE
+ok   select winner-granule16k_all_cores-unknown        expect=NONE       got=NONE
+ok   select second-candidate-qualifies                 expect=AMBIGUOUS  got=AMBIGUOUS
+ok   select missing-rule-field                         expect=MISSING    got=MISSING
+ok   select string-true-is-not-true                    expect=NONE       got=NONE
+ok   select bad-version                                expect=VERSION    got=VERSION
+H01 select: ok
+mnt-reform2-rcore-rk3588
+ok   removable-a76    expect=pass             observed=pass             stop=end 3.16s
+ok   removable-a55    expect=pass             observed=pass             stop=end 3.17s
+ok   removable-a53    expect=pass             observed=pass             stop=end 3.17s
+ok   bad-image        expect=WRONG_MEDIA      observed=WRONG_MEDIA      stop=wrong-media 2.67s
+ok   no-media         expect=WRONG_MEDIA      observed=WRONG_MEDIA      stop=wrong-media 2.47s
+ok   internal-write   expect=INTERNAL_WRITTEN observed=INTERNAL_WRITTEN stop=end 3.19s
+H01 guest: all 6 cases as expected
+/tmp/ev/media/h01-rk3588-removable.img sha256=7c409cb86edc8589f3c342a39d5e8be424fe7a6f544c92e56a6664beecdede21 probe_sha256=2f51ee24ba3975960bcbf8674aa9f6d1d1fbe1807e37cca33fa3dd4e7339192f

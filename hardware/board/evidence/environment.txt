@@ -1,0 +1,9 @@
+host: Linux x86_64
+python: Python 3.12.3
+QEMU emulator version 11.1.2
+clang version 19.1.7
+LLD 19.1.7 (compatible with GNU linkers)
+mformat (GNU mtools) 4.0.50
+u-boot: Debian u-boot-qemu 2025.01-3+deb13u1 deb sha256 a3751b5d36a411457b2e7a2834cdce0e5d40493e6588a65d51c5603740a0c71c
+toolchain: nixpkgs (OpenComputer thread deps), not the pinned Debian trixie CI image
+/tmp/ev/media/h01-rk3588-removable.img sha256=7c409cb86edc8589f3c342a39d5e8be424fe7a6f544c92e56a6664beecdede21 probe_sha256=2f51ee24ba3975960bcbf8674aa9f6d1d1fbe1807e37cca33fa3dd4e7339192f

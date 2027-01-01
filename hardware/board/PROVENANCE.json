@@ -1,0 +1,98 @@
+{
+ "v": 0,
+ "note": "H01 sidecar for hardware/board. Paths are relative to this directory. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "h01-board-source",
+   "location": "repo",
+   "paths": [
+    "probe/**",
+    "tools/**",
+    "check.py",
+    "check.sh",
+    "select.py",
+    "candidates.json",
+    "vectors/**",
+    "README.md",
+    "PROVENANCE.json",
+    ".gitignore"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket H01"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the H01 OpenComputer thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub and Claude via OpenComputer; public web pages read for hardware facts",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [
+    "candidates.json facts marked model-knowledge were not re-verified against primary sources in this thread",
+    "licence of MNT Reform hardware sources not checked; nothing from them is copied"
+   ],
+   "notes": "Probe written from the Arm ARM register descriptions (CurrentEL, MIDR_EL1, ID_AA64MMFR0_EL1, ID_AA64PFR0_EL1), the arm64 Linux boot protocol (Image header, x0 = DTB), the PL011 and 16550 register maps and the devicetree header layout. The U-Boot legacy script header and MBR layout are written from their public formats; no U-Boot, Linux or mtools code copied. Hardware facts cite MNT Reform handbook pages, a U-Boot mailing list post and community pages listed in candidates.json."
+  },
+  {
+   "id": "h01-board-evidence",
+   "location": "repo",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": [
+    "Claude via OpenComputer thread for ticket H01"
+   ],
+   "generated": "yes",
+   "generated_by": "hardware/board/check.sh run in the H01 OpenComputer thread (QEMU and U-Boot versions in evidence/results.json)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced on the OpenComputer thread machine",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Serial logs contain U-Boot's own banner and boot messages (GPL-2.0 program output, not code) followed by probe records."
+  },
+  {
+   "id": "h01-uboot-qemu-tool",
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "original-support",
+   "origin": "third-party",
+   "authors": [
+    "Debian u-boot-qemu package maintainers, U-Boot project"
+   ],
+   "generated": "no",
+   "generated_by": "",
+   "upstream": {
+    "url": "https://deb.debian.org/debian/pool/main/u/u-boot/u-boot-qemu_2025.01-3+deb13u1_all.deb",
+    "revision": "sha256:a3751b5d36a411457b2e7a2834cdce0e5d40493e6588a65d51c5603740a0c71c",
+    "file": "usr/lib/u-boot/qemu_arm64/u-boot.bin"
+   },
+   "license": "GPL-2.0-or-later",
+   "license_evidence": "https://metadata.ftp-master.debian.org/changelogs/main/u/u-boot/stable_copyright",
+   "redistribution": "not-distributed",
+   "service_use": "Run as emulated firmware in QEMU tests only; never committed or shipped",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "owner approval of this GPL host tool for H01 tests (run as emulated firmware in QEMU, never committed, linked or shipped)"
+   ],
+   "notes": "Host test tool, like QEMU. Installed from Debian in CI (apt u-boot-qemu)."
+  }
+ ]
+}
