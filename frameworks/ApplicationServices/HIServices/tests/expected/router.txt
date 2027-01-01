@@ -1,0 +1,21 @@
+router: ready
+router: tap 1 refused for raw
+router: tap 1 accepted for helper
+router: in t=10 k=00 f=100
+router: tap 1 passed t=10 k=0b
+router: deliver t=10 k=0b f=100
+router: in t=11 k=00 f=100
+router: tap 1 passed t=11 k=0b
+router: deliver t=11 k=0b f=100
+router: in t=10 k=00 f=100
+router: tap 1 passed t=10 k=0b
+router: deliver t=10 k=0b f=100
+router: in t=11 k=00 f=100
+router: tap 1 passed t=11 k=0b
+router: deliver t=11 k=0b f=100
+router: in t=10 k=01 f=100
+router: tap 1 passed t=10 k=01
+router: deliver t=10 k=01 f=100
+router: in t=11 k=01 f=100
+router: tap 1 passed t=11 k=01
+router: deliver t=11 k=01 f=100

@@ -1,0 +1,24 @@
+trusted=1
+app: role=AXApplication title=Fixture
+app: nope=<error -25205>
+windows: 2
+window: Main
+window: Inspector
+observer: create 0 add 0
+observer: again -25209
+button: title=OK actions=1 first=AXPress
+button: wrong action -25206
+button: press 0
+observer: AXTitleChanged main title=Main (pressed 1)
+observer: notified 1
+observer: remove 0 again -25210
+tap: created enabled=1
+tap ready
+tap: saw t=10 k=00 rewrote k=0b
+tap: saw t=11 k=00 rewrote k=0b
+tap: saw t=10 k=00 rewrote k=0b
+tap: saw t=11 k=00 rewrote k=0b
+tap: saw t=10 k=01
+tap: saw t=11 k=01
+tap: seen 6
+done 0

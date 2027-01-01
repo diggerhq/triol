@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u21-hiservices",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer U21 worker"],
+    "generated": "yes",
+    "generated_by": "Claude (Opus) via OpenComputer, U21, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "OpenComputer and GitHub Actions",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Public Accessibility and Quartz Event Services names, error codes, constant strings and event numbers from model knowledge. No SDK, header or reference capture. Compatibility unverified."],
+    "notes": "Original C and synthetic tests under the repository license. No Apple code, headers or artwork; no AT-SPI or GNUstep code reused. tests/expected/*.txt were produced by a run of this implementation and hand-reviewed line by line. Clang is an external host tool only."
+  }]
+}
