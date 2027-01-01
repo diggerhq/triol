@@ -129,7 +129,7 @@ fn run(d: &mut VirtioDisk) -> Result<(), Error> {
 #[no_mangle]
 extern "C" fn harness_main() -> ! {
     say!("STORVSC BOOT");
-    // STUB (AZ05): no VMBus on QEMU and no GPA-direct send in tirol-vmbus yet.
+    // QEMU has no VMBus; storvsc over tirol-vmbus runs on Hyper-V only (host model here).
     say!("T0 UNSUPPORTED 0 storvsc_needs_vmbus");
     match find_disk() {
         None => say!("STORVSC ERR no_disk"),

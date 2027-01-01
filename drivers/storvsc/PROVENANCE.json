@@ -5,7 +5,7 @@
   {
    "id": "az06-storvsc-source",
    "location": "repo",
-   "paths": ["src/lib.rs", "src/proto.rs", "src/scsi.rs", "src/storvsc.rs", "src/gpt.rs", "src/fat.rs", "src/guest.rs", "src/main.rs", "tests/**", "tools/**", "check.sh", "Cargo.toml", "Cargo.lock", ".gitignore", "README.md", "PROVENANCE.json"],
+   "paths": ["src/lib.rs", "src/proto.rs", "src/scsi.rs", "src/storvsc.rs", "src/gpt.rs", "src/fat.rs", "src/guest.rs", "src/main.rs", "src/vmbus.rs", "tests/**", "tools/**", "check.sh", "Cargo.toml", "Cargo.lock", ".gitignore", "README.md", "PROVENANCE.json"],
    "kind": "source",
    "lane": "original-kernel",
    "origin": "original",

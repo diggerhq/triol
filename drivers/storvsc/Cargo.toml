@@ -22,6 +22,10 @@ no-id-check = []
 # reports. The short-transfer tests must fail with this feature.
 no-length-check = []
 
+# AZ05 VMBus core: `vmbus::VmbusTransport` runs storvsc over an open channel.
+[dependencies]
+tirol-vmbus = { path = "../vmbus" }
+
 # The QEMU harness reads the test disk through F09's virtio-blk driver (guest only).
 [target.'cfg(target_os = "none")'.dependencies]
 tirol-virtio = { path = "../virtio" }
