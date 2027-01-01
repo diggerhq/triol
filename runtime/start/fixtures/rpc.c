@@ -23,7 +23,12 @@ int main(int argc, char **argv) {
   u32 task = trap(-28, 0, 0, 0, 0, 0);
   u32 reply = trap(-26, 0, 0, 0, 0, 0);
   if (!reply || !task || reply == task) return 81;
-  u32 special[14] = {0x1513,36,task,reply,0,3409,0,1,4};
+  u32 bootstrap[14] = {0x1513,36,task,reply,0,3409,0,1,4};
+  if (trap(-31, (u64)bootstrap, 3, 36, 55, reply) != 0x10004004) return 91;
+  if (trap(-31, (u64)bootstrap, 3, 36, 56, reply)) return 92;
+  const u32 expected[14] = {0x80001200,48,0,reply,0,3509,1,0,0,17<<16,0,1,0,8};
+  for (unsigned j = 0; j < 14; j++) if (bootstrap[j] != expected[j]) return 93;
+  u32 special[14] = {0x1513,36,task,reply,0,3409,0,1,99};
   if (trap(-31, (u64)special, 3, 36, 56, reply) || special[1] != 36 ||
       special[5] != 3509 || special[8] != 46) return 89;
   if (trap(-31, 0, 3, 100, 52, reply) != 0x10000002 ||

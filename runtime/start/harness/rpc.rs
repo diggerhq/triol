@@ -85,6 +85,10 @@ pub extern "C" fn c05_rpc(
         return SEND_INVALID_VOUCHER;
     }
     let d = &m.data;
+    enum Reply {
+        Mapping(u64, u64),
+        NoBootstrap,
+    }
     let result = match m.id {
         4811 if m.complex
             && m.ndesc == 1
@@ -93,28 +97,51 @@ pub extern "C" fn c05_rpc(
             && m.desc[0].name == PORT_NULL
             && m.desc[0].disp == COPY_SEND =>
         {
-            anonymous(d, base, pages)
+            anonymous(d, base, pages).map(|(offset, len)| Reply::Mapping(offset, len))
         }
-        3409 if !m.complex && m.len == 12 && d[..8] == NDR => Err(vm::KERN_NOT_SUPPORTED),
+        3409 if !m.complex && m.len == 12 && d[..8] == NDR => {
+            // TASK_BOOTSTRAP_PORT is unset in this single-task harness.
+            match word(d, 8) {
+                4 => Ok(Reply::NoBootstrap),
+                _ => Err(vm::KERN_NOT_SUPPORTED),
+            }
+        }
         4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
         _ => Err(MIG_BAD_ID as u32),
     };
-    let size: usize = if result.is_ok() { 44 } else { 36 };
+    let (size, flags) = match result {
+        Ok(Reply::NoBootstrap) => (48, BITS_COMPLEX),
+        Ok(Reply::Mapping(..)) => (44, 0),
+        Err(_) => (36, 0),
+    };
     if (args[3] as u32 as usize) < size + TRAILER_SIZE {
         return RCV_TOO_LARGE;
     }
     buf.fill(0);
-    buf[0..4].copy_from_slice(&((PORT_SEND_ONCE as u32) << 8).to_le_bytes());
+    buf[0..4].copy_from_slice(&(flags | ((PORT_SEND_ONCE as u32) << 8)).to_le_bytes());
     buf[4..8].copy_from_slice(&(size as u32).to_le_bytes());
     buf[12..16].copy_from_slice(&m.local.to_le_bytes());
     buf[20..24].copy_from_slice(&m.id.wrapping_add(REPLY_ID_DELTA).to_le_bytes());
-    buf[24..32].copy_from_slice(&NDR);
-    match result {
-        Ok((offset, _)) => buf[36..44].copy_from_slice(&(base + offset).to_le_bytes()),
-        Err(code) => buf[32..36].copy_from_slice(&code.to_le_bytes()),
-    }
+    let (offset, bytes) = match result {
+        Ok(Reply::NoBootstrap) => {
+            // One null port descriptor, then NDR. No send right is created.
+            buf[24..28].copy_from_slice(&1u32.to_le_bytes());
+            buf[38] = PORT_SEND;
+            buf[40..48].copy_from_slice(&NDR);
+            (0, 0)
+        }
+        Ok(Reply::Mapping(offset, len)) => {
+            buf[24..32].copy_from_slice(&NDR);
+            buf[36..44].copy_from_slice(&(base + offset).to_le_bytes());
+            (offset, len)
+        }
+        Err(code) => {
+            buf[24..32].copy_from_slice(&NDR);
+            buf[32..36].copy_from_slice(&code.to_le_bytes());
+            (0, 0)
+        }
+    };
     buf[size + 4..size + 8].copy_from_slice(&(TRAILER_SIZE as u32).to_le_bytes());
-    let (offset, bytes) = result.unwrap_or_default();
     *out = [(size + TRAILER_SIZE) as u64, bytes, offset];
     MSG_SUCCESS
 }

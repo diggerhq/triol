@@ -199,14 +199,15 @@ static u32 task_rpc(const u64 *f) {
   if (!c05_rpc || (u32)f[1] != 3) return 0x10000010; /* invalid header */
   if (send > sizeof msg) return 0x1000000e;
   if (addr >= (1ul << 47) || !user_readable(addr, send)) return 0x10000002;
-  if (!user_writable(addr, recv < 52 ? recv : 52)) return 0x10004008;
+  if (!user_writable(addr, recv < 44 ? recv : 44)) return 0x10004008;
   volatile u8 *user = (volatile u8 *)addr;
   for (u32 i = 0; i < send; ++i) msg[i] = user[i];
   u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, out);
   if (status) return status;
-  if (out[0] > recv || out[0] > 52 || out[2] > sizeof pool ||
+  if (out[0] > recv || out[0] > 56 || out[2] > sizeof pool ||
       out[1] > sizeof pool - out[2] || ((out[1] | out[2]) & 0x3fff))
     die("invalid RPC result");
+  if (!user_writable(addr, out[0])) return 0x10004008;
   if (out[1]) {
     for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000)
       map_user(VM_BASE + off, (u64)&pool[off], 3);

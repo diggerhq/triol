@@ -227,6 +227,8 @@ base, whichever is higher, then retries from the base. The harness maps fresh ze
 from a 16 MiB pool at 0x4000000000. The launcher excludes the entire
 window, including the stack guard. Frames last until guest shutdown.
 There is no protection upgrade, deallocation or general message server.
-Task special ports (3409) return KERN_NOT_SUPPORTED. The task RPC probe
+For task_get_special_port (3409) the caller's bootstrap port (4) is unset,
+so the reply carries one null send-port descriptor. Other selectors return
+KERN_NOT_SUPPORTED. The task RPC probe
 checks invalid rights, malformed input, short output, exhaustion, isolation,
 zero-fill and page permissions at two slides.
