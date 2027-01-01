@@ -1,0 +1,7 @@
+{
+  "layouts": [
+    {"name": "A", "slide": "0x100000000", "provider": "0x240000000", "stack": "0x600000000", "pid": 17},
+    {"name": "B", "slide": "0x723400000", "provider": "0x987604000", "stack": "0x7fffffffc000", "pid": 829}
+  ],
+  "expected": {"signal": 6, "exit": null, "stdout_hex": "", "stderr_hex": "", "timed_out": false}
+}
