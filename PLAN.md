@@ -891,9 +891,19 @@ Supply _open, _read and _close through protected C04 libSystem for the C01 read-
 
 **Acceptance** — At both shared slides use a compiled caller to open the public C01 data.bin, verify its 768 bytes and FNV-1a 6217cec5, short reads, EOF, close and descriptor reuse. Check missing file ENOENT, directory read EISDIR, closed read, duplicate close and write EBADF, invalid user memory EFAULT and no descriptor leaks across launches. Compare the C01 file results before strerror formatting. For fail-badfd close(9), reset errno, then verify write(9) returns -1 with EBADF and the exact output and status 4. Reject a changed byte, a read after close that succeeds and wrong errno. Removing _close must fail before entry. Keep C04, C06 and F01 green. Independently replay frozen C01 privately at both layouts with controls and record the next divergence. No private inputs or captures in Git or CI.
 
+### L05-1 · Supply the C01 string and numeric conversion subset
+
+**Needs** F01-1, C04-3, C06, C01
+
+**Owns** `runtime/c-strings/`
+
+Implement original freestanding Darwin arm64 _strcmp, _strlen, _strtol, _strtoul and _strerror for the C01 subset. Use unsigned byte comparison, byte lengths, C locale decimal conversion with LP64 limits and end pointers, and reference-backed Darwin error text for ENOENT and EISDIR. Use C04 thread errno. Mark unsupported cases explicitly. Coordinate the shared protected libSystem link with C04 and reconcile these exports with I04 before combining providers. Do not specialize for probe commands or alter the frozen caller. L05 retains general libc and locale support.
+
+**Acceptance** — At both slides exercise actual imports from a compiled guest. Verify empty, unequal, prefix, high-byte and UTF-8 strings, a NUL at a page boundary, signed and unsigned limits, signs, whitespace, suffixes, no digits and ERANGE with correct end pointers. Match C01 missing-file and directory stderr and status including strerror text. Reject wrong comparison, byte count, overflow, end pointer and error text. Removing _strcmp must prevent entry. Keep C04, F01-1 and C06 green. Independently replay private unchanged C01 at both layouts with refusal controls and record the first observable mismatch or actual guest outcome. No private inputs or captures in Git or CI. Do not infer C07 or L05 acceptance from import resolution.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1
 
 **Owns** `integration/native/`
 
@@ -1037,13 +1047,43 @@ Trigger on actual poll or kqueue use. Add only needed timers, notifications and 
 
 ### F08 · Extend runtime for a language toolchain
 
-**Needs** C06
+**Needs** C06, F08-5
 
 **Owns** `runtime/languages/`
 
 Create one child per observed Go, Rust, Objective-C or Swift runtime requirement. Pin binary metadata, implement TLS and language-specific initialization only as evidenced and route missing kernel services back to their owners.
 
 **Acceptance** — Run an unchanged real CLI and one independent error case for the chosen language on Mac and guest. Document exact unsupported surfaces. No language-wide claim.
+
+### F08-1 · Plan file-only segments and flat-namespace images
+
+**Needs** A12
+
+**Owns** `runtime/plan/`
+
+Follow-up to A12 on its path, from F08 discovery (go1.27.4 gofmt). tplan accepts a segment with vmsize 0 and filesize > 0 (Go's __DWARF) as file-only: validated against the file, never mapped. Images without MH_TWOLEVEL plan their binds as flat-namespace lookups (search loaded images in load order) instead of refusing unsupported flat_namespace; the runtime lookup itself is L02's. A12's own acceptance must still pass.
+
+**Acceptance** — Positive: tplan on F08's pinned gofmt subject gets past segment bounds and flat_namespace to the next divergence, recorded in runtime/languages; A12's check.sh passes. Negative control: a file-only segment whose file range exceeds the file, and a mapped segment with vmsize 0 and a nonzero vmaddr overlap, are still refused as malformed segment bounds and caught by the check.
+
+### F08-4 · Set TPIDRRO_EL0 and EL0 counter access at launch
+
+**Needs** B07
+
+**Owns** `kernel/launch/`
+
+Follow-up to B07 on its path, from F08 discovery. The launched initial thread gets TPIDRRO_EL0 pointing at a zeroed per-thread TSD array of at least 512 words per the Darwin TSD contract in docs/decisions.md (slot 0 self, slot 1 errno, slot 2+ pthread keys), and EL0 reads of CNTVCT_EL0/CNTFRQ_EL0 are enabled. Per-thread TPIDRRO_EL0 for threads created later is K01/L06's. B07's own acceptance must still pass.
+
+**Acceptance** — Positive: a guest program launched by kernel/launch reads a nonzero 8-byte-aligned TPIDRRO_EL0 whose slot 0 equals itself and whose 512 words are readable and writable, and reads a monotonic CNTVCT_EL0 at EL0; B07's check.sh passes. Negative control: launching with TPIDRRO_EL0 left 0 (or the counter trap left on) fails the check with a named T0 line.
+
+### F08-5 · Launch gofmt through the dynamic path
+
+**Needs** C06, F08-1, F08-4
+
+**Owns** `integration/languages/`
+
+Integration case for F08's pinned go1.27.4 gofmt subject (downloaded by sha256, never in Git) on C06's controlled dynamic execution path under QEMU. Record the first guest divergence after F08-1 and F08-4 and route it; when it runs, compare stdout, stderr and exit status with F08's host oracle cases and the Mac column.
+
+**Acceptance** — Positive: under QEMU gofmt reaches main or a named T0 line past F08-1/F08-4's refusals, and any completed case matches F08's pinned oracle byte for byte. Negative control: a wrong expected stdout or exit status for a completed case fails the check.
 
 ### F09 · Provide VM storage and job I/O
 
@@ -1178,6 +1218,16 @@ Combine verified boot path, app packaging, simple UI and OS update rollback on m
 Select about 20 target apps per gate (project-owned Xcode builds plus open-source Mac apps from upstream release archives whose licenses allow our use), pin sha256 and provenance, and inventory each: linked frameworks and install names, minimum OS, Objective-C classes and selectors referenced, Swift symbols, entitlements, code signature kind, metallib presence. Keep a holdout per gate that implementers never see.
 
 **Acceptance** — Positive: Inventory of >= 20 pinned apps with per-framework symbol counts reproduces from the archives with one command. Negative control: A fabricated bundle that links an unknown framework and an app archive with a wrong hash are both rejected with a specific reason. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### E01-1 · Export per-app bind names from the E01 inventory
+
+**Needs** E01
+
+**Owns** `research/v2-targets/`
+
+Follow-up to E01 on its path, for E04's demand matrix. inventory.py and macho.py record each app's bound symbol names (bind_names) and, with --out, write an optional <id>.binds.json. Default inventory output is unchanged.
+
+**Acceptance** — Positive: E01's check.sh still passes unchanged and the E04 recount consumes the new binds.json. Negative control: E01's fabricated-bundle and wrong-hash rejections still fire.
 
 ### E02 · Capture GUI reference observations on a Mac
 
@@ -1435,7 +1485,7 @@ Implement __tlv_bootstrap, TLV descriptors and per-thread storage allocation and
 
 **Owns** `runtime/dyld/`
 
-Grow C03 into a guest dyld: chained fixups, export tries, weak and lazy binding, re-exports (umbrellas), @rpath/@loader_path/@executable_path, dlopen/dlsym/dlclose, interposing, _dyld_* queries, image add/remove notifiers and _dyld_objc_notify_register, dyld_info-free launch closure.
+Grow C03 into a guest dyld: chained fixups, export tries, weak and lazy binding, re-exports (umbrellas), @rpath/@loader_path/@executable_path, dlopen/dlsym/dlclose, interposing, _dyld_* queries, image add/remove notifiers and _dyld_objc_notify_register, dyld_info-free launch closure. Flat-namespace lookup at run time for images without MH_TWOLEVEL (F08's gofmt; planning is F08-1).
 
 **Acceptance** — Positive: A Mac-built app with a framework under @rpath, a dlopen plugin and an umbrella re-export runs and matches the Mac. Negative control: A missing re-exported symbol fails at load with the Mac-equivalent message class, not a later crash. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
@@ -1475,7 +1525,7 @@ Import the I04-chosen Libc (Apple's APSL release or Darling's fork) for Tirol wi
 
 **Owns** `runtime/libpthread/`
 
-Import Apple libpthread and libplatform for Tirol's K01 kernel interface: pthread_t and attribute layouts, static initializer signatures, TSD slots reserved for the OS, QoS classes, pthread_introspection, cancellation.
+Import Apple libpthread and libplatform for Tirol's K01 kernel interface: pthread_t and attribute layouts, static initializer signatures, TSD slots reserved for the OS, QoS classes, pthread_introspection, cancellation. Adopt the Darwin TSD contract in docs/decisions.md (TPIDRRO_EL0 nonzero on every thread, >=512-word array, slot 0 self, slot 1 errno, keys from slot 2; pthread_setspecific writes there; Go's tlsinit scans it), including TPIDRRO_EL0 for every thread pthread_create makes (from F08).
 
 **Acceptance** — Positive: A Mac-built program using static mutex and once initializers and QoS APIs matches the Mac over 100 seeded runs. Negative control: Changing the mutex signature constant makes statically initialized mutexes fail in the vector. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 

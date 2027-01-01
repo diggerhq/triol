@@ -38,6 +38,7 @@ flowchart TD
   L08-1["L08-1 Supply unsigned 128-bit division for Darwin arm64"]
   F06-1["F06-1 Terminate the native caller by default SIGABRT"]
   F01-1["F01-1 Connect Darwin open, read and close to the guest VFS"]
+  L05-1["L05-1 Supply the C01 string and numeric conversion subset"]
   C07["C07 Close native probe gaps"]
   G2["G2 Audit same-binary parity"]
   D01["D01 Freeze third-party evaluation"]
@@ -53,6 +54,9 @@ flowchart TD
   F06["F06 Implement process lifecycle"]
   F07["F07 Implement event queues and asynchronous I/O"]
   F08["F08 Extend runtime for a language toolchain"]
+  F08-1["F08-1 Plan file-only segments and flat-namespace images"]
+  F08-4["F08-4 Set TPIDRRO_EL0 and EL0 counter access at launch"]
+  F08-5["F08-5 Launch gofmt through the dynamic path"]
   F09["F09 Provide VM storage and job I/O"]
   F10["F10 Implement isolated networking when required"]
   P01["P01 Define an offline CI job"]
@@ -66,6 +70,7 @@ flowchart TD
   H04["H04 Implement one GUI path"]
   G5["G5 Evaluate an installable desktop preview"]
   E01["E01 Freeze the v2 app corpus"]
+  E01-1["E01-1 Export per-app bind names from the E01 inventory"]
   E02["E02 Capture GUI reference observations on a Mac"]
   E03["E03 Build the visual comparator and input replay"]
   E04["E04 Rank API demand across the corpus"]
@@ -268,6 +273,10 @@ flowchart TD
   L04 --> F01-1
   C06 --> F01-1
   C01 --> F01-1
+  F01-1 --> L05-1
+  C04-3 --> L05-1
+  C06 --> L05-1
+  C01 --> L05-1
   C06 --> C07
   C01 --> C07
   C02 --> C07
@@ -277,6 +286,7 @@ flowchart TD
   L08-1 --> C07
   F06-1 --> C07
   F01-1 --> C07
+  L05-1 --> C07
   C07 --> G2
   A03 --> D01
   A09 --> D01
@@ -304,6 +314,12 @@ flowchart TD
   F01 --> F07
   F03 --> F07
   C06 --> F08
+  F08-5 --> F08
+  A12 --> F08-1
+  B07 --> F08-4
+  C06 --> F08-5
+  F08-1 --> F08-5
+  F08-4 --> F08-5
   B01 --> F09
   F01 --> F09
   B01 --> F10
@@ -336,6 +352,7 @@ flowchart TD
   F09 --> G5
   A03 --> E01
   A11 --> E01
+  E01 --> E01-1
   A09 --> E02
   E01 --> E02
   A08 --> E03

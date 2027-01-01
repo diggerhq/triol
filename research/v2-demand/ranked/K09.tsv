@@ -1,0 +1,5 @@
+rank	apps	kind	lib	symbol
+1	1	c	/usr/lib/libsandbox.1.dylib	_sandbox_apply_container
+2	1	c	/usr/lib/libsandbox.1.dylib	_sandbox_compile_string
+3	1	c	/usr/lib/libsandbox.1.dylib	_sandbox_create_params
+4	1	c	/usr/lib/libsandbox.1.dylib	_sandbox_free_profile

@@ -1,0 +1,35 @@
+== build the F09 guest (trusted fixture) and the hostile fixtures
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+fixtures match their pins
+== QEMU scenarios
+test_60_request_success (__main__.Cli.test_60_request_success) ... ok
+test_61_request_real_argv_blocked (__main__.Cli.test_61_request_real_argv_blocked) ... ok
+test_40_serial_flood (__main__.Flood.test_40_serial_flood) ... ok
+test_50_argv_guard (__main__.Guard.test_50_argv_guard) ... ok
+test_30_timeout (__main__.Hang.test_30_timeout) ... ok
+test_31_cancel (__main__.Hang.test_31_cancel) ... ok
+test_20_forged_serial_is_not_success (__main__.Hostile.test_20_forged_serial_is_not_success) ... ok
+test_01_success (__main__.Jobs.test_01_success) ... ok
+test_02_failed_job (__main__.Jobs.test_02_failed_job) ... ok
+test_03_guest_crash (__main__.Jobs.test_03_guest_crash) ... ok
+test_04_script_abort (__main__.Jobs.test_04_script_abort) ... ok
+test_05_vmm_killed (__main__.Jobs.test_05_vmm_killed) ... ok
+test_06_disk_full (__main__.Jobs.test_06_disk_full) ... ok
+test_07_oversized_output (__main__.Jobs.test_07_oversized_output) ... ok
+test_08_oversized_artifact (__main__.Jobs.test_08_oversized_artifact) ... ok
+test_09_next_job_starts_clean (__main__.Jobs.test_09_next_job_starts_clean) ... ok
+test_10_isolation (__main__.Jobs.test_10_isolation) ... ok
+test_11_concurrent_jobs_share_nothing (__main__.Jobs.test_11_concurrent_jobs_share_nothing) ... ok
+test_12_staging_reproducible (__main__.Jobs.test_12_staging_reproducible) ... ok
+test_13_workspace_refused (__main__.Jobs.test_13_workspace_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 5.646s
+
+OK
+19 verdicts match vectors/p02-v0.json
+== negative controls: each injected fault must fail its named test
+trust-serial: test_20_forged_serial_is_not_success failed as required
+reuse-scratch: test_09_next_job_starts_clean failed as required
+no-output-limit: test_07_oversized_output failed as required
+CHECK PASS: P02

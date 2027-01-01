@@ -1,0 +1,10 @@
+rank	apps	kind	lib	symbol
+1	21	c	/usr/lib/libSystem.B.dylib	_removexattr
+2	20	c	/usr/lib/libSystem.B.dylib	_getxattr
+3	4	c	/usr/lib/libSystem.B.dylib	_fsetxattr
+4	4	c	/usr/lib/libSystem.B.dylib	_setxattr
+5	3	c	/usr/lib/libSystem.B.dylib	_listxattr
+6	2	c	/usr/lib/libSystem.B.dylib	_copyfile
+7	2	c	/usr/lib/libSystem.B.dylib	_fgetxattr
+8	2	c	/usr/lib/libSystem.B.dylib	_flistxattr
+9	2	c	/usr/lib/libSystem.B.dylib	_fremovexattr

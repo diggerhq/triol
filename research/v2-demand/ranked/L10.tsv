@@ -1,0 +1,12 @@
+rank	apps	kind	lib	symbol
+1	25	c	/usr/lib/libSystem.B.dylib	__os_log_impl
+2	25	c	/usr/lib/libSystem.B.dylib	_os_log_type_enabled
+3	20	c	/usr/lib/libSystem.B.dylib	_os_log_create
+4	18	c	/usr/lib/libSystem.B.dylib	__os_log_error_impl
+5	7	c	/usr/lib/libSystem.B.dylib	__os_log_default
+6	4	c	/usr/lib/libSystem.B.dylib	__os_signpost_emit_with_name_impl
+7	2	c	/usr/lib/libSystem.B.dylib	__os_activity_initiate
+8	2	c	/usr/lib/libSystem.B.dylib	__os_log_debug_impl
+9	2	c	/usr/lib/libSystem.B.dylib	__os_log_fault_impl
+10	1	c	/usr/lib/libSystem.B.dylib	__os_log_create
+11	1	c	/usr/lib/libSystem.B.dylib	__os_log_internal

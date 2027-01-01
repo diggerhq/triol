@@ -1,0 +1,7 @@
+rank	apps	kind	lib	symbol
+1	25	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSKeyedArchiver
+2	24	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSKeyedUnarchiver
+3	23	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSJSONSerialization
+4	16	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSPropertyListSerialization
+5	3	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSKeyedArchiveRootObjectKey
+6	3	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSUnarchiver

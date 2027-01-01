@@ -1,0 +1,35 @@
+{
+ "v": 0,
+ "note": "P02 cases and the only verdict each may get. Every case but the success ones must never be success.",
+ "fixtures_sha256": {
+  "flood.elf": "be6a3c7bb937477851d9170aa81674d537dcec2801bd4d4a3f7cd8f8dcbe4616",
+  "forge.elf": "c5dfee0928225b9cc34c0a3b689dce74501be0dfc55b112a50d26fb7f597302c",
+  "hang.elf": "074bdea9b470572394a85f4d7a91d7ac889c41b8e8fc86b37768a4911992f262"
+ },
+ "cases": {
+  "success": "success",
+  "clean-a": "success",
+  "clean-b": "success",
+  "concurrent-p": "success",
+  "concurrent-q": "success",
+  "isolation": "success",
+  "stage-1": "success",
+  "stage-2": "success",
+  "job-failed": "job_failed",
+  "guest-crash": "guest_crash",
+  "script-abort": "guest_crash",
+  "vmm-killed": "guest_crash",
+  "forged-serial": "guest_crash",
+  "disk-full": "disk_full",
+  "oversized-output": "output_too_large",
+  "oversized-artifact": "output_too_large",
+  "serial-flood": "output_too_large",
+  "timeout": "timeout",
+  "cancel": "cancelled"
+ },
+ "negative_controls": {
+  "trust-serial": "test_20_forged_serial_is_not_success",
+  "reuse-scratch": "test_09_next_job_starts_clean",
+  "no-output-limit": "test_07_oversized_output"
+ }
+}

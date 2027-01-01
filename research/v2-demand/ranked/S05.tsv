@@ -1,0 +1,14 @@
+rank	apps	kind	lib	symbol
+1	20	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_AuthorizationCreate
+2	20	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_AuthorizationFree
+3	19	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_AuthorizationCopyRights
+4	19	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_AuthorizationRightGet
+5	19	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_AuthorizationRightSet
+6	5	objc_class	/System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication	_OBJC_CLASS_$_LAContext
+7	2	objc_class	/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/AuthenticationServices	_OBJC_CLASS_$_ASWebAuthenticationSession
+8	1	c	/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/AuthenticationServices	_ASWebAuthenticationSessionErrorDomain
+9	1	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_AuthorizationCreateFromExternalForm
+10	1	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_AuthorizationExecuteWithPrivileges
+11	1	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_AuthorizationFreeItemSet
+12	1	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_AuthorizationMakeExternalForm
+13	1	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_AuthorizationRightRemove

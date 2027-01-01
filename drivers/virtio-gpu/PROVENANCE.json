@@ -1,0 +1,66 @@
+{
+ "v": 0,
+ "note": "M01 sidecar for drivers/virtio-gpu. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "m01-virtio-gpu-source",
+   "location": "repo",
+   "paths": [
+    "src/**",
+    "tests/**",
+    "link.ld",
+    "build.rs",
+    "check.py",
+    "check.sh",
+    "Cargo.toml",
+    "Cargo.lock",
+    ".gitignore",
+    "README.md",
+    "PROVENANCE.json"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket M01"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the M01 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions (builds, QEMU) and Claude via OpenComputer; built and run in a local debian:trixie-slim container",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Written from the OASIS virtio 1.2 specification (GPU device, PCI and MMIO transports, split virtqueues), the PCI local bus specification's configuration header, and QEMU documentation (virt board, virtio-gpu options, QMP screendump, trace events). entry.S and link.ld are adapted from drivers/virtio (F09, Apache-2.0, same repository). Depends on drivers/virtio by path. No external crates; no code copied from Linux, QEMU, Mesa, virglrenderer, crosvm or other drivers."
+  },
+  {
+   "id": "m01-virtio-gpu-evidence",
+   "location": "repo",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": [
+    "Claude via OpenComputer thread for ticket M01"
+   ],
+   "generated": "yes",
+   "generated_by": "drivers/virtio-gpu/check.sh --qemu in debian:trixie-slim with the Actions components install steps plus the apt packages in README",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Produced in a local container; re-run by GitHub Actions",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Serial transcripts, QEMU trace excerpts, framebuffer readbacks (PPM), results and negative-control logs. Observation data, not code."
+  }
+ ]
+}

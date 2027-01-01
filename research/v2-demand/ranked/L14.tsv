@@ -1,0 +1,2 @@
+rank	apps	kind	lib	symbol
+1	1	c	/usr/lib/libSystem.B.dylib	_xpc_date_create_from_current
