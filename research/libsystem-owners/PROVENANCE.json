@@ -1,0 +1,37 @@
+{
+  "v": 0,
+  "note": "L15-4-1 engineering record. No change to underlying licenses.",
+  "records": [
+    {
+      "id": "tirol-l15-4-1-owners",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex, owners.py, check.py and LLVM 19.1.7 llvm-readtapi",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "model-generated",
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Darwin attribution is inferred. See owners.tsv for unresolved providers."
+      ],
+      "notes": "Original tests and tooling. Routing uses E04, I02-1 and L15-4 interface facts, planning/tasks.json and API families (see README). Exports and load commands measured from the pinned Tirol builds. No SDK, binaries or external sources included."
+    }
+  ]
+}

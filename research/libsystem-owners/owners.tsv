@@ -1,0 +1,1081 @@
+symbol	inputs	darwin	ticket	path	exported_by	basis
+_CCCrypt	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCCryptorCreate	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCCryptorCreateWithMode	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCCryptorFinal	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCCryptorGetOutputLength	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCCryptorRelease	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCCryptorReset	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCCryptorUpdate	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCHmac	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCHmacFinal	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCHmacInit	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCHmacUpdate	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCKeyDerivationPBKDF	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CCRandomGenerateBytes	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD2_Final	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD2_Init	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD2_Update	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD4	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD4_Final	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD4_Init	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD4_Update	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD5	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD5_Final	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD5_Init	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_MD5_Update	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA1	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA1_Final	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA1_Init	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA1_Update	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA224_Final	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA224_Init	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA224_Update	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA256	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA256_Final	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA256_Init	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA256_Update	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA384	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA384_Final	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA384_Init	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA384_Update	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA512_Final	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA512_Init	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_CC_SHA512_Update	E04	libcommonCrypto	S01	frameworks/crypto	-	E04 family
+_NDR_record	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	Mach/BSD
+_NXGetArchInfoFromCpuType	E04	libmacho	L02	runtime/dyld	-	Mach-O introspection
+_NXGetLocalArchInfo	E04	libmacho	L02	runtime/dyld	-	Mach-O introspection
+_OBJC_CLASS_$_OS_dispatch_io	E04	libdispatch	R02	runtime/dispatch	-	dispatch objects
+_OBJC_CLASS_$_OS_dispatch_queue	E04	libdispatch	R02	runtime/dispatch	-	dispatch objects
+_OBJC_CLASS_$_OS_dispatch_semaphore	E04	libdispatch	R02	runtime/dispatch	-	dispatch objects
+_OBJC_CLASS_$_OS_dispatch_source	E04	libdispatch	R02	runtime/dispatch	-	dispatch objects
+_OBJC_CLASS_$_OS_os_log	E04	libsystem_trace	L10	runtime/oslog	-	logging
+_OSAtomicCompareAndSwapInt	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_OSMemoryBarrier	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_OSSpinLockLock	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_OSSpinLockUnlock	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+__Block_copy	E04,L15-4	libsystem_blocks	L09	runtime/blocks	-	E04 family
+__Block_object_assign	E04	libsystem_blocks	L09	runtime/blocks	-	E04 family
+__Block_object_dispose	E04	libsystem_blocks	L09	runtime/blocks	-	E04 family
+__Block_release	E04,L15-4	libsystem_blocks	L09	runtime/blocks	-	E04 family
+__DefaultRuneLocale	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+__NSConcreteGlobalBlock	E04	libsystem_blocks	L09	runtime/blocks	-	E04 family
+__NSConcreteStackBlock	E04	libsystem_blocks	L09	runtime/blocks	-	E04 family
+__NSGetArgc	E04,L15-4	libsystem_c	L05	runtime/libc	-	crt_externs
+__NSGetArgv	E04,L15-4	libsystem_c	L05	runtime/libc	-	crt_externs
+__NSGetEnviron	E04	libsystem_c	L05	runtime/libc	-	crt_externs
+__NSGetExecutablePath	E04	libdyld	L02	runtime/dyld	-	E04 family
+__NSGetMachExecuteHeader	L15-4	libsystem_c	L05	runtime/libc	-	crt_externs
+__Unwind_DeleteException	E04	libunwind	L08	runtime/llvm-rt	libunwind	unwind API
+__Unwind_GetCFA	E04	libunwind	L08	runtime/llvm-rt	libunwind	unwind API
+__Unwind_GetIP	E04	libunwind	L08	runtime/llvm-rt	libunwind	unwind API
+__Unwind_RaiseException	E04	libunwind	L08	runtime/llvm-rt	libunwind	unwind API
+__Unwind_Resume	E04,L15-4	libunwind	L08	runtime/llvm-rt	libunwind	unwind API
+__Unwind_SetGR	E04	libunwind	L08	runtime/llvm-rt	libunwind	unwind API
+__Unwind_SetIP	E04	libunwind	L08	runtime/llvm-rt	libunwind	unwind API
+____chkstk_darwin	E04	libcompiler_rt	L08	runtime/llvm-rt	libsystem_pthread	compiler helper
+____mb_cur_max_l	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___assert_rtn	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___chkstk_darwin	E04	libcompiler_rt	L08	runtime/llvm-rt	libSystem.B	compiler helper
+___clear_cache	E04	libcompiler_rt	L08	runtime/llvm-rt	libcompiler_rt	compiler helper
+___commpage_gettimeofday	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+___cxa_atexit	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___darling_free_host_block	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+___darling_kqueue_fork_child	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+___darling_kqueue_fork_parent	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+___darling_kqueue_fork_prepare	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+___darling_kqueue_internal	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+___darling_libkernel_init	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+___darling_nanosleep	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+___darling_rseq_cpu_id_offset	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+___darling_tsd_slot_offset	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+___darwin_check_fd_set_overflow	E04,I02-1	libsystem_c	L05	runtime/libc	-	E04 family
+___deregister_frame	E04	libunwind	L08	runtime/llvm-rt	libunwind	unwind API
+___divti3	E04,L15-4	libcompiler_rt	L08	runtime/llvm-rt	libcompiler_rt	pinned provider
+___error	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libSystem.B,libsystem_kernel	pinned provider
+___exp10	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+___exp10f	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+___fpclassifyd	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+___fpclassifyf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+___getdirentries64	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+___isPlatformOrVariantPlatformVersionAtLeast	L15-4	libcompiler_rt	L08	runtime/llvm-rt	libcompiler_rt	pinned provider
+___isPlatformVersionAtLeast	L15-4	libcompiler_rt	L08	runtime/llvm-rt	libcompiler_rt	pinned provider
+___libkernel_init_late	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+___libkernel_platform_init	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+___linux_syscall	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+___maskrune	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___mb_cur_max	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___memcpy_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___memmove_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___memset_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___modti3	L15-4	libcompiler_rt	L08	runtime/llvm-rt	libcompiler_rt	pinned provider
+___progname	L15-4	libsystem_c	L05	runtime/libc	-	C runtime
+___register_frame	E04	libunwind	L08	runtime/llvm-rt	libunwind	unwind API
+___sincos_stret	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+___sincosf_stret	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+___snprintf_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___sprintf_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___srget	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___stack_chk_fail	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+___stack_chk_guard	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+___stderrp	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+___stdinp	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+___stdoutp	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+___stpcpy_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___strcat_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___strcpy_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___strlcat_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___strlcpy_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___strncat_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___strncpy_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___syscall_logger	I02-1	unknown	-	-	-	private SPI, ownership unconfirmed
+___tolower	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___toupper	E04	libsystem_c	L05	runtime/libc	-	E04 family
+___udivti3	E04,L15-4	libcompiler_rt	L08	runtime/llvm-rt	libcompiler_rt	pinned provider
+___ulock_wait2	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+___ulock_wake	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+___umodti3	E04,L15-4	libcompiler_rt	L08	runtime/llvm-rt	libcompiler_rt	pinned provider
+___vsnprintf_chk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+__availability_version_check	E04	libdyld	L02	runtime/dyld	-	loader API
+__c_locale	E04	libsystem_c	L05	runtime/libc	-	E04 family
+__dispatch_data_empty	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+__dispatch_main_q	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+__dispatch_queue_attr_concurrent	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+__dispatch_source_type_memorypressure	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+__dispatch_source_type_proc	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+__dispatch_source_type_read	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+__dispatch_source_type_signal	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+__dispatch_source_type_timer	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+__dispatch_source_type_vnode	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+__dispatch_source_type_write	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+__dyld_get_image_header	E04	libdyld	L02	runtime/dyld	-	loader API
+__dyld_get_image_name	E04	libdyld	L02	runtime/dyld	-	loader API
+__dyld_get_image_vmaddr_slide	E04	libdyld	L02	runtime/dyld	-	loader API
+__dyld_image_count	E04	libdyld	L02	runtime/dyld	-	loader API
+__dyld_is_objc_constant	L15-4	libdyld	L02	runtime/dyld	-	loader API
+__dyld_register_func_for_add_image	E04	libdyld	L02	runtime/dyld	-	loader API
+__dyld_register_func_for_remove_image	E04	libdyld	L02	runtime/dyld	-	loader API
+__exit	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libSystem.B,libsystem_kernel	pinned provider
+__get_cpu_capabilities	I02-1	unknown	-	-	-	private SPI, ownership unconfirmed
+__longjmp	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+__mach_fork_child	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+__mach_fork_parent	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+__os_activity_initiate	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+__os_alloc_once_table	I02-1	libdispatch	R02	runtime/dispatch	-	dispatch objects
+__os_log_create	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+__os_log_debug_impl	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+__os_log_default	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+__os_log_error_impl	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+__os_log_fault_impl	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+__os_log_impl	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+__os_log_internal	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+__os_signpost_emit_with_name_impl	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+__os_xbs_chrooted	I02-1	unknown	-	-	-	private SPI, ownership unconfirmed
+__setjmp	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+__thread_set_tsd_base	I02-1	unknown	-	-	-	private SPI, ownership unconfirmed
+__tlv_atexit	E04	libdyld	L01	runtime/tlv	-	E04 family
+__tlv_bootstrap	E04	libdyld	L01	runtime/tlv	-	E04 family
+_abort	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_abort_with_payload	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_abort_with_reason	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_accept	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_access	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_acl_add_flag_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_add_perm	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_clear_flags_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_clear_perms	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_create_entry	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_dup	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_free	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_entry	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_fd	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_fd_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_file	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_flag_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_flagset_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_link_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_perm_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_permset	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_qualifier	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_get_tag_type	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_init	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_set_fd	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_set_fd_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_set_file	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_set_link_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_set_qualifier	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acl_set_tag_type	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_acos	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_acosf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_alarm	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_arc4random	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_arc4random_buf	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_arc4random_uniform	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_asctime_r	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_asin	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_asinf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_asinhf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_asl_free	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asl_get	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asl_log	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asl_new	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asl_next	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asl_open	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asl_release	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asl_search	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asl_send	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asl_set	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asl_set_query	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_asprintf	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_atan	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_atan2	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_atan2f	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_atanf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_atexit	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_atexit_b	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_atof	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_atoi	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_atol	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_atoll	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_backtrace	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_backtrace_async	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_backtrace_symbols	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_basename	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_basename_r	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_bind	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_bootstrap_look_up	E04	libxpc	L14	runtime/xpc	-	bootstrap/launch
+_bootstrap_parent	E04	libxpc	L14	runtime/xpc	-	bootstrap/launch
+_bootstrap_port	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_bsearch	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_bzero	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_calloc	E04,L15-4	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_cbrt	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_cbrtf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_cfmakeraw	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_cfsetspeed	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_chdir	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_chmod	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_chown	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_chroot	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_clearerr	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_clock	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_clock_alarm	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	Mach/BSD
+_clock_get_time	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_clock_getres	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_clock_gettime	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_clock_gettime_nsec_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_close	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_close$NOCANCEL	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_closedir	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_closelog	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_confstr	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_connect	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_copyfile	E04	libcopyfile	L13	runtime/copyfile	-	E04 family
+_cos	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_cosf	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_cosh	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_csr_check	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_ctime	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_ctime_r	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_daemon	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_difftime	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_dirfd	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_dirname	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_dirname_r	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_dispatch_activate	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_after	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_apply	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_async	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_async_and_wait	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_async_f	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_barrier_async	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_block_cancel	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_block_create	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_block_wait	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_data_apply	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_data_create	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_data_create_concat	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_data_create_subrange	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_data_get_size	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_get_global_queue	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_get_specific	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_group_async	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_group_create	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_group_enter	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_group_leave	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_group_notify	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_group_wait	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_io_close	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_io_create	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_io_get_descriptor	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_io_set_high_water	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_io_set_low_water	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_io_write	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_main	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_once	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_once_f	E04,L15-4	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_queue_attr_make_with_qos_class	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_queue_create	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_queue_get_label	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_queue_get_specific	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_queue_set_specific	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_release	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_resume	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_retain	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_semaphore_create	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_semaphore_signal	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_semaphore_wait	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_set_context	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_set_target_queue	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_source_cancel	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_source_create	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_source_get_data	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_source_set_cancel_handler	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_source_set_cancel_handler_f	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_source_set_event_handler	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_source_set_event_handler_f	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_source_set_timer	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_source_testcancel	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_suspend	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_sync	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_sync_f	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_time	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_walltime	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_dispatch_write	E04	libdispatch	R02	runtime/dispatch	-	E04 family
+_div	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_dladdr	E04,L15-4	libdyld	L02	runtime/dyld	-	E04 family
+_dlclose	E04	libdyld	L02	runtime/dyld	-	E04 family
+_dlerror	E04,L15-4	libdyld	L02	runtime/dyld	-	E04 family
+_dlopen	E04,L15-4	libdyld	L02	runtime/dyld	-	E04 family
+_dlsym	E04,L15-4	libdyld	L02	runtime/dyld	-	E04 family
+_drand48	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_dup	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_dup2	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_endpwent	E04	libsystem_info	L11	runtime/libinfo	-	lookup
+_environ	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_erf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_erff	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_err	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_errx	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_exc_server	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	Mach/BSD
+_exception_raise	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	Mach/BSD
+_exception_raise_state	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	Mach/BSD
+_exception_raise_state_identity	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	Mach/BSD
+_exchangedata	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_execl	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_execlp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_execv	E04	libsystem_c	L05	runtime/libc	-	libc wrapper
+_execve	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_execvp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_exit	E04	libsystem_c	L05	runtime/libc	libSystem.B	E04 family
+_exp	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_exp2	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_exp2f	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_expf	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_expm1	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_fabs	E04	libsystem_m	L12	runtime/libm	-	E04 family
+_faccessat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fchdir	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fchflags	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fchmod	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_fchmodat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fchown	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fclose	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fcntl	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_fcntl$NOCANCEL	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_fcopyfile	E04	libcopyfile	L13	runtime/copyfile	-	file copy
+_fdim	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_fdopen	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fdopendir	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_feclearexcept	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_feof	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_ferror	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fetestexcept	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_fflush	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_fgetc	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fgetln	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fgets	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fgetxattr	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fileno	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_flistxattr	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_flock	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_flockfile	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_fmod	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_fmodf	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_fnmatch	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fopen	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fopen$DARWIN_EXTSN	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fork	E04	libsystem_c	L05	runtime/libc	-	libc wrapper
+_forkpty	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fpathconf	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fprintf	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_fputc	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_fputs	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_fread	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_free	E04,L15-4	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_freeaddrinfo	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_freeifaddrs	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_freelocale	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fremovexattr	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_freopen	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_frexp	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_frexpf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_fscanf	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fsctl	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fseek	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fseeko	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fsetxattr	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fstat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fstatat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fstatfs	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fsync	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_ftell	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_ftello	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_ftruncate	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fts_close	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fts_open	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_fts_read	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_funlockfile	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_funopen	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_futimens	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_futimes	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_fwrite	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_gai_strerror	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getaddrinfo	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getattrlist	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getattrlistat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getattrlistbulk	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getc	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getcontext	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_getcwd	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getdtablesize	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getegid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getentropy	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getenv	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_geteuid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getgid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getgrgid	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getgrgid_r	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getgrnam_r	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_gethostbyname	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_gethostname	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_gethostuuid	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getifaddrs	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getiopolicy_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getline	L15-4	libsystem_c	L05	runtime/libc	-	C runtime
+_getloadavg	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getlogin	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getmntinfo	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getnameinfo	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getopt_long	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getpagesize	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getpass	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getpeereid	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getpeername	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getpgid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getpgrp	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getpid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libSystem.B,libsystem_kernel	pinned provider
+_getppid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getprogname	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_getpwent	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getpwnam	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getpwnam_r	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getpwuid	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getpwuid_r	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getrlimit	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_getrusage	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getsectbynamefromheader	E04	libmacho	L02	runtime/dyld	-	Mach-O introspection
+_getsectbynamefromheader_64	E04	libmacho	L02	runtime/dyld	-	Mach-O introspection
+_getsectdatafromheader	E04	libmacho	L02	runtime/dyld	-	Mach-O introspection
+_getsectdatafromheader_64	E04	libmacho	L02	runtime/dyld	-	Mach-O introspection
+_getsectiondata	E04,L15-4	libmacho	L02	runtime/dyld	-	Mach-O introspection
+_getservbyname	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_getsid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getsockname	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getsockopt	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_gettimeofday	E04	libsystem_c	L05	runtime/libc	-	libc wrapper
+_getuid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_getxattr	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_glob	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_globfree	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_gmtime	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_gmtime_r	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_grantpt	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_guarded_open_np	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_h_errno	E04	libsystem_info	L11	runtime/libinfo	-	lookup
+_host_get_clock_service	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_host_info	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_host_page_size	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_host_processor_info	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_host_statistics	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_host_statistics64	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_hypot	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_hypotf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_if_indextoname	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_if_nametoindex	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_in6addr_any	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_in6addr_loopback	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_inet_addr	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_inet_aton	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_inet_net_pton	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_inet_ntop	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_inet_pton	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_initstate	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_ioctl	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_isalnum	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_isalpha	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_isatty	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_iscntrl	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_isdigit	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_islower	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_isprint	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_ispunct	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_issetugid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_isspace	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_isupper	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_isxdigit	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_j1	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_kdebug_trace	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_kevent	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_kevent64	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_kill	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_killpg	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_kqueue	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_kqueue_atfork	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+_kqueue_close	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+_kqueue_closed_fd	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+_launch_activate_socket	E04	libxpc	L14	runtime/xpc	-	bootstrap/launch
+_lchflags	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_lchmod	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_lchown	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_ldexp	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_ldexpf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_ldiv	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_link	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_linkat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_listen	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_listxattr	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_lldiv	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_llroundf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_localeconv	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_localtime	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_localtime_r	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_log	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_log10	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_log10f	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_log1p	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_log1pf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_log2	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_log2f	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_logf	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_longjmp	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_lround	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_lroundf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_lseek	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_lstat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_lutimes	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_mach_absolute_time	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mach_approximate_time	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_boottime_usec	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_continuous_approximate_time	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_error_string	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_eventlink_associate	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_eventlink_create	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_eventlink_destroy	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_eventlink_disassociate	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_eventlink_signal	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_eventlink_signal_wait_until	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_eventlink_wait_until	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_get_times	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_host_self	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_make_memory_entry_64	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mach_msg	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mach_msg_destroy	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_allocate	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_construct	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_port_deallocate	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_destroy	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_destruct	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_extract_right	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_get_attributes	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_get_refs	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_port_guard	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_insert_right	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_mod_refs	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_move_member	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_request_notification	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_set_attributes	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_set_mscount	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_type	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_port_unguard	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_task_is_self	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_mach_task_self_	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_thread_self	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_timebase_info	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mach_vm_allocate	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mach_vm_deallocate	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mach_vm_map	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mach_vm_read	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mach_vm_read_overwrite	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mach_vm_region_recurse	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mach_wait_until	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_macho_for_each_slice	E04	libmacho	L02	runtime/dyld	-	Mach-O introspection
+_madvise	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_makecontext	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_malloc	E04,L15-4	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_create_zone	E04	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_default_zone	E04,L15-4	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_destroy_zone	E04	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_good_size	E04,L15-4	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_set_zone_name	E04	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_size	E04,L15-4	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_zone_free	E04	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_zone_from_ptr	E04,L15-4	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_zone_malloc	E04	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_zone_realloc	E04	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_malloc_zone_statistics	E04	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_mblen	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_mbr_gid_to_uuid	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_mbr_uid_to_uuid	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_mbr_uuid_to_id	E04	libsystem_info	L11	runtime/libinfo	-	E04 family
+_mbrtowc	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_mbstowcs	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_memchr	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_memcmp	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_memcpy	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_memmem	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_memmove	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_memset	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_memset_pattern16	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_memset_pattern4	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_memset_s	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_mig_dealloc_reply_port	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mig_get_reply_port	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mig_put_reply_port	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_mkdir	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mkdirat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mkdtemp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_mkfifo	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mknod	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mkstemp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_mkstemps	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_mktemp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_mktime	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_mlock	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_mmap	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_modf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_modff	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_mprotect	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_munlock	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_munmap	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_nanosleep	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_newlocale	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_nextafter	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_nl_langinfo	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_notify_cancel	E04	libsystem_notify	L11	runtime/libinfo	-	notify/log
+_notify_is_valid_token	E04	libsystem_notify	L11	runtime/libinfo	-	notify/log
+_notify_register_dispatch	E04	libsystem_notify	L11	runtime/libinfo	-	notify/log
+_open	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_open$NOCANCEL	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_open_dprotected_np	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_openat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_openat$NOCANCEL	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_opendir	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_openlog	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_openpty	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_optarg	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_optind	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_optreset	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_os_log_create	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+_os_log_type_enabled	E04	libsystem_trace	L10	runtime/oslog	-	E04 family
+_os_release	E04	libdispatch	R02	runtime/dispatch	-	dispatch objects
+_os_system_version_get_current_version	L15-4	unknown	-	-	-	version SPI, provider unconfirmed
+_os_unfair_lock_assert_owner	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_os_unfair_lock_lock	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	libsystem_pthread	platform primitives
+_os_unfair_lock_trylock	E04	libsystem_platform	L06-1	runtime/libplatform	libsystem_pthread	platform primitives
+_os_unfair_lock_unlock	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	libsystem_pthread	platform primitives
+_pathconf	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_pclose	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_perror	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_pid_for_task	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_pipe	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_poll	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_popen	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_posix_madvise	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_posix_memalign	E04,L15-4	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_posix_openpt	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_posix_spawn	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawn_file_actions_addchdir_np	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawn_file_actions_addclose	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawn_file_actions_adddup2	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawn_file_actions_addfchdir_np	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawn_file_actions_addinherit_np	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawn_file_actions_addopen	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawn_file_actions_destroy	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawn_file_actions_init	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawnattr_destroy	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawnattr_get_qos_clamp_np	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_posix_spawnattr_init	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawnattr_set_qos_clamp_np	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_posix_spawnattr_setflags	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawnattr_setpgroup	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawnattr_setsigdefault	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawnattr_setsigmask	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_posix_spawnp	E04	libsystem_c	L05	runtime/libc	-	libc wrapper
+_pow	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_powf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_pread	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_preadv	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_printf	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_proc_importance_assertion_begin_with_msg	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_proc_importance_assertion_complete	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_proc_listallpids	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_proc_listchildpids	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_proc_listpids	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_proc_name	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_proc_pid_rusage	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_proc_pidfdinfo	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_proc_pidinfo	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_proc_pidpath	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_proc_regionfilename	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_pthread_atfork	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_attr_destroy	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_attr_getschedparam	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_attr_getstacksize	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_attr_init	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_attr_setdetachstate	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_attr_setguardsize	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_attr_setschedparam	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_attr_setstack	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_attr_setstacksize	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_cancel	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_cond_broadcast	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_cond_destroy	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_cond_init	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_cond_signal	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_cond_timedwait	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_cond_timedwait_relative_np	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_cond_wait	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_condattr_destroy	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_condattr_init	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_create	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_detach	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_equal	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_exit	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_from_mach_thread_np	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_get_stackaddr_np	E04,L15-4	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_get_stacksize_np	E04,L15-4	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_getname_np	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_getschedparam	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_getspecific	E04,L15-4	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_join	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_key_create	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_key_delete	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_key_init_np	L15-4	libsystem_pthread	L06	runtime/libpthread	-	pthread API
+_pthread_kill	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_mach_thread_np	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_main_np	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_mutex_destroy	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_mutex_init	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_mutex_lock	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_mutex_trylock	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_mutex_unlock	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_mutexattr_destroy	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_mutexattr_init	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_mutexattr_settype	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_once	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_rwlock_destroy	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_rwlock_init	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_rwlock_rdlock	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_rwlock_tryrdlock	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_rwlock_trywrlock	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_rwlock_unlock	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_rwlock_wrlock	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_self	E04,L15-4	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_set_qos_class_self_np	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_setcancelstate	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_setname_np	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_setschedparam	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_setspecific	E04,L15-4	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_sigmask	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_testcancel	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_pthread_threadid_np	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_ptrace	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_ptsname	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_putc	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_putchar	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_puts	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_pwrite	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_pwritev	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_qos_class_self	E04	libsystem_pthread	L06	runtime/libpthread	libsystem_pthread	pthread API
+_qsort	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_qsort_b	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_qsort_r	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_querylocale	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_raise	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_rand	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_random	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_read	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_readdir	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_readdir_r	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_readlink	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_readlinkat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_readpassphrase	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_readv	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_realloc	E04,L15-4	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_reallocf	E04	libsystem_malloc	L07	runtime/libmalloc	-	E04 family
+_realpath$DARWIN_EXTSN	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_recv	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_recvfrom	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_recvmsg	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_regcomp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_regcomp_l	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_regerror	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_regexec	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_regfree	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_remainder	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_remainderf	L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_remove	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_removexattr	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_rename	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_renameat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_renameatx_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_renamex_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_responsibility_spawnattrs_setdisclaim	E04	libxpc	L14	runtime/xpc	-	bootstrap/launch
+_rewind	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_rmdir	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_scalbn	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_scandir	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_select	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_select$DARWIN_EXTSN	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sem_close	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sem_open	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_sem_post	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sem_unlink	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sem_wait	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_semaphore_signal	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_semaphore_timedwait	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_semaphore_wait	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_semctl	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_semget	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_semop	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_send	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_sendfile	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sendmsg	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sendto	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_setbuf	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_setcontext	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_setegid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_setenv	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_seteuid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_setgid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_setgroups	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_setiopolicy_np	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_setitimer	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_setjmp	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_setlinebuf	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_setlocale	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_setlogmask	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_setpgid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_setpriority	E04,I02-1	libsystem_c	L05	runtime/libc	-	E04 family
+_setprogname	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_setpwent	E04	libsystem_info	L11	runtime/libinfo	-	lookup
+_setrlimit	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_setsid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_setsockopt	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_setstate	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_setuid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_setvbuf	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_setxattr	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_shm_open	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_shm_unlink	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_shutdown	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sigaction	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_sigaddset	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_sigaltstack	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_sigemptyset	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_siglongjmp	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_signal	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_sigprocmask	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sigsetjmp	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_sigsuspend	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	Mach/BSD
+_sigsuspend$NOCANCEL	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	Mach/BSD
+_sin	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_sinf	E04,L15-4	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_sinh	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_sinhf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_sleep	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_snprintf	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_socket	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_socketpair	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sprintf	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_sqrt	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_sqrtf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_srand	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_srand48	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_srandomdev	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_sscanf	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_stat	E04,L15-4	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_statfs	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_stpcpy	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strcasecmp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strcasestr	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strcat	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strchr	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_strcmp	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_strcoll	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strcoll_l	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strcpy	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_strcspn	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strdup	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_strerror	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strerror_r	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strftime	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strlcat	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_strlcpy	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_strlen	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_strncasecmp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strncat	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strncmp	E04,L15-4	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_strncpy	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_strndup	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strnlen	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_strnstr	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strpbrk	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strptime	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strrchr	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_strsignal	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strspn	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strstr	E04	libsystem_platform	L06-1	runtime/libplatform	-	platform primitives
+_strtod	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtod_l	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtof	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtoimax	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtok	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtok_r	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtol	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtold_l	L15-4	libsystem_c	L05	runtime/libc	-	C runtime
+_strtoll	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtoq	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtoul	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtoull	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_strtoumax	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_symlink	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_symlinkat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sync	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_sys_thread_get_tsd_base	I02-1	unknown	-	-	-	Darling bridge, no confirmed Darwin equivalent
+_sysconf	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_sysctl	E04	libsystem_c	L05	runtime/libc	-	libc wrapper
+_sysctlbyname	E04	libsystem_c	L05	runtime/libc	-	libc wrapper
+_sysctlnametomib	E04	libsystem_c	L05	runtime/libc	-	libc wrapper
+_syslog	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_syslog$DARWIN_EXTSN	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_system	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_tan	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_tanf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_tanh	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_tanhf	E04	libsystem_m	L12	runtime/libm	libsystem_m	pinned provider
+_task_get_exception_ports	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_task_get_special_port	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_task_identity_token_get_task_port	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_task_info	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_task_name_for_pid	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_task_policy_set	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_task_set_exception_ports	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_task_set_special_port	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_task_swap_exception_ports	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_task_threads	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_tcflush	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_tcgetattr	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_tcgetpgrp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_tcsetattr	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_tcsetpgrp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_tfind	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_thread_destruct_special_reply_port	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	Mach/BSD
+_thread_get_exception_ports	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_thread_get_state	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_thread_info	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_thread_resume	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_thread_suspend	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_thread_swap_exception_ports	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_thread_switch	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	Mach/BSD
+_thread_terminate	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_time	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_timegm	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_timezone	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_timingsafe_bcmp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_tmpfile	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_tolower	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_toupper	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_tsearch	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_tzset	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_umask	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_uname	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_ungetc	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_unlink	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_unlinkat	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_unlockpt	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_unsetenv	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_uselocale	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_usleep	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_utime	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_utimensat	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_utimes	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_uuid_clear	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_uuid_compare	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_uuid_copy	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_uuid_generate	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_uuid_parse	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_uuid_unparse_upper	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_vasprintf	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_vasprintf_l	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_vfork	E04	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_vfprintf	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_vm_allocate	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_vm_deallocate	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_vm_kernel_page_mask	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_vm_kernel_page_shift	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_vm_kernel_page_size	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_vm_page_mask	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_vm_page_shift	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_vm_page_size	E04,I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	E04 family
+_vm_read_overwrite	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_vm_region_64	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_voucher_adopt	E04	libdispatch	R02	runtime/dispatch	-	dispatch objects
+_voucher_mach_msg_set	E04,I02-1	libdispatch	R02	runtime/dispatch	-	dispatch objects
+_vsnprintf	E04,L15-4	libsystem_c	L05	runtime/libc	-	E04 family
+_vsnprintf_l	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_vsscanf	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_vsyslog	E04	libsystem_asl	L10	runtime/oslog	-	notify/log
+_wait	E04	libsystem_c	L05	runtime/libc	-	libc wrapper
+_wait4	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_waitpid	E04	libsystem_c	L05	runtime/libc	-	libc wrapper
+_warn	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_warnx	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_wcrtomb	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_wcschr	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_wcsdup	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_wcslen	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_wmemchr	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_wmemcmp	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_wmemmove	E04	libsystem_c	L05	runtime/libc	-	E04 family
+_work_interval_copy_port	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_create	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_destroy	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_get_flags_from_port	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_instance_alloc	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_instance_clear	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_instance_finish	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_instance_free	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_instance_set_deadline	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_instance_set_finish	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_instance_set_start	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_instance_start	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_instance_update	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_join	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_join_port	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_work_interval_leave	I02-1	libsystem_kernel	L04	runtime/libsystem_kernel	-	I02-1 kernel gap
+_write	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libSystem.B,libsystem_kernel	pinned provider
+_writev	E04	libsystem_kernel	L04	runtime/libsystem_kernel	libsystem_kernel	pinned provider
+_xpc_date_create_from_current	E04	libxpc	L14	runtime/xpc	-	E04 family
+dyld_stub_binder	E04	libdyld	L02	runtime/dyld	-	E04 family

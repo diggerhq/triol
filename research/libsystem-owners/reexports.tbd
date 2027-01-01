@@ -1,0 +1,14 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-macos ]
+flags:           [ not_app_extension_safe ]
+install-name:    '/usr/lib/libSystem.B.dylib'
+reexported-libraries:
+  - targets:         [ arm64-macos ]
+    libraries:       [ '/usr/lib/system/libcompiler_rt.dylib', '/usr/lib/system/libsystem_kernel.dylib',
+                       '/usr/lib/system/libsystem_m.dylib', '/usr/lib/system/libsystem_pthread.dylib',
+                       '/usr/lib/system/libunwind.dylib' ]
+exports:
+  - targets:         [ arm64-macos ]
+    symbols:         [ ___chkstk_darwin, ___error, __exit, _exit, _getpid, _write ]
+...

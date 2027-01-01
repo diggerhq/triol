@@ -5,9 +5,12 @@ cd "$(dirname "$0")/../.."
 out=${1:?supply an empty scratch directory}
 mkdir -p "$out"
 extract() {
+    if ! git cat-file -e "$1^{commit}" 2>/dev/null; then
+        git fetch --no-tags --depth=1 origin "$1"
+    fi
     git archive "$@" | tar -xC "$out"
 }
-extract a099336fd5626b77f9907189a07847b04cf4aecb policy runtime/libsystem runtime/libsystem_kernel runtime/libm research/v2-demand/matrix.tsv planning/tasks.json
+extract a099336fd5626b77f9907189a07847b04cf4aecb spec/arm64 policy runtime/libsystem runtime/libsystem_kernel runtime/libm research/v2-demand/matrix.tsv planning/tasks.json
 extract 11a55a129bcd8b9455b5c0d964cffeb07ff916d7 runtime/tbd
 extract f68c3c84446db38357bfa8bacf2b30060ab07f58 research/darling-l04/gaps.json
 extract 20f4d7eaf8ef2b593d9cc6af6fe43fffb41209b3 runtime/swift

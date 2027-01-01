@@ -1,0 +1,5 @@
+/usr/lib/system/libsystem_kernel.dylib
+/usr/lib/system/libsystem_m.dylib
+/usr/lib/system/libsystem_pthread.dylib
+/usr/lib/system/libcompiler_rt.dylib
+/usr/lib/system/libunwind.dylib
