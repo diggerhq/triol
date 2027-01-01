@@ -48,6 +48,7 @@ pub struct Proc {
 }
 
 pub struct Guest {
+    pub unsupported: Vec<String>,
     pub ipc: Ipc,
     pub mem: SliceMemory<'static>,
     frames: FrameAllocator<FRAMES>,
@@ -67,6 +68,7 @@ impl Guest {
         let ram: &'static mut [u8] =
             Box::leak(vec![0xAAu8; FRAMES * PAGE as usize].into_boxed_slice());
         let mut g = Guest {
+            unsupported: vec![],
             ipc: Ipc::new(),
             mem: SliceMemory::new(BASE, ram).unwrap(),
             frames: FrameAllocator::new(Granule::K16, BASE, FRAMES as u64 * PAGE, &[]).unwrap(),
@@ -150,7 +152,10 @@ impl MemFs {
         self.0.borrow().files.get(path).cloned()
     }
     pub fn put(&self, path: &str, b: &[u8]) {
-        self.0.borrow_mut().files.insert(path.to_string(), b.to_vec());
+        self.0
+            .borrow_mut()
+            .files
+            .insert(path.to_string(), b.to_vec());
     }
 }
 
@@ -205,6 +210,14 @@ pub fn run_servers(g: &mut Guest, s: &mut Servers) {
     }
 }
 
+impl server::Runtime for Port<'_> {
+    fn unsupported(&mut self, what: &'static str) {
+        self.g
+            .unsupported
+            .push(format!("T0 UNSUPPORTED {} {what}", self.p));
+    }
+}
+
 impl Mach for Port<'_> {
     fn msg(
         &mut self,
@@ -231,10 +244,17 @@ impl Mach for Port<'_> {
         ];
         let mut t = self.g.call(self.p, TRAP_MACH_MSG, &args);
         if std::env::var("PREFS_TRACE").is_ok() {
-            eprintln!("task {} msg opt {option:#x} send {send} rcv {rcv} name {name:#x} -> {t:?} id {}", self.p, u32::from_le_bytes(buf[20..24].try_into().unwrap()));
+            eprintln!(
+                "task {} msg opt {option:#x} send {send} rcv {rcv} name {name:#x} -> {t:?} id {}",
+                self.p,
+                u32::from_le_bytes(buf[20..24].try_into().unwrap())
+            );
         }
         if matches!(t, Trap::Block) {
-            let s = self.servers.as_mut().expect("blocked with no server to run");
+            let s = self
+                .servers
+                .as_mut()
+                .expect("blocked with no server to run");
             run_servers(self.g, s);
             t = self.g.resume(self.p);
         }
@@ -282,6 +302,7 @@ pub struct World {
     pub fs: MemFs,
     /// Each task's bootstrap send right.
     pub bp: Vec<u32>,
+    pub endpoints: Vec<(u32, u32)>,
     pub clients: Vec<Option<Client>>,
     pub ntasks: usize,
 }
@@ -315,6 +336,7 @@ impl World {
             fs: fs.clone(),
             bp,
             clients: vec![],
+            endpoints: vec![],
             ntasks,
         };
         // The daemon checks in (launchd starts it on demand; here, at boot).
@@ -334,6 +356,7 @@ impl World {
             let mut p = w.port(t);
             let reply = p.reply_port();
             let svc = bootstrap::look_up(&mut p, b, reply, SERVICE).unwrap();
+            w.endpoints.push((svc, reply));
             w.clients.push(Some(Client::new(svc, reply)));
         }
         w.audit();

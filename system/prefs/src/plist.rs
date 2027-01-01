@@ -46,6 +46,7 @@ pub enum Error {
     Malformed,
     /// A reference cycle or nesting deeper than `MAX_DEPTH`.
     Cycle,
+    Limit,
     /// A valid object kind this codec does not carry (UID, set, 16-byte integer,
     /// non-string dictionary key, ordered set, ...). Reported, never dropped.
     Unsupported(u8),
@@ -53,7 +54,8 @@ pub enum Error {
 
 pub const MAGIC: &[u8; 8] = b"bplist00";
 pub const TRAILER: usize = 32;
-/// Deepest nesting accepted by the reader (and produced by well-behaved writers).
+pub const MAX_BYTES: usize = 1024 * 1024;
+/// Deepest nesting accepted by the reader.
 pub const MAX_DEPTH: usize = 64;
 
 // ---------------------------------------------------------------- writer
@@ -250,6 +252,8 @@ struct Reader<'a> {
     table: usize,
     /// Objects on the current path, for cycle detection.
     path: Vec<u64>,
+    objects_left: usize,
+    bytes_left: usize,
 }
 
 impl Reader<'_> {
@@ -259,7 +263,11 @@ impl Reader<'_> {
         }
         let at = self
             .table
-            .checked_add((obj as usize).checked_mul(self.os).ok_or(Error::Malformed)?)
+            .checked_add(
+                (obj as usize)
+                    .checked_mul(self.os)
+                    .ok_or(Error::Malformed)?,
+            )
             .ok_or(Error::Malformed)?;
         let o = be(self.b.get(at..at + self.os).ok_or(Error::Malformed)?);
         // Objects live between the magic and the offset table.
@@ -305,6 +313,9 @@ impl Reader<'_> {
     }
 
     fn refs(&self, at: usize, n: usize) -> Result<Vec<u64>, Error> {
+        if n > self.objects_left {
+            return Err(Error::Limit);
+        }
         let raw = self.bytes(at, n.checked_mul(self.rs).ok_or(Error::Malformed)?)?;
         Ok(raw.chunks(self.rs).map(be).collect())
     }
@@ -320,8 +331,17 @@ impl Reader<'_> {
         if self.path.len() >= MAX_DEPTH || self.path.contains(&obj) {
             return Err(Error::Cycle);
         }
+        // Shared references can expand exponentially even without a cycle.
+        self.objects_left = self.objects_left.checked_sub(1).ok_or(Error::Limit)?;
         let at = self.offset(obj)?;
         let m = self.bytes(at, 1)?[0];
+        if matches!(m >> 4, 4..=6) {
+            let (n, _) = self.count(at, m)?;
+            self.bytes_left = self
+                .bytes_left
+                .checked_sub(n.saturating_mul(if m >> 4 == 6 { 3 } else { 1 }))
+                .ok_or(Error::Limit)?;
+        }
         let v = match m >> 4 {
             0x0 => match m {
                 0x08 => Value::Bool(false),
@@ -387,6 +407,9 @@ impl Reader<'_> {
 
 /// Decode a `bplist00`. Total over any input: never panics, bounded depth.
 pub fn decode(b: &[u8]) -> Result<Value, Error> {
+    if b.len() > MAX_BYTES {
+        return Err(Error::Limit);
+    }
     if b.len() < MAGIC.len() || &b[..MAGIC.len()] != MAGIC {
         return Err(Error::NotBinary);
     }
@@ -404,9 +427,9 @@ pub fn decode(b: &[u8]) -> Result<Value, Error> {
         || n == 0
         || top >= n
         || table < (MAGIC.len() + 1) as u64
-        || !span
+        || span
             .and_then(|s| s.checked_add(table))
-            .is_some_and(|e| e <= table_end)
+            .is_none_or(|e| e > table_end)
     {
         return Err(Error::Malformed);
     }
@@ -417,6 +440,8 @@ pub fn decode(b: &[u8]) -> Result<Value, Error> {
         n,
         table: table as usize,
         path: Vec::new(),
+        objects_left: 65536,
+        bytes_left: 4 * MAX_BYTES,
     };
     r.object(top)
 }

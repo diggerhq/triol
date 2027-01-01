@@ -10,7 +10,8 @@ use tirol_prefs::{Domain, Host, User, Value};
 pub const ANY_APP: &str = tirol_prefs::domain::ANY_APPLICATION;
 
 pub fn copy_app_value(c: &mut Client, p: &mut Port, key: &str, app: &str) -> Option<Value> {
-    c.copy_app_value(p, key, app).expect("CFPreferencesCopyAppValue")
+    c.copy_app_value(p, key, app)
+        .expect("CFPreferencesCopyAppValue")
 }
 
 pub fn set_app_value(c: &mut Client, p: &mut Port, key: &str, v: Option<Value>, app: &str) {

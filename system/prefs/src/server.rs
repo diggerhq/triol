@@ -15,11 +15,19 @@ use tirol_mig::wire::*;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Served {
     Idle,
-    Replied { id: i32, code: i32 },
+    Replied {
+        id: i32,
+        code: i32,
+    },
     /// No usable reply right; every carried right was released.
-    Dropped { id: i32 },
+    Dropped {
+        id: i32,
+    },
     /// The reply could not be queued; its right was released.
-    Undelivered { id: i32, kr: u32 },
+    Undelivered {
+        id: i32,
+        kr: u32,
+    },
     Failed(u32),
 }
 
@@ -134,9 +142,15 @@ fn handle<F: Fs>(req: &Request, p: &mut Prefs<F>) -> (Status, Vec<u8>, bool) {
     (st, out.0, false)
 }
 
+/// Guest adapter must record T0 UNSUPPORTED with its launch number even if the
+/// caller handles MIG_BAD_ID. The host harness captures this obligation.
+pub trait Runtime: Mach {
+    fn unsupported(&mut self, what: &'static str);
+}
+
 /// Receive at most one request on `svc` without blocking and answer it, then deliver
 /// owed notices.
-pub fn serve_one<M: Mach, F: Fs>(m: &mut M, svc: u32, p: &mut Prefs<F>) -> Served {
+pub fn serve_one<M: Runtime, F: Fs>(m: &mut M, svc: u32, p: &mut Prefs<F>) -> Served {
     let mut buf = [0u8; MAX_MSG + TRAILER_SIZE];
     let kr = m.msg(
         &mut buf,
@@ -162,6 +176,7 @@ pub fn serve_one<M: Mach, F: Fs>(m: &mut M, svc: u32, p: &mut Prefs<F>) -> Serve
     let (st, args, kept) = if req.ok {
         // Unknown ids are refused before their body is looked at.
         if !matches!(id, READ | SET | SYNC | OBSERVE) {
+            m.unsupported("prefs_rpc");
             (Status::BadId, Vec::new(), false)
         } else {
             handle(&req, p)
@@ -192,7 +207,10 @@ pub fn serve_one<M: Mach, F: Fs>(m: &mut M, svc: u32, p: &mut Prefs<F>) -> Serve
         release(m, &[req.reply]);
         Served::Undelivered { id, kr }
     } else {
-        Served::Replied { id, code: st.code() }
+        Served::Replied {
+            id,
+            code: st.code(),
+        }
     };
     notify(m, p);
     served
@@ -227,7 +245,7 @@ pub fn notify<M: Mach, F: Fs>(m: &mut M, p: &mut Prefs<F>) {
 }
 
 /// Serve until the queue is empty. Returns how many messages were taken.
-pub fn serve_all<M: Mach, F: Fs>(m: &mut M, svc: u32, p: &mut Prefs<F>) -> usize {
+pub fn serve_all<M: Runtime, F: Fs>(m: &mut M, svc: u32, p: &mut Prefs<F>) -> usize {
     let mut n = 0;
     while !matches!(serve_one(m, svc, p), Served::Idle | Served::Failed(_)) {
         n += 1;

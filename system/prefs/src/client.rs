@@ -4,7 +4,7 @@
 //! process at once; `CFPreferencesAppSynchronize` / `CFPreferencesSynchronize` flush
 //! pending changes to permanent storage and read the latest values, which is when a
 //! process is guaranteed to see another process's writes. Here a write goes to the
-//! daemon immediately (as on current macOS) and updates the local cache; synchronize
+//! daemon immediately and updates the local cache; synchronize
 //! asks the daemon to flush and refetches every cached domain whose generation moved.
 //! A NOTICE on the observer port also refetches the domain.
 use crate::domain::{Domain, Host, User, ANY_APPLICATION};
@@ -86,12 +86,19 @@ impl Client {
                 let (Some(gen), Some(total), Some(n)) = (r.u64(), r.u32(), r.u32()) else {
                     return Err(Status::Transport(MIG_TYPE_ERROR as u32));
                 };
+                if total as usize > plist::MAX_BYTES
+                    || n == 0
+                    || n as usize > CHUNK
+                    || bytes.len() + n as usize > total as usize
+                {
+                    return Err(Status::Transport(MIG_TYPE_ERROR as u32));
+                }
                 let chunk = r.take(n as usize).ok_or(Status::Transport(0))?;
                 if *first_gen.get_or_insert(gen) != gen {
                     continue 'restart;
                 }
                 bytes.extend_from_slice(chunk);
-                if bytes.len() >= total as usize || n == 0 {
+                if bytes.len() == total as usize {
                     break;
                 }
             }
@@ -300,13 +307,13 @@ impl Client {
             let r = Request::parse(&buf);
             let rights = r.rights();
             let mut rd = R::new(r.body);
-            let parsed = (r.ok && !r.complex && r.id == NOTICE && rd.ndr())
-                .then(|| (rd.u64(), rd.domain()));
+            let parsed =
+                (r.ok && !r.complex && r.id == NOTICE && rd.ndr()).then(|| (rd.u64(), rd.domain()));
             release(m, rights.as_slice());
             let Some((Some(gen), Some(d))) = parsed else {
                 continue;
             };
-            if self.cache.get(&d).is_some_and(|c| c.gen != gen) {
+            if self.cache.get(&d).is_none_or(|c| c.gen < gen) {
                 self.fetch(m, &d)?;
                 if !changed.contains(&d) {
                     changed.push(d);

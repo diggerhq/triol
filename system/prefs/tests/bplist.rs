@@ -12,53 +12,82 @@ fn st(x: &str) -> Value {
     Value::String(x.into())
 }
 
-/// Named values whose encodings are pinned in vectors/v0.json (and checked there with
+/// Named values whose encodings are pinned in vectors/bplist.json (and checked there with
 /// Python's plistlib as an independent reader and writer).
 pub fn cases() -> Vec<(&'static str, Value)> {
     vec![
         ("empty_dict", dict(&[])),
-        ("scalars", dict(&[
-            ("t", Value::Bool(true)),
-            ("f", Value::Bool(false)),
-            ("i0", Value::Int(0)),
-            ("i255", Value::Int(255)),
-            ("i256", Value::Int(256)),
-            ("i65536", Value::Int(65536)),
-            ("i2_32", Value::Int(1 << 32)),
-            ("neg", Value::Int(-1)),
-            ("min", Value::Int(i64::MIN)),
-            ("pi", Value::Real(3.141592653589793)),
-            ("when", Value::Date(789_000_000.5)),
-            ("blob", Value::Data(vec![0, 1, 2, 0xff])),
-        ])),
-        ("strings", dict(&[
-            ("ascii", st("hello")),
-            ("utf16", st("Grüße ✓")),
-            ("astral", st("🙂")),
-            ("empty", st("")),
-            ("long", st("abcdefghijklmnopqrstuvwxyz")),
-        ])),
-        ("uniquing", dict(&[
-            ("a", st("same")),
-            ("b", st("same")),
-            ("same", st("a")),
-            ("n1", Value::Int(7)),
-            ("n2", Value::Int(7)),
-            ("t1", Value::Bool(true)),
-            ("t2", Value::Bool(true)),
-        ])),
-        ("nested", dict(&[
-            ("list", Value::Array(vec![Value::Int(1), st("two"), Value::Array(vec![]), dict(&[("x", Value::Int(1))])])),
-            ("sub", dict(&[("deep", dict(&[("er", Value::Bool(false))]))])),
-        ])),
+        (
+            "scalars",
+            dict(&[
+                ("t", Value::Bool(true)),
+                ("f", Value::Bool(false)),
+                ("i0", Value::Int(0)),
+                ("i255", Value::Int(255)),
+                ("i256", Value::Int(256)),
+                ("i65536", Value::Int(65536)),
+                ("i2_32", Value::Int(1 << 32)),
+                ("neg", Value::Int(-1)),
+                ("min", Value::Int(i64::MIN)),
+                ("pi", Value::Real(std::f64::consts::PI)),
+                ("when", Value::Date(789_000_000.5)),
+                ("blob", Value::Data(vec![0, 1, 2, 0xff])),
+            ]),
+        ),
+        (
+            "strings",
+            dict(&[
+                ("ascii", st("hello")),
+                ("utf16", st("Grüße ✓")),
+                ("astral", st("🙂")),
+                ("empty", st("")),
+                ("long", st("abcdefghijklmnopqrstuvwxyz")),
+            ]),
+        ),
+        (
+            "uniquing",
+            dict(&[
+                ("a", st("same")),
+                ("b", st("same")),
+                ("same", st("a")),
+                ("n1", Value::Int(7)),
+                ("n2", Value::Int(7)),
+                ("t1", Value::Bool(true)),
+                ("t2", Value::Bool(true)),
+            ]),
+        ),
+        (
+            "nested",
+            dict(&[
+                (
+                    "list",
+                    Value::Array(vec![
+                        Value::Int(1),
+                        st("two"),
+                        Value::Array(vec![]),
+                        dict(&[("x", Value::Int(1))]),
+                    ]),
+                ),
+                (
+                    "sub",
+                    dict(&[("deep", dict(&[("er", Value::Bool(false))]))]),
+                ),
+            ]),
+        ),
         ("count15", Value::Array((0..20).map(Value::Int).collect())),
-        ("prefs_like", dict(&[
-            ("AppleLocale", st("en_US")),
-            ("NSNavLastRootDirectory", st("~/Documents")),
-            ("WindowFrame", st("{{100, 100}, {800, 600}}")),
-            ("RecentFiles", Value::Array(vec![st("/tmp/a.txt"), st("/tmp/b.txt")])),
-            ("LaunchCount", Value::Int(42)),
-        ])),
+        (
+            "prefs_like",
+            dict(&[
+                ("AppleLocale", st("en_US")),
+                ("NSNavLastRootDirectory", st("~/Documents")),
+                ("WindowFrame", st("{{100, 100}, {800, 600}}")),
+                (
+                    "RecentFiles",
+                    Value::Array(vec![st("/tmp/a.txt"), st("/tmp/b.txt")]),
+                ),
+                ("LaunchCount", Value::Int(42)),
+            ]),
+        ),
     ]
 }
 
@@ -98,7 +127,11 @@ fn layout_rules() {
     assert_eq!(t[7], 1, "ref size");
     assert_eq!(&t[16..24], &[0; 8], "top object");
     // Bools are shared, int 1 and true are distinct objects.
-    let b = encode(&Value::Array(vec![Value::Bool(true), Value::Int(1), Value::Bool(true)]));
+    let b = encode(&Value::Array(vec![
+        Value::Bool(true),
+        Value::Int(1),
+        Value::Bool(true),
+    ]));
     assert_eq!(&b[8..12], &[0xa3, 1, 2, 1]);
     // A 300-object plist needs 2-byte refs.
     let big = Value::Array((0..300).map(Value::Int).collect());
@@ -108,7 +141,9 @@ fn layout_rules() {
 }
 
 fn lcg(s: &mut u64) -> u64 {
-    *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+    *s = s
+        .wrapping_mul(6364136223846793005)
+        .wrapping_add(1442695040888963407);
     *s >> 33
 }
 
@@ -121,13 +156,29 @@ fn random_value(s: &mut u64, depth: u32) -> Value {
         3 => Value::Date(lcg(s) as f64),
         4 => Value::Data((0..lcg(s) % 20).map(|_| lcg(s) as u8).collect()),
         5 => {
-            let pool = ["a", "bb", "ümlaut", "k", "🙂x", "a long string over fifteen"];
+            let pool = [
+                "a",
+                "bb",
+                "ümlaut",
+                "k",
+                "🙂x",
+                "a long string over fifteen",
+            ];
             Value::String(pool[(lcg(s) % 6) as usize].to_string())
         }
-        6 => Value::Array((0..lcg(s) % 18).map(|_| random_value(s, depth + 1)).collect()),
+        6 => Value::Array(
+            (0..lcg(s) % 18)
+                .map(|_| random_value(s, depth + 1))
+                .collect(),
+        ),
         _ => Value::Dict(
             (0..lcg(s) % 18)
-                .map(|i| (format!("k{}", (i as u64 * 7 + lcg(s)) % 23), random_value(s, depth + 1)))
+                .map(|i| {
+                    (
+                        format!("k{}", (i * 7 + lcg(s)) % 23),
+                        random_value(s, depth + 1),
+                    )
+                })
                 .collect::<BTreeMap<_, _>>(),
         ),
     }
@@ -165,7 +216,10 @@ fn reader_is_total() {
 
 #[test]
 fn reader_rejects() {
-    assert_eq!(decode(b"<?xml version=\"1.0\"?><plist/>"), Err(Error::NotBinary));
+    assert_eq!(
+        decode(b"<?xml version=\"1.0\"?><plist/>"),
+        Err(Error::NotBinary)
+    );
     assert_eq!(decode(b"bplist00"), Err(Error::Malformed));
     // An array that contains itself.
     let mut cyc = b"bplist00".to_vec();
@@ -196,4 +250,21 @@ fn reader_rejects() {
         v = Value::Array(vec![v]);
     }
     assert_eq!(decode(&encode(&v)), Err(Error::Cycle));
+}
+
+#[test]
+fn shared_subtrees_have_a_decode_budget() {
+    // 20 pairs of identical references, followed by a single boolean.
+    let mut b = b"bplist00".to_vec();
+    for i in 1..=20 {
+        b.extend([0xa2, i, i]);
+    }
+    b.push(9);
+    let table = b.len() as u64;
+    b.extend((0..=20).map(|i| 8 + 3 * i));
+    b.extend([0, 0, 0, 0, 0, 0, 1, 1]);
+    for x in [21u64, 0, table] {
+        b.extend(x.to_be_bytes());
+    }
+    assert_eq!(decode(&b), Err(Error::Limit));
 }

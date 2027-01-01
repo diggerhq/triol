@@ -65,7 +65,8 @@ fn decode_file(bytes: &[u8]) -> Result<BTreeMap<String, Value>, Status> {
     match plist::decode(bytes) {
         Ok(Value::Dict(d)) => Ok(d),
         Ok(_) => Err(Status::Corrupt),
-        Err(plist::Error::NotBinary) => Err(Status::Unsupported),
+        Err(plist::Error::Limit) => Err(Status::TooLarge),
+        Err(plist::Error::NotBinary | plist::Error::Unsupported(_)) => Err(Status::Unsupported),
         Err(_) => Err(Status::Corrupt),
     }
 }
@@ -89,7 +90,11 @@ impl<F: Fs> Prefs<F> {
     }
 
     fn entry(&mut self, d: &Domain) -> Result<&mut Entry, Status> {
+        crate::domain::check_app(&d.app).map_err(|_| Status::BadArguments)?;
         if !self.entries.contains_key(d) {
+            if self.entries.len() >= 256 {
+                return Err(Status::TooMany);
+            }
             let path = self.path(d);
             let disk = self.fs.read(&path).map_err(|_| Status::Io)?;
             let dict = match &disk {
@@ -130,16 +135,24 @@ impl<F: Fs> Prefs<F> {
             return Err(Status::NotPrivileged);
         }
         let e = self.entry(d)?;
+        if !e.dirty.contains(key) && e.dirty.len() >= 4096 {
+            return Err(Status::TooMany);
+        }
+        let mut next = e.dict.clone();
         match v {
             Some(v) => {
-                e.dict.insert(String::from(key), v);
+                next.insert(String::from(key), v);
             }
             None => {
-                e.dict.remove(key);
+                next.remove(key);
             }
         }
+        // Never acknowledge a dictionary that clients cannot read back.
+        let encoded = plist::encode(&Value::Dict(next.clone()));
+        decode_file(&encoded)?;
+        e.dict = next;
         e.dirty.insert(String::from(key));
-        e.encoded = None;
+        e.encoded = Some(encoded);
         e.gen += 1;
         let gen = e.gen;
         self.changed(d, gen);
@@ -168,10 +181,12 @@ impl<F: Fs> Prefs<F> {
                     }
                 }
             }
+            let encoded = plist::encode(&Value::Dict(base.clone()));
+            decode_file(&encoded)?;
             e.disk = now;
             if base != e.dict {
                 e.dict = base;
-                e.encoded = None;
+                e.encoded = Some(encoded);
                 e.gen += 1;
                 let gen = e.gen;
                 self.changed(d, gen);

@@ -1,0 +1,30 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-y02-prefs",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer Y02 workers"],
+    "generated": "yes",
+    "generated_by": "OpenComputer Y02 threads cs_fm8e69jzjjh2qm5x and cs_kcmfqk0q0hmxj1dm, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "interface_sources": [
+      "https://developer.apple.com/documentation/corefoundation/preferences_utilities",
+      "https://developer.apple.com/library/archive/documentation/CoreFoundation/Conceptual/CFPreferences/",
+      "https://docs.python.org/3/library/plistlib.html"
+    ],
+    "unknowns": ["No reference Mac capture or independent compatibility grading."],
+    "notes": "Original Rust, test data and scripts. In-tree F05 bootstrap and F04/A06 task harness patterns. Binary plist facts described in src/plist.rs. Local vectors produced by the Rust writer and checked against the Python standard library. No imported code, SDK, binaries or third-party notices."
+  }]
+}
