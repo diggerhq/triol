@@ -1,0 +1,826 @@
+{
+ "cases": {
+  "cancel": {
+   "artifacts": {},
+   "dropped": null,
+   "exit_status": null,
+   "input_sha256": "f360b536250a07c869187242cf67ff898c8b282367493b60f76a485ac237bd43",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "f05f67c02451a6d7aa504f3d092492b8",
+   "output_bytes": null,
+   "reasons": [
+    "cancelled: cancelled",
+    "guest_crash: qemu exit -9",
+    "guest_crash: no boot line",
+    "guest_crash: guest did not power off",
+    "guest_crash: scratch: no terminator (sector 1)"
+   ],
+   "seconds": 1.01,
+   "serial_bytes": 0,
+   "serial_devices": [],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "cancelled"
+  },
+  "clean-a": {
+   "artifacts": {
+    "m.txt": {
+     "bytes": 27,
+     "sha256": "bea5b5f1a497621e12e5d4a718e39181eeb9c9e0197f31e670dd76f4841ce25b"
+    }
+   },
+   "dropped": [],
+   "exit_status": 0,
+   "input_sha256": "aa252954bad1b07b633e06b1f22f64bf602250d28b031801bdb9497b23de95b5",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "165cd27f6aa1ba61120ea9f370aff286",
+   "output_bytes": 27,
+   "reasons": [],
+   "seconds": 0.08,
+   "serial_bytes": 336,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "success"
+  },
+  "clean-b": {
+   "artifacts": {
+    "n.txt": {
+     "bytes": 6,
+     "sha256": "49577563c866b5a48cb1f2c4178183472548883d19b747e383c9d03022c0163d"
+    }
+   },
+   "dropped": [],
+   "exit_status": 0,
+   "input_sha256": "207c1433f02a296c8a65e087bb33b5825cba8808810df7c3b2e3a24e2eb43ccc",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "011c99ff46ce6974559bc264ebde3274",
+   "output_bytes": 6,
+   "reasons": [],
+   "seconds": 0.08,
+   "serial_bytes": 336,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "success"
+  },
+  "concurrent-p": {
+   "artifacts": {
+    "x.txt": {
+     "bytes": 50,
+     "sha256": "18986524135aec9f9c48db50c78c65307556eab1743ea6fafd7b6a5cc5933703"
+    }
+   },
+   "dropped": [],
+   "exit_status": 0,
+   "input_sha256": "db3b8bcdc96f905116b7b219e85bcdf662913b8feaf6181f4fcf7acef76cceb1",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "d0c78fcd18ef755ed361e4a0fb152a0e",
+   "output_bytes": 50,
+   "reasons": [],
+   "seconds": 0.08,
+   "serial_bytes": 336,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "success"
+  },
+  "concurrent-q": {
+   "artifacts": {
+    "x.txt": {
+     "bytes": 50,
+     "sha256": "9655b12378286d80747a025ad68cbf828d5217c020224e603477c1bd7e031bc2"
+    }
+   },
+   "dropped": [],
+   "exit_status": 0,
+   "input_sha256": "c08258ee8b1714518e89b8e392d1deadfa736909e7883ce7eb9c1c3ece64522a",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "36a92b1a86080b62c07f5928d00cca0d",
+   "output_bytes": 50,
+   "reasons": [],
+   "seconds": 0.08,
+   "serial_bytes": 336,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img",
+     "job-78b976c642d176a1-4oid074w"
+    ]
+   },
+   "verdict": "success"
+  },
+  "disk-full": {
+   "artifacts": {},
+   "dropped": [],
+   "exit_status": null,
+   "input_sha256": "5f064a9b4535bf96222ffe36312be91a099f371f0ebef27e3ee6c5799b49c85e",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "02bc2d473c2267ed0180d0667b0d39d6",
+   "output_bytes": 2000,
+   "reasons": [
+    "disk_full: scratch full, 9103 bytes refused"
+   ],
+   "seconds": 0.08,
+   "serial_bytes": 316,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "disk_full"
+  },
+  "forged-serial": {
+   "artifacts": {},
+   "dropped": null,
+   "exit_status": null,
+   "input_sha256": "f360b536250a07c869187242cf67ff898c8b282367493b60f76a485ac237bd43",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "3ffd113079707f6fb1da05278d55e19f",
+   "output_bytes": null,
+   "reasons": [
+    "guest_crash: scratch: no terminator (sector 1)"
+   ],
+   "seconds": 0.07,
+   "serial_bytes": 197,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "guest_crash"
+  },
+  "guest-crash": {
+   "artifacts": {},
+   "dropped": null,
+   "exit_status": null,
+   "input_sha256": "16a4d880e26fdf59616f3968d1d393eefda05e8c96626508fa2f58d2eceeb80c",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "1ccfbca792af6e5c57ac0ee83b16f139",
+   "output_bytes": null,
+   "reasons": [
+    "guest_crash: scratch: no terminator (sector 2)"
+   ],
+   "seconds": 0.08,
+   "serial_bytes": 300,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "guest_crash"
+  },
+  "isolation": {
+   "artifacts": {},
+   "dropped": [
+    "pad.bin"
+   ],
+   "exit_status": 0,
+   "input_sha256": "5dceee1edfbfb8fef41da1f9d58c9c7414529dfeaf4ab81aa1b8792328d8dafe",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "70659c8568a198e9d9afe379ede92fa7",
+   "output_bytes": 900009,
+   "reasons": [],
+   "seconds": 0.18,
+   "serial_bytes": 358,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "success"
+  },
+  "job-failed": {
+   "artifacts": {
+    "a.txt": {
+     "bytes": 1,
+     "sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+    }
+   },
+   "dropped": [],
+   "exit_status": 3,
+   "input_sha256": "790bcc48033fac96e0bad81936898bc66a5cfea40f40bc2ea9e7814643066ecd",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "aaf94821d2a4adf9833d7cb41e50761d",
+   "output_bytes": 1,
+   "reasons": [
+    "job_failed: exit 3"
+   ],
+   "seconds": 0.08,
+   "serial_bytes": 336,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "job_failed"
+  },
+  "oversized-artifact": {
+   "artifacts": {},
+   "dropped": [],
+   "exit_status": 0,
+   "input_sha256": "e685d39e5500f5046f134004cf9e7a0bca7b08a41a4f34f7386d2e0135d494fb",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "62e00aa12b437f18a10484dc38e313f5",
+   "output_bytes": 5000,
+   "reasons": [
+    "output_too_large: artifacts over 4096 bytes: ['a.bin']"
+   ],
+   "seconds": 0.08,
+   "serial_bytes": 332,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "output_too_large"
+  },
+  "oversized-output": {
+   "artifacts": {},
+   "dropped": [],
+   "exit_status": 0,
+   "input_sha256": "0387f60efa57f799d78108f408cfd42c40f83a1f57d48c7d44a7a70ae032030d",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "ce07d5dbec199bedd24faa6761719014",
+   "output_bytes": 20000,
+   "reasons": [
+    "output_too_large: output 20000 > 8192 bytes"
+   ],
+   "seconds": 0.08,
+   "serial_bytes": 334,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "output_too_large"
+  },
+  "script-abort": {
+   "artifacts": {},
+   "dropped": null,
+   "exit_status": null,
+   "input_sha256": "49647f4b9016e1f83b72a7f9e861f52093e1e10cfb37def11015c4309f63bff2",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "7b00a6f9e852b685bf18a49e0ea8a7b6",
+   "output_bytes": null,
+   "reasons": [
+    "guest_crash: scratch: no terminator (sector 2)"
+   ],
+   "seconds": 0.08,
+   "serial_bytes": 328,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "guest_crash"
+  },
+  "serial-flood": {
+   "artifacts": {},
+   "dropped": null,
+   "exit_status": null,
+   "input_sha256": "f360b536250a07c869187242cf67ff898c8b282367493b60f76a485ac237bd43",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "87b4495bbf01e15361e7d1dcb511e855",
+   "output_bytes": null,
+   "reasons": [
+    "output_too_large: serial over 16384 bytes",
+    "guest_crash: qemu exit -9",
+    "guest_crash: no boot line",
+    "guest_crash: guest did not power off",
+    "guest_crash: scratch: no terminator (sector 1)"
+   ],
+   "seconds": 0.1,
+   "serial_bytes": 16421,
+   "serial_devices": [],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "output_too_large"
+  },
+  "stage-1": {
+   "artifacts": {},
+   "dropped": [],
+   "exit_status": 0,
+   "input_sha256": "d407ae30a4a6a5cb444ce8f67c2adc93b60f06f1c9d1b041f486adef139e57b9",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "64520b01eaae42a6aaa6212df511ec88",
+   "output_bytes": 0,
+   "reasons": [],
+   "seconds": 0.08,
+   "serial_bytes": 310,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "success"
+  },
+  "stage-2": {
+   "artifacts": {},
+   "dropped": [],
+   "exit_status": 0,
+   "input_sha256": "d407ae30a4a6a5cb444ce8f67c2adc93b60f06f1c9d1b041f486adef139e57b9",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "73e09f0b29c2946562bfdb74d7ed508d",
+   "output_bytes": 0,
+   "reasons": [],
+   "seconds": 0.07,
+   "serial_bytes": 310,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "success"
+  },
+  "success": {
+   "artifacts": {
+    "out.txt": {
+     "bytes": 10,
+     "sha256": "b299908538688625a1e10992e5f3d5773dc6944e8e768191310f4dfd5f85372f"
+    },
+    "pat.bin": {
+     "bytes": 3000,
+     "sha256": "8b5fc0e9b559acd86a49017943707c53e283f26bb629cb20bce913bac9975c21"
+    }
+   },
+   "dropped": [
+    "words.txt"
+   ],
+   "exit_status": 0,
+   "input_sha256": "1b0b82dbcdde484ffccf8c09e9f81a32bf90d67ee4c43530398229ee61bfe34e",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "5142e500e13ad7847c891eabdb9427e3",
+   "output_bytes": 3032,
+   "reasons": [],
+   "seconds": 0.09,
+   "serial_bytes": 424,
+   "serial_devices": [
+    "base ro=1",
+    "input ro=1",
+    "scratch ro=0"
+   ],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "success"
+  },
+  "timeout": {
+   "artifacts": {},
+   "dropped": null,
+   "exit_status": null,
+   "input_sha256": "f360b536250a07c869187242cf67ff898c8b282367493b60f76a485ac237bd43",
+   "isolation": {
+    "env_names": [
+     "GDK_PIXBUF_MODULE_FILE",
+     "GIO_EXTRA_MODULES",
+     "LC_ALL",
+     "PATH",
+     "XDG_DATA_DIRS"
+    ],
+    "images_open": [
+     "base.img",
+     "input.img",
+     "scratch.img"
+    ],
+    "sockets": 0,
+    "writable_files": [
+     "scratch.img"
+    ]
+   },
+   "nonce": "2228b7e1737a76532449f8568583e539",
+   "output_bytes": null,
+   "reasons": [
+    "timeout: no power-off within 3s",
+    "guest_crash: qemu exit -9",
+    "guest_crash: no boot line",
+    "guest_crash: guest did not power off",
+    "guest_crash: scratch: no terminator (sector 1)"
+   ],
+   "seconds": 3.01,
+   "serial_bytes": 0,
+   "serial_devices": [],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "timeout"
+  },
+  "vmm-killed": {
+   "artifacts": {},
+   "dropped": null,
+   "exit_status": null,
+   "input_sha256": "53f3bdaa8058f44ad297ae34c2f1ec2ec47dd0bbe97f15487982f45292c4d88f",
+   "nonce": "e954456e1e4fcea450a9e65cacc869eb",
+   "output_bytes": null,
+   "reasons": [
+    "guest_crash: qemu exit -9",
+    "guest_crash: no boot line",
+    "guest_crash: guest did not power off",
+    "guest_crash: scratch: no terminator (sector 1)"
+   ],
+   "seconds": 0.01,
+   "serial_bytes": 0,
+   "serial_devices": [],
+   "teardown": {
+    "jobdir_removed": true,
+    "root_after": [
+     "base.img"
+    ]
+   },
+   "verdict": "guest_crash"
+  }
+ },
+ "mutate": []
+}
