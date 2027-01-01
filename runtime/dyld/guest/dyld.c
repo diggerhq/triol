@@ -477,8 +477,9 @@ static i32 find_loaded_path(const char *p);
 
 /* Expand one @-path candidate. anchor = image whose rpath or load command this is. */
 static int expand(const char *name, const struct image *anchor, char *out) {
-  if (starts(name, "@executable_path/")) return join_dir(main_path(), name + 16, out);
-  if (starts(name, "@loader_path/")) return anchor ? join_dir(anchor->path, name + 12, out) : 0;
+  /* The bare forms ("-rpath @loader_path") name the directory itself. */
+  if (starts(name, "@executable_path/") || seq(name, "@executable_path")) return join_dir(main_path(), name + 16, out);
+  if (starts(name, "@loader_path/") || seq(name, "@loader_path")) return anchor ? join_dir(anchor->path, name + 12, out) : 0;
   if (name[0] == '/') return normalize(name, out);
   return 0;
 }
@@ -1712,10 +1713,10 @@ void *dlopen(const char *path, int mode) {
   soft_failed = 0;
   int missing = 0;
   i32 ii = load_one(path, caller, &missing);
+  /* dyld's form: dlopen(path, 0x0001): <reason> */
+  char num[7] = {'0', 'x', 0, 0, 0, 0, 0};
+  for (u32 q = 0; q < 4; q++) num[2 + q] = "0123456789ABCDEF"[((u32)mode >> (12 - 4 * q)) & 15];
   if (ii < 0) {
-    /* dyld's form: dlopen(path, 0x0001): tried: '...' (no such file) */
-    char num[7] = {'0', 'x', 0, 0, 0, 0, 0};
-    for (u32 q = 0; q < 4; q++) num[2 + q] = "0123456789ABCDEF"[((u32)mode >> (12 - 4 * q)) & 15];
     set_dlerror("dlopen(", path);
     dlerr_cat(", ");
     dlerr_cat(num);
@@ -1727,6 +1728,19 @@ void *dlopen(const char *path, int mode) {
   int bad = load_deps(ii) || link_new(from);
   soft = 0;
   if (bad || soft_failed) {
+    /* The load error was written as "dyld[pid]: <reason>"; dlerror says whose dlopen. */
+    char why[sizeof dlerr];
+    const char *r = dlerr;
+    while (*r && !(r[0] == ']' && r[1] == ':' && r[2] == ' ')) r++;
+    r = *r ? r + 3 : dlerr;
+    u32 n = 0;
+    while (r[n] && n < sizeof why - 1) why[n] = r[n], n++;
+    why[n] = 0;
+    set_dlerror("dlopen(", path);
+    dlerr_cat(", ");
+    dlerr_cat(num);
+    dlerr_cat("): ");
+    dlerr_cat(why);
     /* Roll back everything this call mapped. */
     for (u32 k = from; k < norder; k++) {
       struct image *im = &imgs[order[k]];

@@ -202,7 +202,8 @@ def normalize(case, L, text):
         out.append(l)
         m = re.match(r"L02 K ABORT ns=6 code=0x7f payload=(\S+)$", l)
         if m:
-            out.append("T0 UNSUPPORTED %s dyld_%s" % (case, m.group(1)))
+            # T0 v0 addendum: "T0 UNSUPPORTED <launch> <what>"; one launch per boot.
+            out.append("T0 UNSUPPORTED 1 %s" % ("dyld_" + m.group(1))[:32])
     return out
 
 
@@ -331,6 +332,9 @@ def main():
     noval = {v: open(os.path.join(neg[v], "Inner.noval"), "rb").read() for v in neg}
     case("neg_missing_reexported_symbol", ch, "s1", replace={inner: noval["chained"]})
     case("neg_missing_reexported_symbol_lazy", cl, "s2", lazy=True, replace={inner: noval["classic"]})
+    noname = {v: open(os.path.join(neg[v], "Inner.noname"), "rb").read() for v in neg}
+    case("neg_missing_called_symbol", ch, "s2", replace={inner: noname["chained"]})
+    case("neg_missing_called_symbol_lazy", cl, "s1", lazy=True, replace={inner: noname["classic"]})
     case("neg_missing_framework", ch, "s2", drop=(inner,))
     arm64e = bytearray(ch[umbrella])
     struct.pack_into("<I", arm64e, 8, 2)  # CPU_SUBTYPE_ARM64E

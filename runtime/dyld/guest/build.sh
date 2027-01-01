@@ -3,10 +3,12 @@
 # Refuses an image that would need fixups: dyld runs before anything could apply them.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
+# DYLD_GUEST_SRC: an alternative dyld.c (tools/mutants.py builds mutated copies).
+src=${DYLD_GUEST_SRC:-$here/dyld.c}
 out=$1
 T=arm64-apple-macos14
 CF="--target=$T -O1 -ffreestanding -fno-builtin -nostdlib -mgeneral-regs-only -ffixed-x18 -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -Wall -Wextra -Werror ${DYLD_CFLAGS:-}"
-clang $CF -c "$here/dyld.c" -o "$out/dyld.o"
+clang $CF -c "$src" -o "$out/dyld.o"
 clang --target=$T -c "$here/dyld.S" -o "$out/dyld_s.o"
 ld64.lld -arch arm64 -platform_version macos 14.0 14.0 -dylib -install_name /usr/lib/dyld \
   -compatibility_version 1.0.0 -current_version 1.0.0 -no_adhoc_codesign \

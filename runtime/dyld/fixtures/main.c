@@ -43,10 +43,14 @@ int umbrella_fn(void);
 int inner_value(void);
 const char *inner_name(void);
 int *inner_coalesced_addr(void);
+int *inner_wk_later_addr(void);
 int interposer_original(void);
 int gone_fn(void) __attribute__((weak_import));
 
 __attribute__((weak)) int coalesced = 1;
+__attribute__((weak)) int wk_later = 1;
+static int local_target = 9;
+static int *volatile rebased_ptr = &local_target; /* a rebase in the program itself */
 __thread int tls_counter = 5;
 static int registered; /* add-image callbacks for already loaded images come first */
 
@@ -152,7 +156,9 @@ int main(int argc, char **argv) {
   lazy_state("after");
 
   check("weak-def coalesced to the app's copy", inner_coalesced_addr() == &coalesced && coalesced == 1);
+  check("weak-def: a later strong definition beats the app's weak one", *inner_wk_later_addr() == 3);
   check("weak import from an absent library is null", gone_fn == 0);
+  check("pointer in the program's data is rebased", *rebased_ptr == 9);
   tls_counter += 2;
   t_puts("tls_counter=");
   t_dec(tls_counter);
@@ -220,9 +226,16 @@ int main(int argc, char **argv) {
     check("plugin gone after dlclose", dlopen(PLUGIN, RTLD_NOLOAD) == 0);
     check("frames back to the level before dlopen", t_frames() == frames0);
   }
+  /* A bundle whose dependency is missing: dlerror, nothing left mapped, no initialiser. */
+  u64 frames1 = t_frames();
+  void *bh = dlopen("@executable_path/../PlugIns/Broken.bundle/Contents/MacOS/Broken", RTLD_NOW);
+  check("dlopen(Broken) fails", bh == 0);
+  t_line("dlerror:", dlerror());
+  check("failed dlopen leaves no image and no frames", _dyld_image_count() == 5 && t_frames() == frames1);
   /* Images with Objective-C metadata are never unloaded. */
   void *oh = dlopen("@executable_path/../PlugIns/ObjcPlugin.bundle/Contents/MacOS/ObjcPlugin", RTLD_NOW);
   int (*oe)(void) = oh ? (int (*)(void))dlsym(oh, "objc_plugin_entry") : 0;
+  if (!oh) t_line("dlerror:", dlerror());
   t_puts("objc_plugin_entry=");
   t_dec(oe ? oe() : -1);
   t_nl();
