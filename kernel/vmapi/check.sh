@@ -1,6 +1,6 @@
 #!/bin/sh
 # F02 check: format, lint, host tests, negative controls, bare-metal build.
-# `--qemu` also boots the guest probe (needs qemu-system-aarch64, clang, ld.lld, llvm-objcopy).
+# `--qemu` also boots the guest probe (needs python3 and qemu-system-aarch64; links with rust-lld).
 set -eu
 cd "$(dirname "$0")"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}"
