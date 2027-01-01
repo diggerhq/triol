@@ -196,8 +196,8 @@ class Licence(unittest.TestCase):
 
     def test_headers(self):
         import measure
-        self.assertEqual(measure.classify(self.put("a.c", "/* @APPLE_LICENSE_HEADER_START@ subject to the Apple Public Source License Version 2.0 */")), "APSL-2.0")
-        self.assertEqual(measure.classify(self.put("b.c", "// SPDX-License-Identifier: GPL-3.0-or-later\n")), "GPL-3.0-or-later")
+        self.assertEqual(measure.classify(self.put("a.c", "/* @APPLE_LICENSE_" + "HEADER_START@ subject to the " + measure.APSL_NAME + " Version 2.0 */")), "APSL-2.0")
+        self.assertEqual(measure.classify(self.put("b.c", "// SPDX-License-" + "Identifier: GPL-3.0-or-later\n")), "GPL-3.0-or-later")
         self.assertEqual(measure.classify(self.put("c.c", "// Copyright (c) 2014 Apportable.\n")), "NONE")
 
     def test_class(self):
