@@ -1,0 +1,21 @@
+[package]
+name = "tirol-threads-b05"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# F03 pre-integration with B05 (kernel/tasks). kernel/tasks is not on main yet:
+# check.sh --b05 builds this crate in a temporary tree holding main's kernel
+# crates plus kernel/tasks from a pinned B05 commit. Host only.
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+tirol-threads = { path = ".." }
+tirol-tasks = { path = "../../tasks" }
+tirol-memory = { path = "../../memory" }
+tirol-image = { path = "../../image" }
+tirol-traps = { path = "../../traps" }
+
+[workspace]
