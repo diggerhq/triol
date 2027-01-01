@@ -31,8 +31,8 @@ for corrupt in (False, True):
     command(*cc, "-O1", "-ffreestanding", "-fstack-protector-all", "-fno-omit-frame-pointer",
             *(["-DCORRUPT"] if corrupt else []), "-c", "fixtures/protected.c", "-o", work / "caller.o")
     imports = subprocess.check_output(["llvm-nm", "-uj", work / "caller.o"], text=True)
-    if not {"___stack_chk_guard", "___stack_chk_fail"} <= set(imports.splitlines()):
-        sys.exit(f"{case}: missing compiler stack protection")
+    if not {"___stack_chk_guard", "___stack_chk_fail", "___udivti3"} <= set(imports.splitlines()):
+        sys.exit(f"{case}: missing compiler stack protection or division helper")
     command("ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14.0", "14.0",
             "-no_uuid", "-no_adhoc_codesign", "-no_function_starts", "-no_data_in_code_info",
             "-fixup_chains", "-pagezero_size", "0x4000", "-o", work / "c06prog",
