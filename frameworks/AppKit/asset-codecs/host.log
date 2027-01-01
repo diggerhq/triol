@@ -33,3 +33,5 @@ negative named cases=12 mismatches=0
 negative lzfse truncations=30806 rejected=30806 flips=246448 rejected=65241 same_output=362 undetected_different_output=180845 errors: truncated=31672 bad_magic=1633 corrupt=52822 bad_distance=3685 output_overflow=383 size_mismatch=5852
 negative lzvn truncations=1588 rejected=1588 flips=12704 rejected=3871 same_output=90 undetected_different_output=8743 errors: truncated=1638 corrupt=1200 bad_distance=1579 output_overflow=1042
 U12-1 PASS
+# clang: CC=clang frameworks/AppKit/asset-codecs/check.sh (clang version 19.1.7), output identical to gcc
+U12-1 PASS

@@ -35,7 +35,7 @@
     "origin": "third-party",
     "authors": ["Apple Inc. (lzfse project)"],
     "generated": "no",
-    "upstream": {"url": "https://github.com/lzfse/lzfse", "revision": ""},
+    "upstream": {"url": "https://github.com/lzfse/lzfse", "revision": "88e2d2788b4021d0b2eb9fe2d97352ae9190f128"},
     "license": "BSD-3-Clause",
     "license_evidence": "https://github.com/lzfse/lzfse/blob/master/LICENSE",
     "redistribution": "not-distributed",
@@ -45,7 +45,7 @@
     "sdk_access": "none",
     "status": "pending",
     "unknowns": [
-      "Host package, not pinned by commit: lzfse 1.0 from Debian liblzfse-dev in CI, nixpkgs lzfse-1.0 in the worker session. Used as a test-time encoder only; nothing from it is committed or linked into a product."
+      "Host package built from upstream tag lzfse-1.0 (commit 88e2d2788b4021d0b2eb9fe2d97352ae9190f128): Debian liblzfse-dev 1.0-1 in CI, nixpkgs lzfse-1.0 in the worker session; packaging patches not audited. Used as a test-time encoder only; nothing from it is committed or linked into a product."
     ]
   }]
 }

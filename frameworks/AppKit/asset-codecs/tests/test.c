@@ -38,7 +38,7 @@ static int pixels(const char *dir) {
     FILE *f = fopen(path, "r");
     if (!f) { perror(path); return 1; }
     static char s[8192], e8[8192], e16[16384];
-    unsigned w, h, bpr, n = 0;
+    unsigned w, h, bpr;
     unsigned bad[3] = {0, 0, 0}, seen[3] = {0, 0, 0};
     const char *names[3] = {"GA8", "GA16", "RGBW"};
     while (fscanf(f, "%7s %u %u %u %8191s %8191s %16383s", fmt, &w, &h, &bpr, s, e8, e16) == 7) {
@@ -62,7 +62,6 @@ static int pixels(const char *dir) {
         size_t need = (size_t)bpr * (h - 1) + (size_t)w * tc_pixel_size(code);
         if (tc_pixels_rgba8(code, src, need - 1, w, h, bpr, got8, sizeof got8) != TC_ERR_TRUNCATED) bad[fi]++;
         if (tc_pixels_rgba8(code, src, sn, w, h, (size_t)w * tc_pixel_size(code) - 1, got8, sizeof got8) != TC_ERR_ARG) bad[fi]++;
-        n++;
     }
     fclose(f);
     if (tc_pixels_rgba8(TC_FCC('A', 'R', 'G', 'X'), (const uint8_t *)"", 1, 1, 1, 4, (uint8_t *)e8, 4) != TC_ERR_UNSUPPORTED)
