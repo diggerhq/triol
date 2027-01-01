@@ -1,0 +1,109 @@
+reason	app	source	file	site	detail
+ExpatError	macvim	plist	MacVim.app/Contents/Resources/KeyBinding.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Library/QuickLook/TextMateQL.qlgenerator/Contents/Resources/Charsets.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Resources/Bundle.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Resources/Charsets.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Resources/Command.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Resources/DocumentTypes/bindings.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Resources/Drag Command.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Resources/Grammar.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Resources/Proxy.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Resources/Settings.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Resources/Snippet.plist	-	-
+InvalidFileException	textmate	plist	TextMate.app/Contents/Resources/Theme.plist	-	-
+NO_ARM64: no arm64 slice (arches x86_64)	monitorcontrol	Mach-O	MonitorControl/MonitorControl.app/Contents/Frameworks/libswiftAppKit.dylib	-	-
+non-string:bool	netnewswire	Info.plist	NetNewsWire.app/Contents/Resources/Gray.nnwtheme/Info.plist	/grayscaleIcon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/Frameworks/Battery.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/Frameworks/Bluetooth.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/Frameworks/CPU.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/Frameworks/Clock.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/Frameworks/Disk.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/Frameworks/GPU.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/Frameworks/Net.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/Frameworks/RAM.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/Frameworks/Remote.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/Frameworks/Sensors.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+non-string:dict	stats	plist	Stats/Stats.app/Contents/PlugIns/WidgetsExtension.appex/Contents/Frameworks/Net.framework/Versions/A/Resources/config.plist	/Widgets/icon	-
+outside-catalogue	markedit	AppIntents	MarkEdit.app/Contents/Resources/Metadata.appintents/extract.actionsdata	/autoShortcuts/0/systemImageName	plus.square
+outside-catalogue	markedit	AppIntents	MarkEdit.app/Contents/Resources/Metadata.appintents/extract.actionsdata	/autoShortcuts/1/systemImageName	curlybraces.square
+outside-catalogue	markedit	AppShortcut	MarkEdit.app/Contents/MacOS/MarkEdit	0x100122548	plus.square
+outside-catalogue	markedit	AppShortcut	MarkEdit.app/Contents/MacOS/MarkEdit	0x1001226c4	curlybraces.square
+outside-catalogue	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000e38e8	NSMenuItemBullet
+outside-catalogue	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x100179524	NSAscendingSortIndicator
+outside-catalogue	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x10017ae54	NSFollowLinkFreestandingTemplate
+unresolved	alttab	NSImage(named:)	AltTab.app/Contents/Frameworks/Sparkle.framework/Versions/A/Sparkle	0x1fa58	-
+unresolved	alttab	NSImage(named:)	AltTab.app/Contents/Frameworks/Sparkle.framework/Versions/A/Updater.app/Contents/MacOS/Updater	0x100006808	-
+unresolved	alttab	NSImage(named:)	AltTab.app/Contents/MacOS/AltTab	0x1002d2efc	-
+unresolved	alttab	NSImage(named:)	AltTab.app/Contents/MacOS/AltTab	0x1002d3028	-
+unresolved	amethyst	NSImage(named:)	Amethyst.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x17b70	-
+unresolved	amethyst	NSImage(named:)	Amethyst.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x100006850	-
+unresolved	ghostty	NSImage(named:)	Ghostty.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x17ca8	-
+unresolved	ghostty	NSImage(named:)	Ghostty.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x100006af4	-
+unresolved	hammerspoon	NSImage(named:)	Hammerspoon.app/Contents/Frameworks/hs/libimage.dylib	0x7fe8	-
+unresolved	hammerspoon	NSImage(named:)	Hammerspoon.app/Contents/MacOS/Hammerspoon	0x10000ca50	-
+unresolved	hiddenbar	NSImage(named:)	Hidden Bar.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x17b70	-
+unresolved	hiddenbar	NSImage(named:)	Hidden Bar.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x100006850	-
+unresolved	iina	NSImage(named:)	IINA/IINA.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x17ca8	-
+unresolved	iina	NSImage(named:)	IINA/IINA.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x100006af4	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x1656c	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x100006654	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/MacOS/iTerm2	0x100176a3c	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/MacOS/iTerm2	0x1002f6d70	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/MacOS/iTerm2	0x1002f6dc8	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/MacOS/iTerm2	0x1002f6fd4	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/MacOS/iTerm2	0x10077b1b4	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/MacOS/iTerm2	0x10077b1e0	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/MacOS/iTerm2	0x10078d9dc	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/MacOS/iTerm2	0x10086d458	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/MacOS/iTerm2	0x10086d810	-
+unresolved	iterm2	NSImage(named:)	iTerm.app/Contents/MacOS/iTerm2	0x10086d86c	-
+unresolved	keepingyouawake	NSImage(named:)	KeepingYouAwake.app/Contents/MacOS/KeepingYouAwake	0x1000023f4	-
+unresolved	keepingyouawake	NSImage(named:)	KeepingYouAwake.app/Contents/MacOS/KeepingYouAwake	0x10000256c	-
+unresolved	lulu	NSImage(named:)	LuLu v4.6.0/LuLu.app/Contents/MacOS/LuLu	0x10001ab30	-
+unresolved	lulu	NSImage(named:)	LuLu v4.6.0/LuLu.app/Contents/MacOS/LuLu	0x10001ad88	-
+unresolved	lulu	NSImage(named:)	LuLu v4.6.0/LuLu.app/Contents/MacOS/LuLu	0x1000225ec	-
+unresolved	maccy	NSImage(named:)	Maccy.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x17b1c	-
+unresolved	maccy	NSImage(named:)	Maccy.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x1000067f0	-
+unresolved	macvim	NSImage(named:)	MacVim.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x17ca8	-
+unresolved	macvim	NSImage(named:)	MacVim.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x100006af4	-
+unresolved	macvim	NSImage(named:)	MacVim.app/Contents/MacOS/MacVim	0x100022240	-
+unresolved	netnewswire	NSImage(named:)	NetNewsWire.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x17d98	-
+unresolved	netnewswire	NSImage(named:)	NetNewsWire.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x100006a14	-
+unresolved	rectangle	NSImage(named:)	Rectangle.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x17b70	-
+unresolved	rectangle	NSImage(named:)	Rectangle.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x100006850	-
+unresolved	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x10001dfec	-
+unresolved	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000b3c1c	-
+unresolved	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1000eb974	-
+unresolved	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x10011d5e8	-
+unresolved	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x100151074	-
+unresolved	sequel-ace	NSImage(named:)	Sequel Ace.app/Contents/MacOS/Sequel Ace	0x1001510a0	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x100081330	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x100081358	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000816e8	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000817f0	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000a49e0	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000b5764	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000b57f4	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000b8ba0	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000c6ef8	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000d9cf4	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1000d9dc0	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1001066b8	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x100110480	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x10012f60c	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x10013d1e8	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x100161d54	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x100161d90	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x10017abc0	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x10017b3dc	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x100185348	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x1001888b4	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x100188914	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x10018fa5c	-
+unresolved	textmate	NSImage(named:)	TextMate.app/Contents/MacOS/TextMate	0x100195234	-
+unresolved	vienna	NSImage(named:)	Vienna.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x17d78	-
+unresolved	vienna	NSImage(named:)	Vienna.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x100006a14	-
+unresolved	vienna	NSImage(named:)	Vienna.app/Contents/MacOS/Vienna	0x100042c9c	-
+unresolved	vienna	NSImage(named:)	Vienna.app/Contents/MacOS/Vienna	0x1000ce1f0	-
+unresolved	xcodes-app	NSImage(named:)	Xcodes.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle	0x17ca8	-
+unresolved	xcodes-app	NSImage(named:)	Xcodes.app/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app/Contents/MacOS/Updater	0x100006af4	-

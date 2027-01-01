@@ -131,6 +131,10 @@ jobs:
           - { name: "L12-1 libm ULP", run: "runtime/libm/ulp/check.sh", apt: "clang lld llvm qemu-system-aarch64 python3-gmpy2" }
           - { name: "L10-1 runtime/oslog/format", run: "runtime/oslog/format/check.sh", apt: "clang" }
           - { name: "I08 CI coverage audit", run: "python3 -B qa/ci-coverage/test_audit.py -v && python3 qa/ci-coverage/audit.py", apt: "python3-yaml" }
+          - { name: "U10-4-2-1 symbol wrappers", run: "research/symbol-demand/wrappers/check.sh --offline" }
+          - { name: "U10-4-2-2 symbol APIs", run: "research/symbol-demand/apis/check.sh --offline" }
+          - { name: "L06-1-1 runtime/libplatform/asl", run: "git fetch origin be4a5bce2526ce4937b3e1a6479133b70f9bf170 && runtime/libplatform/asl/check.sh", apt: "clang" }
+          - { name: "K03-1 kernel/signals/guest QEMU", run: "kernel/signals/guest/check.sh", apt: "clang" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
