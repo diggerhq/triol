@@ -56,3 +56,24 @@ void *memset(void *d, int c, unsigned long n) {
   while (n--) *p++ = (unsigned char)c;
   return d;
 }
+
+/* ___chkstk_darwin (arm64 convention: x9 = bytes the caller is about to allocate below sp).
+ * Touches one word in every page from sp down to sp - x9 so a guard page faults here, in
+ * order, rather than being skipped. Preserves every register; only memory below sp and the
+ * flags change. */
+__asm__(".globl ____chkstk_darwin\n"
+        ".p2align 2\n"
+        "____chkstk_darwin:\n"
+        "  stp x10, x11, [sp, #-16]!\n"
+        "  add x10, sp, #16\n"           /* caller's sp */
+        "  sub x11, x10, x9\n"           /* lowest address to be used */
+        "1:\n"
+        "  sub x10, x10, #0x4000\n"
+        "  cmp x10, x11\n"
+        "  b.lo 2f\n"
+        "  ldr xzr, [x10]\n"
+        "  b 1b\n"
+        "2:\n"
+        "  ldr xzr, [x11]\n"
+        "  ldp x10, x11, [sp], #16\n"
+        "  ret\n");

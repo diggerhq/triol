@@ -83,7 +83,7 @@ def segments(hdr):
 def check(cmd):
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode:
-        step("compile " + os.path.basename(cmd[-3]), False, (p.stderr + p.stdout)[-800:])
+        step("build " + os.path.basename(cmd[-1]), False, (p.stderr + p.stdout)[-800:])
         print("RESULT FAIL")
         sys.exit(1)
 
@@ -254,7 +254,7 @@ def main():
                                                os.path.join(HERE, c), "-o", o])
                 objs.append(o)
             elf = os.path.join(gh, name + ".elf")
-            run(["ld.lld", "--pic-veneer", "-T", os.path.join(HERE, "tests/link.ld"), "-o", elf] + objs +
+            check(["ld.lld", "--pic-veneer", "-T", os.path.join(HERE, "tests/link.ld"), "-o", elf] + objs +
                 [os.path.join(g, "syms.ld")])
             serial, timed_out = guest_run(elf, loaders, a.timeout)
             with open(os.path.join(gh, "serial.txt"), "w") as f:

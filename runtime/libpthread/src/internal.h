@@ -85,6 +85,8 @@ typedef long i64;
 #define PAGE 0x4000ul
 #define DEFAULT_STACK (512ul * 1024)
 #define GUARD PAGE
+#define MAIN_STACK_SIZE (8ul << 20) /* macOS default stack rlimit */
+#define DEFAULT_PRIORITY 31       /* BASEPRI_DEFAULT */
 
 /* pthread_priority_t (xnu/libpthread qos_private). */
 #define PP_QOS_SHIFT 8
@@ -109,6 +111,7 @@ typedef long i64;
 #define TF_DETACHED 1u
 #define TF_EXITED 2u
 #define TF_JOINED 4u
+#define TF_USERSTACK 8u /* stack from pthread_attr_setstack: map holds only t */
 
 struct l06_thread {
   long sig;                                   /* 0x00 */
@@ -126,7 +129,10 @@ struct l06_thread {
   struct l06_thread *next;                    /* 0x58 all-threads list */
   void *(*fun)(void *);                       /* 0x60 */
   void *arg;                                  /* 0x68 */
-  u8 pad[TSD_OFFSET - 0x70];
+  u64 guard;                                  /* 0x70 guard bytes below the stack */
+  u64 stack_lo;                               /* 0x78 lowest stack address */
+  int policy, prio;                           /* 0x80 sched policy and priority */
+  u8 pad[TSD_OFFSET - 0x88];
   u64 tsd[TSD_KEYS_END];                      /* 0xe0 */
   u8 tail[8192 - TSD_OFFSET - TSD_KEYS_END * 8];
 };
@@ -141,8 +147,10 @@ struct l06_attr {
   long sig;
   u32 detached, qos_set;
   u64 stacksize;
-  u32 pp, pad;
-  u8 rest[64 - 32];
+  u32 pp, prio;      /* prio: sched_param.sched_priority */
+  u64 guardsize;     /* bytes, page multiple */
+  u64 stackaddr;     /* 0 = library-allocated stack, else the stack's top */
+  u8 rest[64 - 48];
 };
 _Static_assert(sizeof(struct l06_attr) == sizeof(pthread_attr_t), "attr size");
 

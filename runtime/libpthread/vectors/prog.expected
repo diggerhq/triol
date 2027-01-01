@@ -11,4 +11,6 @@ mutex checks done
 cancel result_is_canceled=1 cleanup_ran=1
 introspection create=9 start=9 terminate=9 destroy=9
 detached ran=7
+sched attr_prio=31 main=1/31
+stacks user=1 guarded=1 main_size=8388608
 done fails=0

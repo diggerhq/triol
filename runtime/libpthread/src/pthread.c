@@ -123,6 +123,14 @@ EXPORT void __pthread_init(void) {
   if (!tsd[TSD_MACH_THREAD_SELF]) tsd[TSD_MACH_THREAD_SELF] = (u32)l06_mach(MACH_THREAD_SELF_TRAP, 0);
   t->kport = (u32)tsd[TSD_MACH_THREAD_SELF];
   t->thread_id = l06_sys(SYS_THREAD_SELFID, 0, 0, 0, 0, 0, 0, 0);
+  /* No launch arguments describe the main stack here (no dyld): report the page above
+   * the current sp as its top and the macOS default 8 MiB rlimit as its size. */
+  u64 sp;
+  __asm__ volatile("mov %0, sp" : "=r"(sp));
+  t->stack_size = MAIN_STACK_SIZE;
+  t->stack_lo = ((sp + PAGE - 1) & ~(PAGE - 1)) - MAIN_STACK_SIZE;
+  t->policy = SCHED_OTHER;
+  t->prio = DEFAULT_PRIORITY;
   all_threads = t;
 
   struct reg r;
@@ -158,7 +166,9 @@ EXPORT int pthread_attr_init(pthread_attr_t *pa) {
   a->qos_set = 0;
   a->stacksize = DEFAULT_STACK;
   a->pp = pp_encode(QOS_CLASS_DEFAULT, 0);
-  a->pad = 0;
+  a->prio = DEFAULT_PRIORITY;
+  a->guardsize = GUARD;
+  a->stackaddr = 0;
   return 0;
 }
 EXPORT int pthread_attr_destroy(pthread_attr_t *pa) {
@@ -183,6 +193,34 @@ EXPORT int pthread_attr_setstacksize(pthread_attr_t *pa, l06_size_t n) {
   struct l06_attr *a = ATTR(pa);
   if (a->sig != SIG_ATTR || n < PTHREAD_STACK_MIN || (n & (PAGE - 1))) return EINVAL;
   a->stacksize = n;
+  return 0;
+}
+EXPORT int pthread_attr_setstack(pthread_attr_t *pa, void *addr, l06_size_t n) {
+  struct l06_attr *a = ATTR(pa);
+  if (a->sig != SIG_ATTR || ((u64)addr & (PAGE - 1)) || (n & (PAGE - 1)) || n < PTHREAD_STACK_MIN)
+    return EINVAL;
+  a->stackaddr = (u64)addr + n;
+  a->stacksize = n;
+  return 0;
+}
+EXPORT int pthread_attr_setguardsize(pthread_attr_t *pa, l06_size_t n) {
+  struct l06_attr *a = ATTR(pa);
+  if (n % 0x1000 == 0) n = (n + PAGE - 1) & ~(PAGE - 1); /* macOS rounds 4K multiples */
+  if (a->sig != SIG_ATTR || (n & (PAGE - 1))) return EINVAL;
+  a->guardsize = n;
+  return 0;
+}
+EXPORT int pthread_attr_setschedparam(pthread_attr_t *pa, const struct sched_param *p) {
+  struct l06_attr *a = ATTR(pa);
+  if (a->sig != SIG_ATTR) return EINVAL;
+  a->prio = (u32)p->sched_priority;
+  return 0;
+}
+EXPORT int pthread_attr_getschedparam(const pthread_attr_t *pa, struct sched_param *p) {
+  const struct l06_attr *a = (const struct l06_attr *)pa;
+  if (a->sig != SIG_ATTR) return EINVAL;
+  p->sched_priority = (int)a->prio;
+  for (u32 i = 0; i < sizeof p->__opaque; i++) p->__opaque[i] = 0;
   return 0;
 }
 EXPORT int pthread_attr_getstacksize(const pthread_attr_t *pa, l06_size_t *n) {
@@ -235,15 +273,21 @@ EXPORT int pthread_create(pthread_t *out, const pthread_attr_t *pa, void *(*fun)
     return EINVAL;
   }
   if (!main_thread.sig) l06_unsupported(U_INTERNAL); /* __pthread_init never ran */
-  u64 stack = a->stacksize;
-  u64 len = GUARD + stack + REGION;
+  u64 stack = a->stacksize, guard = a->stackaddr ? 0 : a->guardsize;
+  u64 len = a->stackaddr ? REGION : guard + stack + REGION;
   int e;
   u64 base = mmap_anon(len, &e);
   if (e) return EAGAIN;
-  struct l06_thread *t = (struct l06_thread *)(base + GUARD + stack);
+  /* Map: [guard][stack][t] or, with a caller's stack, [t] alone. */
+  struct l06_thread *t = (struct l06_thread *)(base + len - REGION);
+  u64 top = a->stackaddr ? a->stackaddr : (u64)t;
   /* Fresh anonymous memory is zero; only non-zero fields are set. */
   t->sig = SIG_THREAD;
-  t->flags = a->detached ? TF_DETACHED : 0;
+  t->flags = (a->detached ? TF_DETACHED : 0) | (a->stackaddr ? TF_USERSTACK : 0);
+  t->guard = guard;
+  t->stack_lo = top - stack;
+  t->policy = SCHED_OTHER;
+  t->prio = (int)a->prio;
   t->cancel_state = PTHREAD_CANCEL_ENABLE | PTHREAD_CANCEL_DEFERRED;
   t->map_base = base;
   t->map_size = len;
@@ -263,7 +307,7 @@ EXPORT int pthread_create(pthread_t *out, const pthread_attr_t *pa, void *(*fun)
   introspect(PTHREAD_INTROSPECTION_THREAD_CREATE, t, t, sizeof *t);
 
   u32 flags = PTHREAD_START_CUSTOM | PTHREAD_START_QOSCLASS | (a->pp & PTHREAD_START_QOSCLASS_MASK);
-  l06_sys(SYS_BSDTHREAD_CREATE, (u64)fun, (u64)arg, (u64)t, (u64)t, flags, 0, &e);
+  l06_sys(SYS_BSDTHREAD_CREATE, (u64)fun, (u64)arg, top, (u64)t, flags, 0, &e);
   if (e) {
     unlist(t);
     introspect(PTHREAD_INTROSPECTION_THREAD_DESTROY, t, t, sizeof *t);
@@ -280,7 +324,7 @@ void _pthread_start(struct l06_thread *self, u32 kport, void *(*fun)(void *), vo
   (void)flags;
   self->kport = kport;
   self->thread_id = l06_sys(SYS_THREAD_SELFID, 0, 0, 0, 0, 0, 0, 0);
-  introspect(PTHREAD_INTROSPECTION_THREAD_START, self, (void *)(self->map_base + GUARD),
+  introspect(PTHREAD_INTROSPECTION_THREAD_START, self, (void *)self->stack_lo,
              self->stack_size);
   pthread_exit(fun(arg));
 }
@@ -310,10 +354,11 @@ EXPORT void pthread_exit(void *value) {
     h->__routine(h->__arg);
   }
   run_destructors(t);
-  introspect(PTHREAD_INTROSPECTION_THREAD_TERMINATE, t, (void *)(t->map_base + GUARD),
+  introspect(PTHREAD_INTROSPECTION_THREAD_TERMINATE, t, (void *)t->stack_lo,
              t->stack_size);
 
-  u64 base = t->map_base, len = t->map_size, stack_end = GUARD + t->stack_size;
+  u64 base = t->map_base, len = t->map_size;
+  u64 stack_end = t->flags & TF_USERSTACK ? 0 : t->guard + t->stack_size;
   u32 kport = t->kport;
   l06_lock(&t->lock);
   t->retval = value;
@@ -325,7 +370,8 @@ EXPORT void pthread_exit(void *value) {
     introspect(PTHREAD_INTROSPECTION_THREAD_DESTROY, t, t, sizeof *t);
   } else {
     /* After the gate opens the joiner may unmap t: no more touches of t or the TSD. */
-    len = stack_end;
+    len = stack_end; /* 0: a caller's stack stays mapped; K01 then unmaps nothing */
+    if (!len) base = 0;
     store_rel(&t->gate, 1);
     l06_ulock_wake(UL_COMPARE_AND_WAIT | ULF_WAKE_ALL, &t->gate);
   }
@@ -341,7 +387,7 @@ static void *reap(struct l06_thread *t, int cancellable) {
     if (r < 0 && r != -EINTR) l06_unsupported(U_INTERNAL);
   }
   void *v = t->retval;
-  u64 region = t->map_base + GUARD + t->stack_size;
+  u64 region = (u64)t; /* t starts the last REGION bytes of its map */
   unlist(t);
   introspect(PTHREAD_INTROSPECTION_THREAD_DESTROY, t, t, sizeof *t);
   l06_sys(SYS_MUNMAP, region, REGION, 0, 0, 0, 0, 0);
@@ -529,3 +575,53 @@ EXPORT int pthread_rwlock_trywrlock(pthread_rwlock_t *l) { (void)l; l06_unsuppor
 EXPORT int pthread_rwlock_unlock(pthread_rwlock_t *l) { (void)l; l06_unsupported(U_RWLOCK); }
 EXPORT int pthread_setname_np(const char *n) { (void)n; l06_unsupported(U_SETNAME); }
 EXPORT int pthread_atfork(void (*a)(void), void (*b)(void), void (*c)(void)) { (void)a, (void)b, (void)c; l06_unsupported(U_ATFORK); }
+
+/* ---- scheduling parameters, stack and name queries ---------------------------------- */
+
+/* Darwin hands the policy to the kernel (thread_policy); K01 has no such call, so the
+ * values are only recorded and reported back (README "Stubs"). */
+EXPORT int pthread_setschedparam(pthread_t th, int policy, const struct sched_param *p) {
+  struct l06_thread *t = (struct l06_thread *)th;
+  if (policy != SCHED_OTHER && policy != SCHED_FIFO && policy != SCHED_RR) return EINVAL;
+  if (!listed(t)) return ESRCH;
+  t->policy = policy;
+  t->prio = p->sched_priority;
+  return 0;
+}
+EXPORT int pthread_getschedparam(pthread_t th, int *policy, struct sched_param *p) {
+  struct l06_thread *t = (struct l06_thread *)th;
+  if (!listed(t)) return ESRCH;
+  if (policy) *policy = t->policy;
+  if (p) {
+    p->sched_priority = t->prio;
+    for (u32 i = 0; i < sizeof p->__opaque; i++) p->__opaque[i] = 0;
+  }
+  return 0;
+}
+EXPORT pthread_t pthread_from_mach_thread_np(unsigned int port) {
+  struct l06_thread *found = 0;
+  l06_lock(&list_lock);
+  for (struct l06_thread *t = all_threads; t; t = t->next)
+    if ((u32)t->tsdp[TSD_MACH_THREAD_SELF] == port && !(t->flags & TF_EXITED)) {
+      found = t;
+      break;
+    }
+  l06_unlock(&list_lock);
+  return (pthread_t)found;
+}
+EXPORT void *pthread_get_stackaddr_np(pthread_t th) {
+  struct l06_thread *t = (struct l06_thread *)th;
+  return (void *)(t->stack_lo + t->stack_size);
+}
+EXPORT l06_size_t pthread_get_stacksize_np(pthread_t th) {
+  struct l06_thread *t = (struct l06_thread *)th;
+  if (!t) return ESRCH; /* as Darwin does */
+  return t->stack_size;
+}
+/* Names are not kept (pthread_setname_np is unsupported): every name is empty. */
+EXPORT int pthread_getname_np(pthread_t th, char *buf, l06_size_t len) {
+  struct l06_thread *t = (struct l06_thread *)th;
+  if (t != me() && !listed(t)) return ESRCH;
+  if (len) buf[0] = 0;
+  return 0;
+}

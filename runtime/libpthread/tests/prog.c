@@ -176,6 +176,51 @@ static void *detached(void *arg) {
   return 0;
 }
 
+
+/* ---- stack, scheduling and port queries -------------------------------------------- */
+
+#define USTACK 65536
+static char ustack[USTACK] __attribute__((aligned(16384)));
+static volatile int ustack_ok, guard_ok;
+
+/* Calls ___chkstk_darwin for n bytes and reports whether x9..x11 survived. */
+#ifdef __APPLE__
+#define CHKSTK "____chkstk_darwin" /* Mach-O adds the C underscore to ___chkstk_darwin */
+#else
+#define CHKSTK "___chkstk_darwin"
+#endif
+static int chkstk(unsigned long n) {
+  unsigned long a = n, b = 0x1111, c = 0x2222;
+  __asm__ volatile("mov x9, %0\n\tmov x10, %1\n\tmov x11, %2\n\tbl " CHKSTK "\n\t"
+                   "mov %0, x9\n\tmov %1, x10\n\tmov %2, x11"
+                   : "+r"(a), "+r"(b), "+r"(c)
+                   :
+                   : "x9", "x10", "x11", "x30", "memory", "cc");
+  return a == n && b == 0x1111 && c == 0x2222;
+}
+
+static void *on_user_stack(void *arg) {
+  (void)arg;
+  char here;
+  pthread_t me = pthread_self();
+  unsigned long top = (unsigned long)ustack + USTACK;
+  ustack_ok = (unsigned long)&here > (unsigned long)ustack && (unsigned long)&here < top &&
+              (unsigned long)pthread_get_stackaddr_np(me) == top &&
+              pthread_get_stacksize_np(me) == USTACK &&
+              pthread_from_mach_thread_np(pthread_mach_thread_np(me)) == me && chkstk(32768);
+  return 0;
+}
+
+static void *guarded(void *arg) {
+  (void)arg;
+  char here;
+  pthread_t me = pthread_self();
+  unsigned long top = (unsigned long)pthread_get_stackaddr_np(me);
+  guard_ok = pthread_get_stacksize_np(me) == 131072 && (unsigned long)&here < top &&
+             (unsigned long)&here > top - 131072 && chkstk(65536);
+  return 0;
+}
+
 int main(void) {
   s("L06 pthread v0");
   end();
@@ -351,6 +396,57 @@ int main(void) {
   pthread_attr_destroy(&da);
   s("detached ran=");
   d(detached_ran);
+  end();
+
+  /* Scheduling parameters, caller-provided and guarded stacks, port lookup, names. */
+  struct sched_param sp;
+  pthread_attr_t sa;
+  int pol = 0;
+  pthread_attr_init(&sa);
+  check(pthread_attr_getschedparam(&sa, &sp) == 0, "attr getschedparam");
+  s("sched attr_prio=");
+  d(sp.sched_priority);
+  check(pthread_getschedparam(pthread_self(), &pol, &sp) == 0, "getschedparam");
+  s(" main=");
+  d(pol);
+  s("/");
+  d(sp.sched_priority);
+  check(pthread_setschedparam(pthread_self(), 99, &sp) == EINVAL, "setschedparam bad policy");
+  sp.sched_priority = 31;
+  check(pthread_setschedparam(pthread_self(), SCHED_OTHER, &sp) == 0, "setschedparam");
+  sp.sched_priority = 20;
+  check(pthread_attr_setschedparam(&sa, &sp) == 0 && pthread_attr_getschedparam(&sa, &sp) == 0 &&
+            sp.sched_priority == 20,
+        "attr setschedparam");
+  end();
+  pthread_attr_destroy(&sa);
+
+  pthread_t ut;
+  pthread_attr_init(&sa);
+  check(pthread_attr_setstack(&sa, ustack + 1, USTACK) == EINVAL, "setstack misaligned");
+  check(pthread_attr_setstack(&sa, ustack, 4096) == EINVAL, "setstack small");
+  check(pthread_attr_setstack(&sa, ustack, USTACK) == 0, "setstack");
+  check(pthread_create(&ut, &sa, on_user_stack, 0) == 0 && pthread_join(ut, 0) == 0, "user stack thread");
+  pthread_attr_destroy(&sa);
+  pthread_attr_init(&sa);
+  check(pthread_attr_setguardsize(&sa, 0x2001) == EINVAL, "guardsize odd");
+  check(pthread_attr_setguardsize(&sa, 0x8000) == 0 && pthread_attr_setstacksize(&sa, 131072) == 0,
+        "guardsize");
+  check(pthread_create(&ut, &sa, guarded, 0) == 0 && pthread_join(ut, 0) == 0, "guarded thread");
+  pthread_attr_destroy(&sa);
+  char name[16] = {'x', 0};
+  char here;
+  pthread_t self = pthread_self();
+  check(pthread_getname_np(self, name, sizeof name) == 0 && name[0] == 0, "getname");
+  check(pthread_from_mach_thread_np(pthread_mach_thread_np(self)) == self, "from_mach_thread");
+  check((unsigned long)pthread_get_stackaddr_np(self) > (unsigned long)&here, "main stackaddr");
+  check(chkstk(40000), "main chkstk");
+  s("stacks user=");
+  d(ustack_ok);
+  s(" guarded=");
+  d(guard_ok);
+  s(" main_size=");
+  d((long)pthread_get_stacksize_np(self));
   end();
 
   check(pthread_key_delete(key) == 0, "key_delete");

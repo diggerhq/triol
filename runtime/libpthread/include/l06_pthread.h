@@ -66,6 +66,10 @@ typedef struct { unsigned int _os_unfair_lock_opaque; } os_unfair_lock, *os_unfa
 #define PTHREAD_STACK_MIN 16384
 #define PTHREAD_KEYS_MAX 512
 #define PTHREAD_DESTRUCTOR_ITERATIONS 4
+#define SCHED_OTHER 1
+#define SCHED_FIFO 4
+#define SCHED_RR 2
+struct sched_param { int sched_priority; char __opaque[4]; };
 
 typedef unsigned int qos_class_t;
 #define QOS_CLASS_USER_INTERACTIVE 0x21
@@ -116,6 +120,16 @@ int pthread_attr_destroy(pthread_attr_t *);
 int pthread_attr_setdetachstate(pthread_attr_t *, int);
 int pthread_attr_getdetachstate(const pthread_attr_t *, int *);
 int pthread_attr_setstacksize(pthread_attr_t *, l06_size_t);
+int pthread_attr_setstack(pthread_attr_t *, void *, l06_size_t);
+int pthread_attr_setguardsize(pthread_attr_t *, l06_size_t);
+int pthread_attr_setschedparam(pthread_attr_t *, const struct sched_param *);
+int pthread_attr_getschedparam(const pthread_attr_t *, struct sched_param *);
+int pthread_setschedparam(pthread_t, int, const struct sched_param *);
+int pthread_getschedparam(pthread_t, int *, struct sched_param *);
+pthread_t pthread_from_mach_thread_np(unsigned int);
+void *pthread_get_stackaddr_np(pthread_t);
+l06_size_t pthread_get_stacksize_np(pthread_t);
+int pthread_getname_np(pthread_t, char *, l06_size_t);
 int pthread_attr_getstacksize(const pthread_attr_t *, l06_size_t *);
 
 int pthread_mutex_init(pthread_mutex_t *, const pthread_mutexattr_t *);
