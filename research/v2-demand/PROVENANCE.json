@@ -1,0 +1,91 @@
+{
+ "v": 0,
+ "owner": "E04",
+ "records": [
+  {
+   "generated": "yes",
+   "authors": [
+    "E04 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_4f8gn88tjrpe60eg (E04 worker)",
+   "id": "e04-tools-and-tests",
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "paths": [
+    "tools/**",
+    "tests/**",
+    "check.sh",
+    "README.md",
+    "PROVENANCE.json",
+    "owners.json"
+   ],
+   "notes": "Original join, ranking and recount tools; owner rules written from plan/v2/tasks.json. Tests use a synthetic in-memory fixture; no external source imported."
+  },
+  {
+   "generated": "yes",
+   "authors": [
+    "E04 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_4f8gn88tjrpe60eg (E04 worker)",
+   "id": "e04-observations",
+   "location": "repo",
+   "kind": "data",
+   "lane": "authorized-reference",
+   "origin": "observation",
+   "paths": [
+    "matrix.tsv",
+    "ranked/**",
+    "summary.json"
+   ],
+   "notes": "Imported symbol names, selector names and per-app counts derived from E01 observations of the public release archives pinned in research/v2-targets/corpus.json. No app bytes, code, headers or resources copied."
+  },
+  {
+   "id": "e04-host-readers",
+   "location": "external",
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "LLVM project",
+    "Igor Pavlov (7-Zip)"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://github.com/llvm/llvm-project",
+    "revision": "LLVM 19.1.7 / 7-Zip 26.04 (host packages), unpinned"
+   },
+   "license": "Apache-2.0 WITH LLVM-exception AND LGPL-2.1-or-later AND BSD-3-Clause",
+   "license_evidence": "LLVM LICENSE.TXT; 7-Zip License.txt (LGPL with unRAR restriction and BSD-3-Clause parts)",
+   "redistribution": "not-distributed",
+   "service_use": "run as separate host processes by tools/recount.py (llvm-objdump --dyld-info/--bind, llvm-nm; 7zz/tar to unpack); never committed or linked",
+   "notices": [],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [
+    "host tool revisions are version numbers, not hashes"
+   ],
+   "paths": []
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+rank	apps	kind	lib	symbol
+1	25	objc_class	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_OBJC_CLASS_$_NSMenuItem
+2	23	objc_class	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_OBJC_CLASS_$_NSMenu
+3	16	objc_class	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_OBJC_CLASS_$_NSStatusBar
+4	6	c	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_NSMenuDidBeginTrackingNotification
+5	6	c	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_NSMenuDidEndTrackingNotification
+6	6	objc_class	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_OBJC_METACLASS_$_NSMenuItem
+7	5	objc_class	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_OBJC_CLASS_$_NSMenuToolbarItem
+8	5	objc_class	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_OBJC_METACLASS_$_NSMenu
+9	2	objc_class	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_OBJC_CLASS_$_NSStatusItem
+10	1	c	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_NSMenuDidSendActionNotification
+11	1	objc_class	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_OBJC_CLASS_$_NSMenuItemBadge
