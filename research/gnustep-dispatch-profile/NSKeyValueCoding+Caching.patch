@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: LGPL-2.0-or-later
+   Copyright (C) 2024 Free Software Foundation, Inc.
+# Modified for Tirol 2027-01-01. Original notices retained in source.
+--- a/NSKeyValueCoding+Caching.m
++++ b/NSKeyValueCoding+Caching.m
+@@ -237,3 +237 @@
+-  // Get the current objc_method_cache_version as we do not explicitly
+-  // request a new slot when looking up ivars.
+-  slot.version = objc_method_cache_version;
++  // Uncached on objc4. Keep the zero-initialized version.
+@@ -600,0 +599,11 @@
++#ifdef TIROL_UNCACHED_KVC
++  // objc4 has no libobjc2 cache epoch. Resolve anew on every access.
++  const char *key = [aKey UTF8String];
++  if (!key || strlen(key) > UINT32_MAX - 5)
++    return [obj valueForUndefinedKey: aKey];
++  struct _KVCCacheSlot result = ValueForKeyLookup(object_getClass(obj),
++    obj, aKey, key, strlen(key));
++  if (result.contents == 0)
++    return [obj valueForUndefinedKey: aKey];
++  return result.get(&result, obj);
++#else
+@@ -721,0 +731 @@
++#endif
