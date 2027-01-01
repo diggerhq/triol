@@ -1,0 +1,13 @@
+{
+ "files": [
+  {
+   "key": "E02/61b65a9662d1a24b154e4b528e7e2805fb798f9073cc920e8aee61bf6ac486d4",
+   "name": "initial",
+   "sha256": "61b65a9662d1a24b154e4b528e7e2805fb798f9073cc920e8aee61bf6ac486d4",
+   "size": 4497,
+   "store": "tirol-reference"
+  }
+ ],
+ "note": "screenshots live only in the private store (A11); Git keeps their hashes",
+ "v": 0
+}

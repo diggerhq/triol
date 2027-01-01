@@ -1,0 +1,101 @@
+{
+ "first_divergent_checkpoint": "filled",
+ "grade": {
+  "captures": [
+   {
+    "ax": "pass",
+    "ax_diffs": [],
+    "capture": "initial",
+    "failed_regions": [],
+    "pixels": "pass",
+    "summary": "PASS"
+   },
+   {
+    "ax": "fail",
+    "ax_diffs": [
+     {
+      "actual": false,
+      "attr": "focused",
+      "expected": true,
+      "kind": "attr",
+      "path": "window[main]"
+     },
+     {
+      "actual": true,
+      "attr": "focused",
+      "expected": false,
+      "kind": "attr",
+      "path": "window[main]/textfield[name.field]"
+     },
+     {
+      "actual": 0,
+      "attr": "value",
+      "expected": 1,
+      "kind": "attr",
+      "path": "window[main]/checkbox[save]"
+     }
+    ],
+    "capture": "filled",
+    "failed_regions": [
+     "textfield:name.field",
+     "checkbox:save",
+     "(background)"
+    ],
+    "pixels": "fail",
+    "summary": "FAIL textfield:name.field (1444 px, max delta 45.3, first at [91, 18]); checkbox:save (217 px, max delta 39.56, first at [20, 61]); (background) (440 px, max delta 26.07, first at [93, 17])"
+   },
+   {
+    "ax": "fail",
+    "ax_diffs": [
+     {
+      "actual": 0,
+      "attr": "value",
+      "expected": 1,
+      "kind": "attr",
+      "path": "window[main]/checkbox[save]"
+     }
+    ],
+    "capture": "done",
+    "failed_regions": [
+     "checkbox:save"
+    ],
+    "pixels": "fail",
+    "summary": "FAIL checkbox:save (217 px, max delta 39.56, first at [20, 61])"
+   }
+  ],
+  "problems": [
+   {
+    "kind": "script_mismatch"
+   },
+   {
+    "capture": "filled",
+    "kind": "capture_differs"
+   },
+   {
+    "capture": "done",
+    "kind": "capture_differs"
+   }
+  ],
+  "status": "fail",
+  "v": 0
+ },
+ "outcome_differs": [
+  "stdout_hex",
+  "file_effects",
+  "file_bytes_hex"
+ ],
+ "skipped": [
+  null,
+  {
+   "base_script_sha256": "d8e81fdbb88da0f21c2a162e2ad7d84a823333c0fada5fa11d44fa46ae201985",
+   "click": 2,
+   "dropped_steps": [
+    6,
+    7
+   ],
+   "next_checkpoint": "filled"
+  }
+ ],
+ "status": "fail",
+ "v": 0
+}

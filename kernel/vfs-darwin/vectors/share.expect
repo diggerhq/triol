@@ -1,0 +1,21 @@
+4 ok host
+5 ok Docs,Hello.txt,caf\xc3\xa9
+6 ok file mode=0644 size=20
+7 ok hello\x20from\x20the\x20host\x0a
+8 ok same
+9 ok dir mode=0755
+10 ok Notes.md
+11 ok notes\x0a
+12 ok same
+13 ok nfc\x0a
+14 ok com.apple.quarantine
+15 ok 0081;00000000;Tirol;
+16 err ENOATTR
+17 err ENOENT
+18 err ENOTDIR
+19 err ENOENT
+20 ok namemax=255
+22 err EROFS
+23 err EROFS
+24 err EROFS
+26 err EEXIST

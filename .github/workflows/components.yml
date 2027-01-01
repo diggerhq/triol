@@ -69,6 +69,7 @@ jobs:
           - { name: "F07 kernel/events", run: "kernel/events/check.sh" }
           - { name: "F07 kernel/events QEMU", run: "kernel/events/check.sh --qemu" }
           - { name: "K10 kernel/commpage QEMU", run: "kernel/commpage/check.sh --qemu" }
+          - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
           - { name: "L04 runtime/libsystem_kernel", run: "runtime/libsystem_kernel/check.sh", apt: "clang" }
           - { name: "E01 research/v2-targets", run: "research/v2-targets/check.sh", apt: "7zip bzip2" }
           - { name: "E04 research/v2-demand", run: "research/v2-demand/check.sh", apt: "7zip bzip2" }
@@ -92,8 +93,12 @@ jobs:
           - { name: "AZ06 drivers/storvsc QEMU", run: "drivers/storvsc/check.sh --qemu", apt: "gdisk dosfstools mtools" }
           - { name: "A07-1 kernel/traps F03 QEMU", run: "kernel/traps/f03/run.sh" }
           - { name: "L12 runtime/libm", run: "runtime/libm/check.sh", apt: "clang lld llvm qemu-system-aarch64 python3-gmpy2" }
-          - { name: "EC01 kernel/pci", run: "kernel/pci/check.sh", apt: "ipxe-qemu" }
+          - { name: "EC04 cloud/aws/image QEMU", run: "cloud/aws/image/check.sh", apt: "qemu-efi-aarch64 mtools gdisk dosfstools" }
+          - { name: "E02 qa/reference-gui", run: "qa/reference-gui/check.sh" }
+          - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
+          - { name: "AZ04 kernel/spcr QEMU", run: "kernel/spcr/check.sh --qemu", apt: "qemu-efi-aarch64 mtools" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
+          - { name: "EC01 kernel/pci", run: "kernel/pci/check.sh", apt: "ipxe-qemu" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
         run: |

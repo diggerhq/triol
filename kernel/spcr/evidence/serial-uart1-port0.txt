@@ -1,0 +1,7 @@
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+BdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+TIROL UEFI STUB v0
+TIROL UEFI STUB RSDP 0x5cb43018 DTB 0x0 ST 0x5ffd0018
+TIROL UEFI STUB KERNEL 0x40200000-0x40238000 entry 0x40200000
+TIROL UEFI STUB BLOCK 0x5cb40000 pages 1

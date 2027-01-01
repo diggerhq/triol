@@ -851,15 +851,15 @@ Define a versioned internal loader handoff, argument and environment layout and 
 
 **Acceptance** — Prove argument termination, stack alignment, reserved register discipline, return-to-exit and read-only image lookup under two slides. Unrecognized interpreter path cannot resolve to a host path.
 
-### C05-1 · Skip LC_CODE_SIGNATURE in the C05 launcher
+### C05-1 · Refuse unverified signature commands before mapping
 
-**Needs** C05
+**Needs** C05, C03-1
 
 **Owns** `runtime/start/`
 
-Follow-up to C05 on its path, from K08. Add load command 0x1d (LC_CODE_SIGNATURE) to C05_EXTRA_IGNORED so signed Mach-O programs load; signature verification is K08's (kernel/codesign). C05's own acceptance must still pass.
+Pass the complete immutable A12 plan to the C05 loader profile. LC_DYSYMTAB is the only extra metadata command. Supersede the filtering behavior from #209. Keep LC_CODE_SIGNATURE (0x1d) in the plan and refuse it before mapping unless a separately reviewed K08 enforcement path verifies the image. Keep the interpreter and ordinary loader fail-closed.
 
-**Acceptance** — Positive: a signed arm64 program launches through runtime/start at EL0 and C05's check.sh passes. Negative control: an unknown load command other than 0x1d is still refused with a named error.
+**Acceptance** — Confirm the signed fixture carries 0x1d and the unsigned control lacks it. At both slides, launch the unsigned control and require the unverified signed image to return UnsupportedCommand for the correct image and 0x1d with zero pages mapped. Reject unknown commands and plan omissions. Run C05 and C06. K08-1 separately tests verified execution.
 
 ### C06 · Demonstrate controlled dynamic execution
 
@@ -931,9 +931,19 @@ Extend the C03 loader only for LC_SOURCE_VERSION, LC_FUNCTION_STARTS and LC_DATA
 
 **Acceptance** — Use public synthetic executable and dylib fixtures at two slides. Exercise absent, separate and combined commands, varied source versions, valid nonempty ranges, empty ranges and exact boundaries. Reject duplicates, wrong sizes, truncation, offset and length overflow, missing __LINKEDIT for referenced data, before-start and past-end ranges, a range in the file but outside __LINKEDIT, plan omissions and unknown commands. Reject 0x1d even when omitted from the plan. Show unchanged mappings, live frames and hardware events on failure. Run the C03 mutation sweep and C05 and C06 regressions. Independently replay unchanged C01 privately on both layouts with missing-library and overlap controls and clean teardown. Record the next divergence without inferring execution or C07 acceptance. No private material in Git or CI.
 
+### K08-1 · Verify signed images through the guest launch path
+
+**Needs** K08, C03-2, C05-1, C06
+
+**Owns** `integration/signatures/`
+
+Exercise K08 enforcement through the real C05 and C06 guest launch path. Coordinate shared loader, launcher and kernel changes with their owners. Preserve the intact plan. Validate signature command and blob bounds before mapping and verify the exact covered bytes before executable access. Keep the unverified path closed, including interpreter and dylib loads. Use public project-owned fixtures only. Do not infer identity or Apple trust from a valid page hash.
+
+**Acceptance** — At both layouts, run a valid ad-hoc signed executable through the guest to observable entry and exact output and status. Compare flags and entitlements with the reference. Change one covered code byte without resigning, keep the command and signature identical and prove that the altered page never executes. Grade the actual enforcement result and reason against the reference. Reject malformed or duplicate commands, out-of-file blobs, missing verification and plan omissions. Verify cleanup and a healthy successor after each refusal. Preserve unsigned startup, unknown-command refusal and the original K08 requirements. Keep frozen C01 and its independent replay outside Git and CI.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1, C03-1, C03-2
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1, F01-1, L05-1, C03-1, C03-2, K08-1
 
 **Owns** `integration/native/`
 

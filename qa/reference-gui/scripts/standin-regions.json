@@ -1,0 +1,78 @@
+{
+ "v": 0,
+ "defaults": {
+  "delta": 2.0
+ },
+ "regions": [
+  {
+   "name": "textfield:name.field",
+   "rect": [
+    88,
+    18,
+    214,
+    26
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "statictext:name.label",
+   "rect": [
+    18,
+    20,
+    64,
+    21
+   ],
+   "kind": "text"
+  },
+  {
+   "name": "checkbox:save",
+   "rect": [
+    16,
+    58,
+    104,
+    22
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "progressindicator:progress",
+   "rect": [
+    18,
+    98,
+    284,
+    24
+   ],
+   "kind": "default"
+  },
+  {
+   "name": "statictext:progress.value",
+   "rect": [
+    18,
+    124,
+    104,
+    21
+   ],
+   "kind": "text"
+  },
+  {
+   "name": "statictext:status",
+   "rect": [
+    18,
+    158,
+    184,
+    21
+   ],
+   "kind": "text"
+  },
+  {
+   "name": "button:ok",
+   "rect": [
+    218,
+    152,
+    84,
+    36
+   ],
+   "kind": "default"
+  }
+ ]
+}
