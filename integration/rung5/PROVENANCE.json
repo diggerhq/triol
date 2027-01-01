@@ -1,0 +1,31 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "i02-3-rung5",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenAI Codex for Mohamed Habib"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex",
+      "license": "Apache-2.0",
+      "status": "recorded",
+      "upstream": {},
+      "notices": [],
+      "object_only": false,
+      "unknowns": [],
+      "classes": [],
+      "sdk_access": "none",
+      "redistribution": "owner-decision",
+      "service_use": "Local container and QEMU runs.",
+      "notes": "Original I02-3 launcher and diagnostics. No upstream source or binaries included."
+    }
+  ]
+}
