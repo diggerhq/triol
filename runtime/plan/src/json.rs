@@ -119,6 +119,7 @@ pub fn plan_json(p: &LinkPlan) -> String {
                 weak_import,
                 resolved,
                 lazy,
+                flat,
                 value,
             } => {
                 o.push_str("\"kind\":\"bind\",\"symbol\":");
@@ -132,6 +133,10 @@ pub fn plan_json(p: &LinkPlan) -> String {
                     ",\"ordinal\":{ordinal},\"from\":{from},\"weak_import\":{weak_import},\"resolved\":{resolved},\"lazy\":{lazy},\"value\":{}}}",
                     h(*value)
                 );
+                if *flat {
+                    // Only flat binds carry the key, so two-level plans are unchanged.
+                    o.insert_str(o.len() - 1, ",\"lookup\":\"flat\"");
+                }
             }
         }
     }

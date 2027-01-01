@@ -331,3 +331,154 @@ fn truncation_and_byte_flips_never_panic() {
         }
     }
 }
+
+// ---------------------------------------------------------------- F08-1
+
+/// Offset of the last LC_SEGMENT_64 (the extra one gen.py appends) and its section.
+fn last_segment_cmd(m: &[u8]) -> usize {
+    let ncmds = u32::from_le_bytes(m[16..20].try_into().unwrap());
+    let (mut p, mut last) = (32usize, 0);
+    for _ in 0..ncmds {
+        let cmd = u32::from_le_bytes(m[p..p + 4].try_into().unwrap());
+        if cmd == 0x19 {
+            last = p;
+        }
+        p += u32::from_le_bytes(m[p + 4..p + 8].try_into().unwrap()) as usize;
+    }
+    last
+}
+
+fn malformed_at(e: &PlanError) -> (&'static str, u64) {
+    match e.kind {
+        ErrorKind::Malformed(m) => (m.what, m.at),
+        ref k => panic!("not malformed: {k:?}"),
+    }
+}
+
+#[test]
+fn file_only_segment_is_planned_but_never_mapped() {
+    let p = run(&case("file_only_segment"), &std_slides()).unwrap();
+    let b = run(&case("base"), &std_slides()).unwrap();
+    assert_eq!(fixup_map(&p), fixup_map(&b));
+    assert_eq!((p.entry_pc, &p.init_order), (b.entry_pc, &b.init_order));
+    let d = p.images[0].segments.last().unwrap();
+    assert_eq!(
+        (d.name.as_str(), d.vmsize, d.filesize, d.initprot, d.maxprot),
+        ("__DWARF", 0, 0x100, 0, 0)
+    );
+    // same vmaddr as __LINKEDIT, whose VA range its section addresses run into
+    assert_eq!(d.va, p.images[0].segments[3].va);
+    assert!(survey(&case("file_only_segment")[MAIN]).unwrap().is_empty());
+}
+
+#[test]
+fn file_only_segment_negatives_are_malformed_segment_bounds() {
+    let seg = last_segment_cmd(&case("file_only_segment")[MAIN]) as u64;
+    for name in ["file_only_past_eof", "vmsize0_mapped"] {
+        let e = expect_err(name, &std_slides());
+        assert_eq!(malformed_at(&e), ("segment bounds", seg), "{name}");
+    }
+    // each access bit on its own also makes a vmsize-0 segment with file bytes invalid
+    for (field, bit) in [(56usize, 1u32), (56, 2), (56, 4), (60, 1)] {
+        let mut c = case("file_only_segment");
+        let m = c.get_mut(MAIN).unwrap();
+        let at = seg as usize + field;
+        let v = u32::from_le_bytes(m[at..at + 4].try_into().unwrap()) | bit;
+        m[at..at + 4].copy_from_slice(&v.to_le_bytes());
+        let e = run(&c, &std_slides()).unwrap_err();
+        assert_eq!(
+            malformed_at(&e),
+            ("segment bounds", seg),
+            "field {field} bit {bit}"
+        );
+    }
+}
+
+#[test]
+fn file_only_sections_are_checked_against_the_file() {
+    let base = case("file_only_segment");
+    let seg = last_segment_cmd(&base[MAIN]);
+    let sect = seg + 72;
+    // section bytes starting one byte before the segment's file range
+    let mut c = base.clone();
+    let m = c.get_mut(MAIN).unwrap();
+    let off = u32::from_le_bytes(m[sect + 48..sect + 52].try_into().unwrap()) - 1;
+    m[sect + 48..sect + 52].copy_from_slice(&off.to_le_bytes());
+    let e = run(&c, &std_slides()).unwrap_err();
+    assert_eq!(
+        malformed_at(&e),
+        ("section in file-only segment", sect as u64)
+    );
+    // a section type other than S_REGULAR (here __mod_init_func) cannot live there
+    let mut c = base.clone();
+    let m = c.get_mut(MAIN).unwrap();
+    m[sect + 64] = 0x9;
+    let e = run(&c, &std_slides()).unwrap_err();
+    assert_eq!(
+        malformed_at(&e),
+        ("section in file-only segment", sect as u64)
+    );
+}
+
+#[test]
+fn flat_namespace_binds_search_images_in_load_order() {
+    let p = run(&case("flat_namespace"), &std_slides()).unwrap();
+    let mut binds = 0;
+    for f in &p.fixups {
+        if let Action::Bind {
+            symbol,
+            from,
+            flat,
+            value,
+            resolved,
+            ..
+        } = &f.action
+        {
+            binds += 1;
+            assert!(*flat, "{symbol}");
+            let want = match symbol.as_str() {
+                // ordinal 1 names libtplan; the executable comes first in load order
+                "_main" => (Some(0), true, 0x1_0000_8000 + 0x1000),
+                // exported by both; the executable wins (a two-level plan picks the dylib)
+                "_tp_add" => (Some(0), true, 0x1_0000_8000 + 0x1010),
+                "_tp_sub" => (Some(1), true, SLIDE_LIB + 0x1010),
+                "_tp_value" => (Some(1), true, SLIDE_LIB + 0x4108),
+                "_tp_maybe" => (None, false, 0),
+                s => panic!("unexpected bind {s}"),
+            };
+            assert_eq!((*from, *resolved, *value), want, "{symbol}");
+        }
+    }
+    assert_eq!(binds, 5);
+    // the dylib keeps MH_TWOLEVEL and the two-level plans are unchanged
+    let b = run(&case("base"), &std_slides()).unwrap();
+    assert!(b
+        .fixups
+        .iter()
+        .all(|f| !matches!(f.action, Action::Bind { flat: true, .. })));
+    assert!(survey(&case("flat_namespace")[MAIN]).unwrap().is_empty());
+}
+
+#[test]
+fn flat_namespace_negatives() {
+    let e = expect_err("flat_unresolved", &std_slides());
+    assert_eq!(
+        (e.kind, e.detail.as_str()),
+        (ErrorKind::UnresolvedSymbol, "_tp_absent in flat namespace")
+    );
+    let e = expect_err("flat_weak_lookup", &std_slides());
+    assert_eq!(e.kind, ErrorKind::Unsupported(Unsupported::WeakLookup));
+    // an ordinal past the dependency list is still refused in a flat image
+    let mut c = case("flat_namespace");
+    let m = c.get_mut(MAIN).unwrap();
+    // first bind: SET_TYPE, SET_SEGMENT_AND_OFFSET 2 + uleb 0, SET_DYLIB_ORDINAL_IMM 1 -> 5
+    let i = m.windows(2).position(|w| w == [0x51, 0x70 | 2]).unwrap() + 3;
+    assert_eq!(m[i], 0x11);
+    m[i] = 0x15;
+    let e = expect_err_case(&c);
+    assert_eq!(e.kind, ErrorKind::BadOrdinal(5));
+}
+
+fn expect_err_case(c: &Case) -> PlanError {
+    run(c, &std_slides()).unwrap_err()
+}

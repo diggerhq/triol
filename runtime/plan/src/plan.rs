@@ -75,6 +75,9 @@ pub enum Action {
         weak_import: bool,
         resolved: bool,
         lazy: bool,
+        /// Resolved by a flat-namespace search (image has no MH_TWOLEVEL): every loaded
+        /// image in load order, first definition wins. `from` is the image that won.
+        flat: bool,
         value: u64,
     },
 }
@@ -307,6 +310,14 @@ fn init_order(imgs: &[Loaded<'_>]) -> Vec<usize> {
     out
 }
 
+/// First loaded image, in load order (main first, then breadth-first), that exports
+/// `symbol`. None when no image does.
+fn flat_lookup(exports: &[Vec<Export>], symbol: &str) -> Option<usize> {
+    exports
+        .iter()
+        .position(|ex| ex.binary_search_by(|e| e.name.as_str().cmp(symbol)).is_ok())
+}
+
 pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan, PlanError> {
     let imgs = load(store, req)?;
     check_cycles(&imgs)?;
@@ -410,6 +421,7 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
     for (ii, l) in imgs.iter().enumerate() {
         let raw = fixups::decode(&l.img).map_err(|e| fixup_err(&l.path, e))?;
         let slide = planned[ii].slide;
+        let flat = l.img.is_flat();
         let start = actions.len();
         for f in raw {
             let addr = l.img.segments[f.segment].vmaddr + f.offset + slide;
@@ -434,6 +446,13 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                     lazy,
                 } => {
                     let from = match ordinal {
+                        // Flat namespace: the ordinal does not pick the source image. It is
+                        // still checked, and weak lookup (-3) stays outside the subset.
+                        o if flat && (-2..=0).contains(&o)
+                            || flat && o > 0 && (o as usize) <= l.deps.len() =>
+                        {
+                            flat_lookup(&exports, symbol)
+                        }
                         0 => Some(ii),
                         -1 => Some(0),
                         -2 => {
@@ -474,6 +493,7 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                                 weak_import,
                                 resolved: true,
                                 lazy,
+                                flat,
                                 value,
                             }
                         }
@@ -484,10 +504,12 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                             weak_import,
                             resolved: false,
                             lazy,
+                            flat,
                             value: 0,
                         },
                         None => {
                             let dep = match from {
+                                _ if flat => "flat namespace",
                                 Some(t) => imgs[t].path.as_str(),
                                 None => "absent weak dylib",
                             };
