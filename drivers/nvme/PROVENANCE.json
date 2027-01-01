@@ -1,0 +1,92 @@
+{
+ "v": 0,
+ "note": "EC02 sidecar for drivers/nvme. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "location": "repo",
+   "authors": [
+    "Claude via OpenComputer thread for ticket EC02"
+   ],
+   "generated": "yes",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "notices": [],
+   "object_only": false,
+   "status": "recorded",
+   "unknowns": [],
+   "id": "ec02-nvme-source",
+   "paths": [
+    "src/**",
+    "tests/**",
+    "tools/**",
+    "link.ld",
+    "build.rs",
+    "check.py",
+    "check.sh",
+    "Cargo.toml",
+    "Cargo.lock",
+    ".gitignore",
+    "README.md",
+    "PROVENANCE.json"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "generated_by": "claude-opus-5-5 in the EC02 OpenComputer worker thread, 2027-01-01",
+   "service_use": "Source sent to GitHub, GitHub Actions (builds, QEMU) and Claude via OpenComputer; built and run on an OpenComputer Linux VM with QEMU 11.1",
+   "sdk_access": "public-docs",
+   "notes": "Written from the NVM Express Base Specification 2.0 and NVM Command Set Specification (admin and I/O queues, Identify, Create I/O CQ/SQ, Read/Write/Flush, PRP, MSI-X), the PCI Local Bus and PCIe specifications (config space, BARs, MSI-X capability), UEFI 2.10 chapter 5 (GPT), Microsoft's FAT32 File System Specification 1.03, and the QEMU virt board and nvme device documentation. FreeBSD nvme(4) (BSD-2-Clause) was a reference for design only; no code was copied from it, Linux (GPL), QEMU (GPL) or any other driver. src/sha256.rs and the entry.S/link.ld/build.rs skeleton are copied from this repository's drivers/virtio (Apache-2.0, original, see its PROVENANCE.json). No external crates; tirol-vfs is this repository's kernel/vfs (F01)."
+  },
+  {
+   "location": "repo",
+   "authors": [
+    "Claude via OpenComputer thread for ticket EC02"
+   ],
+   "generated": "yes",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "notices": [],
+   "object_only": false,
+   "status": "recorded",
+   "unknowns": [],
+   "id": "ec02-nvme-vectors",
+   "paths": [
+    "vectors/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "generated_by": "claude-opus-5-5 in the EC02 OpenComputer worker thread, 2027-01-01",
+   "service_use": "Sent to GitHub and Claude via OpenComputer",
+   "sdk_access": "none",
+   "notes": "An original numbered text file used as the known file on the ESP."
+  },
+  {
+   "location": "repo",
+   "authors": [
+    "Claude via OpenComputer thread for ticket EC02"
+   ],
+   "generated": "yes",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "notices": [],
+   "object_only": false,
+   "status": "recorded",
+   "unknowns": [],
+   "id": "ec02-nvme-evidence",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "generated_by": "drivers/nvme/check.sh on an OpenComputer Linux VM (QEMU 11.1.2, machine virt-8.2)",
+   "service_use": "Produced on an OpenComputer VM; re-run by GitHub Actions",
+   "sdk_access": "none",
+   "notes": "Serial transcripts, readelf output, fsck output, results and negative-control logs. Observation data, not code."
+  }
+ ]
+}

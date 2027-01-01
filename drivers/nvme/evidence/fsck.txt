@@ -1,0 +1,3 @@
+fsck.fat 4.2 (2021-01-31)
+Free cluster summary uninitialized (should be 77394)
+drivers/nvme/evidence/esp-after.img: 5 files, 3214/80608 clusters

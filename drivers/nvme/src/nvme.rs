@@ -179,6 +179,15 @@ const Q0: Queue = Queue {
     phase: true,
 };
 
+/// A wall-clock bound for waits: `now()` is a free-running counter and `ticks` the longest
+/// wait. Without one, waits are bounded by `poll_limit` spin iterations, whose duration
+/// depends on the host (QEMU TCG runs them far slower than hardware).
+#[derive(Clone, Copy)]
+pub struct Clock {
+    pub now: fn() -> u64,
+    pub ticks: u64,
+}
+
 pub struct Nvme<R: Regs> {
     regs: R,
     area: *mut DmaArea,
@@ -189,6 +198,7 @@ pub struct Nvme<R: Regs> {
     next_cid: u16,
     broken: bool,
     pub poll_limit: u32,
+    pub clock: Option<Clock>,
     pub info: Info,
     pub stats: Stats,
 }
@@ -206,6 +216,21 @@ impl<R: Regs> Nvme<R> {
     /// controller at bus address `bus`, coherently with the CPU. With `Irq::Msix` the caller
     /// has enabled MSI-X with vectors 0 and 1 pointing at [`Self::mailbox_addr`] words 0 and 1.
     pub unsafe fn init(regs: R, area: *mut DmaArea, bus: u64, irq: Irq) -> Result<Self, Error> {
+        // SAFETY: the caller upholds the contract of `init_timed`.
+        unsafe { Self::init_timed(regs, area, bus, irq, None) }
+    }
+
+    /// [`Self::init`] with waits bounded by `clock` instead of a spin count.
+    ///
+    /// # Safety
+    /// As for [`Self::init`].
+    pub unsafe fn init_timed(
+        regs: R,
+        area: *mut DmaArea,
+        bus: u64,
+        irq: Irq,
+        clock: Option<Clock>,
+    ) -> Result<Self, Error> {
         let info = Info {
             vid: 0,
             serial: [0; 20],
@@ -226,6 +251,7 @@ impl<R: Regs> Nvme<R> {
             next_cid: 1,
             broken: false,
             poll_limit: DEFAULT_POLL_LIMIT,
+            clock,
             info,
             stats: Stats::default(),
         };
@@ -242,8 +268,23 @@ impl<R: Regs> Nvme<R> {
         self.bus + off as u64
     }
 
+    fn start(&self) -> u64 {
+        self.clock.map_or(0, |c| (c.now)())
+    }
+
+    /// Whether a wait that began at `start` and has spun `i` times is over.
+    fn expired(&self, start: u64, i: u32) -> bool {
+        match self.clock {
+            Some(c) => (c.now)().wrapping_sub(start) > c.ticks,
+            None => i >= self.poll_limit,
+        }
+    }
+
     fn wait_rdy(&mut self, want: bool) -> Result<(), Error> {
-        for _ in 0..self.poll_limit {
+        let t0 = self.start();
+        let mut i = 0u32;
+        while !self.expired(t0, i) {
+            i = i.wrapping_add(1);
             let s = self.regs.read32(CSTS);
             if s != u32::MAX && s & CSTS_CFS != 0 && want {
                 return Err(Error::Fatal);
@@ -470,7 +511,10 @@ impl<R: Regs> Nvme<R> {
 
         if msix {
             let mut got = false;
-            for _ in 0..self.poll_limit {
+            let t0 = self.start();
+            let mut i = 0u32;
+            while !self.expired(t0, i) {
+                i = i.wrapping_add(1);
                 // SAFETY: mailbox word inside the valid area.
                 if unsafe { read_volatile(self.mail_ptr(vector)) } == Irq::message(vector as u16) {
                     got = true;
@@ -491,8 +535,10 @@ impl<R: Regs> Nvme<R> {
         let mut cqe = [0u32; 4];
         let mut found = false;
         // With MSI-X the entry is already posted: look briefly. Polled: wait the full limit.
-        let limit = if msix { 1000 } else { self.poll_limit };
-        for _ in 0..limit {
+        let t0 = self.start();
+        let mut i = 0u32;
+        while if msix { i < 1000 } else { !self.expired(t0, i) } {
+            i = i.wrapping_add(1);
             fence(Ordering::SeqCst);
             // SAFETY: slot `head < QD` of our completion queue.
             cqe = unsafe { read_volatile(self.cq_ptr(q, head)) };
