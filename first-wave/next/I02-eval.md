@@ -23,3 +23,7 @@ In the PR and in your reply:
 - counts: built, loads, passes G3, traps UNSUPPORTED, not-run;
 - the first blocker you hit.
 A FAIL with honest counts is a valid result.
+
+## Evaluation record
+
+Claimed by `cs_62cp3v3qadh56hg9` on `worker/I02-eval` at base `1fbfc72b` (independent of #53).
