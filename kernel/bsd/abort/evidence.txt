@@ -1,0 +1,97 @@
+$ kernel/bsd/check.sh --qemu
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+v0.txt: 8 records match the A08 grammar
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+run 1 6 PASS, transcript matched
+run 2 6 PASS, transcript matched
+run 3 6 PASS, transcript matched
+run 4 6 PASS, transcript matched
+run 5 6 PASS, transcript matched
+icount 6 PASS, transcript matched
+neg-374-as-369 {'dispatch_after': 'FAIL exit=1', 'read_source': 'FAIL exit=2', 'user': 'FAIL timeout', 'unsupported': 'FAIL exit=11'}
+neg-stale-resume {'mach_source': 'FAIL exit=12', 'user': 'FAIL exit=80'}
+drop-machport-wake {'mach_source': 'FAIL timeout'}
+immediate-return {'mach_source': 'FAIL exit=11', 'user': 'FAIL exit=80'}
+B02 check: pass
+$ python3 kernel/bsd/mutants.py
+killed   skip kevent_qos
+killed   claim neighboring BSD call
+killed   success keeps a stale carry
+killed   error returns -1 like libc
+killed   success leaves x1
+killed   out-of-table fd writes stdout
+killed   read-only fd is writable
+killed   buffer not probed
+killed   wrapping end
+killed   zero length touches the sink
+killed   no INT_MAX limit
+killed   no sink budget check
+killed   unknown call succeeds
+killed   calls after exit
+killed   wait code keeps 7 bits
+killed   x16 truncated to 16 bits
+killed   svc immediate ignored
+killed   exit keeps descriptors
+killed   DATA records not split
+killed   upper-case hex
+20/20 mutants killed
+$ kernel/bsd/abort/check.sh
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test terminate_self_and_missing_pid ... ok
+test unsupported_without_context_or_outside_route ... ok
+test dyld_stub_terminates_with_sigabrt ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test dyld_stub_terminates_with_sigabrt ... FAILED
+REJECTED unsupported-521
+test dyld_stub_terminates_with_sigabrt ... FAILED
+REJECTED zero-signal
+rustc 1.90.0 (1159e78c4 2025-09-14)
+QEMU emulator version 11.1.2
+test tests::description_stops_at_nul_and_discards_faulted_prefix ... ok
+test tests::routing ... ok
+test tests::register_widths_and_positions ... ok
+test tests::bounds ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ELF sha256 c61cd493715e7f36f613e0928703ed56f6e0c3f4cc3309d2c2caca84a224faea
+T0 BOOT 14
+T0 START 1
+T0 DATA 1 2 756e696d706c656d656e746564205f73747562210a
+T0 UNSUPPORTED 1 dyld_stub
+T0 REASON 1 6 127 flags=0 reason="_missing"
+T0 SIGNAL 1 6
+T0 START 2
+T0 REASON 2 6 4 flags=0 reason="Symbol not found: _foo"
+T0 SIGNAL 2 6
+T0 START 3
+T0 REASON 3 6 1 flags=0 reason=absent
+T0 SIGNAL 3 6
+T0 START 4
+T0 REASON 4 8 77 flags=9 reason="stop"
+T0 SIGNAL 4 9
+T0 START 5
+T0 REASON 5 5 127 flags=0 reason="a\nT0 END"
+T0 SIGNAL 5 6
+T0 START 6
+T0 REASON 6 6 7 flags=0 reason=absent
+T0 SIGNAL 6 6
+T0 START 7
+T0 EXIT 7 37
+T0 CLEAN 0 0
+T0 END
+PASS 1 host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+PASS 2 host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+PASS 3 host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+PASS 4 host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+PASS 5 host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+PASS icount host stop after END 2b1fdcae58218014f4e98faea9c5eef1e078748e071749e67e86f0f5d4254e3d
+REJECTED stub T0 EXIT 1 134
+REJECTED non-dyld T0 UNSUPPORTED 5 dyld_stub
+REJECTED bounds payload overread at 2049
