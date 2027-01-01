@@ -2,6 +2,11 @@
   "ticket": "H03",
   "version": 0,
   "about": "Disk images built by tools/fixtures.py (one planted fault each). expect is ok or the PKG_* code tirol-packages must return; detail pins the check that fires. slice is the fat index the loader must get (thin = not universal).",
+  "guest_negatives": [
+    {"name": "neg-first-slice", "features": "neg-first-slice", "reason": "unexpected_record", "got": "FAULT 1 CPU_SUBTYPE", "why": "the first arm64-family slice is the arm64e decoy; C05 refuses it"},
+    {"name": "neg-mount-only", "features": "neg-mount-only", "reason": "unexpected_record", "got": "FAULT 1 MOUNTED", "why": "opening the image and resolving the bundle without a launch is not an app pass"},
+    {"name": "neg-argv0", "features": "neg-argv0", "reason": "wrong_status", "got": "EXIT 1 84", "why": "the right slice launched under a path outside the bundle"}
+  ],
   "cases": [
     {"name": "hello", "expect": "ok", "slice": "2"},
     {"name": "hello_hplus", "expect": "ok", "slice": "2"},
