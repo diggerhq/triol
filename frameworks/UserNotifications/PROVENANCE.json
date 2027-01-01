@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u20-usernotifications",
+    "location": "repo",
+    "paths": ["src/**", "tests/**", "vectors/**", "evidence/**", "README.md", "check.sh", "check.py", "PROVENANCE.json"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer U20"],
+    "generated": "yes",
+    "generated_by": "Claude Opus 5.5 via OpenComputer, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "none",
+    "classes": ["model-generated"],
+    "status": "recorded",
+    "unknowns": ["Guest and reference behavior unverified.", "Option bit values and action identifier strings are public interface facts recalled from documentation, not checked against a Mac."],
+    "notes": "Original implementation, original v0 banner wire and synthetic tests from the U20 brief and v0 contracts. No imported code, SDK headers, GNUstep or freedesktop code, or artwork."
+  }]
+}
