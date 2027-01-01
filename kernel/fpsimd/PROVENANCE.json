@@ -1,0 +1,30 @@
+{
+ "v": 0,
+ "note": "B08 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-b08-fpsimd",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer B08 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer B08 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [],
+   "status": "recorded",
+   "unknowns": [
+    "CPACR_EL1.FPEN encodings, FPCR/FPSR field positions and the SIMD load/store forms were written from the model's knowledge of the public Arm ARM DDI 0487 and confirmed only by the QEMU 11.1.2 TCG behaviour recorded in evidence/qemu-check.log"
+   ],
+   "notes": "FP/SIMD state crate and QEMU harness. Uses kernel/traps (A07) unchanged as a path dependency. The user program is original freestanding C built with clang; no libc, no external crates, no Apple material. Build products stay under build/ (git-ignored)."
+  }
+ ]
+}
