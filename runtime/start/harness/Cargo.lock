@@ -10,6 +10,7 @@ dependencies = [
  "tirol-mach",
  "tirol-machvm",
  "tirol-mig",
+ "tirol-tty",
  "tirol-vfs",
 ]
 
@@ -56,6 +57,13 @@ version = "0.1.0"
 dependencies = [
  "tirol-boot",
  "tirol-memory",
+]
+
+[[package]]
+name = "tirol-tty"
+version = "0.1.0"
+dependencies = [
+ "tirol-vfs",
 ]
 
 [[package]]

@@ -124,6 +124,15 @@ static int check_files(int seeded) {
   u64 path = (u64)"sample/message";
   u64 stat[18];
   char data[64];
+  unsigned pending = 1;
+  u64 terminal[10];
+  terminal[9] = 123;
+  if (file_call(54, 1, 0x4004667f, (u64)&pending, 0) || pending ||
+      file_call(54, 1, 0x40487413, (u64)terminal, 0) ||
+      (terminal[1] & 1) || (terminal[6] & 0xffff) ||
+      terminal[7] != 9600 || terminal[8] != 9600 || terminal[9] != 123 ||
+      file_call(54, 1, 0x40487413, 0, 0) != -14 ||
+      file_call(54, 1, 0x40487414, (u64)terminal, 0) != -25) return 111;
   for (unsigned stream = 0; stream < 3; ++stream) {
     if (file_call(339, stream, (u64)stat, 0, 0) ||
         ((stat[0] >> 32) & 0170000) != 0020000 ||
@@ -133,6 +142,7 @@ static int check_files(int seeded) {
   if (file_call(339, 1, 0, 0, 0) != -14 ||
       file_call(399, 2, 0, 0, 0) || file_call(339, 2, (u64)stat, 0, 0) != -9 ||
       file_call(13, 2, 0, 0, 0) != -9 ||
+      file_call(54, 2, 0x40487413, (u64)terminal, 0) != -9 ||
       file_call(5, 0, 0, 0, 0) != -14 ||
       file_call(5, (u64)"absent", 0, 0, 0) != -2 ||
       file_call(5, path, 1, 0, 0) != -78 ||
@@ -141,6 +151,7 @@ static int check_files(int seeded) {
   long fd = file_call(5, path, 0, 0, 0);
   if (!seeded) return fd == -2 ? 37 : 102;
   if (fd != 2 || file_call(13, fd, 0, 0, 0) != -20 || file_call(339, fd, (u64)stat, 0, 0) ||
+      file_call(54, fd, 0x40487413, (u64)terminal, 0) != -25 ||
       stat[12] != 15 || file_call(396, fd, 0, 3, 0) != -14 ||
       file_call(3, fd, (u64)data, 3, 0) != 3 ||
       file_call(396, fd, (u64)(data+3), 61, 0) != 12 ||

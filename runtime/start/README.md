@@ -253,6 +253,11 @@ and the immutable F01 entries in creation order. Each call stages at most
 for EOF flags. The open file offset advances only after copyout succeeds.
 Read-only open accepts O_DIRECTORY, O_NONBLOCK and O_CLOEXEC.
 
+Console ioctl (54) exposes two read-only K14 queries on live F01 streams.
+FIONREAD reports an empty input queue. TIOCGETA describes direct raw serial
+with VMIN and VTIME zero. Closed slots return EBADF and unsupported device
+requests return ENOTTY. There is no interactive input or job control yet.
+
 BSD write (4) and write_nocancel (397) share the synchronous serial path.
 Both accept up to 4096 readable bytes on stdout or stderr. The harness
 returns EBADF for other descriptors and EFAULT for invalid or oversized buffers.

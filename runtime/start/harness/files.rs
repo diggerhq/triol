@@ -33,6 +33,31 @@ fn serve(files: &mut Files, args: &[u64; 5], path: &[u8]) -> Result<i64> {
     let (fs, p) = files.task();
     let fd = a as i32;
     let stat = match nr {
+        54 => {
+            use tirol_tty::{
+                consts::{FIONREAD, TIOCGETA, VMIN},
+                errno::ENOTTY,
+                Termios,
+            };
+            match p.slot(fd) {
+                Slot::Free => return Err(Errno::EBADF.into()),
+                Slot::File { .. } => return Ok(-i64::from(ENOTTY)),
+                Slot::Console(_) => {}
+            }
+            // This boot profile has no input queue and writes bytes directly
+            // to serial. Raw VMIN=VTIME=0 matches the immediate empty read.
+            let copied = match b {
+                cmd if cmd == u64::from(FIONREAD) => copy(c, &0i32.to_le_bytes()),
+                cmd if cmd == u64::from(TIOCGETA) => {
+                    let mut settings = Termios::TTYDEF;
+                    settings.make_raw();
+                    settings.cc[VMIN] = 0;
+                    copy(c, &settings.to_bytes())
+                }
+                _ => return Ok(-i64::from(ENOTTY)),
+            };
+            return Ok(if copied { 0 } else { -14 });
+        }
         344 => return entries(fs, p, fd, b, c, d),
         5 | 398 => {
             if b as u32 & !(O_CLOEXEC | O_DIRECTORY | O_NONBLOCK) != 0 {

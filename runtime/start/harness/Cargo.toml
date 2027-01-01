@@ -10,6 +10,7 @@ path = "commpage.rs"
 crate-type = ["staticlib"]
 
 [dependencies]
+tirol-tty = { path = "../../../kernel/tty" }
 tirol-vfs = { path = "../../../kernel/vfs" }
 tirol-commpage = { path = "../../../kernel/commpage" }
 tirol-mach = { path = "../../../kernel/mach" }
