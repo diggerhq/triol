@@ -11,7 +11,8 @@ use tirol_memory::{Action, AddressSpace, FrameAllocator, Granule, HwSink, Layout
 use tirol_start::launch::{launch_with_profile, LinkProfile};
 use tirol_start::{GuestStore, Kind, LaunchRequest, StartError};
 
-const FRAMES: usize = 1536;
+const DEFAULT_FRAMES: usize = 1536;
+const FRAMES: usize = 8192; // verified large store only, ends at the catalog base
 const SLOTS: usize = FRAMES + 1; // The stack guard consumes a slot without a frame.
 const PAGE: u64 = 0x4000;
 const DESC_MAGIC: u64 = 0x3048_434e_5541_4c54; // "TLAUNCH0"
@@ -74,10 +75,12 @@ fn main() {
     ]);
     let (mut args, mut env, mut mutate, mut fp_off) = (Vec::new(), Vec::new(), Vec::new(), false);
     let mut verify = false;
+    let mut large_store = false;
     let mut profile = LinkProfile::Strict;
     while let Some(k) = a.next() {
         let mut v = || a.next().unwrap_or_else(|| die("missing value for", &k));
         match k.as_str() {
+            "--large-store" if !large_store => large_store = true,
             "--verify-signatures" if !verify => verify = true,
             "--main" => main_path = Some(v()),
             "--out" => out = Some(v()),
@@ -120,7 +123,14 @@ fn main() {
     let main_path = main_path.unwrap_or_else(|| die("missing", "--main"));
     let out = out.unwrap_or_else(|| die("missing", "--out"));
 
-    let mut store = GuestStore::new();
+    if large_store && !verify {
+        die("requires --verify-signatures", "--large-store");
+    }
+    let mut store = if large_store {
+        GuestStore::large()
+    } else {
+        GuestStore::new()
+    };
     for (p, f, interp) in &images {
         let bytes = std::fs::read(f).unwrap_or_else(|e| die(&e.to_string(), f));
         let kind = if *interp {
@@ -136,7 +146,8 @@ fn main() {
     }
 
     let ram_base = vals["ram-base"];
-    let mut ram = vec![0u8; FRAMES * PAGE as usize];
+    let count = if large_store { FRAMES } else { DEFAULT_FRAMES };
+    let mut ram = vec![0u8; count * PAGE as usize];
     let mut frames = Box::new(
         FrameAllocator::<FRAMES>::new(Granule::K16, ram_base, ram.len() as u64, &[]).unwrap(),
     );
@@ -288,6 +299,17 @@ fn main() {
         }
     }
     drop(mem);
+
+    // Preserve the original descriptor placement and child layout whenever
+    // the actual mappings fit, even for a large-store request.
+    let normal_bytes = DEFAULT_FRAMES * PAGE as usize;
+    if large_store
+        && pages
+            .values()
+            .all(|(pa, _)| *pa - ram_base < normal_bytes as u64)
+    {
+        ram.truncate(normal_bytes);
+    }
 
     // Regions for the driver and the harness.
     let mut regions: Vec<(String, u64, u64, u8)> = Vec::new();

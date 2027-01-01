@@ -120,8 +120,111 @@ fn err(image: &str, kind: ErrorKind, detail: impl Into<String>) -> PlanError {
     }
 }
 
+fn chained_weak_main(img: &Image<'_>, profile: Profile) -> bool {
+    profile == Profile::Aliases
+        && img.kind == Kind::Executable
+        && !img.is_flat()
+        && img.chained.is_some()
+        && img.dyld_info.is_none()
+        && img.flags & macho::MH_BINDS_TO_WEAK != 0
+}
+
+// Unlike classic overlays, a chained weak lookup is the original bind.
+// Choose a direct definition in load order, allowing one strong override.
+// Do not follow an alias into a different lookup scope.
+fn chained_provider(
+    path: &str,
+    symbol: &str,
+    exports: &[Vec<Export>],
+    planned: &[PlannedImage],
+) -> Result<Option<usize>, PlanError> {
+    let reject = || {
+        err(
+            path,
+            ErrorKind::Unsupported(Unsupported::WeakLookup),
+            symbol,
+        )
+    };
+    let mut first_weak = None;
+    let mut strong = None;
+    for (i, list) in exports.iter().enumerate() {
+        let Ok(k) = list.binary_search_by(|e| e.name.as_str().cmp(symbol)) else {
+            continue;
+        };
+        let e = &list[k];
+        if e.alias.is_some() || e.absolute || e.thread_local {
+            return Err(reject());
+        }
+        let value = planned[i].base.checked_add(e.offset).ok_or_else(reject)?;
+        if !planned[i]
+            .segments
+            .iter()
+            .any(|s| s.initprot != 0 && value >= s.va && value - s.va < s.vmsize)
+        {
+            return Err(reject());
+        }
+        if e.weak_def {
+            first_weak.get_or_insert(i);
+        } else if strong.replace(i).is_some() {
+            return Err(reject());
+        }
+    }
+    Ok(strong.or(first_weak))
+}
+
+// Main-image run paths only. Expand against guest names, without any
+// filesystem, environment, symlink or framework fallback on the host.
+fn run_dir(main: &str, raw: &str) -> Option<String> {
+    if main.len() > 1024 || raw.len() > 1024 || macho::is_relative(main) {
+        return None;
+    }
+    let expanded = if raw.starts_with('/') {
+        raw.to_string()
+    } else {
+        let tail = raw
+            .strip_prefix("@executable_path/")
+            .or_else(|| raw.strip_prefix("@loader_path/"))?;
+        format!("{}/{}", main.rsplit_once('/')?.0, tail)
+    };
+    let mut parts = Vec::new();
+    for part in expanded.strip_prefix('/')?.split('/') {
+        match part {
+            "" | "." => continue,
+            ".." => {
+                parts.pop()?;
+            }
+            s if s.starts_with('@') => return None,
+            s => parts.push(s),
+        }
+    }
+    Some(format!("/{}", parts.join("/")))
+}
+
+fn rpath_suffix(name: &str) -> Option<&str> {
+    let suffix = name.strip_prefix("@rpath/")?;
+    (name.len() <= 1024 && suffix.split('/').all(|p| !matches!(p, "" | "." | "..")))
+        .then_some(suffix)
+}
+
 fn first_unsupported(path: &str, img: &Image<'_>, profile: Profile) -> Result<(), PlanError> {
+    let runpaths = profile == Profile::Aliases
+        && img.kind == Kind::Executable
+        && !img.rpaths.is_empty()
+        && img.rpaths.iter().all(|r| run_dir(path, r).is_some())
+        && img
+            .deps
+            .iter()
+            .all(|d| !macho::is_relative(d.path) || rpath_suffix(d.path).is_some());
     match img.unsupported.iter().find(|u| {
+        if runpaths && matches!(u, Unsupported::Rpath | Unsupported::RelativeDylibPath) {
+            return false;
+        }
+        if matches!(u, Unsupported::InitFuncOffsets) && profile == Profile::Aliases {
+            return false;
+        }
+        if matches!(u, Unsupported::WeakCoalescing) && chained_weak_main(img, profile) {
+            return false;
+        }
         img.kind != Kind::Dylib
             || !match u {
                 Unsupported::ReexportDylib => profile != Profile::Strict,
@@ -230,8 +333,30 @@ fn load<'a, S: Store + ?Sized>(
         let deps: Vec<(DepKind, &'a str)> =
             imgs[i].img.deps.iter().map(|d| (d.kind, d.path)).collect();
         let mut links = Vec::new();
-        for (kind, path) in deps {
+        for (kind, install) in deps {
+            let resolved;
+            let path = if let Some(suffix) = rpath_suffix(install) {
+                resolved = imgs[i].img.rpaths.iter().find_map(|r| {
+                    let dir = run_dir(req.main, r)?;
+                    let candidate = format!("{}/{}", dir.trim_end_matches('/'), suffix);
+                    (candidate.len() <= 1024 && store.get(&candidate).is_some())
+                        .then_some(candidate)
+                });
+                let Some(candidate) = resolved.as_deref() else {
+                    if kind == DepKind::Weak {
+                        links.push(None);
+                        continue;
+                    }
+                    return Err(err(&imgs[i].path, ErrorKind::MissingDylib, install));
+                };
+                candidate
+            } else {
+                install
+            };
             if let Some(j) = imgs.iter().position(|l| l.path == path) {
+                if j != 0 && imgs[j].img.id != Some(install) {
+                    return Err(err(path, ErrorKind::IdMismatch, install));
+                }
                 links.push(Some(j));
                 continue;
             }
@@ -248,7 +373,7 @@ fn load<'a, S: Store + ?Sized>(
             if img.kind != Kind::Dylib {
                 return Err(err(path, ErrorKind::NotADylib, path));
             }
-            if img.id != Some(path) {
+            if img.id != Some(install) {
                 return Err(err(path, ErrorKind::IdMismatch, img.id.unwrap_or("")));
             }
             if imgs.len() >= MAX_IMAGES {
@@ -323,11 +448,10 @@ fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<u64> {
             group & (1 << j) == 0
                 || (normal[j] & group == group
                     && !before[j].contains(&j)
-                    && !l
-                        .img
-                        .sections
-                        .iter()
-                        .any(|s| s.ty == S_MOD_INIT_FUNC_POINTERS && s.size != 0)
+                    && !l.img.sections.iter().any(|s| {
+                        matches!(s.ty, S_MOD_INIT_FUNC_POINTERS | macho::S_INIT_FUNC_OFFSETS)
+                            && s.size != 0
+                    })
                     && !l.img.deps.iter().zip(&l.deps).any(|(dep, link)| {
                         dep.kind == DepKind::Reexport && link.is_some_and(|k| group & (1 << k) != 0)
                     }))
@@ -665,6 +789,7 @@ fn build<S: Store + ?Sized>(
         let flat = l.img.is_flat();
         let start = actions.len();
         let mut addend_addrs = Vec::new();
+        let chained_main = ii == 0 && profile == Profile::Aliases && l.img.chained.is_some();
         let mut type_names = alloc::collections::BTreeSet::new();
         if profile == Profile::Aliases
             && l.img.kind == Kind::Dylib
@@ -691,8 +816,8 @@ fn build<S: Store + ?Sized>(
             let addr = l.img.segments[f.segment].vmaddr + f.offset + slide;
             let action = match f.kind {
                 RawKind::Rebase { target } => {
-                    let tag = target & TYPE_NAME_TAG;
-                    let low = target & !TYPE_NAME_TAG;
+                    let tag = target & DATA_TAG;
+                    let low = target & !DATA_TAG;
                     let fail = || {
                         err(
                             &l.path,
@@ -700,12 +825,19 @@ fn build<S: Store + ?Sized>(
                             format!("{target:#x}"),
                         )
                     };
-                    if l.img.segment_of_va(low).is_none()
-                        || (tag != 0
-                            && (!type_names.contains(&(addr - slide))
-                                || !type_name(&l.img, addr - slide, low)))
-                    {
+                    if l.img.segment_of_va(low).is_none() {
                         return Err(fail());
+                    }
+                    if tag != 0 {
+                        let valid = if chained_main {
+                            tagged_data(&l.img, addr - slide, low)
+                        } else {
+                            type_names.contains(&(addr - slide))
+                                && type_name(&l.img, addr - slide, low)
+                        };
+                        if !valid {
+                            return Err(fail());
+                        }
                     }
                     let slid = low
                         .checked_add(slide)
@@ -736,6 +868,9 @@ fn build<S: Store + ?Sized>(
                                 ErrorKind::Unsupported(Unsupported::FlatLookup),
                                 symbol,
                             ))
+                        }
+                        -3 if chained_weak_main(&l.img, profile) && addend == 0 => {
+                            chained_provider(&l.path, symbol, &exports, &planned)?
                         }
                         -3 => {
                             return Err(err(
@@ -789,6 +924,7 @@ fn build<S: Store + ?Sized>(
                         },
                         None => {
                             let dep = match from {
+                                _ if ordinal == -3 => "weak lookup",
                                 _ if flat => "flat namespace",
                                 Some(t) => imgs[t].path.as_str(),
                                 None => "absent weak dylib",
@@ -864,7 +1000,9 @@ fn build<S: Store + ?Sized>(
             let Action::Rebase { value } = action.action else {
                 continue;
             };
-            if value & TYPE_NAME_TAG == 0 {
+            // Classic RTTI additionally requires the adjacent libc++abi
+            // vtable. Chained data offsets were checked by section above.
+            if value & DATA_TAG == 0 || chained_main {
                 continue;
             }
             let valid = index.checked_sub(1).is_some_and(|i| {
@@ -945,8 +1083,57 @@ fn build<S: Store + ?Sized>(
             .img
             .sections
             .iter()
-            .filter(|s| s.ty == S_MOD_INIT_FUNC_POINTERS)
+            .filter(|s| matches!(s.ty, S_MOD_INIT_FUNC_POINTERS | macho::S_INIT_FUNC_OFFSETS))
         {
+            if sec.ty == macho::S_INIT_FUNC_OFFSETS {
+                let seg = &l.img.segments[sec.segment];
+                let off = sec.addr - seg.vmaddr;
+                let fail = |why| {
+                    err(
+                        &l.path,
+                        ErrorKind::Initializer {
+                            addr: sec.addr,
+                            why,
+                        },
+                        "",
+                    )
+                };
+                if sec.addr % 4 != 0
+                    || sec.size % 4 != 0
+                    || sec.size > 64 * 4
+                    || off + sec.size > seg.filesize
+                    || seg.initprot != (macho::VM_PROT_READ | VM_PROT_EXECUTE)
+                    || seg.maxprot & macho::VM_PROT_WRITE != 0
+                    || l.img
+                        .sections
+                        .iter()
+                        .any(|s| s.ty == S_MOD_INIT_FUNC_POINTERS && s.size != 0)
+                {
+                    return Err(fail("invalid initializer offset section"));
+                }
+                let at = (seg.fileoff + off) as usize;
+                for word in l.img.bytes[at..at + sec.size as usize].chunks_exact(4) {
+                    let offset = u32::from_le_bytes(word.try_into().unwrap()) as u64;
+                    let pc = planned[ii]
+                        .base
+                        .checked_add(offset)
+                        .ok_or_else(|| fail("initializer offset overflow"))?;
+                    if pc % 4 != 0
+                        || !exec_va(ii, pc)
+                        || !l.img.sections.iter().any(|s| {
+                            s.ty == macho::S_REGULAR
+                                && s.name() == "__TEXT,__text"
+                                && s.size >= 4
+                                && pc >= s.addr + planned[ii].slide
+                                && pc - (s.addr + planned[ii].slide) <= s.size - 4
+                        })
+                    {
+                        return Err(fail("initializer offset outside text"));
+                    }
+                    inits.push((ii, pc));
+                }
+                continue;
+            }
             if sec.size % 8 != 0 {
                 return Err(err(
                     &l.path,
@@ -1210,7 +1397,38 @@ fn lazy_pair(img: &Image<'_>, slot: u64, helper: u64) -> bool {
         && stub.name() == "__TEXT,__stub_helper"
 }
 
-const TYPE_NAME_TAG: u64 = 1 << 63;
+// A tagged offset in the executable denotes data, never a callable PC.
+// Both ends must be unambiguous and backed by the indicated segment.
+fn tagged_data(img: &Image<'_>, slot: u64, target: u64) -> bool {
+    let section = |va: u64, len: u64| {
+        let end = va.checked_add(len)?;
+        let mut hits = img
+            .sections
+            .iter()
+            .filter(|s| s.addr < end && va < s.addr.saturating_add(s.size));
+        let s = hits.next()?;
+        let seg = &img.segments[s.segment];
+        if hits.next().is_some()
+            || s.segname != seg.name
+            || va < s.addr
+            || end > s.addr.checked_add(s.size)?
+            || va < seg.vmaddr
+            || end - seg.vmaddr > seg.filesize
+        {
+            return None;
+        }
+        Some((s.name(), s.ty, seg.initprot))
+    };
+    let (Some((src, 0, 3)), Some((dst, ty, 1 | 5))) = (section(slot, 8), section(target, 1)) else {
+        return false;
+    };
+    matches!(
+        (src.as_str(), dst.as_str(), ty),
+        ("__DATA_CONST,__const", "__TEXT,__const", 0) | ("__DATA,__data", "__TEXT,__cstring", 2)
+    )
+}
+
+const DATA_TAG: u64 = 1 << 63;
 
 fn class_vtable(name: &str) -> bool {
     matches!(

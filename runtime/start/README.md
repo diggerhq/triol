@@ -127,11 +127,27 @@ object as a provider behind a separate umbrella. Both slides must reject
 the default launch and missing provider, then run the provider initializer
 and exit through libSystem under QEMU with opt-in.
 
-The C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
+For larger inputs, `tstart --aliases --verify-signatures --large-store`
+raises the aggregate store input limit from 16 to 64 MiB, including the
+entry table, paths and padding allowance. It keeps signature enforcement
+and the 64-entry limit. This allows planning and diagnostics for images
+larger than the default store. Successful launch still requires the
+mapped images, read-only store copy and startup state to fit in guest RAM.
+
+By default the C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
 additional virtual slot for the stack guard. Its QEMU harness allows 48
 translation tables and 1,536 mapped pages. A full descriptor occupies
 36,992 bytes of the 64 KiB gap before the default RAM base. The table
 budget depends on virtual spacing as well as page count.
+
+For verified standalone launches, `--large-store` also allows 8,192 frames
+(128 MiB). If all mappings fit the default pool, the launcher emits the
+original 24 MiB RAM image. Otherwise the QEMU driver loads the descriptor
+at 0x47fc0000. At capacity its 196,736 bytes fit below RAM at 0x48000000.
+The larger frame pool ends at 0x50000000. It overlaps the child replacement
+area, so the single-child kernel rejects this layout before mapping.
+The translation table budget is unchanged. A signed fixture fills the
+larger pool with stack pages and tests rejection at 8,193 pages.
 
 The startup check runs capacity.py at 16 MiB library spacing. With 42
 images plus dyld it grows the stack to model the 1,222 and 1,317 mapped

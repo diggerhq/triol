@@ -356,6 +356,10 @@ const PAGE_START_NONE: u16 = 0xffff;
 const PAGE_START_MULTI: u16 = 0x8000;
 
 pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>) -> FR<()> {
+    chained(img, b, out, false)
+}
+
+fn chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>, aliases: bool) -> FR<()> {
     let s = blob(img, b);
     let w = "chained fixups";
     let version = u32_at(s, 0, w)?;
@@ -485,7 +489,20 @@ pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>)
                     }
                 } else {
                     let t = v & 0xf_ffff_ffff;
-                    if (v >> 36) & 0xff != 0 {
+                    if (v >> 44) & 0x7f != 0 {
+                        return Err(FixupError::Malformed(Malformed {
+                            what: "chained rebase reserved bits",
+                            at: file,
+                        }));
+                    }
+                    let high = (v >> 36) & 0xff;
+                    if high != 0
+                        && !(aliases
+                            && high == 0x80
+                            && format == DYLD_CHAINED_PTR_64_OFFSET
+                            && img.kind == crate::macho::Kind::Executable
+                            && !img.is_flat())
+                    {
                         return Err(FixupError::Unsupported(Unsupported::ChainedHigh8));
                     }
                     let target = if format == DYLD_CHAINED_PTR_64_OFFSET {
@@ -493,7 +510,9 @@ pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>)
                     } else {
                         t
                     };
-                    RawKind::Rebase { target }
+                    RawKind::Rebase {
+                        target: target | (high << 56),
+                    }
                 };
                 push(
                     out,
@@ -526,14 +545,14 @@ pub fn decode<'a>(img: &Image<'a>) -> FR<Vec<RawFixup<'a>>> {
     decode_profile(img, false)
 }
 
-pub(crate) fn decode_profile<'a>(img: &Image<'a>, sized: bool) -> FR<Vec<RawFixup<'a>>> {
+pub(crate) fn decode_profile<'a>(img: &Image<'a>, aliases: bool) -> FR<Vec<RawFixup<'a>>> {
     let mut out = Vec::new();
     if let Some(d) = img.dyld_info {
         decode_rebase(img, d.rebase, &mut out)?;
-        bind_stream(img, d.bind, false, false, sized, &mut out)?;
+        bind_stream(img, d.bind, false, false, aliases, &mut out)?;
         decode_bind(img, d.lazy_bind, true, &mut out)?;
     } else if let Some(c) = img.chained {
-        decode_chained(img, c, &mut out)?;
+        chained(img, c, &mut out, aliases)?;
     }
     Ok(out)
 }

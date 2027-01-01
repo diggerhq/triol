@@ -516,12 +516,22 @@ fn validate<'a, S: Store + ?Sized>(
                 why: "bytes do not parse",
             })
         })?;
-        let unsupported = if profile != LinkProfile::Strict && img.kind == macho::Kind::Dylib {
+        // The aliases profile re-plans these exact bytes before mapping. Only
+        // defer the mechanisms that A12 checks as part of the complete graph.
+        let unsupported = if profile == LinkProfile::Aliases {
+            use tirol_link_plan::Unsupported::*;
+            img.unsupported.iter().find(|reason| match reason {
+                WeakCoalescing | InitFuncOffsets => false,
+                Rpath | RelativeDylibPath => img.kind != macho::Kind::Executable,
+                ReexportDylib | UpwardDylib => img.kind != macho::Kind::Dylib,
+                _ => true,
+            })
+        } else if profile != LinkProfile::Strict && img.kind == macho::Kind::Dylib {
             img.unsupported.iter().find(|reason| match reason {
                 tirol_link_plan::Unsupported::ReexportDylib => false,
                 tirol_link_plan::Unsupported::UpwardDylib => profile == LinkProfile::Reexports,
                 tirol_link_plan::Unsupported::WeakCoalescing => {
-                    !matches!(profile, LinkProfile::Weak | LinkProfile::Aliases)
+                    profile != LinkProfile::Weak
                         || img.dyld_info.is_none()
                         || img.flags & macho::MH_BINDS_TO_WEAK == 0
                 }
@@ -757,10 +767,10 @@ fn check_fixups(
         seen.push(f.addr);
         match &f.action {
             Action::Rebase { value } => {
-                // Only aliases plans recomputed from the store admit marked
-                // C++ RTTI name rebases. Check the address without the marker
-                // but leave the stored value intact for libc++abi.
-                let target = if profile == LinkProfile::Aliases && f.image != 0 {
+                // The recomputed aliases plan validates C++ RTTI markers and
+                // executable chained data tags. Check the underlying address
+                // and preserve the original marker in guest memory.
+                let target = if profile == LinkProfile::Aliases {
                     *value & !(1u64 << 63)
                 } else {
                     *value
@@ -933,6 +943,24 @@ pub fn load_c05_enforced_profile<'a, S: Store + ?Sized, const P: usize>(
     Ok((program, lifecycle::Pending(verified.process, text)))
 }
 
+// Keep the exact slices validated for mapping while retaining visibility of
+// earlier run-path candidates omitted from an externally supplied plan.
+struct LoadStore<'a, S: ?Sized> {
+    plan: &'a LinkPlan,
+    sources: &'a [&'a [u8]],
+    store: &'a S,
+}
+
+impl<S: Store + ?Sized> Store for LoadStore<'_, S> {
+    fn get(&self, path: &str) -> Option<&[u8]> {
+        match self.plan.images.iter().position(|im| im.path == path) {
+            Some(i) => Some(self.sources[i]),
+            None => self.store.get(path),
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn load_profile<S: Store + ?Sized, const P: usize>(
     profile: LinkProfile,
     plan: &LinkPlan,
@@ -943,6 +971,8 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
     hw: &mut impl HwSink,
     mut verified: Option<&mut enforce::Verified<'_, '_>>,
 ) -> Result<Program, LoadError> {
+    let page = space.granule().size();
+    let (imgs, sources) = validate(profile, plan, store, page, verified.as_deref())?;
     // An externally supplied plan can drop a thunk or forge its value in both
     // records. Re-resolve against the immutable store before trusting TLV ranges.
     if (1..=MAX_IMAGES).contains(&plan.images.len())
@@ -957,7 +987,12 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
             main: &plan.images[0].path,
             slides: &slides,
         };
-        let expected = profile.plan(store, &req).map_err(LoadError::Plan)?;
+        let pinned = LoadStore {
+            plan,
+            sources: &sources,
+            store,
+        };
+        let expected = profile.plan(&pinned, &req).map_err(LoadError::Plan)?;
         if expected != *plan {
             return Err(LoadError::Image {
                 image: req.main.to_string(),
@@ -969,8 +1004,6 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
             });
         }
     }
-    let page = space.granule().size();
-    let (imgs, sources) = validate(profile, plan, store, page, verified.as_deref())?;
     check_fixups(profile, plan, &imgs)?;
     for (ii, pi) in plan.init_order.iter().enumerate() {
         let (img, pc) = *pi;

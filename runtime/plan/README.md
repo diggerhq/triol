@@ -133,7 +133,7 @@ initialised) and requires check.py to fail on each.
 
 - **Header:** `cpu_subtype` (other than ARM64_ALL), `file_type`, `header_flags`, `weak_definition_coalescing`, `encryption_info`, `non_pie_slide`
 - **Load commands:** `load_command` (unknown), `lc_unixthread_in_dynamic_profile`, `lc_rpath`, `relative_dylib_path` (@rpath, @loader_path, @executable_path, relative), `reexport_dylib`, `upward_dylib`, `lazy_load_dylib`
-- **Fixups:** `mixed_fixup_formats`, `rebase_type`, `bind_type`, `threaded_bind`, `flat_lookup_ordinal`, `weak_lookup_ordinal`, and `chained_fixups_version`, `chained_import_format`, `chained_symbols_format`, `chained_pointer_format`, `chained_multi_start`, `chained_high8`. Supported: DYLD_CHAINED_PTR_64 and 64_OFFSET, import format 1, no high8.
+- **Fixups:** `mixed_fixup_formats`, `rebase_type`, `bind_type`, `threaded_bind`, `flat_lookup_ordinal`, `weak_lookup_ordinal`, and `chained_fixups_version`, `chained_import_format`, `chained_symbols_format`, `chained_pointer_format`, `chained_multi_start`, `chained_high8`. Supported: DYLD_CHAINED_PTR_64 and 64_OFFSET, import format 1, no high8 in strict mode.
 - **Exports:** `export_reexport`, `export_stub_resolver`, `export_flags`
 - **Init and term:** `init_func_offsets`, `mod_term_funcs`
 - **Thread-local:** `tlv_variable_pointers` (S_THREAD_LOCAL_VARIABLE_POINTERS), `tlv_init_functions` (S_THREAD_LOCAL_INIT_FUNCTION_POINTERS), `tlv_alignment` (> 2^12), `tlv_export` (a thread-local export in a trie)
@@ -314,3 +314,50 @@ after the full plan succeeds. Absolute exports, thread-local exports and
 out-of-range or overflowing virtual addresses fail. The consumer must
 verify the returned plan against the loaded plan and check the provider's
 actual mapping and permissions for the intended code or data access.
+
+### Chained weak lookup in a main executable
+
+Under `--aliases`, a two-level executable with MH_BINDS_TO_WEAK and
+chained fixups can bind a zero-addend ordinal −3 import to a direct
+definition. The first weak definition in load order wins unless there is
+one strong definition. Multiple strong definitions, aliases, absolute
+symbols, thread-local exports and unmapped targets are refused. Missing
+definitions fail unless the import itself is optional. Classic weak
+overlays and the strict survey keep their previous behavior.
+
+### Initializer offsets in the aliases profile
+
+A read-only executable segment may contain up to 64 little-endian
+32-bit initializer offsets per S_INIT_FUNC_OFFSETS section. The table
+must be file backed at the matching segment offset. Each entry is relative
+to the slid Mach header and must land on an aligned instruction within
+the same image's file-backed executable __TEXT,__text. Dependency order
+and table order are preserved. Combining offset and pointer initializer
+sections in one image is unsupported. The strict survey still flags the
+section type. Planning alone does not demonstrate initializer execution.
+
+### Main executable run paths
+
+In the aliases profile, a main executable can name a dependency with
+`@rpath/` and supply LC_RPATH directories in search order. Absolute
+directories and main-relative `@executable_path/` and `@loader_path/`
+prefixes expand within the guest store. Parent traversal above root is
+rejected. The first present image must have the requested install name.
+The plan records its absolute store path and preserves the load command
+name on the dependency edge. No host search, environment overrides,
+symlink handling or inherited dylib run paths are provided here.
+
+### Tagged data in chained executables
+
+The aliases profile accepts high8 0x80 in DYLD_CHAINED_PTR_64_OFFSET
+rebases of two-level executables. The planner checks the complete writable
+slot and its read-only data target against unique file-backed sections.
+It admits two pairs from the pinned Ghostty 1.4.0 arm64 image, 83 references
+from __DATA_CONST,__const to __TEXT,__const and 11 from __DATA,__data to
+__TEXT,__cstring. It slides the low address and restores bit 63. Classic
+dylib type-name rebases still require their adjacent libc++abi vtable.
+
+The strict survey continues to report chained_high8. The loader test in
+runtime/linker/fixtures/tagged.py generates both pairs plus malformed cases.
+These checks cover pointer representation only. They do not resolve the
+application's framework dependencies or establish startup.

@@ -27,11 +27,28 @@ with tempfile.TemporaryDirectory() as tmp:
     signed = dict(files, c05prog=str(main))
     signed[lib.name] = str(lib)
     opts = ["--aliases", "--verify-signatures"]
+    # A large malformed input must reach normal parsing only on opt-in.
+    oversized = out / "oversized"
+    with oversized.open("wb") as f:
+        f.truncate(21 << 20)
+    for flags in [[], opts, opts + ["--large-store"], ["--large-store"]]:
+        dest = out / "large-refusal"
+        proc = subprocess.run([files["tstart"], "--main", run["MAIN"], "--image",
+                               f"{run['MAIN']}={oversized}", "--out", dest, *flags],
+                              capture_output=True, text=True)
+        reason = proc.stdout + proc.stderr
+        if (proc.returncode != (2 if flags == ["--large-store"] else 1) or dest.exists() or
+                (flags == opts + ["--large-store"] and '"reason":"malformed"' not in reason) or
+                ("store size bound exceeded" in reason) != ("--large-store" not in flags) or
+                ("--large-store" in flags and "--verify-signatures" not in flags and
+                 "requires --verify-signatures" not in reason)):
+            raise RuntimeError((flags, reason))
+    print("PASS bounded large store preflight")
     for label, slides in run["SLIDES"].items():
         dest = out / label
         usable = 0x40000 if label == "s1" else 0x80000
         rc, result, err = run["tstart"](str(dest), signed, slides,
-                                       extra=opts + ["--stack-size", hex(usable)])
+                                       extra=opts + (["--large-store"] if label == "s2" else []) + ["--stack-size", hex(usable)])
         if rc or not result["k08_main_slots"] or not result["k08_main_text_bytes"]:
             raise RuntimeError((result, err))
         serial = run["qemu"](str(dest), files["kernel.elf"], 10)
@@ -44,6 +61,35 @@ with tempfile.TemporaryDirectory() as tmp:
                 or serial.splitlines().count("apple=" + expected) != 1):
             raise RuntimeError((label, expected, result["apple"], serial[-500:]))
         print("PASS verified main stack and dylib", label)
+    # Grow the low stack only. The high stack would overlap the TSD.
+    slides = run["SLIDES"]["s1"]
+    rc, base, err = run["tstart"](str(out / "low-base"), signed, slides, extra=opts)
+    if rc:
+        raise RuntimeError((base, err))
+    for count in (8192, 8193):
+        dest = out / f"large-{count}"
+        stack = (16 + count - base["pages"]) * 0x4000
+        rc, launch, err = run["tstart"](str(dest), signed, slides,
+                                       extra=opts + ["--large-store", "--stack-size", hex(stack)])
+        if count > 8192:
+            if rc != 1 or dest.exists() or "OutOfMemory" not in launch.get("detail", ""):
+                raise RuntimeError((launch, err))
+            continue
+        if rc or launch["pages"] != count or (dest / "ram.bin").stat().st_size != 128 << 20:
+            raise RuntimeError((launch, err))
+        serial = run["qemu"](str(dest), files["kernel.elf"], 20)
+        if "C05 K ENTER pages=8192" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
+            raise RuntimeError(serial[-500:])
+        desc = dest / "launch.bin"
+        data = bytearray(desc.read_bytes())
+        struct.pack_into("<Q", data, 40, count + 1)
+        desc.write_bytes(data)
+        serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+        if "C05 K PANIC too many pages" not in serial or "C05 K ENTER" in serial:
+            raise RuntimeError(serial[-500:])
+    print("PASS verified standalone 8192 pages and both 8193 refusals")
+    slides = run["SLIDES"]["s2"]
+
     def reject(name, inputs, flags, detail):
         dest = out / name
         rc, result, err = run["tstart"](str(dest), inputs, slides, extra=flags)
@@ -200,6 +246,20 @@ with tempfile.TemporaryDirectory() as tmp:
     child.mkdir()
     subprocess.run(["env", "C05_SINGLE_CHILD=1", "C05_SAMPLE_FILES=1",
                     "sh", root / "harness/build.sh", child], check=True)
+    large = out / "large-8192"
+    desc = large / "launch.bin"
+    data = bytearray(desc.read_bytes())
+    struct.pack_into("<Q", data, 40, 8192)
+    desc.write_bytes(data)
+    serial = run["qemu"](str(large), str(child / "kernel.elf"), 10)
+    if "C05 K PANIC large launch overlaps child memory" not in serial or "C05 K ENTER" in serial:
+        raise RuntimeError(serial[-500:])
+    struct.pack_into("<Q", data, 48, 0)
+    desc.write_bytes(data)
+    serial = run["qemu"](str(large), files["kernel.elf"], 10)
+    if "C05 K PANIC bad large launch" not in serial or "C05 K ENTER" in serial:
+        raise RuntimeError(serial[-500:])
+    print("PASS refused child and unverified large layouts")
     probe = out / "commpage"
     subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
                     "-fno-stack-protector", "-c", root / "fixtures/commpage.c",

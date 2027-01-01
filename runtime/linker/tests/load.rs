@@ -1425,3 +1425,157 @@ fn marked_rtti_preserves_name_and_vtable_at_both_slides() {
         );
     }
 }
+
+#[test]
+fn bundled_chained_main_rechecks_provider_and_initializers() {
+    use tirol_linker::{load_c05_profile, LinkProfile};
+    const APP: &str = "/bin/tplan";
+    const PROVIDER: &str = "/Frameworks/libsample.dylib";
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let cases = generate(root.join("fixtures/bundle.py"), "fixtures-bundle", |name| {
+        if name == "tplan" {
+            APP.into()
+        } else {
+            PROVIDER.into()
+        }
+    });
+    let st = store(&cases["bundle"]);
+    for delta in [0, 0x1234_4000] {
+        let base = 0x2_0000_0000 + delta;
+        let req = Request {
+            main: APP,
+            slides: &[(APP, delta), (PROVIDER, base)],
+        };
+        let plan = LinkProfile::Aliases.plan(&st[..], &req).unwrap();
+        assert!(plan
+            .init_order
+            .ends_with(&[(0, 0x100001010 + delta), (0, 0x100001000 + delta)]));
+        let mut m = Machine::new();
+        let mut space = m.space();
+        let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+        let mut forged = plan.clone();
+        forged.init_order.pop();
+        let mut shadow = st.clone();
+        shadow.push((
+            "/first/libsample.dylib",
+            st.iter().find(|e| e.0 == PROVIDER).unwrap().1,
+        ));
+        for (profile, p, files) in [
+            (LinkProfile::Strict, &plan, &st),
+            (LinkProfile::Weak, &plan, &st),
+            (LinkProfile::Aliases, &forged, &st),
+            (LinkProfile::Aliases, &plan, &shadow),
+        ] {
+            assert!(load_c05_profile(
+                profile,
+                p,
+                &files[..],
+                &mut space,
+                &mut m.frames,
+                &mut mem,
+                &mut m.hw
+            )
+            .is_err());
+            assert_eq!(space.mapped_pages(), 0);
+        }
+        // A second lookup of either image would race verification and mapping.
+        struct Once<'a>(&'a [(&'a str, &'a [u8])], std::cell::Cell<u8>);
+        impl tirol_link_plan::Store for Once<'_> {
+            fn get(&self, path: &str) -> Option<&[u8]> {
+                let i = self.0.iter().position(|e| e.0 == path)?;
+                let mask = 1 << i;
+                assert_eq!(self.1.get() & mask, 0);
+                self.1.set(self.1.get() | mask);
+                Some(self.0[i].1)
+            }
+        }
+        load_c05_profile(
+            LinkProfile::Aliases,
+            &plan,
+            &Once(&st, std::cell::Cell::new(0)),
+            &mut space,
+            &mut m.frames,
+            &mut mem,
+            &mut m.hw,
+        )
+        .unwrap();
+        let cpu = Interp::new(&space, &mut mem);
+        let bind = plan
+            .fixups
+            .iter()
+            .find(|f| f.image == 0 && matches!(f.action, Action::Bind { .. }))
+            .unwrap();
+        assert_eq!(cpu.read_u64(bind.addr), Some(base + 0x1010));
+    }
+}
+
+#[test]
+fn tagged_chained_data_preserves_only_the_top_bit_after_sliding() {
+    use tirol_linker::{load_c05_profile, LinkProfile};
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let cases = generate(root.join("fixtures/tagged.py"), "fixtures-tagged", |name| {
+        if name == "tplan" {
+            "/bin/tplan".into()
+        } else {
+            format!("/usr/lib/{name}")
+        }
+    });
+    for delta in [0, 0x1234_4000] {
+        let main = 0x1_0000_0000 + delta;
+        let req = Request {
+            main: "/bin/tplan",
+            slides: &[
+                ("/bin/tplan", delta),
+                ("/usr/lib/libtplan.dylib", 0x2_0000_0000),
+            ],
+        };
+        for (case, files) in &cases {
+            let st = store(files);
+            assert!(LinkProfile::Strict.plan(&st[..], &req).is_err());
+            let planned = LinkProfile::Aliases.plan(&st[..], &req);
+            if !matches!(case.as_str(), "constant" | "string") {
+                assert!(planned.is_err(), "{case}");
+                continue;
+            }
+            let plan = planned.unwrap();
+            let mut m = Machine::new();
+            let mut space = m.space();
+            let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+            let mut forged = plan.clone();
+            forged
+                .fixups
+                .iter_mut()
+                .find(|f| f.addr == main + 0x4100)
+                .unwrap()
+                .action = Action::Rebase {
+                value: (1 << 63) | (main + 0x1000),
+            };
+            assert!(load_c05_profile(
+                LinkProfile::Aliases,
+                &forged,
+                &st[..],
+                &mut space,
+                &mut m.frames,
+                &mut mem,
+                &mut m.hw
+            )
+            .is_err());
+            assert_eq!(space.mapped_pages(), 0);
+            load_c05_profile(
+                LinkProfile::Aliases,
+                &plan,
+                &st[..],
+                &mut space,
+                &mut m.frames,
+                &mut mem,
+                &mut m.hw,
+            )
+            .unwrap();
+            let cpu = Interp::new(&space, &mut mem);
+            assert_eq!(
+                cpu.read_u64(main + 0x4100),
+                Some((1 << 63) | (main + 0x1080))
+            );
+        }
+    }
+}
