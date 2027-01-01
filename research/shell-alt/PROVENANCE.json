@@ -1,6 +1,6 @@
 {
   "v": 0,
-  "note": "I05-4 recipes and probe only. No upstream sources stored.",
+  "note": "I05-4 recipes, original profile, derived import table and probe. No upstream sources stored.",
   "records": [
     {
       "id": "i05-4-shell-alt",
@@ -26,7 +26,7 @@
       "sdk_access": "none",
       "redistribution": "owner-decision",
       "service_use": "I01 fetches the pinned tcsh and dash releases into scratch only.",
-      "notes": "Original scripts, import spec, documentation and synthetic test fixture."
+      "notes": "Original compile declarations for import measurement, scripts, specs and probe. imports.json derived by the pinned I05-2 verifier from scratch dash and C04 and L04 interfaces."
     }
   ]
 }

@@ -1,0 +1,26 @@
+// Explicit cross profile. Host configure supplies Makefiles only.
+#define HAVE_BSEARCH 1
+#define HAVE_DECL_ISBLANK 1
+#define HAVE_FACCESSAT 1
+#define HAVE_FNMATCH 1
+#define HAVE_GETPWNAM 1
+#define HAVE_GETRLIMIT 1
+#define HAVE_ISALPHA 1
+#define HAVE_KILLPG 1
+#define HAVE_STPCPY 1
+#define HAVE_STRSIGNAL 1
+#define HAVE_STRTOD 1
+#define HAVE_STRTOIMAX 1
+#define HAVE_STRTOUMAX 1
+#define HAVE_SYSCONF 1
+#define SMALL 1
+#define WITH_LINENO 1
+#define stat64 stat
+#define lstat64 lstat
+#define fstat64 fstat
+#define open64 open
+#define readdir64 readdir
+#define dirent64 dirent
+#define _PATH_BSHELL "/bin/sh"
+#define _PATH_TTY "/dev/tty"
+#define _PATH_DEVNULL "/dev/null"

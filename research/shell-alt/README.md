@@ -1,50 +1,77 @@
-# I05-4 shell cross-build
+# I05-4 • dash 0.5.12 import inventory
 
-**Blocked before configure** on main 450c7413. There is no shell image or shell
-import table. The claim and worker return for [the coordinator-owned
-brief](../../first-wave/next/I05-4.md) are on worker/I05-4, PR #434.
+[imports.json](imports.json) records 89 imports from a thin arm64 macOS 14
+dash executable. C04 exports 4 and L04 exports 18 through the recorded
+providers. **67 are missing.** This measures demand only. The strict link
+against main 450c7413 fails, including the I07 blocker
 
-Run from the repo root on x86-64 Linux with Python 3, PyYAML, git, clang,
-ld64.lld, a native C compiler, make, GNU tar and network for I01.
-
-```sh
-# In a shallow clone, fetch the pinned I05-2 verifier and L15-4 interfaces.
-git fetch origin e7eaa63b9fc89b5db43ca8c56fb186baa146af18 11a55a129bcd8b9455b5c0d964cffeb07ff916d7
-research/shell-alt/check.sh
-research/shell-alt/check.sh --provisional
-research/shell-alt/build.sh tcsh
-research/shell-alt/build.sh dash
+```text
+ld64.lld: error: undefined symbol: _malloc
+>>> referenced by memalloc.o:(symbol _ckmalloc+0x8)
+>>> referenced by memalloc.o:(symbol _stalloc+0x5c)
 ```
 
-Each build prints its private scratch directory. Inspect import.log there.
-Both build commands currently exit 1 for different reasons.
+## Reproduce
 
-* tcsh 6.24.13 from astron.com has a BSD-3-Clause grant in Copyright.
-  I01 reports 557 failures including LICENSE_UNKNOWN for ma.setp.c.
-  Makefile.in includes ma.setp in SHOBJS. Its CMU header imposes separate
-  conditions on improvements and export. Applying the root licence to all
-  unknown files would conceal these terms. No rejected source is built.
-* dash 0.5.12 from Debian's upstream archive passes I01 import and check
-  (79 files, tree SHA-256 cc0484130cd4a26138ef419987739c30a09eca75e4122143cbc2211508586d1e).
-  COPYING describes BSD-3-Clause and the GPL-2.0-or-later signal generator.
-  The spec corrects I01's inherited BSD classification of src/mksignames.c
-  using its explicit header. The generated table is linked. Review its
-  licensing and host versus Darwin signal numbers before any distribution
-  or runtime claim. No permissive-only verdict.
-* No runtime/tbd/libSystem.tbd or libsystem_kernel.tbd on this base.
-  L04 builds a dylib. Even the unmerged L15-4 pair lacks _malloc
-  (dash src/memalloc.c:55) and dyld_stub_binder. The optional check
-  expects the real linker to reject the probe on _malloc.
+Use x86-64 Linux, LLVM 21.1.8 (clang, ld64.lld and llvm-readtapi),
+Python 3 with PyYAML, native cc, make, Git, GNU tar and network for I01.
+From the repository root, in a path without spaces
 
-The offline check links an original probe twice with temporary TAPI v4
-fixtures. The pinned I05-2 verifier validates thin arm64 macOS MH_EXECUTE,
-identifies each undefined symbol's provider by library ordinal and compares
-against the supplied exports. The check removes _malloc and forges a row.
-The provisional mode also audits the same fixture-linked probe against
-L15-4. Neither mode measures a shell or claims a guest run.
+```sh
+git fetch origin e7eaa63b9fc89b5db43ca8c56fb186baa146af18
+research/shell-alt/build.sh dash --verify
+```
 
-After L15-4 and provider coverage land, set DARLING_SYSROOT and DARLING_LD
-to absolute paths without spaces for I02's open headers and ld64. Rerun
-build.sh. Its untested continuation keeps config.cache, configure.log and
-make.log per build, compares the binaries and regenerates imports.json for
-verification. No SDK, Mac capture, upstream source or binary in this PR.
+Omit --verify to measure a different compiler or runtime without requiring
+the pinned hash. Each run builds twice in scratch, compares executables and
+tables byte for byte, removes _write and rejects a fabricated row. The
+printed directory contains first/src/dash, first/imports.json, first/strict.log,
+first/make.log and second/ equivalents. The executable SHA-256 was
+b18f3193eebe21ae73e602d4e84cdef19baf84e4b18712de324dd71b4e9641ae.
+
+* interfaces.py builds both original providers from the checkout and uses
+  llvm-readtapi to generate TAPI v4 interfaces and compare them with the
+  dylibs. No TBDs are checked into this base.
+* Native configure supplies build rules. profile/ supplies original, partial
+  Darwin declarations and explicit feature choices for the target, including
+  SMALL without libedit. The native signal generator sees Darwin numbers.
+  This Clang/ld64.lld profile uses no SDK. ABI layouts, symbol aliases and
+  feature choices have not been validated against a full Darling sysroot.
+* inventory.py takes the release Makefile's object list. After a strict link
+  failure, only undefined symbol diagnostics are accepted. A scratch copy of
+  the C04 interface adds those names and the deferred lazy binder so the
+  two-level executable can link. Missing rows therefore have an **assumed
+  libSystem provider**. There are no replacement implementations.
+* The pinned I05-2 verifier reads the executable's undefined symbols and
+  library ordinals. Only the unmodified interfaces determine export status.
+  The missing set must match the link gaps. Exported names do not guarantee
+  functioning implementations. No execution, distribution or rung-6 claim.
+
+Independent replay against L15-4 gave the identical table. Set D to the
+scratch directory printed by build.sh.
+
+```sh
+git fetch origin 11a55a129bcd8b9455b5c0d964cffeb07ff916d7
+for f in libSystem.B libsystem_kernel; do
+    git show "11a55a129bcd8b9455b5c0d964cffeb07ff916d7:runtime/tbd/$f.tbd" >"$D/$f.tbd"
+done
+research/shell-alt/verifier.sh --tbd "$D/libSystem.B.tbd" --tbd "$D/libsystem_kernel.tbd" \
+    "$D/first/src/dash" --verify research/shell-alt/imports.json
+research/shell-alt/check.sh --provisional
+```
+
+The last command runs a separate two-provider probe. Omit --provisional
+for the offline fixture-only check with just the pinned I05-2 object.
+
+## Source selection
+
+`research/shell-alt/build.sh tcsh` reproduces 557 I01 failures for upstream
+tcsh 6.24.13. Copyright gives BSD-3-Clause, but ma.setp.c in SHOBJS has
+separate CMU improvement and export terms. Do not blanket-override them.
+
+Debian's upstream dash archive passes I01 import and check (79 files, tree
+cc0484130cd4a26138ef419987739c30a09eca75e4122143cbc2211508586d1e).
+COPYING describes BSD-3-Clause plus the GPL-2.0-or-later signal generator.
+The spec corrects its inherited BSD label using the explicit header.
+The generated table is linked. Review before distribution. Only recipes,
+original declarations and derived metadata are committed.
