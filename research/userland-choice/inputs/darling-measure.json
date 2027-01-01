@@ -441,6 +441,12 @@
    "source": "src/external/corefoundation",
    "source_commit": "d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba",
    "source_commit_date": "2026-12-31",
+   "source_licences": {
+    "APSL-2.0": 75,
+    "Apache-2.0 WITH Swift-exception": 2,
+    "GPL-3.0-or-later": 12,
+    "MPL-2.0": 56
+   },
    "units": 145
   },
   "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
@@ -994,6 +1000,13 @@
    "source": "src/external/foundation",
    "source_commit": "4bca94ddd83b80e7e9b6f0b219d5790cabd7e1c3",
    "source_commit_date": "2026-12-31",
+   "source_licences": {
+    "Apache-2.0 WITH Swift-exception": 5,
+    "GPL-3.0-or-later": 84,
+    "LGPL-2.0-or-later": 12,
+    "LGPL-2.1": 164,
+    "MIT": 15
+   },
    "units": 280
   },
   "/usr/lib/libSystem.B.dylib": {
@@ -1008,6 +1021,9 @@
    "source": "src/external/libsystem",
    "source_commit": "1b0507057a4d0fc820a55be0f2274589aa67be22",
    "source_commit_date": "2026-12-30",
+   "source_licences": {
+    "APSL-2.0": 4
+   },
    "units": 4
   },
   "/usr/lib/libobjc.A.dylib": {
@@ -1131,6 +1147,9 @@
    "source": "src/external/objc4",
    "source_commit": "6817a92c8aefd69ee4baf3717bf3720c369b1147",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "APSL-2.0": 44
+   },
    "units": 44
   },
   "/usr/lib/system/libcache.dylib": {
@@ -1143,6 +1162,9 @@
    "source": "src/libcache",
    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "GPL-3.0-or-later": 1
+   },
    "units": 1
   },
   "/usr/lib/system/libcommonCrypto.dylib": {
@@ -1199,6 +1221,10 @@
    "source": "src/external/commoncrypto",
    "source_commit": "3883e4c12985d8c21eef10b6d3831e378892d349",
    "source_commit_date": "2026-12-23",
+   "source_licences": {
+    "APSL-2.0": 49,
+    "GPL-3.0": 4
+   },
    "units": 53
   },
   "/usr/lib/system/libcompiler_rt.dylib": {
@@ -1216,6 +1242,9 @@
    "source": "src/external/compiler-rt",
    "source_commit": "b9cde1220085b4c669d1aff700f2db4ada979008",
    "source_commit_date": "2026-12-04",
+   "source_licences": {
+    "MIT OR NCSA": 158
+   },
    "units": 158
   },
   "/usr/lib/system/libcopyfile.dylib": {
@@ -1231,6 +1260,9 @@
    "source": "src/external/copyfile",
    "source_commit": "c57f94f57f457ce4106a856e908409e168a571fc",
    "source_commit_date": "2026-12-27",
+   "source_licences": {
+    "APSL-2.0": 2
+   },
    "units": 2
   },
   "/usr/lib/system/libcorecrypto.dylib": {
@@ -1243,6 +1275,14 @@
    "source": "src/external/corecrypto",
    "source_commit": "2031d479a0f04cf20b8904860a7e16f54e12a83a",
    "source_commit_date": "2026-12-26",
+   "source_licences": {
+    "CC0-1.0": 52,
+    "GPL-3.0": 58,
+    "GPL-3.0-only": 1,
+    "GPL-3.0-or-later": 7,
+    "ISC": 2,
+    "Unlicense": 1
+   },
    "units": 121
   },
   "/usr/lib/system/libdispatch.dylib": {
@@ -1332,6 +1372,10 @@
    "source": "src/external/libdispatch",
    "source_commit": "23f70bf520ed11f567093fb18b57aeac9b63b567",
    "source_commit_date": "2026-12-27",
+   "source_licences": {
+    "Apache-2.0": 31,
+    "NOASSERTION": 2
+   },
    "units": 33
   },
   "/usr/lib/system/libdyld.dylib": {
@@ -1362,6 +1406,10 @@
    "source": "src/external/dyld",
    "source_commit": "633acd5d6585d6ce1102145a65bfe9ddc0214647",
    "source_commit_date": "2026-12-31",
+   "source_licences": {
+    "APSL-2.0": 28,
+    "GPL-3.0-or-later": 2
+   },
    "units": 30
   },
   "/usr/lib/system/libkeymgr.dylib": {
@@ -1374,6 +1422,9 @@
    "source": "src/external/keymgr",
    "source_commit": "b54745f81ed0943ee0fa1197b21850d5570427bc",
    "source_commit_date": "2026-12-23",
+   "source_licences": {
+    "GPL-2.0-or-later": 1
+   },
    "units": 1
   },
   "/usr/lib/system/liblaunch.dylib": {
@@ -1389,6 +1440,10 @@
    "source": "src/launchd",
    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "Apache-2.0": 3,
+    "NOASSERTION": 2
+   },
    "units": 5
   },
   "/usr/lib/system/libmacho.dylib": {
@@ -1409,6 +1464,9 @@
    "source": "src/external/cctools",
    "source_commit": "f5a265efb2b05d1fc14d0ad07f5de957febd3b02",
    "source_commit_date": "2026-12-24",
+   "source_licences": {
+    "APSL-2.0": 7
+   },
    "units": 7
   },
   "/usr/lib/system/libquarantine.dylib": {
@@ -1423,6 +1481,9 @@
    "source": "src/quarantine",
    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "LGPL-3.0-or-later": 1
+   },
    "units": 1
   },
   "/usr/lib/system/libremovefile.dylib": {
@@ -1435,6 +1496,9 @@
    "source": "src/external/removefile",
    "source_commit": "7d56598980f0d16112d1950a9a116aac6e88a4c6",
    "source_commit_date": "2026-12-24",
+   "source_licences": {
+    "MIT": 5
+   },
    "units": 5
   },
   "/usr/lib/system/libsystem_asl.dylib": {
@@ -1465,6 +1529,11 @@
    "source": "src/external/syslog",
    "source_commit": "8d4e8b85c7fac62afb33daf69792fa94d3755790",
    "source_commit_date": "2026-12-28",
+   "source_licences": {
+    "APSL-2.0": 15,
+    "APSL-2.0 AND BSD-4-Clause": 1,
+    "NOASSERTION": 1
+   },
    "units": 17
   },
   "/usr/lib/system/libsystem_blocks.dylib": {
@@ -1484,6 +1553,9 @@
    "source": "src/external/libclosure",
    "source_commit": "a66953bf8820ab3e8ea241122a57fb58ce8f6c9e",
    "source_commit_date": "2026-12-26",
+   "source_licences": {
+    "GPL-3.0": 4
+   },
    "units": 4
   },
   "/usr/lib/system/libsystem_c.dylib": {
@@ -1844,6 +1916,23 @@
    "source": "src/external/libc",
    "source_commit": "e3e74289b2435b4d8367765d21eac1c2a39220ed",
    "source_commit_date": "2026-12-29",
+   "source_licences": {
+    "APSL-1.0": 1,
+    "APSL-2.0": 129,
+    "APSL-2.0 AND BSD-3-Clause": 1,
+    "APSL-2.0 AND BSD-4-Clause": 20,
+    "APSL-2.0 AND ISC": 1,
+    "BSD-2-Clause": 120,
+    "BSD-2-Clause AND BSD-2-Clause-FreeBSD": 1,
+    "BSD-2-Clause AND BSD-3-Clause": 1,
+    "BSD-2-Clause AND ISC": 1,
+    "BSD-3-Clause": 274,
+    "BSD-3-Clause AND ISC": 1,
+    "BSD-4-Clause": 17,
+    "GPL-3.0-or-later": 1,
+    "ISC": 24,
+    "MIT": 1
+   },
    "units": 593
   },
   "/usr/lib/system/libsystem_configuration.dylib": {
@@ -1856,6 +1945,9 @@
    "source": "src/external/configd",
    "source_commit": "c647ae58a9d0e1ebd8a3de19b5dff1473f5785de",
    "source_commit_date": "2026-12-26",
+   "source_licences": {
+    "APSL-2.0": 4
+   },
    "units": 4
   },
   "/usr/lib/system/libsystem_containermanager.dylib": {
@@ -1868,6 +1960,10 @@
    "source": "src/external/libsystem",
    "source_commit": "1b0507057a4d0fc820a55be0f2274589aa67be22",
    "source_commit_date": "2026-12-30",
+   "source_licences": {
+    "APSL-2.0": 3,
+    "GPL-3.0-only": 1
+   },
    "units": 4
   },
   "/usr/lib/system/libsystem_coreservices.dylib": {
@@ -1880,6 +1976,10 @@
    "source": "src/libsystem_coreservices",
    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "APSL-2.0": 1,
+    "GPL-3.0": 2
+   },
    "units": 3
   },
   "/usr/lib/system/libsystem_coretls.dylib": {
@@ -1892,6 +1992,10 @@
    "source": "src/external/coretls",
    "source_commit": "e3ee97176d5b6f5c2cbc9a7bd704fafc757ef1f4",
    "source_commit_date": "2026-12-26",
+   "source_licences": {
+    "APSL-2.0": 26,
+    "GPL-3.0": 5
+   },
    "units": 31
   },
   "/usr/lib/system/libsystem_darwin.dylib": {
@@ -1904,6 +2008,10 @@
    "source": "src/external/libc",
    "source_commit": "e3e74289b2435b4d8367765d21eac1c2a39220ed",
    "source_commit_date": "2026-12-29",
+   "source_licences": {
+    "APSL-2.0": 11,
+    "APSL-2.0 AND BSD-4-Clause": 1
+   },
    "units": 12
   },
   "/usr/lib/system/libsystem_dnssd.dylib": {
@@ -1916,6 +2024,10 @@
    "source": "src/external/mDNSResponder",
    "source_commit": "a318ce5d4cd0611c2a8d9c7a6c9ca4b9fa38ac19",
    "source_commit_date": "2026-12-24",
+   "source_licences": {
+    "Apache-2.0": 2,
+    "BSD-3-Clause": 3
+   },
    "units": 5
   },
   "/usr/lib/system/libsystem_duct.dylib": {
@@ -1932,6 +2044,9 @@
    "source": "src/duct",
    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "GPL-3.0": 7
+   },
    "units": 7
   },
   "/usr/lib/system/libsystem_eligibility.dylib": {
@@ -1944,6 +2059,9 @@
    "source": "src/libsystem_eligibility",
    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "GPL-3.0-or-later": 1
+   },
    "units": 1
   },
   "/usr/lib/system/libsystem_featureflags.dylib": {
@@ -1956,6 +2074,9 @@
    "source": "src/libsystem_featureflags",
    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "GPL-3.0-or-later": 1
+   },
    "units": 1
   },
   "/usr/lib/system/libsystem_info.dylib": {
@@ -1997,6 +2118,17 @@
    "source": "src/external/Libinfo",
    "source_commit": "74143a229546e9e1a6e1eba1d846b5fdba9ac9ed",
    "source_commit_date": "2026-12-31",
+   "source_licences": {
+    "APSL-1.1": 45,
+    "APSL-1.1 AND BSD-4-Clause": 31,
+    "APSL-2.0": 17,
+    "APSL-2.0 AND BSD-3-Clause AND ISC": 1,
+    "BSD-2-Clause": 4,
+    "BSD-3-Clause": 4,
+    "BSD-4-Clause": 1,
+    "BSD-4-Clause AND ISC": 3,
+    "LGPL-3.0-or-later": 1
+   },
    "units": 107
   },
   "/usr/lib/system/libsystem_kernel.dylib": {
@@ -2327,6 +2459,17 @@
    "source": "src/external/xnu",
    "source_commit": "45136fd13d19159d3486cddce2d354710b2456fb",
    "source_commit_date": "2026-12-31",
+   "source_licences": {
+    "APSL-2.0": 878,
+    "APSL-2.0 AND ISC": 12,
+    "BSD-2-Clause": 1,
+    "BSD-2-Clause AND ISC": 2,
+    "BSD-3-Clause": 5,
+    "GPL-3.0-only": 4,
+    "GPL-3.0-or-later": 47,
+    "ISC": 18,
+    "NOASSERTION": 20
+   },
    "units": 987
   },
   "/usr/lib/system/libsystem_m.dylib": {
@@ -2408,6 +2551,14 @@
    "source": "src/libm",
    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "APSL-1.1": 2,
+    "BSD-2-Clause": 3,
+    "GPL-3.0": 41,
+    "GPL-3.0-or-later": 7,
+    "ISC": 36,
+    "SunPro": 15
+   },
    "units": 104
   },
   "/usr/lib/system/libsystem_malloc.dylib": {
@@ -2437,6 +2588,9 @@
    "source": "src/external/libmalloc",
    "source_commit": "b17e7381fa65ced1a5fd044049185489a358a925",
    "source_commit_date": "2026-12-27",
+   "source_licences": {
+    "APSL-2.0": 19
+   },
    "units": 19
   },
   "/usr/lib/system/libsystem_networkextension.dylib": {
@@ -2449,6 +2603,9 @@
    "source": "src/networkextension",
    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "GPL-3.0": 2
+   },
    "units": 2
   },
   "/usr/lib/system/libsystem_notify.dylib": {
@@ -2465,6 +2622,10 @@
    "source": "src/external/libnotify",
    "source_commit": "b01dce8283413efa50a7f6f672093254a656fd5d",
    "source_commit_date": "2026-12-07",
+   "source_licences": {
+    "APSL-2.0": 3,
+    "NOASSERTION": 1
+   },
    "units": 4
   },
   "/usr/lib/system/libsystem_platform.dylib": {
@@ -2495,6 +2656,14 @@
    "source": "src/external/libplatform",
    "source_commit": "cbdffc071fcf02f653068c6fa233b1af06b1622c",
    "source_commit_date": "2026-12-28",
+   "source_licences": {
+    "APSL-2.0": 25,
+    "APSL-2.0 AND BSD-3-Clause": 2,
+    "APSL-2.0 AND BSD-4-Clause": 1,
+    "Apache-2.0": 7,
+    "BSD-2-Clause": 2,
+    "BSD-3-Clause": 9
+   },
    "units": 46
   },
   "/usr/lib/system/libsystem_pthread.dylib": {
@@ -2571,6 +2740,12 @@
    "source": "src/external/libpthread",
    "source_commit": "795d382b718715fdac2e5c16ca3d5c11488fa6f9",
    "source_commit_date": "2026-12-30",
+   "source_licences": {
+    "APSL-2.0": 7,
+    "APSL-2.0 AND BSD-2-Clause": 1,
+    "APSL-2.0 AND ISC": 5,
+    "Apache-2.0": 1
+   },
    "units": 14
   },
   "/usr/lib/system/libsystem_sandbox.dylib": {
@@ -2583,6 +2758,9 @@
    "source": "src/sandbox",
    "source_commit": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
    "source_commit_date": "2027-01-01",
+   "source_licences": {
+    "GPL-3.0": 1
+   },
    "units": 1
   },
   "/usr/lib/system/libsystem_trace.dylib": {
@@ -2608,6 +2786,11 @@
    "source": "src/external/libtrace",
    "source_commit": "ab7592a9675630cd65fd42eecc577ce6e600dcd2",
    "source_commit_date": "2026-12-31",
+   "source_licences": {
+    "BSD-2-Clause": 11,
+    "BSD-3-Clause": 1,
+    "GPL-3.0-or-later": 1
+   },
    "units": 13
   },
   "/usr/lib/system/libunwind.dylib": {
@@ -2630,6 +2813,9 @@
    "source": "src/external/libunwind",
    "source_commit": "827b26a1ee50a4331fd672ee5759fa453c775dea",
    "source_commit_date": "2026-12-26",
+   "source_licences": {
+    "Apache-2.0 AND Apache-2.0 WITH LLVM-exception": 9
+   },
    "units": 9
   },
   "/usr/lib/system/libxpc.dylib": {
@@ -2648,6 +2834,10 @@
    "source": "src/external/libxpc",
    "source_commit": "12de628b8d1c9a62cb705d3a1832ab2c65d7ce5d",
    "source_commit_date": "2026-12-28",
+   "source_licences": {
+    "BSD-3-Clause": 1,
+    "GPL-3.0-or-later": 40
+   },
    "units": 41
   }
  },

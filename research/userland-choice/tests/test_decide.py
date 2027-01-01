@@ -22,7 +22,8 @@ def i02row(lib, image, lic="AGPL-3.0-or-later", arm64="builds"):
 
 def mrow(image, demanded, source="src/external/x"):
     return {"image": image, "exports": len(demanded) + 10, "exports_demanded": sorted(demanded),
-            "units": 3, "source": source, "source_commit": "a" * 40, "source_commit_date": "2024-01-01"}
+            "units": 3, "source": source, "source_commit": "a" * 40, "source_commit_date": "2024-01-01",
+            "source_licences": {"MPL-2.0": 2, "APSL-2.0": 1}}
 
 
 def i03row(name, link="not attempted"):
@@ -54,6 +55,7 @@ def synthetic():
                          "___error": {"c"}, "_qsort": {"b"}},
                    O: {"_objc_msgSend": {"a", "b"}, "_objc_retain": {"a"}}},
         "c01": ["_write", "_printf"],
+        "darling_files": {},
         "sources": {},
     }
 
@@ -148,6 +150,59 @@ class Committed(unittest.TestCase):
         for r in dec["rows"]:
             self.assertIn(r["choice"], ("darling", "apple", "tirol", "original"))
             self.assertTrue(r["licence"])
+
+
+class CFLicence(unittest.TestCase):
+    def test_committed_cf_label_passes(self):
+        d = decide.inputs()
+        self.assertEqual(decide.check_cf_licence(d["darling_files"], decide.committed()), [])
+
+    def test_negative_cf_single_licence(self):
+        files = decide.committed()
+        m = json.loads(files["license-map.json"])
+        m["map"][decide.CF]["licence"] = "APSL-2.0"
+        files["license-map.json"] = json.dumps(m, indent=1, sort_keys=True) + "\n"
+        bad = decide.check(files=files)
+        self.assertTrue(any(b.startswith("REJECT CF licence: label 'APSL-2.0' omits") and "GPL-3.0-or-later" in b for b in bad), bad)
+
+    def test_negative_listed_gpl_file_relabelled(self):
+        d = decide.inputs()
+        f = copy.deepcopy(d["darling_files"])
+        p = decide.CF_PREFIX + "CFPasteboard.c"
+        self.assertIn("GPL-3.0-or-later", f[p]["licence"])
+        f[p]["licence"] = "APSL-2.0"
+        bad = decide.check_cf_licence(f, decide.committed())
+        self.assertIn("REJECT CF GPL files: %s is listed but labelled APSL-2.0" % p, bad)
+
+
+class Licence(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.t = tempfile.TemporaryDirectory()
+        self.addCleanup(self.t.cleanup)
+
+    def put(self, name, text):
+        p = os.path.join(self.t.name, name)
+        with open(p, "w") as f:
+            f.write(text)
+        return p
+
+    def test_mpl_default_is_not_agpl(self):
+        import measure
+        p = self.put("LICENSE", "For files in this repository that include license text, the license specifies that files' license.\n\n"
+                     "All other files are licensed under the [Mozilla Public License](https://www.mozilla.org/MPL/2.0/).\n\n"
+                     "Mozilla Public License Version 2.0\n... Lesser General Public License, Version 2.1, the GNU Affero General Public License ...\n")
+        self.assertEqual(measure.classify_licence_file(p), "MPL-2.0")
+
+    def test_headers(self):
+        import measure
+        self.assertEqual(measure.classify(self.put("a.c", "/* @APPLE_LICENSE_HEADER_START@ subject to the Apple Public Source License Version 2.0 */")), "APSL-2.0")
+        self.assertEqual(measure.classify(self.put("b.c", "// SPDX-License-Identifier: GPL-3.0-or-later\n")), "GPL-3.0-or-later")
+        self.assertEqual(measure.classify(self.put("c.c", "// Copyright (c) 2014 Apportable.\n")), "NONE")
+
+    def test_class(self):
+        self.assertEqual(decide.per_file_licence({"MPL-2.0": 5, "APSL-2.0": 9}), ("APSL-2.0 AND MPL-2.0", "weak"))
+        self.assertEqual(decide.per_file_licence({"GPL-3.0-or-later": 1, "MIT": 4})[1], "strong")
 
 
 if __name__ == "__main__":

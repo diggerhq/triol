@@ -33,7 +33,34 @@ APPLE_LICENCE = {
     "libpthread": "per-file, no top-level licence", "libmalloc": "per-file, no top-level licence",
     "launchd": "per-file, no top-level licence",
 }
-OUTPUTS = ("decision.json", "license-map.json", "DECISION.md")
+def licence_class(spdx):
+    """Strongest copyleft in an SPDX expression: strong > weak > permissive; unknown if unasserted."""
+    parts = spdx.replace(" WITH ", " ").split(" AND ")
+    if any(p.startswith(("AGPL-", "GPL-")) for p in parts):
+        return "strong"
+    if any(p.startswith(("LGPL-", "MPL-", "APSL-")) for p in parts):
+        return "weak"
+    if any(p in ("NOASSERTION", "UNREADABLE") for p in parts):
+        return "unknown"
+    return "permissive"
+
+
+def per_file_licence(counts):
+    """Licence of a library from its compiled files: each distinct licence, most files first."""
+    ids = set()
+    for expr in counts:
+        ids.update(expr.split(" AND "))
+    lic = " AND ".join(sorted(ids, key=lambda i: (-sum(n for e, n in counts.items() if i in e.split(" AND ")), i)))
+    rank = {"strong": 3, "weak": 2, "unknown": 1, "permissive": 0}
+    return lic, max((licence_class(e) for e in counts), key=rank.get, default="unknown")
+
+
+CF = "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
+# Libraries labelled from the per-file scan (measure.py). The rest keep I02's
+# top-level label until I01's import scan (coordinator: relabel CF only).
+PER_FILE = (CF,)
+CF_PREFIX = "src/external/corefoundation/"
+OUTPUTS = ("decision.json", "license-map.json", "DECISION.md", "cf-gpl-files.txt")
 
 
 def rel(p):
@@ -62,6 +89,7 @@ def inputs(over=None):
     d = {
         "scope": load("research/userland-choice/scope.json"),
         "darling": load("research/userland-choice/inputs/darling-measure.json"),
+        "darling_files": load("research/userland-choice/inputs/darling-source-licences.json")["files"],
         "tirol": load("research/userland-choice/inputs/tirol-measure.json"),
         "i02": load("research/darling-userland/table.json"),
         "i03": load(i03_path),
@@ -70,6 +98,7 @@ def inputs(over=None):
         "sources": {p: sha256_file(p) for p in (
             "research/userland-choice/scope.json",
             "research/userland-choice/inputs/darling-measure.json",
+            "research/userland-choice/inputs/darling-source-licences.json",
             "research/userland-choice/inputs/tirol-measure.json",
             "research/darling-userland/table.json", i03_path,
             "research/v2-demand/matrix.tsv", "fixtures/native/evidence/facts.json")},
@@ -162,6 +191,10 @@ def decide(d):
             tir = {"available": True, "path": ent["tirol"], "exports": tm[lib]["exports"],
                    "provides": len(want & have), "c01_provides": len(want & have & c01),
                    "licence": "Apache-2.0"}
+        if lib in PER_FILE and dar.get("arm64"):
+            dar["i02_licence"] = dar["licence"]
+            dar["licence"], dar["licence_class"] = per_file_licence(m["source_licences"])
+            dar["licence_files"] = m["source_licences"]
         row.update(darling=dar, apple=app, tirol=tir)
 
         # Rule: the available candidate that provides the most demanded names.
@@ -177,12 +210,15 @@ def decide(d):
         if choice == "darling":
             base = "Darling fork %s@%s" % (dar["source"], (dar["source_commit"] or "")[:12])
             lic, cls = dar["licence"], dar["licence_class"]
+            files = dar.get("licence_files")
         elif choice == "apple":
             base, lic, cls = "Apple release %s" % app["release"], app["licence"], "weak"
         elif choice == "tirol":
             base, lic, cls = "Tirol %s" % tir["path"], "Apache-2.0", "permissive"
         else:
             base, lic, cls = "original Tirol code (to write, %s)" % (", ".join(ent["tickets"]) or "no ticket"), "Apache-2.0", "permissive"
+        if choice != "darling":
+            files = None
         chosen = {"apple": app, "tirol": tir, "darling": dar}.get(choice, {"provides": 0})
         row.update(base=base, licence=lic, licence_class=cls,
                    gap=row["demand"]["symbols"] - chosen["provides"] if choice != "original" else row["demand"]["symbols"])
@@ -190,11 +226,13 @@ def decide(d):
             row["unattributed"] = sorted(n for n in want if n not in all_sub)
         rows.append(row)
         lmap[lib] = {"base": base, "licence": lic, "licence_class": cls}
+        if files is not None:
+            lmap[lib]["files_by_licence"] = files
 
     dec = {"v": 0, "rule": "per library, the available candidate providing the most demanded names; ties Apple > Tirol > Darling; none available: original Tirol code",
            "sources": d["sources"], "darling_rev": d["darling"]["darling_rev"],
            "c01_binds": len(c01), "libsystem_demand": len(sysd), "rows": rows}
-    lic = {"v": 0, "note": "Per-dylib licence of the chosen base, for the coordinator. Darling licences are I02's (I01 scanner, top-level licence file of the fork); a per-file scan at import (I01) can narrow them.", "map": lmap}
+    lic = {"v": 0, "note": "Per-dylib licence of the chosen base, for the coordinator. CoreFoundation is labelled per file: the licence header of each source file compiled into the dylib, else the nearest directory LICENSE (measure.py classify; list in inputs/darling-source-licences.json, GPL files in cf-gpl-files.txt); files_by_licence counts files per SPDX expression; headers are not counted. I02's label for it (AGPL-3.0-only) was wrong: its MPL-2.0 text mentions the AGPL. Every other Darling library keeps I02's top-level label until I01's import scan.", "map": lmap}
     return dec, lic
 
 
@@ -225,7 +263,31 @@ def render(d):
         "decision.json": json.dumps(dec, indent=1, sort_keys=True) + "\n",
         "license-map.json": json.dumps(lic, indent=1, sort_keys=True) + "\n",
         "DECISION.md": md(dec),
+        "cf-gpl-files.txt": "".join(p + "\n" for p in cf_gpl(d["darling_files"])),
     }
+
+
+def cf_gpl(files):
+    """CoreFoundation source files compiled into the dylib that carry a GPL licence."""
+    return sorted(p for p, v in files.items() if p.startswith(CF_PREFIX) and "GPL-" in v["licence"])
+
+
+def check_cf_licence(files_in, files):
+    """Named errors: CF's label must name every licence its compiled files carry, GPL files listed."""
+    bad = []
+    lmap = json.loads(files["license-map.json"])["map"]
+    label = set(lmap.get(CF, {}).get("licence", "").split(" AND "))
+    ids = {i for p, v in files_in.items() if p.startswith(CF_PREFIX) for i in v["licence"].split(" AND ")}
+    if ids - label:
+        bad.append("REJECT CF licence: label %r omits %s" % (lmap.get(CF, {}).get("licence"), ", ".join(sorted(ids - label))))
+    listed = [l for l in (files["cf-gpl-files.txt"] or "").splitlines() if l]
+    want = cf_gpl(files_in)
+    if listed != want:
+        bad.append("REJECT CF GPL files: cf-gpl-files.txt lists %d, the scan finds %d GPL files" % (len(listed), len(want)))
+    for p in listed:
+        if "GPL-" not in files_in.get(p, {}).get("licence", ""):
+            bad.append("REJECT CF GPL files: %s is listed but labelled %s" % (p, files_in.get(p, {}).get("licence")))
+    return bad
 
 
 def committed():
@@ -242,9 +304,10 @@ def committed():
 
 def check(d=None, files=None):
     """Return a list of REJECT lines; empty means the committed record reproduces."""
-    got = render(d or inputs())
+    d = d or inputs()
+    got = render(d)
     files = files or committed()
-    bad = []
+    bad = check_cf_licence(d["darling_files"], files)
     for name in OUTPUTS:
         if files[name] != got[name]:
             bad.append("REJECT %s: does not reproduce from the inputs" % name)

@@ -2,7 +2,13 @@
  "map": {
   "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation": {
    "base": "Darling fork src/external/corefoundation@d11dc471e5d6",
-   "licence": "AGPL-3.0-only",
+   "files_by_licence": {
+    "APSL-2.0": 75,
+    "Apache-2.0 WITH Swift-exception": 2,
+    "GPL-3.0-or-later": 12,
+    "MPL-2.0": 56
+   },
+   "licence": "APSL-2.0 AND MPL-2.0 AND GPL-3.0-or-later AND Apache-2.0 WITH Swift-exception",
    "licence_class": "strong"
   },
   "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
@@ -201,6 +207,6 @@
    "licence_class": "strong"
   }
  },
- "note": "Per-dylib licence of the chosen base, for the coordinator. Darling licences are I02's (I01 scanner, top-level licence file of the fork); a per-file scan at import (I01) can narrow them.",
+ "note": "Per-dylib licence of the chosen base, for the coordinator. CoreFoundation is labelled per file: the licence header of each source file compiled into the dylib, else the nearest directory LICENSE (measure.py classify; list in inputs/darling-source-licences.json, GPL files in cf-gpl-files.txt); files_by_licence counts files per SPDX expression; headers are not counted. I02's label for it (AGPL-3.0-only) was wrong: its MPL-2.0 text mentions the AGPL. Every other Darling library keeps I02's top-level label until I01's import scan.",
  "v": 0
 }
