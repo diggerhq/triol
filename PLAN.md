@@ -1012,6 +1012,1276 @@ Combine verified boot path, app packaging, simple UI and OS update rollback on m
 
 **Acceptance** — Demonstrate a fresh install on approved media, recovery, update rollback, file persistence and one unchanged app workflow. Report per-model driver gaps and per-app results. No App Store access, universal app promise or general daily-driver claim.
 
+### E01 · Freeze the v2 app corpus
+
+**Needs** A03, A11
+
+**Owns** `research/v2-targets/`
+
+Select about 20 target apps per gate (project-owned Xcode builds plus open-source Mac apps from upstream release archives whose licenses allow our use), pin sha256 and provenance, and inventory each: linked frameworks and install names, minimum OS, Objective-C classes and selectors referenced, Swift symbols, entitlements, code signature kind, metallib presence. Keep a holdout per gate that implementers never see.
+
+**Acceptance** — Positive: Inventory of >= 20 pinned apps with per-framework symbol counts reproduces from the archives with one command. Negative control: A fabricated bundle that links an unknown framework and an app archive with a wrong hash are both rejected with a specific reason. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### E02 · Capture GUI reference observations on a Mac
+
+**Needs** A09, E01
+
+**Owns** `qa/reference-gui/`
+
+Extend A09 to GUI: on the authorized reference Mac (Limrun macOS VM as in C01), launch a target app, replay a scripted input sequence, and record screenshots at named checkpoints, the accessibility tree, files written and stdout/stderr. Only our probes' observations are stored (A11 evidence policy); Apple UI chrome in screenshots stays in the private reference store, not in Git.
+
+**Acceptance** — Positive: Two captures of the G8 reference app match each other under the E03 comparator. Negative control: A capture where one scripted click is skipped differs at the next checkpoint. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### E03 · Build the visual comparator and input replay
+
+**Needs** A08
+
+**Owns** `qa/visual/`
+
+Host-side tools: a perceptual image comparator with per-region tolerance and anti-aliasing/font masks, an accessibility-tree differ, and a portable input script format (key, text, pointer, scroll, waits on AX conditions) that both the Mac capture and the Tirol guest runner consume.
+
+**Acceptance** — Positive: Identical renders from two rasterizers that differ only in AA pass under the documented tolerance. Negative control: A one-pixel-row shift, a swapped glyph and a missing control each fail with the region named. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### E04 · Rank API demand across the corpus
+
+**Needs** E01
+
+**Owns** `research/v2-demand/`
+
+Join the E01 inventories into a demand matrix: every class, selector, C symbol and Swift symbol, with the number of target apps that need it and the layer that owns it. Publish a ranked list per layer ticket and regenerate it when the corpus changes.
+
+**Acceptance** — Positive: The matrix lists, for each G8 and G9 app, every symbol it binds at load, and the counts match an independent dyld-info-style recount from E01 data. Negative control: Removing one app from the corpus changes exactly the counts for its symbols. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### E05 · Run upstream test suites as guest workloads
+
+**Needs** E03, C06
+
+**Owns** `qa/suites/`
+
+Package upstream test suites as guest workloads with expected results from the reference Mac: swift-corelibs-foundation TestFoundation (Darwin-applicable subset), libdispatch tests, ICU tests, HarfBuzz and FreeType-independent shaping tests, WPT subset. Report the five-number count (pass, fail, unsupported, blocked, flaky).
+
+**Acceptance** — Positive: One suite runs end to end in the guest and on the Mac with results diffed per test. Negative control: A suite run against a stale guest image is rejected by the A08 challenge check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### E06 · Publish per-app compatibility results
+
+**Needs** E04, G9
+
+**Owns** `qa/compat-report/`
+
+Generate a per-app, per-workflow compatibility report from gate evidence, with first divergence per failure and the owning ticket. No aggregate percentage across unrelated apps (v1 dashboard rule).
+
+**Acceptance** — Positive: Report regenerates from the G9 evidence bundle byte-for-byte. Negative control: Evidence with a missing holdout grade is shown as blocked, not pass. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### E07 · Milestone demo capture
+
+**Needs** A08
+
+**Owns** `qa/demos/`
+
+For every rung of the milestone ladder: capture a terminal recording (asciinema cast from the serial console) or screenshots (QEMU screendump) from the graded guest run, bind it to the A08 challenge so a stale capture is rejected, and publish it with the evaluator's grade in one index page.
+
+**Acceptance** — Positive: The V01 boot screen and the G3 jq run each produce a recording bound to a fresh challenge, listed with the grade. Negative control: A recording replayed from an earlier run fails the challenge check and is listed as rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### I01 · Import pipeline for upstream sources
+
+**Needs** A11
+
+**Owns** `policy/imports/`
+
+Tooling and rules every import ticket uses: fetch an upstream at a pinned commit or release hash into third_party/<name>/, record PROVENANCE.json (origin URL, revision, sha256, SPDX license per file from an SPDX scan, notices, modifications), aggregate NOTICE and license texts into the image, and a deny scan that rejects Apple proprietary content: files under APPLE_DRIVER_LICENSE or other non-open terms, Apple fonts, artwork, icons, sounds, prebuilt Apple binaries, frameworks or apps. Also a per-dylib license report so copyleft boundaries (GPL, LGPL, APSL, MPL) are visible in every image. The coordinator records the license decision in docs/decisions.md; this ticket implements the check.
+
+**Acceptance** — Positive: Importing darlinghq/indium at a pinned commit produces PROVENANCE.json, NOTICE entries and a per-file SPDX report that passes the check. Negative control: An import tree containing a file under APPLE_DRIVER_LICENSE, an Apple .ttf and a prebuilt Apple dylib is rejected with each file named. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### I02 · Build Darling's userland for Tirol
+
+**Needs** I01, L04, C05
+
+**Owns** `research/darling-userland/`
+
+Spike: build Darling's userland (darlinghq/darling src/ and its submodules: Apple objc4, dyld, Libc, libpthread, libmalloc forks; CoreFoundation; Foundation; Cocotron AppKit; libxpc; frameworks) as arm64-apple-macosx Mach-O, replacing Darling's Linux-facing bottom (libsystem_kernel emulation, mldr, darlingserver calls) with Tirol's L04 libsystem_kernel. Darling's arm64 status is unverified: measure it first. Report which libraries build, link and run the v1 G3 CLIs on Tirol, with a per-dylib license list.
+
+**Acceptance** — Positive: A reproducible build log and a table of Darling dylibs that build for arm64, load on Tirol and pass the G3 CLI set. Negative control: A table row not reproducible from the build script is rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### I03 · Build Apple's open-source userland for Tirol
+
+**Needs** I01, L04, C05
+
+**Owns** `research/apple-oss-userland/`
+
+Spike: build Apple's APSL and Apache releases (apple-oss-distributions: Libc, libpthread, libmalloc, libplatform, objc4, dyld, Libsystem, CF, Security, configd, launchd-842) for arm64 with an open toolchain, using PureDarwin's and Darling's build recipes as references, against Tirol's L04 libsystem_kernel. Exclude xnu code (OSREFERENCE clause) and anything not under an open license. Report what builds and runs, per library, against the same G3 CLI set as I02.
+
+**Acceptance** — Positive: A reproducible build log and per-library table comparable to I02. Negative control: A library counted as building whose object files are missing from the artifact is rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### I04 · Choose the userland base
+
+**Needs** I02, I03, E04
+
+**Owns** `research/userland-choice/`
+
+Compare I02 and I03 per library against E04 demand, reference-profile fidelity (C01 probe), build cost and upkeep, and pick a base per library (Darling fork, Apple release, or original Tirol code). Record the license of each chosen base and the resulting per-dylib license map for the coordinator.
+
+**Acceptance** — Positive: A decision record with measured numbers for every libSystem sub-library, libobjc, CF and Foundation. Negative control: The evaluator rejects a choice whose numbers do not reproduce from I02/I03 scripts. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### I05 · Interactive shell on Tirol
+
+**Needs** I02, K14, K03, K11
+
+**Owns** `integration/shell/`
+
+Boot Tirol into an interactive shell: a Mac-built zsh or bash (built from upstream source on the reference Mac, or from Darling's build), with Darling's or Apple's coreutils-equivalents (ls, cat, echo, mkdir, grep), pipes, redirection, job control and exit status. Publish a terminal recording of a scripted session.
+
+**Acceptance** — Positive: A scripted session (ls, a pipe through grep, a background job with fg, a failing command's $?) matches the same script's transcript on the reference Mac. Negative control: A pipe that drops its last buffer is caught by comparing the transcript byte for byte. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K01 · Add pthread kernel support
+
+**Needs** F03, F04
+
+**Owns** `kernel/pthread/`
+
+bsdthread_register, bsdthread_create/terminate, thread_selfid, TSD base in TPIDRRO_EL0, ulock_wait/ulock_wake (and os_sync_wait_on_address if the reference profile uses it), workq_open and workq_kernreturn with a first thread-request policy.
+
+**Acceptance** — Positive: A Mac-built C program with 8 pthreads, a mutex, a condition variable and thread-specific data matches the Mac output over 100 seeded runs. Negative control: A ulock_wake that drops a waiter makes the test hang and the runner reports timeout, not pass. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K02 · Complete the Mach VM interface
+
+**Needs** F02, F04
+
+**Owns** `kernel/machvm/`
+
+mach_vm_allocate/deallocate/protect/map/region/read/write/copy, memory entries (mach_make_memory_entry_64), vm_map shared between tasks, purgeable and copy-on-write semantics needed by malloc and IOSurface.
+
+**Acceptance** — Positive: Two tasks share a memory entry and see each other's writes; vm_region reports the Mac-observed tags for malloc regions. Negative control: Writing through a read-only mapping raises EXC_BAD_ACCESS with the Mac-observed code. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K03 · Deliver signals and Mach exceptions
+
+**Needs** F06, F04
+
+**Owns** `kernel/signals/`
+
+BSD signals (sigaction, sigprocmask, sigaltstack, kill, pthread_kill, SA_SIGINFO with Darwin ucontext layout), Mach exception ports (task/thread/host), EXC_BAD_ACCESS/EXC_CRASH, and crash-report capture to the log.
+
+**Acceptance** — Positive: A Mac-built program that installs SIGSEGV and SIGALRM handlers and a Mach exception handler observes the same order and codes as the Mac. Negative control: A handler receiving a wrong si_addr fails the comparison. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K04 · Extend kqueue for dispatch
+
+**Needs** F07, K01
+
+**Owns** `kernel/kevent-ext/`
+
+kevent_qos and kevent_id, EVFILT_MACHPORT, EVFILT_USER, EVFILT_TIMER with leeway, workloops and the kqueue/workq interaction libdispatch uses.
+
+**Acceptance** — Positive: libdispatch's upstream dispatch_after, dispatch_source (timer, read, mach recv) tests pass in the guest. Negative control: Dropping one EVFILT_MACHPORT wakeup makes the mach-source test time out. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K05 · Darwin file-system semantics over virtio-fs
+
+**Needs** F01, F09
+
+**Owns** `kernel/vfs-darwin/`
+
+getattrlist/setattrlist/getattrlistbulk, extended attributes (com.apple.* incl. quarantine and ResourceFork), case-insensitive case-preserving namespace option, clonefile, fcntl F_FULLFSYNC/F_GETPATH, statfs with Darwin fields, /dev/fd, firmlinks-free layout of /System, /Applications, /Users on a guest root plus host shares.
+
+**Acceptance** — Positive: A Mac-built tool listing a fixture tree with getattrlistbulk and xattrs matches the Mac byte-for-byte. Negative control: Creating 'A' then opening 'a' on the case-insensitive volume returns the same inode; on a case-sensitive volume it fails ENOENT, and a swapped mode fails the test. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K06 · BSD sockets and routing over virtio-net
+
+**Needs** F10, F01
+
+**Owns** `kernel/net/`
+
+AF_INET/AF_INET6/AF_UNIX sockets with Darwin options (SO_NOSIGPIPE, SO_NREAD), PF_ROUTE messages, getifaddrs data, socketpair, sendmsg with fds, a guest-local DNS path.
+
+**Acceptance** — Positive: A Mac-built client and server pair exchange data over TCP, UDP and Unix sockets with fd passing, matching the Mac. Negative control: A write to a closed peer without SO_NOSIGPIPE delivers SIGPIPE; with it, EPIPE. Swapping them fails. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K07 · Minimal IOKit user clients
+
+**Needs** F05, K02
+
+**Owns** `kernel/iokit/`
+
+IORegistry with a Tirol device tree (platform expert, display, HID, GPU, audio nodes), IOServiceGetMatchingServices, IORegistryEntry property reads, IOConnect calls for the devices Tirol implements; no Apple kexts.
+
+**Acceptance** — Positive: A Mac-built probe that walks IORegistry for IOPlatformExpertDevice and reads model and serial gets Tirol's values with Mac-compatible property types. Negative control: A call to an unimplemented user-client selector returns kIOReturnUnsupported and is logged T0 UNSUPPORTED. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K08 · Parse and track code signatures
+
+**Needs** B05
+
+**Owns** `kernel/codesign/`
+
+Parse LC_CODE_SIGNATURE superblobs (CodeDirectory, requirements, entitlements DER and XML), verify page hashes on map, keep per-process csflags, implement csops/csops_audittoken. Policy modes: record, warn, enforce (ad-hoc allowed). No Apple trust chain, no notarization.
+
+**Acceptance** — Positive: An ad-hoc signed and a Developer-ID signed Mac binary both load; csops returns the Mac-observed flags and entitlements. Negative control: Flipping one byte in a signed page makes the process die with the Mac-observed kill reason in enforce mode. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K09 · Enforce an App Sandbox policy
+
+**Needs** K08, K05
+
+**Owns** `kernel/sandbox/`
+
+Translate App Sandbox entitlements into a Tirol policy: container redirection (~/Library/Containers/<id>), file access, network client/server, user-selected files via a powerbox token from the open panel. No Seatbelt SBPL interpreter unless E04 shows apps ship custom profiles.
+
+**Acceptance** — Positive: A sandboxed app reads and writes inside its container and a user-selected file; matches Mac paths. Negative control: The same app reading another app's container gets EPERM as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K10 · Commpage, time and entropy
+
+**Needs** B01
+
+**Owns** `kernel/commpage/`
+
+Map the arm64 commpage with the fields libSystem reads (CPU capabilities, ncpus, time base), mach_absolute_time/mach_continuous_time, getentropy, kern.* and hw.* sysctls seen in E04.
+
+**Acceptance** — Positive: The E04-ranked sysctl names return Mac-typed values; mach_absolute_time is monotonic across 10^6 reads. Negative control: A commpage field at a wrong offset is detected by an independent layout probe. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K11 · Process spawn and exec fidelity
+
+**Needs** F06, K05
+
+**Owns** `kernel/spawn/`
+
+posix_spawn with Darwin attributes and file actions, execve of Mach-O and #! scripts, process groups and sessions, proc_info/proc_pidinfo subsets used by Foundation and ps-like tools.
+
+**Acceptance** — Positive: A Mac-built tool that spawns /bin/sh-free children with file actions, waits and reads proc_pidinfo matches the Mac. Negative control: A spawn with an unsupported attribute flag fails EINVAL, not success. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K12 · Run at native speed on arm64 KVM hosts
+
+**Needs** P04, B01
+
+**Owns** `kernel/kvm/`
+
+Boot the Tirol guest under KVM on an arm64 Linux host (crosvm or QEMU), 16 KiB guest pages on a 4 KiB host, SMP bring-up (PSCI), timer and GIC virtualization. Measure against TCG.
+
+**Acceptance** — Positive: The G6 suite runs on an arm64 KVM host with identical results and a measured speedup. Negative control: Forcing a 4 KiB guest granule is rejected by the profile check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K13 · Decide the x86_64 guest profile
+
+**Needs** D04, E01
+
+**Owns** `research/x86-profile/`
+
+Measure how many corpus apps are universal, estimate the cost of an x86_64 Tirol kernel and runtime (second ABI, commpage, trap path) versus TCG on x86 hosts, and recommend yes or no with numbers.
+
+**Acceptance** — Positive: A decision record with measured universal-binary share and a speed comparison on one x86 host. Negative control: The recommendation is rejected by the evaluator if it lacks a measured number for either alternative. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L01 · Thread-local variables in dyld
+
+**Needs** C05, K01
+
+**Owns** `runtime/tlv/`
+
+Implement __tlv_bootstrap, TLV descriptors and per-thread storage allocation and teardown, per C02's first divergence on jq.
+
+**Acceptance** — Positive: The untouched jq binary passes the TLS stage of C02's profile; a Mac-built program with __thread variables in 4 threads matches the Mac. Negative control: Sharing one TLV block between two threads is caught by the per-thread value test. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L02 · Full dyld in the guest
+
+**Needs** C06, L01, I04
+
+**Owns** `runtime/dyld/`
+
+Grow C03 into a guest dyld: chained fixups, export tries, weak and lazy binding, re-exports (umbrellas), @rpath/@loader_path/@executable_path, dlopen/dlsym/dlclose, interposing, _dyld_* queries, image add/remove notifiers and _dyld_objc_notify_register, dyld_info-free launch closure.
+
+**Acceptance** — Positive: A Mac-built app with a framework under @rpath, a dlopen plugin and an umbrella re-export runs and matches the Mac. Negative control: A missing re-exported symbol fails at load with the Mac-equivalent message class, not a later crash. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L03 · Lay out system libraries and frameworks
+
+**Needs** L02, E04
+
+**Owns** `runtime/layout/`
+
+Generate the /usr/lib and /System/Library/Frameworks tree: install names, current and compatibility versions, umbrella and sub-library re-exports, Versions/Current symlinks, Info.plist per framework, from E04 demand. Every exported name without an implementation is a trapping stub (imports.stubs).
+
+**Acceptance** — Positive: All G6 and G8 target apps load (bind every symbol) before main. Negative control: Removing one demanded export makes exactly the apps that need it fail at load, as E04 predicts. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L04 · Generate libsystem_kernel
+
+**Needs** C04, A02
+
+**Owns** `runtime/libsystem_kernel/`
+
+All BSD syscall and Mach trap stubs with Darwin errno convention, generated from recorded A02 facts (not copied source), plus mach_msg, MIG client stubs for task/thread/vm/host and the cerror path.
+
+**Acceptance** — Positive: Every stub named in E04 exists; a generated table round-trips against the A02 facts file. Negative control: A stub that drops the carry-flag errno convention is caught by the errno vector. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L05 · Darwin libc from Apple or Darling sources
+
+**Needs** L04, I04
+
+**Owns** `runtime/libc/`
+
+Import the I04-chosen Libc (Apple's APSL release or Darling's fork) for Tirol with Darwin ABI intact: FILE layout and __stdinp/__stdoutp/__stderrp, $UNIX2003/$INODE64/$DARWIN_EXTSN variants, xlocale, printf %@ hook points for CF, struct stat/dirent layouts. Keep upstream files unmodified where possible; Tirol changes in separate files with PROVENANCE.json.
+
+**Acceptance** — Positive: The v1 G3 CLIs and the C01 probe run against this libc and match the Mac. Negative control: A stat struct with a swapped field order fails the layout vector. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L06 · Darwin pthread ABI
+
+**Needs** K01, L04, I04
+
+**Owns** `runtime/libpthread/`
+
+Import Apple libpthread and libplatform for Tirol's K01 kernel interface: pthread_t and attribute layouts, static initializer signatures, TSD slots reserved for the OS, QoS classes, pthread_introspection, cancellation.
+
+**Acceptance** — Positive: A Mac-built program using static mutex and once initializers and QoS APIs matches the Mac over 100 seeded runs. Negative control: Changing the mutex signature constant makes statically initialized mutexes fail in the vector. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L07 · malloc zones
+
+**Needs** L04, K02, I04
+
+**Owns** `runtime/libmalloc/`
+
+Import Apple libmalloc (nano and scalable zones, zone introspection, malloc_size/malloc_good_size) on Tirol's K02 Mach VM.
+
+**Acceptance** — Positive: A Mac-built tool creating a custom zone and enumerating allocations matches the Mac's counts. Negative control: free of a pointer from another zone aborts with a diagnostic as on the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L08 · LLVM runtimes for the target
+
+**Needs** L02
+
+**Owns** `runtime/llvm-rt/`
+
+Build libc++, libc++abi, libunwind (compact unwind and DWARF) and compiler-rt builtins for arm64-apple-macosx as Mach-O dylibs at Apple's install names.
+
+**Acceptance** — Positive: A Mac-built C++ program with exceptions, RTTI, iostreams and std::thread matches the Mac. Negative control: An exception thrown across a frame without unwind info terminates as on the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L09 · Blocks runtime
+
+**Needs** L02
+
+**Owns** `runtime/blocks/`
+
+libsystem_blocks: _NSConcreteStackBlock/GlobalBlock and friends, _Block_copy/_Block_release/_Block_object_assign with ARC interaction hooks, from LLVM compiler-rt BlocksRuntime (runtime.c carries an MIT header) or original code. Apple's libclosure has no expanded license terms and is not a source.
+
+**Acceptance** — Positive: A Mac-built program with captured __block variables, nested blocks and copies matches the Mac. Negative control: A _Block_copy that forgets the byref forwarding pointer fails the __block test. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L10 · os_log, signposts and activity
+
+**Needs** L04
+
+**Owns** `runtime/oslog/`
+
+os_log ABI (format buffer encoding, private/public redaction, subsystems), os_signpost, os_activity, with a sink to logd (Y06) and to stderr in CLI mode.
+
+**Acceptance** — Positive: A Mac-built tool's os_log output decodes to the same messages and levels as Mac `log show` records our probe captured. Negative control: A format buffer with a wrong argument descriptor is rejected, not printed garbled. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L11 · libinfo and notify
+
+**Needs** L04, Y01
+
+**Owns** `runtime/libinfo/`
+
+getpwnam/getpwuid/getgrnam via a Tirol directory service, gethostbyname/getaddrinfo via the guest resolver, notify_register/notify_post through notifyd.
+
+**Acceptance** — Positive: A Mac-built probe resolving users, groups and a guest-local hostname matches the reference profile. Negative control: Querying a user absent from the directory returns NULL with errno unchanged, as on the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L12 · libm
+
+**Needs** L04
+
+**Owns** `runtime/libm/`
+
+libm from FreeBSD msun (BSD) or LLVM libc math (Apache-LLVM) with Darwin symbol set (__sincos_stret etc.).
+
+**Acceptance** — Positive: A Mac-built math vector (10^5 inputs per function) matches the Mac within documented ULP. Negative control: An off-by-one ULP rounding change in one function is flagged by the vector. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L13 · copyfile, removefile and xattr helpers
+
+**Needs** K05, L05
+
+**Owns** `runtime/copyfile/`
+
+copyfile (data, xattrs, ACL stubs, AppleDouble packing), removefile, libarchive-free ditto-style helpers used by Foundation.
+
+**Acceptance** — Positive: copyfile of a fixture with xattrs and a resource fork produces byte-identical results to the Mac. Negative control: COPYFILE_EXCL onto an existing file fails EEXIST. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L14 · libxpc on Mach IPC
+
+**Needs** F05, Y01, R01, I01
+
+**Owns** `runtime/xpc/`
+
+Import Darling's libxpc (GPL-3.0-or-later) onto Tirol's Mach IPC and Y01 launchd: XPC object model, wire format, connections to launchd-registered services, anonymous listeners, xpc_main for bundled services. Ships as its own dylib (see licensing for the GPL boundary).
+
+**Acceptance** — Positive: A Mac-built app with an embedded XPC service exchanges messages and an fd, matching the Mac. Negative control: Sending to a service the app's plist does not declare fails with XPC_ERROR_CONNECTION_INVALID. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L15 · Swift runtime for the target
+
+**Needs** L08, R01
+
+**Owns** `runtime/swift/`
+
+Build the Swift runtime and standard library (libswiftCore and the OS-shipped support libraries) for arm64-apple-macosx from swiftlang/swift at the Swift version of the reference profile, with Objective-C interop enabled against R01.
+
+**Acceptance** — Positive: A Mac-built Swift CLI with generics, protocols, existentials, string bridging and Codable matches the Mac. Negative control: Loading against a runtime built from a different Swift ABI version is refused by the metadata version check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### L16 · Swift OS overlays and Concurrency
+
+**Needs** L15, N02, R02
+
+**Owns** `runtime/swift-overlays/`
+
+libswift_Concurrency (on libdispatch), libswiftDispatch, libswiftObjectiveC, libswiftDarwin, libswiftFoundation or swift-foundation as the OS ships it in the reference profile, libswift_StringProcessing, libswiftObservation.
+
+**Acceptance** — Positive: A Mac-built async/await CLI with task groups, actors and AsyncSequence matches the Mac. Negative control: A deliberately unbalanced continuation resume traps as on the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### R01 · Objective-C runtime from objc4
+
+**Needs** L02, L06, L09, I04
+
+**Owns** `runtime/objc/`
+
+Import Apple's objc4 for Tirol: Apple's modern metadata, objc_msgSend family, method caches, ARC entry points, autorelease pools, weak references, tagged pointers, non-pointer isa, exceptions on libc++abi. Port its few kernel dependencies (os_unfair_lock, TSD slots, dyld image notifiers) to L02/L06.
+
+**Acceptance** — Positive: A Mac-built ObjC tool with categories, protocols, KVO-free dynamic method resolution, weak refs and @autoreleasepool matches the Mac. Negative control: A tagged-pointer tag table swapped by one slot is caught by the NSNumber/NSString tagged probe. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### R02 · libdispatch for the Tirol kernel
+
+**Needs** K01, K04, L06, L09
+
+**Owns** `runtime/dispatch/`
+
+Build Apple's open-source libdispatch (Apache-2.0) for the target against K01/K04 interfaces: queues, workloops, sources, groups, semaphores, IO, data, QoS. Record every kernel interface it touches.
+
+**Acceptance** — Positive: The upstream libdispatch test suite (Darwin-applicable subset) passes in the guest and on the Mac with the same results. Negative control: A workq that never grows past one thread makes the concurrency test deadlock and time out. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### R03 · CoreFoundation with toll-free bridging
+
+**Needs** R01, L05, R04, R02, I04
+
+**Owns** `frameworks/CoreFoundation/`
+
+Import CoreFoundation per I04 (swift-corelibs-foundation's Apple CF under Apache-2.0 WITH Swift-exception, or darling-corefoundation) for Darwin, with the ObjC bridge: CF types carry NS class isa, __CFRuntime class table, CFString constant layout, run loop on Mach ports, CFPreferences client to Y02.
+
+**Acceptance** — Positive: A Mac-built C tool exercising CFString, CFArray, CFDictionary, CFRunLoop timers and CFPropertyList round-trips matches the Mac. Negative control: A CFSTR constant with a wrong flags word is rejected by the constant-string layout vector. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### R04 · ICU as libicucore
+
+**Needs** L08
+
+**Owns** `runtime/icu/`
+
+Build ICU (Unicode-3.0; its LICENSE also carries legacy ICU and ipadic terms, so the ipadic dictionary is excluded unless approved) with Apple's libicucore export conventions (unversioned symbols, uregex and ucal subsets apps call directly) and data matched to the reference profile's Unicode version.
+
+**Acceptance** — Positive: A Mac-built tool calling uregex, ucol and udat directly matches the Mac. Negative control: A data file from a different Unicode version is detected by the version probe. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### R05 · Objective-C runtime conformance suite
+
+**Needs** R01, E04
+
+**Owns** `qa/objc/`
+
+Independent of R01's author: black-box tests for every runtime API and metadata feature ranked in E04, captured on the Mac.
+
+**Acceptance** — Positive: Suite runs on the Mac and in the guest with per-test diff. Negative control: The suite fails on a planted method-cache bug in a test copy of R01. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### N01 · Choose the Foundation and AppKit base
+
+**Needs** E04, R01, I04
+
+**Owns** `research/foundation-choice/`
+
+Measure the candidate Foundation and AppKit bases against the E04 demand list: darling-foundation (LGPL-2.1), GNUstep libs-base/libs-gui (LGPL), Cocotron (MIT, Darling's fork), Apportable (MPL/LGPL). Compile each for arm64-apple-macosx with Apple's objc4 (R01), count covered and compilable classes, and pick per framework.
+
+**Acceptance** — Positive: A decision record with measured coverage and build results for each candidate. Negative control: The evaluator rejects any coverage number not reproduced from a script. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### N02 · Foundation value and collection classes
+
+**Needs** N01, R03
+
+**Owns** `frameworks/Foundation/core/`
+
+NSObject protocol glue, NSString family (bridged), NSArray/NSDictionary/NSSet and mutable variants, NSNumber/NSValue, NSData, NSDate, NSError, NSException, NSIndexSet, NSCharacterSet, NSUUID, in E04 order.
+
+**Acceptance** — Positive: A Mac-built ObjC tool exercising each class's E04-ranked methods matches the Mac output. Negative control: A -hash that differs from -isEqual: semantics breaks the dictionary test. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### N03 · Run loops, threads and notifications
+
+**Needs** N02, R02
+
+**Owns** `frameworks/Foundation/runloop/`
+
+NSRunLoop modes, NSTimer, NSThread, NSLock family, NSNotificationCenter, NSOperationQueue, performSelector variants, main-thread dispatch integration.
+
+**Acceptance** — Positive: A Mac-built tool that mixes timers in two modes, operations and notifications prints the same event order as the Mac over 50 runs. Negative control: A timer added in the default mode firing during a tracking-mode run is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### N04 · Files, bundles and defaults
+
+**Needs** N02, K05, Y02
+
+**Owns** `frameworks/Foundation/files/`
+
+NSFileManager, NSURL (file and bookmark basics), NSBundle (layout, Info.plist, resources, localization lookup), NSUserDefaults with domains and cfprefsd, NSProcessInfo, NSFileHandle.
+
+**Acceptance** — Positive: A Mac-built tool reading its bundle resources in two localizations and round-tripping defaults matches the Mac. Negative control: A bundle lookup that ignores the localization order returns the wrong string and fails. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### N05 · Archiving and serialization
+
+**Needs** N02
+
+**Owns** `frameworks/Foundation/coding/`
+
+NSKeyedArchiver/Unarchiver (binary plist format identical to Apple's, secure coding), NSPropertyListSerialization (XML and binary), NSJSONSerialization, NSCoder. This is the nib format's base.
+
+**Acceptance** — Positive: Archives written on the Mac decode in the guest and vice versa, byte-identical for binary plists. Negative control: A secure-coding decode of an unexpected class is refused as on the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### N06 · KVC, KVO and formatting
+
+**Needs** N02, R04
+
+**Owns** `frameworks/Foundation/kvc/`
+
+Key-value coding and observing (isa-swizzled NSKVONotifying_ classes), NSPredicate and NSExpression parsing, NSFormatter family on ICU, NSAttributedString, NSLocale and NSCalendar.
+
+**Acceptance** — Positive: A Mac-built tool with KVO chains, predicates and locale-aware formatting in three locales matches the Mac. Negative control: A KVO notification sent twice for one change is caught by the count check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### N07 · URL loading and CFNetwork
+
+**Needs** N03, S02, K06
+
+**Owns** `frameworks/CFNetwork/`
+
+CFNetwork and NSURLSession (data, download, upload tasks, delegates, cookies, cache, HTTP/1.1 and HTTP/2), on K06 sockets and S02 TLS, with curl and nghttp2 underneath where the N01 base lacks a stack.
+
+**Acceptance** — Positive: A Mac-built tool fetches from a guest-local HTTPS server with redirects, cookies and a download task, matching the Mac. Negative control: A server with an untrusted certificate fails with NSURLErrorServerCertificateUntrusted. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### N08 · Process and IPC in Foundation
+
+**Needs** N03, L14, K11
+
+**Owns** `frameworks/Foundation/ipc/`
+
+NSTask/Process, NSPipe, NSXPCConnection with secure coding, NSDistributedNotificationCenter via distnoted.
+
+**Acceptance** — Positive: A Mac-built tool that runs a child, pipes data and calls an XPC service with a proxy matches the Mac. Negative control: An XPC interface with a disallowed class in the reply is refused. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### N09 · Core Data and SQLite
+
+**Needs** N04, N06
+
+**Owns** `frameworks/CoreData/`
+
+SQLite as /usr/lib/libsqlite3.dylib and a Core Data subset (model loading from compiled .momd, SQLite store, fetch requests) if E04 ranks it for G9 apps.
+
+**Acceptance** — Positive: A Mac-built app with a compiled model stores and fetches objects, and the store file opens on the Mac. Negative control: A model version mismatch triggers the Mac-equivalent migration error. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### S01 · CommonCrypto on BoringSSL
+
+**Needs** L05, I01
+
+**Owns** `frameworks/crypto/`
+
+Import Apple CommonCrypto (APSL-2.0) as the API surface, over BoringSSL (Apache-2.0) as the crypto and TLS core; corecrypto is proprietary and never enters. Digest, HMAC, cryptor, key derivation, random.
+
+**Acceptance** — Positive: A Mac-built tool hashing, encrypting and deriving keys over a vector set matches the Mac. Negative control: A wrong IV mode is caught by the known-answer vectors. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### S02 · Security framework: trust and keychain
+
+**Needs** S01, N02
+
+**Owns** `frameworks/Security/trust/`
+
+Import Apple's Security sources (APSL-2.0) for SecCertificate, SecTrust, SecKey, SecItem keychain (file-backed, encrypted per user, access groups) and SecRandom, with Mozilla's certdata.txt (MPL-2.0) as the root store.
+
+**Acceptance** — Positive: A Mac-built tool stores and queries keychain items and evaluates a guest-local certificate chain, matching the Mac's results. Negative control: An expired leaf certificate fails trust evaluation with the Mac's result code. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### S03 · Network framework and SystemConfiguration
+
+**Needs** K06, N03, S01
+
+**Owns** `frameworks/Network/`
+
+nw_connection/nw_listener/nw_path_monitor subset, SCNetworkReachability, SCDynamicStore proxies, dns_sd API through a Tirol mDNS-free resolver.
+
+**Acceptance** — Positive: A Mac-built tool monitoring path changes and connecting via nw_connection matches the Mac when the guest link is toggled. Negative control: Reachability reports reachable with the link down in a planted bug; the test fails. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### S04 · Code signing userland
+
+**Needs** K08, S02
+
+**Owns** `frameworks/Security/codesign/`
+
+SecStaticCode/SecCode checks, SecRequirement evaluation for designated requirements, entitlements queries, quarantine xattr handling that records but never calls Apple services.
+
+**Acceptance** — Positive: A Mac-built tool that checks its own and another app's signature gets the Mac's verdicts for ad-hoc and Developer-ID binaries. Negative control: A modified resource in a signed bundle fails static validation. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### S05 · Authorization and local auth stubs
+
+**Needs** S02, Y05
+
+**Owns** `frameworks/Security/auth/`
+
+Authorization Services and LocalAuthentication password-only flows against the Tirol session; no Touch ID.
+
+**Acceptance** — Positive: A Mac-built app requesting a right gets the Tirol prompt and the expected status. Negative control: Cancel returns errAuthorizationCanceled. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Q01 · CoreGraphics 2D
+
+**Needs** N02, E03, I01
+
+**Owns** `frameworks/CoreGraphics/2d/`
+
+CGContext (bitmap first), CGPath, CGAffineTransform, CGColor, CGImage, CGGradient, clipping, blend modes, transparency layers, on Skia (BSD-3), with Apple's struct layouts and constants. Cocotron's Onyx2D and GNUstep opal are references for the CG API shape.
+
+**Acceptance** — Positive: A Mac-built renderer's 60 frozen scenes match Mac PNGs within E03 tolerance. Negative control: An even-odd versus winding fill swap fails the comparator. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Q02 · Color management
+
+**Needs** Q01
+
+**Owns** `frameworks/CoreGraphics/color/`
+
+CGColorSpace (sRGB, Display P3, generic gray, ICC-based via Little-CMS, MIT), conversion in CGContext and CGImage.
+
+**Acceptance** — Positive: ICC-tagged test images convert to the Mac's pixel values within 1 LSB. Negative control: An image drawn without conversion fails the P3 scene. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Q03 · CoreText and fonts
+
+**Needs** Q01, R04, I01
+
+**Owns** `frameworks/CoreText/`
+
+CTFont, CTFontDescriptor, font collection and fallback cascade, CTLine/CTRun/CTFramesetter, attributes, bidi and shaping via HarfBuzz, outlines via FreeType. Ships only open fonts (Noto, Inter, Liberation, OFL-1.1); Apple font names map to metric-compatible open families.
+
+**Acceptance** — Positive: A Mac-built tool laying out a frozen multilingual corpus with the same open fonts installed on the Mac matches glyph ids and positions within 1/64 pt. Negative control: A shaping cluster change in one Arabic line is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Q04 · ImageIO codecs
+
+**Needs** Q01, I01
+
+**Owns** `frameworks/ImageIO/`
+
+CGImageSource/CGImageDestination for PNG, JPEG, GIF, TIFF, BMP, ICO and ICNS, WebP, with metadata (EXIF, orientation), on libpng, libjpeg-turbo, libtiff, giflib, libwebp and lzfse. HEIC deferred (patents).
+
+**Acceptance** — Positive: Decoded pixels and properties for a frozen image set match the Mac. Negative control: A truncated PNG fails with the Mac-equivalent status, not a partial image. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Q05 · PDF drawing and PDFKit basics
+
+**Needs** Q01, Q03
+
+**Owns** `frameworks/CGPDF/`
+
+CGPDFDocument/CGPDFContext (read and write) on pdfium (BSD-3), PDFKit PDFView subset if E04 demands it.
+
+**Acceptance** — Positive: Frozen PDFs render within tolerance of Mac captures; a written PDF opens on the Mac. Negative control: An encrypted PDF without password reports locked. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Q06 · IOSurface and shared buffers
+
+**Needs** K02, K07
+
+**Owns** `frameworks/IOSurface/`
+
+IOSurface objects backed by shared memory entries, lock/unlock, cross-process lookup by id or mach port, pixel formats used by CA and Metal.
+
+**Acceptance** — Positive: A surface written in one task is read in another with identical bytes. Negative control: Writing a locked read-only surface fails kIOReturnNotPermitted. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Q07 · CoreImage subset
+
+**Needs** Q01, M04
+
+**Owns** `frameworks/CoreImage/`
+
+CIImage/CIContext/CIFilter for the filters E04 ranks (blur, color controls, affine), CPU first then Metal-backed.
+
+**Acceptance** — Positive: Filtered outputs match Mac captures within tolerance. Negative control: A blur with the wrong sigma convention fails. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### M01 · virtio-gpu driver in the kernel
+
+**Needs** F09, K02
+
+**Owns** `drivers/virtio-gpu/`
+
+virtio-gpu 2D scanout, resources, and context creation for Venus (Vulkan) and cross-domain; blob resources mapped into guest tasks.
+
+**Acceptance** — Positive: The guest scans out a test pattern and creates a Venus context on a QEMU host with Venus enabled. Negative control: A scanout with a wrong stride is caught by reading back the host framebuffer. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### M02 · Vulkan in the guest
+
+**Needs** M01, L08, I01
+
+**Owns** `drivers/vulkan/`
+
+Port Mesa's Venus driver (MIT) to Tirol (DRM-like shim over M01), plus software Vulkan (lavapipe, MIT) for hosts without GPUs, as Mach-O dylibs private to Tirol frameworks.
+
+**Acceptance** — Positive: The Vulkan CTS smoke subset passes on Venus and on lavapipe in the guest. Negative control: A fence signaled before work completes is caught by the CTS sync subset. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### M03 · QuartzCore layer tree
+
+**Needs** Q01, X01, Q06
+
+**Owns** `frameworks/QuartzCore/core/`
+
+CALayer and subclasses used by AppKit (CATextLayer, CAShapeLayer, CAGradientLayer), CATransaction, implicit and explicit animations with CAMediaTiming, a render server in the compositor process; CPU compositing first, Vulkan later.
+
+**Acceptance** — Positive: A Mac-built app animating layers produces frames at named times matching Mac captures within tolerance. Negative control: A transaction committed twice is detected by the frame-count check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### M04 · Metal API on Vulkan
+
+**Needs** M02, R01, Q06, I01
+
+**Owns** `frameworks/Metal/`
+
+MTLDevice, command queues and buffers, encoders, buffers, textures, samplers, render and compute pipelines, argument buffers tier 1, events and fences, heaps. Import darling-metal (MPL-2.0) and Indium (0BSD) and port them from Darling's host Vulkan to Tirol's M02.
+
+**Acceptance** — Positive: A Mac-built compute and triangle sample produce Mac-matching results on Venus and lavapipe. Negative control: A missing barrier between compute and render is caught by the readback check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### M05 · Translate AIR shaders to SPIR-V
+
+**Needs** E01, L08, I01
+
+**Owns** `runtime/air2spirv/`
+
+Research spike then implementation: parse .metallib and AIR (LLVM bitcode), starting from Darling's Iridium (AIR to SPIR-V, in darlinghq/indium, 0BSD) and mslc (MSL source to SPIR-V, MIT, early) for runtime newLibraryWithSource. steelbrain/metal2vulkan (GPL/LGPL) is a second reference. Kill criterion: if the E01 Metal apps' shaders are not translatable at >= 80% after the spike, stop and report.
+
+**Acceptance** — Positive: Shaders from the project-owned Metal sample translate and validate with spirv-val; outputs match Mac readbacks. Negative control: A planted operand swap in translation fails the readback comparison. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### M06 · CAMetalLayer and MetalKit
+
+**Needs** M03, M04
+
+**Owns** `frameworks/MetalKit/`
+
+CAMetalLayer drawables, MTKView, MTKTextureLoader, presentation through the compositor with vsync from the host.
+
+**Acceptance** — Positive: The G10 sample presents frames paced at the host refresh rate. Negative control: Presenting a drawable twice is refused as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### M07 · GPU compositing for QuartzCore
+
+**Needs** M03, M02
+
+**Owns** `frameworks/QuartzCore/gpu/`
+
+Move the layer render server to Vulkan with IOSurface-backed layers and zero-copy scanout.
+
+**Acceptance** — Positive: G8 and G9 screenshots are identical between CPU and GPU compositing within tolerance; frame time measured. Negative control: A layer with a wrong premultiplied-alpha flag fails the comparison. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### M08 · Measure what Metal apps need
+
+**Needs** E01, M05
+
+**Owns** `research/metal-demand/`
+
+From E01 apps with metallibs, list AIR features, Metal API families and GPU families used, and the share translatable by M05. Decide whether G10 joins G12's required path.
+
+**Acceptance** — Positive: A reproducible report over every metallib in the corpus. Negative control: A metallib with an unknown AIR version is counted as unsupported, not skipped. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U01 · AppKit core: application, windows and views
+
+**Needs** N01, N03, Q01, X02
+
+**Owns** `frameworks/AppKit/core/`
+
+NSApplication and the event loop, NSResponder chain, NSWindow (styles, key/main, levels, sheets), NSView hierarchy with dirty rects and layer backing, NSEvent from the compositor, NSScreen, NSCursor, NSGraphicsContext.
+
+**Acceptance** — Positive: A Mac-built app with two windows and custom-drawn views matches Mac screenshots and the responder trace under replayed input. Negative control: A click delivered to the window behind is caught by the responder trace. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U02 · Load nibs and storyboards
+
+**Needs** U01, N05
+
+**Owns** `frameworks/AppKit/nib/`
+
+Compiled .nib (keyed archive) and .storyboardc loading: object instantiation, outlets, actions, bindings placeholders, NSCustomObject, file's owner, awakeFromNib order.
+
+**Acceptance** — Positive: The G8 app's MainMenu.nib and window nib instantiate with the same object graph as the Mac (dumped by our probe). Negative control: A nib with a missing class fails with the Mac-equivalent exception, not a nil outlet. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U03 · Controls and cells
+
+**Needs** U01
+
+**Owns** `frameworks/AppKit/controls/`
+
+NSControl/NSCell architecture, NSButton (all types), NSTextField (label and editable), NSSlider, NSPopUpButton, NSSegmentedControl, NSStepper, NSProgressIndicator, NSImageView, NSBox, in E04 order; drawing in Tirol's own original look with Mac metrics.
+
+**Acceptance** — Positive: Each control in the G8 app responds to replayed input with the Mac's action/target trace and layout frames. Negative control: A control that sends its action on mouse-down instead of mouse-up is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U04 · Text system
+
+**Needs** U03, Q03, N06
+
+**Owns** `frameworks/AppKit/text/`
+
+NSTextView, TextKit 1 (NSTextStorage, NSLayoutManager, NSTextContainer), TextKit 2 basics, field editor, NSTextInputClient for IME, undo, find bar.
+
+**Acceptance** — Positive: Typing, selection, undo and find in the G8 and a G9 editor match Mac traces and layout within tolerance. Negative control: An undo grouping error that merges two typing runs is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U05 · Scroll, table, outline and collection views
+
+**Needs** U03
+
+**Owns** `frameworks/AppKit/tables/`
+
+NSScrollView with overlay scrollers, NSClipView, NSTableView (cell and view based), NSOutlineView, NSCollectionView, NSSplitView, NSTabView.
+
+**Acceptance** — Positive: A Mac-built app's table with 10^4 rows scrolls, sorts and edits matching the Mac trace. Negative control: A row-index off-by-one during sort is caught by the data check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U06 · Menus and the menu bar
+
+**Needs** U01, X03
+
+**Owns** `frameworks/AppKit/menus/`
+
+NSMenu/NSMenuItem, the application main menu exported to the Tirol shell's global menu bar, key equivalents, validation (validateMenuItem:), contextual menus, Services menu stub.
+
+**Acceptance** — Positive: The G8 app's menus appear in the Tirol menu bar and key equivalents fire the same actions as on the Mac. Negative control: A disabled item firing its action is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U07 · Auto Layout and stack views
+
+**Needs** U01
+
+**Owns** `frameworks/AppKit/layout/`
+
+NSLayoutConstraint, anchors, intrinsic content size, priorities, a Cassowary solver (kiwi, BSD-3), NSStackView, constraint-based window sizing.
+
+**Acceptance** — Positive: Frozen constraint sets solve to the Mac frames exactly. Negative control: An unsatisfiable set logs and breaks the same constraint as the Mac. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U08 · Documents, panels and alerts
+
+**Needs** U03, N04, K09
+
+**Owns** `frameworks/AppKit/docs/`
+
+NSDocument/NSDocumentController architecture, NSOpenPanel/NSSavePanel (out-of-process powerbox for sandboxed apps), NSAlert, autosave, recent documents.
+
+**Acceptance** — Positive: The G8 app opens and saves a file through the panel under replayed input; sandboxed variant gets a powerbox grant. Negative control: Saving over a read-only file shows the Mac-equivalent error alert. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U09 · Pasteboard and drag and drop
+
+**Needs** U01, Y03
+
+**Owns** `frameworks/AppKit/pasteboard/`
+
+NSPasteboard with the pboard service, UTI types, promised files, NSDraggingSource/Destination across processes.
+
+**Acceptance** — Positive: Copy and paste and drag of text, an image and a file between two Mac-built apps work as on the Mac. Negative control: Reading a type the source never provided returns nil. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U10 · Appearance and images
+
+**Needs** U03
+
+**Owns** `frameworks/AppKit/appearance/`
+
+NSAppearance (light and dark), system colors, NSImage (reps, templates, named images from the app bundle and asset catalogs .car), original symbol set for SF Symbols names (no Apple glyphs), NSColor/NSFont.
+
+**Acceptance** — Positive: Apps render in both appearances with the Mac's semantic color roles (compared by role, not Apple's pixel values). Negative control: A template image drawn without tinting is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U11 · Accessibility API
+
+**Needs** U03
+
+**Owns** `frameworks/AppKit/ax/`
+
+NSAccessibility protocol on views and controls, AXUIElement client API, an AX server in the guest so E02/E03 can read trees and drive apps.
+
+**Acceptance** — Positive: The G8 app's AX tree matches the Mac capture's roles, labels and hierarchy. Negative control: A control missing its label is reported by the AX diff. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U12 · Asset catalogs and compiled resources
+
+**Needs** U10, N05
+
+**Owns** `frameworks/AppKit/assets/`
+
+Read compiled asset catalogs (Assets.car) for images and colors, localized .strings/.stringsdict and .xcstrings output, from format facts we observe ourselves.
+
+**Acceptance** — Positive: Named images and colors from a Mac-built app's Assets.car match the Mac's pixel and color values. Negative control: An appearance-variant lookup returning the light image in dark mode is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U13 · Combine
+
+**Needs** L16
+
+**Owns** `frameworks/Combine/`
+
+Combine with Apple's ABI (Swift symbols and metadata) imported from OpenCombine (MIT; Darling's fork is newer).
+
+**Acceptance** — Positive: A Mac-built Swift tool using publishers, subjects, operators and schedulers matches the Mac. Negative control: A subscriber receiving values after cancel is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U14 · SwiftUI ABI spike
+
+**Needs** L16, E04
+
+**Owns** `research/swiftui-abi/`
+
+For the E01 SwiftUI apps, list every SwiftUI symbol, type metadata and witness table they bind, the Swift runtime features involved, and map to a minimal implementation plan. Decide the backing (AppKit views versus direct layer rendering). OpenSwiftUI and OpenAttributeGraph (MIT, active) are the API-level starting point; ABI compatibility with Apple's SwiftUI metadata is ours to prove.
+
+**Acceptance** — Positive: A reproducible list covering 100% of binds for the SwiftUI apps, grouped by feature. Negative control: A symbol demangled to the wrong type is caught by round-trip remangling. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U15 · SwiftUI core
+
+**Needs** U14, U07, M03, U13
+
+**Owns** `frameworks/SwiftUI/core/`
+
+View protocol, ViewBuilder result types, state (@State, @Binding, @Observable, @Environment), view graph identity and diffing, layout protocol, stacks, scene and window management, hosting in NSWindow.
+
+**Acceptance** — Positive: A Mac-built SwiftUI counter and list app match Mac screenshots and update traces under replayed input. Negative control: A state change that rebuilds an unrelated subtree is caught by the update trace. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U16 · SwiftUI controls and navigation
+
+**Needs** U15, U04, U05
+
+**Owns** `frameworks/SwiftUI/controls/`
+
+Text, Button, Toggle, TextField, List, NavigationSplitView, Form, Picker, sheets, menus and commands, in E04 order.
+
+**Acceptance** — Positive: The SwiftUI G9 app completes its workflow. Negative control: A Toggle bound to the wrong binding is caught by the state check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### U17 · Printing and sharing stubs
+
+**Needs** U08
+
+**Owns** `frameworks/AppKit/print/`
+
+NSPrintOperation to PDF, NSSharingService with no Apple services (only save-to-file), graceful refusal elsewhere.
+
+**Acceptance** — Positive: Print-to-PDF from a Mac-built app yields a PDF matching the Mac's within tolerance. Negative control: Sharing to an unsupported service reports unavailable, not success. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### W01 · Build WebKit for Tirol
+
+**Needs** E04, L08, Q03, I01
+
+**Owns** `research/web-engine/`
+
+Build WebKit (Mac port structure with its platform layer reimplemented on Tirol's CG/CoreText/QuartzCore, or WPE as a stepping stone) for arm64-apple-macosx Mach-O against Tirol frameworks, with JavaScriptCore's JIT under MAP_JIT. Measure WPT subset numbers and platform-layer size. Ladybird (BSD-2) is the fallback.
+
+**Acceptance** — Positive: A decision record with build logs and WPT subset numbers for each candidate. Negative control: Numbers not reproducible from the script are rejected. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### W02 · JavaScriptCore framework API
+
+**Needs** W01, R01
+
+**Owns** `frameworks/JavaScriptCore/`
+
+JSContext, JSValue, JSExport, JSVirtualMachine (ObjC API) and the C API from WebKit's JavaScriptCore, built for Tirol.
+
+**Acceptance** — Positive: A Mac-built tool exporting ObjC objects to JS and evaluating a frozen script corpus matches the Mac. Negative control: A JS exception not propagated to exceptionHandler is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### W03 · WKWebView and the web process model
+
+**Needs** W01, L14, U01, N07
+
+**Owns** `frameworks/WebKit/`
+
+WebKit's WKWebView, WKWebViewConfiguration, navigation and UI delegates, script message handlers, content and networking processes over XPC, website data store, with JIT mapping rules on Tirol (MAP_JIT, pthread_jit_write_protect).
+
+**Acceptance** — Positive: A Mac-built WKWebView shell loads the frozen site corpus and matches Mac screenshots within tolerance. Negative control: A navigation the delegate cancels still loading is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### W04 · Freeze the browser-class reference
+
+**Needs** E02, E01
+
+**Owns** `qa/browser/`
+
+Project-owned minimal browser built by Xcode using WKWebView, a frozen local site corpus, a WPT subset with a holdout, TLS to a guest-local server; Mac captures.
+
+**Acceptance** — Positive: Mac captures reproduce twice. Negative control: A corpus page changed by one byte changes its digest and is rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### W05 · JIT memory and W^X for engines
+
+**Needs** K02, K08
+
+**Owns** `kernel/jit/`
+
+MAP_JIT, pthread_jit_write_protect_np per-thread W^X toggling, hardened-runtime entitlements (allow-jit) honored by K08 policy.
+
+**Acceptance** — Positive: A Mac-built JIT probe writes, flips and executes code per thread, matching the Mac. Negative control: Executing without the entitlement in enforce mode is killed as on the Mac. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### X01 · Guest compositor on virtio-gpu
+
+**Needs** V01, F03
+
+**Owns** `desktop/compositor/`
+
+A Wayland compositor running in the Tirol guest (on wlroots or Smithay, both MIT), CPU composition first, scanout to V01's framebuffer first, then virtio-gpu via M01, damage tracking, HiDPI scale 2.
+
+**Acceptance** — Positive: A guest Wayland test client's window appears on the virtio-gpu display and a host readback matches the expected frame. Negative control: A missed damage region leaves a stale rectangle and fails the readback. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### X02 · Window protocol for AppKit
+
+**Needs** X01, L05
+
+**Owns** `desktop/wayland-client/`
+
+libwayland client (MIT) for Mach-O and a small Tirol protocol extension for macOS window semantics: levels, global menu bar, sheets attached to parents, fullscreen, window server ids for CGWindowList, activation policy.
+
+**Acceptance** — Positive: A Mac-built AppKit test app's windows map, stack and activate as on the Mac (compared by the E03 AX and geometry diff). Negative control: A floating panel drawn below a normal window fails the stacking check. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### X03 · Tirol shell
+
+**Needs** X01
+
+**Owns** `desktop/shell/`
+
+Original desktop shell: global menu bar host, a dock-like launcher, app switcher, file browser, notifications area, in an original visual design (not the Tahoe look, no Apple artwork).
+
+**Acceptance** — Positive: Launch, switch and quit three apps through the shell under replayed input. Negative control: An app that quit still shown as running is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### X04 · Input and keyboard layouts
+
+**Needs** F09, X01
+
+**Owns** `desktop/input/`
+
+virtio-input keyboard, pointer, tablet and multitouch trackpad gestures to HID events and NSEvent (key codes, modifiers, characters), keyboard layouts from xkeyboard-config data, an input-method framework hook.
+
+**Acceptance** — Positive: Replayed input produces the same NSEvent stream (keyCode, characters, modifiers) as the Mac capture for US, German and Japanese layouts. Negative control: A swapped Option/Command mapping is caught. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### X05 · Seamless windows on the host
+
+**Needs** X01, Z03
+
+**Owns** `desktop/seamless/`
+
+Forward each guest toplevel as a separate host Wayland window (virtio-gpu cross-domain / rutabaga style), with clipboard and focus sync.
+
+**Acceptance** — Positive: Two guest apps appear as separate host windows and focus follows the host. Negative control: A closed guest window left on the host is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### X06 · Displays and CGDisplay APIs
+
+**Needs** X01, K07
+
+**Owns** `desktop/display/`
+
+CGDisplay and CGWindowList APIs, display modes, multiple displays, NSScreen updates on resize, screen capture API stubs with an explicit permission.
+
+**Acceptance** — Positive: A Mac-built probe reads display bounds, scale and window list matching the guest layout. Negative control: A display added at runtime without a reconfiguration callback is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### X07 · Audio
+
+**Needs** F09, N03
+
+**Owns** `frameworks/CoreAudio/`
+
+virtio-snd driver, CoreAudio HAL subset (default device, IOProcs), AudioToolbox AudioQueue and AudioUnit output, AVAudioPlayer minimal.
+
+**Acceptance** — Positive: A Mac-built tone generator produces samples whose host-side capture matches the expected waveform. Negative control: A sample-rate mismatch is detected by frequency analysis. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### X08 · Media playback subset
+
+**Needs** X07, Q04, M03
+
+**Owns** `frameworks/AVFoundation/`
+
+AVFoundation and CoreMedia subset for E04-ranked uses, on FFmpeg (LGPL build) or GStreamer; codecs with patent pools need a separate decision.
+
+**Acceptance** — Positive: A Mac-built player plays a frozen royalty-free clip with matching frames. Negative control: An unsupported codec reports AVErrorFileFormatNotRecognized. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Y01 · launchd from launchd-842
+
+**Needs** F05, F06, I01
+
+**Owns** `system/launchd/`
+
+Import Apple's launchd-842 (Apache-2.0) as PID 1 and update it to current behavior: bootstrap namespace, bootstrap_look_up/check_in, LaunchDaemons and LaunchAgents plists, on-demand Mach service launch, XPC service bundles, per-user session domain, launchctl subset.
+
+**Acceptance** — Positive: A Mac-built daemon and client pair declared in plists start on demand and exchange a message, matching the Mac. Negative control: A lookup of an undeclared service returns BOOTSTRAP_UNKNOWN_SERVICE. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Y02 · Preferences daemon
+
+**Needs** Y01, R03
+
+**Owns** `system/prefs/`
+
+cfprefsd-equivalent: domains (app, global, host, user), plist storage in ~/Library/Preferences, change notifications, managed preferences off.
+
+**Acceptance** — Positive: Two processes see each other's CFPreferences writes in the Mac's order and the plist on disk matches the Mac format. Negative control: A write lost under concurrent synchronize is caught by the stress test. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Y03 · notifyd, distnoted and pboard
+
+**Needs** Y01
+
+**Owns** `system/notify/`
+
+notify_* server, distributed notification center server, pasteboard server with ownership and promises.
+
+**Acceptance** — Positive: notify_post reaches registered tokens in two processes; pasteboard data survives the source quitting when it was written eagerly. Negative control: A notification delivered to an unregistered name is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Y04 · LaunchServices and type identifiers
+
+**Needs** Y01, N04
+
+**Owns** `system/launchservices/`
+
+App registration from bundles, UTI database (UniformTypeIdentifiers framework), document type and URL scheme bindings, LSOpen and the `open` CLI, NSWorkspace basics.
+
+**Acceptance** — Positive: Opening a document type launches the app that declares it, and `open -a` works, matching Mac behavior for the corpus apps. Negative control: An app declaring no handler for a type is not chosen. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Y05 · Login session and accounts
+
+**Needs** Y01, X03
+
+**Owns** `system/session/`
+
+Local users and groups directory, original login window, session launch of the shell and LaunchAgents, logout and restart, per-user home with the standard Library layout.
+
+**Acceptance** — Positive: Boot, log in, launch an app, log out and log in again with state intact. Negative control: A wrong password is refused and logged. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Y06 · Logging daemon
+
+**Needs** L10, Y01
+
+**Owns** `system/logd/`
+
+Collect os_log from all processes, store, and a `log`-equivalent original CLI for show and stream with predicates.
+
+**Acceptance** — Positive: Streamed messages from two apps appear in order with subsystem filters. Negative control: A private argument printed in clear is caught by the redaction test. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Y07 · File events and metadata queries
+
+**Needs** K05, Y01
+
+**Owns** `system/fsevents/`
+
+fseventsd-equivalent and FSEvents API, minimal NSMetadataQuery over a local index (no Spotlight importers).
+
+**Acceptance** — Positive: A Mac-built watcher sees create, rename and delete events in Mac order. Negative control: A rename reported as delete+create without the rename flag is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Y08 · Keychain and security daemons
+
+**Needs** Y01, S02
+
+**Owns** `system/securityd/`
+
+Move keychain storage and trust evaluation into a per-user daemon with access control per code identity from K08.
+
+**Acceptance** — Positive: App A cannot read app B's keychain item without an access group; both match the Mac outcomes. Negative control: An unsigned client reading a protected item is refused. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Z01 · Reproducible system image and `tirol run`
+
+**Needs** F09, Y01, L03
+
+**Owns** `packaging/image/`
+
+Build a versioned, reproducible Tirol system image (kernel, /usr/lib, frameworks, services, shell) and a host CLI that boots it under QEMU or crosvm on a Linux host and runs an app bundle from a host path.
+
+**Acceptance** — Positive: Two builds from the same commit are bit-identical; `tirol run` launches the G8 app on a fresh Linux host. Negative control: An image with one modified framework fails the manifest check at boot. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Z02 · Install apps from zip, dmg and pkg
+
+**Needs** H03, K05, L13
+
+**Owns** `packaging/installers/`
+
+UDIF .dmg reading (zlib, bzip2, lzfse, ADC chunks; HFS+ and APFS read-only), .zip with xattrs and AppleDouble, .pkg (xar, Payload cpio, BOM, scripts run in the guest with consent).
+
+**Acceptance** — Positive: Three corpus apps install from their upstream archives and launch. Negative control: A dmg with a corrupt chunk checksum is refused. Imports are pinned with PROVENANCE.json and notices (I01). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Z03 · Host integration
+
+**Needs** Z01
+
+**Owns** `packaging/host/`
+
+Shared folders (virtio-fs), clipboard sync, host desktop entries for installed guest apps, file associations on the host, snapshot and reset.
+
+**Acceptance** — Positive: A file saved by a guest app appears in the host share; host clipboard text pastes in a guest app. Negative control: A share mounted read-only refuses guest writes. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Z04 · Updates with rollback
+
+**Needs** Z01
+
+**Owns** `packaging/update/`
+
+A/B system images, signed update manifests (Tirol keys), automatic rollback on failed boot.
+
+**Acceptance** — Positive: Update then forced boot failure rolls back to the previous image with user data intact. Negative control: A manifest signed with the wrong key is refused. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Z05 · Physical hardware track
+
+**Needs** H02, X01, M02
+
+**Owns** `hardware/v2/`
+
+Carry the desktop to v1's H01 board: real GPU, input, audio and storage drivers, power management. Scope set by H01's findings.
+
+**Acceptance** — Positive: Per H01 board: the G12 session boots on hardware. Negative control: As in v1 G5. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### Z06 · Installer media
+
+**Needs** Z04, Z05
+
+**Owns** `packaging/media/`
+
+Bootable installer for approved blank media, partitioning, first-boot setup.
+
+**Acceptance** — Positive: Fresh install on approved media boots to login. Negative control: Install onto unapproved media is refused by the installer check. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### G6 · Audit the Foundation CLI gate
+
+**Needs** G3, N03, N04, N05, L16, N07, E02
+
+**Owns** `qa/gates/foundation/`
+
+Independent evaluator runs the G6 demonstration in PLAN.md with a holdout tool.
+
+**Acceptance** — Positive: All frozen cases pass with the five-number count. Negative control: Removing one Foundation class export yields T0 UNSUPPORTED naming it. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### G7 · Audit first pixels
+
+**Needs** Q01, Q03, Q04, X01, E03, E02
+
+**Owns** `qa/gates/pixels/`
+
+Independent evaluator runs the G7 demonstration.
+
+**Acceptance** — Positive: Frozen scenes match within tolerance and the compositor shows a guest window. Negative control: A one-glyph shaping change and a one-row shift both fail. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### G8 · Audit the first GUI app
+
+**Needs** G6, G7, U02, U03, U06, U08, U10, U11, X02, X04, Y04, Z01
+
+**Owns** `qa/gates/gui/`
+
+Independent evaluator runs the G8 demonstration with the project-owned AppKit app.
+
+**Acceptance** — Positive: Workflow completes with AX and screenshot match. Negative control: Corrupted nib and wrong event target are caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### G9 · Audit third-party apps
+
+**Needs** G8, U04, U05, U07, U09, U16, N06
+
+**Owns** `qa/gates/apps/`
+
+Independent evaluator runs three E01 apps and one holdout through scripted workflows.
+
+**Acceptance** — Positive: All four workflows complete. Negative control: An app with a known-missing framework reports the missing symbols. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### G10 · Audit a GPU app
+
+**Needs** G8, M04, M05, M06, M07, M08
+
+**Owns** `qa/gates/gpu/`
+
+Independent evaluator runs the G10 demonstration on a GPU host and on software Vulkan.
+
+**Acceptance** — Positive: Frames match within tolerance on both. Negative control: A planted shader miscompile is caught. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### G11 · Audit a browser-class app
+
+**Needs** G9, W02, W03, W04, W05, S02
+
+**Owns** `qa/gates/browser/`
+
+Independent evaluator runs the G11 demonstration with a WPT holdout.
+
+**Acceptance** — Positive: Corpus loads, WPT subset and JSC API test pass. Negative control: A tampered certificate is rejected. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### G12 · Audit the desktop session
+
+**Needs** G9, Y05, Y07, X03, X06, Z02, Z03, Z04, K09, K12
+
+**Owns** `qa/gates/session/`
+
+Independent evaluator runs the G12 demonstration on an arm64 KVM Linux host.
+
+**Acceptance** — Positive: The full session script passes across a reboot and an update. Negative control: Power cut during update recovers; sandbox escape attempt fails. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### K14 · Console TTY and line discipline
+
+**Needs** B05, F01
+
+**Owns** `kernel/tty/`
+
+A Darwin-compatible TTY on the serial console and on V01's screen console: termios (tcgetattr/tcsetattr, canonical and raw modes, echo, signals from ^C/^Z/^\), TIOCGWINSZ, controlling terminal and process groups (setsid, tcsetpgrp), /dev/tty and /dev/console, and pseudo-terminals (posix_openpt, /dev/ptmx) for terminal apps later.
+
+**Acceptance** — Positive: A Mac-built program that switches to raw mode, reads keys and restores the terminal behaves as on the Mac under a scripted serial session. Negative control: ^C delivered to the wrong process group (the shell instead of the foreground job) is caught by the job-control test. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
 ---
 
 # Reference index and evidence policy

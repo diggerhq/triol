@@ -50,6 +50,7 @@
     "qa/**",
     "tools/**",
     "planning/**",
+    "plan/**",
     "dispatch.py",
     "Makefile",
     "rust-toolchain.toml",
