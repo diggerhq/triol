@@ -82,5 +82,10 @@ if [ "${1:-}" = "--qemu" ]; then
         python3 qemu/run.py build/$v/$T/debug/tirol-traps-qemu --expect qemu/expect/$v.txt --log build/logs/$v.txt
         echo "qemu $v: transcript matches qemu/expect/$v.txt"
     done
+    # Comparator negative: the faulty break-restore kernel must not pass as good.
+    if python3 qemu/run.py build/break-restore/$T/debug/tirol-traps-qemu --expect qemu/expect/pass.txt --log build/logs/neg-break-restore-vs-pass.txt >/dev/null 2>&1; then
+        echo "FAIL: break-restore kernel matched pass.txt"; exit 1
+    fi
+    echo "negative qemu: break-restore kernel rejected against pass.txt"
 fi
 echo "CHECK PASS"
