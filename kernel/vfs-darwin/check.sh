@@ -20,6 +20,8 @@ M=$D/Cargo.toml
 F="--offline --locked"
 mkdir -p "$OUT"
 
+echo "== QEMU argument checks"
+python3 -I "$D/test_argv.py"
 echo "== fmt"
 cargo fmt --manifest-path $M -- --check
 echo "== clippy"
