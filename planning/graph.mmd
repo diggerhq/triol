@@ -62,6 +62,7 @@ flowchart TD
   F08-4["F08-4 Set TPIDRRO_EL0 and EL0 counter access at launch"]
   F08-5["F08-5 Launch gofmt through the dynamic path"]
   F09["F09 Provide VM storage and job I/O"]
+  F09-1["F09-1 Persist bounded ext2 overwrites across QEMU boots"]
   F10["F10 Implement isolated networking when required"]
   P01["P01 Define an offline CI job"]
   P02["P02 Orchestrate disposable guest jobs"]
@@ -349,6 +350,7 @@ flowchart TD
   F08-4 --> F08-5
   B01 --> F09
   F01 --> F09
+  F09 --> F09-1
   B01 --> F10
   F03 --> F10
   A03 --> P01

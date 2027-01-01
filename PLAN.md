@@ -1135,6 +1135,16 @@ Add one bounded virtio block transport and a guest work volume, then a host-medi
 
 **Acceptance** — Recover cleanly from reset, short I/O and disk-full cases. Demonstrate reproducible staged input, immutable base, independent scratch and teardown with no stale job output.
 
+### F09-1 · Persist bounded ext2 overwrites across QEMU boots
+
+**Needs** F09
+
+**Owns** `drivers/ext2/`
+
+Use the F09 virtio block driver to read an existing regular file on a disposable ext2 image. Replace the contents of one preallocated file without allocating blocks or changing its length, then flush before shutdown. Keep all writes inside the disposable image.
+
+**Acceptance** — Boot twice in separate QEMU processes with the same image. Verify the original bytes before the write and the replacement bytes after reboot, including unchanged bytes outside the range. Reject a length change and read-only writes. Verify that malformed images remain byte-for-byte unchanged.
+
 ### F10 · Implement isolated networking when required
 
 **Needs** B01, F03
