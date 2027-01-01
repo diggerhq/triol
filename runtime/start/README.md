@@ -518,12 +518,12 @@ during the boot. Directories on disk are skipped.
 Only normal exit of the initial process saves changed and new files.
 Look for `C05 K ext2 saved` before accepting the result. Child exit,
 reset and faults do not save. There is no deletion, metadata sync or
-crash recovery. Nested directories in /disk and files over 4096 bytes
+crash recovery. F01 limits each file to 32 KiB. Nested directories in /disk
 fail the save before writing. A device or capacity error can leave a
 partial set of updates. Check or discard the image after any error.
 Paths outside /disk remain temporary. Disk execution is unsupported.
 
 Run `C05_TEST_DISK=1 bash check.sh` with e2fsprogs on PATH. Two signed
-boots test redirected child output, truncation of an existing file,
+boots test a 32 KiB file, redirected child output, truncation of an existing file,
 fresh-boot readback, unchanged neighbors and a byte-identical second disk
 after a read-only workload. The test creates its own temporary image.

@@ -240,6 +240,20 @@ int main(int argc, char **argv) {
   u64 counter;
   __asm__ volatile("mrs %0, cntvct_el0" : "=r"(counter));
   if (!counter || argc != 2 || current_pid() <= 0) return 84;
+  if (argv[1][0] == 'D' || argv[1][0] == 'R') {
+    int writing = argv[1][0] == 'D';
+    long fd = file_call(5, (u64)"/disk/large", writing ? 0xa01 : 0, 0600, 0);
+    char block[1024];
+    if (fd < 3) return 188;
+    for (int i = 0; i < 32; ++i) {
+      if (writing)
+        for (int j = 0; j < 1024; ++j) block[j] = 'A' + i;
+      if (file_call(writing ? 4 : 3, fd, (u64)block, 1024, 0) != 1024) return 189;
+      for (int j = 0; j < 1024; ++j) if (block[j] != 'A' + i) return 190;
+    }
+    if (file_call(writing ? 4 : 3, fd, (u64)block, 1, 0) != (writing ? -27 : 0) ||
+        file_call(6, fd, 0, 0, 0)) return 191;
+  }
   switch (argv[1][0]) {
     case 'D': {
       if (file_call(12, (u64)"/disk", 0, 0, 0)) return 180;
