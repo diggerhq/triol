@@ -2759,6 +2759,16 @@ Host-side harness X01 and X03 use: capture the virtio-gpu scanout (QEMU screendu
 
 **Acceptance** — Positive: A QEMU guest drawing known rectangles through M01 is captured and matches the expected frame. Negative control: A frame with one stale rectangle fails and the report names that rectangle.
 
+### L04-1 · errno through the TSD slot 1 pointer
+
+**Needs** L04
+
+**Owns** `runtime/libsystem_kernel/`
+
+Align libsystem_kernel with Darwin's TSD layout (decisions 2027-01-01, L06 TSD row): slot 1 holds an int* to the thread's errno, set by libpthread; __error() returns it and cerror stores through it. Keep the TPIDRRO_EL0==0 fallback for pre-pthread launches. Update the errno vectors.
+
+**Acceptance** — Positive: A guest thread calling a failing syscall through libsystem_kernel sees errno through the int* stored in TSD slot 1 (L06's per-thread err_no), and the TSD slot 1 word itself is not overwritten with the errno value. Negative control: An __error() that writes the errno value into slot 1 instead of through the pointer fails the vector. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
 ---
 
 # Reference index and evidence policy
