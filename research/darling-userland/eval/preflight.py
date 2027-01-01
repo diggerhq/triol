@@ -42,14 +42,14 @@ if build:
     staged = []
     for path in dict.fromkeys(paths + core):
         image, = [r['image'] for r in rows if r['install_name'] == path
-                  and 'firstpass' not in r['image']]
+                  and 'firstpass' not in r['image'] and not r['image'].endswith('_arm64')]
         file = Path(build[0]) / image
         if not file.is_file():
             sys.exit(f'missing {file}')
         staged.append((path, file))
         if len(staged) == len(paths):
             attempt('libSystem', staged, corpus['cases'][0]['argv'])
-    attempt('core', staged, corpus['cases'][0]['argv'])
+    attempt('core', [(p, dict(staged)[p]) for p in dict.fromkeys(core + paths)], corpus['cases'][0]['argv'])
 # Isolate executable parsing from the dependency graph, including signed input.
 for case in corpus['cases']:
     attempt(case['id'], [], case['argv'])

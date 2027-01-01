@@ -86,6 +86,11 @@ if 'EVIDENCE' in os.environ:
     staging = (logs / 'libSystem.log').read_text().splitlines()
     check(staging[:2] == [capacity, capacity.replace('capacity ', 'libSystem ')],
           'real libSystem staging')
+    core = (logs / 'core.log').read_text().splitlines()
+    check(core[:2] == staging[:2] and
+          core[2] == capacity.replace('capacity ', 'core ').replace('libcommonCrypto', 'libsystem_blocks')
+          and core[3:] == (logs / 'preflight').read_text().splitlines()[1:],
+          'core stack staging')
     actual = (logs / 'preflight').read_text().splitlines()
     check(actual[:2] == lines[:2] and (logs / 'i02-probe').read_text().splitlines()[-1] == probe,
           'host excerpts')
