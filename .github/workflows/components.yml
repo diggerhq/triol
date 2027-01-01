@@ -51,6 +51,8 @@ jobs:
           - { name: "F04 kernel/mach", run: "kernel/mach/check.sh" }
           - { name: "F01 kernel/vfs", run: "kernel/vfs/check.sh" }
           - { name: "B06 integration/raw", run: "integration/raw/check.sh" }
+          - { name: "I01 imports", run: "policy/imports/check.sh" }
+          - { name: "F09 drivers/virtio QEMU", run: "drivers/virtio/check.sh --qemu" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
