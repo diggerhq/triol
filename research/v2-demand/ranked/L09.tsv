@@ -1,0 +1,7 @@
+rank	apps	kind	lib	symbol
+1	33	c	/usr/lib/libSystem.B.dylib	__NSConcreteStackBlock
+2	29	c	/usr/lib/libSystem.B.dylib	__Block_copy
+3	29	c	/usr/lib/libSystem.B.dylib	__Block_release
+4	26	c	/usr/lib/libSystem.B.dylib	__NSConcreteGlobalBlock
+5	23	c	/usr/lib/libSystem.B.dylib	__Block_object_assign
+6	22	c	/usr/lib/libSystem.B.dylib	__Block_object_dispose

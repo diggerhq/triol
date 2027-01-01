@@ -1,0 +1,9 @@
+rank	apps	kind	lib	symbol
+1	20	c	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_kSMDomainUserLaunchd
+2	19	c	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_kSMDomainSystemLaunchd
+3	18	c	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_SMJobRemove
+4	18	c	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_SMJobSubmit
+5	8	objc_class	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_OBJC_CLASS_$_SMAppService
+6	4	c	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_SMLoginItemSetEnabled
+7	3	c	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_SMCopyAllJobDictionaries
+8	2	c	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_SMJobBless
