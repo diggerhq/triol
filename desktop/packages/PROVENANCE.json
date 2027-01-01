@@ -1,0 +1,38 @@
+{
+ "v": 0,
+ "note": "H03 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-h03-packages",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer H03 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer H03 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "HFS+/HFSX on-disk layout written from the model's knowledge of Apple Technical Note TN1150 (public); UDIF koly/mish/blkx layout from the model's knowledge of public descriptions of the format. No Apple binary, header, source or disk image was opened; no code was taken from libdmg-hfsplus, apfs-fuse, 7-Zip or hfsprogs, which are used only as independent readers (7-Zip) in check.sh",
+    "guest/src/guest.rs, link.ld, entry.S, build.rs and Cargo.toml start from integration/dynamic/kernel (C06, same repository and licence, main at a6332b9); H03 changes the store (an application opened from a disk image), the launch order, the negative-control features and the stack size",
+    "Mach-O fat header and cpusubtype values (arm64 ALL/V8, arm64e) from the model's knowledge of the public format, checked against LLVM 19 (llvm-lipo, llvm-otool)"
+   ],
+   "notes": "Rust library (no_std, no dependencies), QEMU kernel glue, original C and assembly fixtures (Hello, two decoys), an original Info.plist, Python image and case builders. All images are built into build/ by fixtures/build.sh and never committed. C04 libSystem, C05 runtime/start and the C06 kernel crates are used from main."
+  }
+ ]
+}

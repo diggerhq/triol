@@ -266,6 +266,14 @@ builders = {
     "slice_dylib": lambda: dmg({"exe": H.fat([(0x0100000C, 0, rd("libSystem.B.dylib"))])}),
 }
 
+def catalog_depth(vol):
+    start = struct.unpack_from(">I", vol, 1024 + 272 + 16)[0] * H.BS  # catalog extent 0
+    return struct.unpack_from(">H", vol, start + 14)[0]
+
+
+assert catalog_depth(hfs) == 1
+assert catalog_depth(H.hfs(tree(extra=many_files))) >= 2, "multileaf case needs an index node"
+
 vec = json.load(open(os.path.join(pkg, "vectors", "h03-v0.json")))
 names = [c["name"] for c in vec["cases"]]
 assert sorted(names) == sorted(builders), set(names) ^ set(builders)

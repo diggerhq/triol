@@ -1,0 +1,1144 @@
+//! H03 guest kernel: launch an application from a disk image. Starts from the C06
+//! kernel (integration/dynamic/kernel/src/guest.rs, copied unchanged apart from the
+//! store and the launch order; see ../PROVENANCE.json). For each launch the kernel opens
+//! an embedded UDIF image with tirol-packages (UDIF, HFS+, Info.plist, bundle lookup, slice
+//! selection), puts the selected slice bytes, unchanged, into the C05 guest store at the
+//! bundle path, and launches it through the normal loader: C05 (C03 binds it against the
+//! C04 libSystem, the guest dyld runs main), B07 makes the task, B02 serves its calls.
+//! An image that tirol-packages refuses is a `T0 FAULT n PKG_*` record and never reaches
+//! the loader.
+//!
+//! Unsafe rationale: single vCPU, interrupts masked, no reentrancy. The statics below
+//! are written only by kmain between user runs and read by the trap callbacks during
+//! a run, never concurrently. Raw pointers in them point to kmain's locals, and kmain
+//! never returns.
+use core::arch::{asm, global_asm};
+use core::cell::RefCell;
+use core::fmt::{self, Write};
+use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
+use tirol_boot::{
+    parse_virt, plan, supports_16k, BootInfo, CpuFeatures, ImageSpans, Span, DTB_CAP, INPUT_BASE,
+    INPUT_LEN, RAM_BASE, UART_BASE,
+};
+use tirol_bsd::serial::{exit_record, unsupported_record, ByteOut, T0};
+use tirol_bsd::{handle_svc, Diagnostics, Pid};
+use tirol_fpsimd::{arch as fp, FpState};
+use tirol_launch::{from_prepared, Task};
+use tirol_memory::{
+    Access, AddressSpace, Asid, Error, FrameAllocator, FrameSource, Granule, Probe, Result,
+};
+use tirol_memory::{Action, HwSink, Layout};
+use tirol_mmu::desc::{self, Prot, KOFF, PAGE};
+use tirol_mmu::kmap::{self, Sections};
+use tirol_mmu::table;
+use tirol_mmu::Mmu;
+use tirol_mmu::{Arch, Machine, Memory, Phys};
+use tirol_start::launch::launch_protected;
+use tirol_start::{GuestStore, Kind, LaunchRequest, StartError};
+use tirol_tasks::{Backend, B01};
+extern crate alloc;
+use alloc::string::String;
+use tirol_traps::{
+    arch as traps, AbortKind, Callbacks, ExceptionInfo, Fault, Outcome, PanicReason, TrapContext,
+    TrapFrame,
+};
+
+global_asm!(include_str!("entry.S"));
+
+extern "C" {
+    static __kernel_start: u8;
+    static __boot_start: u8;
+    static __boot_end: u8;
+    static __text_end: u8;
+    static __rodata_end: u8;
+    static __rw_end: u8;
+    static __stack_bottom: u8;
+    static __stack_top: u8;
+    fn mmu_on(ttbr0: u64, ttbr1: u64, tcr: u64, mair: u64, sctlr: u64, lo: u64, hi: u64) -> !;
+}
+
+/// Pages per address space: A06 keeps one slot per mapped page or guard page.
+const SLOTS: usize = 256;
+/// User frames and translation-table frames, two disjoint A06 allocators in free RAM.
+const USER_FRAMES: usize = 256;
+const TABLE_FRAMES: usize = 64;
+/// Bytes one launch may write per stream before B02 reports `write_limit`.
+const STREAM_ROOM: u64 = 4096;
+
+// ---------------------------------------------------------------- memory and arch
+
+/// Physical memory through a fixed offset: 0 with the MMU off, KOFF after.
+struct Lin(u64);
+
+impl Memory for Lin {
+    fn load(&self, pa: u64) -> u64 {
+        // SAFETY: table slots inside frames the caller owns, through the linear map.
+        unsafe { read_volatile((pa + self.0) as *const u64) }
+    }
+    fn store(&mut self, pa: u64, v: u64) {
+        // SAFETY: as for load; table frames are 8-byte aligned RAM.
+        unsafe { write_volatile((pa + self.0) as *mut u64, v) }
+    }
+    fn read(&self, pa: u64, buf: &mut [u8]) -> Result<()> {
+        for (i, b) in buf.iter_mut().enumerate() {
+            // SAFETY: Machine checked the kernel mapping before calling.
+            *b = unsafe { read_volatile((pa + self.0 + i as u64) as *const u8) };
+        }
+        Ok(())
+    }
+    fn write(&mut self, pa: u64, data: &[u8]) -> Result<()> {
+        for (i, b) in data.iter().enumerate() {
+            // SAFETY: Machine checked the kernel mapping is writable.
+            unsafe { write_volatile((pa + self.0 + i as u64) as *mut u8, *b) };
+        }
+        Ok(())
+    }
+    fn zero(&mut self, pa: u64, len: u64) -> Result<()> {
+        let mut a = pa;
+        while a < pa + len {
+            self.store(a, 0);
+            a += 8;
+        }
+        Ok(())
+    }
+}
+
+const VA_FIELD: u64 = (1 << 44) - 1;
+
+struct Cpu;
+
+impl Arch for Cpu {
+    fn tlbi_va(&mut self, asid: Asid, va: u64) {
+        let arg = (u64::from(asid) << 48) | ((va >> 12) & VA_FIELD);
+        // SAFETY: TLB maintenance only.
+        unsafe { asm!("dsb ishst", "tlbi vae1is, {}", in(reg) arg, options(nostack)) }
+    }
+    fn tlbi_kva(&mut self, va: u64) {
+        let arg = (va >> 12) & VA_FIELD;
+        // SAFETY: TLB maintenance only.
+        unsafe { asm!("dsb ishst", "tlbi vaae1is, {}", in(reg) arg, options(nostack)) }
+    }
+    fn tlbi_asid(&mut self, asid: Asid) {
+        let arg = u64::from(asid) << 48;
+        // SAFETY: TLB maintenance only.
+        unsafe { asm!("dsb ishst", "tlbi aside1is, {}", in(reg) arg, options(nostack)) }
+    }
+    fn barrier(&mut self) {
+        // SAFETY: barriers only.
+        unsafe { asm!("dsb ish", "isb", options(nostack)) }
+    }
+    fn sync_icache(&mut self, kva: u64, len: u64) {
+        let ctr: u64;
+        // SAFETY: CTR_EL0 read.
+        unsafe { asm!("mrs {}, ctr_el0", out(reg) ctr, options(nomem, nostack)) }
+        let line = 4u64 << ((ctr >> 16) & 0xf);
+        let mut a = kva & !(line - 1);
+        while a < kva + len {
+            // SAFETY: cleaning a mapped kernel line to PoU changes no contents.
+            unsafe { asm!("dc cvau, {}", in(reg) a, options(nostack)) }
+            a += line;
+        }
+        // SAFETY: cache maintenance and barriers only.
+        unsafe { asm!("dsb ish", "ic ialluis", "dsb ish", "isb", options(nostack)) }
+    }
+    fn set_ttbr0(&mut self, v: u64) {
+        // SAFETY: EL1 runs from TTBR1; only EL0 translations change.
+        unsafe { asm!("dsb ish", "msr ttbr0_el1, {}", "isb", in(reg) v, options(nostack)) }
+    }
+}
+
+type Mach = Machine<Lin, Cpu>;
+
+// ---------------------------------------------------------------- MMU-off phase
+
+const POOL_TABLES: usize = 32;
+
+#[repr(C, align(16384))]
+struct Pool([[u64; 2048]; POOL_TABLES]);
+
+static mut POOL: Pool = Pool([[0; 2048]; POOL_TABLES]);
+
+/// Plain values passed from the MMU-off phase to kmain.
+#[derive(Clone, Copy)]
+struct Handoff {
+    empty: u64,
+    pool_next: u64,
+    pool_end: u64,
+}
+
+static mut HANDOFF: core::mem::MaybeUninit<Handoff> = core::mem::MaybeUninit::uninit();
+
+/// Kernel-table pool (never freed): bootstrap and final TTBR1 tables.
+struct Bump {
+    next: u64,
+    end: u64,
+}
+
+impl FrameSource for Bump {
+    fn granule(&self) -> Granule {
+        Granule::K16
+    }
+    fn alloc(&mut self, _: Asid) -> Result<u64> {
+        if self.next >= self.end {
+            return Err(Error::OutOfMemory);
+        }
+        self.next += PAGE;
+        Ok(self.next - PAGE)
+    }
+    fn free(&mut self, _: Asid, _: u64) -> Result<()> {
+        Err(Error::Unsupported)
+    }
+    fn claim_asid(&mut self, _: Asid) -> Result<()> {
+        Ok(())
+    }
+    fn release_asid(&mut self, _: Asid) -> Result<()> {
+        Ok(())
+    }
+}
+
+fn sym(p: *const u8) -> u64 {
+    p as u64
+}
+
+fn early_puts(s: &str) {
+    for b in s.bytes() {
+        // SAFETY: A01 profile: PL011 data register at UART_BASE (MMU off).
+        unsafe { write_volatile(UART_BASE as *mut u32, u32::from(b)) }
+    }
+}
+
+fn early_fail(code: &str) -> ! {
+    early_puts("TIROL FAIL ");
+    early_puts(code);
+    early_puts("\n");
+    halt()
+}
+
+fn halt() -> ! {
+    loop {
+        // SAFETY: interrupts are masked; the host runner stops QEMU.
+        unsafe { asm!("wfe", options(nostack, nomem)) }
+    }
+}
+
+fn sysreg_mmfr0() -> u64 {
+    let v: u64;
+    // SAFETY: EL1 identification register.
+    unsafe { asm!("mrs {}, ID_AA64MMFR0_EL1", out(reg) v, options(nomem, nostack)) }
+    v
+}
+
+/// Physical section spans from linker symbols seen at offset `off`.
+fn sections(off: u64) -> (Sections, Span) {
+    let span = |a: u64, b: u64| Span {
+        start: a - off,
+        end: b - off,
+    };
+    let (ks, bs, be, te, re, we, sb, st) = (
+        sym(addr_of!(__kernel_start)),
+        sym(addr_of!(__boot_start)),
+        sym(addr_of!(__boot_end)),
+        sym(addr_of!(__text_end)),
+        sym(addr_of!(__rodata_end)),
+        sym(addr_of!(__rw_end)),
+        sym(addr_of!(__stack_bottom)),
+        sym(addr_of!(__stack_top)),
+    );
+    (
+        Sections {
+            text: span(ks, te),
+            rodata: span(te, re),
+            rw: span(re, we),
+            guard: span(we, sb),
+            boot: span(bs, be),
+        },
+        span(sb, st),
+    )
+}
+
+/// MMU off: bootstrap TTBR1 map of the image, DTB window and PL011, identity map of
+/// the boot page, then switch on and continue high. Integer work only.
+#[no_mangle]
+extern "C" fn boot_early() -> ! {
+    early_puts("TIROL BOOT\n");
+    let el: u64;
+    // SAFETY: CurrentEL is readable at any EL.
+    unsafe { asm!("mrs {}, CurrentEL", out(reg) el, options(nomem, nostack)) }
+    if el != 4 {
+        early_fail("EL");
+    }
+    let mmfr0 = sysreg_mmfr0();
+    if !supports_16k(mmfr0) {
+        early_fail("GRANULE");
+    }
+    let (sec, stack) = sections(0);
+    if sec.text.start >= KOFF {
+        early_fail("NOT_PHYSICAL");
+    }
+    let pool = sym(addr_of!(POOL) as *const u8);
+    let mut bump = Bump {
+        next: pool,
+        end: pool + POOL_TABLES as u64 * PAGE,
+    };
+    let mut m = Lin(0);
+    let kroot = table::new_table(&mut m, &mut bump, 1).unwrap_or_else(|_| early_fail("POOL"));
+    let idroot = table::new_table(&mut m, &mut bump, 1).unwrap_or_else(|_| early_fail("POOL"));
+    let empty = table::new_table(&mut m, &mut bump, 1).unwrap_or_else(|_| early_fail("POOL"));
+    let span = |a: u64, b: u64| Span { start: a, end: b };
+    let regions = [
+        (span(RAM_BASE, RAM_BASE + DTB_CAP as u64), Prot::K_R),
+        (sec.text, Prot::K_RX),
+        (sec.rodata, Prot::K_R),
+        (sec.rw, Prot::K_RW),
+        (stack, Prot::K_RW),
+        (span(UART_BASE, UART_BASE + PAGE), Prot::K_DEV),
+    ];
+    for (pa, prot) in regions {
+        let r = kmap::Region { name: "", pa, prot };
+        kmap::map_region(&mut m, &mut bump, kroot, KOFF, &r)
+            .unwrap_or_else(|_| early_fail("BOOTSTRAP_MAP"));
+    }
+    let id = kmap::Region {
+        name: "",
+        pa: sec.boot,
+        prot: Prot::K_RX,
+    };
+    kmap::map_region(&mut m, &mut bump, idroot, 0, &id).unwrap_or_else(|_| early_fail("IDMAP"));
+    let tcr = desc::tcr(mmfr0 & 0xf);
+    let mut sctlr: u64;
+    // SAFETY: EL1 system register read.
+    unsafe { asm!("mrs {}, sctlr_el1", out(reg) sctlr, options(nomem, nostack)) }
+    // M, C, SA, SA0, I, WXN on; A off (as B01).
+    sctlr |= 1 | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 12) | (1 << 19);
+    sctlr &= !(1 << 1);
+    let h = Handoff {
+        empty,
+        pool_next: bump.next,
+        pool_end: bump.end,
+    };
+    // SAFETY: single vCPU; kmain reads it only after this write.
+    unsafe { addr_of_mut!(HANDOFF).write(core::mem::MaybeUninit::new(h)) };
+    // SAFETY: the bootstrap tables map this image in TTBR1 and its boot page in TTBR0.
+    unsafe {
+        mmu_on(
+            idroot,
+            kroot,
+            tcr,
+            desc::MAIR,
+            sctlr,
+            sec.text.start,
+            stack.end,
+        )
+    }
+}
+
+// ---------------------------------------------------------------- console
+
+struct Console;
+
+impl Console {
+    fn byte(b: u8) {
+        let base = UART_BASE + KOFF;
+        // SAFETY: the PL011 page is mapped Device-nGnRE at UART_BASE+KOFF.
+        unsafe {
+            while read_volatile((base + 0x18) as *const u32) & (1 << 5) != 0 {
+                core::hint::spin_loop();
+            }
+            write_volatile(base as *mut u32, u32::from(b));
+        }
+    }
+}
+
+impl Write for Console {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        s.bytes().for_each(Console::byte);
+        Ok(())
+    }
+}
+
+impl ByteOut for Console {
+    fn put(&mut self, bytes: &[u8]) {
+        bytes.iter().copied().for_each(Console::byte);
+    }
+}
+
+macro_rules! out {
+    ($($t:tt)*) => {{ let _ = writeln!(Console, $($t)*); }};
+}
+
+/// Diagnostic lines: only in the `diag` build, where the T0 runner must reject them.
+macro_rules! diag {
+    ($($t:tt)*) => {{ if cfg!(feature = "diag") { out!($($t)*); } }};
+}
+
+/// A fatal kernel error after BOOT: a T0 PANIC record, then stop.
+fn panic_record(what: fmt::Arguments<'_>) -> ! {
+    out!("T0 PANIC {what}");
+    halt()
+}
+
+#[panic_handler]
+fn panic(p: &core::panic::PanicInfo<'_>) -> ! {
+    let sctlr: u64;
+    // SAFETY: EL1 system register read.
+    unsafe { asm!("mrs {}, sctlr_el1", out(reg) sctlr, options(nomem, nostack)) }
+    if sctlr & 1 == 0 {
+        early_fail("PANIC");
+    }
+    panic_record(format_args!("rust {}", p.message()))
+}
+
+// ---------------------------------------------------------------- the running task
+
+/// What the trap callbacks need while a task runs at EL0.
+struct Running {
+    launch: u32,
+    bsd: tirol_bsd::Task,
+    space: *const AddressSpace<SLOTS>,
+    fault: &'static str,
+    svcs: u32,
+}
+
+static mut MACHINE: *const RefCell<Mach> = core::ptr::null();
+static mut RUNNING: Option<Running> = None;
+
+fn running() -> &'static mut Running {
+    // SAFETY: see the module comment; set by kmain before run_user, cleared after.
+    match unsafe { (*addr_of_mut!(RUNNING)).as_mut() } {
+        Some(r) => r,
+        None => panic_record(format_args!("trap without a running task")),
+    }
+}
+
+/// The running task's FP/SIMD file while the kernel serves its traps (B08).
+static mut FP: FpState = FpState::INITIAL;
+
+/// B08: every callback that may resume the task saves and restores its FP/SIMD file.
+fn with_fp(f: impl FnOnce() -> Outcome) -> Outcome {
+    // SAFETY: EL1 trap path of the one running task, FPEN enabled by start_task;
+    // FP is touched only here and in kmain between runs (module comment).
+    unsafe { fp::preserve(&mut *addr_of_mut!(FP), |_| f()) }
+}
+
+fn user_svc(frame: &mut TrapFrame, imm: u16) -> Outcome {
+    with_fp(|| serve_svc(frame, imm))
+}
+
+/// SVC from EL0: B02 decodes and serves it against the running task.
+fn serve_svc(frame: &mut TrapFrame, imm: u16) -> Outcome {
+    let r = running();
+    r.svcs += 1;
+    // The return address of the SVC: where in the guest the call came from.
+    let site = frame.elr_el1;
+    // The A07 callback passes the classified immediate, not ESR_EL1. For EC 0x15 the
+    // ISS is exactly imm16, so this reconstructs the architectural syndrome (IL=1).
+    let esr = (0x15u64 << 26) | (1 << 25) | u64::from(imm);
+    let mut f = tirol_bsd::TrapFrame::default();
+    f.w.copy_from_slice(&frame.words());
+    let x16 = f.w[16];
+    // SAFETY: both pointers were set by kmain to live locals for this run.
+    let (space, machine) = unsafe { (&*r.space, &*MACHINE) };
+    let mut console = Console;
+    let outcome = {
+        let mut t0 = T0::new(&mut console, r.launch, STREAM_ROOM, STREAM_ROOM);
+        handle_svc(
+            &mut r.bsd,
+            space,
+            &Phys(machine),
+            &mut t0,
+            &mut f,
+            Diagnostics { esr, far: 0 },
+        )
+    };
+    frame.x.copy_from_slice(&f.w[..31]);
+    frame.sp_el0 = f.w[31];
+    frame.elr_el1 = f.w[32];
+    frame.spsr_el1 = f.w[33];
+    diag!(
+        "TIROL DIAG SVC launch={} site={site:#x} imm={imm:#x} x16={x16} x0={:#x} c={} outcome={outcome:?}",
+        r.launch,
+        frame.x[0],
+        (frame.spsr_el1 >> 29) & 1
+    );
+    match outcome {
+        tirol_bsd::Outcome::Resume => Outcome::Resume,
+        tirol_bsd::Outcome::Exit { rval, .. } => Outcome::Exit(rval),
+        tirol_bsd::Outcome::Unsupported(u) => {
+            unsupported_record(&mut Console, r.launch, u);
+            Outcome::Resume
+        }
+        tirol_bsd::Outcome::KernelPanic(p) => panic_record(format_args!("bsd {p:?}")),
+    }
+}
+
+/// Stable FAULT reason names. GUARD: a translation fault on the task's guard page.
+fn fault_name(fault: Fault, far: u64, space: &AddressSpace<SLOTS>) -> &'static str {
+    let (kind, access, far_valid) = match fault {
+        Fault::Data {
+            kind,
+            write,
+            far_valid,
+        } => (
+            kind,
+            if write { Access::Write } else { Access::Read },
+            far_valid,
+        ),
+        Fault::Instruction { kind, far_valid } => (kind, Access::Exec, far_valid),
+        Fault::PcAlignment | Fault::SpAlignment => return "ALIGNMENT",
+        Fault::Undefined => return "UNDEFINED",
+        Fault::IllegalState => return "ILLEGAL_STATE",
+        Fault::Breakpoint(_) => return "BREAKPOINT",
+    };
+    match kind {
+        AbortKind::Translation(_) if far_valid => match space.probe(far, access) {
+            Probe::Guard => "GUARD",
+            _ => "UNMAPPED",
+        },
+        AbortKind::Translation(_) => "UNMAPPED",
+        AbortKind::Permission(_) => "PROTECTION",
+        AbortKind::Alignment => "ALIGNMENT",
+        _ => "ABORT",
+    }
+}
+
+fn user_fault(frame: &mut TrapFrame, info: &ExceptionInfo, fault: Fault) -> Outcome {
+    with_fp(|| serve_fault(frame, info, fault))
+}
+
+fn serve_fault(frame: &mut TrapFrame, info: &ExceptionInfo, fault: Fault) -> Outcome {
+    let r = running();
+    // SAFETY: set by kmain for this run.
+    let space = unsafe { &*r.space };
+    r.fault = fault_name(fault, info.far_el1, space);
+    diag!(
+        "TIROL DIAG FAULT launch={} esr={:#x} far={:#x} elr={:#x} sp_el0={:#x} name={}",
+        r.launch,
+        info.esr_el1,
+        info.far_el1,
+        frame.elr_el1,
+        frame.sp_el0,
+        r.fault
+    );
+    Outcome::Fault(fault)
+}
+
+fn kernel_panic(ctx: &TrapContext, reason: PanicReason) {
+    out!(
+        "T0 PANIC trap {reason:?} esr={:#x} far={:#x} elr={:#x}",
+        ctx.info.esr_el1,
+        ctx.info.far_el1,
+        ctx.frame.elr_el1
+    );
+}
+
+static CALLBACKS: Callbacks = Callbacks {
+    user_svc,
+    user_fault,
+    kernel_panic,
+};
+
+/// PSCI SYSTEM_OFF through the HVC conduit QEMU virt offers at EL1. Returns only if
+/// the call is refused; the caller then parks and the host stops QEMU.
+fn system_off() {
+    // SAFETY: SMCCC call; QEMU's PSCI emulation powers the machine off.
+    unsafe {
+        asm!("hvc #0", inout("x0") 0x8400_0008u64 => _, options(nostack));
+    }
+}
+
+// ---------------------------------------------------------------- heap
+
+/// C05 and C03 allocate (plans, the store blob, argument strings). A bump arena in
+/// .bss: single vCPU, no reentrancy, so a plain cursor suffices. Freeing the most
+/// recent block rewinds; anything else is kept until the kernel powers off.
+const HEAP: usize = 4 << 20;
+
+#[repr(C, align(16384))]
+struct Arena([u8; HEAP]);
+
+static mut ARENA: Arena = Arena([0; HEAP]);
+static mut HEAP_NEXT: usize = 0;
+static mut HEAP_HIGH: usize = 0;
+
+struct Bumper;
+
+// SAFETY: blocks never overlap (the cursor only moves past handed-out blocks, and
+// rewinds only over the block being freed); single vCPU, no allocation from traps
+// that interrupt another allocation (callbacks run only while kmain waits in run_user).
+unsafe impl core::alloc::GlobalAlloc for Bumper {
+    unsafe fn alloc(&self, l: core::alloc::Layout) -> *mut u8 {
+        let base = addr_of_mut!(ARENA) as usize;
+        // SAFETY: see the impl comment.
+        let next = unsafe { &mut *addr_of_mut!(HEAP_NEXT) };
+        let start = (base + *next + l.align() - 1) & !(l.align() - 1);
+        let end = start - base + l.size();
+        if end > HEAP {
+            return core::ptr::null_mut();
+        }
+        *next = end;
+        // SAFETY: as above.
+        unsafe {
+            let high = &mut *addr_of_mut!(HEAP_HIGH);
+            *high = (*high).max(end);
+        }
+        start as *mut u8
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: core::alloc::Layout) {
+        let base = addr_of_mut!(ARENA) as usize;
+        // SAFETY: see the impl comment.
+        let next = unsafe { &mut *addr_of_mut!(HEAP_NEXT) };
+        if p as usize + l.size() == base + *next {
+            *next = p as usize - base;
+        }
+    }
+}
+
+#[global_allocator]
+static ALLOC: Bumper = Bumper;
+
+fn heap_high() -> usize {
+    // SAFETY: plain read between runs.
+    unsafe { *addr_of!(HEAP_HIGH) }
+}
+
+// ---------------------------------------------------------------- C05 hardware sink
+
+/// C05 maps through A06 directly, so B01's `Mmu::map_zeroed` (which builds the
+/// intermediate tables) is not in the path. This sink builds them with B01's
+/// `table::ensure` before handing each `Map` to the machine; B01's `Mmu::destroy`
+/// frees them with the rest of the tree. Errors stay sticky in `Machine::error`.
+struct Tabled<'a> {
+    cell: &'a RefCell<Mach>,
+    tables: &'a mut FrameAllocator<TABLE_FRAMES>,
+}
+
+impl HwSink for Tabled<'_> {
+    fn push(&mut self, a: Action) {
+        let mut m = self.cell.borrow_mut();
+        if m.error.is_some() {
+            return;
+        }
+        if let Action::Map { asid, va, .. } = a {
+            let mut c = table::Created::default();
+            let r = m
+                .root(asid)
+                .and_then(|root| table::ensure(&mut m.mem, self.tables, asid, root, va, &mut c));
+            if let Err(e) = r {
+                m.error = Some(e);
+                return;
+            }
+        }
+        if let Err(e) = m.apply(a) {
+            m.error = Some(e);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- kmain
+
+const LIBSYSTEM_PATH: &str = "/usr/lib/libSystem.B.dylib";
+const DYLD_PATH: &str = "/usr/lib/dyld";
+/// Where applications on a mounted image are launched from: /Applications/<bundle>.
+const APPS: &str = "/Applications";
+
+static LIBSYSTEM: &[u8] = include_bytes!(env!("TIROL_H03_LIBSYSTEM"));
+static DYLD: &[u8] = include_bytes!(env!("TIROL_H03_DYLD"));
+/// HFSX volume, universal executable (x86_64, arm64e, arm64).
+static HELLO: &[u8] = include_bytes!(env!("TIROL_H03_HELLO"));
+/// The same application on an H+ (case-folding) volume.
+static HELLO_HPLUS: &[u8] = include_bytes!(env!("TIROL_H03_HELLO_HPLUS"));
+/// Refused images, one planted fault each (tools/fixtures.py, vectors/h03-v0.json).
+static NEGATIVES: [&[u8]; 7] = [
+    include_bytes!(env!("TIROL_H03_EXEC_PARENT")),
+    include_bytes!(env!("TIROL_H03_EXE_SYMLINK")),
+    include_bytes!(env!("TIROL_H03_COMPRESSED_CHUNK")),
+    include_bytes!(env!("TIROL_H03_DATA_CHECKSUM")),
+    include_bytes!(env!("TIROL_H03_PLIST_DUPLICATE_KEY")),
+    include_bytes!(env!("TIROL_H03_ARM64E_ONLY")),
+    include_bytes!(env!("TIROL_H03_SLICE_OVERLAP")),
+];
+
+/// Where C05 places each piece: main, libSystem, dyld, store, handoff, stack top
+/// (the two sets of C06).
+struct Slides([u64; 6]);
+
+const SET_A: Slides = Slides([
+    0x1_0000_0000,
+    0x2_0000_0000,
+    0x3_0000_0000,
+    0x5_0000_0000,
+    0x5_8000_0000,
+    0x6_0000_0000,
+]);
+const SET_B: Slides = Slides([
+    0x7_2340_0000,
+    0x9_8760_4000,
+    0xA_BCD0_0000,
+    0xB_0000_4000,
+    0xC_0000_0000,
+    0x7FFF_FFFF_C000,
+]);
+
+/// Scratch for opening an image: the UDIF resource plist, Info.plist and the executable.
+struct Scratch {
+    xml: alloc::vec::Vec<u8>,
+    info: alloc::vec::Vec<u8>,
+    exe: alloc::vec::Vec<u8>,
+}
+
+const EXE_CAP: usize = 512 * 1024;
+
+/// The application on `img`: its launch path and the slice for the loader, or the
+/// tirol-packages refusal code.
+fn open_app(
+    img: &[u8],
+    sc: &mut Scratch,
+) -> core::result::Result<(String, alloc::vec::Vec<u8>), &'static str> {
+    let disk = tirol_packages::udif::Udif::open(img, &mut sc.xml).map_err(|e| e.code())?;
+    let vol = tirol_packages::hfs::Volume::open(&disk).map_err(|e| e.code())?;
+    let app =
+        tirol_packages::bundle::open(&vol, &mut sc.info, &mut sc.exe).map_err(|e| e.code())?;
+    if cfg!(feature = "neg-mount-only") {
+        // Negative control: the image mounts and the bundle resolves, but nothing runs.
+        return Err("MOUNTED");
+    }
+    let payload = if cfg!(feature = "neg-first-slice") {
+        // Negative control: the first arm64-family slice, ignoring the subtype.
+        first_arm64(app.file).ok_or("NO_SLICE")?
+    } else {
+        app.payload()
+    };
+    let mut path = String::from(APPS);
+    for part in [
+        "/",
+        app.bundle_name.as_str(),
+        "/Contents/MacOS/",
+        app.executable_name.as_str(),
+    ] {
+        path.push_str(part);
+    }
+    Ok((path, payload.to_vec()))
+}
+
+fn first_arm64(file: &[u8]) -> Option<&[u8]> {
+    let be = |o: usize| {
+        file.get(o..o + 4)
+            .map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
+    };
+    let n = be(4)? as usize;
+    (0..n).find_map(|i| {
+        let e = 8 + 20 * i;
+        (be(e)? == 0x0100_000c).then(|| {
+            let (off, len) = (be(e + 8)? as usize, be(e + 12)? as usize);
+            file.get(off..off + len)
+        })?
+    })
+}
+
+fn store(main: &str, payload: alloc::vec::Vec<u8>) -> GuestStore {
+    let mut s = GuestStore::new();
+    let mut add = |p: &str, k, b: alloc::vec::Vec<u8>| {
+        s.add(p, k, b)
+            .unwrap_or_else(|e| panic_record(format_args!("store {e:?}")))
+    };
+    add(main, Kind::Executable, payload);
+    add(LIBSYSTEM_PATH, Kind::Dylib, LIBSYSTEM.to_vec());
+    add(DYLD_PATH, Kind::Interpreter, DYLD.to_vec());
+    s
+}
+
+fn hex(b: &[u8]) -> String {
+    const D: &[u8; 16] = b"0123456789abcdef";
+    b.iter()
+        .flat_map(|x| {
+            [
+                D[usize::from(x >> 4)] as char,
+                D[usize::from(x & 15)] as char,
+            ]
+        })
+        .collect()
+}
+
+/// A refusal reason as a T0 FAULT reason: upper case, `[A-Z][A-Z0-9_]{0,31}`.
+fn reason_name(e: &StartError) -> String {
+    let mut r: String = e
+        .reason()
+        .chars()
+        .map(|c| match c {
+            'a'..='z' => c.to_ascii_uppercase(),
+            'A'..='Z' | '0'..='9' => c,
+            _ => '_',
+        })
+        .take(32)
+        .collect();
+    if !r.starts_with(|c: char| c.is_ascii_uppercase()) {
+        r.insert(0, 'R');
+        r.truncate(32);
+    }
+    r
+}
+
+struct Kernel<'a> {
+    cell: &'a RefCell<Mach>,
+    frames: FrameAllocator<USER_FRAMES>,
+    tables: FrameAllocator<TABLE_FRAMES>,
+    arg: String,
+}
+
+struct Rndr;
+impl tirol_commpage::entropy::Source for Rndr {
+    fn next(&mut self) -> Option<u64> {
+        let (word, ok): (u64, u64);
+        // SAFETY: only called from EL1 after checking FEAT_RNG on this CPU.
+        unsafe {
+            asm!("mrs {word}, s3_3_c2_c4_0", "cset {ok}, ne",
+                word = out(reg) word, ok = out(reg) ok, options(nostack));
+        }
+        (ok != 0).then_some(word)
+    }
+}
+
+fn seed_guard(slot: &mut u64) -> core::result::Result<(), StartError> {
+    let isa: u64;
+    // SAFETY: ID_AA64ISAR0_EL1 is readable by the kernel at EL1.
+    unsafe {
+        asm!("mrs {}, id_aa64isar0_el1", out(reg) isa, options(nostack, nomem));
+    }
+    let present = isa >> 60 != 0;
+    tirol_stack_protector::initialize(slot, &mut Rndr, present)
+        .map_err(|_| StartError::EntropyUnavailable)
+}
+
+enum Prepared {
+    NoEntropy,
+    Task(Task<SLOTS>),
+    /// Refused before entry, with its T0 reason and the descriptors left (none).
+    Refused(String),
+}
+
+impl Kernel<'_> {
+    fn live(&self) -> usize {
+        self.frames.live_frames() + self.tables.live_frames()
+    }
+
+    fn b01(
+        &mut self,
+    ) -> B01<'_, Lin, Cpu, FrameAllocator<USER_FRAMES>, FrameAllocator<TABLE_FRAMES>> {
+        B01 {
+            machine: self.cell,
+            frames: &mut self.frames,
+            tables: &mut self.tables,
+        }
+    }
+
+    /// C05 prepares the space (C03 loads and binds, the guest dyld comes next), B07
+    /// checks it and makes the task. A C05 refusal tears the space down here.
+    fn prepare(&mut self, n: u32, img: &[u8], set: &Slides, sc: &mut Scratch) -> Prepared {
+        let asid = n as Asid;
+        let s = &set.0;
+        // H03: the image is opened here, in the guest kernel; a refusal never reaches C05.
+        let (main, payload) = match open_app(img, sc) {
+            Ok(x) => x,
+            Err(code) => return Prepared::Refused(String::from(code)),
+        };
+        let main = main.as_str();
+        let store = store(main, payload);
+        let mut space = self
+            .b01()
+            .create::<SLOTS>(
+                asid,
+                Layout {
+                    lo: 1 << 32,
+                    hi: 1 << 47,
+                },
+            )
+            .unwrap_or_else(|e| panic_record(format_args!("create {e:?}")));
+        let slides = [(main, s[0]), (LIBSYSTEM_PATH, s[1])];
+        let argv0 = if cfg!(feature = "neg-argv0") {
+            // Negative control: launched under a path that is not the bundle's.
+            "/bin/Hello"
+        } else {
+            main
+        };
+        let args = [argv0, self.arg.as_str()];
+        let req = LaunchRequest {
+            main,
+            slides: &slides,
+            interp_slide: s[2],
+            store_va: s[3],
+            handoff_va: s[4],
+            stack_top: s[5],
+            stack_size: 0x4_0000,
+            args: &args,
+            env: &[],
+        };
+        let r = {
+            let mut hw = Tabled {
+                cell: self.cell,
+                tables: &mut self.tables,
+            };
+            launch_protected(
+                &store,
+                &req,
+                &mut space,
+                &mut self.frames,
+                &mut Phys(self.cell),
+                &mut hw,
+                seed_guard,
+            )
+        };
+        if let Some(e) = self.cell.borrow_mut().error.take() {
+            panic_record(format_args!("hw {e:?} during launch {n}"));
+        }
+        let l = match r {
+            Ok(l) => l,
+            Err(e) => {
+                diag!("TIROL DIAG REFUSED launch={n} status={} {e:?}", e.status());
+                Mmu::destroy(self.cell, space, &mut self.frames, &mut self.tables)
+                    .unwrap_or_else(|e| panic_record(format_args!("destroy {e:?}")));
+                if matches!(e, StartError::EntropyUnavailable) {
+                    return Prepared::NoEntropy;
+                }
+                return Prepared::Refused(reason_name(&e));
+            }
+        };
+        for i in &l.program.images {
+            diag!(
+                "TIROL DIAG IMAGE launch={n} path={} base={:#x} slide={:#x}",
+                i.path,
+                i.base,
+                i.slide
+            );
+            for m in &i.mapped {
+                diag!(
+                    "TIROL DIAG SEG launch={n} path={} va={:#x} len={:#x} perm={}",
+                    i.path,
+                    m.va,
+                    m.len,
+                    m.perm
+                );
+            }
+        }
+        diag!(
+            "TIROL DIAG IMAGE launch={n} path={} base={:#x} slide={:#x}",
+            l.interp_path,
+            l.interp_base,
+            s[2]
+        );
+        for &(img, loc, val) in &l.program.fixups {
+            diag!("TIROL DIAG FIXUP launch={n} image={img} at={loc:#x} value={val:#x}");
+        }
+        let frame = l.entry.frame();
+        drop(l);
+        let mut be = self.b01();
+        let task = from_prepared(n as i32, space, frame, &mut be)
+            .unwrap_or_else(|e| panic_record(format_args!("from_prepared {e:?}")));
+        diag!(
+            "TIROL DIAG LAUNCH pid={n} asid={asid} pc={:#x} sp={:#x} pages={} frames={} tables={} heap={}",
+            task.frame().elr_el1,
+            task.frame().sp_el0,
+            task.space().mapped_pages(),
+            self.frames.live_frames(),
+            self.tables.live_frames(),
+            heap_high()
+        );
+        Prepared::Task(task)
+    }
+
+    /// START, then either the refusal or a run at EL0 until a terminal outcome, the
+    /// terminal record and the end of the task. Returns descriptors left.
+    fn run(&mut self, n: u32, p: Prepared) -> usize {
+        out!("T0 START {n}");
+        let mut task = match p {
+            Prepared::Task(t) => t,
+            Prepared::NoEntropy => {
+                out!("T0 UNSUPPORTED {n} entropy_source");
+                return 0;
+            }
+            Prepared::Refused(reason) => {
+                out!("T0 FAULT {n} {reason}");
+                return 0;
+            }
+        };
+        let pid = Pid::new(task.pid()).unwrap_or_else(|| panic_record(format_args!("pid")));
+        // SAFETY: single vCPU; the callbacks read this only during run_user below.
+        unsafe {
+            *addr_of_mut!(RUNNING) = Some(Running {
+                launch: n,
+                bsd: tirol_bsd::Task::new(pid),
+                space: task.space() as *const _,
+                fault: "",
+                svcs: 0,
+            })
+        };
+        let asid = task.space().asid();
+        self.cell
+            .borrow_mut()
+            .activate(asid)
+            .unwrap_or_else(|e| panic_record(format_args!("activate {e:?}")));
+        // SAFETY: EL1, before the task's first eret; FP holds no other task.
+        unsafe { fp::start_task(&mut *addr_of_mut!(FP)) };
+        let mut frame = *task.frame();
+        // SAFETY: B07 checked the frame (EL0t, entry and stack inside the space) and
+        // the active TTBR0 maps only this task's user pages; kernel pages are EL1-only.
+        let outcome = unsafe { traps::run_user(&mut frame) }
+            .unwrap_or_else(|e| panic_record(format_args!("enter {e:?}")));
+        self.cell.borrow_mut().deactivate();
+        *task.frame_mut() = frame;
+        // SAFETY: the run is over; nothing else references RUNNING.
+        let r = unsafe { (*addr_of_mut!(RUNNING)).take() }.unwrap();
+        match outcome {
+            Outcome::Exit(_) => match r.bsd.exit_code() {
+                Some(code) => exit_record(&mut Console, n, code),
+                None => panic_record(format_args!("exit without B02 exit")),
+            },
+            Outcome::Fault(_) => out!("T0 FAULT {n} {}", r.fault),
+            Outcome::Unsupported(u) => {
+                diag!("TIROL DIAG UNSUPPORTED launch={n} {u:?}");
+                out!("T0 FAULT {n} UNSUPPORTED")
+            }
+            other => panic_record(format_args!("outcome {other:?}")),
+        }
+        let svcs = r.svcs;
+        drop(r);
+        let mut be = self.b01();
+        let exit = task
+            .exit(&mut be)
+            .unwrap_or_else(|e| panic_record(format_args!("exit {e:?}")));
+        diag!(
+            "TIROL DIAG END launch={n} pid={} asid={asid} svcs={} released={} closed={} left={} frames={} tables={}",
+            exit.pid,
+            svcs,
+            exit.frames_released,
+            exit.closed_count,
+            exit.handles_left,
+            self.frames.live_frames(),
+            self.tables.live_frames()
+        );
+        exit.handles_left
+    }
+}
+
+#[no_mangle]
+extern "C" fn kmain() -> ! {
+    // SAFETY: written by boot_early before the MMU was switched on.
+    let h = unsafe { addr_of!(HANDOFF).read().assume_init() };
+    let mut cpu = Cpu;
+    cpu.set_ttbr0(h.empty);
+    // SAFETY: TLB maintenance; nothing runs from TTBR0 any more.
+    unsafe {
+        asm!(
+            "dsb ishst",
+            "tlbi vmalle1",
+            "dsb ish",
+            "isb",
+            options(nostack)
+        )
+    }
+    // SAFETY: A07 vectors; we are at EL1 on SP_EL1.
+    unsafe { traps::install_vectors() };
+    traps::set_supervisor(&CALLBACKS);
+
+    // A01: DTB facts and the boot plan, then B01's final kernel map.
+    // SAFETY: the bootstrap map covers QEMU's DTB window read-only.
+    let dtb = unsafe { core::slice::from_raw_parts((RAM_BASE + KOFF) as *const u8, DTB_CAP) };
+    let facts = parse_virt(dtb).unwrap_or_else(|| fail("DTB"));
+    let mmfr0 = sysreg_mmfr0();
+    let (midr, pfr0): (u64, u64);
+    // SAFETY: EL1 identification registers.
+    unsafe {
+        asm!("mrs {}, MIDR_EL1", out(reg) midr, options(nomem, nostack));
+        asm!("mrs {}, ID_AA64PFR0_EL1", out(reg) pfr0, options(nomem, nostack));
+    }
+    let (sec, stack) = sections(KOFF);
+    let image = ImageSpans {
+        kernel: Span {
+            start: sec.text.start,
+            end: stack.start,
+        },
+        stack,
+    };
+    let info: BootInfo = plan(&facts, &image, 1, CpuFeatures { midr, mmfr0, pfr0 })
+        .unwrap_or_else(|e| fail(e.name()));
+    let regions = kmap::plan(&info, &sec).unwrap_or_else(|_| fail("KMAP_PLAN"));
+    let mut bump = Bump {
+        next: h.pool_next,
+        end: h.pool_end,
+    };
+    let mut lin = Lin(KOFF);
+    let kroot = table::new_table(&mut lin, &mut bump, 1).unwrap_or_else(|_| fail("POOL"));
+    for r in &regions[..regions.len() - 1] {
+        kmap::map_region(&mut lin, &mut bump, kroot, KOFF, r)
+            .unwrap_or_else(|_| fail("KMAP_BUILD"));
+    }
+    // SAFETY: the final root maps this image, stack and console as the bootstrap did.
+    unsafe {
+        asm!("dsb ishst", "msr ttbr1_el1, {}", "isb", "tlbi vmalle1", "dsb ish", "isb",
+             in(reg) kroot, options(nostack))
+    }
+    out!(
+        "TIROL RAM_MIB {} FREE {:#x}",
+        facts.ram_bytes >> 20,
+        info.free.start
+    );
+
+    // The host's challenge, from A01's reserved input page, passed as argv[1] in hex.
+    let mut challenge = [0u8; INPUT_LEN];
+    // SAFETY: kmap maps the input page K_R at INPUT_BASE+KOFF.
+    unsafe {
+        core::ptr::copy_nonoverlapping(
+            (INPUT_BASE + KOFF) as *const u8,
+            challenge.as_mut_ptr(),
+            INPUT_LEN,
+        )
+    };
+
+    let cell = RefCell::new(Machine::new(Lin(KOFF), Cpu, kroot, h.empty));
+    // SAFETY: cell lives until the end of kmain, which never returns.
+    unsafe { *addr_of_mut!(MACHINE) = &cell as *const _ };
+    let free = info.free.start;
+    let uf = USER_FRAMES as u64 * PAGE;
+    let mut k = Kernel {
+        cell: &cell,
+        frames: FrameAllocator::new(Granule::K16, free, uf, &[]).unwrap_or_else(|_| fail("FRAMES")),
+        tables: FrameAllocator::new(Granule::K16, free + uf, TABLE_FRAMES as u64 * PAGE, &[])
+            .unwrap_or_else(|_| fail("TABLES")),
+        arg: hex(&challenge),
+    };
+    out!("TIROL READY");
+    let baseline = k.live();
+
+    out!("T0 BOOT {}", info.page_shift);
+    diag!(
+        "TIROL DIAG BASELINE frames={} tables={}",
+        k.frames.live_frames(),
+        k.tables.live_frames()
+    );
+    let mut sc = Scratch {
+        xml: alloc::vec![0; tirol_packages::udif::MAX_XML],
+        info: alloc::vec![0; tirol_packages::bundle::MAX_INFO],
+        exe: alloc::vec![0; EXE_CAP],
+    };
+    let mut descriptors = 0usize;
+    // 1: the app from the HFSX image, 2: from the H+ image under the second slide set.
+    // 3..: refused images. Each is opened and prepared just before it runs.
+    let mut n = 0;
+    for (img, set) in [(HELLO, &SET_A), (HELLO_HPLUS, &SET_B)]
+        .into_iter()
+        .chain(NEGATIVES.iter().map(|&i| (i, &SET_A)))
+    {
+        n += 1;
+        let p = k.prepare(n, img, set, &mut sc);
+        descriptors += k.run(n, p);
+    }
+    let frames = k.live() as i64 - baseline as i64;
+    out!("T0 CLEAN {frames} {descriptors}");
+    out!("T0 END");
+    system_off();
+    halt()
+}
+
+fn fail(code: &str) -> ! {
+    out!("TIROL FAIL {code}");
+    halt()
+}
