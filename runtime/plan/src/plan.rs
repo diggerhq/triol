@@ -227,6 +227,9 @@ fn first_unsupported(path: &str, img: &Image<'_>, profile: Profile) -> Result<()
         }
         img.kind != Kind::Dylib
             || !match u {
+                Unsupported::LoadCommand(macho::LC_ROUTINES_64) => {
+                    profile == Profile::Aliases && img.routine.is_some()
+                }
                 Unsupported::ReexportDylib => profile != Profile::Strict,
                 Unsupported::UpwardDylib => {
                     matches!(profile, Profile::Upward | Profile::Weak | Profile::Aliases)
@@ -448,6 +451,7 @@ fn inert_components(imgs: &[Loaded<'_>], before: &[Vec<usize>]) -> Vec<u64> {
             group & (1 << j) == 0
                 || (normal[j] & group == group
                     && !before[j].contains(&j)
+                    && l.img.routine.is_none()
                     && !l.img.sections.iter().any(|s| {
                         matches!(s.ty, S_MOD_INIT_FUNC_POINTERS | macho::S_INIT_FUNC_OFFSETS)
                             && s.size != 0
@@ -1079,6 +1083,43 @@ fn build<S: Store + ?Sized>(
     let mut inits = Vec::new();
     for ii in order {
         let l = &imgs[ii];
+        // LC_ROUTINES_64 carries a preferred VA, not an image offset. Run
+        // it after dependencies but before this image's section constructors.
+        if let Some(addr) = l.img.routine {
+            let fail = || {
+                err(
+                    &l.path,
+                    ErrorKind::Initializer {
+                        addr,
+                        why: "invalid LC_ROUTINES_64 target",
+                    },
+                    "",
+                )
+            };
+            let pc = addr.checked_add(planned[ii].slide).ok_or_else(fail)?;
+            if addr == 0 || addr % 4 != 0 || pc >= USER_VA_END || !exec_va(ii, pc) {
+                return Err(fail());
+            }
+            let mut hits = l
+                .img
+                .sections
+                .iter()
+                .filter(|s| s.addr < addr + 4 && addr < s.addr + s.size);
+            let sec = hits.next().ok_or_else(fail)?;
+            let seg = &l.img.segments[sec.segment];
+            if hits.next().is_some()
+                || sec.ty != macho::S_REGULAR
+                || sec.name() != "__TEXT,__text"
+                || sec.segname != seg.name
+                || addr < sec.addr
+                || addr + 4 > sec.addr + sec.size
+                || seg.initprot != (macho::VM_PROT_READ | VM_PROT_EXECUTE)
+                || seg.maxprot & macho::VM_PROT_WRITE != 0
+            {
+                return Err(fail());
+            }
+            inits.push((ii, pc));
+        }
         for sec in l
             .img
             .sections

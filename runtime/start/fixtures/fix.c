@@ -15,9 +15,19 @@ struct fix_state {
   long pid;        /* getpid() as seen from the initializer */
 };
 static struct fix_state st;
+#ifdef C05_ROUTINE
+static volatile int first;
+void fix_first(void) {
+  if (st.order != 0 || first) __builtin_trap();
+  first = 1;
+}
+#endif
 
 __attribute__((constructor)) static void fix_init(int argc, char **argv, char **envp, char **apple,
                                                   const void *vars) {
+#ifdef C05_ROUTINE
+  if (first != 1) __builtin_trap();
+#endif
   st.lib_seen = st.order + 1;
   st.order++;
   st.argc = argc;
