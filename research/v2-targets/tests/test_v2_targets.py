@@ -163,7 +163,7 @@ class Corpus(unittest.TestCase):
 
     def test_provenance_records_match_pins(self):
         prov = json.load(open(os.path.join(ROOT, "PROVENANCE.json")))
-        ext = {r["id"]: r for r in prov["records"] if r["location"] == "external"}
+        ext = {r["id"]: r for r in prov["records"] if r["location"] == "external" and r["kind"] == "binary"}
         for a in self.corpus["apps"]:
             r = ext.get("e01-" + a["id"])
             self.assertIsNotNone(r, a["id"])
