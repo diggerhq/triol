@@ -30,7 +30,7 @@ for variant in flip trap; do
     clang --target=arm64-apple-macos14 -c "$b/$variant.S" -o "$b/$variant.o"
     "${ld[@]}" -dylib -compatibility_version 1.0.0 -current_version 1.0.0 \
         -install_name /usr/lib/libSystem.B.dylib -o "$b/$variant.dylib" \
-        "$b"/{libsystem,protector,stdio,abort}.o "$b/$variant.o"
+        "$b"/{libsystem,protector,stdio,abort,file}.o "$b/$variant.o"
 done
 python3 -I ../start/tools/round_linkedit.py "$b"/{without,flip,trap}.dylib "$lib" "$fix" "$b/caller"
 python3 -I check.py

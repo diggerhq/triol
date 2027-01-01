@@ -54,6 +54,9 @@ int main(void) {
         long n = read(fd, buf, part ? sizeof buf : 17);
         CHECK(n == (part ? 751 : 17));
         for (long i = 0; i < n; i++) hash = (hash ^ buf[i]) * 16777619u;
+#ifdef EXACT
+        CHECK(write(1, buf, n) == n);
+#endif
         total += n;
     }
     CHECK(read(fd, buf, sizeof buf) == 0);
@@ -66,7 +69,9 @@ int main(void) {
     CHECK(write(fd, "x", 1) == -1 && errno == 9);
     CHECK(close(2) == 0 && open("data.bin", 0) == 2);
     CHECK(write(2, "x", 1) == -1 && errno == 9);
+#ifndef EXACT
     printf("size %lu fnv1a32 %08x\n", total, hash);
+#endif
     return 0; // intentionally leave files open for teardown
 #endif
 }
