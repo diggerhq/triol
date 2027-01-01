@@ -1,0 +1,48 @@
+[package]
+name = "tirol-h03-guest"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# H03 guest kernel: the C06 kernel (integration/dynamic/kernel) with an application
+# launched from a disk image opened by tirol-packages. Paths point at the shared crates;
+# nothing here is vendored apart from the kernel glue in src/.
+[[bin]]
+name = "tirol-h03-guest"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-stack-protector = { path = "../../../runtime/stack-protector" }
+tirol-commpage = { path = "../../../kernel/commpage" }
+tirol-boot = { path = "../../../kernel/boot" }
+tirol-memory = { path = "../../../kernel/memory" }
+tirol-mmu = { path = "../../../kernel/mmu" }
+tirol-traps = { path = "../../../kernel/traps" }
+tirol-bsd = { path = "../../../kernel/bsd" }
+tirol-tasks = { path = "../../../kernel/tasks" }
+tirol-launch = { path = "../../../kernel/launch" }
+tirol-fpsimd = { path = "../../../kernel/fpsimd" }
+tirol-start = { path = "../../../runtime/start" }
+tirol-packages = { path = ".." }
+
+[features]
+# Untyped TIROL DIAG lines; the T0 runner rejects this build.
+diag = []
+# Negative controls, each must be rejected by the T0 runner (see check.sh).
+neg-first-slice = []  # launch the first arm64-family slice (the arm64e decoy)
+neg-mount-only = []   # open the image and resolve the bundle, launch nothing
+neg-argv0 = []        # launch the right slice under a path outside the bundle
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]
