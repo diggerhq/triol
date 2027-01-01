@@ -581,6 +581,22 @@ impl Router {
         Err(unsupported(host, "drag_formation"))
     }
 
+    /// `draggingSession:movedToPoint:` to the source: not implemented, traps.
+    pub fn source_moved<H: Host>(&mut self, host: &mut H) -> Result<(), Error> {
+        Err(unsupported(host, "drag_moved_to_point"))
+    }
+
+    /// `draggingSource` (always nil across processes on the Mac; no in-process
+    /// object hand-off yet): traps.
+    pub fn dragging_source<H: Host>(&mut self, host: &mut H) -> Result<(), Error> {
+        Err(unsupported(host, "drag_source"))
+    }
+
+    /// `enumerateDraggingItemsWithOptions:...` (per-item drag images): traps.
+    pub fn enumerate_items<H: Host>(&mut self, host: &mut H) -> Result<(), Error> {
+        Err(unsupported(host, "drag_enumerate_items"))
+    }
+
     pub fn live(&self) -> Option<u32> {
         self.live.as_ref().map(|s| s.id)
     }

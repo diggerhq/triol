@@ -44,6 +44,9 @@ pub fn split_wire_type(w: &str) -> Option<(usize, &str)> {
         return Some((0, w));
     };
     let (n, ty) = rest.split_once('/')?;
+    if n.is_empty() || n.len() > 2 || !n.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
     let i: usize = n.parse().ok()?;
     if i == 0 || i >= MAX_ITEMS || ty.is_empty() || n.starts_with('0') {
         return None;
@@ -595,6 +598,28 @@ impl<S: Pboard, H: Host> Pasteboard<S, H> {
     /// not implemented, traps.
     pub fn detect_patterns(&mut self) -> Result<(), Error> {
         Err(unsupported(&mut self.host, "pb_detect_patterns"))
+    }
+
+    /// `pasteboardWithUniqueName`: not implemented, traps.
+    pub fn with_unique_name(svc: S, mut host: H) -> Result<Self, Error> {
+        let _ = svc;
+        Err(unsupported(&mut host, "pb_unique_name"))
+    }
+
+    /// `addTypes:owner:`: not implemented, traps.
+    pub fn add_types(&mut self) -> Result<(), Error> {
+        Err(unsupported(&mut self.host, "pb_add_types"))
+    }
+
+    /// `setPropertyList:forType:` for anything but the filenames list: not
+    /// implemented, traps.
+    pub fn set_property_list(&mut self) -> Result<(), Error> {
+        Err(unsupported(&mut self.host, "pb_set_property_list"))
+    }
+
+    /// `canReadObjectForClasses:options:`: not implemented, traps.
+    pub fn can_read_object(&mut self) -> Result<bool, Error> {
+        Err(unsupported(&mut self.host, "pb_can_read_object"))
     }
 
     /// `releaseGlobally`: not implemented, traps.

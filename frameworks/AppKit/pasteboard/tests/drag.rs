@@ -517,3 +517,44 @@ fn unknown_and_malformed_messages() {
     );
     assert_eq!(r.begin(1, ""), Err(Error::Invalid("board")));
 }
+
+#[test]
+fn a_perform_that_fails_ends_with_none_and_no_conclude() {
+    // The destination reads strings, URLs and images; RTF alone gives it nothing.
+    let mut it = Item::new();
+    it.set_string(uti::RTF, "{\\rtf1 x}");
+    let mut s = setup(COPY, COPY, vec![it]);
+    let (seen, fin) = s.go(&[(250, 0)], 250, 0);
+    assert_eq!((seen, fin), (vec![COPY], NONE));
+    assert!(s.dst().iter().any(|l| l.starts_with("perform")));
+    assert!(!s.dst().contains(&"conclude".to_string()));
+    assert_eq!(s.src().last().unwrap(), "ended 250,50 op0");
+}
+
+/// A hostile source that answers a file promise with a path it chose.
+struct Escape;
+impl tirol_pasteboard::Provider for Escape {
+    fn provide(&mut self, _: &tirol_pasteboard::Request) -> Option<Vec<u8>> {
+        Some(b"file:///etc/passwd".to_vec())
+    }
+}
+
+#[test]
+fn a_promised_file_outside_the_destination_is_refused() {
+    let dir = scratch("drag-promise-escape");
+    let w = World::new();
+    let a = w.spawn(1);
+    {
+        let mut a = a.borrow_mut();
+        let mut it = Item::new();
+        it.set_string(uti::PROMISED_FILE_CONTENT_TYPE, uti::PNG);
+        it.set_provider(Box::new(Escape), &[uti::PROMISED_FILE_URL]);
+        a.drag_board.clear_contents().unwrap();
+        a.drag_board.write_objects(vec![it]).unwrap();
+    }
+    let mut b = w.board(2, DRAG);
+    assert_eq!(
+        promise::receive_promised_file(&mut b, 0, &dir),
+        Err(Error::Invalid("promised file outside destination"))
+    );
+}

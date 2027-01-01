@@ -449,3 +449,119 @@ fn file_urls_and_plists_round_trip() {
         None
     );
 }
+
+#[test]
+fn file_urls_only_rejects_a_non_file_url_even_under_the_file_url_type() {
+    let w = World::new();
+    let mut a = w.board(1, GENERAL);
+    let mut b = w.board(2, GENERAL);
+    a.clear_contents().unwrap();
+    let mut web = Item::new();
+    web.set_string(uti::URL, "https://example.com/a");
+    let mut odd = Item::new();
+    odd.set_string(uti::FILE_URL, "https://example.com/b");
+    a.write_objects(vec![web, odd]).unwrap();
+    let only = ReadOptions {
+        file_urls_only: true,
+        contents_conform_to: &[],
+    };
+    assert!(b.read_objects(&[ReadClass::Url], &only).unwrap().is_empty());
+    assert_eq!(
+        b.read_objects(&[ReadClass::Url], &ReadOptions::default())
+            .unwrap(),
+        vec![
+            ReadObject::Url("https://example.com/a".into()),
+            ReadObject::Url("https://example.com/b".into())
+        ]
+    );
+}
+
+/// A service that hands the owner a promise request for an older change.
+struct StaleSvc {
+    fulfilled: Rc<RefCell<Vec<Vec<u8>>>>,
+    queued: bool,
+}
+impl tirol_pasteboard::service::Pboard for StaleSvc {
+    fn clear(&mut self, _: &[u8], _: bool) -> Result<(u32, u64), i32> {
+        Ok((0, 5))
+    }
+    fn write(&mut self, _: &[u8], _: u64, _: &[u8], _: &[u8]) -> Result<u32, i32> {
+        Ok(0)
+    }
+    fn promise(&mut self, _: &[u8], _: u64, _: &[u8]) -> Result<u32, i32> {
+        Ok(0)
+    }
+    fn fulfill(&mut self, _: &tirol_pasteboard::service::Provide, d: &[u8]) -> Result<u32, i32> {
+        self.fulfilled.borrow_mut().push(d.to_vec());
+        Ok(tirol_pasteboard::service::PB_STALE)
+    }
+    fn types(&mut self, _: &[u8]) -> Result<(u64, Vec<Vec<u8>>), i32> {
+        Ok((5, vec![]))
+    }
+    fn read(&mut self, _: &[u8], _: &[u8]) -> Result<Result<Vec<u8>, u32>, i32> {
+        Ok(Err(1))
+    }
+    fn change_count(&mut self, _: &[u8]) -> Result<u64, i32> {
+        Ok(5)
+    }
+    fn take(&mut self) -> Option<tirol_pasteboard::service::Provide> {
+        (!std::mem::replace(&mut self.queued, true)).then(|| tirol_pasteboard::service::Provide {
+            change: 4,
+            board: GENERAL.as_bytes().to_vec(),
+            ty: uti::STRING.as_bytes().to_vec(),
+        })
+    }
+}
+
+#[test]
+fn a_promise_request_for_an_older_change_is_not_given_to_the_provider() {
+    let fulfilled = Rc::new(RefCell::new(Vec::new()));
+    let calls = Rc::new(RefCell::new(Vec::new()));
+    let w = World::new();
+    let mut p = tirol_pasteboard::Pasteboard::general(
+        StaleSvc {
+            fulfilled: fulfilled.clone(),
+            queued: false,
+        },
+        w.host(1),
+    );
+    p.declare_types(
+        &[uti::STRING],
+        Some(Box::new(Lazy {
+            calls: calls.clone(),
+            finished: Rc::default(),
+        })),
+    )
+    .unwrap();
+    assert_eq!(p.service_promises().unwrap(), 1);
+    assert!(calls.borrow().is_empty());
+    assert_eq!(*fulfilled.borrow(), vec![Vec::<u8>::new()]);
+}
+
+#[test]
+fn every_other_unsupported_entry_point_traps() {
+    let w = World::new();
+    let mut p = w.board(8, GENERAL);
+    assert!(p.add_types().is_err());
+    assert!(p.set_property_list().is_err());
+    assert!(p.can_read_object().is_err());
+    assert!(tirol_pasteboard::Pasteboard::with_unique_name(w.conn(8), w.host(8)).is_err());
+    let mut r = tirol_pasteboard::drag::Router::new();
+    let mut h = w.host(8);
+    assert!(r.source_moved(&mut h).is_err());
+    assert!(r.dragging_source(&mut h).is_err());
+    assert!(r.enumerate_items(&mut h).is_err());
+    assert_eq!(
+        w.log.lines(),
+        [
+            "pb_add_types",
+            "pb_set_property_list",
+            "pb_can_read_object",
+            "pb_unique_name",
+            "drag_moved_to_point",
+            "drag_source",
+            "drag_enumerate_items"
+        ]
+        .map(|x| format!("T0 UNSUPPORTED 8 {x}"))
+    );
+}

@@ -1,0 +1,53 @@
+entry_point	status	rust	t0_what
++[NSPasteboard generalPasteboard]	implemented	Pasteboard::general	-
++[NSPasteboard pasteboardWithName:]	implemented	Pasteboard::with_name	-
++[NSPasteboard pasteboardWithUniqueName]	unsupported	Pasteboard::with_unique_name	pb_unique_name
+-[NSPasteboard name]	implemented	Pasteboard::name	-
+-[NSPasteboard changeCount]	implemented	Pasteboard::change_count	-
+-[NSPasteboard clearContents]	implemented	Pasteboard::clear_contents	-
+-[NSPasteboard prepareForNewContentsWithOptions:]	partial	Pasteboard::prepare_for_new_contents	pb_current_host_only
+-[NSPasteboard declareTypes:owner:]	implemented	Pasteboard::declare_types	-
+-[NSPasteboard addTypes:owner:]	unsupported	Pasteboard::add_types	pb_add_types
+-[NSPasteboard writeObjects:]	implemented	Pasteboard::write_objects	-
+-[NSPasteboard setData:forType:]	implemented	Pasteboard::set_data	-
+-[NSPasteboard setString:forType:]	implemented	Pasteboard::set_string	-
+-[NSPasteboard setPropertyList:forType:]	unsupported	Pasteboard::set_property_list	pb_set_property_list
+-[NSPasteboard types]	implemented	Pasteboard::types	-
+-[NSPasteboard pasteboardItems]	implemented	Pasteboard::items	-
+-[NSPasteboard availableTypeFromArray:]	implemented	Pasteboard::available_type_from	-
+-[NSPasteboard canReadItemWithDataConformingToTypes:]	implemented	Pasteboard::can_read_item_conforming_to	-
+-[NSPasteboard canReadObjectForClasses:options:]	unsupported	Pasteboard::can_read_object	pb_can_read_object
+-[NSPasteboard dataForType:]	implemented	Pasteboard::data_for_type	-
+-[NSPasteboard stringForType:]	implemented	Pasteboard::string_for_type	-
+-[NSPasteboard propertyListForType:]	partial	Pasteboard::data_for_type(NSFilenamesPboardType)	-
+-[NSPasteboard readObjectsForClasses:options:]	partial	Pasteboard::read_objects	pb_read_attributed_string
+-[NSPasteboard detectPatternsForPatterns:completionHandler:]	unsupported	Pasteboard::detect_patterns	pb_detect_patterns
+-[NSPasteboard releaseGlobally]	unsupported	Pasteboard::release_globally	pb_release_globally
+-[NSPasteboardItem setData:forType:]	implemented	Item::set_data	-
+-[NSPasteboardItem setString:forType:]	implemented	Item::set_string	-
+-[NSPasteboardItem setDataProvider:forTypes:]	implemented	Item::set_provider	-
+-[NSPasteboardItem dataForType:]	implemented	Pasteboard::data_for_item	-
+-[NSPasteboardItemDataProvider pasteboard:item:provideDataForType:]	implemented	Provider::provide	-
+-[NSPasteboardItemDataProvider pasteboardFinishedWithDataProvider:]	implemented	Provider::finished	-
+NSFilePromiseProvider	implemented	promise::FilePromiseProvider	-
+-[NSFilePromiseReceiver fileTypes]	implemented	promise::promised_file_type	-
+-[NSFilePromiseReceiver receivePromisedFilesAtDestination:options:operationQueue:reader:]	implemented	promise::receive_promised_file	pb_paste_location
+-[NSView beginDraggingSessionWithItems:event:source:]	implemented	DragClient::begin + Router::begin	-
+-[NSDraggingSource draggingSession:sourceOperationMaskForDraggingContext:]	implemented	DraggingSource::operation_mask	-
+-[NSDraggingSource draggingSession:endedAtPoint:operation:]	implemented	DraggingSource::ended	-
+-[NSDraggingSource draggingSession:movedToPoint:]	unsupported	Router::source_moved	drag_moved_to_point
+-[NSDraggingDestination draggingEntered:]	implemented	DraggingDestination::entered	-
+-[NSDraggingDestination draggingUpdated:]	implemented	DraggingDestination::updated	-
+-[NSDraggingDestination draggingExited:]	implemented	DraggingDestination::exited	-
+-[NSDraggingDestination prepareForDragOperation:]	implemented	DraggingDestination::prepare	-
+-[NSDraggingDestination performDragOperation:]	implemented	DraggingDestination::perform	-
+-[NSDraggingDestination concludeDragOperation:]	implemented	DraggingDestination::conclude	-
+-[NSDraggingInfo draggingSourceOperationMask]	implemented	DragInfo::mask	-
+-[NSDraggingInfo draggingPasteboard]	implemented	DragInfo::board	-
+-[NSDraggingInfo draggingLocation]	implemented	DragInfo::x,y	-
+-[NSDraggingInfo draggingSequenceNumber]	implemented	DragInfo::sequence	-
+-[NSDraggingInfo draggingSource]	unsupported	Router::dragging_source	drag_source
+-[NSDraggingInfo enumerateDraggingItemsWithOptions:forView:classes:searchOptions:usingBlock:]	unsupported	Router::enumerate_items	drag_enumerate_items
+-[NSDraggingInfo draggingFormation]	unsupported	Router::set_formation	drag_formation
+NSSpringLoadingDestination	unsupported	Router::spring_load	drag_spring_loading
+drag control message of unknown kind	unsupported	DragClient::handle	drag_msg_<kind>
