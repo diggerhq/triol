@@ -26,9 +26,16 @@ The library is `no_std` + `alloc`, `forbid(unsafe_code)`, and has no external cr
   Both profiles record the half-open file range in `Program.images[i].signature` and skip
   the payload. No verification or enforcement occurs. Invalid metadata yields
   `image_mismatch` before mapping. A12 can reject malformed command framing earlier.
-- Only `load_c05` allows C05's measured `LC_DYSYMTAB` (0xb).
-- Segments must be granule-aligned, inside the user VA range, with file bytes inside the image and
-  valid protections. A zero-protection segment (`__PAGEZERO`) is reserved, not mapped. Images may
+- C03-3-1 profile for both `load` and `load_c05`: one optional 80-byte
+  `LC_DYSYMTAB` (0xb) requires a single 24-byte `LC_SYMTAB`. The local, external
+  and undefined symbol ranges must fit its symbol count. The nlist_64 and string
+  tables and all six auxiliary arrays must fit the file, including the starting
+  offsets of empty ranges. Contents are opaque. Invalid ranges report
+  `image_mismatch` naming `LC_DYSYMTAB` before mapping.
+- Segment starts and sizes must be granule-aligned, inside the user VA range, with file bytes inside the image and
+  valid protections. Only mapped `__LINKEDIT` may end mid-page. Round its mapping
+  up to the granule and zero-fill after filesize. File bytes must still fit the
+  declared vmsize, and padding cannot authorize fixups, symbols or initializers. A zero-protection segment (`__PAGEZERO`) is reserved, not mapped. Images may
   not overlap each other or a reserved range.
 - The plan is checked against the bytes: segments are re-parsed and must equal bytes plus slide.
 - Every fixup must be 8-byte aligned and inside a writable mapped segment of its own image. A rebase
