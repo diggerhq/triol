@@ -54,10 +54,11 @@ def build():
         if reason not in A12_REASON_CLASS:
             raise SystemExit("A12 reports %s on the target but no profile class maps it" % reason)
         rejected[A12_REASON_CLASS[reason]] = reason
-    diag = real["runs"]["diag_notlv_full_provider"]["result"]
-    modeled_ok = (diag.get("status") == "ok" and diag["unresolved_binds"] == 0
-                  and diag["main_binds"] == inv["fixups"]["bind_count"]
-                  and diag["main_rebases"] == inv["fixups"]["rebase_count"])
+    plan = real["runs"]["plan_untouched_with_provider"]["result"]
+    modeled_ok = (plan.get("status") == "ok" and plan["unresolved_binds"] == 0
+                  and plan.get("tlv", {}).get("count") == 1
+                  and plan["main_binds"] == inv["fixups"]["bind_count"]
+                  and plan["main_rebases"] == inv["fixups"]["rebase_count"])
 
     def blockers(providers, services):
         out = []
@@ -117,7 +118,7 @@ def build():
         it = {"id": "import:" + name, "kind": "import", "symbol": name, "family": family, "stage": "call",
               "weak": imp["weak"], "lib_ordinal": imp["lib_ordinal"], "providers": providers,
               "services": services, "blockers": bl,
-              "link": "modeled" if modeled_ok and not cls else ("unsupported" if cls else "planned"),
+              "link": "unsupported" if cls in rejected else ("modeled" if modeled_ok else "planned"),
               "status": status({}, bl)}
         if sdef.get("note"):
             it["note"] = sdef["note"]
@@ -165,7 +166,7 @@ def build():
     profile = {
         "v": 0, "target": c.TARGET, "sha256": inv["sha256"],
         "claim": "Plan only. No item is implemented or passing; 'modeled' means A12 plans it on target bytes "
-                 "(TLV-cleared diagnostic copy for fixups), not that a provider exists.",
+                 "(synthetic provider for fixups), not that a provider exists.",
         "evidence": {"inputs": inputs(), "a12_first_divergence": real["runs"]["plan_untouched"]["result"],
                      "a12_diagnostic_next": real["runs"]["diag_notlv_no_provider"]["result"]},
         "counts": counts, "classes": items, "services": services, "imports": imports,

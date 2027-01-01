@@ -36,11 +36,25 @@ class Build(unittest.TestCase):
         for i in p["imports"]:
             self.assertTrue(i["providers"] or i["status"] == "unsupported", i["id"])
 
-    def test_first_rank_is_observed_first_divergence(self):
+    def test_untouched_jq_needs_libsystem_and_models_tlv(self):
         p, g = b.build()
-        self.assertEqual(p["evidence"]["a12_first_divergence"]["reason"], "thread_local_variables")
-        self.assertEqual(g["ranked"][0]["id"], "tls.descriptors")
+        self.assertEqual(p["evidence"]["a12_first_divergence"]["reason"], "missing_dylib")
+        self.assertEqual(p["evidence"]["a12_first_divergence"]["detail"], "/usr/lib/libSystem.B.dylib")
+        self.assertEqual(g["ranked"][0]["id"], "svc.entropy")
+        tls = next(i for i in p["classes"] if i["id"] == "tls.descriptors")
+        self.assertEqual(tls["status"], "modeled")
+        thunk = next(i for i in p["imports"] if i["symbol"] == "__tlv_bootstrap")
+        self.assertEqual(thunk["link"], "modeled")
         self.assertEqual(g["ranked"][0]["status"], "unsupported")
+
+    def test_dropped_descriptor_invalidates_model(self):
+        def drop(doc):
+            doc["runs"]["plan_untouched_with_provider"]["result"]["tlv"]["count"] = 0
+            return doc
+        with patched(c.REAL, drop):
+            p, _ = b.build()
+        tls = next(i for i in p["classes"] if i["id"] == "tls.descriptors")
+        self.assertEqual(tls["status"], "planned")
 
     def test_nothing_is_claimed_implemented(self):
         p, _ = b.build()
@@ -65,7 +79,7 @@ class Build(unittest.TestCase):
 
     def test_no_model_evidence_means_planned_not_modeled(self):
         def fail(doc):
-            doc["runs"]["diag_notlv_full_provider"]["result"] = {"status": "fail", "unresolved_binds": 1,
+            doc["runs"]["plan_untouched_with_provider"]["result"] = {"status": "fail", "unresolved_binds": 1,
                                                                  "main_binds": 0, "main_rebases": 0}
             return doc
         with patched(c.REAL, fail):

@@ -132,6 +132,12 @@ pub fn plan_image(
         va: s.addr + slide,
         size: s.size,
     };
+    if flag && !vars.iter().any(|s| s.size != 0) {
+        return Err(bad(
+            "MH_HAS_TLV_DESCRIPTORS without descriptors",
+            String::new(),
+        ));
+    }
     if !vars.is_empty() && !flag {
         return Err(bad(
             "descriptors without MH_HAS_TLV_DESCRIPTORS",
