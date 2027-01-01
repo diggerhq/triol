@@ -93,6 +93,7 @@ static NSTextField *label(NSString *s, NSRect r, NSString *ident) {
     ok.identifier = ok.accessibilityIdentifier = @"ok";
     [c addSubview:ok];
 
+    w.restorable = NO;  // nothing to save or restore between runs
     w.initialFirstResponder = nil;
     NSRect vis = NSScreen.mainScreen.visibleFrame;
     [w setFrameTopLeftPoint:NSMakePoint(NSMinX(vis) + 80, NSMaxY(vis) - 80)];
