@@ -1,0 +1,10 @@
+{
+ "run": "tirol-az01-20270101021737",
+ "size": "Standard_D2pls_v6",
+ "region": "swedencentral",
+ "rg": "oc-demo-weu",
+ "image": "Canonical:ubuntu-24_04-lts:server-arm64:latest",
+ "created_at": 1798769857,
+ "deleted_at": 1798770079,
+ "resources_left": []
+}

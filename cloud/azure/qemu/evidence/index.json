@@ -1,0 +1,44 @@
+{
+ "kind": "tirol-e07-index",
+ "rows": [
+  {
+   "a08": "pass pass",
+   "at": "2027-01-01T02:21:33+00:00",
+   "bundle": "azure-r2-f2107f14.bundle",
+   "cast": "demo.cast",
+   "challenge": "509b289d4d56e06a08ac9d4e6fe7a03a",
+   "echoed": true,
+   "evaluator": "AZ01 worker (cs AZ01 thread)",
+   "grade": "pass",
+   "note": "AZ01: Azure Standard_D2pls_v6 swedencentral, QEMU TCG; B06 check.sh passed on the VM",
+   "ran_under": "r2-f2107f14",
+   "reason": "",
+   "rung": 2,
+   "screens": [],
+   "stand_in": null,
+   "status": "accepted",
+   "ticket": "r2-f2107f14",
+   "title": "G1: synthetic Mach-O at EL0, exit 37, a fault, a fresh process"
+  },
+  {
+   "a08": "pass pass",
+   "at": "2027-01-01T02:21:33+00:00",
+   "bundle": "ci-r2-dbe88db8",
+   "cast": "demo.cast",
+   "challenge": "4f7c9d8ac52d0b6d14f64a1187be2880",
+   "echoed": false,
+   "evaluator": "AZ01 worker (cs AZ01 thread)",
+   "grade": "-",
+   "note": "AZ01 negative control: CI-equivalent cast resubmitted for the Azure ticket",
+   "ran_under": "r2-dbe88db8",
+   "reason": "stale_challenge",
+   "rung": 2,
+   "screens": [],
+   "stand_in": "CI-equivalent run on the x86_64 thread host (not Azure), replay source for the negative control",
+   "status": "rejected",
+   "ticket": "r2-f2107f14",
+   "title": "G1: synthetic Mach-O at EL0, exit 37, a fault, a fresh process"
+  }
+ ],
+ "v": 0
+}

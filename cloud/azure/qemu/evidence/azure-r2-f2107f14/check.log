@@ -1,0 +1,29 @@
+== fmt
+== payloads (A04 build script unchanged + B06 probe), pinned hashes
+payload hashes match vectors/b06-v0.json
+== kernel builds
+built -
+built diag
+built diag,neg-leak
+built neg-leak
+built neg-resume-fault
+built neg-zero-challenge
+built probes
+built probes,diag
+built probes,neg-same-pid
+== QEMU: positive runs through the T0 runner
+g1 run 1: pass pass 11 records
+g1 run 2: pass pass 11 records
+probes run 1: pass pass 14 records
+g1: same ELF, challenges 95e890e98c3a3c2bdf529ea2c62d6d60 and 76d07ae7594ba0d983b93603682500e8
+== QEMU: diag evidence (own driver; the T0 runner rejects these builds)
+diag g1: trap, pid/asid and frame evidence consistent
+diag probes: trap, pid/asid and frame evidence consistent
+== QEMU: negative controls (each must be rejected, with its own reason)
+neg-leak rejected: guest_failure cleanup_delta got 'T0 CLEAN 8 3', want 'T0 CLEAN 0 0'
+neg-zero-challenge rejected: guest_failure wrong_challenge got 'T0 DATA 1 1 00000000000000000000000000000000', want 'T0 DATA 1 1 7f7a55d66e5cfc9fdfc2329afda0832c'
+neg-resume-fault rejected: guest_failure wrong_status got 'T0 EXIT 2 80', want 'T0 FAULT 2 GUARD'
+neg-same-pid rejected: guest_failure wrong_challenge got 'T0 DATA 2 1 01000000', want 'T0 DATA 2 1 02000000'
+diag-rejected rejected: guest_failure untyped_output TIROL DIAG BASELINE frames=0 tables=0
+diag-leak rejected: diag: launch 2 never ended (no task exit, descriptors and frames kept)
+CHECK PASS: B06
