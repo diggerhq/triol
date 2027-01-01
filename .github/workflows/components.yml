@@ -115,6 +115,7 @@ jobs:
           - { name: "K04 kernel/kevent-ext", run: "kernel/kevent-ext/check.sh" }
           - { name: "K11 kernel/spawn", run: "kernel/spawn/check.sh" }
           - { name: "K11-3 kernel/bsd-proc", run: "kernel/bsd-proc/tools/with-deps.sh --qemu" }
+          - { name: "U10-4-2 research/symbol-demand", run: "research/symbol-demand/check.sh", apt: "7zip bzip2" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
