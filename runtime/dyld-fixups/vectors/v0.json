@@ -1,0 +1,410 @@
+{
+ "v": 0,
+ "note": "L02-1 vector. Images built by fixtures/build.sh (clang + ld64.lld) and tools/corpus.py; records are the crate's plan, each matched against llvm-objdump --macho. Rebase records are counted and digested, not listed.",
+ "tool": "LLVM 19.1.7",
+ "images": [
+  {
+   "name": "libprov.chained",
+   "sha256": "f3899995b495a4a43621780afa1c2bac9e86835be2515f2e86cbee118e860172",
+   "source": "chained",
+   "pointer_format": 2,
+   "counts": {
+    "rebase": 0,
+    "bind": 1,
+    "strong": 0,
+    "export": 5
+   },
+   "records_sha256": "eb8cc9e1cd24e8d9a8bf525977790929711a59042744ebcdec3136909b31aaed",
+   "binds_and_exports": [
+    "bind normal 4028 libSystem __tlv_bootstrap 0",
+    "export _prov_arr 4004 []",
+    "export _prov_data 4000 []",
+    "export _prov_fn 388 []",
+    "export _prov_tls 4028 [per-thread]",
+    "export _prov_weak 390 [weak_def]"
+   ]
+  },
+  {
+   "name": "libprov.classic",
+   "sha256": "9c0e718800c3e2793e46dffaa6d8c62bc619a436a3314dbf7dfe002a2cb8db6c",
+   "source": "opcodes",
+   "pointer_format": null,
+   "counts": {
+    "rebase": 0,
+    "bind": 1,
+    "strong": 0,
+    "export": 5
+   },
+   "records_sha256": "3bf1d4fbce7e364259a959d25c22dac00b0371e769014d3e79f55110a4a43bfa",
+   "binds_and_exports": [
+    "bind normal 4028 libSystem __tlv_bootstrap 0",
+    "export _prov_arr 4004 []",
+    "export _prov_data 4000 []",
+    "export _prov_fn 398 []",
+    "export _prov_tls 4028 [per-thread]",
+    "export _prov_weak 3a0 [weak_def]"
+   ]
+  },
+  {
+   "name": "libumbrella.chained",
+   "sha256": "39ca43e2d17928a22d8f46c63765811bfe64bb4e2b730aa12dbc5c1898e9c288",
+   "source": "chained",
+   "pointer_format": 2,
+   "counts": {
+    "rebase": 0,
+    "bind": 1,
+    "strong": 0,
+    "export": 2
+   },
+   "records_sha256": "2644b3b63831bf583792411d3ba0e4ec468beeccc5f96323119c620ca7761175",
+   "binds_and_exports": [
+    "bind normal 4000 libprov _prov_data 0",
+    "export _umb_fn 350 []",
+    "export _umb_ptr 4000 []"
+   ]
+  },
+  {
+   "name": "libumbrella.classic",
+   "sha256": "a0fb8d201869ca712fc18c4255d4dba56c21b407f6228c8baf455137032fab22",
+   "source": "opcodes",
+   "pointer_format": null,
+   "counts": {
+    "rebase": 0,
+    "bind": 1,
+    "strong": 0,
+    "export": 2
+   },
+   "records_sha256": "0ace228369e3e51cb1132857f19705b902aa8fc5ec9c9f8fe282f290f2d2bd71",
+   "binds_and_exports": [
+    "bind normal 4000 libprov _prov_data 0",
+    "export _umb_fn 360 []",
+    "export _umb_ptr 4000 []"
+   ]
+  },
+  {
+   "name": "lib17.chained",
+   "sha256": "b993481234f5d46545fdfe4209269526a675c5d408afd5fa002bd2e6ff09e669",
+   "source": "none",
+   "pointer_format": null,
+   "counts": {
+    "rebase": 0,
+    "bind": 0,
+    "strong": 0,
+    "export": 1
+   },
+   "records_sha256": "5116b234cbb6ad08429c84915df5acac78bf713b45ebf5a97dfa021a20f7b07f",
+   "binds_and_exports": [
+    "export _f17 250 []"
+   ]
+  },
+  {
+   "name": "lib17.classic",
+   "sha256": "31fd36bab2f56541b4b8dec435a4f9c68d974bb0a9babe0058d856ab9eaf9cdf",
+   "source": "none",
+   "pointer_format": null,
+   "counts": {
+    "rebase": 0,
+    "bind": 0,
+    "strong": 0,
+    "export": 1
+   },
+   "records_sha256": "a686a980a8eeeeac14cbd64250d0fc8d6abdb77f5dc1b41cb2e839f62b05b597",
+   "binds_and_exports": [
+    "export _f17 260 []"
+   ]
+  },
+  {
+   "name": "user.chained",
+   "sha256": "137d2ab182fc2e2bfd2aec8924fd1a3c0d00ce6ebc03f3bb37399d4593294392",
+   "source": "chained",
+   "pointer_format": 2,
+   "counts": {
+    "rebase": 2050,
+    "bind": 29,
+    "strong": 0,
+    "export": 12
+   },
+   "records_sha256": "c2509f6c8607495a85c7478efa0a2be6d5ca002d7ed40336f8ad3deef2bc2cf1",
+   "binds_and_exports": [
+    "bind normal 13dc0 libprov _prov_data 0",
+    "bind normal 160c0 libprov _prov_tls 0",
+    "bind normal 8000 flat-namespace _prov_missing 0 weak_import",
+    "bind normal 8008 libumbrella _umb_fn 0",
+    "bind normal 8010 weak _prov_weak 0",
+    "bind normal 8018 weak _my_weak 0",
+    "bind normal 8020 libprov _prov_fn 0",
+    "bind normal c010 libprov _prov_data 0",
+    "bind normal c018 libprov _prov_data 16",
+    "bind normal c020 libprov _prov_arr -12",
+    "bind normal c028 libprov _prov_fn 0",
+    "bind normal c030 flat-namespace _prov_missing 0 weak_import",
+    "bind normal c038 lib1 _f1 0",
+    "bind normal c040 lib2 _f2 0",
+    "bind normal c048 lib3 _f3 0",
+    "bind normal c050 lib4 _f4 0",
+    "bind normal c058 lib5 _f5 0",
+    "bind normal c060 lib6 _f6 0",
+    "bind normal c068 lib7 _f7 0",
+    "bind normal c070 lib8 _f8 0",
+    "bind normal c078 lib9 _f9 0",
+    "bind normal c080 lib10 _f10 0",
+    "bind normal c088 lib11 _f11 0",
+    "bind normal c090 lib12 _f12 0",
+    "bind normal c098 lib13 _f13 0",
+    "bind normal c0a0 lib14 _f14 0",
+    "bind normal c0a8 lib15 _f15 0",
+    "bind normal c0b0 lib16 _f16 0",
+    "bind normal c0b8 lib17 _f17 0 weak_import",
+    "export __mh_execute_header 4000 []",
+    "export _libs c038 []",
+    "export _local_val c000 []",
+    "export _main 4810 []",
+    "export _my_weak 4808 [weak_def]",
+    "export _p_fn c028 []",
+    "export _p_local c008 []",
+    "export _p_missing c030 []",
+    "export _p_prov c010 []",
+    "export _p_prov_add c018 []",
+    "export _p_prov_neg c020 []",
+    "export _table c0c0 []"
+   ]
+  },
+  {
+   "name": "user.classic",
+   "sha256": "9579d8386af18f1fdaa8e6440d75895a7bc3c75f2a1932bac289c6ee43796f8e",
+   "source": "opcodes",
+   "pointer_format": null,
+   "counts": {
+    "rebase": 2054,
+    "bind": 32,
+    "strong": 0,
+    "export": 12
+   },
+   "records_sha256": "6bdd57af12f0f791b5ba5f4e63707efc83ac075230edf1bc5ce2c713a51ab505",
+   "binds_and_exports": [
+    "bind lazy c000 flat-namespace _prov_missing 0",
+    "bind lazy c008 libumbrella _umb_fn 0",
+    "bind lazy c020 libprov _prov_fn 0",
+    "bind normal 13de8 libprov _prov_data 0",
+    "bind normal 160f0 libprov _prov_tls 0",
+    "bind normal 8000 flat-namespace _prov_missing 0 weak_import",
+    "bind normal 8008 libSystem dyld_stub_binder 0",
+    "bind normal c010 libprov _prov_weak 0",
+    "bind normal c038 libprov _prov_data 0",
+    "bind normal c040 libprov _prov_data 16",
+    "bind normal c048 libprov _prov_arr -12",
+    "bind normal c050 libprov _prov_fn 0",
+    "bind normal c058 flat-namespace _prov_missing 0 weak_import",
+    "bind normal c060 lib1 _f1 0",
+    "bind normal c068 lib2 _f2 0",
+    "bind normal c070 lib3 _f3 0",
+    "bind normal c078 lib4 _f4 0",
+    "bind normal c080 lib5 _f5 0",
+    "bind normal c088 lib6 _f6 0",
+    "bind normal c090 lib7 _f7 0",
+    "bind normal c098 lib8 _f8 0",
+    "bind normal c0a0 lib9 _f9 0",
+    "bind normal c0a8 lib10 _f10 0",
+    "bind normal c0b0 lib11 _f11 0",
+    "bind normal c0b8 lib12 _f12 0",
+    "bind normal c0c0 lib13 _f13 0",
+    "bind normal c0c8 lib14 _f14 0",
+    "bind normal c0d0 lib15 _f15 0",
+    "bind normal c0d8 lib16 _f16 0",
+    "bind normal c0e0 lib17 _f17 0 weak_import",
+    "bind weak c010 - _prov_weak 0",
+    "bind weak c018 - _my_weak 0",
+    "export __mh_execute_header 4000 []",
+    "export _libs c060 []",
+    "export _local_val c028 []",
+    "export _main 48c0 []",
+    "export _my_weak 48b8 [weak_def]",
+    "export _p_fn c050 []",
+    "export _p_local c030 []",
+    "export _p_missing c058 []",
+    "export _p_prov c038 []",
+    "export _p_prov_add c040 []",
+    "export _p_prov_neg c048 []",
+    "export _table c0e8 []"
+   ]
+  },
+  {
+   "name": "plugin.chained",
+   "sha256": "dffdef315fc2a11e3bd590d85c3515fd614944fadaf01fe1b9bffc09b8f2873e",
+   "source": "chained",
+   "pointer_format": 2,
+   "counts": {
+    "rebase": 0,
+    "bind": 2,
+    "strong": 0,
+    "export": 2
+   },
+   "records_sha256": "99c9c069e2b3936997b7a94201f40fbaf6947ea2fcb2d80ef9dda3e97bc9a7f5",
+   "binds_and_exports": [
+    "bind normal 4000 libprov _prov_fn 0",
+    "bind normal 8000 main-executable _local_val 0",
+    "export _plug_entry 3d0 []",
+    "export _plug_ptr 8000 []"
+   ]
+  },
+  {
+   "name": "plugin.classic",
+   "sha256": "19f9372959d3d7ecb8761a48b1ec5c692ae9f8a33db031d39899140d69800ced",
+   "source": "opcodes",
+   "pointer_format": null,
+   "counts": {
+    "rebase": 1,
+    "bind": 3,
+    "strong": 0,
+    "export": 2
+   },
+   "records_sha256": "717fe6da3bdec7f86a7baabadc68d4a6f174f781bca3517b7773db7aa67029c2",
+   "binds_and_exports": [
+    "bind lazy 8000 libprov _prov_fn 0",
+    "bind normal 4000 libSystem dyld_stub_binder 0",
+    "bind normal 8008 main-executable _local_val 0",
+    "export _plug_entry 480 []",
+    "export _plug_ptr 8008 []"
+   ]
+  },
+  {
+   "name": "user.chained64off",
+   "sha256": "8a76f81829d148d7c9f3ff21d9989802fb749facd7d70d0e3989d9a76844a967",
+   "source": "chained",
+   "pointer_format": 6,
+   "counts": {
+    "rebase": 2050,
+    "bind": 29,
+    "strong": 0,
+    "export": 12
+   },
+   "records_sha256": "c2509f6c8607495a85c7478efa0a2be6d5ca002d7ed40336f8ad3deef2bc2cf1",
+   "binds_and_exports": [
+    "bind normal 13dc0 libprov _prov_data 0",
+    "bind normal 160c0 libprov _prov_tls 0",
+    "bind normal 8000 flat-namespace _prov_missing 0 weak_import",
+    "bind normal 8008 libumbrella _umb_fn 0",
+    "bind normal 8010 weak _prov_weak 0",
+    "bind normal 8018 weak _my_weak 0",
+    "bind normal 8020 libprov _prov_fn 0",
+    "bind normal c010 libprov _prov_data 0",
+    "bind normal c018 libprov _prov_data 16",
+    "bind normal c020 libprov _prov_arr -12",
+    "bind normal c028 libprov _prov_fn 0",
+    "bind normal c030 flat-namespace _prov_missing 0 weak_import",
+    "bind normal c038 lib1 _f1 0",
+    "bind normal c040 lib2 _f2 0",
+    "bind normal c048 lib3 _f3 0",
+    "bind normal c050 lib4 _f4 0",
+    "bind normal c058 lib5 _f5 0",
+    "bind normal c060 lib6 _f6 0",
+    "bind normal c068 lib7 _f7 0",
+    "bind normal c070 lib8 _f8 0",
+    "bind normal c078 lib9 _f9 0",
+    "bind normal c080 lib10 _f10 0",
+    "bind normal c088 lib11 _f11 0",
+    "bind normal c090 lib12 _f12 0",
+    "bind normal c098 lib13 _f13 0",
+    "bind normal c0a0 lib14 _f14 0",
+    "bind normal c0a8 lib15 _f15 0",
+    "bind normal c0b0 lib16 _f16 0",
+    "bind normal c0b8 lib17 _f17 0 weak_import",
+    "export __mh_execute_header 4000 []",
+    "export _libs c038 []",
+    "export _local_val c000 []",
+    "export _main 4810 []",
+    "export _my_weak 4808 [weak_def]",
+    "export _p_fn c028 []",
+    "export _p_local c008 []",
+    "export _p_missing c030 []",
+    "export _p_prov c010 []",
+    "export _p_prov_add c018 []",
+    "export _p_prov_neg c020 []",
+    "export _table c0c0 []"
+   ]
+  },
+  {
+   "name": "synth-trie.dylib",
+   "sha256": "c3680806dcf9a3f18951981985ed9a7f97e6295c215b75c454fb16911a8d5f73",
+   "source": "none",
+   "pointer_format": null,
+   "counts": {
+    "rebase": 0,
+    "bind": 0,
+    "strong": 0,
+    "export": 10
+   },
+   "records_sha256": "c66150b40240cde29c3af034dd15ddeefcb5eab2b2dd1139c45f4466c318ea1a",
+   "binds_and_exports": [
+    "export _abs 12345678 [absolute]",
+    "export _reex_renamed reexport (_prov_fn from libprov)",
+    "export _reex_same reexport (from libprov)",
+    "export _reex_second reexport (_write from libSystem)",
+    "export _reg 100 []",
+    "export _reg2 108 []",
+    "export _resolved 300 [resolver=310]",
+    "export _tlv 200 [per-thread]",
+    "export _weak_resolved 320 [weak_def,resolver=330]",
+    "export _weakdef 104 [weak_def]"
+   ]
+  }
+ ],
+ "negatives": [
+  {
+   "name": "neg-chain-next",
+   "from": "user.chained",
+   "mutation": "Set the next field of the first linked chained pointer to 0xfff (jumps past its page).",
+   "error": "chain_next_out_of_bounds",
+   "sha256": "c52c1052329f56abcc4e059a9d2ad889f55405f19908d36062df9e5996cf1d6e"
+  },
+  {
+   "name": "neg-import-ordinal",
+   "from": "user.chained",
+   "mutation": "Set the first chained import naming library 1 to library 200 (out of range).",
+   "error": "ordinal_out_of_range",
+   "sha256": "3e065df15a0cf943d548a83be30373c00c246aceb7e03f8ed2e7b2d2278d6499"
+  },
+  {
+   "name": "neg-bind-index",
+   "from": "user.chained",
+   "mutation": "Point the first chained bind at an import index past the table.",
+   "error": "import_out_of_range",
+   "sha256": "29ed239072e0ba2f345b4b67e8c3930e3325934d74f1455c2df1e7748155151f"
+  },
+  {
+   "name": "neg-opcode-ordinal",
+   "from": "plugin.classic",
+   "mutation": "Change the first BIND_OPCODE_SET_DYLIB_ORDINAL_IMM in the bind stream to 15.",
+   "error": "ordinal_out_of_range",
+   "sha256": "189adc02867dd06d7bd5ac8ed2fa261ef5dce72904c9077104f67ab16567e171"
+  },
+  {
+   "name": "neg-reserved-bits",
+   "from": "user.chained",
+   "mutation": "Set a reserved bit in the first chained rebase.",
+   "error": "chain_reserved_bits",
+   "sha256": "84cb3ac8df1a1acf2b21081d42d907aa2f41c15f0044b736765a90ba5da4f23b"
+  },
+  {
+   "name": "neg-arm64e-format",
+   "from": "user.chained",
+   "mutation": "Change the first segment's pointer_format to 1 (DYLD_CHAINED_PTR_ARM64E).",
+   "error": "unsupported_pointer_format",
+   "sha256": "38fa6151728679df93e56f43c87136934295dc966c23f33a5793b600a40c9c45"
+  },
+  {
+   "name": "neg-trie-reexport-ordinal",
+   "from": "synthetic",
+   "mutation": "Synthetic trie with a re-export naming dylib ordinal 7 when only 2 are loaded.",
+   "error": "ordinal_out_of_range",
+   "sha256": "9b35ec700e84f3c6943338f950d653183fa3935800b2a7b6b4abb0209d7b4bfd"
+  },
+  {
+   "name": "neg-trie-loop",
+   "from": "synthetic",
+   "mutation": "A child edge pointing back at the root.",
+   "error": "trie",
+   "sha256": "e3e44c473bb318a4b3a3934c1591e6e9ddd2925c4cc00964e27ba76b5a5f72fd"
+  }
+ ]
+}
