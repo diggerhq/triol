@@ -1,3 +1,4 @@
+#![cfg_attr(feature = "tcp", allow(dead_code))]
 //! EL0 programs. They reach the kernel only through `svc #0x80` with Darwin numbers and
 //! never touch kernel state; output goes through `write(1, ...)`. A failed check prints a
 //! `K06U FAIL` line and exits with the source line as status, which the kernel reports.
@@ -707,6 +708,7 @@ const fn one(pid: i32, main: extern "C" fn(u64) -> !, expect: End) -> [Prog; 1] 
 
 const OK: End = End::Exit(0);
 
+#[cfg(not(feature = "tcp"))]
 pub const CASES: &[Case] = &[
     Case {
         name: "unix_stream",
@@ -818,3 +820,71 @@ pub const CASES: &[Case] = &[
         progs: &one(300, tcp_segment, End::Trap("tcp_segment")),
     },
 ];
+
+#[cfg(feature = "tcp")]
+pub const CASES: &[Case] = &[
+    Case {
+        name: "echo_65536",
+        progs: &one(301, echo, OK),
+    },
+    Case {
+        name: "refused_61",
+        progs: &one(302, refused, OK),
+    },
+    Case {
+        name: "reset_54",
+        progs: &one(303, reset, OK),
+    },
+];
+
+#[cfg(feature = "tcp")]
+fn host(port: &str) -> [u8; 16] {
+    sin([10, 0, 2, 2], port.parse().unwrap())
+}
+
+#[cfg(feature = "tcp")]
+extern "C" fn echo(_: u64) -> ! {
+    let fd = ok!(socket(AF_INET, SOCK_STREAM));
+    ok!(connect(fd, &host(env!("ECHO_PORT"))));
+    let mut b = [0; 1024];
+    for i in (0..65536).step_by(b.len()) {
+        for (j, x) in b.iter_mut().enumerate() {
+            *x = pattern(i + j)
+        }
+        let mut sent = 0;
+        while sent < b.len() {
+            let n = ok!(write(fd, &b[sent..]));
+            check!(n > 0, "short write");
+            sent += n
+        }
+        b.fill(0);
+        ok!(read_full(fd, &mut b));
+        check!(
+            b.iter().enumerate().all(|(j, &x)| x == pattern(i + j)),
+            "bad echo at {}",
+            i
+        );
+    }
+    ok!(s(nr::SHUTDOWN, &[fd as u64, SHUT_WR as u64]));
+    check!(ok!(read(fd, &mut b)) == 0, "no EOF");
+    ok!(close(fd));
+    exit(0)
+}
+#[cfg(feature = "tcp")]
+extern "C" fn refused(_: u64) -> ! {
+    let fd = ok!(socket(AF_INET, SOCK_STREAM));
+    let r = connect(fd, &host(env!("CLOSED_PORT")));
+    check!(r == Err(61), "refused {:?}", r);
+    ok!(close(fd));
+    exit(0)
+}
+#[cfg(feature = "tcp")]
+extern "C" fn reset(_: u64) -> ! {
+    let fd = ok!(socket(AF_INET, SOCK_STREAM));
+    ok!(connect(fd, &host(env!("RESET_PORT"))));
+    ok!(write(fd, b"reset"));
+    let r = read(fd, &mut [0; 1]);
+    check!(r == Err(54), "reset {:?}", r);
+    ok!(close(fd));
+    exit(0)
+}

@@ -11,10 +11,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "tirol-net-adapter"
+version = "0.1.0"
+dependencies = [
+ "tirol-net",
+ "tirol-network",
+ "tirol-tcp",
+]
+
+[[package]]
 name = "tirol-net-qemu"
 version = "0.1.0"
 dependencies = [
  "tirol-net",
+ "tirol-net-adapter",
  "tirol-network",
  "tirol-vfs",
 ]
@@ -22,6 +32,14 @@ dependencies = [
 [[package]]
 name = "tirol-network"
 version = "0.1.0"
+
+[[package]]
+name = "tirol-tcp"
+version = "0.1.0"
+dependencies = [
+ "tirol-net",
+ "tirol-network",
+]
 
 [[package]]
 name = "tirol-vfs"

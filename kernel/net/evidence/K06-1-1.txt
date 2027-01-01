@@ -1,0 +1,34 @@
+K06-1-1 | Rust 1.90.0 | QEMU 11.1.2 virt-8.2 TCG | x86_64 Linux
+$ kernel/net/check.sh --qemu
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.92s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+mutant 'SIGPIPE/EPIPE swapped (signal only with SO_NOSIGPIPE)': killed
+mutant 'SO_NOSIGPIPE ignored': killed
+mutant 'rights without room are leaked, not closed': killed
+mutant 'last reference does not close the socket': killed
+mutant 'SO_NREAD reports the whole datagram queue': killed
+mutant 'unix stream close does not stop the peer sending': killed
+mutant 'route lookup takes the shortest prefix': killed
+mutant 'rtm_pid not set to the caller': killed
+mutant ignoring local port killed by same_ips_different_ports
+mutants: 8/8 killed
+RESULT pass: 11 cases, failed as expected: none (1.1s)
+RESULT pass: 11 cases, failed as expected: ['nosigpipe', 'sigpipe'] (1.1s)
+K06 QEMU: PASS (normal passes; swapped SIGPIPE/EPIPE fails sigpipe and nosigpipe)
+ELF 52094fe01bdaf91e3ebe92a7e305b8150c400155ba4f063a2af84a6ccbe39e20
+K06Q CASE echo_65536 PASS 301=Exit(0)
+K06Q CASE refused_61 PASS 302=Exit(0)
+K06Q CASE reset_54 PASS 303=Exit(0)
+host 65536 568f12ba93e8dab920795c710afd644df68be7132c0e49e8bb72270d8339bc40 ['EOF', 'RST']
+K06 check: pass
+cdaf053379f09ac3198880b8fd960abe65d5af4309016c65abecf8159c4cf18f  tirol-net-qemu
+affaca17ff56a93d69d195f61f89f8d3ae2aea7f79670c29a266144f1beb9168  tirol-net-qemu (neg-swap-sigpipe)
+$ cd kernel/net/adapter && cargo test --locked   # after adding the loss case
+test pinned_k06_gap_and_timer ... ok
+test same_ips_different_ports ... ok
+test lost_syn_and_data_recover_before_fin ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

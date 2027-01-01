@@ -21,7 +21,7 @@ use tirol_net::abi::errno::*;
 use tirol_net::fdt::{Console, Fdt, VfsFiles};
 use tirol_net::stack::{Net, Obj};
 use tirol_net::sys::{Bsd, Proc, Ret, UserMem};
-use tirol_network::fixture::{self, FixtureHost, CLIENT_MAC, FIXTURE_MAC};
+use tirol_network::fixture::{FixtureHost, CLIENT_MAC, FIXTURE_MAC};
 use tirol_network::mmio::{Mmio, Regs, DEVICE_ID, MAGIC, MAGIC_VALUE};
 use tirol_network::virtio_net::{NetDma, VirtioNet};
 use tirol_network::{Env, NetError, Nic};
@@ -559,7 +559,18 @@ extern "C" fn kmain() -> ! {
         asm!("msr vbar_el1, {}", "isb", in(reg) addr_of!(k06_vectors) as u64, options(nostack));
     }
     let (client, fxdev) = devices();
-    let policy = fixture::client_policy();
+    #[cfg(not(feature = "tcp"))]
+    let policy = tirol_network::fixture::client_policy();
+    #[cfg(feature = "tcp")]
+    let policy = {
+        use tirol_network::{policy::Segment, Ipv4, Policy};
+        Policy::with_segment(
+            Segment::new(Ipv4([10, 0, 2, 15]), 24)
+                .unwrap()
+                .allow(Ipv4([10, 0, 2, 2]))
+                .unwrap(),
+        )
+    };
     // SAFETY: single-threaded boot; nothing else holds VFS or KPROC yet.
     unsafe {
         let vfs = &mut *addr_of_mut!(VFS);
@@ -590,6 +601,20 @@ extern "C" fn kmain() -> ! {
         });
     }
     let kk = k();
+    #[cfg(feature = "tcp")]
+    {
+        use tirol_net_adapter::Adapter;
+        static mut TCP: Adapter<8> = Adapter::new(
+            tirol_network::Ipv4([10, 0, 2, 2]),
+            [0x52, 0x55, 10, 0, 2, 2],
+            12345,
+        );
+        // SAFETY: one boot CPU, interrupts masked. Exclusive ownership passes to Net once.
+        kk.bsd
+            .net
+            .register(unsafe { &mut *addr_of_mut!(TCP) })
+            .unwrap();
+    }
     kk.start_case(0);
     let frame = kk.tasks[0].as_ref().unwrap().frame;
     // SAFETY: the frame enters EL0t at a harness program with its own stack.

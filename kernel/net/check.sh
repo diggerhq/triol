@@ -8,7 +8,9 @@
 set -eu
 cd "$(dirname "$0")"
 t=aarch64-unknown-none-softfloat
-tools/fetch-f10.sh
+tools/fetch-tcp.sh
+(cd adapter && cargo fmt -- --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked)
+cargo test --offline --manifest-path build/tcp/Cargo.toml
 cargo fmt -- --check
 (cd qemu && cargo fmt -- --check)
 cargo clippy --locked --all-targets -- -D warnings
@@ -20,5 +22,6 @@ cargo build --locked --release --target $t
 python3 -I mutants.py
 if [ "${1:-}" = "--qemu" ]; then
     qemu/check-qemu.sh
+    (cd qemu && python3 -I tcp.py)
 fi
 echo "K06 check: pass"
