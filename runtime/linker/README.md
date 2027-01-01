@@ -65,7 +65,8 @@ whose `_tl_get(x)` returns `x + counter` through a rebased pointer. The executab
 records the counter, and `main` returns `_two_get(seen + 40)` = 42. Negative cases drop a library,
 add a strong bind to an absent symbol, add an unknown command or corrupt signature metadata.
 The signed case adds opaque bytes to the executable and libtlink. Both profiles must
-refuse it before mapping.
+refuse a signed main or dependency before mapping. The enforced C06 fixture in
+`integration/signatures/guest.sh` checks the recorded main range at both slides.
 
 C03-1 and C03-2 tests in `tests/load.rs` extend the base images in memory, including distinct UUIDs at
 two layouts, all eight metadata combinations, boundary ranges, malformed headers and stale plans. Rejections must leave page
