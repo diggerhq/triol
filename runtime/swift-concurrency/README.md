@@ -45,6 +45,8 @@ Nothing upstream is committed. `work/` is git-ignored.
   libc++.1 and libSystem.B. The install name is
   /usr/lib/swift/libswift_Concurrency.dylib.
 - The stubs regenerate identically, and the R02 gap is unchanged.
+- `tests/job.c` proves R02 still lacks `dispatch_async_swift_job`; once R02
+  exports it, the gate fails so `dispatch-gap.txt` gets revisited.
 - L16's pinned minimal link (`executor.c` with its own clang/ld64.lld
   commands) resolves against this dylib's TBD and R02's exports. Negative:
   dropping each Concurrency name it uses makes the link fail, naming that
