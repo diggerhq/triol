@@ -51,6 +51,13 @@ pub trait RootFiles {
     fn read_only(&self) -> bool;
     fn max_file_size(&self) -> usize;
 
+    /// Visit root regular files in driver order. Names are borrowed only
+    /// during each call. Stop immediately and propagate a visitor error.
+    fn for_each_file(
+        &mut self,
+        visit: &mut dyn FnMut(Name<'_>) -> Result<(), Error>,
+    ) -> Result<(), Error>;
+
     /// Return the complete length. A short buffer yields TooLarge without
     /// copying a prefix. On success leave the unused suffix unchanged.
     fn load(&mut self, name: Name<'_>, out: &mut [u8]) -> Result<usize, Error>;

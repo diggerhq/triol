@@ -25,9 +25,9 @@ formatter, reader and consistency checker.
 Use only with trusted, disposable images under exclusive control. The probe
 supports one block group, 4096-byte blocks, 256-byte inodes, the filetype
 feature alone and the contiguous metadata layout created by this test.
-Root occupies one block. Regular files occupy zero or one direct block.
+Root occupies one block. Regular files occupy zero to eight direct blocks.
 The original overwrite API preserves length, padding and metadata,
-including timestamps. No subdirectories, multi-block files,
+including timestamps. No subdirectories, sparse files, indirect blocks,
 permissions enforcement, general mount, shell integration or crash recovery.
 The checks do not detect arbitrary corruption such as cross-linked data
 blocks. Never attach real storage to this harness. Persistence here means
@@ -37,19 +37,20 @@ survival across clean QEMU power cycles on a file-backed virtual disk.
 ## File creation and replacement
 
 The second scenario starts on a fresh volume. It creates a root file with
-a randomized name, allocating one inode and one block. A read-only reboot
-verifies all 4096 bytes. Two more write and reboot pairs verify truncation
-to zero and growth to 17 bytes, keeping the same inode. The host checks the new file, both existing files
-and filesystem consistency. Incorrect free counts and dirty volumes must
-be rejected before writes.
+a randomized name, allocating one inode and eight blocks. Read-only boots
+verify the same inode at 32768, 4097, 4096, 0, 17 and 32767 bytes. The host
+checks the new file, both existing files and filesystem consistency at each
+size. Invalid pointers, incorrect free counts and dirty volumes must be
+rejected before writes. Host tests also cover fragmented allocation and
+a failed reservation on a nearly full disk.
 
-Use `load_file` with a 4096-byte buffer to read a root file of unknown
+Use `load_file` with a `MAX_FILE` (32 KiB) buffer to read a file of unknown
 length. It returns the number of bytes copied. A short buffer is rejected
 without changing it. `create_file` requires a new name and directory slack.
 `replace_file` requires an existing regular file and updates its contents,
-size, mtime and ctime. Both accept 0–4096 bytes. Empty files have no block.
-Truncating to zero frees the block without securely erasing it. Subsequent
-allocation writes the entire block with zero padding.
+size, mtime and ctime. Both accept 0–32768 bytes. Empty files have no block.
+Shrinking releases trailing blocks without securely erasing them. Each
+replacement zero-pads the final partial block. Writes are not atomic.
 
 The test uses
 a fixed timestamp, root ownership and mode 0600. Parent directory timestamps
@@ -78,3 +79,11 @@ Use one disposable virtio-blk-device with virtio-mmio.force-legacy=false.
 No disk, two disks and a legacy transport are tested in separate boots.
 Writable devices must negotiate flush support. The missing-feature case
 is checked on the host because QEMU can still offer flush with caching off.
+
+The built-in driver validates one 4096-byte root directory before delivering
+any names to `RootFiles::for_each_file`. It checks duplicate names, both
+dot records, allocated inodes and regular file layout. It skips directories
+after checking inode type and deletion time, without reading their contents.
+Other live entry types are unsupported and fail enumeration. The scratch
+list holds at most 341 records, the maximum number of 12-byte live entries
+in one block. No heap or recursion is required.

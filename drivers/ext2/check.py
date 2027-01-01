@@ -48,11 +48,14 @@ def check(folder):
     if original.count(before) != 1:
         raise RuntimeError("ambiguous input")
     if "--create" in sys.argv:
-        data = bytes(nonce[i % 16] ^ (i % 256) for i in range(4096))
+        data = bytes(nonce[i % 16] ^ (i % 256) ^ (i >> 12) for i in range(32768))
         inode = None
         for change, state, expected in [(b"CREATED ", b"FOUND ", data),
+                                        (b"SHRANK ", b"PARTIAL ", data[:4097]),
+                                        (b"ALIGNED ", b"ONE ", data[:4096]),
                                         (b"TRUNCATED ", b"EMPTY ", b""),
-                                        (b"REGROWN ", b"SHORT ", data[:17])]:
+                                        (b"REGROWN ", b"SHORT ", data[:17]),
+                                        (b"EXPANDED ", b"LONG ", data[:-1])]:
             boot(folder, change + nonce)
             image = disk.read_bytes()
             boot(folder, state + nonce, ro=True)
@@ -68,6 +71,31 @@ def check(folder):
                     raise RuntimeError("wrong contents for " + path)
             run("e2fsck", "-fn", disk)
         print("PASS creation, truncation, regrowth, neighbors and e2fsck")
+        # Corrupt an entry other than the challenge or the file read by
+        # name. Only a complete enumeration should encounter these errors.
+        start = int(run("debugfs", "-R", "blocks /", disk)) * 4096
+        directory = image[start:start+4096]
+        base = 4 * 4096 + (int(inode) - 1) * 256
+        first = struct.unpack_from("<I", image, base + 40)[0]
+        for field, value in [(68, first), (68, start // 4096), (68, 0), (68, 2048),
+                             (72, first), (88, first), (4, 32769), (28, 56)]:
+            damaged = bytearray(image)
+            struct.pack_into("<I", damaged, base + field, value)
+            disk.write_bytes(damaged)
+            boot(folder, b"BAD INODE")
+            if disk.read_bytes() != damaged:
+                raise RuntimeError("bad multi-block inode modified")
+        neighbor = start + directory.index(b"neighbor") - 8
+        lost = start + directory.index(b"lost+found") - 8
+        for offset, patch in [(neighbor + 7, b"\x02"), (lost + 6, b"\x08\x02neighbor"),
+                              (neighbor + 8, b"/"), (lost + 7, b"\x01"),
+                              (start + 7, b"\x01"), (neighbor, struct.pack("<I", 0xffff))]:
+            damaged = bytearray(image)
+            damaged[offset:offset+len(patch)] = patch
+            disk.write_bytes(damaged)
+            boot(folder, b"BAD LIST", ro=True)
+            if disk.read_bytes() != damaged:
+                raise RuntimeError("enumeration changed disk")
         for offset, patch in [(1024 + 58, bytes(2)), (4096 + 12, bytes(2)),
                               (1024 + 16, bytes(4))]:
             damaged = bytearray(original)

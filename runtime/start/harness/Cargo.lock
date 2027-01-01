@@ -7,11 +7,14 @@ name = "c05-el1"
 version = "0.1.0"
 dependencies = [
  "tirol-commpage",
+ "tirol-ext2",
+ "tirol-fs-api",
  "tirol-mach",
  "tirol-machvm",
  "tirol-mig",
  "tirol-tty",
  "tirol-vfs",
+ "tirol-virt-disk",
 ]
 
 [[package]]
@@ -26,6 +29,19 @@ dependencies = [
  "tirol-mmu",
  "tirol-vmapi",
 ]
+
+[[package]]
+name = "tirol-ext2"
+version = "0.1.0"
+dependencies = [
+ "tirol-fs-api",
+ "tirol-virt-disk",
+ "tirol-virtio",
+]
+
+[[package]]
+name = "tirol-fs-api"
+version = "0.1.0"
 
 [[package]]
 name = "tirol-mach"
@@ -68,6 +84,17 @@ dependencies = [
 
 [[package]]
 name = "tirol-vfs"
+version = "0.1.0"
+
+[[package]]
+name = "tirol-virt-disk"
+version = "0.1.0"
+dependencies = [
+ "tirol-virtio",
+]
+
+[[package]]
+name = "tirol-virtio"
 version = "0.1.0"
 
 [[package]]

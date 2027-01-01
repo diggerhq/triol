@@ -127,6 +127,13 @@ object as a provider behind a separate umbrella. Both slides must reject
 the default launch and missing provider, then run the provider initializer
 and exit through libSystem under QEMU with opt-in.
 
+For larger inputs, `tstart --aliases --verify-signatures --large-store`
+raises the aggregate store input limit from 16 to 64 MiB, including the
+entry table, paths and padding allowance. It keeps signature enforcement
+and the 64-entry limit. This allows planning and diagnostics for images
+larger than the default store. Successful launch still requires the
+mapped images, read-only store copy and startup state to fit in guest RAM.
+
 The C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
 additional virtual slot for the stack guard. Its QEMU harness allows 48
 translation tables and 1,536 mapped pages. A full descriptor occupies
@@ -489,3 +496,35 @@ requests above 256 bytes and returns errors for unavailable or failed
 sources. EL1 checks the entire destination before copying any bytes.
 The guest probe checks the carry flag, EINVAL, EFAULT, zero length,
 independent full-size reads and boundary bytes without logging samples.
+
+### Disposable ext2 disk for the child profile
+
+Build with `C05_EXT2=1 C05_SERIAL_STDIN=1 sh harness/build.sh OUT`.
+This enables the single-child profile. Use one CPU and one exclusive,
+trusted, disposable ext2 image in the [driver's supported format](../../drivers/ext2/README.md).
+Add these QEMU arguments to the usual signed launch and boot catalog.
+
+```
+-global virtio-mmio.force-legacy=false
+-drive file=guest.img,format=raw,id=d,if=none
+-device virtio-blk-device,drive=d
+```
+
+EL1 reserves the 16 KiB virtio-mmio page at 0x0a000000 in both address
+spaces. The boot CPU claims the device once. The driver enumerates root
+regular files and stages their bytes in F01 under `/disk`. Read-only
+volumes are refused. Names and contents are preserved, with F01 permissions
+during the boot. Directories on disk are skipped.
+
+Only normal exit of the initial process saves changed and new files.
+Look for `C05 K ext2 saved` before accepting the result. Child exit,
+reset and faults do not save. There is no deletion, metadata sync or
+crash recovery. Nested directories in /disk and files over 4096 bytes
+fail the save before writing. A device or capacity error can leave a
+partial set of updates. Check or discard the image after any error.
+Paths outside /disk remain temporary. Disk execution is unsupported.
+
+Run `C05_TEST_DISK=1 bash check.sh` with e2fsprogs on PATH. Two signed
+boots test redirected child output, truncation of an existing file,
+fresh-boot readback, unchanged neighbors and a byte-identical second disk
+after a read-only workload. The test creates its own temporary image.
