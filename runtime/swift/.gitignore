@@ -1,0 +1,4 @@
+/work/
+*.o
+*.dylib
+*.swiftmodule
