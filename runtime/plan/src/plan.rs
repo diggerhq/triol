@@ -120,8 +120,10 @@ fn err(image: &str, kind: ErrorKind, detail: impl Into<String>) -> PlanError {
     }
 }
 
-fn first_unsupported(path: &str, img: &Image<'_>) -> Result<(), PlanError> {
-    match img.unsupported.first() {
+fn first_unsupported(path: &str, img: &Image<'_>, reexports: bool) -> Result<(), PlanError> {
+    match img.unsupported.iter().find(|u| {
+        !(reexports && img.kind == Kind::Dylib && matches!(u, Unsupported::ReexportDylib))
+    }) {
         Some(u) => {
             let detail = match u {
                 Unsupported::RelativeDylibPath => img
@@ -195,12 +197,13 @@ pub fn survey(bytes: &[u8]) -> Result<Vec<Unsupported>, Malformed> {
 fn load<'a, S: Store + ?Sized>(
     store: &'a S,
     req: &Request<'_>,
+    reexports: bool,
 ) -> Result<Vec<Loaded<'a>>, PlanError> {
     let bytes = store
         .get(req.main)
         .ok_or_else(|| err(req.main, ErrorKind::MissingDylib, req.main))?;
     let img = macho::parse(bytes).map_err(|m| err(req.main, ErrorKind::Malformed(m), m.what))?;
-    first_unsupported(req.main, &img)?;
+    first_unsupported(req.main, &img, reexports)?;
     if img.kind != Kind::Executable {
         return Err(err(req.main, ErrorKind::NotAnExecutable, ""));
     }
@@ -228,7 +231,7 @@ fn load<'a, S: Store + ?Sized>(
             };
             let img =
                 macho::parse(bytes).map_err(|m| err(path, ErrorKind::Malformed(m), m.what))?;
-            first_unsupported(path, &img)?;
+            first_unsupported(path, &img, reexports)?;
             if img.kind != Kind::Dylib {
                 return Err(err(path, ErrorKind::NotADylib, path));
             }
@@ -322,7 +325,46 @@ fn flat_lookup(exports: &[Vec<Export>], symbol: &str) -> Option<usize> {
 }
 
 pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan, PlanError> {
-    let imgs = load(store, req)?;
+    build(store, req, false)
+}
+
+/// Plan whole-dylib re-exports for independent analysis. The default loader
+/// continues to use plan() until it validates indirect provider provenance.
+pub fn plan_with_reexports<S: Store + ?Sized>(
+    store: &S,
+    req: &Request<'_>,
+) -> Result<LinkPlan, PlanError> {
+    build(store, req, true)
+}
+
+// Precompute local-first, depth-first search in load-command order. Visit
+// each image once per root even when many umbrellas share the same children.
+fn providers(imgs: &[Loaded<'_>], root: usize) -> Vec<usize> {
+    let mut order = Vec::new();
+    let mut seen = [false; MAX_IMAGES];
+    let mut stack = alloc::vec![root];
+    while let Some(i) = stack.pop() {
+        if seen[i] {
+            continue;
+        }
+        seen[i] = true;
+        order.push(i);
+        let l = &imgs[i];
+        for (dep, link) in l.img.deps.iter().zip(&l.deps).rev() {
+            if dep.kind == DepKind::Reexport {
+                stack.extend(*link);
+            }
+        }
+    }
+    order
+}
+
+fn build<S: Store + ?Sized>(
+    store: &S,
+    req: &Request<'_>,
+    reexports: bool,
+) -> Result<LinkPlan, PlanError> {
+    let imgs = load(store, req, reexports)?;
     check_cycles(&imgs)?;
 
     // Slides and slid segment layout.
@@ -421,6 +463,11 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
         exports.push(exports_of(&l.img).map_err(|e| trie_err(&l.path, e))?);
     }
 
+    let search: Vec<_> = if reexports {
+        (0..imgs.len()).map(|i| providers(&imgs, i)).collect()
+    } else {
+        Vec::new()
+    };
     let mut actions: Vec<FixupAction> = Vec::new();
     for (ii, l) in imgs.iter().enumerate() {
         let raw = fixups::decode(&l.img).map_err(|e| fixup_err(&l.path, e))?;
@@ -480,11 +527,17 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                     if addend != 0 {
                         addend_addrs.push(addr);
                     }
-                    let found = from.and_then(|t| {
-                        let ex = &exports[t];
-                        ex.binary_search_by(|e| e.name.as_str().cmp(symbol))
-                            .ok()
-                            .map(|k| (t, &ex[k]))
+                    let found = from.and_then(|root| {
+                        let scope = search
+                            .get(root)
+                            .map(Vec::as_slice)
+                            .unwrap_or(core::slice::from_ref(&root));
+                        scope.iter().find_map(|&t| {
+                            let ex = &exports[t];
+                            ex.binary_search_by(|e| e.name.as_str().cmp(symbol))
+                                .ok()
+                                .map(|k| (t, &ex[k]))
+                        })
                     });
                     match found {
                         Some((t, e)) => {
@@ -497,7 +550,7 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
                             Action::Bind {
                                 symbol: symbol.to_string(),
                                 ordinal,
-                                from,
+                                from: Some(t),
                                 weak_import,
                                 resolved: true,
                                 lazy,

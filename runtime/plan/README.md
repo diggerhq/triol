@@ -183,3 +183,27 @@ Nonzero IDs remain unsupported. No bytes are decrypted or rewritten.
 The format constants come from the public Mach-O and dyld format as commonly documented. They were
 checked only by running LLVM's llvm-objdump (21.1.8) on these fixtures. No Apple or LLVM source was
 copied or opened, and there is no dependency. See `PROVENANCE.json`.
+
+### Opt-in whole-dylib re-exports
+
+Use `plan_with_reexports(store, req)` or put `--reexports` first in a
+`tplan --reexports --main ...` command. Default planning and survey still
+report `reexport_dylib`. This is a planner experiment. C03 must independently
+validate indirect providers before enabling guest loading.
+
+A dylib's LC_REEXPORT_DYLIB adds a required edge. A two-level lookup starts at
+the ordinal's image and searches local exports first, then only re-exported
+children depth-first in command order. Each image is visited once per root.
+The bind keeps its ordinal and records the final provider in `from`. Flat
+lookup retains load order. Cycles, upward loads, individual export-trie aliases
+and weak coalescing remain unsupported.
+
+On fresh Darling 2e20fd3 rebuilt via #430, the echo closure had 40 distinct
+files including dyld. Nine digests differed from the archive. Using #430's
+record.py closure, omit the separate interpreter from tplan's image list,
+supply the other 39 files at their install names, and use the slides from
+launch(). Repeat with the pinned jq 1.8.2 arm64 executable as main in place
+of echo. Both default plans stop at libSystem.B.dylib (reexport_dylib).
+Both opt-in plans stop at libsystem_malloc.dylib (upward_dylib).
+LLVM reports LC_LOAD_UPWARD_DYLIB targeting /usr/lib/system/libsystem_c.dylib.
+Neither plan reaches guest entry.
