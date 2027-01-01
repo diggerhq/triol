@@ -1,0 +1,25 @@
+pipe 3 4
+kqueue 5
+kevent x = 0
+kevent w1 blocked
+kevent w2 blocked
+poll p1 blocked
+write 4 1
+wake w1 w2 p1
+kevent w2 = 1
+  ev 3 read clear 0x0 1 0
+kevent w1 blocked
+poll p1 = 1
+  pfd 3 in
+kevent w1 blocked
+cancel w1 live
+cancel w1 dead
+kevent w3 blocked
+kevent w4 blocked
+cancel w3 live
+write 4 1
+wake w4
+kevent w4 = 1
+  ev 3 read clear 0x0 2 0
+resume w2 err ENOWAIT
+check ok kqueues=1 knotes=1 waits=0

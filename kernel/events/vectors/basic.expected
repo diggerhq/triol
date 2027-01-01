@@ -1,0 +1,21 @@
+pipe 3 4
+kqueue 5
+kevent a = 1
+  ev 4 write clear 0x0 64 8
+kevent b = 0
+write 4 10
+kevent c = 1
+  ev 3 read 0 0x0 10 7
+kevent d = 1
+  ev 3 read 0 0x0 10 7
+read 3 4
+kevent e = 2
+  ev 3 read 0 0x0 6 7
+  ev 4 write clear 0x0 58 8
+read 3 6
+kevent f = 1
+  ev 4 write clear 0x0 64 8
+close 4 ok
+kevent g = 1
+  ev 3 read eof 0x0 0 7
+check ok kqueues=1 knotes=1 waits=0

@@ -1,0 +1,27 @@
+# Bounded waits, timers, events winning over a simultaneous timeout.
+pipe
+kqueue
+kevent a 5 4 20
+poll p 30 3:in
+clock 10
+resume a
+clock 20
+resume a
+clock 30
+write 4 1
+resume p
+# timer: 10 ms period from t=30, catch-up counts without per-period loops
+kevent t 5 4 0 timer,9,add,0,10,5
+read 3 1
+kevent b 5 4 inf
+clock 39
+clock 40
+resume b
+clock 1000
+kevent c 5 4 0
+# one-shot style: seconds unit, oneshot flag
+kevent s 5 4 0 timer,8,add|oneshot,seconds,1,0 timer,9,delete,0,0,0
+clock 2000
+kevent d 5 4 0
+kevent e 5 4 0
+check

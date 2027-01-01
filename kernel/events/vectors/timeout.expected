@@ -1,0 +1,25 @@
+pipe 3 4
+kqueue 5
+kevent a blocked
+poll p blocked
+kevent a blocked
+wake a
+kevent a = 0
+wake p
+write 4 1
+wake p
+poll p = 1
+  pfd 3 in
+kevent t = 0
+read 3 1
+kevent b blocked
+wake b
+kevent b = 1
+  ev 9 timer 0 0x0 1 5
+kevent c = 1
+  ev 9 timer 0 0x0 96 5
+kevent s = 0
+kevent d = 1
+  ev 8 timer oneshot 0x0 1 0
+kevent e = 0
+check ok kqueues=1 knotes=0 waits=0

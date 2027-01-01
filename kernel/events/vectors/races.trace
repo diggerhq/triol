@@ -1,0 +1,24 @@
+# Close, timeout and cancel races.
+pipe
+kqueue
+kqueue
+kevent r 5 4 0 read,3,add,0,0,1
+kevent a 5 4 50
+kevent b 6 4 inf
+poll p 50 3:in
+# close the watched read end while blocked: knote removed, waiters woken
+close 3
+resume a
+resume p
+# close the kqueue b waits on: EBADF
+close 6
+resume b
+# a times out even though it was woken once
+clock 50
+resume a
+# cancel then close: the canceled wait is never woken
+kevent c 5 4 inf
+cancel c
+close 5
+resume c
+check
