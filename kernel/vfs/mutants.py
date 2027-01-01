@@ -43,6 +43,9 @@ MUTANTS = [
     ("partial write on ENOSPC", V, "if self.used.iter().filter(|u| !**u).count() < need {\n            return err(Errno::ENOSPC);\n        }", ""),
     ("exit keeps the cwd reference", V, "if cwd != NONE {\n            self.unref(cwd);\n        }", ""),
     ("unsupported flags tolerated", V, "if flags & !OPEN_MODELED != 0 {", "if false {"),
+    # B05 pre-integration (tests/b05.rs).
+    ("exit closes only B05's 8 descriptors", V, "let mut n = 0;\n        for i in 0..FDS {\n            if p.fds[i] != Slot::Free {", "let mut n = 0;\n        for i in 0..8 {\n            if p.fds[i] != Slot::Free {"),
+    ("console streams start at fd 1", V, "*s = Slot::Console(i as u8);", "*s = Slot::Console(i as u8 + 1);"),
     ("stat size at wrong offset", "src/stat.rs", "pub const SIZE: usize = 96;", "pub const SIZE: usize = 100;"),
 ]
 
