@@ -1,0 +1,20 @@
+pipe 3 4
+kqueue 5
+kevent a = 0
+close 3 ok
+close 4 ok
+check ok kqueues=1 knotes=0 waits=0
+pipe 3 4
+write 4 5
+kevent b = 0
+kevent c = 1
+  ev 3 read 0 0x0 5 2
+kevent d = 0
+kevent e = 1
+  ev 3 read error 0x0 2 0
+close 3 ok
+poll p = 2
+  pfd 3 nval
+  pfd 4 hup
+  pfd -1 0
+check ok kqueues=1 knotes=0 waits=0

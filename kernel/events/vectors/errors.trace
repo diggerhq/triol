@@ -1,0 +1,20 @@
+# Errors, receipts and no-room failures.
+pipe
+kqueue
+kevent a 9 4 0
+kevent b 5 4 0 read,12,add,0,0,0
+kevent c 5 4 0 read,3,delete,0,0,0 proc,1,add,0,0,0 -99,1,add,0,0,0 read,3,add|udata_specific,0,0,0
+kevent d 5 4 0 read,4,add,0,0,0 write,3,add,0,0,0 read,3,0,0,0,0 read,3,add,0x1,0,0
+kevent e 5 4 0 read,3,add|receipt,0,0,3 timer,1,add,seconds|useconds,1,0 timer,1,add,0,-1,0 timer,1,add,absolute,1,0
+# error with no output room fails the call; earlier change stays applied
+kevent f 5 0 0 write,4,add,0,0,4 read,99,add,0,0,0
+kevent g 5 4 0
+write 3 1
+read 4 1
+write 4 100
+close 3
+write 4 1
+close 99
+resume nobody
+kevent u 5 4 0 user,1,enable,0,0,0
+check

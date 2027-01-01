@@ -1,0 +1,33 @@
+pipe 3 4
+kqueue 5
+kevent a err EBADF
+kevent b = 1
+  ev 12 read error 0x0 9 0
+kevent c = 4
+  ev 3 read error 0x0 2 0
+  ev 1 -5 error 0x0 45 0
+  ev 1 -99 error 0x0 22 0
+  ev 3 read error 0x0 45 0
+kevent d = 4
+  ev 4 read error 0x0 22 0
+  ev 3 write error 0x0 22 0
+  ev 3 read error 0x0 2 0
+  ev 3 read error 0x0 45 0
+kevent e = 4
+  ev 3 read error 0x0 0 3
+  ev 1 timer error 0x0 22 0
+  ev 1 timer error 0x0 22 0
+  ev 1 timer error 0x0 45 0
+kevent f err EBADF
+kevent g = 1
+  ev 4 write 0 0x0 64 4
+write 3 err EBADF
+read 4 err EBADF
+write 4 64
+close 3 ok
+write 4 err EPIPE
+close 99 err EBADF
+resume nobody err ENOWAIT
+kevent u = 1
+  ev 1 user error 0x0 2 0
+check ok kqueues=1 knotes=1 waits=0

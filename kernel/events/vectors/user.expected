@@ -1,0 +1,34 @@
+kqueue 3
+kevent a = 0
+kevent b = 0
+kevent c = 2
+  ev 1 user clear 0x7 0 11
+  ev 2 user 0 0x0 0 12
+kevent d = 1
+  ev 2 user 0 0x0 0 12
+kevent e = 2
+  ev 2 user 0 0x0 0 12
+  ev 1 user clear 0x0 0 11
+kevent f = 1
+  ev 2 user 0 0x0 0 12
+kevent g = 3
+  ev 2 user 0 0x0 0 12
+  ev 3 user dispatch 0x0 0 13
+  ev 4 user oneshot 0x0 0 14
+kevent h = 1
+  ev 2 user 0 0x0 0 12
+kevent h2 = 1
+  ev 2 user 0 0x0 0 12
+kevent i = 2
+  ev 2 user 0 0x0 0 12
+  ev 3 user dispatch 0x0 0 13
+kevent j = 1
+  ev 4 user error 0x0 2 0
+kevent k = 0
+kevent l blocked
+kevent m = 1
+  ev 2 user 0 0x0 0 12
+wake l
+kevent l = 1
+  ev 2 user 0 0x0 0 12
+check ok kqueues=1 knotes=3 waits=0

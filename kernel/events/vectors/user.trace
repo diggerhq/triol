@@ -1,0 +1,20 @@
+# EVFILT_USER fflags ops, CLEAR, DISPATCH and ONESHOT.
+kqueue
+kevent a 3 4 0 user,1,add|clear,ffcopy|0x5,0,11 user,2,add,0,0,12 user,3,add|dispatch,0,0,13 user,4,add|oneshot,0,0,14
+kevent b 3 4 0
+kevent c 3 4 0 user,1,0,trigger|ffor|0x2,0,0 user,2,0,trigger,0,0
+kevent d 3 4 0
+kevent e 3 4 0 user,1,0,trigger|ffand|0x6,0,0
+kevent f 3 4 0
+kevent g 3 4 0 user,3,0,trigger,0,0 user,4,0,trigger,0,0
+kevent h 3 4 0
+# dispatch disabled it: a new trigger does not deliver
+kevent h2 3 4 0 user,3,0,trigger,0,0
+# the trigger stays recorded; enable re-activates
+kevent i 3 4 0 user,3,enable,0,0,0
+kevent j 3 4 0 user,4,delete,0,0,0
+kevent k 3 4 0 user,2,disable,0,0,0
+kevent l 3 4 inf
+kevent m 3 4 0 user,2,enable,0,0,0
+resume l
+check
