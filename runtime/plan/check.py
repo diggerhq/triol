@@ -278,6 +278,40 @@ def reexport_cases():
         check(run(store, "--upward")[1].get("reason") == "dependency_cycle",
               "reject unsafe cycle")
 
+    # Data pointer at offset 0x100 originally rebases to a local weak definition.
+    slot = b"@_candidate\0\x51\x71\x80\x02\x90\0"
+    weak = dict(g["LIB_EXPORTS"], _candidate=(4, 0x1000))
+    client = lib(deps=[(load, mid)], exports=weak, weak_stream=slot)
+    for flag, source, value in [(4, 1, 0x200001000), (0, 2, 0x400001010)]:
+        provider = lib(install=mid, exports={"_candidate": (flag, 0x1010)})
+        store = {"/bin/tplan": exe(), root: client, mid: provider}
+        check(run(store, "--upward")[1].get("reason") == "weak_definition_coalescing", "weak requires opt-in")
+        code, p = run(store, "--weak")
+        check(code == 0, "classic weak rebase overlay")
+        if not code:
+            f, = [f for f in p["fixups"] if f.get("symbol") == "_candidate"]
+            check((f["from"], int(f["value"], 16)) == (source, value), "strong before weak, then load order")
+    single = b"@_candidate\0\x51\x71\0\x90"
+    pair = single + single + b"\0"
+    entry = ("got", 0, 1, "_candidate", False, 0)
+    provider = lib(install=mid, exports={"_candidate": (4, 0x1010)})
+    def overlay(stream, binds):
+        return {"/bin/tplan": exe(), mid: provider,
+                root: lib(deps=[(load, mid)], binds=binds, weak_stream=stream)}
+    code, p = run(overlay(pair, [entry, entry]), "--weak")
+    check(code == 0 and len([f for f in p["fixups"] if f.get("symbol") == "_candidate"]) == 1,
+          "repeated exact bind and overlay pairs collapse once")
+    for bad in [
+        overlay(pair, [entry]), overlay(single + b"\0", [entry, entry]),
+        overlay(single + b"\0", []), overlay(single + b"\0\x90", [entry]),
+        overlay(single, [entry]), overlay(b"\x11" + single + b"\0", [entry]),
+        overlay(b"\x48" + single[1:] + b"\0", [entry]),
+        overlay(single + b"@_other\0\x71\0\x90\0", [entry, entry]),
+        overlay(single + b"\0", [entry[:-1] + (8,)]),
+        {**store, root: lib(exports=weak, weak_stream=slot, rebases_data=[(0, 0x1010)])},
+    ]:
+        check(run(bad, "--weak")[0] != 0, "reject unverified weak overlay")
+
 
 def jq_case():
     """A12-1 positive: the untouched jq 1.8.2 (MH_HAS_TLV_DESCRIPTORS, one __thread_vars
