@@ -1,0 +1,137 @@
+# kernel/vfs-darwin — K05 Darwin file-system semantics
+
+`tirol-vfs-darwin` is a `no_std`, allocation-free layer over F01's `tirol-vfs`. It adds the
+Darwin-only file-system surface programs expect:
+
+- `getattrlist`, `fgetattrlist`, `setattrlist` and `getattrlistbulk`
+- extended attributes, including `com.apple.FinderInfo`, `com.apple.ResourceFork` and
+  `com.apple.quarantine`
+- a case-insensitive, case-preserving namespace, chosen per volume
+- `clonefile`
+- `fcntl` F_FULLFSYNC, F_BARRIERFSYNC and F_GETPATH
+- `statfs` and `fstatfs` with the Darwin record
+- `/dev/fd`
+- a firmlinks-free root layout (`/System`, `/Applications`, `/Users`, …)
+
+A guest binary runs the same scenarios on bare-metal arm64 in QEMU, reading them from an F09
+virtio-blk volume.
+
+```sh
+./check.sh                 # fmt, clippy -D warnings, host tests, swap-case negative, probe syntax, guest builds
+./check.sh --qemu [OUT]    # plus the QEMU guest run and its swap-case negative (default OUT build/k05-evidence)
+```
+
+## Claim boundary
+
+- **Proven here:** host tests and a QEMU guest run. Both replay `vectors/*.txt`: the ops output
+  matches `vectors/tirol.out` line for line, and the case scenarios match `vectors/case-*.expect`.
+- **The `swap-case` feature** swaps the two namespace modes. With it, both the host tests and the
+  guest run fail on the case scenarios, which is the required negative control.
+- **Not proven yet:** the positive acceptance, a Mac-built tool matching the Mac byte for byte.
+  `tools/attrprobe.c` is that tool: a C port of the same script interpreter, built against the Mac's
+  own headers. It has never run on a Mac. Until `vectors/darwin.out` is captured, `check.py` reports
+  `PENDING mac`.
+- **Not a reference profile yet:** `tirol.out` is this crate's own output, not something observed
+  on the Mac.
+
+## Mac capture (pending, one run)
+
+On the reference Mac, on its case-insensitive APFS volume:
+
+```sh
+cc -O1 -Wall -Wextra -o attrprobe tools/attrprobe.c
+rm -rf /private/tmp/k05 && ./attrprobe vectors/ops.txt > darwin.out
+```
+
+Commit `darwin.out` as `vectors/darwin.out`. `check.py` then compares it with the guest output and
+prints `PASS mac` or the first differing line. Any difference is reported, not pinned away.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/fs.rs` | `DarwinFs`: the case modes (`Case::Sensitive` / `Insensitive`), path resolution, xattr calls, clonefile, fcntl, `/dev/fd` |
+| `src/attr.rs` | attribute lists: `shape`, record packing, the bulk cursor, `setattrlist`, volume capabilities |
+| `src/xattr.rs` | fixed-capacity xattr store, name rules, FinderInfo and ResourceFork |
+| `src/fold.rs` | simple Unicode case folding used by the case-insensitive mode |
+| `src/statfs.rs` | the 2168-byte `struct statfs` (64-bit inode layout), `f_fssubtype` by case mode |
+| `src/layout.rs` | `populate`: the root layout |
+| `src/script.rs`, `src/run.rs` | the scenario interpreter shared by the tests and the guest |
+| `src/guest.rs`, `src/main.rs`, `src/entry.S`, `link.ld`, `build.rs` | the QEMU guest (adapted from F09's harness) |
+| `check.py` | stages the scenarios on a TWV1 volume, runs QEMU and grades the serial output |
+| `tools/attrprobe.c` | the Mac-side probe; `tools/shim/darwin.h` holds original stand-ins used only for the Linux syntax check |
+| `vectors/` | scenarios, expectations and `tirol.out` |
+| `evidence/` | serial output and `results.json` (input hashes, QEMU argv) from the last `check.sh --qemu` |
+
+## API (for the BSD syscall layer)
+
+- **Setup:** `DarwinFs::new(Case, VolInfo)` (const) → `new_proc()` → `DProc`. `populate()` builds the layout.
+- **Attributes:** `getattrlist` / `fgetattrlist` and `getattrlistbulk(fd, &AttrList, buf, opts)`;
+  the bulk cursor lives in the open directory. `setattrlist` handles times, FinderInfo, flags,
+  owner and mode.
+- **Extended attributes:** `getxattr`, `fgetxattr`, `setxattr`, `fsetxattr`, `removexattr` and
+  `listxattr`. They accept XATTR_NOFOLLOW, XATTR_CREATE and XATTR_REPLACE, and a position for
+  ResourceFork.
+- **Other calls:** `clonefile(src, dst, flags)`, `fcntl` and `getpath`, and `statfs` / `fstatfs`
+  (record bytes).
+- **Passed through to F01:** `pathconf`, plus the F01 calls (`open`, `stat`, `rename`, …).
+- **Errors:** `Error::Errno` (positive Darwin errno), or `Error::Unsupported(what)`. For the
+  latter, print `T0 UNSUPPORTED <launch> <what>` and return ENOSYS; it is never a success.
+
+## Stubs
+
+- **Mac capture:** `vectors/darwin.out` is pending (above).
+- **clonefile of a directory** returns `Unsupported("clonefile_dir")` and traps as T0 UNSUPPORTED.
+  `vectors/unsup.txt` proves the trap.
+- **Host shares over virtio-fs:** not implemented. They need a virtio-fs (FUSE) transport in
+  `drivers/virtio`, which K05 does not own. Proposed child ticket. `/Volumes` exists as the mount
+  point.
+- **Unicode normalization insensitivity:** not modelled. APFS treats NFC and NFD spellings as one
+  name; here only case folds. Proposed child ticket.
+- **No syscall wiring:** nothing in the BSD layer calls this crate yet.
+
+## Different from the reference Mac (known or expected)
+
+- **`F_GETPATH_NOFIRMLINK`** equals `F_GETPATH`. There are no firmlinks and no
+  `/System/Volumes/Data`.
+- **`statfs`:** `f_fstypename` is `tirolfs`. The probe compares only `f_bsize` and whether the
+  volume is local, since the counts and names are the host's.
+- **Times:** `ATTR_CMN_ACCTIME` is not requested in the scenarios, because the Mac updates it on
+  read.
+- **Risk:** newer macOS can add `com.apple.provenance` to files a tool creates. If it shows up in
+  the capture, it is reported as a difference.
+- **Written from knowledge, not yet observed:**
+  - 8-byte record alignment in `getattrlistbulk`
+  - the ERANGE cases
+  - `ATTR_CMN_SCRIPT` value 0x7E
+  - FULLPATH through `/tmp`
+  - a wrong-size FinderInfo giving ERANGE
+  - clonefile preserving times
+
+  The Mac capture settles each of these.
+
+## Evidence (last run, `./check.sh --qemu`)
+
+```
+PASS boot rc=0 clean power-off
+PASS stack untouched=181792
+PASS ops 88 lines = tirol.out
+PASS case-ci 10 lines = case-ci.expect
+PASS case-cs 9 lines = case-cs.expect
+PASS unsup 3 lines = unsup.expect
+PASS t0-unsupported clonefile_dir
+PENDING mac vectors/darwin.out not captured yet (tools/attrprobe.c)
+```
+
+Swap-case negative (the same run, `--features swap-case`):
+
+```
+FAIL ops first difference: got '59 err ENOENT' want '59 ok same'
+FAIL case-ci first difference: got '4 err ENOENT' want '4 ok'
+FAIL case-cs first difference: got '4 ok' want '4 err ENOENT'
+```
+
+Host swap-case: `case_insensitive_volume` and `case_sensitive_volume` both FAILED.
+
+Input hashes are in `evidence/results.json`; the guest's full serial output is in
+`evidence/serial.txt`.

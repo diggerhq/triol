@@ -1,0 +1,10 @@
+# Negative acceptance, case-sensitive volume: 'A' exists, opening 'a' fails ENOENT.
+umask 022
+file /A 0644 upper
+open h0 /a 0 0
+same /a /A
+file /a 0644 lower
+same /a /A
+lsdir /
+pathconf / 11
+volcaps /

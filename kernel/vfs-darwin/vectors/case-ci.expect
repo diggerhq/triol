@@ -1,0 +1,10 @@
+2 ok
+3 ok
+4 ok
+5 ok same
+6 ok
+7 ok same
+8 err EEXIST
+9 ok A
+10 ok 0
+11 ok cs=0 cp=1

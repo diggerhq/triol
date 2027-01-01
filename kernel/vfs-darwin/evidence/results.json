@@ -1,0 +1,81 @@
+{
+ "inputs": {
+  "ops.txt": "a591622fa83f57002be161cba27291b56ad08f3a30bc6d77113cce8321436d5b",
+  "case-ci.txt": "37a57010665ec0364689f92e94421824422603614a9e680a6ec3abe055e810a0",
+  "case-cs.txt": "8e5935c6e0160a3f645838ab918eec88b9fcf622a8782793832648171cb66d70",
+  "unsup.txt": "e844285c657483e576bf758695fe1506bf2ece7def857949af5d46dbeab3e179",
+  "input.img": "9160622ac2aa428e95aeeeb4344ef8973e393890a206b620eee3cfc0c6a6a7bd"
+ },
+ "argv": [
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "256M",
+  "-display",
+  "none",
+  "-nodefaults",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-serial",
+  "stdio",
+  "-monitor",
+  "none",
+  "-global",
+  "virtio-mmio.force-legacy=false",
+  "-drive",
+  "if=none,id=d0,format=raw,file=/tmp/tmp10kykigv/input.img,readonly=on",
+  "-device",
+  "virtio-blk-device,drive=d0",
+  "-kernel",
+  "build/k05/aarch64-unknown-none-softfloat/release/tirol-vfs-darwin"
+ ],
+ "results": [
+  {
+   "check": "boot",
+   "state": "PASS",
+   "detail": "rc=0 clean power-off"
+  },
+  {
+   "check": "stack",
+   "state": "PASS",
+   "detail": "untouched=181792"
+  },
+  {
+   "check": "ops",
+   "state": "PASS",
+   "detail": "88 lines = tirol.out"
+  },
+  {
+   "check": "case-ci",
+   "state": "PASS",
+   "detail": "10 lines = case-ci.expect"
+  },
+  {
+   "check": "case-cs",
+   "state": "PASS",
+   "detail": "9 lines = case-cs.expect"
+  },
+  {
+   "check": "unsup",
+   "state": "PASS",
+   "detail": "3 lines = unsup.expect"
+  },
+  {
+   "check": "t0-unsupported",
+   "state": "PASS",
+   "detail": "clonefile_dir"
+  },
+  {
+   "check": "mac",
+   "state": "PENDING",
+   "detail": "vectors/darwin.out not captured yet (tools/attrprobe.c)"
+  }
+ ]
+}

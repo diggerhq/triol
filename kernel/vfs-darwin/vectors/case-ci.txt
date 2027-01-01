@@ -1,0 +1,11 @@
+# Negative acceptance, case-insensitive volume: 'A' then 'a' is the same inode.
+umask 022
+file /A 0644 upper
+open h0 /a 0 0
+sameh h0 /A
+close h0
+same /a /A
+file /a 0644 lower
+lsdir /
+pathconf / 11
+volcaps /
