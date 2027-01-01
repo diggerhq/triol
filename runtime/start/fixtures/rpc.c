@@ -29,7 +29,7 @@ int main(int argc, char **argv) {
   if (trap(-31, 0, 3, 100, 52, reply) != 0x10000002 ||
       trap(-31, 0xfffffc000ul, 3, 100, 52, reply) != 0x10004008) return 90;
   volatile unsigned char *first = 0;
-  for (unsigned i = 0; i < 8; ++i) {
+  for (unsigned i = 0; i < 9; ++i) {
     u32 msg[25] = {0x80001513,100,task,reply,0,4811,1,0,0,19<<16,
                    0,1,0,0,0x8000,0,0,0,0x49000001,0,0,0,3,7,1};
     if (i == 0) msg[2] = reply;
@@ -37,6 +37,9 @@ int main(int argc, char **argv) {
     if (i == 3) msg[22] = 7;
     if (i == 4) msg[14] = 0x2000000;
     if (i == 5) msg[11] = 0;
+    if (i == 6) msg[12] = 0x4000;
+    if (i == 7) { msg[12] = 0x20001; msg[13] = 0x40; }
+    if (i == 8) { msg[12] = 0xffc000; msg[13] = 0x40; }
     u64 ret = trap(-31, (u64)msg, 3, 100, i == 2 ? 51 : 52, msg[3]);
     if (i < 3) {
       if (ret != (i == 0 ? 0x10000003 : i == 1 ? 0x10000009 : 0x10004004)) return 82;
@@ -50,7 +53,7 @@ int main(int argc, char **argv) {
     }
     if (msg[1] != 44 || msg[8] || msg[11] || msg[12] != 8) return 85;
     u64 addr = ((u64)msg[10] << 32) | msg[9];
-    if (addr != 0x4000000000ul + (i-6) * 0x8000ul) return 86;
+    if (addr != 0x4000000000ul + (i == 6 ? 0 : i == 7 ? 0x20000ul : 0x8000ul)) return 86;
     volatile unsigned char *p = (void *)addr;
     for (unsigned j = 0; j < 0x8000; ++j) if (p[j]) return 87;
     p[0] = i;

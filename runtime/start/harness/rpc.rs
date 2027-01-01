@@ -13,15 +13,14 @@ fn wide(data: &[u8], at: usize) -> u64 {
     u64::from_le_bytes(data[at..at + 8].try_into().unwrap())
 }
 
-// The harness provides an unused, aligned interval in its anonymous arena.
+// The harness provides the reserved arena and its live level-three entries.
 // Validate every argument before returning any pages to install.
-fn anonymous(data: &[u8], available: u64) -> Result<u64, u32> {
+fn anonymous(data: &[u8], base: u64, pages: &[u64; 1024]) -> Result<(u64, u64), u32> {
     let size = wide(data, 16);
     let flags = word(data, 32);
     let current = word(data, 48);
     let maximum = word(data, 52);
-    if wide(data, 8) != 0
-        || wide(data, 24) != 0
+    if wide(data, 24) != 0
         || flags & !vm::VM_FLAGS_ALIAS_MASK != vm::VM_FLAGS_ANYWHERE
         || wide(data, 36) != 0
         || word(data, 44) != 0
@@ -35,10 +34,19 @@ fn anonymous(data: &[u8], available: u64) -> Result<u64, u32> {
         return Err(vm::KERN_INVALID_ARGUMENT);
     }
     let bytes = size.checked_add(0x3fff).ok_or(vm::KERN_INVALID_ARGUMENT)? & !0x3fff;
-    if bytes > available {
-        return Err(vm::KERN_NO_SPACE);
+    // K02 find_space searches from the truncated hint, then from the
+    // bottom. Only the first half of this L3 table belongs to the arena.
+    let hint = wide(data, 8).saturating_sub(base) >> 14;
+    for start in [hint as usize, 0] {
+        let mut run = 0;
+        for (index, entry) in pages.iter().enumerate().skip(start) {
+            run = if entry & 1 == 0 { run + 0x4000 } else { 0 };
+            if run == bytes {
+                return Ok(((((index + 1) as u64) << 14) - bytes, bytes));
+            }
+        }
     }
-    Ok(bytes)
+    Err(vm::KERN_NO_SPACE)
 }
 
 // The caller provides a private kernel copy and verifies both user ranges
@@ -48,9 +56,9 @@ pub extern "C" fn c05_rpc(
     ports: &Ports,
     buf: &mut [u8; 100],
     args: &[u64; 7],
-    next: u64,
-    available: u64,
-    out: &mut [u64; 2],
+    base: u64,
+    pages: &[u64; 1024],
+    out: &mut [u64; 3],
 ) -> u32 {
     let Some((_, _, task)) = ports.thread else {
         return SEND_INVALID_DEST;
@@ -85,7 +93,7 @@ pub extern "C" fn c05_rpc(
             && m.desc[0].name == PORT_NULL
             && m.desc[0].disp == COPY_SEND =>
         {
-            anonymous(d, available)
+            anonymous(d, base, pages)
         }
         3409 if !m.complex && m.len == 12 && d[..8] == NDR => Err(vm::KERN_NOT_SUPPORTED),
         4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
@@ -102,10 +110,11 @@ pub extern "C" fn c05_rpc(
     buf[20..24].copy_from_slice(&m.id.wrapping_add(REPLY_ID_DELTA).to_le_bytes());
     buf[24..32].copy_from_slice(&NDR);
     match result {
-        Ok(_) => buf[36..44].copy_from_slice(&next.to_le_bytes()),
+        Ok((offset, _)) => buf[36..44].copy_from_slice(&(base + offset).to_le_bytes()),
         Err(code) => buf[32..36].copy_from_slice(&code.to_le_bytes()),
     }
     buf[size + 4..size + 8].copy_from_slice(&(TRAILER_SIZE as u32).to_le_bytes());
-    *out = [(size + TRAILER_SIZE) as u64, result.unwrap_or(0)];
+    let (offset, bytes) = result.unwrap_or_default();
+    *out = [(size + TRAILER_SIZE) as u64, bytes, offset];
     MSG_SUCCESS
 }
