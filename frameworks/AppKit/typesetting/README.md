@@ -55,3 +55,10 @@ Needs only a C11 compiler (`cc`, or `CC=...`). No dependencies.
   stops, hyphenation or shaping. These belong to Q03 or later children.
 - Fixed capacities (`TS_*_MAX`); exceeding one returns `TS_OVERFLOW`
   and leaves the text unchanged.
+
+## Native shaping (U04-2-2-1)
+
+The optional `ts_layout_shaped` entry point keeps the original UTF-16
+indices. A shaper supplies paragraph cluster boundaries and advances for
+fitting, then receives each fitted range with its paragraph context.
+`ts_relayout` retains the shaper and revisits only invalidated paragraphs.
