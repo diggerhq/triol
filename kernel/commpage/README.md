@@ -74,3 +74,31 @@ E04's ranking is not on main, so the sysctl list is F02's `kernel/vmapi` list (2
 
 - F02's `sysctlbyname` should ask `tirol_commpage::sysctl::own` first. F02's `Value` needs a struct (timeval) variant for `kern.boottime`.
 - F02's layout reserves `0xF_FFFF_C000` as "never mapped". With K10 both commpage VAs are mapped user read-only, and `map::in_nest` is the check the VM layer should use for the reserved range.
+
+## K10-1-2 · deterministic guest entropy
+
+Run `kernel/commpage/test-seed/check.sh` with the Components toolchain (include
+clang and LLVM 19's bin directory on PATH). Requires K10-1 in runtime/arc4random.
+Before #344 lands, run in a temporary tree from the repository root:
+
+```sh
+tree=$(mktemp -d)
+git archive HEAD | tar -xC "$tree"
+git fetch origin pull/344/head
+git archive 9868d834177b50c7dfcae8f12d1d0f9801945850 runtime/arc4random | tar -xC "$tree"
+"$tree/kernel/commpage/test-seed/check.sh"
+```
+
+The opt-in `test-seed` feature exposes `entropy::TestSeed::default()` only in
+debug builds. Cargo rejects release profiles even with debug assertions enabled.
+Give each test launch its own cursor and reuse it for all getentropy calls.
+The first six words encode RFC 8439 §2.3.2. Later words match the reseed stream
+in K10-1's independent model. Short reads discard unused bytes of the last word,
+as with RNDR. Stack guards always use hardware.
+
+C06 on this base has no BSD 500 dispatch. The check runs K10-1's unchanged
+guest driver with its temporary syscall adapter and _getentropy assembly stub.
+The adapter in this directory removes the embedded test generator and wires
+the C06 task to K10. It checks both slides through reseeding, default ELF
+symbols, and rejection of a seeded ELF and a one-word shift. No production
+syscall route or shared manifest changes here.

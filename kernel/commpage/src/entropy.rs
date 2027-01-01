@@ -6,7 +6,7 @@ use crate::{unsup, Fail, Ret};
 /// Largest request (interface fact: larger is `EINVAL`).
 pub const MAX: usize = 256;
 
-/// A hardware random source (on the guest: `RNDR`, FEAT_RNG).
+/// An entropy source (on the guest: `RNDR`, FEAT_RNG).
 pub trait Source {
     /// One 64-bit value, or `None` when the source reports failure for this read.
     fn next(&mut self) -> Option<u64>;
@@ -56,4 +56,39 @@ pub fn getentropy(
         at += n;
     }
     copy_out(&buf[..size]).map_err(|_| Fail::Errno(EFAULT))
+}
+
+#[cfg(all(feature = "test-seed", not(debug_assertions)))]
+compile_error!("test-seed requires debug assertions");
+
+/// Predictable K10-1 guest fixture. Keep one cursor per launch across BSD 500 calls.
+/// Never use this for a stack guard or as a fallback for missing hardware.
+#[cfg(feature = "test-seed")]
+#[derive(Default)]
+pub struct TestSeed(u64);
+
+#[cfg(feature = "test-seed")]
+impl Source for TestSeed {
+    #[inline(never)]
+    fn next(&mut self) -> Option<u64> {
+        // RFC 8439 §2.3.2 key, counter and nonce in getentropy's little-endian order.
+        const STATE: [u64; 6] = [
+            0x0706_0504_0302_0100,
+            0x0f0e_0d0c_0b0a_0908,
+            0x1716_1514_1312_1110,
+            0x1f1e_1d1c_1b1a_1918,
+            0x0900_0000_0000_0001,
+            0x0000_0000_4a00_0000,
+        ];
+        let index = self.0;
+        self.0 = index.checked_add(1)?;
+        if index < STATE.len() as u64 {
+            return Some(STATE[index as usize]);
+        }
+        // Subsequent reseeds follow runtime/arc4random/ref.py's SplitMix64(index).
+        let mut z = index.wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        Some(z ^ (z >> 31))
+    }
 }

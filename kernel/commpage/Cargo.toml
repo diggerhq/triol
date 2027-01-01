@@ -13,6 +13,8 @@ tirol-mmu = { path = "../mmu" }
 tirol-vmapi = { path = "../vmapi" }
 
 [features]
+# Deterministic RFC fixture for debug guests only.
+test-seed = []
 # Negative control: NCPUS/active CPU count is written one byte late. The independent layout
 # probe (probe.py) must reject a guest built with this feature.
 wrong-offset = []
