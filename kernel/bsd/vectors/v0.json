@@ -1,0 +1,17 @@
+{
+  "v": 0,
+  "note": "B02 replay: registers after each call (x0/x1 lower-case hex, c = PSTATE.C). Serial transcript in v0.txt.",
+  "pid": 4242,
+  "steps": [
+    {"launch": 1, "in": {"x16": "0x14", "x0": "0x0", "x1": "0x0", "x2": "0x0"}, "out": {"outcome": "resume", "c": 0, "x0": "0x1092", "x1": "0x0"}},
+    {"launch": 1, "in": {"x16": "0x14", "x0": "0x0", "x1": "0x0", "x2": "0x0"}, "out": {"outcome": "resume", "c": 0, "x0": "0x1092", "x1": "0x0"}},
+    {"launch": 1, "in": {"x16": "0x4", "x0": "0x1", "x1": "0x200000", "x2": "0x10"}, "out": {"outcome": "resume", "c": 0, "x0": "0x10", "x1": "0x0"}},
+    {"launch": 1, "in": {"x16": "0x4", "x0": "0x63", "x1": "0x200000", "x2": "0x10"}, "out": {"outcome": "resume", "c": 1, "x0": "0x9", "x1": "0x0"}},
+    {"launch": 1, "in": {"x16": "0x1", "x0": "0x25", "x1": "0x0", "x2": "0x0"}, "out": {"outcome": {"exit": {"rval": 37, "code": 37}}, "c": 0, "x0": "0x25", "x1": "0x0"}},
+    {"launch": 2, "in": {"x16": "0x151", "x0": "0x0", "x1": "0x0", "x2": "0x0"}, "out": {"outcome": {"unsupported": "bsd_337"}, "c": 1, "x0": "0x4e", "x1": "0x0"}},
+    {"launch": 2, "in": {"x16": "0x4", "x0": "0x2", "x1": "0x100000", "x2": "0x258"}, "out": {"outcome": "resume", "c": 0, "x0": "0x258", "x1": "0x0"}},
+    {"launch": 2, "in": {"x16": "0x4", "x0": "0x1", "x1": "0x500000", "x2": "0x10"}, "out": {"outcome": "resume", "c": 1, "x0": "0xe", "x1": "0x0"}},
+    {"launch": 2, "in": {"x16": "0x4", "x0": "0x1", "x1": "0x200000", "x2": "0x0"}, "out": {"outcome": "resume", "c": 0, "x0": "0x0", "x1": "0x0"}},
+    {"launch": 2, "in": {"x16": "0x1", "x0": "0x0", "x1": "0x0", "x2": "0x0"}, "out": {"outcome": {"exit": {"rval": 0, "code": 0}}, "c": 0, "x0": "0x0", "x1": "0x0"}}
+  ]
+}
