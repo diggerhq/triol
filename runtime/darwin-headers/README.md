@@ -48,3 +48,23 @@ runtime/darwin-headers/check.sh "$out/sdk/usr/include"
 Inspect table.json, table.md, inventory.json and logs/ in the output.
 The verifier must reject inflated.json. Keep downloaded sources, objects
 and logs out of git. The checked-in table contains only derived metadata.
+
+## Remaining compile barrier
+
+With the cleaned release in `$out`, isolate the first pthread failure using
+only its internal umbrella header:
+
+```sh
+printf '#include "internal.h"\n' | clang -target arm64-apple-macos14 -nostdlibinc \
+  -isystem runtime/darwin-headers -I"$out/clean/libpthread/src" -fsyntax-only -x c -
+```
+
+The missing `src/types_internal.h` is classified as `APPLE_NON_OPEN_TERMS`
+in `logs/scan-libpthread.json`. It is the first dependency of that umbrella
+after target selection. An independently authored internal layout with
+offset checks is needed before the remaining units can be evaluated.
+
+The loader and libdyld are distinct configurations. In the dyld loader
+glob, BUILDING_DYLD enables external state handling in
+`ExternallyViewableState.cpp`, exposing the missing `libproc_internal.h`.
+The old sweep could compile this file with that path disabled.

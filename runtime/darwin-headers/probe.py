@@ -69,6 +69,9 @@ for name, data in layout['types'].items():
         label = f'L05-2 {name}.{member}'
         check(f'__builtin_offsetof({typ}, {member})', field['offset'], label + ' offset')
         check(f'sizeof((({typ} *)0)->{member})', field['size'], label + ' size')
+        if 'signed' in field:
+            cast = f'__typeof__((({typ} *)0)->{member})'
+            check(f'({cast})-1 < 0', int(field['signed']), label + ' signedness')
 for key, value in layout['consts'].items():
     if key.startswith('DT_') or key == 'FD_SETSIZE':
         check(key, value, 'L05-2 ' + key)
@@ -97,3 +100,51 @@ with tempfile.TemporaryDirectory() as tmp:
             if r.returncode == 0 or reason not in r.stderr:
                 raise SystemExit(f'missing rejection for {reason}: {r.stderr}')
             print('REJECT', reason)
+
+    # Check the actual instruction stream. Darwin arm64 treats ';' as a
+    # comment, so a multi-instruction macro can assemble yet lose its tail.
+    obj = Path(tmp) / 'trap.o'
+    asm = f'''
+#include <mach/arm/syscall_sw.h>
+#include <os/tsd.h>
+MACH_TRAP(reply,{a02['mach.nr.mach_reply_port']},0)
+_OS_PTR_MUNGE_TOKEN(x16,x16)
+'''
+    subprocess.run([cmd[0], '-target', 'arm64-apple-macos14', '-nostdinc',
+                    '-isystem', here, '-x', 'assembler-with-cpp', '-c', '-o', obj, '-'],
+                   text=True, input=asm, check=True)
+    # mov x16,-26 / svc 0x80 / ret / mrs x16,TPIDRRO_EL0 / and / ldr slot 7
+    if bytes.fromhex('30038092 011000d4 c0035fd6 70d03bd5 10f27d92 101e40f9') not in obj.read_bytes():
+        raise SystemExit('incorrect Mach trap or TSD sequence')
+    print('PASS Mach trap and TSD assembly')
+
+    headers = ''.join(f'#include <{h.relative_to(here)}>\n' for h in sorted(here.rglob('*.h')))
+    for lang in ('c', 'c++'):
+        subprocess.run([cmd[0], '-target', 'arm64-apple-macos14', '-nostdinc',
+                        '-isystem', here, '-Werror', '-fsyntax-only', '-x', lang, '-'],
+                       input=headers, text=True, check=True)
+    print('PASS isolated C and C++ header tree')
+
+    # Check the public macro namespace as seen by a consumer, including
+    # accidental aliases, reserved slots and any names lost to guards.
+    defs = subprocess.check_output(
+        [cmd[0], '-target', 'arm64-apple-macos14', '-nostdinc', '-isystem', here,
+         '-dM', '-E', '-x', 'c', '-'],
+        input='#include <sys/syscall.h>\n#include <mach/message.h>\n', text=True)
+    macros = dict(line.split(None, 2)[1:] for line in defs.splitlines()
+                  if line.startswith('#define ') and len(line.split(None, 2)) == 3)
+    l04 = json.loads((here.parent / 'libsystem_kernel/facts/xnu-l04.json').read_text())
+    numbers = {key[4:]: int(value) for key, value in macros.items()
+               if key.startswith('SYS_') and key not in ('SYS_syscall', 'SYS_MAXSYSCALL')}
+    for call in l04['bsd']:
+        if call['impl'] != 'real':
+            continue
+        key = call['name'].removeprefix('sys_')
+        if numbers.pop(key, None) != call['nr']:
+            raise SystemExit(f'L04 mismatch for SYS_{key}')
+    if numbers or macros['SYS_syscall'] != '0' or int(macros['SYS_MAXSYSCALL']) != len(l04['bsd']):
+        raise SystemExit(f'wrong syscall bounds or unrecorded selectors: {numbers}')
+    for name, fact in l04['consts'].items():
+        if name in macros and int(macros[name].rstrip('U'), 0) != fact['value']:
+            raise SystemExit(f'L04 mismatch for {name}')
+    print('PASS L04 selectors and shared Mach constants')

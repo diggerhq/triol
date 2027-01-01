@@ -34,7 +34,7 @@
 #else
 #define __DARWIN_ALIAS_C(x) __DARWIN_ALIAS(x)
 #endif
-#define __DARWIN_ALIAS_STARTING(ios,mac,alias) alias
+#define __DARWIN_ALIAS_STARTING(mac,ios,alias) alias
 #define __dead2 __attribute__((noreturn))
 #define __dead __dead2
 #define __pure2 __attribute__((const))

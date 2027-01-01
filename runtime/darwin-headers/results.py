@@ -21,8 +21,14 @@ failures = []
 profiles = json.loads((here / 'flags.json').read_text())['releases']
 if set(profiles) != {lib['tag'] for lib in inventory['libraries']}:
     failures.append('incomplete release set')
+if sum(len(lib['units']) for lib in inventory['libraries']) != 1463:
+    failures.append('unit count differs from pinned I03')
+if [row['tag'] for row in table['rows']] != [lib['tag'] for lib in inventory['libraries']]:
+    failures.append('table does not cover the inventory')
 for lib in inventory['libraries']:
     for unit in lib['units']:
+        if '/runtime/darwin-headers/' in unit.get('error', ''):
+            failures.append(f"{lib['name']} {unit['unit']}: {unit['error']}")
         name = unit.get('missing_header')
         if name and (name == 'libc-features.h' or name.startswith('sys/_types/') or (here / name).is_file()):
             failures.append(f"{lib['name']} {unit['unit']}: missing {name}")
