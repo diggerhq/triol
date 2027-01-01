@@ -93,3 +93,7 @@ Report: [#367](https://github.com/diggerhq/triol/pull/367) @0363492c on main b98
 Unverified signature acceptance must stay disabled, as #460 says. If C03-3's "accept without verification" now contradicts main, narrow it to parse, bound and record the signature, and leave the refusal to #460. Say so in the PR body.
 
 Retarget #371 to main. It needs `LoadedImage.signature` from #367, so rebase #371 onto #367's head until #367 merges. Re-run `runtime/linker/check.sh` and `runtime/start/check.sh`.
+
+## I05-4 (PR #434, branch worker/I05-4)
+
+Verifier PASS and coordinator negative were fine, but the CI row failed in batch #469 (run 53163194963): `research/shell-alt/check.sh && research/shell-alt/build.sh dash --verify` printed "import table differs from regenerated inventory" on the CI image (Debian trixie, its packaged clang). The committed inventory matched only the worker's local toolchain. Fix: make the import table and inventory toolchain-independent (derive from the strict link against the pinned TBDs, not from compiler-version-specific output), or pin and check the exact compiler the build requires and fail clearly when it is different. Then add the CI row `- { name: "I05-4 research/shell-alt", run: "git fetch origin e7eaa63b9fc89b5db43ca8c56fb186baa146af18 && research/shell-alt/check.sh && research/shell-alt/build.sh dash --verify", apt: "clang python3-yaml" }` to .github/workflows/components.yml on the branch and make that row green on the PR. Stay inside research/shell-alt (plus that one row). Push to worker/I05-4 and mark the PR ready.
