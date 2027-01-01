@@ -38,8 +38,7 @@ cd /work/repo
 python3 research/comparison/tools/pd_cmds.py qa/external/cases/jq-1.8.2-macos-arm64.json $SIZE > /work/cmds.json
 export PUREDARWIN_IMAGE=$IMG PUREDARWIN_VM_VGA=none PUREDARWIN_VM_DISPLAY=none PUREDARWIN_ARM64_VM_STATE_DIR=/tmp/pdstate
 step boot-and-run
-/usr/bin/time -v python3 research/comparison/tools/serialdrive.py --script /work/cmds.json --out /work/serial.log --boot-timeout 1500 -- /work/run-d02.sh > /work/result.json 2>/tmp/time.txt
-grep -E "Elapsed|Maximum resident" /tmp/time.txt
+S=$(date +%s); python3 research/comparison/tools/serialdrive.py --script /work/cmds.json --out /work/serial.log --boot-timeout 1500 -- /work/run-d02.sh > /work/result.json; echo "serialdrive rc=$? seconds=$(( $(date +%s) - S ))"
 echo "--- serial (head 300 / tail 400)"; head -300 /work/serial.log | cut -c1-300; echo ...; tail -400 /work/serial.log | cut -c1-300
 echo "--- result"; cat /work/result.json
 step done

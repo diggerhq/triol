@@ -87,6 +87,8 @@ def main(argv=None):
             p.wait(5)
         except subprocess.TimeoutExpired:
             os.killpg(p.pid, signal.SIGKILL); p.wait()
+    import resource
+    result["child_maxrss_kib"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss  # Linux: KiB
     log.write("# result " + json.dumps(result) + "\n")
     log.close()
     print(json.dumps(result, indent=1))
