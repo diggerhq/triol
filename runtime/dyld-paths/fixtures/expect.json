@@ -1,0 +1,56 @@
+{
+ "note": "Expected resolution of the fixtures/build.sh good store (documented dyld behaviour, not a Mac recording).",
+ "main": "/Applications/Demo.app/Contents/MacOS/Demo",
+ "images": [
+  [
+   "/Applications/Demo.app/Contents/MacOS/Demo",
+   "/Applications/Demo.app/Contents/MacOS/Demo",
+   "main"
+  ],
+  [
+   "/Applications/Demo.app/Contents/MacOS/../Frameworks/Kit.framework/Versions/A/Kit",
+   "/Applications/Demo.app/Contents/Frameworks/Kit.framework/Versions/A/Kit",
+   "rpath"
+  ],
+  [
+   "/Library/Frameworks/Umbrella.framework/Versions/A/Umbrella",
+   "/Library/Frameworks/Umbrella.framework/Versions/A/Umbrella",
+   "as_is"
+  ],
+  [
+   "/usr/lib/libv.dylib",
+   "/usr/lib/libv.dylib",
+   "as_is"
+  ],
+  [
+   "/Applications/Demo.app/Contents/MacOS/../Frameworks/libhelper.dylib",
+   "/Applications/Demo.app/Contents/Frameworks/libhelper.dylib",
+   "rpath"
+  ],
+  [
+   "/Library/Frameworks/Umbrella.framework/Versions/A/Frameworks/Sub.framework/Versions/A/Sub",
+   "/Library/Frameworks/Umbrella.framework/Versions/A/Frameworks/Sub.framework/Versions/A/Sub",
+   "loader_path"
+  ]
+ ],
+ "dlopen": [
+  "@executable_path/../PlugIns/P.bundle/Contents/MacOS/P"
+ ],
+ "dlopen_results": [
+  {
+   "dlopen": "@executable_path/../PlugIns/P.bundle/Contents/MacOS/P",
+   "result": [
+    "/Applications/Demo.app/Contents/MacOS/../PlugIns/P.bundle/Contents/MacOS/P",
+    "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/MacOS/P",
+    "executable_path"
+   ]
+  }
+ ],
+ "neg_error": {
+  "class": "incompatible_library_version",
+  "client": "/Applications/Demo.app/Contents/MacOS/Demo",
+  "required": "2.0.0",
+  "library": "/usr/lib/libv.dylib",
+  "provided": "1.0.0"
+ }
+}
