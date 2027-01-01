@@ -13,6 +13,7 @@ L01 T initial thread's value untouched by the threads ok
 L01 T threads were preempted by the timer ok
 L01 T _tlv_atexit destructors ran newest first and saw their thread's value ok
 L01 T _tlv_exit freed every block and entry ok
+L01 T worker FPSR.QC isolated across join ok
 L01 T a new thread on reused memory starts from the template ok
 L01 T teardown of that thread freed it too ok
 L01 T negative control: a shared TLV block is caught by the per-thread value test ok

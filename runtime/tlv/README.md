@@ -74,7 +74,10 @@ Stand-ins that remain (none of them TLV):
 - `write`, `exit`, `swtch_pri` (as a yield) and a tick count (`svc #0x7e`) in `k01/`.
 - `el0.c` in place of libpthread.
 - FP/SIMD switching in `k01/`: K01's `F03Threads` does not switch it, so the harness
-  kernel does with F03's `save_fp`/`restore_fp`.
+  kernel does with F03's `save_fp`/`restore_fp`. To test isolation independently of
+  timer timing, the parent clears FPSR before spawning the reuse worker. The worker
+  sets the sticky QC bit before it returns. After join, QC must still be clear in
+  the parent. The kernel mutant must complete the run and fail this specific check.
 
 ## Status
 

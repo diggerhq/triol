@@ -37,9 +37,9 @@ MUTANTS = [
 ]
 
 
-# (name, k01 cargo feature): harness-kernel negative controls, same comparison.
+# (name, k01 cargo feature, required failure line): harness-kernel negative controls.
 KERNEL_MUTANTS = [
-    ("kernel_fp_not_switched", "break-fp-switch"),
+    ("kernel_fp_not_switched", "break-fp-switch", "L01 T worker FPSR.QC isolated across join FAIL"),
 ]
 
 
@@ -91,19 +91,19 @@ def main():
                                                        "vectors/v0.txt", "qemu"))
             fails += 1
         if mutants:
-            for name, feature in KERNEL_MUTANTS:
+            for name, feature, expected in KERNEL_MUTANTS:
                 out = os.path.join(tmp, "k_" + name)
                 if not build(out, os.path.join(HERE, "guest"), feature):
                     print(f"fail: mutant {name} does not build")
                     fails += 1
                     continue
                 got, err, rc = run(os.path.join(out, "tlv.elf"), blob)
-                if got == golden or not got.startswith("L01 K BOOT"):
+                if (rc != 0 or not got.startswith("L01 K BOOT\n") or
+                        not got.endswith("L01 K END\n") or expected not in got.splitlines()):
                     print(f"fail: mutant {name} NOT caught (qemu exit {rc})")
                     fails += 1
                 else:
-                    first = next((l for l in got.splitlines() if l not in golden.splitlines()), "?")
-                    print(f"pass: mutant {name} caught: {first}")
+                    print(f"pass: mutant {name} caught: {expected}")
             for name, f, old, new in MUTANTS:
                 g = os.path.join(tmp, "g_" + name)
                 shutil.copytree(os.path.join(HERE, "guest"), g)

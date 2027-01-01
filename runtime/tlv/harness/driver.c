@@ -124,12 +124,17 @@ static void worker(u64 arg) {
   if (mode != 1) _tlv_exit();
 }
 
+/* FPSR.QC is sticky and does not affect arithmetic. The parent clears it
+ * before spawn. The worker sets it before publishing completion, so join
+ * guarantees a switch back even if no timer interrupt hits the FP loop. */
+#define FPSR_QC (1ul << 27)
 static void reuse_worker(u64 w) {
   u64 ok = *(u64 *)T(A_COUNT) == C0 && *(u64 *)T(A_MAGIC) == MAGIC && *(u64 *)T(&dB) == 0;
   u8 *b = T(A_BUF);
   for (int k = 0; k < 48; k++) ok &= b[k] == 0;
   res[w].ok = ok ? 1 : 2;
   _tlv_exit();
+  __asm__ volatile("msr fpsr, %0" : : "r"(FPSR_QC) : "memory");
 }
 
 static void join(u64 tid) { ctl(CTL_JOIN, tid, 0, 0); }
@@ -250,8 +255,12 @@ static void launch1(void) {
   check("_tlv_exit freed every block and entry", tirol_tlv_arena_in_use() == base);
 
   res[1].ok = 0;
+  __asm__ volatile("msr fpsr, xzr" : : : "memory");
   u64 r = ctl(CTL_SPAWN, (u64)reuse_worker, 1, (u64)-1);
   join(r);
+  u64 fpsr;
+  __asm__ volatile("mrs %0, fpsr" : "=r"(fpsr) : : "memory");
+  check("worker FPSR.QC isolated across join", !(fpsr & FPSR_QC));
   check("a new thread on reused memory starts from the template", res[1].ok == 1);
   check("teardown of that thread freed it too", tirol_tlv_arena_in_use() == base);
 
