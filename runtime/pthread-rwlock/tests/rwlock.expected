@@ -1,0 +1,3 @@
+static reads=80 writes=40
+dynamic reads=80 writes=40
+names ok
