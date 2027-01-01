@@ -181,10 +181,11 @@ def main(argv):
     print(f"readers: {len(ours)} bind sites, llvm-objdump agrees: {not cmp_readers(ours, llvm_binds(subj))}")
     for k, v in plan.items():
         probs += cmp_plan(v, pin["plan"][k], k)
-    # The diagnostic build must not fail the same way: it shows the expected failure is
-    # caused by the __DWARF segment, not by a planner that rejects every Go binary.
-    if plan["diag_survey"] == plan["subject_survey"]:
-        probs.append("PLAN_NOT_DISCRIMINATING")
+    # Since F08-1 the planner accepts the file-only __DWARF segment as never mapped, so the
+    # DWARF-stripped diagnostic build must survey exactly like the subject. A planner that
+    # still reacts to __DWARF (or to the flat namespace only in one build) fails here.
+    if plan["diag_survey"] != plan["subject_survey"]:
+        probs.append("PLAN_DWARF_MATTERS")
     for c in cases["cases"]:
         probs += cmp_run(oracle[c["id"]], c["expect"], c["id"])
 
