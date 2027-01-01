@@ -20,6 +20,7 @@ typedef unsigned char u8;
 #define MAX_APPLE 16u
 #define MAX_STORE 64u
 #define KIND_EXEC 1u
+#define KIND_DYLIB 2u
 #define KIND_INTERP 3u
 #define FLAG_EXIT_PC 1u
 #define FLAG_TLV 2u

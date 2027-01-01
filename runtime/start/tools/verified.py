@@ -274,6 +274,9 @@ with tempfile.TemporaryDirectory() as tmp:
     cc = ["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
           "-fno-stack-protector", "-c", root / "fixtures/lookup.c"]
     subprocess.run(cc + ["-o", out / "client.o"], check=True)
+    # A competing store path must never redirect the sealed image closure.
+    alternate = out / "alternate.dylib"
+    alternate.write_bytes(b"invalid alternate library")
     for initial in (0, 1):
         subprocess.run(cc + ["-DPROVIDER", f"-DINITIAL={initial}", "-o", obj], check=True)
         subprocess.run(ld + ["-dylib", "-install_name", provider, "-compatibility_version",
@@ -282,12 +285,13 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", main, out / "client.o",
                              files["libSystem.B.dylib"], lib], check=True)
         images = [(run["MAIN"], str(main)), (run["LIBSYS"], files["libSystem.B.dylib"]),
-                  (provider, str(lib))]
+                  (provider, str(lib)), ("/alternate/libdyld.dylib", str(alternate))]
         for label, slides in run["SLIDES"].items():
             dest = out / f"lookup-{label}-{initial}"
             rc, result, err = run["tstart"](str(dest), files, slides, images=images,
                 interp=[(run["DYLD"], str(build / "dyld-lookup"))],
-                extra=opts + ["--slide", f"{provider}={slides['fix']:#x}"])
+                extra=opts + ["--slide", f"{provider}={slides['fix']:#x}",
+                              "--env", "DYLD_LIBRARY_PATH=/alternate"])
             if initial:
                 if rc != 1 or "occupied libdyld lookup slot" not in result.get("detail", ""):
                     raise RuntimeError((result, err))
@@ -299,3 +303,18 @@ with tempfile.TemporaryDirectory() as tmp:
             if "C05 K EXIT status=37 via=libSystem" not in serial:
                 raise RuntimeError((label, serial[-500:]))
             print("PASS libdyld lookup before constructors", label)
+            # Corrupt only the final handoff path in this disposable snapshot.
+            ram = dest / "ram.bin"
+            data = bytearray(ram.read_bytes())
+            paths = b"".join(p.encode() + b"\0" for p, _ in images[:3])
+            headers = [i for i in range(0, len(data), 0x4000) if data[i:i+4] == b"TSH0"]
+            header, = headers
+            end = header + struct.unpack_from("<I", data, header + 8)[0]
+            if data[end-len(paths):end] != paths:
+                raise RuntimeError("unexpected handoff paths")
+            data[end-2] ^= 1
+            ram.write_bytes(data)
+            serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+            if "C05 K EXIT status=103 via=other" not in serial:
+                raise RuntimeError((label, serial[-500:]))
+            print("PASS refused unlisted lookup path", label)

@@ -40,6 +40,10 @@ static int verify(int initialized) {
         !equal((const char *)records[i * 3 + 1], path))
       return 75;
   }
+  if (!lookup("__dyld_process_is_restricted", &fn) || !fn || !((_Bool (*)(void))fn)())
+    return 76;
+  if (lookup("__dyld_process_is_restricte", &fn) || fn)
+    return 77;
   return 37;
 }
 __attribute__((constructor)) static void init(void) { checked = verify(0); }

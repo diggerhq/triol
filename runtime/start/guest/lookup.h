@@ -27,21 +27,30 @@ static struct image_list list;
 
 static const struct image_list *all_images(void) { return &list; }
 
+/* The store-only resolver never permits DYLD_* path overrides. Publish
+ * this policy only after verifying the entire launch list against TST0. */
+static _Bool store_only;
+static _Bool process_is_restricted(void) { return store_only; }
+
+static int matches(const char *name, const char *key) {
+  while (*key && *key == *name) {
+    key++;
+    name++;
+  }
+  return !*key && !*name;
+}
+
 static int lookup(const char *name, void **result) {
-  const char *key = "__dyld_get_all_image_infos";
   if (!result)
     return 0;
   *result = 0;
   if (!name)
     return 0;
-  while (*key && *key == *name) {
-    key++;
-    name++;
-  }
-  if (*key || *name)
-    return 0;
-  *result = (void *)all_images;
-  return 1;
+  if (matches(name, "__dyld_get_all_image_infos"))
+    *result = (void *)all_images;
+  else if (matches(name, "__dyld_process_is_restricted"))
+    *result = (void *)process_is_restricted;
+  return *result != 0;
 }
 
 static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count) {
@@ -64,15 +73,24 @@ static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count)
   for (u32 i = 0; i < count; ++i) {
     if (at >= end || h[at] != '/')
       fail(1);
+    u64 start = at;
     records[i].header = (const void *)rd64(h + img_off + i * 16);
     records[i].path = (const char *)(h + at);
     while (at < end && h[at])
       at++;
     if (at == end)
       fail(1);
+    u32 kind;
+    const u8 *data;
+    u64 len;
+    if (!store_find((const u8 *)rd64(h + 56), rd64(h + 64), h + start, at - start,
+                    &kind, &data, &len) || kind != (i ? KIND_DYLIB : KIND_EXEC) ||
+        len < 32 || !same(data, records[i].header, 32))
+      fail(3);
     at++;
   }
   if (at != end || *(volatile u64 *)slot)
     fail(1);
+  store_only = 1;
   *(volatile u64 *)slot = (u64)lookup;
 }

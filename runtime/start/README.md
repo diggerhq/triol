@@ -273,7 +273,11 @@ by one NUL-terminated path per planned image in header order.
 The launcher verifies the second pointer of the unique writable,
 file-backed `__DATA,__dyld` section is empty and free of fixups.
 Before TLV registration and constructors the EL0 interpreter installs
-its lookup function there. Only `__dyld_get_all_image_infos` resolves.
+its lookup function there. The interpreter checks each image path, kind and Mach header against
+the store before exposing `__dyld_get_all_image_infos` and
+`__dyld_process_is_restricted`. The latter reports C05's store-only
+search policy. Environment variables cannot redirect library loading.
+This does not imply SIP, a credential transition or entitlement support.
 The version 16 list describes this fixed launch, with platform from
 the main executable, zero timestamps for in-memory files and no shared
 cache. The initialization byte becomes true after all initializers return.
