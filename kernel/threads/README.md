@@ -6,8 +6,7 @@ and zombies, process teardown with a resource-release ledger, and the per-thread
 integer, FP/SIMD and TLS register state that a context switch moves.
 
 B05 tasks are joined in `b05/` (host tests, plus an MMU-on QEMU guest in
-`b05/qemu/`). The EL0 IRQ path is still stubbed here,
-because A07 does not yet deliver EL0 timer IRQs (see Stubs).
+`b05/qemu/`). EL0 timer IRQs arrive through A07's vector table and IRQ hook.
 
 ## Layout
 
@@ -19,10 +18,9 @@ because A07 does not yet deliver EL0 timer IRQs (see Stubs).
 | `src/explore.rs`, `src/bin/explore.rs` | Deterministic host schedule explorer (below). |
 | `vectors/f03-explore-v0.json` | Explorer output at bound 4; `check.sh` requires an exact match. |
 | `mutants.py` | 12 scheduler mutants; each must fail the unit tests or the explorer. |
-| `qemu/` | Standalone harness kernel: the real scheduler and switch at EL1 with EL0 threads under GICv3 timer preemption. Not the Tirol kernel. |
+| `qemu/` | Standalone harness kernel: the real scheduler and switch at EL1 with EL0 threads under GICv3 timer preemption, entered through A07's vector table (`tirol_trap_vectors`, `run_user`, `set_irq_hook`). Not the Tirol kernel. |
 | `b05/` | F03 joined to B05 tasks: glue (`map_thread_stack`, `unmap_thread_stack`, ulock copy-in, teardown), host tests, glue mutants. |
 | `b05/qemu/` | MMU-on guest: a B05 task on B01 tables under A07 `run_user`, with a real second thread stack and guard. |
-| `stubs/vectors.S` | STUB vector table that takes EL0 IRQs. |
 
 Kernel Rust never touches FP registers (softfloat target), so a thread's
 FP/SIMD state stays live in the registers until the next switch saves it.
@@ -125,7 +123,6 @@ and `overlap-stack` (an already-mapped range is handed out as a new stack).
 
 | Stub | Replaced by |
 |---|---|
-| `stubs/vectors.S`: vector table and entry that deliver EL0 IRQs to the handler and let it rewrite the frame | A07 (`kernel/traps`) IRQ classification + B03 (`integration/el0`) |
 | Harness-only call numbers and `Resources { stack, tls }` in `qemu/` | kernel/bsd Darwin mapping (child ticket), B05 (`kernel/tasks`) task/VM ownership |
 
 ## Limits

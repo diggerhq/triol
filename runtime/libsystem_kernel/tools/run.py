@@ -62,7 +62,8 @@ def build(out, mutant):
     for s in [os.path.join(gen, "bsd.S"), os.path.join(gen, "mach.S"),
               os.path.join(gen, "mig_unsupported.S"), os.path.join(HERE, "src/errno.S")]:
         o = os.path.join(out, os.path.basename(s) + ".o")
-        run(["clang", "--target=" + TARGET, "-c", s, "-o", o])
+        defs = ["-DL04_MUTANT_ERRNO_IN_SLOT"] if (mutant == "errno_in_slot" and s.endswith("errno.S")) else []
+        run(["clang", "--target=" + TARGET] + defs + ["-c", s, "-o", o])
         objs.append(o)
     for c in [os.path.join(gen, "mig.c"), os.path.join(HERE, "src/mach_msg.c")]:
         o = os.path.join(out, os.path.basename(c) + ".o")
@@ -334,7 +335,7 @@ def main():
             f.write("".join('"%s" = 0x%x;\n' % (cname(s), slide + trie[s]) for s in sorted(trie)))
         cflags = ["clang", "--target=aarch64-none-elf", "-ffreestanding", "-fno-builtin", "-nostdlib",
                   "-mgeneral-regs-only", "-mstrict-align", "-ffixed-x18", "-fno-pic", "-O1",
-                  "-fno-stack-protector", "-I", os.path.join(HERE, "harness"), "-I", g,
+                  "-fno-stack-protector", "-I", os.path.join(HERE, "harness"), "-I", os.path.join(HERE, "tests"), "-I", g,
                   "-I", P("gen"), "-c"]
         objs = []
         for s in [os.path.join(C04, "boot.S"), os.path.join(HERE, "harness/kernel.c"),

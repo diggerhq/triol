@@ -61,19 +61,17 @@ treated as a syscall). This is trap-layer evidence only; integrated success is B
 
 ## F03 on these vectors (`f03/`, A07-1)
 
-`f03/threads-qemu.patch` swaps F03's QEMU harness (`kernel/threads/qemu`) from
-`kernel/threads/stubs/vectors.S` to A07: `install_vectors`, `set_supervisor` (SVCs and
-faults), `set_irq_hook` (timer tick, pick, save/load `ThreadContext`) and a `run_user`
-loop. It also moves `qemu/planted.py`'s teardown pattern to the new fault callback.
-`f03/run.sh` applies it to a temporary copy of `kernel/`, checks the ELF links
-`tirol_trap_vectors` and not the stub, runs F03's own `check.sh --qemu` there (skip with `--no-f03-check`), replays the
-pass transcript under `-icount`, and
-builds two negatives (also under `-icount`, so deterministic) through cargo features of this crate that must fail F03's
-`preserve` case: `break-irq-hook` (hook never called: the timer is never re-armed and
-preserve never finishes) and `break-irq-frame` (the hook's frame is dropped before
-eret: FP/TLS of the next thread with the GPRs of the last, preserve ends with the wrong exit or too few in-loop preemptions).
-F03's owner applies the patch and deletes the stub; this tree never edits
-`kernel/threads`.
+F03's QEMU harness (`kernel/threads/qemu`) runs on A07 directly: `install_vectors`,
+`set_supervisor` (SVCs and faults), `set_irq_hook` (timer tick, pick, save/load
+`ThreadContext`) and a `run_user` loop. F03's stub vector table is retired.
+`f03/run.sh` checks that the harness ELF links `tirol_trap_vectors` and no stub, runs
+F03's own `check.sh --qemu` (skip with `--no-f03-check`), replays the pass transcript
+under `-icount`, and builds two negatives (also under `-icount`, so deterministic)
+through cargo features of this crate that must fail F03's `preserve` case:
+`break-irq-hook` (hook never called: the timer is never re-armed and preserve never
+finishes) and `break-irq-frame` (the hook's frame is dropped before eret: FP/TLS of the
+next thread with the GPRs of the last, preserve ends with the wrong exit or too few
+in-loop preemptions).
 
 ## Limits
 

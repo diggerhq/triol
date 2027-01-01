@@ -1,0 +1,1538 @@
+{
+ "v": 0,
+ "note": "L02-2 load-chain vectors. source=documented: expected values follow dyld's public documentation (dyld(1), dlopen(3)); none is yet recorded on a Mac (see README Stubs).",
+ "stores": {
+  "app": {
+   "/Applications/Demo.app/Contents/MacOS/Demo": {
+    "kind": "executable",
+    "rpaths": [
+     "@executable_path/../Frameworks"
+    ],
+    "deps": [
+     "@rpath/Kit.framework/Versions/A/Kit",
+     "/usr/lib/libSystem.B.dylib"
+    ]
+   },
+   "/Applications/Demo.app/Contents/Frameworks/Kit.framework/Kit": {
+    "link": "Versions/Current/Kit"
+   },
+   "/Applications/Demo.app/Contents/Frameworks/Kit.framework/Versions/Current": {
+    "link": "A"
+   },
+   "/Applications/Demo.app/Contents/Frameworks/Kit.framework/Versions/A/Kit": {
+    "id": "@rpath/Kit.framework/Versions/A/Kit",
+    "current": "1.2.0",
+    "compat": "1.0.0",
+    "rpaths": [
+     "@loader_path/Frameworks"
+    ],
+    "deps": [
+     "@rpath/libhelper.dylib",
+     "/usr/lib/libSystem.B.dylib"
+    ]
+   },
+   "/Applications/Demo.app/Contents/Frameworks/libhelper.dylib": {
+    "id": "@rpath/libhelper.dylib",
+    "deps": [
+     "/usr/lib/libSystem.B.dylib"
+    ]
+   },
+   "/usr/lib/libSystem.B.dylib": {}
+  },
+  "tool": {
+   "/opt/app/bin/app": {
+    "kind": "executable",
+    "deps": [
+     "/usr/lib/libSystem.B.dylib"
+    ]
+   },
+   "/usr/lib/libSystem.B.dylib": {}
+  }
+ },
+ "cases": [
+  {
+   "name": "app_framework_under_rpath",
+   "source": "documented",
+   "base_store": "app",
+   "main": "/Applications/Demo.app/Contents/MacOS/Demo",
+   "why": "App links @rpath/Kit.framework/Versions/A/Kit; Kit's own LC_RPATH misses libhelper, so the main executable's LC_RPATH (next in the chain) finds it.",
+   "expect": {
+    "images": [
+     [
+      "/Applications/Demo.app/Contents/MacOS/Demo",
+      "/Applications/Demo.app/Contents/MacOS/Demo",
+      "main"
+     ],
+     [
+      "/Applications/Demo.app/Contents/MacOS/../Frameworks/Kit.framework/Versions/A/Kit",
+      "/Applications/Demo.app/Contents/Frameworks/Kit.framework/Versions/A/Kit",
+      "rpath"
+     ],
+     [
+      "/usr/lib/libSystem.B.dylib",
+      "/usr/lib/libSystem.B.dylib",
+      "as_is"
+     ],
+     [
+      "/Applications/Demo.app/Contents/MacOS/../Frameworks/libhelper.dylib",
+      "/Applications/Demo.app/Contents/Frameworks/libhelper.dylib",
+      "rpath"
+     ]
+    ],
+    "links": [
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      1,
+      0,
+      3
+     ],
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      3,
+      0,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "umbrella_reexport_via_loader_path",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Umbrella",
+      "/usr/lib/libSystem.B.dylib"
+     ]
+    },
+    "/Library/Frameworks/Umbrella.framework/Versions/A/Umbrella": {
+     "deps": [
+      {
+       "path": "@loader_path/Frameworks/Sub.framework/Versions/A/Sub",
+       "kind": "reexport"
+      },
+      "/usr/lib/libSystem.B.dylib"
+     ]
+    },
+    "/Library/Frameworks/Umbrella.framework/Versions/A/Frameworks/Sub.framework/Versions/A/Sub": {
+     "deps": [
+      "/usr/lib/libSystem.B.dylib"
+     ]
+    },
+    "/usr/lib/libSystem.B.dylib": {}
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Umbrella",
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Umbrella",
+      "as_is"
+     ],
+     [
+      "/usr/lib/libSystem.B.dylib",
+      "/usr/lib/libSystem.B.dylib",
+      "as_is"
+     ],
+     [
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Frameworks/Sub.framework/Versions/A/Sub",
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Frameworks/Sub.framework/Versions/A/Sub",
+      "loader_path"
+     ]
+    ],
+    "links": [
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      1,
+      0,
+      3
+     ],
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      3,
+      0,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "umbrella_sub_linked_directly_is_one_image",
+   "source": "documented",
+   "why": "The client links both the umbrella and its sub-framework; the umbrella's @loader_path re-export resolves to the same real file and reuses it.",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Umbrella",
+      "/usr/lib/libSystem.B.dylib",
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Frameworks/Sub.framework/Versions/A/Sub"
+     ]
+    },
+    "/Library/Frameworks/Umbrella.framework/Versions/A/Umbrella": {
+     "deps": [
+      {
+       "path": "@loader_path/Frameworks/Sub.framework/Versions/A/Sub",
+       "kind": "reexport"
+      },
+      "/usr/lib/libSystem.B.dylib"
+     ]
+    },
+    "/Library/Frameworks/Umbrella.framework/Versions/A/Frameworks/Sub.framework/Versions/A/Sub": {
+     "deps": [
+      "/usr/lib/libSystem.B.dylib"
+     ]
+    },
+    "/usr/lib/libSystem.B.dylib": {}
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Umbrella",
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Umbrella",
+      "as_is"
+     ],
+     [
+      "/usr/lib/libSystem.B.dylib",
+      "/usr/lib/libSystem.B.dylib",
+      "as_is"
+     ],
+     [
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Frameworks/Sub.framework/Versions/A/Sub",
+      "/Library/Frameworks/Umbrella.framework/Versions/A/Frameworks/Sub.framework/Versions/A/Sub",
+      "as_is"
+     ]
+    ],
+    "links": [
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      0,
+      2,
+      3
+     ],
+     [
+      1,
+      0,
+      3
+     ],
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      3,
+      0,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "name": "plugin_dlopen",
+   "source": "documented",
+   "base_store": "app",
+   "main": "/Applications/Demo.app/Contents/MacOS/Demo",
+   "why": "dlopen from the main executable; the bundle's @rpath loads search the bundle, then the dlopen caller (main). Kit and libhelper are reused by install name.",
+   "store": {
+    "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/MacOS/P": {
+     "kind": "bundle",
+     "rpaths": [
+      "@loader_path/../Frameworks"
+     ],
+     "deps": [
+      "@rpath/libplug.dylib",
+      "@rpath/Kit.framework/Versions/A/Kit"
+     ]
+    },
+    "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/Frameworks/libplug.dylib": {
+     "id": "@rpath/libplug.dylib",
+     "deps": [
+      "@rpath/libhelper.dylib"
+     ]
+    }
+   },
+   "ops": [
+    {
+     "op": "dlopen",
+     "caller": "/Applications/Demo.app/Contents/MacOS/Demo",
+     "path": "@executable_path/../PlugIns/P.bundle/Contents/MacOS/P"
+    },
+    {
+     "op": "dlopen",
+     "caller": "/Applications/Demo.app/Contents/MacOS/Demo",
+     "path": "@executable_path/../PlugIns/P.bundle/Contents/MacOS/P"
+    }
+   ],
+   "expect": {
+    "ops": [
+     {
+      "result": [
+       "/Applications/Demo.app/Contents/MacOS/../PlugIns/P.bundle/Contents/MacOS/P",
+       "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/MacOS/P",
+       "executable_path"
+      ],
+      "added": [
+       [
+        "/Applications/Demo.app/Contents/MacOS/../PlugIns/P.bundle/Contents/MacOS/P",
+        "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/MacOS/P",
+        "executable_path"
+       ],
+       [
+        "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/MacOS/../Frameworks/libplug.dylib",
+        "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/Frameworks/libplug.dylib",
+        "rpath"
+       ]
+      ],
+      "images_after": 6
+     },
+     {
+      "result": [
+       "/Applications/Demo.app/Contents/MacOS/../PlugIns/P.bundle/Contents/MacOS/P",
+       "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/MacOS/P",
+       "executable_path"
+      ],
+      "added": [],
+      "images_after": 6
+     }
+    ]
+   }
+  },
+  {
+   "name": "plugin_dlopen_missing_dependency_rolls_back",
+   "source": "documented",
+   "base_store": "app",
+   "main": "/Applications/Demo.app/Contents/MacOS/Demo",
+   "store": {
+    "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/MacOS/Q": {
+     "kind": "bundle",
+     "rpaths": [
+      "@loader_path"
+     ],
+     "deps": [
+      "@rpath/libgone.dylib"
+     ]
+    }
+   },
+   "ops": [
+    {
+     "op": "dlopen",
+     "caller": "/Applications/Demo.app/Contents/MacOS/Demo",
+     "path": "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/MacOS/Q"
+    }
+   ],
+   "expect": {
+    "ops": [
+     {
+      "error": {
+       "class": "library_not_loaded",
+       "path": "@rpath/libgone.dylib",
+       "referenced_from": "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/MacOS/Q",
+       "no_rpaths": false,
+       "tried": [
+        [
+         "/Applications/Demo.app/Contents/PlugIns/P.bundle/Contents/MacOS/libgone.dylib",
+         "no_such_file"
+        ],
+        [
+         "/Applications/Demo.app/Contents/MacOS/../Frameworks/libgone.dylib",
+         "no_such_file"
+        ],
+        [
+         "/usr/local/lib/libgone.dylib",
+         "no_such_file"
+        ],
+        [
+         "/usr/lib/libgone.dylib",
+         "no_such_file"
+        ]
+       ]
+      },
+      "images_after": 4
+     }
+    ]
+   }
+  },
+  {
+   "name": "dlopen_bundle_rejected_as_dependency",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/opt/app/P.bundle/P"
+     ]
+    },
+    "/opt/app/P.bundle/P": {
+     "kind": "bundle"
+    }
+   },
+   "expect": {
+    "error": {
+     "class": "library_not_loaded",
+     "tried": [
+      [
+       "/opt/app/P.bundle/P",
+       "wrong_type"
+      ],
+      [
+       "/usr/local/lib/P",
+       "no_such_file"
+      ],
+      [
+       "/usr/lib/P",
+       "no_such_file"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "rpath_requester_before_main",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/opt/lib/libmid.dylib"
+     ],
+     "rpaths": [
+      "/opt/a"
+     ]
+    },
+    "/opt/lib/libmid.dylib": {
+     "rpaths": [
+      "/opt/b"
+     ],
+     "deps": [
+      "@rpath/libx.dylib"
+     ]
+    },
+    "/opt/a/libx.dylib": {
+     "id": "@rpath/libx.dylib"
+    },
+    "/opt/b/libx.dylib": {
+     "id": "@rpath/libx.dylib"
+    }
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/opt/lib/libmid.dylib",
+      "/opt/lib/libmid.dylib",
+      "as_is"
+     ],
+     [
+      "/opt/b/libx.dylib",
+      "/opt/b/libx.dylib",
+      "rpath"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rpath_order_within_image",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "@rpath/libx.dylib"
+     ],
+     "rpaths": [
+      "/opt/none",
+      "/opt/a",
+      "/opt/b"
+     ]
+    },
+    "/opt/a/libx.dylib": {
+     "id": "@rpath/libx.dylib"
+    },
+    "/opt/b/libx.dylib": {
+     "id": "@rpath/libx.dylib"
+    }
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/opt/a/libx.dylib",
+      "/opt/a/libx.dylib",
+      "rpath"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "rpath_not_found_tried_order",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "why": "Negative: the full candidate order: requester's LC_RPATHs (with @executable_path), then the main executable's (with @loader_path of main), then the fallback library path by leaf name.",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/opt/lib/libmid.dylib"
+     ],
+     "rpaths": [
+      "/opt/a",
+      "@loader_path/../lib"
+     ]
+    },
+    "/opt/lib/libmid.dylib": {
+     "rpaths": [
+      "/opt/b",
+      "@executable_path/../x"
+     ],
+     "deps": [
+      "@rpath/libnone.dylib"
+     ]
+    }
+   },
+   "expect": {
+    "error": {
+     "class": "library_not_loaded",
+     "path": "@rpath/libnone.dylib",
+     "referenced_from": "/opt/lib/libmid.dylib",
+     "no_rpaths": false,
+     "tried": [
+      [
+       "/opt/b/libnone.dylib",
+       "no_such_file"
+      ],
+      [
+       "/opt/app/bin/../x/libnone.dylib",
+       "no_such_file"
+      ],
+      [
+       "/opt/a/libnone.dylib",
+       "no_such_file"
+      ],
+      [
+       "/opt/app/bin/../lib/libnone.dylib",
+       "no_such_file"
+      ],
+      [
+       "/usr/local/lib/libnone.dylib",
+       "no_such_file"
+      ],
+      [
+       "/usr/lib/libnone.dylib",
+       "no_such_file"
+      ]
+     ],
+     "text": "Library not loaded: @rpath/libnone.dylib\n  Referenced from: /opt/lib/libmid.dylib\n  Reason: tried: '/opt/b/libnone.dylib' (no such file), '/opt/app/bin/../x/libnone.dylib' (no such file), '/opt/a/libnone.dylib' (no such file), '/opt/app/bin/../lib/libnone.dylib' (no such file), '/usr/local/lib/libnone.dylib' (no such file), '/usr/lib/libnone.dylib' (no such file)"
+    }
+   }
+  },
+  {
+   "name": "rpath_none_in_chain",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "@rpath/libq.dylib"
+     ]
+    },
+    "/opt/q/libq.dylib": {
+     "id": "@rpath/libq.dylib"
+    }
+   },
+   "expect": {
+    "error": {
+     "class": "library_not_loaded",
+     "no_rpaths": true,
+     "tried": [
+      [
+       "/usr/local/lib/libq.dylib",
+       "no_such_file"
+      ],
+      [
+       "/usr/lib/libq.dylib",
+       "no_such_file"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "rpath_found_by_fallback",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "@rpath/libq.dylib"
+     ]
+    },
+    "/usr/local/lib/libq.dylib": {
+     "id": "@rpath/libq.dylib"
+    }
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/usr/local/lib/libq.dylib",
+      "/usr/local/lib/libq.dylib",
+      "DYLD_FALLBACK_LIBRARY_PATH"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "dyld_library_path_overrides",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "env": {
+    "DYLD_LIBRARY_PATH": "/override:/override2",
+    "DYLD_INSERT_LIBRARIES": "/evil.dylib"
+   },
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/usr/local/lib/libz.1.dylib"
+     ]
+    },
+    "/override2/libz.1.dylib": {
+     "id": "/usr/local/lib/libz.1.dylib"
+    },
+    "/usr/local/lib/libz.1.dylib": {}
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/override2/libz.1.dylib",
+      "/override2/libz.1.dylib",
+      "DYLD_LIBRARY_PATH"
+     ]
+    ],
+    "ignored_env": [
+     "DYLD_INSERT_LIBRARIES"
+    ]
+   }
+  },
+  {
+   "name": "restricted_profile_ignores_dyld_env",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "profile": "restricted",
+   "env": {
+    "DYLD_LIBRARY_PATH": "/override:/override2"
+   },
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/usr/local/lib/libz.1.dylib"
+     ]
+    },
+    "/override2/libz.1.dylib": {
+     "id": "/usr/local/lib/libz.1.dylib"
+    },
+    "/usr/local/lib/libz.1.dylib": {}
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/usr/local/lib/libz.1.dylib",
+      "/usr/local/lib/libz.1.dylib",
+      "as_is"
+     ]
+    ],
+    "ignored_env": [
+     "DYLD_LIBRARY_PATH"
+    ]
+   }
+  },
+  {
+   "name": "dyld_framework_path_before_library_path",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "env": {
+    "DYLD_FRAMEWORK_PATH": "/dev/fw",
+    "DYLD_LIBRARY_PATH": "/dev/lib"
+   },
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/Library/Frameworks/Kit.framework/Versions/A/Kit"
+     ]
+    },
+    "/dev/fw/Kit.framework/Versions/A/Kit": {},
+    "/dev/lib/Kit": {},
+    "/Library/Frameworks/Kit.framework/Versions/A/Kit": {}
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/dev/fw/Kit.framework/Versions/A/Kit",
+      "/dev/fw/Kit.framework/Versions/A/Kit",
+      "DYLD_FRAMEWORK_PATH"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "versioned_framework_symlinks",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "env": {
+    "DYLD_FRAMEWORK_PATH": "/dev/fw"
+   },
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/System/Library/Frameworks/Kit.framework/Kit"
+     ]
+    },
+    "/dev/fw/Kit.framework/Kit": {
+     "link": "Versions/Current/Kit"
+    },
+    "/dev/fw/Kit.framework/Versions/Current": {
+     "link": "B"
+    },
+    "/dev/fw/Kit.framework/Versions/B/Kit": {
+     "id": "/System/Library/Frameworks/Kit.framework/Versions/B/Kit"
+    }
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/dev/fw/Kit.framework/Kit",
+      "/dev/fw/Kit.framework/Versions/B/Kit",
+      "DYLD_FRAMEWORK_PATH"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "versioned_and_unversioned_path_are_one_image",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/F/Kit.framework/Versions/A/Kit",
+      "/F/Kit.framework/Kit"
+     ]
+    },
+    "/F/Kit.framework/Kit": {
+     "link": "Versions/Current/Kit"
+    },
+    "/F/Kit.framework/Versions/Current": {
+     "link": "A"
+    },
+    "/F/Kit.framework/Versions/A/Kit": {}
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/F/Kit.framework/Versions/A/Kit",
+      "/F/Kit.framework/Versions/A/Kit",
+      "as_is"
+     ]
+    ],
+    "links": [
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "fallback_framework_env_replaces_default",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "env": {
+    "DYLD_FALLBACK_FRAMEWORK_PATH": "/fb/none"
+   },
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/Nope/Kit.framework/Versions/A/Kit"
+     ]
+    },
+    "/Library/Frameworks/Kit.framework/Versions/A/Kit": {}
+   },
+   "expect": {
+    "error": {
+     "class": "library_not_loaded",
+     "tried": [
+      [
+       "/Nope/Kit.framework/Versions/A/Kit",
+       "no_such_file"
+      ],
+      [
+       "/fb/none/Kit.framework/Versions/A/Kit",
+       "no_such_file"
+      ],
+      [
+       "/usr/local/lib/Kit",
+       "no_such_file"
+      ],
+      [
+       "/usr/lib/Kit",
+       "no_such_file"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "fallback_framework_default",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/Nope/Kit.framework/Versions/A/Kit"
+     ]
+    },
+    "/System/Library/Frameworks/Kit.framework/Versions/A/Kit": {}
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/System/Library/Frameworks/Kit.framework/Versions/A/Kit",
+      "/System/Library/Frameworks/Kit.framework/Versions/A/Kit",
+      "DYLD_FALLBACK_FRAMEWORK_PATH"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "image_suffix_first",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "env": {
+    "DYLD_IMAGE_SUFFIX": "_debug"
+   },
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/usr/lib/libq.dylib"
+     ]
+    },
+    "/usr/lib/libq.dylib": {},
+    "/usr/lib/libq_debug.dylib": {
+     "id": "/usr/lib/libq.dylib"
+    }
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/usr/lib/libq_debug.dylib",
+      "/usr/lib/libq_debug.dylib",
+      "as_is"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "weak_dependency_absent",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      {
+       "path": "/usr/lib/libopt.dylib",
+       "kind": "weak"
+      },
+      "/usr/lib/libSystem.B.dylib"
+     ]
+    },
+    "/usr/lib/libSystem.B.dylib": {}
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/usr/lib/libSystem.B.dylib",
+      "/usr/lib/libSystem.B.dylib",
+      "as_is"
+     ]
+    ],
+    "links": [
+     [
+      0,
+      0,
+      null
+     ],
+     [
+      0,
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "compat_version_too_low",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "why": "Negative control: the client was linked against compatibility version 2.0.0; the installed dylib provides 1.0.0.",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      {
+       "path": "/usr/lib/libv.dylib",
+       "compat": "2.0.0"
+      }
+     ]
+    },
+    "/usr/lib/libv.dylib": {
+     "current": "1.5.0",
+     "compat": "1.0.0"
+    }
+   },
+   "expect": {
+    "error": {
+     "class": "incompatible_library_version",
+     "client": "/opt/app/bin/app",
+     "required": "2.0.0",
+     "library": "/usr/lib/libv.dylib",
+     "provided": "1.0.0",
+     "text": "Incompatible library version: /opt/app/bin/app requires version 2.0.0 or later, but /usr/lib/libv.dylib provides version 1.0.0"
+    }
+   }
+  },
+  {
+   "name": "compat_version_newer_ok",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      {
+       "path": "/usr/lib/libv.dylib",
+       "compat": "1.0.0"
+      }
+     ]
+    },
+    "/usr/lib/libv.dylib": {
+     "current": "2.3.0",
+     "compat": "2.0.0"
+    }
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/usr/lib/libv.dylib",
+      "/usr/lib/libv.dylib",
+      "as_is"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "compat_version_checked_on_reuse",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      {
+       "path": "/usr/lib/libv.dylib",
+       "compat": "1.0.0"
+      },
+      "/usr/lib/libmid.dylib"
+     ]
+    },
+    "/usr/lib/libv.dylib": {
+     "compat": "2.0.0"
+    },
+    "/usr/lib/libmid.dylib": {
+     "deps": [
+      {
+       "path": "/usr/lib/libv.dylib",
+       "compat": "3.0.0"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "error": {
+     "class": "incompatible_library_version",
+     "client": "/usr/lib/libmid.dylib",
+     "required": "3.0.0",
+     "provided": "2.0.0"
+    }
+   }
+  },
+  {
+   "name": "unloadable_candidates_skipped",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "env": {
+    "DYLD_LIBRARY_PATH": "/x86:/junk:/loop"
+   },
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/usr/lib/libq.dylib"
+     ]
+    },
+    "/x86/libq.dylib": {
+     "kind": "wrong_arch"
+    },
+    "/junk/libq.dylib": {
+     "kind": "not_macho"
+    },
+    "/loop/libq.dylib": {
+     "link": "libq.dylib"
+    },
+    "/usr/lib/libq.dylib": {}
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/usr/lib/libq.dylib",
+      "/usr/lib/libq.dylib",
+      "as_is"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "unloadable_candidates_reported",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "env": {
+    "DYLD_LIBRARY_PATH": "/x86:/junk:/loop"
+   },
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/usr/lib/libq.dylib"
+     ]
+    },
+    "/x86/libq.dylib": {
+     "kind": "wrong_arch"
+    },
+    "/junk/libq.dylib": {
+     "kind": "not_macho"
+    },
+    "/loop/libq.dylib": {
+     "link": "libq.dylib"
+    },
+    "/usr/lib/libq.dylib": {
+     "kind": "executable"
+    }
+   },
+   "expect": {
+    "error": {
+     "class": "library_not_loaded",
+     "tried": [
+      [
+       "/x86/libq.dylib",
+       "wrong_arch"
+      ],
+      [
+       "/junk/libq.dylib",
+       "not_macho"
+      ],
+      [
+       "/loop/libq.dylib",
+       "symlink_loop"
+      ],
+      [
+       "/usr/lib/libq.dylib",
+       "wrong_type"
+      ],
+      [
+       "/usr/local/lib/libq.dylib",
+       "no_such_file"
+      ],
+      [
+       "/usr/lib/libq.dylib",
+       "wrong_type"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "dlopen_leaf_name_search",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "profile": {
+    "base": "macos_cli",
+    "cwd": "/work"
+   },
+   "env": {
+    "LD_LIBRARY_PATH": "/ld",
+    "DYLD_LIBRARY_PATH": "/dl"
+   },
+   "base_store": "tool",
+   "store": {
+    "/work/libz.dylib": {},
+    "/usr/lib/libz.dylib": {}
+   },
+   "ops": [
+    {
+     "op": "dlopen",
+     "caller": "/opt/app/bin/app",
+     "path": "libz.dylib"
+    },
+    {
+     "op": "dlopen",
+     "caller": "/opt/app/bin/app",
+     "path": "libnope.dylib"
+    }
+   ],
+   "expect": {
+    "ops": [
+     {
+      "result": [
+       "/work/libz.dylib",
+       "/work/libz.dylib",
+       "cwd"
+      ]
+     },
+     {
+      "error": {
+       "class": "library_not_loaded",
+       "referenced_from": "/opt/app/bin/app",
+       "tried": [
+        [
+         "/ld/libnope.dylib",
+         "no_such_file"
+        ],
+        [
+         "/dl/libnope.dylib",
+         "no_such_file"
+        ],
+        [
+         "/work/libnope.dylib",
+         "no_such_file"
+        ],
+        [
+         "/usr/local/lib/libnope.dylib",
+         "no_such_file"
+        ],
+        [
+         "/usr/lib/libnope.dylib",
+         "no_such_file"
+        ]
+       ],
+       "text": "dlopen(libnope.dylib, 0x0001): tried: '/ld/libnope.dylib' (no such file), '/dl/libnope.dylib' (no such file), '/work/libnope.dylib' (no such file), '/usr/local/lib/libnope.dylib' (no such file), '/usr/lib/libnope.dylib' (no such file)"
+      },
+      "images_after": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "relative_rpath_with_cwd",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "profile": {
+    "base": "macos_cli",
+    "cwd": "/opt/app"
+   },
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "@rpath/libr.dylib"
+     ],
+     "rpaths": [
+      "lib"
+     ]
+    },
+    "/opt/app/lib/libr.dylib": {
+     "id": "@rpath/libr.dylib"
+    }
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/opt/app/lib/libr.dylib",
+      "/opt/app/lib/libr.dylib",
+      "rpath"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "restricted_relative_rpath_rejected",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "profile": "restricted",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "@rpath/libr.dylib"
+     ],
+     "rpaths": [
+      "lib"
+     ]
+    },
+    "/opt/app/lib/libr.dylib": {
+     "id": "@rpath/libr.dylib"
+    }
+   },
+   "expect": {
+    "error": {
+     "class": "library_not_loaded",
+     "tried": [
+      [
+       "lib/libr.dylib",
+       "relative_not_allowed"
+      ],
+      [
+       "/usr/local/lib/libr.dylib",
+       "no_such_file"
+      ],
+      [
+       "/usr/lib/libr.dylib",
+       "no_such_file"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "closure_order",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "why": "Direct dependencies of an image are all added before any of their own dependencies; then depth first in load-command order.",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/l/A",
+      "/l/B"
+     ]
+    },
+    "/l/A": {
+     "deps": [
+      "/l/C",
+      "/l/B"
+     ]
+    },
+    "/l/B": {
+     "deps": [
+      "/l/D"
+     ]
+    },
+    "/l/C": {
+     "deps": [
+      "/l/E"
+     ]
+    },
+    "/l/D": {},
+    "/l/E": {}
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/l/A",
+      "/l/A",
+      "as_is"
+     ],
+     [
+      "/l/B",
+      "/l/B",
+      "as_is"
+     ],
+     [
+      "/l/C",
+      "/l/C",
+      "as_is"
+     ],
+     [
+      "/l/E",
+      "/l/E",
+      "as_is"
+     ],
+     [
+      "/l/D",
+      "/l/D",
+      "as_is"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "dependency_cycle_loads_once",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/l/A"
+     ]
+    },
+    "/l/A": {
+     "deps": [
+      {
+       "path": "/l/B",
+       "kind": "upward"
+      }
+     ]
+    },
+    "/l/B": {
+     "deps": [
+      "/l/A"
+     ]
+    }
+   },
+   "expect": {
+    "images": [
+     [
+      "/opt/app/bin/app",
+      "/opt/app/bin/app",
+      "main"
+     ],
+     [
+      "/l/A",
+      "/l/A",
+      "as_is"
+     ],
+     [
+      "/l/B",
+      "/l/B",
+      "as_is"
+     ]
+    ],
+    "links": [
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      2
+     ],
+     [
+      2,
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "unknown_at_token",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "@foo/libq.dylib"
+     ]
+    }
+   },
+   "expect": {
+    "error": {
+     "class": "library_not_loaded",
+     "tried": [
+      [
+       "@foo/libq.dylib",
+       "no_such_file"
+      ],
+      [
+       "/usr/local/lib/libq.dylib",
+       "no_such_file"
+      ],
+      [
+       "/usr/lib/libq.dylib",
+       "no_such_file"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "image_limit",
+   "source": "documented",
+   "main": "/opt/app/bin/app",
+   "profile": {
+    "base": "macos_cli",
+    "max_images": 2
+   },
+   "store": {
+    "/opt/app/bin/app": {
+     "kind": "executable",
+     "deps": [
+      "/l/A",
+      "/l/B"
+     ]
+    },
+    "/l/A": {},
+    "/l/B": {}
+   },
+   "expect": {
+    "error": {
+     "class": "too_many_images"
+    }
+   }
+  },
+  {
+   "name": "main_must_be_executable",
+   "source": "documented",
+   "main": "/usr/lib/libq.dylib",
+   "store": {
+    "/usr/lib/libq.dylib": {}
+   },
+   "expect": {
+    "error": {
+     "class": "bad_main"
+    }
+   }
+  }
+ ]
+}
