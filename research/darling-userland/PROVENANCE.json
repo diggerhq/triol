@@ -1,0 +1,9 @@
+{
+ "ticket": "I02",
+ "files": {
+  "build.sh run.sh inventory.py table.py verify.py check.sh tests/selftest.py skip.txt": {"origin": "original, written for I02", "license": "Apache-2.0"}
+ },
+ "fetched_not_committed": {
+  "darlinghq/darling": {"url": "https://github.com/darlinghq/darling.git", "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0", "license": "GPL-3.0 superproject; submodules per table.json", "note": "built in a container, never committed; binaries not distributed"}
+ }
+}

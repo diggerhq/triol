@@ -1,0 +1,59 @@
+#!/bin/sh
+# I02: build Darling's userland as arm64 Mach-O, from a pinned upstream commit.
+# Runs inside debian:trixie (see run.sh). Writes everything under $OUT.
+#   OUT     output directory (default /out)
+#   JOBS    parallel jobs (default nproc)
+#   DARLING_REV  pinned darlinghq/darling commit (default below)
+#   COMPONENTS   Darling component set (default cli: core + system + cli)
+set -eu
+DARLING_REV=${DARLING_REV:-2e20fd3dfb6c93ffa52a38288c779be77bd256a0}
+COMPONENTS=${COMPONENTS:-cli}
+OUT=${OUT:-/out}
+JOBS=${JOBS:-$(nproc)}
+SRC=${SRC:-$OUT/src/darling}
+HERE=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$OUT/logs"
+exec > "$OUT/logs/build.log" 2>&1
+set -x
+
+# Submodules Darling's cli component set does not build (GUI, Swift, language
+# runtimes, WebKit, emulators). Kept out to save clone time; listed in skip.txt.
+SKIP=$(grep -v '^#' "$HERE/skip.txt" | tr '\n' ' ')
+
+if [ ! -d "$SRC/.git" ]; then
+  mkdir -p "$(dirname "$SRC")"
+  git init -q "$SRC"
+  git -C "$SRC" remote add origin https://github.com/darlinghq/darling.git
+fi
+git -C "$SRC" fetch -q --depth 1 origin "$DARLING_REV"
+git -C "$SRC" checkout -q FETCH_HEAD
+test "$(git -C "$SRC" rev-parse HEAD)" = "$DARLING_REV"
+
+want=""
+for p in $(git -C "$SRC" config -f .gitmodules --get-regexp 'submodule\..*\.path' | awk '{print $2}'); do
+  n=${p#src/external/}
+  case " $SKIP " in *" $n "*) continue;; esac
+  want="$want $p"
+done
+# shellcheck disable=SC2086
+GIT_LFS_SKIP_SMUDGE=1 git -C "$SRC" -c protocol.file.allow=never submodule update --init --depth 1 --jobs 8 -- $want
+git -C "$SRC" submodule status > "$OUT/logs/submodules.txt"
+
+# Host build dependencies, from Darling's own debian/control (as its CI does).
+if [ "${DARLING_APT:-0}" = 1 ]; then
+  (cd /tmp && DEBIAN_FRONTEND=noninteractive mk-build-deps -i -r -t "apt-get --no-install-recommends -y" "$SRC/debian/control")
+fi
+
+BLD=$OUT/build
+mkdir -p "$BLD"
+cmake -S "$SRC" -B "$BLD" -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCOMPONENTS="$COMPONENTS" \
+  -DDARLING_ARCHS=arm64 \
+  -DDARLING_BUILD_OPENSWIFTUI=OFF \
+  -DCMAKE_INSTALL_PREFIX=/usr/local \
+  > "$OUT/logs/configure.log" 2>&1 || { tail -50 "$OUT/logs/configure.log"; exit 1; }
+
+# -k 0: keep going, so one failing library does not hide which others build.
+ninja -C "$BLD" -k 0 -j "$JOBS" > "$OUT/logs/ninja.log" 2>&1 && echo BUILD_OK || echo BUILD_PARTIAL
+python3 -I "$HERE/inventory.py" "$BLD" "$OUT/inventory.json"
