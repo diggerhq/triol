@@ -63,4 +63,4 @@ treated as a syscall). This is trap-layer evidence only; integrated success is B
 
 Arm Architecture Reference Manual for A-profile (DDI 0487): vector table layout,
 ESR_EL1 EC/ISS/DFSC, SPSR_EL1.M, ELR after SVC, ERET. Written for Tirol; no external
-code. Generated with Claude via OpenComputer (see policy/provenance inventory).
+code. Generated with Claude via OpenComputer; original work under Apache-2.0 (root `LICENSE`, A11 decision 1).
