@@ -98,8 +98,6 @@ typedef long i64;
 #define U_PTHREAD_SIGMASK 2
 #define U_COND_TIMEDWAIT 3
 #define U_COND_TIMEDWAIT_REL 4
-#define U_RWLOCK 5
-#define U_SETNAME 6
 #define U_ATFORK 7
 #define U_WQTHREAD 8
 #define U_MAIN_EXIT 9
@@ -132,7 +130,8 @@ struct l06_thread {
   u64 guard;                                  /* 0x70 guard bytes below the stack */
   u64 stack_lo;                               /* 0x78 lowest stack address */
   int policy, prio;                           /* 0x80 sched policy and priority */
-  u8 pad[TSD_OFFSET - 0x88];
+  char name[64];                              /* 0x88 including NUL */
+  u8 pad[TSD_OFFSET - 0x88 - 64];
   u64 tsd[TSD_KEYS_END];                      /* 0xe0 */
   u8 tail[8192 - TSD_OFFSET - TSD_KEYS_END * 8];
 };

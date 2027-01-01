@@ -463,8 +463,7 @@ fn unsupported_name(id: u64) -> &'static str {
         2 => "pthread_sigmask",
         3 => "pthread_cond_timedwait",
         4 => "pthread_cond_timedwait_relative_np",
-        5 => "pthread_rwlock",
-        6 => "pthread_setname_np",
+        5 => "pthread_rwlock_rdlock", // L06-4-1 negative control only
         7 => "pthread_atfork",
         8 => "workqueue_thread",
         9 => "pthread_exit_main",

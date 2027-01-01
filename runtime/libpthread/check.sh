@@ -20,3 +20,22 @@ if [ "$rc" -eq 0 ] || ! grep -q '^FAIL guest_prog_slide_' <<<"$mut" || grep -q '
   exit 1
 fi
 echo "NEGATIVE CONTROL PASS: mutex-sig mutant fails the guest vector"
+
+# Require the specific guest diagnostic. A build error or timeout cannot pass.
+negative() {
+  local variant=$1 program=$2 expected=$3 output rc
+  local out="build/$variant"
+  rc=0
+  output=$(python3 -I tools/run.py --mutant "$variant" --out "$out" \
+    --slides 0x48000000 --seeds 1 --timeout 30) || rc=$?
+  echo "$output"
+  if [[ $rc != 1 ]] || ! grep -q "^FAIL guest_${program}_slide_" <<<"$output" ||
+      grep -Eq '^FAIL (build|inspect|facts)|timeout after' <<<"$output" ||
+      ! grep -Fxq "L06 s=0 $expected" "$out/guest-48000000/$program/serial.txt"; then
+    echo "NEGATIVE CONTROL FAIL: $variant did not produce $expected"
+    exit 1
+  fi
+  echo "NEGATIVE CONTROL PASS: $variant produced $expected"
+}
+negative trap-rdlock rwlock 'UNSUPPORTED libpthread:pthread_rwlock_rdlock'
+negative global-name names 'FAIL peer-name'

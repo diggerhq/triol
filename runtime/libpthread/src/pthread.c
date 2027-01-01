@@ -566,14 +566,6 @@ EXPORT int pthread_kill(pthread_t t, int sig) { (void)t, (void)sig; l06_unsuppor
 EXPORT int pthread_sigmask(int h, const void *s, void *o) { (void)h, (void)s, (void)o; l06_unsupported(U_PTHREAD_SIGMASK); }
 EXPORT int pthread_cond_timedwait(pthread_cond_t *c, pthread_mutex_t *m, const void *ts) { (void)c, (void)m, (void)ts; l06_unsupported(U_COND_TIMEDWAIT); }
 EXPORT int pthread_cond_timedwait_relative_np(pthread_cond_t *c, pthread_mutex_t *m, const void *ts) { (void)c, (void)m, (void)ts; l06_unsupported(U_COND_TIMEDWAIT_REL); }
-EXPORT int pthread_rwlock_init(pthread_rwlock_t *l, const void *a) { (void)l, (void)a; l06_unsupported(U_RWLOCK); }
-EXPORT int pthread_rwlock_destroy(pthread_rwlock_t *l) { (void)l; l06_unsupported(U_RWLOCK); }
-EXPORT int pthread_rwlock_rdlock(pthread_rwlock_t *l) { (void)l; l06_unsupported(U_RWLOCK); }
-EXPORT int pthread_rwlock_tryrdlock(pthread_rwlock_t *l) { (void)l; l06_unsupported(U_RWLOCK); }
-EXPORT int pthread_rwlock_wrlock(pthread_rwlock_t *l) { (void)l; l06_unsupported(U_RWLOCK); }
-EXPORT int pthread_rwlock_trywrlock(pthread_rwlock_t *l) { (void)l; l06_unsupported(U_RWLOCK); }
-EXPORT int pthread_rwlock_unlock(pthread_rwlock_t *l) { (void)l; l06_unsupported(U_RWLOCK); }
-EXPORT int pthread_setname_np(const char *n) { (void)n; l06_unsupported(U_SETNAME); }
 EXPORT int pthread_atfork(void (*a)(void), void (*b)(void), void (*c)(void)) { (void)a, (void)b, (void)c; l06_unsupported(U_ATFORK); }
 
 /* ---- scheduling parameters, stack and name queries ---------------------------------- */
@@ -618,10 +610,7 @@ EXPORT l06_size_t pthread_get_stacksize_np(pthread_t th) {
   if (!t) return ESRCH; /* as Darwin does */
   return t->stack_size;
 }
-/* Names are not kept (pthread_setname_np is unsupported): every name is empty. */
-EXPORT int pthread_getname_np(pthread_t th, char *buf, l06_size_t len) {
-  struct l06_thread *t = (struct l06_thread *)th;
-  if (t != me() && !listed(t)) return ESRCH;
-  if (len) buf[0] = 0;
-  return 0;
-}
+
+/* L06-4 needs this translation unit's private registry and list_lock.
+ * Lookup and copy stay under that lock so unlist cannot race the copy. */
+#include "thread_names.inc"

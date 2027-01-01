@@ -176,8 +176,24 @@ void os_unfair_lock_lock(os_unfair_lock_t);
 int os_unfair_lock_trylock(os_unfair_lock_t); /* bool in the SDK; 0/1 here */
 void os_unfair_lock_unlock(os_unfair_lock_t);
 
+typedef struct { long sig; int shared; char reserved[12]; } pthread_rwlockattr_t;
+#define PTHREAD_PROCESS_SHARED 1
+#define PTHREAD_PROCESS_PRIVATE 2
+
+int pthread_rwlockattr_init(pthread_rwlockattr_t *);
+int pthread_rwlockattr_destroy(pthread_rwlockattr_t *);
+int pthread_rwlockattr_setpshared(pthread_rwlockattr_t *, int);
+int pthread_rwlockattr_getpshared(const pthread_rwlockattr_t *, int *);
+int pthread_rwlock_init(pthread_rwlock_t *, const pthread_rwlockattr_t *);
+int pthread_rwlock_destroy(pthread_rwlock_t *);
+int pthread_rwlock_wrlock(pthread_rwlock_t *);
+int pthread_rwlock_tryrdlock(pthread_rwlock_t *);
+int pthread_rwlock_trywrlock(pthread_rwlock_t *);
+int pthread_rwlock_unlock(pthread_rwlock_t *);
+int pthread_setname_np(const char *);
+int pthread_rwlock_rdlock(pthread_rwlock_t *);
+
 /* Entry points that trap as unsupported (brk #0x4c06, x16 = id). */
 int pthread_kill(pthread_t, int);
-int pthread_rwlock_rdlock(pthread_rwlock_t *);
 
 #endif
