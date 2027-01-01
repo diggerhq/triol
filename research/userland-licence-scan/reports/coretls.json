@@ -1,0 +1,911 @@
+{
+"compiled": [
+"lib/appleSession.c",
+"lib/ssl3Callouts.c",
+"lib/sslAesGcmCipher.c",
+"lib/sslAlertMessage.c",
+"lib/sslCert.c",
+"lib/sslChangeCipher.c",
+"lib/sslCipherSpecs.c",
+"lib/sslCrypto.c",
+"lib/sslDecode.c",
+"lib/sslDigests.c",
+"lib/sslHandshake.c",
+"lib/sslHandshakeFinish.c",
+"lib/sslHandshakeHello.c",
+"lib/sslKeyExchange.c",
+"lib/sslMemory.c",
+"lib/sslNullCipher.c",
+"lib/sslRc4Cipher.c",
+"lib/sslSession.c",
+"lib/sslUtils.c",
+"lib/symCipher.c",
+"lib/symCipherParams.c",
+"lib/tls1Callouts.c",
+"lib/tls_cache.c",
+"lib/tls_ciphersuites.c",
+"lib/tls_digest.c",
+"lib/tls_handshake.c",
+"lib/tls_hmac.c",
+"lib/tls_metrics.c",
+"lib/tls_record.c",
+"lib/tls_record_crypto.c",
+"lib/tls_stream_parser.c"
+],
+"compiled_counts": {
+"APSL-2.0": 26,
+"NOASSERTION": 5
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_coretls.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"Info-security_ssl.plist": [
+"NOASSERTION",
+"none"
+],
+"README": [
+"NOASSERTION",
+"none"
+],
+"config/base.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"config/coretls_entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"config/debug.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"config/dylib.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"config/kext.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"config/lib.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"config/release.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"config/staticlib.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"config/tests.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"coretls.exp": [
+"NOASSERTION",
+"none"
+],
+"coretls.xcodeproj/.cvsignore": [
+"NOASSERTION",
+"none"
+],
+"coretls.xcodeproj/.gitignore": [
+"NOASSERTION",
+"none"
+],
+"coretls.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"coretls.xcodeproj/xcshareddata/xcschemes/coreTLS_executables.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"coretls.xcodeproj/xcshareddata/xcschemes/coreTLS_librairies.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"coretls.xcodeproj/xcshareddata/xcschemes/coretls_client.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"coretls.xcodeproj/xcshareddata/xcschemes/coretls_server.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"coretls.xcodeproj/xcshareddata/xcschemes/coretls_server_static.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"coretls.xcodeproj/xcshareddata/xcschemes/tls_test.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"coretls_cfhelpers/tls_helpers.c": [
+"APSL-2.0",
+"licence-text"
+],
+"coretls_cfhelpers/tls_helpers.h": [
+"NOASSERTION",
+"none"
+],
+"coretls_cfhelpers/tls_helpers_identity.c": [
+"NOASSERTION",
+"none"
+],
+"coretls_performance/coretls_performance.c": [
+"NOASSERTION",
+"none"
+],
+"coverage.sh": [
+"NOASSERTION",
+"none"
+],
+"dummy.c": [
+"NOASSERTION",
+"none"
+],
+"kext/loadkext.sh": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnke.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnke.xcodeproj/project.xcworkspace/contents.xcworkspacedata": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnke/en.lproj/InfoPlist.strings": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnke/tlsnke-Info.plist": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnke/tlsnke-Prefix.pch": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnke/tlsnke.c": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnke/tlsnke.h": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnketest/cert-1.h": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnketest/dtls_client.c": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnketest/identity-1.h": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnketest/main.c": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnketest/privkey-1.h": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnketest/ssl-utils.c": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnketest/ssl-utils.h": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnketest/st_test.c": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnketest/tlssocket.c": [
+"NOASSERTION",
+"none"
+],
+"kext/tlsnketest/tlssocket.h": [
+"NOASSERTION",
+"none"
+],
+"lib/CipherSuite.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/ModuleAttacher.h": [
+"NOASSERTION",
+"none"
+],
+"lib/appleCdsa.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/appleSession.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/appleSession.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/cryptType.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/ssl3Callouts.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslAesGcmCipher.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslAlertMessage.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslAlertMessage.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslBuildFlags.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslCert.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslChangeCipher.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslCipherSpecs.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslCipherSpecs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslCrypto.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslCrypto.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslDebug.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslDecode.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslDecode.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslDigests.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslDigests.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslHandshake.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslHandshake.h": [
+"NOASSERTION",
+"none"
+],
+"lib/sslHandshakeFinish.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslHandshakeHello.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslHandshake_priv.h": [
+"NOASSERTION",
+"none"
+],
+"lib/sslKeyExchange.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslKeychain.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslMemory.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslMemory.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslNullCipher.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslRc4Cipher.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslSession.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslSession.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslUtils.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/sslUtils.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/symCipher.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/symCipher.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/symCipherParams.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls1Callouts.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls_cache.c": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_cache.h": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_ciphersuites.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls_ciphersuites.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls_digest.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls_digest.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls_handshake.c": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_handshake.h": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_handshake_priv.h": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_hmac.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls_hmac.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls_metrics.c": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_metrics.h": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_metrics_bundles.inc": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_record.c": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_record.h": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_record_crypto.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls_record_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls_stream_parser.c": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_stream_parser.h": [
+"NOASSERTION",
+"none"
+],
+"lib/tls_types.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/tls_types_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"tests/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/dh_params.c": [
+"NOASSERTION",
+"none"
+],
+"tests/rsa_public_key.c": [
+"NOASSERTION",
+"none"
+],
+"tls_client/sockets.c": [
+"NOASSERTION",
+"none"
+],
+"tls_client/sockets.h": [
+"NOASSERTION",
+"none"
+],
+"tls_client/tls_alloc.c": [
+"NOASSERTION",
+"none"
+],
+"tls_client/tls_alloc.h": [
+"NOASSERTION",
+"none"
+],
+"tls_client/tls_client.c": [
+"NOASSERTION",
+"none"
+],
+"tls_client/tls_client.h": [
+"NOASSERTION",
+"none"
+],
+"tls_client/tls_server.c": [
+"NOASSERTION",
+"none"
+],
+"tls_client/tls_server.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/CreateCerts.sh": [
+"NOASSERTION",
+"none"
+],
+"tls_test/ca.index": [
+"NOASSERTION",
+"none"
+],
+"tls_test/dh_params_short.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/ec_cert.c": [
+"NOASSERTION",
+"none"
+],
+"tls_test/google_certs.c": [
+"NOASSERTION",
+"none"
+],
+"tls_test/main.c": [
+"NOASSERTION",
+"none"
+],
+"tls_test/ocsp.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/regressions/tls_01_record.c": [
+"NOASSERTION",
+"none"
+],
+"tls_test/regressions/tls_02_self.c": [
+"NOASSERTION",
+"none"
+],
+"tls_test/regressions/tls_03_client.c": [
+"NOASSERTION",
+"none"
+],
+"tls_test/regressions/tls_04_timing.c": [
+"NOASSERTION",
+"none"
+],
+"tls_test/regressions/tls_regressions.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/resp.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/secCrypto.c": [
+"APSL-2.0",
+"licence-text"
+],
+"tls_test/secCrypto.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA.Cert.ecc.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA.Cert.ecc.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA.Cert.rsa.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA.Cert.rsa.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA.Key.ecc.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA.Key.ecc.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA.Key.rsa.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA.Key.rsa.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA_Cert_ecc.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA_Cert_rsa.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA_Key_ecc.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/CA_Key_rsa.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Cert.ecc.ecc.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Cert.ecc.ecc.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Cert.ecc.rsa.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Cert.ecc.rsa.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Cert.rsa.ecc.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Cert.rsa.ecc.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Cert.rsa.rsa.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Cert.rsa.rsa.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Key.ecc.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Key.ecc.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Key.rsa.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Key.rsa.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Ocsp.Req.rsa.rsa.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Req.ecc.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1.Req.rsa.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1_Cert_ecc_ecc.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1_Cert_ecc_rsa.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1_Cert_rsa_ecc.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1_Cert_rsa_rsa.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1_Key_ecc.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server1_Key_rsa.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Cert.ecc.ecc.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Cert.ecc.ecc.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Cert.ecc.rsa.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Cert.ecc.rsa.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Cert.rsa.ecc.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Cert.rsa.ecc.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Cert.rsa.rsa.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Cert.rsa.rsa.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Key.ecc.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Key.ecc.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Key.rsa.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Key.rsa.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Req.ecc.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2.Req.rsa.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2_Cert_ecc_ecc.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2_Cert_ecc_rsa.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2_Cert_rsa_ecc.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2_Cert_rsa_rsa.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2_Key_ecc.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/Server2_Key_rsa.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/eccert.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/eccert.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/eccert.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/ecclientcert.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/ecclientcert.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/ecclientcert.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/ecclientkey.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/ecclientkey.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/ecclientkey.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/eckey.der": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/eckey.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/eckey.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test-certs/ecparam.pem": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test/test-00-test.c": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test/test_regressions.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test/testenv.c": [
+"APSL-2.0",
+"licence-text"
+],
+"tls_test/test/testenv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"tls_test/test/testleaks.c": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test/testleaks.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test/testlist_begin.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test/testlist_end.h": [
+"NOASSERTION",
+"none"
+],
+"tls_test/test/testmore.c": [
+"APSL-2.0",
+"licence-text"
+],
+"tls_test/test/testmore.h": [
+"APSL-2.0",
+"licence-text"
+],
+"tls_test/testlist.h": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "coretls",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/coretls",
+"revision": "e3ee97176d5b6f5c2cbc9a7bd704fafc757ef1f4",
+"stock_counts": {
+"APSL-2.0": 54,
+"NOASSERTION": 158
+},
+"stock_differences": {},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 54,
+"NOASSERTION": 158
+},
+"tree_sha256": "a1e59a0aa4bb23c6249a3bf918692a1d350f652e92d5c5a774ad27d81c7e383e",
+"url": "https://github.com/darlinghq/darling-coretls",
+"v": 0
+}

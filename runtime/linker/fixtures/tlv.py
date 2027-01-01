@@ -1,0 +1,41 @@
+"""A12-1-1 loader controls built with the project's A12 Mach-O writer."""
+import runpy
+import struct
+import sys
+from pathlib import Path
+
+gen = runpy.run_path(str(Path(__file__).resolve().parents[2] / "plan/fixtures/gen.py"))
+provider = "/usr/lib/bootstrap.dylib"
+for chained in (False, True):
+    images = {
+        "tplan": gen["exe"](chained=chained),
+        "libtplan.dylib": gen["lib"](
+            chained=chained, deps=[(gen["LC_LOAD_DYLIB"], provider)],
+            tlv=dict(offsets=[8, 32], data=struct.pack("<QQ", 0x1000, 12345), bss=32),
+            rebases_data=[(0x180, 0x1000)],
+            binds=[("tlv", i, 1, "__tlv_bootstrap", False, 0) for i in range(2)],
+        ),
+        "bootstrap.dylib": gen["stub_lib"](provider, ["__tlv_bootstrap"]),
+    }
+    # Poison file padding covered by S_THREAD_LOCAL_ZEROFILL.
+    payload = bytearray(images["libtplan.dylib"])
+    payload[0x4290:0x42b0] = b"\xaa" * 32
+    images["libtplan.dylib"] = payload
+    cases = {"chained" if chained else "opcodes": images}
+    if not chained:
+        for name, section, field, fmt, value in [
+            ("escaped", b"__thread_vars", 32, "<Q", 0x100000000),
+            ("tlv_variable_pointers", b"__thread_vars", 64, "<I", 0x14),
+            ("tlv_init_functions", b"__thread_vars", 64, "<I", 0x15),
+            ("tlv_alignment", b"__thread_data", 52, "<I", 13),
+        ]:
+            data = bytearray(images["libtplan.dylib"])
+            struct.pack_into(fmt, data, data.index(section) + field, value)
+            cases[name] = dict(images, **{"libtplan.dylib": data})
+        cases["tlv_export"] = dict(images, **{"bootstrap.dylib": gen["lib"](
+            install=provider, exports={"__tlv_bootstrap": (1, 0x1000)})})
+    for case, files in cases.items():
+        out = Path(sys.argv[1]) / case
+        out.mkdir(parents=True, exist_ok=True)
+        for filename, data in files.items():
+            (out / filename).write_bytes(data)

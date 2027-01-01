@@ -4,7 +4,8 @@
 # 2. The untouched jq-1.8.2-macos-arm64 (fetched outside Git by research/targets/acquire.sh,
 #    sha256-pinned) must plan ok: one descriptor bound to __tlv_bootstrap, 4-byte template.
 # 3. The guest runtime builds as Mach-O (arm64-apple-macos12) and as ELF.
-# 4. QEMU: four preempted EL0 threads, jq's own descriptor, destructors, teardown, traps;
+# 4. QEMU: four preempted EL0 threads made by K01's bsdthread_create over F03 (k01/),
+#    jq's own descriptor, destructors, teardown, T0 UNSUPPORTED stops;
 #    transcript must equal vectors/v0.txt. Negative control (two threads sharing one TLV
 #    block) must be caught in that run, and every mutant in tools/qemu.py must fail it.
 # Needs: cargo (repo toolchain), python3, curl, clang + ld.lld (LLVM 19 and 21 tested),
@@ -12,6 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 cargo fmt --check
+(cd k01 && cargo fmt --check)
 cargo test --locked -q
 cargo check --locked -q --lib --target aarch64-unknown-none-softfloat
 echo "PASS no_std planner builds for aarch64-unknown-none-softfloat"

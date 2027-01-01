@@ -1,0 +1,110 @@
+{
+ "v": 0,
+ "ticket": "X01",
+ "cases": {
+  "clean": {
+   "case": "clean",
+   "log_problems": [],
+   "maps": 2,
+   "diff_pixels": 0,
+   "bbox": null,
+   "readback": "pass",
+   "matches_stale_model": false
+  },
+  "negative-drop-damage": {
+   "case": "negative-drop-damage",
+   "log_problems": [],
+   "maps": 2,
+   "diff_pixels": 8800,
+   "bbox": [
+    104,
+    88,
+    120,
+    80
+   ],
+   "first": [
+    104,
+    88,
+    "0x3060a0",
+    "0xd0a000"
+   ],
+   "readback": "fail",
+   "reason": "READBACK: 8800 pixels differ in x=104 y=88 120x80",
+   "matches_stale_model": true
+  },
+  "guest-clean": {
+   "case": "guest-clean",
+   "log_problems": [],
+   "maps": 2,
+   "diff_pixels": 0,
+   "bbox": null,
+   "readback": "pass",
+   "matches_stale_model": false,
+   "log": [
+    "guest: TIROL THREADS F03 end ProcessExit spawned 2 switches 16 client_exit Some(0) reaped 1 released 2 held 0"
+   ]
+  },
+  "guest-negative-drop-damage": {
+   "case": "guest-negative-drop-damage",
+   "log_problems": [],
+   "maps": 2,
+   "diff_pixels": 8800,
+   "bbox": [
+    104,
+    88,
+    120,
+    80
+   ],
+   "first": [
+    104,
+    88,
+    "0x3060a0",
+    "0xd0a000"
+   ],
+   "readback": "fail",
+   "reason": "READBACK: 8800 pixels differ in x=104 y=88 120x80",
+   "matches_stale_model": true,
+   "log": [
+    "guest: TIROL THREADS F03 end ProcessExit spawned 2 switches 16 client_exit Some(0) reaped 1 released 2 held 0"
+   ]
+  },
+  "gpu-clean": {
+   "case": "gpu-clean",
+   "log_problems": [],
+   "maps": 2,
+   "diff_pixels": 0,
+   "bbox": null,
+   "readback": "pass",
+   "matches_stale_model": false,
+   "log": [
+    "guest: TIROL THREADS F03 end ProcessExit spawned 2 switches 16 client_exit Some(0) reaped 1 released 2 held 0"
+   ]
+  },
+  "gpu-negative-drop-damage": {
+   "case": "gpu-negative-drop-damage",
+   "log_problems": [],
+   "maps": 2,
+   "diff_pixels": 8800,
+   "bbox": [
+    104,
+    88,
+    120,
+    80
+   ],
+   "first": [
+    104,
+    88,
+    "0x3060a0",
+    "0xd0a000"
+   ],
+   "readback": "fail",
+   "reason": "READBACK: 8800 pixels differ in x=104 y=88 120x80",
+   "matches_stale_model": true,
+   "log": [
+    "guest: TIROL THREADS F03 end ProcessExit spawned 2 switches 16 client_exit Some(0) reaped 1 released 2 held 0"
+   ]
+  }
+ },
+ "errors": [],
+ "pass": true
+}

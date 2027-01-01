@@ -253,22 +253,6 @@ fn unknown_command_fails_explicitly() {
 }
 
 #[test]
-fn unmeasured_command_fails_explicitly() {
-    // The planner accepts LC_CODE_SIGNATURE as non-linking; the loader has not measured it.
-    let (r, pages, _) = try_case("unmeasured_command", &SLIDES_A);
-    let e = r.unwrap_err();
-    assert_eq!(
-        e,
-        LoadError::UnsupportedCommand {
-            image: MAIN.into(),
-            cmd: 0x1d
-        }
-    );
-    assert_eq!(e.status(), "unsupported");
-    assert_eq!(pages, 0);
-}
-
-#[test]
 fn elf_input_is_not_mach_o() {
     let mut elf = vec![0u8; 0x100];
     elf[..4].copy_from_slice(b"\x7fELF");
@@ -487,13 +471,7 @@ fn plan_must_match_bytes() {
     let mut p = base_plan();
     p.images[0].ignored.push(0x1d);
     let e = load_plan(&p).0.unwrap_err();
-    assert_eq!(
-        e,
-        LoadError::UnsupportedCommand {
-            image: MAIN.into(),
-            cmd: 0x1d
-        }
-    );
+    assert_eq!(e.reason(), "image_mismatch");
 }
 
 #[test]
@@ -661,7 +639,7 @@ mod commands {
         .unwrap()
     }
 
-    fn attempt(c: &Case, p: &LinkPlan, c05: bool) -> Result<(), LoadError> {
+    fn attempt(c: &Case, p: &LinkPlan, c05: bool) -> Result<Program, LoadError> {
         let mut m = Machine::new();
         let mut space = m.space();
         let before = m.frames.live_frames();
@@ -682,10 +660,15 @@ mod commands {
         }
         space.destroy(&mut m.frames, &mut m.hw).unwrap();
         assert_eq!(m.frames.live_frames(), 0);
-        result.map(|_| ())
+        result
     }
 
-    const METADATA: [u32; 3] = [LC_SOURCE_VERSION, LC_FUNCTION_STARTS, LC_DATA_IN_CODE];
+    const METADATA: [u32; 4] = [
+        LC_CODE_SIGNATURE,
+        LC_SOURCE_VERSION,
+        LC_FUNCTION_STARTS,
+        LC_DATA_IN_CODE,
+    ];
     // gen.py places __LINKEDIT after two 16 KiB pages, extending to EOF.
     const START: u32 = 0x8000;
 
@@ -702,6 +685,122 @@ mod commands {
                 attempt(c, p, profile).unwrap_err().reason(),
                 "image_mismatch"
             );
+        }
+    }
+
+    #[test]
+    fn signature_vectors() {
+        for name in [
+            "signed",
+            "signature_before",
+            "signature_past_eof",
+            "signature_overlap",
+            "signature_overflow",
+            "signature_short",
+        ] {
+            let c = case(name);
+            let p = planned(&c);
+            for c05 in [false, true] {
+                let result = attempt(&c, &p, c05);
+                record(name, &result);
+                if name != "signed" {
+                    assert_eq!(result.unwrap_err().reason(), "image_mismatch", "{name}");
+                    continue;
+                }
+                for image in result.unwrap().images {
+                    let end = store(&c)
+                        .into_iter()
+                        .find(|(path, _)| *path == image.path)
+                        .unwrap()
+                        .1
+                        .len() as u64;
+                    assert_eq!(
+                        image.signature,
+                        (image.path != TWO).then_some(end - 16..end)
+                    );
+                }
+            }
+        }
+        assert_eq!(run_case(&case("signed"), &SLIDES_B), run(&SLIDES_B));
+    }
+
+    #[test]
+    fn signature_intersections_and_boundaries() {
+        for cmd in [LC_DATA_IN_CODE, LC_FUNCTION_STARTS] {
+            let mut c = case("signed");
+            let b = &mut c[0].1;
+            let end = b.len() as u32;
+            let at = metadata(b, cmd, end - 16, 0);
+            let p = planned(&c);
+            attempt(&c, &p, false).unwrap();
+            put(&mut c[0].1, at + 12, 1);
+            reject_metadata(&c, &p);
+        }
+        let mut c = case("signed");
+        let b = &mut c[0].1;
+        let end = b.len() as u32;
+        let sym = b
+            .windows(8)
+            .position(|w| w == [2, 0, 0, 0, 24, 0, 0, 0])
+            .unwrap();
+        put(b, sym + 8, end - 31);
+        put(b, sym + 12, 1);
+        reject_metadata(&c, &planned(&c));
+        let mut c = case("signed");
+        let b = &mut c[0].1;
+        let end = b.len() as u32;
+        let at = append(b, LC_DYSYMTAB, 80, 0);
+        put(b, at + 56, end - 19); // one 4-byte indirect symbol crosses into signature
+        put(b, at + 60, 1);
+        assert_eq!(
+            attempt(&c, &planned(&c), true).unwrap_err().reason(),
+            "image_mismatch"
+        );
+
+        let mut c = case("base");
+        let end = c[0].1.len() as u32;
+        c[0].1.extend_from_slice(&[0; 16]);
+        let at = metadata(&mut c[0].1, LC_CODE_SIGNATURE, end, 0);
+        let p = planned(&c);
+        attempt(&c, &p, false).unwrap();
+        put(&mut c[0].1, at + 12, 1);
+        reject_metadata(&c, &p);
+    }
+
+    #[test]
+    #[ignore = "requires the L04 build, see README"]
+    fn l04_load() {
+        let dir = std::path::PathBuf::from("target/l04");
+        let lib = "/usr/lib/system/libsystem_kernel.dylib";
+        for (file, main, slide) in [
+            ("main", MAIN, 0),
+            ("probe", "/bin/probe", 0x1_0000_0000),
+            ("probe.raw", "/bin/probe", 0x1_0000_0000),
+        ] {
+            let c = vec![
+                (main.into(), std::fs::read(dir.join(file)).unwrap()),
+                (
+                    lib.into(),
+                    std::fs::read(dir.join("libsystem_kernel.dylib")).unwrap(),
+                ),
+            ];
+            let p = plan(
+                &store(&c)[..],
+                &Request {
+                    main,
+                    slides: &[(main, slide), (lib, 0x2_0000_0000)],
+                },
+            )
+            .unwrap();
+            for c05 in [false, true] {
+                let program =
+                    attempt(&c, &p, c05).unwrap_or_else(|e| panic!("{file} c05={c05}: {e:?}"));
+                assert_eq!(program.images.len(), 2);
+                assert_eq!(program.images[0].signature.is_some(), file == "main");
+                assert_eq!(program.images[1].path, lib);
+                assert!(program.images[1].signature.is_some());
+                eprintln!("loaded {file} + L04 c05={c05}");
+            }
         }
     }
 
@@ -895,14 +994,14 @@ mod commands {
 
     #[test]
     fn omission_cannot_hide_unsupported_commands() {
-        for cmd in [LC_CODE_SIGNATURE, LC_SEGMENT_SPLIT_INFO, 0x7777, LC_RPATH] {
+        for cmd in [LC_SEGMENT_SPLIT_INFO, 0x7777, LC_RPATH] {
             let mut c = case("base");
             let p = planned(&c);
             append(&mut c[2].1, cmd, 16, 0);
             for c05 in [false, true] {
                 let e = attempt(&c, &p, c05).unwrap_err();
                 assert_eq!(e.status(), "unsupported");
-                if matches!(cmd, LC_CODE_SIGNATURE | LC_SEGMENT_SPLIT_INFO) {
+                if cmd == LC_SEGMENT_SPLIT_INFO {
                     assert_eq!(
                         e,
                         LoadError::UnsupportedCommand {
@@ -917,19 +1016,124 @@ mod commands {
     }
 
     #[test]
-    fn dysymtab_requires_c05_and_intact_plan() {
+    fn dysymtab_requires_intact_plan() {
         let mut c = case("base");
         let stripped = planned(&c);
         append(&mut c[0].1, LC_DYSYMTAB, 80, 0);
         let p = planned(&c);
+        for profile in [false, true] {
+            assert_eq!(
+                attempt(&c, &stripped, profile).unwrap_err().reason(),
+                "image_mismatch"
+            );
+            attempt(&c, &p, profile).unwrap();
+        }
+    }
+
+    #[test]
+    fn dysymtab_checks_symbol_groups_and_file_arrays() {
+        let mut c = case("base");
+        let b = &mut c[0].1;
+        let sym = b
+            .windows(8)
+            .position(|w| w == [2, 0, 0, 0, 24, 0, 0, 0])
+            .unwrap();
+        let at = append(b, LC_DYSYMTAB, 80, 0);
+        let end = b.len() as u32;
+        put(b, sym + 8, end - 48);
+        put(b, sym + 12, 3);
+        put(b, sym + 16, end);
+        for i in 0..3 {
+            put(b, at + 8 + i * 8, i as u32);
+            put(b, at + 12 + i * 8, 1);
+        }
+        let widths = [8, 56, 4, 4, 8, 8];
+        for (i, width) in widths.into_iter().enumerate() {
+            put(b, at + 32 + i * 8, end - width);
+            put(b, at + 36 + i * 8, 1);
+        }
+        let p = planned(&c);
+        attempt(&c, &p, false).unwrap();
+        let reject = |field, value| {
+            let mut bad = c.clone();
+            put(&mut bad[0].1, field, value);
+            for profile in [false, true] {
+                let err = attempt(&bad, &p, profile).unwrap_err();
+                assert!(
+                    matches!(err, LoadError::Image {why, ..} if why.contains("LC_DYSYMTAB")),
+                    "{err:?}"
+                );
+            }
+        };
+        for group in [8, 16, 24] {
+            reject(at + group, 3);
+            reject(at + group + 4, u32::MAX);
+        }
+        for (i, width) in widths.into_iter().enumerate() {
+            reject(at + 32 + i * 8, end - width + 1);
+            reject(at + 36 + i * 8, u32::MAX);
+        }
+        reject(sym + 12, 4);
+        reject(sym + 20, 1);
+        append(&mut c[0].1, LC_DYSYMTAB, 80, 0);
+        reject_metadata(&c, &planned(&c));
+    }
+
+    #[test]
+    fn partial_linkedit_preserves_file_and_logical_bounds() {
+        let mut c = case("base");
+        let b = &mut c[0].1;
+        let seg = b.windows(10).position(|w| w == b"__LINKEDIT").unwrap() - 8;
+        let size = word(b, seg + 48);
+        put(b, seg + 32, size + 1);
+        b.extend_from_slice(&[0xab; 16]); // beyond filesize, must never be copied
+        let p = planned(&c);
+        let le = p.images[0]
+            .segments
+            .iter()
+            .find(|s| s.name == "__LINKEDIT")
+            .unwrap();
+        let mut m = Machine::new();
+        let mut space = m.space();
+        let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+        load(
+            &p,
+            &store(&c)[..],
+            &mut space,
+            &mut m.frames,
+            &mut mem,
+            &mut m.hw,
+        )
+        .unwrap();
+        let mut tail = vec![1; 0x4000 - size as usize];
+        space.copy_in(&mem, le.va + le.filesize, &mut tail).unwrap();
+        assert!(tail.iter().all(|x| *x == 0));
+        space.destroy(&mut m.frames, &mut m.hw).unwrap();
+        let mut forged = p.clone();
+        let f = forged
+            .fixups
+            .iter_mut()
+            .find(|f| f.image == 0 && matches!(f.action, Action::Rebase { .. }))
+            .unwrap();
+        f.action = Action::Rebase {
+            value: le.va + le.vmsize,
+        };
         assert_eq!(
-            attempt(&c, &p, false).unwrap_err().reason(),
-            "unsupported_command"
+            attempt(&c, &forged, false).unwrap_err().reason(),
+            "fixup_escape"
         );
+        let mut renamed = c.clone();
+        renamed[0].1[seg + 8] = b'X';
         assert_eq!(
-            attempt(&c, &stripped, true).unwrap_err().reason(),
-            "image_mismatch"
+            attempt(&renamed, &planned(&renamed), false)
+                .unwrap_err()
+                .reason(),
+            "unsupported_segment"
         );
-        attempt(&c, &p, true).unwrap();
+        reject_metadata(&renamed, &p); // forged plan name cannot grant the exception
+
+        put(&mut c[0].1, seg + 32, size - 1);
+        assert!(parse(&c[0].1).is_err());
+        reject_metadata(&c, &p);
     }
 }
