@@ -482,4 +482,62 @@ mod tests {
             }
         }
     }
+
+    /// Replays the independent vectors from vectors/gen.py (see vectors/v0.txt).
+    mod vectors {
+        extern crate std;
+        use super::super::*;
+        use std::{format, string::String, vec::Vec};
+
+        fn hex(s: &str) -> Vec<u8> {
+            if s == "-" {
+                return Vec::new();
+            }
+            (0..s.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
+                .collect()
+        }
+
+        pub(super) fn render(r: &Result<SegmentPlan, Error>) -> String {
+            match r {
+                Ok(p) => {
+                    let mut out = format!("ok {:x}", p.pc());
+                    for s in p.segments() {
+                        out += &format!(
+                            " {:x}:{:x}:{:x}:{:x}:{:x}:{:x}",
+                            s.file_offset, s.file_size, s.va, s.memory_size, s.initial, s.maximum
+                        );
+                    }
+                    out
+                }
+                Err(Error::UnsupportedCommand(c)) => format!("err UnsupportedCommand {c:x}"),
+                Err(e) => format!("err {e:?}"),
+            }
+        }
+
+        #[test]
+        fn independent_vectors() {
+            let text = include_str!("../vectors/v0.txt");
+            let mut seen = 0;
+            let mut failed = Vec::new();
+            for line in text.lines().filter(|l| !l.starts_with('#')) {
+                let mut f = line.splitn(3, ' ');
+                let (name, input, expect) =
+                    (f.next().unwrap(), f.next().unwrap(), f.next().unwrap());
+                let got = render(&parse(&hex(input)));
+                if got != expect {
+                    failed.push(format!("{name}: expected `{expect}`, got `{got}`"));
+                }
+                seen += 1;
+            }
+            assert!(seen >= 80, "only {seen} vectors");
+            assert!(
+                failed.is_empty(),
+                "{} of {seen} failed:\n{}",
+                failed.len(),
+                failed.join("\n")
+            );
+        }
+    }
 }
