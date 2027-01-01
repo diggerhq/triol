@@ -88,6 +88,6 @@ Stand-ins that remain (none of them TLV):
 | 4 preempted threads, per-thread values, destructors, teardown, reuse | pass in QEMU on K01 `Process::dispatch` over F03 (7 `bsdthread_create`, 7 `bsdthread_terminate`) |
 | Stops reported as `T0 UNSUPPORTED` (4 runtime stops, 1 K01 `Unsupported`) | pass in QEMU |
 | Negative control: one TLV block shared by two threads | caught by the per-thread value test |
-| Mutants (12 runtime, incl. a half-template copy and a stop without its reason; 1 kernel: FP/SIMD not switched) | all caught |
+| Mutants (12 runtime, incl. a half-template copy and a stop without its reason; 1 kernel: FP/SIMD not switched) | all caught; the kernel one every run (each worker's FP result is compared with bits the initial thread computed first, and the test requires workers' FP loops to interleave) |
 | jq's TLS stage through the real C05 dyld path | blocked on A12 (A12-1 is planning it), C03, C05, C04 and a combined kernel (see above) |
 | Mac-built `__thread` program, 4 threads, against the Mac | pending: needs a Mac run |

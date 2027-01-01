@@ -5,6 +5,8 @@
  * every value per thread. Only the initial thread prints; lines are "L01 T ..." and vectors/v0.txt pins them. */
 #include "common.h"
 #include "../guest/tlv.h"
+/* f and its expected bits must round the same way: no fused multiply-add in either. */
+#pragma STDC FP_CONTRACT OFF
 
 u64 ctl(u64 op, u64 a0, u64 a1, u64 a2);
 void *call_tlv_checked(struct tlv_descriptor *d, u64 *bad);
@@ -69,9 +71,22 @@ static u64 nJ;
 #define BOOT ((void *(*)(struct tlv_descriptor *))_tlv_bootstrap)
 
 struct wres {
-  u64 ok, addr, done_checks;
+  u64 ok, addr, done_checks, mixed;
 };
 static volatile struct wres res[MAX_THREADS];
+/* Last worker to reach the in-loop yield: tells a worker that another one's FP loop ran
+   while it was switched out (the FP check is only meaningful then). */
+static volatile u64 last_w;
+/* Bits of each worker's expected f, computed by the initial thread before any worker
+   runs. Recomputing it in the worker would use d registers (the loop constants too), and a
+   kernel that does not switch them sends both f and the recomputation to the same +inf. */
+static volatile u64 expect[MAX_THREADS];
+static u64 fp_bits(u64 w) {
+  double f = (double)w;
+  for (u64 i = 0; i < ITER; i++) f = f * 1.0000001 + 1.0;
+  union { double d; u64 u; } b = {f};
+  return b.u;
+}
 static volatile u64 dlog[64];
 static volatile u64 ndlog;
 
@@ -98,7 +113,7 @@ static void worker(u64 arg) {
   u64 *bw = T(&dB);
   ok &= ((u64)bw & 4095) == 0 && *bw == 0;
   *bw = w;
-  double f = (double)w, g = (double)w;
+  double f = (double)w;
   for (u64 i = 0; i < ITER; i++) {
     u64 *c = T(A_COUNT);
     *c += 1;
@@ -111,11 +126,13 @@ static void worker(u64 arg) {
       ok &= *(u64 *)T(&dB) == w;
       ok &= call_tlv_checked(A_COUNT, &bad) == cnt && bad == 0;
       res[w].done_checks++;
+      last_w = w;
       ctl(CTL_YIELD, 0, 0, 0);
+      if (last_w != w) res[w].mixed++;
     }
   }
-  for (u64 i = 0; i < ITER; i++) g = g * 1.0000001 + 1.0;
-  ok &= f == g;
+  union { double d; u64 u; } fb = {f};
+  ok &= fb.u == expect[w];
   ok &= T(A_COUNT) == cnt && *cnt == C0 + ITER;
   _tlv_atexit(dtor, (void *)((w << 8) | 1));
   _tlv_atexit(dtor, (void *)((w << 8) | 2));
@@ -227,15 +244,18 @@ static void launch1(void) {
   u64 ticks0 = ctl(CTL_TICKS, 0, 0, 0);
 
   u64 tid[5];
+  for (u64 w = 1; w <= 6; w++) expect[w] = fp_bits(w); /* 5 and 6: negative control */
   for (u64 w = 1; w <= 4; w++) tid[w] = ctl(CTL_SPAWN, (u64)worker, w, (u64)-1);
   for (u64 w = 1; w <= 4; w++) join(tid[w]);
   int ok = 1, distinct = 1;
+  u64 mixed = 0;
   for (u64 w = 1; w <= 4; w++) {
     ok &= res[w].ok == 1 && res[w].done_checks == ITER / 1000;
+    mixed += res[w].mixed;
     distinct &= res[w].addr != (u64)mc;
     for (u64 v = w + 1; v <= 4; v++) distinct &= res[w].addr != res[v].addr;
   }
-  check("per-thread values, 4 preempted threads x 20000 updates", ok);
+  check("per-thread values, 4 preempted threads x 20000 updates", ok && mixed > 0);
   check("each thread has its own block", distinct);
   check("initial thread's value untouched by the threads", *mc == 42);
   check("threads were preempted by the timer", ctl(CTL_TICKS, 0, 0, 0) > ticks0);
