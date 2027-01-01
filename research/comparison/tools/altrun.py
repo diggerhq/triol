@@ -87,8 +87,9 @@ while True:
     except InterruptedError:
         continue
 wall = time.monotonic() - t0
+rss = ru.ru_maxrss // 1024 if sys.platform == "darwin" else ru.ru_maxrss  # darwin reports bytes
 with open(cfg["stats"], "w") as f:
-    json.dump({{"wall_s": round(wall, 6), "maxrss_kib": ru.ru_maxrss, "utime_s": round(ru.ru_utime, 6),
+    json.dump({{"wall_s": round(wall, 6), "maxrss_kib": rss, "utime_s": round(ru.ru_utime, 6),
                "stime_s": round(ru.ru_stime, 6), "status": status}}, f)
 if os.WIFSIGNALED(status):
     sig = os.WTERMSIG(status)
