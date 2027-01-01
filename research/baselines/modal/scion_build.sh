@@ -48,7 +48,11 @@ run() { # name expected_rc stdin cmd...
   local name=$1 exp=$2 in=$3; shift 3
   local s=$(date +%s.%N); printf '%b' "$in" | timeout 120 "$@" > /tmp/o 2> /tmp/e; local rc=$?
   local t=$(echo "$(date +%s.%N) - $s" | bc)
-  local res=fail; [ "$rc" = "$exp" ] && res=pass
+  local res=fail
+  case $exp in
+    nz:*) [ "$rc" != 0 ] && [ "$rc" != 124 ] && grep -qE "${exp#nz:}" /tmp/e && res=pass ;;   # nonzero, not a timeout, named error
+    *) [ "$rc" = "$exp" ] && res=pass ;;
+  esac
   echo "RESULT name=$name expected_rc=$exp rc=$rc wall_s=$t status=$res stdout_sha256=$(sha256sum </tmp/o | cut -c1-64)"
   echo "  stdout: $(head -c 300 /tmp/o | tr '\n' '|')"; echo "  stderr: $(head -c 600 /tmp/e | tr '\n' '|')"
 }
@@ -60,9 +64,10 @@ run probe-x86_64-cold 37 '' $S /work/p/probe_x86_64
 for i in $(seq $RUNS); do run probe-arm64-warm-$i 37 '' $S /work/p/probe_arm64; done
 for i in $(seq $RUNS); do run probe-x86_64-warm-$i 37 '' $S /work/p/probe_x86_64; done
 run raw-arm64 37 '' $S /work/p/raw_arm64
-run neg-truncated 1 '' $S /work/p/truncated_arm64
-run neg-notmacho 1 '' $S /work/p/notmacho
-run neg-missing 1 '' $S /work/p/does-not-exist
+run probe-wrong-expect-ctl 0 '' $S /work/p/probe_arm64   # control: must report fail (rc 37 != 0)
+run neg-truncated 'nz:truncated' '' $S /work/p/truncated_arm64
+run neg-notmacho 'nz:no Mach-O slice' '' $S /work/p/notmacho
+run neg-missing 'nz:does not exist' '' $S /work/p/does-not-exist
 run jq-version 0 '' $S /work/p/jq-macos-arm64 --version
 run jq-filter 0 '{"a":[1,2,3]}\n' $S /work/p/jq-macos-arm64 -c '.a|map(.*2)'
 for i in $(seq $RUNS); do run jq-filter-warm-$i 0 '{"a":[1,2,3]}\n' $S /work/p/jq-macos-arm64 -c '.a|map(.*2)'; done

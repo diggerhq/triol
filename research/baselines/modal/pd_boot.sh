@@ -5,6 +5,8 @@ PD_REV=${PD_REV:-d475298d49e98a2bcded2588d2fbe5bfbfacdb0a}
 NIX_VER=${NIX_VER:-2.28.3}
 BOOT_TIMEOUT=${BOOT_TIMEOUT:-1200}
 SUBST=${SUBST:-1}
+BUILD_TIMEOUT=${BUILD_TIMEOUT:-5400}
+NIX_FLAGS=${NIX_FLAGS:---fallback --option download-attempts 10 --option connect-timeout 30}
 ts() { date -u +%FT%T.%3NZ; }
 step() { echo "== $(ts) STEP $*"; }
 step host; uname -srm; nproc; free -m | sed -n 2p; ls -l /dev/kvm 2>&1
@@ -22,14 +24,14 @@ git clone -q https://github.com/PureDarwin/PureDarwin /work/pd && cd /work/pd &&
 git rev-parse HEAD; git submodule status; sha256sum flake.lock
 step build-image
 S=$(date +%s)
-/usr/bin/time -v nix build -L --print-build-logs --out-link /work/img .#image-arm64-virt-minimal > /tmp/build-img.log 2>&1; RC=$?
+/usr/bin/time -v timeout $BUILD_TIMEOUT nix build $NIX_FLAGS -L --print-build-logs --out-link /work/img .#image-arm64-virt-minimal > /tmp/build-img.log 2>&1; RC=$?
 echo "build-image rc=$RC seconds=$(( $(date +%s) - S ))"
 echo "copied_paths=$(grep -c '^copying path' /tmp/build-img.log) built_drvs=$(grep -c "^building '" /tmp/build-img.log)"
 grep -E "^building '|^error|^\s+(Elapsed|Maximum resident)" /tmp/build-img.log | tail -40
-[ $RC = 0 ] || { tail -80 /tmp/build-img.log; exit 20; }
+[ $RC = 0 ] || { [ $RC = 124 ] && echo "BLOCKED build-image timeout after ${BUILD_TIMEOUT}s"; grep -E "^error|HTTP error|failed" /tmp/build-img.log | sort | uniq -c | sort -rn | head -30; tail -80 /tmp/build-img.log; exit 20; }
 step build-runner
 S=$(date +%s)
-nix build --out-link /work/runner .#runners.arm64-virt-runner > /tmp/build-run.log 2>&1; RC=$?
+timeout $BUILD_TIMEOUT nix build $NIX_FLAGS --out-link /work/runner .#runners.arm64-virt-runner > /tmp/build-run.log 2>&1; RC=$?
 echo "build-runner rc=$RC seconds=$(( $(date +%s) - S )) copied_paths=$(grep -c '^copying path' /tmp/build-run.log) built_drvs=$(grep -c "^building '" /tmp/build-run.log)"
 [ $RC = 0 ] || { tail -40 /tmp/build-run.log; exit 21; }
 step artifacts
