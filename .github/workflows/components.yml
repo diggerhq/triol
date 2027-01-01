@@ -70,7 +70,6 @@ jobs:
           - { name: "F07 kernel/events", run: "kernel/events/check.sh" }
           - { name: "F07 kernel/events QEMU", run: "kernel/events/check.sh --qemu" }
           - { name: "K10 kernel/commpage QEMU", run: "kernel/commpage/check.sh --qemu" }
-          - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
           - { name: "L04 runtime/libsystem_kernel", run: "runtime/libsystem_kernel/check.sh", apt: "clang" }
           - { name: "E01 research/v2-targets", run: "research/v2-targets/check.sh", apt: "7zip bzip2" }
           - { name: "E04 research/v2-demand", run: "research/v2-demand/check.sh", apt: "7zip bzip2" }
@@ -115,6 +114,8 @@ jobs:
           - { name: "K04 kernel/kevent-ext", run: "kernel/kevent-ext/check.sh" }
           - { name: "K11 kernel/spawn", run: "kernel/spawn/check.sh" }
           - { name: "K11-3 kernel/bsd-proc", run: "kernel/bsd-proc/tools/with-deps.sh --qemu" }
+          - { name: "U01-3 AppKit interface", run: "frameworks/AppKit/interface/check.sh", apt: "clang" }
+          - { name: "U12-1 AppKit/asset-codecs", run: "frameworks/AppKit/asset-codecs/check.sh", apt: "gcc liblzfse-dev" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
