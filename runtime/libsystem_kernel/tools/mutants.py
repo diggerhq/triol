@@ -22,6 +22,7 @@ EXPECT = {
     "carry_inverted": ["L04 T FAIL errno_vector_close"],
     "mig_id": ["L04 T FAIL mig_task_info_request_bytes_and_reply", "L04 T FAIL mig task_info"],
     "mig_reply_id": ["L04 T FAIL mig_host_info_reply_mismatch"],
+    "errno_in_slot": ["L04 T FAIL errno_tsd_error_is_slot1_pointer", "L04 T FAIL errno_tsd_slot1_word_kept"],
 }
 
 

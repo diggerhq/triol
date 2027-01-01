@@ -10,6 +10,12 @@ L04 T PASS errno_vector___open
 L04 T PASS errno_vector_getpid
 L04 T PASS errno_vector___mmap
 L04 T PASS errno_vector_registers_preserved
+L04 T PASS errno_tsd_error_is_slot1_pointer
+L04 T PASS errno_tsd_slot1_word_kept
+L04 T PASS errno_tsd_vector_two_threads
+L04 T PASS errno_tsd_null_slot1_uses_static
+L04 T PASS errno_tsd_zero_tpidrro_uses_static
+L04 T PASS errno_tsd_registers_preserved
 L04 K UNSUPPORTED 1 bsd_2
 L04 K UNSUPPORTED 1 bsd_116
 L04 K UNSUPPORTED 1 bsd_42
@@ -94,5 +100,5 @@ L04 K START 2
 L04 K EXIT 2 0x125
 L04 K START 3
 L04 K BRK 3 0xc04 lib
-L04 K SVC 1248 MSG 180 NOTES 0
+L04 K SVC 1330 MSG 180 NOTES 0
 L04 K END
