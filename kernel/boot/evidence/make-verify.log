@@ -1,0 +1,119 @@
+python3 policy/provenance/test_check.py
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.247s
+
+OK
+python3 policy/provenance/check.py --repo
+WARN MUTABLE_REVISION policy/provenance/inventory.json#rust-1.90.0: revision '1.90.0' is not a commit hash or sha256 digest
+WARN MUTABLE_REVISION policy/provenance/inventory.json#qemu-system-arm: revision 'Ubuntu 24.04 apt, unpinned (local profile 10.0.13 Debian)' is not a commit hash or sha256 digest
+WARN MUTABLE_REVISION policy/provenance/inventory.json#python3: revision '3.10+ host package, unpinned' is not a commit hash or sha256 digest
+WARN MUTABLE_REVISION policy/provenance/inventory.json#gnu-make-build-essential: revision 'Ubuntu 24.04 apt, unpinned' is not a commit hash or sha256 digest
+WARN MUTABLE_REVISION policy/provenance/inventory.json#actions-checkout-v4: revision 'v4 (tag; resolved to 11d5960a326750d5838078e36cf38b85af677262 on 2027-01-01)' is not a commit hash or sha256 digest
+WARN PENDING policy/provenance/inventory.json#opencomputer-claude: owner to confirm that model-generated code may enter every lane and counts as original for the outbound licence he will pick
+WARN PENDING policy/provenance/inventory.json#xnu-source: may implementation workers read XNU source (syscalls.master, thread_status.h) or only a curated facts list; is a clean-room split required; per-file licences other than APSL inside the tree are not inventoried
+WARN PENDING policy/provenance/inventory.json#dyld-source: same reading question as xnu-source, for A12 and C03 loader work
+WARN MUTABLE_REVISION policy/provenance/inventory.json#apple-arm64-docs: revision 'web page, unversioned (read 2026-12-31)' is not a commit hash or sha256 digest
+WARN MUTABLE_REVISION policy/provenance/inventory.json#llvm-macho-h: revision 'main, unpinned' is not a commit hash or sha256 digest
+WARN PENDING policy/provenance/inventory.json#xcode-apple-sdk: no authorized reference Mac exists for this project (A09 native, C01, G2 blocked); who holds the Apple developer account and accepts the agreement
+WARN MUTABLE_REVISION policy/provenance/inventory.json#xcode-apple-sdk: revision 'not selected' is not a commit hash or sha256 digest
+WARN PENDING policy/provenance/inventory.json#reference-mac: no Mac available; macOS licence terms for virtualisation and automated capture not reviewed
+WARN PENDING policy/provenance/inventory.json#jq-candidate: COPYING bundles other notices (e.g. decNumber); per-component licences unverified; GitHub reports NOASSERTION for the repository; asset digest is GitHub's release metadata (read 2027-01-01), not yet re-hashed from a download
+WARN PENDING policy/provenance/inventory.json#puredarwin: mixed APSL and other licences per component; whether any PureDarwin userspace may be packaged in a Tirol guest (A10 comparator only until decided)
+WARN MUTABLE_REVISION policy/provenance/inventory.json#puredarwin: revision '2026.12 release notes, image digest not recorded' is not a commit hash or sha256 digest
+WARN PENDING policy/provenance/inventory.json#darling: GPL-3.0 exact variant and submodule licences unverified; comparator use only, never a source for Tirol code
+WARN PENDING policy/provenance/inventory.json#scion: GitHub-detected MIT only; supported architecture and bundled components unverified
+provenance: PASS (23 records, 69 files, 0 errors, 18 warnings)
+cargo fmt --manifest-path kernel/boot/Cargo.toml -- --check
+cargo fmt --manifest-path kernel/image/Cargo.toml -- --check
+cargo check --offline --locked --manifest-path kernel/boot/Cargo.toml --target aarch64-unknown-none-softfloat --target-dir build/kernel
+   Compiling tirol-boot v0.1.0 (/kernel/boot)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.66s
+cargo check --offline --locked --manifest-path kernel/image/Cargo.toml --target aarch64-unknown-none-softfloat --target-dir build/image
+    Checking tirol-image v0.1.0 (/kernel/image)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+cargo test --offline --locked --manifest-path kernel/boot/Cargo.toml --lib --target-dir build/kernel
+   Compiling tirol-boot v0.1.0 (/kernel/boot)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running unittests src/lib.rs (build/kernel/debug/deps/tirol_boot-975fe8b62cdce8b6)
+
+running 11 tests
+test tests::checks_only_the_stage_one_16k_field ... ok
+test tests::accepts_two_ram_profiles_and_trailing_storage ... ok
+test tests::recognizes_only_pl011_identification ... ok
+test tests::rejects_overlap_misalignment_overflow_and_small_ram ... ok
+test tests::plans_disjoint_spans_and_free_frames_at_two_ram_sizes ... ok
+test tests::rejects_invalid_header_offsets_tokens_and_sizes ... ok
+test tests::rejects_every_short_prefix ... ok
+test tests::record_matches_the_committed_vector ... ok
+test tests::rejects_ram_beyond_the_physical_address_range ... ok
+test tests::rejects_another_console_and_overflowing_ram_span ... ok
+test tests::rejects_reserve_map_entries_and_wrong_console_window ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo test --offline --locked --manifest-path kernel/image/Cargo.toml --lib --target-dir build/image
+   Compiling tirol-image v0.1.0 (/kernel/image)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests src/lib.rs (build/image/debug/deps/tirol_image-531079a7243c7655)
+
+running 7 tests
+test tests::rejects_dynamic_and_unknown_commands ... ok
+test tests::protection_and_entry_checks ... ok
+test tests::all_proper_prefixes_are_rejected ... ok
+test tests::rejects_invalid_headers_and_commands ... ok
+test tests::checks_segment_bounds ... ok
+test tests::text_and_adjacent_zero_fill ... ok
+test tests::single_byte_mutations_never_panic ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+python3 -m unittest -v qa.runner.test_boot
+test_bad_limit (qa.runner.test_boot.BootProtocol.test_bad_limit) ... ok
+test_bad_records (qa.runner.test_boot.BootProtocol.test_bad_records) ... ok
+test_diagnostics_are_not_records (qa.runner.test_boot.BootProtocol.test_diagnostics_are_not_records) ... ok
+test_fragmented_and_crlf (qa.runner.test_boot.BootProtocol.test_fragmented_and_crlf) ... ok
+test_timeout (qa.runner.test_boot.BootProtocol.test_timeout) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.273s
+
+OK
+cargo build --offline --locked --manifest-path kernel/boot/Cargo.toml --target aarch64-unknown-none-softfloat --target-dir build/kernel
+   Compiling tirol-boot v0.1.0 (/kernel/boot)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+cargo build --offline --locked --manifest-path kernel/boot/Cargo.toml --target aarch64-unknown-none-softfloat --target-dir build/panic --features force-panic
+   Compiling tirol-boot v0.1.0 (/kernel/boot)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+python3 -m qa.runner.boot build/panic/aarch64-unknown-none-softfloat/debug/tirol-boot --expect-panic
+TIROL BOOT
+TIROL EL 1
+TIROL RAM_MIB 512
+TIROL GRANULE_KIB 16
+TIROL PANIC
+python3 -m qa.runner.boot build/kernel/aarch64-unknown-none-softfloat/debug/tirol-boot --ram 256
+TIROL BOOT
+TIROL EL 1
+TIROL RAM_MIB 256
+TIROL GRANULE_KIB 16
+TIROL READY
+python3 -m qa.runner.boot build/kernel/aarch64-unknown-none-softfloat/debug/tirol-boot --ram 512
+TIROL BOOT
+TIROL EL 1
+TIROL RAM_MIB 512
+TIROL GRANULE_KIB 16
+TIROL READY
+python3 -m qa.runner.boot build/kernel/aarch64-unknown-none-softfloat/debug/tirol-boot --reject-granule
+TIROL BOOT
+TIROL EL 1
+TIROL RAM_MIB 512
+TIROL FAIL GRANULE
+python3 dispatch.py check
+52 tasks, unique paths, valid DAG, 12 roots
+python3 tools/render_plan.py --check
+Plan covers 52 jobs and 12 initial prompts
+python3 planning/selftest.py
+52 tasks, unique paths, valid DAG, 12 roots
+Reservations, dependencies, release and reopen OK
+Cycle, path and missing dependency rejection OK
+Simulated all 52 tasks to completion in 12 batches

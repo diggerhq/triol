@@ -1,0 +1,40 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (build/kernel/debug/deps/tirol_boot-975fe8b62cdce8b6)
+
+running 11 tests
+test tests::checks_only_the_stage_one_16k_field ... ok
+test tests::accepts_two_ram_profiles_and_trailing_storage ... ok
+test tests::plans_disjoint_spans_and_free_frames_at_two_ram_sizes ... ok
+test tests::recognizes_only_pl011_identification ... ok
+test tests::record_matches_the_committed_vector ... ok
+test tests::rejects_another_console_and_overflowing_ram_span ... ok
+test tests::rejects_every_short_prefix ... ok
+test tests::rejects_invalid_header_offsets_tokens_and_sizes ... ok
+test tests::rejects_overlap_misalignment_overflow_and_small_ram ... ok
+test tests::rejects_ram_beyond_the_physical_address_range ... ok
+test tests::rejects_reserve_map_entries_and_wrong_console_window ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_elf_reader_rejects_other_files (__main__.Record.test_elf_reader_rejects_other_files) ... ok
+test_good_transcript_and_crlf (__main__.Record.test_good_transcript_and_crlf) ... ok
+test_mutations_fail (__main__.Record.test_mutations_fail) ... ok
+test_negative_terminal (__main__.Record.test_negative_terminal) ... ok
+test_segments_must_match_the_reported_image (__main__.Record.test_segments_must_match_the_reported_image) ... ok
+test_stale_input_and_wrong_ram (__main__.Record.test_stale_input_and_wrong_ram) ... ok
+test_terminal_needs_a_complete_line (__main__.Record.test_terminal_needs_a_complete_line) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+   Compiling tirol-boot v0.1.0 (/kernel/boot)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+   Compiling tirol-boot v0.1.0 (/kernel/boot)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+PASS layout-256
+PASS layout-512
+PASS stale-input-rejected
+PASS forced-panic
+PASS granule-cortex-a53
+PASS ram-16-no-input-page

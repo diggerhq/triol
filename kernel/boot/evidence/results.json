@@ -1,0 +1,33 @@
+[
+  {
+    "case": "layout-256",
+    "result": "pass",
+    "input": "5eeea33e95d89c2e776f204143dccb85"
+  },
+  {
+    "case": "layout-512",
+    "result": "pass",
+    "input": "e8886d63be886736008c7db11e9a881f"
+  },
+  {
+    "case": "stale-input-rejected",
+    "result": "pass",
+    "rejected": "input bytes differ from what the host loaded (stale or missing)",
+    "observed_input": "00000000000000000000000000000000"
+  },
+  {
+    "case": "forced-panic",
+    "result": "pass",
+    "terminal": "TIROL PANIC"
+  },
+  {
+    "case": "granule-cortex-a53",
+    "result": "pass",
+    "terminal": "TIROL FAIL GRANULE"
+  },
+  {
+    "case": "ram-16-no-input-page",
+    "result": "pass",
+    "terminal": "TIROL FAIL OUTSIDE_RAM"
+  }
+]

@@ -145,7 +145,8 @@ def qemu_command(elf, ram, cpu="max", input_file=None):
     return cmd
 
 
-TERMINAL = re.compile(r"^TIROL (READY|PANIC|FAIL [A-Z_]+)$", re.M)
+# Only a complete line counts: a chunk can end in the middle of a record.
+TERMINAL = re.compile(r"^TIROL (READY|PANIC|FAIL [A-Z_]+)\r?\n", re.M)
 
 
 def boot(cmd, timeout=20):
@@ -185,7 +186,7 @@ def boot(cmd, timeout=20):
                             if not sel.get_map():
                                 break
                         text = serial.decode("ascii")
-                        if text[m.end():] not in ("\n", ""):
+                        if text[m.end():]:
                             raise CheckError(f"bytes after terminal record: {text[m.end():]!r}")
                         return text
         finally:

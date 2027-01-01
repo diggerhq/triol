@@ -65,6 +65,11 @@ class Record(unittest.TestCase):
             check.expect_terminal("TIROL BOOT\nTIROL EL 1\nTIROL LAYOUT v=0 spans=8\nTIROL PANIC\n",
                                   "TIROL PANIC")
 
+    def test_terminal_needs_a_complete_line(self):
+        self.assertIsNone(check.TERMINAL.search("TIROL BOOT\nTIROL FAIL GRAN"))
+        self.assertIsNone(check.TERMINAL.search("TIROL BOOT\nTIROL READ"))
+        self.assertEqual(check.TERMINAL.search("TIROL FAIL GRANULE\n")[1], "FAIL GRANULE")
+
     def test_elf_reader_rejects_other_files(self):
         with self.assertRaises(check.CheckError):
             check.elf_loads(b"\x7fELF\x01\x01" + bytes(60))
