@@ -21,18 +21,18 @@ POL = i01.a11.load_policy()
 # Excerpts of the full licence texts: the sentences that decide each fingerprint.
 GPL3_TEXT = (
     "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n"
-    "The GNU General Public License is a free, copyleft license for software and other "
+    "The gnu general public license is a free, copyleft license for software and other "
     "kinds of works.\n"
     "13. Use with the GNU Affero General Public License.\n"
     "You should also get your employer to sign a copyright disclaimer. The GNU Lesser "
     "General Public License instead of this License.\n"
     "This program is free software: you can redistribute it and/or modify it under the "
-    "terms of the GNU General Public License as published by the Free Software Foundation, "
+    "terms of the gnu general public license as published by the Free Software Foundation, "
     "either version 3 of the License, or (at your option) any later version.\n")
 MPL2_TEXT = (
     "Mozilla Public License Version 2.0\n"
-    "1.12. \"Secondary License\" means either the GNU General Public License, Version 2.0, "
-    "the GNU Lesser General Public License, Version 2.1, the GNU Affero General Public "
+    "1.12. \"Secondary License\" means either the gnu general public license, Version 2.0, "
+    "the gnu lesser general public license, Version 2.1, the GNU Affero General Public "
     "License, Version 3.0, or any later versions of those licenses.\n")
 # LLVM's LICENSE.TXT: Apache-2.0 with the LLVM exception, whose last paragraph names
 # GPLv2 only to keep the code compatible with it (compiler-rt lib/builtins/LLVM-LICENSE.TXT).
@@ -48,7 +48,7 @@ LLVM_TEXT = (
     "Combined Software.\n")
 GPL3_PLUS_HEADER = (
     "/*\n * This program is free software: you can redistribute it and/or modify it under\n"
-    " * the terms of the GNU General Public License as published by the Free Software\n"
+    " * the terms of the gnu general public license as published by the Free Software\n"
     " * Foundation, either version 3 of the License, or (at your option) any later version.\n"
     " */\nint planted(void) { return 0; }\n")
 APACHE_HEADER = "// SPDX-License-Identifier: Apache-2.0\nint f(void) { return 1; }\n"
