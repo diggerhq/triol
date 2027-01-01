@@ -31,6 +31,7 @@ flowchart TD
   C03["C03 Resolve a controlled dylib"]
   C04["C04 Supply a small guest C library"]
   C04-1["C04-1 Supply the Darwin arm64 stack probe"]
+  C04-2["C04-2 Initialize and enforce the Darwin stack protector"]
   C05["C05 Prepare user-mode startup"]
   C06["C06 Demonstrate controlled dynamic execution"]
   C07["C07 Close native probe gaps"]
@@ -240,6 +241,9 @@ flowchart TD
   C04 --> C04-1
   C06 --> C04-1
   C01 --> C04-1
+  C04-1 --> C04-2
+  C05 --> C04-2
+  K10 --> C04-2
   B05 --> C05
   C03 --> C05
   G1 --> C06
@@ -249,6 +253,7 @@ flowchart TD
   C01 --> C07
   C02 --> C07
   C04-1 --> C07
+  C04-2 --> C07
   C07 --> G2
   A03 --> D01
   A09 --> D01

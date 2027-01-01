@@ -343,6 +343,19 @@
     "accept": "Independent inspection confirms the export and calling convention. An original guest caller probes a valid multi-page stack and preserves the required state. Crossing a guard page faults, and a no-op mutant fails this test. Keep C04 and C06 green. Privately rerun both C07 layouts with the exact frozen probe and record the next divergence or successful launch. No reference binary or derived image in Git or CI."
   },
   {
+    "id": "C04-2",
+    "track": "core",
+    "title": "Initialize and enforce the Darwin stack protector",
+    "needs": [
+      "C04-1",
+      "C05",
+      "K10"
+    ],
+    "owns": "runtime/stack-protector",
+    "work": "Own an original Darwin arm64 stack protector adapter. C07 first refuses ___stack_chk_fail after C04-1. Supply that non-returning function and the ___stack_chk_guard data export under C04’s libSystem install name. Initialize a per-process guard from K10 entropy before any protected code. Fail closed without entropy. Coordinate startup and binding changes with C05 and C04 owners. Keep the frozen executable unchanged. L05 retains general abort and libc behavior.",
+    "accept": "Independently check the data and function bindings and a real compiler-protected guest invocation at both slides. A normal call returns. Corrupting the saved guard terminates the process before a post-call marker, and a bypass mutant fails this test. Verify initialization order, fresh process guards and refusal with no entropy (T0 UNSUPPORTED). Keep C04 and C06 green. Privately rerun both C07 layouts and controls on the unchanged C01 binary and record the next divergence. No private artifacts in Git or CI."
+  },
+  {
     "id": "C05",
     "track": "core",
     "title": "Prepare user-mode startup",
@@ -375,7 +388,8 @@
       "C06",
       "C01",
       "C02",
-      "C04-1"
+      "C04-1",
+      "C04-2"
     ],
     "owns": "integration/native",
     "work": "Run the frozen ordinary dynamic C executable and collect first observable divergence. Reconcile its true import and fixup closure with the profile. Ask the coordinator for small provider jobs when needed and retain the original bytes.",
