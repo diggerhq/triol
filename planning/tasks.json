@@ -421,6 +421,21 @@
     "accept": "On both shared layouts run a compiled caller importing _abort. Match C01 fail-abort-signal with signal 6, null exit, empty stdout and stderr and no timeout. Verify kernel task termination, no return to the caller, zero leaked resources and a subsequent healthy launch. Reject a wrong target and unsupported signal without terminating an unrelated task. Require independent grading to reject exit 134, a trap and an ordinary return. Removing the export must fail before entry. Keep C04 and C06 green and replay frozen C01 privately at both layouts with refusal controls. Record the next divergence without claiming C07, F06, K03 or L05. No private inputs or captures in Git or CI."
   },
   {
+    "id": "F01-1",
+    "track": "core",
+    "title": "Connect Darwin open, read and close to the guest VFS",
+    "needs": [
+      "F06-1",
+      "F01",
+      "L04",
+      "C06",
+      "C01"
+    ],
+    "owns": "runtime/file-io",
+    "work": "Supply _open, _read and _close through protected C04 libSystem for the C01 read-only subset. Use the existing F01 VFS and reconcile L04 stubs and ___open with the Darwin variadic _open ABI and C04 thread errno. Provide a freestanding kernel adapter in this subtree. Coordinate shared kernel routing, checked copyin and copyout, descriptor lifecycle and C04 linking with the coordinator. Keep console descriptors consistent with B02 and release per-task state on exit, signal and fault. Seed the filesystem from public fixtures only. Never access host paths or special-case probe names. Leave general libc error text to L05.",
+    "accept": "At both shared slides use a compiled caller to open the public C01 data.bin, verify its 768 bytes and FNV-1a 6217cec5, short reads, EOF, close and descriptor reuse. Check missing file ENOENT, directory read EISDIR, closed read, duplicate close and write EBADF, invalid user memory EFAULT and no descriptor leaks across launches. Compare C01 file results and fail-badfd before error text formatting. Reject a changed byte, a read after close that succeeds and wrong errno. Removing _close must fail before entry. Keep C04, C06 and F01 green. Independently replay frozen C01 privately at both layouts with controls and record the next divergence. No private inputs or captures in Git or CI."
+  },
+  {
     "id": "C07",
     "track": "core",
     "title": "Close native probe gaps",
@@ -432,7 +447,8 @@
       "C04-2",
       "C04-3",
       "L08-1",
-      "F06-1"
+      "F06-1",
+      "F01-1"
     ],
     "owns": "integration/native",
     "work": "Run the frozen ordinary dynamic C executable and collect first observable divergence. Reconcile its true import and fixup closure with the profile. Ask the coordinator for small provider jobs when needed and retain the original bytes.",
