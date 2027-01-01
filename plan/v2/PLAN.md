@@ -156,7 +156,7 @@ Decided by Mohamed: any open-source license. Details in `licensing-options.md`. 
 
 - **Tirol's own code stays Apache-2.0** (recommended). It is the one license that can go into APSL, LGPL, MPL and GPL components alike. A project-wide GPL-3 relicense would stop Tirol code entering Apple's APSL libraries, because APSL is GPL-incompatible.
 - **Imports keep their licenses, one component per dylib or daemon.** APSL libSystem and objc4; LGPL WebKit and GNUstep; GPL-3 libxpc from Darling; MPL darling-metal and the Mozilla root store; permissive for the rest.
-- **Two points for counsel** before an image ships outside the company: a GPL-3 dylib linking APSL libSystem (the System Library exception), and LGPL's replace-the-library duty with code signing (S04 must allow it).
+- **Points for counsel** before an image ships outside the company: a GPL-3 dylib linking APSL libSystem (the System Library exception), LGPL's replace-the-library duty with code signing (S04 must allow it), AGPL section 13 for hosted images, and APSL-2.0 with GPL-3.0+ files linked in one CoreFoundation binary (licensing-options.md Note 4).
 - **Still excluded:** all Apple proprietary code, binaries, fonts and artwork; xnu code (OSREFERENCE clause); corecrypto; libclosure (no license terms).
 
 ## 7. First ten tickets to start

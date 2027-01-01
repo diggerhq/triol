@@ -46,6 +46,8 @@ If Mohamed wants a single copyleft license anyway, the choice would be GPL-3.0-o
 
 **Note 3, AGPL network use (ask a lawyer).** I04 chose Darling forks as the userland base, so about 30 system dylibs keep their upstream AGPL-3.0 licence (Mohamed, 2027-01-01 01:41: any licence allowed; Tirol's own code stays Apache-2.0). AGPL section 13 requires offering Corresponding Source to users who interact with a modified program over a network. Check with counsel how this applies to a hosted Tirol, such as the Azure (AZ*) and EC2 (EC*) images. It does not block development.
 
+**Note 4, APSL and GPL-3 in one CoreFoundation binary (ask a lawyer).** R03 ships Darling's CoreFoundation (decision 2027-01-01). Its pinned sources mix APSL-2.0 files (Apple CF) with GPL-3.0-or-later files (Darling's own) and a few GPL-2.0+/LGPL-2.1+ files (GNUstep-derived), linked into one dylib. The FSF considers APSL-2.0 incompatible with the GPL. Unlike Note 1 this is not a separate library linking libSystem, so the System Library exception does not obviously apply. R03 keeps a per-file licence map (frameworks/CoreFoundation/LICENSE-MAP.json) so that the GPL files can be swapped for APSL or permissive equivalents if counsel asks. It does not block development; it gates only external shipping.
+
 **APSL external deployment.** APSL-2.0 treats using modified code to provide services to others as deployment, which triggers the duty to publish changes. OpenComputer running customers' jobs on Tirol counts. Because the repo is public and the rule is to keep changes upstream in Git, this is met by default. I01's per-dylib license report keeps it visible.
 
 ## Time saved versus permissive-only
