@@ -186,6 +186,12 @@
 "kind": "submodule",
 "path": "src/external/libsystem",
 "revision": "1b0507057a4d0fc820a55be0f2274589aa67be22",
+"stock_counts": {
+"APSL-2.0": 4,
+"GPL-3.0-only": 2,
+"NOASSERTION": 30
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-2.0": 4,
