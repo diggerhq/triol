@@ -62,6 +62,10 @@ if [ -f "$SW/prebuilt_install.cmake" ]; then
   find "$SW" -maxdepth 1 -name 'libswift*.dylib' -delete
   sed -i 's|^include(prebuilt_install.cmake)$|# I02: prebuilt Swift dylibs removed (no Apple binaries)|' "$SW/CMakeLists.txt"
   ! grep -q '^include(prebuilt_install.cmake)$' "$SW/CMakeLists.txt"
+  # ld64's Swift dylib map then has nothing to map: let configure go on, so a
+  # library that really links Swift fails at its own link step and is measured.
+  sed -i 's|message(FATAL_ERROR "src/external/swift is present but contains no libswift\*.dylib files")|message(STATUS "I02: no prebuilt Swift dylibs to map")|' "$SRC/cmake/swift_dylib_map.cmake"
+  grep -q 'I02: no prebuilt Swift dylibs to map' "$SRC/cmake/swift_dylib_map.cmake"
 fi
 
 # Host build dependencies, from Darling's own debian/control (as its CI does).
