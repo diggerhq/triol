@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# B03 check: stub MMU host tests, harness builds, real QEMU runs and negatives.
+# B03 check: harness builds on A07 + B01, real QEMU runs and negatives.
 # Usage: integration/el0/check.sh   (from anywhere; needs rustup 1.90.0 with
 # the aarch64-unknown-none-softfloat target, python3 and qemu-system-aarch64
 # with the virt-8.2 machine). Logs land in integration/el0/build/logs/.
@@ -14,11 +14,7 @@ fail() { echo "CHECK FAIL: $*" >&2; exit 1; }
 mkdir -p "$LOGS"
 
 echo "== fmt"
-cargo fmt --manifest-path stubs/mmu/Cargo.toml -- --check
 cargo fmt --manifest-path harness/Cargo.toml -- --check
-
-echo "== stub MMU host tests (B01 stub)"
-cargo test $F --manifest-path stubs/mmu/Cargo.toml --target-dir build/host
 
 echo "== vector file matches the expected transcript"
 python3 - vectors/b03-v0.json harness/expect/pass.txt harness/expect/a53-granule.txt <<'PY'

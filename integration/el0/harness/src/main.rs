@@ -1,7 +1,8 @@
 //! B03 disposable QEMU harness: EL0 without Mach-O.
 //!
 //! Boots at EL1 on QEMU virt, checks the 16 KiB granule, builds page tables
-//! with the B01 stub (`../stubs/mmu`), turns the MMU on, installs the A07
+//! with B01 (`kernel/mmu`: descriptor encoding, table editor, TCR/MAIR and the
+//! W^X alias checker), turns the MMU on, installs the A07
 //! vectors and enters raw EL0 instruction probes through `run_user`. Every
 //! result is printed as an `EL0Q` line; `run.py` compares the transcript with
 //! `expect/pass.txt`. The run ends with a deliberate EL1 abort on a user guard
@@ -9,8 +10,8 @@
 //!
 //! Unsafe rationale: single vCPU, EL1, interrupts masked, no allocator. The
 //! page tables and user frames are 16 KiB-aligned statics owned by this file;
-//! they are written before the MMU is enabled (tables) or before the user run
-//! that reads them (frames), never concurrently with EL0 code.
+//! both are written only before the MMU is enabled, never concurrently with
+//! EL0 code. Afterwards the kernel alias of every user frame is read-only.
 #![no_std]
 #![no_main]
 
@@ -20,8 +21,10 @@ use core::fmt::{self, Write};
 use core::ptr::{read_volatile, write_volatile};
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use tirol_el0_mmu_stub as mmu;
-use tirol_el0_mmu_stub::{Mem, Perm, PAGE, USER_BASE};
+use tirol_memory::{Asid, FrameSource, Granule};
+use tirol_mmu::alias;
+use tirol_mmu::desc::{self, Prot, PAGE};
+use tirol_mmu::table::{self, Memory};
 use tirol_traps::arch::{install_vectors, probe_addr, run_user, set_supervisor, EnterError};
 use tirol_traps::frame::{SPSR_C, SPSR_MODE_MASK, USER_SPSR};
 use tirol_traps::probe::*;
@@ -93,6 +96,7 @@ const B03_STACK_RW: u64 = B03_OFF + 0x30;
 const B03_LEN: usize = 0x50;
 
 // User window (VA). One L3 table; the guard page below the stack is unmapped.
+const USER_BASE: u64 = 0x1_0000_0000;
 const TEXT: u64 = USER_BASE;
 const RODATA: u64 = USER_BASE + PAGE;
 const GUARD: u64 = USER_BASE + 2 * PAGE;
@@ -103,8 +107,6 @@ const USER_END: u64 = USER_BASE + 5 * PAGE;
 
 // Identity-mapped kernel side (QEMU virt).
 const UART: u64 = 0x0900_0000;
-const RAM: u64 = 0x4000_0000;
-const RAM_BLOCKS: u64 = 16; // 512 MiB
 const RODATA_PATTERN: [u64; 2] = [0x0123_4567_89ab_cdef, 0xfedc_ba98_7654_3210];
 const STORE_VALUE: u64 = 0x5107_e0b3_0000_0b03;
 const SVC_13: u32 = 0xd400_0261; // svc #0x13
@@ -129,13 +131,16 @@ impl<const N: usize> Pages<N> {
     }
 }
 
-static L2: Pages<1> = Pages::new();
-static L3: Pages<1> = Pages::new();
+/// Table frames for B01's editor: TTBR0 root, L2, three L3 (UART, kernel,
+/// user) and the empty TTBR1 root, with slack.
+const POOL_TABLES: usize = 8;
+static POOL: Pages<POOL_TABLES> = Pages::new();
 const F_TEXT: usize = 0;
 const F_RODATA: usize = 1;
 const F_STACK: usize = 2;
 const F_DATA: usize = 3;
 const F_GUARD_NEG: usize = 4;
+#[unsafe(link_section = ".bss.tirol_user_frames")]
 static FRAMES: Pages<5> = Pages::new();
 
 static KSECRET: AtomicU64 = AtomicU64::new(0x6b5e_c7e7);
@@ -284,68 +289,279 @@ static CALLBACKS: Callbacks = Callbacks {
 
 // ---------------------------------------------------------------- memory
 
-fn build_tables() -> u64 {
-    let l2 = L2.addr(0) as *mut u64;
-    let l3 = L3.addr(0) as *mut u64;
-    let set = |t: *mut u64, i: usize, d: u64| {
-        // SAFETY: i < 2048 (indices come from l2_index/l3_index); MMU still off.
-        unsafe { write_volatile(t.add(i), d) }
-    };
-    let kernel = if cfg!(feature = "neg-kernel-uxn") {
-        // Negative control: kernel RAM executable at EL0.
-        Perm {
-            user_exec: true,
-            ..Perm::KERNEL_RWX
-        }
-    } else {
-        Perm::KERNEL_RWX
-    };
-    set(
-        l2,
-        mmu::l2_index(UART).unwrap(),
-        mmu::block(UART & !(mmu::BLOCK - 1), Mem::Device, Perm::KERNEL_RW).unwrap(),
-    );
-    for i in 0..RAM_BLOCKS {
-        let pa = RAM + i * mmu::BLOCK;
-        set(
-            l2,
-            mmu::l2_index(pa).unwrap(),
-            mmu::block(pa, Mem::Normal, kernel).unwrap(),
-        );
-    }
-    set(
-        l2,
-        mmu::l2_index(USER_BASE).unwrap(),
-        mmu::table(l3 as u64).unwrap(),
-    );
-    let user = |va: u64, frame: usize, perm: Perm| {
-        let d = mmu::page(FRAMES.addr(frame), Mem::Normal, perm).unwrap();
-        set(l3, mmu::l3_index(va), d);
-    };
-    user(TEXT, F_TEXT, Perm::USER_RX);
-    user(RODATA, F_RODATA, Perm::USER_R);
-    if cfg!(feature = "neg-map-guard") {
-        user(GUARD, F_GUARD_NEG, Perm::USER_RW);
-    }
-    let stack = mmu::page(FRAMES.addr(F_STACK), Mem::Normal, Perm::USER_RW).unwrap();
-    // Negative control: bypass the stub's W^X refusal by clearing UXN by hand.
-    let stack = if cfg!(feature = "neg-exec-stack") {
-        stack & !mmu::UXN
-    } else {
-        stack
-    };
-    set(l3, mmu::l3_index(STACK), stack);
-    user(DATA, F_DATA, Perm::USER_RW);
-    l2 as u64
+unsafe extern "C" {
+    static __text_start: u8;
+    static __rodata_start: u8;
+    static __data_start: u8;
+    static __user_start: u8;
+    static __user_end: u8;
+    static __stack_top: u8;
 }
 
-/// Kernel-side write through the identity alias of a user frame.
+fn sym(s: &u8) -> u64 {
+    s as *const u8 as u64
+}
+
+/// Identity physical access for B01's table editor. Used with the MMU off.
+struct Phys;
+
+impl Memory for Phys {
+    fn load(&self, pa: u64) -> u64 {
+        // SAFETY: B01 only passes table slots inside POOL.
+        unsafe { read_volatile(pa as *const u64) }
+    }
+    fn store(&mut self, pa: u64, value: u64) {
+        // SAFETY: as above; the MMU is off while tables are written.
+        unsafe { write_volatile(pa as *mut u64, value) }
+    }
+    fn read(&self, pa: u64, buf: &mut [u8]) -> tirol_memory::Result<()> {
+        for (i, b) in buf.iter_mut().enumerate() {
+            // SAFETY: as above.
+            *b = unsafe { read_volatile((pa + i as u64) as *const u8) };
+        }
+        Ok(())
+    }
+    fn write(&mut self, pa: u64, data: &[u8]) -> tirol_memory::Result<()> {
+        for (i, b) in data.iter().enumerate() {
+            // SAFETY: as above.
+            unsafe { write_volatile((pa + i as u64) as *mut u8, *b) };
+        }
+        Ok(())
+    }
+    fn zero(&mut self, pa: u64, len: u64) -> tirol_memory::Result<()> {
+        let mut a = pa;
+        while a < pa + len {
+            self.store(a, 0);
+            a += 8;
+        }
+        Ok(())
+    }
+}
+
+/// Bump allocator over POOL. The harness never frees a table.
+struct Pool(usize);
+
+impl FrameSource for Pool {
+    fn granule(&self) -> Granule {
+        Granule::K16
+    }
+    fn alloc(&mut self, _: Asid) -> tirol_memory::Result<u64> {
+        if self.0 == POOL_TABLES {
+            return Err(tirol_memory::Error::OutOfMemory);
+        }
+        self.0 += 1;
+        Ok(POOL.addr(self.0 - 1))
+    }
+    fn free(&mut self, _: Asid, _: u64) -> tirol_memory::Result<()> {
+        Err(tirol_memory::Error::Unsupported)
+    }
+    fn claim_asid(&mut self, _: Asid) -> tirol_memory::Result<()> {
+        Err(tirol_memory::Error::Unsupported)
+    }
+    fn release_asid(&mut self, _: Asid) -> tirol_memory::Result<()> {
+        Err(tirol_memory::Error::Unsupported)
+    }
+}
+
+struct Tables {
+    ttbr0: u64,
+    ttbr1: u64,
+    wx: Result<alias::Stats, alias::Violation>,
+}
+
+/// Map one page through B01: `ensure` the L1/L2 path, encode, `install`.
+fn map(pool: &mut Pool, root: u64, va: u64, pa: u64, prot: Prot, global: bool) {
+    let mut created = table::Created::default();
+    table::ensure(&mut Phys, pool, 0, root, va, &mut created).expect("table pool");
+    let d = desc::page(pa, prot, global).expect("B01 refused a harness mapping");
+    table::install(&mut Phys, root, va, d).expect("page already mapped");
+}
+
+fn map_range(pool: &mut Pool, root: u64, lo: u64, hi: u64, prot: Prot) {
+    let mut a = lo;
+    while a < hi {
+        map(pool, root, a, a, prot, true);
+        a += PAGE;
+    }
+}
+
+/// Negative controls edit a B01-encoded leaf by hand, bypassing its refusals.
+fn hand_edit(root: u64, va: u64, f: impl Fn(u64) -> u64) {
+    let table::Walk::Page { desc: d, .. } = table::walk(&Phys, root, va) else {
+        panic!("hand_edit on unmapped page");
+    };
+    table::replace(&mut Phys, root, va, f(d)).expect("hand_edit");
+}
+
+/// TTBR0 holds the identity-mapped harness kernel (global, EL1 only) and the
+/// user window (nG, ASID 0). TTBR1 is an empty root: every high address faults.
+fn build_tables() -> Tables {
+    let mut pool = Pool(0);
+    let root = table::new_table(&mut Phys, &mut pool, 0).expect("pool");
+    let ttbr1 = table::new_table(&mut Phys, &mut pool, 0).expect("pool");
+    // SAFETY: linker symbols; only their addresses are used.
+    let (text, rodata, data, user_lo, user_hi, top) = unsafe {
+        (
+            sym(&__text_start),
+            sym(&__rodata_start),
+            sym(&__data_start),
+            sym(&__user_start),
+            sym(&__user_end),
+            sym(&__stack_top),
+        )
+    };
+    map_range(&mut pool, root, text, rodata, Prot::K_RX);
+    map_range(&mut pool, root, rodata, data, Prot::K_R);
+    map_range(&mut pool, root, data, user_lo, Prot::K_RW);
+    // The kernel may read user frames (to check EL0 stores) but never write
+    // or execute them once the MMU is on.
+    map_range(&mut pool, root, user_lo, user_hi, Prot::K_R);
+    map_range(&mut pool, root, user_hi, top, Prot::K_RW);
+    map(&mut pool, root, UART, UART, Prot::K_DEV, true);
+
+    map(
+        &mut pool,
+        root,
+        TEXT,
+        FRAMES.addr(F_TEXT),
+        Prot::U_RX,
+        false,
+    );
+    map(
+        &mut pool,
+        root,
+        RODATA,
+        FRAMES.addr(F_RODATA),
+        Prot::U_R,
+        false,
+    );
+    if cfg!(feature = "neg-map-guard") {
+        map(
+            &mut pool,
+            root,
+            GUARD,
+            FRAMES.addr(F_GUARD_NEG),
+            Prot::U_RW,
+            false,
+        );
+    }
+    map(
+        &mut pool,
+        root,
+        STACK,
+        FRAMES.addr(F_STACK),
+        Prot::U_RW,
+        false,
+    );
+    map(
+        &mut pool,
+        root,
+        DATA,
+        FRAMES.addr(F_DATA),
+        Prot::U_RW,
+        false,
+    );
+
+    if cfg!(feature = "neg-exec-stack") {
+        // Negative control: a user-executable stack (and no WXN, see enable).
+        hand_edit(root, STACK, |d| d & !desc::UXN);
+    }
+    if cfg!(feature = "neg-kernel-uxn") {
+        // Negative control: kernel text executable at EL0.
+        let mut a = text;
+        while a < rodata {
+            hand_edit(root, a, |d| d & !desc::UXN);
+            a += PAGE;
+        }
+    }
+    let wx = alias::check(&Phys, ttbr1, &[root]);
+    Tables {
+        ttbr0: root,
+        ttbr1,
+        wx,
+    }
+}
+
+fn mmfr0() -> u64 {
+    let v: u64;
+    // SAFETY: read-only ID register.
+    unsafe { asm!("mrs {}, ID_AA64MMFR0_EL1", out(reg) v, options(nomem, nostack)) };
+    v
+}
+
+/// ID_AA64MMFR0_EL1.TGran16 (bits 23:20): 0 means no 16 KiB stage-1 granule.
+fn granule16(mmfr0: u64) -> u64 {
+    (mmfr0 >> 20) & 0xf
+}
+
+/// Turn the MMU on with B01's TCR and MAIR and the SCTLR bits B01's guest
+/// uses (M, C, SA, SA0, I, WXN set; A clear). Identity mapped, so execution
+/// continues at the next instruction.
+///
+/// # Safety
+/// EL1, MMU off, `t` maps this code, the stack, the statics and the UART.
+unsafe fn enable(t: &Tables, mmfr0: u64) -> u64 {
+    let tcr = desc::tcr(mmfr0 & 0xf);
+    let mut sctlr: u64;
+    // SAFETY: system register read.
+    unsafe { asm!("mrs {}, sctlr_el1", out(reg) sctlr, options(nomem, nostack)) };
+    sctlr |= 1 | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 12) | (1 << 19);
+    sctlr &= !(1 << 1);
+    if cfg!(feature = "neg-exec-stack") {
+        sctlr &= !(1 << 19);
+    }
+    // SAFETY: per the function contract.
+    unsafe {
+        asm!(
+            "msr mair_el1, {mair}",
+            "msr tcr_el1, {tcr}",
+            "msr ttbr0_el1, {t0}",
+            "msr ttbr1_el1, {t1}",
+            "isb",
+            "tlbi vmalle1",
+            "dsb nsh",
+            "ic iallu",
+            "dsb nsh",
+            "isb",
+            "msr sctlr_el1, {sctlr}",
+            "isb",
+            mair = in(reg) desc::MAIR,
+            tcr = in(reg) tcr,
+            t0 = in(reg) t.ttbr0,
+            t1 = in(reg) t.ttbr1,
+            sctlr = in(reg) sctlr,
+            options(nostack),
+        )
+    };
+    sctlr
+}
+
+/// Clean the user frames to PoU through their read-only kernel alias and
+/// invalidate the I-cache (same sequence as B01's `sync_icache`).
+fn sync_user_icache() {
+    let ctr: u64;
+    // SAFETY: CTR_EL0 read.
+    unsafe { asm!("mrs {}, ctr_el0", out(reg) ctr, options(nomem, nostack)) };
+    let line = 4u64 << ((ctr >> 16) & 0xf);
+    let (lo, hi) = (FRAMES.addr(0), FRAMES.addr(4) + PAGE);
+    let mut a = lo;
+    while a < hi {
+        // SAFETY: cleaning a mapped line changes no contents.
+        unsafe { asm!("dc cvau, {}", in(reg) a, options(nostack)) };
+        a += line;
+    }
+    // SAFETY: cache maintenance and barriers only.
+    unsafe { asm!("dsb ish", "ic ialluis", "dsb ish", "isb", options(nostack)) };
+}
+
+/// Kernel-side write to a user frame. MMU off only (the alias is read-only).
 fn poke<T>(frame: usize, off: u64, v: T) {
     assert!(off + size_of::<T>() as u64 <= PAGE);
-    // SAFETY: inside the frame (checked), no EL0 code runs concurrently.
+    // SAFETY: inside the frame (checked), MMU off, no EL0 code yet.
     unsafe { write_volatile((FRAMES.addr(frame) + off) as *mut T, v) }
 }
 
+/// Kernel-side read through the read-only alias of a user frame.
 fn peek(frame: usize, off: u64) -> u64 {
     assert!(off + 8 <= PAGE);
     // SAFETY: inside the frame (checked).
@@ -382,10 +598,6 @@ fn fill_user() -> bool {
     }
     poke(F_RODATA, 0, RODATA_PATTERN[0]);
     poke(F_RODATA, 8, RODATA_PATTERN[1]);
-    for f in [F_TEXT, F_RODATA, F_STACK, F_DATA, F_GUARD_NEG] {
-        // SAFETY: frames are mapped Normal at EL1 through the identity blocks.
-        unsafe { mmu::arch::sync_icache(FRAMES.addr(f), PAGE) };
-    }
     true
 }
 
@@ -460,31 +672,33 @@ fn fault_case(name: &str, pc: u64, x0: u64, x1: Option<u64>, x0_after: Option<u6
 #[unsafe(no_mangle)]
 extern "C" fn el0_main() -> ! {
     out!("EL0Q BEGIN");
-    let mmfr0 = mmu::arch::mmfr0();
-    if !mmu::granule16_supported(mmfr0) {
-        out!("EL0Q FAIL GRANULE tgran16={}", (mmfr0 >> 20) & 0xf);
+    let mmfr0 = mmfr0();
+    if granule16(mmfr0) == 0 {
+        out!("EL0Q FAIL GRANULE tgran16={}", granule16(mmfr0));
         halt();
     }
-    if !mmu::pa_range_ok(mmfr0) {
-        out!("EL0Q FAIL PARANGE {}", mmfr0 & 0xf);
-        halt();
-    }
-    let l2 = build_tables();
-    // SAFETY: EL1 (QEMU ELF boot), MMU off, tables map code, stack and UART.
-    unsafe { mmu::arch::enable(l2) };
+    // User frames are filled while the MMU is off; afterwards the kernel
+    // alias is read-only.
+    let probes = fill_user();
+    let tables = build_tables();
+    // SAFETY: EL1 (QEMU ELF boot), MMU off, tables map code, data, stack and UART.
+    unsafe { enable(&tables, mmfr0) };
     let sctlr: u64;
     // SAFETY: read-only system register.
     unsafe { asm!("mrs {}, sctlr_el1", out(reg) sctlr, options(nomem, nostack)) };
     out!(
-        "EL0Q MMU {} page_shift={} va_bits={}",
+        "EL0Q MMU {} page_shift={} va_bits={} wxn={}",
         if sctlr & 1 == 1 { "ON" } else { "OFF" },
-        mmu::PAGE_SHIFT,
-        mmu::VA_BITS
+        desc::SHIFT,
+        desc::VA_BITS,
+        (sctlr >> 19) & 1
     );
-    out!(
-        "EL0Q PROBES {}",
-        if fill_user() { "MATCH" } else { "DIFFER" }
-    );
+    match tables.wx {
+        Ok(_) => out!("EL0Q WX CLEAN"),
+        Err(v) => out!("EL0Q WX {v:?}"),
+    }
+    sync_user_icache();
+    out!("EL0Q PROBES {}", if probes { "MATCH" } else { "DIFFER" });
     // SAFETY: EL1; replaces the (absent) boot vectors.
     unsafe { install_vectors() };
     set_supervisor(&CALLBACKS);

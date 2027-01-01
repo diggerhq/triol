@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.85"
 publish = false
 
-# B03 disposable QEMU harness: A07 vectors + stub MMU + raw EL0 probes.
+# B03 disposable QEMU harness: A07 vectors + B01 16 KiB MMU + raw EL0 probes.
 # Not the Tirol kernel.
 [[bin]]
 name = "tirol-el0-harness"
@@ -15,7 +15,8 @@ bench = false
 
 [dependencies]
 tirol-traps = { path = "../../../kernel/traps" }
-tirol-el0-mmu-stub = { path = "../stubs/mmu" }
+tirol-mmu = { path = "../../../kernel/mmu" }
+tirol-memory = { path = "../../../kernel/memory" }
 
 [features]
 # Negative controls: each weakens exactly one protection; the pass transcript

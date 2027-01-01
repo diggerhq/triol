@@ -3,16 +3,29 @@
 version = 4
 
 [[package]]
+name = "tirol-boot"
+version = "0.1.0"
+
+[[package]]
 name = "tirol-el0-harness"
 version = "0.1.0"
 dependencies = [
- "tirol-el0-mmu-stub",
+ "tirol-memory",
+ "tirol-mmu",
  "tirol-traps",
 ]
 
 [[package]]
-name = "tirol-el0-mmu-stub"
+name = "tirol-memory"
 version = "0.1.0"
+
+[[package]]
+name = "tirol-mmu"
+version = "0.1.0"
+dependencies = [
+ "tirol-boot",
+ "tirol-memory",
+]
 
 [[package]]
 name = "tirol-traps"

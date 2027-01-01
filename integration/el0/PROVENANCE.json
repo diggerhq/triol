@@ -24,7 +24,7 @@
    "unknowns": [
     "Architecture constants (descriptor bits, TCR/SCTLR fields, ESR classes) were written from the model's knowledge of the public Arm ARM DDI 0487 and confirmed only by the QEMU 11.1.2 TCG behaviour recorded in evidence/qemu-check.log"
    ],
-   "notes": "QEMU harness and B01 MMU stub (stubs/mmu, to be deleted when B01 merges). Uses kernel/traps (A07) unchanged as a path dependency. No external crates, no Apple material. Build products stay under build/ (git-ignored)."
+   "notes": "QEMU harness. Uses kernel/traps (A07) and kernel/mmu (B01) unchanged as path dependencies. No external crates, no Apple material. Build products stay under build/ (git-ignored)."
   }
  ]
 }
