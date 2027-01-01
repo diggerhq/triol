@@ -11,6 +11,11 @@ clang --target=aarch64-none-elf -c "$here/boot.S" -o "$out/boot.o"
 clang --target=aarch64-none-elf -c "$here/enter_el0.S" -o "$out/enter_el0.o"
 clang --target=aarch64-none-elf -c "$fp/src/fpsimd.S" -o "$out/fpsimd.o"
 target=aarch64-unknown-none-softfloat
+# Rust embeds source locations in panic paths, including in release .rodata.
+root=$(cd "$here/../../.." && pwd -P)
+export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$root=/triol"
 cargo build --locked --release --manifest-path "$here/Cargo.toml" --target "$target" \
   --target-dir "$out/el1"
 ld.lld --gc-sections -u c05_commpage -T "$here/link.ld" -o "$out/kernel.elf" "$out/boot.o" "$out/kernel.o" "$out/enter_el0.o" "$out/fpsimd.o" "$out/el1/$target/release/libc05_el1.a"
+# Retain the ELF for QEMU and symbols, compare its flat image across worktrees.
+llvm-objcopy -O binary "$out/kernel.elf" "$out/kernel.bin"

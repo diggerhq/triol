@@ -150,6 +150,7 @@ def main():
     files = {n: os.path.join(b, n) for n in ["c05prog", "libSystem.B.dylib", "libc05fix.dylib", "dyld", "kernel.elf"]}
     files["tstart"] = os.path.join(HERE, "target", "debug", "tstart")
     hashes = {n: sha(files[n]) for n in ["c05prog", "libSystem.B.dylib", "libc05fix.dylib", "dyld", "kernel.elf"]}
+    hashes["kernel.bin"] = sha(os.path.join(b, "kernel.bin"))
     for n, h in hashes.items():
         print("SHA256 %s %s" % (n, h))
 

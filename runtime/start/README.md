@@ -241,3 +241,10 @@ HOST_PRIORITY_INFO (5). Its eight values describe Darwin priority levels.
 The single-thread harness has no priority scheduling. The client probe
 checks the full reply, undersized count and receive buffer, unknown flavor,
 wrong destination and the last send reference being released.
+
+For cross-checkout comparisons, use the SHA256 of `kernel.bin` in
+`result.json` with a matching toolchain. The harness remaps Rust source
+locations to `/triol` because panic paths can appear in read-only data.
+The flat binary omits ELF metadata, including local symbols and the size
+of zero-filled sections. Keep the separate ELF hash for the actual QEMU
+input and compare the segment layout when investigating a discrepancy.
