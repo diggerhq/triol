@@ -5,8 +5,9 @@
 `/usr/lib/libSystem.B.dylib`. C04-1 moved the first refusal to
 `___stack_chk_fail`. C04-2 then exposed `___stderrp`. C04-3 exposed
 `___udivti3`. L08-1 exposed `_abort`. F06-1 exposed `_close`. F01-1 exposed
-`_strcmp`. With L05-1 all 24 imports resolve. C03 now refuses the executable’s
-`LC_UUID` (command 27) during validation. Both non-overlapping layouts gave that same
+`_strcmp`. With L05-1 all 24 imports resolve. C03 initially refused `LC_UUID` (command 27).
+With C03-1 and the intact C05 plan, validation now refuses
+`LC_SOURCE_VERSION` (command 42). Both non-overlapping layouts gave that same
 first refusal on two QEMU 11.1.2 TCG boots. No probe syscall ran. Binding alone does not establish runtime behavior.
 
 Run locally with the C06 toolchain, Rust 1.90.0 and a private copy of the
