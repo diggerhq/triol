@@ -137,6 +137,24 @@ class Archives(Base):
         dump(self.spec, spec)
         return run("--root", self.repo, "import", spec)
 
+    def test_fetched_exception_text(self):
+        v = vector("swift.json")
+        self.spec["overrides"] = v["spec"]["overrides"]
+        expr = self.spec["overrides"][0]["license"]
+        grant = Path(self.tmp, "grant")
+        grant.write_text(v["files"]["LICENSE.txt"]["text"])
+        self.spec["license_texts"] = {expr: {"url": grant.as_uri(),
+                                             "sha256": imports.sha256(grant.read_bytes())}}
+        self.files = {"src/core.cpp": b"int example;"}
+        self.spec["subset"] = list(self.files)
+        code, result = self.ingest(self.archive())
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["licenses"], {expr: 2})
+        self.spec["license_texts"]["Apache-2.0"] = self.spec["license_texts"].pop(expr)
+        code, result = self.ingest(self.archive())
+        self.assertEqual(code, 1)
+        self.assertIn("MISSING_RUNTIME_EXCEPTION", {e["code"] for e in result["errors"]})
+
     def test_zip_lock(self):
         code, result = self.ingest(self.archive())
         self.assertEqual(code, 0, result)
@@ -249,10 +267,20 @@ class RuntimeException(Base):
         self.assertEqual(code, 1)
         self.assertIn("RUNTIME_EXCEPTION_TEXT_MISSING", {e["code"] for e in result["errors"]})
 
+    def test_nested_plain_apache(self):
+        self.v["files"]["vendor/LICENSE"] = {"text": "Apache License Version 2.0, January 2004"}
+        self.v["files"]["vendor/file.c"] = {"text": "int vendor;"}
+        self.v["spec"]["overrides"].append({"glob": "vendor/**", "license": "Apache-2.0",
+                                             "evidence": "vendor/LICENSE"})
+        code, result = self.ingest()
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["licenses"], {self.expr: 3, "Apache-2.0": 2})
+
     def test_with_requires_approved_pair(self):
         self.assertIsNone(imports.license_verdict("Apache-2.0 WITH LLVM-exception", POL))
         for expr in ("Apache-2.0 WITH Made-up-exception", "MIT WITH Swift-exception",
-                     "Apache-2.0 WITH", "Apache-2.0+WITH+Swift-exception"):
+                     "GPL-3.0-only WITH Made-up-exception", "Apache-2.0 WITH",
+                     "Apache-2.0+WITH+Swift-exception"):
             self.v["spec"]["overrides"][0]["license"] = expr
             code, result = self.ingest()
             self.assertEqual(code, 1, expr)

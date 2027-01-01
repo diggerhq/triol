@@ -39,7 +39,9 @@ Add `--json` for machine-readable output. Exit 0 pass, 1 fail. Standard-library 
 
 ## Licence scan
 
-Per file, in order: `SPDX-License-Identifier` tag; licence grant in the header (fingerprints in `rules.json`); spec override; nearest `LICENSE`/`COPYING` up the tree. Nothing found is `LICENSE_UNKNOWN`. Each id must pass A11's allowlist (`policy/provenance/policy.json`); `LicenseRef-` and unlisted ids fail.
+Per file, in order: `SPDX-License-Identifier` tag; licence grant in the header (fingerprints in `rules.json`); spec override; nearest `LICENSE`/`COPYING` up the tree. Nothing found is `LICENSE_UNKNOWN`. I01 checks each `WITH` pair against explicit approvals, including when the base licence matches an allowed prefix.
+
+I01 adds one approved pair locally to A11's allowlist for imports. Declare `Apache-2.0 WITH Swift-exception` in the spec override (see `vectors/swift.json`). Import and recheck look for the runtime exception heading and redistribution grant in the governing licence file or a pinned `license_texts` entry. A header alone fails with `RUNTIME_EXCEPTION_TEXT_MISSING`. Dropping the exception from the spec or SPDX report fails with `MISSING_RUNTIME_EXCEPTION`. The original expression is retained in SPDX, third-party provenance records and NOTICE. Standalone A11 still needs its own approval entry.
 
 ## Deny scan
 
