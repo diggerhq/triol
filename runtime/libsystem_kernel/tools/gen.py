@@ -22,6 +22,7 @@ FACTS = os.path.join(HERE, "facts/xnu-l04.json")
 A02 = os.path.join(ROOT, "spec/arm64/facts.json")
 
 MUTANTS = {
+    "clock_x2": "the two-argument gettimeofday wrapper leaks x2 into the raw syscall",
     "no_carry": "write's stub drops the carry branch (returns raw errno as a value)",
     "wrong_nr": "getpid's stub loads 21 instead of its recorded number",
     "mach_sign": "task_self_trap's stub loads +28 instead of -28",
@@ -37,7 +38,6 @@ CUSTOM_UNSUPPORTED = {
     "fork": "returns a child flag in x1 that the stub folds into x0",
     "vfork": "returns a child flag in x1 that the stub folds into x0",
     "pipe": "returns two descriptors in x0 and x1 that the stub stores",
-    "gettimeofday": "may return seconds and microseconds in x0/x1 for the stub to store",
     "sigreturn": "custom entry used by the signal trampoline",
     "syscall": "variadic indirect call; arguments come from the stack on Apple arm64",
     "ptrace": "the stub clears errno before the call",
@@ -153,7 +153,7 @@ def bsd_table(f):
             continue
         if k in CUSTOM_UNSUPPORTED:
             s["kind"] = "unsupported"
-        elif s["custom"] and k not in CUSTOM_PLAIN:
+        elif s["custom"] and k != "gettimeofday" and k not in CUSTOM_PLAIN:
             die("custom stub %s has no policy in gen.py" % k)
         else:
             s["kind"] = "stub"
@@ -434,6 +434,9 @@ def gen_bsd(table, mutant):
         L.append(".p2align 2")
         for y in syms:
             L.append("%s:" % q(y))
+        # The two-argument arm64 entry never requests an absolute counter.
+        if name == "gettimeofday" and mutant != "clock_x2":
+            L.append("  movz x2, #0")
         L.append("  " + movx16(nr))
         if s["kind"] == "unsupported":
             L += ["  brk #0x4c04", "  ret", ""]

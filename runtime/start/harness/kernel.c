@@ -206,6 +206,29 @@ u32 c05_copyout(u64 dst, const u8 *src, u64 size) {
   return 0;
 }
 
+/* PL031 counts Unix seconds. Anchor once per boot and interpolate with
+ * the same virtual counter exposed to EL0. Initial precision is one second. */
+static u64 wall_seconds, wall_ticks, hz;
+
+static u64 ticks_now(void) {
+  __asm__ volatile("isb" ::: "memory");
+  return SYSREG_R(CNTVCT_EL0);
+}
+
+static u32 time_of_day(u64 tp, u64 tzp, u64 mtp) {
+  const u64 now = ticks_now();
+  if (!hz || hz > 0xfffffffful || now < wall_ticks) return 5;
+  const u64 delta = now - wall_ticks;
+  /* Darwin arm64 timeval has a signed 64-bit seconds field, a 32-bit
+   * microsecond field and four zero pad bytes. The guest is little endian. */
+  const u64 tv[2] = {(u32)(wall_seconds + delta / hz), (delta % hz) * 1000000 / hz};
+  const u64 zone = 0;
+  if ((tp && c05_copyout(tp, (const u8 *)tv, sizeof tv)) ||
+      (tzp && c05_copyout(tzp, (const u8 *)&zone, sizeof zone)) ||
+      (mtp && c05_copyout(mtp, (const u8 *)&now, sizeof now))) return 14;
+  return 0;
+}
+
 static long file_call(u64 nr, const u64 *f) {
   u64 args[] = {nr, f[0], f[1], f[2], f[3], f[4]};
   u8 path[1024] = {0};
@@ -335,6 +358,12 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
+    if (thread_ready && nr == 116) {
+      f[0] = time_of_day(f[0], f[1], f[2]);
+      f[1] = 0;
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
     if (thread_ready && nr == 74) {
       f[0] = protect_user(f[0], f[1], (u32)f[2]);
       f[1] = 0;
@@ -448,7 +477,12 @@ void kmain(void) {
               (1ul << 3) /* SA */ | (1ul << 4) /* SA0 */;
   SYSREG_W(SCTLR_EL1, sctlr);
   __asm__ volatile("isb");
-  if (flags & 4) install_initial_thread(d[14]);
+  if (flags & 4) {
+    install_initial_thread(d[14]);
+    hz = SYSREG_R(CNTFRQ_EL0);
+    wall_seconds = *(volatile const u32 *)0x09010000ul;
+    wall_ticks = ticks_now();
+  }
   /* B08: FP/SIMD for EL0 (FPEN = 0b11), or EL1 only for the negative control; then the
    * task starts from the initial FP state (B08 start_task). */
   if (flags & 1)

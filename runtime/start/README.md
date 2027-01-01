@@ -239,6 +239,12 @@ allowed. The harness invalidates translations and clears the backing before
 reuse. Requests crossing the arena boundary or releasing the synchronous
 reply buffer are unsupported, as is fixed placement.
 
+With an initial thread, BSD gettimeofday (116) writes any requested LP64
+timeval, zero timezone and absolute counter sample in that order. The
+PL031 supplies Unix seconds at startup with one-second precision. Elapsed
+time comes from CNTVCT_EL0 and CNTFRQ_EL0. The clock probe sets a known
+QEMU RTC date and checks both slides, nullable outputs and EFAULT.
+
 The initial thread uses F01 for read-only open (5, 398), read (3, 396),
 stat (338, 339, 340, 470), fchdir (13) and close. Console fstat reports a
 character device with a 4096-byte preferred transfer size. A closed and

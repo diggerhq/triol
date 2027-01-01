@@ -230,7 +230,8 @@ static void bsd_sweep(void) {
     s.check_args = 1;
     s.want_x0 = (u64)b->nr;
     s.want_x1 = ~(u64)b->nr;
-    s.want_x2 = 0x5a;
+    /* Supply a non-null sentinel. The two-argument clock stub must discard it. */
+    s.want_x2 = b->nr == 116 ? 0 : 0x5a;
     u64 r = call_checked(b->addr, (u64)b->nr, ~(u64)b->nr, 0x5a, &fl);
     all |= fl;
     int ok = r == (u64)-1 && *err == (i32)e && !s.armed;
