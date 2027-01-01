@@ -1,0 +1,179 @@
+libSystem.B.dylib:
+(__TEXT,__text) section
+_write:
+     2e0:	90 00 80 d2	mov	x16, #0x4
+     2e4:	01 10 00 d4	svc	#0x80
+     2e8:	02 02 00 54	b.hs	0x328
+     2ec:	c0 03 5f d6	ret
+_getpid:
+     2f0:	90 02 80 d2	mov	x16, #0x14
+     2f4:	01 10 00 d4	svc	#0x80
+     2f8:	82 01 00 54	b.hs	0x328
+     2fc:	c0 03 5f d6	ret
+__exit:
+_exit:
+     300:	30 00 80 d2	mov	x16, #0x1
+     304:	01 10 00 d4	svc	#0x80
+     308:	80 80 21 d4	brk	#0xc04
+___error:
+     30c:	60 d0 3b d5	mrs	x0, TPIDRRO_EL0
+     310:	60 00 00 b4	cbz	x0, 0x31c
+     314:	00 20 00 91	add	x0, x0, #0x8
+     318:	c0 03 5f d6	ret
+     31c:	20 00 00 90	adrp	x0, 4 ; 0x4000
+     320:	00 00 00 91	add	x0, x0, #0x0
+     324:	c0 03 5f d6	ret
+     328:	69 d0 3b d5	mrs	x9, TPIDRRO_EL0
+     32c:	69 00 00 b4	cbz	x9, 0x338
+     330:	29 21 00 91	add	x9, x9, #0x8
+     334:	03 00 00 14	b	0x340
+     338:	29 00 00 90	adrp	x9, 4 ; 0x4000
+     33c:	29 01 00 91	add	x9, x9, #0x0
+     340:	20 01 00 b9	str	w0, [x9]
+     344:	00 00 80 92	mov	x0, #-0x1
+     348:	c0 03 5f d6	ret
+Mach header
+      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64   ARM64        ALL  0x00       DYLIB    13        672   NOUNDEFS DYLDLINK TWOLEVEL NO_REEXPORTED_DYLIBS
+Load command 0
+      cmd LC_SEGMENT_64
+  cmdsize 152
+  segname __TEXT
+   vmaddr 0x0000000000000000
+   vmsize 0x0000000000004000
+  fileoff 0
+ filesize 16384
+  maxprot r-x
+ initprot r-x
+   nsects 1
+    flags (none)
+Section
+  sectname __text
+   segname __TEXT
+      addr 0x00000000000002e0
+      size 0x000000000000006c
+    offset 736
+     align 2^2 (4)
+    reloff 0
+    nreloc 0
+      type S_REGULAR
+attributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS
+ reserved1 0
+ reserved2 0
+Load command 1
+      cmd LC_SEGMENT_64
+  cmdsize 152
+  segname __DATA
+   vmaddr 0x0000000000004000
+   vmsize 0x0000000000004000
+  fileoff 16384
+ filesize 16384
+  maxprot rw-
+ initprot rw-
+   nsects 1
+    flags (none)
+Section
+  sectname __data
+   segname __DATA
+      addr 0x0000000000004000
+      size 0x0000000000000008
+    offset 16384
+     align 2^3 (8)
+    reloff 0
+    nreloc 0
+      type S_REGULAR
+attributes (none)
+ reserved1 0
+ reserved2 0
+Load command 2
+      cmd LC_SEGMENT_64
+  cmdsize 72
+  segname __LINKEDIT
+   vmaddr 0x0000000000008000
+   vmsize 0x00000000000002d0
+  fileoff 32768
+ filesize 720
+  maxprot r--
+ initprot r--
+   nsects 0
+    flags (none)
+Load command 3
+      cmd LC_DYLD_CHAINED_FIXUPS
+  cmdsize 16
+  dataoff 32768
+ datasize 48
+Load command 4
+      cmd LC_DYLD_EXPORTS_TRIE
+  cmdsize 16
+  dataoff 32816
+ datasize 72
+Load command 5
+     cmd LC_SYMTAB
+ cmdsize 24
+  symoff 32896
+   nsyms 6
+  stroff 32992
+ strsize 64
+Load command 6
+            cmd LC_DYSYMTAB
+        cmdsize 80
+      ilocalsym 0
+      nlocalsym 1
+     iextdefsym 1
+     nextdefsym 5
+      iundefsym 6
+      nundefsym 0
+         tocoff 0
+           ntoc 0
+      modtaboff 0
+        nmodtab 0
+   extrefsymoff 0
+    nextrefsyms 0
+ indirectsymoff 0
+  nindirectsyms 0
+      extreloff 0
+        nextrel 0
+      locreloff 0
+        nlocrel 0
+Load command 7
+          cmd LC_ID_DYLIB
+      cmdsize 56
+         name /usr/lib/libSystem.B.dylib (offset 24)
+   time stamp 0 Thu Jan  1 00:00:00 1970
+      current version 1.0.0
+compatibility version 1.0.0
+Load command 8
+     cmd LC_UUID
+ cmdsize 24
+    uuid 4C4C44E9-5555-3144-A112-BCB724A3156D
+Load command 9
+       cmd LC_BUILD_VERSION
+   cmdsize 32
+  platform macos
+       sdk 14.0
+     minos 14.0
+    ntools 1
+      tool lld
+   version 21.1.8
+Load command 10
+      cmd LC_FUNCTION_STARTS
+  cmdsize 16
+  dataoff 32888
+ datasize 8
+Load command 11
+      cmd LC_DATA_IN_CODE
+  cmdsize 16
+  dataoff 32896
+ datasize 0
+Load command 12
+      cmd LC_CODE_SIGNATURE
+  cmdsize 16
+  dataoff 33056
+ datasize 432
+
+Exports trie:
+0x00000300  _exit
+0x000002E0  _write
+0x000002F0  _getpid
+0x0000030C  ___error
+0x00000300  __exit

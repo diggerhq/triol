@@ -1,0 +1,46 @@
+PASS build
+PASS build_reproducible: aa664cae3224d6aa1f9c9c07e899d2afd999ac039b3069f266438656d99efd7f
+PASS inspect_dylib_arm64_all
+PASS inspect_install_name
+PASS inspect_no_dependencies
+PASS inspect_noundefs
+PASS inspect_nm_no_undefined
+PASS inspect_exact_exports: ___error __exit _exit _getpid _write
+PASS inspect_nm_agrees_with_trie: ___error __exit _exit _getpid _write
+PASS abi__write: x16=4 svc #0x80 b.hs cerror; ret (fact bsd.nr.write)
+PASS abi__getpid: x16=20 svc #0x80 b.hs cerror; ret (fact bsd.nr.getpid)
+PASS abi__exit: x16=1 svc #0x80 brk (fact bsd.nr.exit)
+PASS abi_exit_alias
+PASS plan_resolves_slide_0x48000000: {"___error": "0x4800030c", "__exit": "0x48000300", "_exit": "0x48000300", "_getpid": "0x480002f0", "_write": "0x480002e0"}
+PASS plan_resolves_slide_0x4c000000: {"___error": "0x4c00030c", "__exit": "0x4c000300", "_exit": "0x4c000300", "_getpid": "0x4c0002f0", "_write": "0x4c0002e0"}
+PASS plan_rejects_missing_symbol: {"v": 0, "status": "fail", "reason": "unresolved_symbol", "image": "/bin/c04demo", "detail": "_printf in /usr/lib/libSystem.B.dylib"}
+PASS plan_rejects_wrong_install_name: {"v": 0, "status": "fail", "reason": "install_name_mismatch", "image": "/usr/lib/libSystem.B.dylib", "detail": "/usr/lib/libother.dylib"}
+PASS plan_rejects_absent_library: {"v": 0, "status": "fail", "reason": "missing_dylib", "image": "/bin/c04demo", "detail": "/usr/lib/libSystem.B.dylib"}
+PASS guest_slide_0x48000000
+PASS guest_slide_0x4c000000
+PASS guest_slides_identical
+PASS inventory_current: 135 imports, 2 resolved, 133 unresolved
+PASS pinned_exports_and_vectors
+PASS pinned_library_bytes: aa664cae3224d6aa1f9c9c07e899d2afd999ac039b3069f266438656d99efd7f
+RESULT PASS 24/24
+KILLED   carry_inverted               abi__write, guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   carry_ignored_linux_range    abi__write, guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   no_minus_one                 guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   errno_negated                guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   errno_64bit_store            guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   errno_not_stored             guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   svc_imm_zero                 abi__write, guest_slide_0x48000000, guest_slide_0x4c000000, guest_slides_identical
+KILLED   linux_x8_selector            abi__write, guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   getpid_linux_number          abi__getpid, guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   write_wrong_number           abi__write, guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   cerror_static_only           guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   error_static_only            guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   errno_wrong_slot             guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   exit_returns                 abi__exit, guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   clobber_x19                  abi__write, guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   use_x18_scratch              guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   success_clears_errno         abi__getpid, guest_slide_0x48000000, guest_slide_0x4c000000
+KILLED   missing_export               build
+KILLED   extra_export                 inspect_exact_exports, inspect_nm_agrees_with_trie
+KILLED   host_dependency              build
+RESULT 20/20 killed
