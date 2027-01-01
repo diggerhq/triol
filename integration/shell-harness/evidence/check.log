@@ -1,0 +1,39 @@
+test_bash (__main__.Sessions.test_bash) ... ok
+test_bytes (__main__.Sessions.test_bytes) ... ok
+test_real_boot_record (__main__.Sessions.test_real_boot_record) ... ok
+test_serial_envelope (__main__.Sessions.test_serial_envelope) ... ok
+test_stale (__main__.Sessions.test_stale) ... ok
+test_timing_only (__main__.Sessions.test_timing_only) ... ok
+test_zsh (__main__.Sessions.test_zsh) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.205s
+
+OK
+/tmp/tmpmu6m8fwa/ref.cast pty cc818df60a94c0d29fe7f33c07366724
+/tmp/tmpmu6m8fwa/actual.cast pty 0f5c7c37b3b035a335f7376e1f031cb9
+exact match
+exact match
+lost step 2 byte 65: expected b'keep-last\nI05> ', got b'I05> '
+changed step 2 byte 71: expected b'ast\nI05> ', got b'ost\nI05> '
+cr step 2 byte 74: expected b'\nI05> ', got b'\rI05> '
+exact match
+accepted pty 0f5c7c37b3b035a335f7376e1f031cb9
+exact match
+/tmp/tmpmu6m8fwa/z1 pty 2a0cf19fbac40ca827a36054cedf0cff
+/tmp/tmpmu6m8fwa/z2 pty 328f2b0124963cee2330bb5bd390fc05
+exact match
+277a8e31da4b8ef58d18f3fde42df5e7585cb87da2f616dbdb67d9b71876fdc2  success.macho
+55411797b27072359fe3553297653c2b6ae33299351149b9b4fc19849182619a  guard_fault.macho
+86ff7f3e0937c20e7cf6bc3cd74d136b0e41fb225197fd4d1da6fcd01a1ee96e  probe.macho
+   Compiling tirol-boot v0.1.0 (/workspace/triol/kernel/boot)
+   Compiling tirol-memory v0.1.0 (/workspace/triol/kernel/memory)
+   Compiling tirol-mmu v0.1.0 (/workspace/triol/kernel/mmu)
+   Compiling tirol-raw v0.1.0 (/workspace/triol/integration/raw/kernel)
+   Compiling tirol-image v0.1.0 (/workspace/triol/kernel/image)
+   Compiling tirol-traps v0.1.0 (/workspace/triol/kernel/traps)
+   Compiling tirol-bsd v0.1.0 (/workspace/triol/kernel/bsd)
+   Compiling tirol-tasks v0.1.0 (/workspace/triol/kernel/tasks)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.67s
+/tmp/tmp.o9H5nNu9ih/run.cast boot 5754b4bfeb7837ab21ba31dcc78f5971
+accepted boot 5754b4bfeb7837ab21ba31dcc78f5971

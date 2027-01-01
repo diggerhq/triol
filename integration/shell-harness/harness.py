@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import pty
 import select
+import shutil
 import signal
 import subprocess
 import sys
@@ -79,7 +80,7 @@ def drive(reader, writer, banner=""):
                 require(delay is not None, f"prompt timeout, tail {output[-120:]!r}")
                 return
             chunk = os.read(reader, 4096)
-            require(chunk, "early console EOF")
+            require(chunk, f"early console EOF, tail {output[-120:]!r}")
             size += len(chunk)
             require(size <= LIMIT and len(events) < 8192, "console overflow")
             data = decoder.decode(chunk)
@@ -107,7 +108,9 @@ def local(work, shell):
     for name in ("alpha", "beta"):
         (work / name).touch()
     argv = (["bash", "--noprofile", "--norc", "--noediting", "-i"]
-            if shell == "bash" else ["zsh", "-df", "+o", "zle", "-i"])
+            if shell == "bash" else ["zsh", "-df", "+o", "zle", "+o", "promptsp", "+o", "promptcr", "-i"])
+    executable = shutil.which(shell)
+    require(executable, f"missing {shell}")
     pid, master = pty.fork()
     if not pid:
         try:
@@ -116,7 +119,7 @@ def local(work, shell):
             import termios
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
             os.chdir(work)
-            os.execvpe(shell, argv, dict(PATH="/usr/bin:/bin", HOME=str(work),
+            os.execve(executable, argv, dict(PATH="/usr/bin:/bin", HOME=str(work),
                        LC_ALL="C", TERM="dumb", PS1=PROMPT, PROMPT_EOL_MARK=""))
         finally:
             os._exit(127)

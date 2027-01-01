@@ -1,0 +1,32 @@
+{
+  "v": 0,
+  "note": "I05-1 engineering record.",
+  "records": [
+    {
+      "id": "tirol-i05-1-shell-harness",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenComputer I05-1 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original Python, shell scripts, vector and documentation. Uses repository A08 and B06 unchanged. Evidence generated locally from B06 on Linux QEMU TCG. Format based on the public asciicast v2 specification. No external code or Mac output."
+    }
+  ]
+}
