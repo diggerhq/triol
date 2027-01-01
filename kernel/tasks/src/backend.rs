@@ -37,6 +37,14 @@ pub trait Backend {
         len: u64,
         perm: Perm,
     ) -> Result<()>;
+    /// Remove every page and guard in `[va, va + len)` (no holes), invalidate their
+    /// translations and return each backing frame to the frame source (B05-1).
+    fn unmap<const P: usize>(
+        &mut self,
+        space: &mut AddressSpace<P>,
+        va: u64,
+        len: u64,
+    ) -> Result<()>;
     /// Unmap everything, invalidate the ASID, release every frame (and table) and the ASID.
     fn destroy<const P: usize>(&mut self, space: AddressSpace<P>) -> Result<()>;
 }
@@ -81,6 +89,14 @@ impl<F: FrameSource, M: PhysMem, H: HwSink> Backend for A06<'_, F, M, H> {
         perm: Perm,
     ) -> Result<()> {
         space.protect(self.hw, va, len, perm)
+    }
+    fn unmap<const P: usize>(
+        &mut self,
+        space: &mut AddressSpace<P>,
+        va: u64,
+        len: u64,
+    ) -> Result<()> {
+        space.unmap(self.frames, self.hw, va, len)
     }
     fn destroy<const P: usize>(&mut self, space: AddressSpace<P>) -> Result<()> {
         space.destroy(self.frames, self.hw)
@@ -145,6 +161,14 @@ impl<Mm: Memory, Ar: Arch, F: FrameSource, T: FrameSource> Backend for B01<'_, M
         perm: Perm,
     ) -> Result<()> {
         Mmu::protect(self.machine, space, va, len, perm)
+    }
+    fn unmap<const P: usize>(
+        &mut self,
+        space: &mut AddressSpace<P>,
+        va: u64,
+        len: u64,
+    ) -> Result<()> {
+        Mmu::unmap(self.machine, space, self.frames, va, len)
     }
     fn destroy<const P: usize>(&mut self, space: AddressSpace<P>) -> Result<()> {
         Mmu::destroy(self.machine, space, self.frames, self.tables)

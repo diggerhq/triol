@@ -737,3 +737,47 @@ fn two_live_tasks_do_not_share_frames() {
     .unwrap();
     assert_eq!(f.live_frames(), 0);
 }
+
+/// B05-1 through the plain A06 backend: the stack frame is released only after its
+/// translation is invalidated and a barrier completes.
+#[test]
+fn thread_stack_unmap_invalidates_then_releases() {
+    let img = image_three(false);
+    let (mut f, mut ram) = (frames(), ram());
+    let mut mem = SliceMemory::new(RAM, &mut ram).unwrap();
+    let mut hw = Rec::default();
+    let mut t = go(&img, &Config::V0, &mut f, &mut mem, &mut hw).unwrap();
+    let base = f.live_frames();
+    let va = Config::V0.stack_top - 3 * PAGE;
+    let mut be = A06 {
+        frames: &mut f,
+        mem: &mut mem,
+        hw: &mut hw,
+    };
+    be.map_zeroed(t.space_mut(), va, PAGE, Perm::RW, Perm::RW)
+        .unwrap();
+    t.space_mut().map_guard(va - PAGE, PAGE).unwrap();
+    let (pa, _) = t.space().translate(va).unwrap();
+    be.hw.0.clear();
+    be.unmap(t.space_mut(), va - PAGE, 2 * PAGE).unwrap();
+    assert_eq!(
+        hw.0,
+        vec![
+            Action::Unmap { asid: 3, va },
+            Action::InvalidateVa { asid: 3, va },
+            Action::Barrier,
+            Action::FrameReleased { pa },
+        ]
+    );
+    assert_eq!(f.live_frames(), base);
+    assert_eq!(t.space().translate(va), None);
+    let e = t
+        .exit(&mut A06 {
+            frames: &mut f,
+            mem: &mut mem,
+            hw: &mut hw,
+        })
+        .unwrap();
+    assert_eq!(e.frames_released, THREE_FRAMES);
+    assert_eq!((f.live_frames(), f.live_asids()), (0, 0));
+}

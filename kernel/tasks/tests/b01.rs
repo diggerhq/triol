@@ -401,3 +401,163 @@ fn rejected_plans_touch_no_table() {
     assert!(matches!(r, Err(Error::Rejected(_))));
     clean(&w, "rejected");
 }
+
+// B05-1: a thread stack for every thread after the first, mapped into the live task
+// through `Task::space_mut` and the task's backend, and returned by `Backend::unmap`.
+
+/// Second thread's stack page and the guard below it, under the first thread's guard.
+const STACK2_TOP: u64 = Config::V0.stack_top - 2 * PAGE;
+
+fn map_stack(w: &mut World, t: &mut Task<SLOTS>, top: u64) -> tirol_memory::Result<()> {
+    let mut be = B01 {
+        machine: &w.m,
+        frames: &mut w.frames,
+        tables: &mut w.tables,
+    };
+    be.map_zeroed(t.space_mut(), top - PAGE, PAGE, Perm::RW, Perm::RW)?;
+    let r = t.space_mut().map_guard(top - 2 * PAGE, PAGE);
+    if r.is_err() {
+        be.unmap(t.space_mut(), top - PAGE, PAGE)?;
+    }
+    r
+}
+
+fn unmap_stack(w: &mut World, t: &mut Task<SLOTS>, top: u64) -> tirol_memory::Result<()> {
+    B01 {
+        machine: &w.m,
+        frames: &mut w.frames,
+        tables: &mut w.tables,
+    }
+    .unmap(t.space_mut(), top - 2 * PAGE, 2 * PAGE)
+}
+
+#[test]
+fn second_thread_stack_maps_unmaps_and_exit_frees_all() {
+    let mut w = world();
+    let img = image_three(false);
+    let mut t = run(&w.m, &mut w.frames, &mut w.tables, &img, 3).unwrap();
+    let base = w.frames.live_frames();
+    assert_eq!(base, THREE_FRAMES);
+
+    map_stack(&mut w, &mut t, STACK2_TOP).unwrap();
+    assert_eq!(w.frames.live_frames(), base + 1, "one frame for the stack");
+    assert_eq!(t.space().mapped_pages(), base + 1);
+    assert_eq!(t.space().guard_pages(), 2, "B05's guard and the new one");
+    let stack2 = STACK2_TOP - PAGE;
+    let pa = match uwalk(&w, 3, stack2) {
+        Walk::Page { desc: d, pa } => {
+            assert_eq!(desc::prot_of(d), Some(Prot::U_RW));
+            pa
+        }
+        other => panic!("second stack: {other:?}"),
+    };
+    assert_eq!(t.space().translate(stack2), Some((pa, Perm::RW)));
+    assert!(matches!(uwalk(&w, 3, stack2 - PAGE), Walk::Missing(_)));
+    {
+        let m = w.m.borrow();
+        let mut b = vec![1; PAGE as usize];
+        m.mem.read(pa, &mut b).unwrap();
+        assert!(b.iter().all(|&x| x == 0), "fresh stack is zeroed");
+    }
+    // The first thread's stack, guard and the challenge are untouched.
+    assert_eq!(
+        t.space()
+            .translate(Config::V0.stack_top - PAGE)
+            .map(|x| x.1),
+        Some(Perm::RW)
+    );
+    alias_ok(&w);
+
+    // Thread exit: stack and guard go, the frame comes back, the translation is gone.
+    unmap_stack(&mut w, &mut t, STACK2_TOP).unwrap();
+    assert_eq!(w.frames.live_frames(), base, "frame returned by unmap");
+    assert_eq!(w.frames.owner(pa), None);
+    assert_eq!(t.space().guard_pages(), 1);
+    assert!(matches!(uwalk(&w, 3, stack2), Walk::Missing(_)));
+    assert_eq!(t.space().translate(stack2), None);
+
+    // A later thread reuses the span; process exit with it still mapped frees it too.
+    map_stack(&mut w, &mut t, STACK2_TOP).unwrap();
+    map_stack(&mut w, &mut t, STACK2_TOP - 2 * PAGE).unwrap();
+    assert_eq!(w.frames.live_frames(), base + 2);
+    let e = t
+        .exit(&mut B01 {
+            machine: &w.m,
+            frames: &mut w.frames,
+            tables: &mut w.tables,
+        })
+        .unwrap();
+    assert_eq!(e.frames_released, THREE_FRAMES + 2);
+    clean(&w, "after exit with two extra stacks");
+}
+
+#[test]
+fn overlapping_or_holey_stack_is_refused_without_a_leak() {
+    let mut w = world();
+    let img = image_three(false);
+    let (segs, _, _) = three();
+    let mut t = run(&w.m, &mut w.frames, &mut w.tables, &img, 3).unwrap();
+    let frames = w.frames.live_frames();
+    let tables = w.tables.live_frames();
+    let (mapped, guards) = (t.space().mapped_pages(), t.space().guard_pages());
+    let live = t.handles().live();
+    let top = Config::V0.stack_top;
+    // Over the first stack, its guard, the challenge and a segment: every one refused.
+    for va in [
+        top - PAGE,
+        top - 2 * PAGE,
+        Config::V0.challenge_va,
+        segs[1].va,
+    ] {
+        let mut be = B01 {
+            machine: &w.m,
+            frames: &mut w.frames,
+            tables: &mut w.tables,
+        };
+        assert_eq!(
+            be.map_zeroed(t.space_mut(), va, PAGE, Perm::RW, Perm::RW),
+            Err(MemError::Range),
+            "{va:#x}"
+        );
+        assert_eq!(
+            t.space_mut().map_guard(va, PAGE),
+            Err(MemError::Range),
+            "guard over {va:#x}"
+        );
+    }
+    // A stack whose guard would land on the first stack page.
+    assert_eq!(map_stack(&mut w, &mut t, top + PAGE), Err(MemError::Range));
+    // Unmapping a span with a hole removes nothing.
+    assert_eq!(
+        unmap_stack(&mut w, &mut t, STACK2_TOP),
+        Err(MemError::Range)
+    );
+    assert_eq!(
+        B01 {
+            machine: &w.m,
+            frames: &mut w.frames,
+            tables: &mut w.tables,
+        }
+        .unmap(t.space_mut(), top - 2 * PAGE, 3 * PAGE),
+        Err(MemError::Range),
+        "guard and stack plus an unmapped page"
+    );
+    // Baseline frame, table and descriptor accounting is unchanged.
+    assert_eq!(w.frames.live_frames(), frames);
+    assert_eq!(w.tables.live_frames(), tables);
+    assert_eq!(
+        (t.space().mapped_pages(), t.space().guard_pages()),
+        (mapped, guards)
+    );
+    assert_eq!(t.handles().live(), live);
+    assert!(w.m.borrow().error.is_none());
+    let e = t
+        .exit(&mut B01 {
+            machine: &w.m,
+            frames: &mut w.frames,
+            tables: &mut w.tables,
+        })
+        .unwrap();
+    assert_eq!(e.frames_released, THREE_FRAMES);
+    clean(&w, "after refused mappings");
+}
