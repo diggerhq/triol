@@ -1,0 +1,25 @@
+symbol	action	caller	reason
+___darling_tsd_slot_offset	absent	xnu/libsyscall/os/tsd.h:220	All bits set skips the ELF slot lookup.
+___darling_rseq_cpu_id_offset	zero64	xnu/libsyscall/os/tsd.h:120	Zero disables rseq and selects the getcpu fallback.
+_sys_thread_get_tsd_base	tsd	xnu/libsyscall/os/tsd.h:226	Read the native aligned Darwin base. Trap 60000 before TLS setup.
+___darling_libkernel_init	init	libsystem/init.c:360	Forward the four native arguments. No Linux callbacks on Tirol.
+___darling_kqueue_internal	queue	libdispatch/src/event/event_kevent.c:610	Dispatch needs a descriptor. Use the native queue as in the weak fallback.
+___darling_free_host_block	zero	libmalloc/src/malloc.c:2072	No host allocator owns the pointer. Return false so malloc continues.
+_kqueue_close	zero	xnu/darling/src/libsystem_kernel/emulation/src/xnu_syscall/bsd/impl/unistd/close.c:41	Return false so native close still runs.
+__mach_fork_parent	zero	libsystem/init.c:641	Darling mach_init.c:147 returns zero. No server handshake here.
+___darling_kqueue_fork_prepare	noop	libsystem/init.c:608	No host queue locks requiring a signal mask.
+___darling_kqueue_fork_parent	noop	libsystem/init.c:627	Prepare took no lock or signal mask to restore.
+___darling_kqueue_fork_child	noop	libsystem/init.c:709	No inherited host lock or mask to reset.
+_kqueue_atfork	noop	libsystem/init.c:710	No userspace queue registry to rebuild.
+_kqueue_closed_fd	noop	libsystem/init.c:351	Native descriptor teardown needs no host watch notification.
+___linux_syscall	60001	xnu/libsyscall/os/tsd.h:134	No Linux ABI including getcpu. Never dispatch a Linux number as BSD.
+___darling_nanosleep	60002	libc/gen/nanosleep.c:125	No host sleep or cancellation bridge. Callers inspect status.
+_work_interval_instance_alloc	60003	libdispatch/src/workgroup.c:558	No instance owner to allocate a valid handle.
+_work_interval_instance_clear	60004	libdispatch/src/workgroup.c:984	Cannot reset state without an instance.
+_work_interval_instance_finish	60005	libdispatch/src/workgroup.c:1078	Finish needs server status and errno.
+_work_interval_instance_free	60006	libdispatch/src/workgroup.c:137	No matching allocator to release an instance.
+_work_interval_instance_set_deadline	60007	libdispatch/src/workgroup.c:987	Deadline must persist until the phase report.
+_work_interval_instance_set_finish	60008	libdispatch/src/workgroup.c:1077	Finish time must reach the phase report.
+_work_interval_instance_set_start	60009	libdispatch/src/workgroup.c:986	Start time must reach the phase report.
+_work_interval_instance_start	60010	libdispatch/src/workgroup.c:988	Start needs server status and errno.
+_work_interval_instance_update	60011	libdispatch/src/workgroup.c:1034	Update needs server status and errno.
