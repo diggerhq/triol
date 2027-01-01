@@ -13,6 +13,8 @@ bench = false
 
 [features]
 force-panic = []
+# Print the structured v0 boot record before READY (see check.py).
+layout-record = []
 
 [profile.dev]
 panic = "abort"
