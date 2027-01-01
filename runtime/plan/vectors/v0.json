@@ -1,0 +1,389 @@
+{
+ "cases": {
+  "base_nonzero_slide": {
+   "expect": {
+    "entry": {
+     "image": 0,
+     "pc": "0x100009000",
+     "stack_size": "0x0"
+    },
+    "exit": 0,
+    "fixups": [
+     {
+      "addr": "0x10000c000",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_add",
+      "value": "0x200001000",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c008",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_value",
+      "value": "0x200004108",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c010",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": false,
+      "symbol": "_tp_maybe",
+      "value": "0x0",
+      "weak_import": true
+     },
+     {
+      "addr": "0x10000c040",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": true,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_sub",
+      "value": "0x200001010",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c060",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009008"
+     },
+     {
+      "addr": "0x10000c100",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009000"
+     },
+     {
+      "addr": "0x10000c108",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009010"
+     },
+     {
+      "addr": "0x200004060",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001008"
+     },
+     {
+      "addr": "0x200004100",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001000"
+     }
+    ],
+    "init_order": [
+     {
+      "image": 1,
+      "pc": "0x200001008"
+     },
+     {
+      "image": 0,
+      "pc": "0x100009008"
+     }
+    ],
+    "status": "ok"
+   },
+   "fixture": "base",
+   "note": "values derived by hand from gen.py layout: lib exports _tp_add 0x1000, _tp_sub 0x1010, _tp_value 0x4100(+8 addend); exe rebase targets 0x1008/0x1000/0x1010 above __TEXT 0x100000000",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "bind_out_of_bounds": {
+   "expect": {
+    "detail": "past end of segment",
+    "exit": 1,
+    "image": "/bin/tplan",
+    "offset": "0x4000",
+    "reason": "fixup_bounds",
+    "segment": 2,
+    "status": "fail"
+   },
+   "fixture": "bind_out_of_bounds",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "chained_nonzero_slide": {
+   "expect": {
+    "entry": {
+     "image": 0,
+     "pc": "0x100009000",
+     "stack_size": "0x0"
+    },
+    "exit": 0,
+    "fixups": [
+     {
+      "addr": "0x10000c000",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_add",
+      "value": "0x200001000",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c008",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_value",
+      "value": "0x200004108",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c010",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": false,
+      "symbol": "_tp_maybe",
+      "value": "0x0",
+      "weak_import": true
+     },
+     {
+      "addr": "0x10000c040",
+      "from": 1,
+      "image": 0,
+      "kind": "bind",
+      "lazy": false,
+      "ordinal": 1,
+      "resolved": true,
+      "symbol": "_tp_sub",
+      "value": "0x200001010",
+      "weak_import": false
+     },
+     {
+      "addr": "0x10000c060",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009008"
+     },
+     {
+      "addr": "0x10000c100",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009000"
+     },
+     {
+      "addr": "0x10000c108",
+      "image": 0,
+      "kind": "rebase",
+      "value": "0x100009010"
+     },
+     {
+      "addr": "0x200004060",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001008"
+     },
+     {
+      "addr": "0x200004100",
+      "image": 1,
+      "kind": "rebase",
+      "value": "0x200001000"
+     }
+    ],
+    "init_order": [
+     {
+      "image": 1,
+      "pc": "0x200001008"
+     },
+     {
+      "image": 0,
+      "pc": "0x100009008"
+     }
+    ],
+    "status": "ok"
+   },
+   "fixture": "chained",
+   "note": "same program through LC_DYLD_CHAINED_FIXUPS; identical plan except chained fixups have no lazy binds, so _tp_sub is bound eagerly (lazy=false)",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "cycle": {
+   "expect": {
+    "exit": 2,
+    "reason": "dependency_cycle",
+    "status": "unsupported"
+   },
+   "fixture": "cycle",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtcycle.dylib": "0x300000000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "flat_lookup_ordinal": {
+   "expect": {
+    "detail": "_tp_add",
+    "exit": 2,
+    "image": "/bin/tplan",
+    "reason": "flat_lookup_ordinal",
+    "status": "unsupported"
+   },
+   "fixture": "flat_lookup",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "misaligned_slide": {
+   "expect": {
+    "exit": 1,
+    "status": "fail"
+   },
+   "fixture": "base",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200001000"
+   }
+  },
+  "missing_dylib": {
+   "expect": {
+    "detail": "/usr/lib/libabsent.dylib",
+    "exit": 1,
+    "image": "/bin/tplan",
+    "reason": "missing_dylib",
+    "status": "fail"
+   },
+   "fixture": "missing_dylib",
+   "note": "no host fallback: the planner reads only --image files",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "rebase_into_text": {
+   "expect": {
+    "detail": "segment is not writable",
+    "exit": 1,
+    "image": "/bin/tplan",
+    "offset": "0x1000",
+    "reason": "fixup_bounds",
+    "segment": 1,
+    "status": "fail"
+   },
+   "fixture": "rebase_into_text",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "rpath_dependency": {
+   "expect": {
+    "detail": "@rpath/libtplan.dylib",
+    "exit": 2,
+    "image": "/bin/tplan",
+    "reason": "relative_dylib_path",
+    "status": "unsupported"
+   },
+   "fixture": "rpath_dep",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "unresolved_strong_import": {
+   "expect": {
+    "detail": "_tp_absent in /usr/lib/libtplan.dylib",
+    "exit": 1,
+    "image": "/bin/tplan",
+    "reason": "unresolved_symbol",
+    "status": "fail"
+   },
+   "fixture": "strong_unresolved",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  },
+  "weak_dylib_absent": {
+   "expect": {
+    "exit": 0,
+    "status": "ok"
+   },
+   "fixture": "weak_dylib_absent",
+   "slides": {
+    "/bin/tplan": "0x8000",
+    "/usr/lib/libtplan.dylib": "0x200000000"
+   }
+  }
+ },
+ "fixtures": {
+  "base": {
+   "/bin/tplan": "d9b7a6d9ac5eab0638f0f19a20c36e9408b067843685dfe7dcba834434ee72e9",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "bind_out_of_bounds": {
+   "/bin/tplan": "64c8a61b20f6f85e85999ecdbd56db1b8e65ed86f4c6ab819b9515fb103ab3c0",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "chained": {
+   "/bin/tplan": "ec709232d66f8472b84f46f49a604574df9fcfa3f022bad8247cb4cbe0841e90",
+   "/usr/lib/libtplan.dylib": "c2ab965c963db2a0e62e404aebef609473dca8dcbc61767d5390f735018d07e3"
+  },
+  "cycle": {
+   "/bin/tplan": "d9b7a6d9ac5eab0638f0f19a20c36e9408b067843685dfe7dcba834434ee72e9",
+   "/usr/lib/libtcycle.dylib": "8a65da38c109428f64025e1d9043826331924e0a02c73e80baaac2a3f9a2deec",
+   "/usr/lib/libtplan.dylib": "96fec121bc599cda58e758776615b4a30d6c84ed3c7e37bfe2374e6a03b02590"
+  },
+  "flat_lookup": {
+   "/bin/tplan": "a6507cc4924c0fbcff588aa573ff798e38964f54617d41326d331acab89011d9",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "missing_dylib": {
+   "/bin/tplan": "2ae3487a236c9d57dbcfc85f1bc04dba7cb0c3179042f1bdf10faa42a779c552",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "rebase_into_text": {
+   "/bin/tplan": "ab3283ec05e886ff4d2a0d15988ff64a03874d5660b2b5c65d492b671e87b526",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "rpath_dep": {
+   "/bin/tplan": "c8d60e5d7895f7a67941d7c874d4111d50f5a31aa25589f3189feff71dbcedf1",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "strong_unresolved": {
+   "/bin/tplan": "250929ad203589d3b110001215698d1303dcd5c62e4d87b57c40ca27adfb9a8c",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  },
+  "weak_dylib_absent": {
+   "/bin/tplan": "914f6d134a6834e00eefc8279816c64dbb9cb2d6e8ea358cbcda619737068929",
+   "/usr/lib/libtplan.dylib": "d2e92cc4eac849a67a640db4d0742d53dc041b9b286f7089cc78bfb6c6393815"
+  }
+ },
+ "generator": "fixtures/gen.py (python3 -I gen.py OUTDIR)",
+ "main": "/bin/tplan",
+ "ticket": "A12",
+ "v": 0
+}

@@ -14,7 +14,13 @@ const PTR: u64 = 8;
 pub enum RawKind<'a> {
     /// Unslid target VA.
     Rebase { target: u64 },
-    Bind { ordinal: i64, symbol: &'a str, weak_import: bool, addend: i64, lazy: bool },
+    Bind {
+        ordinal: i64,
+        symbol: &'a str,
+        weak_import: bool,
+        addend: i64,
+        lazy: bool,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -29,7 +35,11 @@ pub enum FixupError {
     Malformed(Malformed),
     Unsupported(Unsupported),
     /// Location outside a writable segment, misaligned, or not file-backed (rebase).
-    Bounds { segment: u64, offset: u64, why: &'static str },
+    Bounds {
+        segment: u64,
+        offset: u64,
+        why: &'static str,
+    },
     TooMany,
 }
 
@@ -52,18 +62,42 @@ pub fn check_location(img: &Image<'_>, segment: u64, offset: u64) -> FR<Option<u
     let seg = img
         .segments
         .get(segment as usize)
-        .ok_or(FixupError::Bounds { segment, offset, why: "segment index out of range" })?;
+        .ok_or(FixupError::Bounds {
+            segment,
+            offset,
+            why: "segment index out of range",
+        })?;
     if seg.maxprot & VM_PROT_WRITE == 0 {
-        return Err(FixupError::Bounds { segment, offset, why: "segment is not writable" });
+        return Err(FixupError::Bounds {
+            segment,
+            offset,
+            why: "segment is not writable",
+        });
     }
     if offset % PTR != 0 {
-        return Err(FixupError::Bounds { segment, offset, why: "misaligned pointer" });
+        return Err(FixupError::Bounds {
+            segment,
+            offset,
+            why: "misaligned pointer",
+        });
     }
-    let end = offset.checked_add(PTR).ok_or(FixupError::Bounds { segment, offset, why: "offset overflow" })?;
+    let end = offset.checked_add(PTR).ok_or(FixupError::Bounds {
+        segment,
+        offset,
+        why: "offset overflow",
+    })?;
     if end > seg.vmsize {
-        return Err(FixupError::Bounds { segment, offset, why: "past end of segment" });
+        return Err(FixupError::Bounds {
+            segment,
+            offset,
+            why: "past end of segment",
+        });
     }
-    Ok(if end <= seg.filesize { Some(seg.fileoff + offset) } else { None })
+    Ok(if end <= seg.filesize {
+        Some(seg.fileoff + offset)
+    } else {
+        None
+    })
 }
 
 fn push<'a>(out: &mut Vec<RawFixup<'a>>, f: RawFixup<'a>) -> FR<()> {
@@ -75,10 +109,20 @@ fn push<'a>(out: &mut Vec<RawFixup<'a>>, f: RawFixup<'a>) -> FR<()> {
 }
 
 fn rebase_at<'a>(img: &Image<'a>, out: &mut Vec<RawFixup<'a>>, seg: u64, off: u64) -> FR<()> {
-    let file = check_location(img, seg, off)?
-        .ok_or(FixupError::Bounds { segment: seg, offset: off, why: "rebase location is not file-backed" })?;
+    let file = check_location(img, seg, off)?.ok_or(FixupError::Bounds {
+        segment: seg,
+        offset: off,
+        why: "rebase location is not file-backed",
+    })?;
     let target = u64_at(img.bytes, file, "rebase pointer")?;
-    push(out, RawFixup { segment: seg as usize, offset: off, kind: RawKind::Rebase { target } })
+    push(
+        out,
+        RawFixup {
+            segment: seg as usize,
+            offset: off,
+            kind: RawKind::Rebase { target },
+        },
+    )
 }
 
 pub fn decode_rebase<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>) -> FR<()> {
@@ -86,7 +130,12 @@ pub fn decode_rebase<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>) 
     let mut p = 0usize;
     let (mut seg, mut off): (Option<u64>, u64) = (None, 0);
     let w = "rebase opcodes";
-    let need = |seg: Option<u64>| seg.ok_or(FixupError::Malformed(Malformed { what: "rebase before segment set", at: b.off as u64 }));
+    let need = |seg: Option<u64>| {
+        seg.ok_or(FixupError::Malformed(Malformed {
+            what: "rebase before segment set",
+            at: b.off as u64,
+        }))
+    };
     while p < s.len() {
         let byte = s[p];
         p += 1;
@@ -125,13 +174,23 @@ pub fn decode_rebase<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>) 
                 rebase_at(img, out, sg, off)?;
                 off = off.wrapping_add(PTR).wrapping_add(uleb(s, &mut p, w)?);
             }
-            _ => return Err(FixupError::Malformed(Malformed { what: "unknown rebase opcode", at: b.off as u64 + p as u64 - 1 })),
+            _ => {
+                return Err(FixupError::Malformed(Malformed {
+                    what: "unknown rebase opcode",
+                    at: b.off as u64 + p as u64 - 1,
+                }))
+            }
         }
     }
     Ok(())
 }
 
-pub fn decode_bind<'a>(img: &Image<'a>, b: Blob, lazy: bool, out: &mut Vec<RawFixup<'a>>) -> FR<()> {
+pub fn decode_bind<'a>(
+    img: &Image<'a>,
+    b: Blob,
+    lazy: bool,
+    out: &mut Vec<RawFixup<'a>>,
+) -> FR<()> {
     let s = blob(img, b);
     let w = "bind opcodes";
     let mut p = 0usize;
@@ -147,15 +206,27 @@ pub fn decode_bind<'a>(img: &Image<'a>, b: Blob, lazy: bool, out: &mut Vec<RawFi
         p += 1;
         let (op, imm) = (byte & 0xf0, byte & 0x0f);
         let bind_here = |seg: Option<u64>, off: u64, out: &mut Vec<RawFixup<'a>>| -> FR<()> {
-            let sg = seg.ok_or(FixupError::Malformed(Malformed { what: "bind before segment set", at }))?;
-            let sym = symbol.ok_or(FixupError::Malformed(Malformed { what: "bind before symbol set", at }))?;
+            let sg = seg.ok_or(FixupError::Malformed(Malformed {
+                what: "bind before segment set",
+                at,
+            }))?;
+            let sym = symbol.ok_or(FixupError::Malformed(Malformed {
+                what: "bind before symbol set",
+                at,
+            }))?;
             check_location(img, sg, off)?;
             push(
                 out,
                 RawFixup {
                     segment: sg as usize,
                     offset: off,
-                    kind: RawKind::Bind { ordinal, symbol: sym, weak_import: weak, addend, lazy },
+                    kind: RawKind::Bind {
+                        ordinal,
+                        symbol: sym,
+                        weak_import: weak,
+                        addend,
+                        lazy,
+                    },
                 },
             )
         };
@@ -174,7 +245,13 @@ pub fn decode_bind<'a>(img: &Image<'a>, b: Blob, lazy: bool, out: &mut Vec<RawFi
             }
             0x10 => ordinal = imm as i64,
             0x20 => ordinal = uleb(s, &mut p, w)? as i64,
-            0x30 => ordinal = if imm == 0 { 0 } else { (imm | 0xf0) as i8 as i64 },
+            0x30 => {
+                ordinal = if imm == 0 {
+                    0
+                } else {
+                    (imm | 0xf0) as i8 as i64
+                }
+            }
             0x40 => {
                 if imm & 0x8 != 0 {
                     return Err(FixupError::Unsupported(Unsupported::WeakCoalescing));
@@ -214,13 +291,21 @@ pub fn decode_bind<'a>(img: &Image<'a>, b: Blob, lazy: bool, out: &mut Vec<RawFi
                 }
             }
             0xd0 => return Err(FixupError::Unsupported(Unsupported::ThreadedBind)),
-            _ => return Err(FixupError::Malformed(Malformed { what: "unknown bind opcode", at })),
+            _ => {
+                return Err(FixupError::Malformed(Malformed {
+                    what: "unknown bind opcode",
+                    at,
+                }))
+            }
         }
     }
     if lazy {
         Ok(())
     } else {
-        Err(FixupError::Malformed(Malformed { what: "bind stream without DONE", at: b.off as u64 }))
+        Err(FixupError::Malformed(Malformed {
+            what: "bind stream without DONE",
+            at: b.off as u64,
+        }))
     }
 }
 
@@ -241,30 +326,56 @@ pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>)
     let imports_format = u32_at(s, 20, w)?;
     let symbols_format = u32_at(s, 24, w)?;
     if version != 0 {
-        return Err(FixupError::Unsupported(Unsupported::ChainedVersion(version)));
+        return Err(FixupError::Unsupported(Unsupported::ChainedVersion(
+            version,
+        )));
     }
     if imports_format != DYLD_CHAINED_IMPORT {
-        return Err(FixupError::Unsupported(Unsupported::ChainedImportFormat(imports_format)));
+        return Err(FixupError::Unsupported(Unsupported::ChainedImportFormat(
+            imports_format,
+        )));
     }
     if symbols_format != 0 {
-        return Err(FixupError::Unsupported(Unsupported::ChainedSymbolsFormat(symbols_format)));
+        return Err(FixupError::Unsupported(Unsupported::ChainedSymbolsFormat(
+            symbols_format,
+        )));
     }
-    let imports_end = imports_off.checked_add(imports_count.checked_mul(4).ok_or(Malformed { what: w, at: 16 })?)
+    let imports_end = imports_off
+        .checked_add(
+            imports_count
+                .checked_mul(4)
+                .ok_or(Malformed { what: w, at: 16 })?,
+        )
         .ok_or(Malformed { what: w, at: 16 })?;
     if imports_end > symbols_off || symbols_off > s.len() as u64 {
-        return Err(FixupError::Malformed(Malformed { what: "chained imports table bounds", at: b.off as u64 + 8 }));
+        return Err(FixupError::Malformed(Malformed {
+            what: "chained imports table bounds",
+            at: b.off as u64 + 8,
+        }));
     }
     let mut imports: Vec<(i64, bool, &'a str)> = Vec::new();
     for i in 0..imports_count {
         let v = u32_at(s, imports_off + 4 * i, w)?;
         let ord = (v & 0xff) as u8;
-        let ordinal = if ord >= 0xf0 { ord as i8 as i64 } else { ord as i64 };
-        let name = cstr(s, symbols_off + (v >> 9) as u64, s.len() as u64, "chained import name")?;
+        let ordinal = if ord >= 0xf0 {
+            ord as i8 as i64
+        } else {
+            ord as i64
+        };
+        let name = cstr(
+            s,
+            symbols_off + (v >> 9) as u64,
+            s.len() as u64,
+            "chained import name",
+        )?;
         imports.push((ordinal, (v >> 8) & 1 != 0, name));
     }
     let seg_count = u32_at(s, starts_off, w)? as u64;
     if seg_count != img.segments.len() as u64 {
-        return Err(FixupError::Malformed(Malformed { what: "chained seg_count mismatch", at: b.off as u64 + starts_off }));
+        return Err(FixupError::Malformed(Malformed {
+            what: "chained seg_count mismatch",
+            at: b.off as u64 + starts_off,
+        }));
     }
     let base = img.base();
     for si in 0..seg_count {
@@ -272,15 +383,22 @@ pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>)
         if so == 0 {
             continue;
         }
-        let q = starts_off.checked_add(so).ok_or(Malformed { what: w, at: 0 })?;
+        let q = starts_off
+            .checked_add(so)
+            .ok_or(Malformed { what: w, at: 0 })?;
         let page_size = u16_at(s, q + 4, w)? as u64;
         let format = u16_at(s, q + 6, w)?;
         let page_count = u16_at(s, q + 20, w)? as u64;
         if format != DYLD_CHAINED_PTR_64 && format != DYLD_CHAINED_PTR_64_OFFSET {
-            return Err(FixupError::Unsupported(Unsupported::ChainedPointerFormat(format)));
+            return Err(FixupError::Unsupported(Unsupported::ChainedPointerFormat(
+                format,
+            )));
         }
         if page_size == 0 || page_size % PTR != 0 {
-            return Err(FixupError::Malformed(Malformed { what: "chained page size", at: b.off as u64 + q }));
+            return Err(FixupError::Malformed(Malformed {
+                what: "chained page size",
+                at: b.off as u64 + q,
+            }));
         }
         for pg in 0..page_count {
             let start = u16_at(s, q + 22 + 2 * pg, w)?;
@@ -290,37 +408,71 @@ pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>)
             if start & PAGE_START_MULTI != 0 {
                 return Err(FixupError::Unsupported(Unsupported::ChainedMultiStart));
             }
-            let mut off = pg.checked_mul(page_size).and_then(|x| x.checked_add(start as u64)).ok_or(Malformed { what: w, at: q })?;
+            let mut off = pg
+                .checked_mul(page_size)
+                .and_then(|x| x.checked_add(start as u64))
+                .ok_or(Malformed { what: w, at: q })?;
             loop {
-                let file = check_location(img, si, off)?
-                    .ok_or(FixupError::Bounds { segment: si, offset: off, why: "chained location is not file-backed" })?;
+                let file = check_location(img, si, off)?.ok_or(FixupError::Bounds {
+                    segment: si,
+                    offset: off,
+                    why: "chained location is not file-backed",
+                })?;
                 let v = u64_at(img.bytes, file, "chained pointer")?;
                 let next = (v >> 51) & 0xfff;
                 let kind = if v >> 63 == 1 {
                     let idx = v & 0xff_ffff;
                     let addend = ((v >> 24) & 0xff) as i64;
                     if (v >> 32) & 0x7_ffff != 0 {
-                        return Err(FixupError::Malformed(Malformed { what: "chained bind reserved bits", at: file }));
+                        return Err(FixupError::Malformed(Malformed {
+                            what: "chained bind reserved bits",
+                            at: file,
+                        }));
                     }
-                    let &(ordinal, weak_import, symbol) = imports
-                        .get(idx as usize)
-                        .ok_or(FixupError::Malformed(Malformed { what: "chained import index", at: file }))?;
-                    RawKind::Bind { ordinal, symbol, weak_import, addend, lazy: false }
+                    let &(ordinal, weak_import, symbol) =
+                        imports
+                            .get(idx as usize)
+                            .ok_or(FixupError::Malformed(Malformed {
+                                what: "chained import index",
+                                at: file,
+                            }))?;
+                    RawKind::Bind {
+                        ordinal,
+                        symbol,
+                        weak_import,
+                        addend,
+                        lazy: false,
+                    }
                 } else {
                     let t = v & 0xf_ffff_ffff;
                     if (v >> 36) & 0xff != 0 {
                         return Err(FixupError::Unsupported(Unsupported::ChainedHigh8));
                     }
-                    let target = if format == DYLD_CHAINED_PTR_64_OFFSET { base.checked_add(t).ok_or(Malformed { what: w, at: file })? } else { t };
+                    let target = if format == DYLD_CHAINED_PTR_64_OFFSET {
+                        base.checked_add(t).ok_or(Malformed { what: w, at: file })?
+                    } else {
+                        t
+                    };
                     RawKind::Rebase { target }
                 };
-                push(out, RawFixup { segment: si as usize, offset: off, kind })?;
+                push(
+                    out,
+                    RawFixup {
+                        segment: si as usize,
+                        offset: off,
+                        kind,
+                    },
+                )?;
                 if next == 0 {
                     break;
                 }
                 let nxt = off + next * 4;
                 if nxt / page_size != off / page_size {
-                    return Err(FixupError::Bounds { segment: si, offset: nxt, why: "chain leaves its page" });
+                    return Err(FixupError::Bounds {
+                        segment: si,
+                        offset: nxt,
+                        why: "chain leaves its page",
+                    });
                 }
                 off = nxt;
             }

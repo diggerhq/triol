@@ -47,7 +47,12 @@ pub fn exports(t: &[u8], base_off: u64) -> Result<Vec<Export>, TrieError> {
     let mut seen: Vec<usize> = Vec::new();
     // stack of (node offset, name prefix, depth)
     let mut stack: Vec<(usize, String, usize)> = alloc::vec![(0, String::new(), 0)];
-    let bad = |what: &'static str, at: usize| TrieError::Malformed(Malformed { what, at: base_off + at as u64 });
+    let bad = |what: &'static str, at: usize| {
+        TrieError::Malformed(Malformed {
+            what,
+            at: base_off + at as u64,
+        })
+    };
     while let Some((node, name, depth)) = stack.pop() {
         if seen.contains(&node) {
             return Err(bad("export trie node reached twice", node));
@@ -58,7 +63,10 @@ pub fn exports(t: &[u8], base_off: u64) -> Result<Vec<Export>, TrieError> {
         seen.push(node);
         let mut p = node;
         let term = uleb(t, &mut p, "export trie")? as usize;
-        let children_at = p.checked_add(term).filter(|&e| e <= t.len()).ok_or(bad("export terminal size", node))?;
+        let children_at = p
+            .checked_add(term)
+            .filter(|&e| e <= t.len())
+            .ok_or(bad("export terminal size", node))?;
         if term != 0 {
             let flags = uleb(t, &mut p, "export flags")?;
             if flags & FLAG_REEXPORT != 0 {
@@ -78,7 +86,12 @@ pub fn exports(t: &[u8], base_off: u64) -> Result<Vec<Export>, TrieError> {
             if p != children_at {
                 return Err(bad("export terminal size mismatch", node));
             }
-            out.push(Export { name: name.clone(), offset, absolute: kind == KIND_ABSOLUTE, weak_def: flags & FLAG_WEAK_DEFINITION != 0 });
+            out.push(Export {
+                name: name.clone(),
+                offset,
+                absolute: kind == KIND_ABSOLUTE,
+                weak_def: flags & FLAG_WEAK_DEFINITION != 0,
+            });
         }
         p = children_at;
         let n = *t.get(p).ok_or(bad("export child count", p))?;
@@ -121,7 +134,15 @@ mod tests {
         // root: no terminal, 1 child "_a" -> node at 6; node: terminal {flags 0, off 0x10}, 0 children
         let t = [0, 1, b'_', b'a', 0, 6, 2, 0, 0x10, 0];
         let e = exports(&t, 0).unwrap();
-        assert_eq!(e, alloc::vec![Export { name: "_a".into(), offset: 0x10, absolute: false, weak_def: false }]);
+        assert_eq!(
+            e,
+            alloc::vec![Export {
+                name: "_a".into(),
+                offset: 0x10,
+                absolute: false,
+                weak_def: false
+            }]
+        );
     }
 
     #[test]
@@ -141,8 +162,14 @@ mod tests {
     #[test]
     fn reexport_and_resolver_unsupported() {
         let re = [0, 1, b'_', 0, 5, 3, 0x08, 1, 0, 0];
-        assert_eq!(exports(&re, 0), Err(TrieError::Unsupported(Unsupported::ExportReexport)));
+        assert_eq!(
+            exports(&re, 0),
+            Err(TrieError::Unsupported(Unsupported::ExportReexport))
+        );
         let st = [0, 1, b'_', 0, 5, 3, 0x10, 1, 2, 0];
-        assert_eq!(exports(&st, 0), Err(TrieError::Unsupported(Unsupported::ExportResolver)));
+        assert_eq!(
+            exports(&st, 0),
+            Err(TrieError::Unsupported(Unsupported::ExportResolver))
+        );
     }
 }

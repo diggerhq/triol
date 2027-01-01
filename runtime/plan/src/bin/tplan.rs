@@ -6,7 +6,9 @@ use std::process::exit;
 use tirol_link_plan::{json, plan, survey, Request};
 
 fn usage() -> ! {
-    eprintln!("usage: tplan --main PATH --image PATH=FILE... [--slide PATH=0xHEX...] | --survey FILE");
+    eprintln!(
+        "usage: tplan --main PATH --image PATH=FILE... [--slide PATH=0xHEX...] | --survey FILE"
+    );
     exit(64)
 }
 
@@ -30,14 +32,16 @@ fn main() {
             }
             "--slide" => {
                 let (p, s) = v.split_once('=').unwrap_or_else(|| usage());
-                let s = u64::from_str_radix(s.trim_start_matches("0x"), 16).unwrap_or_else(|_| usage());
+                let s =
+                    u64::from_str_radix(s.trim_start_matches("0x"), 16).unwrap_or_else(|_| usage());
                 slides.push((p.to_string(), s));
             }
             "--survey" => {
                 let bytes = std::fs::read(v).unwrap_or_else(|_| usage());
                 match survey(&bytes) {
                     Ok(list) => {
-                        let names: Vec<String> = list.iter().map(|u| format!("\"{}\"", u.name())).collect();
+                        let names: Vec<String> =
+                            list.iter().map(|u| format!("\"{}\"", u.name())).collect();
                         println!("{{\"v\":0,\"unsupported\":[{}]}}", names.join(","));
                         exit(0)
                     }
@@ -51,9 +55,18 @@ fn main() {
         }
     }
     let main_path = main_path.unwrap_or_else(|| usage());
-    let store: Vec<(&str, &[u8])> = images.iter().map(|(p, b)| (p.as_str(), b.as_slice())).collect();
+    let store: Vec<(&str, &[u8])> = images
+        .iter()
+        .map(|(p, b)| (p.as_str(), b.as_slice()))
+        .collect();
     let sl: Vec<(&str, u64)> = slides.iter().map(|(p, s)| (p.as_str(), *s)).collect();
-    match plan(store.as_slice(), &Request { main: &main_path, slides: &sl }) {
+    match plan(
+        store.as_slice(),
+        &Request {
+            main: &main_path,
+            slides: &sl,
+        },
+    ) {
         Ok(p) => println!("{}", json::plan_json(&p)),
         Err(e) => {
             println!("{}", json::error_json(&e));

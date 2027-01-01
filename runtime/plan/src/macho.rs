@@ -199,7 +199,9 @@ impl<'a> Image<'a> {
 }
 
 pub fn is_relative(path: &str) -> bool {
-    path.starts_with('@') || !path.starts_with('/') || path.split('/').any(|c| c == ".." || c == ".")
+    path.starts_with('@')
+        || !path.starts_with('/')
+        || path.split('/').any(|c| c == ".." || c == ".")
 }
 
 fn blob_in_file(len: usize, b: Blob, at: u64, what: &'static str) -> Result<Blob, Malformed> {
@@ -212,11 +214,17 @@ fn blob_in_file(len: usize, b: Blob, at: u64, what: &'static str) -> Result<Blob
 
 pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
     if bytes.len() > MAX_IMAGE_BYTES {
-        return Err(Malformed { what: "image too large", at: 0 });
+        return Err(Malformed {
+            what: "image too large",
+            at: 0,
+        });
     }
     let magic = u32_at(bytes, 0, "header")?;
     if magic != MH_MAGIC_64 {
-        return Err(Malformed { what: "not a thin 64-bit little-endian Mach-O", at: 0 });
+        return Err(Malformed {
+            what: "not a thin 64-bit little-endian Mach-O",
+            at: 0,
+        });
     }
     let cpu = u32_at(bytes, 4, "header")?;
     let sub = u32_at(bytes, 8, "header")?;
@@ -226,7 +234,10 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
     let flags = u32_at(bytes, 24, "header")?;
     let mut unsupported = Vec::new();
     if cpu != CPU_TYPE_ARM64 {
-        return Err(Malformed { what: "cpu type is not arm64", at: 4 });
+        return Err(Malformed {
+            what: "cpu type is not arm64",
+            at: 4,
+        });
     }
     if sub & 0x00ff_ffff != CPU_SUBTYPE_ARM64_ALL {
         unsupported.push(Unsupported::CpuSubtype(sub));
@@ -249,14 +260,25 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
         unsupported.push(Unsupported::WeakCoalescing);
     }
     if flags & !(KNOWN_FLAGS | MH_TWOLEVEL | MH_HAS_TLV_DESCRIPTORS | MH_BINDS_TO_WEAK) != 0 {
-        unsupported.push(Unsupported::HeaderFlags(flags & !(KNOWN_FLAGS | MH_HAS_TLV_DESCRIPTORS | MH_BINDS_TO_WEAK)));
+        unsupported.push(Unsupported::HeaderFlags(
+            flags & !(KNOWN_FLAGS | MH_HAS_TLV_DESCRIPTORS | MH_BINDS_TO_WEAK),
+        ));
     }
     if ncmds > MAX_CMDS {
-        return Err(Malformed { what: "too many load commands", at: 16 });
+        return Err(Malformed {
+            what: "too many load commands",
+            at: 16,
+        });
     }
-    let cmds_end = 32u64.checked_add(sizeofcmds).ok_or(Malformed { what: "sizeofcmds", at: 20 })?;
+    let cmds_end = 32u64.checked_add(sizeofcmds).ok_or(Malformed {
+        what: "sizeofcmds",
+        at: 20,
+    })?;
     if cmds_end > bytes.len() as u64 {
-        return Err(Malformed { what: "load commands past end of file", at: 20 });
+        return Err(Malformed {
+            what: "load commands past end of file",
+            at: 20,
+        });
     }
 
     let mut img = Image {
@@ -281,20 +303,32 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
         let cmd = u32_at(bytes, p, "load command")?;
         let size = u32_at(bytes, p + 4, "load command")? as u64;
         if size < 8 || size % 8 != 0 || p + size > cmds_end {
-            return Err(Malformed { what: "load command size", at: p });
+            return Err(Malformed {
+                what: "load command size",
+                at: p,
+            });
         }
         let end = p + size;
         match cmd {
             LC_SEGMENT_64 => {
                 if size < 72 {
-                    return Err(Malformed { what: "segment command size", at: p });
+                    return Err(Malformed {
+                        what: "segment command size",
+                        at: p,
+                    });
                 }
                 let nsects = u32_at(bytes, p + 64, "segment")? as u64;
                 if 72 + 80 * nsects != size {
-                    return Err(Malformed { what: "segment section count", at: p });
+                    return Err(Malformed {
+                        what: "segment section count",
+                        at: p,
+                    });
                 }
                 if img.segments.len() >= MAX_SEGMENTS {
-                    return Err(Malformed { what: "too many segments", at: p });
+                    return Err(Malformed {
+                        what: "too many segments",
+                        at: p,
+                    });
                 }
                 let seg = Segment {
                     name: name16(bytes, p + 8, "segment")?,
@@ -307,11 +341,17 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                 };
                 let at = p;
                 if seg.vmaddr.checked_add(seg.vmsize).is_none()
-                    || seg.fileoff.checked_add(seg.filesize).map_or(true, |e| e > bytes.len() as u64)
+                    || seg
+                        .fileoff
+                        .checked_add(seg.filesize)
+                        .map_or(true, |e| e > bytes.len() as u64)
                     || seg.filesize > seg.vmsize
                     || seg.initprot & !seg.maxprot & 7 != 0
                 {
-                    return Err(Malformed { what: "segment bounds", at });
+                    return Err(Malformed {
+                        what: "segment bounds",
+                        at,
+                    });
                 }
                 let si = img.segments.len();
                 for s in 0..nsects {
@@ -323,9 +363,15 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                         ty: u32_at(bytes, q + 64, "section")? & SECTION_TYPE,
                     };
                     let inside = sec.addr >= seg.vmaddr
-                        && sec.addr.checked_add(sec.size).map_or(false, |e| e <= seg.vmaddr + seg.vmsize);
+                        && sec
+                            .addr
+                            .checked_add(sec.size)
+                            .map_or(false, |e| e <= seg.vmaddr + seg.vmsize);
                     if !inside {
-                        return Err(Malformed { what: "section outside its segment", at: q });
+                        return Err(Malformed {
+                            what: "section outside its segment",
+                            at: q,
+                        });
                     }
                     match sec.ty {
                         S_THREAD_LOCAL_REGULAR..=S_THREAD_LOCAL_INIT_FUNCTION_POINTERS => {
@@ -336,7 +382,10 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                         _ => {}
                     }
                     if img.sections.len() >= MAX_SECTIONS {
-                        return Err(Malformed { what: "too many sections", at: q });
+                        return Err(Malformed {
+                            what: "too many sections",
+                            at: q,
+                        });
                     }
                     img.sections.push(sec);
                 }
@@ -344,27 +393,42 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
             }
             LC_MAIN => {
                 if size != 24 || img.main.is_some() {
-                    return Err(Malformed { what: "LC_MAIN", at: p });
+                    return Err(Malformed {
+                        what: "LC_MAIN",
+                        at: p,
+                    });
                 }
-                img.main = Some((u64_at(bytes, p + 8, "LC_MAIN")?, u64_at(bytes, p + 16, "LC_MAIN")?));
+                img.main = Some((
+                    u64_at(bytes, p + 8, "LC_MAIN")?,
+                    u64_at(bytes, p + 16, "LC_MAIN")?,
+                ));
             }
             LC_LOAD_DYLINKER => {
                 let off = u32_at(bytes, p + 8, "LC_LOAD_DYLINKER")? as u64;
                 if off < 12 || off >= size || img.dylinker.is_some() {
-                    return Err(Malformed { what: "LC_LOAD_DYLINKER", at: p });
+                    return Err(Malformed {
+                        what: "LC_LOAD_DYLINKER",
+                        at: p,
+                    });
                 }
                 img.dylinker = Some(cstr(bytes, p + off, end, "LC_LOAD_DYLINKER")?);
             }
-            LC_ID_DYLIB | LC_LOAD_DYLIB | LC_LOAD_WEAK_DYLIB | LC_REEXPORT_DYLIB | LC_LOAD_UPWARD_DYLIB
-            | LC_LAZY_LOAD_DYLIB => {
+            LC_ID_DYLIB | LC_LOAD_DYLIB | LC_LOAD_WEAK_DYLIB | LC_REEXPORT_DYLIB
+            | LC_LOAD_UPWARD_DYLIB | LC_LAZY_LOAD_DYLIB => {
                 let off = u32_at(bytes, p + 8, "dylib command")? as u64;
                 if size < 24 || off < 24 || off >= size {
-                    return Err(Malformed { what: "dylib command", at: p });
+                    return Err(Malformed {
+                        what: "dylib command",
+                        at: p,
+                    });
                 }
                 let path = cstr(bytes, p + off, end, "dylib path")?;
                 if cmd == LC_ID_DYLIB {
                     if img.id.is_some() {
-                        return Err(Malformed { what: "duplicate LC_ID_DYLIB", at: p });
+                        return Err(Malformed {
+                            what: "duplicate LC_ID_DYLIB",
+                            at: p,
+                        });
                     }
                     img.id = Some(path);
                 } else {
@@ -385,59 +449,96 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                         img.unsupported.push(Unsupported::RelativeDylibPath);
                     }
                     if img.deps.len() >= MAX_DEPS {
-                        return Err(Malformed { what: "too many dependencies", at: p });
+                        return Err(Malformed {
+                            what: "too many dependencies",
+                            at: p,
+                        });
                     }
                     img.deps.push(Dep { kind, path });
                 }
             }
             LC_DYLD_INFO | LC_DYLD_INFO_ONLY => {
                 if size != 48 || img.dyld_info.is_some() {
-                    return Err(Malformed { what: "LC_DYLD_INFO", at: p });
+                    return Err(Malformed {
+                        what: "LC_DYLD_INFO",
+                        at: p,
+                    });
                 }
                 let mut w = [Blob::default(); 5];
                 for (i, b) in w.iter_mut().enumerate() {
                     let q = p + 8 + 8 * i as u64;
                     *b = blob_in_file(
                         bytes.len(),
-                        Blob { off: u32_at(bytes, q, "LC_DYLD_INFO")?, size: u32_at(bytes, q + 4, "LC_DYLD_INFO")? },
+                        Blob {
+                            off: u32_at(bytes, q, "LC_DYLD_INFO")?,
+                            size: u32_at(bytes, q + 4, "LC_DYLD_INFO")?,
+                        },
                         q,
                         "LC_DYLD_INFO blob outside file",
                     )?;
                 }
-                img.dyld_info = Some(DyldInfo { rebase: w[0], bind: w[1], weak_bind: w[2], lazy_bind: w[3], export: w[4] });
+                img.dyld_info = Some(DyldInfo {
+                    rebase: w[0],
+                    bind: w[1],
+                    weak_bind: w[2],
+                    lazy_bind: w[3],
+                    export: w[4],
+                });
                 if w[2].size != 0 {
                     img.unsupported.push(Unsupported::WeakCoalescing);
                 }
             }
             LC_DYLD_CHAINED_FIXUPS | LC_DYLD_EXPORTS_TRIE => {
                 if size != 16 {
-                    return Err(Malformed { what: "linkedit data command", at: p });
+                    return Err(Malformed {
+                        what: "linkedit data command",
+                        at: p,
+                    });
                 }
                 let b = blob_in_file(
                     bytes.len(),
-                    Blob { off: u32_at(bytes, p + 8, "linkedit")?, size: u32_at(bytes, p + 12, "linkedit")? },
+                    Blob {
+                        off: u32_at(bytes, p + 8, "linkedit")?,
+                        size: u32_at(bytes, p + 12, "linkedit")?,
+                    },
                     p,
                     "linkedit blob outside file",
                 )?;
-                let slot = if cmd == LC_DYLD_CHAINED_FIXUPS { &mut img.chained } else { &mut img.exports_trie };
+                let slot = if cmd == LC_DYLD_CHAINED_FIXUPS {
+                    &mut img.chained
+                } else {
+                    &mut img.exports_trie
+                };
                 if slot.is_some() {
-                    return Err(Malformed { what: "duplicate linkedit data command", at: p });
+                    return Err(Malformed {
+                        what: "duplicate linkedit data command",
+                        at: p,
+                    });
                 }
                 *slot = Some(b);
             }
             LC_RPATH => img.unsupported.push(Unsupported::Rpath),
             LC_UNIXTHREAD => img.unsupported.push(Unsupported::UnixThreadEntry),
             LC_ENCRYPTION_INFO_64 => img.unsupported.push(Unsupported::Encryption),
-            LC_SYMTAB | LC_DYSYMTAB | LC_UUID | LC_CODE_SIGNATURE | LC_SEGMENT_SPLIT_INFO | LC_FUNCTION_STARTS
-            | LC_DATA_IN_CODE | LC_SOURCE_VERSION | LC_BUILD_VERSION | LC_VERSION_MIN_MACOSX => {
-                img.ignored.push(cmd)
-            }
+            LC_SYMTAB
+            | LC_DYSYMTAB
+            | LC_UUID
+            | LC_CODE_SIGNATURE
+            | LC_SEGMENT_SPLIT_INFO
+            | LC_FUNCTION_STARTS
+            | LC_DATA_IN_CODE
+            | LC_SOURCE_VERSION
+            | LC_BUILD_VERSION
+            | LC_VERSION_MIN_MACOSX => img.ignored.push(cmd),
             other => img.unsupported.push(Unsupported::LoadCommand(other)),
         }
         p = end;
     }
     if p != cmds_end {
-        return Err(Malformed { what: "sizeofcmds does not match commands", at: 20 });
+        return Err(Malformed {
+            what: "sizeofcmds does not match commands",
+            at: 20,
+        });
     }
     if img.dyld_info.is_some() && (img.chained.is_some() || img.exports_trie.is_some()) {
         img.unsupported.push(Unsupported::MixedFixupFormats);
@@ -445,31 +546,57 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
     match img.kind {
         Kind::Executable => {
             if img.main.is_none() && !img.unsupported.contains(&Unsupported::UnixThreadEntry) {
-                return Err(Malformed { what: "executable without LC_MAIN", at: 0 });
+                return Err(Malformed {
+                    what: "executable without LC_MAIN",
+                    at: 0,
+                });
             }
             if img.id.is_some() {
-                return Err(Malformed { what: "executable with LC_ID_DYLIB", at: 0 });
+                return Err(Malformed {
+                    what: "executable with LC_ID_DYLIB",
+                    at: 0,
+                });
             }
         }
         Kind::Dylib => {
             if img.id.is_none() && filetype == MH_DYLIB {
-                return Err(Malformed { what: "dylib without LC_ID_DYLIB", at: 0 });
+                return Err(Malformed {
+                    what: "dylib without LC_ID_DYLIB",
+                    at: 0,
+                });
             }
             if img.main.is_some() {
-                return Err(Malformed { what: "dylib with LC_MAIN", at: 0 });
+                return Err(Malformed {
+                    what: "dylib with LC_MAIN",
+                    at: 0,
+                });
             }
         }
     }
     // Segments must not overlap in VM and the header must be mapped.
     for (i, a) in img.segments.iter().enumerate() {
         for b in &img.segments[i + 1..] {
-            if a.vmsize != 0 && b.vmsize != 0 && a.vmaddr < b.vmaddr + b.vmsize && b.vmaddr < a.vmaddr + a.vmsize {
-                return Err(Malformed { what: "overlapping segments", at: 0 });
+            if a.vmsize != 0
+                && b.vmsize != 0
+                && a.vmaddr < b.vmaddr + b.vmsize
+                && b.vmaddr < a.vmaddr + a.vmsize
+            {
+                return Err(Malformed {
+                    what: "overlapping segments",
+                    at: 0,
+                });
             }
         }
     }
-    if !img.segments.iter().any(|s| s.fileoff == 0 && s.filesize >= cmds_end) {
-        return Err(Malformed { what: "header not covered by a segment", at: 0 });
+    if !img
+        .segments
+        .iter()
+        .any(|s| s.fileoff == 0 && s.filesize >= cmds_end)
+    {
+        return Err(Malformed {
+            what: "header not covered by a segment",
+            at: 0,
+        });
     }
     Ok(img)
 }

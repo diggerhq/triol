@@ -32,19 +32,34 @@ pub fn plan_json(p: &LinkPlan) -> String {
         Some(d) => s(&mut o, d),
         None => o.push_str("null"),
     }
-    let _ = write!(o, ",\"entry\":{{\"image\":0,\"pc\":{},\"stack_size\":{}}},\"images\":[", h(p.entry_pc), h(p.stack_size));
+    let _ = write!(
+        o,
+        ",\"entry\":{{\"image\":0,\"pc\":{},\"stack_size\":{}}},\"images\":[",
+        h(p.entry_pc),
+        h(p.stack_size)
+    );
     for (i, im) in p.images.iter().enumerate() {
         if i > 0 {
             o.push(',');
         }
         let _ = write!(o, "{{\"index\":{i},\"path\":");
         s(&mut o, &im.path);
-        let _ = write!(o, ",\"kind\":\"{}\",\"slide\":{},\"base\":{},\"deps\":[", im.kind, h(im.slide), h(im.base));
+        let _ = write!(
+            o,
+            ",\"kind\":\"{}\",\"slide\":{},\"base\":{},\"deps\":[",
+            im.kind,
+            h(im.slide),
+            h(im.base)
+        );
         for (k, d) in im.deps.iter().enumerate() {
             if k > 0 {
                 o.push(',');
             }
-            let _ = write!(o, "{{\"ordinal\":{},\"kind\":\"{}\",\"path\":", d.ordinal, d.kind);
+            let _ = write!(
+                o,
+                "{{\"ordinal\":{},\"kind\":\"{}\",\"path\":",
+                d.ordinal, d.kind
+            );
             s(&mut o, &d.path);
             match d.image {
                 Some(x) => {
@@ -97,7 +112,15 @@ pub fn plan_json(p: &LinkPlan) -> String {
             Action::Rebase { value } => {
                 let _ = write!(o, "\"kind\":\"rebase\",\"value\":{}}}", h(*value));
             }
-            Action::Bind { symbol, ordinal, from, weak_import, resolved, lazy, value } => {
+            Action::Bind {
+                symbol,
+                ordinal,
+                from,
+                weak_import,
+                resolved,
+                lazy,
+                value,
+            } => {
                 o.push_str("\"kind\":\"bind\",\"symbol\":");
                 s(&mut o, symbol);
                 let from = match from {
@@ -117,7 +140,11 @@ pub fn plan_json(p: &LinkPlan) -> String {
 }
 
 pub fn error_json(e: &PlanError) -> String {
-    let mut o = format!("{{\"v\":0,\"status\":\"{}\",\"reason\":\"{}\",\"image\":", e.status(), e.reason());
+    let mut o = format!(
+        "{{\"v\":0,\"status\":\"{}\",\"reason\":\"{}\",\"image\":",
+        e.status(),
+        e.reason()
+    );
     s(&mut o, &e.image);
     o.push_str(",\"detail\":");
     s(&mut o, &e.detail);
@@ -130,7 +157,9 @@ pub fn error_json(e: &PlanError) -> String {
                 let _ = write!(o, ",\"value\":{}", h(v));
             }
         }
-        ErrorKind::FixupBounds { segment, offset, .. } => {
+        ErrorKind::FixupBounds {
+            segment, offset, ..
+        } => {
             let _ = write!(o, ",\"segment\":{segment},\"offset\":{}", h(*offset));
         }
         ErrorKind::BadOrdinal(v) => {

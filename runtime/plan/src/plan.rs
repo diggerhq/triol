@@ -65,8 +65,18 @@ pub struct PlannedImage {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
-    Rebase { value: u64 },
-    Bind { symbol: String, ordinal: i64, from: Option<usize>, weak_import: bool, resolved: bool, lazy: bool, value: u64 },
+    Rebase {
+        value: u64,
+    },
+    Bind {
+        symbol: String,
+        ordinal: i64,
+        from: Option<usize>,
+        weak_import: bool,
+        resolved: bool,
+        lazy: bool,
+        value: u64,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -97,14 +107,23 @@ struct Loaded<'a> {
 }
 
 fn err(image: &str, kind: ErrorKind, detail: impl Into<String>) -> PlanError {
-    PlanError { image: image.to_string(), kind, detail: detail.into() }
+    PlanError {
+        image: image.to_string(),
+        kind,
+        detail: detail.into(),
+    }
 }
 
 fn first_unsupported(path: &str, img: &Image<'_>) -> Result<(), PlanError> {
     match img.unsupported.first() {
         Some(u) => {
             let detail = match u {
-                Unsupported::RelativeDylibPath => img.deps.iter().map(|d| d.path).find(|p| macho::is_relative(p)).unwrap_or(""),
+                Unsupported::RelativeDylibPath => img
+                    .deps
+                    .iter()
+                    .map(|d| d.path)
+                    .find(|p| macho::is_relative(p))
+                    .unwrap_or(""),
                 _ => "",
             };
             Err(err(path, ErrorKind::Unsupported(u.clone()), detail))
@@ -117,7 +136,19 @@ fn fixup_err(path: &str, e: FixupError) -> PlanError {
     match e {
         FixupError::Malformed(m) => err(path, ErrorKind::Malformed(m), m.what),
         FixupError::Unsupported(u) => err(path, ErrorKind::Unsupported(u), ""),
-        FixupError::Bounds { segment, offset, why } => err(path, ErrorKind::FixupBounds { segment, offset, why }, why),
+        FixupError::Bounds {
+            segment,
+            offset,
+            why,
+        } => err(
+            path,
+            ErrorKind::FixupBounds {
+                segment,
+                offset,
+                why,
+            },
+            why,
+        ),
         FixupError::TooMany => err(path, ErrorKind::TooManyFixups, ""),
     }
 }
@@ -130,8 +161,15 @@ fn trie_err(path: &str, e: TrieError) -> PlanError {
 }
 
 fn exports_of(img: &Image<'_>) -> Result<Vec<Export>, TrieError> {
-    let b = img.dyld_info.map(|d| d.export).or(img.exports_trie).unwrap_or_default();
-    trie::exports(&img.bytes[b.off as usize..b.off as usize + b.size as usize], b.off as u64)
+    let b = img
+        .dyld_info
+        .map(|d| d.export)
+        .or(img.exports_trie)
+        .unwrap_or_default();
+    trie::exports(
+        &img.bytes[b.off as usize..b.off as usize + b.size as usize],
+        b.off as u64,
+    )
 }
 
 /// List every unsupported mechanism found in one image without stopping at the first.
@@ -148,17 +186,27 @@ pub fn survey(bytes: &[u8]) -> Result<Vec<Unsupported>, Malformed> {
     Ok(out)
 }
 
-fn load<'a, S: Store + ?Sized>(store: &'a S, req: &Request<'_>) -> Result<Vec<Loaded<'a>>, PlanError> {
-    let bytes = store.get(req.main).ok_or_else(|| err(req.main, ErrorKind::MissingDylib, req.main))?;
+fn load<'a, S: Store + ?Sized>(
+    store: &'a S,
+    req: &Request<'_>,
+) -> Result<Vec<Loaded<'a>>, PlanError> {
+    let bytes = store
+        .get(req.main)
+        .ok_or_else(|| err(req.main, ErrorKind::MissingDylib, req.main))?;
     let img = macho::parse(bytes).map_err(|m| err(req.main, ErrorKind::Malformed(m), m.what))?;
     first_unsupported(req.main, &img)?;
     if img.kind != Kind::Executable {
         return Err(err(req.main, ErrorKind::NotAnExecutable, ""));
     }
-    let mut imgs = alloc::vec![Loaded { path: req.main.to_string(), img, deps: Vec::new() }];
+    let mut imgs = alloc::vec![Loaded {
+        path: req.main.to_string(),
+        img,
+        deps: Vec::new()
+    }];
     let mut i = 0;
     while i < imgs.len() {
-        let deps: Vec<(DepKind, &'a str)> = imgs[i].img.deps.iter().map(|d| (d.kind, d.path)).collect();
+        let deps: Vec<(DepKind, &'a str)> =
+            imgs[i].img.deps.iter().map(|d| (d.kind, d.path)).collect();
         let mut links = Vec::new();
         for (kind, path) in deps {
             if let Some(j) = imgs.iter().position(|l| l.path == path) {
@@ -172,7 +220,8 @@ fn load<'a, S: Store + ?Sized>(store: &'a S, req: &Request<'_>) -> Result<Vec<Lo
                 }
                 return Err(err(&imgs[i].path, ErrorKind::MissingDylib, path));
             };
-            let img = macho::parse(bytes).map_err(|m| err(path, ErrorKind::Malformed(m), m.what))?;
+            let img =
+                macho::parse(bytes).map_err(|m| err(path, ErrorKind::Malformed(m), m.what))?;
             first_unsupported(path, &img)?;
             if img.kind != Kind::Dylib {
                 return Err(err(path, ErrorKind::NotADylib, path));
@@ -184,7 +233,11 @@ fn load<'a, S: Store + ?Sized>(store: &'a S, req: &Request<'_>) -> Result<Vec<Lo
                 return Err(err(path, ErrorKind::TooManyImages, ""));
             }
             links.push(Some(imgs.len()));
-            imgs.push(Loaded { path: path.to_string(), img, deps: Vec::new() });
+            imgs.push(Loaded {
+                path: path.to_string(),
+                img,
+                deps: Vec::new(),
+            });
         }
         imgs[i].deps = links;
         i += 1;
@@ -210,9 +263,16 @@ fn check_cycles(imgs: &[Loaded<'_>]) -> Result<(), PlanError> {
                 }
                 1 => {
                     let from = stack.iter().position(|&(x, _)| x == d).unwrap_or(0);
-                    let mut path: Vec<&str> = stack[from..].iter().map(|&(x, _)| imgs[x].path.as_str()).collect();
+                    let mut path: Vec<&str> = stack[from..]
+                        .iter()
+                        .map(|&(x, _)| imgs[x].path.as_str())
+                        .collect();
                     path.push(imgs[d].path.as_str());
-                    return Err(err(&imgs[n].path, ErrorKind::Unsupported(Unsupported::DependencyCycle), path.join(" -> ")));
+                    return Err(err(
+                        &imgs[n].path,
+                        ErrorKind::Unsupported(Unsupported::DependencyCycle),
+                        path.join(" -> "),
+                    ));
                 }
                 _ => {}
             }
@@ -254,17 +314,43 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
     // Slides and slid segment layout.
     let mut planned = Vec::new();
     for l in &imgs {
-        let slide = req.slides.iter().find(|(p, _)| *p == l.path).map(|&(_, s)| s).unwrap_or(0);
+        let slide = req
+            .slides
+            .iter()
+            .find(|(p, _)| *p == l.path)
+            .map(|&(_, s)| s)
+            .unwrap_or(0);
         if slide % PAGE != 0 {
-            return Err(err(&l.path, ErrorKind::Slide { why: "slide is not a multiple of 16 KiB" }, format!("{slide:#x}")));
+            return Err(err(
+                &l.path,
+                ErrorKind::Slide {
+                    why: "slide is not a multiple of 16 KiB",
+                },
+                format!("{slide:#x}"),
+            ));
         }
         if slide != 0 && !l.img.is_pie() {
-            return Err(err(&l.path, ErrorKind::Unsupported(Unsupported::NonPieSlide), format!("{slide:#x}")));
+            return Err(err(
+                &l.path,
+                ErrorKind::Unsupported(Unsupported::NonPieSlide),
+                format!("{slide:#x}"),
+            ));
         }
         let mut segs = Vec::new();
         for s in &l.img.segments {
-            let va = s.vmaddr.checked_add(slide).filter(|v| v.checked_add(s.vmsize).map_or(false, |e| e <= USER_VA_END));
-            let va = va.ok_or_else(|| err(&l.path, ErrorKind::Slide { why: "slid segment outside user VA" }, s.name()))?;
+            let va = s
+                .vmaddr
+                .checked_add(slide)
+                .filter(|v| v.checked_add(s.vmsize).map_or(false, |e| e <= USER_VA_END));
+            let va = va.ok_or_else(|| {
+                err(
+                    &l.path,
+                    ErrorKind::Slide {
+                        why: "slid segment outside user VA",
+                    },
+                    s.name(),
+                )
+            })?;
             segs.push(PlannedSegment {
                 name: s.name().to_string(),
                 va,
@@ -281,11 +367,20 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
             .iter()
             .zip(&l.deps)
             .enumerate()
-            .map(|(i, (d, &link))| PlannedDep { ordinal: i as u32 + 1, path: d.path.to_string(), kind: d.kind.as_str(), image: link })
+            .map(|(i, (d, &link))| PlannedDep {
+                ordinal: i as u32 + 1,
+                path: d.path.to_string(),
+                kind: d.kind.as_str(),
+                image: link,
+            })
             .collect();
         planned.push(PlannedImage {
             path: l.path.clone(),
-            kind: if l.img.kind == Kind::Executable { "executable" } else { "dylib" },
+            kind: if l.img.kind == Kind::Executable {
+                "executable"
+            } else {
+                "dylib"
+            },
             slide,
             base: l.img.base() + slide,
             deps,
@@ -321,72 +416,160 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
             let action = match f.kind {
                 RawKind::Rebase { target } => {
                     if l.img.segment_of_va(target).is_none() {
-                        return Err(err(&l.path, ErrorKind::RebaseTarget { addr }, format!("{target:#x}")));
+                        return Err(err(
+                            &l.path,
+                            ErrorKind::RebaseTarget { addr },
+                            format!("{target:#x}"),
+                        ));
                     }
-                    Action::Rebase { value: target + slide }
+                    Action::Rebase {
+                        value: target + slide,
+                    }
                 }
-                RawKind::Bind { ordinal, symbol, weak_import, addend, lazy } => {
+                RawKind::Bind {
+                    ordinal,
+                    symbol,
+                    weak_import,
+                    addend,
+                    lazy,
+                } => {
                     let from = match ordinal {
                         0 => Some(ii),
                         -1 => Some(0),
-                        -2 => return Err(err(&l.path, ErrorKind::Unsupported(Unsupported::FlatLookup), symbol)),
-                        -3 => return Err(err(&l.path, ErrorKind::Unsupported(Unsupported::WeakLookup), symbol)),
+                        -2 => {
+                            return Err(err(
+                                &l.path,
+                                ErrorKind::Unsupported(Unsupported::FlatLookup),
+                                symbol,
+                            ))
+                        }
+                        -3 => {
+                            return Err(err(
+                                &l.path,
+                                ErrorKind::Unsupported(Unsupported::WeakLookup),
+                                symbol,
+                            ))
+                        }
                         o if o > 0 && (o as usize) <= l.deps.len() => l.deps[o as usize - 1],
                         o => return Err(err(&l.path, ErrorKind::BadOrdinal(o), symbol)),
                     };
                     let found = from.and_then(|t| {
                         let ex = &exports[t];
-                        ex.binary_search_by(|e| e.name.as_str().cmp(symbol)).ok().map(|k| (t, &ex[k]))
+                        ex.binary_search_by(|e| e.name.as_str().cmp(symbol))
+                            .ok()
+                            .map(|k| (t, &ex[k]))
                     });
                     match found {
                         Some((t, e)) => {
-                            let v = if e.absolute { e.offset } else { planned[t].base.wrapping_add(e.offset) };
+                            let v = if e.absolute {
+                                e.offset
+                            } else {
+                                planned[t].base.wrapping_add(e.offset)
+                            };
                             let value = v.wrapping_add(addend as u64);
-                            Action::Bind { symbol: symbol.to_string(), ordinal, from, weak_import, resolved: true, lazy, value }
+                            Action::Bind {
+                                symbol: symbol.to_string(),
+                                ordinal,
+                                from,
+                                weak_import,
+                                resolved: true,
+                                lazy,
+                                value,
+                            }
                         }
-                        None if weak_import => {
-                            Action::Bind { symbol: symbol.to_string(), ordinal, from, weak_import, resolved: false, lazy, value: 0 }
-                        }
+                        None if weak_import => Action::Bind {
+                            symbol: symbol.to_string(),
+                            ordinal,
+                            from,
+                            weak_import,
+                            resolved: false,
+                            lazy,
+                            value: 0,
+                        },
                         None => {
                             let dep = match from {
                                 Some(t) => imgs[t].path.as_str(),
                                 None => "absent weak dylib",
                             };
-                            return Err(err(&l.path, ErrorKind::UnresolvedSymbol, format!("{symbol} in {dep}")));
+                            return Err(err(
+                                &l.path,
+                                ErrorKind::UnresolvedSymbol,
+                                format!("{symbol} in {dep}"),
+                            ));
                         }
                     }
                 }
             };
-            actions.push(FixupAction { image: ii, addr, action });
+            actions.push(FixupAction {
+                image: ii,
+                addr,
+                action,
+            });
         }
         actions[start..].sort_by_key(|a| a.addr);
         for w in actions[start..].windows(2) {
             if w[0].addr == w[1].addr {
-                return Err(err(&l.path, ErrorKind::DuplicateFixup { addr: w[0].addr }, format!("{:#x}", w[0].addr)));
+                return Err(err(
+                    &l.path,
+                    ErrorKind::DuplicateFixup { addr: w[0].addr },
+                    format!("{:#x}", w[0].addr),
+                ));
             }
         }
     }
 
     let exec_va = |ii: usize, pc: u64| {
-        planned[ii].segments.iter().any(|s| s.initprot & VM_PROT_EXECUTE != 0 && pc >= s.va && pc + 4 <= s.va + s.filesize.min(s.vmsize))
+        planned[ii].segments.iter().any(|s| {
+            s.initprot & VM_PROT_EXECUTE != 0
+                && pc >= s.va
+                && pc + 4 <= s.va + s.filesize.min(s.vmsize)
+        })
     };
 
     let mut inits = Vec::new();
     for ii in init_order(&imgs) {
         let l = &imgs[ii];
-        for sec in l.img.sections.iter().filter(|s| s.ty == S_MOD_INIT_FUNC_POINTERS) {
+        for sec in l
+            .img
+            .sections
+            .iter()
+            .filter(|s| s.ty == S_MOD_INIT_FUNC_POINTERS)
+        {
             if sec.size % 8 != 0 {
-                return Err(err(&l.path, ErrorKind::Initializer { addr: sec.addr, why: "section size not a multiple of 8" }, ""));
+                return Err(err(
+                    &l.path,
+                    ErrorKind::Initializer {
+                        addr: sec.addr,
+                        why: "section size not a multiple of 8",
+                    },
+                    "",
+                ));
             }
             for k in 0..sec.size / 8 {
                 let addr = sec.addr + 8 * k + planned[ii].slide;
                 let a = actions.iter().find(|a| a.image == ii && a.addr == addr);
                 let pc = match a.map(|a| &a.action) {
                     Some(Action::Rebase { value }) => *value,
-                    _ => return Err(err(&l.path, ErrorKind::Initializer { addr, why: "initializer slot without rebase" }, format!("{addr:#x}"))),
+                    _ => {
+                        return Err(err(
+                            &l.path,
+                            ErrorKind::Initializer {
+                                addr,
+                                why: "initializer slot without rebase",
+                            },
+                            format!("{addr:#x}"),
+                        ))
+                    }
                 };
                 if pc % 4 != 0 || !exec_va(ii, pc) {
-                    return Err(err(&l.path, ErrorKind::Initializer { addr, why: "initializer not in executable code" }, format!("{pc:#x}")));
+                    return Err(err(
+                        &l.path,
+                        ErrorKind::Initializer {
+                            addr,
+                            why: "initializer not in executable code",
+                        },
+                        format!("{pc:#x}"),
+                    ));
                 }
                 inits.push((ii, pc));
             }
@@ -394,10 +577,27 @@ pub fn plan<S: Store + ?Sized>(store: &S, req: &Request<'_>) -> Result<LinkPlan,
     }
 
     let main = &imgs[0];
-    let (entryoff, stack_size) = main.img.main.ok_or_else(|| err(&main.path, ErrorKind::Entry { why: "no LC_MAIN" }, ""))?;
-    let entry_pc = planned[0].base.checked_add(entryoff).ok_or_else(|| err(&main.path, ErrorKind::Entry { why: "entry overflow" }, ""))?;
+    let (entryoff, stack_size) = main
+        .img
+        .main
+        .ok_or_else(|| err(&main.path, ErrorKind::Entry { why: "no LC_MAIN" }, ""))?;
+    let entry_pc = planned[0].base.checked_add(entryoff).ok_or_else(|| {
+        err(
+            &main.path,
+            ErrorKind::Entry {
+                why: "entry overflow",
+            },
+            "",
+        )
+    })?;
     if entry_pc % 4 != 0 || !exec_va(0, entry_pc) {
-        return Err(err(&main.path, ErrorKind::Entry { why: "entry not in executable code" }, format!("{entry_pc:#x}")));
+        return Err(err(
+            &main.path,
+            ErrorKind::Entry {
+                why: "entry not in executable code",
+            },
+            format!("{entry_pc:#x}"),
+        ));
     }
 
     Ok(LinkPlan {

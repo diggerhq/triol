@@ -16,7 +16,10 @@ mod plan;
 pub mod read;
 pub mod trie;
 
-pub use plan::{plan, survey, Action, FixupAction, LinkPlan, PlannedDep, PlannedImage, PlannedSegment, Request, Store};
+pub use plan::{
+    plan, survey, Action, FixupAction, LinkPlan, PlannedDep, PlannedImage, PlannedSegment, Request,
+    Store,
+};
 
 use alloc::string::String;
 
@@ -109,8 +112,13 @@ impl Unsupported {
     pub fn value(&self) -> Option<u64> {
         use Unsupported::*;
         match *self {
-            CpuSubtype(v) | FileType(v) | HeaderFlags(v) | LoadCommand(v) | ChainedVersion(v)
-            | ChainedImportFormat(v) | ChainedSymbolsFormat(v) => Some(v as u64),
+            CpuSubtype(v)
+            | FileType(v)
+            | HeaderFlags(v)
+            | LoadCommand(v)
+            | ChainedVersion(v)
+            | ChainedImportFormat(v)
+            | ChainedSymbolsFormat(v) => Some(v as u64),
             RebaseType(v) | BindType(v) => Some(v as u64),
             ChainedPointerFormat(v) => Some(v as u64),
             ExportFlags(v) => Some(v),
@@ -130,14 +138,29 @@ pub enum ErrorKind {
     TooManyImages,
     UnresolvedSymbol,
     BadOrdinal(i64),
-    FixupBounds { segment: u64, offset: u64, why: &'static str },
+    FixupBounds {
+        segment: u64,
+        offset: u64,
+        why: &'static str,
+    },
     TooManyFixups,
-    DuplicateFixup { addr: u64 },
-    RebaseTarget { addr: u64 },
-    Slide { why: &'static str },
+    DuplicateFixup {
+        addr: u64,
+    },
+    RebaseTarget {
+        addr: u64,
+    },
+    Slide {
+        why: &'static str,
+    },
     ImageOverlap,
-    Initializer { addr: u64, why: &'static str },
-    Entry { why: &'static str },
+    Initializer {
+        addr: u64,
+        why: &'static str,
+    },
+    Entry {
+        why: &'static str,
+    },
 }
 
 /// The first reason a plan cannot be produced. `image` is the store path of the image

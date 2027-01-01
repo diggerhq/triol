@@ -36,7 +36,10 @@ pub fn cstr<'a>(b: &'a [u8], off: u64, limit: u64, what: &'static str) -> R<&'a 
         return Err(Malformed { what, at: off });
     }
     let s = &b[off as usize..limit as usize];
-    let n = s.iter().position(|&c| c == 0).ok_or(Malformed { what, at: off })?;
+    let n = s
+        .iter()
+        .position(|&c| c == 0)
+        .ok_or(Malformed { what, at: off })?;
     core::str::from_utf8(&s[..n]).map_err(|_| Malformed { what, at: off })
 }
 
@@ -53,11 +56,17 @@ pub fn uleb(b: &[u8], pos: &mut usize, what: &'static str) -> R<u64> {
     let mut v: u64 = 0;
     let mut shift = 0u32;
     loop {
-        let byte = *b.get(*pos).ok_or(Malformed { what, at: start as u64 })?;
+        let byte = *b.get(*pos).ok_or(Malformed {
+            what,
+            at: start as u64,
+        })?;
         *pos += 1;
         let bits = (byte & 0x7f) as u64;
         if shift >= 64 || (shift == 63 && bits > 1) {
-            return Err(Malformed { what, at: start as u64 });
+            return Err(Malformed {
+                what,
+                at: start as u64,
+            });
         }
         v |= bits << shift;
         if byte & 0x80 == 0 {
@@ -72,10 +81,16 @@ pub fn sleb(b: &[u8], pos: &mut usize, what: &'static str) -> R<i64> {
     let mut v: i64 = 0;
     let mut shift = 0u32;
     loop {
-        let byte = *b.get(*pos).ok_or(Malformed { what, at: start as u64 })?;
+        let byte = *b.get(*pos).ok_or(Malformed {
+            what,
+            at: start as u64,
+        })?;
         *pos += 1;
         if shift >= 64 {
-            return Err(Malformed { what, at: start as u64 });
+            return Err(Malformed {
+                what,
+                at: start as u64,
+            });
         }
         v |= ((byte & 0x7f) as i64) << shift;
         shift += 7;
@@ -91,10 +106,19 @@ pub fn sleb(b: &[u8], pos: &mut usize, what: &'static str) -> R<i64> {
 /// Inline C string inside an opcode stream.
 pub fn stream_cstr<'a>(b: &'a [u8], pos: &mut usize, what: &'static str) -> R<&'a str> {
     let start = *pos;
-    let rest = b.get(start..).ok_or(Malformed { what, at: start as u64 })?;
-    let n = rest.iter().position(|&c| c == 0).ok_or(Malformed { what, at: start as u64 })?;
+    let rest = b.get(start..).ok_or(Malformed {
+        what,
+        at: start as u64,
+    })?;
+    let n = rest.iter().position(|&c| c == 0).ok_or(Malformed {
+        what,
+        at: start as u64,
+    })?;
     *pos = start + n + 1;
-    core::str::from_utf8(&rest[..n]).map_err(|_| Malformed { what, at: start as u64 })
+    core::str::from_utf8(&rest[..n]).map_err(|_| Malformed {
+        what,
+        at: start as u64,
+    })
 }
 
 #[cfg(test)]
