@@ -13,10 +13,11 @@
       "origin": "original",
       "authors": [
         "Claude via OpenComputer L04 worker thread",
-        "Claude via OpenComputer L04-1 worker thread (errno through TSD slot 1)"
+        "Claude via OpenComputer L04-1 worker thread (errno through TSD slot 1)",
+        "Codex via OpenComputer L04-2 worker thread (public wrappers and tests)"
       ],
       "generated": "yes",
-      "generated_by": "claude-opus-5-5 (OpenComputer L04 worker thread), 2027-01-01",
+      "generated_by": "claude-opus-5-5 (OpenComputer L04 worker thread), Codex L04-2, 2027-01-01",
       "upstream": {},
       "license": "Apache-2.0",
       "redistribution": "owner-decision",
@@ -62,7 +63,7 @@
       ],
       "status": "approved",
       "approved_by": "Mohamed Habib",
-      "notes": "ac9718fb is the commit of tag xnu-12377.121.6; A02's recorded revision 9b6e7590 is the annotated tag object. Same tag A02 pinned (A11 decision 2). Every file read is pinned by sha256 in facts/xnu-l04.json source.files; tools/record.py --fetch --check re-records and compares. Nothing redistributed.",
+      "notes": "ac9718fb is the commit of tag xnu-12377.121.6; A02's recorded revision 9b6e7590 is the annotated tag object. Same tag A02 pinned (A11 decision 2). Every recorder input is pinned by sha256 in facts/xnu-l04.json source.files; tools/record.py --fetch --check re-records and compares. L04-2 uses additional public interface facts at this commit as listed in README.md. No upstream implementation redistributed.",
       "unknowns": []
     }
   ]

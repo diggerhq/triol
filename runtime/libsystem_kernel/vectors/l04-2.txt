@@ -1,0 +1,104 @@
+L04 K BOOT
+L04 K START 1
+L04 T PASS errno_main_is_library_static
+L04 T PASS errno_vector_write
+L04 T PASS errno_vector_write$NOCANCEL
+L04 T PASS errno_vector_read
+L04 T PASS errno_vector_close
+L04 T PASS errno_vector_close$NOCANCEL
+L04 T PASS errno_vector___open
+L04 T PASS errno_vector_getpid
+L04 T PASS errno_vector___mmap
+L04 T PASS errno_vector_registers_preserved
+L04 T PASS errno_tsd_error_is_slot1_pointer
+L04 T PASS errno_tsd_slot1_word_kept
+L04 T PASS errno_tsd_vector_two_threads
+L04 T PASS errno_tsd_null_slot1_uses_static
+L04 T PASS errno_tsd_zero_tpidrro_uses_static
+L04 T PASS errno_tsd_registers_preserved
+L04 K UNSUPPORTED 1 bsd_2
+L04 K UNSUPPORTED 1 bsd_116
+L04 K UNSUPPORTED 1 bsd_42
+L04 K UNSUPPORTED 1 bsd_26
+L04 K UNSUPPORTED 1 bsd_184
+L04 K UNSUPPORTED 1 bsd_66
+L04 T PASS bsd_sweep stubs=439
+L04 T PASS bsd_sweep unsupported=6
+L04 T PASS bsd_sweep_registers_preserved
+L04 T PASS mach_sweep traps=63
+L04 T PASS mach_sweep_registers_preserved
+L04 T PASS mig_task_info_request_bytes_and_reply
+L04 T PASS mig_task_info_options_and_sizes
+L04 T PASS mig_reply_port_cached_in_static_slot
+L04 T PASS mig_task_info_countinout_overflow
+L04 T PASS mig_task_info_count_clamped_and_retcode
+L04 T PASS mig_task_info_bad_size
+L04 T PASS mig_task_info_reply_mismatch
+L04 T PASS mig_task_info_server_died
+L04 T PASS mig_task_info_count_over_max
+L04 T PASS mig_send_error_returned_port_kept
+L04 T PASS mig_rcv_error_deallocates_reply_port
+L04 T PASS mig_new_reply_port_after_rcv_error
+L04 T PASS mach_msg_retries_send_interrupted
+L04 T PASS mach_msg_retries_rcv_only
+L04 T PASS mig_host_info
+L04 T PASS mig_host_info_reply_mismatch
+L04 T PASS mig_host_info_server_died
+L04 T PASS mig_host_page_size
+L04 T PASS mig_mach_vm_allocate_64bit_packing
+L04 T PASS mig_reply_port_per_thread
+L04 T PASS mig_sweep routines=159
+L04 K UNSUPPORTED 1 mig_403
+L04 K UNSUPPORTED 1 mig_400
+L04 K UNSUPPORTED 1 mig_415
+L04 K UNSUPPORTED 1 mig_201
+L04 K UNSUPPORTED 1 mig_218
+L04 K UNSUPPORTED 1 mig_204
+L04 K UNSUPPORTED 1 mig_419
+L04 K UNSUPPORTED 1 mig_407
+L04 K UNSUPPORTED 1 mig_416
+L04 K UNSUPPORTED 1 mig_209
+L04 K UNSUPPORTED 1 mig_425
+L04 K UNSUPPORTED 1 mig_411
+L04 K UNSUPPORTED 1 mig_207
+L04 K UNSUPPORTED 1 mig_227
+L04 K UNSUPPORTED 1 mig_235
+L04 K UNSUPPORTED 1 mig_3404
+L04 K UNSUPPORTED 1 mig_3403
+L04 K UNSUPPORTED 1 mig_4804
+L04 K UNSUPPORTED 1 mig_4816
+L04 K UNSUPPORTED 1 mig_3818
+L04 K UNSUPPORTED 1 mig_3823
+L04 K UNSUPPORTED 1 mig_4806
+L04 K UNSUPPORTED 1 mig_220
+L04 K UNSUPPORTED 1 mig_3400
+L04 K UNSUPPORTED 1 mig_3446
+L04 K UNSUPPORTED 1 mig_3425
+L04 K UNSUPPORTED 1 mig_3414
+L04 K UNSUPPORTED 1 mig_3460
+L04 K UNSUPPORTED 1 mig_3444
+L04 K UNSUPPORTED 1 mig_3426
+L04 K UNSUPPORTED 1 mig_3415
+L04 K UNSUPPORTED 1 mig_3441
+L04 K UNSUPPORTED 1 mig_3402
+L04 K UNSUPPORTED 1 mig_3445
+L04 K UNSUPPORTED 1 mig_3428
+L04 K UNSUPPORTED 1 mig_3614
+L04 K UNSUPPORTED 1 mig_3630
+L04 K UNSUPPORTED 1 mig_3615
+L04 K UNSUPPORTED 1 mig_3627
+L04 K UNSUPPORTED 1 mig_3819
+L04 K UNSUPPORTED 1 mig_3805
+L04 K UNSUPPORTED 1 mig_3800
+L04 K UNSUPPORTED 1 mig_3824
+L04 K UNSUPPORTED 1 mig_3807
+L04 T PASS mig_sweep unsupported=44
+L04 T PASS kernel_notes_none
+L04 T PASS no_failures
+L04 K EXIT 1 0x0
+L04 K START 2
+L04 K EXIT 2 0x125
+L04 K START 3
+L04 K BRK 3 0xc04 lib
+L04 K SVC 1337 MSG 183 NOTES 0
+L04 K END

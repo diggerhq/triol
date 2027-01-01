@@ -1,0 +1,124 @@
+symbol	owner	reason
+_NDR_record	libsystem_kernel	MIG native representation data
+___commpage_gettimeofday	libsystem_kernel	BSD gettimeofday slow path
+___darling_free_host_block	Darling-private	I02-1 private host or startup hook
+___darling_kqueue_fork_child	Darling-private	I02-1 private host or startup hook
+___darling_kqueue_fork_parent	Darling-private	I02-1 private host or startup hook
+___darling_kqueue_fork_prepare	Darling-private	I02-1 private host or startup hook
+___darling_kqueue_internal	Darling-private	I02-1 private host or startup hook
+___darling_libkernel_init	Darling-private	I02-1 private host or startup hook
+___darling_nanosleep	Darling-private	I02-1 private host or startup hook
+___darling_rseq_cpu_id_offset	Darling-private	I02-1 private host or startup hook
+___darling_tsd_slot_offset	Darling-private	I02-1 private host or startup hook
+___darwin_check_fd_set_overflow	libsystem_kernel	fd_set bounds diagnostic
+___libkernel_init_late	libsystem_kernel	libsystem_kernel initialization protocol
+___libkernel_platform_init	libsystem_kernel	Register platform function table
+___linux_syscall	Darling-private	I02-1 private host or startup hook
+___syscall_logger	libsystem_kernel	Optional memory logging callback storage
+__get_cpu_capabilities	libsystem_kernel	arm64 commpage capabilities word
+__mach_fork_child	libsystem_kernel	Reinitialize task and bootstrap ports after fork
+__mach_fork_parent	Darling-private	DARLING-only fork hook absent in pinned XNU
+__os_alloc_once_table	libsystem_kernel	Process-wide once token and pointer pairs
+__os_xbs_chrooted	libsystem_kernel	Process-wide chroot state
+__thread_set_tsd_base	libsystem_kernel	A02 machdep.nr x3=2
+_abort_with_payload	libsystem_kernel	BSD via abort_with_payload
+_abort_with_reason	libsystem_kernel	BSD via abort_with_payload
+_bootstrap_port	libsystem_kernel	Mach startup data populated by mach_init
+_csr_check	libsystem_kernel	BSD via csrctl
+_execve	libsystem_kernel	BSD via execve
+_fcntl	libsystem_kernel	BSD via sys_fcntl
+_fcntl$NOCANCEL	libsystem_kernel	BSD via sys_fcntl_nocancel
+_getrlimit	libsystem_kernel	BSD via getrlimit
+_guarded_open_np	libsystem_kernel	BSD via guarded_open_np
+_ioctl	libsystem_kernel	BSD via ioctl
+_kdebug_trace	libsystem_kernel	BSD via kdebug_trace
+_kill	libsystem_kernel	BSD via kill
+_kqueue_atfork	Darling-private	I02-1 private host or startup hook
+_kqueue_close	Darling-private	I02-1 private host or startup hook
+_kqueue_closed_fd	Darling-private	I02-1 private host or startup hook
+_mach_approximate_time	libsystem_kernel	Mach via MACH_ARM_TRAP_ABSTIME
+_mach_boottime_usec	libsystem_kernel	arm64 commpage read, no syscall
+_mach_continuous_approximate_time	libsystem_kernel	Mach via MACH_ARM_TRAP_CONTTIME
+_mach_error_string	libsystem_kernel	Mach diagnostic string tables
+_mach_eventlink_associate	libsystem_kernel	Eventlink RPC over mach_msg (-31)
+_mach_eventlink_create	libsystem_kernel	Eventlink RPC over mach_msg (-31)
+_mach_eventlink_destroy	libsystem_kernel	Eventlink RPC over mach_msg (-31)
+_mach_eventlink_disassociate	libsystem_kernel	Eventlink RPC over mach_msg (-31)
+_mach_eventlink_signal	libsystem_kernel	BSD via mach_eventlink_signal
+_mach_eventlink_signal_wait_until	libsystem_kernel	BSD via mach_eventlink_signal_wait_until
+_mach_eventlink_wait_until	libsystem_kernel	BSD via mach_eventlink_wait_until
+_mach_get_times	libsystem_kernel	Commpage continuous base and BSD 116 or Mach -3
+_mach_host_self	libsystem_kernel	Mach via host_self_trap
+_mach_msg_destroy	libsystem_kernel	Port right cleanup via Mach traps
+_mach_port_allocate	libsystem_kernel	Mach via _kernelrpc_mach_port_allocate_trap
+_mach_port_construct	libsystem_kernel	Mach via _kernelrpc_mach_port_construct_trap
+_mach_port_deallocate	libsystem_kernel	Mach via _kernelrpc_mach_port_deallocate_trap
+_mach_port_destruct	libsystem_kernel	Mach via _kernelrpc_mach_port_destruct_trap
+_mach_port_extract_right	libsystem_kernel	mach_port.defs RPC over mach_msg (-31)
+_mach_port_get_refs	libsystem_kernel	mach_port.defs RPC over mach_msg (-31)
+_mach_port_insert_right	libsystem_kernel	Mach via _kernelrpc_mach_port_insert_right_trap
+_mach_port_mod_refs	libsystem_kernel	Mach via _kernelrpc_mach_port_mod_refs_trap
+_mach_port_request_notification	libsystem_kernel	Mach via _kernelrpc_mach_port_request_notification_trap
+_mach_port_unguard	libsystem_kernel	Mach via _kernelrpc_mach_port_unguard_trap
+_mach_task_is_self	libsystem_kernel	Task identity RPC, no direct trap
+_mach_task_self_	libsystem_kernel	Mach startup data populated by mach_init
+_mach_thread_self	libsystem_kernel	Mach via thread_self_trap
+_mach_timebase_info	libsystem_kernel	Mach via mach_timebase_info_trap
+_mmap	libsystem_kernel	BSD via mmap
+_munmap	libsystem_kernel	BSD via munmap
+_open	libsystem_kernel	BSD via open
+_open$NOCANCEL	libsystem_kernel	BSD via open_nocancel
+_open_dprotected_np	libsystem_kernel	BSD via open_dprotected_np
+_openat$NOCANCEL	libsystem_kernel	BSD via openat_nocancel
+_posix_spawn	libsystem_kernel	BSD via posix_spawn
+_posix_spawn_file_actions_addclose	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawn_file_actions_adddup2	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawn_file_actions_addinherit_np	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawn_file_actions_destroy	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawn_file_actions_init	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawnattr_destroy	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawnattr_get_qos_clamp_np	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawnattr_init	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawnattr_set_qos_clamp_np	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawnattr_setflags	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawnattr_setsigdefault	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_posix_spawnattr_setsigmask	libsystem_kernel	User-space spawn descriptor helper for BSD 244
+_proc_importance_assertion_begin_with_msg	libsystem_kernel	Legacy boost via BSD process_policy
+_proc_importance_assertion_complete	libsystem_kernel	Legacy boost via BSD process_policy
+_proc_name	libsystem_kernel	BSD proc_info 336 flavor 3
+_proc_regionfilename	libsystem_kernel	BSD proc_info 336 flavor 31
+_rmdir	libsystem_kernel	BSD via rmdir
+_semaphore_signal	libsystem_kernel	Mach via semaphore_signal_trap
+_semaphore_timedwait	libsystem_kernel	Mach via semaphore_timedwait_trap
+_semaphore_wait	libsystem_kernel	Mach via semaphore_wait_trap
+_setpriority	libsystem_kernel	BSD via setpriority
+_setrlimit	libsystem_kernel	BSD via setrlimit
+_sigsuspend	libsystem_kernel	BSD via sigsuspend
+_sigsuspend$NOCANCEL	libsystem_kernel	BSD via sigsuspend_nocancel
+_sys_thread_get_tsd_base	Darling-private	I02-1 private host or startup hook
+_thread_destruct_special_reply_port	libsystem_kernel	Port right cleanup via Mach traps
+_thread_switch	libsystem_kernel	Mach via thread_switch
+_unlink	libsystem_kernel	BSD via unlink
+_vm_kernel_page_mask	libsystem_kernel	Data for the 16 KiB Tirol page profile
+_vm_kernel_page_shift	libsystem_kernel	Data for the 16 KiB Tirol page profile
+_vm_kernel_page_size	libsystem_kernel	Data for the 16 KiB Tirol page profile
+_vm_page_mask	libsystem_kernel	Data for the 16 KiB Tirol page profile
+_vm_page_shift	libsystem_kernel	Data for the 16 KiB Tirol page profile
+_vm_page_size	libsystem_kernel	Data for the 16 KiB Tirol page profile
+_voucher_mach_msg_set	libsystem_kernel	Voucher callback registered by libdispatch
+_work_interval_copy_port	libsystem_kernel	BSD work_interval_ctl 499 and Mach send rights
+_work_interval_create	libsystem_kernel	BSD work_interval_ctl 499 and Mach send rights
+_work_interval_destroy	libsystem_kernel	BSD work_interval_ctl 499 and Mach send rights
+_work_interval_get_flags_from_port	libsystem_kernel	BSD work_interval_ctl 499 and Mach send rights
+_work_interval_instance_alloc	Darling-private	DARLING-only dserver instance RPC, absent in pinned XNU
+_work_interval_instance_clear	Darling-private	DARLING-only dserver instance RPC, absent in pinned XNU
+_work_interval_instance_finish	Darling-private	DARLING-only dserver instance RPC, absent in pinned XNU
+_work_interval_instance_free	Darling-private	DARLING-only dserver instance RPC, absent in pinned XNU
+_work_interval_instance_set_deadline	Darling-private	DARLING-only dserver instance RPC, absent in pinned XNU
+_work_interval_instance_set_finish	Darling-private	DARLING-only dserver instance RPC, absent in pinned XNU
+_work_interval_instance_set_start	Darling-private	DARLING-only dserver instance RPC, absent in pinned XNU
+_work_interval_instance_start	Darling-private	DARLING-only dserver instance RPC, absent in pinned XNU
+_work_interval_instance_update	Darling-private	DARLING-only dserver instance RPC, absent in pinned XNU
+_work_interval_join	libsystem_kernel	BSD work_interval_ctl 499 and Mach send rights
+_work_interval_join_port	libsystem_kernel	BSD work_interval_ctl 499 and Mach send rights
+_work_interval_leave	libsystem_kernel	BSD work_interval_ctl 499 and Mach send rights

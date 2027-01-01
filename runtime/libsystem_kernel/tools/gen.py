@@ -12,6 +12,7 @@ facts and the MIG client is written from the message layout described in README.
 
 Mutants (negative controls, used by tools/mutants.py) change one generated detail each.
 """
+import csv
 import json
 import os
 import sys
@@ -22,6 +23,8 @@ FACTS = os.path.join(HERE, "facts/xnu-l04.json")
 A02 = os.path.join(ROOT, "spec/arm64/facts.json")
 
 MUTANTS = {
+    "wrong_kill": "wrong public kill selector",
+    "drop_unlink": "omit public unlink",
     "no_carry": "write's stub drops the carry branch (returns raw errno as a value)",
     "wrong_nr": "getpid's stub loads 21 instead of its recorded number",
     "mach_sign": "task_self_trap's stub loads +28 instead of -28",
@@ -463,6 +466,66 @@ def gen_mach(table, mutant):
     return "\n".join(L) + "\n"
 
 
+def public_wrappers(mutant, bsd):
+    """Public Darwin ABI to XNU trap ABI. Darwin arm64 varargs begin at SP."""
+    with open(os.path.join(HERE, "facts/wrappers.tsv")) as src:
+        rows = list(csv.DictReader(src, delimiter="\t"))
+    with open(os.path.join(HERE, "owners.tsv")) as src:
+        names = [r["symbol"] for r in csv.DictReader(src, delimiter="\t")
+                 if r["owner"] == "libsystem_kernel"]
+    names.extend(["_mach_init", "___libkernel_init", "___libkernel_voucher_init"])
+    code = []
+    for row in rows:
+        sym, nr = row["symbol"], int(row["selector"])
+        if sym == "_posix_spawn":  # descriptor built in C, calls existing ___posix_spawn
+            continue
+        if mutant == "drop_unlink" and sym == "_unlink":
+            names.remove(sym)
+            continue
+        if mutant == "wrong_kill" and sym == "_kill":
+            nr += 1
+        code += [".globl " + q(sym), q(sym) + ":"]
+        if sym == "__thread_set_tsd_base":
+            code += ["movz x3, #2", "movz x16, #0x8000, lsl #16", "svc #0x80", "ret"]
+            continue
+        if sym == "___commpage_gettimeofday":
+            code += ["mov x1, #0", "mov x2, #0", ".private_extern _l04_wall_time", "_l04_wall_time:"]
+        elif sym.startswith(("_open", "_guarded_open")):
+            flag, mode = {"_openat$NOCANCEL": (2, 3), "_guarded_open_np": (3, 4),
+                          "_open_dprotected_np": (1, 4)}.get(sym, (1, 2))
+            code += [f"mov w{mode}, #0", f"tbz w{flag}, #9, 1f", f"ldr w{mode}, [sp]", "1:"]
+        elif sym.startswith(("_fcntl", "_ioctl")):
+            code.append("ldr x2, [sp]")
+        elif sym.startswith("_sigsuspend"):
+            code += ["cbz x0, 1f", "ldr w0, [x0]", "1:"]
+        elif sym == "_kill":
+            code.append("mov w2, #1")
+        elif sym in ("_getrlimit", "_setrlimit"):
+            code.append("orr w0, w0, #0x1000")
+        elif sym == "_mmap":
+            code.append("orr w3, w3, #0x40000")
+        elif sym == "_abort_with_reason":
+            code += ["mov x5, x3", "mov x4, x2", "mov x2, #0", "mov w3, #0"]
+        elif sym == "_csr_check":
+            code += ["str w0, [sp, #-16]!", "mov w0, #0", "mov x1, sp", "mov w2, #4"]
+        elif sym.endswith("wait_until"):
+            code += ["str x1, [sp, #-16]!", "ldr x1, [x1]"]
+            a, b = (2, 4) if nr == 497 else (3, 5)
+            code += [f"mov w9, w{a}", f"mov x{a}, x{b}", f"mov w{b}, w9"]
+        code += [movx16(nr), "svc #0x80"]
+        if sym == "_csr_check":
+            code.append("add sp, sp, #16")
+        if sym.startswith("_mach_eventlink"):
+            if sym.endswith("wait_until"):
+                code += ["ldr x9, [sp], #16", "and x10, x0, #0xffffffffffffff", "str x10, [x9]"]
+            code.append("lsr x0, x0, #56")
+        elif nr > 0:
+            error = next(v["cerror"] for v in bsd.values() if v["nr"] == int(row["selector"]))
+            code.append("b.hs L" + error)
+        code.append("ret")
+    return names, "\n".join(code) + "\n"
+
+
 def main():
     if len(sys.argv) < 2:
         die("usage: gen.py OUTDIR [--mutant NAME]")
@@ -506,8 +569,12 @@ def main():
             if v["kind"] == "routine"]
     sweep = [sweep[0]] + protos + callers + ["static const struct sweep_row sweep[] = {"] + rows + ["};",
              "#define SWEEP_ROWS %d" % len(rows)]
+    public, assembly = [], ""
+    if "--legacy" not in sys.argv:
+        public, assembly = public_wrappers(mutant, bsd)
+        mig_c.append('#include "public.h"')
     names = {}
-    for kind, syms in (("bsd", [y for s in bsd.values() for y in [s["asm"]] + s["aliases"]]),
+    for kind, syms in (("public", public), ("bsd", [y for s in bsd.values() for y in [s["asm"]] + s["aliases"]]),
                        ("mach", list(mach)), ("mig", list(mig)),
                        ("support", ["_cerror", "_cerror_nocancel", "___error", "_mach_msg",
                                     "_mach_msg_overwrite", "_mig_get_reply_port",
@@ -523,7 +590,7 @@ def main():
         "mach": mach, "mig": mig, "exports": sorted(names),
     }
     os.makedirs(outdir, exist_ok=True)
-    for fn, text in (("bsd.S", gen_bsd(bsd, mutant)), ("mach.S", gen_mach(mach, mutant)),
+    for fn, text in (("bsd.S", gen_bsd(bsd, mutant) + assembly), ("mach.S", gen_mach(mach, mutant)),
                      ("mig.c", "\n".join(mig_c)), ("mig_unsupported.S", "\n".join(mig_u) + "\n"),
                      ("sweep.h", "\n".join(sweep) + "\n"),
                      ("table.json", json.dumps(table, indent=1, sort_keys=True) + "\n")):

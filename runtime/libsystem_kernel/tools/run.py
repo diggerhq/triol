@@ -50,11 +50,13 @@ def sha(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def build(out, mutant):
+def build(out, mutant, legacy=False):
     """gen + compile + link into OUT; returns the dylib path."""
     os.makedirs(out, exist_ok=True)
     gen = os.path.join(out, "gen")
     cmd = [sys.executable, "-I", os.path.join(HERE, "tools/gen.py"), gen]
+    if legacy:
+        cmd.append("--legacy")
     if mutant:
         cmd += ["--mutant", mutant]
     run(cmd)
@@ -105,6 +107,7 @@ def ident(sym):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(HERE, "build"))
+    ap.add_argument("--legacy", action="store_true")
     ap.add_argument("--mutant", default=None)
     ap.add_argument("--write-vectors", action="store_true")
     ap.add_argument("--no-pin", action="store_true", help="skip the pinned steps (mutants.py)")
@@ -117,8 +120,8 @@ def main():
 
     # gen + build -------------------------------------------------------------------------
     try:
-        lib = build(out, a.mutant)
-        again = build(P("again"), a.mutant)
+        lib = build(out, a.mutant, a.legacy)
+        again = build(P("again"), a.mutant, a.legacy)
     except subprocess.CalledProcessError as e:
         step("build", False, ((e.stderr or "") + (e.stdout or "")).strip()[-300:])
         print("RESULT FAIL")
@@ -182,6 +185,48 @@ def main():
             return None
         off = w & 0x3FFFFFF
         return addr + ((off - (1 << 26)) if off & (1 << 25) else off) * 4
+
+    if not a.legacy:
+        # Decode the linked instructions against the independently recorded XNU
+        # rows, not just the selectors used to generate them.
+        import csv
+        with open(os.path.join(HERE, "owners.tsv")) as src:
+            owners = list(csv.DictReader(src, delimiter="\t"))
+        # Sorted distinct names from f68c3c84:research/darling-l04/gaps.json.
+        inventory = "\n".join(sorted(r["symbol"] for r in owners)).encode()
+        step("pinned_gap_inventory", len(owners) == 123 and hashlib.sha256(inventory).hexdigest()
+             == "5c094ea5d97f7ee764ec20339ad55f5a48f5a5991700973b3e1490b98200b5ec")
+        required = {r["symbol"] for r in owners if r["owner"] == "libsystem_kernel"}
+        absent = sorted(required - trie.keys())
+        extra = sorted((trie.keys() - required) & {r["symbol"] for r in owners})
+        step("public_exports", not absent and not extra,
+             f"{len(required)} required, missing {absent}, unexpected {extra}")
+        numbers = {r["name"]: r["nr"] for t in ("bsd", "mach") for r in facts[t]
+                   if r["impl"] in ("real", "machdep")}
+        numbers["machdep.set_tsd"] = int(a02["machdep.nr"]["value"].split(",")[0].split("=")[1], 0)
+        bad = []
+        with open(os.path.join(HERE, "facts/wrappers.tsv")) as src:
+            wrappers = list(csv.DictReader(src, delimiter="\t"))
+        for row in wrappers:
+            sym = row["symbol"]
+            expected_nr = numbers[row["entry"]]
+            # posix_spawn constructs a descriptor before calling its raw stub.
+            addr = trie.get("___posix_spawn" if sym == "_posix_spawn" else sym)
+            if sym == "__thread_set_tsd_base" and addr and dec(addr) != {"op": "movz", "rd": 3, "imm": 2}:
+                bad.append(sym + " wrong machdep operation")
+            actual = None
+            if addr is not None:
+                for pc in range(addr, addr + 32, 4):
+                    op = dec(pc)
+                    if op and op["op"] == "ret":
+                        break
+                    if op and op["op"] in ("movz", "movn") and op["rd"] == 16:
+                        if dec(pc + 4) == {"op": "svc", "imm": 0x80}:
+                            actual = op["imm"] if op["op"] == "movz" else op["value"]
+                        break
+            if actual != expected_nr or int(row["selector"]) != expected_nr:
+                bad.append(f"{sym} got {actual} want {expected_nr}")
+        step("public_selectors", not bad, ", ".join(bad) or f"{len(wrappers)} XNU entries")
 
     decoded_bsd, bad = {}, []
     for sym, row in sorted(table["bsd"].items()):
@@ -289,7 +334,8 @@ def main():
     step("consts_mach_msg_match_facts", defs and not cd, "; ".join(cd) or "%d constants" % len(defs))
 
     # guest -------------------------------------------------------------------------------
-    with open(os.path.join(HERE, "vectors/v0.txt")) if os.path.exists(os.path.join(HERE, "vectors/v0.txt")) else open(os.devnull) as f:
+    transcript = os.path.join(HERE, "vectors/v0.txt" if a.legacy else "vectors/l04-2.txt")
+    with open(transcript) if os.path.exists(transcript) else open(os.devnull) as f:
         expected = f.read()
     transcripts = []
     migmax = {s: r for s, r in table["mig"].items() if "why" not in r}
@@ -368,7 +414,7 @@ def main():
             f.write(serial)
         transcripts.append(serial)
         if a.write_vectors:
-            with open(os.path.join(HERE, "vectors/v0.txt"), "w") as f:
+            with open(transcript, "w") as f:
                 f.write(serial)
             expected = serial
         ok = serial == expected and "L04 K END" in serial and "FAIL" not in serial
@@ -383,7 +429,7 @@ def main():
     step("guest_slides_identical", len(transcripts) == 2 and transcripts[0] == transcripts[1])
 
     # pinned ------------------------------------------------------------------------------
-    pin_path = os.path.join(HERE, "vectors/v0.json")
+    pin_path = os.path.join(HERE, "vectors/v0.json" if a.legacy else "vectors/l04-2.json")
     pin = {"v": 0, "note": "Pinned outputs of tools/run.py. Library bytes are compared only when "
            "clang reports the same version; everything else on every run.",
            "install_name": INSTALL_NAME, "clang": tools["clang"], "lib_sha256": sha(lib),
