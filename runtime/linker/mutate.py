@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 MUTANTS = [
     ("unmeasured command accepted",
-     "im.ignored.iter().find(|c| !MEASURED_IGNORED.contains(c))", "im.ignored.iter().find(|_| false)"),
+     "!MEASURED_IGNORED.contains(&cmd)", "false"),
     ("plan not compared with bytes", "if !same || (ii == 0)", "if false && (ii == 0)"),
     ("segment alignment unchecked", "if s.va % page != 0 || s.vmsize % page != 0 {", "if false {"),
     ("overlap unchecked", "if va < ova.saturating_add(olen) && ova < va.saturating_add(len) {", "if false {"),

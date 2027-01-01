@@ -21,10 +21,10 @@ use tirol_link_plan::{macho, trie, Action, LinkPlan, PlanError, Request, Store};
 use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
 
 /// Non-linking load commands the planner records as ignored and that the loader has
-/// measured on its fixtures: LC_SYMTAB and LC_BUILD_VERSION. The loader does not act on
+/// measured on its fixtures: LC_SYMTAB, LC_BUILD_VERSION and LC_UUID. The loader does not act on
 /// them. Any other ignored command (code signature, function starts, split info, ...)
 /// is refused until someone measures what it needs.
-pub const MEASURED_IGNORED: &[u32] = &[0x2, 0x32];
+pub const MEASURED_IGNORED: &[u32] = &[macho::LC_SYMTAB, macho::LC_BUILD_VERSION, macho::LC_UUID];
 /// Largest number of images and fixups the loader accepts (matches A12's bounds).
 pub const MAX_IMAGES: usize = 32;
 pub const MAX_FIXUPS: usize = 1 << 16;
@@ -187,11 +187,39 @@ fn span_end(va: u64, len: u64) -> Option<u64> {
     va.checked_add(len)
 }
 
+/// A12 records IDs but discards command sizes. Walk only the declared command
+/// area of the parsed image. Never interpret a UUID payload as a command.
+fn valid_commands(bytes: &[u8]) -> Option<()> {
+    fn word(bytes: &[u8]) -> Option<u32> {
+        Some(u32::from_le_bytes(bytes.get(..4)?.try_into().ok()?))
+    }
+    let (header, rest) = bytes.split_at_checked(32)?;
+    let count = word(&header[16..])?;
+    let mut commands = rest.get(..word(&header[20..])? as usize)?;
+    let mut seen_uuid = false;
+    for _ in 0..count {
+        let cmd = word(commands)?;
+        let size = word(commands.get(4..)?)? as usize;
+        if size < 8 || size % 8 != 0 {
+            return None;
+        }
+        commands = commands.get(size..)?;
+        if cmd == macho::LC_UUID {
+            if seen_uuid || size != 24 {
+                return None;
+            }
+            seen_uuid = true;
+        }
+    }
+    commands.is_empty().then_some(())
+}
+
 /// Check the whole plan against the bytes and the subset before touching memory.
 fn validate<S: Store + ?Sized>(
     plan: &LinkPlan,
     store: &S,
     page: u64,
+    c05: bool,
 ) -> Result<Vec<LoadedImage>, LoadError> {
     if plan.images.is_empty() || plan.images.len() > MAX_IMAGES {
         return Err(LoadError::TooMany { what: "images" });
@@ -202,12 +230,6 @@ fn validate<S: Store + ?Sized>(
     let mut out: Vec<LoadedImage> = Vec::new();
     for (ii, im) in plan.images.iter().enumerate() {
         let p = im.path.as_str();
-        if let Some(&cmd) = im.ignored.iter().find(|c| !MEASURED_IGNORED.contains(c)) {
-            return Err(lerr(p, |image| LoadError::UnsupportedCommand {
-                image,
-                cmd,
-            }));
-        }
         let bytes = store.get(p).ok_or_else(|| {
             lerr(p, |image| LoadError::Image {
                 image,
@@ -221,6 +243,28 @@ fn validate<S: Store + ?Sized>(
                 why: "bytes do not parse",
             })
         })?;
+        if let Some(reason) = img.unsupported.first() {
+            return Err(LoadError::Plan(PlanError {
+                image: p.to_string(),
+                kind: tirol_link_plan::ErrorKind::Unsupported(reason.clone()),
+                detail: String::new(),
+            }));
+        }
+        // Check both sources so omitting a command cannot hide its diagnostic.
+        for &cmd in img.ignored.iter().chain(&im.ignored) {
+            if !MEASURED_IGNORED.contains(&cmd) && !(c05 && cmd == macho::LC_DYSYMTAB) {
+                return Err(LoadError::UnsupportedCommand {
+                    image: p.to_string(),
+                    cmd,
+                });
+            }
+        }
+        if img.ignored != im.ignored || valid_commands(bytes).is_none() {
+            return Err(LoadError::Image {
+                image: p.to_string(),
+                why: "ignored commands differ or invalid LC_UUID",
+            });
+        }
         let same = img.segments.len() == im.segments.len()
             && img.segments.iter().zip(&im.segments).all(|(a, b)| {
                 a.vmaddr.checked_add(im.slide) == Some(b.va)
@@ -414,8 +458,33 @@ pub fn load<S: Store + ?Sized, const P: usize>(
     mem: &mut impl PhysMem,
     hw: &mut impl HwSink,
 ) -> Result<Program, LoadError> {
+    load_profile(plan, store, space, frames, mem, hw, false)
+}
+
+/// Like [`load`], with C05's measured LC_DYSYMTAB metadata. Pass the intact
+/// A12 plan. Both profiles refuse LC_CODE_SIGNATURE.
+pub fn load_c05<S: Store + ?Sized, const P: usize>(
+    plan: &LinkPlan,
+    store: &S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Program, LoadError> {
+    load_profile(plan, store, space, frames, mem, hw, true)
+}
+
+fn load_profile<S: Store + ?Sized, const P: usize>(
+    plan: &LinkPlan,
+    store: &S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+    c05: bool,
+) -> Result<Program, LoadError> {
     let page = space.granule().size();
-    let imgs = validate(plan, store, page)?;
+    let imgs = validate(plan, store, page, c05)?;
     check_fixups(plan, &imgs)?;
     for (ii, pi) in plan.init_order.iter().enumerate() {
         let (img, pc) = *pi;
