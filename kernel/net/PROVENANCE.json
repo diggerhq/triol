@@ -1,0 +1,169 @@
+{
+ "v": 0,
+ "note": "K06 sidecar for kernel/net. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket K06"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the K06 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "id": "k06-net-source",
+   "paths": [
+    "src/**",
+    "tests/sockets.rs",
+    "tests/routing.rs",
+    "tests/common/mod.rs",
+    "check.sh",
+    "mutants.py",
+    "tools/fetch-f10.sh",
+    "README.md",
+    "Cargo.toml",
+    "Cargo.lock",
+    ".cargo/config.toml",
+    ".gitignore",
+    "PROVENANCE.json"
+   ],
+   "unknowns": [
+    "Record layouts and option values are from public documentation and man pages, not yet checked against a Mac capture (no Mac reference profile in this run)"
+   ],
+   "notes": "Written from the public socket(2), setsockopt(2), recvmsg(2), unix(4), route(4), sysctl(3), getifaddrs(3) and resolver(5) interfaces: Darwin syscall numbers, constant values, sockaddr/msghdr/cmsghdr/rt_msghdr/if_msghdr layouts. No FreeBSD, Darling, xnu or Apple source or headers were read or copied. No external crates; depends on this repository's drivers/network (F10, pinned by tools/fetch-f10.sh) and kernel/vfs (F01)."
+  },
+  {
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket K06"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the K06 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "id": "k06-net-qemu-harness",
+   "paths": [
+    "qemu/src/**",
+    "qemu/Cargo.toml",
+    "qemu/Cargo.lock",
+    "qemu/build.rs",
+    "qemu/link.ld",
+    "qemu/run.py",
+    "qemu/check-qemu.sh"
+   ],
+   "notes": "Original. qemu/link.ld follows kernel/events/qemu's linker script (F07, same repository, Apache-2.0) with a 4 MiB stack; run.py reuses F10's isolated hubport argv and backend guard (drivers/network/check.py, same repository).",
+   "unknowns": [
+    "Guest ELF hash depends on the checkout path (Cargo hashes path dependencies into symbols and codegen); reproducible only at the same path"
+   ]
+  },
+  {
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket K06"
+   ],
+   "generated": "yes",
+   "generated_by": "F03 worker thread (claude-opus-5-5); copied here with symbols renamed",
+   "upstream": {
+    "repo": "diggerhq/triol",
+    "path": "kernel/threads/stubs/vectors.S",
+    "commit": "3616d7e902bb3d54cd2109e40c1b3755c75b588d",
+    "ticket": "F03"
+   },
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "id": "k06-net-stub-vectors",
+   "paths": [
+    "qemu/stubs/vectors.S"
+   ],
+   "notes": "Copied from a sibling worker's original code in this repository (see upstream). STUB until F03 (or A07/B03) merges its exception entry.",
+   "unknowns": [
+    "Replaced once F03 (or A07/B03) merges its exception entry; not reviewed here beyond the rename"
+   ]
+  },
+  {
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket K06"
+   ],
+   "generated": "yes",
+   "generated_by": "F10 worker thread (claude-opus-5-5); adapted here",
+   "upstream": {
+    "repo": "diggerhq/triol",
+    "path": "drivers/network/src/fixture.rs (cfg(test) hub)",
+    "commit": "376e9659d9e75452d83b16dfb826a5223d055856",
+    "ticket": "F10"
+   },
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "id": "k06-net-stub-hub",
+   "paths": [
+    "tests/common/hub.rs"
+   ],
+   "notes": "Copied from a sibling worker's original code in this repository (see upstream). STUB: F10's in-memory hubport is cfg(test) inside its crate; replace with an exported F10 fixture once available.",
+   "unknowns": [
+    "Whether F10 will export its test hub, or K06 keeps this copy"
+   ]
+  },
+  {
+   "location": "repo",
+   "kind": "data",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer thread for ticket K06"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the K06 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "id": "k06-net-evidence",
+   "paths": [
+    "evidence/**"
+   ],
+   "notes": "Serial transcripts and ELF hashes produced by qemu/check-qemu.sh on QEMU 11.1.2 (virt-8.2, TCG), rust 1.90.0.",
+   "unknowns": [
+    "Produced in one OpenComputer run; ELF hashes are valid only for the same checkout path"
+   ]
+  }
+ ]
+}
