@@ -1,0 +1,14 @@
+{
+  "v": 0,
+  "steps": [
+    {"after_ms": 10, "line": "ls -1"},
+    {"after_ms": 10, "line": "printf 'skip\\nkeep-first\\nkeep-last\\n' | grep '^keep'"},
+    {"after_ms": 10, "line": "sleep 30", "wait_prompt": false},
+    {"after_ms": 300, "key": "^Z"},
+    {"after_ms": 20, "line": "bg"},
+    {"after_ms": 20, "line": "fg", "wait_prompt": false},
+    {"after_ms": 300, "key": "^C"},
+    {"after_ms": 10, "line": "false"},
+    {"after_ms": 10, "line": "echo $?"}
+  ]
+}
