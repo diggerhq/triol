@@ -1,0 +1,18 @@
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+control: unmutated copy passes
+mutant 'SIGPIPE/EPIPE swapped (signal only with SO_NOSIGPIPE)': killed
+mutant 'SO_NOSIGPIPE ignored': killed
+mutant 'rights without room are leaked, not closed': killed
+mutant 'last reference does not close the socket': killed
+mutant 'SO_NREAD reports the whole datagram queue': killed
+mutant 'unix stream close does not stop the peer sending': killed
+mutant 'route lookup takes the shortest prefix': killed
+mutant 'rtm_pid not set to the caller': killed
+mutants: 8/8 killed
+RESULT pass: 11 cases, failed as expected: none (1.1s)
+RESULT pass: 11 cases, failed as expected: ['nosigpipe', 'sigpipe'] (1.1s)
+K06 QEMU: PASS (normal passes; swapped SIGPIPE/EPIPE fails sigpipe and nosigpipe)
+K06 check: pass
