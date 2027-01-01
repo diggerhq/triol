@@ -10,7 +10,7 @@ use tirol_link_plan::Store;
 
 pub const STORE_MAGIC: u32 = 0x3054_5354; // "TST0"
 pub const STORE_VERSION: u32 = 0;
-pub const MAX_STORE_ENTRIES: usize = 32;
+pub const MAX_STORE_ENTRIES: usize = 64;
 pub const MAX_STORE_BYTES: usize = 16 << 20;
 pub const MAX_PATH: usize = 1024;
 const HEADER: usize = 16;
@@ -71,9 +71,11 @@ impl GuestStore {
             .iter()
             .map(|e| e.bytes.len() + e.path.len())
             .sum();
-        if used + bytes.len() + path.len() + HEADER + ENTRY * (self.entries.len() + 1) + 8 * 64
-            > MAX_STORE_BYTES
-        {
+        let count = self.entries.len() + 1;
+        // Keep the v0 allowance for small stores. Each path and payload can
+        // independently require up to seven bytes of padding in blob().
+        let padding = 512.max(2 * 7 * count);
+        if used + bytes.len() + path.len() + HEADER + ENTRY * count + padding > MAX_STORE_BYTES {
             return Err(bad("store size bound exceeded"));
         }
         self.entries.push(Entry {

@@ -218,6 +218,32 @@ def main():
             step("return_to_exit_37", ok)
     guest_case("status_5", SLIDES["s2"], args=["/bin/c05prog", "status=5"])
 
+    # I02 needs 39 store slots. Stage additional copies of a real fixture dylib
+    # under distinct paths, leaving dyld last so EL0 must scan the extended table.
+    def capacity(count):
+        images = [(MAIN, files["c05prog"]), (LIBSYS, files["libSystem.B.dylib"]),
+                  (FIX, files["libc05fix.dylib"])]
+        images.extend(("/usr/lib/system/lib%02d.dylib" % i, files["libc05fix.dylib"])
+                      for i in range(4, count))
+        d = os.path.join(out, "store_%d" % count)
+        rc, launch, _ = tstart(d, files, SLIDES["s1"], images=images)
+        if count == 65:
+            step("store_full_65", rc == 1 and launch.get("reason") == "store"
+                 and launch.get("detail") == 'Store { path: "/usr/lib/dyld", why: "too many entries" }'
+                 and not os.path.exists(os.path.join(d, "launch.bin")), str(launch))
+            return
+        if rc:
+            step("store_%d" % count, False, str(launch))
+            return
+        lines = symbolize(normalizer(launch)(qemu(d, files["kernel.elf"], a.timeout)))
+        # Only the mapped page count changes relative to the existing launch.
+        enter = "C05 K ENTER pages=%d fp=on" % launch["pages"]
+        ok = t1 and lines == t1[:1] + [enter] + t1[2:]
+        step("store_%d" % count, bool(ok), str(lines[-2:]))
+
+    for count in (39, 64, 65):
+        capacity(count)
+
     # guest-side negative controls -----------------------------------------------------
     guest_case("neg_store_write", SLIDES["s1"], args=["/bin/c05prog", "store-write"])
     guest_case("neg_fp_disabled", SLIDES["s2"], extra=["--fp-off"])
