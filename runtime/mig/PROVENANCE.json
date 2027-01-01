@@ -49,9 +49,11 @@
      }
     }
    ],
-   "test_support": {
-    "note": "tests/common/mod.rs is adapted from kernel/mach/tests/common (F04, same origin and licence) as a stand-in for the B05 launcher."
-   }
+   "unknowns": [
+    "No independence review of these interface facts exists yet (A11 open decision 2)",
+    "Bootstrap wire format is launchd-842.92.1's MIG interface; current macOS serves bootstrap over XPC and its behaviour was not observed"
+   ],
+   "notes": "no_std Rust MIG codec and bootstrap check-in/look-up server, host tests over F04's trap layer, random-walk explorer, wire vectors and a mutant script. No external crates; dev-depends on kernel/mach (F04) and kernel/memory (A06) by path. tests/common/mod.rs is adapted from kernel/mach/tests/common (F04, same origin and licence) as a stand-in for the B05 launcher."
   }
  ]
 }
