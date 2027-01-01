@@ -3129,6 +3129,16 @@ From U04-2 #334 (U04-2-1). Import UCD LineBreak.txt and LineBreakTest.txt (Unico
 
 **Acceptance** — Positive: every line of LineBreakTest.txt at the pinned version passes, the generated table is reproducible from the import lock, and U04-2's pinned core wraps its vectors unchanged through this table. Negative control: dropping one rule (for example LB25 numeric or LB30a regional indicators) or mis-classing one code point fails the named conformance lines.
 
+### K10-1-2 · Test-seed entropy Source for the commpage RFC vector on the real kernel
+
+**Needs** K10, K10-1
+
+**Owns** `kernel/commpage/`
+
+From K10-1 #344 (proposed child K10-1-2). Add a test-seed entropy Source to kernel/commpage behind a cargo feature that is off by default, so the RFC 8439 / arc4random vector from K10-1 runs on the real kernel in a QEMU guest (not only on the host). The default build keeps RNDR/hardware entropy only; the feature must not be reachable in a release image.
+
+**Acceptance** — Positive: the K10-1 RFC vector passes in a QEMU guest built with the test-seed feature, and the default build has no test-seed symbol. Negative control: a build that enables the test seed without the feature (or a wrong seed) fails the vector; a default-build check that finds the test-seed symbol fails.
+
 ---
 
 # Reference index and evidence policy

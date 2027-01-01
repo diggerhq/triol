@@ -3857,5 +3857,20 @@
     "positive": "The full LineBreakTest.txt passes. The table regenerates identically, and U04-2's vectors are unchanged through it.",
     "negative": "A dropped UAX #14 rule or a mis-classed code point fails the named conformance lines.",
     "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "K10-1-2",
+    "track": "v2-core",
+    "title": "Test-seed entropy Source for the commpage RFC vector on the real kernel",
+    "needs": [
+      "K10",
+      "K10-1"
+    ],
+    "owns": "kernel/commpage",
+    "work": "From K10-1 #344 (proposed child K10-1-2). Add a test-seed entropy Source to kernel/commpage behind a cargo feature that is off by default, so the RFC 8439 / arc4random vector from K10-1 runs on the real kernel in a QEMU guest (not only on the host). The default build keeps RNDR/hardware entropy only; the feature must not be reachable in a release image.",
+    "accept": "Positive: the K10-1 RFC vector passes in a QEMU guest built with the test-seed feature, and the default build has no test-seed symbol. Negative control: a build that enables the test seed without the feature (or a wrong seed) fails the vector; a default-build check that finds the test-seed symbol fails.",
+    "positive": "The K10-1 RFC vector passes in a QEMU guest built with the test-seed feature; the default build has no test-seed symbol.",
+    "negative": "A wrong seed fails the guest vector, and a default build carrying the test-seed symbol fails the check.",
+    "base": "original (Apache-2.0)"
   }
 ]
