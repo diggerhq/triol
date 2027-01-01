@@ -1,0 +1,56 @@
+
+
+U-Boot 2025.01-3+deb13u1 (Jun 24 2026 - 09:07:15 +0000)
+
+DRAM:  512 MiB
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash... *** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+Bus xhci_pci: Register 8001040 NbrPorts 8
+Starting the controller
+USB XHCI 1.00
+scanning bus xhci_pci for devices... 2 USB Device(s) found
+Net:   No ethernet found.
+[?25h
+Hit any key to stop autoboot:  2  1  0 
+Scanning for bootflows in all bootdevs
+Seq  Method       State   Uclass    Part  Name                      Filename
+---  -----------  ------  --------  ----  ------------------------  ----------------
+Scanning global bootmeth 'efi_mgr':
+7[r[999;999H[6n8Cannot persist EFI variables without system partition
+Missing TPMv2 device for EFI_TCG_PROTOCOL
+Missing RNG device for EFI_RNG_PROTOCOL
+  0  efi_mgr      ready   (none)       0  <NULL>                    
+** Booting bootflow '<NULL>' with efi_mgr
+Loading Boot0000 'usb 0' failed
+Loading Boot0001 'virtio 0' failed
+EFI boot manager: Cannot load any image
+Boot failed (err=-14)
+Scanning bootdev 'fw-cfg@9020000.bootdev':
+fatal: no kernel available
+Scanning bootdev 'usb_mass_storage.lun0.bootdev':
+  1  script       ready   usb_mass_    1  usb_mass_storage.lun0.boo /boot.scr
+** Booting bootflow 'usb_mass_storage.lun0.bootdev.part_1' with script
+H01 SCRIPT removable
+648 bytes read in 3 ms (210.9 KiB/s)
+## Flattened Device Tree blob at 5e576df0
+   Booting using the fdt blob at 0x5e576df0
+Working FDT set to 5e576df0
+   Loading Device Tree to 000000005d443000, end 000000005d545fff ... OK
+Working FDT set to 5d443000
+
+Starting kernel ...
+
+H01 PROBE v=0
+H01 EL 1
+H01 MIDR 0x00000000414fd0b1
+H01 MMFR0 0x0000000000101122
+H01 PFR0 0x1100000011110012
+H01 TGRAN16 1
+H01 DTB 0x000000005d443000 MAGIC ok SIZE 0x0000000000002000
+H01 VERDICT granule16k_supported
+H01 END

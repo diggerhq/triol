@@ -1,0 +1,85 @@
+{
+ "v": 0,
+ "as_of": "2027-01-01",
+ "note": "Facts with source 'model-knowledge' were not re-verified in this thread and are hypotheses until a reviewer or the hardware confirms them. 'unknown' fails a rule.",
+ "rules": ["buyable", "docs_public", "removable_boot_no_internal_write", "recovery_path", "debug_uart", "granule16k_all_cores"],
+ "candidates": [
+  {
+   "id": "mnt-reform2-rcore-rk3588",
+   "name": "MNT Reform 2 with RCORE RK3588 processor module (Firefly iCore-3588Q SoM)",
+   "soc": "Rockchip RK3588", "cores": ["cortex-a76", "cortex-a55"],
+   "buyable": true,
+   "docs_public": true,
+   "removable_boot_no_internal_write": true,
+   "recovery_path": true,
+   "debug_uart": true,
+   "granule16k_all_cores": true,
+   "firmware": "Stock U-Boot on module eMMC (since late 2024), loads boot.scr; Rockchip TPL DDR init blob; TF-A BL31",
+   "description": "device tree (ACPI only via third-party edk2-rk3588, not used)",
+   "interrupt_controller": "GICv3 (Arm GIC-600)",
+   "console": "UART2 DW APB 16550-compatible at 0xfeb50000, reg-shift 2, 1500000 8N1, motherboard header S1 (J18) or USB-C via DIP SW4 1+2",
+   "storage": "module eMMC (internal, never written), SD slot (removable, boot medium), NVMe on PCIe (internal, never written)",
+   "input": "keyboard and trackball are USB HID devices behind the RK3588 USB host (MNT open firmware)",
+   "sources": {
+    "boot_sd_emmc_uboot": "https://mntre.com/documentation/reform-handbook/advanced.html",
+    "uart_s1_1500000": "https://mntre.com/documentation/reform-handbook/advanced.html",
+    "schematics_kicad": "https://source.mnt.re/reform",
+    "mainline_uboot_board": "https://www.mail-archive.com/u-boot@lists.denx.de/msg554897.html",
+    "uart2_0xfeb50000": "https://wiki.pine64.org/wiki/QuartzPro64_Development",
+    "bootrom_order_maskrom": "https://github.com/mvimercati/rock-5t-dietpi-boot-nvme/issues/1",
+    "granule16k": "QEMU cortex-a76/cortex-a55 models, this ticket's guest cases (model, not silicon)",
+    "buyable": "model-knowledge"
+   }
+  },
+  {
+   "id": "lenovo-thinkpad-x13s",
+   "name": "Lenovo ThinkPad X13s Gen 1 (Snapdragon 8cx Gen 3)",
+   "soc": "Qualcomm SC8280XP", "cores": ["cortex-x1", "cortex-a78c"],
+   "buyable": true, "docs_public": false,
+   "removable_boot_no_internal_write": true, "recovery_path": true,
+   "debug_uart": false, "granule16k_all_cores": true,
+   "why_not": "no user-accessible debug UART (solder test points); SoC TRM not public; firmware hypervisor keeps EL2",
+   "sources": {"all": "model-knowledge"}
+  },
+  {
+   "id": "pinebook-pro",
+   "name": "PINE64 Pinebook Pro (RK3399)",
+   "soc": "Rockchip RK3399", "cores": ["cortex-a72", "cortex-a53"],
+   "buyable": "unknown", "docs_public": true,
+   "removable_boot_no_internal_write": true, "recovery_path": true,
+   "debug_uart": true, "granule16k_all_cores": false,
+   "why_not": "Cortex-A53/A72 lack the 16 KiB granule (guest case removable-a53; contract forbids a 4 KiB substitute)",
+   "sources": {"granule16k": "QEMU cortex-a53 model, this ticket", "other": "model-knowledge"}
+  },
+  {
+   "id": "mnt-reform2-imx8mq",
+   "name": "MNT Reform 2 with i.MX8MQ module",
+   "soc": "NXP i.MX8MQ", "cores": ["cortex-a53"],
+   "buyable": true, "docs_public": true,
+   "removable_boot_no_internal_write": true, "recovery_path": true,
+   "debug_uart": true, "granule16k_all_cores": false,
+   "why_not": "Cortex-A53 lacks the 16 KiB granule",
+   "sources": {"uart": "https://mntre.com/documentation/reform-handbook/advanced.html", "granule16k": "QEMU cortex-a53 model, this ticket"}
+  },
+  {
+   "id": "apple-macbook-air-m2",
+   "name": "Apple MacBook Air (M2)",
+   "soc": "Apple M2", "cores": ["apple-avalanche", "apple-blizzard"],
+   "buyable": true, "docs_public": false,
+   "removable_boot_no_internal_write": false, "recovery_path": true,
+   "debug_uart": false, "granule16k_all_cores": true,
+   "why_not": "third-party boot needs a stub partition written to the internal SSD; no public SoC docs; Apple material rules (docs/decisions.md)",
+   "sources": {"all": "model-knowledge"}
+  },
+  {
+   "id": "snapdragon-x-elite-laptop",
+   "name": "Snapdragon X Elite laptops (e.g. Dell XPS 13 9345)",
+   "soc": "Qualcomm X1E80100", "cores": ["oryon"],
+   "buyable": true, "docs_public": false,
+   "removable_boot_no_internal_write": true, "recovery_path": true,
+   "debug_uart": false, "granule16k_all_cores": "unknown",
+   "why_not": "no accessible debug UART; closed firmware and docs",
+   "sources": {"all": "model-knowledge"}
+  }
+ ]
+}
