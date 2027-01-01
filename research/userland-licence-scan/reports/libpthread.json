@@ -951,6 +951,14 @@
 "kind": "submodule",
 "path": "src/external/libpthread",
 "revision": "795d382b718715fdac2e5c16ca3d5c11488fa6f9",
+"stock_counts": {
+"APSL-2.0": 61,
+"Apache-2.0": 4,
+"BSD-2-Clause": 18,
+"BSD-3-Clause": 25,
+"NOASSERTION": 102
+},
+"stock_differences": {},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-2.0": 61,
