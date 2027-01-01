@@ -56,7 +56,11 @@ The separate stack test extracts the linked probe instructions from the
 Mach-O text section. An original arm64 caller under QEMU user mode checks
 a zero request, the C01 frame size, three writable 16 KiB pages and register
 preservation. Crossing an unmapped 16 KiB guard between two mapped regions
-must fault even though the endpoint is accessible. A no-op returns instead.
+must fault at 0x807000 even though the endpoint is accessible. A no-op
+returns instead. A 0xc030-byte request reaches 0x808000 after all full
+strides and must fault at 0x807fd0 on its final 48-byte step. Rounding
+the size down to 0xc000 skips this read and returns. The runner checks
+both SIGSEGV and the exact guest si_addr from QEMU's -strace output.
 This checks the instruction sequence in isolation. The private C07 run
 reaches symbol binding only.
 
