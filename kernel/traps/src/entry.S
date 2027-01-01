@@ -248,6 +248,7 @@ tirol_el0_probe:
     ldr     x1, [x0]
     svc     #0x13
 tirol_el0_probe_end:
-.if tirol_el0_probe_end - tirol_el0_probe != 64
-.error "probe size drifted"
-.endif
+// Size check that also assembles with optimisation (a label difference is not
+// an absolute expression for `.if` there): `.org` fails if the probe grew past
+// 64 bytes; a shorter probe fails check.sh's word-for-word comparison.
+.org tirol_el0_probe + 64
