@@ -13,7 +13,7 @@ ld64.lld: error: undefined symbol: _malloc
 
 ## Reproduce
 
-Use x86-64 Linux, LLVM 21.1.8 (clang, ld64.lld and llvm-readtapi),
+Use x86-64 Linux, LLVM 19.1.7 or 21.1.8 (clang, ld64.lld and llvm-readtapi),
 Python 3 with PyYAML, native cc, make, Git, GNU tar and network for I01.
 From the repository root, in a path without spaces
 
@@ -22,11 +22,16 @@ git fetch origin e7eaa63b9fc89b5db43ca8c56fb186baa146af18
 research/shell-alt/build.sh dash --verify
 ```
 
-Omit --verify to measure a different compiler or runtime without requiring
-the pinned hash. Each run builds twice in scratch, compares executables and
+--verify compares first/inventory.json with the committed imports.json after
+checking the strict link gaps. Only the executable SHA-256 is excluded from
+this cross-compiler comparison. The pinned verifier still checks the complete
+first/imports.json and second/imports.json against their respective binaries.
+Omit --verify to measure a changed import set.
+
+Each run builds twice in scratch, compares executables and
 tables byte for byte, removes _write and rejects a fabricated row. The
 printed directory contains first/src/dash, first/imports.json, first/strict.log,
-first/make.log and second/ equivalents. The executable SHA-256 was
+first/make.log and second/ equivalents. The LLVM 21.1.8 executable SHA-256 was
 b18f3193eebe21ae73e602d4e84cdef19baf84e4b18712de324dd71b4e9641ae.
 
 * interfaces.py builds both original providers from the checkout and uses
@@ -56,7 +61,7 @@ for f in libSystem.B libsystem_kernel; do
     git show "11a55a129bcd8b9455b5c0d964cffeb07ff916d7:runtime/tbd/$f.tbd" >"$D/$f.tbd"
 done
 research/shell-alt/verifier.sh --tbd "$D/libSystem.B.tbd" --tbd "$D/libsystem_kernel.tbd" \
-    "$D/first/src/dash" --verify research/shell-alt/imports.json
+    "$D/first/src/dash" --verify "$D/first/imports.json"
 research/shell-alt/check.sh --provisional
 ```
 

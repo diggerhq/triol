@@ -42,7 +42,13 @@ audit = [Path(__file__).with_name("verifier.sh"), "--tbd", system, "--tbd", kern
 table = src.parent / "imports.json"
 table.write_bytes(subprocess.check_output(audit))
 subprocess.run([*audit, "--verify", table], check=True)
-rows = json.loads(table.read_bytes())["imports"]
+report = json.loads(table.read_bytes())
+rows = report["imports"]
 if {row["symbol"] for row in rows if not row["exported"]} != missing:
     raise SystemExit("inventory disagrees with strict link")
 print(f"{len(rows)} imports, {len(missing)} missing", flush=True)
+
+# Keep the image digest in the verified per-build report only. The shared
+# baseline covers every row, including providers, images and export status.
+del report["sha256"]
+(src.parent / "inventory.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")

@@ -713,8 +713,5 @@
       "symbol": "_umask"
     }
   ],
-  "sha256": {
-    "dash": "b18f3193eebe21ae73e602d4e84cdef19baf84e4b18712de324dd71b4e9641ae"
-  },
   "v": 0
 }

@@ -46,6 +46,7 @@ for run in first second; do
 done
 cmp first/src/dash second/src/dash
 cmp first/imports.json second/imports.json
+cmp first/inventory.json second/inventory.json
 sha256sum first/src/dash second/src/dash first/imports.json
 audit=("$here/verifier.sh" --tbd kernel.tbd first/src/dash)
 sed 's/, _write / /' system.tbd >removed.tbd
@@ -66,6 +67,6 @@ if "${audit[@]}" --tbd system.tbd --verify forged.json 2>error; then exit 1; fi
 grep -qx 'import table differs from regenerated inventory' error
 echo 'PASS dash removed _write and fabricated row detected'
 if [[ ${2:-} == --verify ]]; then
-    "${audit[@]}" --tbd system.tbd --verify "$here/imports.json"
+    diff -u "$here/imports.json" first/inventory.json
     echo 'PASS pinned dash inventory'
 fi
