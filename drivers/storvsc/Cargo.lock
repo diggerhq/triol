@@ -7,8 +7,13 @@ name = "tirol-storvsc"
 version = "0.1.0"
 dependencies = [
  "tirol-virtio",
+ "tirol-vmbus",
 ]
 
 [[package]]
 name = "tirol-virtio"
+version = "0.1.0"
+
+[[package]]
+name = "tirol-vmbus"
 version = "0.1.0"

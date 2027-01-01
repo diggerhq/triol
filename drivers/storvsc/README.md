@@ -13,6 +13,7 @@ T10 SCSI, UEFI and FAT32 documents; see `PROVENANCE.json`.
 - `src/gpt.rs`, `src/fat.rs`, `src/sha256.rs` — GPT (CRCs checked), read-only FAT32, SHA-256:
   enough to read `\TIROL\KERNEL.ELF` from the ESP and hash it (`hash_esp_file`).
 - `src/guest.rs` — bare-metal aarch64 harness for QEMU `virt`.
+- `src/vmbus.rs` — `Transport` over AZ05's `tirol-vmbus` channel.
 - `tests/model/` — independent storvsp host model with fault injection; `tests/host.rs` — 27 tests.
 - `tools/mkdisk.sh` — builds the 80 MiB GPT + FAT32 test disk (AZ08 layout) and `disk.json`.
 
@@ -40,10 +41,10 @@ gdisk, dosfstools, mtools, qemu-system-aarch64 ≥ 8.2, python3.
 
 ## Stubs
 
-- **AZ05 transport.** `tirol-vmbus` (PR #89) has no GPA-direct send (`Ring::send` always writes
-  an in-band header). storvsc uses its own `Transport` trait (`send_inband`, `send_gpa_direct`,
-  `recv`, `relax`); the host model implements it. Needed from AZ05:
-  `Vmbus::send_gpa_direct(ch, trans_id, byte_offset, byte_count, pfns, payload)`.
+- **AZ05 transport (resolved).** `src/vmbus.rs` implements `Transport` over `tirol-vmbus`
+  (`send`, `send_gpa_direct`, `recv`; path dependency `../vmbus`). It builds only once AZ05
+  (PR #89) is on main. The adapter is not run here: the storvsc tests use the storvsp model, and
+  tirol-vmbus's host model is private to its tests.
 - **Channel discovery (AZ05/AZ03).** The storage channel offer and ring GPAs come from VMBus; not wired.
 - **QEMU stands in for VMBus.** The guest harness reads the same disk format through F09 virtio-blk
   to prove GPT/FAT32/SHA-256 on target; the storvsc path itself runs only against the host model.

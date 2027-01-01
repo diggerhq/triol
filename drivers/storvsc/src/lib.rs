@@ -3,7 +3,8 @@
 //! the OS disk.
 //!
 //! Layers: `proto` (VSTOR packet and SRB layout), `scsi` (CDBs and sense), `storvsc` (the
-//! driver over a `Transport` and a `Dma` bounce buffer), `gpt`, `fat`, `sha256`.
+//! driver over a `Transport` and a `Dma` bounce buffer), `vmbus` (the `Transport` over AZ05),
+//! `gpt`, `fat`, `sha256`.
 //! Host tests drive the driver against an independent host model in `tests/model`.
 #![cfg_attr(not(test), no_std)]
 
@@ -13,6 +14,7 @@ pub mod proto;
 pub mod scsi;
 pub mod sha256;
 pub mod storvsc;
+pub mod vmbus;
 
 pub use storvsc::{Stats, Storvsc};
 
@@ -38,9 +40,8 @@ pub struct Received {
 
 /// What storvsc needs from an open VMBus channel.
 ///
-/// STUB (AZ05): `tirol-vmbus` (PR #89) has in-band send and receive but no GPA-direct send;
-/// the kernel adapter over `Vmbus` + `Channel` is written when that lands. Tests use the
-/// host model in `tests/model`.
+/// `vmbus::VmbusTransport` implements it over AZ05's `tirol-vmbus`; host tests use the
+/// storvsp model in `tests/model`.
 pub trait Transport {
     /// One in-band packet (type 6) with completion requested.
     fn send_inband(&mut self, trans_id: u64, payload: &[u8]) -> Result<(), Error>;
