@@ -6,6 +6,7 @@
    "conflicts": [
     "GPL-3.0-or-later with APSL-2.0: APSL is not GPL-compatible (FSF list)"
    ],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 75,
     "Apache-2.0": 2,
@@ -36,6 +37,7 @@
    "base": "src/external/foundation@4bca94ddd83b",
    "compiled_files": 280,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "GPL-3.0-or-later": 84,
     "LGPL-2.0-or-later": 11,
@@ -140,6 +142,10 @@
    "conflicts": [
     "GPL-3.0-only with APSL-2.0: APSL is not GPL-compatible (FSF list)"
    ],
+   "deny_compiled": [
+    "src/external/libsystem/CompatibilityHacks.c: APPLE_NON_OPEN_TERMS",
+    "src/external/libsystem/init.c: APPLE_NON_OPEN_TERMS"
+   ],
    "files_by_licence": {
     "APSL-2.0": 2,
     "GPL-3.0-only": 1,
@@ -164,6 +170,7 @@
    "base": "src/external/objc4@6817a92c8aef",
    "compiled_files": 44,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 40,
     "NOASSERTION": 4
@@ -184,6 +191,7 @@
    "base": "src/libcache@2e20fd3dfb6c",
    "compiled_files": 1,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "GPL-3.0-or-later": 1
    },
@@ -200,6 +208,7 @@
    "base": "src/external/commoncrypto@3883e4c12985",
    "compiled_files": 53,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 49,
     "NOASSERTION": 4
@@ -220,6 +229,7 @@
    "base": "src/external/compiler-rt@b9cde1220085",
    "compiled_files": 158,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "MIT": 158
    },
@@ -234,6 +244,7 @@
    "base": "src/external/copyfile@c57f94f57f45",
    "compiled_files": 2,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 2
    },
@@ -248,6 +259,7 @@
    "base": "src/external/corecrypto@2031d479a0f0",
    "compiled_files": 121,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "GPL-3.0-only": 111,
     "GPL-3.0-or-later": 7,
@@ -384,6 +396,7 @@
    "base": "src/external/libdispatch@23f70bf520ed",
    "compiled_files": 31,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "Apache-2.0": 31
    },
@@ -400,6 +413,7 @@
    "conflicts": [
     "GPL-3.0-or-later with APSL-2.0: APSL is not GPL-compatible (FSF list)"
    ],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 28,
     "GPL-3.0-or-later": 2
@@ -418,6 +432,7 @@
    "base": "src/external/keymgr@b54745f81ed0",
    "compiled_files": 1,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "LGPL-2.0-or-later": 1
    },
@@ -432,6 +447,7 @@
    "base": "src/launchd@2e20fd3dfb6c",
    "compiled_files": 3,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "Apache-2.0": 3
    },
@@ -446,6 +462,9 @@
    "base": "src/external/cctools@f5a265efb2b0",
    "compiled_files": 7,
    "conflicts": [],
+   "deny_compiled": [
+    "src/external/cctools/libmacho/slot_name.c: APPLE_NON_OPEN_TERMS"
+   ],
    "files_by_licence": {
     "APSL-2.0": 7
    },
@@ -460,6 +479,7 @@
    "base": "src/quarantine@2e20fd3dfb6c",
    "compiled_files": 1,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "LGPL-3.0-only": 1
    },
@@ -474,6 +494,7 @@
    "base": "src/external/removefile@7d56598980f0",
    "compiled_files": 5,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "MIT": 5
    },
@@ -488,6 +509,7 @@
    "base": "src/external/syslog@8d4e8b85c7fa",
    "compiled_files": 16,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 16
    },
@@ -502,6 +524,7 @@
    "base": "src/external/libclosure@a66953bf8820",
    "compiled_files": 4,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "NOASSERTION": 4
    },
@@ -522,6 +545,10 @@
    "compiled_files": 585,
    "conflicts": [
     "GPL-3.0-or-later with APSL-2.0: APSL is not GPL-compatible (FSF list)"
+   ],
+   "deny_compiled": [
+    "src/external/libc/darwin/compatibility_hacks.c: APPLE_NON_OPEN_TERMS",
+    "src/external/libc/emulated/brk.c: APPLE_NON_OPEN_TERMS"
    ],
    "files_by_licence": {
     "APSL-2.0": 115,
@@ -617,6 +644,7 @@
    "base": "src/external/configd@c647ae58a9d0",
    "compiled_files": 4,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 3,
     "NOASSERTION": 1
@@ -635,6 +663,10 @@
    "compiled_files": 8,
    "conflicts": [
     "GPL-3.0-only with APSL-2.0: APSL is not GPL-compatible (FSF list)"
+   ],
+   "deny_compiled": [
+    "src/external/libsystem/CompatibilityHacks.c: APPLE_NON_OPEN_TERMS",
+    "src/external/libsystem/init.c: APPLE_NON_OPEN_TERMS"
    ],
    "files_by_licence": {
     "APSL-2.0": 2,
@@ -662,6 +694,7 @@
    "conflicts": [
     "GPL-3.0-only with APSL-2.0: APSL is not GPL-compatible (FSF list)"
    ],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 1,
     "GPL-3.0-only": 2
@@ -680,6 +713,7 @@
    "base": "src/external/coretls@e3ee97176d5b",
    "compiled_files": 31,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 26,
     "NOASSERTION": 5
@@ -702,6 +736,10 @@
    "compiled_files": 585,
    "conflicts": [
     "GPL-3.0-or-later with APSL-2.0: APSL is not GPL-compatible (FSF list)"
+   ],
+   "deny_compiled": [
+    "src/external/libc/darwin/compatibility_hacks.c: APPLE_NON_OPEN_TERMS",
+    "src/external/libc/emulated/brk.c: APPLE_NON_OPEN_TERMS"
    ],
    "files_by_licence": {
     "APSL-2.0": 115,
@@ -797,6 +835,7 @@
    "base": "src/external/mDNSResponder@a318ce5d4cd0",
    "compiled_files": 5,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "Apache-2.0": 2,
     "BSD-3-Clause": 3
@@ -812,6 +851,7 @@
    "base": "src/duct@2e20fd3dfb6c",
    "compiled_files": 7,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "GPL-3.0-only": 7
    },
@@ -834,6 +874,7 @@
    "base": "src/libsystem_eligibility@2e20fd3dfb6c",
    "compiled_files": 1,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "GPL-3.0-or-later": 1
    },
@@ -850,6 +891,7 @@
    "base": "src/libsystem_featureflags@2e20fd3dfb6c",
    "compiled_files": 1,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "GPL-3.0-or-later": 1
    },
@@ -866,6 +908,7 @@
    "base": "src/external/Libinfo@74143a229546",
    "compiled_files": 107,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-1.1": 76,
     "APSL-2.0": 15,
@@ -892,6 +935,7 @@
    "base": "runtime/libsystem_kernel@main",
    "compiled_files": 20,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "Apache-2.0": 20
    },
@@ -908,6 +952,7 @@
    "conflicts": [
     "GPL-3.0-only/GPL-3.0-or-later with APSL-1.1: APSL is not GPL-compatible (FSF list)"
    ],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-1.1": 2,
     "BSD-2-Clause": 3,
@@ -1025,6 +1070,7 @@
    "base": "src/external/libmalloc@b17e7381fa65",
    "compiled_files": 19,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 19
    },
@@ -1039,6 +1085,7 @@
    "base": "src/networkextension@2e20fd3dfb6c",
    "compiled_files": 2,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "GPL-3.0-only": 2
    },
@@ -1056,6 +1103,7 @@
    "base": "src/external/libnotify@b01dce828341",
    "compiled_files": 3,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 3
    },
@@ -1070,6 +1118,9 @@
    "base": "src/external/libplatform@cbdffc071fcf",
    "compiled_files": 46,
    "conflicts": [],
+   "deny_compiled": [
+    "src/external/libplatform/src/os/alloc_once.c: APPLE_NON_OPEN_TERMS"
+   ],
    "files_by_licence": {
     "APSL-2.0": 28,
     "Apache-2.0": 7,
@@ -1087,6 +1138,7 @@
    "base": "src/external/libpthread@795d382b7187",
    "compiled_files": 14,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "APSL-2.0": 13,
     "Apache-2.0": 1
@@ -1102,6 +1154,7 @@
    "base": "src/sandbox@2e20fd3dfb6c",
    "compiled_files": 1,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "GPL-3.0-only": 1
    },
@@ -1118,6 +1171,7 @@
    "base": "src/external/libtrace@ab7592a96756",
    "compiled_files": 13,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "BSD-2-Clause": 12,
     "GPL-3.0-or-later": 1
@@ -1135,6 +1189,7 @@
    "base": "src/external/libunwind@827b26a1ee50",
    "compiled_files": 9,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "Apache-2.0 WITH LLVM-exception": 9
    },
@@ -1149,6 +1204,7 @@
    "base": "src/external/libxpc@12de628b8d1c",
    "compiled_files": 41,
    "conflicts": [],
+   "deny_compiled": [],
    "files_by_licence": {
     "BSD-3-Clause": 1,
     "GPL-3.0-or-later": 40
@@ -1202,7 +1258,7 @@
    "unknown_compiled": []
   }
  },
- "note": "Reconciled per-dylib licence label: the AND of every licence I01's scan finds on the fork files compiled into the dylib (I04's compiled list), most files first. NOASSERTION files are listed in unknown_compiled, not in the label; gpl_compiled lists GPL/AGPL files. conflicts applies I01's rules.json incompatible pairs. Generated by scan.py labels from reports/.",
+ "note": "Reconciled per-dylib licence label: the AND of every licence I01's scan finds on the fork files compiled into the dylib (I04's compiled list), most files first. NOASSERTION files are listed in unknown_compiled, not in the label; gpl_compiled lists GPL/AGPL files; deny_compiled lists compiled files I01's deny scan flags. conflicts applies I01's rules.json incompatible pairs. Generated by scan.py labels from reports/.",
  "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
  "v": 0
 }
