@@ -1,0 +1,27 @@
+[package]
+name = "tirol-iosurface"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+# K02: memory entries and per-task maps back every surface.
+tirol-machvm = { path = "../../kernel/machvm" }
+# F04: surface ports are real receive rights in the service's IPC space.
+tirol-mach = { path = "../../kernel/mach" }
+# A06 / B01 types that K02's Env is generic over.
+tirol-memory = { path = "../../kernel/memory" }
+tirol-mmu = { path = "../../kernel/mmu" }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]
+exclude = ["qemu"]
