@@ -48,6 +48,10 @@ impl<'s> TaskSlot<'s> {
         Some(Identity { pid, generation })
     }
 
+    pub fn is_active(&self) -> bool {
+        self.active.is_some()
+    }
+
     /// Executable main ranges from the validated plan, never from the guest.
     pub fn text_ranges(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
         self.text.iter().map(|&(base, len, _)| (base, len))

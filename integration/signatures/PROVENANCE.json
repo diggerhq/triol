@@ -28,7 +28,7 @@
       ],
       "status": "recorded",
       "unknowns": [],
-      "notes": "Original build wrapper, Python fixture generator and host checker, and documentation. Uses public Mach-O and CodeDirectory format facts and the in-tree integration/dynamic/fixtures builder. Tested with LLVM 21.1.8. Generated images stay outside Git. No Apple SDK, third-party source or private inputs used."
+      "notes": "Original fixture generator, guest runner, host graders and documentation. reference.json transcribes only published short observations from K08 at 49a6036. No independent capture. Uses public Mach-O and CodeDirectory format facts and the in-tree integration/dynamic/fixtures builder. Tested with LLVM 21.1.8. Generated images stay outside Git. No Apple SDK, third-party source or private inputs used."
     }
   ]
 }

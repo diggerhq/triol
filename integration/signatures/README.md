@@ -41,8 +41,10 @@ private capture is needed. Keep generated images out of Git.
 ## Guest enforcement controls
 
 From the repository root run `sh integration/signatures/guest.sh`. It builds
-an opt-in public fixture and runs three debug kernels twice each. Ordinary
-C06 and the default C05 loader continue to refuse signed mains. The guest
+a public fixture and runs twelve QEMU boots. The ordinary C06 queue with
+`enforce-main` uses the shared verified C05 entry without diagnostic features.
+The default build refuses signed mains. Dispatch of 169/170 and instruction
+fault verification follow the live task state, independently of the queue. The guest
 supports one live task, plain ad hoc main signatures and read-only csops
 queries. Signed dependencies and entitlements remain unsupported.
 
@@ -57,13 +59,31 @@ read-only. Only a valid frame regains execute permission.
 Two diagnostic builds change the last byte of the mapped page after execute
 permission is revoked, one layout per build. The immutable file stays
 unchanged. The dylib initializer calls getpid before the main instruction
-fault. The verifier records an invalid page, the trap ends the task with
-signal 9, and the next clean program must run. Preflight refusal alone
+fault. The verifier records an invalid page, the trap ends the task with signing
+reason 9, and the next clean program must run. The T0 signal record
+describes the trap outcome. BSD signal delivery is untested. Preflight refusal alone
 cannot pass this test.
 
 On success the guest writes the CDHash, short identity header and full
-identity before its ordinary challenge. The host parses the public signed
-image independently and compares all 44 bytes. It checks that query sites
+identity, two empty-entitlement buffer sentinels and audit status before
+its ordinary challenge. The host parses the public signed
+image independently and compares all 64 bytes. It checks that query sites
 lie in main text, without requiring a particular instruction offset.
-This is fixture-only evidence. It does not establish production dispatch,
-full policy support, or agreement with a Mac reference.
+
+The suite also runs four refusal queues, each with a healthy successor
+after each refusal on both layouts. Altered file bytes fail preflight.
+Duplicate, short and out-of-file signature commands fail parsing. Each
+refusal must have zero mapped pages and no task publication. A host control
+removes the signature ID from the plan for a genuinely signed image,
+requires zero mapping events, then restores it and loads the same image.
+
+## Reference limits
+
+`reference.json` records short facts from the single Mac capture reported
+in [the pinned K08 summary](https://github.com/diggerhq/triol/blob/49a6036bf38cb617cd753d7ba3ebcb1deced2ed5/kernel/codesign/README.md).
+The host compares plain ad hoc status, four errno cases and the damaged
+page termination tuple. It computes the CDHash separately from the image.
+No independent Mac capture is available. Empty XML and DER success with
+unchanged buffers are guest regression expectations only. The original Mac
+summary omits these results. Launch refusal for a file carrying entitlements
+is a separate case. Developer-ID behavior and full K08 acceptance remain open.

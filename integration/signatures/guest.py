@@ -1,6 +1,7 @@
 """Grade the diagnostic guest, including same-PID reuse and a refused launch."""
 
 import hashlib
+import json
 import struct
 import subprocess
 import sys
@@ -8,6 +9,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path("integration/dynamic/tools").resolve()))
 from diag import run, diag, images, inside, text_of, MAIN, LIBSYSTEM
+
+
+REFERENCE = json.loads(Path(__file__).with_name("reference.json").read_text())
+STATUS = REFERENCE["plain_adhoc_status"]
+DAMAGE = REFERENCE["damaged_text"]
+ERRNO = REFERENCE["errno"]
 
 
 def expected_payload(image):
@@ -29,7 +36,14 @@ def expected_payload(image):
     assert struct.unpack_from(">II", directory) == (0xFADE0C02, len(directory))
     assert directory[36:38] == bytes([32, 2])
     header = struct.pack(">II", 0, 16)
-    return hashlib.sha256(directory).digest()[:20] + header + header + b"c06prog\0"
+    return (
+        hashlib.sha256(directory).digest()[:20]
+        + header
+        + header
+        + b"c06prog\0"
+        + bytes([0xA5]) * 16
+        + struct.pack("<I", int(STATUS, 16))
+    )
 
 
 def grade(challenge, lines, payload, killed):
@@ -59,20 +73,20 @@ def grade(challenge, lines, payload, killed):
             )
             check_index = lines.index(f"LIFE CHECK {n} {va:#x}")
             assert (
-                lines.index(f"LIFE ACTIVE {n} {pid} {gen} 22000201")
+                lines.index(f"LIFE ACTIVE {n} {pid} {gen} {STATUS}")
                 < fetch_index
                 < check_index
             )
             expected.append(f"LIFE NX {n} {va:#x}")
             if gen > 1:
                 expected.append(f"LIFE STALE {n} 41 {gen - 1}")
-            expected.append(f"LIFE ACTIVE {n} {pid} {gen} 22000201")
+            expected.append(f"LIFE ACTIVE {n} {pid} {gen} {STATUS}")
             expected.append(f"LIFE CHECK {n} {va:#x}")
             if n == killed:
                 expected.extend(
                     [
-                        f"LIFE KILL {n} CODESIGNING 2 Invalid Page",
-                        f"T0 SIGNAL {n} 9",
+                        f"LIFE KILL {n} {DAMAGE['namespace']} {DAMAGE['code']} {DAMAGE['description']}",
+                        f"T0 SIGNAL {n} {DAMAGE['signal']}",
                         f"LIFE INVALID {n} 23000200",
                     ]
                 )
@@ -122,15 +136,93 @@ def grade(challenge, lines, payload, killed):
                 and x["outcome"] == "Resume"
                 for x in queries
             )
-            errors = [0, 3, 14, 22, 0, 34, 0, 14, 22, 3] + ([3] if n == 3 else []) + [0]
+            errors = (
+                [
+                    0,
+                    3,
+                    14,
+                    ERRNO["short_cdhash"],
+                    0,
+                    34,
+                    0,
+                    0,
+                    0,
+                    ERRNO["team_id"],
+                    ERRNO["short_blob"],
+                    ERRNO["unknown"],
+                    14,
+                    22,
+                    3,
+                ]
+                + ([3] if n == 3 else [])
+                + [0]
+            )
             assert [
                 (int(x["x16"]), int(x["x0"], 16), int(x["c"])) for x in queries
-            ] == [(169 if i < 7 else 170, e, int(e != 0)) for i, e in enumerate(errors)]
+            ] == [
+                (169 if i < 12 else 170, e, int(e != 0)) for i, e in enumerate(errors)
+            ]
             calls = [x for x in diag(lines, "SVC", n) if x["x16"] == "20"]
             assert len(calls) == 3 and all(int(x["x0"], 16) == pid for x in calls)
         expected.append(f"LIFE CLEAN {n} 0")
     expected.extend(["T0 CLEAN 0 0", "T0 END"])
     assert [x for x in lines if x.startswith(("T0 ", "LIFE "))] == expected
+
+
+def grade_queue(challenge, lines, payload, case):
+    ordinary = case in ("enforce-main", "default")
+    expected = ["T0 BOOT 14"]
+    for n in range(1, 5):
+        expected.append(f"T0 START {n}")
+        if case == "default":
+            reason = (
+                "MISSING_DYLIB"
+                if n == 3
+                else "FIXUP_BOUNDS"
+                if n == 4
+                else "UNSUPPORTED_COMMAND"
+            )
+            expected.append(f"T0 FAULT {n} {reason}")
+        elif not ordinary and n in (1, 3):
+            why = (
+                "signature preflight denied"
+                if case == "tampered"
+                else "signature command"
+            )
+            (refusal,) = [
+                x for x in lines if x.startswith(f"TIROL DIAG REFUSED launch={n} ")
+            ]
+            assert (
+                'pages=0 Load(Image { image: "/bin/c06prog", why: "' + why + '" })'
+                in refusal
+            )
+            assert not any(diag(lines, k, n) for k in ["FETCH", "SVC", "END", "FILES"])
+            expected.append(f"T0 FAULT {n} IMAGE_MISMATCH")
+        elif ordinary and n > 2:
+            reason = "MISSING_DYLIB" if n == 3 else "FIXUP_BOUNDS"
+            expected.append(f"T0 FAULT {n} {reason}")
+        else:
+            expected.extend(
+                [
+                    f"T0 DATA {n} 1 {payload.hex()}",
+                    f"T0 DATA {n} 1 {challenge}",
+                    f"T0 EXIT {n} 37",
+                ]
+            )
+            if not ordinary:
+                (end,) = diag(lines, "END", n)
+                assert all(end[k] == "0" for k in ("frames", "tables", "left"))
+                assert diag(lines, "FILES", n) == [{"launch": str(n), "open": "0"}]
+                assert f"LIFE CLEARED {n} {n} {n // 2}" in lines
+        if not ordinary:
+            assert f"LIFE CLEAN {n} 0" in lines
+    expected.extend(["T0 CLEAN 0 0", "T0 END"])
+    if ordinary:
+        assert lines[lines.index("T0 BOOT 14") :] == expected
+    else:
+        assert [x for x in lines if x.startswith("T0 ")] == expected
+        assert [x["asid"] for x in diag(lines, "LAUNCH")] == ["2", "4"]
+        assert images(lines, 2)[0][MAIN] != images(lines, 4)[0][MAIN]
 
 
 if __name__ == "__main__":
@@ -152,6 +244,12 @@ if __name__ == "__main__":
     payload = expected_payload(
         (Path(sys.argv[1]) / "images/c06prog.signed").read_bytes()
     )
+    if not sys.argv[2].isdigit():
+        case = sys.argv[2]
+        challenge, lines = run(elf, str(Path(sys.argv[1]) / f"{case}.log"))
+        grade_queue(challenge, lines, payload, case)
+        print(f"PASS queue {case}")
+        sys.exit(0)
     killed = int(sys.argv[2])
     for boot in range(2):
         challenge, lines = run(elf, str(Path(sys.argv[1]) / f"lifetime-{boot}.log"))
@@ -164,6 +262,9 @@ if __name__ == "__main__":
             ("short header", 20, 28),
             ("identity header", 28, 36),
             ("identity", 36, 44),
+            ("XML sentinel", 44, 52),
+            ("DER sentinel", 52, 60),
+            ("audit status", 60, 64),
         ]:
             bad = payload[:lo] + bytes(hi - lo) + payload[hi:]
             controls.append(

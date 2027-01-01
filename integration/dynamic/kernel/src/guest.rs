@@ -479,7 +479,7 @@ fn serve_svc(frame: &mut TrapFrame, imm: u16) -> Outcome {
     let outcome = if let Some(errno) = rejected {
         f.set_err(errno);
         tirol_bsd::Outcome::Resume
-    } else if imm == 0x80 && matches!(x16, 169 | 170) && cfg!(feature = "signature-fixture") {
+    } else if imm == 0x80 && matches!(x16, 169 | 170) && r.signing.is_active() {
         signing::handle(
             &mut r.signing,
             pid as i32,
@@ -566,7 +566,7 @@ fn serve_fault(frame: &mut TrapFrame, info: &ExceptionInfo, fault: Fault) -> Out
             far_valid: true
         }
     ) && frame.elr_el1 == info.far_el1
-        && cfg!(feature = "signature-fixture")
+        && r.signing.is_active()
     {
         diag!(
             "TIROL DIAG FETCH launch={} esr={:#x} far={:#x} elr={:#x}",
@@ -749,7 +749,7 @@ enum Lib {
     BadFixup,
 }
 
-fn store(lib: Lib) -> GuestStore {
+fn store(lib: Lib, main: &[u8]) -> GuestStore {
     let mut s = GuestStore::new();
     let c06 = if cfg!(feature = "neg-no-init") {
         LIBC06_NOINIT
@@ -760,7 +760,7 @@ fn store(lib: Lib) -> GuestStore {
         s.add(p, k, b.to_vec())
             .unwrap_or_else(|e| panic_record(format_args!("store {e:?}")))
     };
-    add(MAIN, Kind::Executable, PROG);
+    add(MAIN, Kind::Executable, main);
     add(LIBSYSTEM_PATH, Kind::Dylib, LIBSYSTEM);
     match lib {
         Lib::Good => add(LIBC06_PATH, Kind::Dylib, c06),
@@ -835,6 +835,19 @@ fn seed_guard(slot: &mut u64) -> core::result::Result<(), StartError> {
 
 use tirol_start::launch::{launch_protected_enforced, Identity, Pending, Report, TaskSlot};
 mod signing;
+#[derive(Clone, Copy)]
+enum Source {
+    Ordinary(Lib),
+    Enforced(&'static GuestStore),
+}
+
+fn boot_store(lib: Lib, main: &[u8]) -> Source {
+    // Bounded by the fixed boot queue, never allocated in a trap or per query.
+    Source::Enforced(alloc::boxed::Box::leak(alloc::boxed::Box::new(store(
+        lib, main,
+    ))))
+}
+
 enum Prepared {
     NoEntropy,
     Task(Task<SLOTS>, Option<Pending<'static>>),
@@ -859,15 +872,7 @@ impl Kernel<'_> {
 
     /// C05 prepares the space (C03 loads and binds, the guest dyld comes next), B07
     /// checks it and makes the task. A C05 refusal tears the space down here.
-    fn prepare(
-        &mut self,
-        n: u32,
-        pid: i32,
-        lib: Lib,
-        signed: Option<&'static GuestStore>,
-        set: &Slides,
-        leak: bool,
-    ) -> Prepared {
+    fn prepare(&mut self, n: u32, pid: i32, source: Source, set: &Slides, leak: bool) -> Prepared {
         let asid = n as Asid;
         let s = &set.0;
 
@@ -899,8 +904,8 @@ impl Kernel<'_> {
                 cell: self.cell,
                 tables: &mut self.tables,
             };
-            if let Some(store) = signed {
-                launch_protected_enforced(
+            match source {
+                Source::Enforced(store) => launch_protected_enforced(
                     store,
                     &req,
                     &mut space,
@@ -910,10 +915,9 @@ impl Kernel<'_> {
                     seed_guard,
                     &mut Report::default(),
                 )
-                .map(|(l, p)| (l, Some(p)))
-            } else {
-                tirol_start::launch::launch_protected(
-                    &store(lib),
+                .map(|(l, p)| (l, Some(p))),
+                Source::Ordinary(lib) => tirol_start::launch::launch_protected(
+                    &store(lib, PROG),
                     &req,
                     &mut space,
                     &mut self.frames,
@@ -921,7 +925,7 @@ impl Kernel<'_> {
                     &mut hw,
                     seed_guard,
                 )
-                .map(|l| (l, None))
+                .map(|l| (l, None)),
             }
         };
         if let Some(e) = self.cell.borrow_mut().error.take() {
@@ -930,7 +934,11 @@ impl Kernel<'_> {
         let (l, pending) = match r {
             Ok(l) => l,
             Err(e) => {
-                diag!("TIROL DIAG REFUSED launch={n} status={} {e:?}", e.status());
+                diag!(
+                    "TIROL DIAG REFUSED launch={n} status={} pages={} {e:?}",
+                    e.status(),
+                    space.mapped_pages()
+                );
                 if leak {
                     // Negative control (neg-leak): the refused space is never destroyed.
                     core::mem::forget(space);
@@ -1252,22 +1260,39 @@ extern "C" fn kmain() -> ! {
     let mut previous = None;
     let mut descriptors = 0usize;
     if cfg!(feature = "signature-fixture") {
-        // Two boot-lifetime immutable stores, shared across all task generations.
-        let good: &'static GuestStore =
-            alloc::boxed::Box::leak(alloc::boxed::Box::new(store(Lib::Good)));
-        let missing: &'static GuestStore =
-            alloc::boxed::Box::leak(alloc::boxed::Box::new(store(Lib::Missing)));
+        let good = boot_store(Lib::Good, PROG);
+        let missing = boot_store(Lib::Missing, PROG);
         for (n, pid, source, set) in [
             (1, 41, good, &SET_A),
             (2, 41, missing, second),
             (3, 41, good, second),
             (4, 42, good, &SET_A),
         ] {
-            let p = k.prepare(n, pid, Lib::Good, Some(source), set, false);
+            let p = k.prepare(n, pid, source, set, false);
             descriptors += k.run(n, p, &mut previous);
 
             assert_eq!(k.live(), baseline);
             diag!("LIFE CLEAN {n} {descriptors}");
+        }
+    } else if cfg!(feature = "signature-refusal") {
+        #[cfg(feature = "signature-refusal")]
+        {
+            let bad = boot_store(
+                Lib::Good,
+                include_bytes!(concat!(env!("TIROL_C06_FIXTURES"), "/refusal")),
+            );
+            let good = boot_store(Lib::Good, PROG);
+            for (n, source, set) in [
+                (1, bad, &SET_A),
+                (2, good, &SET_A),
+                (3, bad, second),
+                (4, good, second),
+            ] {
+                let p = k.prepare(n, n as i32, source, set, false);
+                descriptors += k.run(n, p, &mut previous);
+                assert_eq!(k.live(), baseline);
+                diag!("LIFE CLEAN {n} {descriptors}");
+            }
         }
     } else {
         let missing = if cfg!(feature = "neg-with-dylib") {
@@ -1285,13 +1310,21 @@ extern "C" fn kmain() -> ! {
         // 1, 2: the program under two slide sets. 3: libc06 absent. 4: libc06 with a
         // bind moved onto its read-only text (malformed fixup). Each is prepared just
         // before it runs, so only one space is live at a time.
-        for (n, lib, set) in [
-            (1, Lib::Good, &SET_A),
-            (2, Lib::Good, second),
-            (3, missing, &SET_A),
-            (4, malformed, &SET_A),
+        let source = |lib| {
+            if cfg!(feature = "enforce-main") {
+                boot_store(lib, PROG)
+            } else {
+                Source::Ordinary(lib)
+            }
+        };
+        let good = source(Lib::Good);
+        for (n, input, set) in [
+            (1, good, &SET_A),
+            (2, good, second),
+            (3, source(missing), &SET_A),
+            (4, source(malformed), &SET_A),
         ] {
-            let p = k.prepare(n, n as i32, lib, None, set, leak);
+            let p = k.prepare(n, n as i32, input, set, leak);
             descriptors += k.run(n, p, &mut previous);
         }
     }

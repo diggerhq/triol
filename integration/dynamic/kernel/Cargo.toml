@@ -32,7 +32,10 @@ tirol-start = { path = "../../../runtime/start" }
 # Diagnostic build: extra untyped TIROL DIAG lines (image bases, SVC call sites,
 # slides, frame counts). The T0 runner must reject it; tools/diag.py reads it.
 diag = []
-signature-fixture = ["diag"]
+# Use the enforced C05 entry for the ordinary queue. Never fall back to unsigned.
+enforce-main = []
+signature-fixture = ["diag", "enforce-main"]
+signature-refusal = ["diag", "enforce-main"]
 signature-bad-a = ["signature-fixture"]
 signature-bad-b = ["signature-fixture"]
 file-fixture = ["diag"]
