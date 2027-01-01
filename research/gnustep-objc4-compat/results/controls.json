@@ -1,0 +1,107 @@
+{
+ "clang": "clang version 21.1.8",
+ "controls": [
+  {
+   "id": "positive",
+   "tus": {
+    "NSArray.m": {
+     "errors": 0,
+     "first_error": "",
+     "result": "ok"
+    },
+    "NSDictionary.m": {
+     "errors": 0,
+     "first_error": "",
+     "result": "ok"
+    },
+    "NSObject.m": {
+     "errors": 0,
+     "first_error": "",
+     "result": "ok"
+    }
+   }
+  },
+  {
+   "id": "drop-G1",
+   "tus": {
+    "NSArray.m": {
+     "errors": 0,
+     "first_error": "",
+     "result": "ok"
+    },
+    "NSDictionary.m": {
+     "errors": 0,
+     "first_error": "",
+     "result": "ok"
+    },
+    "NSObject.m": {
+     "errors": 1,
+     "first_error": "$WORK/objc4-include/objc/NSObject.h:53:1: error: duplicate interface definition for class 'NSObject'",
+     "result": "fail"
+    }
+   }
+  },
+  {
+   "id": "drop-G2",
+   "tus": {
+    "NSArray.m": {
+     "errors": 0,
+     "first_error": "",
+     "result": "ok"
+    },
+    "NSDictionary.m": {
+     "errors": 0,
+     "first_error": "",
+     "result": "ok"
+    },
+    "NSObject.m": {
+     "errors": 8,
+     "first_error": "$TU/patched/Source/NSObject.m:1691:10: error: call to undeclared function 'objc_msg_lookup'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+     "result": "fail"
+    }
+   }
+  },
+  {
+   "id": "drop-G3",
+   "tus": {
+    "NSArray.m": {
+     "errors": 29,
+     "first_error": "$TU/unpatched-NSArray.m-NSDictionary.m-NSObject.m/Source/NSArray.m:451:25: error: too many arguments to function call, expected 0, have 3",
+     "result": "fail"
+    },
+    "NSDictionary.m": {
+     "errors": 34,
+     "first_error": "$TU/unpatched-NSArray.m-NSDictionary.m-NSObject.m/Source/NSDictionary.m:187:28: error: too many arguments to function call, expected 0, have 3",
+     "result": "fail"
+    },
+    "NSObject.m": {
+     "errors": 4,
+     "first_error": "$TU/unpatched-NSArray.m-NSDictionary.m-NSObject.m/Source/NSObject.m:1506:18: error: too many arguments to function call, expected 0, have 2",
+     "result": "fail"
+    }
+   }
+  },
+  {
+   "id": "drop-G4",
+   "tus": {
+    "NSArray.m": {
+     "errors": 0,
+     "first_error": "",
+     "result": "ok"
+    },
+    "NSDictionary.m": {
+     "errors": 0,
+     "first_error": "",
+     "result": "ok"
+    },
+    "NSObject.m": {
+     "errors": 2,
+     "first_error": "$TU/patched/Source/NSObject.m:568:21: error: incompatible pointer to integer conversion assigning to 'NSUInteger' (aka 'unsigned long') from 'id' [-Wint-conversion]",
+     "result": "fail"
+    }
+   }
+  }
+ ],
+ "target": "arm64-apple-macosx11",
+ "v": 0
+}
