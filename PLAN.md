@@ -3249,6 +3249,46 @@ From the I02 evaluation (#340): even an empty executable linked only against L04
 
 **Acceptance** — Positive: an executable and a dylib (including L04's libsystem_kernel.dylib as built on main) that carry a well-formed LC_CODE_SIGNATURE load through load and load_c05, the Program records the signature range, and C03, C03-1 and C03-2's other vectors pass unchanged. Negative control: a cmd 29 with cmdsize != 16, or with dataoff/datasize outside __LINKEDIT or past end of file, still fails with a named error; a mutant that skips cmd 29 without bounds checks fails those malformed vectors.
 
+### C06-1 · Route K01 thread and bsdthread calls through the C06 guest path
+
+**Needs** C06, K01
+
+**Owns** `integration/dynamic/`
+
+From L05-6 (#352): C06's dynamic integration rejects mach trap 27 and BSD calls 366 (bsdthread_register) and 372 (thread_selfid) before main, so a pinned Darling libc guest never reaches main; L06 then traps on U_KERNEL_FEATURES and direct libc init hits __os_alloc_once_table. Route these calls (and the other K01 thread/ulock/workq numbers K01 already implements) from C06's trap dispatch into K01 Process::dispatch, and provide the commpage/kernel-features word L06 reads. Check the exact mach trap 27 name against xnu's syscall table and record it. Do not touch K10-1-1's getentropy branch if it lands first; keep each routing as a separate table entry. Keep every existing C06 row passing.
+
+**Acceptance** — Positive: L05-6's smoke (runtime/libc-guest/check.sh --smoke from #352, pinned read-only) gets past mach 27, BSD 366 and 372 and the U_KERNEL_FEATURES trap under QEMU, and C06's existing rows pass unchanged. Negative control: an unrouted syscall number still fails by name (not silently returns 0), and a mutant that drops the 366 route fails the smoke at the same named rejection as before.
+
+### C03-3-1 · Load L04's libsystem_kernel: accept LC_DYSYMTAB and unaligned __LINKEDIT vmsize
+
+**Needs** C03-3, C03, C03-1, C03-2
+
+**Owns** `runtime/linker/`
+
+From C03-3 (#367): after cmd 29 is accepted, L04's libsystem_kernel.dylib still fails: `load` refuses LC_DYSYMTAB and `load_c05` refuses __LINKEDIT vmsize 0xa760 (not page-aligned). Decide the profile (record it in the README and docs row proposal): accept and validate LC_DYSYMTAB (all index/count ranges inside the symbol table and file), and accept a __LINKEDIT vmsize that is not page-aligned by rounding the mapping up to the page size while keeping filesize bounds. Keep all other refusals.
+
+**Acceptance** — Positive: L04's libsystem_kernel.dylib as built on main (and the empty executable linked only against it, from #340) loads through both load and load_c05; C03, C03-1, C03-2 and C03-3 vectors pass unchanged. Negative control: an LC_DYSYMTAB with an out-of-range index or count fails by name, and a __LINKEDIT whose filesize exceeds vmsize still fails.
+
+### C05-2-1 · Update C05's start test to accept-and-record code signatures
+
+**Needs** C05-2, C03-3, C05, C05-1
+
+**Owns** `runtime/start/`
+
+From C03-3 (#367): runtime/start/tests/start.rs:537 still expects the old LC_CODE_SIGNATURE refusal and now fails on alignment instead once C03-3 lands. Update the test to C03-3's accept-and-record behaviour (the signature range is recorded, not enforced) and add a malformed-signature case. Touch only runtime/start tests and README unless a launcher change is strictly needed.
+
+**Acceptance** — Positive: runtime/start/check.sh passes on main plus C03-3 and C05-2, with a signed executable launching. Negative control: a malformed cmd 29 (cmdsize != 16 or data out of range) is refused by name through the launcher.
+
+### I03-1-1 · Independent pthread private layout headers for the Apple OSS sweep
+
+**Needs** I03-1, I01
+
+**Owns** `runtime/pthread-headers/`
+
+From I03-1 (#360): all 11 remaining libpthread units fail at src/internal.h:69 on types_internal.h, which I01 records as APPLE_NON_OPEN_TERMS and excludes. Do not relax I01. Write an independent, Apache-2.0 header set for the private pthread layout and OS support interfaces the 13 libpthread units need, derived from public ABI facts (struct sizes, offsets and constants observable from open xnu/libpthread sources or the public SDK-free ABI) and coordinated with L06's layout (pin worker/L06 read-only). Add compile-time offset assertions.
+
+**Acceptance** — Positive: I03-1's reproducer reruns the same 13 libpthread units with runtime/pthread-headers on the include path and more than 2/13 compile; offset assertions match L06's pinned layout. Negative control: a mutant that shifts one field offset fails the offset assertions by name, and I01's scan still reports types_internal.h as excluded (no Apple text imported).
+
 ---
 
 # Reference index and evidence policy
