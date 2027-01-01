@@ -83,7 +83,6 @@ jobs:
           - { name: "M01 drivers/virtio-gpu QEMU", run: "drivers/virtio-gpu/check.sh --qemu", apt: "qemu-system-modules-opengl qemu-system-gui mesa-vulkan-drivers libgl1-mesa-dri virgl-server xvfb xauth" }
           - { name: "P02 pilot/executor QEMU", run: "pilot/executor/check.sh" }
           - { name: "H03 desktop/packages QEMU", run: "desktop/packages/check.sh", apt: "7zip clang" }
-          - { name: "AZ03 kernel/acpi QEMU", run: "kernel/acpi/check.sh --qemu", apt: "acpica-tools" }
           - { name: "AZ03 kernel/acpi QEMU", run: "kernel/acpi/check.sh --qemu", apt: "acpica-tools qemu-efi-aarch64 mtools" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
