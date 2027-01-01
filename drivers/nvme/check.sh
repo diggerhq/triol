@@ -22,8 +22,17 @@ cargo clippy $F --manifest-path $M --all-targets --target-dir build/ec02-host --
 cargo clippy $F --manifest-path $M --release --target $T --target-dir build/ec02 -- -D warnings
 echo "== host tests"
 cargo test $F --manifest-path $M --target-dir build/ec02-host
+# Integration tests link a normal library, including with every feature enabled.
+cargo test $F --manifest-path $M --all-features --target-dir build/ec02-host
+cargo build $F --manifest-path $M --all-features --release --target $T --target-dir build/ec02-all
+# Plant the fault only in a disposable sibling so relative dependencies resolve.
+mutant=$(mktemp -d drivers/.ec02-mutant.XXXXXXXX)
+trap 'rm -rf -- "$mutant"' EXIT
+cp -R drivers/nvme/{Cargo.toml,Cargo.lock,src,tests,tools,vectors,build.rs,link.ld} "$mutant/"
+sed -i -e 's/if p == phase {/if p == phase || (cqe[3] \& 0xffff) as u16 == cid {/' \
+       -e 's/if got_cid != cid || sqid != q as u16 {/if false {/' "$mutant/src/nvme.rs"
 echo "== negative control: trust-completion must fail the wrong-id and stale-phase tests"
-if cargo test $F --manifest-path $M --target-dir build/ec02-host --features trust-completion \
+if cargo test $F --manifest-path "$mutant/Cargo.toml" --target-dir build/ec02-mutant \
     > "$OUT/neg-trust-completion.log" 2>&1; then
     echo "CHECK FAIL: rejection tests pass without the command id and phase checks"; exit 1
 fi

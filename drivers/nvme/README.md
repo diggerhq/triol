@@ -32,7 +32,7 @@ controller, and never copies the bounce page to the caller. A read outside the n
 refused before submission (`Range`); the controller's own refusal (`Status { sct: 0, sc: 0x80 }`)
 also leaves the buffer untouched. A short FAT chain is `ShortChain` with no bytes delivered.
 
-Negative control: `--features trust-completion` accepts any entry whose command id matches and
+Negative control: a temporary host-only copy of the driver accepts any entry whose command id matches and
 skips the id checks; `check.sh` requires the wrong-id, wrong-queue and stale-phase tests to
 fail under it.
 

@@ -543,9 +543,7 @@ impl<R: Regs> Nvme<R> {
             // SAFETY: slot `head < QD` of our completion queue.
             cqe = unsafe { read_volatile(self.cq_ptr(q, head)) };
             let p = cqe[3] & (1 << 16) != 0;
-            let take = p == phase
-                || (cfg!(feature = "trust-completion") && (cqe[3] & 0xffff) as u16 == cid);
-            if take {
+            if p == phase {
                 found = true;
                 break;
             }
@@ -559,7 +557,7 @@ impl<R: Regs> Nvme<R> {
             return Err(Error::Timeout);
         }
         let sqid = (cqe[2] >> 16) as u16;
-        if !cfg!(feature = "trust-completion") && (got_cid != cid || sqid != q as u16) {
+        if got_cid != cid || sqid != q as u16 {
             return Err(Error::BadCompletion {
                 cid: got_cid,
                 want_cid: cid,

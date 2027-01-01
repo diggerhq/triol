@@ -19,11 +19,6 @@ bench = false
 # F01's VFS: the guest imports a file read from the NVMe disk and reads it back through it.
 tirol-vfs = { path = "../../kernel/vfs" }
 
-[features]
-# Negative control: the driver takes any completion whose command id matches, ignoring the
-# phase bit, and does not check the command id or submission queue id at all.
-trust-completion = []
-
 [profile.dev]
 panic = "abort"
 debug = 1
