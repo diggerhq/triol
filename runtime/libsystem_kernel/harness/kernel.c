@@ -177,7 +177,7 @@ static void lib_call(struct frame *f) {
     if (f->x[16] == 1 && !s->resume_after_exit) end_launch("EXIT", (u64)(u32)f->x[0]);
     f->x[0] = s->x0;
     if (s->carry) f->spsr |= SPSR_C; else f->spsr &= ~SPSR_C;
-    if ((i64)f->x[16] >= 0) f->x[1] = 0;
+    if ((i64)f->x[16] >= 0) f->x[1] = f->x[16] == 2 && !s->carry ? s->fork_child : 0;
     return;
   }
   i64 nr = (i64)f->x[16];

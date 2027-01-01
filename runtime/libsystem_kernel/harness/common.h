@@ -23,6 +23,7 @@ struct script {
   u64 check_args;
   u64 carry; /* raw result: PSTATE.C */
   u64 x0;    /* raw result: x0 */
+  u64 fork_child; /* raw x1 on fork */
   u64 resume_after_exit;
 };
 
