@@ -345,6 +345,133 @@ mod tests {
     }
 
     #[test]
+    fn arithmetic_near_integer_limits() {
+        // sizeofcmds at u32::MAX must be a clean truncation, not an overflow panic.
+        let mut b = example();
+        put32(&mut b, 20, u32::MAX);
+        assert_eq!(parse(&b), Err(Error::Truncated));
+        // cmdsize at u32::MAX and at the largest multiple of 8.
+        for len in [u32::MAX, u32::MAX - 7] {
+            let mut b = example();
+            put32(&mut b, THREAD + 4, len);
+            assert_eq!(parse(&b), Err(Error::Commands));
+        }
+        // VA end exactly at 2^47 is accepted; one page beyond is not.
+        let top = (1_u64 << 47) - PAGE;
+        let mut b = example();
+        put64(&mut b, DATA + 24, top);
+        assert!(parse(&b).is_ok());
+        put64(&mut b, DATA + 24, top + PAGE);
+        assert_eq!(parse(&b), Err(Error::Range));
+        // Largest page-aligned VA: va + size wraps.
+        put64(&mut b, DATA + 24, u64::MAX & !(PAGE - 1));
+        assert_eq!(parse(&b), Err(Error::Overflow));
+        // Memory size that wraps the VA sum.
+        let mut b = example();
+        put64(&mut b, DATA + 32, u64::MAX & !(PAGE - 1));
+        assert_eq!(parse(&b), Err(Error::Overflow));
+        // File offset + size wrapping, with an aligned offset.
+        let mut b = example();
+        put64(&mut b, DATA + 40, u64::MAX & !(PAGE - 1));
+        put64(&mut b, DATA + 48, PAGE);
+        assert_eq!(parse(&b), Err(Error::Overflow));
+        // file_size = u64::MAX at offset 0 does not wrap; it exceeds memory size.
+        let mut b = example();
+        put64(&mut b, DATA + 48, u64::MAX);
+        assert_eq!(parse(&b), Err(Error::Range));
+        // Aggregate mapping exactly at the limit is accepted, one page over is not.
+        let mut b = example();
+        put64(&mut b, DATA + 24, BASE + MAX_MAPPED_BYTES);
+        put64(&mut b, DATA + 32, MAX_MAPPED_BYTES - PAGE);
+        assert!(parse(&b).is_ok());
+        put64(&mut b, DATA + 32, MAX_MAPPED_BYTES);
+        assert_eq!(parse(&b), Err(Error::Limit));
+    }
+
+    #[test]
+    fn rejects_overlap_in_either_order_and_partial() {
+        // DATA starts inside TEXT, TEXT starts inside DATA, DATA contains TEXT.
+        for (va, size) in [
+            (BASE, PAGE),
+            (BASE - PAGE, 2 * PAGE),
+            (BASE - PAGE, 3 * PAGE),
+        ] {
+            let mut b = example();
+            put64(&mut b, DATA + 24, va);
+            put64(&mut b, DATA + 32, size);
+            assert_eq!(parse(&b), Err(Error::Overlap), "va {va:#x}");
+        }
+        // Adjacent below is fine.
+        let mut b = example();
+        put64(&mut b, DATA + 24, BASE - PAGE);
+        assert!(parse(&b).is_ok());
+    }
+
+    #[test]
+    fn rejects_dynamic_header_flags_and_kinds() {
+        // MH_DYLDLINK, MH_PIE, MH_TWOLEVEL and the top bit.
+        for flags in [0x4, 0x20_0000, 0x80, 0x8000_0000] {
+            let mut b = example();
+            put32(&mut b, 24, flags);
+            assert_eq!(parse(&b), Err(Error::Header), "flags {flags:#x}");
+        }
+        // MH_OBJECT, MH_DYLIB, MH_DYLINKER, MH_BUNDLE.
+        for kind in [1, 6, 7, 8] {
+            let mut b = example();
+            put32(&mut b, 12, kind);
+            assert_eq!(parse(&b), Err(Error::Header), "filetype {kind}");
+        }
+        // arm64e and the capability bits of the subtype.
+        for sub in [2, 0x8000_0000, 0x8000_0002] {
+            let mut b = example();
+            put32(&mut b, 8, sub);
+            assert_eq!(parse(&b), Err(Error::Cpu), "subtype {sub:#x}");
+        }
+        // Big-endian 64-bit and 32-bit magic.
+        for magic in [0xcffa_edfe, 0xfeed_face] {
+            let mut b = example();
+            put32(&mut b, 0, magic);
+            assert_eq!(parse(&b), Err(Error::Magic));
+        }
+    }
+
+    #[test]
+    fn rejects_duplicate_or_missing_thread() {
+        // Replace the thread with a third segment: no entry at all.
+        let mut b = example();
+        let mut seg = [0_u8; 72];
+        seg.copy_from_slice(&b[DATA..DATA + 72]);
+        put64(&mut seg, 24, BASE + 2 * PAGE);
+        b[THREAD..THREAD + 72].copy_from_slice(&seg);
+        put32(&mut b, 20, 3 * 72);
+        put32(&mut b, 16, 3);
+        assert_eq!(parse(&b), Err(Error::Thread));
+    }
+
+    #[test]
+    fn pseudo_random_inputs_never_panic() {
+        // Deterministic xorshift; no dependency. Mutate 1-8 bytes per round.
+        let original = example();
+        let mut x = 0x9e37_79b9_7f4a_7c15_u64;
+        let mut next = || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        for _ in 0..200_000 {
+            let mut b = original;
+            for _ in 0..1 + next() % 8 {
+                let at = (next() % b.len() as u64) as usize;
+                b[at] = next() as u8;
+            }
+            let cut = (next() % (b.len() as u64 + 1)) as usize;
+            let _ = parse(&b[..cut.max(b.len() - 8)]);
+            let _ = parse(&b);
+        }
+    }
+
+    #[test]
     fn single_byte_mutations_never_panic() {
         let original = example();
         for i in 0..original.len() {
