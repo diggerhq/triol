@@ -1,0 +1,2 @@
+FROM debian:trixie
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cmake clang lld llvm llvm-dev bison flex libfuse-dev libudev-dev pkg-config libc6-dev-i386 gcc-multilib linux-headers-amd64 libelf-dev libxml2-dev libbsd-dev ninja-build libssl-dev libedit-dev libcurl4-openssl-dev libcap-dev libcap2-bin ruby perl gperf unifdef python3 git ca-certificates libcairo2-dev libfreetype6-dev libfontconfig1-dev libgif-dev libtiff-dev libdbus-1-dev file xz-utils python3-fonttools && rm -rf /var/lib/apt/lists/*
