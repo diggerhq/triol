@@ -8,7 +8,7 @@ its own tree, and `..` at the root is the root.
 
 ```sh
 ./check.sh            # fmt, clippy -D warnings, tests, aarch64-unknown-none-softfloat build, vector pins
-python3 mutants.py    # 26 planted bugs (mostly the Linux behavior) must each fail the tests
+python3 mutants.py    # 28 planted bugs (mostly the Linux behavior) must each fail the tests
 ```
 
 ## How it was built
