@@ -1,0 +1,35 @@
+C04 K BOOT
+C04 K START 1
+C04 T PASS errno_main_is_library_static
+C04 T PASS getpid_positive_stable
+C04 T PASS getpid_success_keeps_errno
+C04 K OUT 1 1 00017f80feff0a20543020444154411b
+C04 T PASS write_stdout_16
+C04 K OUT 1 2 633034207374646572720a
+C04 T PASS write_stderr
+C04 T PASS write_ebadf
+C04 T PASS write_ebadf_negative_fd
+C04 T PASS write_efault
+C04 T PASS write_einval_len
+C04 T PASS write_zero_ok_errno_kept
+C04 T PASS raw_c1_enosys
+C04 T PASS raw_c1_eagain
+C04 T PASS raw_c1_getpid_eperm
+C04 T PASS raw_c0_all_ones_is_success
+C04 T PASS raw_c0_linux_range_is_success
+C04 T PASS raw_c0_x0_untouched
+C04 T PASS raw_c1_errno_low32
+C04 T PASS b02_replay
+C04 T PASS errno_thread_a
+C04 T PASS errno_thread_b
+C04 T PASS errno_main_isolated
+C04 T PASS callee_saved_x18_sp_preserved
+C04 T PASS svc_count
+C04 T PASS no_failures
+C04 K EXIT 1 0x25
+C04 K START 2
+C04 K EXIT 2 0x125
+C04 K START 3
+C04 K BRK 3 0xc04 lib
+C04 K SVC 28
+C04 K END

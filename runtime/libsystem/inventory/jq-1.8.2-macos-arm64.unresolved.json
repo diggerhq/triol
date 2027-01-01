@@ -1,0 +1,1342 @@
+{
+ "counts": {
+  "imports": 135,
+  "resolved": 2,
+  "unresolved": 133
+ },
+ "imports": [
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "ctype-locale",
+   "lib_ordinal": 1,
+   "symbol": "__DefaultRuneLocale",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F06"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "hardening",
+   "lib_ordinal": 1,
+   "symbol": "___assert_rtn",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "hardening",
+   "lib_ordinal": 1,
+   "symbol": "___chkstk_darwin",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "exported",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "___error",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "___exp10",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "ctype-locale",
+   "lib_ordinal": 1,
+   "symbol": "___maskrune",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F06"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "hardening",
+   "lib_ordinal": 1,
+   "symbol": "___memcpy_chk",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F06"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "hardening",
+   "lib_ordinal": 1,
+   "symbol": "___stack_chk_fail",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    ""
+   ],
+   "c02_status": "unsupported",
+   "c04": "unresolved",
+   "family": "hardening",
+   "lib_ordinal": 1,
+   "symbol": "___stack_chk_guard",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "___stderrp",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "___stdinp",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "___stdoutp",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    ""
+   ],
+   "c02_status": "unsupported",
+   "c04": "unresolved",
+   "family": "tlv",
+   "lib_ordinal": 1,
+   "symbol": "__tlv_bootstrap",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F06"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "_abort",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_acos",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_acosh",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    ""
+   ],
+   "c02_status": "unsupported",
+   "c04": "unresolved",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "_arc4random",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_asin",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_asinh",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_atan",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_atan2",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_atanh",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "_atexit",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_atoi",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_bzero",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F02"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_calloc",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_cbrt",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_clearerr",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "filesystem",
+   "lib_ordinal": 1,
+   "symbol": "_close",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_cos",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_cosh",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "filesystem",
+   "lib_ordinal": 1,
+   "symbol": "_dirname",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "_environ",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_erf",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_erfc",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "exported",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "_exit",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_exp",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_exp2",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_expm1",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fclose",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_fdim",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fdopen$DARWIN_EXTSN",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_feof",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_ferror",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fflush",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fgets",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fileno",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_fmod",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01",
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fopen$DARWIN_EXTSN",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fprintf",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fputc",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fputs",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fread",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F02"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_free",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_frexp",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "filesystem",
+   "lib_ordinal": 1,
+   "symbol": "_fstat",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_fwrite",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_getc",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "_getenv",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F02"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "time",
+   "lib_ordinal": 1,
+   "symbol": "_gettimeofday",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "time",
+   "lib_ordinal": 1,
+   "symbol": "_gmtime_r",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_hypot",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "_isatty",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_j0",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_j1",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_jn",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_ldexp",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_lgamma",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_lgamma_r",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "time",
+   "lib_ordinal": 1,
+   "symbol": "_localtime_r",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_log",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_log10",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_log1p",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_log2",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_logb",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F02"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_malloc",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_memchr",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_memcmp",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_memcpy",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_memmem",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_memmove",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_memset",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_memset_pattern16",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "time",
+   "lib_ordinal": 1,
+   "symbol": "_mktime",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_modf",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_nextafter",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_nexttoward",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "filesystem",
+   "lib_ordinal": 1,
+   "symbol": "_open",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "filesystem",
+   "lib_ordinal": 1,
+   "symbol": "_pathconf",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_perror",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_pow",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_printf",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F03"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "pthread",
+   "lib_ordinal": 1,
+   "symbol": "_pthread_create",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "pthread",
+   "lib_ordinal": 1,
+   "symbol": "_pthread_getspecific",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F03"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "pthread",
+   "lib_ordinal": 1,
+   "symbol": "_pthread_join",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "pthread",
+   "lib_ordinal": 1,
+   "symbol": "_pthread_key_create",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "pthread",
+   "lib_ordinal": 1,
+   "symbol": "_pthread_once",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "pthread",
+   "lib_ordinal": 1,
+   "symbol": "_pthread_setspecific",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_putchar",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_puts",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_qsort",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F06"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "_raise",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F02"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "memory",
+   "lib_ordinal": 1,
+   "symbol": "_realloc",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "filesystem",
+   "lib_ordinal": 1,
+   "symbol": "_realpath$DARWIN_EXTSN",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_remainder",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_scalb",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_scalbln",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "_setenv",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "ctype-locale",
+   "lib_ordinal": 1,
+   "symbol": "_setlocale",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_sin",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_sinh",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_snprintf",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "filesystem",
+   "lib_ordinal": 1,
+   "symbol": "_stat",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_strchr",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_strcmp",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_strcpy",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F02"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_strdup",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_strerror",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "time",
+   "lib_ordinal": 1,
+   "symbol": "_strftime",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_strlen",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_strncmp",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "time",
+   "lib_ordinal": 1,
+   "symbol": "_strptime",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_strrchr",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_strspn",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "string",
+   "lib_ordinal": 1,
+   "symbol": "_strtol",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_tan",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_tanh",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_tgamma",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F02"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "time",
+   "lib_ordinal": 1,
+   "symbol": "_time",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "time",
+   "lib_ordinal": 1,
+   "symbol": "_timegm",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "process-env",
+   "lib_ordinal": 1,
+   "symbol": "_unsetenv",
+   "weak": false
+  },
+  {
+   "c02_blockers": [
+    "F01"
+   ],
+   "c02_status": "needs-feature",
+   "c04": "unresolved",
+   "family": "stdio",
+   "lib_ordinal": 1,
+   "symbol": "_vsnprintf",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_y0",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_y1",
+   "weak": false
+  },
+  {
+   "c02_blockers": [],
+   "c02_status": "planned",
+   "c04": "unresolved",
+   "family": "libm",
+   "lib_ordinal": 1,
+   "symbol": "_yn",
+   "weak": false
+  }
+ ],
+ "library_exports": [
+  "___error",
+  "__exit",
+  "_exit",
+  "_getpid",
+  "_write"
+ ],
+ "note": "Every strong import not exported by the guest library fails the whole load in A12 (unresolved_symbol). Nothing is stubbed.",
+ "provider": "/usr/lib/libSystem.B.dylib",
+ "target": "jq-1.8.2-macos-arm64",
+ "target_sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+ "unresolved_by_family": {
+  "ctype-locale": 3,
+  "filesystem": 7,
+  "hardening": 5,
+  "libm": 46,
+  "memory": 12,
+  "process-env": 9,
+  "pthread": 6,
+  "stdio": 24,
+  "string": 12,
+  "time": 8,
+  "tlv": 1
+ },
+ "v": 0
+}
