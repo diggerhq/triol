@@ -110,6 +110,7 @@ jobs:
           - { name: "Q01-2 frameworks/CoreGraphics/blend", run: "CGB_REQUIRE_PIXMAN=1 frameworks/CoreGraphics/blend/check.sh", apt: "clang pkg-config libpixman-1-dev" }
           - { name: "K06 kernel/net", run: "kernel/net/check.sh --qemu" }
           - { name: "I04-1 licence scan", run: "research/userland-licence-scan/check.sh" }
+          - { name: "F06 kernel/process", run: "kernel/process/check.sh" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
