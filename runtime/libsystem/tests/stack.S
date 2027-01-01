@@ -27,6 +27,14 @@ _start:
     mov x9, #20
     lsl x9, x9, #12
     bl probe
+#elif defined(PARTIAL)
+    // The last full stride lands at 0x808000. Only the tail enters the hole.
+    mov x9, #0xc030
+#ifdef SKIP_TAIL
+    // Mutant probes all full strides but omits the final 48 bytes.
+    and x9, x9, #-4096
+#endif
+    bl probe
 #endif
     mov x0, #0
     b finish
