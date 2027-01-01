@@ -38,13 +38,12 @@ CUSTOM_UNSUPPORTED = {
     "fork": "returns a child flag in x1 that the stub folds into x0",
     "vfork": "returns a child flag in x1 that the stub folds into x0",
     "pipe": "returns two descriptors in x0 and x1 that the stub stores",
-    "sigreturn": "custom entry used by the signal trampoline",
     "syscall": "variadic indirect call; arguments come from the stack on Apple arm64",
     "ptrace": "the stub clears errno before the call",
 }
 # Custom stubs that are a plain trap on arm64 as far as the recorded facts say.
 CUSTOM_PLAIN = {"getpid", "lseek", "kdebug_trace_string", "sigaltstack", "thread_selfid",
-                "thread_selfusage"}
+                "thread_selfusage", "sigreturn"}
 
 # Tirol naming choices for the arm64 machine-dependent traps (Apple reads the commpage).
 MACHDEP_NAMES = {"MACH_ARM_TRAP_ABSTIME": "_mach_absolute_time",
@@ -122,7 +121,7 @@ def bsd_table(f):
         if name in syms:
             die("duplicate BSD name %s" % name)
         syms[name] = {"nr": r["nr"], "asm": asm, "private": private, "aliases": aliases,
-                      "cerror": "_cerror" if name in cancel else "_cerror_nocancel",
+                      "cerror": "_cerror" if name in cancel or name == "sigreturn" else "_cerror_nocancel",
                       "custom": name in custom, "excepted": False}
     by_asm = {s["asm"]: k for k, s in syms.items()}
     for al in ls["aliases"]:
