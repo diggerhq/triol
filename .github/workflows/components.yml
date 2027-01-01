@@ -50,6 +50,7 @@ jobs:
           - { name: "V01 kernel/bootscreen QEMU", run: "kernel/bootscreen/check.sh --qemu" }
           - { name: "F04 kernel/mach", run: "kernel/mach/check.sh" }
           - { name: "F01 kernel/vfs", run: "kernel/vfs/check.sh" }
+          - { name: "B06 integration/raw", run: "integration/raw/check.sh" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
