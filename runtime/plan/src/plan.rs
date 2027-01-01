@@ -623,7 +623,11 @@ fn build<S: Store + ?Sized>(
     }
     let mut actions: Vec<FixupAction> = Vec::new();
     for (ii, l) in imgs.iter().enumerate() {
-        let raw = fixups::decode(&l.img).map_err(|e| fixup_err(&l.path, e))?;
+        let raw = fixups::decode_profile(
+            &l.img,
+            profile == Profile::Aliases && l.img.kind == Kind::Dylib,
+        )
+        .map_err(|e| fixup_err(&l.path, e))?;
         let slide = planned[ii].slide;
         let flat = l.img.is_flat();
         let start = actions.len();
@@ -776,7 +780,7 @@ fn build<S: Store + ?Sized>(
                     next.action,
                     Action::Bind {
                         resolved: true,
-                        weak_import: false,
+                        from: Some(_),
                         ..
                     }
                 ) || addend_addrs.contains(&prior.addr)

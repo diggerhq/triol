@@ -191,12 +191,12 @@ pub fn decode_bind<'a>(
     lazy: bool,
     out: &mut Vec<RawFixup<'a>>,
 ) -> FR<()> {
-    bind_stream(img, b, lazy, false, out)
+    bind_stream(img, b, lazy, false, false, out)
 }
 
 pub(crate) fn decode_weak<'a>(img: &Image<'a>, b: Blob) -> FR<Vec<RawFixup<'a>>> {
     let mut out = Vec::new();
-    bind_stream(img, b, false, true, &mut out)?;
+    bind_stream(img, b, false, true, false, &mut out)?;
     Ok(out)
 }
 
@@ -205,9 +205,15 @@ fn bind_stream<'a>(
     b: Blob,
     lazy: bool,
     coalescing: bool,
+    sized: bool,
     out: &mut Vec<RawFixup<'a>>,
 ) -> FR<()> {
     let s = blob(img, b);
+    // In the opt-in profile, a zero-length ordinary stream has no records.
+    // LC_DYLD_INFO has already validated the full file range.
+    if sized && s.is_empty() {
+        return Ok(());
+    }
     let w = "bind opcodes";
     let mut p = 0usize;
     let mut seg: Option<u64> = None;
@@ -301,6 +307,11 @@ fn bind_stream<'a>(
             0x80 => off = off.wrapping_add(uleb(s, &mut p, w)?),
             0x90 => {
                 bind_here(seg, off, out)?;
+                // Some ld64 streams end exactly at a complete DO_BIND.
+                // Check the decoded opcode, never just the last raw byte.
+                if sized && byte == 0x90 && p == s.len() && p % 8 == 0 {
+                    return Ok(());
+                }
                 off = off.wrapping_add(PTR);
             }
             0xa0 => {
@@ -512,10 +523,14 @@ pub fn decode_chained<'a>(img: &Image<'a>, b: Blob, out: &mut Vec<RawFixup<'a>>)
 
 /// All raw fixups of an image, in stream order (rebases, binds, lazy binds) or chain order.
 pub fn decode<'a>(img: &Image<'a>) -> FR<Vec<RawFixup<'a>>> {
+    decode_profile(img, false)
+}
+
+pub(crate) fn decode_profile<'a>(img: &Image<'a>, sized: bool) -> FR<Vec<RawFixup<'a>>> {
     let mut out = Vec::new();
     if let Some(d) = img.dyld_info {
         decode_rebase(img, d.rebase, &mut out)?;
-        decode_bind(img, d.bind, false, &mut out)?;
+        bind_stream(img, d.bind, false, false, sized, &mut out)?;
         decode_bind(img, d.lazy_bind, true, &mut out)?;
     } else if let Some(c) = img.chained {
         decode_chained(img, c, &mut out)?;
