@@ -26,69 +26,6 @@
    "evidence": "directory: COPYING",
    "license": "MIT",
    "modified": false,
-   "path": "symbols/altwin",
-   "sha256": "741ec9be2364e684b7a5a2c0d5b9200225c471137970ffec611b4c30a1ad7505"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
-   "path": "symbols/capslock",
-   "sha256": "77094a9df149092ddc1d749eb30cce9584186871ed99195602bbdf1a4f02a85d"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
-   "path": "symbols/compose",
-   "sha256": "10947142db6939e7adf1004b5cde6b190d577706ff4b7c0f0ca0a0ddb57262d9"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
-   "path": "symbols/ctrl",
-   "sha256": "3a423613fe1aa35b5c3e53e00bed25e8e13127b4ddef7569f68f1ca43f6a91bb"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
-   "path": "symbols/de",
-   "sha256": "6a67c83d10e13651d15028d5b64ff55af48d486ff0cca6bc92dccdd70f647d65"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
-   "path": "symbols/eurosign",
-   "sha256": "8563e64d139d1fe4df789e760822c42d20f5036a0d4b109bf8353db968eca666"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
-   "path": "symbols/group",
-   "sha256": "d962772859c00eb77223056cf3ec22e12c11b31ae8204760ca94e1c31f220000"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
-   "path": "symbols/inet",
-   "sha256": "40bc8d95f9a7a134c6d427a4d6274b8157633ae4b85f89cb088b1b600c9b3c89"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
-   "path": "symbols/japan",
-   "sha256": "f4f8dd810e46727e26b09b102be1910732001553dfaafd251631deed667856d7"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
    "path": "symbols/jp",
    "sha256": "f4f8dd810e46727e26b09b102be1910732001553dfaafd251631deed667856d7"
   },
@@ -110,13 +47,6 @@
    "evidence": "directory: COPYING",
    "license": "MIT",
    "modified": false,
-   "path": "symbols/kr",
-   "sha256": "6a45389b0e158c11c9df41a0ea5e8cd14533a2356dc7ab93a3fe53e73912e745"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
    "path": "symbols/latin",
    "sha256": "442253255e7aade71aab3caf325041cd2242d248ce856252e7eb364fef30b91b"
   },
@@ -131,20 +61,6 @@
    "evidence": "directory: COPYING",
    "license": "MIT",
    "modified": false,
-   "path": "symbols/level5",
-   "sha256": "8009418071d2bc55d0f5d38522fc9552a910af4e930945b261a7cdfc2ea7e750"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
-   "path": "symbols/macintosh_vndr/apple",
-   "sha256": "596c132fcec067473f9a48aa2ec006ffd1fdbbdcd22e45a0c2a6b3db5dc50977"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
    "path": "symbols/macintosh_vndr/de",
    "sha256": "f93279eb36f97c4397ca4dbc3efcad09fb153bcb1f74b41152851cbf2ce7e230"
   },
@@ -153,7 +69,7 @@
    "license": "MIT",
    "modified": false,
    "path": "symbols/macintosh_vndr/jp",
-   "sha256": "99e822323996f70b424edb78d062c595f13a5c02f65c99c22edc658bba33f54a"
+   "sha256": "cc6f20990c535877ca482725f9a21ba9399e3698dbc3cd1b4a75a275947383dc"
   },
   {
    "evidence": "directory: COPYING",
@@ -161,13 +77,6 @@
    "modified": false,
    "path": "symbols/macintosh_vndr/us",
    "sha256": "13d95a5276acbcf0caf7819f588f14ea77c03f27e3bb0f7309343473826ebc91"
-  },
-  {
-   "evidence": "directory: COPYING",
-   "license": "MIT",
-   "modified": false,
-   "path": "symbols/nbsp",
-   "sha256": "fcdebe89f88e385ca2ba178274cd3b04c0e7066afa10395e8c30671997baa441"
   },
   {
    "evidence": "directory: COPYING",
@@ -194,7 +103,7 @@
  "name": "xkeyboard-config",
  "revision": "2ec770a0085bf776de749e185ca40e50213fb21f",
  "tool": "policy/imports/imports.py v0",
- "tree_sha256": "0cd8fa14ba6d1b8103e82d34cb118a51cf4a769c64a29a5fe09b4f2bccc461c8",
+ "tree_sha256": "b1df735352c16e94c115de9094fde999f4191835a656c51ad73a3a742882654b",
  "upstream": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config.git",
  "v": 0
 }

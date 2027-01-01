@@ -13,8 +13,10 @@ pub mod evdev;
 pub mod ime;
 pub mod keyboard;
 pub mod keys;
+#[rustfmt::skip]
 mod keys_gen;
 pub mod layout;
+#[rustfmt::skip]
 mod layouts_gen;
 pub mod nsevent;
 pub mod pointer;

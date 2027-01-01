@@ -4,843 +4,219 @@
 use crate::layout::{KeyLevels, Layout, Physical};
 
 const US_KEYS: &[KeyLevels] = &[
-    KeyLevels {
-        evdev: 2,
-        levels: [0x00000031, 0x00000021, 0x00000000, 0x00000000],
-    }, // <AE01> 1 exclam
-    KeyLevels {
-        evdev: 3,
-        levels: [0x00000032, 0x00000040, 0x00000000, 0x00000000],
-    }, // <AE02> 2 at
-    KeyLevels {
-        evdev: 4,
-        levels: [0x00000033, 0x00000023, 0x00000000, 0x00000000],
-    }, // <AE03> 3 numbersign
-    KeyLevels {
-        evdev: 5,
-        levels: [0x00000034, 0x00000024, 0x00000000, 0x00000000],
-    }, // <AE04> 4 dollar
-    KeyLevels {
-        evdev: 6,
-        levels: [0x00000035, 0x00000025, 0x00000000, 0x00000000],
-    }, // <AE05> 5 percent
-    KeyLevels {
-        evdev: 7,
-        levels: [0x00000036, 0x0000005e, 0x00000000, 0x00000000],
-    }, // <AE06> 6 asciicircum
-    KeyLevels {
-        evdev: 8,
-        levels: [0x00000037, 0x00000026, 0x00000000, 0x00000000],
-    }, // <AE07> 7 ampersand
-    KeyLevels {
-        evdev: 9,
-        levels: [0x00000038, 0x0000002a, 0x00000000, 0x00000000],
-    }, // <AE08> 8 asterisk
-    KeyLevels {
-        evdev: 10,
-        levels: [0x00000039, 0x00000028, 0x00000000, 0x00000000],
-    }, // <AE09> 9 parenleft
-    KeyLevels {
-        evdev: 11,
-        levels: [0x00000030, 0x00000029, 0x00000000, 0x00000000],
-    }, // <AE10> 0 parenright
-    KeyLevels {
-        evdev: 12,
-        levels: [0x0000002d, 0x0000005f, 0x00000000, 0x00000000],
-    }, // <AE11> minus underscore
-    KeyLevels {
-        evdev: 13,
-        levels: [0x0000003d, 0x0000002b, 0x00000000, 0x00000000],
-    }, // <AE12> equal plus
-    KeyLevels {
-        evdev: 16,
-        levels: [0x00000071, 0x00000051, 0x00000000, 0x00000000],
-    }, // <AD01> q Q
-    KeyLevels {
-        evdev: 17,
-        levels: [0x00000077, 0x00000057, 0x00000000, 0x00000000],
-    }, // <AD02> w W
-    KeyLevels {
-        evdev: 18,
-        levels: [0x00000065, 0x00000045, 0x00000000, 0x00000000],
-    }, // <AD03> e E
-    KeyLevels {
-        evdev: 19,
-        levels: [0x00000072, 0x00000052, 0x00000000, 0x00000000],
-    }, // <AD04> r R
-    KeyLevels {
-        evdev: 20,
-        levels: [0x00000074, 0x00000054, 0x00000000, 0x00000000],
-    }, // <AD05> t T
-    KeyLevels {
-        evdev: 21,
-        levels: [0x00000079, 0x00000059, 0x00000000, 0x00000000],
-    }, // <AD06> y Y
-    KeyLevels {
-        evdev: 22,
-        levels: [0x00000075, 0x00000055, 0x00000000, 0x00000000],
-    }, // <AD07> u U
-    KeyLevels {
-        evdev: 23,
-        levels: [0x00000069, 0x00000049, 0x00000000, 0x00000000],
-    }, // <AD08> i I
-    KeyLevels {
-        evdev: 24,
-        levels: [0x0000006f, 0x0000004f, 0x00000000, 0x00000000],
-    }, // <AD09> o O
-    KeyLevels {
-        evdev: 25,
-        levels: [0x00000070, 0x00000050, 0x00000000, 0x00000000],
-    }, // <AD10> p P
-    KeyLevels {
-        evdev: 26,
-        levels: [0x0000005b, 0x0000007b, 0x00000000, 0x00000000],
-    }, // <AD11> bracketleft braceleft
-    KeyLevels {
-        evdev: 27,
-        levels: [0x0000005d, 0x0000007d, 0x00000000, 0x00000000],
-    }, // <AD12> bracketright braceright
-    KeyLevels {
-        evdev: 30,
-        levels: [0x00000061, 0x00000041, 0x00000000, 0x00000000],
-    }, // <AC01> a A
-    KeyLevels {
-        evdev: 31,
-        levels: [0x00000073, 0x00000053, 0x00000000, 0x00000000],
-    }, // <AC02> s S
-    KeyLevels {
-        evdev: 32,
-        levels: [0x00000064, 0x00000044, 0x00000000, 0x00000000],
-    }, // <AC03> d D
-    KeyLevels {
-        evdev: 33,
-        levels: [0x00000066, 0x00000046, 0x00000000, 0x00000000],
-    }, // <AC04> f F
-    KeyLevels {
-        evdev: 34,
-        levels: [0x00000067, 0x00000047, 0x00000000, 0x00000000],
-    }, // <AC05> g G
-    KeyLevels {
-        evdev: 35,
-        levels: [0x00000068, 0x00000048, 0x00000000, 0x00000000],
-    }, // <AC06> h H
-    KeyLevels {
-        evdev: 36,
-        levels: [0x0000006a, 0x0000004a, 0x00000000, 0x00000000],
-    }, // <AC07> j J
-    KeyLevels {
-        evdev: 37,
-        levels: [0x0000006b, 0x0000004b, 0x00000000, 0x00000000],
-    }, // <AC08> k K
-    KeyLevels {
-        evdev: 38,
-        levels: [0x0000006c, 0x0000004c, 0x00000000, 0x00000000],
-    }, // <AC09> l L
-    KeyLevels {
-        evdev: 39,
-        levels: [0x0000003b, 0x0000003a, 0x00000000, 0x00000000],
-    }, // <AC10> semicolon colon
-    KeyLevels {
-        evdev: 40,
-        levels: [0x00000027, 0x00000022, 0x00000000, 0x00000000],
-    }, // <AC11> apostrophe quotedbl
-    KeyLevels {
-        evdev: 41,
-        levels: [0x00000060, 0x0000007e, 0x00000000, 0x00000000],
-    }, // <TLDE> grave asciitilde
-    KeyLevels {
-        evdev: 43,
-        levels: [0x0000005c, 0x0000007c, 0x00000000, 0x00000000],
-    }, // <BKSL> backslash bar
-    KeyLevels {
-        evdev: 44,
-        levels: [0x0000007a, 0x0000005a, 0x00000000, 0x00000000],
-    }, // <AB01> z Z
-    KeyLevels {
-        evdev: 45,
-        levels: [0x00000078, 0x00000058, 0x00000000, 0x00000000],
-    }, // <AB02> x X
-    KeyLevels {
-        evdev: 46,
-        levels: [0x00000063, 0x00000043, 0x00000000, 0x00000000],
-    }, // <AB03> c C
-    KeyLevels {
-        evdev: 47,
-        levels: [0x00000076, 0x00000056, 0x00000000, 0x00000000],
-    }, // <AB04> v V
-    KeyLevels {
-        evdev: 48,
-        levels: [0x00000062, 0x00000042, 0x00000000, 0x00000000],
-    }, // <AB05> b B
-    KeyLevels {
-        evdev: 49,
-        levels: [0x0000006e, 0x0000004e, 0x00000000, 0x00000000],
-    }, // <AB06> n N
-    KeyLevels {
-        evdev: 50,
-        levels: [0x0000006d, 0x0000004d, 0x00000000, 0x00000000],
-    }, // <AB07> m M
-    KeyLevels {
-        evdev: 51,
-        levels: [0x0000002c, 0x0000003c, 0x00000000, 0x00000000],
-    }, // <AB08> comma less
-    KeyLevels {
-        evdev: 52,
-        levels: [0x0000002e, 0x0000003e, 0x00000000, 0x00000000],
-    }, // <AB09> period greater
-    KeyLevels {
-        evdev: 53,
-        levels: [0x0000002f, 0x0000003f, 0x00000000, 0x00000000],
-    }, // <AB10> slash question
-    KeyLevels {
-        evdev: 55,
-        levels: [0x0000002a, 0x0000002a, 0x0000002a, 0x0000002a],
-    }, // <KPMU> KP_Multiply KP_Multiply KP_Multiply KP_Multiply
-    KeyLevels {
-        evdev: 57,
-        levels: [0x00000020, 0x00000000, 0x00000000, 0x00000000],
-    }, // <SPCE> space
-    KeyLevels {
-        evdev: 69,
-        levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000],
-    }, // <NMLK> Num_Lock
-    KeyLevels {
-        evdev: 71,
-        levels: [0x00000037, 0x00000037, 0x00000037, 0x00000037],
-    }, // <KP7> KP_Home KP_7
-    KeyLevels {
-        evdev: 72,
-        levels: [0x00000038, 0x00000038, 0x00000038, 0x00000038],
-    }, // <KP8> KP_Up KP_8
-    KeyLevels {
-        evdev: 73,
-        levels: [0x00000039, 0x00000039, 0x00000039, 0x00000039],
-    }, // <KP9> KP_Prior KP_9
-    KeyLevels {
-        evdev: 74,
-        levels: [0x0000002d, 0x0000002d, 0x0000002d, 0x0000002d],
-    }, // <KPSU> KP_Subtract KP_Subtract KP_Subtract KP_Subtract
-    KeyLevels {
-        evdev: 75,
-        levels: [0x00000034, 0x00000034, 0x00000034, 0x00000034],
-    }, // <KP4> KP_Left KP_4
-    KeyLevels {
-        evdev: 76,
-        levels: [0x00000035, 0x00000035, 0x00000035, 0x00000035],
-    }, // <KP5> KP_Begin KP_5
-    KeyLevels {
-        evdev: 77,
-        levels: [0x00000036, 0x00000036, 0x00000036, 0x00000036],
-    }, // <KP6> KP_Right KP_6
-    KeyLevels {
-        evdev: 78,
-        levels: [0x0000002b, 0x0000002b, 0x0000002b, 0x0000002b],
-    }, // <KPAD> KP_Add KP_Add KP_Add KP_Add
-    KeyLevels {
-        evdev: 79,
-        levels: [0x00000031, 0x00000031, 0x00000031, 0x00000031],
-    }, // <KP1> KP_End KP_1
-    KeyLevels {
-        evdev: 80,
-        levels: [0x00000032, 0x00000032, 0x00000032, 0x00000032],
-    }, // <KP2> KP_Down KP_2
-    KeyLevels {
-        evdev: 81,
-        levels: [0x00000033, 0x00000033, 0x00000033, 0x00000033],
-    }, // <KP3> KP_Next KP_3
-    KeyLevels {
-        evdev: 82,
-        levels: [0x00000030, 0x00000030, 0x00000030, 0x00000030],
-    }, // <KP0> KP_Insert KP_0
-    KeyLevels {
-        evdev: 83,
-        levels: [0x0000002e, 0x0000002e, 0x0000002e, 0x0000002e],
-    }, // <KPDL> KP_Delete KP_Decimal
-    KeyLevels {
-        evdev: 86,
-        levels: [0x0000003c, 0x0000003e, 0x0000007c, 0x000000a6],
-    }, // <LSGT> less greater bar brokenbar
-    KeyLevels {
-        evdev: 96,
-        levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000],
-    }, // <KPEN> KP_Enter
-    KeyLevels {
-        evdev: 98,
-        levels: [0x0000002f, 0x0000002f, 0x0000002f, 0x0000002f],
-    }, // <KPDV> KP_Divide KP_Divide KP_Divide KP_Divide
-    KeyLevels {
-        evdev: 117,
-        levels: [0x0000003d, 0x0000003d, 0x0000003d, 0x0000003d],
-    }, // <KPEQ> KP_Equal
+    KeyLevels { evdev: 2, levels: [0x00000031, 0x00000021, 0x00000000, 0x00000000] }, // <AE01> 1 exclam
+    KeyLevels { evdev: 3, levels: [0x00000032, 0x00000040, 0x00000000, 0x00000000] }, // <AE02> 2 at
+    KeyLevels { evdev: 4, levels: [0x00000033, 0x00000023, 0x00000000, 0x00000000] }, // <AE03> 3 numbersign
+    KeyLevels { evdev: 5, levels: [0x00000034, 0x00000024, 0x00000000, 0x00000000] }, // <AE04> 4 dollar
+    KeyLevels { evdev: 6, levels: [0x00000035, 0x00000025, 0x00000000, 0x00000000] }, // <AE05> 5 percent
+    KeyLevels { evdev: 7, levels: [0x00000036, 0x0000005e, 0x00000000, 0x00000000] }, // <AE06> 6 asciicircum
+    KeyLevels { evdev: 8, levels: [0x00000037, 0x00000026, 0x00000000, 0x00000000] }, // <AE07> 7 ampersand
+    KeyLevels { evdev: 9, levels: [0x00000038, 0x0000002a, 0x00000000, 0x00000000] }, // <AE08> 8 asterisk
+    KeyLevels { evdev: 10, levels: [0x00000039, 0x00000028, 0x00000000, 0x00000000] }, // <AE09> 9 parenleft
+    KeyLevels { evdev: 11, levels: [0x00000030, 0x00000029, 0x00000000, 0x00000000] }, // <AE10> 0 parenright
+    KeyLevels { evdev: 12, levels: [0x0000002d, 0x0000005f, 0x00000000, 0x00000000] }, // <AE11> minus underscore
+    KeyLevels { evdev: 13, levels: [0x0000003d, 0x0000002b, 0x00000000, 0x00000000] }, // <AE12> equal plus
+    KeyLevels { evdev: 16, levels: [0x00000071, 0x00000051, 0x00000000, 0x00000000] }, // <AD01> q Q
+    KeyLevels { evdev: 17, levels: [0x00000077, 0x00000057, 0x00000000, 0x00000000] }, // <AD02> w W
+    KeyLevels { evdev: 18, levels: [0x00000065, 0x00000045, 0x00000000, 0x00000000] }, // <AD03> e E
+    KeyLevels { evdev: 19, levels: [0x00000072, 0x00000052, 0x00000000, 0x00000000] }, // <AD04> r R
+    KeyLevels { evdev: 20, levels: [0x00000074, 0x00000054, 0x00000000, 0x00000000] }, // <AD05> t T
+    KeyLevels { evdev: 21, levels: [0x00000079, 0x00000059, 0x00000000, 0x00000000] }, // <AD06> y Y
+    KeyLevels { evdev: 22, levels: [0x00000075, 0x00000055, 0x00000000, 0x00000000] }, // <AD07> u U
+    KeyLevels { evdev: 23, levels: [0x00000069, 0x00000049, 0x00000000, 0x00000000] }, // <AD08> i I
+    KeyLevels { evdev: 24, levels: [0x0000006f, 0x0000004f, 0x00000000, 0x00000000] }, // <AD09> o O
+    KeyLevels { evdev: 25, levels: [0x00000070, 0x00000050, 0x00000000, 0x00000000] }, // <AD10> p P
+    KeyLevels { evdev: 26, levels: [0x0000005b, 0x0000007b, 0x00000000, 0x00000000] }, // <AD11> bracketleft braceleft
+    KeyLevels { evdev: 27, levels: [0x0000005d, 0x0000007d, 0x00000000, 0x00000000] }, // <AD12> bracketright braceright
+    KeyLevels { evdev: 30, levels: [0x00000061, 0x00000041, 0x00000000, 0x00000000] }, // <AC01> a A
+    KeyLevels { evdev: 31, levels: [0x00000073, 0x00000053, 0x00000000, 0x00000000] }, // <AC02> s S
+    KeyLevels { evdev: 32, levels: [0x00000064, 0x00000044, 0x00000000, 0x00000000] }, // <AC03> d D
+    KeyLevels { evdev: 33, levels: [0x00000066, 0x00000046, 0x00000000, 0x00000000] }, // <AC04> f F
+    KeyLevels { evdev: 34, levels: [0x00000067, 0x00000047, 0x00000000, 0x00000000] }, // <AC05> g G
+    KeyLevels { evdev: 35, levels: [0x00000068, 0x00000048, 0x00000000, 0x00000000] }, // <AC06> h H
+    KeyLevels { evdev: 36, levels: [0x0000006a, 0x0000004a, 0x00000000, 0x00000000] }, // <AC07> j J
+    KeyLevels { evdev: 37, levels: [0x0000006b, 0x0000004b, 0x00000000, 0x00000000] }, // <AC08> k K
+    KeyLevels { evdev: 38, levels: [0x0000006c, 0x0000004c, 0x00000000, 0x00000000] }, // <AC09> l L
+    KeyLevels { evdev: 39, levels: [0x0000003b, 0x0000003a, 0x00000000, 0x00000000] }, // <AC10> semicolon colon
+    KeyLevels { evdev: 40, levels: [0x00000027, 0x00000022, 0x00000000, 0x00000000] }, // <AC11> apostrophe quotedbl
+    KeyLevels { evdev: 41, levels: [0x00000060, 0x0000007e, 0x00000000, 0x00000000] }, // <TLDE> grave asciitilde
+    KeyLevels { evdev: 43, levels: [0x0000005c, 0x0000007c, 0x00000000, 0x00000000] }, // <BKSL> backslash bar
+    KeyLevels { evdev: 44, levels: [0x0000007a, 0x0000005a, 0x00000000, 0x00000000] }, // <AB01> z Z
+    KeyLevels { evdev: 45, levels: [0x00000078, 0x00000058, 0x00000000, 0x00000000] }, // <AB02> x X
+    KeyLevels { evdev: 46, levels: [0x00000063, 0x00000043, 0x00000000, 0x00000000] }, // <AB03> c C
+    KeyLevels { evdev: 47, levels: [0x00000076, 0x00000056, 0x00000000, 0x00000000] }, // <AB04> v V
+    KeyLevels { evdev: 48, levels: [0x00000062, 0x00000042, 0x00000000, 0x00000000] }, // <AB05> b B
+    KeyLevels { evdev: 49, levels: [0x0000006e, 0x0000004e, 0x00000000, 0x00000000] }, // <AB06> n N
+    KeyLevels { evdev: 50, levels: [0x0000006d, 0x0000004d, 0x00000000, 0x00000000] }, // <AB07> m M
+    KeyLevels { evdev: 51, levels: [0x0000002c, 0x0000003c, 0x00000000, 0x00000000] }, // <AB08> comma less
+    KeyLevels { evdev: 52, levels: [0x0000002e, 0x0000003e, 0x00000000, 0x00000000] }, // <AB09> period greater
+    KeyLevels { evdev: 53, levels: [0x0000002f, 0x0000003f, 0x00000000, 0x00000000] }, // <AB10> slash question
+    KeyLevels { evdev: 55, levels: [0x0000002a, 0x0000002a, 0x0000002a, 0x0000002a] }, // <KPMU> KP_Multiply KP_Multiply KP_Multiply KP_Multiply
+    KeyLevels { evdev: 57, levels: [0x00000020, 0x00000000, 0x00000000, 0x00000000] }, // <SPCE> space
+    KeyLevels { evdev: 69, levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000] }, // <NMLK> Num_Lock
+    KeyLevels { evdev: 71, levels: [0x00000037, 0x00000037, 0x00000037, 0x00000037] }, // <KP7> KP_Home KP_7
+    KeyLevels { evdev: 72, levels: [0x00000038, 0x00000038, 0x00000038, 0x00000038] }, // <KP8> KP_Up KP_8
+    KeyLevels { evdev: 73, levels: [0x00000039, 0x00000039, 0x00000039, 0x00000039] }, // <KP9> KP_Prior KP_9
+    KeyLevels { evdev: 74, levels: [0x0000002d, 0x0000002d, 0x0000002d, 0x0000002d] }, // <KPSU> KP_Subtract KP_Subtract KP_Subtract KP_Subtract
+    KeyLevels { evdev: 75, levels: [0x00000034, 0x00000034, 0x00000034, 0x00000034] }, // <KP4> KP_Left KP_4
+    KeyLevels { evdev: 76, levels: [0x00000035, 0x00000035, 0x00000035, 0x00000035] }, // <KP5> KP_Begin KP_5
+    KeyLevels { evdev: 77, levels: [0x00000036, 0x00000036, 0x00000036, 0x00000036] }, // <KP6> KP_Right KP_6
+    KeyLevels { evdev: 78, levels: [0x0000002b, 0x0000002b, 0x0000002b, 0x0000002b] }, // <KPAD> KP_Add KP_Add KP_Add KP_Add
+    KeyLevels { evdev: 79, levels: [0x00000031, 0x00000031, 0x00000031, 0x00000031] }, // <KP1> KP_End KP_1
+    KeyLevels { evdev: 80, levels: [0x00000032, 0x00000032, 0x00000032, 0x00000032] }, // <KP2> KP_Down KP_2
+    KeyLevels { evdev: 81, levels: [0x00000033, 0x00000033, 0x00000033, 0x00000033] }, // <KP3> KP_Next KP_3
+    KeyLevels { evdev: 82, levels: [0x00000030, 0x00000030, 0x00000030, 0x00000030] }, // <KP0> KP_Insert KP_0
+    KeyLevels { evdev: 83, levels: [0x0000002e, 0x0000002e, 0x0000002e, 0x0000002e] }, // <KPDL> KP_Delete KP_Decimal
+    KeyLevels { evdev: 86, levels: [0x0000003c, 0x0000003e, 0x0000007c, 0x000000a6] }, // <LSGT> less greater bar brokenbar
+    KeyLevels { evdev: 96, levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000] }, // <KPEN> KP_Enter
+    KeyLevels { evdev: 98, levels: [0x0000002f, 0x0000002f, 0x0000002f, 0x0000002f] }, // <KPDV> KP_Divide KP_Divide KP_Divide KP_Divide
+    KeyLevels { evdev: 117, levels: [0x0000003d, 0x0000003d, 0x0000003d, 0x0000003d] }, // <KPEQ> KP_Equal
 ];
-pub const US: Layout = Layout {
-    id: "us",
-    physical: Physical::Ansi,
-    keys: US_KEYS,
-};
+pub const US: Layout = Layout { id: "us", physical: Physical::Ansi, keys: US_KEYS };
 
 const DE_KEYS: &[KeyLevels] = &[
-    KeyLevels {
-        evdev: 2,
-        levels: [0x00000031, 0x00000021, 0x000000a1, 0x00000040],
-    }, // <AE01> 1 exclam exclamdown at
-    KeyLevels {
-        evdev: 3,
-        levels: [0x00000032, 0x00000022, 0x000000b2, 0x0000215b],
-    }, // <AE02> 2 quotedbl twosuperior oneeighth
-    KeyLevels {
-        evdev: 4,
-        levels: [0x00000033, 0x000000a7, 0x000000b3, 0x000000a3],
-    }, // <AE03> 3 section threesuperior sterling
-    KeyLevels {
-        evdev: 5,
-        levels: [0x00000034, 0x00000024, 0x000000bc, 0x000000a4],
-    }, // <AE04> 4 dollar onequarter currency
-    KeyLevels {
-        evdev: 6,
-        levels: [0x00000035, 0x00000025, 0x0000005b, 0x0000215c],
-    }, // <AE05> 5 percent bracketleft threeeighths
-    KeyLevels {
-        evdev: 7,
-        levels: [0x00000036, 0x00000026, 0x0000005d, 0x0000215d],
-    }, // <AE06> 6 ampersand bracketright fiveeighths
-    KeyLevels {
-        evdev: 8,
-        levels: [0x00000037, 0x0000002f, 0x0000007c, 0x0000005c],
-    }, // <AE07> 7 slash bar backslash
-    KeyLevels {
-        evdev: 9,
-        levels: [0x00000038, 0x00000028, 0x0000007b, 0x0000007e],
-    }, // <AE08> 8 parenleft braceleft asciitilde
-    KeyLevels {
-        evdev: 10,
-        levels: [0x00000039, 0x00000029, 0x0000007d, 0x000000b1],
-    }, // <AE09> 9 parenright braceright plusminus
-    KeyLevels {
-        evdev: 11,
-        levels: [0x00000030, 0x0000003d, 0x0000007d, 0x000000b0],
-    }, // <AE10> 0 equal braceright degree
-    KeyLevels {
-        evdev: 12,
-        levels: [0x000000df, 0x0000003f, 0x0000005c, 0x000000bf],
-    }, // <AE11> ssharp question backslash questiondown
-    KeyLevels {
-        evdev: 13,
-        levels: [0x800000b4, 0x80000060, 0x800000b8, 0x800002db],
-    }, // <AE12> dead_acute dead_grave dead_cedilla dead_ogonek
-    KeyLevels {
-        evdev: 16,
-        levels: [0x00000071, 0x00000051, 0x000000ab, 0x000000bb],
-    }, // <AD01> q Q guillemotleft guillemotright
-    KeyLevels {
-        evdev: 17,
-        levels: [0x00000077, 0x00000057, 0x0000017f, 0x000000a7],
-    }, // <AD02> w W U017F section
-    KeyLevels {
-        evdev: 18,
-        levels: [0x00000065, 0x00000045, 0x000020ac, 0x00000045],
-    }, // <AD03> e E EuroSign E
-    KeyLevels {
-        evdev: 19,
-        levels: [0x00000072, 0x00000052, 0x000000ae, 0x000000ae],
-    }, // <AD04> r R registered registered
-    KeyLevels {
-        evdev: 20,
-        levels: [0x00000074, 0x00000054, 0x00000167, 0x00000166],
-    }, // <AD05> t T tslash Tslash
-    KeyLevels {
-        evdev: 21,
-        levels: [0x0000007a, 0x0000005a, 0x00002190, 0x000000a5],
-    }, // <AD06> z Z leftarrow yen
-    KeyLevels {
-        evdev: 22,
-        levels: [0x00000075, 0x00000055, 0x000000a8, 0x000000c1],
-    }, // <AD07> u U diaeresis Aacute
-    KeyLevels {
-        evdev: 23,
-        levels: [0x00000069, 0x00000049, 0x0000002f, 0x000000db],
-    }, // <AD08> i I slash Ucircumflex
-    KeyLevels {
-        evdev: 24,
-        levels: [0x0000006f, 0x0000004f, 0x000000f8, 0x000000d8],
-    }, // <AD09> o O oslash Oslash
-    KeyLevels {
-        evdev: 25,
-        levels: [0x00000070, 0x00000050, 0x000000fe, 0x000000de],
-    }, // <AD10> p P thorn THORN
-    KeyLevels {
-        evdev: 26,
-        levels: [0x000000fc, 0x000000dc, 0x000000b7, 0x000000b0],
-    }, // <AD11> udiaeresis Udiaeresis periodcentered degree
-    KeyLevels {
-        evdev: 27,
-        levels: [0x0000002b, 0x0000002a, 0x0000007e, 0x800000af],
-    }, // <AD12> plus asterisk asciitilde dead_macron
-    KeyLevels {
-        evdev: 30,
-        levels: [0x00000061, 0x00000041, 0x000000e5, 0x000000c5],
-    }, // <AC01> a A aring Aring
-    KeyLevels {
-        evdev: 31,
-        levels: [0x00000073, 0x00000053, 0x000000df, 0x00001e9e],
-    }, // <AC02> s S ssharp U1E9E
-    KeyLevels {
-        evdev: 32,
-        levels: [0x00000064, 0x00000044, 0x000000f0, 0x000000d0],
-    }, // <AC03> d D eth ETH
-    KeyLevels {
-        evdev: 33,
-        levels: [0x00000066, 0x00000046, 0x00000111, 0x000000aa],
-    }, // <AC04> f F dstroke ordfeminine
-    KeyLevels {
-        evdev: 34,
-        levels: [0x00000067, 0x00000047, 0x000000a9, 0x0000014a],
-    }, // <AC05> g G copyright ENG
-    KeyLevels {
-        evdev: 35,
-        levels: [0x00000068, 0x00000048, 0x000000aa, 0x00000126],
-    }, // <AC06> h H ordfeminine Hstroke
-    KeyLevels {
-        evdev: 36,
-        levels: [0x0000006a, 0x0000004a, 0x80000309, 0x8000031b],
-    }, // <AC07> j J dead_hook dead_horn
-    KeyLevels {
-        evdev: 37,
-        levels: [0x0000006b, 0x0000004b, 0x00000138, 0x00000026],
-    }, // <AC08> k K kra ampersand
-    KeyLevels {
-        evdev: 38,
-        levels: [0x0000006c, 0x0000004c, 0x00000040, 0x00000141],
-    }, // <AC09> l L at Lstroke
-    KeyLevels {
-        evdev: 39,
-        levels: [0x000000f6, 0x000000d6, 0x800000b4, 0x800002dd],
-    }, // <AC10> odiaeresis Odiaeresis dead_acute dead_doubleacute
-    KeyLevels {
-        evdev: 40,
-        levels: [0x000000e4, 0x000000c4, 0x8000005e, 0x800002c7],
-    }, // <AC11> adiaeresis Adiaeresis dead_circumflex dead_caron
-    KeyLevels {
-        evdev: 41,
-        levels: [0x8000005e, 0x000000b0, 0x000000ac, 0x000000ac],
-    }, // <TLDE> dead_circumflex degree notsign notsign
-    KeyLevels {
-        evdev: 43,
-        levels: [0x00000023, 0x00000027, 0x80000060, 0x800002d8],
-    }, // <BKSL> numbersign apostrophe dead_grave dead_breve
-    KeyLevels {
-        evdev: 44,
-        levels: [0x00000079, 0x00000059, 0x000000ab, 0x0000003c],
-    }, // <AB01> y Y guillemotleft less
-    KeyLevels {
-        evdev: 45,
-        levels: [0x00000078, 0x00000058, 0x000000bb, 0x0000003e],
-    }, // <AB02> x X guillemotright greater
-    KeyLevels {
-        evdev: 46,
-        levels: [0x00000063, 0x00000043, 0x000000a2, 0x000000a9],
-    }, // <AB03> c C cent copyright
-    KeyLevels {
-        evdev: 47,
-        levels: [0x00000076, 0x00000056, 0x0000201e, 0x00002018],
-    }, // <AB04> v V doublelowquotemark leftsinglequotemark
-    KeyLevels {
-        evdev: 48,
-        levels: [0x00000062, 0x00000042, 0x0000201d, 0x0000201c],
-    }, // <AB05> b B rightdoublequotemark leftdoublequotemark
-    KeyLevels {
-        evdev: 49,
-        levels: [0x0000006e, 0x0000004e, 0x0000007e, 0x00002019],
-    }, // <AB06> n N asciitilde rightsinglequotemark
-    KeyLevels {
-        evdev: 50,
-        levels: [0x0000006d, 0x0000004d, 0x000000b5, 0x000000ba],
-    }, // <AB07> m M mu masculine
-    KeyLevels {
-        evdev: 51,
-        levels: [0x0000002c, 0x0000003b, 0x00002022, 0x000000d7],
-    }, // <AB08> comma semicolon U2022 multiply
-    KeyLevels {
-        evdev: 52,
-        levels: [0x0000002e, 0x0000003a, 0x000000b7, 0x000000f7],
-    }, // <AB09> period colon periodcentered division
-    KeyLevels {
-        evdev: 53,
-        levels: [0x0000002d, 0x0000005f, 0x80000323, 0x800002d9],
-    }, // <AB10> minus underscore dead_belowdot dead_abovedot
-    KeyLevels {
-        evdev: 55,
-        levels: [0x0000002a, 0x0000002a, 0x0000002a, 0x0000002a],
-    }, // <KPMU> KP_Multiply KP_Multiply KP_Multiply KP_Multiply
-    KeyLevels {
-        evdev: 57,
-        levels: [0x00000020, 0x00000000, 0x00000000, 0x00000000],
-    }, // <SPCE> space
-    KeyLevels {
-        evdev: 69,
-        levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000],
-    }, // <NMLK> Num_Lock
-    KeyLevels {
-        evdev: 71,
-        levels: [0x00000037, 0x00000037, 0x00000037, 0x00000037],
-    }, // <KP7> KP_Home KP_7
-    KeyLevels {
-        evdev: 72,
-        levels: [0x00000038, 0x00000038, 0x00000038, 0x00000038],
-    }, // <KP8> KP_Up KP_8
-    KeyLevels {
-        evdev: 73,
-        levels: [0x00000039, 0x00000039, 0x00000039, 0x00000039],
-    }, // <KP9> KP_Prior KP_9
-    KeyLevels {
-        evdev: 74,
-        levels: [0x0000002d, 0x0000002d, 0x0000002d, 0x0000002d],
-    }, // <KPSU> KP_Subtract KP_Subtract KP_Subtract KP_Subtract
-    KeyLevels {
-        evdev: 75,
-        levels: [0x00000034, 0x00000034, 0x00000034, 0x00000034],
-    }, // <KP4> KP_Left KP_4
-    KeyLevels {
-        evdev: 76,
-        levels: [0x00000035, 0x00000035, 0x00000035, 0x00000035],
-    }, // <KP5> KP_Begin KP_5
-    KeyLevels {
-        evdev: 77,
-        levels: [0x00000036, 0x00000036, 0x00000036, 0x00000036],
-    }, // <KP6> KP_Right KP_6
-    KeyLevels {
-        evdev: 78,
-        levels: [0x0000002b, 0x0000002b, 0x0000002b, 0x0000002b],
-    }, // <KPAD> KP_Add KP_Add KP_Add KP_Add
-    KeyLevels {
-        evdev: 79,
-        levels: [0x00000031, 0x00000031, 0x00000031, 0x00000031],
-    }, // <KP1> KP_End KP_1
-    KeyLevels {
-        evdev: 80,
-        levels: [0x00000032, 0x00000032, 0x00000032, 0x00000032],
-    }, // <KP2> KP_Down KP_2
-    KeyLevels {
-        evdev: 81,
-        levels: [0x00000033, 0x00000033, 0x00000033, 0x00000033],
-    }, // <KP3> KP_Next KP_3
-    KeyLevels {
-        evdev: 82,
-        levels: [0x00000030, 0x00000030, 0x00000030, 0x00000030],
-    }, // <KP0> KP_Insert KP_0
-    KeyLevels {
-        evdev: 83,
-        levels: [0x0000002c, 0x0000002c, 0x0000002c, 0x0000002c],
-    }, // <KPDL> KP_Delete KP_Separator
-    KeyLevels {
-        evdev: 86,
-        levels: [0x0000003c, 0x0000003e, 0x0000007c, 0x000000a6],
-    }, // <LSGT> less greater bar brokenbar
-    KeyLevels {
-        evdev: 96,
-        levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000],
-    }, // <KPEN> KP_Enter
-    KeyLevels {
-        evdev: 98,
-        levels: [0x0000002f, 0x0000002f, 0x0000002f, 0x0000002f],
-    }, // <KPDV> KP_Divide KP_Divide KP_Divide KP_Divide
-    KeyLevels {
-        evdev: 117,
-        levels: [0x0000003d, 0x0000003d, 0x0000003d, 0x0000003d],
-    }, // <KPEQ> KP_Equal
+    KeyLevels { evdev: 2, levels: [0x00000031, 0x00000021, 0x000000a1, 0x00000040] }, // <AE01> 1 exclam exclamdown at
+    KeyLevels { evdev: 3, levels: [0x00000032, 0x00000022, 0x000000b2, 0x0000215b] }, // <AE02> 2 quotedbl twosuperior oneeighth
+    KeyLevels { evdev: 4, levels: [0x00000033, 0x000000a7, 0x000000b3, 0x000000a3] }, // <AE03> 3 section threesuperior sterling
+    KeyLevels { evdev: 5, levels: [0x00000034, 0x00000024, 0x000000bc, 0x000000a4] }, // <AE04> 4 dollar onequarter currency
+    KeyLevels { evdev: 6, levels: [0x00000035, 0x00000025, 0x0000005b, 0x0000215c] }, // <AE05> 5 percent bracketleft threeeighths
+    KeyLevels { evdev: 7, levels: [0x00000036, 0x00000026, 0x0000005d, 0x0000215d] }, // <AE06> 6 ampersand bracketright fiveeighths
+    KeyLevels { evdev: 8, levels: [0x00000037, 0x0000002f, 0x0000007c, 0x0000005c] }, // <AE07> 7 slash bar backslash
+    KeyLevels { evdev: 9, levels: [0x00000038, 0x00000028, 0x0000007b, 0x0000007e] }, // <AE08> 8 parenleft braceleft asciitilde
+    KeyLevels { evdev: 10, levels: [0x00000039, 0x00000029, 0x0000007d, 0x000000b1] }, // <AE09> 9 parenright braceright plusminus
+    KeyLevels { evdev: 11, levels: [0x00000030, 0x0000003d, 0x0000007d, 0x000000b0] }, // <AE10> 0 equal braceright degree
+    KeyLevels { evdev: 12, levels: [0x000000df, 0x0000003f, 0x0000005c, 0x000000bf] }, // <AE11> ssharp question backslash questiondown
+    KeyLevels { evdev: 13, levels: [0x800000b4, 0x80000060, 0x800000b8, 0x800002db] }, // <AE12> dead_acute dead_grave dead_cedilla dead_ogonek
+    KeyLevels { evdev: 16, levels: [0x00000071, 0x00000051, 0x000000ab, 0x000000bb] }, // <AD01> q Q guillemotleft guillemotright
+    KeyLevels { evdev: 17, levels: [0x00000077, 0x00000057, 0x0000017f, 0x000000a7] }, // <AD02> w W U017F section
+    KeyLevels { evdev: 18, levels: [0x00000065, 0x00000045, 0x000020ac, 0x00000045] }, // <AD03> e E EuroSign E
+    KeyLevels { evdev: 19, levels: [0x00000072, 0x00000052, 0x000000ae, 0x000000ae] }, // <AD04> r R registered registered
+    KeyLevels { evdev: 20, levels: [0x00000074, 0x00000054, 0x00000167, 0x00000166] }, // <AD05> t T tslash Tslash
+    KeyLevels { evdev: 21, levels: [0x0000007a, 0x0000005a, 0x00002190, 0x000000a5] }, // <AD06> z Z leftarrow yen
+    KeyLevels { evdev: 22, levels: [0x00000075, 0x00000055, 0x000000a8, 0x000000c1] }, // <AD07> u U diaeresis Aacute
+    KeyLevels { evdev: 23, levels: [0x00000069, 0x00000049, 0x0000002f, 0x000000db] }, // <AD08> i I slash Ucircumflex
+    KeyLevels { evdev: 24, levels: [0x0000006f, 0x0000004f, 0x000000f8, 0x000000d8] }, // <AD09> o O oslash Oslash
+    KeyLevels { evdev: 25, levels: [0x00000070, 0x00000050, 0x000000fe, 0x000000de] }, // <AD10> p P thorn THORN
+    KeyLevels { evdev: 26, levels: [0x000000fc, 0x000000dc, 0x000000b7, 0x000000b0] }, // <AD11> udiaeresis Udiaeresis periodcentered degree
+    KeyLevels { evdev: 27, levels: [0x0000002b, 0x0000002a, 0x0000007e, 0x800000af] }, // <AD12> plus asterisk asciitilde dead_macron
+    KeyLevels { evdev: 30, levels: [0x00000061, 0x00000041, 0x000000e5, 0x000000c5] }, // <AC01> a A aring Aring
+    KeyLevels { evdev: 31, levels: [0x00000073, 0x00000053, 0x000000df, 0x00001e9e] }, // <AC02> s S ssharp U1E9E
+    KeyLevels { evdev: 32, levels: [0x00000064, 0x00000044, 0x000000f0, 0x000000d0] }, // <AC03> d D eth ETH
+    KeyLevels { evdev: 33, levels: [0x00000066, 0x00000046, 0x00000111, 0x000000aa] }, // <AC04> f F dstroke ordfeminine
+    KeyLevels { evdev: 34, levels: [0x00000067, 0x00000047, 0x000000a9, 0x0000014a] }, // <AC05> g G copyright ENG
+    KeyLevels { evdev: 35, levels: [0x00000068, 0x00000048, 0x000000aa, 0x00000126] }, // <AC06> h H ordfeminine Hstroke
+    KeyLevels { evdev: 36, levels: [0x0000006a, 0x0000004a, 0x80000309, 0x8000031b] }, // <AC07> j J dead_hook dead_horn
+    KeyLevels { evdev: 37, levels: [0x0000006b, 0x0000004b, 0x00000138, 0x00000026] }, // <AC08> k K kra ampersand
+    KeyLevels { evdev: 38, levels: [0x0000006c, 0x0000004c, 0x00000040, 0x00000141] }, // <AC09> l L at Lstroke
+    KeyLevels { evdev: 39, levels: [0x000000f6, 0x000000d6, 0x800000b4, 0x800002dd] }, // <AC10> odiaeresis Odiaeresis dead_acute dead_doubleacute
+    KeyLevels { evdev: 40, levels: [0x000000e4, 0x000000c4, 0x8000005e, 0x800002c7] }, // <AC11> adiaeresis Adiaeresis dead_circumflex dead_caron
+    KeyLevels { evdev: 41, levels: [0x8000005e, 0x000000b0, 0x000000ac, 0x000000ac] }, // <TLDE> dead_circumflex degree notsign notsign
+    KeyLevels { evdev: 43, levels: [0x00000023, 0x00000027, 0x80000060, 0x800002d8] }, // <BKSL> numbersign apostrophe dead_grave dead_breve
+    KeyLevels { evdev: 44, levels: [0x00000079, 0x00000059, 0x000000ab, 0x0000003c] }, // <AB01> y Y guillemotleft less
+    KeyLevels { evdev: 45, levels: [0x00000078, 0x00000058, 0x000000bb, 0x0000003e] }, // <AB02> x X guillemotright greater
+    KeyLevels { evdev: 46, levels: [0x00000063, 0x00000043, 0x000000a2, 0x000000a9] }, // <AB03> c C cent copyright
+    KeyLevels { evdev: 47, levels: [0x00000076, 0x00000056, 0x0000201e, 0x00002018] }, // <AB04> v V doublelowquotemark leftsinglequotemark
+    KeyLevels { evdev: 48, levels: [0x00000062, 0x00000042, 0x0000201d, 0x0000201c] }, // <AB05> b B rightdoublequotemark leftdoublequotemark
+    KeyLevels { evdev: 49, levels: [0x0000006e, 0x0000004e, 0x0000007e, 0x00002019] }, // <AB06> n N asciitilde rightsinglequotemark
+    KeyLevels { evdev: 50, levels: [0x0000006d, 0x0000004d, 0x000000b5, 0x000000ba] }, // <AB07> m M mu masculine
+    KeyLevels { evdev: 51, levels: [0x0000002c, 0x0000003b, 0x00002022, 0x000000d7] }, // <AB08> comma semicolon U2022 multiply
+    KeyLevels { evdev: 52, levels: [0x0000002e, 0x0000003a, 0x000000b7, 0x000000f7] }, // <AB09> period colon periodcentered division
+    KeyLevels { evdev: 53, levels: [0x0000002d, 0x0000005f, 0x80000323, 0x800002d9] }, // <AB10> minus underscore dead_belowdot dead_abovedot
+    KeyLevels { evdev: 55, levels: [0x0000002a, 0x0000002a, 0x0000002a, 0x0000002a] }, // <KPMU> KP_Multiply KP_Multiply KP_Multiply KP_Multiply
+    KeyLevels { evdev: 57, levels: [0x00000020, 0x00000000, 0x00000000, 0x00000000] }, // <SPCE> space
+    KeyLevels { evdev: 69, levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000] }, // <NMLK> Num_Lock
+    KeyLevels { evdev: 71, levels: [0x00000037, 0x00000037, 0x00000037, 0x00000037] }, // <KP7> KP_Home KP_7
+    KeyLevels { evdev: 72, levels: [0x00000038, 0x00000038, 0x00000038, 0x00000038] }, // <KP8> KP_Up KP_8
+    KeyLevels { evdev: 73, levels: [0x00000039, 0x00000039, 0x00000039, 0x00000039] }, // <KP9> KP_Prior KP_9
+    KeyLevels { evdev: 74, levels: [0x0000002d, 0x0000002d, 0x0000002d, 0x0000002d] }, // <KPSU> KP_Subtract KP_Subtract KP_Subtract KP_Subtract
+    KeyLevels { evdev: 75, levels: [0x00000034, 0x00000034, 0x00000034, 0x00000034] }, // <KP4> KP_Left KP_4
+    KeyLevels { evdev: 76, levels: [0x00000035, 0x00000035, 0x00000035, 0x00000035] }, // <KP5> KP_Begin KP_5
+    KeyLevels { evdev: 77, levels: [0x00000036, 0x00000036, 0x00000036, 0x00000036] }, // <KP6> KP_Right KP_6
+    KeyLevels { evdev: 78, levels: [0x0000002b, 0x0000002b, 0x0000002b, 0x0000002b] }, // <KPAD> KP_Add KP_Add KP_Add KP_Add
+    KeyLevels { evdev: 79, levels: [0x00000031, 0x00000031, 0x00000031, 0x00000031] }, // <KP1> KP_End KP_1
+    KeyLevels { evdev: 80, levels: [0x00000032, 0x00000032, 0x00000032, 0x00000032] }, // <KP2> KP_Down KP_2
+    KeyLevels { evdev: 81, levels: [0x00000033, 0x00000033, 0x00000033, 0x00000033] }, // <KP3> KP_Next KP_3
+    KeyLevels { evdev: 82, levels: [0x00000030, 0x00000030, 0x00000030, 0x00000030] }, // <KP0> KP_Insert KP_0
+    KeyLevels { evdev: 83, levels: [0x0000002c, 0x0000002c, 0x0000002c, 0x0000002c] }, // <KPDL> KP_Delete KP_Separator
+    KeyLevels { evdev: 86, levels: [0x0000003c, 0x0000003e, 0x0000007c, 0x000000a6] }, // <LSGT> less greater bar brokenbar
+    KeyLevels { evdev: 96, levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000] }, // <KPEN> KP_Enter
+    KeyLevels { evdev: 98, levels: [0x0000002f, 0x0000002f, 0x0000002f, 0x0000002f] }, // <KPDV> KP_Divide KP_Divide KP_Divide KP_Divide
+    KeyLevels { evdev: 117, levels: [0x0000003d, 0x0000003d, 0x0000003d, 0x0000003d] }, // <KPEQ> KP_Equal
 ];
-pub const DE: Layout = Layout {
-    id: "de",
-    physical: Physical::Iso,
-    keys: DE_KEYS,
-};
+pub const DE: Layout = Layout { id: "de", physical: Physical::Iso, keys: DE_KEYS };
 
 const JP_KEYS: &[KeyLevels] = &[
-    KeyLevels {
-        evdev: 2,
-        levels: [0x00000031, 0x00000021, 0x00000000, 0x00000000],
-    }, // <AE01> 1 exclam
-    KeyLevels {
-        evdev: 3,
-        levels: [0x00000032, 0x00000022, 0x00000000, 0x00000000],
-    }, // <AE02> 2 quotedbl
-    KeyLevels {
-        evdev: 4,
-        levels: [0x00000033, 0x00000023, 0x00000000, 0x00000000],
-    }, // <AE03> 3 numbersign
-    KeyLevels {
-        evdev: 5,
-        levels: [0x00000034, 0x00000024, 0x00000000, 0x00000000],
-    }, // <AE04> 4 dollar
-    KeyLevels {
-        evdev: 6,
-        levels: [0x00000035, 0x00000025, 0x00000000, 0x00000000],
-    }, // <AE05> 5 percent
-    KeyLevels {
-        evdev: 7,
-        levels: [0x00000036, 0x00000026, 0x00000000, 0x00000000],
-    }, // <AE06> 6 ampersand
-    KeyLevels {
-        evdev: 8,
-        levels: [0x00000037, 0x00000027, 0x00000000, 0x00000000],
-    }, // <AE07> 7 apostrophe
-    KeyLevels {
-        evdev: 9,
-        levels: [0x00000038, 0x00000028, 0x00000000, 0x00000000],
-    }, // <AE08> 8 parenleft
-    KeyLevels {
-        evdev: 10,
-        levels: [0x00000039, 0x00000029, 0x00000000, 0x00000000],
-    }, // <AE09> 9 parenright
-    KeyLevels {
-        evdev: 11,
-        levels: [0x00000030, 0x00000000, 0x00000000, 0x00000000],
-    }, // <AE10> 0
-    KeyLevels {
-        evdev: 12,
-        levels: [0x0000002d, 0x0000003d, 0x00000000, 0x00000000],
-    }, // <AE11> minus equal
-    KeyLevels {
-        evdev: 13,
-        levels: [0x0000005e, 0x0000007e, 0x00000000, 0x00000000],
-    }, // <AE12> asciicircum asciitilde
-    KeyLevels {
-        evdev: 16,
-        levels: [0x00000071, 0x00000051, 0x00000000, 0x00000000],
-    }, // <AD01> q Q
-    KeyLevels {
-        evdev: 17,
-        levels: [0x00000077, 0x00000057, 0x00000000, 0x00000000],
-    }, // <AD02> w W
-    KeyLevels {
-        evdev: 18,
-        levels: [0x00000065, 0x00000045, 0x00000000, 0x00000000],
-    }, // <AD03> e E
-    KeyLevels {
-        evdev: 19,
-        levels: [0x00000072, 0x00000052, 0x00000000, 0x00000000],
-    }, // <AD04> r R
-    KeyLevels {
-        evdev: 20,
-        levels: [0x00000074, 0x00000054, 0x00000000, 0x00000000],
-    }, // <AD05> t T
-    KeyLevels {
-        evdev: 21,
-        levels: [0x00000079, 0x00000059, 0x00000000, 0x00000000],
-    }, // <AD06> y Y
-    KeyLevels {
-        evdev: 22,
-        levels: [0x00000075, 0x00000055, 0x00000000, 0x00000000],
-    }, // <AD07> u U
-    KeyLevels {
-        evdev: 23,
-        levels: [0x00000069, 0x00000049, 0x00000000, 0x00000000],
-    }, // <AD08> i I
-    KeyLevels {
-        evdev: 24,
-        levels: [0x0000006f, 0x0000004f, 0x00000000, 0x00000000],
-    }, // <AD09> o O
-    KeyLevels {
-        evdev: 25,
-        levels: [0x00000070, 0x00000050, 0x00000000, 0x00000000],
-    }, // <AD10> p P
-    KeyLevels {
-        evdev: 26,
-        levels: [0x00000040, 0x00000060, 0x00000000, 0x00000000],
-    }, // <AD11> at grave
-    KeyLevels {
-        evdev: 27,
-        levels: [0x0000005b, 0x0000007b, 0x00000000, 0x00000000],
-    }, // <AD12> bracketleft braceleft
-    KeyLevels {
-        evdev: 30,
-        levels: [0x00000061, 0x00000041, 0x00000000, 0x00000000],
-    }, // <AC01> a A
-    KeyLevels {
-        evdev: 31,
-        levels: [0x00000073, 0x00000053, 0x00000000, 0x00000000],
-    }, // <AC02> s S
-    KeyLevels {
-        evdev: 32,
-        levels: [0x00000064, 0x00000044, 0x00000000, 0x00000000],
-    }, // <AC03> d D
-    KeyLevels {
-        evdev: 33,
-        levels: [0x00000066, 0x00000046, 0x00000000, 0x00000000],
-    }, // <AC04> f F
-    KeyLevels {
-        evdev: 34,
-        levels: [0x00000067, 0x00000047, 0x00000000, 0x00000000],
-    }, // <AC05> g G
-    KeyLevels {
-        evdev: 35,
-        levels: [0x00000068, 0x00000048, 0x00000000, 0x00000000],
-    }, // <AC06> h H
-    KeyLevels {
-        evdev: 36,
-        levels: [0x0000006a, 0x0000004a, 0x00000000, 0x00000000],
-    }, // <AC07> j J
-    KeyLevels {
-        evdev: 37,
-        levels: [0x0000006b, 0x0000004b, 0x00000000, 0x00000000],
-    }, // <AC08> k K
-    KeyLevels {
-        evdev: 38,
-        levels: [0x0000006c, 0x0000004c, 0x00000000, 0x00000000],
-    }, // <AC09> l L
-    KeyLevels {
-        evdev: 39,
-        levels: [0x0000003b, 0x0000002b, 0x00000000, 0x00000000],
-    }, // <AC10> semicolon plus
-    KeyLevels {
-        evdev: 40,
-        levels: [0x0000003a, 0x0000002a, 0x00000000, 0x00000000],
-    }, // <AC11> colon asterisk
-    KeyLevels {
-        evdev: 41,
-        levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000],
-    }, // <TLDE> Zenkaku_Hankaku Kanji
-    KeyLevels {
-        evdev: 43,
-        levels: [0x0000005d, 0x0000007d, 0x00000000, 0x00000000],
-    }, // <BKSL> bracketright braceright
-    KeyLevels {
-        evdev: 44,
-        levels: [0x0000007a, 0x0000005a, 0x00000000, 0x00000000],
-    }, // <AB01> z Z
-    KeyLevels {
-        evdev: 45,
-        levels: [0x00000078, 0x00000058, 0x00000000, 0x00000000],
-    }, // <AB02> x X
-    KeyLevels {
-        evdev: 46,
-        levels: [0x00000063, 0x00000043, 0x00000000, 0x00000000],
-    }, // <AB03> c C
-    KeyLevels {
-        evdev: 47,
-        levels: [0x00000076, 0x00000056, 0x00000000, 0x00000000],
-    }, // <AB04> v V
-    KeyLevels {
-        evdev: 48,
-        levels: [0x00000062, 0x00000042, 0x00000000, 0x00000000],
-    }, // <AB05> b B
-    KeyLevels {
-        evdev: 49,
-        levels: [0x0000006e, 0x0000004e, 0x00000000, 0x00000000],
-    }, // <AB06> n N
-    KeyLevels {
-        evdev: 50,
-        levels: [0x0000006d, 0x0000004d, 0x00000000, 0x00000000],
-    }, // <AB07> m M
-    KeyLevels {
-        evdev: 51,
-        levels: [0x0000002c, 0x0000003c, 0x00000000, 0x00000000],
-    }, // <AB08> comma less
-    KeyLevels {
-        evdev: 52,
-        levels: [0x0000002e, 0x0000003e, 0x00000000, 0x00000000],
-    }, // <AB09> period greater
-    KeyLevels {
-        evdev: 53,
-        levels: [0x0000002f, 0x0000003f, 0x00000000, 0x00000000],
-    }, // <AB10> slash question
-    KeyLevels {
-        evdev: 55,
-        levels: [0x0000002a, 0x0000002a, 0x0000002a, 0x0000002a],
-    }, // <KPMU> KP_Multiply KP_Multiply KP_Multiply KP_Multiply
-    KeyLevels {
-        evdev: 57,
-        levels: [0x00000020, 0x00000000, 0x00000000, 0x00000000],
-    }, // <SPCE> space
-    KeyLevels {
-        evdev: 69,
-        levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000],
-    }, // <NMLK> Num_Lock
-    KeyLevels {
-        evdev: 71,
-        levels: [0x00000037, 0x00000037, 0x00000037, 0x00000037],
-    }, // <KP7> KP_Home KP_7
-    KeyLevels {
-        evdev: 72,
-        levels: [0x00000038, 0x00000038, 0x00000038, 0x00000038],
-    }, // <KP8> KP_Up KP_8
-    KeyLevels {
-        evdev: 73,
-        levels: [0x00000039, 0x00000039, 0x00000039, 0x00000039],
-    }, // <KP9> KP_Prior KP_9
-    KeyLevels {
-        evdev: 74,
-        levels: [0x0000002d, 0x0000002d, 0x0000002d, 0x0000002d],
-    }, // <KPSU> KP_Subtract KP_Subtract KP_Subtract KP_Subtract
-    KeyLevels {
-        evdev: 75,
-        levels: [0x00000034, 0x00000034, 0x00000034, 0x00000034],
-    }, // <KP4> KP_Left KP_4
-    KeyLevels {
-        evdev: 76,
-        levels: [0x00000035, 0x00000035, 0x00000035, 0x00000035],
-    }, // <KP5> KP_Begin KP_5
-    KeyLevels {
-        evdev: 77,
-        levels: [0x00000036, 0x00000036, 0x00000036, 0x00000036],
-    }, // <KP6> KP_Right KP_6
-    KeyLevels {
-        evdev: 78,
-        levels: [0x0000002b, 0x0000002b, 0x0000002b, 0x0000002b],
-    }, // <KPAD> KP_Add KP_Add KP_Add KP_Add
-    KeyLevels {
-        evdev: 79,
-        levels: [0x00000031, 0x00000031, 0x00000031, 0x00000031],
-    }, // <KP1> KP_End KP_1
-    KeyLevels {
-        evdev: 80,
-        levels: [0x00000032, 0x00000032, 0x00000032, 0x00000032],
-    }, // <KP2> KP_Down KP_2
-    KeyLevels {
-        evdev: 81,
-        levels: [0x00000033, 0x00000033, 0x00000033, 0x00000033],
-    }, // <KP3> KP_Next KP_3
-    KeyLevels {
-        evdev: 82,
-        levels: [0x00000030, 0x00000030, 0x00000030, 0x00000030],
-    }, // <KP0> KP_Insert KP_0
-    KeyLevels {
-        evdev: 83,
-        levels: [0x0000002e, 0x0000002e, 0x0000002e, 0x0000002e],
-    }, // <KPDL> KP_Delete KP_Decimal
-    KeyLevels {
-        evdev: 86,
-        levels: [0x0000003c, 0x0000003e, 0x0000007c, 0x000000a6],
-    }, // <LSGT> less greater bar brokenbar
-    KeyLevels {
-        evdev: 89,
-        levels: [0x0000005f, 0x00000000, 0x00000000, 0x00000000],
-    }, // <AB11> underscore
-    KeyLevels {
-        evdev: 95,
-        levels: [0x0000002c, 0x0000002c, 0x0000002c, 0x0000002c],
-    }, // <JPCM> KP_Separator
-    KeyLevels {
-        evdev: 96,
-        levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000],
-    }, // <KPEN> KP_Enter
-    KeyLevels {
-        evdev: 98,
-        levels: [0x0000002f, 0x0000002f, 0x0000002f, 0x0000002f],
-    }, // <KPDV> KP_Divide KP_Divide KP_Divide KP_Divide
-    KeyLevels {
-        evdev: 117,
-        levels: [0x0000003d, 0x0000003d, 0x0000003d, 0x0000003d],
-    }, // <KPEQ> KP_Equal
-    KeyLevels {
-        evdev: 124,
-        levels: [0x000000a5, 0x0000007c, 0x00000000, 0x00000000],
-    }, // <AE13> yen bar
+    KeyLevels { evdev: 2, levels: [0x00000031, 0x00000021, 0x00000000, 0x00000000] }, // <AE01> 1 exclam
+    KeyLevels { evdev: 3, levels: [0x00000032, 0x00000022, 0x00000000, 0x00000000] }, // <AE02> 2 quotedbl
+    KeyLevels { evdev: 4, levels: [0x00000033, 0x00000023, 0x00000000, 0x00000000] }, // <AE03> 3 numbersign
+    KeyLevels { evdev: 5, levels: [0x00000034, 0x00000024, 0x00000000, 0x00000000] }, // <AE04> 4 dollar
+    KeyLevels { evdev: 6, levels: [0x00000035, 0x00000025, 0x00000000, 0x00000000] }, // <AE05> 5 percent
+    KeyLevels { evdev: 7, levels: [0x00000036, 0x00000026, 0x00000000, 0x00000000] }, // <AE06> 6 ampersand
+    KeyLevels { evdev: 8, levels: [0x00000037, 0x00000027, 0x00000000, 0x00000000] }, // <AE07> 7 apostrophe
+    KeyLevels { evdev: 9, levels: [0x00000038, 0x00000028, 0x00000000, 0x00000000] }, // <AE08> 8 parenleft
+    KeyLevels { evdev: 10, levels: [0x00000039, 0x00000029, 0x00000000, 0x00000000] }, // <AE09> 9 parenright
+    KeyLevels { evdev: 11, levels: [0x00000030, 0x00000000, 0x00000000, 0x00000000] }, // <AE10> 0
+    KeyLevels { evdev: 12, levels: [0x0000002d, 0x0000003d, 0x00000000, 0x00000000] }, // <AE11> minus equal
+    KeyLevels { evdev: 13, levels: [0x0000005e, 0x0000007e, 0x00000000, 0x00000000] }, // <AE12> asciicircum asciitilde
+    KeyLevels { evdev: 16, levels: [0x00000071, 0x00000051, 0x00000000, 0x00000000] }, // <AD01> q Q
+    KeyLevels { evdev: 17, levels: [0x00000077, 0x00000057, 0x00000000, 0x00000000] }, // <AD02> w W
+    KeyLevels { evdev: 18, levels: [0x00000065, 0x00000045, 0x00000000, 0x00000000] }, // <AD03> e E
+    KeyLevels { evdev: 19, levels: [0x00000072, 0x00000052, 0x00000000, 0x00000000] }, // <AD04> r R
+    KeyLevels { evdev: 20, levels: [0x00000074, 0x00000054, 0x00000000, 0x00000000] }, // <AD05> t T
+    KeyLevels { evdev: 21, levels: [0x00000079, 0x00000059, 0x00000000, 0x00000000] }, // <AD06> y Y
+    KeyLevels { evdev: 22, levels: [0x00000075, 0x00000055, 0x00000000, 0x00000000] }, // <AD07> u U
+    KeyLevels { evdev: 23, levels: [0x00000069, 0x00000049, 0x00000000, 0x00000000] }, // <AD08> i I
+    KeyLevels { evdev: 24, levels: [0x0000006f, 0x0000004f, 0x00000000, 0x00000000] }, // <AD09> o O
+    KeyLevels { evdev: 25, levels: [0x00000070, 0x00000050, 0x00000000, 0x00000000] }, // <AD10> p P
+    KeyLevels { evdev: 26, levels: [0x00000040, 0x00000060, 0x00000000, 0x00000000] }, // <AD11> at grave
+    KeyLevels { evdev: 27, levels: [0x0000005b, 0x0000007b, 0x00000000, 0x00000000] }, // <AD12> bracketleft braceleft
+    KeyLevels { evdev: 30, levels: [0x00000061, 0x00000041, 0x00000000, 0x00000000] }, // <AC01> a A
+    KeyLevels { evdev: 31, levels: [0x00000073, 0x00000053, 0x00000000, 0x00000000] }, // <AC02> s S
+    KeyLevels { evdev: 32, levels: [0x00000064, 0x00000044, 0x00000000, 0x00000000] }, // <AC03> d D
+    KeyLevels { evdev: 33, levels: [0x00000066, 0x00000046, 0x00000000, 0x00000000] }, // <AC04> f F
+    KeyLevels { evdev: 34, levels: [0x00000067, 0x00000047, 0x00000000, 0x00000000] }, // <AC05> g G
+    KeyLevels { evdev: 35, levels: [0x00000068, 0x00000048, 0x00000000, 0x00000000] }, // <AC06> h H
+    KeyLevels { evdev: 36, levels: [0x0000006a, 0x0000004a, 0x00000000, 0x00000000] }, // <AC07> j J
+    KeyLevels { evdev: 37, levels: [0x0000006b, 0x0000004b, 0x00000000, 0x00000000] }, // <AC08> k K
+    KeyLevels { evdev: 38, levels: [0x0000006c, 0x0000004c, 0x00000000, 0x00000000] }, // <AC09> l L
+    KeyLevels { evdev: 39, levels: [0x0000003b, 0x0000002b, 0x00000000, 0x00000000] }, // <AC10> semicolon plus
+    KeyLevels { evdev: 40, levels: [0x0000003a, 0x0000002a, 0x00000000, 0x00000000] }, // <AC11> colon asterisk
+    KeyLevels { evdev: 41, levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000] }, // <TLDE> Zenkaku_Hankaku Kanji
+    KeyLevels { evdev: 43, levels: [0x0000005d, 0x0000007d, 0x00000000, 0x00000000] }, // <BKSL> bracketright braceright
+    KeyLevels { evdev: 44, levels: [0x0000007a, 0x0000005a, 0x00000000, 0x00000000] }, // <AB01> z Z
+    KeyLevels { evdev: 45, levels: [0x00000078, 0x00000058, 0x00000000, 0x00000000] }, // <AB02> x X
+    KeyLevels { evdev: 46, levels: [0x00000063, 0x00000043, 0x00000000, 0x00000000] }, // <AB03> c C
+    KeyLevels { evdev: 47, levels: [0x00000076, 0x00000056, 0x00000000, 0x00000000] }, // <AB04> v V
+    KeyLevels { evdev: 48, levels: [0x00000062, 0x00000042, 0x00000000, 0x00000000] }, // <AB05> b B
+    KeyLevels { evdev: 49, levels: [0x0000006e, 0x0000004e, 0x00000000, 0x00000000] }, // <AB06> n N
+    KeyLevels { evdev: 50, levels: [0x0000006d, 0x0000004d, 0x00000000, 0x00000000] }, // <AB07> m M
+    KeyLevels { evdev: 51, levels: [0x0000002c, 0x0000003c, 0x00000000, 0x00000000] }, // <AB08> comma less
+    KeyLevels { evdev: 52, levels: [0x0000002e, 0x0000003e, 0x00000000, 0x00000000] }, // <AB09> period greater
+    KeyLevels { evdev: 53, levels: [0x0000002f, 0x0000003f, 0x00000000, 0x00000000] }, // <AB10> slash question
+    KeyLevels { evdev: 55, levels: [0x0000002a, 0x0000002a, 0x0000002a, 0x0000002a] }, // <KPMU> KP_Multiply KP_Multiply KP_Multiply KP_Multiply
+    KeyLevels { evdev: 57, levels: [0x00000020, 0x00000000, 0x00000000, 0x00000000] }, // <SPCE> space
+    KeyLevels { evdev: 69, levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000] }, // <NMLK> Num_Lock
+    KeyLevels { evdev: 71, levels: [0x00000037, 0x00000037, 0x00000037, 0x00000037] }, // <KP7> KP_Home KP_7
+    KeyLevels { evdev: 72, levels: [0x00000038, 0x00000038, 0x00000038, 0x00000038] }, // <KP8> KP_Up KP_8
+    KeyLevels { evdev: 73, levels: [0x00000039, 0x00000039, 0x00000039, 0x00000039] }, // <KP9> KP_Prior KP_9
+    KeyLevels { evdev: 74, levels: [0x0000002d, 0x0000002d, 0x0000002d, 0x0000002d] }, // <KPSU> KP_Subtract KP_Subtract KP_Subtract KP_Subtract
+    KeyLevels { evdev: 75, levels: [0x00000034, 0x00000034, 0x00000034, 0x00000034] }, // <KP4> KP_Left KP_4
+    KeyLevels { evdev: 76, levels: [0x00000035, 0x00000035, 0x00000035, 0x00000035] }, // <KP5> KP_Begin KP_5
+    KeyLevels { evdev: 77, levels: [0x00000036, 0x00000036, 0x00000036, 0x00000036] }, // <KP6> KP_Right KP_6
+    KeyLevels { evdev: 78, levels: [0x0000002b, 0x0000002b, 0x0000002b, 0x0000002b] }, // <KPAD> KP_Add KP_Add KP_Add KP_Add
+    KeyLevels { evdev: 79, levels: [0x00000031, 0x00000031, 0x00000031, 0x00000031] }, // <KP1> KP_End KP_1
+    KeyLevels { evdev: 80, levels: [0x00000032, 0x00000032, 0x00000032, 0x00000032] }, // <KP2> KP_Down KP_2
+    KeyLevels { evdev: 81, levels: [0x00000033, 0x00000033, 0x00000033, 0x00000033] }, // <KP3> KP_Next KP_3
+    KeyLevels { evdev: 82, levels: [0x00000030, 0x00000030, 0x00000030, 0x00000030] }, // <KP0> KP_Insert KP_0
+    KeyLevels { evdev: 83, levels: [0x0000002e, 0x0000002e, 0x0000002e, 0x0000002e] }, // <KPDL> KP_Delete KP_Decimal
+    KeyLevels { evdev: 86, levels: [0x0000003c, 0x0000003e, 0x0000007c, 0x000000a6] }, // <LSGT> less greater bar brokenbar
+    KeyLevels { evdev: 89, levels: [0x0000005f, 0x00000000, 0x00000000, 0x00000000] }, // <AB11> underscore
+    KeyLevels { evdev: 95, levels: [0x0000002c, 0x0000002c, 0x0000002c, 0x0000002c] }, // <JPCM> KP_Separator
+    KeyLevels { evdev: 96, levels: [0x00000000, 0x00000000, 0x00000000, 0x00000000] }, // <KPEN> KP_Enter
+    KeyLevels { evdev: 98, levels: [0x0000002f, 0x0000002f, 0x0000002f, 0x0000002f] }, // <KPDV> KP_Divide KP_Divide KP_Divide KP_Divide
+    KeyLevels { evdev: 117, levels: [0x0000003d, 0x0000003d, 0x0000003d, 0x0000003d] }, // <KPEQ> KP_Equal
+    KeyLevels { evdev: 124, levels: [0x000000a5, 0x0000007c, 0x00000000, 0x00000000] }, // <AE13> yen bar
 ];
-pub const JP: Layout = Layout {
-    id: "jp",
-    physical: Physical::Jis,
-    keys: JP_KEYS,
-};
+pub const JP: Layout = Layout { id: "jp", physical: Physical::Jis, keys: JP_KEYS };
 
 pub const ALL: &[Layout] = &[US, DE, JP];

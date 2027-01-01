@@ -149,11 +149,7 @@ extern "C" fn harness_main() -> ! {
             };
             if cfg!(feature = "raw") {
                 let mut l = tirol_input::encode::Line::new();
-                let _ = write!(
-                    l,
-                    "ev {:?} {} {} {}",
-                    d.kind, ev.kind, ev.code, ev.value
-                );
+                let _ = write!(l, "ev {:?} {} {} {}", d.kind, ev.kind, ev.code, ev.value);
                 data(&mut seq, l.as_bytes());
                 if ev.kind == 1 && ev.code == tirol_input::keys::END_MARKER {
                     done = true;
