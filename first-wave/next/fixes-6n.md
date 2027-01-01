@@ -58,6 +58,7 @@ The verifier FAILed @6a3e049: all 8 new files lack provenance (8 UNCOVERED error
 
 ## L05-4 round 2 (PR #303, branch worker/L05-4)
 Claim: cs_3kt9qhxmqc0kwhr2 on worker/L05-4, 2027-01-01.
+Report: [PR #303](https://github.com/diggerhq/triol/pull/303) ready at 781b0ad5. All 16 dispositions in PR body. check.sh and direct committed TSV runs exited 0 (135 ISO/POSIX on both, 48 libbsd). Pinned Debian libbsd 0.8.3 for strict errno. Five Darwin range boundaries guest-only. Both ticket negatives exited 1 by name. EDOM regression and make verify passed. Logs in runtime/libc-strings/evidence/.
 
 Re-verify at 222970e3 FAILED: `check.sh` passes only because `gen_vectors.py` relaxes 16 host assertions; running the committed vectors directly exits 1 (7 musl, 9 libbsd failures). The ticket says the runner passes every iso and posix row against glibc and musl, and every darwin row libbsd provides.
 
