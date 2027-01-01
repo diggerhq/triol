@@ -210,7 +210,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 raise RuntimeError((result, err))
             kernel = str(sample / "kernel.elf") if mode == "f" else files["kernel.elf"]
             serial = run["qemu"](str(dest), kernel, 10)
-            if mode == "f" and serial.count("Tirol guest file\n") != 1:
+            if mode == "f" and serial.count("from rung five\n") != 1:
                 raise RuntimeError((label, mode, serial[-500:]))
             if mode == "o" and serial.count("C05-out:err\n") != 2:
                 raise RuntimeError((label, mode, serial[-500:]))

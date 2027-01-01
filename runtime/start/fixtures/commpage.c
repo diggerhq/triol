@@ -111,16 +111,16 @@ static int check_files(int seeded) {
   long fd = file_call(5, path, 0, 0, 0);
   if (!seeded) return fd == -2 ? 37 : 102;
   if (fd != 3 || file_call(339, fd, (u64)stat, 0, 0) ||
-      stat[12] != 17 || file_call(396, fd, 0, 3, 0) != -14 ||
+      stat[12] != 15 || file_call(396, fd, 0, 3, 0) != -14 ||
       file_call(3, fd, (u64)data, 3, 0) != 3 ||
-      file_call(396, fd, (u64)(data+3), 61, 0) != 14 ||
+      file_call(396, fd, (u64)(data+3), 61, 0) != 12 ||
       file_call(3, fd, 0, 10, 0) != 0 ||
-      file_call(397, 1, (u64)data, 17, 0) != 17 ||
+      file_call(397, 1, (u64)data, 15, 0) != 15 ||
       file_call(399, fd, 0, 0, 0) ||
       file_call(3, fd, (u64)data, 1, 0) != -9) return 103;
   long dir = file_call(398, (u64)"sample", 0x1000000, 0, 0);
   if (dir != 3 || file_call(470, dir, (u64)"message", (u64)stat, 32) ||
-      stat[12] != 17 || file_call(6, dir, 0, 0, 0)) return 104;
+      stat[12] != 15 || file_call(6, dir, 0, 0, 0)) return 104;
   return 37;
 }
 
