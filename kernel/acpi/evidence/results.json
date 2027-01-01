@@ -1,0 +1,76 @@
+{
+ "ticket": "AZ03",
+ "qemu": "QEMU emulator version 11.1.2",
+ "machine": "virt-8.2,gic-version=3,virtualization=off,secure=off",
+ "reference": {
+  "gicd": "0x8000000",
+  "gicr": "0x80a0000",
+  "gicr_len": "0xf60000",
+  "el1_phys": "0x1e",
+  "el1_virt": "0x1b",
+  "el2_phys": "0x1a",
+  "uart": "0x9000000",
+  "uart_gsiv": "0x21"
+ },
+ "cases": [
+  {
+   "case": "boot",
+   "result": "pass",
+   "wall_s": 0.35,
+   "facts": {
+    "gicd": "0x8000000",
+    "gicr": "0x80a0000",
+    "gicr_len": "0xf60000",
+    "el1_phys": "0x1e",
+    "el1_virt": "0x1b",
+    "el2_phys": "0x1a",
+    "uart": "0x9000000",
+    "uart_gsiv": "0x21"
+   }
+  },
+  {
+   "case": "dump",
+   "result": "pass",
+   "wall_s": 0.41,
+   "tables": [
+    "APIC",
+    "DBG2",
+    "DSDT",
+    "FACP",
+    "GTDT",
+    "IORT",
+    "MCFG",
+    "PPTT",
+    "RSDP",
+    "SPCR",
+    "XSDT"
+   ],
+   "host_report": "identical",
+   "iasl_devices": 45
+  },
+  {
+   "case": "madt-checksum",
+   "result": "pass",
+   "refusal": "ACPI_CHECKSUM",
+   "wall_s": 0.35
+  },
+  {
+   "case": "spcr-unmapped",
+   "result": "pass",
+   "refusal": "SPCR_UNMAPPED",
+   "wall_s": 0.35
+  },
+  {
+   "case": "gicd-unmapped",
+   "result": "pass",
+   "refusal": "GICD_UNMAPPED",
+   "wall_s": 0.37
+  },
+  {
+   "case": "rsdp-checksum",
+   "result": "pass",
+   "refusal": "RSDP_CHECKSUM",
+   "wall_s": 0.33
+  }
+ ]
+}

@@ -592,3 +592,62 @@ fn loader_links_pointers_and_checksums() {
         Err(loader::LoaderError::Truncated)
     );
 }
+
+// ---- captured vector: QEMU virt-8.2 tables dumped by the guest (mode d) ----
+
+const QEMU_VIRT: &str = include_str!("../vectors/qemu-virt-8.2.acpidump.txt");
+
+fn qemu_dump() -> crate::acpidump::Dump {
+    crate::acpidump::Dump::parse(QEMU_VIRT).expect("vector parses")
+}
+
+#[test]
+fn qemu_vector_is_discovered() {
+    let d = qemu_dump();
+    let p = discover(&d, d.rsdp().unwrap(), &[]).expect("discover");
+    // Same facts as QEMU's own DTB for virt-8.2 (check.py grades the guest
+    // against it live; these are the values it produced).
+    assert_eq!(
+        (p.gic.gicd, p.gic.gicr, p.gic.gicr_len),
+        (0x0800_0000, 0x080a_0000, 0xf6_0000)
+    );
+    assert_eq!(
+        (p.timer.el1_phys, p.timer.el1_virt, p.timer.el2_phys),
+        (30, 27, 26)
+    );
+    assert_eq!(
+        (p.spcr.interface, p.spcr.base, p.spcr.gsiv),
+        (3, 0x0900_0000, 33)
+    );
+    assert_eq!(p.namespace.count, 45);
+    assert_eq!((p.namespace.partial, p.namespace.dropped), (0, 0));
+    assert!(p.namespace.vmbus().is_none());
+    let com0 = p.namespace.iter().find(|d| d.hid.as_str() == "ARMH0011");
+    assert!(com0.is_some(), "PL011 device in the DSDT");
+}
+
+#[test]
+fn qemu_vector_round_trips() {
+    let d = qemu_dump();
+    assert_eq!(
+        crate::acpidump::Dump::parse(&d.write()).unwrap().blobs,
+        d.blobs
+    );
+}
+
+#[test]
+fn qemu_vector_damage_is_named() {
+    // Negative controls on real tables: one flipped byte, and SPCR moved into RAM.
+    let mut d = qemu_dump();
+    let apic = d.blobs.iter_mut().find(|b| b.0 == "APIC").unwrap();
+    apic.2[60] ^= 1;
+    let e = discover(&d, d.rsdp().unwrap(), &[]).unwrap_err();
+    assert_eq!((e.kind, &e.sig), (Kind::TableChecksum, b"APIC"));
+
+    let mut d = qemu_dump();
+    let spcr = d.blobs.iter_mut().find(|b| b.0 == "SPCR").unwrap();
+    spcr.2[44..52].copy_from_slice(&0x4000_1000u64.to_le_bytes());
+    fix(&mut spcr.2);
+    let e = discover(&d, d.rsdp().unwrap(), &[(0x4000_0000, 0x6000_0000)]).unwrap_err();
+    assert_eq!((e.kind, &e.sig), (Kind::SpcrAddress, b"SPCR"));
+}

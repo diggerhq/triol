@@ -57,6 +57,7 @@ jobs:
           - { name: "G1 qa/gates/raw", run: "python3 qa/gates/raw/grade.py --builder github-actions" }
           - { name: "B08 kernel/fpsimd QEMU", run: "kernel/fpsimd/check.sh --qemu", apt: "clang" }
           - { name: "B07 kernel/launch", run: "kernel/launch/check.sh", apt: "clang" }
+          - { name: "AZ03 kernel/acpi QEMU", run: "kernel/acpi/check.sh --qemu", apt: "acpica-tools" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
