@@ -1,0 +1,832 @@
+# sandbox sb-01MB7DV5PE2YDKVYQTG3JV9C0P cpu=32.0 mem=131072 created_in=0.7s
+== 2027-01-01T01:29:19.639Z STEP host
+Linux 4.19.0-gvisor x86_64
+48
+Mem:          692653           1      692652           0           0      692652
+ls: cannot access '/dev/kvm': No such file or directory
+d01_ref origin/worker/D01 069ca436ed2cb154f534e7f2041b9b4bece2d4e5
+== 2027-01-01T01:29:19.661Z STEP nix-install
+85d1847d06d5d56167796d3f61cd992908de84584db3e700da031a782b59ea22  /tmp/nix.tar.xz
+nix (Nix) 2.28.3
+== 2027-01-01T01:29:22.526Z STEP clone
+d475298d49e98a2bcded2588d2fbe5bfbfacdb0a
+4d4067741dccdd3a33618a3c135a0b0331d98bbc06bc625f5b884383c88308b8  flake.lock
+== 2027-01-01T01:29:39.881Z STEP build-image
+build-image rc=0 seconds=240 built_drvs=22
+== 2027-01-01T01:33:39.188Z STEP build-runner
+build-runner rc=0 seconds=289
+bdf747ef1aea1a40f3456f7e58aa995dcab6c726858802255a7abf5145303205  /work/img/puredarwin-arm64-virt-minimal.img
+== 2027-01-01T01:38:29.660Z STEP runner-script
+#!/nix/store/fmmhdx9k95s8iqag7zip533mbl3f27sw-bash-5.3p9/bin/bash
+set -o errexit
+set -o nounset
+set -o pipefail
+
+export PATH="/nix/store/1gw9h1cydc2d1pxmcjpsqaacmy7swr7n-qemu-10.2.4/bin:$PATH"
+
+set -euo pipefail
+
+state_dir="${PUREDARWIN_ARM64_VM_STATE_DIR:-$PWD/.puredarwin-arm64-virt}"
+image="${PUREDARWIN_IMAGE:-}"
+aavmf_code="${PUREDARWIN_AAVMF_CODE:-/nix/store/kkg3rig7vsynfa3gmafm0dj63inm5jh6-OVMF-aarch64-unknown-linux-gnu-202602-fd/FV/AAVMF_CODE.fd}"
+aavmf_vars_template="${PUREDARWIN_AAVMF_VARS_TEMPLATE:-/nix/store/kkg3rig7vsynfa3gmafm0dj63inm5jh6-OVMF-aarch64-unknown-linux-gnu-202602-fd/FV/AAVMF_VARS.fd}"
+aavmf_vars="${PUREDARWIN_AAVMF_VARS:-$state_dir/AAVMF_VARS.fd}"
+
+vga_args=()
+if [ "${PUREDARWIN_VM_VGA:-ramfb}" != none ]; then
+  vga_args=(-device "${PUREDARWIN_VM_VGA:-ramfb}")
+fi
+
+# PUREDARWIN_VM_VENUS=1 as in the x86 runners. PUREDARWIN_VM_HOSTGL names a host library dir (the Pi's v3dv setup) put first on the path,
+# and its v3dv-rdwr.so is preloaded when present.
+venus_args=()
+disk_iothread=""
+if [ -n "${PUREDARWIN_VM_VENUS:-}" ]; then
+  export LD_LIBRARY_PATH="${PUREDARWIN_VM_HOSTGL:+$PUREDARWIN_VM_HOSTGL:}/nix/store/7gyn6vmwchbfay2h2a7q0gm7cppk94qc-vulkan-loader-1.4.341.0/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  if [ -e "${PUREDARWIN_VM_HOSTGL:-/nonexistent}/v3dv-rdwr.so" ]; then
+    export LD_PRELOAD="$PUREDARWIN_VM_HOSTGL/v3dv-rdwr.so"
+  fi
+  venus_args=(
+    -device "virtio-gpu-gl-pci,venus=on,blob=on,hostmem=${PUREDARWIN_VM_HOSTMEM:-1G}"
+    -display "${PUREDARWIN_VM_DISPLAY:-egl-headless,rendernode=${PUREDARWIN_VM_RENDERNODE:-/dev/dri/renderD128}}"
+    -object "iothread,id=io0"
+  )
+  disk_iothread=",iothread=io0"
+fi
+# PUREDARWIN_VM_DISPLAY outside venus too, e.g. none for a headless run
+display_args=()
+if [ -z "${PUREDARWIN_VM_VENUS:-}" ] && [ -n "${PUREDARWIN_VM_DISPLAY:-}" ]; then
+  display_args=(-display "$PUREDARWIN_VM_DISPLAY")
+fi
+
+if [ -z "$image" ]; then
+  if [ -e "$PWD/puredarwin-arm64-virt.img" ]; then
+    image="$PWD/puredarwin-arm64-virt.img"
+  elif [ -e "$PWD/result/puredarwin-arm64-virt.img" ]; then
+    image="$PWD/result/puredarwin-arm64-virt.img"
+  else
+    echo "puredarwin-arm64-virt: no image found, run nix build .#image-arm64-virt" >&2
+    exit 1
+  fi
+fi
+
+image_readonly_opt=""
+if [ ! -w "$image" ]; then
+  image_readonly_opt=",snapshot=on"
+fi
+
+mkdir -p "$state_dir"
+if [ "${PUREDARWIN_ARM64_RESET_VARS:-0}" = 1 ]; then
+  rm -f "$aavmf_vars"
+fi
+if [ ! -e "$aavmf_vars" ]; then
+  cp "$aavmf_vars_template" "$aavmf_vars"
+  chmod u+w "$aavmf_vars"
+fi
+
+exec qemu-system-aarch64 \
+  -machine virt,gic-version=3 \
+  -boot order=c,strict=on \
+  -cpu "${PUREDARWIN_ARM64_VM_CPU:-neoverse-n2}" \
+  -smp "${PUREDARWIN_VM_SMP:-4}" \
+  -m "${PUREDARWIN_VM_MEMORY:-4096}" \
+  -drive if=pflash,format=raw,unit=0,readonly=on,file="$aavmf_code" \
+  -drive if=pflash,format=raw,unit=1,file="$aavmf_vars" \
+  -drive if=none,id=system,file="$image",format=raw$image_readonly_opt \
+  -device "virtio-blk-pci,drive=system,bootindex=1$disk_iothread" \
+  "${vga_args[@]}" \
+  "${venus_args[@]}" \
+  "${display_args[@]}" \
+  -device virtio-net-pci,netdev=net0 \
+  -netdev user,id=net0,hostfwd=tcp::2223-:22 \
+  -device qemu-xhci,id=xhci \
+  -device usb-kbd,bus=xhci.0 \
+  -device usb-mouse,bus=xhci.0 \
+  -serial mon:stdio \
+  -no-reboot \
+  -no-shutdown \
+  "$@"
+
+== 2027-01-01T01:38:29.665Z STEP jq-disk
+2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e  /work/jq
+size=841504
+68c68
+< exec qemu-system-aarch64 \
+---
+> exec qemu-system-aarch64 -drive file=/work/jq.raw,if=none,id=d02jq,format=raw,readonly=on -device virtio-blk-pci,drive=d02jq \
+1
+== 2027-01-01T01:38:30.085Z STEP boot-and-run
+serialdrive rc=0 seconds=1500
+--- serial (head 300 / tail 400)
+0.198 UEFI firmware (v
+0.198 ersion  built at 00:00:00 on Jan  1 19
+0.198 80)
+0.714 
+0.714 [2J
+0.714 [00
+0.714 1;001
+0.714 H
+0.714 [=3
+0.714 h
+0.714 [2J
+0.715 [00
+0.715 1;0
+0.715 01H
+0.718 [2J[001;001H[8;056;240t[2J
+0.718 [001;001H
+6.178 BdsDxe: loading B
+6.178 oot0002 "UEFI Misc Device" from 
+6.178 PciRo
+6.178 ot(0
+6.178 x0)/
+6.178 Pci(
+6.178 0x2,
+6.178 0x0)
+6.178 
+6.178 
+6.184 BdsDxe: startin
+6.184 g Boot0002 "UEFI Misc 
+6.185 Devic
+6.185 e" f
+6.185 rom 
+6.185 PciR
+6.185 oot(
+6.185 0x0)
+6.185 /Pc
+6.185 i(0x
+6.185 2,0x
+6.185 0)
+6.185 
+6.191 boot-arg
+6.191 s.txt: using "-v
+6.191  debu
+6.191 g=0x
+6.191 218
+6.191  -no
+6.191 gzal
+6.191 loc_
+6.191 mod
+6.191 e kee
+6.191 psym
+6.191 s=
+6.192 1 
+6.192 serial=3 go
+6.192 pcons
+6.192 ole
+6.192 =1 p
+6.192 dtr
+6.192 ace=
+6.192 1 se
+6.192 ria
+6.192 l_vi
+6.192 deo_
+6.192 mir
+6.192 ror=
+6.192 1 no
+6.192 _in
+6.192 terr
+6.192 upt_
+6.192 mas
+6.192 ked_
+6.192 debu
+6.192 g=1
+6.192 "
+6.192 
+6.694 firmwar
+6.694 e clock: 2027-01-01 
+6.694 01:38
+6.694 :36,
+6.694  zo
+6.694 ne 2
+6.694 047
+6.694 
+6.694 
+6.695 XNU EF
+6.695 I loader s
+6.695 tart
+6.695 
+6.695 
+6.696 CPU ID_AA64MMFR0_EL1=
+6.696 0x22200101
+6.696 125 T
+6.696 Gran
+6.696 4=0 
+6.696 TGra
+6.696 n64=
+6.696 0 T
+6.696 Gran
+6.696 16=1
+6.696 
+6.696 
+6.696 CPU I
+6.696 D_AA
+6.696 64IS
+6.696 AR0_
+6.696 EL1
+6.696 =0x1
+6.696 2211
+6.696 1111
+6.696 0212
+6.696 120
+6.696  AES
+6.696 =2 S
+6.696 HA1=
+6.696 1 S
+6.696 HA2=
+6.696 2
+6.696 
+6.696 loade
+6.696 r im
+6.696 age
+6.696  bas
+6.696 e=0x
+6.696 13EF
+6.696 AE0
+6.696 00 s
+6.696 ize
+6.696 =0x5
+6.696 B000
+6.696 
+6.696 
+6.704 kernel
+6.704  size: 40
+6.704 51853
+6.704 8 by
+6.704 tes
+6.704 
+6.704 Mach-O 64
+6.704 -bit
+6.704 
+6.704 
+6.704   
+6.704 ncmd
+6.704 s: 8
+6.704 2
+6.704 
+6.704   
+6.704 siz
+6.704 eofc
+6.704 mds: 
+6.704 9040
+6.704 
+6.704 
+6.704   flag
+6.704 s: 0
+6.704 x802
+6.704 00
+6.704 001
+6.704 
+6.704 
+6.704 segme
+6.704 nt   
+6.704      
+6.705    _
+6.705 _TEX
+6.705 T v
+6.705 m=0x
+6.705 FFFF
+6.705 FE0
+6.705 0070
+6.705 0400
+6.705 0 vm
+6.705 sz=
+6.705 0x32
+6.705 0000
+6.705  fil
+6.705 eoff
+6.705 =0x4
+6.705 000
+6.705  fil
+6.705 esz=
+6.705 0x17
+6.705 4000
+6.705 
+6.705 
+6.705 segmen
+6.705 t   
+6.705   __
+6.705 DATA
+6.705 _CON
+6.705 ST v
+6.705 m=0x
+6.705 FFFF
+6.705 FE0
+6.705 0071
+6.705 7800
+6.705 0 vm
+6.705 sz=
+6.705 0x1A
+6.705 C000
+6.705  fi
+6.705 leoff=
+6.705 0x1
+6.705 7800
+6.705 0 f
+6.705 iles
+6.705 z=0
+6.705 x1AC
+6.705 000
+6.705 
+6.705 
+6.705 segment
+6.705  __L
+6.705 ASTD
+6.705 ATA_
+6.705 CON
+6.705 ST
+6.705  vm=
+6.706 0xF
+6.706 FFFF
+6.706 E00
+6.706 0732
+6.706 0000
+6.706  vm
+6.706 sz=
+6.706 0x4
+6.706 0
+6.706 00 fileoff=0x320
+6.706 000 filesz=0x4000
+6.706 
+6.706 segment __PLK_DATA_CON
+6.706 ST vm
+6.706 =0xF
+6.706 FFFF
+6.706 E00
+6.706 0732
+6.706 4000
+6.706  vms
+6.706 z=0x0 file
+6.706 off=0
+6.706 x320
+6.706 000 
+6.707 fil
+6.707 esz=
+6.707 0x0
+6.707 
+6.707 segment      __TEXT_E
+6.707 XEC 
+6.707 vm=0
+6.707 xFFF
+6.707 FFE0
+6.707 007
+6.707 3240
+6.707 00 
+6.707 vmsz
+6.707 =0x1
+6.707 04C
+6.707 000 
+6.707 fil
+6.707 eoff
+6.707 =0x
+6.707 324
+6.707 000 
+6.707 file
+6.707 sz=
+6.707 0x10
+6.707 4C0
+6.707 00
+6.707 
+6.707 segm
+6.707 ent
+6.707     
+6.707    
+6.707     
+6.707 __L
+6.707 AST
+6.707  vm=
+6.707 0xFF
+6.707 FFF
+6.707 E00
+6.707 0837
+6.707 0000
+6.707  vm
+6.707 sz=0
+6.707 x0 
+6.707 file
+6.707 off
+6.707 =0x0
+6.707  fi
+6.707 lesz
+6.707 =0x
+6.707 0
+6.707 
+6.708 segmen
+6.708 t  _
+6.708 _PL
+6.708 K_TE
+6.708 XT_
+6.708 EXEC
+6.708  vm=
+6.708 0xF
+...
+29.286 1
+29.286 0
+29.286 0
+29.286 000
+29.286 3
+29.286 
+29.302 IOVirtION
+29.302 et: no msi-x
+29.302 , r
+29.302 ece
+29.302 ive 
+29.302 is
+29.302  pol
+29.302 led
+29.302 
+29.309 MAC Framew
+29.309 ork enabling mul
+29.309 tila
+29.309 bel
+29.309  sup
+29.309 po
+29.309 rt:
+29.309   -
+29.309 > /
+29.309 de
+29.309 v (dev
+29.309 fs)
+29.326 Serial ke
+29.326 yboard started
+29.326 
+29.327 resume_clus
+29.327 ter_powerdo
+29.327 wn_
+29.327 loc
+29.327 ked
+29.327 >c
+29.327 alling sched_up
+29.327 date_p
+29.327 owere
+29.327 d
+29.327 _c
+29.327 ore
+29.327 s t
+29.327 o r
+29.327 esum
+29.327 e p
+29.327 owe
+29.327 rd
+29.327 ow
+29.327 n
+29.327 
+29.330 No POST boot-arg set
+29.330 .
+29.332 load_in
+29.332 it_pr
+29.332 ogr
+29.332 am:
+29.332  at
+29.332 temp
+29.332 tin
+29.332 g to
+29.332  lo
+29.332 ad 
+29.332 /us
+29.332 r/ap
+29.332 ple
+29.332 int
+29.332 ern
+29.332 al/
+29.332 sbi
+29.332 n/la
+29.332 unc
+29.332 hd.d
+29.332 ebu
+29.332 g
+29.339 vm: i
+29.339 nit
+29.339 ia
+29.339 li
+29.339 z
+29.339 ing
+29.339  s
+29.339 wap
+29.339 
+29.339 vm: starting swapo
+29.339 ut th
+29.339 rea
+29.339 d
+29.339 
+29.340 vm:
+29.340  starti
+29.340 ng s
+29.340 wa
+29.340 pfil
+29.340 e 
+29.340 crea
+29.340 ti
+29.340 on
+29.340  t
+29.340 hrea
+29.340 d
+29.340 vm: starting s
+29.340 wapfile GC thread
+29.340 VM 
+29.340 Swap 
+29.340 Subs
+29.340 yst
+29.340 em
+29.341  i
+29.341 s 
+29.341 ON
+29.341 
+29.343 **** DE
+29.343 BUG: prot
+29.343 ecti
+29.343 ng f
+29.343 ake
+29.343  bu
+29.343 cket
+29.343 s [
+29.343 0xff
+29.343 fff
+29.343 e000
+29.343 a01
+29.343 400
+29.343 0:0x
+29.343 fff
+29.343 ffe
+29.343 000
+29.343 a114
+29.343 000
+29.343 ]
+29.362 load_init_pr
+29.362 ogram: attempti
+29.362 ng t
+29.362 o l
+29.362 oad 
+29.362 /us
+29.362 r/ap
+29.362 ple
+29.362 int
+29.362 erna
+29.362 l/
+29.362 sb
+29.362 in/l
+29.362 aunc
+29.362 hd.d
+29.362 evelo
+29.362 pment
+29.366 load_ini
+29.366 t
+29.366 _
+29.366 prog
+29.366 r
+29.366 a
+29.366 m: 
+29.366 attempti
+29.366 ng 
+29.366 to
+29.366  lo
+29.366 ad /sbin/launch
+29.366 d
+35.696 com.app
+35.696 le.launch
+35.696 d      
+35.696     
+35.696    
+35.696    
+35.696 1  
+35.696    
+35.696    c
+35.696 om.
+35.696 app
+35.696 le.
+35.696 lau
+35.696 nchd
+35.696    
+35.696    
+35.696    
+35.696    
+35.696     
+35.697    
+35.697   
+35.697                     
+35.698        1   
+35.698       *** launchd[1] 
+35.698 has 
+35.698 sta
+35.698 rted
+35.698  up
+35.698 . *
+35.698 **
+35.698 
+35.700 com.apple.launchd    
+35.700      
+35.700    
+35.700    
+35.700  1  
+35.700    
+35.700    c
+35.700 om.a
+35.700 pp
+35.700 le.l
+35.700 aun
+35.700 chd
+35.700     
+35.700    
+35.700    
+35.700     
+35.700    
+35.700     
+35.700  
+35.700     
+35.700    
+35.700     
+35.700     
+35.700    
+35.700     
+35.700    
+35.700  1 
+35.700     
+35.700    
+35.700  **
+35.701 * V
+35.701 erb
+35.701 ose 
+35.701 boo
+35.701 t, 
+35.701 wil
+35.701 l l
+35.701 og t
+35.701 o /
+35.701 dev
+35.701 /co
+35.701 nso
+35.701 le.
+35.701  ***
+35.701 
+35.701 
+35.701 
+35.701 com.
+35.701 apple
+35.701 .la
+35.701 unc
+35.701 hd 
+35.701     
+35.701    
+35.701    
+35.701    
+35.701   1
+35.701    
+35.701     
+35.701  co
+35.701 m.a
+35.701 ppl
+35.701 e.la
+35.701 unc
+35.701 hd 
+35.701     
+35.701    
+35.701    
+35.701    
+35.701     
+35.701    
+35.701   
+35.701     
+35.701    
+35.701     
+35.701    
+35.701    
+35.701  
+35.701   
+35.701     
+35.701  1 
+35.701     
+35.702   
+35.702   
+35.702 *** Shutdo
+35.702 wn l
+35.702 ogg
+35.702 ing
+35.702  is 
+35.702 ena
+35.702 ble
+35.702 d. 
+35.702 ***
+35.702 
+35.702 
+37.415 lo0: 
+37.415 attache
+37.415 d v2 protoc
+37.415 ol 30 (count = 
+37.415 2
+37.415 )
+37.415 skip attachi
+37.415 ng fsw to lo0 usi
+37.415 ng l
+37.415 e
+37.415 gac
+37.415 y TX
+37.415  mod
+37.415 el
+37.415 
+37.420 l
+37.420 o0: proto
+37.420 col 3
+37.420 0 
+37.420 a
+37.420 l
+37.420 rea
+37.420 dy 
+37.420 a
+37.420 t
+37.420 ta
+37.420 che
+37.420 d
+44.957 
+44.957 
+44.957 
+44.957 Darwin/arm64 
+44.957 (lo
+44.957 calhost) (conso
+44.957 le)
+44.957 
+44.957 
+44.957 
+44.957 
+44.957 
+52.179 [
+52.179 1m  [7m  #
+52.179 [m 
+52.179  [1
+52.179 m  
+52.179 [0m 
+52.179     
+52.179    
+52.179         
+52.179   
+52.179   
+52.179    
+52.179    
+52.180    
+52.180   
+52.180   
+52.180   
+52.180    
+52.180    
+52.180     
+52.180     
+52.180    
+52.180  
+52.180   
+52.180  
+52.180     
+52.180     
+52.180     
+52.180   
+52.180   
+52.180        
+52.180  
+52.329 
+52.329 [0m[m  [
+52.329 m  [J              
+52.329      
+52.329      
+52.329     
+52.329    
+52.329     
+52.329  
+52.329  
+52.329    
+52.329   
+52.329    
+52.329   
+52.329     
+52.329   # 
+52.330 [K   
+52.331 [?200
+52.331 4h
+164.163 p
+164.163 d
+164.163 power
+164.163 d: no or
+164.163 g
+164.163 .pure
+164.163 darw
+164.163 in.a
+164.163 cpi
+164.163  eve
+164.163 nts
+164.163 , no
+164.163 thi
+164.163 ng
+164.163  t
+164.163 o wa
+164.163 tch
+164.163 
+164.163 
+164.163 
+# result {"boot": {"status": "timeout", "s": 1500.168}, "commands": [], "child_maxrss_kib": 5575740}
+--- result
+{
+ "boot": {
+  "status": "timeout",
+  "s": 1500.168
+ },
+ "commands": [],
+ "child_maxrss_kib": 5575740
+}
+== 2027-01-01T02:03:30.486Z STEP done
+# stage exit 0 wall=2053.2s
