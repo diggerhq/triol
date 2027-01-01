@@ -19,19 +19,19 @@ L01 T negative control: a shared TLV block is caught by the per-thread value tes
 L01 K END 1 0x0
 L01 K START 2
 L01 T unregistered descriptor
-L01 K BRK 2 0x101 lib
-L01 K TRAP 2 0x101
+T0 UNSUPPORTED 2 tlv_unregistered_image
+L01 K STOP 2 0x1
 L01 K START 3
 L01 T descriptor with an unregistered key
-L01 K BRK 3 0x103 lib
-L01 K TRAP 3 0x103
+T0 UNSUPPORTED 3 tlv_bad_key
+L01 K STOP 3 0x3
 L01 K START 4
 L01 T huge image key 0x73
-L01 K BRK 4 0x102 lib
-L01 K TRAP 4 0x102
+T0 UNSUPPORTED 4 tlv_arena_full
+L01 K STOP 4 0x2
 L01 K START 5
 L01 T destructor that re-registers itself
-L01 K BRK 5 0x104 lib
-L01 K TRAP 5 0x104
+T0 UNSUPPORTED 5 tlv_atexit_rounds
+L01 K STOP 5 0x4
 L01 K PREEMPTED yes
 L01 K END

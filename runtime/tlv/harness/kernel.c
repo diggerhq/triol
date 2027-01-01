@@ -5,6 +5,7 @@
  * expects), switches threads round-robin on a virtual-timer interrupt and on yield, and
  * reports traps on the PL011 as "L01 K ..." lines. It is not Tirol's kernel. */
 #include "common.h"
+#include "../guest/tlv.h"
 
 #define UART_DR ((volatile u32 *)0x09000000)
 #define UART_FR ((volatile u32 *)0x09000018)
@@ -169,13 +170,26 @@ void handle_lower_sync(struct frame *f) {
   if (ec == 0x15 && (iss & 0xffff) == 0x7e) {
     ctl_call(f);
   } else if (ec == 0x3c) { /* BRK from EL0 */
-    u64 pc = f->elr;
-    puts_("L01 K BRK ");
-    putdec(launch);
-    putc_(' ');
-    puthex(iss & 0xffff);
-    puts_(pc >= (u64)__tlv_text_start && pc < (u64)__tlv_text_end ? " lib\n" : " other\n");
-    end_launch("TRAP", iss & 0xffff);
+    static const char *const stop_what[TLV_STOP_COUNT] = {
+        0, "tlv_unregistered_image", "tlv_arena_full", "tlv_bad_key", "tlv_atexit_rounds"};
+    u64 pc = f->elr, imm = iss & 0xffff, why = f->x[16];
+    int lib = pc >= (u64)__tlv_text_start && pc < (u64)__tlv_text_end;
+    if (lib && imm == TLV_BRK_STOP && why && why < TLV_STOP_COUNT) {
+      /* Stand-in for the kernel's T0 UNSUPPORTED record (contracts v0 addendum). */
+      puts_("T0 UNSUPPORTED ");
+      putdec(launch);
+      putc_(' ');
+      puts_(stop_what[why]);
+      putc_('\n');
+      end_launch("STOP", why);
+    } else {
+      puts_("L01 K BRK ");
+      putdec(launch);
+      putc_(' ');
+      puthex(imm);
+      puts_(lib ? " lib\n" : " other\n");
+      end_launch("TRAP", imm);
+    }
   } else {
     puts_("L01 K FAULT ");
     putdec(launch);

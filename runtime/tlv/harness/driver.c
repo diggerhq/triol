@@ -48,7 +48,9 @@ static void check(const char *what, int ok) {
 
 /* ---- image A: 16 initialized bytes, 48 zero bytes, 16-byte aligned ----------------- */
 #define MAGIC 0x4c30315f544c5631ul
-static const u64 a_init[2] = {MAGIC, 0};
+/* Both template words are nonzero, so copying only part of init_size is caught. */
+#define C0 0x3e8ul /* the counter's initial value */
+static const u64 a_init[2] = {MAGIC, C0};
 static struct tlv_descriptor dA[3] = {
     {(void *(*)(struct tlv_descriptor *))_tlv_bootstrap, 0, 0},  /* u64 magic */
     {(void *(*)(struct tlv_descriptor *))_tlv_bootstrap, 0, 8},  /* u64 counter */
@@ -86,7 +88,7 @@ static void worker(u64 arg) {
   ok &= bad == 0;
   u64 *magic = T(A_MAGIC);
   u8 *buf = T(A_BUF);
-  ok &= *cnt == 0 && *magic == MAGIC;
+  ok &= *cnt == C0 && *magic == MAGIC;
   for (int i = 0; i < 48; i++) ok &= buf[i] == 0;
   if (dJ) {
     int *x = T(&dJ[0]);
@@ -103,7 +105,7 @@ static void worker(u64 arg) {
     f = f * 1.0000001 + 1.0; /* kept in d registers across the calls */
     ((u8 *)T(A_BUF))[i % 48] = (u8)w;
     if (i % 1000 == 999) {
-      ok &= *(u64 *)T(A_COUNT) == i + 1;
+      ok &= *(u64 *)T(A_COUNT) == C0 + i + 1;
       u8 *b = T(A_BUF);
       for (int k = 0; k < 48; k++) ok &= b[k] == w;
       ok &= *(u64 *)T(&dB) == w;
@@ -114,7 +116,7 @@ static void worker(u64 arg) {
   }
   for (u64 i = 0; i < ITER; i++) g = g * 1.0000001 + 1.0;
   ok &= f == g;
-  ok &= T(A_COUNT) == cnt && *cnt == ITER;
+  ok &= T(A_COUNT) == cnt && *cnt == C0 + ITER;
   _tlv_atexit(dtor, (void *)((w << 8) | 1));
   _tlv_atexit(dtor, (void *)((w << 8) | 2));
   res[w].addr = (u64)cnt;
@@ -124,7 +126,7 @@ static void worker(u64 arg) {
 }
 
 static void reuse_worker(u64 w) {
-  u64 ok = *(u64 *)T(A_COUNT) == 0 && *(u64 *)T(A_MAGIC) == MAGIC && *(u64 *)T(&dB) == 0;
+  u64 ok = *(u64 *)T(A_COUNT) == C0 && *(u64 *)T(A_MAGIC) == MAGIC && *(u64 *)T(&dB) == 0;
   u8 *b = T(A_BUF);
   for (int k = 0; k < 48; k++) ok &= b[k] == 0;
   res[w].ok = ok ? 1 : 2;
@@ -217,7 +219,7 @@ static void launch1(void) {
 
   u64 bad = 0;
   u64 *mc = call_tlv_checked(A_COUNT, &bad);
-  check("initial thread slow path keeps x1-x15 x18-x29 q0-q31", bad == 0 && *mc == 0);
+  check("initial thread slow path keeps x1-x15 x18-x29 q0-q31", bad == 0 && *mc == C0);
   *mc = 42;
   T(&dB);
   u64 base = tirol_tlv_arena_in_use();
@@ -242,7 +244,7 @@ static void launch1(void) {
     for (u64 i = 0; i < ndlog && i < 64; i++) {
       u64 who = dlog[i] >> 32, val = dlog[i] & 0xffffffff;
       if (who >> 8 != w) continue;
-      lifo &= val == ITER;
+      lifo &= val == C0 + ITER;
       if ((who & 0xff) == 2) seen2 = 1;
       if ((who & 0xff) == 1) order = seen2;
     }

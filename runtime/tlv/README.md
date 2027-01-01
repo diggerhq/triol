@@ -34,20 +34,35 @@ Run `./check.sh` (exit 0 = pass).
   rest zeroed. `TPIDRRO_EL0 == 0` is the initial thread.
 - A thread calls `_tlv_exit()` as it ends: `_tlv_atexit` destructors run newest first, in
   rounds (up to 8), then every block is freed.
-- Traps (`brk`): 0x101 unregistered descriptor, 0x102 out of memory, 0x103 bad key,
-  0x104 destructors still registering after 8 rounds.
+- Stops: the runtime sets x16 to a reason and executes `brk #0x4c01`; the kernel reports
+  `T0 UNSUPPORTED <launch> <what>` (contracts v0 addendum) and ends the task. `what` is
+  `tlv_unregistered_image` (1: a thunk still bound to `_tlv_bootstrap`), `tlv_arena_full`
+  (2), `tlv_bad_key` (3) or `tlv_atexit_rounds` (4: destructors still registering after 8
+  rounds). Any other `brk` is a plain trap, never a record.
 
 **TSD keys, for the coordinator:** this ticket uses keys 0x70-0x7f (one per image, 16
 images) and 0x80 (destructor list); a TSD needs ≥ 0x81 slots. Darwin's real split is
 owned by the pthread ABI, not defined yet in Tirol; these move when it is.
 
-## Stubs
+## Stubs and what blocks the real TLS stage
 
-- **C05** (dyld interpreter, PR 41, not merged): nothing calls `tirol_tlv_register` from a
-  real load yet. The harness does it with jq's own template and descriptor, taken from
-  the untouched binary by `ttlv --blob`.
-- **K01** (threads, not started): the harness kernel gives each EL0 thread a TSD in
-  `TPIDRRO_EL0`, a timer-preempted round-robin scheduler and `spawn/exit/yield`.
+C05 and K01 are on main, but jq's TLS stage cannot run through them yet, and the
+reasons lie outside this path:
+
+- **A12** (`runtime/plan/src/macho.rs:264`) refuses any image with
+  `MH_HAS_TLV_DESCRIPTORS`: `tplan --main /usr/bin/jq --image /usr/bin/jq=<jq>` prints
+  `"status":"unsupported","reason":"thread_local_variables"`, so C05's `launch()` stops
+  before mapping.
+- **C03** maps neither `__thread_vars`, `__thread_data` nor `__thread_bss`, and does not
+  apply their thunk bind. **C05** does not call `tirol_tlv_register`. **C04** does not
+  export `__tlv_bootstrap`.
+- No kernel yet serves C05 launches and K01 calls together. C05's harness serves only
+  exit, write and getpid, and K01's QEMU guest is a standalone kernel.
+
+Until those land, the harness calls `tirol_tlv_register` with jq's own template and
+descriptor (taken from the untouched binary by `ttlv --blob`), and its kernel gives each
+EL0 thread a TSD in `TPIDRRO_EL0`, a timer-preempted round-robin scheduler and
+`spawn/exit/yield`.
 
 ## Status
 
@@ -56,7 +71,8 @@ owned by the pthread ABI, not defined yet in Tirol; these move when it is.
 | jq's TLS: plan of the untouched binary | pass (1 descriptor → `__tlv_bootstrap`, 4-byte zerofill) |
 | c.tlv_access (`x += 1` through jq's descriptor → 1, initial thread) | pass in QEMU with the stubs |
 | 4 preempted threads, per-thread values, destructors, teardown, reuse | pass in QEMU |
+| Stops reported as `T0 UNSUPPORTED` (4 launches) | pass in QEMU |
 | Negative control: one TLV block shared by two threads | caught by the per-thread value test |
-| Mutants (10) | all caught |
-| jq running unmodified in the guest | blocked on C05, K01 and A12 (`runtime/plan` rejects TLV sections) |
+| Mutants (12, incl. a half-template copy and a stop without its reason) | all caught |
+| jq's TLS stage through the real C05 dyld path and K01 threads | blocked on A12, C03, C05, C04 and a combined kernel (see above) |
 | Mac-built `__thread` program, 4 threads, against the Mac | pending: needs a Mac run |
