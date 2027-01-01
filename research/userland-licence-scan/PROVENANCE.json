@@ -1,6 +1,6 @@
 {
  "v": 0,
- "note": "I04-1 userland licence scan. Original scan tooling, tests and a hand-written fork list; generated per-file reports (file paths, SPDX ids, evidence strings, sha256 tree digests) and labels. No Darling, Apple or Tirol source or binary is committed; the tests use short synthetic licence excerpts.",
+ "note": "I04-1 userland licence scan. Original scan tooling, tests and a hand-written fork list; generated per-file reports (file paths, SPDX ids, evidence strings, sha256 tree digests) and labels. No Darling, Apple or Tirol source or binary is committed; the tests use short synthetic licence examples.",
  "records": [
   {
    "id": "i04-1-userland-licence-scan",
@@ -9,9 +9,9 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude Opus 5.5 for Mohamed Habib (ticket I04-1)"],
+   "authors": ["OpenAI Codex (I04-1 takeover)", "Claude Opus 5.5 for Mohamed Habib (ticket I04-1)"],
    "generated": "yes",
-   "generated_by": "claude-opus-5-5 in OpenComputer thread (ticket I04-1 worker)",
+   "generated_by": "OpenAI Codex and claude-opus-5-5 in OpenComputer thread (ticket I04-1 worker)",
    "license": "Apache-2.0",
    "status": "recorded",
    "upstream": {},

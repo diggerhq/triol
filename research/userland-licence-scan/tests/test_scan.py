@@ -4,6 +4,7 @@ Synthetic trees only (short licence excerpts, no upstream source). Run:
   python3 -I -m unittest discover -s tests
 """
 
+import collections
 import copy
 import json
 import os
@@ -151,6 +152,29 @@ class CommittedReports(unittest.TestCase):
         for name, rep in self.reps.items():
             self.assertTrue(rep["files"], name)
             self.assertTrue(set(rep["compiled"]) <= set(rep["files"]), name)
+
+    def test_pins_and_compiled_coverage(self):
+        manifest = scan.forks()
+        seen = set()
+        for fork in manifest["forks"]:
+            report = self.reps[fork["fork"]]
+            for field in ("fork", "path", "kind", "url", "revision", "dylibs"):
+                self.assertEqual(report[field], fork[field])
+            raw = collections.Counter(report["stock_differences"].get(p, v)[0]
+                                           for p, v in report["files"].items())
+            self.assertEqual(raw, report["stock_counts"])
+            if fork["kind"] != "tirol":
+                seen.update(fork["path"] + "/" + p for p in report["compiled"])
+        skip = tuple(f["path"] + "/" for f in manifest["not_forks"])
+        self.assertEqual(seen, {p for p in scan.compiled_paths() if not p.startswith(skip)})
+
+    def test_separate_cmake_targets(self):
+        for name, target, count in [("libc", "libsystem_darwin.dylib", 12),
+                                    ("libsystem", "libsystem_containermanager.dylib", 4)]:
+            r = self.reps[name]
+            by_lib = {os.path.basename(lib): scan.library_files(r, lib) for lib in r["dylibs"]}
+            self.assertEqual(len(by_lib[target]), count)
+            self.assertCountEqual(sum(by_lib.values(), []), r["compiled"])
 
     def test_committed_labels_match_reports(self):
         self.assertEqual(scan.build_labels(self.reps), self.labels)
