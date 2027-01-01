@@ -94,9 +94,17 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
             return Ok((i64::from(writer) << 32) | i64::from(reader));
         }
         #[cfg(feature = "single-child")]
+        12 => return fs.chdir(p, path).map(|()| 0),
+        #[cfg(feature = "single-child")]
         41 => return fs.dup(p, fd).map(i64::from),
         #[cfg(feature = "single-child")]
         90 => return fs.dup2(p, fd, b as i32).map(i64::from),
+        #[cfg(feature = "single-child")]
+        92 | 406 if b as i32 == F_GETPATH => {
+            let mut name = [0; PATH_MAX];
+            let len = fs.getpath(p, fd, &mut name)?;
+            return Ok(if copy(c, &name[..=len]) { 0 } else { -14 });
+        }
         #[cfg(feature = "single-child")]
         92 | 406 => return fs.fcntl(p, fd, b as i32, c).map(|n| n as i64),
         60 => return Ok(i64::from(p.set_umask(a as u16))),

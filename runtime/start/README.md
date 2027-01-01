@@ -360,7 +360,9 @@ is still live. Each boot starts with its own console descriptors.
 There is no thread cancellation.
 
 The single-child profile also exposes F01 writable open, dup (41),
-dup2 (90) and fcntl (92, 406). Writes follow the descriptor to a
+dup2 (90), chdir (12) and fcntl (92, 406), including F_GETPATH.
+A child inherits the working directory and can change its own without
+moving the parent. Writes follow the descriptor to a
 console or a regular file. File writes stage up to 1024 bytes and
 return the actual count, so callers must handle short writes. Catalog
 images remain execute-only. Creation, truncation and append affect

@@ -2,7 +2,17 @@
 static volatile u64 private_word = 47;
 
 static int redirect_probe(void) {
-  u64 path = (u64)"sample/redir";
+  if (file_call(12, (u64)"sample", 0, 0, 0) ||
+      file_call(12, (u64)"message", 0, 0, 0) != -20 ||
+      file_call(12, (u64)"missing", 0, 0, 0) != -2 ||
+      file_call(12, 1, 0, 0, 0) != -14) return 165;
+  char cwd[9];
+  long dir = file_call(5, (u64)".", 0, 0, 0);
+  if (dir < 0 || file_call(92, dir, 50, 1, 0) != -14 ||
+      file_call(406, dir, 50, (u64)cwd, 0) || file_call(6, dir, 0, 0, 0)) return 166;
+  for (int i = 0; i < 8; ++i)
+    if (cwd[i] != "/sample"[i]) return 167;
+  u64 path = (u64)"redir";
   long saved = file_call(92, 1, 0, 10, 0);
   long fd = file_call(398, path, 0x601, 0666, 0);
   if (saved != 10 || fd < 3 || file_call(90, fd, 1, 0, 0) != 1 ||
