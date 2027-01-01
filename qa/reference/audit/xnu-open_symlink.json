@@ -1,0 +1,63 @@
+{
+ "v": 0,
+ "test": "tests/vfs/open_symlink.c",
+ "upstream": {
+  "repo": "https://github.com/apple-oss-distributions/xnu",
+  "tag": "xnu-12377.1.9",
+  "commit": "f6217f891ac0bb64f3d375211650a4c1ff8ca1ea",
+  "file_lines": 111,
+  "license": "APSL-2.0 (file header and APPLE_LICENSE)",
+  "handling": "read as data in a temporary clone; no source copied into this repository"
+ },
+ "why_this_test": "named in docs/sources.md and docs/risks.md; small, single behavior (open(2) O_SYMLINK with and without O_CREAT), no root, no entitlements",
+ "build_dependencies": [
+  {
+   "item": "$(DEVELOPER_DIR)/AppleInternal/Makefiles/darwintest/Makefile.common",
+   "public": false,
+   "note": "included unconditionally by tests/Makefile; not in public Xcode or apple-oss-distributions"
+  },
+  {
+   "item": "<darwintest.h>, <darwintest/utils.h> (T_DECL, T_GLOBAL_META, T_ASSERT_*, dt_tmpdir)",
+   "public": false,
+   "note": "no darwintest repository in apple-oss-distributions (GitHub search 2027-01-01)"
+  },
+  {
+   "item": "<sys/fsgetpath_private.h>",
+   "public": true,
+   "note": "published in xnu bsd/sys/; Makefile expects it under SDK System.framework/PrivateHeaders"
+  },
+  {
+   "item": "SDKROOT macosx.internal, xcrun, codesign",
+   "public": "partial",
+   "note": "xcrun/codesign ship with public Xcode; the internal SDK does not"
+  },
+  {
+   "item": "libc headers stdio/stdlib/fcntl/unistd/errno/sys/stat/sys/param",
+   "public": true,
+   "note": "macOS SDK"
+  }
+ ],
+ "runtime_dependencies": [
+  {
+   "item": "libdarwintest runtime and test launcher",
+   "public": false
+  },
+  {
+   "item": "open(2) O_SYMLINK, fcntl(2) F_GETPATH",
+   "public": true,
+   "note": "Darwin-only interfaces; Linux has no O_SYMLINK (closest: O_PATH|O_NOFOLLOW) and no F_GETPATH"
+  },
+  {
+   "item": "writable temporary directory from dt_tmpdir()",
+   "public": false
+  }
+ ],
+ "runs_outside_apple": {
+  "build": "no: requires the AppleInternal darwintest Makefile and headers",
+  "run_on_linux": "no: O_SYMLINK and F_GETPATH do not exist there, so even a rebuilt port would test different behavior",
+  "run_in_tirol_guest": "blocked: needs a Mach-O built by Apple tools plus the unpublished darwintest runtime",
+  "status": "unsupported"
+ },
+ "replacement": "probes/symlink.c, an original black-box probe of the same public behavior (case symlink-o-symlink); reports unsupported, exit 77, on hosts without O_SYMLINK",
+ "replacement_status": "Darwin branch not yet compiled or run: no Mac; pending native capture"
+}

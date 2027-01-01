@@ -100,6 +100,18 @@
    "fixtures": [],
    "timeout_s": 1,
    "note": "negative control for the runner: must end as timed_out"
+  },
+  {
+   "id": "symlink-o-symlink",
+   "probe": "symlink",
+   "argv": [
+    "symlink"
+   ],
+   "stdin_hex": "",
+   "env": {},
+   "fixtures": [],
+   "timeout_s": 10,
+   "note": "original black-box probe for the behavior xnu tests/vfs/open_symlink.c checks; exit 77 = unsupported on this host"
   }
  ]
 }

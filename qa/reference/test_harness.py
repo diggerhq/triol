@@ -92,6 +92,16 @@ class Positive(Built):
         t = self.records["hang-timeout"]["outcome"]
         self.assertEqual((t["exit"], t["signal"], t["timed_out"]), (None, None, True))
 
+    def test_symlink_probe_unsupported_off_darwin(self):
+        rec = self.records["symlink-o-symlink"]
+        if rec["capture"]["host"]["os"] == "darwin":
+            self.assertEqual(rec["outcome"]["exit"], 0)
+            # Hypothesis from the public man pages, unverified until a native run: both opens reach the same path.
+            self.assertIn(b"samepath 1 ", self.stdout("symlink-o-symlink"))
+        else:
+            self.assertEqual(rec["outcome"]["exit"], 77)
+            self.assertEqual(self.stdout("symlink-o-symlink"), b"unsupported O_SYMLINK F_GETPATH\n")
+
     def test_host_is_never_invented(self):
         rec = self.records["calls-basic"]
         self.assertEqual(rec["capture"]["native_status"], h.native_status(h.host_info()))
