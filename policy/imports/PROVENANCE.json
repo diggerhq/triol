@@ -9,9 +9,9 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer I01 worker thread", "Codex via OpenComputer I01-1 worker thread"],
+   "authors": ["Claude via OpenComputer I01 worker thread", "Codex via OpenComputer I01-1 worker thread", "Codex via OpenComputer L16-1-1 worker thread"],
    "generated": "yes",
-   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket I01 (worker/I01), Codex (worker/I01-1), 2027-01-01",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket I01 (worker/I01), Codex (worker/I01-1), Codex (worker/L16-1-1), 2027-01-01",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",
@@ -22,7 +22,7 @@
    "status": "recorded",
    "classes": ["model-generated"],
    "unknowns": [],
-   "notes": "Licence fingerprints are short lowercase phrases of public licence grants; vectors are synthetic (fake driver-licence text, generated sfnt and Mach-O headers built in test_imports.py). No Apple file is used."
+   "notes": "Licence fingerprints are short lowercase phrases of public licence grants; vectors are synthetic (fake driver-licence text, generated sfnt and Mach-O headers built in test_imports.py). The Swift exception grant in vectors/swift.json is from swiftlang/swift LICENSE.txt at 92e53ed5986fdf5c873876b5fb2ea6e0e4143eda (Apache-2.0 WITH Swift-exception)."
   },
   {
    "id": "tirol-i01-indium-evidence",

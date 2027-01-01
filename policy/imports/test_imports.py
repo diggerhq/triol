@@ -201,6 +201,64 @@ class Archives(Base):
             self.assertEqual(result["tree_sha256"], self.v["tree_sha256"])
 
 
+class RuntimeException(Base):
+    def setUp(self):
+        super().setUp()
+        self.v = vector("swift.json")
+        self.dest = Path(self.repo, "third_party/runtime")
+        self.expr = self.v["spec"]["overrides"][0]["license"]
+
+    def ingest(self):
+        src = Path(self.tmp, "src")
+        materialize(self.v["files"], src)
+        spec = Path(self.tmp, "spec.json")
+        dump(self.v["spec"], spec)
+        return run("--root", self.repo, "import", str(spec), "--source", str(src))
+
+    def test_preserve_and_recheck(self):
+        code, result = self.ingest()
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["licenses"], {self.expr: 3})
+        records = load(self.dest / "PROVENANCE.json")["records"]
+        self.assertEqual([r["license"] for r in records if r["origin"] == "third-party"],
+                         [self.expr, self.expr])
+        path = self.dest / "SPDX.json"
+        report = load(path)
+        for row in report["files"]:
+            self.assertEqual(row["license"], self.expr)
+            row["license"] = "Apache-2.0"
+            dump(report, path)
+            code, result = run("--root", self.repo, "check", "third_party/runtime")
+            self.assertEqual(code, 1)
+            self.assertIn(("MISSING_RUNTIME_EXCEPTION", row["path"]),
+                          [(e["code"], e["file"]) for e in result["errors"]])
+            row["license"] = self.expr
+
+    def test_flattened_or_omitted_override(self):
+        overrides = self.v["spec"]["overrides"]
+        overrides[0]["license"] = "Apache-2.0"
+        for value in (overrides, []):
+            self.v["spec"]["overrides"] = value
+            code, result = self.ingest()
+            self.assertEqual(code, 1)
+            self.assertIn("MISSING_RUNTIME_EXCEPTION", {e["code"] for e in result["errors"]})
+
+    def test_heading_and_header_are_insufficient(self):
+        self.v["files"]["LICENSE.txt"]["text"] = self.v["files"]["LICENSE.txt"]["text"].split("As an")[0]
+        code, result = self.ingest()
+        self.assertEqual(code, 1)
+        self.assertIn("RUNTIME_EXCEPTION_TEXT_MISSING", {e["code"] for e in result["errors"]})
+
+    def test_with_requires_approved_pair(self):
+        self.assertIsNone(imports.license_verdict("Apache-2.0 WITH LLVM-exception", POL))
+        for expr in ("Apache-2.0 WITH Made-up-exception", "MIT WITH Swift-exception",
+                     "Apache-2.0 WITH", "Apache-2.0+WITH+Swift-exception"):
+            self.v["spec"]["overrides"][0]["license"] = expr
+            code, result = self.ingest()
+            self.assertEqual(code, 1, expr)
+            self.assertIn("LICENSE_NOT_ALLOWED", {e["code"] for e in result["errors"]})
+
+
 class Positive(Base):
     def test_import_passes(self):
         v, (code, res) = self.import_positive()
