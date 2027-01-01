@@ -64,9 +64,14 @@ fn first_bad(frame: &TrapFrame, skip_x0: bool) -> Option<&'static str> {
     ];
     let s = sentinels();
     let start = usize::from(skip_x0);
-    (start..31).find(|&n| frame.x[n] != s[n]).map(|n| NAMES[n]).or(
-        if frame.sp_el0 != SENTINEL_SP { Some("sp_el0") } else { None },
-    )
+    (start..31)
+        .find(|&n| frame.x[n] != s[n])
+        .map(|n| NAMES[n])
+        .or(if frame.sp_el0 != SENTINEL_SP {
+            Some("sp_el0")
+        } else {
+            None
+        })
 }
 
 fn check(imm: u16, frame: &TrapFrame, elr_off: u64, spsr: u64, skip_x0: bool) {
@@ -122,9 +127,18 @@ fn kernel_panic(ctx: &TrapContext, reason: PanicReason) {
     );
 }
 
-static CALLBACKS: Callbacks = Callbacks { user_svc, user_fault, kernel_panic };
+static CALLBACKS: Callbacks = Callbacks {
+    user_svc,
+    user_fault,
+    kernel_panic,
+};
 
-fn run(name: &str, entry: usize, regs: [u64; 31], sp: u64) -> (Result<Outcome, EnterError>, TrapFrame) {
+fn run(
+    name: &str,
+    entry: usize,
+    regs: [u64; 31],
+    sp: u64,
+) -> (Result<Outcome, EnterError>, TrapFrame) {
     let base = probe_addr();
     let mut frame = TrapFrame::new_user(base + entry as u64, sp);
     frame.x = regs;
@@ -147,11 +161,27 @@ extern "C" fn probe_main() -> ! {
     // The assembled probe must equal the published encoding.
     // SAFETY: tirol_el0_probe is 64 bytes of text.
     let bytes = unsafe { core::slice::from_raw_parts(base as *const u32, PROBE_WORDS.len()) };
-    out!("TRAPQ PROBE_WORDS {}", if bytes == PROBE_WORDS { "MATCH" } else { "DIFFER" });
+    out!(
+        "TRAPQ PROBE_WORDS {}",
+        if bytes == PROBE_WORDS {
+            "MATCH"
+        } else {
+            "DIFFER"
+        }
+    );
 
     let (r, f) = run("round_trip", ENTRY_ROUND_TRIP, sentinels(), SENTINEL_SP);
-    let regs = if first_bad(&f, true).is_none() && f.x[0] == RESULT_X0 { "KEPT" } else { "LOST" };
-    out!("TRAPQ CASE round_trip {:?} elr=+{:x} regs={}", r, f.elr_el1 - base, regs);
+    let regs = if first_bad(&f, true).is_none() && f.x[0] == RESULT_X0 {
+        "KEPT"
+    } else {
+        "LOST"
+    };
+    out!(
+        "TRAPQ CASE round_trip {:?} elr=+{:x} regs={}",
+        r,
+        f.elr_el1 - base,
+        regs
+    );
 
     let (r, f) = run("exit", ENTRY_EXIT, [0; 31], SENTINEL_SP);
     out!("TRAPQ CASE exit {:?} elr=+{:x}", r, f.elr_el1 - base);
