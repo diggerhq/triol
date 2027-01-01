@@ -2,6 +2,6 @@
 # qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu cortex-a53 -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/qemu/aarch64-unknown-none-softfloat/release/tirol-commpage-qemu
 K10Q BEGIN
 K10Q RAW isar0=0x11120 isar1=0x0 pfr0=0x1000022 mmfr0=0x1122 mmfr2=0x0 ctr=0x84448004 cntfrq=62500000 ncpu=1 memsize=536870912
-K10Q MEASURED rtc=1798769281
+K10Q MEASURED rtc=1798769793
 K10Q FAIL build Granule16Absent
 K10Q END

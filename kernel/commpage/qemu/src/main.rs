@@ -25,9 +25,6 @@ use tirol_commpage::tirol_memory::{Error, FrameAllocator, Granule};
 use tirol_commpage::tirol_mmu::table::{self, Memory};
 use tirol_commpage::{Fail, Ret};
 
-#[path = "../../stubs/f02.rs"]
-mod f02;
-
 global_asm!(
     ".section .text.start, \"ax\"",
     ".global _start",
@@ -493,7 +490,9 @@ extern "C" fn probe_main() -> ! {
         usrstack: USRSTACK_STUB,
         boottime_usec: boot,
     };
-    let base = f02::F02Stub {
+    let base = tirol_vmapi::platform::Platform {
+        page_shift: 14,
+        dcache_line: 4 << ((ctr >> 16) & 0xf),
         ncpu,
         memsize,
         counter_hz: hz,

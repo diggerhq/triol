@@ -16,9 +16,6 @@ use tirol_mmu::alias;
 use tirol_mmu::desc::{self, Prot, KOFF};
 use tirol_mmu::table::{self, Memory};
 
-#[path = "../stubs/f02.rs"]
-mod f02;
-
 const PAGE: u64 = 16384;
 
 #[derive(Default)]
@@ -487,7 +484,9 @@ fn sysctl_types_and_delegation() {
         usrstack: 0x1_6FE0_0000,
         boottime_usec: 1_700_000_000_250_000,
     };
-    let base = f02::F02Stub {
+    let base = tirol_vmapi::platform::Platform {
+        page_shift: 14,
+        dcache_line: 64,
         ncpu: 2,
         memsize: 512 << 20,
         counter_hz: 62_500_000,

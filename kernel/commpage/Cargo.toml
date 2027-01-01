@@ -9,6 +9,8 @@ publish = false
 tirol-memory = { path = "../memory" }
 # B01: stage-1 tables and the software walker (merged).
 tirol-mmu = { path = "../mmu" }
+# F02: the base sysctl table (merged); K10 adds its names on top.
+tirol-vmapi = { path = "../vmapi" }
 
 [features]
 # Negative control: NCPUS/active CPU count is written one byte late. The independent layout

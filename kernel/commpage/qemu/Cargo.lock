@@ -12,6 +12,7 @@ version = "0.1.0"
 dependencies = [
  "tirol-memory",
  "tirol-mmu",
+ "tirol-vmapi",
 ]
 
 [[package]]
@@ -19,6 +20,7 @@ name = "tirol-commpage-qemu"
 version = "0.1.0"
 dependencies = [
  "tirol-commpage",
+ "tirol-vmapi",
 ]
 
 [[package]]
@@ -31,4 +33,12 @@ version = "0.1.0"
 dependencies = [
  "tirol-boot",
  "tirol-memory",
+]
+
+[[package]]
+name = "tirol-vmapi"
+version = "0.1.0"
+dependencies = [
+ "tirol-memory",
+ "tirol-mmu",
 ]
