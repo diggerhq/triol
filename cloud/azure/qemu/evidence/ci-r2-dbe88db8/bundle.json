@@ -1,0 +1,14 @@
+{
+ "cast": "demo.cast",
+ "cast_sha256": "a6578d75c87244428b2996fc0eabfc178f7c6dfdd84b4052e8449e728451a46f",
+ "created_at": "2027-01-01T02:11:17+00:00",
+ "kind": "tirol-e07-demo",
+ "record": "run.json",
+ "record_sha256": "1e9a66852ead022ec155cadf1d786dd6655a31cfac4c7ab2661c006613f20814",
+ "rung": 2,
+ "screens": [],
+ "stand_in": "CI-equivalent run on the x86_64 thread host (not Azure), replay source for the negative control",
+ "ticket": "r2-dbe88db8",
+ "transcript": "transcript.txt",
+ "v": 0
+}

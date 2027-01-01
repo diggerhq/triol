@@ -1,0 +1,11 @@
+{
+ "run": "tirol-az01-20270101021121",
+ "size": "Standard_D2pls_v6",
+ "region": "swedencentral",
+ "rg": "oc-demo-weu",
+ "image": "Canonical:ubuntu-24_04-lts:server-arm64:latest",
+ "created_at": 1798769481,
+ "deleted_at": 1798769836,
+ "resources_left": [],
+ "note": "attempt 1: run.sh cleanup passed an invalid --force-deletion value, the VM delete failed and the leftover check stopped with CLEANUP INCOMPLETE (exit 9); all 6 resources were then deleted by hand with the same ordered az resource delete loop"
+}

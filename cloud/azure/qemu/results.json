@@ -1,0 +1,42 @@
+{
+ "v": 0,
+ "ticket": "AZ01",
+ "vm": {
+  "size": "Standard_D2pls_v6",
+  "region": "swedencentral",
+  "resource_group": "oc-demo-weu",
+  "image": "Canonical:ubuntu-24_04-lts:server-arm64:latest",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "Linux 7.0.0-1020-azure aarch64",
+  "vcpus": 2
+ },
+ "accel": "tcg",
+ "kvm_dev": "absent",
+ "kvm_usable": "no",
+ "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+ "wall_seconds": {
+  "vm_lifetime": 222,
+  "tools": 65,
+  "check": 15,
+  "capture": 0,
+  "total": 80
+ },
+ "cost_usd": {
+  "vm_minutes": 3.7,
+  "price_per_hour": 0.0662,
+  "estimate": 0.0041,
+  "note": "retail Linux price; OS disk and public IP for the same minutes add < $0.01"
+ },
+ "check_sh": "pass",
+ "t0_verdict": {
+  "class": "pass",
+  "detail": "11 records",
+  "line": null,
+  "reason": "pass",
+  "status": "pass"
+ },
+ "azure_ticket": "r2-f2107f14",
+ "ci_ticket": "r2-dbe88db8",
+ "t0_matches_ci": true,
+ "vm_gone": true
+}
