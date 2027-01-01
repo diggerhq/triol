@@ -2876,5 +2876,80 @@
     "accept": "Positive: One fresh VM boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), a disk read and a DHCP lease, bound to a fresh A08 challenge. Negative control: A serial log from an earlier boot fails the challenge check, and a VM booted from an image with the storvsc driver removed fails the grade at the disk step. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
     "positive": "One fresh VM boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), a disk read and a DHCP lease, bound to a fresh A08 challenge.",
     "negative": "A serial log from an earlier boot fails the challenge check, and a VM booted from an image with the storvsc driver removed fails the grade at the disk step."
+  },
+  {
+    "id": "EC01",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "PCIe host bridge from ACPI",
+    "needs": [
+      "AZ03"
+    ],
+    "owns": "kernel/pci",
+    "work": "Find the PCIe host bridge from ACPI MCFG (and the DSDT _CRS for windows), enumerate ECAM config space, size and assign BARs, and set up MSI-X through the GICv3 ITS, or legacy INTx if no ITS. EC2 Graviton exposes NVMe and ENA as PCIe devices. Develop on QEMU virt with AAVMF/ACPI (pcie root ports, an NVMe device and a virtio-net-pci device) first.",
+    "accept": "Positive: On QEMU virt with ACPI the kernel lists every PCIe function with vendor/device id, BARs and MSI-X vector count, matching QEMU's `info pci`. Negative control: An MCFG window that overlaps RAM, or a BAR that does not fit its bridge window, is refused with a named error, not a hang. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "On QEMU virt with ACPI the kernel lists every PCIe function with vendor/device id, BARs and MSI-X vector count, matching QEMU's `info pci`.",
+    "negative": "An MCFG window that overlaps RAM, or a BAR that does not fit its bridge window, is refused with a named error, not a hang."
+  },
+  {
+    "id": "EC02",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "NVMe boot disk for EC2",
+    "needs": [
+      "EC01",
+      "F01"
+    ],
+    "owns": "drivers/nvme",
+    "work": "An NVMe driver (admin queue, identify, one I/O queue pair, read/write, MSI-X completion) exposed to F01's VFS as a block device. EBS volumes on Graviton are NVMe. Develop on QEMU's nvme device first; FreeBSD nvme(4) (BSD) is a reference.",
+    "accept": "Positive: On QEMU's NVMe device, and once on one EC2 Graviton instance, the kernel reads its own disk's GPT and a known file from the image; the checksum matches the build. Negative control: A completion with a wrong command id or phase bit is rejected, and a short read is reported as an error, not returned as data. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "On QEMU's NVMe device, and once on one EC2 Graviton instance, the kernel reads its own disk's GPT and a known file from the image; the checksum matches the build.",
+    "negative": "A completion with a wrong command id or phase bit is rejected, and a short read is reported as an error, not returned as data."
+  },
+  {
+    "id": "EC03",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "ENA networking for EC2",
+    "needs": [
+      "EC01"
+    ],
+    "owns": "drivers/ena",
+    "work": "Elastic Network Adapter driver: admin queue, AENQ, one TX/RX queue pair, MSI-X, and DHCP from the VPC. QEMU cannot emulate ENA, so test against a host-side model of the ENA admin and queue protocol written from the public documentation and the open drivers (FreeBSD ena(4) and the Linux ena driver, BSD/GPL dual-licensed; reference only, no GPL code copied into a non-GPL component), then once on one EC2 instance. AWS spend rule: one instance at a time, smallest size that works (t4g/c7g/m7g family, smallest that boots), tagged `tirol`, terminated right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AWS_DEV_* environment, never printed, committed or used in CI.",
+    "accept": "Positive: Against the host model, and on one EC2 Graviton instance, the kernel gets a DHCP lease and completes one outbound TCP handshake to a test endpoint, logged on the serial console. Negative control: A malformed RX descriptor or an unknown admin completion is dropped and counted, and the driver keeps receiving. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "Against the host model, and on one EC2 Graviton instance, the kernel gets a DHCP lease and completes one outbound TCP handshake to a test endpoint, logged on the serial console.",
+    "negative": "A malformed RX descriptor or an unknown admin completion is dropped and counted, and the driver keeps receiving."
+  },
+  {
+    "id": "EC04",
+    "track": "v2-core",
+    "layer": 10,
+    "title": "EC2 AMI build",
+    "needs": [
+      "AZ02"
+    ],
+    "owns": "cloud/aws/image",
+    "work": "Reproducibly build a raw GPT disk with a FAT ESP holding the AZ02 UEFI stub and the kernel, upload it to S3, import it as an EBS snapshot (ec2 import-snapshot) and register an arm64 AMI with boot mode uefi. Script create and delete (AMI, snapshot and S3 object), every resource tagged `tirol`. AWS spend rule: one instance at a time, smallest size that works (t4g/c7g/m7g family, smallest that boots), tagged `tirol`, terminated right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AWS_DEV_* environment, never printed, committed or used in CI. Boot path: standard (non-metal) Graviton instances boot an arm64 AMI through Nitro's UEFI firmware directly, so no .metal type should be needed; the ticket verifies this on the smallest type first (t4g.small, about $0.017/h in us-east-1; a test run is well under $1) and records the actual type and cost.",
+    "accept": "Positive: The same inputs give a byte-identical raw image, and EC2 registers it as an arm64 UEFI AMI; the script then deregisters it and deletes the snapshot and S3 object. Negative control: An image without a valid ESP or with a non-arm64 stub is refused by the build's own check before upload, and the script proves no `tirol`-tagged AMI, snapshot or object is left. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "The same inputs give a byte-identical raw image, and EC2 registers it as an arm64 UEFI AMI; the script then deregisters it and deletes the snapshot and S3 object.",
+    "negative": "An image without a valid ESP or with a non-arm64 stub is refused by the build's own check before upload, and the script proves no `tirol`-tagged AMI, snapshot or object is left."
+  },
+  {
+    "id": "GEC",
+    "track": "v2-gate",
+    "layer": 10,
+    "title": "Tirol boots natively on EC2 Graviton",
+    "needs": [
+      "AZ04",
+      "EC02",
+      "EC03",
+      "EC04",
+      "G1"
+    ],
+    "owns": "qa/gates/ec2",
+    "work": "Independent evaluator (not an author of AZ02-AZ04 or EC01-EC04) boots the EC04 AMI on one EC2 Graviton instance, no QEMU, and grades the run from the EC2 serial console (get-console-output or the serial console): UEFI stub, ACPI discovery, PCIe enumeration, NVMe disk read, ENA DHCP, and the G1 synthetic execution transcript. Record it with E07's capture as a rung of the milestone ladder. AWS spend rule: one instance at a time, smallest size that works (t4g/c7g/m7g family, smallest that boots), tagged `tirol`, terminated right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AWS_DEV_* environment, never printed, committed or used in CI. Boot path: standard (non-metal) Graviton instances boot an arm64 AMI through Nitro's UEFI firmware directly, so no .metal type should be needed; the ticket verifies this on the smallest type first (t4g.small, about $0.017/h in us-east-1; a test run is well under $1) and records the actual type and cost.",
+    "accept": "Positive: One fresh instance boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), an NVMe disk read and a DHCP lease, bound to a fresh A08 challenge. Negative control: A serial log from an earlier boot fails the challenge check, and an instance booted from an AMI with the NVMe driver removed fails the grade at the disk step. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.",
+    "positive": "One fresh instance boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), an NVMe disk read and a DHCP lease, bound to a fresh A08 challenge.",
+    "negative": "A serial log from an earlier boot fails the challenge check, and an instance booted from an AMI with the NVMe driver removed fails the grade at the disk step."
   }
 ]
