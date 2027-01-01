@@ -19,6 +19,8 @@ tirol-mig = { path = "../../mig" }
 
 [profile.release]
 panic = "abort"
+# Keep archive layout stable when Cargo hashes differ across checkout paths.
+codegen-units = 1
 
 [workspace]
 

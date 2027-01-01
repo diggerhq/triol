@@ -293,6 +293,8 @@ wrong destination and the last send reference being released.
 For cross-checkout comparisons, use the SHA256 of `kernel.bin` in
 `result.json` with a matching toolchain. The harness remaps Rust source
 locations to `/triol` because panic paths can appear in read-only data.
+The harness uses one Rust codegen unit per crate so checkout-dependent
+crate hashes do not reorder functions across archive members.
 The flat binary omits ELF metadata, including local symbols and the size
 of zero-filled sections. Keep the separate ELF hash for the actual QEMU
 input and compare the segment layout when investigating a discrepancy.
