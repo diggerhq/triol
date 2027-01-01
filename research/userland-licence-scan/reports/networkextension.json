@@ -1,0 +1,49 @@
+{
+"compiled": [
+"NEHelperClient.c",
+"ne_session.c"
+],
+"compiled_counts": {
+"GPL-3.0-only": 2
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_networkextension.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"NEHelperClient.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/NEHelperClient.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/ne_session.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"ne_session.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+]
+},
+"fork": "networkextension",
+"governing": {
+"LICENSE": "GPL-3.0-only"
+},
+"kind": "darling-tree",
+"path": "src/networkextension",
+"revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"GPL-3.0-only": 5
+},
+"tree_sha256": "11edf1caa866d6414856dbb805f2de6f2406830e6106d3441f9a7187ce20fe5d",
+"url": "https://github.com/darlinghq/darling",
+"v": 0
+}

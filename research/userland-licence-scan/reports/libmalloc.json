@@ -1,0 +1,1273 @@
+{
+"compiled": [
+"src/bitarray.c",
+"src/frozen_malloc.c",
+"src/legacy_malloc.c",
+"src/magazine_large.c",
+"src/magazine_malloc.c",
+"src/magazine_medium.c",
+"src/magazine_rack.c",
+"src/magazine_small.c",
+"src/magazine_tiny.c",
+"src/malloc.c",
+"src/malloc_common.c",
+"src/malloc_printf.c",
+"src/msl_lite_support.c",
+"src/nano_malloc.c",
+"src/nano_malloc_common.c",
+"src/nanov2_malloc.c",
+"src/pguard_malloc.c",
+"src/purgeable_malloc.c",
+"src/vm.c"
+],
+"compiled_counts": {
+"APSL-2.0": 19
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_malloc.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"featureflags/libmalloc.plist": [
+"NOASSERTION",
+"none"
+],
+"include/malloc/_malloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/malloc/_malloc_type.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/malloc/malloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libmalloc.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"man/malloc.3": [
+"APSL-1.1",
+"licence-text"
+],
+"man/malloc_size.3": [
+"APSL-1.1",
+"licence-text"
+],
+"man/malloc_zone_malloc.3": [
+"APSL-1.1",
+"licence-text"
+],
+"man/manpages.lst": [
+"NOASSERTION",
+"none"
+],
+"private/make_tapi_happy.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/malloc_implementation.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/malloc_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/stack_logging.h": [
+"APSL-2.0",
+"licence-text"
+],
+"resolver/resolver.c": [
+"Apache-2.0",
+"licence-text"
+],
+"resolver/resolver.h": [
+"Apache-2.0",
+"licence-text"
+],
+"resolver/resolver_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/base.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/bitarray.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/bitarray.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/debug.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/dtrace.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/empty.s": [
+"APSL-2.0",
+"licence-text"
+],
+"src/frozen_malloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/frozen_malloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/legacy_malloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/legacy_malloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/locking.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magazine_inline.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magazine_large.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magazine_malloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magazine_malloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magazine_medium.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magazine_rack.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magazine_rack.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magazine_small.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magazine_tiny.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magazine_zone.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/magmallocProvider.d": [
+"NOASSERTION",
+"none"
+],
+"src/malloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/malloc_common.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/malloc_common.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/malloc_printf.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/msl_lite_support.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/nano_malloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/nano_malloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/nano_malloc_common.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/nano_malloc_common.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/nano_zone.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/nano_zone_common.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/nanov2_malloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/nanov2_malloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/nanov2_zone.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pguard_malloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pguard_malloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/platform.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/printf.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/purgeable_malloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/purgeable_malloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/thresholds.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/trace.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/vm.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/vm.h": [
+"APSL-2.0",
+"licence-text"
+],
+"tests/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/ChangeLog": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/Configurations/Base.xcconfig": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/Configurations/DebugRelease.xcconfig": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/Configurations/DebugRelease.xcconfigsv": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/Configurations/bmalloc.xcconfig": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/Configurations/mbmalloc.xcconfig": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/PlatformMac.cmake": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Algorithm.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/AllIsoHeaps.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/AllIsoHeaps.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/AllIsoHeapsInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Allocator.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Allocator.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/AvailableMemory.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/AvailableMemory.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/BAssert.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/BCompiler.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/BExport.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/BInline.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/BMalloced.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/BPlatform.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Bits.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/BulkDecommit.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/BumpAllocator.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/BumpRange.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Cache.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Cache.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Chunk.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/CryptoRandom.cpp": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/CryptoRandom.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Deallocator.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Deallocator.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/DebugHeap.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/DebugHeap.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/DeferredDecommit.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/DeferredDecommitInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/DeferredTrigger.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/DeferredTriggerInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/EligibilityResult.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/EligibilityResultInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Environment.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Environment.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/FixedVector.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/FreeList.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/FreeList.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/FreeListInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Gigacage.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Gigacage.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Heap.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Heap.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/HeapKind.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/HeapKind.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoAllocator.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoAllocatorInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoConfig.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoDeallocator.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoDeallocatorInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoDirectory.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoDirectoryInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoDirectoryPage.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoDirectoryPageInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoHeap.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoHeapImpl.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoHeapImpl.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoHeapImplInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoHeapInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoPage.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoPage.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoPageInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoPageTrigger.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLS.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLS.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLSAllocatorEntry.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLSAllocatorEntryInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLSDeallocatorEntry.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLSDeallocatorEntryInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLSEntry.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLSEntry.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLSEntryInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLSInlines.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLSLayout.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/IsoTLSLayout.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/LargeMap.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/LargeMap.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/LargeRange.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/LineMetadata.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/List.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Logging.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Logging.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Map.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Mutex.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Mutex.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Object.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/ObjectType.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/ObjectType.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/PerHeapKind.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/PerProcess.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/PerProcess.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/PerThread.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/PerThread.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/PhysicalPageMap.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/ProcessCheck.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/ProcessCheck.mm": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Range.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Scavenger.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Scavenger.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/ScopeExit.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Sizes.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/SmallLine.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/SmallPage.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Syscall.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/VMAllocate.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/VMHeap.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/VMHeap.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Vector.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Zone.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/Zone.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/bmalloc.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/bmalloc.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/darwin/BSoftLinking.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/darwin/MemoryStatusSPI.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/bmalloc/mbmalloc.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/BMALLOC/bmalloc/test/testbmalloc.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/Benchmark.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/Benchmark.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/CPUCount.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/CPUCount.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/CommandLine.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/CommandLine.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/Interpreter.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/Interpreter.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/Memory.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/Memory.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/alloc_free.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/alloc_free.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/balloon.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/balloon.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/big.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/big.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/churn.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/churn.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/facebook.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/facebook.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/facebook.ops": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/flickr.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/flickr.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/flickr.ops": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/flickr_memory_warning.ops": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/fragment.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/fragment.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/list.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/list.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/main.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/mbmalloc.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/mbmalloc.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/medium.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/medium.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/message.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/message.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/nimlang.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/nimlang.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/nimlang.ops": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/realloc.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/realloc.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/reddit.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/reddit.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/reddit.ops": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/reddit_memory_warning.ops": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/stress.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/stress.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/stress_aligned.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/stress_aligned.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/theverge.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/theverge.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/theverge.ops": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/theverge_memory_warning.ops": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/tree.cpp": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/MallocBench/tree.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/MallocBenchTest/MALLOC_BENCH/run-malloc-benchmarks": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/Makefile.dummy": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/Makefile.malloc-bench": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/MallocBench.plist": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/get_task_allow_entitlement.plist": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/scripts/BenchBMallocToSystemV2": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/scripts/benchrun-mallocbench.lua": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/scripts/env.setup": [
+"NOASSERTION",
+"none"
+],
+"tests/MallocBenchTest/scripts/run-malloc-benchmarks.lua": [
+"NOASSERTION",
+"none"
+],
+"tests/aligned_alloc_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/asan.c": [
+"NOASSERTION",
+"none"
+],
+"tests/basic_malloc_free_perf.c": [
+"NOASSERTION",
+"none"
+],
+"tests/calloc_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/darling_huge_free.c": [
+"NOASSERTION",
+"none"
+],
+"tests/darling_malloc_perf.c": [
+"NOASSERTION",
+"none"
+],
+"tests/introspect_tests.c": [
+"NOASSERTION",
+"none"
+],
+"tests/libmalloc_tests.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"tests/madvise.c": [
+"NOASSERTION",
+"none"
+],
+"tests/magazine_malloc.c": [
+"NOASSERTION",
+"none"
+],
+"tests/magazine_medium_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/magazine_rack.c": [
+"NOASSERTION",
+"none"
+],
+"tests/magazine_small_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/magazine_testing.h": [
+"APSL-2.0",
+"licence-text"
+],
+"tests/magazine_tiny_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/malloc_claimed_address_tests.c": [
+"NOASSERTION",
+"none"
+],
+"tests/malloc_free_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/malloc_heap_check_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/malloc_realloc_stats.c": [
+"NOASSERTION",
+"none"
+],
+"tests/malloc_size_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/malloc_zone_unregister_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/memory_pressure.c": [
+"NOASSERTION",
+"none"
+],
+"tests/nano_tests.c": [
+"NOASSERTION",
+"none"
+],
+"tests/perf_contended_malloc_free.c": [
+"NOASSERTION",
+"none"
+],
+"tests/perf_realloc.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pguard_allocator.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pguard_internals.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pguard_testing.h": [
+"NOASSERTION",
+"none"
+],
+"tests/posix_memalign_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/reallocarray.c": [
+"NOASSERTION",
+"none"
+],
+"tests/region_cookie_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/stress_test.c": [
+"NOASSERTION",
+"none"
+],
+"tests/tsan.c": [
+"NOASSERTION",
+"none"
+],
+"tools/malloc_replay.cpp": [
+"APSL-2.0",
+"licence-text"
+],
+"tools/malloc_replay.h": [
+"APSL-2.0",
+"licence-text"
+],
+"tools/malloc_replay_plotter.py": [
+"NOASSERTION",
+"none"
+],
+"tools/read-radix-tree": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/interposable.list": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/libmalloc.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/libmalloc_eos.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/libmalloc_resolved.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/libmalloc_resolver.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/libmalloc_static.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/install-codes.sh": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/manpages.sh": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/reindent.sh": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/sanitise_headers.sh": [
+"Apache-2.0",
+"licence-text"
+]
+},
+"fork": "libmalloc",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/libmalloc",
+"revision": "b17e7381fa65ced1a5fd044049185489a358a925",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-1.1": 3,
+"APSL-2.0": 55,
+"Apache-2.0": 4,
+"BSD-2-Clause": 167,
+"GPL-3.0-or-later": 1,
+"NOASSERTION": 76
+},
+"tree_sha256": "c2ec84da384d09482f1c37cfc2bb45ca3774827f3e2cf192abad7a7a2a76ade9",
+"url": "https://github.com/darlinghq/darling-libmalloc",
+"v": 0
+}

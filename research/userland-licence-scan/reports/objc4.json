@@ -1,0 +1,1580 @@
+{
+"compiled": [
+"runtime/Messengers.subproj/objc-msg-arm.S",
+"runtime/Messengers.subproj/objc-msg-arm64.S",
+"runtime/Messengers.subproj/objc-msg-i386.S",
+"runtime/Messengers.subproj/objc-msg-x86_64.S",
+"runtime/Messengers.subproj/objc-retain-release-helpers-arm64.S",
+"runtime/NSObject.mm",
+"runtime/Object.mm",
+"runtime/Protocol.mm",
+"runtime/hashtable2.mm",
+"runtime/maptable.mm",
+"runtime/objc-accessors.mm",
+"runtime/objc-auto.mm",
+"runtime/objc-block-trampolines.mm",
+"runtime/objc-blocktramps-arm.S",
+"runtime/objc-blocktramps-arm64.S",
+"runtime/objc-blocktramps-i386.S",
+"runtime/objc-blocktramps-x86_64.S",
+"runtime/objc-cache-old.mm",
+"runtime/objc-cache.mm",
+"runtime/objc-class-old.mm",
+"runtime/objc-class.mm",
+"runtime/objc-errors.mm",
+"runtime/objc-exception.mm",
+"runtime/objc-file-old.mm",
+"runtime/objc-file.mm",
+"runtime/objc-initialize.mm",
+"runtime/objc-layout.mm",
+"runtime/objc-load.mm",
+"runtime/objc-loadmethod.mm",
+"runtime/objc-lockdebug.mm",
+"runtime/objc-opt.mm",
+"runtime/objc-os.mm",
+"runtime/objc-references.mm",
+"runtime/objc-runtime-new.mm",
+"runtime/objc-runtime-old.mm",
+"runtime/objc-runtime.mm",
+"runtime/objc-sel-old.mm",
+"runtime/objc-sel-set.mm",
+"runtime/objc-sel-table.S",
+"runtime/objc-sel.mm",
+"runtime/objc-sync.mm",
+"runtime/objc-typeencoding.mm",
+"runtime/objc-weak.mm",
+"runtime/objc-zalloc.mm"
+],
+"compiled_counts": {
+"APSL-2.0": 40,
+"NOASSERTION": 4
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/libobjc.A.dylib"
+],
+"files": {
+"APPLE_LICENSE": [
+"APSL-2.0",
+"licence-text"
+],
+"ReleaseNotes.rtf": [
+"NOASSERTION",
+"none"
+],
+"interposable.txt": [
+"NOASSERTION",
+"none"
+],
+"libobjc.order": [
+"NOASSERTION",
+"none"
+],
+"markgc.cpp": [
+"APSL-2.0",
+"licence-text"
+],
+"objc.sln": [
+"NOASSERTION",
+"none"
+],
+"objc.vcproj": [
+"NOASSERTION",
+"none"
+],
+"objc.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"objc4.plist": [
+"NOASSERTION",
+"none"
+],
+"objcdt/json.h": [
+"APSL-2.0",
+"licence-text"
+],
+"objcdt/json.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"objcdt/objcdt-entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"objcdt/objcdt.1": [
+"NOASSERTION",
+"none"
+],
+"objcdt/objcdt.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"objcrt/objcrt.vcproj": [
+"NOASSERTION",
+"none"
+],
+"prebuild.bat": [
+"NOASSERTION",
+"none"
+],
+"runtime/.DS_Store": [
+"NOASSERTION",
+"none"
+],
+"runtime/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"runtime/DenseMapExtras.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Messengers.subproj/objc-msg-arm.S": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Messengers.subproj/objc-msg-arm64.S": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Messengers.subproj/objc-msg-i386.S": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Messengers.subproj/objc-msg-ppc.s": [
+"NOASSERTION",
+"none"
+],
+"runtime/Messengers.subproj/objc-msg-simulator-i386.S": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Messengers.subproj/objc-msg-simulator-x86_64.S": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Messengers.subproj/objc-msg-win32.m": [
+"NOASSERTION",
+"none"
+],
+"runtime/Messengers.subproj/objc-msg-x86_64.S": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Messengers.subproj/objc-retain-release-helpers-arm64.S": [
+"NOASSERTION",
+"none"
+],
+"runtime/Module/ObjectiveC.apinotes": [
+"NOASSERTION",
+"none"
+],
+"runtime/Module/module.modulemap": [
+"NOASSERTION",
+"none"
+],
+"runtime/NSObjCRuntime.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/NSObject-internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/NSObject.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/NSObject.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Object.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Object.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/OldClasses.subproj/List.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/OldClasses.subproj/List.m": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/PointerUnion.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Protocol.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/Protocol.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/arm64-asm.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/dummy-library-mac-i386.c": [
+"NOASSERTION",
+"none"
+],
+"runtime/dummy.c": [
+"NOASSERTION",
+"none"
+],
+"runtime/hashtable.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/hashtable2.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/hashtable2.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/isa.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/llvm-AlignOf.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/llvm-DenseMap.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/llvm-DenseMapInfo.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/llvm-DenseSet.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/llvm-MathExtras.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/llvm-type_traits.h": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"runtime/maptable.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/maptable.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/message.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-abi.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-accessors.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-api.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-auto.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-auto.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-block-trampolines.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-block-trampolines.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-blocktramps-arm.S": [
+"NOASSERTION",
+"none"
+],
+"runtime/objc-blocktramps-arm64.S": [
+"NOASSERTION",
+"none"
+],
+"runtime/objc-blocktramps-i386.S": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-blocktramps-x86_64.S": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-cache-old.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-cache-old.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-cache.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-class-old.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-class.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/objc-class.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-config.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-env.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/objc-errors.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-exception.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-exception.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-file-old.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-file-old.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-file.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-file.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-gdb.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-initialize.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-initialize.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-layout.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-load.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-load.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-loadmethod.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-loadmethod.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-lockdebug.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-lockdebug.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-locks-new.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-locks-old.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-locks.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-object.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-opt.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-os.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-os.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-probes.d": [
+"NOASSERTION",
+"none"
+],
+"runtime/objc-probes.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/objc-ptrauth.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-references.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-references.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-runtime-new.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-runtime-new.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-runtime-old.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-runtime-old.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-runtime.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/objc-runtime.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-sel-old.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-sel-set.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-sel-set.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-sel-table.S": [
+"NOASSERTION",
+"none"
+],
+"runtime/objc-sel.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-sync.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-sync.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-typeencoding.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-weak.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-weak.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-zalloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc-zalloc.mm": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"runtime/objcrt.c": [
+"NOASSERTION",
+"none"
+],
+"runtime/objcrt.h": [
+"NOASSERTION",
+"none"
+],
+"runtime/runtime.h": [
+"APSL-2.0",
+"licence-text"
+],
+"test/.DS_Store": [
+"NOASSERTION",
+"none"
+],
+"test/ARCBase.h": [
+"NOASSERTION",
+"none"
+],
+"test/ARCBase.m": [
+"NOASSERTION",
+"none"
+],
+"test/ARCLayouts.m": [
+"NOASSERTION",
+"none"
+],
+"test/ARCLayoutsWithoutWeak.m": [
+"NOASSERTION",
+"none"
+],
+"test/ARCMRC.h": [
+"NOASSERTION",
+"none"
+],
+"test/ARCMRC.m": [
+"NOASSERTION",
+"none"
+],
+"test/MRCARC.h": [
+"NOASSERTION",
+"none"
+],
+"test/MRCARC.m": [
+"NOASSERTION",
+"none"
+],
+"test/MRCBase.h": [
+"NOASSERTION",
+"none"
+],
+"test/MRCBase.m": [
+"NOASSERTION",
+"none"
+],
+"test/accessors.m": [
+"NOASSERTION",
+"none"
+],
+"test/accessors2.m": [
+"NOASSERTION",
+"none"
+],
+"test/addMethod.m": [
+"NOASSERTION",
+"none"
+],
+"test/addMethods.m": [
+"NOASSERTION",
+"none"
+],
+"test/addProtocol.m": [
+"NOASSERTION",
+"none"
+],
+"test/applescriptobjc.m": [
+"NOASSERTION",
+"none"
+],
+"test/arr-cast.m": [
+"NOASSERTION",
+"none"
+],
+"test/arr-weak.m": [
+"NOASSERTION",
+"none"
+],
+"test/asm-placeholder.S": [
+"NOASSERTION",
+"none"
+],
+"test/association-cf.m": [
+"NOASSERTION",
+"none"
+],
+"test/association.m": [
+"NOASSERTION",
+"none"
+],
+"test/associationForbidden.h": [
+"NOASSERTION",
+"none"
+],
+"test/associationForbidden.m": [
+"NOASSERTION",
+"none"
+],
+"test/associationForbidden2.m": [
+"NOASSERTION",
+"none"
+],
+"test/associationForbidden3.m": [
+"NOASSERTION",
+"none"
+],
+"test/associationForbidden4.m": [
+"NOASSERTION",
+"none"
+],
+"test/atomicProperty.mm": [
+"NOASSERTION",
+"none"
+],
+"test/badAltHandler.m": [
+"NOASSERTION",
+"none"
+],
+"test/badCache.m": [
+"NOASSERTION",
+"none"
+],
+"test/badPool.m": [
+"NOASSERTION",
+"none"
+],
+"test/badPoolCompat-ios.m": [
+"NOASSERTION",
+"none"
+],
+"test/badPoolCompat-macos.m": [
+"NOASSERTION",
+"none"
+],
+"test/badPoolCompat-tvos.m": [
+"NOASSERTION",
+"none"
+],
+"test/badPoolCompat-watchos.m": [
+"NOASSERTION",
+"none"
+],
+"test/badSuperclass.m": [
+"NOASSERTION",
+"none"
+],
+"test/badSuperclass2.m": [
+"NOASSERTION",
+"none"
+],
+"test/badTagClass.m": [
+"NOASSERTION",
+"none"
+],
+"test/badTagIndex.m": [
+"NOASSERTION",
+"none"
+],
+"test/bigrc.m": [
+"NOASSERTION",
+"none"
+],
+"test/blocksAsImps.m": [
+"NOASSERTION",
+"none"
+],
+"test/bool.c": [
+"NOASSERTION",
+"none"
+],
+"test/cacheflush-constant.m": [
+"NOASSERTION",
+"none"
+],
+"test/cacheflush.h": [
+"NOASSERTION",
+"none"
+],
+"test/cacheflush.m": [
+"NOASSERTION",
+"none"
+],
+"test/cacheflush0.m": [
+"NOASSERTION",
+"none"
+],
+"test/cacheflush2.m": [
+"NOASSERTION",
+"none"
+],
+"test/cacheflush3.m": [
+"NOASSERTION",
+"none"
+],
+"test/category.m": [
+"NOASSERTION",
+"none"
+],
+"test/cdtors.mm": [
+"NOASSERTION",
+"none"
+],
+"test/claim-autoreleased-return.m": [
+"NOASSERTION",
+"none"
+],
+"test/classgetclass.m": [
+"NOASSERTION",
+"none"
+],
+"test/classname.m": [
+"NOASSERTION",
+"none"
+],
+"test/classpair.mm": [
+"NOASSERTION",
+"none"
+],
+"test/classversion.m": [
+"NOASSERTION",
+"none"
+],
+"test/concurrentcat.m": [
+"NOASSERTION",
+"none"
+],
+"test/concurrentcat_category.m": [
+"NOASSERTION",
+"none"
+],
+"test/consolidatePoolPointers.m": [
+"NOASSERTION",
+"none"
+],
+"test/copyFixupHandler.mm": [
+"NOASSERTION",
+"none"
+],
+"test/copyIvarList.m": [
+"NOASSERTION",
+"none"
+],
+"test/copyMethodList.m": [
+"NOASSERTION",
+"none"
+],
+"test/copyPropertyList.m": [
+"NOASSERTION",
+"none"
+],
+"test/copyProtocolList.m": [
+"NOASSERTION",
+"none"
+],
+"test/createInstance.m": [
+"NOASSERTION",
+"none"
+],
+"test/customrr-cat1.m": [
+"NOASSERTION",
+"none"
+],
+"test/customrr-cat2.m": [
+"NOASSERTION",
+"none"
+],
+"test/customrr-nsobject-awz.m": [
+"NOASSERTION",
+"none"
+],
+"test/customrr-nsobject-core.m": [
+"NOASSERTION",
+"none"
+],
+"test/customrr-nsobject-none.m": [
+"NOASSERTION",
+"none"
+],
+"test/customrr-nsobject-rr.m": [
+"NOASSERTION",
+"none"
+],
+"test/customrr-nsobject-rrawz.m": [
+"NOASSERTION",
+"none"
+],
+"test/customrr-nsobject.m": [
+"NOASSERTION",
+"none"
+],
+"test/customrr.m": [
+"NOASSERTION",
+"none"
+],
+"test/customrr2.m": [
+"NOASSERTION",
+"none"
+],
+"test/definitions.c": [
+"NOASSERTION",
+"none"
+],
+"test/designatedinit.m": [
+"NOASSERTION",
+"none"
+],
+"test/duplicateClass.m": [
+"NOASSERTION",
+"none"
+],
+"test/duplicateProtocols.m": [
+"NOASSERTION",
+"none"
+],
+"test/duplicatedClasses.m": [
+"NOASSERTION",
+"none"
+],
+"test/enumerateClasses-dylib.m": [
+"NOASSERTION",
+"none"
+],
+"test/enumerateClasses.m": [
+"NOASSERTION",
+"none"
+],
+"test/evil-class-def.m": [
+"NOASSERTION",
+"none"
+],
+"test/exc.m": [
+"NOASSERTION",
+"none"
+],
+"test/exchangeImp.m": [
+"NOASSERTION",
+"none"
+],
+"test/fakeRealizedClass.m": [
+"NOASSERTION",
+"none"
+],
+"test/fakeRealizedClass2.m": [
+"NOASSERTION",
+"none"
+],
+"test/foreach.m": [
+"NOASSERTION",
+"none"
+],
+"test/fork.m": [
+"NOASSERTION",
+"none"
+],
+"test/forkInitialize.m": [
+"NOASSERTION",
+"none"
+],
+"test/forkInitializeDisabled.m": [
+"NOASSERTION",
+"none"
+],
+"test/forkInitializeSingleThreaded.m": [
+"NOASSERTION",
+"none"
+],
+"test/forward.m": [
+"NOASSERTION",
+"none"
+],
+"test/forwardDefault.m": [
+"NOASSERTION",
+"none"
+],
+"test/forwardDefaultStret.m": [
+"NOASSERTION",
+"none"
+],
+"test/future.h": [
+"NOASSERTION",
+"none"
+],
+"test/future.m": [
+"NOASSERTION",
+"none"
+],
+"test/future0.m": [
+"NOASSERTION",
+"none"
+],
+"test/future2.m": [
+"NOASSERTION",
+"none"
+],
+"test/gdb.m": [
+"NOASSERTION",
+"none"
+],
+"test/getClassHook.m": [
+"NOASSERTION",
+"none"
+],
+"test/getImageNameHook.m": [
+"NOASSERTION",
+"none"
+],
+"test/getMethod.m": [
+"NOASSERTION",
+"none"
+],
+"test/get_task_allow_entitlement.plist": [
+"NOASSERTION",
+"none"
+],
+"test/headers.c": [
+"NOASSERTION",
+"none"
+],
+"test/headers.sh": [
+"NOASSERTION",
+"none"
+],
+"test/imageorder.h": [
+"NOASSERTION",
+"none"
+],
+"test/imageorder.m": [
+"NOASSERTION",
+"none"
+],
+"test/imageorder1.m": [
+"NOASSERTION",
+"none"
+],
+"test/imageorder2.m": [
+"NOASSERTION",
+"none"
+],
+"test/imageorder3.m": [
+"NOASSERTION",
+"none"
+],
+"test/imports.c": [
+"NOASSERTION",
+"none"
+],
+"test/include-warnings.c": [
+"NOASSERTION",
+"none"
+],
+"test/includes-objc2.c": [
+"NOASSERTION",
+"none"
+],
+"test/includes.c": [
+"NOASSERTION",
+"none"
+],
+"test/initialize.m": [
+"NOASSERTION",
+"none"
+],
+"test/initializeVersusWeak.m": [
+"NOASSERTION",
+"none"
+],
+"test/instanceSize.m": [
+"NOASSERTION",
+"none"
+],
+"test/isaValidation.m": [
+"NOASSERTION",
+"none"
+],
+"test/ismeta.m": [
+"NOASSERTION",
+"none"
+],
+"test/ivar.m": [
+"NOASSERTION",
+"none"
+],
+"test/ivarSlide.h": [
+"NOASSERTION",
+"none"
+],
+"test/ivarSlide.m": [
+"NOASSERTION",
+"none"
+],
+"test/ivarSlide1.m": [
+"NOASSERTION",
+"none"
+],
+"test/lazyClassName.m": [
+"NOASSERTION",
+"none"
+],
+"test/libraryPath.c": [
+"NOASSERTION",
+"none"
+],
+"test/literals.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-image-notification-dylib.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-image-notification.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-noobjc.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-noobjc2.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-noobjc3.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-order.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-order1.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-order2.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-order3.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-parallel.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-parallel0.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-parallel00.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-reentrant.m": [
+"NOASSERTION",
+"none"
+],
+"test/load-reentrant2.m": [
+"NOASSERTION",
+"none"
+],
+"test/load.m": [
+"NOASSERTION",
+"none"
+],
+"test/methodArgs.m": [
+"NOASSERTION",
+"none"
+],
+"test/methodCacheLeaks.m": [
+"NOASSERTION",
+"none"
+],
+"test/methodListSize.m": [
+"NOASSERTION",
+"none"
+],
+"test/methodListSmall.h": [
+"NOASSERTION",
+"none"
+],
+"test/methodListSmall.mm": [
+"NOASSERTION",
+"none"
+],
+"test/msgSend-performance.m": [
+"NOASSERTION",
+"none"
+],
+"test/msgSend.m": [
+"NOASSERTION",
+"none"
+],
+"test/nilAPIArgs.m": [
+"NOASSERTION",
+"none"
+],
+"test/nonpointerisa.m": [
+"NOASSERTION",
+"none"
+],
+"test/nopool.m": [
+"NOASSERTION",
+"none"
+],
+"test/nscdtors.mm": [
+"NOASSERTION",
+"none"
+],
+"test/nsexc.m": [
+"NOASSERTION",
+"none"
+],
+"test/nsobject.m": [
+"NOASSERTION",
+"none"
+],
+"test/nsprotocol.m": [
+"NOASSERTION",
+"none"
+],
+"test/objectCopy.m": [
+"NOASSERTION",
+"none"
+],
+"test/preattached-categories.m": [
+"NOASSERTION",
+"none"
+],
+"test/preopt-caches.entitlements": [
+"NOASSERTION",
+"none"
+],
+"test/preopt-caches.mm": [
+"NOASSERTION",
+"none"
+],
+"test/property.m": [
+"NOASSERTION",
+"none"
+],
+"test/propertyDesc.m": [
+"NOASSERTION",
+"none"
+],
+"test/protocol.m": [
+"NOASSERTION",
+"none"
+],
+"test/protocolSmall.m": [
+"NOASSERTION",
+"none"
+],
+"test/protocol_copyMethodList.m": [
+"NOASSERTION",
+"none"
+],
+"test/protocol_copyPropertyList.m": [
+"NOASSERTION",
+"none"
+],
+"test/rawisa.m": [
+"NOASSERTION",
+"none"
+],
+"test/readClassPair.m": [
+"NOASSERTION",
+"none"
+],
+"test/realizedClassGenerationCount.m": [
+"NOASSERTION",
+"none"
+],
+"test/release-workaround.m": [
+"NOASSERTION",
+"none"
+],
+"test/resolve.m": [
+"NOASSERTION",
+"none"
+],
+"test/restartableRangesSynchronizeStress.m": [
+"NOASSERTION",
+"none"
+],
+"test/rr-autorelease-fast.m": [
+"NOASSERTION",
+"none"
+],
+"test/rr-autorelease-fastarc.m": [
+"NOASSERTION",
+"none"
+],
+"test/rr-autorelease-stacklogging.m": [
+"NOASSERTION",
+"none"
+],
+"test/rr-autorelease.m": [
+"NOASSERTION",
+"none"
+],
+"test/rr-autorelease2.m": [
+"NOASSERTION",
+"none"
+],
+"test/rr-nsautorelease.m": [
+"NOASSERTION",
+"none"
+],
+"test/rr-sidetable.m": [
+"NOASSERTION",
+"none"
+],
+"test/runtime.m": [
+"NOASSERTION",
+"none"
+],
+"test/sel.m": [
+"NOASSERTION",
+"none"
+],
+"test/setAssociatedObjectHook.m": [
+"NOASSERTION",
+"none"
+],
+"test/setSuper.m": [
+"NOASSERTION",
+"none"
+],
+"test/subscripting.m": [
+"NOASSERTION",
+"none"
+],
+"test/super.m": [
+"NOASSERTION",
+"none"
+],
+"test/supported-inline-refcnt.m": [
+"NOASSERTION",
+"none"
+],
+"test/swift-class-def.m": [
+"NOASSERTION",
+"none"
+],
+"test/swiftMetadataInitializer.m": [
+"NOASSERTION",
+"none"
+],
+"test/swiftMetadataInitializerRealloc-dylib1.m": [
+"NOASSERTION",
+"none"
+],
+"test/swiftMetadataInitializerRealloc-dylib2.m": [
+"NOASSERTION",
+"none"
+],
+"test/swiftMetadataInitializerRealloc.m": [
+"NOASSERTION",
+"none"
+],
+"test/synchronized-counter.m": [
+"NOASSERTION",
+"none"
+],
+"test/synchronized-grid.m": [
+"NOASSERTION",
+"none"
+],
+"test/synchronized.m": [
+"NOASSERTION",
+"none"
+],
+"test/taggedNSPointers.m": [
+"NOASSERTION",
+"none"
+],
+"test/taggedPointers.m": [
+"NOASSERTION",
+"none"
+],
+"test/taggedPointersAllClasses.m": [
+"NOASSERTION",
+"none"
+],
+"test/taggedPointersDisabled.m": [
+"NOASSERTION",
+"none"
+],
+"test/taggedPointersTagObfuscationDisabled.m": [
+"NOASSERTION",
+"none"
+],
+"test/tbi.c": [
+"NOASSERTION",
+"none"
+],
+"test/test-defines.h": [
+"NOASSERTION",
+"none"
+],
+"test/test.h": [
+"NOASSERTION",
+"none"
+],
+"test/test.pl": [
+"NOASSERTION",
+"none"
+],
+"test/testroot.i": [
+"NOASSERTION",
+"none"
+],
+"test/timeout.pl": [
+"NOASSERTION",
+"none"
+],
+"test/unload.h": [
+"NOASSERTION",
+"none"
+],
+"test/unload.m": [
+"NOASSERTION",
+"none"
+],
+"test/unload2.m": [
+"NOASSERTION",
+"none"
+],
+"test/unload3.c": [
+"NOASSERTION",
+"none"
+],
+"test/unload4.m": [
+"NOASSERTION",
+"none"
+],
+"test/unwind.m": [
+"NOASSERTION",
+"none"
+],
+"test/weak.h": [
+"NOASSERTION",
+"none"
+],
+"test/weak.m": [
+"NOASSERTION",
+"none"
+],
+"test/weak2.m": [
+"NOASSERTION",
+"none"
+],
+"test/weakReferenceHook.m": [
+"NOASSERTION",
+"none"
+],
+"test/weakcopy.m": [
+"NOASSERTION",
+"none"
+],
+"test/weakframework-missing.m": [
+"NOASSERTION",
+"none"
+],
+"test/weakframework-not-missing.m": [
+"NOASSERTION",
+"none"
+],
+"test/weakimport-missing.m": [
+"NOASSERTION",
+"none"
+],
+"test/weakimport-not-missing.m": [
+"NOASSERTION",
+"none"
+],
+"test/weakrace.m": [
+"NOASSERTION",
+"none"
+],
+"test/willInitializeClassFunc.m": [
+"NOASSERTION",
+"none"
+],
+"test/zone.m": [
+"NOASSERTION",
+"none"
+],
+"tests/block-imp-trampolines.m": [
+"NOASSERTION",
+"none"
+],
+"tests/check-preopt-version.sh": [
+"NOASSERTION",
+"none"
+],
+"tests/class-rw-malloc-size.cpp": [
+"NOASSERTION",
+"none"
+],
+"tests/class-rw-malloc-size.md": [
+"NOASSERTION",
+"none"
+],
+"tests/custom-dealloc-initiation.m": [
+"NOASSERTION",
+"none"
+],
+"tests/exports/build.sh": [
+"NOASSERTION",
+"none"
+],
+"tests/exports/decls.h": [
+"NOASSERTION",
+"none"
+],
+"tests/exports/enumerate-classes.m": [
+"NOASSERTION",
+"none"
+],
+"tests/exports/run-old-new.sh": [
+"NOASSERTION",
+"none"
+],
+"tests/exports/sel-refcount.m": [
+"NOASSERTION",
+"none"
+],
+"tests/fragile-subclass-size.md": [
+"NOASSERTION",
+"none"
+],
+"tests/fragile-subclass-size/base.h": [
+"NOASSERTION",
+"none"
+],
+"tests/fragile-subclass-size/base.m": [
+"NOASSERTION",
+"none"
+],
+"tests/fragile-subclass-size/main.m": [
+"NOASSERTION",
+"none"
+],
+"tests/nsobject-load.m": [
+"NOASSERTION",
+"none"
+],
+"tests/protocol-fixup-threads.m": [
+"NOASSERTION",
+"none"
+],
+"tests/raw-isa-class-pair.m": [
+"NOASSERTION",
+"none"
+],
+"tests/run-class-rw-malloc-size.sh": [
+"NOASSERTION",
+"none"
+],
+"tests/run-sel-presize.sh": [
+"NOASSERTION",
+"none"
+],
+"tests/sel-presize-host.cpp": [
+"NOASSERTION",
+"none"
+],
+"tests/tagged-pointer-class.m": [
+"NOASSERTION",
+"none"
+],
+"tests/weak-custom-rr.m": [
+"NOASSERTION",
+"none"
+],
+"tests/weak-custom-rr.md": [
+"NOASSERTION",
+"none"
+],
+"unexported_symbols": [
+"NOASSERTION",
+"none"
+],
+"version.bat": [
+"NOASSERTION",
+"none"
+],
+"version.rc": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "objc4",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/objc4",
+"revision": "6817a92c8aefd69ee4baf3717bf3720c369b1147",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 90,
+"Apache-2.0 WITH LLVM-exception": 1,
+"NOASSERTION": 286
+},
+"tree_sha256": "8913a8639073f6b25a9ac029b5e92c3cd53f999b7c32b48354cbfe177003a001",
+"url": "https://github.com/darlinghq/darling-objc4",
+"v": 0
+}

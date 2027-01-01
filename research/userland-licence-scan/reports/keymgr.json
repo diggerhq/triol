@@ -1,0 +1,134 @@
+{
+"compiled": [
+"keymgr.c"
+],
+"compiled_counts": {
+"LGPL-2.0-or-later": 1
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libkeymgr.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"COPYING": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"DerivedData/keymgr/Logs/Build/LogStoreManifest.plist": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"DerivedData/keymgr/Logs/Package/LogStoreManifest.plist": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"DerivedData/keymgr/Logs/Test/LogStoreManifest.plist": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"README.md": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"keymgr.c": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"keymgr.h": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"keymgr.xcodeproj/project.pbxproj": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3043647/exc.cc": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3043647/main.cc": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3043647/main.uu": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3074709/main.cc": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3074709/main.uu": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3074709/plugin.cc": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3074709/plugin.uu": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3074709/plugin2.cc": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3074709/plugin2.uu": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3464244/3464244.c": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/3464244/3464244.uu": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/NOTES": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/basic-eh-app-10.4u-4.0.uu": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/basic-eh-app-jaguar-2.95.uu": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/basic-eh-app-jaguar-3.1.uu": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/basic-eh-app-tiger-4.0.uu": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/basic-eh-app.cc": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+],
+"testcases/run-tests.sh": [
+"LGPL-2.0-or-later",
+"directory: COPYING"
+]
+},
+"fork": "keymgr",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/keymgr",
+"revision": "b54745f81ed0943ee0fa1197b21850d5570427bc",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"LGPL-2.0-or-later": 27
+},
+"tree_sha256": "6691a05c06c710a4df9e7eb2366fd2cad0356033867975253efa2155dd1661aa",
+"url": "https://github.com/darlinghq/darling-keymgr",
+"v": 0
+}

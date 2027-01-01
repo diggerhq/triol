@@ -1,0 +1,111 @@
+{
+"compiled": [
+"removefile.c",
+"removefile_random.c",
+"removefile_rename_unlink.c",
+"removefile_sunlink.c",
+"removefile_tree_walker.c"
+],
+"compiled_counts": {
+"MIT": 5
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libremovefile.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"MIT",
+"directory: LICENSE"
+],
+"LICENSE": [
+"MIT",
+"licence-text"
+],
+"README.md": [
+"MIT",
+"directory: LICENSE"
+],
+"checkint.3": [
+"MIT",
+"directory: LICENSE"
+],
+"checkint.h": [
+"MIT",
+"directory: LICENSE"
+],
+"darling/include/checkint.h": [
+"MIT",
+"directory: LICENSE"
+],
+"darling/include/removefile.h": [
+"MIT",
+"directory: LICENSE"
+],
+"removefile.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"removefile.c": [
+"MIT",
+"directory: LICENSE"
+],
+"removefile.h": [
+"MIT",
+"directory: LICENSE"
+],
+"removefile.plist": [
+"MIT",
+"directory: LICENSE"
+],
+"removefile.xcodeproj/project.pbxproj": [
+"MIT",
+"directory: LICENSE"
+],
+"removefile_priv.h": [
+"MIT",
+"directory: LICENSE"
+],
+"removefile_random.c": [
+"MIT",
+"licence-text"
+],
+"removefile_rename_unlink.c": [
+"MIT",
+"licence-text"
+],
+"removefile_sunlink.c": [
+"MIT",
+"licence-text"
+],
+"removefile_tree_walker.c": [
+"MIT",
+"licence-text"
+],
+"test/test-removefile.c": [
+"MIT",
+"directory: LICENSE"
+],
+"xcodescripts/install_files.sh": [
+"MIT",
+"directory: LICENSE"
+],
+"xcodescripts/removefile.xcconfig": [
+"MIT",
+"directory: LICENSE"
+]
+},
+"fork": "removefile",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/removefile",
+"revision": "7d56598980f0d16112d1950a9a116aac6e88a4c6",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"BSD-3-Clause": 1,
+"MIT": 19
+},
+"tree_sha256": "e88d55791bbb69c046740d73c7f63a0c300d5fa431eae7ff7aa31102131775e1",
+"url": "https://github.com/darlinghq/darling-removefile",
+"v": 0
+}

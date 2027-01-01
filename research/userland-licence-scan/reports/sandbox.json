@@ -1,0 +1,61 @@
+{
+"compiled": [
+"sandbox.c"
+],
+"compiled_counts": {
+"GPL-3.0-only": 1
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_sandbox.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/sandbox.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sandbox/private.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/sandbox/rootless.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/sandbox/sandbox.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"sandbox.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"sandbox.h": [
+"APSL-2.0",
+"licence-text"
+]
+},
+"fork": "sandbox",
+"governing": {
+"LICENSE": "GPL-3.0-only"
+},
+"kind": "darling-tree",
+"path": "src/sandbox",
+"revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 3,
+"GPL-3.0-only": 5
+},
+"tree_sha256": "95bc592e56dd1178a00899000747717cbcd7d6ade0f4b4c6dca9ada3ce04a337",
+"url": "https://github.com/darlinghq/darling",
+"v": 0
+}

@@ -1,0 +1,1037 @@
+{
+"compiled": [
+"Libinfo/od_debug.c",
+"darling-resolver/resolver.c",
+"dns.subproj/herror.c",
+"dns.subproj/res_comp.c",
+"dns.subproj/res_query.c",
+"gen.subproj/configuration_profile.c",
+"gen.subproj/ether_addr.c",
+"gen.subproj/getifaddrs.c",
+"gen.subproj/getifmaddrs.c",
+"gen.subproj/if_indextoname.c",
+"gen.subproj/if_nameindex.c",
+"gen.subproj/if_nametoindex.c",
+"gen.subproj/ip6opt.c",
+"gen.subproj/map_v4v6.c",
+"gen.subproj/rthdr.c",
+"gen.subproj/vars.c",
+"lookup.subproj/cache_module.c",
+"lookup.subproj/ds_module.c",
+"lookup.subproj/file_module.c",
+"lookup.subproj/getnameinfo_link.c",
+"lookup.subproj/ils.c",
+"lookup.subproj/kvbuf.c",
+"lookup.subproj/libinfo.c",
+"lookup.subproj/mdns_module.c",
+"lookup.subproj/muser_module.c",
+"lookup.subproj/search_module.c",
+"lookup.subproj/si_compare.c",
+"lookup.subproj/si_data.c",
+"lookup.subproj/si_getaddrinfo.c",
+"lookup.subproj/si_module.c",
+"lookup.subproj/thread_data.c",
+"membership.subproj/membership.c",
+"nis.subproj/getdomainname.c",
+"nis.subproj/innetgr.c",
+"nis.subproj/setdomainname.c",
+"nis.subproj/xdr_domainname.c",
+"nis.subproj/xdr_keydat.c",
+"nis.subproj/xdr_mapname.c",
+"nis.subproj/xdr_peername.c",
+"nis.subproj/xdr_valdat.c",
+"nis.subproj/xdr_ypbind_binding.c",
+"nis.subproj/xdr_ypbind_resp.c",
+"nis.subproj/xdr_ypbind_resptype.c",
+"nis.subproj/xdr_ypbind_setdom.c",
+"nis.subproj/xdr_ypmaplist.c",
+"nis.subproj/xdr_ypreq_key.c",
+"nis.subproj/xdr_ypreq_nokey.c",
+"nis.subproj/xdr_ypresp_all.c",
+"nis.subproj/xdr_ypresp_key_val.c",
+"nis.subproj/xdr_ypresp_maplist.c",
+"nis.subproj/xdr_ypresp_master.c",
+"nis.subproj/xdr_ypresp_order.c",
+"nis.subproj/xdr_ypresp_val.c",
+"nis.subproj/xdr_ypstat.c",
+"nis.subproj/yp_all.c",
+"nis.subproj/yp_bind.c",
+"nis.subproj/yp_first.c",
+"nis.subproj/yp_get_default_domain.c",
+"nis.subproj/yp_maplist.c",
+"nis.subproj/yp_master.c",
+"nis.subproj/yp_order.c",
+"nis.subproj/yperr_string.c",
+"nis.subproj/ypmatch_cache.c",
+"nis.subproj/yppasswdd_xdr.c",
+"nis.subproj/ypprot_err.c",
+"rpc.subproj/auth_none.c",
+"rpc.subproj/auth_unix.c",
+"rpc.subproj/authunix_prot.c",
+"rpc.subproj/bindresvport.c",
+"rpc.subproj/clnt_generic.c",
+"rpc.subproj/clnt_perror.c",
+"rpc.subproj/clnt_raw.c",
+"rpc.subproj/clnt_simple.c",
+"rpc.subproj/clnt_tcp.c",
+"rpc.subproj/clnt_udp.c",
+"rpc.subproj/get_myaddress.c",
+"rpc.subproj/getrpcent.c",
+"rpc.subproj/getrpcport.c",
+"rpc.subproj/pmap_clnt.c",
+"rpc.subproj/pmap_getmaps.c",
+"rpc.subproj/pmap_getport.c",
+"rpc.subproj/pmap_prot.c",
+"rpc.subproj/pmap_prot2.c",
+"rpc.subproj/pmap_rmt.c",
+"rpc.subproj/pmap_wakeup.c",
+"rpc.subproj/rpc_callmsg.c",
+"rpc.subproj/rpc_commondata.c",
+"rpc.subproj/rpc_dtablesize.c",
+"rpc.subproj/rpc_prot.c",
+"rpc.subproj/svc.c",
+"rpc.subproj/svc_auth.c",
+"rpc.subproj/svc_auth_unix.c",
+"rpc.subproj/svc_raw.c",
+"rpc.subproj/svc_run.c",
+"rpc.subproj/svc_simple.c",
+"rpc.subproj/svc_tcp.c",
+"rpc.subproj/svc_udp.c",
+"rpc.subproj/xdr.c",
+"rpc.subproj/xdr_array.c",
+"rpc.subproj/xdr_float.c",
+"rpc.subproj/xdr_mem.c",
+"rpc.subproj/xdr_rec.c",
+"rpc.subproj/xdr_reference.c",
+"rpc.subproj/xdr_sizeof.c",
+"rpc.subproj/xdr_stdio.c",
+"util.subproj/hton.c",
+"util.subproj/rcmd.c"
+],
+"compiled_counts": {
+"APSL-1.1": 76,
+"APSL-2.0": 15,
+"BSD-3-Clause": 8,
+"LGPL-3.0-only": 1,
+"NOASSERTION": 7
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_info.dylib"
+],
+"files": {
+"APPLE_LICENSE": [
+"APSL-1.1",
+"licence-text"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"Libinfo.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"Libinfo/darwin_directory_enabled.h": [
+"NOASSERTION",
+"none"
+],
+"Libinfo/darwin_directory_helpers.h": [
+"NOASSERTION",
+"none"
+],
+"Libinfo/libinfo_common.h": [
+"NOASSERTION",
+"none"
+],
+"Libinfo/od_debug.c": [
+"NOASSERTION",
+"none"
+],
+"Libinfo/od_debug.h": [
+"NOASSERTION",
+"none"
+],
+"Libinfo/pseudo_private.h": [
+"NOASSERTION",
+"none"
+],
+"Libinfo/pseudo_public.h": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"darling-resolver/CMakeLists.txt": [
+"LGPL-3.0-only",
+"directory: darling-resolver/LICENSE"
+],
+"darling-resolver/LICENSE": [
+"LGPL-3.0-only",
+"licence-text"
+],
+"darling-resolver/resolver.c": [
+"LGPL-3.0-only",
+"directory: darling-resolver/LICENSE"
+],
+"dns.subproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"dns.subproj/herror.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"dns.subproj/res_comp.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"dns.subproj/res_query.c": [
+"APSL-1.1",
+"licence-text"
+],
+"gen.subproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"gen.subproj/configuration_profile.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gen.subproj/configuration_profile.h": [
+"APSL-2.0",
+"licence-text"
+],
+"gen.subproj/ether_addr.c": [
+"APSL-1.1",
+"licence-text"
+],
+"gen.subproj/gethostbyname.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/getifaddrs.3": [
+"NOASSERTION",
+"none"
+],
+"gen.subproj/getifaddrs.c": [
+"NOASSERTION",
+"none"
+],
+"gen.subproj/getifmaddrs.3": [
+"NOASSERTION",
+"none"
+],
+"gen.subproj/getifmaddrs.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/getipnodebyname.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/getnetent.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/getprotoent.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/getservent.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/if_indextoname.3": [
+"NOASSERTION",
+"none"
+],
+"gen.subproj/if_indextoname.c": [
+"NOASSERTION",
+"none"
+],
+"gen.subproj/if_nameindex.c": [
+"NOASSERTION",
+"none"
+],
+"gen.subproj/if_nametoindex.c": [
+"NOASSERTION",
+"none"
+],
+"gen.subproj/ifaddrs.h": [
+"NOASSERTION",
+"none"
+],
+"gen.subproj/inet6_opt_init.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/inet6_option_space.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/inet6_rth_space.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/inet6_rthdr_space.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/ip6opt.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/map_v4v6.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/rthdr.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"gen.subproj/vars.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"libinfo_ppc_once.h": [
+"NOASSERTION",
+"none"
+],
+"lookup.subproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"lookup.subproj/aliasdb.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/bootparams.5": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lookup.subproj/bootparams.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/cache_module.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/darwin_directory.c": [
+"NOASSERTION",
+"none"
+],
+"lookup.subproj/ds_module.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/file_module.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/gai_strerror.3": [
+"NOASSERTION",
+"none"
+],
+"lookup.subproj/getaddrinfo.3": [
+"NOASSERTION",
+"none"
+],
+"lookup.subproj/getfsent.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lookup.subproj/getgrent.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lookup.subproj/getgrouplist.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lookup.subproj/getnameinfo.3": [
+"NOASSERTION",
+"none"
+],
+"lookup.subproj/getnameinfo_link.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lookup.subproj/getnetgrent.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lookup.subproj/getpwent.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lookup.subproj/grp.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lookup.subproj/ils.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/ils.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/initgroups.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lookup.subproj/kvbuf.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/kvbuf.h": [
+"APSL-1.1",
+"licence-text"
+],
+"lookup.subproj/libinfo.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/libinfo.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/libinfo_muser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/lookupPriv.h": [
+"APSL-1.1",
+"licence-text"
+],
+"lookup.subproj/mdns_module.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/muser_module.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/netdb.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/netdb_async.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/printerdb.h": [
+"APSL-1.1",
+"licence-text"
+],
+"lookup.subproj/pwd.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lookup.subproj/reentrant-storage.h": [
+"APSL-2.0",
+"spdx-tag"
+],
+"lookup.subproj/search_module.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/si_compare.c": [
+"NOASSERTION",
+"none"
+],
+"lookup.subproj/si_compare.h": [
+"NOASSERTION",
+"none"
+],
+"lookup.subproj/si_data.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/si_data.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/si_getaddrinfo.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/si_module.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/si_module.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/thread_data.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lookup.subproj/thread_data.h": [
+"APSL-2.0",
+"licence-text"
+],
+"master.passwd": [
+"NOASSERTION",
+"none"
+],
+"membership.subproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"membership.subproj/mbr_check_membership.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"membership.subproj/mbr_uid_to_uuid.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"membership.subproj/membership.c": [
+"APSL-1.1",
+"licence-text"
+],
+"membership.subproj/membership.h": [
+"APSL-1.1",
+"licence-text"
+],
+"membership.subproj/membershipPriv.h": [
+"APSL-1.1",
+"licence-text"
+],
+"membership.subproj/ntsid.h": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/getdomainname.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/getnetgrent.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/innetgr.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/setdomainname.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_domainname.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_keydat.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_mapname.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_peername.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_valdat.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypbind_binding.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypbind_resp.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypbind_resptype.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypbind_setdom.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypmaplist.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypreq_key.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypreq_nokey.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypresp_all.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypresp_key_val.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypresp_maplist.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypresp_master.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypresp_order.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypresp_val.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/xdr_ypstat.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/yp.8": [
+"BSD-2-Clause",
+"licence-text"
+],
+"nis.subproj/yp_all.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/yp_all.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/yp_bind.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/yp_bind.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/yp_first.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/yp_first.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/yp_get_default_domain.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/yp_get_default_domain.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/yp_maplist.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/yp_master.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/yp_master.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/yp_match.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/yp_next.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/yp_order.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/yp_order.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/yp_prot.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"nis.subproj/yp_unbind.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/ypclnt.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"nis.subproj/ypclnt.h": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/yperr_string.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/yperr_string.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/ypinternal.h": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/ypmatch_cache.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/yppasswdd_xdr.c": [
+"APSL-1.1",
+"licence-text"
+],
+"nis.subproj/ypprot_err.3": [
+"NOASSERTION",
+"none"
+],
+"nis.subproj/ypprot_err.c": [
+"APSL-1.1",
+"licence-text"
+],
+"ppc-include/os/lock.h": [
+"NOASSERTION",
+"none"
+],
+"ppc-include/os/log.h": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/DISCLAIMER": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/Makefile.inc": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/README": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/auth.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/auth_none.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/auth_unix.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/auth_unix.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/authunix_prot.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/bindresvport.3": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/bindresvport.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/clnt.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/clnt_generic.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/clnt_perror.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/clnt_raw.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/clnt_simple.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/clnt_tcp.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/clnt_udp.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/get_myaddress.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/getrpcent.3": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/getrpcent.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/getrpcport.3": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/getrpcport.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/module.modulemap": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/pmap_clnt.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/pmap_clnt.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/pmap_getmaps.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/pmap_getport.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/pmap_prot.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/pmap_prot.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/pmap_prot2.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/pmap_rmt.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/pmap_rmt.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/pmap_wakeup.c": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/pmap_wakeup.h": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/rpc.3": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/rpc.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/rpc_callmsg.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/rpc_commondata.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/rpc_dtablesize.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/rpc_msg.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/rpc_private.modulemap": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/rpc_prot.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/svc.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/svc.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/svc_auth.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/svc_auth.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/svc_auth_unix.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/svc_raw.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/svc_run.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/svc_simple.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/svc_tcp.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/svc_udp.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/types.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/xdr.3": [
+"NOASSERTION",
+"none"
+],
+"rpc.subproj/xdr.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/xdr.h": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/xdr_array.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/xdr_float.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/xdr_mem.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/xdr_rec.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/xdr_reference.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/xdr_sizeof.c": [
+"APSL-1.1",
+"licence-text"
+],
+"rpc.subproj/xdr_stdio.c": [
+"APSL-1.1",
+"licence-text"
+],
+"tests/getnameinfo-async.c": [
+"NOASSERTION",
+"none"
+],
+"tests/reentrant-storage.c": [
+"APSL-2.0",
+"spdx-tag"
+],
+"tests/reentrant-storage.py": [
+"NOASSERTION",
+"none"
+],
+"util.subproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"util.subproj/hosts.equiv.5": [
+"BSD-3-Clause",
+"licence-text"
+],
+"util.subproj/hton.c": [
+"APSL-2.0",
+"licence-text"
+],
+"util.subproj/rcmd.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"util.subproj/rcmd.c": [
+"APSL-1.1",
+"licence-text"
+],
+"xcodescripts/Libinfo.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/install_files.sh": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "Libinfo",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/Libinfo",
+"revision": "74143a229546e9e1a6e1eba1d846b5fdba9ac9ed",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-1.1": 98,
+"APSL-2.0": 28,
+"BSD-2-Clause": 2,
+"BSD-3-Clause": 31,
+"LGPL-3.0-only": 3,
+"NOASSERTION": 62
+},
+"tree_sha256": "4af27a181b57ddfcc50a8a36ca99d7fdd23d0dc69953f277f4d07522df3dc410",
+"url": "https://github.com/darlinghq/darling-Libinfo",
+"v": 0
+}

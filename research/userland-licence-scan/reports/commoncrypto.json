@@ -1,0 +1,1097 @@
+{
+"compiled": [
+"lib/CommonBigNum.c",
+"lib/CommonCMAC.c",
+"lib/CommonCollabKeyGen.c",
+"lib/CommonCryptor.c",
+"lib/CommonCryptorChaCha20.c",
+"lib/CommonCryptorChaCha20Poly1305.c",
+"lib/CommonCryptorDES.c",
+"lib/CommonCryptorGCM.c",
+"lib/CommonDH.c",
+"lib/CommonDHLegacy.c",
+"lib/CommonDigest.c",
+"lib/CommonECCryptor.c",
+"lib/CommonHMAC.c",
+"lib/CommonKeyDerivation.c",
+"lib/CommonKeyDerivationSPI.c",
+"lib/CommonRSACryptor.c",
+"lib/CommonRandom.c",
+"lib/CommonSymmetricKeywrap.c",
+"lib/ccDispatch.c",
+"lib/ccGlobals.c",
+"lib/corecryptoSymmetricBridge.c",
+"libcn/CommonBaseXX.c",
+"libcn/CommonBuffering.c",
+"libcn/CommonCRC.c",
+"libcn/adler32.c",
+"libcn/crc16-a.c",
+"libcn/crc16-b.c",
+"libcn/crc16-ccitt-false.c",
+"libcn/crc16-ccitt-true.c",
+"libcn/crc16-dect-r.c",
+"libcn/crc16-dect-x.c",
+"libcn/crc16-icode.c",
+"libcn/crc16-usb.c",
+"libcn/crc16-verifone.c",
+"libcn/crc16-xmodem.c",
+"libcn/crc16.c",
+"libcn/crc32-bzip2.c",
+"libcn/crc32-castagnoli.c",
+"libcn/crc32-mpeg-2.c",
+"libcn/crc32-posix.c",
+"libcn/crc32-xfer.c",
+"libcn/crc32.c",
+"libcn/crc64-ecma-182.c",
+"libcn/crc8-icode.c",
+"libcn/crc8-itu.c",
+"libcn/crc8-rohc.c",
+"libcn/crc8-wcdma.c",
+"libcn/crc8.c",
+"libcn/gen_std_crc_table.c",
+"libcn/normal_crc.c",
+"libcn/reflect.c",
+"libcn/reverse_crc.c",
+"libcn/reverse_poly.c"
+],
+"compiled_counts": {
+"APSL-2.0": 49,
+"NOASSERTION": 4
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libcommonCrypto.dylib"
+],
+"files": {
+".gitignore": [
+"NOASSERTION",
+"none"
+],
+"ASAN.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"Android.mk": [
+"NOASSERTION",
+"none"
+],
+"Application.mk": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto.plist": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CCCryptorTestFuncs.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CCCryptorTestFuncs.h": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonANSIKDF.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonBigDigest.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonBigNum.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCMac.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCPP.cpp": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCollabKeyGen.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCryptoBlowfish.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoCTSPadding.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoNoPad.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCryptoOutputLength.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCryptoReset.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymCBC.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymCCM.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymCFB.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymCTR.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymChaCha20.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymChaCha20Poly1305.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymECB.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymGCM.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymOFB.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymOffset.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymRC2.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymRegression.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymXTS.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymZeroLength.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCryptoSymmetricWrap.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonCryptorWithData.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonDHtest.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonDigest.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonEC.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonHKDF.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonHMac.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonHMacClone.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonKeyDerivation.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonNISTKDF.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonRSA.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonRSA_key_8k_vect.inc": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonRSA_key_vects.inc": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonCrypto/CommonRandom.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/CommonCrypto/CryptorPadFailure.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonNumerics/CommonBaseEncoding.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/CommonNumerics/CommonCRC.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/README": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/main.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/runscript/security.pl": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/test/run_tests.sh": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/test/testcpp.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/test/testenv.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/test/testenv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CCRegression/test/testlist.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/test/testlist.h": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/test/testlistInc.h": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/test/testmore.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/test/testmore.h": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/util/capabilities.h": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/util/testbyteBuffer.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/util/testbyteBuffer.h": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/util/testutil.c": [
+"NOASSERTION",
+"none"
+],
+"CCRegression/util/testutil.h": [
+"NOASSERTION",
+"none"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/project.xcworkspace/contents.xcworkspacedata": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/CCRegression.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/CCRegressionASAN.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/CommonCryptoExecutables.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/CommonCrypto_Headers.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/CommonCrypto_Sim.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/CommonNumerics_Headers.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/Man Pages.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/OpenSource Docs.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/cn.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/commonCryptoMacIOS.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"CommonCrypto.xcodeproj/xcshareddata/xcschemes/libCommonCryptoMacOSX.xcscheme": [
+"NOASSERTION",
+"none"
+],
+"Makefile.android": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"android/build.gradle": [
+"NOASSERTION",
+"none"
+],
+"android/commoncrypto_test/build.gradle": [
+"NOASSERTION",
+"none"
+],
+"android/commoncrypto_test/src/androidTest/java/com/apple/commoncrypto/CommonCryptoTest.java": [
+"NOASSERTION",
+"none"
+],
+"android/commoncrypto_test/src/main/AndroidManifest.xml": [
+"NOASSERTION",
+"none"
+],
+"android/commoncrypto_test/src/main/java/com/apple/commoncrypto/CommonCryptoTestShim.java": [
+"NOASSERTION",
+"none"
+],
+"android/commoncrypto_test/src/main/jni/CommonCryptoTestShim.c": [
+"NOASSERTION",
+"none"
+],
+"android/commoncrypto_test/src/main/res/values/strings.xml": [
+"NOASSERTION",
+"none"
+],
+"android/gradle.properties": [
+"NOASSERTION",
+"none"
+],
+"android/gradlew": [
+"NOASSERTION",
+"none"
+],
+"android/include/AssertMacros.h": [
+"APSL-2.0",
+"licence-text"
+],
+"android/include/TargetConditionals.h": [
+"NOASSERTION",
+"none"
+],
+"android/include/os/AvailabilityInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"android/include/os/availability.h": [
+"APSL-2.0",
+"licence-text"
+],
+"android/repo.gradle": [
+"NOASSERTION",
+"none"
+],
+"android/settings.gradle": [
+"NOASSERTION",
+"none"
+],
+"cn_tool/cn.1": [
+"NOASSERTION",
+"none"
+],
+"cn_tool/main.c": [
+"APSL-2.0",
+"licence-text"
+],
+"doc/CCCrypt.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCCryptor.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCCryptorCreate.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCCryptorCreateWithMode.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCCryptorFinal.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCCryptorGetOutputLength.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCCryptorRelease.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCCryptorReset.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCCryptorUpdate.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCHmac.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCHmacFinal.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCHmacInit.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCHmacUpdate.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD2.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD2_Final.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD2_Init.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD2_Update.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD4.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD4_Final.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD4_Init.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD4_Update.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD5.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD5_Final.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD5_Init.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_MD5_Update.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA1.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA1_Final.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA1_Init.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA1_Update.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA224.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA224_Final.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA224_Init.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA224_Update.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA256.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA256_Final.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA256_Init.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA256_Update.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA384.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA384_Final.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA384_Init.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA384_Update.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA512.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA512_Final.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA512_Init.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_SHA512_Update.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CC_crypto.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CCryptorCreateFromData.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/Common Crypto.3cc": [
+"NOASSERTION",
+"none"
+],
+"doc/CommonCrypto.plist": [
+"NOASSERTION",
+"none"
+],
+"doc/CommonCrypto.txt": [
+"BSD-2-Clause",
+"licence-text"
+],
+"exports.exp-in": [
+"NOASSERTION",
+"none"
+],
+"include/CommonCrypto.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CommonCryptoError.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CommonCryptor.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CommonDigest.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CommonHMAC.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CommonKeyDerivation.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CommonRandom.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CommonSymmetricKeywrap.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonBaseXX.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonBigNum.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonCMACSPI.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonCRC.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonCollabKeyGen.h": [
+"NOASSERTION",
+"none"
+],
+"include/Private/CommonCryptoErrorSPI.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonCryptoPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonCrypto_private.modulemap": [
+"NOASSERTION",
+"none"
+],
+"include/Private/CommonCryptorSPI.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonDH.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonDigestSPI.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonECCryptor.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonHMacSPI.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonKeyDerivationSPI.h": [
+"NOASSERTION",
+"none"
+],
+"include/Private/CommonNumerics.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonRSACryptor.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonRSACryptorSPI.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/Private/CommonRandomSPI.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/module.modulemap": [
+"NOASSERTION",
+"none"
+],
+"install-modulemap.sh": [
+"NOASSERTION",
+"none"
+],
+"lib/CCCryptorReset_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonBigNum.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonBigNumPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonCMAC.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonCollabKeyGen.c": [
+"NOASSERTION",
+"none"
+],
+"lib/CommonCryptor.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonCryptorChaCha20.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonCryptorChaCha20Poly1305.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonCryptorDES.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonCryptorGCM.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonCryptorPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonDH.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonDHLegacy.c": [
+"NOASSERTION",
+"none"
+],
+"lib/CommonDigest.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonDigestPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonECCryptor.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonHMAC.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonKeyDerivation.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonKeyDerivationSPI.c": [
+"NOASSERTION",
+"none"
+],
+"lib/CommonRSACryptor.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonRandom.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/CommonSymmetricKeywrap.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/ccDispatch.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/ccDispatch.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/ccErrors.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/ccGlobals.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/ccGlobals.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/cc_macros_priv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/ccdebug.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/corecryptoSymmetricBridge.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/corecryptoSymmetricBridge.h": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/dummy.c": [
+"APSL-2.0",
+"licence-text"
+],
+"lib/timingsafe_bcmp.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/CommonBaseXX.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/CommonBuffering.c": [
+"NOASSERTION",
+"none"
+],
+"libcn/CommonBufferingPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/CommonCRC.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/adler32.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/basexx.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/cn_globals.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16-a.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16-b.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16-ccitt-false.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16-ccitt-true.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16-dect-r.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16-dect-x.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16-icode.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16-usb.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16-verifone.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16-xmodem.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc16.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc32-bzip2.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc32-castagnoli.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc32-mpeg-2.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc32-posix.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc32-xfer.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc32.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc64-ecma-182.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc8-icode.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc8-itu.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc8-rohc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc8-wcdma.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/crc8.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/gen_std_crc_table.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/normal_crc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/reflect.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/reverse_crc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libcn/reverse_poly.c": [
+"APSL-2.0",
+"licence-text"
+],
+"windows/CCRegression/CCRegression.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"windows/CCRegression/CCRegression.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"windows/CommonCrypto.sln": [
+"NOASSERTION",
+"none"
+],
+"windows/allConfigs.proj": [
+"NOASSERTION",
+"none"
+],
+"windows/lib/lib.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"windows/lib/lib.vcxproj.filters": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "commoncrypto",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/commoncrypto",
+"revision": "3883e4c12985d8c21eef10b6d3831e378892d349",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 108,
+"BSD-2-Clause": 1,
+"NOASSERTION": 145
+},
+"tree_sha256": "fc47350283df5fb4e1d5cf8aba43e501c5f27d72a4c3b4fc804ed3b484640e3e",
+"url": "https://github.com/darlinghq/darling-commoncrypto",
+"v": 0
+}

@@ -1,0 +1,1642 @@
+{
+"compiled": [
+"src/cc.c",
+"src/cc_fault_canary.c",
+"src/cc_priv.c",
+"src/ccaes.c",
+"src/ccansikdf.c",
+"src/ccblowfish.c",
+"src/cccast.c",
+"src/cccbc.c",
+"src/ccccm.c",
+"src/cccfb.c",
+"src/cccfb8.c",
+"src/ccchacha20poly1305.c",
+"src/ccckg.c",
+"src/ccckg2.c",
+"src/cccmac.c",
+"src/ccctr.c",
+"src/ccder.c",
+"src/ccdes.c",
+"src/ccdh.c",
+"src/ccdh_gp.c",
+"src/ccdigest.c",
+"src/ccec.c",
+"src/ccec25519.c",
+"src/ccec_points.c",
+"src/ccec_projective_point.c",
+"src/ccecies.c",
+"src/ccgcm.c",
+"src/cch2c.c",
+"src/cchkdf.c",
+"src/cchmac.c",
+"src/cckem.c",
+"src/cckyber.c",
+"src/ccmd2.c",
+"src/ccmd4.c",
+"src/ccmd5.c",
+"src/ccmldsa.c",
+"src/ccmlkem.c",
+"src/ccmode.c",
+"src/ccn.c",
+"src/ccn_extra.c",
+"src/ccnistkdf.c",
+"src/ccofb.c",
+"src/ccpad.c",
+"src/ccpbkdf2.c",
+"src/ccrc2.c",
+"src/ccrc4.c",
+"src/ccripemd.c",
+"src/ccrng.c",
+"src/ccrng_pbkdf2.c",
+"src/ccrng_system.c",
+"src/ccrsa.c",
+"src/ccrsa_priv.c",
+"src/ccrsa_verify.c",
+"src/ccsha1.c",
+"src/ccsha2xx.c",
+"src/ccsha3.c",
+"src/ccsha3xx.c",
+"src/ccsrp.c",
+"src/ccwrap_priv.c",
+"src/ccxts.c",
+"src/ccxwing.c",
+"src/ccz.c",
+"src/cczp.c",
+"src/cczp_extra.c",
+"src/dbn.c",
+"src/pqc/common/fips202.c",
+"src/pqc/kyber1024/cbd.c",
+"src/pqc/kyber1024/indcpa.c",
+"src/pqc/kyber1024/kem.c",
+"src/pqc/kyber1024/ntt.c",
+"src/pqc/kyber1024/poly.c",
+"src/pqc/kyber1024/polyvec.c",
+"src/pqc/kyber1024/reduce.c",
+"src/pqc/kyber1024/symmetric-shake.c",
+"src/pqc/kyber1024/verify.c",
+"src/pqc/kyber768/cbd.c",
+"src/pqc/kyber768/indcpa.c",
+"src/pqc/kyber768/kem.c",
+"src/pqc/kyber768/ntt.c",
+"src/pqc/kyber768/poly.c",
+"src/pqc/kyber768/polyvec.c",
+"src/pqc/kyber768/reduce.c",
+"src/pqc/kyber768/symmetric-shake.c",
+"src/pqc/kyber768/verify.c",
+"src/pqc/ml-dsa-65/ntt.c",
+"src/pqc/ml-dsa-65/packing.c",
+"src/pqc/ml-dsa-65/poly.c",
+"src/pqc/ml-dsa-65/polyvec.c",
+"src/pqc/ml-dsa-65/reduce.c",
+"src/pqc/ml-dsa-65/rounding.c",
+"src/pqc/ml-dsa-65/sign.c",
+"src/pqc/ml-dsa-65/symmetric-shake.c",
+"src/pqc/ml-dsa-87/ntt.c",
+"src/pqc/ml-dsa-87/packing.c",
+"src/pqc/ml-dsa-87/poly.c",
+"src/pqc/ml-dsa-87/polyvec.c",
+"src/pqc/ml-dsa-87/reduce.c",
+"src/pqc/ml-dsa-87/rounding.c",
+"src/pqc/ml-dsa-87/sign.c",
+"src/pqc/ml-dsa-87/symmetric-shake.c",
+"src/pqc/ml-kem-1024/cbd.c",
+"src/pqc/ml-kem-1024/indcpa.c",
+"src/pqc/ml-kem-1024/kem.c",
+"src/pqc/ml-kem-1024/ntt.c",
+"src/pqc/ml-kem-1024/poly.c",
+"src/pqc/ml-kem-1024/polyvec.c",
+"src/pqc/ml-kem-1024/reduce.c",
+"src/pqc/ml-kem-1024/symmetric-shake.c",
+"src/pqc/ml-kem-1024/verify.c",
+"src/pqc/ml-kem-768/cbd.c",
+"src/pqc/ml-kem-768/indcpa.c",
+"src/pqc/ml-kem-768/kem.c",
+"src/pqc/ml-kem-768/ntt.c",
+"src/pqc/ml-kem-768/poly.c",
+"src/pqc/ml-kem-768/polyvec.c",
+"src/pqc/ml-kem-768/reduce.c",
+"src/pqc/ml-kem-768/symmetric-shake.c",
+"src/pqc/ml-kem-768/verify.c",
+"src/pqc/pqc_rng.c",
+"src/pqc/x25519/curve25519-generic.c",
+"src/pqc/x25519/curve25519.c"
+],
+"compiled_counts": {
+"GPL-3.0-only": 111,
+"GPL-3.0-or-later": 7,
+"ISC": 2,
+"Unlicense": 1
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libcorecrypto.dylib"
+],
+"files": {
+".gitignore": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+".gitmodules": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"LICENSE": [
+"GPL-3.0-only",
+"licence-text"
+],
+"README.md": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"THIRD_PARTY_NOTICES.md": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cc.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_config.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_debug.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_error.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_fault_canary.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_macros.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cc_priv.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccaes.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccansikdf.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccasn1.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccblowfish.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cccast.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccchacha20poly1305.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccchacha20poly1305_priv.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccckg.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccckg2.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cccmac.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccder.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccder_decode_eckey.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdes.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdh.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdh_gp.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdigest.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdigest_priv.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdrbg.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccdrbg_impl.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccec.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccec25519.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccec_priv.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccecies.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cch2c.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cchkdf.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cchmac.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cckem.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cckyber.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmd2.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/corecrypto/ccmd4.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/corecrypto/ccmd5.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmldsa.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmlkem.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmode.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmode_factory.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmode_impl.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccmode_siv.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccn.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccnistkdf.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccpad.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccpbkdf2.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrc2.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrc4.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccripemd.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrng.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrng_pbkdf2_prng.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrng_system.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrsa.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccrsa_priv.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccsha1.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccsha2.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccsha3.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccsrp.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccsrp_gp.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccwrap_priv.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccxwing.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/ccz.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/cczp.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/private/cc128.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/private/ccec_extra.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/private/ccec_points.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/private/ccn_extra.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/private/ccstubs.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/private/cczp_extra.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"include/corecrypto/private/dbn.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"scripts/ecdsa-vectors.py": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"scripts/exported-symbols.exp": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"scripts/generate-modp-groups.py": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"scripts/generate-test-data.py": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cc.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/cc_fault_canary.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cc_priv.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccaes.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccansikdf.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccblowfish.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cccast.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cccbc.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccccm.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cccfb.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cccfb8.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccchacha20poly1305.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccckg.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccckg2.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cccmac.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccctr.c": [
+"GPL-3.0-only",
+"spdx-tag"
+],
+"src/ccder.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccdes.c": [
+"Unlicense",
+"spdx-tag"
+],
+"src/ccdh.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/ccdh_gp.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccdh_modp_groups.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccdigest.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/ccec.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccec25519.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccec_points.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccec_projective_point.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccecies.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccgcm.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cch2c.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cchkdf.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cchmac.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cckem.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cckem_priv.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cckyber.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccmd2.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/ccmd4.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/ccmd5.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/ccmldsa.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccmlkem.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccmode.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccn.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccn_extra.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccnistkdf.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccofb.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccpad.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccpbkdf2.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccrc2.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccrc4.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccripemd.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccrng.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccrng_pbkdf2.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccrng_system.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccrsa.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccrsa_priv.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccrsa_verify.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccsha1.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccsha2xx.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccsha3.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccsha3xx.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccsrp.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccwrap_priv.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccxts.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccxwing.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/ccz.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cczp.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/cczp_extra.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/dbn.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/pqc/common/compat.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/common/fips202.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/common/fips202.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/common/randombytes.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/LICENSE": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/Makefile": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/Makefile.Microsoft_nmake": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/api.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/cbd.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/cbd.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/indcpa.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/indcpa.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/kem.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/kem.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/ntt.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/ntt.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/params.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/poly.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/poly.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/polyvec.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/polyvec.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/reduce.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/reduce.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/symmetric-shake.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/symmetric.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/verify.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber1024/verify.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/LICENSE": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/Makefile": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/Makefile.Microsoft_nmake": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/api.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/cbd.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/cbd.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/indcpa.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/indcpa.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/kem.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/kem.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/ntt.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/ntt.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/params.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/poly.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/poly.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/polyvec.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/polyvec.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/reduce.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/reduce.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/symmetric-shake.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/symmetric.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/verify.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/kyber768/verify.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/LICENSE": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/Makefile": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/Makefile.Microsoft_nmake": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/api.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/ntt.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/ntt.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/packing.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/packing.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/params.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/poly.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/poly.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/polyvec.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/polyvec.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/reduce.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/reduce.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/rounding.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/rounding.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/sign.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/sign.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/symmetric-shake.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-65/symmetric.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/LICENSE": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/Makefile": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/Makefile.Microsoft_nmake": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/api.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/ntt.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/ntt.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/packing.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/packing.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/params.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/poly.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/poly.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/polyvec.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/polyvec.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/reduce.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/reduce.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/rounding.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/rounding.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/sign.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/sign.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/symmetric-shake.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-dsa-87/symmetric.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/LICENSE": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/Makefile": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/Makefile.Microsoft_nmake": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/api.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/cbd.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/cbd.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/indcpa.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/indcpa.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/kem.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/kem.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/ntt.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/ntt.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/params.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/poly.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/poly.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/polyvec.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/polyvec.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/reduce.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/reduce.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/symmetric-shake.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/symmetric.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/verify.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-1024/verify.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/LICENSE": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/Makefile": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/Makefile.Microsoft_nmake": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/api.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/cbd.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/cbd.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/indcpa.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/indcpa.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/kem.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/kem.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/ntt.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/ntt.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/params.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/poly.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/poly.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/polyvec.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/polyvec.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/reduce.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/reduce.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/symmetric-shake.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/symmetric.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/verify.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/ml-kem-768/verify.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/pqc_internal.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/pqc_rng.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"src/pqc/x25519/curve25519-generic.c": [
+"ISC",
+"licence-text"
+],
+"src/pqc/x25519/curve25519.c": [
+"ISC",
+"licence-text"
+],
+"src/pqc/x25519/curve25519_internal.h": [
+"ISC",
+"licence-text"
+],
+"tests/CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cc_priv_tests.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cc_tests.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/ccaes_tests.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/ccdes_tests.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/ccdigest_tests.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/ccn_tests.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cczp_tests.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/main.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/ppc/build.sh": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/build.sh": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/cbc_vectors.c": [
+"GPL-3.0-only",
+"spdx-tag"
+],
+"tests/standalone/cc_test_shim.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccchacha20poly1305.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccder_encode_bounds.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccder_malformed.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccder_uint64_null.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/cchmac_alignment.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccmd4_vectors.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccn_des_checks.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccn_make_recip.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccn_mul.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/standalone/ccrc4_vectors.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccrng_system_errors.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccrsa_import_pub.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ccrsa_modulus_limit.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/cczp_init_modulus.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/cczp_mod_recip.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/cczp_mod_vectors.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/cczp_sub_mod.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ctr_vectors.c": [
+"GPL-3.0-only",
+"spdx-tag"
+],
+"tests/standalone/dh_modexp_pkcs7.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/standalone/ec_private_key_import.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ec_public_key_validation.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ecc_generate_key.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ecdh_curve_mismatch.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ecdh_shared_secret.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ecdsa_der_strict.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/standalone/ecdsa_p521.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ecdsa_point_doubling.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/standalone/ecdsa_rfc6979.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ecdsa_sign.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/ecdsa_vectors.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/standalone/ecdsa_verify_reject.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/fips202_vectors.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/fips202_vectors.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/kdf_wrap_gcm_vectors.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/standalone/kyber1024_vectors.h": [
+"MIT",
+"licence-text"
+],
+"tests/standalone/kyber768_vectors.h": [
+"MIT",
+"licence-text"
+],
+"tests/standalone/mldsa65_vectors.h": [
+"MIT",
+"licence-text"
+],
+"tests/standalone/mldsa87_vectors.h": [
+"MIT",
+"licence-text"
+],
+"tests/standalone/mlkem1024_vectors.h": [
+"MIT",
+"licence-text"
+],
+"tests/standalone/mlkem768_vectors.h": [
+"MIT",
+"licence-text"
+],
+"tests/standalone/pqc_vectors.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/rsa_verify_vectors.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/sha3_vectors.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/standalone/xwing_vectors.h": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/SOURCES": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SHA3_224ShortMsg.rsp": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SHA3_256ShortMsg.rsp": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SHA3_384ShortMsg.rsp": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SHA3_512ShortMsg.rsp": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SigVer.rsp": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SigVer15_186-3_mod1024.rsp": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/cavp/SigVerPSS_186-3_mod1024.rsp": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/openssl/SigVer15_odd_moduli.rsp": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/openssl/SigVerPSS_odd_moduli.rsp": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/vectors/wycheproof/LICENSE": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/vectors/wycheproof/ecdsa_secp224r1_sha224_test.json": [
+"Apache-2.0",
+"directory: tests/vectors/wycheproof/LICENSE"
+],
+"tests/vectors/wycheproof/ecdsa_secp224r1_sha256_test.json": [
+"Apache-2.0",
+"directory: tests/vectors/wycheproof/LICENSE"
+],
+"tests/vectors/wycheproof/ecdsa_secp224r1_sha512_test.json": [
+"Apache-2.0",
+"directory: tests/vectors/wycheproof/LICENSE"
+],
+"tests/vectors/wycheproof/ecdsa_secp256r1_sha256_test.json": [
+"Apache-2.0",
+"directory: tests/vectors/wycheproof/LICENSE"
+],
+"tests/vectors/wycheproof/ecdsa_secp256r1_sha512_test.json": [
+"Apache-2.0",
+"directory: tests/vectors/wycheproof/LICENSE"
+],
+"tests/vectors/wycheproof/ecdsa_secp384r1_sha256_test.json": [
+"Apache-2.0",
+"directory: tests/vectors/wycheproof/LICENSE"
+],
+"tests/vectors/wycheproof/ecdsa_secp384r1_sha384_test.json": [
+"Apache-2.0",
+"directory: tests/vectors/wycheproof/LICENSE"
+],
+"tests/vectors/wycheproof/ecdsa_secp384r1_sha512_test.json": [
+"Apache-2.0",
+"directory: tests/vectors/wycheproof/LICENSE"
+],
+"tests/vectors/wycheproof/ecdsa_secp521r1_sha512_test.json": [
+"Apache-2.0",
+"directory: tests/vectors/wycheproof/LICENSE"
+],
+"vendor/libressl-2.8.3/README.md": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"vendor/libressl-2.8.3/crypto/chacha/chacha-merged.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"vendor/libressl-2.8.3/crypto/poly1305/poly1305-donna.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+]
+},
+"fork": "corecrypto",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/corecrypto",
+"revision": "2031d479a0f04cf20b8904860a7e16f54e12a83a",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"Apache-2.0": 10,
+"GPL-3.0-only": 334,
+"GPL-3.0-or-later": 18,
+"ISC": 3,
+"MIT": 6,
+"Unlicense": 1
+},
+"tree_sha256": "de29cc46a078d3f9fa5f6515df234100f98bcc419d1a60e6366966f57a54825d",
+"url": "https://github.com/darlinghq/darling-corecrypto",
+"v": 0
+}
