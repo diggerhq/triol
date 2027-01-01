@@ -1,0 +1,90 @@
+{
+ "cases": {
+  "argv-guard": {
+   "result": "pass"
+  },
+  "argv-isolated": {
+   "argv": [
+    "qemu-system-aarch64",
+    "-machine",
+    "virt-8.2,gic-version=3,virtualization=off,secure=off",
+    "-accel",
+    "tcg",
+    "-cpu",
+    "max",
+    "-smp",
+    "1",
+    "-m",
+    "256M",
+    "-display",
+    "none",
+    "-nodefaults",
+    "-no-reboot",
+    "-serial",
+    "stdio",
+    "-monitor",
+    "none",
+    "-global",
+    "virtio-mmio.force-legacy=false",
+    "-netdev",
+    "hubport,id=client,hubid=0",
+    "-object",
+    "filter-dump,id=cap,netdev=client,file=build/f10-evidence/neg-leak-policy/client.pcap",
+    "-device",
+    "virtio-net-device,netdev=client,mac=52:54:00:88:00:02",
+    "-netdev",
+    "hubport,id=fixture,hubid=0",
+    "-device",
+    "virtio-net-device,netdev=fixture,mac=52:54:00:88:00:01",
+    "-kernel",
+    "build/f10-leak/aarch64-unknown-none-softfloat/release/tirol-network"
+   ],
+   "result": "pass"
+  },
+  "capture-matches-guest": {
+   "result": "pass"
+  },
+  "capture-no-leak": {
+   "result": "fail",
+   "why": "frame 20: ARP for 93.184.216.34; frame 21: ARP for 93.184.216.34; frame 22: ARP for 93.184.216.34"
+  },
+  "capture-request": {
+   "result": "pass"
+  },
+  "guest:default-off": {
+   "result": "pass"
+  },
+  "guest:denied": {
+   "result": "fail",
+   "why": "FAIL denied destination accepted"
+  },
+  "guest:dns-failures": {
+   "result": "pass"
+  },
+  "guest:loopback-errors": {
+   "result": "pass"
+  },
+  "guest:loopback-request": {
+   "result": "pass"
+  },
+  "guest:segment-request": {
+   "result": "pass"
+  },
+  "guest:segment-timeout": {
+   "result": "pass"
+  },
+  "no-host-sockets": {
+   "result": "pass",
+   "samples": 31
+  }
+ },
+ "environment": {
+  "capture_frames": 23,
+  "elf_sha256": "7bd6ca025df57c360fbcb0cf81658ccf3d1c997588f5f2d07a320881a794aa25",
+  "machine": "virt-8.2",
+  "qemu": "QEMU emulator version 11.1.2",
+  "qemu_stderr": "qemu-system-aarch64: warning: hub 0 is not connected to host network",
+  "seconds": 0.63
+ },
+ "stats": "F10 STATS client tx=15 rx=8 denied=0 dropped=0 arp=7 nic_tx=15 nic_rx=8 fixture frames=15 dns=6 requests=1 leaks=3"
+}

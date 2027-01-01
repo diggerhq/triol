@@ -1,0 +1,92 @@
+{
+ "cases": {
+  "argv-guard": {
+   "result": "pass"
+  },
+  "argv-isolated": {
+   "argv": [
+    "qemu-system-aarch64",
+    "-machine",
+    "virt-8.2,gic-version=3,virtualization=off,secure=off",
+    "-accel",
+    "tcg",
+    "-cpu",
+    "max",
+    "-smp",
+    "1",
+    "-m",
+    "256M",
+    "-display",
+    "none",
+    "-nodefaults",
+    "-no-reboot",
+    "-serial",
+    "stdio",
+    "-monitor",
+    "none",
+    "-global",
+    "virtio-mmio.force-legacy=false",
+    "-netdev",
+    "hubport,id=client,hubid=0",
+    "-object",
+    "filter-dump,id=cap,netdev=client,file=build/f10-evidence/client.pcap",
+    "-device",
+    "virtio-net-device,netdev=client,mac=52:54:00:88:00:02",
+    "-netdev",
+    "hubport,id=fixture,hubid=0",
+    "-device",
+    "virtio-net-device,netdev=fixture,mac=52:54:00:88:00:01",
+    "-kernel",
+    "build/f10/aarch64-unknown-none-softfloat/release/tirol-network"
+   ],
+   "result": "pass"
+  },
+  "capture-matches-guest": {
+   "result": "pass"
+  },
+  "capture-no-leak": {
+   "client_frames": 12,
+   "dns_answer": true,
+   "fixture_frames": 8,
+   "http_200": true,
+   "result": "pass"
+  },
+  "capture-request": {
+   "result": "pass"
+  },
+  "guest:default-off": {
+   "result": "pass"
+  },
+  "guest:denied": {
+   "result": "pass"
+  },
+  "guest:dns-failures": {
+   "result": "pass"
+  },
+  "guest:loopback-errors": {
+   "result": "pass"
+  },
+  "guest:loopback-request": {
+   "result": "pass"
+  },
+  "guest:segment-request": {
+   "result": "pass"
+  },
+  "guest:segment-timeout": {
+   "result": "pass"
+  },
+  "no-host-sockets": {
+   "result": "pass",
+   "samples": 27
+  }
+ },
+ "environment": {
+  "capture_frames": 20,
+  "elf_sha256": "beda641061948ba97926b86262359be6996bb9744fcadd6b7cb1679006386363",
+  "machine": "virt-8.2",
+  "qemu": "QEMU emulator version 11.1.2",
+  "qemu_stderr": "qemu-system-aarch64: warning: hub 0 is not connected to host network",
+  "seconds": 0.55
+ },
+ "stats": "F10 STATS client tx=12 rx=8 denied=4 dropped=0 arp=4 nic_tx=12 nic_rx=8 fixture frames=12 dns=6 requests=1 leaks=0"
+}

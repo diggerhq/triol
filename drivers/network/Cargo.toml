@@ -1,0 +1,34 @@
+[package]
+name = "tirol-network"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tirol-network"
+path = "src/main.rs"
+test = false
+bench = false
+# The harness runs the fixture hosts on the second NIC.
+required-features = ["fixtures"]
+
+[features]
+# Test configuration: the fixture hosts (DNS and request service) on the isolated segment.
+fixtures = []
+# Negative control: the segment endpoint skips the policy check before transmitting.
+leak-policy = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]
