@@ -43,6 +43,9 @@ MUTANTS = [(SRC, *m) for m in [
     ("closing a kqueue does not fail its waiters",
      "                    w.gone = Some(EBADF);",
      "                    let _ = w;"),
+    ("activate queues the knote without waking waiters (lost wakeup)",
+     "        let q = k.kq;\n        self.wake_where(\n            wake,\n            |w| matches!(w, WaitKind::Kevent { kq, .. } if *kq == q),\n        );\n    }",
+     "        let _ = (k.kq, wake);\n    }"),
     ("DISPATCH does not disable after delivery",
      "                    m.enabled = false;\n                    m.queued = None;",
      "                    m.queued = None;"),
@@ -60,6 +63,13 @@ MUTANTS = [(SRC, *m) for m in [
      "Ok(Changed::one(peer))",
      "Ok(Changed::default())"),
 ]]
+
+# Mutants that must be killed by one named test (cargo prints
+# "---- <name> stdout ----" for each failing test), not just by any test.
+KILLED_BY = {
+    "activate queues the knote without waking waiters (lost wakeup)":
+        "every_ordering_keeps_invariants",
+}
 
 # The poll-wake mutant needs its closing brace: patch the statement end too.
 FIXUPS = {
@@ -114,8 +124,13 @@ def main():
             print(f"mutant '{name}': does not compile, fix mutants.py\n{out[-2000:]}")
             return 1
         killed = code != 0
+        test = KILLED_BY.get(name)
+        if killed and test and f"---- {test} stdout ----" not in out:
+            print(f"mutant '{name}': failed, but not in {test}\n{out[-2000:]}")
+            return 1
         survivors += not killed
-        print(f"mutant '{name}': {'killed' if killed else 'SURVIVED'}")
+        by = f" by {test}" if killed and test else ""
+        print(f"mutant '{name}': {'killed' + by if killed else 'SURVIVED'}")
         with open(path, "w") as f:
             f.write(clean)
     shutil.rmtree(tmp, ignore_errors=True)

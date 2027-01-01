@@ -32,19 +32,84 @@ fn permutations(n: usize) -> Vec<Vec<usize>> {
     out
 }
 
+/// The waits SETUP leaves blocked.
+const WAITS: [&str; 2] = ["k", "p"];
+
+/// Names on the `wake` lines of `out` (one per operation that woke anyone).
+fn woken(out: &str) -> Vec<&str> {
+    out.lines()
+        .filter_map(|l| l.strip_prefix("wake "))
+        .flat_map(str::split_whitespace)
+        .collect()
+}
+
+/// Whether wait `w` has ended (or been canceled) in `out`.
+fn ended(out: &str, w: &str) -> bool {
+    let (done, err) = (format!("kevent {w} ="), format!("kevent {w} err"));
+    let poll = format!("poll {w} =");
+    let cancel = format!("cancel {w} ");
+    out.lines().any(|l| {
+        l.starts_with(&done)
+            || l.starts_with(&err)
+            || l.starts_with(&poll)
+            || l.starts_with(&cancel)
+    })
+}
+
+/// Lost-wakeup probe: `w` was not woken by the last step, so re-running its
+/// call now (in a separate run of the same trace, so the trace under test is
+/// untouched) must block again. If it finishes, the hub left a thread asleep
+/// on a call that could complete.
+fn assert_not_lost(t: &str, out: &str, w: &str, ctx: &dyn Fn() -> String) {
+    let probe = run(&format!("{t}resume {w}\n")).unwrap();
+    let last = probe[out.len()..].lines().next().unwrap_or("");
+    assert!(
+        last == format!("kevent {w} blocked") || last == format!("poll {w} blocked"),
+        "lost wakeup: {w} was not woken, yet resuming it gives '{last}'\n{}",
+        ctx()
+    );
+}
+
 #[test]
 fn every_ordering_keeps_invariants() {
     let mut runs = 0;
     for order in permutations(STEPS.len()) {
-        // Resume both waits after every step, as a woken thread would.
+        // After each step resume exactly the waits the hub woke, as the
+        // scheduler would: a wait the hub forgot to wake is never resumed,
+        // and the probe below catches it.
         let mut t = String::from(SETUP);
+        let mut out = run(&t).unwrap();
         for &i in &order {
             t.push_str(STEPS[i]);
-            t.push_str("\nresume k\nresume p\n");
+            t.push('\n');
+            let after = run(&t).unwrap();
+            let step = &after[out.len()..];
+            let wake: Vec<&str> = woken(step)
+                .into_iter()
+                .filter(|w| !ended(&after, w))
+                .collect();
+            let ctx = || format!("order {order:?}:\n{t}---\n{after}");
+            for w in WAITS {
+                if !ended(&after, w) && !wake.contains(&w) {
+                    assert_not_lost(&t, &after, w, &ctx);
+                }
+            }
+            for w in &wake {
+                t.push_str(&format!("resume {w}\n"));
+            }
+            out = run(&t).unwrap();
         }
-        t.push_str("clock 100\nresume k\nresume p\ncheck\n");
+        // Past every deadline: resume whatever that wakes.
+        t.push_str("clock 100\n");
+        let after = run(&t).unwrap();
+        for w in woken(&after[out.len()..]) {
+            if !ended(&after, w) {
+                t.push_str(&format!("resume {w}\n"));
+            }
+        }
+        t.push_str("check\n");
         let out = run(&t).unwrap();
-        let ctx = || format!("order {order:?}:\n{out}");
+        let ctx = || format!("order {order:?}:\n{t}---\n{out}");
         assert!(
             out.ends_with("waits=0\n"),
             "leaked wait or invariant: {}",

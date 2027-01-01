@@ -5,7 +5,7 @@
 //!
 //! In every case the tasks are threads of one process: they share the
 //! descriptor table, the kqueues and memory. Thread 0 ("M", the case main)
-//! spawns the others ("A", "B"). The scheduler stub is cooperative, so a
+//! spawns the others ("A", "B"). F03's scheduler runs cooperatively here, so a
 //! spawned thread first runs when the spawner blocks or exits; the cases rely
 //! on that to make the interleaving exact.
 //!

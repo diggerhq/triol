@@ -30,12 +30,16 @@ Nothing here tests cross-process behaviour.
 **Harness-only calls (not Darwin):** `svc #0` with x16 = 1 spawn, 2 join,
 3 exit thread, 4 exit process, 5 print. Only `svc #0x80` is Darwin.
 
-## Stubs (in `stubs/`, each replaced when its owner merges)
+## Stubs
 
-- `vectors.S`: copied from F03 `kernel/threads/stubs/vectors.S` at
-  `3616d7e9` (PR #31), symbols renamed `f03_` -> `f07_`. F03 keeps the same
-  stub on main, because A07 does not yet deliver EL0 IRQs; replaced by the
-  IRQ-capable trap entry.
+None. Vectors, trap entry and return are A07's (`kernel/traps`): the
+harness installs them with `install_vectors`, registers `Callbacks` for
+`svc` and EL0 faults and `set_irq_hook` for the timer (A07-1 acknowledges
+and ends the IRQ around the hook), and enters EL0 with `run_user`, as F03's
+harness does since F03-2. Every callback saves the running thread, handles
+the call or IRQ, and loads the next thread into the frame A07 erets to.
+FIQ, SError and AArch32 traps, which A07 does not pass to a callback, end
+`run_user` and fail the case (`fault=async`).
 
 Threads are not stubbed: `src/threads.rs` runs them on F03's `Scheduler`
 (`kernel/threads`, merged). A thread blocked in kevent or poll is `park`ed;

@@ -14,7 +14,7 @@
 //! ENOSYS. Harness-only calls (`svc #0`, not Darwin; see [`harness`]) spawn,
 //! join, exit a thread, exit the process and print a line.
 //!
-//! Blocking: a hub `Outcome::Block(id)` parks the thread in the stub
+//! Blocking: a hub `Outcome::Block(id)` parks the thread on F03's
 //! scheduler; the hub's wake callback unparks it; when it runs again the
 //! harness calls `Hub::resume` (which may block again: a rewait). With every
 //! thread blocked the harness idles in `wfi` until `Hub::next_deadline`, then
@@ -32,7 +32,9 @@ use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
 
 use tirol_events::abi::{self, errno::*, KEvent, PollFd, KEVENT_SIZE, POLLFD_SIZE};
 use tirol_events::events::{Buf, Hub, Outcome, WaitId};
-use tirol_traps::TrapFrame;
+use tirol_traps::arch::{install_vectors, run_user, set_irq_hook, set_supervisor};
+use tirol_traps::{Callbacks, ExceptionInfo, Fault, Outcome as TrapOutcome, PanicReason};
+use tirol_traps::{TrapContext, TrapFrame};
 
 mod threads;
 mod user;
@@ -41,7 +43,8 @@ use threads::{Pick, Threads, NT};
 use tirol_events::fdlayer::{self, FdLayer};
 use tirol_vfs::Vfs;
 
-global_asm!(include_str!("../stubs/vectors.S"));
+// Vectors, entry and return are A07's (kernel/traps); this harness only
+// registers callbacks and the EL0 IRQ hook (A07-1), as F03 does.
 
 global_asm!(
     ".section .text.start, \"ax\"",
@@ -59,11 +62,6 @@ global_asm!(
     "2:  b kmain",
     ".ltorg",
 );
-
-unsafe extern "C" {
-    static f07_vectors: u8;
-    fn f07_launch(frame: *const TrapFrame) -> !;
-}
 
 // ---- console ---------------------------------------------------------------
 
@@ -808,15 +806,11 @@ impl Kernel {
         timer_at(cval);
     }
 
-    fn irq(&mut self) -> Option<End> {
-        let intid: u64;
-        // SAFETY: ICC_IAR1_EL1 acknowledge.
-        unsafe { asm!("mrs {}, S3_0_C12_C12_0", out(reg) intid, options(nostack)) };
-        if intid == 1023 {
-            return None;
-        }
+    /// EL0 IRQ `intid`, already acknowledged by A07 (which ends it after the
+    /// hook returns).
+    fn irq(&mut self, intid: u32) -> Option<End> {
         let mut end = None;
-        if intid == u64::from(TIMER_INTID) {
+        if intid == TIMER_INTID {
             self.st.irqs += 1;
             if counter() >= self.watchdog {
                 end = Some(End::Fail("watchdog"));
@@ -825,8 +819,6 @@ impl Kernel {
             }
             timer_off();
         }
-        // SAFETY: ICC_EOIR1_EL1 end of interrupt.
-        unsafe { asm!("msr S3_0_C12_C12_1, {}", in(reg) intid, options(nostack)) };
         end
     }
 
@@ -993,64 +985,98 @@ impl Kernel {
     }
 }
 
-#[unsafe(no_mangle)]
-extern "C" fn f07_trap(frame: *mut TrapFrame, kind: u64, esr: u64) {
-    // SAFETY: the stub entry passes the frame it just built on the kernel
-    // stack; it is ours until we return.
-    let f = unsafe { &mut *frame };
+/// What brought the current EL0 thread into the kernel.
+enum Entry {
+    Svc(u16),
+    Irq(u32),
+    Fault(u64),
+}
+
+/// Common trap path: save the running thread's registers, handle the entry,
+/// then load whichever thread runs next into `f` (A07 erets to it).
+fn trap(f: &mut TrapFrame, e: Entry) -> TrapOutcome {
     let kk = k();
-    let cur = match (kind, kk.sched.current()) {
-        (1..=3, Some(t)) => t,
-        _ => {
-            let (elr, far): (u64, u64);
-            // SAFETY: diagnostic reads of EL1 system registers.
-            unsafe {
-                asm!("mrs {}, elr_el1", out(reg) elr, options(nostack));
-                asm!("mrs {}, far_el1", out(reg) far, options(nostack));
-            }
-            out!("F07Q PANIC kernel exception kind={kind} esr={esr:x} elr={elr:x} far={far:x}");
-            halt()
-        }
+    let Some(cur) = kk.sched.current() else {
+        out!("F07Q PANIC trap with no current thread elr={:x}", f.elr_el1);
+        halt()
     };
     *kk.sched.ctx_mut(cur) = *f;
-    let end = match kind {
-        1 => {
-            let ec = esr >> 26;
-            match (ec, esr & 0xffff) {
-                (0x15, 0x80) => {
-                    kk.darwin(cur);
-                    None
-                }
-                (0x15, 0) => kk.harness(cur),
-                _ => {
-                    out!("F07Q FAULT ec={ec:02x} elr={:x}", f.elr_el1);
-                    Some(End::Fail("fault"))
-                }
-            }
+    let end = match e {
+        Entry::Svc(0x80) => {
+            kk.darwin(cur);
+            None
         }
-        2 => kk.irq(),
-        _ => Some(End::Fail("fault=async")),
+        Entry::Svc(0) => kk.harness(cur),
+        Entry::Irq(intid) => kk.irq(intid),
+        Entry::Svc(_) => user_fault(0x15, f),
+        Entry::Fault(ec) => user_fault(ec, f),
     };
     if let Some(e) = end {
         kk.end_case(e);
     }
     kk.schedule(f);
+    TrapOutcome::Resume
 }
+
+fn user_fault(ec: u64, f: &TrapFrame) -> Option<End> {
+    out!("F07Q FAULT ec={ec:02x} elr={:x}", f.elr_el1);
+    Some(End::Fail("fault"))
+}
+
+/// `svc #imm` from EL0 (A07 supervisor): 0x80 Darwin, 0 harness.
+fn on_svc(f: &mut TrapFrame, imm: u16) -> TrapOutcome {
+    trap(f, Entry::Svc(imm))
+}
+
+fn on_fault(f: &mut TrapFrame, info: &ExceptionInfo, _: Fault) -> TrapOutcome {
+    trap(f, Entry::Fault(info.esr_el1 >> 26))
+}
+
+/// EL0 IRQ hook (A07-1).
+fn on_irq(f: &mut TrapFrame, intid: u32) -> TrapOutcome {
+    trap(f, Entry::Irq(intid))
+}
+
+fn on_panic(ctx: &TrapContext, reason: PanicReason) {
+    let (esr, elr, far) = (ctx.info.esr_el1, ctx.frame.elr_el1, ctx.info.far_el1);
+    out!("F07Q PANIC kernel exception esr={esr:x} elr={elr:x} far={far:x} {reason:?}");
+}
+
+static CALLBACKS: Callbacks = Callbacks {
+    user_svc: on_svc,
+    user_fault: on_fault,
+    kernel_panic: on_panic,
+};
 
 #[unsafe(no_mangle)]
 extern "C" fn kmain() -> ! {
     out!("F07Q BEGIN each case is one process; its tasks are EL0 threads of that process, not separate processes");
-    // SAFETY: QEMU enters at EL1; the vectors are 2 KiB aligned by the stub.
-    unsafe {
-        asm!("msr vbar_el1, {}", "isb", in(reg) addr_of!(f07_vectors) as u64, options(nostack));
-    }
+    // SAFETY: QEMU enters at EL1; A07's table is 2 KiB aligned by its entry.S.
+    unsafe { install_vectors() };
+    set_supervisor(&CALLBACKS);
+    set_irq_hook(on_irq);
     gic_init();
     let kk = k();
     kk.start_case(0);
     let mut frame = TrapFrame::zeroed();
     kk.schedule(&mut frame);
-    // SAFETY: frame targets EL0t (kernel-owned SPSR) at a harness entry point.
-    unsafe { f07_launch(&frame) }
+    loop {
+        // SAFETY: frame targets EL0t (kernel-owned SPSR) at a harness entry
+        // point; MMU off, see the module limits. Every callback resumes, so
+        // run_user only returns for what A07 does not pass to a callback
+        // (FIQ, SError, AArch32).
+        match unsafe { run_user(&mut frame) } {
+            Ok(TrapOutcome::Unsupported(u)) => {
+                out!("F07Q UNSUPPORTED {u:?}");
+                kk.end_case(End::Fail("fault=async"));
+                kk.schedule(&mut frame);
+            }
+            other => {
+                out!("F07Q PANIC run_user {other:?}");
+                halt()
+            }
+        }
+    }
 }
 
 #[panic_handler]
