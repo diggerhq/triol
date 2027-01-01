@@ -811,6 +811,16 @@ Implement a guest-owned library with install-name resolution, arm64 exports, wra
 
 **Acceptance** — Cross-check symbols and calling convention with independent inspection. Show raw failures become expected C results. No forwarding to a host library or fake success. Produce an inventory of all unresolved imports.
 
+### C04-1 · Supply the Darwin arm64 stack probe
+
+**Needs** C04, C06, C01
+
+**Owns** `runtime/libsystem/`
+
+C07's frozen no-argument launch first fails to bind ___chkstk_darwin. Provide the real arm64 stack probe under C04's libSystem install name. Establish register, stack and page semantics from permitted ABI evidence. Keep the C01 bytes and compiler settings unchanged. See integration/native/README.md for the private regression.
+
+**Acceptance** — Independent inspection confirms the export and calling convention. An original guest caller probes a valid multi-page stack and preserves the required state. Crossing a guard page faults, and a no-op mutant fails this test. Keep C04 and C06 green. Privately rerun both C07 layouts with the exact frozen probe and record the next divergence or successful launch. No reference binary or derived image in Git or CI.
+
 ### C05 · Prepare user-mode startup
 
 **Needs** B05, C03
@@ -833,7 +843,7 @@ Combine a controlled dynamic fixture and real guest dylib with the new kernel. I
 
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02
+**Needs** C06, C01, C02, C04-1
 
 **Owns** `integration/native/`
 
