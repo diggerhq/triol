@@ -53,4 +53,5 @@ The verifier FAILed @1483a478. A restrictive "All rights reserved" header wrongl
 
 ## N01-1-1-2-2 (PR #406, branch worker/N01-1-1-2-2)
 Claim: cs_a1e3zfj9a07w97bq on worker/N01-1-1-2-2, 2027-01-01.
+Report: [PR #406](https://github.com/diggerhq/triol/pull/406) ready @58792a18. Reproduced 8 UNCOVERED errors at 6a3e0492. Added research/gnustep-dispatch-profile/PROVENANCE.json separating original Apache-2.0 work and pinned LGPL-2.0-or-later patches. python3 policy/provenance/check.py --repo passed (2963 files, 0 errors, 46 existing warnings). make verify passed. research/gnustep-dispatch-profile/check.sh matched results.txt exactly, including 3 thin arm64 objects and all negative controls. Compile only.
 The verifier FAILed @6a3e049: all 8 new files lack provenance (8 UNCOVERED errors). Add provenance records so that `policy/provenance/check.py --repo` passes with no UNCOVERED file under the owned path.
