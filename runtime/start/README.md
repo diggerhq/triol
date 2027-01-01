@@ -222,10 +222,12 @@ slots for registered TLS images. Rebuild the host tool and kernel together.
 The verified harness allocates Mach reply ports through F04 (-26). Its
 synchronous -31 path checks the task send right, empty reply receive right,
 message shape and user buffer permissions. It handles anonymous
-`mach_vm_map` (4811) with zero mask, object, offset and copy,
+`mach_vm_map` (4811) with an alignment mask, null object, zero offset and copy,
 ANYWHERE plus an optional tag, current RW, maximum RW or ALL and default
 inheritance. Placement starts at the page containing the hint or the arena
-base, whichever is higher, then retries from the base. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
+base, whichever is higher, then retries from the base. Each candidate
+start must satisfy the next power of two at least as large as mask + 1,
+with a minimum of 16 KiB. Overflowing alignments are rejected. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
 from a 16 MiB pool at 0x4000000000. The launcher excludes the entire
 window, including the stack guard. Frames last until guest shutdown.
 LP64 vm_allocate (3801) and mach_vm_allocate (4800) share the same

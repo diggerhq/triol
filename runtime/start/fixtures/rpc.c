@@ -114,6 +114,44 @@ static u64 protect(u64 addr, u64 len, u64 perm) {
   return !x1 && failed == (x0 != 0) ? x0 : ~0ul;
 }
 
+static int aligned_maps(u32 task, u32 reply) {
+  // A partially occupied first MiB, a hint within the arena, an end-of-arena
+  // retry, and a repeated hint must all preserve previous allocations.
+  const u64 hints[] = {0x160000000ul, 0x4000340000ul, 0x4000ffc000ul, 0x160000000ul};
+  const u32 offsets[] = {0x100000, 0x400000, 0x200000, 0x300000};
+  for (unsigned i = 0; i < 6; i++) {
+    u64 hint = i < 4 ? hints[i] : 0;
+    u32 msg[25] = {0x80001513, 100, task,     reply, 0,          4811,      1,
+                   0,          0,   19 << 16, 0,     1,          (u32)hint, (u32)(hint >> 32),
+                   0x100000,   0,   0xfffff,  0,     0x07000001, 0,         0,
+                   0,          3,   7,        1};
+    if (i == 4)
+      msg[16] = msg[17] = ~0u;
+    if (i == 5)
+      msg[16] = 0xffffff;
+    if (trap(-31, (u64)msg, 3, 100, 52, reply) || msg[5] != 4911)
+      return 133;
+    if (i >= 4) {
+      if (msg[1] != 36 || msg[8] != (i == 4 ? 4 : 3))
+        return 134;
+      continue;
+    }
+    if (msg[1] != 44 || msg[8] || msg[9] != offsets[i] || msg[10] != 0x40)
+      return 135;
+    volatile unsigned char *p = (void *)(0x4000000000ul + offsets[i]);
+    if (p[0] || p[0xfffff])
+      return 136;
+    p[0] = i + 1;
+    p[0xfffff] = i + 5;
+  }
+  for (unsigned i = 0; i < 4; i++) {
+    volatile unsigned char *p = (void *)(0x4000000000ul + offsets[i]);
+    if (p[0] != i + 1 || p[0xfffff] != i + 5)
+      return 137;
+  }
+  return 37;
+}
+
 /* Replay the observed startup requests with live task and reply names.
  * The preceding placement probes have populated [base, base+0x28000). */
 static int allocation_sequence(u32 task, u32 reply) {
@@ -149,7 +187,7 @@ static int allocation_sequence(u32 task, u32 reply) {
   for (u32 i = 0; i < 6; i++)
     if (protect(base + guards[i], 0x4000, 3) || p[guards[i]] != 10 + i)
       return 132;
-  return 37;
+  return aligned_maps(task, reply);
 }
 
 static int memory(u32 task, u32 reply, char mode) {

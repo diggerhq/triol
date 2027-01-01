@@ -20,8 +20,7 @@ fn anonymous(data: &[u8], base: u64, pages: &[u64; 1024]) -> Result<(u64, u64), 
     let flags = word(data, 32);
     let current = word(data, 48);
     let maximum = word(data, 52);
-    if wide(data, 24) != 0
-        || flags & !vm::VM_FLAGS_ALIAS_MASK != vm::VM_FLAGS_ANYWHERE
+    if flags & !vm::VM_FLAGS_ALIAS_MASK != vm::VM_FLAGS_ANYWHERE
         || wide(data, 36) != 0
         || word(data, 44) != 0
         || current != vm::VM_PROT_DEFAULT
@@ -33,10 +32,22 @@ fn anonymous(data: &[u8], base: u64, pages: &[u64; 1024]) -> Result<(u64, u64), 
     if size == 0 {
         return Err(vm::KERN_INVALID_ARGUMENT);
     }
-    free_range(wide(data, 8), size, base, pages)
+    free_range(wide(data, 8), size, wide(data, 24), base, pages)
 }
 
-fn free_range(address: u64, size: u64, base: u64, pages: &[u64; 1024]) -> Result<(u64, u64), u32> {
+fn free_range(
+    address: u64,
+    size: u64,
+    mask: u64,
+    base: u64,
+    pages: &[u64; 1024],
+) -> Result<(u64, u64), u32> {
+    // Match K02 placement, rejecting masks whose alignment overflows.
+    let alignment = mask
+        .checked_add(1)
+        .and_then(u64::checked_next_power_of_two)
+        .ok_or(vm::KERN_INVALID_ARGUMENT)?
+        .max(0x4000);
     let bytes = size.checked_add(0x3fff).ok_or(vm::KERN_INVALID_ARGUMENT)? & !0x3fff;
     // K02 find_space searches from the truncated hint, then from the
     // bottom. Only the first half of this L3 table belongs to the arena.
@@ -44,7 +55,15 @@ fn free_range(address: u64, size: u64, base: u64, pages: &[u64; 1024]) -> Result
     for start in [hint as usize, 0] {
         let mut run = 0;
         for (index, entry) in pages.iter().enumerate().skip(start) {
-            run = if entry & 1 == 0 { run + 0x4000 } else { 0 };
+            if entry & 1 != 0 {
+                run = 0;
+                continue;
+            }
+            // Only the first page of a free run must satisfy the mask.
+            if run == 0 && (base + ((index as u64) << 14)) & (alignment - 1) != 0 {
+                continue;
+            }
+            run += 0x4000;
             if run == bytes {
                 return Ok(((((index + 1) as u64) << 14) - bytes, bytes));
             }
@@ -114,7 +133,7 @@ pub extern "C" fn c05_rpc(
             } else if size == 0 {
                 Ok(Reply::Mapping(0, 0))
             } else {
-                free_range(wide(d, 8), size, base, pages)
+                free_range(wide(d, 8), size, 0, base, pages)
                     .map(|(offset, len)| Reply::Mapping(offset, len))
             }
         }
