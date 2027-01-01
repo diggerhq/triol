@@ -3,8 +3,8 @@
 **Blocked before main.** On f36c0d7, the unchanged C01 executable for
 `empty-no-args` failed to bind `___chkstk_darwin` in
 `/usr/lib/libSystem.B.dylib`. C04-1 moved the first refusal to
-`___stack_chk_fail`. C04-2 then exposed `___stderrp`. With C04-3 the first
-refusal is `___udivti3`. Both non-overlapping layouts gave that same
+`___stack_chk_fail`. C04-2 then exposed `___stderrp`. C04-3 exposed
+`___udivti3`. With L08-1 the first refusal is `_abort`. Both non-overlapping layouts gave that same
 first refusal on two QEMU 11.1.2 TCG boots. No probe syscall ran. The other
 imports below are static observations only.
 
@@ -34,19 +34,18 @@ The 24 external names agree with C01's recorded bind facts. The protected C04
 build supplies `___error`, `__exit`, `_write`, `___chkstk_darwin`,
 `___stack_chk_guard` and `___stack_chk_fail`. C04-3 supplies `___stderrp`, `___stdoutp`,
 `_fflush`, `_fprintf`, `_fputs`, `_fwrite`, `_printf` and `_putchar`.
-Ten imports remain.
+L08-1 supplies `___udivti3`. Nine imports remain.
 
 | Owner | Imports absent from C04 | Evidence and next step |
 |---|---|---|
 | L04 / F01 | `_read`, `_close`, `_open` | L04 generates the first two in a separate dylib. It exports `___open` instead of `_open`. Check wrapper semantics, binding and file operations. |
-| L05 / L08 | `___udivti3` | First unresolved import. Bind unsigned 128-bit division through libSystem. |
-| L05 | `_abort` | General libc termination semantics remain with L05. |
+| L05 | `_abort` | First unresolved import. Verify SIGABRT termination with the public abort case. |
 | L05 | `_strcmp`, `_strerror`, `_strlen`, `_strtol`, `_strtoul` | String and conversion functions. |
 
 Before C04-2, the proposed E04 inventory assigned three of the 20 gaps to
-L04 and 17 to L05. C04-2 and C04-3 now supply ten of those 17.
-Of the ten remaining gaps, three are file calls and seven are in the original
-L05 group, including the compiler builtin shared with L08. L04 exports
+L04 and 17 to L05. C04-2, C04-3 and L08-1 supply eleven of those 17.
+Of the nine remaining gaps, three are file calls and six are in the original
+L05 group. L04 exports
 still need to be exposed through C04's install name.
 
 ### C04-3 output scope
