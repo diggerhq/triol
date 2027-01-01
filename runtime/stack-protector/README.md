@@ -17,9 +17,11 @@ Clang, LLD, LLVM tools and qemu-system-aarch64. All images are generated locally
   local, initialize it and copy it back. Discard the launch on any resolution,
   copy or initialization error. Report missing entropy as
   `T0 UNSUPPORTED k10 entropy_source`. Never reseed live frames.
-* Only the test build composes these components here. Shared C04 builds, C05
-  launch code and C07 are unchanged. Their owners must wire the above steps
-  into shared launches. No private replay or gate acceptance is claimed.
+* The shared C06 path uses C04’s `build-protected.sh` and C05’s
+  `launch_protected`. The kernel supplies K10 entropy and handles a missing
+  source with `T0 UNSUPPORTED <launch> entropy_source`. The legacy C04 ABI
+  fixture and ordinary C05 launcher remain available for unprotected images.
+  The test-only descriptor and guard samples below stay out of shared startup.
 
 ## Public evidence
 

@@ -16,11 +16,8 @@ ld.lld --gc-sections --wrap=c05_enter_el0 -T ../start/harness/link.ld -o "$b/tes
 cc=(clang --target=arm64-apple-macos14)
 ld=(ld64.lld -arch arm64 -platform_version macos 14.0 14.0 -no_uuid -no_adhoc_codesign \
     -no_function_starts -no_data_in_code_info)
-"${cc[@]}" -c ../libsystem/src/libsystem.S -o "$b/base.o"
-"${cc[@]}" -c protector.S -o "$b/protector.o"
+sh ../libsystem/build-protected.sh "$b"
 lib=$b/libSystem.B.dylib
-"${ld[@]}" -dylib -install_name /usr/lib/libSystem.B.dylib -compatibility_version 1.0.0 \
-    -current_version 1.0.0 -o "$lib" "$b/base.o" "$b/protector.o"
 fix=$b/libc05fix.dylib
 "${cc[@]}" -O1 -fno-stack-protector -ffreestanding -c tests/early.c -o "$b/early.o"
 "${ld[@]}" -no_fixup_chains -dylib -install_name /usr/lib/libc05fix.dylib -o "$fix" "$b/early.o" "$lib"
