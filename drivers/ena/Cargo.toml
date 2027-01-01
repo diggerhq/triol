@@ -8,12 +8,6 @@ publish = false
 [lib]
 path = "src/lib.rs"
 
-[features]
-# Negative control: the driver trusts every RX completion (no req_id, length or first/last
-# checks) and every admin completion (no command-id match). The malformed-input tests
-# must fail with this feature on.
-trust-device = []
-
 [profile.dev]
 panic = "abort"
 debug = 1

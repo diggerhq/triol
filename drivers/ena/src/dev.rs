@@ -266,7 +266,7 @@ impl<P: Platform> Ena<P> {
             }
             self.acq.ctr = self.acq.ctr.wrapping_add(1);
             let cid = le16(&c, 0) & 0x0fff;
-            if cid != id && !cfg!(feature = "trust-device") {
+            if cid != id {
                 self.stats.admin_unknown += 1;
                 self.p.log(format_args!(
                     "ena: dropped admin completion for unknown command {} (waiting for {})",
@@ -520,7 +520,6 @@ impl<P: Platform> Ena<P> {
         }
     }
 
-    #[cfg(not(feature = "trust-device"))]
     fn take_rx(&mut self, id: u16, len: usize, status: u32, out: &mut [u8]) -> Option<usize> {
         let idx = id as usize;
         let id_ok = idx < IO_DEPTH as usize && self.rx.busy[idx];
@@ -546,17 +545,6 @@ impl<P: Platform> Ena<P> {
             return None;
         }
         self.p.dma_read(self.rx.bufs[idx], &mut out[..len]);
-        self.post_rx(id);
-        Some(len)
-    }
-
-    #[cfg(feature = "trust-device")]
-    fn take_rx(&mut self, id: u16, len: usize, _status: u32, out: &mut [u8]) -> Option<usize> {
-        let idx = id as usize;
-        self.rx.busy[idx] = false;
-        let mut tmp = [0u8; BUF_SIZE];
-        self.p.dma_read(self.rx.bufs[idx], &mut tmp[..len]);
-        out[..len].copy_from_slice(&tmp[..len]);
         self.post_rx(id);
         Some(len)
     }

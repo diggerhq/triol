@@ -9,7 +9,7 @@
    "kind": "source",
    "lane": "original-kernel",
    "origin": "original",
-   "authors": ["Claude via OpenComputer thread for ticket EC03"],
+   "authors": ["Claude via OpenComputer thread for ticket EC03 and Codex for test isolation"],
    "generated": "yes",
    "generated_by": "claude-opus-5-5 in the EC03 OpenComputer worker thread, 2027-01-01",
    "upstream": {},
