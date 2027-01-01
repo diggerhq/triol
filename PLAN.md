@@ -1457,7 +1457,17 @@ IORegistry with a Tirol device tree (platform expert, display, HID, GPU, audio n
 
 Parse LC_CODE_SIGNATURE superblobs (CodeDirectory, requirements, entitlements DER and XML), verify page hashes on map, keep per-process csflags, implement csops/csops_audittoken. Policy modes: record, warn, enforce (ad-hoc allowed). No Apple trust chain, no notarization.
 
-**Acceptance** — Positive: An ad-hoc signed and a Developer-ID signed Mac binary both load; csops returns the Mac-observed flags and entitlements. Negative control: Flipping one byte in a signed page makes the process die with the Mac-observed kill reason in enforce mode. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+**Acceptance** — Positive: An ad-hoc signed Mac binary loads and runs in the guest to exact output and status; Developer-ID, XML and DER signature blobs parse and verify on the host against the reference vectors. Negative control: Flipping one byte in a signed page makes the process die in enforce mode with the Mac-observed kill reason (signal 9, CODESIGNING, 2 "Invalid Page") and a healthy successor runs. Evidence from a guest run graded against the reference profile. Split 2027-01-01: Developer-ID and entitled guest launches, csops parity and T0 UNSUPPORTED trapping moved to K08-2.
+
+### K08-2 · Launch Developer-ID and entitled binaries with csops parity
+
+**Needs** K08
+
+**Owns** `kernel/codesign/`
+
+Finish the K08 remainder: let a Developer-ID signed and an entitlement-bearing Mac binary launch in the guest under the K08 policy modes (no Apple trust chain, no notarization), return csops/csops_audittoken flags and entitlements, and trap unimplemented codesign entry points as T0 UNSUPPORTED. Do not weaken the refusal of unverified signatures kept by G2 (#460).
+
+**Acceptance** — Positive: A Developer-ID signed and an entitlement-bearing Mac binary both launch in the guest at both layouts; csops returns flags and entitlements equal to the Mac reference profile. Negative control: An unverified or tampered signature is still refused exactly as on main after #460; an unimplemented csops operation traps as T0 UNSUPPORTED rather than returning success. Evidence from a guest run graded against the reference profile.
 
 ### K09 · Enforce an App Sandbox policy
 
