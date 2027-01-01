@@ -45,6 +45,7 @@ Claim: cs_xyh0bdqspkvh7ga0 on worker/L06-5, 2027-01-01.
 The verifier FAILed @9c42d504: all 8 new files lack provenance coverage. Add provenance records so that `python3 policy/provenance/check.py --repo` reports no UNCOVERED file under the owned path. The PR still stacks on L06 #211, so keep that hold stated in the body.
 
 ## I01-1-1 (PR #433, branch worker/I01-1-1)
+Claim: cs_t7fkfsdhbx8ncwjr on worker/I01-1-1, 2027-01-01.
 The verifier FAILed @1483a478. A restrictive "All rights reserved" header wrongly inherited LicenseRef-Zsh, with no error. Detect restrictive per-file notices and report them as an error instead of inheriting the package licence. Add that header as a negative vector that must fail.
 
 ## N01-1-1-2-2 (PR #406, branch worker/N01-1-1-2-2)
