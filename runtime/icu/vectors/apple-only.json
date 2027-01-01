@@ -1,0 +1,23 @@
+{
+ "note": "U_CAPI functions declared in Apple's open-source ICU headers (apple-oss-distributions/ICU tag ICU-76142.5.1.200, icu/icu4c/source/{common,i18n,io}/unicode/*.h) and not in upstream ICU 78.3. Names only (interface facts); no Apple code. Each is exported as a trap stub; index = position in this list.",
+ "source": {
+  "url": "https://github.com/apple-oss-distributions/ICU/archive/refs/tags/ICU-76142.5.1.200.tar.gz",
+  "sha256": "fcdd02d9f185e4ef924c9402e44d168e932c0eeffe2152b65bed45eeccb58451"
+ },
+ "symbols": [
+  "ualoc_canonicalForm",
+  "uatimezone_close",
+  "uatimezone_getDisplayName",
+  "uatimezone_getOffset",
+  "uatimezone_getOffsetFromLocal",
+  "uatimezone_getTimeZoneTransitionDate",
+  "uatimezone_open",
+  "ucol_isCompressibleLeadByte",
+  "udat_patternCharToDateFormatField",
+  "udtitvfmt_formatCalendarToResultA",
+  "udtitvfmt_formatToResultA",
+  "udtitvfmt_getPatternString",
+  "ulistfmt_openWithPatterns",
+  "uplrules_getSampleForKeyword"
+ ]
+}

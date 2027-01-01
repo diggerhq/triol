@@ -1,0 +1,44 @@
+{
+ "name": "icu",
+ "type": "tarball",
+ "url": "https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz",
+ "revision": "3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0",
+ "strip": 1,
+ "upstream_tag": "release-78.3 (commit 21d1eb0f306e1141c10931e914dfc038c06121da); sha512 checked against the release's SHASUM512.txt",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required)",
+ "authors": [
+  "Unicode, Inc. and others (ICU project)"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [
+  {
+   "glob": "source/test/**",
+   "reason": "test suites are not built into libicucore; source/test/testdata/cldr/personNameTest carries Unicode-DFS-2016, outside the A11 allowlist"
+  },
+  {
+   "glob": "source/aclocal.m4",
+   "reason": "autotools script (GPL with autoconf exception); runtime/icu builds without configure, so it is not used"
+  },
+  {
+   "glob": "source/config.guess",
+   "reason": "autotools script (GPL with autoconf exception); runtime/icu builds without configure, so it is not used"
+  },
+  {
+   "glob": "source/config.sub",
+   "reason": "autotools script (GPL with autoconf exception); runtime/icu builds without configure, so it is not used"
+  },
+  {
+   "glob": "source/tools/**",
+   "reason": "ICU build tools (genrb, icupkg, toolutil) are not part of libicucore; runtime/icu packages data with tools/dat.py instead"
+  }
+ ],
+ "overrides": [],
+ "license_texts": {},
+ "modifications": [],
+ "build_time_data_removals": [
+  {
+   "item": "icudt78l/brkitr/cjdict.dict",
+   "reason": "CJ dictionary built from IPADIC; LICENSE carries the ipadic terms, excluded from the shipped archive unless approved (R04 brief). Removed by runtime/icu/tools/dat.py, checked absent by tools/datver.py."
+  }
+ ]
+}

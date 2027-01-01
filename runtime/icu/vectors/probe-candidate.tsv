@@ -1,0 +1,38 @@
+icu_version	78.3.0.0
+unicode_version	17.0.0.0
+data_version	78.3.0.0
+uregex_groupCount	2
+uregex_match.0	5-20 g1=5-8
+uregex_match.1	22-34 g1=22-25
+uregex_replaced	mail <example:ann>, <test:bob>; done
+uregex_clone_find	1 22
+uregex_reset_findNext	1 5
+uregex_uprop.0	0-2
+uregex_uprop.1	3-5
+uregex_uprop.2	6-8
+uregex_bad_pattern	U_REGEX_MISMATCHED_PAREN null
+ucol_UCAVersion	17.0.0.0
+ucol_strcoll.en_US.0	-1
+ucol_strcoll.en_US.1	-1
+ucol_strcoll.en_US.2	-1
+ucol_strcoll.de_DE.0	-1
+ucol_strcoll.de_DE.1	-1
+ucol_strcoll.de_DE.2	-1
+ucol_strcoll.sv_SE.0	-1
+ucol_strcoll.sv_SE.1	1
+ucol_strcoll.sv_SE.2	-1
+ucol_strcoll.ja_JP.0	-1
+ucol_strcoll.ja_JP.1	-1
+ucol_strcoll.ja_JP.2	-1
+ucol_strcoll.root.0	-1
+ucol_strcoll.root.1	-1
+ucol_strcoll.root.2	-1
+udat_format.en_US	0054 0068 0075 0072 0073 0064 0061 0079 002c 0020 004a 0061 006e 0075 0061 0072 0079 0020 0031 002c 0020 0032 0030 0032 0036 0020 0061 0074 0020 0035 003a 0033 0030 003a 0030 0030 202f 0041 004d
+udat_format.de_DE	0044 006f 006e 006e 0065 0072 0073 0074 0061 0067 002c 0020 0031 002e 0020 004a 0061 006e 0075 0061 0072 0020 0032 0030 0032 0036 0020 0075 006d 0020 0030 0035 003a 0033 0030 003a 0030 0030
+udat_format.ja_JP	0032 0030 0032 0036 5e74 0031 6708 0031 65e5 6728 66dc 65e5 0020 0035 003a 0033 0030 003a 0030 0030
+udat_format.ar_EG	0627 0644 062e 0645 064a 0633 060c 0020 0661 0020 064a 0646 0627 064a 0631 0020 0662 0660 0662 0666 0020 0641 064a 0020 0665 003a 0663 0660 003a 0660 0660 0020 0635
+udat_iso	2026-01-01T13:30:00Z
+udat_parse_roundtrip	1
+ucal_fields	2026-07-01 02 zone=3600000 dst=3600000
+ucal_tzdata	2026a
+failures	0
