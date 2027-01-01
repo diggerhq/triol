@@ -41,7 +41,7 @@ def main():
     open(os.path.join(b, "notes.txt"), "w").write("not mach-o")
     src = os.path.join(t, "src")
     os.makedirs(os.path.join(src, "src", "external", "libfoo"))
-    open(os.path.join(src, "src", "external", "libfoo", "LICENSE"), "w").write("Apple Public Source License Version 2.0")
+    open(os.path.join(src, "src", "external", "libfoo", "LICENSE"), "w").write("SPDX-License-Identifier: MIT\n")
     subs = os.path.join(t, "subs.txt")
     open(subs, "w").write(" 0123abc src/external/libfoo (heads/x)\n")
 
@@ -58,7 +58,7 @@ def main():
     r = run(os.path.join(HERE, "table.py"), inv, src, subs, table)
     assert r.returncode == 0, r.stderr
     rows = json.load(open(table))["rows"]
-    assert len(rows) == 2 and all(x["license"] == "APSL-2.0" and x["source_rev"] == "0123abc" for x in rows), rows
+    assert len(rows) == 2 and all(x["license"] == "MIT" and x["source_rev"] == "0123abc" for x in rows), rows
     r = run(os.path.join(HERE, "verify.py"), table, inv)
     assert r.returncode == 0, r.stdout
     print("PASS positive: inventory, table and verify agree on 2 arm64 dylibs")

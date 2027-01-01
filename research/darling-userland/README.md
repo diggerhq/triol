@@ -25,9 +25,19 @@ RESULTS=/tmp/i02 ./check.sh
 Darling builds arm64 Mach-O on an x86_64 Linux host with its bundled clang
 driver setup and ld64 (cctools-port); no Mac is involved.
 
+## Policy patch
+
+`src/external/swift` ships 36 prebuilt Swift runtime and overlay dylibs,
+unmodified from swift.org packages, through Git LFS. They are Apple-built
+binaries, which Tirol does not take, so `build.sh` deletes them from the
+scratch tree and skips their install step. There is no Swift toolchain in the
+build, so no Swift is compiled either. Anything that needs Swift shows up as
+not built.
+
 ## Stubs
 
-I02 needs I01, L04 and C05, which are in flight. Until they land:
+I02 needs I01, L04 and C05. I01 is merged: licences come from its scanner
+(`policy/imports/imports.py`). L04 and C05 are in flight; until they land:
 
 - **L04 libsystem_kernel**: not available, so Darling's own bottom
   (`libsystem_kernel` emulation calling darlingserver) is what this build links
@@ -35,7 +45,3 @@ I02 needs I01, L04 and C05, which are in flight. Until they land:
 - **C05 user-mode startup**: not available, so no dylib is loaded on a Tirol
   guest yet and no G3 CLI is run. Rows say `g3_cli: blocked`. Nothing is
   marked as loading or passing by reasoning alone.
-- **I01 import pipeline**: not available, so licences are `detected` from each
-  source tree's licence file, not an SPDX per-file scan, and there is no
-  PROVENANCE.json for Darling yet (it is not imported, only fetched at a
-  pinned revision to build).
