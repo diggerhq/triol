@@ -512,7 +512,7 @@ fn launch_refuses_before_mapping_unknown_interpreter() {
 }
 
 #[test]
-fn launch_records_signature_and_rejects_out_of_range_data() {
+fn launch_refuses_unverified_and_out_of_range_signatures() {
     let d = built();
     let signed = "c05prog-signed";
     assert!(Command::new("ld64.lld")
@@ -541,15 +541,6 @@ fn launch_records_signature_and_rejects_out_of_range_data() {
         .status()
         .unwrap()
         .success());
-    // Match fixtures/build.sh. Rounding changes signed bytes, so this also
-    // checks that launch treats the signature as opaque metadata.
-    assert!(Command::new("python3")
-        .args(["-I", "tools/round_linkedit.py"])
-        .arg(d.join(signed))
-        .status()
-        .unwrap()
-        .success());
-
     let signature_command = |b: &[u8]| {
         let mut off = 32;
         for _ in 0..u32_at(b, 16) {
@@ -575,11 +566,10 @@ fn launch_records_signature_and_rejects_out_of_range_data() {
     let malformed_store = store_with_program(exe);
     for slide in [0, 0x7_0000_c000] {
         run_launch(&signed_store, slide, |space, _, result| {
-            let launched = result.unwrap();
-            let main = &launched.program.images[0];
-            assert_eq!(main.path, "/bin/c05prog");
-            assert_eq!(main.signature, Some(start..end));
-            assert!(space.translate(launched.entry.pc).is_some());
+            assert!(matches!(result.unwrap_err(),
+                StartError::Load(tirol_linker::LoadError::UnsupportedCommand { image, cmd: 0x1d })
+                    if image == "/bin/c05prog"));
+            assert_eq!(space.mapped_pages(), 0);
         });
         run_launch(&malformed_store, slide, |space, _, result| {
             let err = result.unwrap_err();

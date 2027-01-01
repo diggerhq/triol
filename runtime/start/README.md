@@ -54,29 +54,15 @@ frame nor memory; A05 refuses MH_DYLDLINK/MH_PIE. `check.sh` runs it when
 `kernel/tasks` exists and prints `NOT RUN` otherwise.
 
 C05 passes the intact A12 plan to `tirol_linker::load_c05`. The loader
-checks the recorded commands against each stored image. C05 permits one
-additional command, `LC_DYSYMTAB` (0xb), because A12 resolves binds from
-dyld information without reading the indirect symbol table. For `LC_CODE_SIGNATURE`
-(0x1d), C03-3 checks the command and records the half-open file range in
-`LoadedImage.signature`. It does not verify the signature contents.
-
-The host test launches an ad-hoc signed executable at both slides and
-checks the recorded range against the load command. As for the unsigned
-fixture, rounding `__LINKEDIT` changes the header after linking, so the
-signature cannot establish integrity. Extending only the signature size
-one byte past EOF yields `image_mismatch` for `/bin/c05prog` before mapping.
-
-### Separate K08 verification work
-
-Signature enforcement still requires K08 to check the exact mapped bytes.
-Use a valid signed fixture and a copy with one covered byte changed while
-keeping the signature unchanged. Check successful execution and observed
-flags for the valid image, then verify the altered page cannot execute and
-capture the enforcement outcome and cleanup on both layouts.
+checks the recorded commands against each stored image. Both profiles validate
+`LC_DYSYMTAB` ranges. Ordinary launches reject unverified signatures
+before mapping. The host tests exercise both slides with the intact signed
+fixture and a signature extending one byte past EOF. The latter yields
+`image_mismatch`. Only the K08-enforced entry may load a signed main.
 
 ## Known gaps worked around here (reported in the PR)
 
-- C03 requires page-rounded `__LINKEDIT` vmsize; ld64.lld emits unrounded → `tools/round_linkedit.py`.
+- The older fixtures retain their rounded `__LINKEDIT`. The TLV pair and protected provider use the original linker output.
 - A12 rejects `__init_offsets`, empty classic bind streams and lld's lazy rebase+bind pair
   → fixtures use `-no_fixup_chains` and call imports through bound pointers.
 
@@ -101,9 +87,11 @@ L01 result stops immediately via L01-1. The harness reports
 `T0 UNSUPPORTED 1 tlv_unregistered_image`. A missing bootstrap bind itself
 is still a planning error.
 
-`check.sh` builds a synthetic C04 + L01 provider and two TLV images.
-The host replays the guest dispatch loop against native callbacks and checks
-arguments against Mach-O symbols. In TCG both constructors read initialized
+`check.sh` builds protected libSystem via `../libsystem/build-protected.sh`
+and two synthetic TLV images. The host reads QEMU's filtered CPU trace in
+`target/c05-run/tlv/initializer_reads_tlv/calls.log`. It checks the two
+registration calls and both constructor PCs in order against llvm-nm, including
+the six argument registers at each registration. In TCG both constructors read initialized
 and zero-fill storage and increment the initialized values. Main checks both
 images for those increments and zero-fill. Three controls hide the export,
 move registration after constructors or remove it in temporary builds.

@@ -1,7 +1,7 @@
 """C05 TLV regression. Reuse the existing launcher, slides and TCG kernel."""
 import runpy
+import re
 import shutil
-import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -13,7 +13,6 @@ build = out / "build"
 pair = out / "tlv"
 slide = runner["SLIDES"]["s1"]
 subprocess.run(["sh", "fixtures/tlv.sh", pair], check=True)
-subprocess.run(["cc", "tests/tlv_host.c", "-o", pair / "host"], check=True)
 files = {n: str(pair / n) for n in ("c05prog", "libSystem.B.dylib", "libc05fix.dylib")}
 for name, path in files.items():
     print("SHA256 TLV", name, runner["sha"](path))
@@ -25,7 +24,7 @@ def launch(name, **changes):
     rc, info, err = runner["tstart"](str(d), dict(files, **changes), slide)
     if rc:
         sys.exit(f"FAIL {name}: {info} {err}")
-    serial = runner["qemu"](str(d), str(build / "kernel.elf"), 10)
+    serial = runner["qemu"](str(d), str(build / "kernel.elf"), 10, pcs if name == "initializer_reads_tlv" else ())
     return d, serial.splitlines()
 
 
@@ -35,19 +34,24 @@ def symbols(name, base):
             for line in lines if len(line.split()) == 3}
 
 
+# Observe actual EL0 calls at function entry, including the six AArch64 arguments.
+reg = symbols("libSystem.B.dylib", slide["libsys"])["_tirol_tlv_register"]
+images = [symbols(name, slide[key]) for name, key in
+          [("libc05fix.dylib", "fix"), ("c05prog", "exe")]]
+ctors = [image["_initializer_reads_tlv"] for image in images]
+pcs = [reg, *ctors]
+
+
 def host(d):
-    # Read the guest page using the launch descriptor's VA -> PA mapping.
-    data = (d / "launch.bin").read_bytes()
-    words = struct.unpack("<%dQ" % (len(data) // 8), data)
-    pages = dict(zip(words[16::3], words[17::3]))
-    offset = pages[words[3]] - words[12]
-    page = (d / "ram.bin").read_bytes()[offset:offset + 16384]
-    provider = symbols("libSystem.B.dylib", slide["libsys"])
-    args = [pair / "host", hex(provider["_tirol_tlv_register"])]
-    for image, key in [("libc05fix.dylib", "fix"), ("c05prog", "exe")]:
-        syms = symbols(image, slide[key])
-        args.extend([hex(syms["_initialized$tlv$init"]), hex(syms["_initialized"])])
-    subprocess.run(args, input=page, check=True)
+    calls = []
+    for block in (d / "calls.log").read_text().split("PC=")[1:]:
+        pc = int(block.split()[0], 16)
+        args = [int(x, 16) for x in re.findall(r"X0[0-5]=([0-9a-fA-F]+)", block)]
+        calls.append((pc, args if pc == reg else []))
+    expected = [(reg, [im["_initialized$tlv$init"], 4, 8, 2, im["_initialized"], 2])
+                for im in images] + [(ctor, []) for ctor in ctors]
+    if calls != expected:
+        sys.exit(f"FAIL host_registration_before_first_initializer: {calls} != {expected}")
     print("PASS host_registration_before_first_initializer")
 
 
