@@ -1,0 +1,551 @@
+//! C03: guest user-mode Mach-O loader subset.
+//!
+//! Input: an A12 [`LinkPlan`], the same immutable image store it was planned from, and an
+//! A06 [`AddressSpace`]. The loader re-checks every part of the plan it acts on (it treats
+//! the plan as data, not as authority), maps each image's segments into fresh zeroed
+//! frames with their initial protection, copies file bytes in, applies every fixup, and
+//! then runs initializers exactly once, dependencies first, through a caller-supplied
+//! [`Cpu`]. It never consults a host file, host symbol or Apple cache, and it has no ELF
+//! code path: this crate only understands the Mach-O plan.
+//!
+//! Only the load commands and fixup forms measured on the C03 and A12 fixtures are
+//! accepted. Everything else is an explicit [`LoadError`], never an approximation.
+#![no_std]
+#![forbid(unsafe_code)]
+
+extern crate alloc;
+
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use tirol_link_plan::{macho, trie, Action, LinkPlan, PlanError, Request, Store};
+use tirol_memory::{AddressSpace, FrameSource, HwSink, Perm, PhysMem};
+
+/// Non-linking load commands the planner records as ignored and that the loader has
+/// measured on its fixtures: LC_SYMTAB and LC_BUILD_VERSION. The loader does not act on
+/// them. Any other ignored command (code signature, function starts, split info, ...)
+/// is refused until someone measures what it needs.
+pub const MEASURED_IGNORED: &[u32] = &[0x2, 0x32];
+/// Largest number of images and fixups the loader accepts (matches A12's bounds).
+pub const MAX_IMAGES: usize = 32;
+pub const MAX_FIXUPS: usize = 1 << 16;
+const PTR: u64 = 8;
+/// Exclusive end of user virtual addresses in this profile (48-bit VA, lower half).
+pub const USER_VA_END: u64 = 1 << 47;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LoadError {
+    /// The planner refused the images.
+    Plan(PlanError),
+    /// A load command the planner ignored but the loader has not measured.
+    UnsupportedCommand {
+        image: String,
+        cmd: u32,
+    },
+    /// A segment shape outside the subset (alignment, protection, reserved with bytes).
+    UnsupportedSegment {
+        image: String,
+        segment: String,
+        why: &'static str,
+    },
+    /// The plan does not match the bytes handed to the loader.
+    Image {
+        image: String,
+        why: &'static str,
+    },
+    /// Two images, or an image and the reserved zero page, share addresses.
+    Overlap {
+        image: String,
+        other: String,
+    },
+    /// A fixup would write or point outside the mapped objects it belongs to.
+    FixupEscape {
+        addr: u64,
+        why: &'static str,
+    },
+    /// An A06 operation failed.
+    Memory {
+        image: String,
+        op: &'static str,
+        err: tirol_memory::Error,
+    },
+    TooMany {
+        what: &'static str,
+    },
+    /// Initializers already ran (or started and failed); they never run twice.
+    AlreadyInitialized,
+    /// Code was called before initialization finished.
+    NotInitialized,
+    /// An initializer faulted; the program stays unusable.
+    InitFault {
+        image: usize,
+        pc: u64,
+        fault: Fault,
+    },
+    /// A called function faulted.
+    CallFault {
+        pc: u64,
+        fault: Fault,
+    },
+    /// `lookup` found no such export in a loaded image.
+    NoSuchSymbol {
+        image: String,
+        symbol: String,
+    },
+}
+
+impl LoadError {
+    /// `unsupported` for a mechanism outside the subset, `fail` otherwise.
+    pub fn status(&self) -> &'static str {
+        match self {
+            LoadError::Plan(p) => p.status(),
+            LoadError::UnsupportedCommand { .. } | LoadError::UnsupportedSegment { .. } => {
+                "unsupported"
+            }
+            _ => "fail",
+        }
+    }
+
+    pub fn reason(&self) -> &'static str {
+        match self {
+            LoadError::Plan(p) => p.reason(),
+            LoadError::UnsupportedCommand { .. } => "unsupported_command",
+            LoadError::UnsupportedSegment { .. } => "unsupported_segment",
+            LoadError::Image { .. } => "image_mismatch",
+            LoadError::Overlap { .. } => "overlap",
+            LoadError::FixupEscape { .. } => "fixup_escape",
+            LoadError::Memory { .. } => "memory",
+            LoadError::TooMany { .. } => "too_many",
+            LoadError::AlreadyInitialized => "already_initialized",
+            LoadError::NotInitialized => "not_initialized",
+            LoadError::InitFault { .. } => "init_fault",
+            LoadError::CallFault { .. } => "call_fault",
+            LoadError::NoSuchSymbol { .. } => "no_such_symbol",
+        }
+    }
+}
+
+/// Why guest code stopped abnormally, as reported by a [`Cpu`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Fault {
+    pub pc: u64,
+    pub why: &'static str,
+}
+
+/// Something that runs user code in the loaded address space: the real EL0 path in the
+/// kernel later, a test double now. `call` runs from `pc` with `args` in x0.. and
+/// returns x0 when the callee returns to the caller.
+pub trait Cpu {
+    fn call(&mut self, pc: u64, args: &[u64]) -> Result<u64, Fault>;
+}
+
+/// One mapped segment of a loaded image.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Mapped {
+    pub name: String,
+    pub va: u64,
+    pub len: u64,
+    pub perm: u8,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LoadedImage {
+    pub path: String,
+    pub slide: u64,
+    pub base: u64,
+    /// Mapped segments. A prot-0 reserve (`__PAGEZERO`) is listed in `reserved` instead.
+    pub mapped: Vec<Mapped>,
+    pub reserved: Vec<(u64, u64)>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum InitState {
+    Pending,
+    /// Started; stays here if an initializer faults, so nothing reruns.
+    Started,
+    Done,
+}
+
+/// A loaded program. Holds no reference to the address space; callers pass it a [`Cpu`]
+/// bound to the same space.
+#[derive(Debug)]
+pub struct Program {
+    pub images: Vec<LoadedImage>,
+    pub entry_pc: u64,
+    pub init_order: Vec<(usize, u64)>,
+    /// Slid fixup locations and the values written, in plan order.
+    pub fixups: Vec<(usize, u64, u64)>,
+    /// Initializers actually run, in order, as (image, pc).
+    pub inits_run: Vec<(usize, u64)>,
+    init: InitState,
+}
+
+fn lerr(image: &str, kind: impl FnOnce(String) -> LoadError) -> LoadError {
+    kind(image.to_string())
+}
+
+fn span_end(va: u64, len: u64) -> Option<u64> {
+    va.checked_add(len)
+}
+
+/// Check the whole plan against the bytes and the subset before touching memory.
+fn validate<S: Store + ?Sized>(
+    plan: &LinkPlan,
+    store: &S,
+    page: u64,
+) -> Result<Vec<LoadedImage>, LoadError> {
+    if plan.images.is_empty() || plan.images.len() > MAX_IMAGES {
+        return Err(LoadError::TooMany { what: "images" });
+    }
+    if plan.fixups.len() > MAX_FIXUPS {
+        return Err(LoadError::TooMany { what: "fixups" });
+    }
+    let mut out: Vec<LoadedImage> = Vec::new();
+    for (ii, im) in plan.images.iter().enumerate() {
+        let p = im.path.as_str();
+        if let Some(&cmd) = im.ignored.iter().find(|c| !MEASURED_IGNORED.contains(c)) {
+            return Err(lerr(p, |image| LoadError::UnsupportedCommand {
+                image,
+                cmd,
+            }));
+        }
+        let bytes = store.get(p).ok_or_else(|| {
+            lerr(p, |image| LoadError::Image {
+                image,
+                why: "planned image absent from store",
+            })
+        })?;
+        // The plan must describe these very bytes: same segment table.
+        let img = macho::parse(bytes).map_err(|_| {
+            lerr(p, |image| LoadError::Image {
+                image,
+                why: "bytes do not parse",
+            })
+        })?;
+        let same = img.segments.len() == im.segments.len()
+            && img.segments.iter().zip(&im.segments).all(|(a, b)| {
+                a.vmaddr.checked_add(im.slide) == Some(b.va)
+                    && a.vmsize == b.vmsize
+                    && a.fileoff == b.fileoff
+                    && a.filesize == b.filesize
+                    && a.initprot == b.initprot
+                    && a.maxprot == b.maxprot
+            });
+        if !same || (ii == 0) != (im.kind == "executable") {
+            return Err(lerr(p, |image| LoadError::Image {
+                image,
+                why: "plan does not match image bytes",
+            }));
+        }
+        let mut li = LoadedImage {
+            path: im.path.clone(),
+            slide: im.slide,
+            base: im.base,
+            mapped: Vec::new(),
+            reserved: Vec::new(),
+        };
+        for s in &im.segments {
+            let bad = |why| {
+                Err(LoadError::UnsupportedSegment {
+                    image: p.to_string(),
+                    segment: s.name.clone(),
+                    why,
+                })
+            };
+            if s.vmsize == 0 {
+                if s.filesize != 0 {
+                    return bad("file bytes in an empty segment");
+                }
+                continue;
+            }
+            if s.va % page != 0 || s.vmsize % page != 0 {
+                return bad("segment not aligned to the translation granule");
+            }
+            if span_end(s.va, s.vmsize).is_none_or(|e| e > USER_VA_END) {
+                return bad("segment outside user VA");
+            }
+            let file_end = s.fileoff.checked_add(s.filesize);
+            if s.filesize > s.vmsize || file_end.is_none_or(|e| e > bytes.len() as u64) {
+                return bad("segment file bytes outside the image");
+            }
+            if s.initprot & !7 != 0 || s.maxprot & !7 != 0 || s.initprot & !s.maxprot != 0 {
+                return bad("protection bits outside R/W/X or above maximum");
+            }
+            if s.initprot == 0 {
+                if s.maxprot != 0 || s.filesize != 0 {
+                    return bad("reserved segment with bytes or a maximum protection");
+                }
+                li.reserved.push((s.va, s.vmsize));
+                continue;
+            }
+            let perm = Perm::from_bits(s.initprot as u8);
+            let max = Perm::from_bits(s.maxprot as u8);
+            if perm.is_err() || max.is_err() {
+                return bad("protection rejected by A06 (W+X, or W/X without R)");
+            }
+            li.mapped.push(Mapped {
+                name: s.name.clone(),
+                va: s.va,
+                len: s.vmsize,
+                perm: s.initprot as u8,
+            });
+        }
+        if li.mapped.is_empty() {
+            return Err(lerr(p, |image| LoadError::Image {
+                image,
+                why: "image maps nothing",
+            }));
+        }
+        // No overlap with anything already accepted, mapped or reserved.
+        let mine = li
+            .mapped
+            .iter()
+            .map(|m| (m.va, m.len))
+            .chain(li.reserved.iter().copied());
+        for (va, len) in mine.collect::<Vec<_>>() {
+            for other in &out {
+                let theirs = other
+                    .mapped
+                    .iter()
+                    .map(|m| (m.va, m.len))
+                    .chain(other.reserved.iter().copied());
+                for (ova, olen) in theirs {
+                    if va < ova.saturating_add(olen) && ova < va.saturating_add(len) {
+                        return Err(LoadError::Overlap {
+                            image: p.to_string(),
+                            other: other.path.clone(),
+                        });
+                    }
+                }
+            }
+        }
+        out.push(li);
+    }
+    Ok(out)
+}
+
+fn writable_slot(li: &LoadedImage, addr: u64) -> bool {
+    li.mapped.iter().any(|m| {
+        m.perm & 2 != 0 && addr >= m.va && span_end(addr, PTR).is_some_and(|e| e <= m.va + m.len)
+    })
+}
+
+fn points_into(li: &LoadedImage, v: u64) -> bool {
+    li.mapped.iter().any(|m| v >= m.va && v < m.va + m.len)
+}
+
+/// Check every fixup independently of the planner: it must write one aligned pointer
+/// inside a writable mapped segment of its own image, and the value must point into a
+/// mapped segment of the image it names (its own for a rebase, the source image for a
+/// bind), or be zero for an unresolved weak import.
+fn check_fixups(plan: &LinkPlan, imgs: &[LoadedImage]) -> Result<(), LoadError> {
+    let esc = |addr, why| Err(LoadError::FixupEscape { addr, why });
+    let mut seen: Vec<u64> = Vec::with_capacity(plan.fixups.len());
+    for f in &plan.fixups {
+        let Some(li) = imgs.get(f.image) else {
+            return esc(f.addr, "fixup names an image that is not loaded");
+        };
+        if f.addr % PTR != 0 {
+            return esc(f.addr, "misaligned pointer");
+        }
+        if !writable_slot(li, f.addr) {
+            return esc(
+                f.addr,
+                "location outside a writable mapped segment of its image",
+            );
+        }
+        seen.push(f.addr);
+        match &f.action {
+            Action::Rebase { value } => {
+                if !points_into(li, *value) {
+                    return esc(f.addr, "rebase value outside its own mapped image");
+                }
+            }
+            Action::Bind {
+                from,
+                resolved,
+                value,
+                weak_import,
+                ..
+            } => {
+                if !resolved {
+                    if !weak_import || *value != 0 {
+                        return esc(f.addr, "unresolved bind that is not a weak import at 0");
+                    }
+                    continue;
+                }
+                let Some(src) = from.and_then(|t| imgs.get(t)) else {
+                    return esc(f.addr, "bind source image is not loaded");
+                };
+                if !points_into(src, *value) {
+                    return esc(f.addr, "bind value outside its source image");
+                }
+            }
+        }
+    }
+    seen.sort_unstable();
+    if seen.windows(2).any(|w| w[0] == w[1]) {
+        return esc(0, "two fixups write the same location");
+    }
+    Ok(())
+}
+
+/// Plan with A12 and load. `store` is used for planning and for the bytes copied in.
+#[allow(clippy::too_many_arguments)]
+pub fn plan_and_load<S: Store + ?Sized, const P: usize>(
+    store: &S,
+    req: &Request<'_>,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Program, LoadError> {
+    let plan = tirol_link_plan::plan(store, req).map_err(LoadError::Plan)?;
+    load(&plan, store, space, frames, mem, hw)
+}
+
+/// Map every image of `plan` into `space` and apply its fixups. All checks run before the
+/// first mapping. If an A06 operation fails afterwards, the space holds partial mappings
+/// and the caller must destroy it; nothing in it may run.
+pub fn load<S: Store + ?Sized, const P: usize>(
+    plan: &LinkPlan,
+    store: &S,
+    space: &mut AddressSpace<P>,
+    frames: &mut impl FrameSource,
+    mem: &mut impl PhysMem,
+    hw: &mut impl HwSink,
+) -> Result<Program, LoadError> {
+    let page = space.granule().size();
+    let imgs = validate(plan, store, page)?;
+    check_fixups(plan, &imgs)?;
+    for (ii, pi) in plan.init_order.iter().enumerate() {
+        let (img, pc) = *pi;
+        let ok = imgs.get(img).is_some_and(|li| {
+            pc % 4 == 0
+                && li
+                    .mapped
+                    .iter()
+                    .any(|m| m.perm & 4 != 0 && pc >= m.va && pc < m.va + m.len)
+        });
+        if !ok || plan.init_order[..ii].contains(pi) {
+            return Err(LoadError::Image {
+                image: imgs.get(img).map(|l| l.path.clone()).unwrap_or_default(),
+                why: "initializer outside executable code or listed twice",
+            });
+        }
+    }
+
+    for (im, li) in plan.images.iter().zip(&imgs) {
+        let bytes = store.get(&im.path).unwrap_or_default();
+        let merr = |op, err| LoadError::Memory {
+            image: li.path.clone(),
+            op,
+            err,
+        };
+        for s in im
+            .segments
+            .iter()
+            .filter(|s| s.vmsize != 0 && s.initprot != 0)
+        {
+            let perm = Perm::from_bits(s.initprot as u8).map_err(|e| merr("perm", e))?;
+            let max = Perm::from_bits(s.maxprot as u8).map_err(|e| merr("perm", e))?;
+            space
+                .map_zeroed(frames, mem, hw, s.va, s.vmsize, perm, max)
+                .map_err(|e| merr("map", e))?;
+            let (off, n) = (s.fileoff as usize, s.filesize as usize);
+            space
+                .kernel_write(mem, hw, s.va, &bytes[off..off + n])
+                .map_err(|e| merr("copy", e))?;
+        }
+    }
+    let mut fixups = Vec::with_capacity(plan.fixups.len());
+    for f in &plan.fixups {
+        let value = match &f.action {
+            Action::Rebase { value } => *value,
+            Action::Bind { value, .. } => *value,
+        };
+        space
+            .kernel_write(mem, hw, f.addr, &value.to_le_bytes())
+            .map_err(|err| LoadError::Memory {
+                image: imgs[f.image].path.clone(),
+                op: "fixup",
+                err,
+            })?;
+        fixups.push((f.image, f.addr, value));
+    }
+    Ok(Program {
+        images: imgs,
+        entry_pc: plan.entry_pc,
+        init_order: plan.init_order.clone(),
+        fixups,
+        inits_run: Vec::new(),
+        init: InitState::Pending,
+    })
+}
+
+impl Program {
+    /// Run every initializer once, dependencies first. A second call, or a call after an
+    /// initializer faulted, returns [`LoadError::AlreadyInitialized`] and runs nothing.
+    pub fn run_initializers(&mut self, cpu: &mut impl Cpu) -> Result<(), LoadError> {
+        if self.init != InitState::Pending {
+            return Err(LoadError::AlreadyInitialized);
+        }
+        self.init = InitState::Started;
+        for &(image, pc) in &self.init_order {
+            self.inits_run.push((image, pc));
+            cpu.call(pc, &[])
+                .map_err(|fault| LoadError::InitFault { image, pc, fault })?;
+        }
+        self.init = InitState::Done;
+        Ok(())
+    }
+
+    pub fn initialized(&self) -> bool {
+        self.init == InitState::Done
+    }
+
+    /// Slid address of an exported symbol of a loaded image (two-level: image and name).
+    pub fn lookup<S: Store + ?Sized>(
+        &self,
+        store: &S,
+        image: &str,
+        symbol: &str,
+    ) -> Result<u64, LoadError> {
+        let none = || LoadError::NoSuchSymbol {
+            image: image.to_string(),
+            symbol: symbol.to_string(),
+        };
+        let li = self
+            .images
+            .iter()
+            .find(|l| l.path == image)
+            .ok_or_else(none)?;
+        let bytes = store.get(image).ok_or_else(none)?;
+        let img = macho::parse(bytes).map_err(|_| none())?;
+        let blob = img
+            .dyld_info
+            .map(|d| d.export)
+            .or(img.exports_trie)
+            .unwrap_or_default();
+        let (o, n) = (blob.off as usize, blob.size as usize);
+        let t = bytes.get(o..o.saturating_add(n)).ok_or_else(none)?;
+        let ex = trie::exports(t, o as u64).map_err(|_| none())?;
+        let e = ex.iter().find(|e| e.name == symbol).ok_or_else(none)?;
+        if e.absolute {
+            return Err(none());
+        }
+        let v = li.base.checked_add(e.offset).ok_or_else(none)?;
+        if !points_into(li, v) {
+            return Err(none());
+        }
+        Ok(v)
+    }
+
+    /// Call guest code after initialization.
+    pub fn call(&self, cpu: &mut impl Cpu, pc: u64, args: &[u64]) -> Result<u64, LoadError> {
+        if self.init != InitState::Done {
+            return Err(LoadError::NotInitialized);
+        }
+        cpu.call(pc, args)
+            .map_err(|fault| LoadError::CallFault { pc, fault })
+    }
+}
