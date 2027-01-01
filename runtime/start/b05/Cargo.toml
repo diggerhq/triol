@@ -1,0 +1,17 @@
+[package]
+name = "tirol-start-b05"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "C05 -> B05 pre-integration adapter (test-only; needs kernel/tasks from B05)"
+
+[dependencies]
+tirol-start = { path = ".." }
+tirol-tasks = { path = "../../../kernel/tasks" }
+tirol-memory = { path = "../../../kernel/memory" }
+
+[dev-dependencies]
+tirol-image = { path = "../../../kernel/image" }
+
+# Standalone until the coordinator links crates.
+[workspace]

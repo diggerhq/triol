@@ -14,5 +14,12 @@ if rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-none-so
 else
   echo "FAIL aarch64-unknown-none-softfloat target not installed"; exit 1
 fi
+# B05 pre-integration (b05/): needs kernel/tasks, which is on worker/B05 (PR 33), not main.
+if [ -f ../../kernel/tasks/Cargo.toml ]; then
+  (cd b05 && cargo fmt --check && cargo test --locked -q)
+  echo "PASS C05 -> B05 adapter"
+else
+  echo "NOT RUN C05 -> B05 adapter (kernel/tasks absent on this base; B05 is PR 33)"
+fi
 out="${C05_OUT:-target/c05-run}"
 python3 -I tools/run.py --out "$out"

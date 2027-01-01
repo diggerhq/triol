@@ -19,6 +19,7 @@ Run `./check.sh` (host tests, no_std build, QEMU EL0 run at two slide sets).
 | `src/bin/tstart.rs` | Host CLI producing a RAM image + launch descriptor for the QEMU harness. |
 | `guest/` | The interpreter (`/usr/lib/dyld`): `__tirol_start` checks handoff, argument block and read-only store lookups, runs initializers, calls `main`, exits with its result. No x18, no FP/SIMD. |
 | `harness/` | Minimal EL1 test kernel for QEMU `virt`: 16 KiB granule, user pages per descriptor, serves `exit`/`write`/`getpid`, reports faults. Test double, not B05. |
+| `b05/` | Test-only C05 → B05 adapter crate (needs `kernel/tasks`). |
 | `stubs/b05_task.S` | **Stub** for B05: zeroes x1–x30 and `eret`s to EL0. |
 | `fixtures/` | Test program, one dylib with a constructor, and a libSystem built from C04. |
 | `tools/run.py` | Builds everything, runs guest and refusal cases, compares against `vectors/v0.json`. |
@@ -42,6 +43,15 @@ is refused there. B05 also fixes one 16 KiB stack page, x0 = challenge, x1 = 16.
 does its own mapping through A06 and needs from B05 an entry that takes a prepared
 address space plus this frame (e.g. `Task::from_prepared(pid, space, frame)`), keeping
 B05's handles and `exit`. Until then `stubs/b05_task.S` stands in.
+
+`b05/` shows C05's layout feeding B05 today, within B05's v0 limits: after B05's real
+`launch` of a static image, `seed()` writes C05's argument block into B05's stack page
+and C05's handoff into its read-only challenge page, then sets the frame with
+`Entry::frame()` (x1 = 16 becomes 0). Tests: layout read back through the task's own
+translation, handoff read-only to EL0, B05 `exit` still releases everything; refusals
+(block larger than one page, handoff larger than a page, C05 bounds) change neither
+frame nor memory; A05 refuses MH_DYLDLINK/MH_PIE. `check.sh` runs it when
+`kernel/tasks` exists and prints `NOT RUN` otherwise.
 
 ## Known gaps worked around here (reported in the PR)
 
