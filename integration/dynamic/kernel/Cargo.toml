@@ -15,6 +15,7 @@ test = false
 bench = false
 
 [dependencies]
+tirol-file-io = { path = "../../../runtime/file-io" }
 tirol-stack-protector = { path = "../../../runtime/stack-protector" }
 tirol-commpage = { path = "../../../kernel/commpage" }
 tirol-boot = { path = "../../../kernel/boot" }
@@ -31,6 +32,7 @@ tirol-start = { path = "../../../runtime/start" }
 # Diagnostic build: extra untyped TIROL DIAG lines (image bases, SVC call sites,
 # slides, frame counts). The T0 runner must reject it; tools/diag.py reads it.
 diag = []
+file-fixture = ["diag"]
 neg-no-entropy = []
 # Negative controls, each must be rejected (see check.sh).
 neg-with-dylib = []   # launch 3 keeps libc06 in the store
