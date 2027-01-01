@@ -51,6 +51,8 @@ Report: [PR #433](https://github.com/diggerhq/triol/pull/433) ready at 13290a9b.
 
 The verifier FAILed @1483a478. A restrictive "All rights reserved" header wrongly inherited LicenseRef-Zsh, with no error. Detect restrictive per-file notices and report them as an error instead of inheriting the package licence. Add that header as a negative vector that must fail.
 
+Round 2: the re-verifier FAILed @13290a9b. Replacing Src/main.c's notice with `/* Copyright Example. Redistribution prohibited. */` still silently inherits LicenseRef-Zsh, because the restriction regex at policy/imports/imports.py:181-183 only matches at the start of a line. Detect restrictive phrases (redistribution prohibited/not permitted, all rights reserved without a grant, proprietary, confidential) anywhere in the notice block, inline or wrapped, and report LICENSE_UNKNOWN. Add this inline header as a negative vector that must fail. Stay inside policy/imports, push to worker/I01-1-1 and mark the PR ready.
+
 ## N01-1-1-2-2 (PR #406, branch worker/N01-1-1-2-2)
 Claim: cs_a1e3zfj9a07w97bq on worker/N01-1-1-2-2, 2027-01-01.
 Report: [PR #406](https://github.com/diggerhq/triol/pull/406) ready @58792a18. Reproduced 8 UNCOVERED errors at 6a3e0492. Added research/gnustep-dispatch-profile/PROVENANCE.json separating original Apache-2.0 work and pinned LGPL-2.0-or-later patches. python3 policy/provenance/check.py --repo passed (2963 files, 0 errors, 46 existing warnings). make verify passed. research/gnustep-dispatch-profile/check.sh matched results.txt exactly, including 3 thin arm64 objects and all negative controls. Compile only.
