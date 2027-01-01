@@ -9,6 +9,9 @@ from diag import run, diag
 
 
 def grade(challenge, lines):
+    launches = [(int(row["pid"]), int(row["asid"])) for row in diag(lines, "LAUNCH")]
+    assert launches == [(41, 1), (41, 3), (42, 4)]
+    assert diag(lines, "FILES") == [{"launch": str(n), "open": "0"} for n in (1, 3, 4)]
     expected = ["T0 BOOT 14"]
     for n, pid, gen in ((1, 41, 1), (2, None, None), (3, 41, 2), (4, 42, 3)):
         expected.append(f"T0 START {n}")
@@ -57,7 +60,12 @@ if __name__ == "__main__":
     for boot in range(2):
         challenge, lines = run(elf, f"lifetime-{boot}.log")
         grade(challenge, lines)
+        extra = lines.copy()
+        extra.insert(lines.index("T0 START 2"), "TIROL DIAG LAUNCH pid=41 asid=2")
+        controls = [("publication on refusal", extra)]
         for old, new in [
+            ("FILES launch=3 open=0", "FILES launch=3 open=1"),
+            ("FILES launch=4", "MISSING launch=4"),
             ("STALE 3 41 1", "STALE 3 41 2"),
             ("ACTIVE 3 41 2", "ACTIVE 3 41 1"),
             ("CLEARED 1", "SKIPPED 1"),
@@ -65,9 +73,13 @@ if __name__ == "__main__":
             ("22000201", "22000200"),
             ("frames=0", "frames=1"),
         ]:
+            controls.append((old, [x.replace(old, new) for x in lines]))
+        for label, altered in controls:
             try:
-                grade(challenge, [x.replace(old, new) for x in lines])
+                grade(challenge, altered)
             except (AssertionError, ValueError):
                 continue
-            raise SystemExit(f"missed control {old}")
-        print("PASS task lifetime, reuse, rollback and six transcript controls")
+            raise SystemExit(f"missed control {label}")
+        print(
+            f"PASS task lifetime, reuse, rollback and {len(controls)} transcript controls"
+        )
