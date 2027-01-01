@@ -1,0 +1,241 @@
+{
+ "v": 0,
+ "note": "I03 pinned Apple open-source releases. Each tarball is codeload.github.com/apple-oss-distributions/<repo>/tar.gz/<commit>; sha256 is of that tarball as fetched 2027-01-01. 'recipe' says where the source list comes from: an Xcode target (upstream's own list) or, where the release ships no project for the product, a glob rule recorded here. 'licence_file' is the repo-level APPLE_LICENSE (APSL 2.0 text) used by the I01 scan for files with no licence header of their own.",
+ "toolchain": {
+  "image": "docker.io/library/debian:trixie",
+  "packages": [
+   "clang-19",
+   "lld-19",
+   "llvm-19",
+   "python3",
+   "curl",
+   "ca-certificates"
+  ],
+  "target": "arm64-apple-macos14.0"
+ },
+ "libraries": [
+  {
+   "name": "Libc",
+   "repo": "Libc",
+   "tag": "Libc-1752.120.2",
+   "commit": "4e34d0559e3a1b081afeb8604d9e204a1f31321d",
+   "sha256": "b5d2e89a8656178d7bb02d389ee528a8c518d539357350073165b37269758151",
+   "licence_file": "APPLE_LICENSE",
+   "dylib": "/usr/lib/system/libsystem_c.dylib",
+   "recipe": {
+    "xcode": "Libc.xcodeproj",
+    "targets": [
+     "Base",
+     "FreeBSD",
+     "NetBSD",
+     "TRE",
+     "FortifySource",
+     "Platform",
+     "libsystem_c.dylib"
+    ]
+   },
+   "headers": {
+    "include": "",
+    "private": ""
+   }
+  },
+  {
+   "name": "libpthread",
+   "repo": "libpthread",
+   "tag": "libpthread-539.100.4",
+   "commit": "1f4f5265b319111142f1bf3a27d4484ef5a98314",
+   "sha256": "48b84991ace3ce5018103bda2c5566f6308cd468fff062027809ffe21b2652bf",
+   "licence_file": null,
+   "dylib": "/usr/lib/system/libsystem_pthread.dylib",
+   "recipe": {
+    "xcode": "libpthread.xcodeproj",
+    "targets": [
+     "libsystem_pthread"
+    ]
+   },
+   "headers": {
+    "include": "",
+    "private": ""
+   }
+  },
+  {
+   "name": "libmalloc",
+   "repo": "libmalloc",
+   "tag": "libmalloc-812.100.31",
+   "commit": "c49dafa25f1efe8607701ae6014a663ad2ee437f",
+   "sha256": "52371f7fa3f5bf1d5d11d59e0812196c8cb3eb45f58632d49042cfc65ca1a861",
+   "licence_file": null,
+   "dylib": "/usr/lib/system/libsystem_malloc.dylib",
+   "recipe": {
+    "xcode": "libmalloc.xcodeproj",
+    "targets": [
+     "libsystem_malloc"
+    ]
+   },
+   "headers": {
+    "include": "",
+    "private": ""
+   }
+  },
+  {
+   "name": "libplatform",
+   "repo": "libplatform",
+   "tag": "libplatform-375.120.2",
+   "commit": "b7ed7cf5cf7dd12b98672435db2225a860f199d8",
+   "sha256": "3a97539c061b1696c5b27bb887f75364518e1a21f75c2e3d22c95f628e1a4e92",
+   "licence_file": "LICENSE",
+   "dylib": "/usr/lib/system/libsystem_platform.dylib",
+   "recipe": {
+    "glob": [
+     "src/**/*.c",
+     "src/**/*.s"
+    ],
+    "skip": [
+     "**/i386/**",
+     "**/x86_64/**",
+     "**/arm/**",
+     "src/exclavekit/**"
+    ],
+    "why": "release has no Xcode project; every arm64/generic source under src/"
+   },
+   "headers": {
+    "include": "",
+    "private": ""
+   }
+  },
+  {
+   "name": "objc4",
+   "repo": "objc4",
+   "tag": "objc4-951.7",
+   "commit": "ebfe77e64331034c867285a95d3ac205203291d5",
+   "sha256": "c44e03d30b5287c002f6cdc54923b73a7311d6537be20747e1bf37cec5179681",
+   "licence_file": "APPLE_LICENSE",
+   "dylib": "/usr/lib/libobjc.A.dylib",
+   "recipe": {
+    "xcode": "objc.xcodeproj",
+    "targets": [
+     "objc"
+    ]
+   },
+   "headers": {
+    "runtime": "objc"
+   }
+  },
+  {
+   "name": "dyld",
+   "repo": "dyld",
+   "tag": "dyld-1378",
+   "commit": "fd8d0c4d52320ebf64db34f3cb280310d905c5ae",
+   "sha256": "7e0d3fdbd89c60df9c03fc340987a0dc22f26dfff0551653824281e8321af10f",
+   "licence_file": "APPLE_LICENSE",
+   "dylib": "/usr/lib/system/libdyld.dylib",
+   "recipe": {
+    "xcode": "dyld.xcodeproj",
+    "targets": [
+     "libdyld.dylib"
+    ],
+    "glob": [
+     "dyld/*.cpp",
+     "dyld/*.c",
+     "dyld/*.s"
+    ],
+    "why": "libdyld.dylib from its Xcode target; the loader (/usr/lib/dyld) has no native target in this release, so dyld/ is globbed"
+   },
+   "headers": {
+    "include": ""
+   }
+  },
+  {
+   "name": "Libsystem",
+   "repo": "Libsystem",
+   "tag": "Libsystem-1356",
+   "commit": "c23b51183e46e613375dc7639fb4bf11fbf59ba8",
+   "sha256": "52b7907545ca7a3da30c679dd1467a30f30ce19363933c1b4e2592b91c0be7c0",
+   "licence_file": "APPLE_LICENSE",
+   "dylib": "/usr/lib/libSystem.B.dylib",
+   "recipe": {
+    "xcode": "Libsystem.xcodeproj",
+    "targets": [
+     "System"
+    ]
+   },
+   "headers": {}
+  },
+  {
+   "name": "CF",
+   "repo": "CF",
+   "tag": "CF-1153.18",
+   "commit": "dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3",
+   "sha256": "233e123902341ef0fe97a7deeae33b0b71814d3f53180b9d6eb67449d3804d4e",
+   "licence_file": "APPLE_LICENSE",
+   "dylib": "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+   "recipe": {
+    "glob": [
+     "*.c"
+    ],
+    "why": "release ships no Xcode project; its Makefile builds $(wildcard *.c)"
+   },
+   "headers": {
+    "": "CoreFoundation",
+    "TargetConditionals.h": ""
+   }
+  },
+  {
+   "name": "Security",
+   "repo": "Security",
+   "tag": "Security-61901.120.67",
+   "commit": "97c3a4296c1ea06b0fe1877a7e616aa84450b5b2",
+   "sha256": "16fa67939dda0cb2af426d0f0e779e8c71116d518cd0893e01e65a8561c7e4cd",
+   "licence_file": "OSX/APPLE_LICENSE",
+   "dylib": "/System/Library/Frameworks/Security.framework/Versions/A/Security",
+   "recipe": {
+    "glob": [
+     "OSX/libsecurity_*/lib/*.c",
+     "OSX/libsecurity_*/lib/*.cpp",
+     "OSX/libsecurity_*/lib/*.m",
+     "OSX/libsecurity_*/lib/*.mm"
+    ],
+    "why": "release ships no Xcode project; the macOS libsecurity_* component libraries that make up Security.framework"
+   },
+   "headers": {}
+  },
+  {
+   "name": "configd",
+   "repo": "configd",
+   "tag": "configd-1405.120.5",
+   "commit": "f6245c30f907567887bd7b4e1639dc3f3edea4f7",
+   "sha256": "de582aed4147d8c1dd02b71d97bca1ffbebb49226daa1244ff66353f1de54d4c",
+   "licence_file": "APPLE_LICENSE",
+   "dylib": "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration",
+   "recipe": {
+    "xcode": "configd.xcodeproj",
+    "targets": [
+     "SystemConfiguration.framework"
+    ]
+   },
+   "headers": {
+    "SystemConfiguration.fproj": "SystemConfiguration"
+   }
+  },
+  {
+   "name": "launchd",
+   "repo": "launchd",
+   "tag": "launchd-842.92.1",
+   "commit": "49a9c79b2949192dfca697b1054245cdfb645788",
+   "sha256": "b60f6a86e6c9e7faf10f10c9a62cad7aa16bc5fe7f709b994957bc2e65ac0074",
+   "licence_file": null,
+   "dylib": "/usr/lib/system/liblaunch.dylib",
+   "recipe": {
+    "xcode": "launchd.xcodeproj",
+    "targets": [
+     "liblaunch",
+     "launchd",
+     "launchctl"
+    ]
+   },
+   "headers": {
+    "liblaunch": ""
+   }
+  }
+ ]
+}
