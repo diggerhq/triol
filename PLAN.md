@@ -851,6 +851,16 @@ Define a versioned internal loader handoff, argument and environment layout and 
 
 **Acceptance** — Prove argument termination, stack alignment, reserved register discipline, return-to-exit and read-only image lookup under two slides. Unrecognized interpreter path cannot resolve to a host path.
 
+### C05-1 · Skip LC_CODE_SIGNATURE in the C05 launcher
+
+**Needs** C05
+
+**Owns** `runtime/start/`
+
+Follow-up to C05 on its path, from K08. Add load command 0x1d (LC_CODE_SIGNATURE) to C05_EXTRA_IGNORED so signed Mach-O programs load; signature verification is K08's (kernel/codesign). C05's own acceptance must still pass.
+
+**Acceptance** — Positive: a signed arm64 program launches through runtime/start at EL0 and C05's check.sh passes. Negative control: an unknown load command other than 0x1d is still refused with a named error.
+
 ### C06 · Demonstrate controlled dynamic execution
 
 **Needs** G1, C04, C05
