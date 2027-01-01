@@ -27,7 +27,7 @@ GRADE pass rw_timebase_offset off=0x88 got=0x0 want=0x0
 GRADE pass rw_user_timebase off=0x90 got=0x1 want=0x1
 GRADE pass rw_cont_hwclock off=0x91 got=0x0 want=0x0
 GRADE pass rw_cont_timebase off=0x98 got=0x0 want=0x0
-GRADE pass rw_boottime_usec off=0xa0 got=0x663f89c162480 want=0x663f89c162480
+GRADE pass rw_boottime_usec off=0xa0 got=0x663f8ba8b6240 want=0x663f8ba8b6240
 GRADE pass rw_cont_hw_timebase off=0xa8 got=0x0 want=0x0
 GRADE pass rw_approx_time off=0xc0 got=0x0 want=0x0
 GRADE pass rw_approx_supported off=0xc8 got=0x0 want=0x0
@@ -65,7 +65,7 @@ GRADE pass sysctl_type hw.memsize Q 536870912
 GRADE pass sysctl_type hw.tbfrequency Q 62500000
 GRADE pass sysctl_type hw.machine A arm64
 GRADE pass sysctl_type kern.usrstack64 Q 6171918336
-GRADE pass sysctl_type kern.boottime S 1798769282 0
+GRADE pass sysctl_type kern.boottime S 1798769793 0
 GRADE pass sysctl_value hw.optional.arm64 I 1
 GRADE pass sysctl_value hw.cpu64bit_capable I 1
 GRADE pass sysctl_value hw.ncpu I 1

@@ -18,6 +18,7 @@ wrong-offset = ["tirol-commpage/wrong-offset"]
 
 [dependencies]
 tirol-commpage = { path = ".." }
+tirol-vmapi = { path = "../../vmapi" }
 
 [profile.dev]
 panic = "abort"

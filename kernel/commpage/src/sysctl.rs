@@ -1,9 +1,9 @@
-//! Sysctl names K10 adds on top of F02's table (`kernel/vmapi/src/sysctl.rs`, PR #43).
+//! Sysctl names K10 adds on top of F02's table (`kernel/vmapi/src/sysctl.rs`).
 //!
 //! K10 owns the CPU-feature names (`hw.optional.*`, derived from the ID registers),
 //! `hw.cpu64bit_capable`, `kern.usrstack64` and `kern.boottime`. Every other name goes to the
-//! [`Base`] table, which is F02's; until F02 merges, tests and the guest use
-//! `stubs/f02.rs`. A name neither table knows is explicit unsupported with `ENOENT`.
+//! [`Base`] table; [`tirol_vmapi::platform::Platform`] implements it with
+//! `tirol_vmapi::sysctl::by_name`. A name neither table knows is explicit unsupported with `ENOENT`.
 
 use crate::caps::{self, Feat, IdRegs};
 use crate::errno::ENOENT;
@@ -130,5 +130,21 @@ pub fn names(mut f: impl FnMut(&str, &str)) {
     }
     for (n, _) in NO {
         f(n, "");
+    }
+}
+
+/// F02's table as the base: `tirol_vmapi::sysctl::by_name` over the guest's measured platform.
+impl Base for tirol_vmapi::platform::Platform {
+    fn by_name(&self, name: &str) -> Ret<Value> {
+        use tirol_vmapi::sysctl::Value as V;
+        match tirol_vmapi::sysctl::by_name(name, self) {
+            Ok(V::Int(v)) => Ok(Value::Int(v)),
+            Ok(V::Quad(v)) => Ok(Value::Quad(v)),
+            Ok(V::Str(v)) => Ok(Value::Str(v)),
+            Err(tirol_vmapi::Fail::Errno(e)) => Err(Fail::Errno(e)),
+            Err(tirol_vmapi::Fail::Unsupported { what, errno }) => {
+                Err(Fail::Unsupported { what, errno })
+            }
+        }
     }
 }

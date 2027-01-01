@@ -66,7 +66,7 @@ E04 (the ranked sysctl list) is not on main yet. The C02 jq profile (`spec/dynam
 
 ## Stubs
 
-See `stubs/README.md`: F02's sysctl table (unmerged PR #43) and the loader's stack top.
+See `stubs/README.md`: the loader's stack top. The base sysctl table is F02's `tirol_vmapi::sysctl::by_name`.
 
 E04's ranking is not on main, so the sysctl list is F02's `kernel/vmapi` list (24 `hw.*`/`kern.*` names, answered by F02 and reached through `sysctl::Base`) plus K10's own commpage-derived names (`hw.optional.*`, `kern.usrstack64`, `kern.boottime`). The names do not overlap.
 
