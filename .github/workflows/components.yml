@@ -36,7 +36,7 @@ jobs:
           - { name: "B04 qa/images",         run: "qa/images/check.sh", apt: "binutils-aarch64-linux-gnu" }
           - { name: "B02 kernel/bsd",         run: "kernel/bsd/check.sh" }
           - { name: "C02 spec/dynamic",       run: "spec/dynamic/check.sh" }
-          - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh" }
+          - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh", apt: "clang" }
           - { name: "C04 runtime/libsystem",  run: "runtime/libsystem/check.sh", apt: "clang qemu-user" }
           - { name: "C04-2 stack protector QEMU", run: "runtime/stack-protector/check.sh", apt: "clang" }
           - { name: "C04-3 stdio QEMU", run: "runtime/stdio/check.sh", apt: "clang" }
@@ -135,6 +135,7 @@ jobs:
           - { name: "U10-4-2-2 symbol APIs", run: "research/symbol-demand/apis/check.sh --offline" }
           - { name: "L06-1-1 runtime/libplatform/asl", run: "git fetch origin be4a5bce2526ce4937b3e1a6479133b70f9bf170 && runtime/libplatform/asl/check.sh", apt: "clang" }
           - { name: "K03-1 kernel/signals/guest QEMU", run: "kernel/signals/guest/check.sh", apt: "clang" }
+          - { name: "N01-1-1-1 GNUstep IMP casts", run: "research/gnustep-imp-casts/check.sh --full", apt: "clang" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

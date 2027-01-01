@@ -8,7 +8,7 @@
 //! | 4 | 2 | version, 0 |
 //! | 6 | 2 | header size, 128 |
 //! | 8 | 4 | total size (header + tables + paths, at most one page) |
-//! | 12 | 4 | flags: bit 0 = `exit_pc` valid; other bits 0 |
+//! | 12 | 4 | flags: bit 0 = `exit_pc` valid; bit 1 = TLV table |
 //! | 16 | 8 | page size |
 //! | 24 | 8 | main executable Mach header (slid) |
 //! | 32 | 8 | main entry pc (LC_MAIN, slid) |
@@ -23,13 +23,14 @@
 //! | 96 | 4+4 | interpreter path offset, length |
 //! | 104 | 8 | offset of initializer pcs, `u64[ninit]`, dependencies first |
 //! | 112 | 8 | offset of images, `{header u64, slide u64}[nimages]`, main first |
-//! | 120 | 8 | reserved, 0 |
+//! | 120 | 8 | TLV table offset or 0 |
 use alloc::vec::Vec;
 
 pub const HANDOFF_MAGIC: u32 = 0x3048_5354; // "TSH0"
 pub const HANDOFF_VERSION: u16 = 0;
 pub const HEADER_SIZE: usize = 128;
 pub const FLAG_EXIT_PC: u32 = 1;
+const FLAG_TLV: u32 = 2;
 pub const MAX_INIT: usize = 64;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,7 +52,17 @@ pub struct Handoff<'a> {
 impl Handoff<'_> {
     /// Encoded bytes, or `None` when the tables do not fit one page or exceed v0 bounds.
     pub fn encode(&self) -> Option<Vec<u8>> {
-        if self.inits.len() > MAX_INIT || self.images.is_empty() || self.images.len() > 32 {
+        self.encode_with_tlv(&[])
+    }
+
+    pub(crate) fn encode_with_tlv(&self, calls: &[crate::tlv::Registration]) -> Option<Vec<u8>> {
+        if calls.len() > self.images.len() {
+            return None;
+        }
+        if self.inits.len() > MAX_INIT
+            || self.images.is_empty()
+            || self.images.len() > tirol_linker::MAX_IMAGES
+        {
             return None;
         }
         let mut o = alloc::vec![0u8; HEADER_SIZE];
@@ -64,6 +75,16 @@ impl Handoff<'_> {
             o.extend_from_slice(&h.to_le_bytes());
             o.extend_from_slice(&s.to_le_bytes());
         }
+        if !calls.is_empty() {
+            let off = o.len() as u64;
+            o[120..128].copy_from_slice(&off.to_le_bytes());
+            o.extend_from_slice(&(calls.len() as u64).to_le_bytes());
+            for call in calls {
+                for arg in call {
+                    o.extend_from_slice(&arg.to_le_bytes());
+                }
+            }
+        }
         let mpo = o.len();
         o.extend_from_slice(self.main_path.as_bytes());
         o.push(0);
@@ -74,7 +95,10 @@ impl Handoff<'_> {
             return None;
         }
         let total = o.len() as u32;
-        let flags = if self.exit_pc != 0 { FLAG_EXIT_PC } else { 0 };
+        let mut flags = if self.exit_pc != 0 { FLAG_EXIT_PC } else { 0 };
+        if !calls.is_empty() {
+            flags |= FLAG_TLV;
+        }
         let mut w = |off: usize, b: &[u8]| o[off..off + b.len()].copy_from_slice(b);
         w(0, &HANDOFF_MAGIC.to_le_bytes());
         w(4, &HANDOFF_VERSION.to_le_bytes());

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # C03 loader check. Run from anywhere: runtime/linker/check.sh   (exit 0 = pass)
-# Needs: cargo (Rust >= 1.85, repo pins 1.90.0), python3, llvm-objdump (TIROL_LINKER_NO_LLVM=1
+# Needs: clang, ld64.lld, llvm-nm, cargo (Rust >= 1.85, repo pins 1.90.0), python3, llvm-objdump (TIROL_LINKER_NO_LLVM=1
 # reports that cross-check SKIPPED), target aarch64-unknown-none-softfloat for the no_std build.
-# MUTATE=1 also runs the mutation sweep (28 planted bugs, each must fail the tests).
+# MUTATE=1 also runs the mutation sweep (30 planted bugs, each must fail the tests).
 set -euo pipefail
 cd "$(dirname "$0")"
 cargo fmt --check

@@ -1,0 +1,211 @@
+{"v": 0, "prototypes": {
+  "_countForObject:": ["NSUInteger", "id", "SEL", "id"],
+  "addEntriesFromDictionary:": ["void", "id", "SEL", "id"],
+  "addObject:": ["void", "id", "SEL", "id"],
+  "allocWithZone:": ["id", "id", "SEL", "NSZone*"],
+  "atExit": ["void", "id", "SEL"],
+  "attributesAtIndex:effectiveRange:": ["id", "id", "SEL", "NSUInteger", "NSRange*"],
+  "conformsToProtocol:": ["BOOL", "id", "SEL", "id"],
+  "dealloc": ["void", "id", "SEL"],
+  "decodeValueOfObjCType:at:": ["void", "id", "SEL", "const char*", "void*"],
+  "encodeObject:": ["void", "id", "SEL", "id"],
+  "encodeValueOfObjCType:at:": ["void", "id", "SEL", "const char*", "const void*"],
+  "ensureTempCapacity:": ["void", "id", "SEL", "NSUInteger"],
+  "forceMerge": ["void", "id", "SEL"],
+  "initWithBytesNoCopy:length:": ["id", "id", "SEL", "void*", "NSUInteger"],
+  "initWithCapacity:": ["id", "id", "SEL", "NSUInteger"],
+  "initWithDictionary:": ["id", "id", "SEL", "id"],
+  "isKindOfClass:": ["BOOL", "id", "SEL", "id"],
+  "isMemberOfClass:": ["BOOL", "id", "SEL", "id"],
+  "lock": ["void", "id", "SEL"],
+  "member:": ["id", "id", "SEL", "id"],
+  "mergeAtIndex:": ["void", "id", "SEL", "NSUInteger"],
+  "mergeHighRun:withRun:": ["void", "id", "SEL", "NSRange", "NSRange"],
+  "mergeLowRun:withRun:": ["void", "id", "SEL", "NSRange", "NSRange"],
+  "newWithZone:value:at:": ["id", "id", "SEL", "NSZone*", "id", "unsigned"],
+  "nextObject": ["id", "id", "SEL"],
+  "objectAtIndex:": ["id", "id", "SEL", "NSUInteger"],
+  "objectForKey:": ["id", "id", "SEL", "id"],
+  "performSelector:": ["id", "id", "SEL"],
+  "performSelector:withObject:": ["id", "id", "SEL", "id"],
+  "performSelector:withObject:withObject:": ["id", "id", "SEL", "id", "id"],
+  "pointerAtIndex:": ["void*", "id", "SEL", "NSUInteger"],
+  "proxyWithLocal:connection:": ["id", "id", "SEL", "id", "id"],
+  "pushRun:": ["void", "id", "SEL", "NSRange"],
+  "release": ["void", "id", "SEL"],
+  "removeObject:": ["void", "id", "SEL", "id"],
+  "removeObjectAtIndex:": ["void", "id", "SEL", "NSUInteger"],
+  "removeObjectForKey:": ["void", "id", "SEL", "id"],
+  "retain": ["id", "id", "SEL"],
+  "setAttributes:range:": ["void", "id", "SEL", "id", "NSRange"],
+  "setObject:forKey:": ["void", "id", "SEL", "id", "id"],
+  "suggestMerge": ["void", "id", "SEL"],
+  "takeValue:forKey:": ["void", "id", "SEL", "id", "id"],
+  "takeValue:forKeyPath:": ["void", "id", "SEL", "id", "id"],
+  "unique:": ["id", "id", "SEL", "id"],
+  "unlock": ["void", "id", "SEL"]
+}, "sites": {
+  "Additions/NSObject+GNUstepBase.m": [
+    [216, "msg", "tmp->sel", ["atExit"]],
+    [578, "dealloc", "_cmd", ["dealloc"]],
+    [611, "dealloc", "_cmd", ["dealloc"]],
+    [627, "release", "_cmd", ["release"]],
+    [634, "release", "_cmd", ["release"]],
+    [651, "retain", "_cmd", ["retain"]],
+    [655, "retain", "_cmd", ["retain"]]
+  ],
+  "GSArray.m": [
+    [328, "get1", "oaiSel", ["objectAtIndex:"]],
+    [707, "rel", "@selector(release)", ["release"]],
+    [856, "rel", "@selector(release)", ["release"]]
+  ],
+  "GSAttributedString.m": [
+    [134, "lockImp", "lockSel", ["lock"]],
+    [135, "unlockImp", "unlockSel", ["unlock"]],
+    [321, "infImp", "infSel", ["newWithZone:value:at:"]],
+    [324, "oatImp", "oatSel", ["objectAtIndex:"]]
+  ],
+  "GSCountedSet.m": [
+    [171, "imp2", "sel2", ["encodeValueOfObjCType:at:"]],
+    [175, "imp1", "sel1", ["encodeObject:"]],
+    [176, "imp2", "sel2", ["encodeValueOfObjCType:at:"]],
+    [209, "imp", "sel", ["decodeValueOfObjCType:at:"]],
+    [214, "imp", "sel", ["decodeValueOfObjCType:at:"]],
+    [215, "imp", "sel", ["decodeValueOfObjCType:at:"]]
+  ],
+  "GSDictionary.m": [
+    [142, "imp", "sel", ["encodeObject:"]],
+    [143, "imp", "sel", ["encodeObject:"]],
+    [236, "imp", "sel", ["decodeValueOfObjCType:at:"]],
+    [237, "imp", "sel", ["decodeValueOfObjCType:at:"]],
+    [324, "nxtObj", "nxtSel", ["nextObject"]],
+    [325, "otherObj", "objSel", ["objectForKey:"]],
+    [377, "otherObj", "objSel", ["objectForKey:"]]
+  ],
+  "GSRunLoopCtxt.m": [
+    [36, "wRelImp", "wRelSel", ["release"]],
+    [42, "wRetImp", "wRetSel", ["retain"]]
+  ],
+  "GSSet.m": [
+    [212, "imp", "sel", ["encodeObject:"]],
+    [243, "imp", "sel", ["decodeValueOfObjCType:at:"]],
+    [248, "imp", "sel", ["decodeValueOfObjCType:at:"]],
+    [349, "imp", "memberSel", ["member:"]],
+    [434, "imp", "memberSel", ["member:"]],
+    [442, "countImp", "privateCountOfSel", ["_countForObject:"]],
+    [703, "imp", "sel", ["member:"]]
+  ],
+  "GSTimSort.m": [
+    [454, "suggestMergeImp", "@selector(suggestMerge)", ["suggestMerge"]],
+    [455, "forceMergeImp", "@selector(forceMerge)", ["forceMerge"]],
+    [457, "pushRunImp", "@selector(pushRun:)", ["pushRun:"]],
+    [459, "mergeAtIndexImp", "@selector(mergeAtIndex:)", ["mergeAtIndex:"]],
+    [461, "mergeLowImp", "@selector(mergeLowRun:withRun:)", ["mergeLowRun:withRun:"]],
+    [463, "mergeHighImp", "@selector(mergeHighRun:withRun:)", ["mergeHighRun:withRun:"]],
+    [465, "ensureCapImp", "@selector(ensureTempCapacity:)", ["ensureTempCapacity:"]]
+  ],
+  "NSAttributedString.m": [
+    [482, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [489, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [503, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [590, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [606, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [897, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [910, "allocDictImp", "allocDictSel", ["allocWithZone:"]],
+    [912, "initDictImp", "initDictSel", ["initWithDictionary:"]],
+    [913, "setDictImp", "setDictSel", ["setObject:forKey:"]],
+    [914, "setImp", "setSel", ["setAttributes:range:"]],
+    [915, "relDictImp", "relDictSel", ["release"]],
+    [923, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [957, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [970, "allocDictImp", "allocDictSel", ["allocWithZone:"]],
+    [972, "initDictImp", "initDictSel", ["initWithDictionary:"]],
+    [973, "addDictImp", "addDictSel", ["addEntriesFromDictionary:"]],
+    [974, "setImp", "setSel", ["setAttributes:range:"]],
+    [975, "relDictImp", "relDictSel", ["release"]],
+    [983, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [1006, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [1019, "allocDictImp", "allocDictSel", ["allocWithZone:"]],
+    [1021, "initDictImp", "initDictSel", ["initWithDictionary:"]],
+    [1022, "remDictImp", "remDictSel", ["removeObjectForKey:"]],
+    [1023, "setImp", "setSel", ["setAttributes:range:"]],
+    [1024, "relDictImp", "relDictSel", ["release"]],
+    [1032, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [1095, "getImp", "getSel", ["attributesAtIndex:effectiveRange:"]],
+    [1098, "setImp", "setSel", ["setAttributes:range:"]]
+  ],
+  "NSAutoreleasePool.m": [
+    [377, "imps[hash]", "@selector(release)", ["release"]]
+  ],
+  "NSCountedSet.m": [
+    [148, "addImp", "@selector(addObject:)", ["addObject:"]],
+    [184, "next", "@selector(nextObject)", ["nextObject"]],
+    [203, "addImp", "@selector(addObject:)", ["addObject:"]],
+    [275, "lockImp", "@selector(lock)", ["lock"]],
+    [280, "unlockImp", "@selector(unlock)", ["unlock"]],
+    [300, "lockImp", "@selector(lock)", ["lock"]],
+    [333, "unlockImp", "@selector(unlock)", ["unlock"]],
+    [351, "lockImp", "@selector(lock)", ["lock"]],
+    [353, "uniqueImp", "@selector(unique:)", ["unique:"]],
+    [356, "unlockImp", "@selector(unlock)", ["unlock"]]
+  ],
+  "NSEnumerator.m": [
+    [60, "nimp", "nsel", ["nextObject"]],
+    [62, "aimp", "asel", ["addObject:"]],
+    [88, "nextObject", "@selector(nextObject)", ["nextObject"]]
+  ],
+  "NSFileManager.m": [
+    [914, "nxtImp", "@selector(nextObject)", ["nextObject"]],
+    [2598, "nxtImp", "@selector(nextObject)", ["nextObject"]],
+    [2600, "addImp", "@selector(addObject:)", ["addObject:"]],
+    [2661, "nxtImp", "@selector(nextObject)", ["nextObject"]],
+    [2663, "addImp", "@selector(addObject:)", ["addObject:"]]
+  ],
+  "NSKeyValueCoding.m": [
+    [362, "o", "@selector(takeValue:forKey:)", ["takeValue:forKey:"]],
+    [395, "o", "@selector(takeValue:forKeyPath:)", ["takeValue:forKeyPath:"]]
+  ],
+  "NSLog.m": [
+    [446, "lockImp", "@selector(lock)", ["lock"]],
+    [450, "unlockImp", "@selector(unlock)", ["unlock"]]
+  ],
+  "NSOrderedSet.m": [
+    [727, "get", "oaiSel", ["objectAtIndex:"]],
+    [1022, "get", "oaiSel", ["objectAtIndex:"]],
+    [1484, "rem", "remSel", ["removeObjectAtIndex:"]],
+    [1500, "rem", "@selector(removeObject:)", ["removeObject:"]],
+    [1500, "get", "oaiSel", ["objectAtIndex:"]],
+    [1523, "rem", "remSel", ["removeObjectAtIndex:"]]
+  ],
+  "NSPointerArray.m": [
+    [212, "imp", "@selector(pointerAtIndex:)", ["pointerAtIndex:"]]
+  ],
+  "NSPropertyList.m": [
+    [2269, "myObj", "objSel", ["objectForKey:"]]
+  ],
+  "NSProxy.m": [
+    [86, "msg", "_cmd", ["conformsToProtocol:", "isKindOfClass:", "isMemberOfClass:"]],
+    [432, "msg", "aSelector", ["performSelector:"]],
+    [447, "msg", "aSelector", ["performSelector:withObject:"]],
+    [463, "msg", "aSelector", ["performSelector:withObject:withObject:"]],
+    [501, "proxyImp", "@selector(proxyWithLocal:connection:)", ["proxyWithLocal:connection:"]]
+  ],
+  "NSSerializer.m": [
+    [309, "nxtImp", "@selector(nextObject)", ["nextObject"]],
+    [311, "objImp", "@selector(objectForKey:)", ["objectForKey:"]],
+    [629, "maInitImp", "maInitSel", ["initWithCapacity:"]],
+    [643, "maAddImp", "maAddSel", ["addObject:"]],
+    [661, "mdInitImp", "mdInitSel", ["initWithCapacity:"]],
+    [687, "mdSetImp", "mdSetSel", ["setObject:forKey:"]],
+    [718, "dInitImp", "dInitSel", ["initWithBytesNoCopy:length:"]],
+    [722, "dInitImp", "dInitSel", ["initWithBytesNoCopy:length:"]]
+  ],
+  "NSUserDefaults.m": [
+    [1530, "pImp", "objectForKeySel", ["objectForKey:"]],
+    [1533, "tImp", "objectForKeySel", ["objectForKey:"]],
+    [2314, "nImp", "nextObjectSel", ["nextObject"]],
+    [2318, "pImp", "objectForKeySel", ["objectForKey:"]],
+    [2325, "tImp", "objectForKeySel", ["objectForKey:"]],
+    [2329, "addImp", "addSel", ["addEntriesFromDictionary:"]]
+  ]
+}}

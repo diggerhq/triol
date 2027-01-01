@@ -1,0 +1,25 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSProxy.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/NSProxy.m
++++ b/Source/NSProxy.m
+@@ -86 +86 @@
+-      ret = (*msg)(ff, _cmd, arg) ? YES : NO;
++      ret = ((BOOL (*)(id, SEL, id))msg)(ff, _cmd, arg) ? YES : NO;
+@@ -432 +432 @@
+-  return (*msg)(self, aSelector);
++  return ((id (*)(id, SEL))msg)(self, aSelector);
+@@ -447 +447 @@
+-  return (*msg)(self, aSelector, anObject);
++  return ((id (*)(id, SEL, id))msg)(self, aSelector, anObject);
+@@ -463 +463 @@
+-  return (*msg)(self, aSelector, anObject, anotherObject);
++  return ((id (*)(id, SEL, id, id))msg)(self, aSelector, anObject, anotherObject);
+@@ -501 +501 @@
+-  return (*proxyImp)(proxyClass, @selector(proxyWithLocal:connection:),
++  return ((id (*)(id, SEL, id, id))proxyImp)(proxyClass, @selector(proxyWithLocal:connection:),
