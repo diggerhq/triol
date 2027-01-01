@@ -37,6 +37,8 @@ Report: [PR #313](https://github.com/diggerhq/triol/pull/313) ready at 5eb74141.
 The verifier gave PASS-HOLD @34a9a3f5. The reference loader accepts overlapping ranges: the script prints `diverges` but still exits 0. Make overlapping ranges or any divergence a hard failure, and add a negative vector with an overlap that must fail. Record the licence classification of `rune.c` in the provenance record, with its upstream licence text.
 
 ## U04-2-1 (PR #347, branch worker/U04-2-1)
+Claim: cs_kdyvn424xwrns2fw on worker/U04-2-1, 2027-01-01.
+
 The verifier gave PASS-HOLD. It waits on U04-2 #334, which is queued to merge, and on a vector update for LB15 (quote, space, open punctuation). Rebase onto main once #334 lands, update the LB15-qu-sp-op vectors to the pinned UAX #14 revision with the source cited, and rerun the full conformance suite.
 
 ## L06-5 (PR #441, branch worker/L06-5)
