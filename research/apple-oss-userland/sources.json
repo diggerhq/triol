@@ -1,0 +1,88 @@
+{
+  "CF": {
+    "tag": "CF-1153.18",
+    "revision": "dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3",
+    "files": {
+      "CFBase.c": "bc43bcb7078bd818789435ec17b26fac4f4816e7c9b1bd2ed619d0296f54f350",
+      "CFBase.h": "99113f53a6724fc5fb07c8ec5791dc6b1f459c2a12113486b69f22c1099a55a1"
+    }
+  },
+  "Libc": {
+    "tag": "Libc-1752.120.2",
+    "revision": "4e34d0559e3a1b081afeb8604d9e204a1f31321d",
+    "files": {
+      "APPLE_LICENSE": "e5881019d8766c1e88a5fe1dbca4ba40c78011d41fcb18f6e9f50df60182685b",
+      "collections/Source/collections_map.c": "3c6ff6a81cc53ac4a6b70cf941b01296a47f00c03ce6b3b0047ed7a419b3102a"
+    }
+  },
+  "Libsystem": {
+    "tag": "Libsystem-1356",
+    "revision": "c23b51183e46e613375dc7639fb4bf11fbf59ba8",
+    "files": {
+      "init.c": "329d8f27565ebcc332336b15fecd86bcde7728237d5da14cdbed81d7c804f88a"
+    }
+  },
+  "Security": {
+    "tag": "Security-61901.120.67",
+    "revision": "97c3a4296c1ea06b0fe1877a7e616aa84450b5b2",
+    "files": {
+      "OSX/sec/Security/SecBase.c": "ae870f06617910f7b2d080d2f0521cd15b42900b661270657ae39a6baf6530be"
+    }
+  },
+  "configd": {
+    "tag": "configd-1405.120.5",
+    "revision": "f6245c30f907567887bd7b4e1639dc3f3edea4f7",
+    "files": {
+      "CategoryManager/CategoryManager.c": "fc193635bf585ef3637227eb6c69eb95bb51c47c06dc8529db6715e5d4089e15",
+      "CategoryManager/CategoryManagerInternal.h": "2a921b51bbaba3d089cf5aa58691fcedcd27bcb81a3f2cffd5162cc2b058fa31"
+    }
+  },
+  "dyld": {
+    "tag": "dyld-1378",
+    "revision": "fd8d0c4d52320ebf64db34f3cb280310d905c5ae",
+    "files": {
+      "dyld/dyldMain.cpp": "1d8e76dae5f2baa592b7b6a157d1f0ed04eab34c8edf0e7dc5f1bb7688e67e52"
+    }
+  },
+  "launchd": {
+    "tag": "launchd-842.92.1",
+    "revision": "49a9c79b2949192dfca697b1054245cdfb645788",
+    "files": {
+      "src/core.c": "d0da11ade28473a74b327adcb08d7646baaa6d130156fdf1fb2dbefcd9c1f22f"
+    }
+  },
+  "libmalloc": {
+    "tag": "libmalloc-812.100.31",
+    "revision": "c49dafa25f1efe8607701ae6014a663ad2ee437f",
+    "files": {
+      "src/malloc.c": "756266669e8251f475d8939a3770f4d430b644104b9f3cb65460c71edea94ec6",
+      "src/internal.h": "9788e6ddce16adabcfffa266790a68412d92f8ea3e413744935a4f6cd9d02817"
+    }
+  },
+  "libplatform": {
+    "tag": "libplatform-375.120.2",
+    "revision": "b7ed7cf5cf7dd12b98672435db2225a860f199d8",
+    "files": {
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "src/init.c": "c4f34f660391f54d43744ec141a5a0497e3045da9147b4ee9a8027db7dc4e3d7",
+      "src/string/generic/memcmp.c": "1ee1fb1fb8fd953b87f25b70391af4a376e812f29557725580c2dc9ab654e31b",
+      "src/string/generic/strcmp.c": "7fd1c45d7944d063866707bdace7c7ffc189df7ecfe89e4315a832bbe6540bb8",
+      "src/simple/getenv.c": "d0dd9121d07692fd5bb6bc56615130b0f51718b62d88c50b2fb04123e23e8ccf",
+      "src/string/generic/strlen.c": "143e37024f633494b7b74a4b0a167b555033ba303e7c48927244750edf3b3191"
+    }
+  },
+  "libpthread": {
+    "tag": "libpthread-539.100.4",
+    "revision": "1f4f5265b319111142f1bf3a27d4484ef5a98314",
+    "files": {
+      "src/pthread.c": "20dbfe99ea37add77c34da12d3590d267aacb4e92c862d649db4d43bc3274669"
+    }
+  },
+  "objc4": {
+    "tag": "objc4-951.7",
+    "revision": "ebfe77e64331034c867285a95d3ac205203291d5",
+    "files": {
+      "runtime/objc-runtime-new.mm": "d66a3665581da2a0a38cfad28628546e9c88e8b648f8648e72a4c4fe2e753cc5"
+    }
+  }
+}
