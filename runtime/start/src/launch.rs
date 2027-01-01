@@ -282,10 +282,21 @@ fn launch_inner<'a, const P: usize>(
             Perm::RW,
         )
         .map_err(mem_err("stack map"))?;
-    let apple = alloc::vec![
+    let mut apple = alloc::vec![
         format!("executable_path={}", req.main),
         format!("tirol_store=0x{:x}", req.store_va),
     ];
+    if verified_aliases {
+        // pthread uses the guard-inclusive reservation to track the stack
+        // allocation, but reports only the usable bytes as its stack size.
+        apple.push(format!(
+            "main_stack={:#x},{:#x},{:#x},{:#x}",
+            req.stack_top,
+            req.stack_size,
+            guard.0,
+            req.stack_top - guard.0
+        ));
+    }
     let apple_ref: Vec<&str> = apple.iter().map(|s| s.as_str()).collect();
     let block = stack::build(req.stack_top, req.args, req.env, &apple_ref)?;
     if block.sp < stack_lo + page {

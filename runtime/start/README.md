@@ -248,3 +248,8 @@ locations to `/triol` because panic paths can appear in read-only data.
 The flat binary omits ELF metadata, including local symbols and the size
 of zero-filled sections. Keep the separate ELF hash for the actual QEMU
 input and compare the segment layout when investigating a discrepancy.
+
+For verified aliases, the apple vector also carries `main_stack` as four
+comma-separated hexadecimal numbers. The stack top and usable byte count
+exclude the guard. The reservation base and total bytes include the guard.
+Both pairs come from the same mapping used to construct the argument block.

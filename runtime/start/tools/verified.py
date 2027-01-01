@@ -28,13 +28,21 @@ with tempfile.TemporaryDirectory() as tmp:
     opts = ["--aliases", "--verify-signatures"]
     for label, slides in run["SLIDES"].items():
         dest = out / label
-        rc, result, err = run["tstart"](str(dest), signed, slides, extra=opts)
+        usable = 0x40000 if label == "s1" else 0x80000
+        rc, result, err = run["tstart"](str(dest), signed, slides,
+                                       extra=opts + ["--stack-size", hex(usable)])
         if rc or not result["k08_main_slots"] or not result["k08_main_text_bytes"]:
             raise RuntimeError((result, err))
         serial = run["qemu"](str(dest), files["kernel.elf"], 10)
         if "init_pid_matches=1" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
             raise RuntimeError(serial[-500:])
-        print("PASS verified main and dylib", label)
+        top = slides["stack_top"]
+        guard = top - usable - 0x4000
+        expected = f"main_stack={top:#x},{usable:#x},{guard:#x},{usable+0x4000:#x}"
+        if (int(result["guard"], 16) != guard or result["apple"].count(expected) != 1
+                or serial.splitlines().count("apple=" + expected) != 1):
+            raise RuntimeError((label, expected, result["apple"], serial[-500:]))
+        print("PASS verified main stack and dylib", label)
     def reject(name, inputs, flags, detail):
         dest = out / name
         rc, result, err = run["tstart"](str(dest), inputs, slides, extra=flags)
