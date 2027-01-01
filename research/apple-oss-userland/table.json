@@ -1,0 +1,191 @@
+{
+  "v": 0,
+  "tools": [
+    "clang version 21.1.8",
+    "LLD 21.1.8"
+  ],
+  "libraries": [
+    {
+      "name": "CF",
+      "tag": "CF-1153.18",
+      "units": [
+        {
+          "source": "CFBase.c",
+          "license": "APSL-2.0",
+          "result": "'TargetConditionals.h' file not found"
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    },
+    {
+      "name": "Libc",
+      "tag": "Libc-1752.120.2",
+      "units": [
+        {
+          "source": "collections/Source/collections_map.c",
+          "license": "APSL-2.0",
+          "result": "'os/collections_map.h' file not found"
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    },
+    {
+      "name": "Libsystem",
+      "tag": "Libsystem-1356",
+      "units": [
+        {
+          "source": "init.c",
+          "license": "excluded",
+          "result": "APPLE_NON_OPEN_TERMS"
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    },
+    {
+      "name": "Security",
+      "tag": "Security-61901.120.67",
+      "units": [
+        {
+          "source": "OSX/sec/Security/SecBase.c",
+          "license": "APSL-2.0",
+          "result": "'Availability.h' file not found"
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    },
+    {
+      "name": "configd",
+      "tag": "configd-1405.120.5",
+      "units": [
+        {
+          "source": "CategoryManager/CategoryManager.c",
+          "license": "APSL-2.0",
+          "result": "'SystemConfiguration/SCPrivate.h' file not found"
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    },
+    {
+      "name": "dyld",
+      "tag": "dyld-1378",
+      "units": [
+        {
+          "source": "dyld/dyldMain.cpp",
+          "license": "APSL-2.0",
+          "result": "'string.h' file not found"
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    },
+    {
+      "name": "launchd",
+      "tag": "launchd-842.92.1",
+      "units": [
+        {
+          "source": "src/core.c",
+          "license": "Apache-2.0",
+          "result": "'config.h' file not found"
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    },
+    {
+      "name": "libmalloc",
+      "tag": "libmalloc-812.100.31",
+      "units": [
+        {
+          "source": "src/malloc.c",
+          "license": "APSL-2.0",
+          "result": "\"Must set OS_ATOMIC_CONFIG_MEMORY_ORDER_DEPENDENCY in GCC_PREPROCESSOR_DEFINITIONS\""
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    },
+    {
+      "name": "libplatform",
+      "tag": "libplatform-375.120.2",
+      "units": [
+        {
+          "source": "src/init.c",
+          "license": "APSL-2.0",
+          "result": "'AppleFeatures/AppleFeatures.h' file not found"
+        },
+        {
+          "source": "src/string/generic/memcmp.c",
+          "license": "BSD-3-Clause",
+          "result": "object"
+        },
+        {
+          "source": "src/string/generic/strcmp.c",
+          "license": "BSD-3-Clause",
+          "result": "object"
+        },
+        {
+          "source": "src/simple/getenv.c",
+          "license": "APSL-2.0",
+          "result": "object"
+        },
+        {
+          "source": "src/string/generic/strlen.c",
+          "license": "BSD-2-Clause",
+          "result": "object"
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    },
+    {
+      "name": "libpthread",
+      "tag": "libpthread-539.100.4",
+      "units": [
+        {
+          "source": "src/pthread.c",
+          "license": "APSL-2.0",
+          "result": "'mach/port.h' file not found"
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    },
+    {
+      "name": "objc4",
+      "tag": "objc4-951.7",
+      "units": [
+        {
+          "source": "runtime/objc-runtime-new.mm",
+          "license": "APSL-2.0",
+          "result": "'cstdint' file not found"
+        }
+      ],
+      "build": "blocked",
+      "loads_on_tirol": "blocked",
+      "g3_cli": "blocked"
+    }
+  ],
+  "artifacts": {
+    "libplatform-memcmp.o": "d8d913008240b5670d94222e63915f7c7115530d9100ed097c52a9f26a75b2d3",
+    "libplatform-strcmp.o": "9e201711c2911c60cd0ee27384add2b7446f02f15add065282094c2e6d4917d8",
+    "libplatform-strlen.o": "04ebe9136515af1fb8c1b9ad3c5746efc5c22c4458433777ef012a007e55ed90",
+    "libplatform-getenv.o": "a83d4c366a6413026c2c4359b6df7228a3e43f7c9187d2f1c232c94ec9fa90fe",
+    "i03-probe.dylib": "57c3a30aaae97c7156d9391e3913a4707ca63ea19492574a895be77177daf1ef",
+    "l04/libsystem_kernel.dylib": "8f72e41cf5fd7c6f1243c4bb94492580543dae7bda1014a173a72f16bae4206e"
+  }
+}
