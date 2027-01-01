@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 use tirol_memory::{Action, AddressSpace, FrameAllocator, Granule, HwSink, Layout, SliceMemory};
 use tirol_start::{launch, GuestStore, Kind, LaunchRequest, StartError};
 
-const FRAMES: usize = 512;
-const SLOTS: usize = 512;
+const FRAMES: usize = 1152;
+const SLOTS: usize = FRAMES + 1; // The stack guard consumes a slot without a frame.
 const PAGE: u64 = 0x4000;
 const DESC_MAGIC: u64 = 0x3048_434e_5541_4c54; // "TLAUNCH0"
 const PID: u64 = 0x4b0;

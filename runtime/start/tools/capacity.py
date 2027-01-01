@@ -26,7 +26,7 @@ def check(count, out):
         subprocess.run(ld + ["-dylib", "-install_name", name, "-o", path, build / "libsystem.o"],
                        check=True)
         images.append((name, str(path)))
-        extra += ["--slide", f"{name}={0x400000000 + i * 0x100000:#x}"]
+        extra += ["--slide", f"{name}={0x400000000 + i * 0x1000000:#x}"]
     subprocess.run(ld + ["-no_fixup_chains", "-pagezero_size", "0x4000", "-o", main,
                          build / "prog_s.o", build / "prog.o"] + [p for _, p in images[1:]], check=True)
     subprocess.run([sys.executable, "-I", root / "tools/round_linkedit.py", main,
@@ -49,3 +49,42 @@ def check(count, out):
 for size in (39, 63):
     with tempfile.TemporaryDirectory() as directory:
         check(size, Path(directory))
+
+
+def page_budget(out):
+    # The standard layout uses 16 stack pages. Grow only that mapping to
+    # exercise the exact frame limit, plus one unmapped guard slot.
+    slides = runner["SLIDES"]["s1"]
+    rc, base, err = runner["tstart"](str(out / "base"), files, slides)
+    if rc:
+        raise RuntimeError((base, err))
+    for pages in (965, 1059, 1152, 1153):
+        dest = out / str(pages)
+        stack = (16 + pages - base["pages"]) * 0x4000
+        rc, launch, err = runner["tstart"](str(dest), files, slides, extra=["--stack-size", hex(stack)])
+        if pages > 1152:
+            if rc != 1 or launch.get("reason") != "memory" or (dest / "launch.bin").exists():
+                raise RuntimeError((launch, err))
+            print("PASS rejected", pages, "pages before launch")
+            continue
+        if rc or launch["pages"] != pages:
+            raise RuntimeError((launch, err))
+        serial = runner["qemu"](str(dest), files["kernel.elf"], 10)
+        if f"C05 K ENTER pages={pages} fp=on" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
+            raise RuntimeError(serial[-500:])
+        print("PASS guest pages", pages)
+        if pages == 1152:
+            # A descriptor over the limit must stop before any table walk.
+            desc = dest / "launch.bin"
+            data = bytearray(desc.read_bytes())
+            data[40:48] = (pages + 1).to_bytes(8, "little")
+            desc.write_bytes(data)
+            serial = runner["qemu"](str(dest), files["kernel.elf"], 10)
+            if "C05 K PANIC too many pages" not in serial or "C05 K ENTER" in serial:
+                raise RuntimeError(serial[-500:])
+            print("PASS rejected oversized descriptor")
+
+
+files["c05prog"] = str(build / "c05prog")
+with tempfile.TemporaryDirectory() as directory:
+    page_budget(Path(directory))

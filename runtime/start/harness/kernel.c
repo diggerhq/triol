@@ -18,8 +18,10 @@ typedef unsigned char u8;
 #define DESC_PA 0x47ff0000ul
 #define DESC_MAGIC 0x3048434e55414c54ul /* "TLAUNCH0" */
 #define ENT 2048u
-#define NTAB 24u
-#define MAX_PAGES 1024u
+#define NTAB 48u
+#define MAX_PAGES 1152u
+_Static_assert((16 + 3 * MAX_PAGES) * sizeof(u64) <= 0x48000000ul - DESC_PA,
+               "launch descriptor must fit before guest frames");
 
 void power_off(void) __attribute__((noreturn));
 void c05_enter_el0(const u64 *frame) __attribute__((noreturn));

@@ -125,3 +125,15 @@ and signed images remain unsupported in this profile.
 object as a provider behind a separate umbrella. Both slides must reject
 the default launch and missing provider, then run the provider initializer
 and exit through libSystem under QEMU with opt-in.
+
+The C05 test launcher reserves 1,152 frames of 16 KiB (18 MiB) and one
+additional virtual slot for the stack guard. Its QEMU harness allows 48
+translation tables and 1,152 mapped pages. A full descriptor occupies
+27,776 bytes of the 64 KiB gap before the default RAM base. The table
+budget depends on virtual spacing as well as page count.
+
+The startup check runs capacity.py at 16 MiB library spacing. A separate
+stack-size sweep exercises 965, 1,059 and 1,152 total mapped pages and
+checks rejection at 1,153 by both launcher and harness. The first two
+counts model measured echo and jq page totals without reproducing their
+segment layouts or executing those binaries.
