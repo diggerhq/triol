@@ -1,0 +1,7 @@
+Tirol AppKit appearance and images (U10)
+
+Original work for the Tirol project. No third-party source, artwork, fonts
+or binaries are included. Specifications consulted: RFC 1950 (zlib), RFC
+1951 (DEFLATE), W3C Portable Network Graphics (PNG) Specification, and
+public AppKit interface names. Licence selection is the owner's decision
+(see policy/provenance).
