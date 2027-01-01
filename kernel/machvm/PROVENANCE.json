@@ -1,64 +1,64 @@
 {
-  "v": 0,
-  "note": "K02 sidecar. Engineering record, not legal clearance.",
-  "records": [
-    {
-      "id": "tirol-k02-machvm",
-      "location": "repo",
-      "paths": [
-        "**"
-      ],
-      "kind": "source",
-      "lane": "original-support",
-      "origin": "original",
-      "authors": [
-        "Claude via OpenComputer K02 worker thread"
-      ],
-      "generated": "yes",
-      "generated_by": "Claude (OpenComputer K02 worker thread), 2027-01-01",
-      "upstream": {},
-      "license": "Apache-2.0",
-      "redistribution": "owner-decision",
-      "service_use": "none",
-      "notices": [],
-      "object_only": false,
-      "sdk_access": "public-docs",
-      "classes": [
-        "apple-interface-facts"
-      ],
-      "status": "recorded",
-      "interface_sources": {
-        "note": "Read for interface facts only under A11 decision 2 (trap numbers, KERN_* codes, VM_FLAGS_/VM_PROT_/VM_INHERIT_/VM_MEMORY_ values, vm_region struct layouts and counts, argument checks and their order, arm64 EXC_BAD_ACCESS code/subcode). No code or comment text was copied. Files from the public apple-oss-distributions/xnu tag xnu-12377.121.6 (the A02 pin), fetched into a temp directory outside the repository.",
-        "license": "APSL-2.0",
-        "files": {
-          "osfmk/kern/syscall_sw.c": "9c84c9ea109067bbdac35c4ddcb3de872c228a7cfff51b72a6d5a109fc431820",
-          "osfmk/mach/vm_statistics.h": "47bc5404b7d21b27a6a6b30c8f94c9c21bf217bcc8d167f27f3a3f8c85be384f",
-          "osfmk/mach/kern_return.h": "2d4b89f7cf91cf7bffafe457cdba8884c3f2e5596a9ef7d5e4a9ea4b239558d8",
-          "osfmk/mach/memory_object_types.h": "36ee8a97db3a6c75bea294e81516c99af2479ef5c21530ea0c76c6a8874d4939",
-          "osfmk/mach/mach_vm.defs": "74c55e3c884f08bb3bfb29bd2bf5c952f235954af6fb65ce310e916b46de6728",
-          "osfmk/mach/vm_inherit.h": "db0db4c2ca0627076fab369bab78820d16dc156c83fcd62181c4fcf30507dacd",
-          "osfmk/mach/vm_prot.h": "9bd46e36981064d2bf7230d455284e5ffc0d810c3d5fa4b9a99dafe238cb13ef",
-          "osfmk/mach/vm_region.h": "7f7538a6bb2fbff412ec57a518c11ba21556ba62f912e06e93792be185945dc6",
-          "osfmk/mach/mach_traps.h": "4aa22252a52de6cbbe53d4925ab2b833a739acdcf38d22315cc171e479eca415",
-          "osfmk/mach/exception_types.h": "3db55e989a5f098fb0fc92faa0f855fbdeaaa5ed68c0f27eb4f8d28ecb560f60",
-          "osfmk/mach/vm_purgable.h": "b92939147f96ca880e189829d6f134d88e766070052040fd4b3d22ac8abec4ba",
-          "osfmk/mach/arm/vm_param.h": "26187787a868e33b75c2a5e5e289166ccf442589eac163f7d3e18954bfcf5d36",
-          "osfmk/arm64/sleh.c": "4eeb208fb2510bfdc0338d1a1d7d2d702fe9eb65d332eea388720ef6574375d1",
-          "osfmk/vm/vm_user.c": "c7b70d3a6711ca4c018ce90ffd1dc5bd9bd97d9836414a22711e21eb0565d933",
-          "osfmk/vm/vm_map.c": "10bcbdaec50dbedc6b8f6d8348c640d773cd506609998825202dfe7f823fa784",
-          "osfmk/vm/vm_kern.c": "64934aabe377b26f020010b38fb976f4e845b9d0198707a82789e6868c31c531",
-          "osfmk/vm/vm_fault.c": "42120049ab59a322079ff046e5fb4f774027968554a836ef59e97967eacfb7af",
-          "osfmk/ipc/mach_kernelrpc.c": "f5203580ad9a36c790aaa251190653546bbd198abf7186253a8dc0d9aa67ed1a",
-          "libsyscall/mach/mach_vm.c": "e1ab8fe61c310f8c0494f6c649d1f1b3de0f1e05abced5061f38517a4bf3a99d"
-        }
-      },
-      "unknowns": [
-        "No Mac observation was made: the EXC_BAD_ACCESS codes (2 write to read-only, 1 unmapped; subcode = fault address) and the malloc region tags are read from the sources above, not captured on a device.",
-        "Assumed, not confirmed in the sources: VM_FLAGS_FIXED outside the map window gives KERN_INVALID_ADDRESS, and a fixed overlap without VM_FLAGS_OVERWRITE gives KERN_NO_SPACE.",
-        "Left unsupported rather than guessed: the kr for a bad user pointer in the kernelrpc traps, and touching a purged page.",
-        "No independence review of these interface facts exists yet (A11 open decision 2)."
-      ],
-      "notes": "no_std Rust model of Mach VM maps, objects, memory entries and copy-on-write over A06 (kernel/memory), B01 (kernel/mmu) and F04 (kernel/mach) by path. No external crates. Original tests, mutant script and a host transcript vector."
+ "v": 0,
+ "note": "K02 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-k02-machvm",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer K02 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer K02 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "interface_sources": {
+    "note": "Read for interface facts only under A11 decision 2 (trap numbers, KERN_* codes, VM_FLAGS_/VM_PROT_/VM_INHERIT_/VM_MEMORY_ values, vm_region struct layouts and counts, argument checks and their order, arm64 EXC_BAD_ACCESS code/subcode). No code or comment text was copied. Files from the public apple-oss-distributions/xnu tag xnu-12377.121.6 (the A02 pin), fetched into a temp directory outside the repository.",
+    "license": "APSL-2.0",
+    "files": {
+     "osfmk/kern/syscall_sw.c": "9c84c9ea109067bbdac35c4ddcb3de872c228a7cfff51b72a6d5a109fc431820",
+     "osfmk/mach/vm_statistics.h": "47bc5404b7d21b27a6a6b30c8f94c9c21bf217bcc8d167f27f3a3f8c85be384f",
+     "osfmk/mach/kern_return.h": "2d4b89f7cf91cf7bffafe457cdba8884c3f2e5596a9ef7d5e4a9ea4b239558d8",
+     "osfmk/mach/memory_object_types.h": "36ee8a97db3a6c75bea294e81516c99af2479ef5c21530ea0c76c6a8874d4939",
+     "osfmk/mach/mach_vm.defs": "74c55e3c884f08bb3bfb29bd2bf5c952f235954af6fb65ce310e916b46de6728",
+     "osfmk/mach/vm_inherit.h": "db0db4c2ca0627076fab369bab78820d16dc156c83fcd62181c4fcf30507dacd",
+     "osfmk/mach/vm_prot.h": "9bd46e36981064d2bf7230d455284e5ffc0d810c3d5fa4b9a99dafe238cb13ef",
+     "osfmk/mach/vm_region.h": "7f7538a6bb2fbff412ec57a518c11ba21556ba62f912e06e93792be185945dc6",
+     "osfmk/mach/mach_traps.h": "4aa22252a52de6cbbe53d4925ab2b833a739acdcf38d22315cc171e479eca415",
+     "osfmk/mach/exception_types.h": "3db55e989a5f098fb0fc92faa0f855fbdeaaa5ed68c0f27eb4f8d28ecb560f60",
+     "osfmk/mach/vm_purgable.h": "b92939147f96ca880e189829d6f134d88e766070052040fd4b3d22ac8abec4ba",
+     "osfmk/mach/arm/vm_param.h": "26187787a868e33b75c2a5e5e289166ccf442589eac163f7d3e18954bfcf5d36",
+     "osfmk/arm64/sleh.c": "4eeb208fb2510bfdc0338d1a1d7d2d702fe9eb65d332eea388720ef6574375d1",
+     "osfmk/vm/vm_user.c": "c7b70d3a6711ca4c018ce90ffd1dc5bd9bd97d9836414a22711e21eb0565d933",
+     "osfmk/vm/vm_map.c": "10bcbdaec50dbedc6b8f6d8348c640d773cd506609998825202dfe7f823fa784",
+     "osfmk/vm/vm_kern.c": "64934aabe377b26f020010b38fb976f4e845b9d0198707a82789e6868c31c531",
+     "osfmk/vm/vm_fault.c": "42120049ab59a322079ff046e5fb4f774027968554a836ef59e97967eacfb7af",
+     "osfmk/ipc/mach_kernelrpc.c": "f5203580ad9a36c790aaa251190653546bbd198abf7186253a8dc0d9aa67ed1a",
+     "libsyscall/mach/mach_vm.c": "e1ab8fe61c310f8c0494f6c649d1f1b3de0f1e05abced5061f38517a4bf3a99d"
     }
-  ]
+   },
+   "unknowns": [
+    "No Mac observation was made: the EXC_BAD_ACCESS codes (2 write to read-only, 1 unmapped; subcode = fault address) and the malloc region tags are read from the sources above, not captured on a device.",
+    "Assumed, not confirmed in the sources: VM_FLAGS_FIXED outside the map window gives KERN_INVALID_ADDRESS, and a fixed overlap without VM_FLAGS_OVERWRITE gives KERN_NO_SPACE.",
+    "Left unsupported rather than guessed: the kr for a bad user pointer in the kernelrpc traps, and touching a purged page.",
+    "No independence review of these interface facts exists yet (A11 open decision 2)."
+   ],
+   "notes": "no_std Rust model of Mach VM maps, objects, memory entries and copy-on-write over A06 (kernel/memory), B01 (kernel/mmu) and F04 (kernel/mach) by path. No external crates. Original tests, mutant script and a host transcript vector. qemu/ is an EL0 guest probe: qemu/link.ld and qemu/src/entry.S, and the boot path in qemu/src/guest.rs, are adapted from integration/raw (B06, same repository and licence); qemu/run.py is adapted from kernel/vmapi/qemu/run.py (F02). Path dependencies on kernel/{boot,memory,mmu,traps,mach} are used unchanged. qemu/expect/pass.txt is this guest's own QEMU 11.1.2 TCG transcript, not Mac data."
+  }
+ ]
 }
