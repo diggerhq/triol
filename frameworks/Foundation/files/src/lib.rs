@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 
 mod defaults;
 pub use defaults::*;
+#[cfg(feature = "y02")]
+pub mod y02;
 
 pub trait Trap {
     // Guest implementation must enter the kernel's unsupported path, never print to stdout.
@@ -96,8 +98,11 @@ impl FileHandle {
     pub fn seek(&mut self, pos: u64) -> io::Result<u64> {
         self.0.seek(io::SeekFrom::Start(pos))
     }
-    pub fn close(self) -> io::Result<()> {
+    pub fn synchronize(&self) -> io::Result<()> {
         self.0.sync_all()
+    }
+    pub fn close(self) {
+        drop(self)
     }
 }
 

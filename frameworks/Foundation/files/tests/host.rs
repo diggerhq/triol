@@ -73,7 +73,8 @@ fn files() -> io::Result<()> {
     assert_eq!(h.read(&mut buf)?, 3);
     assert_eq!(&buf, b"azc");
     assert_eq!(h.read(&mut buf)?, 0);
-    h.close()?;
+    h.synchronize()?;
+    h.close();
     assert!(FileHandle::open(&u, false)?.write(b"x").is_err());
     fs::write(u.path(), vec![0; 1048577])?;
     assert_eq!(

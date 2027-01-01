@@ -1,0 +1,36 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-n04-files",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer N04"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Original host models and probe from public Foundation interface facts. Mac semantics, ABI and guest support remain unverified. No SDK or third-party code imported."
+      ],
+      "notes": "Rust crate with no external crates; depends on F01 (kernel/vfs) and F09 (drivers/virtio) by path. src/entry.S, link.ld, build.rs and parts of src/guest.rs are adapted from F09's harness in this repository (same licence). tools/attrprobe.c is original C that includes only the build machine's system headers; tools/shim/darwin.h is an original stand-in for a Linux syntax check. vectors/tirol.out is this crate's own output; vectors/*.expect are hand-written expectations. The NFD table is not committed: build.rs generates it from the build host's Python unicodedata (record tirol-k05-host-unicodedata). src/virtiofs.rs follows the structure of F09's drivers/virtio/src/blk.rs (same repository and licence). check_share.py runs the host's virtiofsd at test time only (record tirol-k05-host-virtiofsd)."
+    }
+  ]
+}
