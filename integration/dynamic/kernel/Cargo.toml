@@ -1,0 +1,51 @@
+[package]
+name = "tirol-dynamic"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# C06: controlled dynamic execution. The B06 kernel glue plus B07 (from_prepared),
+# B08 (FP/SIMD) and C05 (user-mode startup: C03 linker, guest dyld) so a real guest
+# dylib linked against the C04 libSystem runs bound code at EL0.
+[[bin]]
+name = "tirol-dynamic"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-boot = { path = "../../../kernel/boot" }
+tirol-memory = { path = "../../../kernel/memory" }
+tirol-mmu = { path = "../../../kernel/mmu" }
+tirol-traps = { path = "../../../kernel/traps" }
+tirol-bsd = { path = "../../../kernel/bsd" }
+tirol-tasks = { path = "../../../kernel/tasks" }
+tirol-launch = { path = "../../../kernel/launch" }
+tirol-fpsimd = { path = "../../../kernel/fpsimd" }
+# STUB: C05 is PR #41, vendored under ../stub/start until it merges; then this
+# becomes ../../../runtime/start (see ../README.md, Stubs).
+tirol-start = { path = "../stub/start" }
+
+[features]
+# Diagnostic build: extra untyped TIROL DIAG lines (image bases, SVC call sites,
+# slides, frame counts). The T0 runner must reject it; tools/diag.py reads it.
+diag = []
+# Negative controls, each must be rejected (see check.sh).
+neg-with-dylib = []   # launch 3 keeps libc06 in the store
+neg-good-fixup = []   # launch 4 uses the well-formed libc06
+neg-no-init = []      # libc06 without its initializer (embedded in its place)
+neg-no-fp = []        # EL0 FP/SIMD left trapped (no B08 start_task)
+neg-leak = []         # a refused launch's space is never destroyed
+neg-same-slide = []   # both positive launches use slide set A
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]
