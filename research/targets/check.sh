@@ -15,4 +15,4 @@ if [ "${1:-}" != "--offline" ]; then
   echo "e94b266e3c26690550006abe63152b782280f4e14374accdf04cbde844f00bc0  $f" | sha256sum -c --quiet
   python3 -I "$here/tools/families.py" "$here/inventory/jq-1.8.2-macos-arm64.json" | cmp - "$here/inventory/jq-1.8.2-macos-arm64.families.json"
 fi
-cd "$here" && python3 -I -m unittest discover -s tests -v
+cd "$here" && python3 -I -W ignore::ResourceWarning -m unittest discover -s tests -v

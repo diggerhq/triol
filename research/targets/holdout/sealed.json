@@ -1,0 +1,7 @@
+{
+ "v": 0,
+ "sealed_id": "21a0f105e6dd8b354789aaf93c500bc22a763061aa29f357bdc9eed383538198",
+ "commitment_scheme": "sha256(\"tirol-holdout-v0\\0\" || canonical-JSON opening with 256-bit nonce); verify with tools/holdout.py",
+ "custodian": "G evaluator (opening handed privately via the project owner; not in Git, not in the A03 PR)",
+ "status": "sealed 2027-01-01; second public thin arm64 macOS CLI, screened by the same three readers, all agree"
+}

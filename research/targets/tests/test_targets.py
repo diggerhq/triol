@@ -115,6 +115,30 @@ class Manifest(unittest.TestCase):
         self.assertEqual(sorted(h), ["commitment_scheme", "custodian", "sealed_id", "status", "v"])
 
 
+class Holdout(unittest.TestCase):
+    def opening(self, **kw):
+        o = {"v": 0, "project": "example/synthetic", "tag": "t", "asset_url": "https://example.invalid/a",
+             "asset_sha256": "00" * 32, "binary_sha256": "11" * 32, "nonce": "ab" * 32}
+        o.update(kw)
+        return json.dumps(o, sort_keys=True, separators=(",", ":")).encode()
+
+    def test_positive_seal_roundtrip(self):
+        import holdout
+        b = self.opening()
+        self.assertEqual(holdout.seal(b), hashlib.sha256(b"tirol-holdout-v0\0" + b).hexdigest())
+
+    def test_negative_tampered_identity_changes_seal(self):
+        import holdout
+        self.assertNotEqual(holdout.seal(self.opening()), holdout.seal(self.opening(project="example/other")))
+
+    def test_negative_short_nonce_and_noncanonical(self):
+        import holdout
+        with self.assertRaises(ValueError):
+            holdout.seal(self.opening(nonce="ab"))
+        with self.assertRaises(ValueError):
+            holdout.seal(b" " + self.opening())
+
+
 @unittest.skipUnless(ARTIFACT_DIR, "set A03_ARTIFACT_DIR (check.sh does) to run against the real artifact")
 class RealArtifact(unittest.TestCase):
     def path(self):
