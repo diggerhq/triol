@@ -1,0 +1,53 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-i03-1-1-1-sync-headers",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer I03-1-1-1 worker"],
+    "generated": "yes",
+    "generated_by": "OpenAI Codex, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "none",
+    "classes": ["apple-interface-facts", "model-generated"],
+    "status": "recorded",
+    "unknowns": ["Private layout beyond the L06 comparisons and runtime semantics remain unverified."],
+    "notes": "Original compile adapter and tests. evidence.json records compiler and policy observations. No Apple text, SDK or objects included."
+  }],
+  "facts": [
+    {
+      "source": "diggerhq/triol@af357169d3d8585817ec390da8c3783804ee28ca runtime/libpthread (Apache-2.0)",
+      "uses": [
+        "facts/darwin-pthread.json and include/l06_pthread.h pin LP64 signatures at 0, mutex/cond/rwlock sizes 64/48/200, mutexattr/condattr 16, static cond signature 0x3cb0b1bb and cleanup record shape.",
+        "src/internal.h places mutex lock/type/count at 8/12/16, mutexattr type at 8 and cond sequence at 8. L06 has no private rwlock sequence contract."
+      ]
+    },
+    {
+      "source": "apple-oss-distributions/libpthread@1f4f5265b319111142f1bf3a27d4484ef5a98314 (I01-allowed APSL-2.0 call sites only)",
+      "uses": [
+        "src/pthread_cond.c requires a split signature, mutex pointer, three sequence words and 8-byte alignment selection. src/pthread_rwlock.c rounds four sequence words to 16 and owner to 8. src/pthread_mutex.c rounds owner and sequence to 8, overlays a ulock word and uses a 16-bit recursion limit.",
+        "These three units also supply attribute, flag, error, registration and signature names, atomic operations and trace arity. include/pthread/pthread.h constrains cleanup names and public policies 1/3. kern/synch_internal.h supplies sequence masks, helpers and mutex flags directly from filtered inputs (pshared bit 4, mutex bit 13)."
+      ]
+    },
+    {
+      "source": "diggerhq/triol@1d0e5bf0589e9ec105c0aadbd53a724341f7aab9 runtime/pthread-headers (Apache-2.0)",
+      "uses": [
+        "Placeholder names, cleanup_stack, atomic macro conventions, check.sh setup and replay.py harness. Uses I03-1 @0eb814dc7309fa4956501889b3a7ba9f78d47ba4 for I01 and Darwin profiles and I03 @3010a01e763a7d060eab74551c2f4cd50710477c for the source inventory and compiler."
+      ]
+    },
+    {
+      "source": "Tirol compile choices (Apache-2.0)",
+      "uses": [
+        "All remaining field positions, bit widths, padding, rwlockattr size, disabled tracing, condition selectors 1/2/3, private policy mapping and defaults 1/0/0 are local choices. Missing XNU and SPI values stay symbolic. Clang supplies integer limits and atomic builtins. One second is 1000000000 nanoseconds."
+      ]
+    }
+  ]
+}
