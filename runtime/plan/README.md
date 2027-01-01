@@ -335,3 +335,14 @@ the same image's file-backed executable __TEXT,__text. Dependency order
 and table order are preserved. Combining offset and pointer initializer
 sections in one image is unsupported. The strict survey still flags the
 section type. Planning alone does not demonstrate initializer execution.
+
+### Main executable run paths
+
+In the aliases profile, a main executable can name a dependency with
+`@rpath/` and supply LC_RPATH directories in search order. Absolute
+directories and main-relative `@executable_path/` and `@loader_path/`
+prefixes expand within the guest store. Parent traversal above root is
+rejected. The first present image must have the requested install name.
+The plan records its absolute store path and preserves the load command
+name on the dependency edge. No host search, environment overrides,
+symlink handling or inherited dylib run paths are provided here.

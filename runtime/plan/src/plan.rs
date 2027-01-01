@@ -172,8 +172,53 @@ fn chained_provider(
     Ok(strong.or(first_weak))
 }
 
+// Main-image run paths only. Expand against guest names, without any
+// filesystem, environment, symlink or framework fallback on the host.
+fn run_dir(main: &str, raw: &str) -> Option<String> {
+    if main.len() > 1024 || raw.len() > 1024 || macho::is_relative(main) {
+        return None;
+    }
+    let expanded = if raw.starts_with('/') {
+        raw.to_string()
+    } else {
+        let tail = raw
+            .strip_prefix("@executable_path/")
+            .or_else(|| raw.strip_prefix("@loader_path/"))?;
+        format!("{}/{}", main.rsplit_once('/')?.0, tail)
+    };
+    let mut parts = Vec::new();
+    for part in expanded.strip_prefix('/')?.split('/') {
+        match part {
+            "" | "." => continue,
+            ".." => {
+                parts.pop()?;
+            }
+            s if s.starts_with('@') => return None,
+            s => parts.push(s),
+        }
+    }
+    Some(format!("/{}", parts.join("/")))
+}
+
+fn rpath_suffix(name: &str) -> Option<&str> {
+    let suffix = name.strip_prefix("@rpath/")?;
+    (name.len() <= 1024 && suffix.split('/').all(|p| !matches!(p, "" | "." | "..")))
+        .then_some(suffix)
+}
+
 fn first_unsupported(path: &str, img: &Image<'_>, profile: Profile) -> Result<(), PlanError> {
+    let runpaths = profile == Profile::Aliases
+        && img.kind == Kind::Executable
+        && !img.rpaths.is_empty()
+        && img.rpaths.iter().all(|r| run_dir(path, r).is_some())
+        && img
+            .deps
+            .iter()
+            .all(|d| !macho::is_relative(d.path) || rpath_suffix(d.path).is_some());
     match img.unsupported.iter().find(|u| {
+        if runpaths && matches!(u, Unsupported::Rpath | Unsupported::RelativeDylibPath) {
+            return false;
+        }
         if matches!(u, Unsupported::InitFuncOffsets) && profile == Profile::Aliases {
             return false;
         }
@@ -288,8 +333,30 @@ fn load<'a, S: Store + ?Sized>(
         let deps: Vec<(DepKind, &'a str)> =
             imgs[i].img.deps.iter().map(|d| (d.kind, d.path)).collect();
         let mut links = Vec::new();
-        for (kind, path) in deps {
+        for (kind, install) in deps {
+            let resolved;
+            let path = if let Some(suffix) = rpath_suffix(install) {
+                resolved = imgs[i].img.rpaths.iter().find_map(|r| {
+                    let dir = run_dir(req.main, r)?;
+                    let candidate = format!("{}/{}", dir.trim_end_matches('/'), suffix);
+                    (candidate.len() <= 1024 && store.get(&candidate).is_some())
+                        .then_some(candidate)
+                });
+                let Some(candidate) = resolved.as_deref() else {
+                    if kind == DepKind::Weak {
+                        links.push(None);
+                        continue;
+                    }
+                    return Err(err(&imgs[i].path, ErrorKind::MissingDylib, install));
+                };
+                candidate
+            } else {
+                install
+            };
             if let Some(j) = imgs.iter().position(|l| l.path == path) {
+                if j != 0 && imgs[j].img.id != Some(install) {
+                    return Err(err(path, ErrorKind::IdMismatch, install));
+                }
                 links.push(Some(j));
                 continue;
             }
@@ -306,7 +373,7 @@ fn load<'a, S: Store + ?Sized>(
             if img.kind != Kind::Dylib {
                 return Err(err(path, ErrorKind::NotADylib, path));
             }
-            if img.id != Some(path) {
+            if img.id != Some(install) {
                 return Err(err(path, ErrorKind::IdMismatch, img.id.unwrap_or("")));
             }
             if imgs.len() >= MAX_IMAGES {

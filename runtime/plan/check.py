@@ -370,6 +370,29 @@ def reexport_cases():
                       offsets((0xffffffff, 0x1000))]:
         check(run(malformed, "--aliases")[0] != 0, "reject invalid initializer offsets")
 
+    framework = "Sample.framework/Versions/B/Sample"
+    install = "@rpath/" + framework
+    first_path = "/usr/lib/swift/" + framework
+    bundle_path = "/Frameworks/" + framework
+
+    def with_paths(name=install, relative="@executable_path/../Frameworks", off=12):
+        paths = [g["cstr_cmd"](0x8000001c, [off], p) for p in ("/usr/lib/swift", relative)]
+        return exe(deps=[(load, name)], extra_cmds=paths, chained=True)
+
+    bundle = {"/bin/tplan": with_paths(), bundle_path: lib(install=install)}
+    check(run(bundle, "--weak")[0] != 0, "run paths require opt-in")
+    for key, store in [(bundle_path, bundle),
+                       (first_path, {**bundle, first_path: lib(install=install)}),
+                       (bundle_path, {**bundle, "/bin/tplan": with_paths(relative="@loader_path/../Frameworks")})]:
+        code, plan = run(store, "--aliases")
+        check(code == 0 and plan["images"][1]["path"] == key, "first declared run path in store")
+    for bad in [{"/bin/tplan": with_paths(), install: lib(install=install)},
+                {**bundle, first_path: lib()},
+                {**bundle, "/bin/tplan": with_paths(off=8)},
+                {**bundle, "/bin/tplan": with_paths(relative="@loader_path/../../Frameworks")},
+                {**bundle, "/bin/tplan": with_paths(name="@rpath/../" + framework)}]:
+        check(run(bad, "--aliases")[0] != 0, "reject invalid or absent run path")
+
     aliases = dict(g["LIB_EXPORTS"], _tp_add=(8, (1, "_forward")), _tp_value=(8, (1, "")))
     proxy = lib(deps=[(load, mid)], exports=aliases)
     end = lib(install=mid, exports={"_forward": (0, 0x1020), "_tp_value": (0, 0x4100)})

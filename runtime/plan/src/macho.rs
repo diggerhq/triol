@@ -193,6 +193,7 @@ pub struct Image<'a> {
     pub dylinker: Option<&'a str>,
     pub id: Option<&'a str>,
     pub deps: Vec<Dep<'a>>,
+    pub rpaths: Vec<&'a str>,
     pub dyld_info: Option<DyldInfo>,
     pub chained: Option<Blob>,
     pub exports_trie: Option<Blob>,
@@ -315,6 +316,7 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
         dylinker: None,
         id: None,
         deps: Vec::new(),
+        rpaths: Vec::new(),
         dyld_info: None,
         chained: None,
         exports_trie: None,
@@ -584,7 +586,17 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                 }
                 *slot = Some(b);
             }
-            LC_RPATH => img.unsupported.push(Unsupported::Rpath),
+            LC_RPATH => {
+                let off = u32_at(bytes, p + 8, "LC_RPATH")? as u64;
+                if size < 12 || off < 12 || off >= size {
+                    return Err(Malformed {
+                        what: "LC_RPATH",
+                        at: p,
+                    });
+                }
+                img.rpaths.push(cstr(bytes, p + off, end, "LC_RPATH")?);
+                img.unsupported.push(Unsupported::Rpath);
+            }
             LC_UNIXTHREAD => img.unsupported.push(Unsupported::UnixThreadEntry),
             LC_ENCRYPTION_INFO_64 => {
                 let what = "LC_ENCRYPTION_INFO_64";
