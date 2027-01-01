@@ -22,7 +22,7 @@ import acquire  # noqa: E402
 import inventory  # noqa: E402
 import macho  # noqa: E402
 
-HAVE_7ZZ = shutil.which("7zz") is not None
+HAVE_7ZZ = any(shutil.which(n) for n in ("7zz", "7z"))
 HAVE_LLVM = shutil.which("llvm-nm") is not None and shutil.which("llvm-objdump") is not None
 FOUNDATION = "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation"
 UNKNOWN = "/System/Library/Frameworks/TirolNoSuch.framework/Versions/A/TirolNoSuch"

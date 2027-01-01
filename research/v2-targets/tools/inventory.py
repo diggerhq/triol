@@ -51,6 +51,14 @@ def load_registry(path=REGISTRY):
 
 # ---------------------------------------------------------------- extraction
 
+def sevenzip():
+    """Full 7-Zip (with DMG/HFS/APFS handlers): 7zz upstream, 7z on Debian."""
+    for name in ("7zz", "7z"):
+        if shutil.which(name):
+            return name
+    raise Reject("EXTRACT", "7-Zip (7zz or 7z) not installed")
+
+
 def extract(archive, dest):
     name = archive.lower()
     if name.endswith((".tbz", ".tar.bz2", ".tar.gz", ".tgz", ".tar.xz", ".tar")):
@@ -61,7 +69,7 @@ def extract(archive, dest):
         return
     if not name.endswith((".zip", ".dmg")):
         raise Reject("EXTRACT", f"unsupported archive type {os.path.basename(archive)}")
-    r = subprocess.run(["7zz", "x", "-snl", "-y", "-bd", f"-o{dest}", archive], capture_output=True, text=True)
+    r = subprocess.run([sevenzip(), "x", "-snl", "-y", "-bd", f"-o{dest}", archive], capture_output=True, text=True)
     errs = [l for l in r.stderr.splitlines() if l.startswith("ERROR")]
     # 7-Zip refuses symlinks that point through other links (man page aliases);
     # that is a safety feature, not a damaged archive. Anything else fails.
