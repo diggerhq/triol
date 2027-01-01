@@ -821,6 +821,16 @@ C07's frozen no-argument launch first fails to bind ___chkstk_darwin. Provide th
 
 **Acceptance** — Independent inspection confirms the export and calling convention. An original guest caller probes a valid multi-page stack and preserves the required state. Crossing a guard page faults, and a no-op mutant fails this test. Keep C04 and C06 green. Privately rerun both C07 layouts with the exact frozen probe and record the next divergence or successful launch. No reference binary or derived image in Git or CI.
 
+### C04-2 · Initialize and enforce the Darwin stack protector
+
+**Needs** C04-1, C05, K10
+
+**Owns** `runtime/stack-protector/`
+
+Own an original Darwin arm64 stack protector adapter. C07 first refuses ___stack_chk_fail after C04-1. Supply that non-returning function and the ___stack_chk_guard data export under C04’s libSystem install name. Initialize a per-process guard from K10 entropy before any protected code. Fail closed without entropy. Coordinate startup and binding changes with C05 and C04 owners. Keep the frozen executable unchanged. L05 retains general abort and libc behavior.
+
+**Acceptance** — Independently check the data and function bindings and a real compiler-protected guest invocation at both slides. A normal call returns. Corrupting the saved guard terminates the process before a post-call marker, and a bypass mutant fails this test. Verify initialization order, fresh process guards and refusal with no entropy (T0 UNSUPPORTED). Keep C04 and C06 green. Privately rerun both C07 layouts and controls on the unchanged C01 binary and record the next divergence. No private artifacts in Git or CI.
+
 ### C05 · Prepare user-mode startup
 
 **Needs** B05, C03
@@ -843,7 +853,7 @@ Combine a controlled dynamic fixture and real guest dylib with the new kernel. I
 
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1
+**Needs** C06, C01, C02, C04-1, C04-2
 
 **Owns** `integration/native/`
 
