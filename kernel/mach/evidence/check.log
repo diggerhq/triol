@@ -1,0 +1,54 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Compiling tirol-mach v0.1.0 (/workspace/triol/kernel/mach)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running unittests src/lib.rs (target/debug/deps/tirol_mach-d0f04dd269c5c6a9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/explore.rs (target/debug/deps/explore-a75d6f21254c86fa)
+
+running 1 test
+test random_walks_conserve_rights ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/rights.rs (target/debug/deps/rights-21a08814729d2243)
+
+running 12 tests
+test destroyed_port_makes_dead_names_and_frees_queue ... ok
+test circular_chain_rejected ... ok
+test failed_copyout_keeps_message_queued ... ok
+test failed_transfer_rolls_back_every_right ... ok
+test names_are_per_task_and_never_cross ... ok
+test receive_too_small_destroys_message_and_rights ... ok
+test full_queue_refuses_and_keeps_rights ... ok
+test receiver_name_table_full ... ok
+test stale_name_after_reuse_is_invalid ... ok
+test send_rights_merge_and_urefs ... ok
+test task_teardown_releases_everything ... ok
+test transfer_send_receive_and_send_once ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/roundtrip.rs (target/debug/deps/roundtrip-0f24a6b05fc2f4f0)
+
+running 5 tests
+test traps_are_scoped_to_the_caller ... ok
+test timeouts_and_wakeups ... ok
+test unsupported_is_reported_and_changes_nothing ... ok
+test user_memory_faults ... ok
+test two_endpoint_round_trip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tirol_mach
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+v0.json: 14 steps
+F04 check: pass

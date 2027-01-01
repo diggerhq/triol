@@ -1,0 +1,59 @@
+{
+ "v": 0,
+ "note": "F04 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-f04-mach-ipc",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer F04 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer F04 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "interface_sources": {
+    "note": "Read for interface facts only under A11 decision 2 (numbers, return codes, header layout, disposition rules, observable ordering). No code or text was copied. Files fetched from the public apple-oss-distributions/xnu tag xnu-12377.121.6 (the A02 pin; syscall_sw.c and message.h hashes match spec/arm64/sources.json) into a temp directory outside the repository.",
+    "license": "APSL-2.0",
+    "files": {
+     "osfmk/kern/syscall_sw.c": "9c84c9ea109067bbdac35c4ddcb3de872c228a7cfff51b72a6d5a109fc431820",
+     "osfmk/mach/message.h": "ce1b7c102909919c8a15e984ab4279c2a54f09301c3641b0a3151dd4d7242465",
+     "osfmk/mach/port.h": "5e1ddb4f2f620636bbdc245c142504ac221bbc7c1694d55968925702d4b13367",
+     "osfmk/mach/kern_return.h": "2d4b89f7cf91cf7bffafe457cdba8884c3f2e5596a9ef7d5e4a9ea4b239558d8",
+     "osfmk/mach/mach_traps.h": "4aa22252a52de6cbbe53d4925ab2b833a739acdcf38d22315cc171e479eca415",
+     "osfmk/ipc/ipc_kmsg.c": "3f0fe0f3a8158b11b953f4473239e937aa6b382467c438a45f3a6974bb2f77a5",
+     "osfmk/ipc/ipc_right.c": "0d335ac400cd08665653a2b2d6827ac3d0a4e2a7077f98b0da98b99b5b8844ed",
+     "osfmk/ipc/ipc_object.c": "c2d27eae8540bc58fa493f685a1c914867623cb3c6e401001ff7190a2dffbe86",
+     "osfmk/ipc/ipc_port.c": "e02e2d59482f7b492541c1959a2b9dae78cd674ad0e79dfb688c2320806377e8",
+     "osfmk/ipc/ipc_port.h": "fcbf45d2f0c3f60615022a204805a71d1373306211d0fecd35f267c1e0465132",
+     "osfmk/ipc/ipc_mqueue.c": "87348221e3bd16556ad3b50d1079413fb33ea78ca1dec476e3d7d1e9117062ed",
+     "osfmk/ipc/ipc_entry.h": "cb21e4f38aa882bef3ad2a8de169353004f3ed03c963b13cd2739f8561d19427",
+     "osfmk/ipc/mach_msg.c": "85a96ee426f6a2efb5eb12b5747e77315091d22ea330a26a88abf67883569609",
+     "osfmk/ipc/mach_kernelrpc.c": "f5203580ad9a36c790aaa251190653546bbd198abf7186253a8dc0d9aa67ed1a",
+     "osfmk/ipc/mach_port.c": "00bed14856f12d6fe4db22f4fe8de4135c8150ea8ac977bc2dda21fd30187bd8",
+     "osfmk/kern/ipc_tt.c": "18b1c80d7abee14d92661b11c7c6a19c8a17c65bf5566b3d6ff2536ea057462c"
+    }
+   },
+   "unknowns": [
+    "MACH_PORT_UREFS_MAX = 0xffff is from the model's knowledge; the fetched files show only the 16-bit IE_BITS_UREFS_MASK and saturating comparisons against it",
+    "No independence review of these interface facts exists yet (A11 open decision 2)"
+   ],
+   "notes": "no_std Rust model of Mach port rights and messages, trap entry for five Mach traps, host tests, random-walk explorer, mutant script and a round-trip vector. Depends only on A06 kernel/memory (path dependency). No external crates."
+  }
+ ]
+}
