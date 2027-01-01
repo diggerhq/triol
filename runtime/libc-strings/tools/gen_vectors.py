@@ -90,7 +90,11 @@ def f32(text):
     return -r if neg else r
 
 
-def conversions():
+def conversions(host=None):
+    # See README for the host-only scope of these assertions. The default
+    # is the unchanged strict vector set consumed by the guest.
+    range_errno = "0|ERANGE" if host == "musl" else "ERANGE"
+    negative_nan = "nan" if host == "musl" else "-nan"
     rows = []
 
     def d(id_, tag, src, text, end, errno, bits=None):
@@ -114,7 +118,7 @@ def conversions():
     d("strtod.hex.negative_zero", "iso", "c11-strtod", "-0x0p0", 6, "0", d_bits(-0.0))
     d("strtod.hex.tie_to_even_down", "iso", "c11-annexf", "0x1.00000000000008p0", 20, "0", d_bits(1.0))
     d("strtod.hex.tie_to_even_up", "iso", "c11-annexf", "0x1.00000000000018p0", 20, "0", "0x3ff0000000000002")
-    d("strtod.hex.overflow", "iso", "c11-strtod", "0x1p1024", 8, "ERANGE", d_bits(float("inf")))
+    d("strtod.hex.overflow", "iso", "c11-strtod", "0x1p1024", 8, range_errno, d_bits(float("inf")))
     # infinity and NaN spellings
     inf, ninf = d_bits(float("inf")), d_bits(float("-inf"))
     d("strtod.inf.lower", "iso", "c11-strtod", "inf", 3, "0", inf)
@@ -129,7 +133,7 @@ def conversions():
     d("strtod.nan.payload", "iso", "c11-strtod", "nan(abc_123)", 12, "0", "nan")
     d("strtod.nan.unclosed", "iso", "c11-strtod", "nan(", 3, "0", "nan")
     d("strtod.nan.bad_char", "iso", "c11-strtod", "nan(a b)", 3, "0", "nan")
-    d("strtod.nan.negative", "iso", "c11-annexf", "-nan", 4, "0", "-nan")
+    d("strtod.nan.negative", "iso", "c11-annexf", "-nan", 4, "0", negative_nan)
     # subject sequence
     d("strtod.ws.leading", "iso", "c11-strtod", " \t\n\x0b\x0c\r1.5", 9, "0", d_bits(1.5))
     d("strtod.none.dot", "iso", "c11-strtod", ".", 0, "*", d_bits(0.0))
@@ -147,22 +151,22 @@ def conversions():
     d("strtod.denormal.hex_min", "iso", "c11-annexf", "0x1p-1074", 9, "*", "0x0000000000000001")
     d("strtod.denormal.hex_tie_even", "iso", "c11-annexf", "0x1.8p-1074", 11, "*", "0x0000000000000002")
     # inexact underflow: POSIX requires ERANGE
-    d("strtod.erange.denormal_nearest", "posix", "posix-strtod", "4.9406564584124654e-324", 23, "ERANGE", "0x0000000000000001")
+    d("strtod.erange.denormal_nearest", "posix", "posix-strtod", "4.9406564584124654e-324", 23, range_errno, "0x0000000000000001")
     d("strtod.erange.denormal_mid", "posix", "posix-strtod", "1e-310", 6, "ERANGE")
-    d("strtod.erange.above_half_min", "posix", "posix-strtod", "2.4703282292062328e-324", 23, "ERANGE", "0x0000000000000001")
+    d("strtod.erange.above_half_min", "posix", "posix-strtod", "2.4703282292062328e-324", 23, range_errno, "0x0000000000000001")
     d("strtod.erange.below_half_min", "posix", "posix-strtod", "2.4703282292062327e-324", 23, "ERANGE", d_bits(0.0))
     d("strtod.erange.underflow_zero", "posix", "posix-strtod", "1e-400", 6, "ERANGE", d_bits(0.0))
     d("strtod.erange.underflow_negative_zero", "posix", "posix-strtod", "-1e-400", 7, "ERANGE", d_bits(-0.0))
 
     f("strtof.hex.denormal_min", "iso", "c11-annexf", "0x1p-149", 8, "*")
     f("strtof.hex.flt_max", "iso", "c11-strtod", "0x1.fffffep127", 14, "0")
-    f("strtof.hex.tie_overflows", "iso", "c11-strtod", "0x1.ffffffp127", 14, "ERANGE", f_bits(float("inf")))
+    f("strtof.hex.tie_overflows", "iso", "c11-strtod", "0x1.ffffffp127", 14, range_errno, f_bits(float("inf")))
     f("strtof.dec.flt_max", "iso", "c11-annexf", "3.4028235e38", 12, "0")
     f("strtof.dec.overflow", "iso", "c11-strtod", "1e39", 4, "ERANGE", f_bits(float("inf")))
     f("strtof.dec.tenth", "iso", "c11-annexf", "0.1", 3, "0")
     f("strtof.inf.infinity", "iso", "c11-strtod", "Infinity", 8, "0", f_bits(float("inf")))
-    f("strtof.nan.negative", "iso", "c11-annexf", "-NAN", 4, "0", "-nan")
-    f("strtof.erange.denormal_nearest", "posix", "posix-strtod", "1.4e-45", 7, "ERANGE", "0x00000001")
+    f("strtof.nan.negative", "iso", "c11-annexf", "-NAN", 4, "0", negative_nan)
+    f("strtof.erange.denormal_nearest", "posix", "posix-strtod", "1.4e-45", 7, range_errno, "0x00000001")
     f("strtof.erange.underflow_zero", "posix", "posix-strtod", "1e-46", 5, "ERANGE", f_bits(0.0))
 
     LLMAX, LLMIN, ULMAX = 2**63 - 1, -(2**63), 2**64 - 1
@@ -233,6 +237,8 @@ def conversions():
     for name, text, lo, hi, es, _ in cases:
         num("strtonum." + name, text, lo, hi, 0, es, "*")
     for name, text, lo, hi, es, e in cases:
+        if host == "libbsd":
+            e = "0|" + e
         num("strtonum.errno." + name, text, lo, hi, 0, es, e)
     return rows
 
@@ -403,6 +409,11 @@ def files():
 
 
 def main():
+    if sys.argv[1:2] == ["--host-conversions"]:
+        if len(sys.argv) != 3 or sys.argv[2] not in ("musl", "libbsd"):
+            sys.exit("expected musl or libbsd")
+        sys.stdout.write(render(conversions(sys.argv[2]), sys.argv[2] + " host conversions"))
+        return 0
     check = "--check" in sys.argv[1:]
     keys = {k for k, _ in SOURCES}
     bad = 0

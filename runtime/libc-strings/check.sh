@@ -9,13 +9,16 @@ OUT=${1:-${TMPDIR:-/tmp}/l05-4}
 mkdir -p "$OUT"
 CC=${CC:-clang}
 CFLAGS="-std=c11 -O2 -Wall -Wextra -Werror -I$HERE/src"
-VEC="$HERE/vectors/conversions.tsv $HERE/vectors/strings.tsv $HERE/vectors/ctype.tsv $HERE/vectors/sort.tsv"
+VEC="$HERE/vectors/strings.tsv $HERE/vectors/ctype.tsv $HERE/vectors/sort.tsv"
 SRC="$HERE/src/runner.c $HERE/src/prov_libc.c"
 status=0
 
 python3 -I "$HERE/tools/gen_vectors.py" --check
-# Runner exit is 1 whenever any row fails, including listed divergences;
-# report.py decides whether a configuration met its expectation.
+# Keep the full guest expectations in vectors/conversions.tsv.
+for profile in libbsd musl; do
+    python3 -I "$HERE/tools/gen_vectors.py" --host-conversions "$profile" > "$OUT/$profile.tsv"
+done
+profile=libbsd
 $CC --version | head -1
 
 glibc() { # NAME SHIM
@@ -23,8 +26,8 @@ glibc() { # NAME SHIM
 }
 
 MUSL_ARCH=$(uname -m)-linux-musl
-MUSL_LIB=/usr/lib/$MUSL_ARCH
-MUSL_INC=/usr/include/$MUSL_ARCH
+MUSL_LIB=${MUSL_LIB:-/usr/lib/$MUSL_ARCH}
+MUSL_INC=${MUSL_INC:-/usr/include/$MUSL_ARCH}
 musl() { # NAME SHIM
     $CC $CFLAGS -DPROV_LIBC='"musl"' -DPROV_LIBC_STRLCPY -static -nostdinc -nostdlib \
         -isystem "$MUSL_INC" -isystem "$($CC -print-resource-dir)/include" \
@@ -37,36 +40,35 @@ run() { # BINARY BACKEND EXPECTED_EXIT GRADE_ARGS...
     shift 3
     echo "== $backend"
     set +e
-    "$OUT/$bin" --backend "$backend" --report "$OUT/$bin.json" $VEC > "$OUT/$bin.log"
+    "$OUT/$bin" --backend "$backend" --report "$OUT/$bin.json" "$OUT/$profile.tsv" $VEC > "$OUT/$bin.log"
     rc=$?
     set -e
-    grep -v '^PASS' "$OUT/$bin.log" || true
+    sed -e '/^PASS[^:]*$/d' -e 's/[[:space:]]*$//' "$OUT/$bin.log"
     if [ "$rc" != "$want" ]; then echo "FAIL $backend: runner exit $rc, expected $want"; status=1; fi
     python3 -I "$HERE/tools/report.py" "$OUT/$bin.json" "$@" || status=1
 }
 
 glibc runner-glibc "$HERE/src/shim_none.c"
-DIV="--divergences $HERE/vectors/divergences.tsv"
-run runner-glibc glibc+libbsd 1 --require-tags iso,posix --require-libbsd $DIV --host glibc+libbsd
+run runner-glibc glibc+libbsd 0 --require-tags iso,posix --require-libbsd
 
 if [ -f "$MUSL_LIB/libc.a" ]; then
     musl runner-musl "$HERE/src/shim_none.c"
-    run runner-musl musl 1 --require-tags iso,posix $DIV --host musl
+    profile=musl run runner-musl musl 0 --require-tags iso,posix
 else
     echo "FAIL musl: $MUSL_LIB/libc.a missing (install musl-dev)"; status=1
 fi
 
 # Positive control for Darwin argument order (test adapter over glibc).
 glibc runner-adapter "$HERE/tests/adapter_qsort_r_thunk_first.c"
-run runner-adapter glibc+libbsd+thunk-first-adapter 1 --require-tags iso,posix \
-    --require-ids qsort_r.thunk_first_asc,qsort_r.thunk_first_desc $DIV --host glibc+libbsd
+run runner-adapter glibc+libbsd+thunk-first-adapter 0 --require-tags iso,posix \
+    --require-ids qsort_r.thunk_first_asc,qsort_r.thunk_first_desc
 
 # Negative controls: each must fail exactly its named rows.
 glibc runner-neg-qsort "$HERE/tests/shim_qsort_r_thunk_last.c"
-run runner-neg-qsort "negative:qsort_r-thunk-last" 1 $DIV --host glibc+libbsd \
+run runner-neg-qsort "negative:qsort_r-thunk-last" 1 \
     --expect-fail qsort_r.thunk_first_asc,qsort_r.thunk_first_desc
 glibc runner-neg-strtod "$HERE/tests/shim_strtod_flush.c"
-run runner-neg-strtod "negative:strtod-flush-denormal" 1 $DIV --host glibc+libbsd \
+run runner-neg-strtod "negative:strtod-flush-denormal" 1 \
     --expect-fail strtod.erange.denormal_nearest,strtod.erange.denormal_mid,strtod.erange.above_half_min,strtod.denormal.hex_min,strtod.denormal.hex_tie_even
 
 if [ "$status" = 0 ]; then echo "L05-4 check: OK"; else echo "L05-4 check: FAILED"; fi

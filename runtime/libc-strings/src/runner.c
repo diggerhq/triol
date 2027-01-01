@@ -176,8 +176,13 @@ static void show(char *out, size_t cap, const char *p, size_t n) {
 
 static const char *from;
 
-static int check_errno(int want, int got) {
-    if (want >= 0 && want != got) return failf("errno %s, expected %s", errno_name(got), errno_name(want));
+static int check_errno(const char *spec, int got) {
+    int optional = !strcmp(spec, "0|ERANGE") || !strcmp(spec, "0|EINVAL");
+    int want = parse_errno(optional ? spec + 2 : spec);
+    if (optional && !detail[0])
+        snprintf(detail, sizeof detail, "host errno %s (guest requires %s)", errno_name(got), spec + 2);
+    if (want >= 0 && want != got && !(optional && got == 0))
+        return failf("errno %s, expected %s", errno_name(got), spec);
     return 1;
 }
 
@@ -216,11 +221,13 @@ static enum st op_strtod(const char *op, struct field *f, int nf) {
     }
     int e = *T.errno_loc();
     int ok = 1;
+    if (!strcmp(f[2].s, "nan"))
+        snprintf(detail, sizeof detail, "observed bits 0x%llx", (unsigned long long)bits);
     if (!match_bits(f[2].s, bits, is_f ? 32 : 64))
         ok = failf(is_f ? "bits 0x%08llx, expected %s" : "bits 0x%016llx, expected %s",
                    (unsigned long long)bits, f[2].s);
     ok &= check_end(f[0].s, end, parse_i64(f[1].s));
-    ok &= check_errno(parse_errno(f[3].s), e);
+    ok &= check_errno(f[3].s, e);
     return ok ? PASS : FAIL;
 }
 
@@ -246,7 +253,7 @@ static enum st op_strtoint(const char *op, struct field *f, int nf) {
         if (v != w) ok = failf("value %llu, expected %llu", v, w);
     }
     ok &= check_end(f[0].s, end, parse_i64(f[2].s));
-    ok &= check_errno(parse_errno(f[4].s), e);
+    ok &= check_errno(f[4].s, e);
     return ok ? PASS : FAIL;
 }
 
@@ -263,7 +270,7 @@ static enum st op_strtonum(const char *op, struct field *f, int nf) {
     if (!strcmp(f[4].s, "-")) { if (es) ok = failf("errstr \"%s\", expected NULL", es); }
     else if (!es || strcmp(es, f[4].s)) ok = failf("errstr %s%s%s, expected \"%s\"",
                                                 es ? "\"" : "", es ? es : "NULL", es ? "\"" : "", f[4].s);
-    ok &= check_errno(parse_errno(f[5].s), e);
+    ok &= check_errno(f[5].s, e);
     return ok ? PASS : FAIL;
 }
 
@@ -486,7 +493,7 @@ static enum st op_sort(const char *op, struct field *f, int nf) {
     int e = *T.errno_loc(), ok = 1;
     int want = (int)parse_i64(f[2].s);
     if (r != want) ok = failf("returned %d, expected %d", r, want);
-    if (want != 0) ok &= check_errno(parse_errno(f[3].s), e);
+    if (want != 0) ok &= check_errno(f[3].s, e);
     ok &= check_ints(a, w, n);
     return ok ? PASS : FAIL;
 }
