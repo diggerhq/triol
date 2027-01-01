@@ -1,0 +1,68 @@
+# Q03 frozen multilingual corpus. UTF-8. One line of text per case.
+# "case <id>" starts a case, "p <fields> | <text>" appends a piece, "end" closes it.
+# Fields: font=<PostScriptName>@<size> sets the attribute font (kept for later pieces),
+#         cascade=<PS>,<PS> gives that font a kCTFontCascadeListAttribute,
+#         kern=<points> sets kCTKernAttributeName, run=<PS> is the font the run is
+#         expected to use (default: the attribute font), level=<n> its bidi level.
+# font, cascade and kern drive the layout; run and level are only read by the reference.
+# Text runs from after "| " to the end of the line. Do not edit: hashes are recorded in the report.
+case latin
+p font=NotoSans-Regular@14 level=0 | The quick brown fox jumps over the lazy dog. office ffi fl
+end
+case latin-kern-gpos
+p font=LiberationSans@12 level=0 | AVATAR Type Wave, To Yo.
+end
+case latin-kern-attr
+p font=LiberationSerif@12 kern=1.5 level=0 | Kerned text
+end
+case latin-marks
+p font=NotoSans-Regular@16 level=0 | café naïve résumé
+end
+case greek
+p font=NotoSans-Regular@16 level=0 | Καλημέρα κόσμε
+end
+case cyrillic
+p font=NotoSans-Regular@12 level=0 | Съешь же ещё этих мягких французских булок
+end
+case mono
+p font=LiberationMono@10 level=0 | for (i = 0; i < n; i++) {}
+end
+case inter
+p font=Inter-Regular@13 level=0 | Settings — Wi‑Fi 42%
+end
+case arabic-harakat
+p font=NotoSansArabic-Regular@18 level=1 | بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+end
+case arabic
+p font=NotoSansArabic-Regular@16 level=1 | مرحبا بالعالم
+end
+case hebrew
+p font=NotoSansHebrew-Regular@16 level=1 | שָׁלוֹם עוֹלָם
+end
+case devanagari
+p font=NotoSansDevanagari-Regular@16 level=0 | नमस्ते दुनिया क्षत्रिय
+end
+case thai
+p font=NotoSansThai-Regular@16 level=0 | สวัสดีชาวโลก
+end
+case cjk
+p font=NotoSansSC-Regular@16 level=0 | 你好，世界。汉字排版测试
+end
+case bidi-ltr
+p font=NotoSans-Regular@14 level=0 | Hello 
+p font=NotoSansArabic-Regular@14 level=1 | مرحبا
+p font=NotoSans-Regular@14 level=0 |  world
+end
+case bidi-rtl-numbers
+p font=NotoSansHebrew-Regular@14 level=1 | שלום
+p font=NotoSans-Regular@14 level=1 |  
+p level=2 | 123
+p level=1 |  
+p level=2 | world
+end
+case cascade
+p font=NotoSans-Regular@15 cascade=NotoSansHebrew-Regular,NotoSansSC-Regular level=0 | Latin 
+p run=NotoSansHebrew-Regular level=1 | עברית
+p level=0 |  
+p run=NotoSansSC-Regular level=0 | 中文
+end
