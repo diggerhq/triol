@@ -1,0 +1,115 @@
+{
+  "before": 626,
+  "closure": {
+    "candidate": "darling-foundation (N01 pool: darling-foundation, darling-corefoundation, darling-cfnetwork, darling-coreautolayout)",
+    "counts": {
+      "candidate": 741,
+      "libsystem": 381,
+      "objc-abi": 104,
+      "objc-spi": 19,
+      "unresolved": 624
+    },
+    "external": 1128,
+    "imported_symbols": 1869,
+    "inputs": {
+      "e04_matrix": "46eba7f43a14e430221053bb96cfeae2b6b4a50b35271b530edf5775720b028c",
+      "failures.tsv": "942fbdc8c4b66cc6ca4eba13d6c45156484a9d03e72bd2ca31e8e141cfe8d793",
+      "objc-surface.tsv": "e66a24a940a8e4f9e24e8a8ae2dcf349097f151a29455e9566b67db2638fa4a2",
+      "stub": "d53d866fe3e67d3e3f5bdd23635a0fe84c8f5baa6de800504b4b02267759d627",
+      "symbols.tsv": "3d757a05bd79381171ea346369d98faca33d4711a77d1aa07b5bd4e7fcd2a900"
+    },
+    "multiply_defined": {
+      "_NSCocoaErrorDomain": [
+        "darling-corefoundation",
+        "darling-foundation"
+      ],
+      "_NSHelpAnchorErrorKey": [
+        "darling-corefoundation",
+        "darling-foundation"
+      ],
+      "_NSLocalizedDescriptionKey": [
+        "darling-corefoundation",
+        "darling-foundation"
+      ],
+      "_NSLocalizedFailureReasonErrorKey": [
+        "darling-corefoundation",
+        "darling-foundation"
+      ],
+      "_NSLocalizedRecoveryOptionsErrorKey": [
+        "darling-corefoundation",
+        "darling-foundation"
+      ],
+      "_NSLocalizedRecoverySuggestionErrorKey": [
+        "darling-corefoundation",
+        "darling-foundation"
+      ],
+      "_NSMachErrorDomain": [
+        "darling-corefoundation",
+        "darling-foundation"
+      ],
+      "_NSOSStatusErrorDomain": [
+        "darling-corefoundation",
+        "darling-foundation"
+      ],
+      "_NSPOSIXErrorDomain": [
+        "darling-corefoundation",
+        "darling-foundation"
+      ],
+      "_NSRecoveryAttempterErrorKey": [
+        "darling-corefoundation",
+        "darling-foundation"
+      ]
+    },
+    "objects_failed": 7,
+    "per_part": {
+      "darling-cfnetwork": {
+        "candidate": 345,
+        "libsystem": 147,
+        "objc-abi": 26,
+        "objc-spi": 3,
+        "unresolved": 99
+      },
+      "darling-coreautolayout": {
+        "candidate": 19,
+        "libsystem": 9,
+        "objc-abi": 16,
+        "objc-spi": 1,
+        "unresolved": 29
+      },
+      "darling-corefoundation": {
+        "candidate": 0,
+        "libsystem": 259,
+        "objc-abi": 73,
+        "objc-spi": 4,
+        "unresolved": 312
+      },
+      "darling-foundation": {
+        "candidate": 567,
+        "libsystem": 263,
+        "objc-abi": 90,
+        "objc-spi": 18,
+        "unresolved": 253
+      }
+    },
+    "target": "arm64-apple-macosx11",
+    "unresolved_by_hint": {
+      "cf-or-framework-private": 104,
+      "e04-other-lib": 66,
+      "icu": 204,
+      "none": 157,
+      "objc4-spi-not-in-stub": 2,
+      "xpc": 91
+    },
+    "unresolved_objc": [
+      "__class_isFutureClass",
+      "_objc_isAuto"
+    ],
+    "v": 0
+  },
+  "compiled": 510,
+  "compiler": "Debian clang version 19.1.7 (3+b1)",
+  "defined": 4073,
+  "total": 517,
+  "unresolved": 624,
+  "v": 0
+}

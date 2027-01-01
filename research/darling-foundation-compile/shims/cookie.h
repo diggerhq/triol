@@ -1,0 +1,1 @@
+extern CFTypeID CFHTTPCookieGetTypeID(void);

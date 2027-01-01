@@ -1,0 +1,8 @@
+--- a/darling-corefoundation/GSObjCRuntime.m
++++ b/darling-corefoundation/GSObjCRuntime.m
+@@ -308 +308 @@
+-	  name = CFStringCreateWithCString(NULL, sel_getName(method_getName(meth[count])));
++	  name = CFStringCreateWithCString(NULL, sel_getName(method_getName(meth[count])), kCFStringEncodingUTF8);
+@@ -362 +362 @@
+-	  name = CFStringCreateWithCString(NULL, ivar_getName(ivar[count]));
++	  name = CFStringCreateWithCString(NULL, ivar_getName(ivar[count]), kCFStringEncodingUTF8);
