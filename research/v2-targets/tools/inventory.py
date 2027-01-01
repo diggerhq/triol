@@ -12,7 +12,7 @@ Usage:
   inventory.py [--cache DIR] [--out DIR] [--write] [--archive FILE] [ID ...]
     default     compare with committed inventory/<id>.json, exit 1 on drift
     --write     rewrite inventory/<id>.json
-    --out DIR   also write the full symbol-level detail (<id>.detail.json)
+    --out DIR   write <id>.detail.json and per-image names in <id>.binds.json
     --archive   inventory one local archive as a fabricated entry (no pin)
     --kind K    with --archive: app (default) or cli
     --registry  use another reviewed install-name list (private holdout screening)
@@ -277,7 +277,7 @@ def role(rel):
     return "executable"
 
 
-def inventory_tree(root, entry, registry, second_reader=True):
+def inventory_tree(root, entry, registry, second_reader=True, bind_names=None):
     app = find_bundle(root, entry)
     facts, pl = {}, None
     scan = app or root
@@ -363,6 +363,8 @@ def inventory_tree(root, entry, registry, second_reader=True):
             if k == "swift":
                 swift.add(imp["name"])
         selectors.update(im["selectors"])
+        if bind_names is not None:
+            bind_names[rel] = im["bind_names"]
         detail["images"][rel] = {
             "role": role(rel), "filetype": im["filetype"], "arches": im["arches"], "minos": im["minos"],
             "dylibs": [{**d, "resolved": list(libmap[d["name"]])} for d in im["dylibs"]],
@@ -464,12 +466,12 @@ def count_roles(imgs):
     return dict(sorted(out.items()))
 
 
-def inventory_archive(entry, archive, registry, second_reader=True):
+def inventory_archive(entry, archive, registry, second_reader=True, bind_names=None):
     acquire.verify(entry, archive) if entry.get("sha256") else None
     tmp = tempfile.mkdtemp(prefix=f"e01-{entry['id']}-")
     try:
         extract(archive, tmp)
-        return inventory_tree(os.path.realpath(tmp), entry, registry, second_reader)
+        return inventory_tree(os.path.realpath(tmp), entry, registry, second_reader, bind_names)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -506,7 +508,8 @@ def main(argv):
             continue
         try:
             path = acquire.fetch(e, opts["--cache"])
-            s, d = inventory_archive(e, path, registry, not no_nm)
+            bind_names = {}
+            s, d = inventory_archive(e, path, registry, not no_nm, bind_names)
         except Reject as r:
             print(f"REJECT {e['id']} {r}")
             bad += 1
@@ -517,6 +520,8 @@ def main(argv):
             os.makedirs(opts["--out"], exist_ok=True)
             with open(os.path.join(opts["--out"], f"{e['id']}.detail.json"), "w") as f:
                 json.dump(d, f, sort_keys=True)
+            with open(os.path.join(opts["--out"], f"{e['id']}.binds.json"), "w") as f:
+                json.dump(bind_names, f, sort_keys=True)
         if write:
             os.makedirs(INV_DIR, exist_ok=True)
             with open(target, "w") as f:

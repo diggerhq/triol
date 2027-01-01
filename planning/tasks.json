@@ -788,6 +788,17 @@
     "base": "original (Apache-2.0)"
   },
   {
+    "id": "E01-1",
+    "title": "Export per-app bind names from the E01 inventory",
+    "track": "v2-core",
+    "needs": [
+      "E01"
+    ],
+    "owns": "research/v2-targets",
+    "work": "Follow-up to E01 on its path, for E04's demand matrix. inventory.py and macho.py record each app's bound symbol names (bind_names) and, with --out, write an optional <id>.binds.json. Default inventory output is unchanged.",
+    "accept": "Positive: E01's check.sh still passes unchanged and the E04 recount consumes the new binds.json. Negative control: E01's fabricated-bundle and wrong-hash rejections still fire."
+  },
+  {
     "id": "E02",
     "track": "v2-core",
     "layer": "eval",
