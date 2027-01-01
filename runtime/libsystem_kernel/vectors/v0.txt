@@ -19,16 +19,16 @@ L04 T PASS errno_tsd_registers_preserved
 L04 K UNSUPPORTED 1 bsd_2
 L04 K UNSUPPORTED 1 bsd_42
 L04 K UNSUPPORTED 1 bsd_26
-L04 K UNSUPPORTED 1 bsd_184
 L04 K UNSUPPORTED 1 bsd_66
-L04 T PASS bsd_sweep stubs=440
-L04 T PASS bsd_sweep unsupported=5
+L04 T PASS bsd_sweep stubs=441
+L04 T PASS bsd_sweep unsupported=4
 L04 T PASS bsd_sweep_registers_preserved
 L04 T PASS mach_sweep traps=63
 L04 T PASS mach_sweep_registers_preserved
 L04 T PASS mig_task_info_request_bytes_and_reply
 L04 T PASS mig_task_info_options_and_sizes
 L04 T PASS mig_reply_port_cached_in_static_slot
+L04 T PASS mig_put_preserves_static_reply
 L04 T PASS mig_task_info_countinout_overflow
 L04 T PASS mig_task_info_count_clamped_and_retcode
 L04 T PASS mig_task_info_bad_size
@@ -45,6 +45,7 @@ L04 T PASS mig_host_info_reply_mismatch
 L04 T PASS mig_host_info_server_died
 L04 T PASS mig_host_page_size
 L04 T PASS mig_mach_vm_allocate_64bit_packing
+L04 T PASS mig_put_preserves_thread_reply
 L04 T PASS mig_reply_port_per_thread
 L04 T PASS mig_sweep routines=159
 L04 K UNSUPPORTED 1 mig_403
@@ -99,5 +100,5 @@ L04 K START 2
 L04 K EXIT 2 0x125
 L04 K START 3
 L04 K BRK 3 0xc04 lib
-L04 K SVC 1332 MSG 180 NOTES 0
+L04 K SVC 1334 MSG 180 NOTES 0
 L04 K END

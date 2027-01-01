@@ -22,6 +22,8 @@ struct sweep_row { kern_return_t (*fn)(void); u32 id; const char *name; };
 #include "sweep.h"
 
 /* MIG routines called directly (C names = Mach-O names minus one underscore, syms.ld). */
+void mig_put_reply_port(u32);
+u32 mig_get_reply_port(void);
 kern_return_t task_info(u32, u32, void *, u32 *);
 kern_return_t host_info(u32, u32, void *, u32 *);
 kern_return_t _host_page_size(u32, u64 *);
@@ -372,6 +374,12 @@ static void mig_exact(void) {
   check("mig_task_info_options_and_sizes", k1.last_option == 3 && k1.last_send == 40 && k1.last_rcv_size == 24 + 8 + 4 + 4 + 94 * 4 + 8);
   u32 rp = *(u32 *)REPLY_STATIC;
   check("mig_reply_port_cached_in_static_slot", rp >= FAKE_REPLY_BASE && k1.reply_ports == k0.reply_ports + 1);
+  k0 = kst();
+  mig_put_reply_port(rp);
+  u32 cached = mig_get_reply_port();
+  k1 = kst();
+  check("mig_put_preserves_static_reply", cached == rp && *(u32 *)REPLY_STATIC == rp &&
+        k1.nsvc == k0.nsvc && k1.unsupported == k0.unsupported);
 
   for (int i = 0; i < 100; i++) buf[i] = 0xaaaaaaaa;
   n = 1;
@@ -494,6 +502,11 @@ static void mig_exact(void) {
   kern_return_t kr2 = _host_page_size(FAKE_TASK, &ps);
   k1 = kst();
   u32 trp = (u32)block[2];
+  mig_put_reply_port(trp);
+  cached = mig_get_reply_port();
+  struct kstat returned = kst();
+  check("mig_put_preserves_thread_reply", cached == trp && block[2] == trp &&
+        returned.nsvc == k1.nsvc && returned.unsupported == k1.unsupported);
   ctl(CTL_TPIDRRO, 0, 0);
   check("mig_reply_port_per_thread", kr == 0 && kr2 == 0 && k1.reply_ports == k0.reply_ports + 1 &&
         trp >= FAKE_REPLY_BASE && trp != main_rp && *(u32 *)REPLY_STATIC == main_rp &&
