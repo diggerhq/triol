@@ -44,7 +44,7 @@ measured.
   NOASSERTION), allowed by `docs/decisions.md` rows 16 to 18. Those labels are
   likely wrong the same way: the per-file scan in
   `inputs/darling-source-licences.json` finds no AGPL file in any of them.
-  Relabelling them is a follow-up for I01's import scan.
+  Relabelling them is follow-up ticket I04-1 (#307).
 - 14 sub-libraries have no E04 demand (`libcorecrypto`,
   `libsystem_configuration`, `libsystem_sandbox`, ...). They are chosen only
   because the umbrella re-exports them.
@@ -95,7 +95,7 @@ reproduce.
   for that evidence: **blocked**.
 
 - Licence labels for the 39 Darling libraries other than CF are I02's
-  top-level labels, not per file (follow-up: I01 import scan). measure.py's
+  top-level labels, not per file (follow-up ticket I04-1, #307). measure.py's
   scanner reads file headers, then the nearest directory LICENSE; it does not
   count headers (.h), and 26 MIG-generated build files are NOASSERTION.
 
