@@ -146,6 +146,17 @@ Hard failures are `malformed`, `missing_dylib`, `not_a_dylib`, `not_an_executabl
 
 ## Limits
 
+A12 accepts up to 128 load commands and 64 dependency commands per image,
+and up to 64 distinct images including the executable. Repeated paths still
+use one image. The limits leave room for the 36 direct dependencies reported
+in #401 and the 40–44 store entries in #430. C03 and C05 have separate
+mapping and store limits. Re-export resolution remains unsupported.
+
+A single 24-byte `LC_ENCRYPTION_INFO_64` with zero padding and an in-file
+range is inactive only when `cryptid` is zero. The parser checks the range
+even for an empty interval and rechecks it when the loader parses the bytes.
+Nonzero IDs remain unsupported. No bytes are decrypted or rewritten.
+
 - The planner refuses dependency cycles, which dyld accepts.
 - The caller chooses the slides. An unlisted image gets slide 0, and for a dylib that overlaps the
   executable's `__PAGEZERO`, so the plan fails with `image_overlap`.
@@ -172,3 +183,96 @@ Hard failures are `malformed`, `missing_dylib`, `not_a_dylib`, `not_an_executabl
 The format constants come from the public Mach-O and dyld format as commonly documented. They were
 checked only by running LLVM's llvm-objdump (21.1.8) on these fixtures. No Apple or LLVM source was
 copied or opened, and there is no dependency. See `PROVENANCE.json`.
+
+### Opt-in whole-dylib re-exports
+
+Use `plan_with_reexports(store, req)` or put `--reexports` first in a
+`tplan --reexports --main ...` command. Default planning and survey still
+report `reexport_dylib`. This is a planner experiment. C03 must independently
+validate indirect providers before enabling guest loading.
+
+A dylib's LC_REEXPORT_DYLIB adds a required edge. A two-level lookup starts at
+the ordinal's image and searches local exports first, then only re-exported
+children depth-first in command order. Each image is visited once per root.
+The bind keeps its ordinal and records the final provider in `from`. Flat
+lookup retains load order. Cycles, upward loads, individual export-trie aliases
+and weak coalescing remain unsupported.
+
+On fresh Darling 2e20fd3 rebuilt via #430, the echo closure had 40 distinct
+files including dyld. Nine digests differed from the archive. Using #430's
+record.py closure, omit the separate interpreter from tplan's image list,
+supply the other 39 files at their install names, and use the slides from
+launch(). Repeat with the pinned jq 1.8.2 arm64 executable as main in place
+of echo. Both default plans stop at libSystem.B.dylib (reexport_dylib).
+Both opt-in plans stop at libsystem_malloc.dylib (upward_dylib).
+LLVM reports LC_LOAD_UPWARD_DYLIB targeting /usr/lib/system/libsystem_c.dylib.
+Neither plan reaches guest entry.
+
+### Experimental upward dependencies
+
+`tplan --upward --main ...` and `plan_with_upward(store, req)` extend the
+re-export profile for analysis only. A dylib's LC_LOAD_UPWARD_DYLIB is a
+required ordinal-bearing dependency. Bind lookup uses the target's exports
+and explicit re-exports. Upward edges do not publish symbols to other
+clients. Only initializer precedence reverses. The executable runs its
+initializers last. This is a bounded policy, without a native parity claim.
+
+The planner checks reachability on both the ordinary load graph and the
+initializer precedence graph (at most 64 nodes). It can schedule a cyclic
+group only when ordinary loads alone connect every member in both directions,
+no member has an initializer, and there are no self edges or internal
+re-exports. External prerequisites still run once. A back edge on one branch
+cannot hide an initializer on another. Default and re-export-only profiles
+continue to reject ordinary cycles and upward loads.
+
+For the fresh #430 build, include upward commands in the inventory. Three
+references to /usr/lib/libobjc.A.dylib require the final objc target
+(src/external/objc4/runtime/libobjc.A.dylib), plus libc++.1 and libc++abi.
+The 43-file store includes the interpreter. For tplan supply the other 42
+at the original 16 MiB slide spacing. An independent load-command walk found
+a 23-image ordinary component, unchanged by reversing upward edges, with no
+initializer slots. Only libSystem.B and libc++.1 have initializer slots.
+Both unmodified echo and jq stop earlier in parsing libsystem_c.dylib
+(weak_definition_coalescing). Thus the real graph measurement and synthetic
+cycle tests are separate evidence. No guest execution is implied.
+
+### Classic weak-definition analysis
+
+`tplan --weak` / `plan_with_weak` extends the upward profile for dylibs with
+MH_BINDS_TO_WEAK and classic dyld info. A nonempty weak stream must describe
+pointer slots already covered by a matching local rebase or ordinary bind to
+a weak export at the exact original address. A unique strong definition wins,
+otherwise the first weak in load order wins. The resulting bind identifies
+the final provider. Repeated identical primary writes collapse only with
+matching multiplicity in the weak stream. Other duplicate checks remain.
+No addends, weak lookup ordinals, threaded binds or non-weak definition
+markers in the weak stream. This is experimental planning only.
+
+LLVM reports 42 weak writes in four fresh Darling libraries, including nine
+repeated slots in libc++.1. Four other images have the flag and no weak
+writes. Both full stores stop while parsing libquarantine's export trie,
+before applying overlays. This measurement does not establish guest support.
+
+### Export aliases and prefix terminals
+
+`tplan --aliases` / `plan_with_aliases` extends the weak profile. A branching
+nonterminal with a nonempty name may use its last edge to encode the prefix
+itself. Only a terminal child is accepted on that empty edge. Name uniqueness,
+node, offset and depth checks still apply. Explicit export aliases use their
+own 1-based dependency ordinal and optional renamed import. The target must
+resolve to a direct export, possibly through whole-dylib edges. Reject alias
+chains, self resolution, conflicting flags and missing providers.
+
+The fresh 43-file echo inventory contains 385 empty edges across 28 images
+and 134 aliases (22 in libsystem_c and 112 in libxpc). With the interpreter
+kept separate and 16 MiB slide spacing, echo stops at duplicate_fixup
+0x20000c000. LLVM lists both a rebase and lazy bind for that slot. The jq
+store stops at unresolved_symbol for _open. Neither reaches guest entry.
+
+### Lazy pointer pairs in the aliases profile
+
+A classic lazy pointer slot may have a rebase to a file-backed executable
+__TEXT,__stub_helper and a second, ordinary or lazy, resolved bind. Keep
+only the final eager value for an aligned S_LAZY_SYMBOL_POINTERS slot.
+Reject weak imports, nonzero addends and unrelated duplicate writes.
+The strict, re-export, upward and weak profiles keep their existing behavior.

@@ -1,0 +1,38 @@
+# K03 reference profile: what the EL0 probe (qemu/src/probe.S) should observe on
+# Darwin arm64, in order. Written from public xnu sources and headers (see
+# PROVENANCE.json), NOT captured on a Mac: no Mac was allowed for this ticket.
+# <target> is the read-only page's address from the LAYOUT line.
+# Left out on purpose: the ITIMER_VIRTUAL line (a T0 UNSUPPORTED entry point here,
+# served on Darwin) and the EXC_CRASH line (on Darwin it goes to a port outside the
+# dying task, not an in-task server).
+#
+# task_set_exception_ports(mask=1): bit 0 is not a valid exception -> KERN_INVALID_ARGUMENT
+K03Q EL0 task_set_exception_ports case=0 kr=4
+K03Q EL0 task_set_exception_ports case=1 kr=0
+# load from an unmapped page: mach_exception_raise (2405), EXC_BAD_ACCESS,
+# KERN_INVALID_ADDRESS, subcode = fault address; the server declines (KERN_FAILURE)
+K03Q EL0 server id=2405 exc=1 code=0x1 subcode=0xdead0000
+# ... so the BSD signal follows: SIGSEGV/SEGV_MAPERR, si_addr = fault address, on the
+# alternate stack (SA_ONSTACK)
+K03Q EL0 sigsegv signo=11 si_code=1 si_addr=0xdead0000 ss_flags=1
+K03Q EL0 mark 1
+# store to a read-only page: KERN_PROTECTION_FAILURE; the server fixes it, replies
+# KERN_SUCCESS and the store is retried
+K03Q EL0 server id=2405 exc=1 code=0x2 subcode=<target>
+K03Q EL0 server mprotect ret=0 carry=0
+K03Q EL0 store retried value=0x77
+# setitimer(ITIMER_REAL) + sigsuspend: the handler runs before sigsuspend returns EINTR
+K03Q EL0 sigalrm signo=14
+K03Q EL0 sigsuspend errno=4 carry=1
+K03Q EL0 mark 2
+# kill(getpid(), SIGUSR1) while blocked: pending, delivered before sigprocmask returns.
+# si_code and si_pid are 0: xnu's sendsig copies p_sigcode/si_pid, which kill does
+# not set (unverified on a Mac).
+K03Q EL0 sigpending set=0x20000000
+K03Q EL0 sigusr signo=30 si_code=0 si_pid=0
+K03Q EL0 mark 3
+# __pthread_kill(self, SIGUSR2): delivered on return from the call
+K03Q EL0 sigusr signo=31 si_code=0 si_pid=0
+K03Q EL0 mark 4
+# SIG_DFL SIGSEGV: the exception server sees the fault first, then the task dies
+K03Q EL0 server id=2405 exc=1 code=0x1 subcode=0xdead0000

@@ -1,0 +1,85 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSAttributedString.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/NSAttributedString.m
++++ b/Source/NSAttributedString.m
+@@ -482 +482 @@
+-  attrDictionary = (*getImp)(self, getSel, index, aRange);
++  attrDictionary = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel, index, aRange);
+@@ -489 +489 @@
+-      tmpDictionary = (*getImp)(self, getSel, aRange->location-1, &tmpRange);
++      tmpDictionary = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel, aRange->location-1, &tmpRange);
+@@ -503 +503 @@
+-      tmpDictionary = (*getImp)(self, getSel, NSMaxRange(*aRange), &tmpRange);
++      tmpDictionary = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel, NSMaxRange(*aRange), &tmpRange);
+@@ -590 +590 @@
+-      tmpDictionary = (*getImp)(self, getSel,  aRange->location-1, &tmpRange);
++      tmpDictionary = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel,  aRange->location-1, &tmpRange);
+@@ -606 +606 @@
+-      tmpDictionary = (*getImp)(self, getSel,  NSMaxRange(*aRange), &tmpRange);
++      tmpDictionary = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel,  NSMaxRange(*aRange), &tmpRange);
+@@ -897 +897 @@
+-  attrDict = (*getImp)(self, getSel, aRange.location, &effectiveRange);
++  attrDict = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel, aRange.location, &effectiveRange);
+@@ -910 +910 @@
+-	  newDict = (*allocDictImp)(dictionaryClass, allocDictSel,
++	  newDict = ((id (*)(id, SEL, NSZone*))allocDictImp)(dictionaryClass, allocDictSel,
+@@ -912,4 +912,4 @@
+-	  newDict = (*initDictImp)(newDict, initDictSel, attrDict);
+-	  (*setDictImp)(newDict, setDictSel, value, name);
+-	  (*setImp)(self, setSel, newDict, effectiveRange);
+-	  IF_NO_ARC((*relDictImp)(newDict, relDictSel);)
++	  newDict = ((id (*)(id, SEL, id))initDictImp)(newDict, initDictSel, attrDict);
++	  ((void (*)(id, SEL, id, id))setDictImp)(newDict, setDictSel, value, name);
++	  ((void (*)(id, SEL, id, NSRange))setImp)(self, setSel, newDict, effectiveRange);
++	  IF_NO_ARC(((void (*)(id, SEL))relDictImp)(newDict, relDictSel);)
+@@ -923 +923 @@
+-	      attrDict = (*getImp)(self, getSel, NSMaxRange(effectiveRange),
++	      attrDict = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel, NSMaxRange(effectiveRange),
+@@ -957 +957 @@
+-  attrDict = (*getImp)(self, getSel, aRange.location, &effectiveRange);
++  attrDict = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel, aRange.location, &effectiveRange);
+@@ -970 +970 @@
+-	  newDict = (*allocDictImp)(dictionaryClass, allocDictSel,
++	  newDict = ((id (*)(id, SEL, NSZone*))allocDictImp)(dictionaryClass, allocDictSel,
+@@ -972,4 +972,4 @@
+-	  newDict = (*initDictImp)(newDict, initDictSel, attrDict);
+-	  (*addDictImp)(newDict, addDictSel, attributes);
+-	  (*setImp)(self, setSel, newDict, effectiveRange);
+-	  IF_NO_ARC((*relDictImp)(newDict, relDictSel);)
++	  newDict = ((id (*)(id, SEL, id))initDictImp)(newDict, initDictSel, attrDict);
++	  ((void (*)(id, SEL, id))addDictImp)(newDict, addDictSel, attributes);
++	  ((void (*)(id, SEL, id, NSRange))setImp)(self, setSel, newDict, effectiveRange);
++	  IF_NO_ARC(((void (*)(id, SEL))relDictImp)(newDict, relDictSel);)
+@@ -983 +983 @@
+-	      attrDict = (*getImp)(self, getSel, NSMaxRange(effectiveRange),
++	      attrDict = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel, NSMaxRange(effectiveRange),
+@@ -1006 +1006 @@
+-  attrDict = (*getImp)(self, getSel, aRange.location, &effectiveRange);
++  attrDict = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel, aRange.location, &effectiveRange);
+@@ -1019 +1019 @@
+-	  newDict = (*allocDictImp)(dictionaryClass, allocDictSel,
++	  newDict = ((id (*)(id, SEL, NSZone*))allocDictImp)(dictionaryClass, allocDictSel,
+@@ -1021,4 +1021,4 @@
+-	  newDict = (*initDictImp)(newDict, initDictSel, attrDict);
+-	  (*remDictImp)(newDict, remDictSel, name);
+-	  (*setImp)(self, setSel, newDict, effectiveRange);
+-	  IF_NO_ARC((*relDictImp)(newDict, relDictSel);)
++	  newDict = ((id (*)(id, SEL, id))initDictImp)(newDict, initDictSel, attrDict);
++	  ((void (*)(id, SEL, id))remDictImp)(newDict, remDictSel, name);
++	  ((void (*)(id, SEL, id, NSRange))setImp)(self, setSel, newDict, effectiveRange);
++	  IF_NO_ARC(((void (*)(id, SEL))relDictImp)(newDict, relDictSel);)
+@@ -1032 +1032 @@
+-	      attrDict = (*getImp)(self, getSel, NSMaxRange(effectiveRange),
++	      attrDict = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(self, getSel, NSMaxRange(effectiveRange),
+@@ -1095 +1095 @@
+-	  attrDict = (*getImp)(attributedString, getSel, loc, &effectiveRange);
++	  attrDict = ((id (*)(id, SEL, NSUInteger, NSRange*))getImp)(attributedString, getSel, loc, &effectiveRange);
+@@ -1098 +1098 @@
+-	  (*setImp)(self, setSel, attrDict, ownRange);
++	  ((void (*)(id, SEL, id, NSRange))setImp)(self, setSel, attrDict, ownRange);

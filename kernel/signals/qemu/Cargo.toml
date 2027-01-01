@@ -1,0 +1,35 @@
+[package]
+name = "tirol-signals-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone probe kernel for kernel/signals only. Not the Tirol kernel.
+[[bin]]
+name = "tirol-signals-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Negative control: the kernel reports a wrong si_addr; the transcript must differ.
+planted-si-addr = ["tirol-signals/planted-si-addr"]
+
+[dependencies]
+tirol-boot = { path = "../../boot" }
+tirol-memory = { path = "../../memory" }
+tirol-mmu = { path = "../../mmu" }
+tirol-traps = { path = "../../traps" }
+tirol-machvm = { path = "../../machvm" }
+tirol-signals = { path = ".." }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]

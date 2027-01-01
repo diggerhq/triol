@@ -781,9 +781,24 @@ mod commands {
                     assert_eq!(result.unwrap_err().reason(), "image_mismatch", "{name}");
                     continue;
                 }
-                assert_eq!(result.unwrap_err().reason(), "unsupported_command");
+                assert_unverified(result, MAIN);
             }
         }
+        let mut c = case("signed");
+        c[0] = case("base").remove(0);
+        for c05 in [false, true] {
+            assert_unverified(attempt(&c, &planned(&c), c05), "/usr/lib/libtlink.dylib");
+        }
+    }
+
+    fn assert_unverified(result: Result<Program, LoadError>, path: &str) {
+        assert_eq!(
+            result.unwrap_err(),
+            LoadError::UnsupportedCommand {
+                image: path.into(),
+                cmd: LC_CODE_SIGNATURE
+            }
+        );
     }
 
     #[test]
@@ -794,10 +809,7 @@ mod commands {
             let end = b.len() as u32;
             let at = metadata(b, cmd, end - 16, 0);
             let p = planned(&c);
-            assert_eq!(
-                attempt(&c, &p, false).unwrap_err().reason(),
-                "unsupported_command"
-            );
+            assert_unverified(attempt(&c, &p, false), MAIN);
             put(&mut c[0].1, at + 12, 1);
             reject_metadata(&c, &p);
         }
@@ -827,10 +839,7 @@ mod commands {
         c[0].1.extend_from_slice(&[0; 16]);
         let at = metadata(&mut c[0].1, LC_CODE_SIGNATURE, end, 0);
         let p = planned(&c);
-        assert_eq!(
-            attempt(&c, &p, false).unwrap_err().reason(),
-            "unsupported_command"
-        );
+        assert_unverified(attempt(&c, &p, false), MAIN);
         put(&mut c[0].1, at + 12, 1);
         reject_metadata(&c, &p);
     }
@@ -861,9 +870,9 @@ mod commands {
             )
             .unwrap();
             for c05 in [false, true] {
-                assert_eq!(
-                    attempt(&c, &p, c05).unwrap_err().reason(),
-                    "unsupported_command"
+                assert_unverified(
+                    attempt(&c, &p, c05),
+                    if file == "main" { MAIN } else { lib },
                 );
             }
         }
@@ -1268,7 +1277,7 @@ fn signed_plan_omission() {
         p.images[0]
             .ignored
             .insert(index, tirol_link_plan::macho::LC_CODE_SIGNATURE);
-        tirol_linker::load_c05_enforced(
+        let (program, _) = tirol_linker::load_c05_enforced(
             &p,
             &files[..],
             &mut space,
@@ -1278,6 +1287,12 @@ fn signed_plan_omission() {
             &mut report,
         )
         .unwrap();
+        let sig = program.images[0].signature.as_ref().unwrap();
+        assert!(sig.start < sig.end);
+        assert_eq!(sig.end, images[0].1.len() as u64);
+        assert!(program.images[1..]
+            .iter()
+            .all(|image| image.signature.is_none()));
         space.destroy(&mut m.frames, &mut m.hw).unwrap();
         assert_eq!(m.frames.live_frames(), 0);
     }
