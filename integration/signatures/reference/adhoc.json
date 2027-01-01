@@ -1,0 +1,14 @@
+{
+  "probe_revision": "90eb2b73ea7a8ed6173198f89bd1d04a65ee83aa",
+  "identical_runs": 2,
+  "os": "27.2.1",
+  "build": "26B131",
+  "profile": "arm64-adhoc-no-entitlements",
+  "queries": [
+    {"op":0,"size":4,"rc":0,"errno":0,"changed":4,"zero":1,"head_mask":15,"flags":"22000201"},
+    {"op":7,"size":8,"rc":0,"errno":0,"changed":0,"zero":0,"head_mask":0},
+    {"op":7,"size":4096,"rc":0,"errno":0,"changed":0,"zero":0,"head_mask":0},
+    {"op":16,"size":8,"rc":0,"errno":0,"changed":0,"zero":0,"head_mask":0},
+    {"op":16,"size":4096,"rc":0,"errno":0,"changed":0,"zero":0,"head_mask":0}
+  ]
+}

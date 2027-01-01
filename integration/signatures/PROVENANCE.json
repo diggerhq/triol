@@ -28,7 +28,7 @@
       ],
       "status": "recorded",
       "unknowns": [],
-      "notes": "Original build wrapper, Python fixture generator and host checker, and documentation. Uses public Mach-O and CodeDirectory format facts and the in-tree integration/dynamic/fixtures builder. Tested with LLVM 21.1.8. Generated images stay outside Git. No Apple SDK, third-party source or private inputs used."
+      "notes": "Original build wrapper, fixture generator, host checks and documentation. reference/adhoc.json contains short interface observations reported from two runs of the self-only 90eb2b73 probe on one authorized Device Mac (27.2.1 build 26B131). The host comparison uses the in-repository K08 library at d0c7e3f3. Uses public Mach-O and CodeDirectory format facts and the in-tree integration/dynamic/fixtures builder. Tested with LLVM 21.1.8. Generated images stay outside Git. No SDK content, raw logs, private images or third-party source included."
     }
   ]
 }
