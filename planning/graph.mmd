@@ -9,6 +9,7 @@ flowchart TD
   A08["A08 Build a host verdict runner"]
   A09["A09 Capture reference observations"]
   A10["A10 Reproduce the competing baselines"]
+  A10-R["A10-R Prove the PureDarwin prompt with the fixed harness"]
   A11["A11 Define permitted inputs and boundaries"]
   A12["A12 Model dynamic linking early"]
   B01["B01 Connect the machine to memory management"]
@@ -51,6 +52,7 @@ flowchart TD
   H03["H03 Handle application bundles and disk images"]
   H04["H04 Implement one GUI path"]
   G5["G5 Evaluate an installable desktop preview"]
+  A10 --> A10-R
   A01 --> B01
   A06 --> B01
   A02 --> B02

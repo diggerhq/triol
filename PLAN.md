@@ -560,6 +560,16 @@ Independently attempt a pinned PureDarwin ARM64 minimal boot via its documented 
 
 **Acceptance** — Separate each system, architecture and input. Attach actual commands, logs and hashes or document a specific reproducible blocker. A failed control can be accepted as a research finding. Never use a comparator as the macOS reference.
 
+### A10-R · Prove the PureDarwin prompt with the fixed harness
+
+**Needs** A10
+
+**Owns** `research/baselines-rerun/`
+
+Rerun the pinned PureDarwin ARM64 cold and warm boots from A10 with A10's fixed tsrun and a userspace-prompt marker that tolerates terminal escapes, fixed and committed before the run. Keep --fallback for Hydra substitution failures. Record host ISA, target ISA, accelerator (TCG) and separate emulator startup from guest boot time.
+
+**Acceptance** — Two cold and two warm boots with actual commands, logs and hashes, classified by the A10 tool; the prompt phase is either observed in every run or a specific reproducible blocker is documented. Negative vectors show the marker does not match a partial or escape-broken prompt. Never use a comparator as the macOS reference.
+
 ### A11 · Define permitted inputs and boundaries
 
 **Needs** No predecessors
