@@ -121,11 +121,26 @@ static void removed(const char *path, const void *header) {
   failed = 1;
 }
 
+static word mach_call(long selector, word task, word name) {
+  register word x0 __asm__("x0") = task;
+  register word x1 __asm__("x1") = name;
+  register long x16 __asm__("x16") = selector;
+  __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x16) : "memory", "cc");
+  return x0;
+}
+
 static int verify(int initialized) {
   if (!slot[1] || slot[0] || pid() <= 0)
     return 71;
   int (*lookup)(const char *, void **) = (void *)slot[1];
   void *fn = (void *)1;
+  if (lookup("__dyld_darling_fork_prepare_extra", &fn) || fn ||
+      lookup("__dyld_darling_fork_prepar", &fn) || fn ||
+      lookup("__dyld_fork_child", &fn) || fn ||
+      !lookup("__dyld_darling_fork_prepare", &fn) || !fn)
+    return 88;
+  ((void (*)(void))fn)();
+  ((void (*)(void))fn)();
   if (lookup("__dyld_get_all_image_infos_extra", &fn) || fn)
     return 72;
   if (!lookup("__dyld_get_all_image_infos", &fn) || !fn)
@@ -185,6 +200,16 @@ static int verify(int initialized) {
   ((void (*)(mapped_fn, event_fn, event_fn))fn)(mapped, ready, removed);
   if (failed || phase != (initialized ? 3u : 1u))
     return 83;
+  if (initialized) {
+    // At the end of this fixture only the initial TSD thread right and
+    // this newly acquired task right should remain. Drop each exactly once.
+    const word *tsd;
+    __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(tsd));
+    word task = mach_call(-28, 0, 0);
+    if (!tsd || !tsd[3] || !task || mach_call(-18, task, tsd[3]) ||
+        !mach_call(-18, task, tsd[3]) || mach_call(-18, task, task) ||
+        !mach_call(-18, task, task)) return 89;
+  }
   return 37;
 }
 #if INITIAL == 2 || INITIAL == 5
