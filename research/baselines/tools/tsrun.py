@@ -21,29 +21,30 @@ def main(argv=None):
     t0 = time.monotonic()
     p = subprocess.Popen(a.cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                          start_new_session=True)
-    buf, reason = b"", "exit"
+    buf, reason, t_buf = b"", "exit", 0.0
+    QUIET = 0.5  # an unterminated line counts as a prompt only after this much silence
     with open(a.out, "w") as out:
-        def emit(raw):
-            line = f"{time.monotonic()-t0:.3f} " + raw.decode("utf-8", "replace").rstrip("\r\n")
+        def emit(raw, t=None):
+            line = f"{(t if t is not None else time.monotonic())-t0:.3f} " + raw.decode("utf-8", "replace").rstrip("\r\n")
             out.write(line + "\n"); out.flush(); print(line, flush=True)
         while True:
             left = a.timeout - (time.monotonic() - t0)
             if left <= 0:
                 reason = "timeout"; break
-            r, _, _ = select.select([p.stdout], [], [], min(left, 1.0))
+            r, _, _ = select.select([p.stdout], [], [], min(left, QUIET))
             if not r:
+                if buf and time.monotonic() - t_buf >= QUIET and any(s.search(buf) for s in stop):
+                    emit(buf, t_buf); buf = b""; reason = "stop"; break  # e.g. "login: " with no newline
                 if p.poll() is not None: break
                 continue
             chunk = os.read(p.stdout.fileno(), 65536)
             if not chunk: break
-            buf += chunk
+            buf += chunk; t_buf = time.monotonic()
             *lines, buf = buf.split(b"\n")
             hit = False
             for l in lines:
                 emit(l)
                 if any(s.search(l) for s in stop): hit = True
-            if not hit and buf and any(s.search(buf) for s in stop):
-                emit(buf); buf = b""; hit = True  # unterminated prompt, e.g. "login: "
             if hit:
                 reason = "stop"; break
         if buf: emit(buf)

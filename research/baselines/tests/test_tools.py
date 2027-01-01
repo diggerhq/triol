@@ -29,7 +29,7 @@ class Vectors(unittest.TestCase):
 class TsRun(unittest.TestCase):
     def run_ts(self, script, timeout="5"):
         with tempfile.TemporaryDirectory() as d:
-            prof = pathlib.Path(d, "p.json"); prof.write_text(json.dumps({"stop": ["login: *$"]}))
+            prof = pathlib.Path(d, "p.json"); prof.write_text(json.dumps({"stop": ["login: *$", "(^|\\s)[#$%] *$"]}))
             out = pathlib.Path(d, "o.log")
             subprocess.run([sys.executable, ROOT / "tools/tsrun.py", "--profile", prof, "--out", out,
                             "--timeout", timeout, "--", "sh", "-c", script], check=True, capture_output=True)
@@ -45,6 +45,12 @@ class TsRun(unittest.TestCase):
         self.assertTrue(lines[-1].startswith("# tsrun end reason=stop"), lines)
         t, text = lines[-2].split(" ", 1)
         self.assertEqual(text, "host login: "); self.assertLess(float(t), 2.0)
+
+    def test_no_stop_on_partial_line_that_continues(self):
+        # Regression: a chunk boundary after "cap #" matched the shell-prompt pattern mid-line.
+        lines = self.run_ts("printf 'vendor cap #'; sleep 0.1; printf '1 ok\\n'; sleep 30", timeout="2")
+        self.assertTrue(lines[-1].startswith("# tsrun end reason=timeout"), lines)
+        self.assertIn("vendor cap #1 ok", lines[0])
 
     def test_timeout(self):
         lines = self.run_ts("echo a; sleep 30", timeout="1")

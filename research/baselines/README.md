@@ -13,7 +13,8 @@ Host for every run: Modal sandbox, x86_64, gVisor kernel 4.19, no `/dev/kvm` (so
 | Scion | arm64 | dynarmic JIT | `inputs/a10raw_arm64.s` (raw `svc #0x80`) | divergence: rc 1, no output |
 | Scion | arm64 | dynarmic JIT | jq-1.8.2 macOS arm64 binary | pass; `.a\|map(.*2)` gives `[2,4,6]`, cold 129–143 ms, median 70–85 ms |
 | Scion | n/a | n/a | truncated / non-Mach-O / missing | pass: rc 70 with a specific message |
-| PureDarwin @d475298 | arm64 | QEMU TCG (planned) | `image-arm64-virt-minimal` | **blocked** before boot (see below) |
+| PureDarwin @d475298 | arm64 | QEMU TCG | `image-arm64-virt-minimal`, attempt 1 | **blocked**: Hydra substitution failure, no boot |
+| PureDarwin @d475298 | arm64 | QEMU TCG | same, attempt 2 with `--fallback` | image builds (11 m 19 s, 27 drvs built); cold boot: firmware 0.2 s, kernel 7.0 s, launchd started 36.3 s, console banner 45.5 s; **prompt not matched** in 1200 s cap |
 
 Ranges are run 1 to run 2. Startup versus runtime: `scion --version` (host-only startup, no guest code) takes 25–35 ms, so the probe's guest cost is a few ms above that, and most of jq's cost is guest runtime. Build cost: the Scion stage takes 272–290 s wall on 16 vCPU (apt 57–65 s, core build 105–118 s). No compiler latency is separable from dynarmic's JIT at this granularity.
 
@@ -33,7 +34,9 @@ nix build -L .#image-arm64-virt-minimal \
   --option extra-trusted-public-keys hydra.lab004.dev-1:gPXVaEarmWgIFDuqmpf+9gXetBCC9jxzkZg+CZ8cC+M=
 ```
 
-Attempt 2 adds `--fallback` and download retries under a 90-minute cap; see `results.json`.
+Attempt 2 (`evidence/puredarwin/pd_attempt2.log`) adds `--fallback` and download retries. The image builds from source (image sha256 `f248ea2b…`, 397 MB) and the runner builds in 237 s. The cold boot reaches launchd and the `Darwin/arm64 (localhost) (console)` banner, then at 164.8 s a `#` arrives wrapped in ANSI escape codes. That probably is a root shell, but it does not match the markers fixed before the first boot, which were not weakened, so the userspace prompt is **unproven** and the cold boot is classified `timeout`.
+
+The warm boot is **invalid**: a mid-run patch of `tsrun` (meant to catch the newline-less `login: `) stopped at 17.0 s on a log chunk ending `vendor cap #`. The classifier reported it as fail, not pass. `tools/tsrun.py` now treats an unterminated line as a prompt only after 0.5 s of silence, with a regression test that fails on the earlier version.
 
 ## Commands
 

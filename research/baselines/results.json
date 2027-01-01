@@ -1,30 +1,171 @@
 {
-  "ticket": "A10",
-  "note": "Comparators only. Neither is a macOS reference. Times are wall seconds measured inside a Modal gVisor sandbox.",
-  "results": [
+ "ticket": "A10",
+ "note": "Comparators only. Neither is a macOS reference. Times are wall seconds measured inside a Modal gVisor sandbox.",
+ "results": [
+  {
+   "system": "scion",
+   "rev": "21f78c4d0a162bf5e9978763d25795e7e8263dc2",
+   "version": "0.6.3",
+   "host_isa": "x86_64",
+   "accel": "none (gVisor 4.19, no /dev/kvm)",
+   "build": {
+    "status": "pass",
+    "stage_wall_s": [
+     290.0,
+     272.2
+    ],
+    "apt_s": 57.4,
+    "build_core_s": 117.6,
+    "bin_scion_sha256": "1a28bcacfbec9307e15f50267d03dcb215b75516e3ad528f839343bf00fd9ddb"
+   },
+   "host_startup_baseline_s": {
+    "scion --version": [
+     0.0345,
+     0.0248
+    ]
+   },
+   "runs": [
     {
-      "system": "scion", "rev": "21f78c4d0a162bf5e9978763d25795e7e8263dc2", "version": "0.6.3",
-      "host_isa": "x86_64", "accel": "none (gVisor 4.19, no /dev/kvm)",
-      "build": {"status": "pass", "stage_wall_s": [290.0, 272.2], "apt_s": 57.4, "build_core_s": 117.6, "bin_scion_sha256": "1a28bcacfbec9307e15f50267d03dcb215b75516e3ad528f839343bf00fd9ddb"},
-      "host_startup_baseline_s": {"scion --version": [0.0345, 0.0248]},
-      "runs": [
-        {"input": "inputs/a10probe.c", "target_isa": "arm64", "engine": "dynarmic JIT", "binary_sha256": "37e321a40ba2a86602a068da841e84bfe38c636ad36f5214818592be590be83f", "expected": "rc 37, 'A10 PROBE OK'", "observed": "rc 37, 'A10 PROBE OK'", "status": "pass", "cold_s": [0.0487, 0.0366], "warm_median_s": [0.0358, 0.0279], "warm_n": 10},
-        {"input": "inputs/a10probe.c", "target_isa": "x86_64", "engine": "native", "binary_sha256": "a4e45edaed7f265795be9e0ad01cfbb20c46787717e2485ddb8baea5bd78e203", "expected": "rc 37, 'A10 PROBE OK'", "observed": "rc 37, 'A10 PROBE OK'", "status": "pass", "cold_s": [0.0341, 0.0245], "warm_median_s": [0.0330, 0.0238], "warm_n": 10},
-        {"input": "inputs/a10raw_arm64.s", "target_isa": "arm64", "engine": "dynarmic JIT", "binary_sha256": "71b967474a82c7e2999ee1b49564da168484fbfabb5db8572e6caea24c01cbc7", "expected": "rc 37, 'A10 RAW OK' (provisional raw svc #0x80 convention)", "observed": "rc 1, empty stdout and stderr", "status": "divergence", "first_divergence": "first svc #0x80 (write) produces no output; process exits 1", "run": 2},
-        {"input": "jq-1.8.2 jq-macos-arm64 (third-party binary, used only on the disposable sandbox, not committed)", "target_isa": "arm64", "engine": "dynarmic JIT", "binary_sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e", "expected": "--version 'jq-1.8.2'; '.a|map(.*2)' on {\"a\":[1,2,3]} gives [2,4,6]", "observed": "same", "status": "pass", "version_s": [0.0537, 0.0430], "filter_cold_s": [0.143, 0.129], "filter_median_s": [0.0846, 0.0702], "filter_n": 11},
-        {"input": "negative: truncated Mach-O / non-Mach-O / missing path", "status": "pass", "expected": "nonzero rc with a matching message", "observed": "rc 70: 'truncated', 'no Mach-O slice', 'does not exist'", "run": 2},
-        {"input": "control: probe_arm64 with wrong expected rc 0", "status": "pass", "expected": "harness reports fail", "observed": "status=fail (rc 37 != 0)", "run": 2}
-      ]
+     "input": "inputs/a10probe.c",
+     "target_isa": "arm64",
+     "engine": "dynarmic JIT",
+     "binary_sha256": "37e321a40ba2a86602a068da841e84bfe38c636ad36f5214818592be590be83f",
+     "expected": "rc 37, 'A10 PROBE OK'",
+     "observed": "rc 37, 'A10 PROBE OK'",
+     "status": "pass",
+     "cold_s": [
+      0.0487,
+      0.0366
+     ],
+     "warm_median_s": [
+      0.0358,
+      0.0279
+     ],
+     "warm_n": 10
     },
     {
-      "system": "puredarwin", "rev": "d475298d49e98a2bcded2588d2fbe5bfbfacdb0a", "target": ".#image-arm64-virt-minimal + .#runners.arm64-virt-runner",
-      "host_isa": "x86_64", "target_isa": "arm64", "accel": "tcg (planned; no /dev/kvm)",
-      "attempts": [
-        {"n": 1, "flags": "default (substitute from hydra.lab004.dev)", "status": "blocked", "build_wall_s": 519.6, "copied_paths": 213, "built_drvs": 0,
-         "first_divergence": "download of /nix/store/...-xnu-loader-aarch64-unknown-linux-gnu-0.1 (nar vfi11pyn7f8njcfb9vqwgn8n33if0i8n) from hydra.lab004.dev fails: curl 'Stream error in the HTTP/2 framing layer'; other paths hit HTTP 502/504; nix refuses without --fallback",
-         "boot": "not reached"},
-        {"n": 2, "flags": "--fallback --option download-attempts 10 --option connect-timeout 30, 90 min cap", "status": "PENDING"}
-      ]
+     "input": "inputs/a10probe.c",
+     "target_isa": "x86_64",
+     "engine": "native",
+     "binary_sha256": "a4e45edaed7f265795be9e0ad01cfbb20c46787717e2485ddb8baea5bd78e203",
+     "expected": "rc 37, 'A10 PROBE OK'",
+     "observed": "rc 37, 'A10 PROBE OK'",
+     "status": "pass",
+     "cold_s": [
+      0.0341,
+      0.0245
+     ],
+     "warm_median_s": [
+      0.033,
+      0.0238
+     ],
+     "warm_n": 10
+    },
+    {
+     "input": "inputs/a10raw_arm64.s",
+     "target_isa": "arm64",
+     "engine": "dynarmic JIT",
+     "binary_sha256": "71b967474a82c7e2999ee1b49564da168484fbfabb5db8572e6caea24c01cbc7",
+     "expected": "rc 37, 'A10 RAW OK' (provisional raw svc #0x80 convention)",
+     "observed": "rc 1, empty stdout and stderr",
+     "status": "divergence",
+     "first_divergence": "first svc #0x80 (write) produces no output; process exits 1",
+     "run": 2
+    },
+    {
+     "input": "jq-1.8.2 jq-macos-arm64 (third-party binary, used only on the disposable sandbox, not committed)",
+     "target_isa": "arm64",
+     "engine": "dynarmic JIT",
+     "binary_sha256": "2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e",
+     "expected": "--version 'jq-1.8.2'; '.a|map(.*2)' on {\"a\":[1,2,3]} gives [2,4,6]",
+     "observed": "same",
+     "status": "pass",
+     "version_s": [
+      0.0537,
+      0.043
+     ],
+     "filter_cold_s": [
+      0.143,
+      0.129
+     ],
+     "filter_median_s": [
+      0.0846,
+      0.0702
+     ],
+     "filter_n": 11
+    },
+    {
+     "input": "negative: truncated Mach-O / non-Mach-O / missing path",
+     "status": "pass",
+     "expected": "nonzero rc with a matching message",
+     "observed": "rc 70: 'truncated', 'no Mach-O slice', 'does not exist'",
+     "run": 2
+    },
+    {
+     "input": "control: probe_arm64 with wrong expected rc 0",
+     "status": "pass",
+     "expected": "harness reports fail",
+     "observed": "status=fail (rc 37 != 0)",
+     "run": 2
     }
-  ]
+   ]
+  },
+  {
+   "system": "puredarwin",
+   "rev": "d475298d49e98a2bcded2588d2fbe5bfbfacdb0a",
+   "target": ".#image-arm64-virt-minimal + .#runners.arm64-virt-runner",
+   "host_isa": "x86_64",
+   "target_isa": "arm64",
+   "accel": "tcg (no /dev/kvm)",
+   "attempts": [
+    {
+     "n": 1,
+     "flags": "default (substitute from hydra.lab004.dev)",
+     "status": "blocked",
+     "build_wall_s": 519.6,
+     "copied_paths": 213,
+     "built_drvs": 0,
+     "first_divergence": "download of /nix/store/...-xnu-loader-aarch64-unknown-linux-gnu-0.1 (nar vfi11pyn7f8njcfb9vqwgn8n33if0i8n) from hydra.lab004.dev fails: curl 'Stream error in the HTTP/2 framing layer'; other paths hit HTTP 502/504; nix refuses without --fallback",
+     "boot": "not reached"
+    },
+    {
+     "n": 2,
+     "flags": "--fallback --option download-attempts 10 --option connect-timeout 30",
+     "sandbox": "sb-01MB7AGV4ZDVBCTAW3MW7PYDWZ, 32 vCPU, 128 GiB",
+     "build": {
+      "status": "pass",
+      "image_wall_s": 679.1,
+      "copied_paths": 350,
+      "built_drvs": 27,
+      "runner_wall_s": 237,
+      "runner_built_drvs": 5,
+      "image_size": "397M",
+      "image_sha256": "f248ea2bc69a01fc9e925cb6b7f5d3eeaf0f0b126b6372da9a922d1dc0a7af07"
+     },
+     "boot_cold": {
+      "status": "timeout",
+      "cap_s": 1200,
+      "phases_s": {
+       "firmware": 0.206,
+       "kernel": 7.033,
+       "launchd_load_init": 29.933,
+       "launchd_started": 36.328,
+       "console_banner": 45.519,
+       "userspace_prompt": null
+      },
+      "first_divergence": "no line matches the pre-registered prompt markers; at 164.771 s a '#' arrives wrapped in ANSI escape codes and followed by CR, which the registered prompt regex does not match (markers not weakened after the fact)"
+     },
+     "boot_warm": {
+      "status": "invalid (harness)",
+      "note": "hot-patched tsrun stopped at 17.024 s on a mid-line chunk ending 'vendor cap #'; classifier reported fail (launchd missing). Fixed in tools/tsrun.py (quiet-period rule) with regression test; not rerun",
+      "phases_s": {
+       "firmware": 0.328,
+       "kernel": 7.18
+      }
+     }
+    }
+   ],
+   "status": "builds from source with --fallback; boots under TCG to launchd and console banner; prompt unproven"
+  }
+ ]
 }
