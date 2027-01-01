@@ -5,11 +5,13 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import control  # noqa: E402
 import demand  # noqa: E402
+import recount  # noqa: E402
 
 FOUNDATION = "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation"
 APPKIT = "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit"
@@ -51,6 +53,8 @@ def fixture(tmp, tamper=None):
     json.dump(corpus, open(os.path.join(e01, "corpus.json"), "w"))
     for k, im in APPS.items():
         d = {"images": {"Contents/MacOS/x": im}, "summary_sha256": "0" * 64}
+        with open(os.path.join(det, f"{k}.binds.json"), "w") as f:
+            json.dump({"Contents/MacOS/x": [item["name"] for item in im["imports"]]}, f)
         h = hashlib.sha256(demand.canon(d)).hexdigest()
         if tamper == k:
             d["images"]["Contents/MacOS/x"]["imports"].append({"lib": LIBSYSTEM, "name": "_extra", "weak": False})
@@ -86,6 +90,27 @@ class Matrix(unittest.TestCase):
         self.assertEqual(r["_OBJC_CLASS_$_NSMenu"][1], "U06")
         self.assertEqual(r["_OBJC_CLASS_$_NSTableView"][1], "U05")
         self.assertEqual(r["__Znwm"][1], "L02")
+
+    def test_undefined_only_not_ranked(self):
+        with open(os.path.join(self.det, "one.binds.json"), "w") as f:
+            json.dump({"Contents/MacOS/x": ["_OBJC_CLASS_$_NSMenu"]}, f)
+        result = self.build()
+        self.assertEqual(rows(result)["_malloc"][0], 1)
+        self.assertIn(f"one\t{LIBSYSTEM}\t_malloc\n", result["undefined-only.tsv"])
+
+    def test_recount_rejects_inflated_cells(self):
+        matrix = os.path.join(self.tmp.name, "matrix.tsv")
+        def check(ids):
+            with open(matrix, "w") as f:
+                f.write("header\n")
+                for sym, group in zip(("_x", "_y"), ids):
+                    f.write(f"{len(group)}\tL05\tc\t{LIBSYSTEM}\t{sym}\t{','.join(group)}\n")
+            x, y = (LIBSYSTEM, "_x"), (LIBSYSTEM, "_y")
+            with patch.object(recount, "recount_app", side_effect=[({x}, {y}), ({y}, {x})]):
+                return recount.main(["recount", "--e01", self.e01, "--exclude", "three", "--matrix", matrix])
+        self.assertEqual(check([["one"], ["two"]]), 0)
+        self.assertEqual(check([["one", "two"], ["one", "two"]]), 1)
+        self.assertEqual(check([["two"], ["one"]]), 1)
 
     def test_embedded_imports_are_not_demand(self):
         self.assertNotIn("_OwnThing", rows(self.build()))

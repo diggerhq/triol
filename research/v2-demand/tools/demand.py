@@ -8,8 +8,9 @@ it references, with how many corpus apps need it and which v2 ticket owns it.
 Input is E01's data, nothing else:
   inventory/<id>.json     committed E01 summaries (gates, detail_sha256)
   <detail>/<id>.detail.json  E01 symbol-level detail (`inventory.py --out DIR`)
-Each detail file must hash to the summary's detail_sha256, so the matrix is
-built from exactly the data E01 pinned.
+  <detail>/<id>.binds.json   per-image bind names from the same pinned archive
+Each detail file must hash to the summary's detail_sha256. The separate LLVM
+recount checks the resulting bind sets independently.
 
 Usage:
   demand.py --e01 DIR --detail DIR [--out DIR] [--exclude ID ...] [--check]
@@ -98,19 +99,22 @@ class Owners:
         return self.cache[k]
 
 
-def app_binds(detail):
+def app_binds(detail, bind_names):
     """(lib, symbol) pairs one app binds from system libraries (embedded
     dylibs are the app's own code), plus its selector set."""
-    binds, sels = set(), set()
-    for _rel, im in sorted(detail["images"].items()):
+    binds, sels, undefined = set(), set(), set()
+    if set(bind_names) != set(detail["images"]):
+        raise Fail("BIND_IMAGES", "binding metadata must cover exactly the inventoried images")
+    for rel, im in sorted(detail["images"].items()):
+        names = set(bind_names[rel])
         libmap = {d["name"]: d["resolved"] for d in im["dylibs"]}
         for imp in im["imports"]:
             how, target = libmap.get(imp["lib"], ("special", imp["lib"]))
             if how == "embedded":
                 continue
-            binds.add((target, imp["name"]))
+            (binds if imp["name"] in names else undefined).add((target, imp["name"]))
         sels.update(im["selectors"])
-    return binds, sels
+    return binds, sels, undefined - binds
 
 
 def load(e01, detail_dir, exclude=()):
@@ -130,8 +134,9 @@ def load(e01, detail_dir, exclude=()):
         got = hashlib.sha256(canon(det)).hexdigest()
         if got != inv["detail_sha256"]:
             raise Fail("DETAIL_HASH", f"{e['id']}: detail hashes to {got[:16]}, E01 pinned {inv['detail_sha256'][:16]}")
-        binds, sels = app_binds(det)
-        apps.append({"id": e["id"], "kind": e["kind"], "gates": inv["eligible_gates"], "binds": binds, "selectors": sels})
+        with open(os.path.join(detail_dir, f"{e['id']}.binds.json")) as f:
+            binds, sels, undefined = app_binds(det, json.load(f))
+        apps.append({"id": e["id"], "kind": e["kind"], "gates": inv["eligible_gates"], "binds": binds, "undefined_only": undefined, "selectors": sels})
     missing = [x for x in exclude if x not in {e["id"] for e in corpus["apps"]}]
     if missing:
         raise Fail("UNKNOWN_APP", ",".join(missing))
@@ -157,6 +162,9 @@ def build(apps, owners):
     head = "apps\towner\tkind\tlib\tsymbol\tapp_ids\n"
     files["matrix.tsv"] = head + "".join(
         f"{-n}\t{o}\t{k}\t{lib}\t{sym}\t{','.join(ids)}\n" for n, o, lib, sym, k, ids in rows)
+
+    files["undefined-only.tsv"] = "app\tlib\tsymbol\n" + "".join(
+        f"{a['id']}\t{lib}\t{sym}\n" for a in apps for lib, sym in sorted(a["undefined_only"]))
 
     sel_rows = sorted((-len(ids), s) for s, ids in sel_apps.items())
     files["ranked/selectors.tsv"] = "rank\tapps\tselector\n" + "".join(
@@ -186,6 +194,8 @@ def build(apps, owners):
         "app_ids": [a["id"] for a in apps],
         "gates": {g: sorted(a["id"] for a in apps if g in a["gates"]) for g in sorted({g for a in apps for g in a["gates"]})},
         "symbols": len(rows),
+        "bind_cells": sum(len(a["binds"]) for a in apps),
+        "undefined_only_cells": sum(len(a["undefined_only"]) for a in apps),
         "selectors": len(sel_rows),
         "per_app": {a["id"]: {"binds": len(a["binds"]), "selectors": len(a["selectors"])} for a in apps},
         "owners": owners_summary,
@@ -195,7 +205,7 @@ def build(apps, owners):
     return files
 
 
-GENERATED = ("matrix.tsv", "summary.json", "ranked")
+GENERATED = ("matrix.tsv", "undefined-only.tsv", "summary.json", "ranked")
 
 
 def existing(out):

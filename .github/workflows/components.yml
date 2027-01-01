@@ -61,6 +61,7 @@ jobs:
           - { name: "K10 kernel/commpage QEMU", run: "kernel/commpage/check.sh --qemu" }
           - { name: "L04 runtime/libsystem_kernel", run: "runtime/libsystem_kernel/check.sh", apt: "clang" }
           - { name: "E01 research/v2-targets", run: "research/v2-targets/check.sh", apt: "7zip bzip2" }
+          - { name: "E04 research/v2-demand", run: "research/v2-demand/check.sh", apt: "7zip bzip2" }
           - { name: "D02 research/comparison", run: "research/comparison/check.sh" }
           - { name: "K14 kernel/tty", run: "kernel/tty/check.sh" }
           - { name: "C05 runtime/start", run: "runtime/start/check.sh", apt: "clang" }

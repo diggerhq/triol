@@ -124,12 +124,6 @@ apps	owner	kind	lib	symbol	app_ids
 29	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_unknownObjectRelease	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
 29	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_unknownObjectRetain	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
 29	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_willThrow	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
-29	L16	c	/usr/lib/swift/libswiftCoreFoundation.dylib	__swift_FORCE_LOAD_$_swiftCoreFoundation	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
-29	L16	c	/usr/lib/swift/libswiftDispatch.dylib	__swift_FORCE_LOAD_$_swiftDispatch	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
-29	L16	c	/usr/lib/swift/libswiftIOKit.dylib	__swift_FORCE_LOAD_$_swiftIOKit	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
-29	L16	c	/usr/lib/swift/libswiftObjectiveC.dylib	__swift_FORCE_LOAD_$_swiftObjectiveC	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
-29	L16	c	/usr/lib/swift/libswiftXPC.dylib	__swift_FORCE_LOAD_$_swiftXPC	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
-29	L16	c	/usr/lib/swift/libswiftos.dylib	__swift_FORCE_LOAD_$_swiftos	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
 29	R01	c	/usr/lib/libobjc.A.dylib	_objc_allocWithZone	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
 29	R01	c	/usr/lib/libobjc.A.dylib	_objc_opt_self	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
 29	R03	objc_class	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_OBJC_CLASS_$_NSData	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,lulu,finicky,whisky,textmate,codeedit,fsnotes,macvim,iina,netnewswire,vienna,xcbeautify,xcodegen,swiftgen,sourcery,ghostty,iterm2
@@ -410,15 +404,11 @@ apps	owner	kind	lib	symbol	app_ids
 24	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_getAssociatedConformanceWitness	maccy,alttab,aerospace,amethyst,ice,xcodes-app,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
 24	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_getAtKeyPath	maccy,alttab,aerospace,amethyst,rectangle,ice,xcodes-app,stats,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,swiftlint,xcbeautify,periphery,xcodegen,sourcery,xcodes-cli,ghostty,iterm2
 24	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_getTupleTypeMetadata2	maccy,alttab,aerospace,amethyst,rectangle,ice,xcodes-app,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,iterm2
-24	L16	c	/usr/lib/swift/libswiftDarwin.dylib	__swift_FORCE_LOAD_$_swift_Builtin_float	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,codeedit,fsnotes,iina,vienna,swiftlint,xcbeautify,xcodegen,xcodes-cli,ghostty,iterm2
-24	M03	c	/usr/lib/swift/libswiftQuartzCore.dylib	__swift_FORCE_LOAD_$_swiftQuartzCore	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftgen,sourcery,ghostty,iterm2
-24	M04	c	/usr/lib/swift/libswiftMetal.dylib	__swift_FORCE_LOAD_$_swiftMetal	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftgen,sourcery,ghostty,iterm2
 24	N02	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSCocoaErrorDomain	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,sequel-ace,whisky,textmate,markedit,codeedit,fsnotes,macvim,iina,netnewswire,vienna,swiftgen,sourcery,ghostty,iterm2
 24	N02	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSLog	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,finicky,whisky,textmate,codeedit,fsnotes,macvim,iina,netnewswire,vienna,ghostty,iterm2
 24	N04	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSFileModificationDate	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,lulu,whisky,markedit,codeedit,fsnotes,macvim,iina,netnewswire,vienna,swiftlint,sourcery,xcodes-cli,ghostty,iterm2
 24	N05	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSKeyedUnarchiver	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,meetingbar,sequel-ace,lulu,whisky,textmate,codeedit,fsnotes,macvim,iina,netnewswire,vienna,sourcery,ghostty,iterm2
 24	N07	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSURLSessionConfiguration	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,whisky,textmate,codeedit,fsnotes,macvim,iina,netnewswire,vienna,swiftlint,xcodes-cli,ghostty,iterm2
-24	Q07	c	/usr/lib/swift/libswiftCoreImage.dylib	__swift_FORCE_LOAD_$_swiftCoreImage	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftgen,sourcery,ghostty,iterm2
 24	R01	c	/usr/lib/libobjc.A.dylib	___objc_personality_v0	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,lulu,whisky,textmate,codeedit,macvim,iina,netnewswire,vienna,sourcery,ghostty,iterm2
 24	R01	c	/usr/lib/libobjc.A.dylib	_objc_retainAutoreleaseReturnValue	alttab,amethyst,hammerspoon,keepingyouawake,rectangle,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,lulu,whisky,textmate,markedit,codeedit,fsnotes,macvim,iina,netnewswire,vienna,sourcery,ghostty,iterm2
 24	R02	c	/usr/lib/libSystem.B.dylib	_dispatch_async	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,meetingbar,sequel-ace,lulu,finicky,whisky,textmate,codeedit,macvim,iina,netnewswire,vienna,periphery,ghostty,iterm2
@@ -430,7 +420,6 @@ apps	owner	kind	lib	symbol	app_ids
 24	U03	objc_class	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_OBJC_CLASS_$_NSButton	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,sequel-ace,lulu,whisky,textmate,markedit,codeedit,fsnotes,macvim,iina,netnewswire,vienna,ghostty,iterm2
 24	U04	c	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_NSFontWeightRegular	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,textmate,markedit,codeedit,fsnotes,macvim,iina,netnewswire,vienna,ghostty,iterm2
 24	W03	objc_class	/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit	_OBJC_CLASS_$_WKWebView	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,sequel-ace,finicky,whisky,textmate,markedit,codeedit,fsnotes,macvim,iina,netnewswire,vienna,ghostty,iterm2
-24	Y04	c	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib	__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftgen,sourcery,ghostty,iterm2
 23	L04	c	/usr/lib/libSystem.B.dylib	_chmod	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,sequel-ace,finicky,whisky,textmate,codeedit,fsnotes,macvim,iina,netnewswire,vienna,xcodes-cli,ghostty,iterm2
 23	L04	c	/usr/lib/libSystem.B.dylib	_fstat	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,sequel-ace,finicky,whisky,textmate,codeedit,fsnotes,macvim,iina,netnewswire,vienna,periphery,ghostty,iterm2
 23	L05	c	/usr/lib/libSystem.B.dylib	_snprintf	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,sequel-ace,whisky,textmate,codeedit,fsnotes,macvim,iina,netnewswire,vienna,periphery,ghostty,iterm2
@@ -457,7 +446,6 @@ apps	owner	kind	lib	symbol	app_ids
 23	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_initEnumMetadataMultiPayload	alttab,aerospace,amethyst,hammerspoon,hiddenbar,ice,xcodes-app,meetingbar,sequel-ace,whisky,markedit,codeedit,iina,vienna,swiftlint,xcbeautify,periphery,xcodegen,swiftgen,sourcery,xcodes-cli,ghostty,iterm2
 23	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_weakLoadStrong	maccy,alttab,aerospace,amethyst,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,markedit,codeedit,iina,netnewswire,swiftlint,periphery,xcodegen,sourcery,xcodes-cli,ghostty,iterm2
 23	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$sSo17OS_dispatch_queueC8DispatchE5async5group3qos5flags7executeySo0a1_b1_F0CSg_AC0D3QoSVAC0D13WorkItemFlagsVyyXBtF	maccy,alttab,amethyst,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,periphery,xcodegen,swiftgen,ghostty,iterm2
-23	L16	c	/usr/lib/swift/libswiftOSLog.dylib	__swift_FORCE_LOAD_$_swiftOSLog	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftgen,ghostty,iterm2
 23	L16	c	/usr/lib/swift/libswift_Concurrency.dylib	_swift_task_alloc	maccy,alttab,aerospace,amethyst,rectangle,ice,xcodes-app,stats,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,swiftlint,xcbeautify,periphery,swiftgen,xcodes-cli,ghostty,iterm2
 23	L16	c	/usr/lib/swift/libswift_Concurrency.dylib	_swift_task_dealloc	maccy,alttab,aerospace,amethyst,rectangle,ice,xcodes-app,stats,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,swiftlint,xcbeautify,periphery,swiftgen,xcodes-cli,ghostty,iterm2
 23	L16	c	/usr/lib/swift/libswift_Concurrency.dylib	_swift_task_switch	maccy,alttab,aerospace,amethyst,rectangle,ice,xcodes-app,stats,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,swiftlint,xcbeautify,periphery,swiftgen,xcodes-cli,ghostty,iterm2
@@ -523,7 +511,6 @@ apps	owner	kind	lib	symbol	app_ids
 22	L16	swift	/usr/lib/swift/libswift_Concurrency.dylib	_$sScP8rawValues5UInt8Vvg	maccy,alttab,aerospace,amethyst,rectangle,ice,xcodes-app,stats,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,swiftlint,xcbeautify,periphery,xcodes-cli,ghostty,iterm2
 22	L16	swift	/usr/lib/swift/libswift_Concurrency.dylib	_$sScPMa	maccy,alttab,aerospace,amethyst,rectangle,ice,xcodes-app,stats,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,swiftlint,xcbeautify,periphery,xcodes-cli,ghostty,iterm2
 22	L16	c	/usr/lib/swift/libswift_Concurrency.dylib	_swift_task_create	maccy,alttab,aerospace,amethyst,rectangle,ice,xcodes-app,stats,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,swiftlint,xcbeautify,periphery,xcodes-cli,ghostty,iterm2
-22	L16	c	/usr/lib/swift/libswiftsimd.dylib	__swift_FORCE_LOAD_$_swiftsimd	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,ghostty,iterm2
 22	N02	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSClassFromString	hammerspoon,keepingyouawake,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,lulu,whisky,textmate,markedit,codeedit,fsnotes,macvim,iina,netnewswire,vienna,sourcery,ghostty,iterm2
 22	N02	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSPOSIXErrorDomain	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,sequel-ace,whisky,textmate,markedit,codeedit,fsnotes,macvim,iina,netnewswire,vienna,ghostty,iterm2
 22	N02	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSStringFromClass	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,textmate,codeedit,macvim,iina,netnewswire,vienna,ghostty,iterm2
@@ -576,7 +563,6 @@ apps	owner	kind	lib	symbol	app_ids
 21	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A4TimeVMa	maccy,alttab,amethyst,hammerspoon,rectangle,hiddenbar,ice,stats,monitorcontrol,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,periphery,ghostty,iterm2
 21	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch1poiyAA0A4TimeVAD_SdtF	maccy,alttab,amethyst,hammerspoon,rectangle,hiddenbar,ice,stats,monitorcontrol,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,swiftlint,periphery,ghostty,iterm2
 21	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$sSo17OS_dispatch_queueC8DispatchE4mainABvgZ	maccy,alttab,aerospace,amethyst,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,ghostty,iterm2
-21	L16	c	/usr/lib/swift/libswiftSpatial.dylib	__swift_FORCE_LOAD_$_swiftSpatial	maccy,alttab,aerospace,amethyst,rectangle,hiddenbar,ice,xcodes-app,stats,monitorcontrol,meetingbar,sequel-ace,whisky,markedit,codeedit,fsnotes,iina,netnewswire,vienna,ghostty,iterm2
 21	N02	swift	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_$s10Foundation4DateVMa	maccy,aerospace,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,sequel-ace,whisky,markedit,codeedit,netnewswire,swiftlint,xcbeautify,periphery,xcodegen,sourcery,xcodes-cli,ghostty,iterm2
 21	N02	swift	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_$s10Foundation4DateVMn	maccy,aerospace,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,sequel-ace,whisky,markedit,codeedit,netnewswire,swiftlint,xcbeautify,periphery,xcodegen,sourcery,xcodes-cli,ghostty,iterm2
 21	N02	swift	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF	maccy,aerospace,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,sequel-ace,whisky,markedit,codeedit,netnewswire,swiftlint,xcbeautify,periphery,xcodegen,sourcery,xcodes-cli,ghostty,iterm2
@@ -585,7 +571,6 @@ apps	owner	kind	lib	symbol	app_ids
 21	N02	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSUnderlyingErrorKey	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,meetingbar,sequel-ace,whisky,codeedit,macvim,iina,netnewswire,vienna,xcodes-cli,ghostty,iterm2
 21	N02	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSMutableCharacterSet	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,meetingbar,sequel-ace,whisky,textmate,codeedit,macvim,iina,netnewswire,vienna,ghostty,iterm2
 21	N02	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSUUID	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,sequel-ace,lulu,whisky,textmate,fsnotes,macvim,iina,netnewswire,vienna,swiftlint,ghostty,iterm2
-21	N02	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	__swift_FORCE_LOAD_$_swiftFoundation	maccy,aerospace,hammerspoon,rectangle,hiddenbar,ice,xcodes-app,stats,sequel-ace,whisky,markedit,codeedit,netnewswire,swiftlint,xcbeautify,periphery,xcodegen,sourcery,xcodes-cli,ghostty,iterm2
 21	N04	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSFileSize	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,sequel-ace,whisky,markedit,codeedit,fsnotes,macvim,iina,netnewswire,vienna,ghostty,iterm2
 21	N04	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSFileType	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,sequel-ace,whisky,markedit,codeedit,macvim,iina,netnewswire,vienna,xcodes-cli,ghostty,iterm2
 21	N04	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSUserName	maccy,alttab,aerospace,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,whisky,codeedit,fsnotes,macvim,iina,netnewswire,vienna,xcodes-cli,ghostty,iterm2
@@ -904,7 +889,6 @@ apps	owner	kind	lib	symbol	app_ids
 18	U09	objc_class	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit	_OBJC_CLASS_$_NSPasteboard	maccy,alttab,aerospace,hammerspoon,xcodes-app,stats,meetingbar,sequel-ace,textmate,markedit,codeedit,fsnotes,macvim,iina,netnewswire,vienna,ghostty,iterm2
 18	W03	objc_class	/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit	_OBJC_CLASS_$_WebView	maccy,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,whisky,textmate,codeedit,fsnotes,macvim,iina,netnewswire,vienna,ghostty
 18	X04	c	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics	_CGEventSourceSecondsSinceLastEventType	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,stats,whisky,codeedit,macvim,iina,netnewswire,vienna,ghostty,iterm2
-18	X07	c	/usr/lib/swift/libswiftCoreAudio.dylib	__swift_FORCE_LOAD_$_swiftCoreAudio	maccy,alttab,aerospace,amethyst,rectangle,hiddenbar,ice,stats,monitorcontrol,meetingbar,sequel-ace,markedit,codeedit,fsnotes,iina,netnewswire,ghostty,iterm2
 18	Y01	c	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_SMJobRemove	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,whisky,codeedit,macvim,iina,netnewswire,vienna,ghostty,iterm2
 18	Y01	c	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_SMJobSubmit	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,monitorcontrol,whisky,codeedit,macvim,iina,netnewswire,vienna,ghostty,iterm2
 17	K07	c	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit	_IOPMCopyAssertionsByProcess	maccy,alttab,amethyst,hammerspoon,keepingyouawake,rectangle,hiddenbar,ice,xcodes-app,whisky,codeedit,macvim,iina,netnewswire,vienna,ghostty,iterm2
@@ -2190,7 +2174,6 @@ apps	owner	kind	lib	symbol	app_ids
 10	N02	swift	/usr/lib/swift/libswiftFoundation.dylib	_$sSS10FoundationE8EncodingV4utf8ACvgZ	alttab,amethyst,xcodes-app,stats,monitorcontrol,meetingbar,fsnotes,iina,vienna,swiftgen
 10	N02	swift	/usr/lib/swift/libswiftFoundation.dylib	_$sSS10FoundationE8EncodingVMa	alttab,amethyst,xcodes-app,stats,monitorcontrol,meetingbar,fsnotes,iina,vienna,swiftgen
 10	N02	swift	/usr/lib/swift/libswiftFoundation.dylib	_$sSa10FoundationE36_unconditionallyBridgeFromObjectiveCySayxGSo7NSArrayCSgFZ	alttab,amethyst,xcodes-app,stats,monitorcontrol,meetingbar,fsnotes,iina,vienna,swiftgen
-10	N02	c	/usr/lib/swift/libswiftFoundation.dylib	__swift_FORCE_LOAD_$_swiftFoundation	alttab,amethyst,xcodes-app,stats,monitorcontrol,meetingbar,fsnotes,iina,vienna,swiftgen
 10	N06	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSKeyValueChangeNewKey	maccy,alttab,amethyst,rectangle,meetingbar,sequel-ace,textmate,iina,vienna,iterm2
 10	Q01	c	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics	_CGContextSaveGState	alttab,xcodes-app,stats,meetingbar,sequel-ace,textmate,codeedit,fsnotes,macvim,iterm2
 10	Q02	c	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics	_CGColorSpaceCreateWithName	maccy,ice,stats,meetingbar,textmate,macvim,iina,netnewswire,ghostty,iterm2
@@ -2263,7 +2246,6 @@ apps	owner	kind	lib	symbol	app_ids
 10	U15	swift	/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI	_$s7SwiftUI9UnitPointV6centerACvgZ	maccy,rectangle,ice,xcodes-app,stats,sequel-ace,whisky,markedit,codeedit,ghostty
 10	X04	c	/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon	_CopySymbolicHotKeys	maccy,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,monitorcontrol,meetingbar,sequel-ace
 10	X04	c	/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon	_GetEventKind	maccy,alttab,aerospace,amethyst,hammerspoon,hiddenbar,ice,monitorcontrol,meetingbar,markedit
-10	X07	c	/usr/lib/swift/libswiftCoreMIDI.dylib	__swift_FORCE_LOAD_$_swiftCoreMIDI	maccy,alttab,aerospace,rectangle,ice,monitorcontrol,codeedit,fsnotes,iina,iterm2
 9	L02	c	/usr/lib/libSystem.B.dylib	_dladdr	alttab,hammerspoon,xcodes-app,sequel-ace,fsnotes,iina,netnewswire,ghostty,iterm2
 9	L04	c	/usr/lib/libSystem.B.dylib	_dup	alttab,xcodes-app,finicky,textmate,fsnotes,macvim,iina,periphery,iterm2
 9	L04	c	/usr/lib/libSystem.B.dylib	_dup2	alttab,lulu,finicky,fsnotes,macvim,iina,periphery,ghostty,iterm2
@@ -2353,7 +2335,6 @@ apps	owner	kind	lib	symbol	app_ids
 9	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_isUniquelyReferenced_native	aerospace,codeedit,fsnotes,iina,netnewswire,periphery,xcodegen,sourcery,iterm2
 9	L16	swift	/usr/lib/swift/libswiftDarwin.dylib	_$s6Darwin4openys5Int32VSPys4Int8VG_ADs6UInt16VtF	alttab,rectangle,xcodes-app,sequel-ace,markedit,fsnotes,periphery,xcodes-cli,iterm2
 9	L16	swift	/usr/lib/swift/libswiftDarwin.dylib	_$s6Darwin5ioctlys5Int32VAD_SuSvtF	amethyst,whisky,codeedit,swiftlint,xcbeautify,periphery,swiftgen,xcodes-cli,iterm2
-9	L16	c	/usr/lib/swift/libswiftDarwin.dylib	__swift_FORCE_LOAD_$_swiftDarwin	ice,xcodes-app,meetingbar,sequel-ace,whisky,codeedit,xcbeautify,swiftgen,sourcery
 9	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A12TimeIntervalOMa	alttab,amethyst,hammerspoon,rectangle,stats,sequel-ace,vienna,ghostty,iterm2
 9	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A3QoSV7utilityACvgZ	alttab,amethyst,rectangle,stats,sequel-ace,iina,netnewswire,xcodegen,iterm2
 9	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch1poiyAA0A4TimeVAD_AA0aB8IntervalOtF	alttab,amethyst,rectangle,stats,sequel-ace,iina,vienna,ghostty,iterm2
@@ -2516,7 +2497,6 @@ apps	owner	kind	lib	symbol	app_ids
 9	X01	c	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics	_CGWindowListCopyWindowInfo	maccy,alttab,aerospace,amethyst,hammerspoon,rectangle,hiddenbar,ice,iterm2
 9	X04	c	/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon	_TISCopyCurrentASCIICapableKeyboardLayoutInputSource	maccy,alttab,amethyst,rectangle,ice,monitorcontrol,meetingbar,sequel-ace,iina
 9	X04	c	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics	_CGEventSetFlags	maccy,amethyst,hammerspoon,hiddenbar,ice,stats,textmate,fsnotes,iterm2
-9	X08	c	/usr/lib/swift/libswiftAVFoundation.dylib	__swift_FORCE_LOAD_$_swiftAVFoundation	maccy,alttab,rectangle,ice,monitorcontrol,codeedit,fsnotes,iina,iterm2
 9	Y03	objc_class	/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications	_OBJC_CLASS_$_UNNotificationSound	xcodes-app,stats,meetingbar,sequel-ace,fsnotes,netnewswire,vienna,ghostty,iterm2
 9	Y04	swift	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib	_$s22UniformTypeIdentifiers6UTTypeV10identifierSSvg	maccy,alttab,markedit,codeedit,fsnotes,iina,netnewswire,ghostty,iterm2
 9	Y07	c	/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices	_FSEventStreamCreate	hammerspoon,textmate,codeedit,fsnotes,macvim,vienna,periphery,sourcery,iterm2
@@ -2813,7 +2793,6 @@ apps	owner	kind	lib	symbol	app_ids
 8	Y01	objc_class	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_OBJC_CLASS_$_SMAppService	maccy,aerospace,keepingyouawake,rectangle,hiddenbar,ice,stats,meetingbar
 8	Y04	swift	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib	_$s22UniformTypeIdentifiers6UTTypeV17filenameExtension12conformingToACSgSS_ACtcfC	sequel-ace,markedit,codeedit,fsnotes,iina,netnewswire,ghostty,iterm2
 8	Y04	swift	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib	_$s22UniformTypeIdentifiers6UTTypeV4dataACvgZ	sequel-ace,markedit,codeedit,fsnotes,iina,netnewswire,ghostty,iterm2
-8	unowned	c	/usr/lib/swift/libswiftCoreLocation.dylib	__swift_FORCE_LOAD_$_swiftCoreLocation	maccy,stats,meetingbar,markedit,codeedit,netnewswire,ghostty,iterm2
 7	K07	c	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit	_IORegistryEntryCreateCFProperty	alttab,aerospace,hammerspoon,stats,monitorcontrol,sequel-ace,iterm2
 7	L03	c	/usr/lib/libz.1.dylib	_deflate	alttab,hammerspoon,sequel-ace,fsnotes,iina,netnewswire,iterm2
 7	L03	c	/usr/lib/libz.1.dylib	_deflateEnd	alttab,hammerspoon,sequel-ace,fsnotes,iina,netnewswire,iterm2
@@ -3258,7 +3237,6 @@ apps	owner	kind	lib	symbol	app_ids
 6	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_isUniquelyReferencedNonObjC_nonNull	alttab,codeedit,periphery,xcodegen,swiftgen,sourcery
 6	L15	swift	/usr/lib/swift/libswift_StringProcessing.dylib	_$s17_StringProcessing5RegexVMn	aerospace,markedit,codeedit,netnewswire,periphery,ghostty
 6	L15	swift	/usr/lib/swift/libswift_StringProcessing.dylib	_$s17_StringProcessing5RegexVyxGAA0C9ComponentAAMc	aerospace,markedit,codeedit,netnewswire,periphery,ghostty
-6	L16	c	/usr/lib/swift/libswiftCompression.dylib	__swift_FORCE_LOAD_$_swiftCompression	maccy,xcodes-app,codeedit,fsnotes,xcodes-cli,iterm2
 6	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A12TimeIntervalO7secondsyACSicACmFWC	alttab,amethyst,stats,sequel-ace,vienna,ghostty
 6	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A3QoSV0B6SClassO15userInteractiveyA2EmFWC	hiddenbar,stats,monitorcontrol,fsnotes,swiftlint,swiftgen
 6	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A3QoSV15userInteractiveACvgZ	alttab,rectangle,iina,swiftlint,swiftgen,iterm2
@@ -3722,13 +3700,6 @@ apps	owner	kind	lib	symbol	app_ids
 5	L15	swift	/usr/lib/swift/libswift_StringProcessing.dylib	_$s17_StringProcessing5RegexV06_regexA07versionACyxGSS_SitcfC	markedit,codeedit,netnewswire,periphery,ghostty
 5	L16	swift	/usr/lib/swift/libswiftDarwin.dylib	_$s6Darwin14POSIXErrorCodeO8rawValueACSgs5Int32V_tcfC	alttab,stats,sequel-ace,codeedit,iterm2
 5	L16	swift	/usr/lib/swift/libswiftDarwin.dylib	_$s6Darwin6S_IFMTs6UInt16Vvg	xcodes-app,codeedit,periphery,xcodes-cli,iterm2
-5	L16	c	/usr/lib/swift/libswiftDarwin.dylib	__swift_FORCE_LOAD_$_swift_errno	ice,sequel-ace,whisky,codeedit,xcbeautify
-5	L16	c	/usr/lib/swift/libswiftDarwin.dylib	__swift_FORCE_LOAD_$_swift_math	ice,sequel-ace,whisky,codeedit,xcbeautify
-5	L16	c	/usr/lib/swift/libswiftDarwin.dylib	__swift_FORCE_LOAD_$_swift_signal	ice,sequel-ace,whisky,codeedit,xcbeautify
-5	L16	c	/usr/lib/swift/libswiftDarwin.dylib	__swift_FORCE_LOAD_$_swift_stdio	ice,sequel-ace,whisky,codeedit,xcbeautify
-5	L16	c	/usr/lib/swift/libswiftDarwin.dylib	__swift_FORCE_LOAD_$_swift_time	ice,sequel-ace,whisky,codeedit,xcbeautify
-5	L16	c	/usr/lib/swift/libswiftDarwin.dylib	__swift_FORCE_LOAD_$_swiftsys_time	ice,sequel-ace,whisky,codeedit,xcbeautify
-5	L16	c	/usr/lib/swift/libswiftDarwin.dylib	__swift_FORCE_LOAD_$_swiftunistd	ice,sequel-ace,whisky,codeedit,xcbeautify
 5	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A12TimeIntervalO11nanosecondsyACSicACmFWC	alttab,amethyst,hammerspoon,stats,iterm2
 5	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A4TimeVMn	alttab,stats,iina,vienna,iterm2
 5	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A9PredicateO7onQueueyACSo17OS_dispatch_queueCcACmFWC	alttab,sequel-ace,codeedit,netnewswire,iterm2
@@ -4634,7 +4605,6 @@ apps	owner	kind	lib	symbol	app_ids
 4	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFSocketGetNative	hammerspoon,stats,meetingbar,iterm2
 4	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFSocketInvalidate	hammerspoon,stats,meetingbar,iterm2
 4	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringCreateWithCString	xcodes-app,macvim,iina,iterm2
-4	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringCreateWithCharacters	amethyst,sequel-ace,macvim,iterm2
 4	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringGetBytes	textmate,macvim,iina,ghostty
 4	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringGetCString	xcodes-app,macvim,iina,ghostty
 4	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFUUIDGetConstantUUIDWithBytes	hammerspoon,stats,textmate,macvim
@@ -4982,7 +4952,6 @@ apps	owner	kind	lib	symbol	app_ids
 4	unowned	swift	/System/Library/Frameworks/AppIntents.framework/Versions/A/AppIntents	_$s9ValueType10AppIntents07_IntentA0PTl	maccy,meetingbar,markedit,ghostty
 4	unowned	swift	/System/Library/Frameworks/AppIntents.framework/Versions/A/AppIntents	_$sSS10AppIntents12_IntentValueAAMc	maccy,meetingbar,markedit,ghostty
 4	unowned	objc_class	/System/Library/Frameworks/ScreenCaptureKit.framework/Versions/A/ScreenCaptureKit	_OBJC_CLASS_$_SCShareableContent	alttab,rectangle,ice,iterm2
-4	unowned	c	/usr/lib/swift/libswiftQuickLookUI.dylib	__swift_FORCE_LOAD_$_swiftQuickLookUI	sequel-ace,markedit,codeedit,iterm2
 3	K07	c	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit	_IOPSNotificationCreateRunLoopSource	hammerspoon,keepingyouawake,stats
 3	K07	c	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit	_IORegistryEntryCreateCFProperties	hammerspoon,stats,monitorcontrol
 3	K07	c	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit	_IOServiceNameMatching	hammerspoon,stats,monitorcontrol
@@ -5023,7 +4992,6 @@ apps	owner	kind	lib	symbol	app_ids
 3	L05	c	/usr/lib/libSystem.B.dylib	_in6addr_loopback	hammerspoon,meetingbar,textmate
 3	L05	c	/usr/lib/libSystem.B.dylib	_killpg	textmate,ghostty,iterm2
 3	L05	c	/usr/lib/libSystem.B.dylib	_mkfifo	textmate,iina,iterm2
-3	L05	c	/usr/lib/libSystem.B.dylib	_newlocale	macvim,iina,ghostty
 3	L05	c	/usr/lib/libSystem.B.dylib	_openlog	xcodes-app,sequel-ace,iterm2
 3	L05	c	/usr/lib/libSystem.B.dylib	_optarg	xcodes-app,whisky,textmate
 3	L05	c	/usr/lib/libSystem.B.dylib	_optind	xcodes-app,whisky,textmate
@@ -5248,7 +5216,6 @@ apps	owner	kind	lib	symbol	app_ids
 3	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_getFunctionTypeMetadata3	xcbeautify,periphery,iterm2
 3	L15	c	/usr/lib/swift/libswiftCore.dylib	_swift_isUniquelyReferenced	fsnotes,sourcery,iterm2
 3	L15	swift	/usr/lib/swift/libswiftSynchronization.dylib	_$s15Synchronization5MutexVMn	markedit,netnewswire,periphery
-3	L15	c	/usr/lib/swift/libswift_Builtin_float.dylib	__swift_FORCE_LOAD_$_swift_Builtin_float	markedit,netnewswire,periphery
 3	L15	swift	/usr/lib/swift/libswift_StringProcessing.dylib	_$s17_StringProcessing5RegexV5MatchV6outputxvg	codeedit,netnewswire,periphery
 3	L15	swift	/usr/lib/swift/libswift_StringProcessing.dylib	_$sSm17_StringProcessingSQ7ElementRpzrlE9replacing_4with15maxReplacementsxqd___qd_0_SitSlRd__SlRd_0_ABQyd__ACRSABQyd_0_AGRSr0_lF	aerospace,markedit,swiftlint
 3	L16	swift	/usr/lib/swift/libswiftCoreFoundation.dylib	_$s12CoreGraphics7CGFloatVSHAAMc	markedit,codeedit,netnewswire
@@ -5634,7 +5601,7 @@ apps	owner	kind	lib	symbol	app_ids
 3	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFSocketCreateRunLoopSource	hammerspoon,stats,meetingbar
 3	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringCompare	hammerspoon,iina,iterm2
 3	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringCreateCopy	sequel-ace,iina,iterm2
-3	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringGetCharacters	sequel-ace,macvim,iterm2
+3	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringCreateWithCharacters	amethyst,sequel-ace,iterm2
 3	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringHasPrefix	hammerspoon,iina,iterm2
 3	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFURLCreateWithFileSystemPath	macvim,ghostty,iterm2
 3	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFURLGetTypeID	alttab,hammerspoon,textmate
@@ -6103,7 +6070,6 @@ apps	owner	kind	lib	symbol	app_ids
 3	X06	c	/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo	_CVDisplayLinkSetCurrentCGDisplay	iina,ghostty,iterm2
 3	X07	c	/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio	_AudioObjectIsPropertySettable	aerospace,monitorcontrol,iina
 3	X08	c	/System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia	_CMTimeMake	hammerspoon,fsnotes,iina
-3	X08	c	/usr/lib/swift/libswiftCoreMedia.dylib	__swift_FORCE_LOAD_$_swiftCoreMedia	ice,monitorcontrol,codeedit
 3	Y01	c	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement	_SMCopyAllJobDictionaries	stats,monitorcontrol,meetingbar
 3	Y04	c	/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices	_LSCopyApplicationURLsForURL	meetingbar,textmate,vienna
 3	Y04	c	/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices	_LSSetDefaultRoleHandlerForContentType	hammerspoon,iina,iterm2
@@ -6242,7 +6208,6 @@ apps	owner	kind	lib	symbol	app_ids
 2	L05	c	/usr/lib/libSystem.B.dylib	_fcopyfile	textmate,ghostty
 2	L05	c	/usr/lib/libSystem.B.dylib	_flockfile	maccy,hammerspoon
 2	L05	c	/usr/lib/libSystem.B.dylib	_forkpty	codeedit,iterm2
-2	L05	c	/usr/lib/libSystem.B.dylib	_freelocale	macvim,iina
 2	L05	c	/usr/lib/libSystem.B.dylib	_freopen	hammerspoon,sequel-ace
 2	L05	c	/usr/lib/libSystem.B.dylib	_funlockfile	maccy,hammerspoon
 2	L05	c	/usr/lib/libSystem.B.dylib	_futimens	iina,ghostty
@@ -6264,6 +6229,7 @@ apps	owner	kind	lib	symbol	app_ids
 2	L05	c	/usr/lib/libSystem.B.dylib	_lutimes	codeedit,iina
 2	L05	c	/usr/lib/libSystem.B.dylib	_mbrtowc	macvim,iina
 2	L05	c	/usr/lib/libSystem.B.dylib	_mbstowcs	macvim,iina
+2	L05	c	/usr/lib/libSystem.B.dylib	_newlocale	iina,ghostty
 2	L05	c	/usr/lib/libSystem.B.dylib	_openpty	ghostty,iterm2
 2	L05	c	/usr/lib/libSystem.B.dylib	_readdir_r	finicky,iina
 2	L05	c	/usr/lib/libSystem.B.dylib	_readlinkat	iina,ghostty
@@ -6756,7 +6722,6 @@ apps	owner	kind	lib	symbol	app_ids
 2	M04	objc_class	/System/Library/Frameworks/Metal.framework/Versions/A/Metal	_OBJC_CLASS_$_MTLRenderPipelineDescriptor	ghostty,iterm2
 2	M04	objc_class	/System/Library/Frameworks/Metal.framework/Versions/A/Metal	_OBJC_CLASS_$_MTLTextureDescriptor	ghostty,iterm2
 2	M06	objc_class	/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore	_OBJC_CLASS_$_CAMetalLayer	ghostty,iterm2
-2	M06	c	/usr/lib/swift/libswiftMetalKit.dylib	__swift_FORCE_LOAD_$_swiftMetalKit	ghostty,iterm2
 2	N02	swift	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_$s10Foundation10CocoaErrorV15fileReadUnknownAC4CodeVvgZ	xcodes-app,xcodes-cli
 2	N02	swift	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_$s10Foundation10CocoaErrorV19fileWriteFileExistsAC4CodeVvgZ	sequel-ace,xcodegen
 2	N02	swift	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_$s10Foundation10CocoaErrorV4CodeV13userCancelledAEvgZ	markedit,netnewswire
@@ -7230,7 +7195,6 @@ apps	owner	kind	lib	symbol	app_ids
 2	Q01	swift	/usr/lib/swift/libswiftCoreGraphics.dylib	_$s12CoreGraphics7CGFloatVSeAAMc	alttab,amethyst
 2	Q01	swift	/usr/lib/swift/libswiftCoreGraphics.dylib	_$sSo12CGContextRefa12CoreGraphicsE4fillyySaySo6CGRectVGF	codeedit,iterm2
 2	Q01	swift	/usr/lib/swift/libswiftCoreGraphics.dylib	_$sSo16CGMutablePathRefa12CoreGraphicsE7addRect_9transformySo6CGRectV_So17CGAffineTransformVtF	rectangle,iterm2
-2	Q01	c	/usr/lib/swift/libswiftCoreGraphics.dylib	__swift_FORCE_LOAD_$_swiftCoreGraphics	meetingbar,swiftgen
 2	Q02	c	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics	_CGColorCreateCopyByMatchingToColorSpace	ice,stats
 2	Q02	c	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics	_CGColorCreateSRGB	ice,iterm2
 2	Q02	c	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics	_CGColorGetComponents	textmate,iterm2
@@ -7360,6 +7324,7 @@ apps	owner	kind	lib	symbol	app_ids
 2	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringCreateWithCharactersNoCopy	iina,ghostty
 2	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringCreateWithSubstring	sequel-ace,iterm2
 2	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringGetCharacterAtIndex	sequel-ace,iina
+2	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringGetCharacters	sequel-ace,iterm2
 2	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringGetCharactersPtr	sequel-ace,iterm2
 2	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringGetMaximumSizeForEncoding	iina,ghostty
 2	R03	c	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation	_CFStringSetExternalCharactersNoCopy	sequel-ace,iterm2
@@ -8377,9 +8342,6 @@ apps	owner	kind	lib	symbol	app_ids
 2	unowned	swift	/System/Library/Frameworks/Symbols.framework/Versions/A/Symbols	_$s7Symbols19SymbolEffectOptionsV7defaultACvgZ	whisky,iina
 2	unowned	c	/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight	_SLPSPostEventRecordTo	alttab,amethyst
 2	unowned	c	/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight	__SLPSSetFrontProcessWithOptions	alttab,amethyst
-2	unowned	c	/usr/lib/swift/libswiftIntents.dylib	__swift_FORCE_LOAD_$_swiftIntents	stats,netnewswire
-2	unowned	c	/usr/lib/swift/libswiftModelIO.dylib	__swift_FORCE_LOAD_$_swiftModelIO	ghostty,iterm2
-2	unowned	c	/usr/lib/swift/libswiftSafariServices.dylib	__swift_FORCE_LOAD_$_swiftSafariServices	iina,netnewswire
 1	K07	c	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit	_IOAVServiceCreateWithService	monitorcontrol
 1	K07	c	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit	_IOAVServiceReadI2C	monitorcontrol
 1	K07	c	/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit	_IOAVServiceWriteI2C	monitorcontrol
@@ -8963,6 +8925,7 @@ apps	owner	kind	lib	symbol	app_ids
 1	L05	c	/usr/lib/libSystem.B.dylib	_fetestexcept	iina
 1	L05	c	/usr/lib/libSystem.B.dylib	_fgetln	iterm2
 1	L05	c	/usr/lib/libSystem.B.dylib	_fpathconf	iina
+1	L05	c	/usr/lib/libSystem.B.dylib	_freelocale	iina
 1	L05	c	/usr/lib/libSystem.B.dylib	_fscanf	iina
 1	L05	c	/usr/lib/libSystem.B.dylib	_fsctl	xcodes-app
 1	L05	c	/usr/lib/libSystem.B.dylib	_funopen	codeedit
@@ -9934,10 +9897,9 @@ apps	owner	kind	lib	symbol	app_ids
 1	L15	swift	/usr/lib/swift/libswift_StringProcessing.dylib	_$sSm17_StringProcessingE10trimPrefix5whileySb7ElementQzKXE_tKF	ice
 1	L15	swift	/usr/lib/swift/libswift_StringProcessing.dylib	_$sSm17_StringProcessingSKRzSs11SubSequenceSlRtzrlE10trimPrefixyyqd__AA14RegexComponentRd__lF	codeedit
 1	L15	swift	/usr/lib/swift/libswift_StringProcessing.dylib	_$sSm17_StringProcessingSQ7ElementRpzrlE7replace_4with15maxReplacementsyqd___qd_0_SitSlRd__SlRd_0_ABQyd__ACRSABQyd_0_AGRSr0_lF	whisky
-1	L16	c	/usr/lib/swift/libswiftAccelerate.dylib	__swift_FORCE_LOAD_$_swiftAccelerate	maccy
 1	L16	swift	/usr/lib/swift/libswiftCoreFoundation.dylib	_$s12CoreGraphics7CGFloatVSBAAMc	ice
 1	L16	swift	/usr/lib/swift/libswiftCoreFoundation.dylib	_$s12CoreGraphics7CGFloatVSLAAMc	aerospace
-1	L16	c	/usr/lib/swift/libswiftCoreFoundation.dylib	__swift_FORCE_LOAD_$_swiftCoreGraphics	sourcery
+1	L16	c	/usr/lib/swift/libswiftCoreFoundation.dylib	__swift_FORCE_LOAD_$_swiftCoreFoundation	meetingbar
 1	L16	swift	/usr/lib/swift/libswiftDarwin.dylib	_$s6Darwin10TIOCSWINSZSuvg	codeedit
 1	L16	swift	/usr/lib/swift/libswiftDarwin.dylib	_$s6Darwin14POSIXErrorCodeO8rawValues5Int32Vvg	iterm2
 1	L16	swift	/usr/lib/swift/libswiftDarwin.dylib	_$s6Darwin5errnos5Int32Vvs	xcodes-app
@@ -9952,6 +9914,7 @@ apps	owner	kind	lib	symbol	app_ids
 1	L16	swift	/usr/lib/swift/libswiftDarwin.dylib	_$s6Darwin7S_IXOTHs6UInt16Vvg	iterm2
 1	L16	swift	/usr/lib/swift/libswiftDarwin.dylib	_$s6Darwin7S_IXUSRs6UInt16Vvg	iterm2
 1	L16	swift	/usr/lib/swift/libswiftDarwin.dylib	_$s6Darwin7environSpySpys4Int8VGSgGvg	iterm2
+1	L16	c	/usr/lib/swift/libswiftDarwin.dylib	__swift_FORCE_LOAD_$_swiftDarwin	meetingbar
 1	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A12TimeIntervalO12microsecondsyACSicACmFWC	amethyst
 1	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A12TimeIntervalO2eeoiySbAC_ACtFZ	alttab
 1	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$s8Dispatch0A12TimeIntervalOSQAAMc	amethyst
@@ -9996,16 +9959,20 @@ apps	owner	kind	lib	symbol	app_ids
 1	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$sSo24OS_dispatch_source_vnodeP8DispatchE4dataSo0a1_b1_C0CACE15FileSystemEventVvg	maccy
 1	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$sSo26OS_dispatch_source_data_orP8DispatchE0E00D0ySu_tF	iterm2
 1	L16	swift	/usr/lib/swift/libswiftDispatch.dylib	_$sSo27OS_dispatch_source_data_addP8DispatchE0E00D0ySu_tF	iterm2
+1	L16	c	/usr/lib/swift/libswiftDispatch.dylib	__swift_FORCE_LOAD_$_swiftDispatch	meetingbar
 1	L16	swift	/usr/lib/swift/libswiftIOKit.dylib	_$s5IOKit14kIOReturnErrors5Int32Vvg	stats
 1	L16	swift	/usr/lib/swift/libswiftIOKit.dylib	_$s5IOKit17kIOReturnNotFounds5Int32Vvg	stats
 1	L16	swift	/usr/lib/swift/libswiftIOKit.dylib	_$s5IOKit20kIOReturnBadArguments5Int32Vvg	stats
+1	L16	c	/usr/lib/swift/libswiftIOKit.dylib	__swift_FORCE_LOAD_$_swiftIOKit	meetingbar
 1	L16	swift	/usr/lib/swift/libswiftObjectiveC.dylib	_$s10ObjectiveC8ObjCBoolV11descriptionSSvg	iterm2
 1	L16	swift	/usr/lib/swift/libswiftObjectiveC.dylib	_$s10ObjectiveC8SelectorV4hash4intoys6HasherVz_tF	amethyst
 1	L16	swift	/usr/lib/swift/libswiftObjectiveC.dylib	_$s10ObjectiveC8SelectorVN	amethyst
 1	L16	swift	/usr/lib/swift/libswiftObjectiveC.dylib	_$s10ObjectiveC8SelectorVSHAAMc	amethyst
+1	L16	c	/usr/lib/swift/libswiftObjectiveC.dylib	__swift_FORCE_LOAD_$_swiftObjectiveC	meetingbar
 1	L16	swift	/usr/lib/swift/libswiftSystem.dylib	_$s6System8FilePathV6stringSSvg	ghostty
 1	L16	swift	/usr/lib/swift/libswiftSystem.dylib	_$s6System8FilePathVMa	ghostty
 1	L16	swift	/usr/lib/swift/libswiftSystem.dylib	_$s6System8FilePathVyACSScfC	ghostty
+1	L16	c	/usr/lib/swift/libswiftXPC.dylib	__swift_FORCE_LOAD_$_swiftXPC	meetingbar
 1	L16	swift	/usr/lib/swift/libswift_Concurrency.dylib	_$s8Durations5ClockPTl	codeedit
 1	L16	swift	/usr/lib/swift/libswift_Concurrency.dylib	_$sScG8IteratorV4next9isolationxSgScA_pSgYi_tYaF	netnewswire
 1	L16	swift	/usr/lib/swift/libswift_Concurrency.dylib	_$sScG8IteratorV4next9isolationxSgScA_pSgYi_tYaFTu	netnewswire
@@ -10102,10 +10069,12 @@ apps	owner	kind	lib	symbol	app_ids
 1	M03	c	/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore	_kCATransitionPush	iina
 1	M03	c	/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore	_kCATruncationEnd	xcodes-app
 1	M03	swift	/usr/lib/swift/libswiftQuartzCore.dylib	_$sSo16CAFrameRateRangeV10QuartzCoreE7minimum7maximum9preferredABSf_S2fSgtcfC	rectangle
+1	M03	c	/usr/lib/swift/libswiftQuartzCore.dylib	__swift_FORCE_LOAD_$_swiftQuartzCore	meetingbar
 1	M04	objc_class	/System/Library/Frameworks/Metal.framework/Versions/A/Metal	_OBJC_CLASS_$_MTLCaptureDescriptor	iterm2
 1	M04	objc_class	/System/Library/Frameworks/Metal.framework/Versions/A/Metal	_OBJC_CLASS_$_MTLCaptureManager	iterm2
 1	M04	objc_class	/System/Library/Frameworks/Metal.framework/Versions/A/Metal	_OBJC_CLASS_$_MTLDepthStencilDescriptor	ghostty
 1	M04	objc_class	/System/Library/Frameworks/Metal.framework/Versions/A/Metal	_OBJC_CLASS_$_MTLVertexDescriptor	ghostty
+1	M04	c	/usr/lib/swift/libswiftMetal.dylib	__swift_FORCE_LOAD_$_swiftMetal	meetingbar
 1	M06	c	/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit	_MTKTextureLoaderOptionTextureStorageMode	iterm2
 1	M06	objc_class	/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit	_OBJC_CLASS_$_MTKTextureLoader	iterm2
 1	M06	objc_class	/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit	_OBJC_CLASS_$_MTKView	ghostty
@@ -10879,6 +10848,7 @@ apps	owner	kind	lib	symbol	app_ids
 1	N02	swift	/usr/lib/swift/libswiftFoundation.dylib	_$ss5Int32V10FoundationE10truncatingABSo8NSNumberCh_tcfC	monitorcontrol
 1	N02	swift	/usr/lib/swift/libswiftFoundation.dylib	_$ss5Int32V10FoundationE19_bridgeToObjectiveCSo8NSNumberCyF	fsnotes
 1	N02	swift	/usr/lib/swift/libswiftFoundation.dylib	_$ss6UInt64V10FoundationE19_bridgeToObjectiveCSo8NSNumberCyF	iina
+1	N02	c	/usr/lib/swift/libswiftFoundation.dylib	__swift_FORCE_LOAD_$_swiftFoundation	meetingbar
 1	N03	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSPortDidBecomeInvalidNotification	textmate
 1	N03	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSThreadWillExitNotification	sequel-ace
 1	N03	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSPort	macvim
@@ -11388,6 +11358,7 @@ apps	owner	kind	lib	symbol	app_ids
 1	Q01	swift	/usr/lib/swift/libswiftCoreGraphics.dylib	_$sSo7CGPointVSQ12CoreGraphicsMc	codeedit
 1	Q01	swift	/usr/lib/swift/libswiftCoreGraphics.dylib	_$sSo9CGPathRefa12CoreGraphicsE10intersects_5usingSbAB_AC0A8FillRuleOtF	codeedit
 1	Q01	swift	/usr/lib/swift/libswiftCoreGraphics.dylib	_$sSo9CGPathRefa12CoreGraphicsE5union_5usingA2B_AC0A8FillRuleOtF	ice
+1	Q01	c	/usr/lib/swift/libswiftCoreGraphics.dylib	__swift_FORCE_LOAD_$_swiftCoreGraphics	meetingbar
 1	Q02	c	/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync	_ColorSyncIterateDeviceProfiles	iina
 1	Q02	c	/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync	_kColorSyncDisplayDeviceProfilesNotification	monitorcontrol
 1	Q02	c	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics	_CGColorCreateGenericGrayGamma2_2	ghostty
@@ -11552,6 +11523,7 @@ apps	owner	kind	lib	symbol	app_ids
 1	Q07	c	/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage	_kCIFormatARGB8	iina
 1	Q07	c	/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage	_kCIInputRadiusKey	iterm2
 1	Q07	c	/System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage	_kCIOutputImageKey	iina
+1	Q07	c	/usr/lib/swift/libswiftCoreImage.dylib	__swift_FORCE_LOAD_$_swiftCoreImage	meetingbar
 1	R01	c	/usr/lib/libobjc.A.dylib	__objc_empty_vtable	lulu
 1	R01	c	/usr/lib/libobjc.A.dylib	__objc_msgForward	amethyst
 1	R01	c	/usr/lib/libobjc.A.dylib	_class_addIvar	ghostty
@@ -12159,7 +12131,6 @@ apps	owner	kind	lib	symbol	app_ids
 1	S04	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_SecTaskCreateWithAuditToken	lulu
 1	S04	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_SecTaskValidateForRequirement	lulu
 1	S04	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_kSecCodeInfoEntitlementsDict	lulu
-1	S04	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_kSecCodeInfoFlags	alttab
 1	S04	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_kSecCodeInfoStatus	lulu
 1	S04	c	/System/Library/Frameworks/Security.framework/Versions/A/Security	_kSecGuestAttributePid	lulu
 1	S05	c	/System/Library/Frameworks/AuthenticationServices.framework/Versions/A/AuthenticationServices	_ASWebAuthenticationSessionErrorDomain	netnewswire
@@ -13983,7 +13954,6 @@ apps	owner	kind	lib	symbol	app_ids
 1	X08	swift	/usr/lib/swift/libswiftCoreMedia.dylib	_$sSo6CMTimea9CoreMediaE2leoiySbAB_ABtFZ	iterm2
 1	X08	swift	/usr/lib/swift/libswiftCoreMedia.dylib	_$sSo6CMTimea9CoreMediaE5value9timescaleABs5Int64V_s5Int32VtcfC	iterm2
 1	X08	swift	/usr/lib/swift/libswiftCoreMedia.dylib	_$sSo6CMTimea9CoreMediaE7seconds18preferredTimescaleABSd_s5Int32VtcfC	iterm2
-1	X08	c	/usr/lib/swift/libswiftCoreMediaIO.dylib	__swift_FORCE_LOAD_$_swiftCoreMediaIO	hiddenbar
 1	Y03	objc_class	/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications	_OBJC_CLASS_$_UNCalendarNotificationTrigger	fsnotes
 1	Y03	objc_class	/System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications	_OBJC_CLASS_$_UNNotification	vienna
 1	Y04	c	/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices	_CoreDockGetAutoHideEnabled	ghostty
@@ -14050,7 +14020,6 @@ apps	owner	kind	lib	symbol	app_ids
 1	Y04	c	/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices	_SKSearchCreate	codeedit
 1	Y04	c	/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices	_SKSearchFindMatches	codeedit
 1	Y04	c	/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices	_TECDisposeConverter	macvim
-1	Y04	c	/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices	_TECFlushText	macvim
 1	Y04	c	/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices	_UTCreateStringForOSType	hammerspoon
 1	Y04	c	/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices	_kLSQuarantineAgentBundleIdentifierKey	iterm2
 1	Y04	c	/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices	_kLSQuarantineAgentNameKey	iterm2
@@ -14809,7 +14778,7 @@ apps	owner	kind	lib	symbol	app_ids
 1	unowned	c	/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight	_SLSWindowQueryResultCopyWindows	alttab
 1	unowned	c	/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight	_SLSWindowQueryWindows	alttab
 1	unowned	c	/usr/lib/swift/libswiftCloudKit.dylib	__swift_FORCE_LOAD_$_swiftCloudKit	meetingbar
-1	unowned	c	/usr/lib/swift/libswiftDataDetection.dylib	__swift_FORCE_LOAD_$_swiftDataDetection	codeedit
+1	unowned	c	/usr/lib/swift/libswiftCoreLocation.dylib	__swift_FORCE_LOAD_$_swiftCoreLocation	meetingbar
 1	unowned	swift	/usr/lib/swift/libswiftExtensionFoundation.dylib	_$s19ExtensionFoundation03AppA0Mp	codeedit
 1	unowned	swift	/usr/lib/swift/libswiftExtensionFoundation.dylib	_$s19ExtensionFoundation03AppA13ConfigurationMp	codeedit
 1	unowned	swift	/usr/lib/swift/libswiftExtensionFoundation.dylib	_$s19ExtensionFoundation03AppA13ConfigurationP6accept10connectionSbSo15NSXPCConnectionC_tFTq	codeedit
@@ -14859,8 +14828,5 @@ apps	owner	kind	lib	symbol	app_ids
 1	unowned	swift	/usr/lib/swift/libswiftExtensionKit.dylib	_$sSo20EXHostViewControllerC12ExtensionKitE13ConfigurationVMn	codeedit
 1	unowned	swift	/usr/lib/swift/libswiftExtensionKit.dylib	_$sSo20EXHostViewControllerC12ExtensionKitE13configurationAbCE13ConfigurationVSgvs	codeedit
 1	unowned	swift	/usr/lib/swift/libswiftExtensionKit.dylib	_$ss5NeverO12ExtensionKit03AppB5SceneACWP	codeedit
-1	unowned	c	/usr/lib/swift/libswiftMapKit.dylib	__swift_FORCE_LOAD_$_swiftMapKit	codeedit
-1	unowned	c	/usr/lib/swift/libswiftMetricKit.dylib	__swift_FORCE_LOAD_$_swiftMetricKit	hammerspoon
 1	unowned	swift	/usr/lib/swift/libswiftNaturalLanguage.dylib	_$sSo11NLTokenizerC15NaturalLanguageE10tokenRange2atSnySS5IndexVGAG_tF	markedit
 1	unowned	swift	/usr/lib/swift/libswiftNaturalLanguage.dylib	_$sSo11NLTokenizerC15NaturalLanguageE6tokens3forSaySnySS5IndexVGGAH_tF	markedit
-1	unowned	c	/usr/lib/swift/libswiftNaturalLanguage.dylib	__swift_FORCE_LOAD_$_swiftNaturalLanguage	markedit
