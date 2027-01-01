@@ -239,7 +239,9 @@ reuse. Requests crossing the arena boundary or releasing the synchronous
 reply buffer are unsupported, as is fixed placement.
 
 The initial thread uses F01 for read-only open (5, 398), read (3, 396),
-stat (338, 339, 340, 470) and close. Reads copy up to 4096 bytes per call
+stat (338, 339, 340, 470), fchdir (13) and close. Console fstat reports a
+character device with a 4096-byte preferred transfer size. A closed and
+reused slot reports the replacement file. Reads copy up to 4096 bytes per call
 and advance the offset only after successful user copyout. The ordinary
 filesystem starts empty. To seed the public test file at `sample/message`,
 run `C05_SAMPLE_FILES=1 sh harness/build.sh OUT` with an existing output

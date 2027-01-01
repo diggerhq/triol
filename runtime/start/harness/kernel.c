@@ -361,7 +361,7 @@ static void serve(u64 kind, u64 *f) {
       fini("done");
     }
     if (thread_ready && c05_file && &C05_FILES &&
-        (nr == 3 || nr == 396 || nr == 5 || nr == 398 ||
+        (nr == 3 || nr == 396 || nr == 5 || nr == 398 || nr == 13 ||
          nr == 338 || nr == 339 || nr == 340 || nr == 470)) {
       long n = file_call(nr, f);
       if (n < 0) f[32] |= 1ul << 29;

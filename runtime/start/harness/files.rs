@@ -58,7 +58,26 @@ fn serve(files: &mut Files, args: &[u64; 5], path: &[u8]) -> Result<i64> {
             return Ok(n as i64);
         }
         338 | 340 => fs.stat(p, AT_FDCWD, path, nr == 338)?,
-        339 => fs.fstat(p, fd)?,
+        13 => {
+            if matches!(p.slot(fd), Slot::Console(_)) {
+                return Err(Errno::ENOTDIR.into());
+            }
+            return fs.fchdir(p, fd).map(|()| 0);
+        }
+        339 => match p.slot(fd) {
+            // All three initial streams refer to the same serial device.
+            // Report its transfer bound as the preferred I/O size.
+            Slot::Console(_) => tirol_vfs::Stat {
+                dev: 2,
+                ino: 1,
+                mode: 0o020000 | 0o600,
+                nlink: 1,
+                rdev: 1,
+                blksize: 4096,
+                ..Default::default()
+            },
+            _ => fs.fstat(p, fd)?,
+        },
         470 if d as u32 & !AT_SYMLINK_NOFOLLOW == 0 => fs.stat(p, fd, path, d as u32 == 0)?,
         _ => return Err(Error::Unsupported("file_call")),
     };
