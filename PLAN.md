@@ -861,9 +861,19 @@ Combine a controlled dynamic fixture and real guest dylib with the new kernel. I
 
 **Acceptance** — Guest executes real bound code at EL0, two inputs differ, missing dylib and malformed fixup are rejected cleanly, previous raw gate stays green. This result requires no Mac and cannot certify Mac parity.
 
+### L08-1 · Supply unsigned 128-bit division for Darwin arm64
+
+**Needs** C04-3, C01, C06
+
+**Owns** `runtime/udivti3/`
+
+Implement the compiler-rt ABI subset for ___udivti3 under the protected C04 libSystem install name. Use original freestanding code or an I01-approved pinned source with notices. Prove that the helper has no recursive or unresolved runtime dependencies. Coordinate linking with C04 and reconcile with L08 before combining providers. Preserve the frozen caller and its compiler flags. Full LLVM dylibs and unwind support remain with L08.
+
+**Acceptance** — Show a compiled arm64 caller importing the helper and resolving it at both slides through shared startup. Compare exact quotient, remainder, output streams and status with C01 normal-divide-u128 and fail-divide-zero. Reject zero in the caller with stderr and status 66 before division. Check bad operands (65), zero dividend, divisor one, larger divisor, high halves and maximum values against independent integer arithmetic. A corrupted high quotient bit must fail grading. Removing the export must fail binding before entry. Keep C04 and C06 green. Independently replay private unchanged C01 at both layouts with refusal controls and record the next divergence. No private inputs or captures in Git or CI.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2, C04-3
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1
 
 **Owns** `integration/native/`
 

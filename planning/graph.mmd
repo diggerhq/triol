@@ -35,6 +35,7 @@ flowchart TD
   C04-3["C04-3 Provide Darwin stdout and stderr for the native probe"]
   C05["C05 Prepare user-mode startup"]
   C06["C06 Demonstrate controlled dynamic execution"]
+  L08-1["L08-1 Supply unsigned 128-bit division for Darwin arm64"]
   C07["C07 Close native probe gaps"]
   G2["G2 Audit same-binary parity"]
   D01["D01 Freeze third-party evaluation"]
@@ -253,12 +254,16 @@ flowchart TD
   G1 --> C06
   C04 --> C06
   C05 --> C06
+  C04-3 --> L08-1
+  C01 --> L08-1
+  C06 --> L08-1
   C06 --> C07
   C01 --> C07
   C02 --> C07
   C04-1 --> C07
   C04-2 --> C07
   C04-3 --> C07
+  L08-1 --> C07
   C07 --> G2
   A03 --> D01
   A09 --> D01
