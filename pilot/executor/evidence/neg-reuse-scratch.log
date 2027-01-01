@@ -1,0 +1,347 @@
+test_60_request_success (__main__.Cli.test_60_request_success) ... ok
+test_61_request_real_argv_blocked (__main__.Cli.test_61_request_real_argv_blocked) ... ok
+test_40_serial_flood (__main__.Flood.test_40_serial_flood) ... FAIL
+test_50_argv_guard (__main__.Guard.test_50_argv_guard) ... ok
+test_30_timeout (__main__.Hang.test_30_timeout) ... FAIL
+test_31_cancel (__main__.Hang.test_31_cancel) ... FAIL
+test_20_forged_serial_is_not_success (__main__.Hostile.test_20_forged_serial_is_not_success) ... FAIL
+test_01_success (__main__.Jobs.test_01_success) ... FAIL
+test_02_failed_job (__main__.Jobs.test_02_failed_job) ... FAIL
+test_03_guest_crash (__main__.Jobs.test_03_guest_crash) ... FAIL
+test_04_script_abort (__main__.Jobs.test_04_script_abort) ... FAIL
+test_05_vmm_killed (__main__.Jobs.test_05_vmm_killed) ... FAIL
+test_06_disk_full (__main__.Jobs.test_06_disk_full) ... FAIL
+test_07_oversized_output (__main__.Jobs.test_07_oversized_output) ... FAIL
+test_08_oversized_artifact (__main__.Jobs.test_08_oversized_artifact) ... FAIL
+test_09_next_job_starts_clean (__main__.Jobs.test_09_next_job_starts_clean) ... FAIL
+test_10_isolation (__main__.Jobs.test_10_isolation) ... FAIL
+test_11_concurrent_jobs_share_nothing (__main__.Jobs.test_11_concurrent_jobs_share_nothing) ... FAIL
+test_12_staging_reproducible (__main__.Jobs.test_12_staging_reproducible) ... FAIL
+test_13_workspace_refused (__main__.Jobs.test_13_workspace_refused) ... FAIL
+
+======================================================================
+FAIL: test_40_serial_flood (__main__.Flood.test_40_serial_flood)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 249, in test_40_serial_flood
+    res = self.run_job("serial-flood", ["exit 0"], timeout_s=30, max_serial_bytes=16384)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_30_timeout (__main__.Hang.test_30_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 230, in test_30_timeout
+    res = self.run_job("timeout", ["exit 0"], timeout_s=3)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_31_cancel (__main__.Hang.test_31_cancel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 239, in test_31_cancel
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_20_forged_serial_is_not_success (__main__.Hostile.test_20_forged_serial_is_not_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 221, in test_20_forged_serial_is_not_success
+    res = self.run_job("forged-serial", ["exit 0"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_01_success (__main__.Jobs.test_01_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 94, in test_01_success
+    res = self.run_job("success", ["log start", "upper in:greeting.txt out.txt",
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_02_failed_job (__main__.Jobs.test_02_failed_job)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 104, in test_02_failed_job
+    res = self.run_job("job-failed", ["copy in:a.txt a.txt", "exit 3"], {"a.txt": "a"}, artifacts=["a.txt"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_03_guest_crash (__main__.Jobs.test_03_guest_crash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 109, in test_03_guest_crash
+    res = self.run_job("guest-crash", ["log partial", "crash"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_04_script_abort (__main__.Jobs.test_04_script_abort)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 114, in test_04_script_abort
+    res = self.run_job("script-abort", ["log partial", "copy in:absent.txt x.txt", "exit 0"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_05_vmm_killed (__main__.Jobs.test_05_vmm_killed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 123, in test_05_vmm_killed
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_06_disk_full (__main__.Jobs.test_06_disk_full)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 127, in test_06_disk_full
+    res = self.run_job("disk-full", ["fill 2000 one.bin", "fill 9000 two.bin", "exit 0"],
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_07_oversized_output (__main__.Jobs.test_07_oversized_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 132, in test_07_oversized_output
+    res = self.run_job("oversized-output", ["fill 20000 big.bin", "exit 0"], artifacts=["big.bin"],
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_08_oversized_artifact (__main__.Jobs.test_08_oversized_artifact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 137, in test_08_oversized_artifact
+    res = self.run_job("oversized-artifact", ["fill 5000 a.bin", "exit 0"], artifacts=["a.bin"],
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_09_next_job_starts_clean (__main__.Jobs.test_09_next_job_starts_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 143, in test_09_next_job_starts_clean
+    a = self.run_job("clean-a", ["copy in:m.txt m.txt", "exit 0"], {"m.txt": marker}, artifacts=["m.txt"])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_10_isolation (__main__.Jobs.test_10_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 158, in test_10_isolation
+    res = self.run_job("isolation", ["log isolation", "fill 900000 pad.bin", "exit 0"],
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_11_concurrent_jobs_share_nothing (__main__.Jobs.test_11_concurrent_jobs_share_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 190, in test_11_concurrent_jobs_share_nothing
+    self.assertEqual(out[k]["verdict"], "success", out[k]["reasons"])
+AssertionError: 'protocol_error' != 'success'
+- protocol_error
++ success
+ : ["protocol_error: serial ['F9 JOB ERR StaleScratch'] disagrees with scratch"]
+
+======================================================================
+FAIL: test_12_staging_reproducible (__main__.Jobs.test_12_staging_reproducible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 198, in test_12_staging_reproducible
+    r1 = self.run_job("stage-1", ["exit 0"], files)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/triol/pilot/executor/test_executor.py", line 73, in run_job
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+======================================================================
+FAIL: test_13_workspace_refused (__main__.Jobs.test_13_workspace_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/triol/pilot/executor/test_executor.py", line 210, in test_13_workspace_refused
+    self.clean(res)
+  File "/workspace/triol/pilot/executor/test_executor.py", line 83, in clean
+    self.assertEqual(res["teardown"]["root_after"], ["base.img"])
+AssertionError: Lists differ: ['base.img', 'shared-scratch.img'] != ['base.img']
+
+First list contains 1 additional elements.
+First extra element 1:
+'shared-scratch.img'
+
+- ['base.img', 'shared-scratch.img']
++ ['base.img']
+
+----------------------------------------------------------------------
+Ran 20 tests in 5.283s
+
+FAILED (failures=17)
