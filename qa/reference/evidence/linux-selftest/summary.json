@@ -1,0 +1,55 @@
+{
+ "cases": {
+  "calls-basic": {
+   "divergence": [],
+   "record_sha256": "d4d68c4b04de5efdd53e74eb20382a1fbaa62b6af186d48f44e39e5135eedb88",
+   "result": "captured"
+  },
+  "files-effects": {
+   "divergence": [],
+   "record_sha256": "ecbf00f3a728e1a9687dd20376869cc3b6ee3fbbbb7b4c301119531f61f17240",
+   "result": "captured"
+  },
+  "hang-timeout": {
+   "divergence": [],
+   "record_sha256": "62a60c023c6f5a60bb7a00ba9d25f0b4f059ae33f00bb9392f2aa5c703ef05a8",
+   "result": "captured"
+  },
+  "io-argv-env-stdin": {
+   "divergence": [],
+   "record_sha256": "9c697dedd51441c573fc0d276d694f20674525011beccee22112133e91fbc4ab",
+   "result": "captured"
+  },
+  "io-empty-env": {
+   "divergence": [],
+   "record_sha256": "5b6e37978fff3853033c37b418be8c4c8cabdf97e515c06f643da41ee0ae9d37",
+   "result": "captured"
+  },
+  "proc-fork-wait": {
+   "divergence": [],
+   "record_sha256": "a90b7966b699e330e7ad769361714d01fe400f38e58c600b6805c61255864ca5",
+   "result": "captured"
+  },
+  "signal-term": {
+   "divergence": [],
+   "record_sha256": "9a79ef9c362116187f42f95125062f2a8389e9bbcc28a8b17264274937b43352",
+   "result": "captured"
+  },
+  "symlink-o-symlink": {
+   "divergence": [],
+   "record_sha256": "ebd33ba91c219ed11b00b14cc7b994917faf7327facd09b1860f5275e77709d9",
+   "result": "captured"
+  }
+ },
+ "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+ "host": {
+  "arch": "x86_64",
+  "kernel": "7.0.0-1017-azure",
+  "kernel_version": "#17~24.04.1-Ubuntu SMP PREEMPT Thu Sep 24 18:46:57 UTC 2026",
+  "os": "linux",
+  "page_size": "4096",
+  "python": "3.12.3"
+ },
+ "native_status": "pending",
+ "v": 0
+}

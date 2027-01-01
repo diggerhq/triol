@@ -1,0 +1,35 @@
+test_real_wrong_behaviour_is_caught (qa.reference.test_harness.Negative.test_real_wrong_behaviour_is_caught)
+A real probe run with a changed input, not a hand-edited record, must diverge. ... ok
+test_rejects_changed_exit (qa.reference.test_harness.Negative.test_rejects_changed_exit) ... ok
+test_rejects_changed_file_effect (qa.reference.test_harness.Negative.test_rejects_changed_file_effect) ... ok
+test_rejects_changed_input (qa.reference.test_harness.Negative.test_rejects_changed_input) ... ok
+test_rejects_changed_stderr_byte (qa.reference.test_harness.Negative.test_rejects_changed_stderr_byte) ... ok
+test_rejects_changed_stdout_byte (qa.reference.test_harness.Negative.test_rejects_changed_stdout_byte) ... ok
+test_rejects_extra_stdout (qa.reference.test_harness.Negative.test_rejects_extra_stdout) ... ok
+test_rejects_forged_native_claim (qa.reference.test_harness.Negative.test_rejects_forged_native_claim) ... ok
+test_rejects_missing_stderr (qa.reference.test_harness.Negative.test_rejects_missing_stderr) ... ok
+test_rejects_rebuilt_substitute (qa.reference.test_harness.Negative.test_rejects_rebuilt_substitute) ... ok
+test_rejects_signal_for_exit (qa.reference.test_harness.Negative.test_rejects_signal_for_exit) ... ok
+test_rejects_uppercase_hex (qa.reference.test_harness.Negative.test_rejects_uppercase_hex) ... ok
+test_rejects_wrong_version (qa.reference.test_harness.Negative.test_rejects_wrong_version) ... ok
+test_calls_probe_reports_errors (qa.reference.test_harness.Positive.test_calls_probe_reports_errors) ... ok
+test_environment_is_clean (qa.reference.test_harness.Positive.test_environment_is_clean) ... ok
+test_every_case_is_reproducible (qa.reference.test_harness.Positive.test_every_case_is_reproducible) ... ok
+test_explicit_argv_env_and_binary_stdin (qa.reference.test_harness.Positive.test_explicit_argv_env_and_binary_stdin) ... ok
+test_file_effects (qa.reference.test_harness.Positive.test_file_effects) ... ok
+test_fork_pids_normalized_by_relationship (qa.reference.test_harness.Positive.test_fork_pids_normalized_by_relationship) ... ok
+test_host_is_never_invented (qa.reference.test_harness.Positive.test_host_is_never_invented) ... ok
+test_independent_rerun_matches (qa.reference.test_harness.Positive.test_independent_rerun_matches) ... ok
+test_records_validate (qa.reference.test_harness.Positive.test_records_validate) ... ok
+test_signal_and_timeout (qa.reference.test_harness.Positive.test_signal_and_timeout) ... ok
+test_symlink_probe_unsupported_off_darwin (qa.reference.test_harness.Positive.test_symlink_probe_unsupported_off_darwin) ... ok
+test_cases_reject_implicit_argv (qa.reference.test_harness.Units.test_cases_reject_implicit_argv) ... ok
+test_distinct_pids_never_merge (qa.reference.test_harness.Units.test_distinct_pids_never_merge) ... ok
+test_native_status (qa.reference.test_harness.Units.test_native_status) ... ok
+test_pid_normalization_keeps_relationships (qa.reference.test_harness.Units.test_pid_normalization_keeps_relationships) ... ok
+test_unsafe_fixture_paths (qa.reference.test_harness.Units.test_unsafe_fixture_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 5.575s
+
+OK

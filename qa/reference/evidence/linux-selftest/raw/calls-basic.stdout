@@ -1,0 +1,9 @@
+self [pid 1570] again [pid 1570]
+parent [pid 1533]
+payload
+write 8
+write0 0
+writebad -1 EBADF 9
+writeclosed -1 EBADF 9
+openmissing -1 ENOENT 2
+closebad -1 EBADF 9

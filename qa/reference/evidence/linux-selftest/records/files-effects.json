@@ -1,0 +1,105 @@
+{
+ "artifact": {
+  "build_argv": [
+   "cc",
+   "-std=c11",
+   "-D_POSIX_C_SOURCE=200809L",
+   "-O1",
+   "-Wall",
+   "-Wextra",
+   "-Werror",
+   "-o",
+   "files",
+   "probes/files.c"
+  ],
+  "probe": "files",
+  "provenance": "original Tirol A09 probe source, built on the capture host",
+  "sha256": "39c0801e96d0a7e4f27343a68c43e847b95c1ba0b8b34e296c84ae7ac2b1f9c0",
+  "source_sha256": "a5453594021e898e4f580fe9eb1401a535eadf504539bac0ccb208659a369630"
+ },
+ "capture": {
+  "host": {
+   "arch": "x86_64",
+   "kernel": "7.0.0-1017-azure",
+   "kernel_version": "#17~24.04.1-Ubuntu SMP PREEMPT Thu Sep 24 18:46:57 UTC 2026",
+   "os": "linux",
+   "page_size": "4096",
+   "python": "3.12.3"
+  },
+  "kind": "host-self-test",
+  "native_status": "pending",
+  "tools": {
+   "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+   "harness_v": 0
+  }
+ },
+ "case_id": "files-effects",
+ "input": {
+  "argv": [
+   "files"
+  ],
+  "cwd": "$CASE_DIR",
+  "env": {},
+  "fixtures": [
+   {
+    "hex": "780a",
+    "path": "remove.me"
+   },
+   {
+    "hex": "6b6565700a",
+    "path": "keep.txt"
+   }
+  ],
+  "stdin_hex": "",
+  "timeout_s": 10
+ },
+ "normalization": {
+  "pid_labels": [
+   "RUNNER",
+   "SELF"
+  ],
+  "rules": [
+   "pid-marker-v0"
+  ]
+ },
+ "outcome": {
+  "exit": 0,
+  "file_effects": [
+   {
+    "kind": "file",
+    "op": "created",
+    "path": "created.txt",
+    "sha256": "d7cf9373269e9d76fd343a92679c44b1f9143bde1c955246a22f1e82e2a4bd9a",
+    "size": 14
+   },
+   {
+    "kind": "file",
+    "op": "modified",
+    "path": "keep.txt",
+    "sha256": "3bf6e19d8bd796ea59e44b0e5db756c960ef3599ddd94e2d2d1e3cd303bf4d45",
+    "size": 14
+   },
+   {
+    "kind": "dir",
+    "op": "created",
+    "path": "made"
+   },
+   {
+    "kind": "file",
+    "op": "deleted",
+    "path": "remove.me"
+   }
+  ],
+  "signal": null,
+  "stderr_hex": "",
+  "stdout_hex": "63726561746520330a637265617465616761696e202d31204545584953542031370a756e6c696e6b20300a756e6c696e6b616761696e202d3120454e4f454e5420320a6d6b64697220300a6f70656e6b65657020300a",
+  "timed_out": false
+ },
+ "raw": {
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 86,
+  "stdout_sha256": "59ec4415a153ba55b7365831d63e7e48dcafdcaefa7b0abbf669f3bcd9a20419"
+ },
+ "v": 0
+}

@@ -1,0 +1,6 @@
+create 3
+createagain -1 EEXIST 17
+unlink 0
+unlinkagain -1 ENOENT 2
+mkdir 0
+openkeep 0

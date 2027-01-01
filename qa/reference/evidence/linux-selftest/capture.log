@@ -1,0 +1,9 @@
+calls-basic captured
+io-argv-env-stdin captured
+io-empty-env captured
+proc-fork-wait captured
+files-effects captured
+signal-term captured
+hang-timeout captured
+symlink-o-symlink captured
+native_status pending
