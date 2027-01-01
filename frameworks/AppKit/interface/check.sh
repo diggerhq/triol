@@ -74,15 +74,15 @@ row() {
     [ -n "$extra" ] && inc="-I$here/matrix/$name/$extra $inc"
     for f in $apple; do (cd "$dst" && syn apple $FLAGS -Itests $inc -I. "$f"); done
     for f in $apple $host; do (cd "$dst" && syn host $FLAGS -Itests $inc -I. "$f"); done
-    echo "matrix $name@$sha: baseline ok; adopted ok:$apple$host"
+    echo "matrix $name@$(echo "$sha" | cut -c1-7): baseline ok; adopted ok:$apple$host"
 }
 FLAGS="-Wno-incomplete-implementation"
-row U01 265783f core shim Core.m -- tests/chain.m tests/replay.m tests/ports.m tests/root.m
+row U01 265783f0d26299e00e3dd52f74e8d0b674789001 core shim Core.m -- tests/chain.m tests/replay.m tests/ports.m tests/root.m
 FLAGS=""
-row U03 6317855 controls "" Controls.m -- tests/replay.m
-row U07 c1519f9 layout "" -- Layout.m tests/layout.m
+row U03 63178551c43b58feb39d79eedbc1eba45898878b controls "" Controls.m -- tests/replay.m
+row U07 c1519f92cdba817e3f57b85d2af1e02aa5d55a3e layout "" -- Layout.m tests/layout.m
 FLAGS="-include AppKit/AppKit.h"
-row U10 be094f3 appearance "" -- Appearance.m Image.m Png.m tests/View.m tests/root.m tests/scene.m tests/units.m
+row U10 be094f3c23280ae90b35d9836141d9f253d8775f appearance "" -- Appearance.m Image.m Png.m tests/View.m tests/root.m tests/scene.m tests/units.m
 FLAGS=""
 
 # 6. U01's implementation gap: declared here, not yet defined in Core.m. Pinned.
