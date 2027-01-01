@@ -1,0 +1,23 @@
+{
+ "v": 0,
+ "ticket": "C06",
+ "input_addr": "0x41000000",
+ "expect_file": "expect/dynamic.json",
+ "runs": [
+  {"name": "dynamic", "features": "", "repeat": 2}
+ ],
+ "diag": [
+  {"name": "dynamic", "features": "diag"}
+ ],
+ "negatives": [
+  {"name": "neg-with-dylib", "features": "neg-with-dylib", "reason": "unexpected_record", "got": "T0 DATA 3 1 "},
+  {"name": "neg-good-fixup", "features": "neg-good-fixup", "reason": "unexpected_record", "got": "T0 DATA 4 1 "},
+  {"name": "neg-no-init", "features": "neg-no-init", "reason": "wrong_challenge", "got": "T0 DATA 1 1 "},
+  {"name": "neg-no-fp", "features": "neg-no-fp", "reason": "unexpected_record", "got": "T0 FAULT 1 UNSUPPORTED"},
+  {"name": "neg-leak", "features": "neg-leak", "reason": "cleanup_delta", "got": "T0 CLEAN 2 0"},
+  {"name": "diag-rejected", "features": "diag", "reason": "untyped_output", "got": "TIROL DIAG"}
+ ],
+ "diag_negatives": [
+  {"name": "diag-same-slide", "features": "diag neg-same-slide", "scenario": "dynamic", "message": "launches 1 and 2 share the /bin/c06prog address"}
+ ]
+}

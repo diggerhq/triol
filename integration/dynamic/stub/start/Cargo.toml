@@ -1,0 +1,17 @@
+[package]
+name = "tirol-start"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+description = "C05: user-mode startup: loader handoff v0, argument block, read-only guest image store, interpreter mapping"
+
+[dependencies]
+tirol-link-plan = { path = "../../../../runtime/plan" }
+tirol-linker = { path = "../../../../runtime/linker" }
+tirol-memory = { path = "../../../../kernel/memory" }
+tirol-traps = { path = "../../../../kernel/traps" }
+
+# Standalone until the coordinator links crates.
+[workspace]
