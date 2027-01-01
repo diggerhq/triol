@@ -26,3 +26,4 @@
 | 2027-01-01 | A01-1 follow-up: kernel/boot accepts the AZ02 UEFI boot-info block in x0 (no DTB under ACPI); needed for AZ03/AZ04 on real UEFI. | coordinator, per AZ02 worker |
 | 2027-01-01 | V01-1 merge carries a coordinator change to qa/demos test_demo.py and check.sh: V01 rung-1 capture is now bound (accepted pending at T0 END) instead of unbound. | coordinator |
 | 2027-01-01 | Enable SwiftUI U13-U16 (G9 needs U16; 18/27 corpus GUI apps import SwiftUI) and add U18 Carbon hotkeys, U19 ServiceManagement, U20 UserNotifications, U21 accessibility/event taps (gaps from docs/desktop-roadmap.md). | builder under the megaswarm wish, relayed to Mohamed with a veto |
+| 2027-01-01 | E01-1 follow-up on research/v2-targets: additive bind_names / <id>.binds.json export in the E01 inventory tools, split out of E04 #120 (which edited E01's accepted path); E04 merges after it. | coordinator |

@@ -1179,6 +1179,16 @@ Select about 20 target apps per gate (project-owned Xcode builds plus open-sourc
 
 **Acceptance** — Positive: Inventory of >= 20 pinned apps with per-framework symbol counts reproduces from the archives with one command. Negative control: A fabricated bundle that links an unknown framework and an app archive with a wrong hash are both rejected with a specific reason. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
+### E01-1 · Export per-app bind names from the E01 inventory
+
+**Needs** E01
+
+**Owns** `research/v2-targets/`
+
+Follow-up to E01 on its path, for E04's demand matrix. inventory.py and macho.py record each app's bound symbol names (bind_names) and, with --out, write an optional <id>.binds.json. Default inventory output is unchanged.
+
+**Acceptance** — Positive: E01's check.sh still passes unchanged and the E04 recount consumes the new binds.json. Negative control: E01's fabricated-bundle and wrong-hash rejections still fire.
+
 ### E02 · Capture GUI reference observations on a Mac
 
 **Needs** A09, E01
