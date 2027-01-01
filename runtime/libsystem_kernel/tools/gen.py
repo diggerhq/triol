@@ -37,13 +37,12 @@ CUSTOM_UNSUPPORTED = {
     "fork": "returns a child flag in x1 that the stub folds into x0",
     "vfork": "returns a child flag in x1 that the stub folds into x0",
     "pipe": "returns two descriptors in x0 and x1 that the stub stores",
-    "gettimeofday": "may return seconds and microseconds in x0/x1 for the stub to store",
     "sigreturn": "custom entry used by the signal trampoline",
     "syscall": "variadic indirect call; arguments come from the stack on Apple arm64",
     "ptrace": "the stub clears errno before the call",
 }
 # Custom stubs that are a plain trap on arm64 as far as the recorded facts say.
-CUSTOM_PLAIN = {"getpid", "lseek", "kdebug_trace_string", "sigaltstack", "thread_selfid",
+CUSTOM_PLAIN = {"gettimeofday", "getpid", "lseek", "kdebug_trace_string", "sigaltstack", "thread_selfid",
                 "thread_selfusage"}
 
 # Tirol naming choices for the arm64 machine-dependent traps (Apple reads the commpage).

@@ -199,7 +199,7 @@ with tempfile.TemporaryDirectory() as tmp:
                          files["libSystem.B.dylib"]], check=True)
     inputs = dict(files, c05prog=str(probe))
     for label, slides in run["SLIDES"].items():
-        for mode, ec, far in [("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
+        for mode, ec, far in [("c", None, None), ("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),
                               ("t", None, None), ("z", "20", "7fffffe000e0")]:
@@ -209,7 +209,8 @@ with tempfile.TemporaryDirectory() as tmp:
             if rc:
                 raise RuntimeError((result, err))
             kernel = str(sample / "kernel.elf") if mode == "f" else files["kernel.elf"]
-            serial = run["qemu"](str(dest), kernel, 10)
+            rtc = "2024-01-01T00:00:00" if mode == "c" else None
+            serial = run["qemu"](str(dest), kernel, 10, rtc_base=rtc)
             if mode == "f" and serial.count("from rung five\n") != 1:
                 raise RuntimeError((label, mode, serial[-500:]))
             if mode == "o" and serial.count("C05-out:err\n") != 2:

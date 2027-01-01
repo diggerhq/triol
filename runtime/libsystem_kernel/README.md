@@ -23,7 +23,7 @@ library's sha256.
 
 | Part | Count | Shape |
 |---|---|---|
-| BSD stubs | 446 (440 real, 6 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
+| BSD stubs | 446 (441 real, 5 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
 | Mach trap stubs | 63 | `movn x16,#(n-1); svc #0x80; ret` (x0 is the `kern_return_t`) |
 | MIG routines | 159 of 203 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
@@ -52,8 +52,12 @@ still NULL (a launch TSD seeded before libpthread runs), errno is a static word 
 **MIG reply port** (Tirol-defined, as in C04): the 32-bit name at TSD offset 16 (slot 2), or a
 static word when `TPIDRRO_EL0` is 0.
 
+The arm64 `___gettimeofday` stub passes the three output pointers to syscall
+116. The C05 kernel writes guest memory and returns zero on success. The
+normal carry branch reports errors through `_cerror_nocancel`.
+
 **Unsupported entry points trap.** BSD rows that need custom assembly (fork, vfork, pipe,
-gettimeofday, sigreturn, ptrace) become `movz x16,#n; brk #0x4c04`. MIG routines whose
+sigreturn, ptrace) become `movz x16,#n; brk #0x4c04`. MIG routines whose
 types the generator does not handle (out-of-line data, port arrays, variable-size inline
 data) become `movz x16,#id; brk #0x4c05`. The kernel reports these as T0 UNSUPPORTED.
 

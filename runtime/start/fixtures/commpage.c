@@ -223,6 +223,23 @@ int main(int argc, char **argv) {
   __asm__ volatile("mrs %0, cntvct_el0" : "=r"(counter));
   if (!counter || argc != 2 || current_pid() <= 0) return 84;
   switch (argv[1][0]) {
+    case 'c': {
+      u64 tv[2] = {0, ~0ul}, zone = ~0ul, ticks = 0, after;
+      if (file_call(116, (u64)tv, (u64)&zone, (u64)&ticks, 0)) return 114;
+      __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(after));
+      if (!ticks) return 121;
+      if (ticks < counter) return 115;
+      if (ticks > after) return 122;
+      if (zone || tv[1] >= 1000000) return 118;
+      if (tv[0] < 1704067200ul) return 119;
+      if (tv[0] > 1704067210ul) return 120;
+      if (file_call(116, 0, 0, 0, 0) || file_call(116, 0, 0, (u64)&after, 0) ||
+          after < ticks) return 116;
+      if (file_call(116, (u64)ro, 0, 0, 0) != -14 ||
+          file_call(116, 0, (u64)ro, 0, 0) != -14 ||
+          file_call(116, 0, 0, (u64)ro, 0) != -14) return 117;
+      return 37;
+    }
     case 'w': rw[0x100] = 1; break;
     case 'r': ro[0x25] = 1; break;
     case 'x': ((void (*)(void))rw)(); break;
