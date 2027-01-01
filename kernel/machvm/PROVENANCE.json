@@ -12,10 +12,11 @@
    "lane": "original-support",
    "origin": "original",
    "authors": [
-    "Claude via OpenComputer K02 worker thread"
+    "Claude via OpenComputer K02 worker thread",
+    "Claude via OpenComputer L02-3-1 worker thread"
    ],
    "generated": "yes",
-   "generated_by": "Claude (OpenComputer K02 worker thread), 2027-01-01",
+   "generated_by": "Claude (OpenComputer K02 worker thread), 2027-01-01; L02-3-1 entry-bound change by Claude (OpenComputer L02-3-1 worker thread), 2027-01-01",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",
@@ -58,7 +59,7 @@
     "Left unsupported rather than guessed: the kr for a bad user pointer in the kernelrpc traps, and touching a purged page.",
     "No independence review of these interface facts exists yet (A11 open decision 2)."
    ],
-   "notes": "no_std Rust model of Mach VM maps, objects, memory entries and copy-on-write over A06 (kernel/memory), B01 (kernel/mmu) and F04 (kernel/mach) by path. No external crates. Original tests, mutant script and a host transcript vector. qemu/ is an EL0 guest probe: qemu/link.ld and qemu/src/entry.S, and the boot path in qemu/src/guest.rs, are adapted from integration/raw (B06, same repository and licence); qemu/run.py is adapted from kernel/vmapi/qemu/run.py (F02). Path dependencies on kernel/{boot,memory,mmu,traps,mach} are used unchanged. qemu/expect/pass.txt is this guest's own QEMU 11.1.2 TCG transcript, not Mac data."
+   "notes": "no_std Rust model of Mach VM maps, objects, memory entries and copy-on-write over A06 (kernel/memory), B01 (kernel/mmu) and F04 (kernel/mach) by path. No external crates. Original tests, mutant script and a host transcript vector. qemu/ is an EL0 guest probe: qemu/link.ld and qemu/src/entry.S, and the boot path in qemu/src/guest.rs, are adapted from integration/raw (B06, same repository and licence); qemu/run.py is adapted from kernel/vmapi/qemu/run.py (F02). Path dependencies on kernel/{boot,memory,mmu,traps,mach} are used unchanged. qemu/expect/pass.txt is this guest's own QEMU 11.1.2 TCG transcript, not Mac data. L02-3-1 (2027-01-01): map entries moved to one 256-entry pool shared by all maps (was 32 per map), tests/entries.rs and three mutants added; original work, no new interface sources. The 256 bound and the three-entries-per-image shape come from L02-3's finding (PR #311), not from xnu."
   }
  ]
 }
