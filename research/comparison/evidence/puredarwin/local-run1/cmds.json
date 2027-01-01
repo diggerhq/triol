@@ -1,0 +1,97 @@
+[
+ {
+  "id": "probe",
+  "timeout_s": 60,
+  "sh": "uname -a; for t in od hexdump xxd dd head shasum md5 openssl env printf; do command -v $t || echo missing:$t; done; ls /dev/ | grep -i disk; ls -l /usr/lib/libSystem* /usr/lib/dyld 2>&1"
+ },
+ {
+  "id": "fetch",
+  "timeout_s": 600,
+  "sh": "mkdir -p /tmp/d02; for d in /dev/rdisk*; do m=$(dd if=$d bs=512 count=1 2>/dev/null | od -An -tx1 -N4 | tr -d ' \\n'); echo $d $m; if [ \"$m\" = cffaedfe ]; then dd if=$d of=/tmp/d02/jq.blk bs=512 count=1644 2>/dev/null; head -c 841504 /tmp/d02/jq.blk > /tmp/d02/jq; chmod 755 /tmp/d02/jq; echo FOUND $d; break; fi; done; ls -l /tmp/d02/jq"
+ },
+ {
+  "id": "hash",
+  "timeout_s": 300,
+  "sh": "shasum -a 256 /tmp/d02/jq 2>&1 || openssl dgst -sha256 /tmp/d02/jq 2>&1 || md5 /tmp/d02/jq 2>&1"
+ },
+ {
+  "id": "version",
+  "timeout_s": 300,
+  "sh": "/tmp/d02/jq --version"
+ },
+ {
+  "id": "case-normal-add",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-normal-add; mkdir -p /tmp/d02/c-normal-add; cd /tmp/d02/c-normal-add; printf '\\173\\042\\141\\042\\072\\133\\061\\054\\062\\054\\063\\135\\175' > ../in-normal-add; env -i /tmp/d02/jq '-M' '-c' '.a | add' < ../in-normal-add > ../out-normal-add 2> ../err-normal-add; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-normal-add; echo STDERR; od -An -tx1 -v ../err-normal-add; cd /"
+ },
+ {
+  "id": "case-select-map",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-select-map; mkdir -p /tmp/d02/c-select-map; cd /tmp/d02/c-select-map; printf '\\133\\173\\042\\153\\042\\072\\042\\141\\042\\054\\042\\156\\042\\072\\061\\175\\054\\173\\042\\153\\042\\072\\042\\142\\042\\054\\042\\156\\042\\072\\062\\175\\054\\173\\042\\153\\042\\072\\042\\143\\042\\054\\042\\156\\042\\072\\063\\175\\135' > ../in-select-map; env -i /tmp/d02/jq '-M' '-c' 'map(select(.n > 1) | .k)' < ../in-select-map > ../out-select-map 2> ../err-select-map; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-select-map; echo STDERR; od -An -tx1 -v ../err-select-map; cd /"
+ },
+ {
+  "id": "case-group-count",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-group-count; mkdir -p /tmp/d02/c-group-count; cd /tmp/d02/c-group-count; printf '\\133\\173\\042\\164\\042\\072\\042\\170\\042\\175\\054\\173\\042\\164\\042\\072\\042\\171\\042\\175\\054\\173\\042\\164\\042\\072\\042\\170\\042\\175\\135' > ../in-group-count; env -i /tmp/d02/jq '-M' '-c' 'group_by(.t) | map({t: .[0].t, c: length})' < ../in-group-count > ../out-group-count 2> ../err-group-count; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-group-count; echo STDERR; od -An -tx1 -v ../err-group-count; cd /"
+ },
+ {
+  "id": "case-raw-csv",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-raw-csv; mkdir -p /tmp/d02/c-raw-csv; cd /tmp/d02/c-raw-csv; printf '\\133\\133\\061\\054\\042\\141\\054\\142\\042\\135\\054\\133\\062\\054\\042\\161\\134\\042\\164\\042\\135\\135' > ../in-raw-csv; env -i /tmp/d02/jq '-M' '-r' '.[] | @csv' < ../in-raw-csv > ../out-raw-csv 2> ../err-raw-csv; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-raw-csv; echo STDERR; od -An -tx1 -v ../err-raw-csv; cd /"
+ },
+ {
+  "id": "case-arg-null-input",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-arg-null-input; mkdir -p /tmp/d02/c-arg-null-input; cd /tmp/d02/c-arg-null-input; printf '' > ../in-arg-null-input; env -i /tmp/d02/jq '-M' '-n' '-c' '--arg' 'v' 'hi' '{v: $v, n: ($v | length)}' < ../in-arg-null-input > ../out-arg-null-input 2> ../err-arg-null-input; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-arg-null-input; echo STDERR; od -An -tx1 -v ../err-arg-null-input; cd /"
+ },
+ {
+  "id": "case-unicode-explode",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-unicode-explode; mkdir -p /tmp/d02/c-unicode-explode; cd /tmp/d02/c-unicode-explode; printf '\\042\\303\\251\\360\\237\\230\\200\\042' > ../in-unicode-explode; env -i /tmp/d02/jq '-M' '-c' 'explode, (explode | implode)' < ../in-unicode-explode > ../out-unicode-explode 2> ../err-unicode-explode; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-unicode-explode; echo STDERR; od -An -tx1 -v ../err-unicode-explode; cd /"
+ },
+ {
+  "id": "case-slurp-file",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-slurp-file; mkdir -p /tmp/d02/c-slurp-file; cd /tmp/d02/c-slurp-file; printf '\\173\\042\\170\\042\\072\\062\\175\\012\\173\\042\\170\\042\\072\\064\\060\\175\\012' > 'in.json'; printf '' > ../in-slurp-file; env -i /tmp/d02/jq '-M' '-c' '-s' 'map(.x) | add' 'in.json' < ../in-slurp-file > ../out-slurp-file 2> ../err-slurp-file; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-slurp-file; echo STDERR; od -An -tx1 -v ../err-slurp-file; cd /"
+ },
+ {
+  "id": "case-fail-truncated-json",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-fail-truncated-json; mkdir -p /tmp/d02/c-fail-truncated-json; cd /tmp/d02/c-fail-truncated-json; printf '\\173\\042\\141\\042\\072' > ../in-fail-truncated-json; env -i /tmp/d02/jq '-M' '-c' '.a | add' < ../in-fail-truncated-json > ../out-fail-truncated-json 2> ../err-fail-truncated-json; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-fail-truncated-json; echo STDERR; od -An -tx1 -v ../err-fail-truncated-json; cd /"
+ },
+ {
+  "id": "case-fail-filter-syntax",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-fail-filter-syntax; mkdir -p /tmp/d02/c-fail-filter-syntax; cd /tmp/d02/c-fail-filter-syntax; printf '\\173\\175' > ../in-fail-filter-syntax; env -i /tmp/d02/jq '-M' '-c' '.a |' < ../in-fail-filter-syntax > ../out-fail-filter-syntax 2> ../err-fail-filter-syntax; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-fail-filter-syntax; echo STDERR; od -An -tx1 -v ../err-fail-filter-syntax; cd /"
+ },
+ {
+  "id": "case-fail-type-error",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-fail-type-error; mkdir -p /tmp/d02/c-fail-type-error; cd /tmp/d02/c-fail-type-error; printf '\\173\\042\\141\\042\\072\\042\\170\\042\\175' > ../in-fail-type-error; env -i /tmp/d02/jq '-M' '-c' '.a + 1' < ../in-fail-type-error > ../out-fail-type-error 2> ../err-fail-type-error; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-fail-type-error; echo STDERR; od -An -tx1 -v ../err-fail-type-error; cd /"
+ },
+ {
+  "id": "case-fail-error-builtin",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-fail-error-builtin; mkdir -p /tmp/d02/c-fail-error-builtin; cd /tmp/d02/c-fail-error-builtin; printf '\\156\\165\\154\\154' > ../in-fail-error-builtin; env -i /tmp/d02/jq '-M' '-c' 'error(\"boom\")' < ../in-fail-error-builtin > ../out-fail-error-builtin 2> ../err-fail-error-builtin; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-fail-error-builtin; echo STDERR; od -An -tx1 -v ../err-fail-error-builtin; cd /"
+ },
+ {
+  "id": "case-fail-missing-file",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-fail-missing-file; mkdir -p /tmp/d02/c-fail-missing-file; cd /tmp/d02/c-fail-missing-file; printf '' > ../in-fail-missing-file; env -i /tmp/d02/jq '-M' '-c' '.' 'absent.json' < ../in-fail-missing-file > ../out-fail-missing-file 2> ../err-fail-missing-file; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-fail-missing-file; echo STDERR; od -An -tx1 -v ../err-fail-missing-file; cd /"
+ },
+ {
+  "id": "case-fail-exit-status-null",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-fail-exit-status-null; mkdir -p /tmp/d02/c-fail-exit-status-null; cd /tmp/d02/c-fail-exit-status-null; printf '\\173\\175' > ../in-fail-exit-status-null; env -i /tmp/d02/jq '-M' '-e' '.missing' < ../in-fail-exit-status-null > ../out-fail-exit-status-null 2> ../err-fail-exit-status-null; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-fail-exit-status-null; echo STDERR; od -An -tx1 -v ../err-fail-exit-status-null; cd /"
+ },
+ {
+  "id": "case-fail-halt-error-7",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-fail-halt-error-7; mkdir -p /tmp/d02/c-fail-halt-error-7; cd /tmp/d02/c-fail-halt-error-7; printf '' > ../in-fail-halt-error-7; env -i /tmp/d02/jq '-M' '-n' '\"bye\\n\" | halt_error(7)' < ../in-fail-halt-error-7 > ../out-fail-halt-error-7 2> ../err-fail-halt-error-7; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-fail-halt-error-7; echo STDERR; od -An -tx1 -v ../err-fail-halt-error-7; cd /"
+ },
+ {
+  "id": "case-fail-unknown-option",
+  "timeout_s": 300,
+  "sh": "rm -rf /tmp/d02/c-fail-unknown-option; mkdir -p /tmp/d02/c-fail-unknown-option; cd /tmp/d02/c-fail-unknown-option; printf '\\173\\175' > ../in-fail-unknown-option; env -i /tmp/d02/jq '--definitely-not-an-option' '.' < ../in-fail-unknown-option > ../out-fail-unknown-option 2> ../err-fail-unknown-option; echo RC=$?; echo STDOUT; od -An -tx1 -v ../out-fail-unknown-option; echo STDERR; od -An -tx1 -v ../err-fail-unknown-option; cd /"
+ }
+]

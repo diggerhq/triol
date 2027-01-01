@@ -1,0 +1,134 @@
+{
+ "archive_sha256": "5f0020782c9075d27411d6083d7be8663891e3146c86eafad118c44acc12208f",
+ "bundle": "Finicky/Finicky.app",
+ "detail_sha256": "a04e211d2c4efe4c358952db8a7f82ad189ae781686bb0faac44f68b016ad4e3",
+ "eligible_gates": [
+  "G9",
+  "G11"
+ ],
+ "frameworks": {
+  "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit": {
+   "c": 2,
+   "objc_class": 10,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 12,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation": {
+   "c": 18,
+   "objc_class": 3,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 21,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
+   "c": 5,
+   "objc_class": 9,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 14,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Security.framework/Versions/A/Security": {
+   "c": 8,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 8,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit": {
+   "c": 0,
+   "objc_class": 2,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/usr/lib/libSystem.B.dylib": {
+   "c": 128,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 128,
+   "weak": 0
+  },
+  "/usr/lib/libobjc.A.dylib": {
+   "c": 11,
+   "objc_class": 2,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 13,
+   "weak": 0
+  }
+ },
+ "id": "finicky",
+ "images": {
+  "by_role": {
+   "executable": 1
+  },
+  "count": 1,
+  "skipped": []
+ },
+ "info": {
+  "build": "4.2.2",
+  "bundle_id": "se.johnste.finicky",
+  "document_types": 2,
+  "executable": "Finicky",
+  "main_nib": null,
+  "main_storyboard": null,
+  "min_os_plist": "12.0",
+  "principal_class": null,
+  "ui_element": true,
+  "version": "4.2.2"
+ },
+ "main": {
+  "arches": [
+   "arm64",
+   "x86_64"
+  ],
+  "entitlements": {},
+  "fixups": "chained",
+  "minos": "12.0.0",
+  "sdk": "15.5.0",
+  "signature": {
+   "flags": [
+    "runtime"
+   ],
+   "kind": "developer-id",
+   "team_id": "C3XWNKDP3M"
+  },
+  "subtype": "arm64"
+ },
+ "metallibs": [],
+ "totals": {
+  "imports": 200,
+  "objc_classes_defined": 2,
+  "objc_classes_referenced": 25,
+  "objc_selectors_referenced": 214,
+  "swift_symbols_imported": 0,
+  "system_libraries": 8
+ },
+ "uses": {
+  "appkit": true,
+  "metal": false,
+  "metal_device_images": [],
+  "swift": false,
+  "swiftui": false,
+  "webkit": true,
+  "wkwebview_images": [
+   "Contents/MacOS/Finicky"
+  ]
+ },
+ "v": 0
+}

@@ -1,0 +1,32 @@
+{
+ "v": 0,
+ "note": "K10 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-k10-commpage",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer K10 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer K10 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "Interface facts (commpage addresses, field offsets and sizes, signature and version, capability bit positions, user-timebase modes, the mach_absolute_time/mach_continuous_time read protocol, getentropy size limit and errors, hw.optional.* and kern.* sysctl names and types) were read from APSL-2.0 xnu-12377.121.6 (tag of commit 9b6e7590204b89788e28b137ddfc897bb1292d8b): osfmk/arm/cpu_capabilities.h, osfmk/arm/commpage/commpage.c, osfmk/arm64/cpu_capabilities_public.h, libsyscall/wrappers/mach_absolute_time.s, libsyscall/wrappers/mach_continuous_time.c, bsd/kern/kern_mib.c, bsd/kern/kern_sysctl.c, bsd/dev/random/randomdev.c. Only values were recorded (vectors/layout.json, src/layout.rs, src/caps.rs); no code or comment text was copied; no independence review of those facts exists yet.",
+    "ID register field positions come from the Arm Architecture Reference Manual (public); no Arm text copied.",
+    "No Mac observation was made in this thread: values Tirol chooses (CPUFAMILY 0, no APPROX_TIME, TIMEBASE_OFFSET 0) are Tirol decisions, not observed Mac values."
+   ],
+   "notes": "Rust crate (depends on tirol-memory (A06), tirol-mmu (B01) and tirol-vmapi (F02) by path), original host tests, an original QEMU probe kernel (its device-tree walk follows F02's probe in kernel/vmapi), an original Python layout probe and recorded guest transcripts. No Apple binary, SDK header or shared-cache content is used or committed."
+  }
+ ]
+}

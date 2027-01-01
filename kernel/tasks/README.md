@@ -4,7 +4,7 @@ Task launcher: turns an A05 `SegmentPlan` into a new owned A06 address space and
 
 ```sh
 kernel/tasks/check.sh              # fmt, clippy -D warnings, host tests, vector, A04 launch, aarch64-unknown-none-softfloat build
-MUTATE=1 kernel/tasks/check.sh     # also the mutation sweep (20 planted bugs, each must fail a test)
+MUTATE=1 kernel/tasks/check.sh     # also the mutation sweep (25 planted bugs, each must fail a test)
 ```
 
 `check.sh` builds the A04 payloads with `fixtures/static/build.sh` (ASM=llvm) when `llvm-mc` is on PATH, or uses `A04_DIR`; otherwise it prints `A04 launch NOT RUN`.
@@ -14,6 +14,7 @@ MUTATE=1 kernel/tasks/check.sh     # also the mutation sweep (20 planted bugs, e
 - `launch::<P>(image, plan, cfg, challenge, pid, asid, backend) -> Result<Task<P>>`, with `backend` = `B01 { machine, frames, tables }` or `A06 { frames, mem, hw }`
 - `check` / `check_segments`: the launcher's own plan checks, run before anything is allocated.
 - `Task`: `pid`, `frame` (A07 `TrapFrame`), `space` (A06 `AddressSpace`), `handles`; `exit(backend) -> Exit` closes every descriptor in ascending order, then destroys the space.
+- B05-1: `Task::space_mut` (the live task's A06 `AddressSpace`, for mappings after launch, e.g. a stack and guard per extra thread) and `Backend::unmap(space, va, len)` (no holes; invalidates, then returns every frame). Map with `Backend::map_zeroed` plus A06 `map_guard`; `exit` still destroys whatever is left.
 - `Config::V0`: window `[0x4000, 2^47)`, stack top `0x7fff_ffff_0000` (stack page below it, guard page below that), challenge page `0x7fff_fff0_0000`, budget 64 pages.
 
 ## What a launch does
@@ -31,9 +32,10 @@ Any failure after step 2 destroys the space (every frame, every translation tabl
 
 - `tests/launch.rs`: entry state; loaded bytes, zeroed BSS and stack, RX text, RW data, R challenge, guard at the A04 probe address; map-load-sync-protect order; rollback after every allocation (including after each segment: allocation 1, 3, 4 and 5), every zero-fill and every write, each followed by a clean relaunch with the same ASID; twelve rejected configurations with no allocation and no hardware action; 22 hostile plans A05 would refuse; close-on-exit order and frame release; fresh memory on relaunch; two live tasks with distinct frames and a refused live ASID.
 - `tests/b01.rs`: launch and exit through the real B01 machine: every user descriptor in the walked tables matches the plan (text U_RX, data U_RW, read-only U_R, stack U_RW, challenge U_R, no descriptor at the guard or the A04 probe), RAM holds the file bytes with zeroed BSS, the text frame's kernel alias is read-only while executable and the W^X alias checker passes; exit invalidates the ASID, frees every frame and table and restores the alias. Rollback after every user-frame and every table allocation leaves no frame, table, root, executable-frame entry or sticky error, and the ASID relaunches.
+- B05-1 (`tests/b01.rs`, `tests/launch.rs`): a second thread stack plus guard mapped through the real B01 tables (U_RW descriptor, zeroed, guard missing), unmapped (frame back to baseline, descriptor gone), mapped twice more and freed by `exit` (`clean`); maps over the first stack, its guard, the challenge and a segment, and unmaps over a hole, are refused with frame, table, slot and descriptor counts unchanged; through A06 the frame is released only after Unmap, InvalidateVa and Barrier.
 - `tests/a04.rs`: the real A04 `success` / `guard_fault` / `success` bytes (digests `277a8e31…` and `55411797…`) launched in sequence; text equals the file, guard at `align_up(sp, 16 KiB) - 32 KiB`, frame counts back to baseline after each exit.
 - `tests/vector.rs` + `vectors/v0.json`: launch input, entry frame, full launch and exit action traces (v=0, lower-case hex). Rewritten only with `TIROL_WRITE_VECTOR=1`.
-- `mutants.py`: 23 planted bugs (B01 create failure leaking the space, B01 destroy leaving tables, mapping without tables, no rollback, checks skipped, wrong x0/x1/SP/SPSR, executable before load, no final protect, no guard, challenge missing or writable, file bytes not loaded, each plan check removed, close order, descriptors left open); all caught. Log: `evidence/check.log`.
+- `mutants.py`: 25 planted bugs (B05-1: B01 unmap leaking one frame, A06 unmap doing nothing; B01 create failure leaking the space, B01 destroy leaving tables, mapping without tables, no rollback, checks skipped, wrong x0/x1/SP/SPSR, executable before load, no final protect, no guard, challenge missing or writable, file bytes not loaded, each plan check removed, close order, descriptors left open); all caught. Log: `evidence/check.log`.
 
 ## Limits
 

@@ -1,0 +1,31 @@
+[package]
+name = "tirol-machvm-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone probe kernel for kernel/machvm only. Not the Tirol kernel.
+[[bin]]
+name = "tirol-machvm-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-boot = { path = "../../boot" }
+tirol-memory = { path = "../../memory" }
+tirol-mmu = { path = "../../mmu" }
+tirol-traps = { path = "../../traps" }
+tirol-mach = { path = "../../mach" }
+tirol-machvm = { path = ".." }
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]

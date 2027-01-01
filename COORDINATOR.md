@@ -40,3 +40,40 @@ At each integration report the current gate, artifacts tested, native/guest resu
 ## Status (coordinator)
 
 - 2027-01-01 claimed by thread cs_39jnw55nwwd2dts8. Base `main` 2e80b49 clean, `dispatch.py check` valid (52 tasks, 12 roots). A01–A12 reserved. Access: Linux + Modal for builds/QEMU; no Mac (A09 native, C01, G2 pending), no ARM KVM (no native perf claims). Ledger in `.coord/ledger.md` on the coordinator machine.
+
+### 2027-01-01 recovery at 9f593cc
+
+Codex has the integration queue for this cycle. PRs only. The previous private
+ledger was unavailable. Keep the merge inventory separate from dispatch
+acceptance until the corresponding reviews and reproductions are recovered.
+
+- At 03:26 UTC the 201-ticket graph had 49 tickets with a merged PR touching
+  the owned path, 23 more with open PRs, 123 waiting for predecessors, one
+  optional (F10), and five with merged predecessors and no PR. Of the latter,
+  A01-1, I03, L10 and the offline part of EC04 have provisional owners. E02
+  needs an authorized Mac. No cloud launches or native performance claims.
+- The 27 open PRs included 15 drafts. Review #129 (F03 follow-up) and #128
+  (registry change) separately. Count each pair #109/#126 and #63/#103 once.
+  Check the scheduler in #63 before considering #103, which still uses a stub.
+- Prefer #126 at cd17959 over #109 at b20c71d. Their kernel/bootscreen trees
+  match. #126 also captures at T0 END and verifies challenge binding in E07.
+  [V01 and E07 passed](https://github.com/diggerhq/triol/actions/runs/53079801274).
+  The capture grade remains pending.
+- [G1 passed on main](https://github.com/diggerhq/triol/actions/runs/53079953997).
+  Next is C06. [The checks on #107](https://github.com/diggerhq/triol/actions/runs/53079664123)
+  omitted integration/dynamic. Run the new Components job on its unchanged
+  tree from 7cbdd6f and review the fresh challenges and negative controls
+  before acceptance. G2 still requires a separate native comparison.
+
+### 2027-01-01 integration update
+
+At 03:33 UTC the owner authorized ongoing reviewed merges. This supersedes
+the PR-only restriction above. Check current heads, prerequisites, component
+logs and failure controls before merging. Recheck the resulting main commit.
+Paid resources remain out of scope.
+
+- #133 landed as ecdf748 with the C06 guest from #107. Both fresh challenges,
+  seven negative controls and B06 passed in [main CI](https://github.com/diggerhq/triol/actions/runs/53082855702).
+- #126 landed as f36c0d7 with the boot screen from #109. The E07 test now
+  requires a captured fixed echo to be rejected as unbound. The demo grade
+  remains pending.

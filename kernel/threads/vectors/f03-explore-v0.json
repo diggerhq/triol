@@ -1,0 +1,13 @@
+{
+ "v": 0,
+ "scenarios": [
+  {"name": "handoff", "bound": 4, "schedules": 344, "outcomes": {"Exit(0)": 344}, "tags": ["WaitAgain", "WaitBlocked", "WakeNoWaiter", "JoinZombie", "JoinBlocked", "Preempted"], "digest": "1c450a725271ff3b", "pass": true},
+  {"name": "wake_before_wait_ulock", "bound": 4, "schedules": 18, "outcomes": {"Exit(7)": 18}, "tags": ["WaitAgain", "WaitBlocked", "WakeNoWaiter", "JoinZombie", "JoinBlocked", "Preempted"], "digest": "b74ffda5ace43973", "pass": true},
+  {"name": "wake_before_wait_park", "bound": 4, "schedules": 5, "outcomes": {"Exit(0)": 5}, "tags": ["PermitConsumed", "ParkBlocked", "JoinZombie", "JoinBlocked", "Preempted"], "digest": "746013585c4b1a6e", "pass": true},
+  {"name": "cancel", "bound": 4, "schedules": 7, "outcomes": {"Exit(0)": 7}, "tags": ["WaitBlocked", "CancelInterrupted", "CancelAtEntry", "JoinZombie", "JoinBlocked", "Preempted"], "digest": "6e9bd29be463fc32", "pass": true},
+  {"name": "teardown_on_fault", "bound": 4, "schedules": 22, "outcomes": {"Fault": 22}, "tags": ["WaitBlocked", "JoinBlocked", "Preempted"], "digest": "9b5d1a320cb8941b", "pass": true},
+  {"name": "last_thread_exit", "bound": 4, "schedules": 10, "outcomes": {"Exit(0)": 10}, "tags": ["Preempted"], "digest": "3c65e205be152ba9", "pass": true},
+  {"name": "capacity", "bound": 4, "schedules": 1385, "outcomes": {"Exit(0)": 1385}, "tags": ["WaitAgain", "WaitBlocked", "WakeNoWaiter", "JoinZombie", "JoinBlocked", "Preempted"], "digest": "5d772240333d2bd4", "pass": true},
+  {"name": "deadlock_detected", "bound": 4, "schedules": 1, "outcomes": {"Deadlock": 1}, "tags": ["WaitBlocked"], "digest": "b63203b73d0980c8", "pass": true}
+ ]
+}

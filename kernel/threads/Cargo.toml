@@ -1,0 +1,31 @@
+[package]
+name = "tirol-threads"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+# Host-only: the deterministic schedule explorer and its CLI.
+std = []
+
+[[bin]]
+name = "explore"
+path = "src/bin/explore.rs"
+required-features = ["std"]
+
+[dependencies]
+tirol-traps = { path = "../traps" }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+
+# Standalone until the coordinator links crates.
+[workspace]
+exclude = ["qemu", "b05"]

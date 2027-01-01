@@ -1,0 +1,35 @@
+# sandbox sb-01MB7D38MPMWSXFB8Q207A6W07 cpu=16.0 mem=32768 created_in=0.6s
+== 2027-01-01T01:16:15.489Z STEP host
+Linux 4.19.0-gvisor x86_64
+32
+Mem:         1048576           1     1048574           0           0     1048574
+ls: cannot access '/dev/kvm': No such file or directory
+d01_ref origin/worker/D01 069ca436ed2cb154f534e7f2041b9b4bece2d4e5
+== 2027-01-01T01:16:15.518Z STEP apt
+time: 14.297579031 s rc=0 :: sh -c apt-get update -qq && apt-get install -y -qq --no-install-recommends build-essential python3 qemu-system-arm time >/tmp/apt.log 2>&1
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+== 2027-01-01T01:16:29.853Z STEP rust
+time: .540944942 s rc=0 :: sh -c curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none >/tmp/rust.log 2>&1
+rustc 1.90.0 (1159e78c4 2025-09-14)
+== 2027-01-01T01:16:38.546Z STEP build-kernel
+79bd2d601dbae58dc3a25d9f1083c528fcaf0f42934dca2b1850d3dde4beee8d  build/kernel/aarch64-unknown-none-softfloat/debug/tirol-boot
+== 2027-01-01T01:16:39.149Z STEP boot
+BOOTSAMPLE run=1 wall_s=0.12 maxrss_kib=81064 user_s=0.10 sys_s=0.02 rc=0
+TIROL BOOT|TIROL EL 1|TIROL RAM_MIB 512|TIROL GRANULE_KIB 16|TIROL READY|
+BOOTSAMPLE run=2 wall_s=0.11 maxrss_kib=81144 user_s=0.09 sys_s=0.02 rc=0
+TIROL BOOT|TIROL EL 1|TIROL RAM_MIB 512|TIROL GRANULE_KIB 16|TIROL READY|
+BOOTSAMPLE run=3 wall_s=0.11 maxrss_kib=81132 user_s=0.09 sys_s=0.02 rc=0
+TIROL BOOT|TIROL EL 1|TIROL RAM_MIB 512|TIROL GRANULE_KIB 16|TIROL READY|
+BOOTSAMPLE run=4 wall_s=0.10 maxrss_kib=81208 user_s=0.09 sys_s=0.03 rc=0
+TIROL BOOT|TIROL EL 1|TIROL RAM_MIB 512|TIROL GRANULE_KIB 16|TIROL READY|
+BOOTSAMPLE run=5 wall_s=0.10 maxrss_kib=81064 user_s=0.09 sys_s=0.02 rc=0
+TIROL BOOT|TIROL EL 1|TIROL RAM_MIB 512|TIROL GRANULE_KIB 16|TIROL READY|
+BOOTSAMPLE run=6 wall_s=0.11 maxrss_kib=81032 user_s=0.08 sys_s=0.03 rc=0
+TIROL BOOT|TIROL EL 1|TIROL RAM_MIB 512|TIROL GRANULE_KIB 16|TIROL READY|
+== 2027-01-01T01:16:39.896Z STEP negative
+panic rc=0 (expect 0: runner saw the expected panic)
+TIROL GRANULE_KIB 16
+TIROL PANIC
+time: .685590090 s rc=0 :: make panic
+== 2027-01-01T01:16:40.591Z STEP done
+# stage exit 0 wall=26.4s

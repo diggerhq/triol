@@ -1,0 +1,17 @@
+{
+ "kvm_dev": "absent",
+ "kvm_usable": "no",
+ "accel": "tcg",
+ "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+ "os": "Ubuntu 24.04.5 LTS",
+ "uname": "Linux 7.0.0-1020-azure aarch64",
+ "nproc": 2,
+ "seconds": {
+  "tools": 65,
+  "check": 15,
+  "capture": 0,
+  "total": 80
+ },
+ "check_rc": 0,
+ "capture_rc": 0
+}

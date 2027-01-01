@@ -1,0 +1,50 @@
+{
+ "v": 0,
+ "note": "AZ01 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-az01-azure-qemu",
+   "location": "repo",
+   "paths": ["run.sh", "remote.sh", "results.py", "README.md"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer AZ01 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer AZ01 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Azure (AZURE_DEV_* service principal, credentials never printed or committed); prices.azure.com retail price API; api.ipify.org for the SSH source address",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [],
+   "status": "recorded",
+   "unknowns": ["Cost is the retail list price times VM lifetime, not the billed amount"],
+   "notes": "Calls integration/raw/check.sh (B06) unchanged and qa/demos (E07) unchanged from branch worker/E07 at d2ed70b3, which uses qa/runner/t0.py (A08) unchanged. VM packages come from Ubuntu 24.04 apt and rustup 1.90.0, installed on the throwaway VM only. No external source imported, no Apple material."
+  },
+  {
+   "id": "tirol-az01-evidence",
+   "location": "repo",
+   "paths": ["evidence/**", "results.json"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer AZ01 worker thread"],
+   "generated": "yes",
+   "generated_by": "run.sh ci/azure/grade, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [],
+   "status": "recorded",
+   "unknowns": [],
+   "notes": "Serial output of B06's G1 kernel under QEMU TCG and logs of the runs. The Azure subscription id is replaced by <subscription> in committed logs."
+  }
+ ]
+}

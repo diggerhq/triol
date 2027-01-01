@@ -189,17 +189,17 @@ class QemuG1(Base):
 class QemuV01(Base):
     """Real QEMU run of V01's boot screen with a QMP screendump through the tap."""
 
-    def test_v01_screen_captured_but_unbound(self):
+    def test_v01_screen_bound_to_the_challenge(self):
         t = demo.issue(self.ledger, 1, "ev")
         m, record = demo.capture(self.ledger, t, self.dir / "q", qemu=Path(os.environ["E07_V01_ELF"]),
-                                 input_addr=0x41000000, at=["TIROL READY"], timeout=10,
+                                 input_addr=0x41000000, at=["T0 END"], timeout=10,
                                  expect_file=ROOT / "qa/demos/expect/boot-screen-proposed.json")
+        self.assertEqual(record["verdict"]["class"], "pass")
         self.assertEqual(len(m["screens"]), 1)
         w, h, rgb = demo.png_decode((self.dir / "q" / "screen-1.png").read_bytes())
         self.assertEqual((w, h), (800, 600))
         self.assertNotIn(".ppm", " ".join(os.listdir(self.dir / "q")))
-        # V01 never echoes the challenge: it cannot be graded pass or pending, only fail
-        self.assertEqual(self.reason("q", t, grade="pending"), "unbound_challenge")
+        self.assertEqual(self.reason("q", t, grade="pending"), "")
         self.assertEqual(self.reason("q", t, grade="fail"), "")
         # negative: one pixel changed in the PNG
         (self.dir / "q" / "screen-1.png").write_bytes(demo.png_encode(w, h, bytes([rgb[0] ^ 1]) + rgb[1:]))

@@ -1,0 +1,39 @@
+[package]
+name = "tirol-threads-qemu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# Standalone harness kernel for kernel/threads only. Not the Tirol kernel.
+[[bin]]
+name = "tirol-threads-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-threads = { path = ".." }
+tirol-traps = { path = "../../traps" }
+
+[features]
+# Negative controls: the switch path skips one part of the restore.
+break-fp = []
+break-tls = []
+break-gpr = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+opt-level = 1
+
+# tirol-traps' global_asm size check (.if end - start) only assembles at
+# opt-level 0; keep A07's crate as its own harness builds it.
+[profile.dev.package.tirol-traps]
+opt-level = 0
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+[workspace]

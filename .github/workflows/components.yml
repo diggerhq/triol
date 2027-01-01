@@ -36,7 +36,10 @@ jobs:
           - { name: "B02 kernel/bsd",         run: "kernel/bsd/check.sh" }
           - { name: "C02 spec/dynamic",       run: "spec/dynamic/check.sh" }
           - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh" }
-          - { name: "C04 runtime/libsystem",  run: "runtime/libsystem/check.sh", apt: "clang" }
+          - { name: "C04 runtime/libsystem",  run: "runtime/libsystem/check.sh", apt: "clang qemu-user" }
+          - { name: "C04-2 stack protector QEMU", run: "runtime/stack-protector/check.sh", apt: "clang" }
+          - { name: "C04-3 stdio QEMU", run: "runtime/stdio/check.sh", apt: "clang" }
+          - { name: "L08-1 division QEMU", run: "runtime/udivti3/check.sh", apt: "clang" }
           - { name: "D01 qa/external", run: "sh qa/external/check.sh" }
           - { name: "A01 kernel/boot QEMU", run: "kernel/boot/check.sh --qemu" }
           - { name: "C01 fixtures/native", run: "sh fixtures/native/check.sh" }
@@ -49,6 +52,7 @@ jobs:
           - { name: "F02 kernel/vmapi", run: "kernel/vmapi/check.sh --qemu" }
           - { name: "V01 kernel/bootscreen QEMU", run: "kernel/bootscreen/check.sh --qemu" }
           - { name: "F04 kernel/mach", run: "kernel/mach/check.sh" }
+          - { name: "K02 kernel/machvm QEMU", run: "kernel/machvm/check.sh --qemu" }
           - { name: "F01 kernel/vfs", run: "kernel/vfs/check.sh" }
           - { name: "B06 integration/raw", run: "integration/raw/check.sh" }
           - { name: "I01 imports", run: "policy/imports/check.sh" }
@@ -57,7 +61,19 @@ jobs:
           - { name: "G1 qa/gates/raw", run: "python3 qa/gates/raw/grade.py --builder github-actions" }
           - { name: "B08 kernel/fpsimd QEMU", run: "kernel/fpsimd/check.sh --qemu", apt: "clang" }
           - { name: "B07 kernel/launch", run: "kernel/launch/check.sh", apt: "clang" }
-          - { name: "AZ03 kernel/acpi QEMU", run: "kernel/acpi/check.sh --qemu", apt: "acpica-tools" }
+          - { name: "F03 kernel/threads QEMU", run: "kernel/threads/check.sh --qemu" }
+          - { name: "K10 kernel/commpage QEMU", run: "kernel/commpage/check.sh --qemu" }
+          - { name: "L04 runtime/libsystem_kernel", run: "runtime/libsystem_kernel/check.sh", apt: "clang" }
+          - { name: "E01 research/v2-targets", run: "research/v2-targets/check.sh", apt: "7zip bzip2" }
+          - { name: "D02 research/comparison", run: "research/comparison/check.sh" }
+          - { name: "K14 kernel/tty", run: "kernel/tty/check.sh" }
+          - { name: "C05 runtime/start", run: "runtime/start/check.sh", apt: "clang" }
+          - { name: "C06 integration/dynamic QEMU", run: "integration/dynamic/check.sh", apt: "clang" }
+          - { name: "E03 qa/visual", run: "qa/visual/check.sh" }
+          - { name: "F05 runtime/mig", run: "runtime/mig/check.sh" }
+          - { name: "I02 research/darling-userland", run: "research/darling-userland/check.sh" }
+          - { name: "AZ02 kernel/uefi QEMU", run: "kernel/uefi/check.sh", apt: "qemu-efi-aarch64 mtools" }
+          - { name: "AZ03 kernel/acpi QEMU", run: "kernel/acpi/check.sh --qemu", apt: "acpica-tools qemu-efi-aarch64 mtools" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

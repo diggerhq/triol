@@ -1,0 +1,78 @@
+    Checking tirol-mig v0.1.0 (/workspace/triol/runtime/mig)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+   Compiling tirol-mig v0.1.0 (/workspace/triol/runtime/mig)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests src/lib.rs (target/debug/deps/tirol_mig-3b371d1cd8af73b1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bootstrap.rs (target/debug/deps/bootstrap-3e12ebfe108564be)
+
+running 5 tests
+test check_in_look_up_and_talk ... ok
+test look_up_after_owner_exits_is_unknown ... ok
+test rights_carried_by_bad_requests_are_released ... ok
+test undelivered_check_in_commits_nothing ... ok
+test invalid_payloads_get_mig_errors_and_leak_nothing ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/codec.rs (target/debug/deps/codec-f1a9ff857a3ad12e)
+
+running 6 tests
+test client_rejects_wrong_replies_and_releases_rights ... ok
+test names_and_table_are_bounded ... ok
+test rights_checked_before_acting ... ok
+test success_reply_layout ... ok
+test unaligned_size_is_not_framed ... ok
+test parse_never_panics_and_always_lists_rights ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/explore.rs (target/debug/deps/explore-d5fbacac6866e3b0)
+
+running 1 test
+test random_walks_conserve_rights ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/vectors.rs (target/debug/deps/vectors-2493a84f504c870a)
+
+running 1 test
+test wire_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tirol_mig
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling tirol-mig v0.1.0 (/workspace/triol/runtime/mig)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+v0.json: 6 messages
+killed   local port not checked
+killed   local right type not checked
+killed   reply right type not checked
+killed   descriptor rights not released
+killed   dropped request keeps its rights
+killed   complex request accepted
+killed   NDR not checked
+killed   unterminated name accepted
+killed   look_up2 pid ignored
+killed   look_up2 flags ignored
+killed   second check-in allowed
+killed   check-in committed before delivery
+killed   undelivered reply right kept
+killed   dead service still looked up
+killed   receive rights released by deallocate
+killed   shutdown leaks idle receive rights
+killed   reply id not offset
+killed   client ignores reply id
+killed   client accepts wrong descriptor type
+killed   unaligned size accepted
+20/20 mutants killed
+F05 check: pass

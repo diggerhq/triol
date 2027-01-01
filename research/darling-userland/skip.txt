@@ -1,0 +1,11 @@
+# Submodules left out of the build. Only ones Darling's configure reports it
+# can do without (multiversal: "not checked out"; astc-encoder is needed by
+# libate despite the same message), plus the OpenSwiftUI family,
+# which build.sh turns off with -DDARLING_BUILD_OPENSWIFTUI=OFF. Everything
+# else is fetched: configure checks SDK headers from WebKit, Metal, Ruby, Java.
+multiversal
+OpenSwiftUI
+OpenAttributeGraph
+OpenRenderBox
+OpenObservation
+OpenCoreGraphics

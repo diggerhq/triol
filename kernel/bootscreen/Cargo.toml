@@ -21,6 +21,8 @@ bench = false
 skip-display = []
 # Negative control: ramfb is told a stride 64 bytes wider than the one drawn.
 wrong-stride = []
+# Negative control: the challenge page is never read; zeros are echoed.
+skip-input = []
 
 [profile.dev]
 panic = "abort"

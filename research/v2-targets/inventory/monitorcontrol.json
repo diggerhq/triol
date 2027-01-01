@@ -1,0 +1,586 @@
+{
+ "archive_sha256": "e058da598b92f6ca674f4398c0b6fa49b3b5567ccfddccf6c6a5b23c5c625612",
+ "bundle": "MonitorControl/MonitorControl.app",
+ "detail_sha256": "a05a1a42decfe18a890f51387c18fbbe9e522facc51bcf48cd77bc9eb28dcb04",
+ "eligible_gates": [
+  "G9"
+ ],
+ "frameworks": {
+  "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation": {
+   "c": 0,
+   "objc_class": 1,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit": {
+   "c": 27,
+   "objc_class": 73,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 100,
+   "weak": 1
+  },
+  "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon": {
+   "c": 11,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 11,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio": {
+   "c": 9,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 9,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation": {
+   "c": 92,
+   "objc_class": 58,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 150,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics": {
+   "c": 29,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 29,
+   "weak": 2
+  },
+  "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices": {
+   "c": 7,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 7,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation": {
+   "c": 65,
+   "objc_class": 102,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 167,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit": {
+   "c": 22,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 22,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO": {
+   "c": 16,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 16,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore": {
+   "c": 2,
+   "objc_class": 1,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/Security.framework/Versions/A/Security": {
+   "c": 30,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 30,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement": {
+   "c": 11,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 11,
+   "weak": 0
+  },
+  "/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 108,
+   "total": 108,
+   "weak": 108
+  },
+  "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit": {
+   "c": 0,
+   "objc_class": 6,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 6,
+   "weak": 0
+  },
+  "/System/Library/PrivateFrameworks/DisplayServices.framework/Versions/A/DisplayServices": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 0
+  },
+  "/System/Library/PrivateFrameworks/OSD.framework/Versions/A/OSD": {
+   "c": 0,
+   "objc_class": 1,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 0
+  },
+  "/usr/lib/libSystem.B.dylib": {
+   "c": 293,
+   "objc_class": 2,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 295,
+   "weak": 15
+  },
+  "/usr/lib/libbz2.1.0.dylib": {
+   "c": 6,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 6,
+   "weak": 0
+  },
+  "/usr/lib/libc++.1.dylib": {
+   "c": 4,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 4,
+   "weak": 0
+  },
+  "/usr/lib/libcompression.dylib": {
+   "c": 3,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 3,
+   "weak": 0
+  },
+  "/usr/lib/libobjc.A.dylib": {
+   "c": 132,
+   "objc_class": 14,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 146,
+   "weak": 0
+  },
+  "/usr/lib/libxar.1.dylib": {
+   "c": 20,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 20,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftAVFoundation.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftAppKit.dylib": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 29,
+   "total": 29,
+   "weak": 0
+  },
+  "/usr/lib/swift/libswiftCore.dylib": {
+   "c": 88,
+   "objc_class": 4,
+   "objc_ivar": 0,
+   "swift": 258,
+   "total": 350,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftCoreAudio.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftCoreFoundation.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftCoreGraphics.dylib": {
+   "c": 0,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 2,
+   "total": 2,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftCoreImage.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftCoreMIDI.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftCoreMedia.dylib": {
+   "c": 1,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 1,
+   "weak": 1
+  },
+  "/usr/lib/swift/libswiftDarwin.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 1,
+   "total": 3,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftDispatch.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 27,
+   "total": 29,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftFoundation.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 70,
+   "total": 72,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftIOKit.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftMetal.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftOSLog.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftObjectiveC.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 2,
+   "total": 4,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftQuartzCore.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftSpatial.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftXPC.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftos.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 7,
+   "total": 9,
+   "weak": 2
+  },
+  "/usr/lib/swift/libswiftsimd.dylib": {
+   "c": 2,
+   "objc_class": 0,
+   "objc_ivar": 0,
+   "swift": 0,
+   "total": 2,
+   "weak": 2
+  }
+ },
+ "id": "monitorcontrol",
+ "images": {
+  "by_role": {
+   "executable": 2,
+   "framework": 3,
+   "xpc": 2
+  },
+  "count": 7,
+  "skipped": [
+   {
+    "path": "Contents/Frameworks/libswiftAVFoundation.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftAppKit.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftCore.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftCoreAudio.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftCoreData.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftCoreFoundation.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftCoreGraphics.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftCoreImage.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftCoreMedia.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftDarwin.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftDispatch.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftFoundation.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftIOKit.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftMetal.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftObjectiveC.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftQuartzCore.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftXPC.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftos.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Frameworks/libswiftsimd.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftCore.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftCoreFoundation.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftCoreGraphics.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftCoreImage.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftDarwin.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftDispatch.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftFoundation.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftIOKit.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftMetal.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftObjectiveC.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftQuartzCore.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftXPC.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftos.dylib",
+    "reason": "NO_ARM64"
+   },
+   {
+    "path": "Contents/Library/LoginItems/MonitorControlHelper.app/Contents/Frameworks/libswiftsimd.dylib",
+    "reason": "NO_ARM64"
+   }
+  ]
+ },
+ "info": {
+  "build": "7152",
+  "bundle_id": "app.monitorcontrol.MonitorControl",
+  "document_types": 0,
+  "executable": "MonitorControl",
+  "main_nib": null,
+  "main_storyboard": null,
+  "min_os_plist": "10.14",
+  "principal_class": "NSApplication",
+  "ui_element": true,
+  "version": "4.4.0"
+ },
+ "main": {
+  "arches": [
+   "arm64",
+   "x86_64"
+  ],
+  "entitlements": {},
+  "fixups": "opcodes",
+  "minos": "11.0.0",
+  "sdk": "26.0.0",
+  "signature": {
+   "flags": [
+    "runtime"
+   ],
+   "kind": "developer-id",
+   "team_id": "299YSU96J7"
+  },
+  "subtype": "arm64"
+ },
+ "metallibs": [],
+ "totals": {
+  "imports": 1674,
+  "objc_classes_defined": 166,
+  "objc_classes_referenced": 102,
+  "objc_selectors_referenced": 2008,
+  "swift_symbols_imported": 491,
+  "system_libraries": 48
+ },
+ "uses": {
+  "appkit": true,
+  "metal": false,
+  "metal_device_images": [],
+  "swift": true,
+  "swiftui": true,
+  "webkit": true,
+  "wkwebview_images": []
+ },
+ "v": 0
+}

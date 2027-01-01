@@ -219,6 +219,43 @@ At each integration report the current gate, artifacts tested, native/guest resu
 
 - 2027-01-01 claimed by thread cs_39jnw55nwwd2dts8. Base `main` 2e80b49 clean, `dispatch.py check` valid (52 tasks, 12 roots). A01–A12 reserved. Access: Linux + Modal for builds/QEMU; no Mac (A09 native, C01, G2 pending), no ARM KVM (no native perf claims). Ledger in `.coord/ledger.md` on the coordinator machine.
 
+### 2027-01-01 recovery at 9f593cc
+
+Codex has the integration queue for this cycle. PRs only. The previous private
+ledger was unavailable. Keep the merge inventory separate from dispatch
+acceptance until the corresponding reviews and reproductions are recovered.
+
+- At 03:26 UTC the 201-ticket graph had 49 tickets with a merged PR touching
+  the owned path, 23 more with open PRs, 123 waiting for predecessors, one
+  optional (F10), and five with merged predecessors and no PR. Of the latter,
+  A01-1, I03, L10 and the offline part of EC04 have provisional owners. E02
+  needs an authorized Mac. No cloud launches or native performance claims.
+- The 27 open PRs included 15 drafts. Review #129 (F03 follow-up) and #128
+  (registry change) separately. Count each pair #109/#126 and #63/#103 once.
+  Check the scheduler in #63 before considering #103, which still uses a stub.
+- Prefer #126 at cd17959 over #109 at b20c71d. Their kernel/bootscreen trees
+  match. #126 also captures at T0 END and verifies challenge binding in E07.
+  [V01 and E07 passed](https://github.com/diggerhq/triol/actions/runs/53079801274).
+  The capture grade remains pending.
+- [G1 passed on main](https://github.com/diggerhq/triol/actions/runs/53079953997).
+  Next is C06. [The checks on #107](https://github.com/diggerhq/triol/actions/runs/53079664123)
+  omitted integration/dynamic. Run the new Components job on its unchanged
+  tree from 7cbdd6f and review the fresh challenges and negative controls
+  before acceptance. G2 still requires a separate native comparison.
+
+### 2027-01-01 integration update
+
+At 03:33 UTC the owner authorized ongoing reviewed merges. This supersedes
+the PR-only restriction above. Check current heads, prerequisites, component
+logs and failure controls before merging. Recheck the resulting main commit.
+Paid resources remain out of scope.
+
+- #133 landed as ecdf748 with the C06 guest from #107. Both fresh challenges,
+  seven negative controls and B06 passed in [main CI](https://github.com/diggerhq/triol/actions/runs/53082855702).
+- #126 landed as f36c0d7 with the boot screen from #109. The E07 test now
+  requires a captured fixed echo to be rejected as unbound. The demo grade
+  remains pending.
+
 ---
 
 # Rules for Tirol workers
@@ -470,6 +507,16 @@ Extend the existing kernel/boot probe. Export BootInfo with the v0 physical rang
 
 **Acceptance** — Two RAM sizes reach a structured boot record. A forced panic is unambiguously different. Attach readelf output and device map. No normal boot claim until a guest really runs. Verify disjoint reserved spans and a usable frame range at both RAM sizes. The starter READY line alone does not complete this assignment.
 
+### A01-1 · Accept a UEFI boot-info handoff in kernel/boot
+
+**Needs** A01
+
+**Owns** `kernel/boot/`
+
+Follow-up to A01 on its path. entry.S keeps x0 when it points at a valid AZ02 boot-info block (magic TIROLUEF, kernel/uefi/handoff layout v0) and skips the fixed DTB read at 0x40000000; otherwise boot is unchanged. Hand the block (RSDP, memory map) to kmain so AZ03/AZ04 can find ACPI without a DTB. A01's own acceptance must still pass.
+
+**Acceptance** — Positive: the G1 kernel boots under QEMU with edk2 AAVMF in ACPI mode (no DTB) through AZ02's loader and reaches T0 with the RSDP from the block; the existing DTB boot path and A01's check.sh still pass. Negative control: a block with a wrong magic or checksum is not trusted (falls back or panics with a named T0 line) and is caught by the check.
+
 ### A02 · Establish the ARM64 ABI facts
 
 **Needs** No predecessors
@@ -529,6 +576,16 @@ Implement bounded frame ownership, page layout, checked user-copy and mapping ro
 Create AArch64 trap frame, entry and return assembly with generated or asserted field offsets and a host-tested syndrome classifier. Use a local supervisor callback double, preserve general registers and SPSR and keep exception diagnostics distinct.
 
 **Acceptance** — Compile objects for bare metal and inspect offsets. Host tests distinguish EL0 SVC, user abort and privileged panic. Provide a real EL0 probe and expected register sentinels for integration. Do not report hardware success until B03.
+
+### A07-1 · Route EL0 timer IRQs to a scheduler hook
+
+**Needs** A07
+
+**Owns** `kernel/traps/`
+
+Follow-up to A07 on its path. Classify an EL0 timer IRQ (PPI 30, and the IRQ vector in general) as handled instead of Unsupported, acknowledge it through the GIC, and call a registered hook with `&mut TrapFrame` that may replace the frame before eret. F03 supplies the hook (tick, pick, save and load ThreadContext); kernel/threads/stubs/vectors.S shows the expected shape and is retired once this lands. Keep one vector table: A07's entry.S stays the only owner of VBAR_EL1. A07's own acceptance must still pass.
+
+**Acceptance** — Positive: F03's kernel/threads check.sh --qemu passes with A07's real vectors instead of stubs/vectors.S (preemption of a spinning EL0 thread, FP state kept across the switch); A07's check.sh still passes. Negative control: a hook that is not called, or a frame replacement that is dropped before eret, makes F03's preemption test fail.
 
 ### A08 · Build a host verdict runner
 
@@ -692,6 +749,16 @@ Bring up a QEMU virt graphical display from the kernel (ramfb via fw_cfg, or vir
 
 **Acceptance** — `kernel/bootscreen/check.sh --qemu` boots headless on the CI image, captures the display, and checks the framebuffer for the logo (pixel or hash probes) and the expected console lines. A negative control (display init skipped, or wrong stride) fails the check. The captured PNG is committed as evidence and stays under 200 KiB.
 
+### V01-1 · Echo the demo challenge on the boot screen
+
+**Needs** V01
+
+**Owns** `kernel/bootscreen/`
+
+Follow-up to V01 on its path. Before `TIROL READY`, read the 16 challenge bytes that E07 places at 0x41000000 and print them as a T0 line on serial. The console panel mirrors serial, so the challenge also shows on screen. The line format is the one in qa/demos/expect/boot-screen-proposed.json. V01's own acceptance must still pass.
+
+**Acceptance** — Positive: E07 captures V01 rung 1 (`python3 -m qa.demos.demo capture` with --input-addr 0x41000000) and it is listed as `pending` with the fresh challenge echoed on serial and visible in the screendump; `kernel/bootscreen/check.sh --qemu` still passes. Negative control: a build that prints a fixed challenge is listed as rejected (unbound_challenge or stale_challenge).
+
 ### G1 · Audit synthetic execution
 
 **Needs** B06
@@ -744,6 +811,36 @@ Implement a guest-owned library with install-name resolution, arm64 exports, wra
 
 **Acceptance** — Cross-check symbols and calling convention with independent inspection. Show raw failures become expected C results. No forwarding to a host library or fake success. Produce an inventory of all unresolved imports.
 
+### C04-1 · Supply the Darwin arm64 stack probe
+
+**Needs** C04, C06, C01
+
+**Owns** `runtime/libsystem/`
+
+C07's frozen no-argument launch first fails to bind ___chkstk_darwin. Provide the real arm64 stack probe under C04's libSystem install name. Establish register, stack and page semantics from permitted ABI evidence. Keep the C01 bytes and compiler settings unchanged. See integration/native/README.md for the private regression.
+
+**Acceptance** — Independent inspection confirms the export and calling convention. An original guest caller probes a valid multi-page stack and preserves the required state. Crossing a guard page faults, and a no-op mutant fails this test. Keep C04 and C06 green. Privately rerun both C07 layouts with the exact frozen probe and record the next divergence or successful launch. No reference binary or derived image in Git or CI.
+
+### C04-2 · Initialize and enforce the Darwin stack protector
+
+**Needs** C04-1, C05, K10
+
+**Owns** `runtime/stack-protector/`
+
+Own an original Darwin arm64 stack protector adapter. C07 first refuses ___stack_chk_fail after C04-1. Supply that non-returning function and the ___stack_chk_guard data export under C04’s libSystem install name. Initialize a per-process guard from K10 entropy before any protected code. Fail closed without entropy. Coordinate startup and binding changes with C05 and C04 owners. Keep the frozen executable unchanged. L05 retains general abort and libc behavior.
+
+**Acceptance** — Independently check the data and function bindings and a real compiler-protected guest invocation at both slides. A normal call returns. Corrupting the saved guard terminates the process before a post-call marker, and a bypass mutant fails this test. Verify initialization order, fresh process guards and refusal with no entropy (T0 UNSUPPORTED). Keep C04 and C06 green. Privately rerun both C07 layouts and controls on the unchanged C01 binary and record the next divergence. No private artifacts in Git or CI.
+
+### C04-3 · Provide Darwin stdout and stderr for the native probe
+
+**Needs** C04-2, B02, C01
+
+**Owns** `runtime/stdio/`
+
+C07 first refuses ___stderrp on 67ddcdf. Build an original arm64 guest stdio adapter for the C01 output subset under the protected C04 libSystem install name. Supply the ___stderrp and ___stdoutp data exports, _fputs, _putchar, _fwrite, _fflush, _fprintf and _printf. Establish stream layout, indirection and variadic ABI from permitted evidence. Use real per-process streams backed by C04 write and errno. Derive the format requirements from fixtures/native/src. Coordinate C04 linking and C05 initialization with the coordinator. Preserve L05 ownership of general libc and reconcile the adapter with I04 before combining providers. Keep the frozen caller unchanged.
+
+**Acceptance** — Independently verify stream data bindings at both slides. Run a compiled caller through protected C05 startup and compare stdout and stderr separately against C01 reference bytes for echoed arguments, formatted output, error text and a partial final block. Check returns, flushing, short writes and errors. Swapping the streams or dropping the last byte must fail grading. Unsupported operations must report T0 UNSUPPORTED. Keep C04 and C06 green and privately replay the unchanged frozen C01 binary at both layouts with refusal controls. Record the next divergence without claiming C07 or L05. No private inputs or captures in Git or CI.
+
 ### C05 · Prepare user-mode startup
 
 **Needs** B05, C03
@@ -764,9 +861,29 @@ Combine a controlled dynamic fixture and real guest dylib with the new kernel. I
 
 **Acceptance** — Guest executes real bound code at EL0, two inputs differ, missing dylib and malformed fixup are rejected cleanly, previous raw gate stays green. This result requires no Mac and cannot certify Mac parity.
 
+### L08-1 · Supply unsigned 128-bit division for Darwin arm64
+
+**Needs** C04-3, C01, C06
+
+**Owns** `runtime/udivti3/`
+
+Implement the compiler-rt ABI subset for ___udivti3 under the protected C04 libSystem install name. Use original freestanding code or an I01-approved pinned source with notices. Prove that the helper has no recursive or unresolved runtime dependencies. Coordinate linking with C04 and reconcile with L08 before combining providers. Preserve the frozen caller and its compiler flags. Full LLVM dylibs and unwind support remain with L08.
+
+**Acceptance** — Show a compiled arm64 caller importing the helper and resolving it at both slides through shared startup. Compare exact quotient, remainder, output streams and status with C01 normal-divide-u128 and fail-divide-zero. Reject zero in the caller with stderr and status 66 before division. Check bad operands (65), zero dividend, divisor one, larger divisor, high halves and maximum values against independent integer arithmetic. A corrupted high quotient bit must fail grading. Removing the export must fail binding before entry. Keep C04 and C06 green. Independently replay private unchanged C01 at both layouts with refusal controls and record the next divergence. No private inputs or captures in Git or CI.
+
+### F06-1 · Terminate the native caller by default SIGABRT
+
+**Needs** L08-1, B02, C06, C01
+
+**Owns** `runtime/abort/`
+
+Implement the default-disposition self-abort subset of F06 svc.signals for a single guest task. Export _abort through protected C04 libSystem using an evidenced Darwin request. Provide the matching kernel-side handler as a separate freestanding module in this subtree. Validate the request against the current task and record typed signal termination. Coordinate shared kernel dispatch, teardown, diagnostic reporting and C04 linking with the coordinator. Keep general process lifecycle with F06, general signals with K03 and general libc with L05. Preserve the frozen caller. Do not special-case the probe or infer a signal from a fault or exit code.
+
+**Acceptance** — On both shared layouts run a compiled caller importing _abort. Match C01 fail-abort-signal with signal 6, null exit, empty stdout and stderr and no timeout. Verify kernel task termination, no return to the caller, zero leaked resources and a subsequent healthy launch. Reject a wrong target and unsupported signal without terminating an unrelated task. Require independent grading to reject exit 134, a trap and an ordinary return. Removing the export must fail before entry. Keep C04 and C06 green and replay frozen C01 privately at both layouts with refusal controls. Record the next divergence without claiming C07, F06, K03 or L05. No private inputs or captures in Git or CI.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1
 
 **Owns** `integration/native/`
 
@@ -1962,6 +2079,46 @@ NSPrintOperation to PDF, NSSharingService with no Apple services (only save-to-f
 
 **Acceptance** — Positive: Print-to-PDF from a Mac-built app yields a PDF matching the Mac's within tolerance. Negative control: Sharing to an unsupported service reports unavailable, not success. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
+### U18 · Carbon hotkeys and input sources
+
+**Needs** U01, X04, E04
+
+**Owns** `frameworks/Carbon/`
+
+Original implementation of the Carbon/HIToolbox subset Mac apps still link: RegisterEventHotKey/UnregisterEventHotKey, InstallEventHandler for hot-key events, and the TIS input-source calls (TISCopyCurrentKeyboardInputSource, TISGetInputSourceProperty). Scope is the E04-ranked symbols only; no Apple code.
+
+**Acceptance** — Positive: a guest test app registers a global hot key, receives it when X04 injects the chord while another window has focus, and reads the current input source ID. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
+### U19 · ServiceManagement login items
+
+**Needs** Y01, Y04
+
+**Owns** `frameworks/ServiceManagement/`
+
+SMAppService (mainApp, loginItem, agent, daemon: register, unregister, status) and the legacy SMLoginItemSetEnabled, backed by Y01 launchd jobs and Y04 bundle lookup. Registrations persist across a guest session restart.
+
+**Acceptance** — Positive: a guest app registers a login item and an agent; after a session restart launchd starts both and status reports enabled; unregister removes them. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
+### U20 · UserNotifications
+
+**Needs** X03, Y03
+
+**Owns** `frameworks/UserNotifications/`
+
+UNUserNotificationCenter: authorization (granted by default on Tirol), add/remove pending and delivered requests with time-interval triggers, categories and actions, and delegate callbacks; X03's shell shows the banner.
+
+**Acceptance** — Positive: a guest app posts a notification that appears in the X03 shell; clicking its action delivers didReceiveNotificationResponse with the action ID. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
+### U21 · Accessibility client and event taps
+
+**Needs** U01, X04
+
+**Owns** `frameworks/ApplicationServices/HIServices/`
+
+AXUIElement client API across processes (AXIsProcessTrusted, copy attribute values, perform actions on another app's windows), AXObserver notifications, and CGEventTapCreate/CGEventPost through X04. Trust is a per-app guest setting, off by default.
+
+**Acceptance** — Positive: an untrusted helper is refused; once trusted, it lists another guest app's window titles, presses its button via AXPress, and an event tap sees and rewrites a key event. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check.
+
 ### W01 · Build WebKit for Tirol
 
 **Needs** E04, L08, Q03, I01
@@ -2401,6 +2558,56 @@ Reproducibly build a fixed-size VHD with a GPT disk, a FAT ESP holding the AZ02 
 Independent evaluator (not an author of AZ02-AZ08) boots the AZ08 image on one Azure Arm64 VM, no QEMU, and grades the run from the Azure serial console log: UEFI stub, ACPI discovery, VMBus offers, disk read, DHCP, and the G1 synthetic execution transcript. Record it with E07's capture as a rung of the milestone ladder. Azure spend rule: one VM at a time, smallest size that works, tagged `tirol`, deleted right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AZURE_DEV_* environment, never printed, committed or used in CI.
 
 **Acceptance** — Positive: One fresh VM boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), a disk read and a DHCP lease, bound to a fresh A08 challenge. Negative control: A serial log from an earlier boot fails the challenge check, and a VM booted from an image with the storvsc driver removed fails the grade at the disk step. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### EC01 · PCIe host bridge from ACPI
+
+**Needs** AZ03
+
+**Owns** `kernel/pci/`
+
+Find the PCIe host bridge from ACPI MCFG (and the DSDT _CRS for windows), enumerate ECAM config space, size and assign BARs, and set up MSI-X through the GICv3 ITS, or legacy INTx if no ITS. EC2 Graviton exposes NVMe and ENA as PCIe devices. Develop on QEMU virt with AAVMF/ACPI (pcie root ports, an NVMe device and a virtio-net-pci device) first.
+
+**Acceptance** — Positive: On QEMU virt with ACPI the kernel lists every PCIe function with vendor/device id, BARs and MSI-X vector count, matching QEMU's `info pci`. Negative control: An MCFG window that overlaps RAM, or a BAR that does not fit its bridge window, is refused with a named error, not a hang. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### EC02 · NVMe boot disk for EC2
+
+**Needs** EC01, F01
+
+**Owns** `drivers/nvme/`
+
+An NVMe driver (admin queue, identify, one I/O queue pair, read/write, MSI-X completion) exposed to F01's VFS as a block device. EBS volumes on Graviton are NVMe. Develop on QEMU's nvme device first; FreeBSD nvme(4) (BSD) is a reference.
+
+**Acceptance** — Positive: On QEMU's NVMe device, and once on one EC2 Graviton instance, the kernel reads its own disk's GPT and a known file from the image; the checksum matches the build. Negative control: A completion with a wrong command id or phase bit is rejected, and a short read is reported as an error, not returned as data. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### EC03 · ENA networking for EC2
+
+**Needs** EC01
+
+**Owns** `drivers/ena/`
+
+Elastic Network Adapter driver: admin queue, AENQ, one TX/RX queue pair, MSI-X, and DHCP from the VPC. QEMU cannot emulate ENA, so test against a host-side model of the ENA admin and queue protocol written from the public documentation and the open drivers (FreeBSD ena(4) and the Linux ena driver, BSD/GPL dual-licensed; reference only, no GPL code copied into a non-GPL component), then once on one EC2 instance. AWS spend rule: one instance at a time, smallest size that works (t4g/c7g/m7g family, smallest that boots), tagged `tirol`, terminated right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AWS_DEV_* environment, never printed, committed or used in CI.
+
+**Acceptance** — Positive: Against the host model, and on one EC2 Graviton instance, the kernel gets a DHCP lease and completes one outbound TCP handshake to a test endpoint, logged on the serial console. Negative control: A malformed RX descriptor or an unknown admin completion is dropped and counted, and the driver keeps receiving. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### EC04 · EC2 AMI build
+
+**Needs** AZ02
+
+**Owns** `cloud/aws/image/`
+
+Reproducibly build a raw GPT disk with a FAT ESP holding the AZ02 UEFI stub and the kernel, upload it to S3, import it as an EBS snapshot (ec2 import-snapshot) and register an arm64 AMI with boot mode uefi. Script create and delete (AMI, snapshot and S3 object), every resource tagged `tirol`. AWS spend rule: one instance at a time, smallest size that works (t4g/c7g/m7g family, smallest that boots), tagged `tirol`, terminated right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AWS_DEV_* environment, never printed, committed or used in CI. Boot path: standard (non-metal) Graviton instances boot an arm64 AMI through Nitro's UEFI firmware directly, so no .metal type should be needed; the ticket verifies this on the smallest type first (t4g.small, about $0.017/h in us-east-1; a test run is well under $1) and records the actual type and cost.
+
+**Acceptance** — Positive: The same inputs give a byte-identical raw image, and EC2 registers it as an arm64 UEFI AMI; the script then deregisters it and deletes the snapshot and S3 object. Negative control: An image without a valid ESP or with a non-arm64 stub is refused by the build's own check before upload, and the script proves no `tirol`-tagged AMI, snapshot or object is left. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+
+### GEC · Tirol boots natively on EC2 Graviton
+
+**Needs** AZ04, EC02, EC03, EC04, G1
+
+**Owns** `qa/gates/ec2/`
+
+Independent evaluator (not an author of AZ02-AZ04 or EC01-EC04) boots the EC04 AMI on one EC2 Graviton instance, no QEMU, and grades the run from the EC2 serial console (get-console-output or the serial console): UEFI stub, ACPI discovery, PCIe enumeration, NVMe disk read, ENA DHCP, and the G1 synthetic execution transcript. Record it with E07's capture as a rung of the milestone ladder. AWS spend rule: one instance at a time, smallest size that works (t4g/c7g/m7g family, smallest that boots), tagged `tirol`, terminated right after each test, cost logged in .coord/ledger.md; anything over a few dollars or long-running goes back to Mohamed first. Credentials come from the AWS_DEV_* environment, never printed, committed or used in CI. Boot path: standard (non-metal) Graviton instances boot an arm64 AMI through Nitro's UEFI firmware directly, so no .metal type should be needed; the ticket verifies this on the smallest type first (t4g.small, about $0.017/h in us-east-1; a test run is well under $1) and records the actual type and cost.
+
+**Acceptance** — Positive: One fresh instance boots Tirol natively; the serial log shows the G1 transcript (exit 37, one GUARD fault, recovery), an NVMe disk read and a DHCP lease, bound to a fresh A08 challenge. Negative control: A serial log from an earlier boot fails the challenge check, and an instance booted from an AMI with the NVMe driver removed fails the grade at the disk step. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
 ---
 

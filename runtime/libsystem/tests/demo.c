@@ -8,6 +8,10 @@ int *__error(void);
 void _exit(int) __attribute__((noreturn));
 void exit(int) __attribute__((noreturn));
 
+// Bind the stack helper without calling it through a C ABI.
+extern void stack_probe(void) __asm__("___chkstk_darwin");
+void (*volatile probe_binding)(void) = stack_probe;
+
 int main(void) {
   static const char msg[] = "c04\n";
   if (write(1, msg, 4) != 4) _exit(*__error());
