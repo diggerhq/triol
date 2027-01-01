@@ -1,0 +1,53 @@
+{
+ "excluded": [],
+ "files": [
+  {
+   "evidence": "override: Every UCD data file header reads 'For terms of use, see https://www.unicode.org/terms_of_use.html', which grants the data files under the Unicode License v3 (SPDX Unicode-3.0); the licence text is pinned from spdx/license-list-data below.",
+   "license": "Unicode-3.0",
+   "modified": false,
+   "path": "EastAsianWidth.txt",
+   "sha256": "b08191401dc125f4e84ef262a95754faae6b737c79538e17ea9664a63434e94e"
+  },
+  {
+   "evidence": "override: Every UCD data file header reads 'For terms of use, see https://www.unicode.org/terms_of_use.html', which grants the data files under the Unicode License v3 (SPDX Unicode-3.0); the licence text is pinned from spdx/license-list-data below.",
+   "license": "Unicode-3.0",
+   "modified": false,
+   "path": "LICENSES/Unicode-3.0.txt",
+   "sha256": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1"
+  },
+  {
+   "evidence": "override: Every UCD data file header reads 'For terms of use, see https://www.unicode.org/terms_of_use.html', which grants the data files under the Unicode License v3 (SPDX Unicode-3.0); the licence text is pinned from spdx/license-list-data below.",
+   "license": "Unicode-3.0",
+   "modified": false,
+   "path": "LineBreak.txt",
+   "sha256": "a55cdc118493491e0a9c885b48eda953a6258a1e218f6050a11891231c79683f"
+  },
+  {
+   "evidence": "override: Every UCD data file header reads 'For terms of use, see https://www.unicode.org/terms_of_use.html', which grants the data files under the Unicode License v3 (SPDX Unicode-3.0); the licence text is pinned from spdx/license-list-data below.",
+   "license": "Unicode-3.0",
+   "modified": false,
+   "path": "auxiliary/LineBreakTest.txt",
+   "sha256": "ae7af38ceb2d34e8382b43f08abce0835b1d44aba3b98a1d17ea8f5252284376"
+  },
+  {
+   "evidence": "override: Every UCD data file header reads 'For terms of use, see https://www.unicode.org/terms_of_use.html', which grants the data files under the Unicode License v3 (SPDX Unicode-3.0); the licence text is pinned from spdx/license-list-data below.",
+   "license": "Unicode-3.0",
+   "modified": false,
+   "path": "emoji/emoji-data.txt",
+   "sha256": "d7aef489c8fe4c14f09ea5695200277c6b93ac82ac60845cdd2161b0d6835cc1"
+  },
+  {
+   "evidence": "override: Every UCD data file header reads 'For terms of use, see https://www.unicode.org/terms_of_use.html', which grants the data files under the Unicode License v3 (SPDX Unicode-3.0); the licence text is pinned from spdx/license-list-data below.",
+   "license": "Unicode-3.0",
+   "modified": false,
+   "path": "extracted/DerivedGeneralCategory.txt",
+   "sha256": "760720ac034f96b630a3055879a744e0907184e8aa811e89ba34583a7a487e85"
+  }
+ ],
+ "name": "ucd-15.1.0",
+ "revision": "sha256:cb1c663d053926500cd501229736045752713a066bd75802098598b7a7056177",
+ "tool": "policy/imports/imports.py v0",
+ "tree_sha256": "c30b0717855f6e4ef474a3264a71108b7c0e0bf5d54ffd9d8aa74687e3ddda28",
+ "upstream": "https://www.unicode.org/Public/15.1.0/ucd/UCD.zip",
+ "v": 0
+}

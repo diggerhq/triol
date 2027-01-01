@@ -1,0 +1,77 @@
+{
+  "v": 0,
+  "note": "U04-2-1 engineering record, pending review. third_party/ucd/ has its own I01 sidecar.",
+  "records": [
+    {
+      "id": "tirol-u04-2-1-linebreak-ucd",
+      "location": "repo",
+      "paths": [
+        "README.md",
+        "PROVENANCE.json",
+        "check.sh",
+        "lb.h",
+        "lb.c",
+        "adapter/**",
+        "gen/**",
+        "import/**",
+        "tests/**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude (claude-opus-5-5) via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Claude (claude-opus-5-5) via OpenComputer, U04-2-1 worker, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original C11 and Python written from the rule text of UAX #14 revision 51 (https://www.unicode.org/reports/tr14/tr14-51.html) and the UCD file formats (UAX #44). No external code copied."
+    },
+    {
+      "id": "tirol-u04-2-1-lb-table",
+      "location": "repo",
+      "paths": [
+        "lb_table.c"
+      ],
+      "kind": "source",
+      "lane": "external-oss",
+      "origin": "third-party",
+      "authors": [
+        "Unicode, Inc. (UCD 15.1.0 property values)",
+        "Claude (claude-opus-5-5) via OpenComputer (generator and C layout)"
+      ],
+      "generated": "yes",
+      "generated_by": "gen/gen_table.py from third_party/ucd (UCD 15.1.0, I01 tree sha256 c30b0717855f6e4ef474a3264a71108b7c0e0bf5d54ffd9d8aa74687e3ddda28)",
+      "upstream": {
+        "url": "https://www.unicode.org/Public/15.1.0/ucd/UCD.zip",
+        "revision": "sha256:cb1c663d053926500cd501229736045752713a066bd75802098598b7a7056177"
+      },
+      "license": "Unicode-3.0",
+      "redistribution": "allowed-with-notices",
+      "service_use": "none",
+      "notices": [
+        "third_party/ucd/NOTICE",
+        "third_party/ucd/LICENSES/Unicode-3.0.txt"
+      ],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "permissive-oss-source"
+      ],
+      "status": "approved",
+      "unknowns": [],
+      "notes": "Derived data: UCD Line_Break, East_Asian_Width, General_Category and Extended_Pictographic values, reproducible byte-for-byte by check.sh.",
+      "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 A11 question 3 (Unicode-3.0 on the approved allowlist) and licence policy widened (pinned source, notices and PROVENANCE.json required)",
+      "license_evidence": "derived from third_party/ucd (I01 import, per-file SPDX scan in third_party/ucd/SPDX.json)"
+    }
+  ]
+}

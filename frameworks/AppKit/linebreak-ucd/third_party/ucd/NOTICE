@@ -1,0 +1,8 @@
+ucd-15.1.0
+Upstream: https://www.unicode.org/Public/15.1.0/ucd/UCD.zip
+Revision: sha256:cb1c663d053926500cd501229736045752713a066bd75802098598b7a7056177
+Imported into frameworks/AppKit/linebreak-ucd/third_party/ucd by policy/imports/imports.py v0
+
+Licence Unicode-3.0: 6 files; text: LICENSES/Unicode-3.0.txt
+
+Copyright © 1991-2023 Unicode, Inc.
