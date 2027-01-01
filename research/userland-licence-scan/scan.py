@@ -113,6 +113,11 @@ def scan_fork(src, fork, comp, r, pol):
                  if i01.is_license_file(f, r) and os.path.isfile(os.path.join(src, d, f))
                  for f in [(d + "/" + f) if d else f]]
         files = extra + files
+    if fork["fork"] == "swift-corelibs-foundation":
+        # Keep the Runtime Library Exception that I04 measured on this pin.
+        fp = {"id": "Apache-2.0 WITH Swift-exception",
+              "all": ["apache license", "version 2.0", "runtime library exception"]}
+        r = dict(r, fingerprints=[fp] + r["fingerprints"])
     s = i01.scan_tree(root, files, r, pol)
     stock = i01.scan_tree(root, files, rules(stock=True), pol)
     lic = s["licenses"]
@@ -203,6 +208,17 @@ def conflicts(ids, r):
     return out
 
 
+def library_files(rep, lib):
+    # The two multi-target forks each list the smaller target explicitly
+    # in <directory>/CMakeLists.txt, separate from the root library.
+    targets = {"libc": ("libdarwin/", "libsystem_darwin.dylib"),
+               "libsystem": ("containermanager/", "libsystem_containermanager.dylib")}
+    if rep["fork"] not in targets:
+        return rep["compiled"]
+    prefix, target = targets[rep["fork"]]
+    return [p for p in rep["compiled"] if p.startswith(prefix) == (os.path.basename(lib) == target)]
+
+
 def build_labels(reps):
     r = rules()
     per_lib = collections.defaultdict(list)
@@ -214,10 +230,10 @@ def build_labels(reps):
         cc = collections.Counter()
         unknown, gpl, deny = [], [], []
         for rep in rs:
-            cset = set(rep["compiled"])
+            cset = set(library_files(rep, lib))
             deny += ["%s/%s: %s" % (rep["path"], d["file"], d["code"]) for d in rep["deny"]
                      if d["file"] in cset]
-            for f in rep["compiled"]:
+            for f in sorted(cset):
                 lic = rep["files"][f][0]
                 cc[lic] += 1
                 if lic == UNKNOWN:
@@ -229,7 +245,7 @@ def build_labels(reps):
         lmap[lib] = {
             "base": " + ".join("%s@%s" % (x["path"], (x["revision"] or "main")[:12]) for x in rs),
             "fork": " + ".join(x["fork"] for x in rs), "licence": lab or UNKNOWN,
-            "licence_class": klass(ids, r), "compiled_files": sum(cc.values()),
+            "licence_class": klass(ids, r) if ids else "unknown", "compiled_files": sum(cc.values()),
             "files_by_licence": dict(sorted(cc.items())),
             "tree_files": sum(len(x["files"]) for x in rs), "unknown_compiled": sorted(unknown),
             "gpl_compiled": sorted(gpl), "deny_compiled": sorted(deny),
