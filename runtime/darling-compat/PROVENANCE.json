@@ -1,0 +1,34 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-l04-2-1-darling-compat",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenComputer L04-2-1 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original assembly, interface facts and host tests. Darling 2e20fd3d and I02 pinned submodules inspected per L04-2-1. No upstream code or binaries included."
+    }
+  ]
+}
