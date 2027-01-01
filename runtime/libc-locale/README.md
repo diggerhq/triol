@@ -62,6 +62,7 @@ This is a stated policy, not a capture of what macOS answers: see Stubs.
   load.
 - No Mac comparison: en_US.UTF-8 classes and widths follow the policy above,
   not a capture from macOS.
-- The Darwin loader does not check that ranges are sorted or disjoint;
-  `check.sh` reports this as `neg-overlap-loader diverges`. Only our reader and
-  the harness walk (`harness --walk`) reject overlapping ranges.
+- Upstream `rune.c` trusts range order. The host harness checks the decoded
+  runetype, maplower and mapupper tables before lookups in both dump and
+  `--walk` modes. Each table has a one-code-point overlap control. Acceptance
+  or a missing table-specific rejection fails `check.sh`.

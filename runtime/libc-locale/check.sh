@@ -72,17 +72,19 @@ run posix-text-C py "$here/ucd_oracle.py" text "$work/A/C" "$here/vectors/text.j
 run text-en_US py "$here/ucd_oracle.py" text "$work/A/en_US.UTF-8" "$here/vectors/text.json" en_US.UTF-8
 
 echo "== negative controls"
-for k in magic overlap; do
-  mkdir -p "$work/bad-$k"; py "$here/mutate.py" "$u" "$work/bad-$k/LC_CTYPE" $k
+for k in magic overlap overlap-maplower overlap-mapupper; do
+  mkdir -p "$work/bad-$k" && py "$here/mutate.py" "$u" "$work/bad-$k/LC_CTYPE" "$k" || exit 1
 done
 expect_fail neg-magic-reader BAD_MAGIC py "$here/locale_read.py" "$work/bad-magic/LC_CTYPE"
 expect_fail neg-magic-loader "REJECT .* EFTYPE" "$h" "$work/bad-magic/LC_CTYPE" "$work/x.dump"
-expect_fail neg-overlap-reader OVERLAPPING_RANGES py "$here/locale_read.py" "$work/bad-overlap/LC_CTYPE"
-expect_fail neg-overlap-walk HARNESS_OVERLAPPING_RANGES "$h" --walk "$work/bad-overlap/LC_CTYPE"
-# Known divergence, reported not hidden: Darwin's loader does not check range order.
-if "$h" "$work/bad-overlap/LC_CTYPE" "$work/x.dump" >/dev/null 2>&1; then
-  echo "RESULT neg-overlap-loader diverges loader accepts overlapping ranges (no check in rune.c)"
-else result neg-overlap-loader pass "loader rejected"; fi
+for table in runetype maplower mapupper; do
+  k=overlap-$table
+  if [ "$table" = runetype ]; then k=overlap; fi
+  bad=$work/bad-$k/LC_CTYPE
+  expect_fail "neg-$k-reader" "OVERLAPPING_RANGES: $table " py "$here/locale_read.py" "$bad"
+  expect_fail "neg-$k-walk" "HARNESS_OVERLAPPING_RANGES $table " "$h" --walk "$bad"
+  expect_fail "neg-$k-loader" "HARNESS_OVERLAPPING_RANGES $table " "$h" "$bad" "$work/x.dump"
+done
 for cp in U+00B5 U+0130; do
   d=$work/drop-$cp
   py "$here/locale_gen.py" --ucd "$ucd" --out "$d" --drop-case $cp >/dev/null

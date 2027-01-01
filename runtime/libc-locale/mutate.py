@@ -2,7 +2,8 @@
 """Make a broken copy of a generated RuneMagA LC_CTYPE for the negative tests.
 
   mutate.py IN OUT magic     first magic byte changed ("RuneMagA" -> "XuneMagA")
-  mutate.py IN OUT overlap   second runetype range starts inside the first
+  mutate.py IN OUT overlap   share an endpoint between runetype ranges
+  mutate.py IN OUT overlap-maplower | overlap-mapupper   same for case maps
 
 Original code (Apache-2.0).
 """
@@ -18,13 +19,15 @@ def mutate(data, kind):
         raise SystemExit("mutate.py: input is not a RuneMagA file")
     if kind == "magic":
         b[0] = ord("X")
-    elif kind == "overlap":
-        (n,) = struct.unpack_from(">i", b, HEADER_A)
-        if n < 2:
-            raise SystemExit("mutate.py: need two runetype ranges")
-        lo0, hi0 = struct.unpack_from(">ii", b, RANGES_A)
-        lo1, hi1 = struct.unpack_from(">ii", b, RANGES_A + 16)
-        struct.pack_into(">i", b, RANGES_A + 16, hi0)   # range 1 now begins at range 0's max
+    elif kind in ("overlap", "overlap-maplower", "overlap-mapupper"):
+        nt, nl, nu = struct.unpack_from(">i4xi4xi", b, HEADER_A)
+        skip, count = {"overlap": (0, nt), "overlap-maplower": (nt, nl),
+                       "overlap-mapupper": (nt + nl, nu)}[kind]
+        if count < 2:
+            raise SystemExit(f"mutate.py: {kind} needs two ranges")
+        first = RANGES_A + skip * 16
+        # Inclusive endpoints: a single shared code point is already invalid.
+        b[first + 16:first + 20] = b[first + 4:first + 8]
     else:
         raise SystemExit(f"mutate.py: unknown kind {kind}")
     return bytes(b)

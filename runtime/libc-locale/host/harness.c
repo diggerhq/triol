@@ -1,7 +1,7 @@
 /* L05-5 host harness (original, Apache-2.0).
  *
  *   harness LC_CTYPE DUMP      load with the fetched Darwin-carried FreeBSD
- *                              loader (_Read_RuneMagi), then write the
+ *                              loader (_Read_RuneMagi), validate, then write the
  *                              0..0x10FFFF answer table (runetype, towlower,
  *                              towupper, wcwidth; 4 LE 32-bit words each)
  *   harness --walk LC_CTYPE    load, then walk the loaded ext ranges (harness
@@ -99,21 +99,24 @@ static int walk(const char *what, const _RuneRange *r)
 int main(int argc, char **argv)
 {
 	int rc;
-	if (argc == 3 && strcmp(argv[1], "--walk") == 0) {
-		if ((rc = load(argv[2])) != 0)
-			return rc;
-		_RuneLocale *rl = current.ctype->_CurrentRuneLocale;
-		printf("LOADED %s magic=%.8s encoding=%s\n", argv[2], rl->__magic, rl->__encoding);
-		rc = walk("runetype", &rl->__runetype_ext) | walk("maplower", &rl->__maplower_ext) |
-		     walk("mapupper", &rl->__mapupper_ext);
-		return rc;
-	}
 	if (argc != 3) {
 		fprintf(stderr, "usage: harness LC_CTYPE DUMP | harness --walk LC_CTYPE\n");
 		return 2;
 	}
-	if ((rc = load(argv[1])) != 0)
+	int walk_only = strcmp(argv[1], "--walk") == 0;
+	const char *path = walk_only ? argv[2] : argv[1];
+	if ((rc = load(path)) != 0)
 		return rc;
+	/* The upstream loader trusts range order. Validate before any lookup
+	 * or output, including in the normal dump path. */
+	_RuneLocale *rl = current.ctype->_CurrentRuneLocale;
+	if (walk("runetype", &rl->__runetype_ext) || walk("maplower", &rl->__maplower_ext) ||
+	    walk("mapupper", &rl->__mapupper_ext))
+		return 1;
+	if (walk_only) {
+		printf("LOADED %s magic=%.8s encoding=%s\n", path, rl->__magic, rl->__encoding);
+		return 0;
+	}
 	FILE *out = fopen(argv[2], "wb");
 	if (!out) {
 		perror(argv[2]);
