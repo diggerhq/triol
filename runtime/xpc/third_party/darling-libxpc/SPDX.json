@@ -1,0 +1,1231 @@
+{
+ "excluded": [
+  {
+   "deny": [],
+   "glob": ".gitignore",
+   "path": ".gitignore",
+   "reason": "git metadata, no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": ".gitmodules",
+   "path": ".gitmodules",
+   "reason": "git metadata (test/ctest submodule, not imported), no licence grant"
+  },
+  {
+   "deny": [],
+   "glob": "CMakeLists.txt",
+   "path": "CMakeLists.txt",
+   "reason": "Darling build glue, no licence grant; Tirol builds with its own scripts"
+  },
+  {
+   "deny": [],
+   "glob": "README.md",
+   "path": "README.md",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "deny": [],
+   "glob": "include/xpc/availability.h",
+   "path": "include/xpc/availability.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "deny": [],
+   "glob": "include/xpc/base.h",
+   "path": "include/xpc/base.h",
+   "reason": "Apple copyright line with no licence grant; Tirol supplies its own base header when the dylib is built"
+  },
+  {
+   "deny": [],
+   "glob": "include/xpc/launchd.h",
+   "path": "include/xpc/launchd.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "deny": [],
+   "glob": "include/xpc/launchd_defs.h",
+   "path": "include/xpc/launchd_defs.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "deny": [],
+   "glob": "internal-include/xpc_requirement.h",
+   "path": "internal-include/xpc_requirement.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "deny": [],
+   "glob": "scripts/reexported-symbols.exp",
+   "path": "scripts/reexported-symbols.exp",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/CMakeLists.txt",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/activate-lifetime.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/array.m",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/base.m",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/bool.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/bs-named.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/bundle.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/bundled-service/CMakeLists.txt",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/bundled-service/Info.plist",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/bundled-service/service.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/cancel-notifies-peer.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/connection-cancel-checkin-race.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/connection-cancel-queued-checkin.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/ctest-plus.h",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/data.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/decode-lifetime.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/dictionary-dropped-reply.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/dictionary-pipe-reply.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/dictionary-remove-value.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/dictionary-reply.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/dictionary.m",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/endpoint-connection-end.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/endpoint-dead-listener.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/endpoint-listener-port.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/entitlements-for-pid.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/fixtures/binary-sample.plist",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/fixtures/xml-sample.plist",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/framework-service/CMakeLists.txt",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/framework-service/Framework-Info.plist",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/framework-service/Info.plist",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/framework-service/Instance-Info.plist",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/framework-service/User-Info.plist",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/framework-service/framework.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/framework-service/service.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/framework-xpc-instances.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/framework-xpc-services.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/framework-xpc-user-service.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/handle-subservice/build.sh",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/handle-subservice/fixture.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/handler-lifetime.m",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/handler-race.m",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/host/bplist-bounds-cases.h",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/host/bplist-bounds.m",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/host/bplist-stubs/xpc/objects/base.h",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/host/entitlements-for-pid.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/host/plist-xml-cases.h",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/host/run-bplist-bounds.sh",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/host/run-entitlements-for-pid.sh",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/large-data-wire.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/launch-service-stats-denied.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/launchd-service/CMakeLists.txt",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/launchd-service/client.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/launchd-service/client_common.h",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/launchd-service/org.darlinghq.libxpc.test-service.plist",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/launchd-service/pipe_client.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/launchd-service/server.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/launchd-service/server_common.h",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/launchd-service/service.h",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/listener-cancel-ends-peers.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/main.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/nonexistent-mach-service.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/null-mach-ctx.m",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/peer-cancel-lifetime.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/pending-reply-after-release.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/plist.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/reply-remote-connection.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/send-cancel-race.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/service-name-ownership.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/shmem-roundtrip.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/shmem-unaligned.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/sim2host-roundtrip.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/string-wire.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/string.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/suspend-before-activate.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/sync-audit-token-entitlements.plist",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/sync-audit-token.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/test-util.h",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/type.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/uuid-value-equality.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "deny": [],
+   "glob": "test/**",
+   "path": "test/xpc-service-instance-sec-transition-shims.c",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  }
+ ],
+ "files": [
+  {
+   "evidence": "licence text fetched",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "LICENSES/GPL-3.0-or-later.txt",
+   "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/os/transaction_private.h",
+   "sha256": "1d914e689409ac52102f34cd2c1edb4084bad1e7770968b92b1ab1bee372d274"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/activity.h",
+   "sha256": "2cf48a80d5b533bf2c1c4f91e47e19580224dd16c6650c69b20e654e7330c9ab"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/connection.h",
+   "sha256": "f0be645da41072c86ce497d2002d05d69ba7638b53dea1b144c21e6276b92933"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/debug.h",
+   "sha256": "13054c4d07d892f9f5e91d8fca6c8ee6197da46c8df0312847a7560f9286f059"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/endpoint.h",
+   "sha256": "f4f11b71066a1c809f9bfc72467e5f83afd83b18ad9a6b580679394d6797e876"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/private.h",
+   "sha256": "ec8721e8c2ce829e65f60dce2974b10ccf1bb32e1d42361f74457b921edfa687"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/private/bundle.h",
+   "sha256": "4470f8459f7df8685c180e9c825f090a2a4fb3d9a7f75b2f4dd78e8f1a38d7b4"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/private/date.h",
+   "sha256": "215c7fb6be2e74400ff135c741c491ea66ca8fa1b43ad685c19a7aac913c80b0"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/private/endpoint.h",
+   "sha256": "8b40ed40e93472e6e25b04e5e386231d177d6baa9b950232f2b352e2f4d2e5aa"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/private/mach_recv.h",
+   "sha256": "b0362f8cf989ef3faed02f7a3861a6da05afb0f6e533286ef4ddd1a3be457355"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/private/mach_send.h",
+   "sha256": "42ab43d97225d3d1c6d9d413558f2c6f236665d80e2cfe0ed61d2f9c80e7e53a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/private/pipe.h",
+   "sha256": "7b88c63d2e91cdcb55fe8d14386ec42c7205b918f2648c0a63a459ba84cd7dc1"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/private/plist.h",
+   "sha256": "fc5e7ac4356c849905f6747a72dafacc84baa67a471a3fd45643937622bfbd4b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "include/xpc/xpc.h",
+   "sha256": "8bf981a99be10bbf4d8dd8a6ba73755f15df15bb1e147e71e19c23cbb5667434"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/generic_array.h",
+   "sha256": "91f3e5f6d5869d23141da4e4c767715174a1c97ff7856b28e86b0ff22f7223e6"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/internal.h",
+   "sha256": "4ab5f4fa9193af6d23ffe58a6fb7853e9cd3ebdeb6cd4e90ee1d77d4b141cf11"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/internal_base.h",
+   "sha256": "0ae2b86f4b6368fb0781b303d042cc3bb43146c677127f0f9fee165be221be50"
+  },
+  {
+   "evidence": "spdx-tag",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/launch-errors.h",
+   "sha256": "388195a8246ae7f58bf2742276663c0dece6f92e65a511ace0510c744729cc50"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objc1.h",
+   "sha256": "d846475c01d45385be9f016e02ad09f46812047794aa2f3c7c1f00fa89ddaa7c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/activity.h",
+   "sha256": "70a07e65efef3c5872edd7b664224fc29cee576a60f3eea69081082b86348b10"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/array.h",
+   "sha256": "168fa28672eca359d10863b3281bbf28333b6c3ce47fef512b412cde8afe8ced"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/base.h",
+   "sha256": "1808095be8d3f816047278d2209496776f25de762d9be3372bb61f92446bbeb4"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/bool.h",
+   "sha256": "2cc1b55e4862e065b550be741c8ca6e80a185688340daf3b4ef9cd6d2ad7d42e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/bundle.h",
+   "sha256": "8d2028a77a53617f3d0b9325e1f1829b96d08b1f4bcb20d6afdbac1092fc03aa"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/connection.h",
+   "sha256": "7f65f19b56fc8d781697f9a78ef9043dd15cf313ccc803281bc34c5950203a6d"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/data.h",
+   "sha256": "374791dde7be0411b8204f28c5a79eff5b54455421a64af88d72849d85f10ca1"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/date.h",
+   "sha256": "3613192ee3d2d5db83f0ccfc30e11cb1e5390b3661aa6dfd47fdeb97ed2ea8ba"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/deserializer.h",
+   "sha256": "125f99c8b93a24cb494d320cf30687ba8706e763604bf90f2991ce0269a8b283"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/dictionary.h",
+   "sha256": "03994b646df29bd49b838a8bf517bfcb37071858a26bff331e8b08b771bc558b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/double.h",
+   "sha256": "b8db8b3d5e7752713c33be331cea03a3770333ebecd973bd9000ff99b543cde3"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/endpoint.h",
+   "sha256": "6016aac01a3de596eb163ac57cf41961f12bf5134291ea460bedcf95428559fc"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/error.h",
+   "sha256": "648536f12d3468ea80c5d4243c513ae985ceb4339707de300d72b7a16d2c44ca"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/event_publisher.h",
+   "sha256": "e5b48dcb0899098b3e4ec4ec12f3e77de9545d4c614f9b9beb3d7dd8cc28127f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/fd.h",
+   "sha256": "bebed9a7f6bdd2f80d33a2b437e360e99cbd111d0e82fd7e66f97696c034f10e"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/file_transfer.h",
+   "sha256": "807e3061d8b698093221811c842028a45edc9923ab95ccd9f400c8999bbea1fa"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/int64.h",
+   "sha256": "369a39efe4a8e0e3235716086948bab859c8888f0e26ec20d3e89ffdb15f61f8"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/mach_recv.h",
+   "sha256": "41c231205bec47e1f3403e09662de5e6cfd7c9ad0b9c1650237dfb6904dbdc73"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/mach_send.h",
+   "sha256": "c89305210bae9ddb693ae2bf8491f732f0be02fb5156feefb9c44377fe07edb7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/null.h",
+   "sha256": "bfa14a76af0c5b90483d2b88c8925833ff7daa97f22fd24eadaa3845cdf54646"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/pipe.h",
+   "sha256": "6b077dc9650f3b1830d50ec46da8341c9a7cc13725c3ad04d45d4f2c6b1559d0"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/plist_binary_v0_deserializer.h",
+   "sha256": "a37dc4230dd7f904313af0d990456bdf81b0ef161a501204aa7fba5030a761aa"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/plist_xml_element.h",
+   "sha256": "d686ad2c740817c764a426ddcc2f01ad91c33347539344e60972c0a8ac05a844"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/pointer.h",
+   "sha256": "1eda95fdf85b85e9862bc0632afb1a51f641a3297977b4db1faff71217d95338"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/serializer.h",
+   "sha256": "841b062676e0bd12abef4654636ac19aa04b4b1b220fbdfc75483ae73eee078f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/service.h",
+   "sha256": "772ca1cfe7455e348096c6ba53753917ffae20a6d30c1bae0b7045ba663c23a6"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/service_instance.h",
+   "sha256": "b315e5535ba2e978aa63051a1ad1f31ad8c1c72e9eb8a6e151327f1ae018565b"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/shmem.h",
+   "sha256": "c68b61a3d11015abafef4629b9836221decde863382f31969d63911829726bdb"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/string.h",
+   "sha256": "c4dc591965ceb2f199b0d29a5b8cefcb894f92b3e7346bbb1ab2fbbfafc73b18"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/uint64.h",
+   "sha256": "128e545eb6512fb7aad4c68866b843acce578399c92d8b0a82838b44a82ce9c7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/objects/uuid.h",
+   "sha256": "ea015b56574a2d8ba0c680c89f56c0baf59bb54a726bf7751343871e99ab4559"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/plist.h",
+   "sha256": "79e2553340b56e0ba0d1a468abfafe64da9404629d1df7391718ae7f1ea196ab"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/prefix.h",
+   "sha256": "1aae370c4f9a4dac202858cdfccbbc5fd216e5173bdfa9a8c6e02ee48564ecbe"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/serialization.h",
+   "sha256": "8e8a141f6191ea3a1123edccad33778b12b772122a04d9b853747dd2bc04ba30"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "internal-include/xpc/util.h",
+   "sha256": "c14f8d2650427c40b7b9da1e920a11f150f0a0cdc8cc393d9a9877e6100664f4"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "scripts/bin2hdr.py",
+   "sha256": "cea7801b7af08a95928a501384f51233040a58cfd04f6b66bb8ef75ea40d0fd8"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/activity.m",
+   "sha256": "156a87bf34bf16a152820c0bdf4b946f354c3bd3a119a20a4d66f9cc2a21169f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/array.m",
+   "sha256": "5af13758adba8e799dce4b039f25a5a204501a7c6e0a2e49becaf81c94ac1262"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/base.m",
+   "sha256": "2ec2fa0c20d6837509a02006adf1bff8b77df658dbb272ada403d4b22f3916dc"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/bool.m",
+   "sha256": "c8cb6c82ef3b5ff34ac4174d1f1a64ac9a55f952cff4e10555b58e79cccda08a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "BSD-3-Clause",
+   "modified": false,
+   "path": "src/bsm_wrappers.c",
+   "sha256": "95c26913cba0e5fd518fbfc0bdaf6e0aac167e0b1c9946eff9a5aaa84372caab"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/bundle.m",
+   "sha256": "6494e2e0ff4dbec25f7854d29e8f8c407c35745d403054709c04938715555c67"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/coalition.m",
+   "sha256": "63c8681408a5805ad0156d2eac951c4c611c378a8167dd8adff608edb7b61de8"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/connection.m",
+   "sha256": "2c419397ff18941987eee923a49f8c858c3c6cd40f017794fe4777636ab322fb"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/data.m",
+   "sha256": "25487a6949ad471f8521c098da3e07de3fdc62f9d41e6f77653d72622b5b36f7"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/date.m",
+   "sha256": "06a589475056283497f464bf87fa3eef3752eab5094e38e7c2e00b0935b7aa09"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/dictionary.m",
+   "sha256": "47d5ad80d0f8777d9cffd9927db15f7058c9307e9e14bf36f7f888b030224562"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/double.m",
+   "sha256": "3becd28a3e1dc292bc0114f79eba3310c66b27813a700a631f8bf75ce061184d"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/endpoint.m",
+   "sha256": "25cc1bb738e7a232173f9f9f156e68b8e64f817e770d04867ced633a9de25266"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/error.m",
+   "sha256": "02cf04d6c74daadcfa0b429046bea8eb3f84a366fd5971fc91591e46f9c94183"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/event.m",
+   "sha256": "1c4e9996dc9e043c8d947c6607ed77373f572736e93f483ab627b93f986fca9a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/fd.m",
+   "sha256": "b976ca5e704db5599bac997154421ffd371f6647a3be05d8083052a088145fac"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/file_transfer.m",
+   "sha256": "e00999737b9e63884af97860e572fa12786b1a14c810241ff4764cc5f58d080c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/init.c",
+   "sha256": "43279e5ff42b79a6c6c7e8847f3d9775bb3ecd37218a7858f173ffc074d945b0"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/int64.m",
+   "sha256": "a082acb0ff8d7637fd936316fa37de97e2a53b5bd74a981a8f2c51dcc7dd886d"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/launchd.m",
+   "sha256": "12337ef33a9144d6c1bb6f21830bc587713006112624e567a44112e80c77a61a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/mach_recv.m",
+   "sha256": "9fb519bbb2f4f62a4bd9456ffd88b6e41bc29e0ed527d77cb5737cd3994fa7a8"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/mach_send.m",
+   "sha256": "3fc1377b0490a5291fdaa06fe6130c79c3a3a72f0593e6f0cb74fd315438864a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/misc.m",
+   "sha256": "216d165ee8c4d9d9fb7332ebefb494f01fb16b694d62bce904ca97dd85bcf55a"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/null.m",
+   "sha256": "a70092f9301272592971944db819126ddf9967d9acb75249ff5d3676e0162c58"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/objc1.m",
+   "sha256": "3270f7d0f190c8a5acb3500cfb4e4275de9c2063e6094aa39cd895aae2c25bbc"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/peer_requirement.c",
+   "sha256": "3b3836d634de34cfdb6984a1021609670ed4005b2bee8825235c2cbca1151f74"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/pipe.m",
+   "sha256": "f6d36c8ecf4ff6342a61d5a94403bd13bcd07f5f96a7b58cf473682a930fe0b4"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/plist.m",
+   "sha256": "69366aa0674ad126d0a4355d223e72e7599eaf083fc9873af44dc57fb60f3080"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/pointer.m",
+   "sha256": "29d3cf605bb48582a79f16d912a74a382d30f2dfcd57418e35036b9a5c1b4058"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/reboot3.c",
+   "sha256": "98162003c0fdcba3953148cf4e94541e107f8f3ee4a4c5c1b7a538188157a01c"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/runtime.m",
+   "sha256": "6440f7263a99b36a1a5f2e711feb9c958e60e5870e1a157d981783637c82e7ba"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/serialization.m",
+   "sha256": "cb0b8b613336fd31c9e682e9ef484f361ca6fa2185d853c3f1988087b58ceb35"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/service.m",
+   "sha256": "2356dddbe57bfd105985fa561696199b0610bbbba7c40d48142e8dc72187f180"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/service_instance.m",
+   "sha256": "6bbcc827e1ac9c11868789f2af231b662fd34568d89b37b32c73b09e18440a1f"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/shmem.m",
+   "sha256": "e2e189319d7ed4674e4353a5084f210baf40abb658c114827bdd420bcfdcb64d"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/string.m",
+   "sha256": "adf627f1b7e5daeb2755f1d7474c78ab55be77915f9912ca6d347735de1cb3d2"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/transaction.m",
+   "sha256": "325670eea96fa598e9c6635d555d33626c11967d533718b29c64171e7b4c9d04"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/type.m",
+   "sha256": "e1828b21c3e4cf6ae6b69d98392535bc9512c1a6fe078017df1774411eeeac06"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/uint64.m",
+   "sha256": "42bf2c6e74ff3bef5bbd11a4444deca371a8891f03b7ee8ec149b21c8cd3fada"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/util.m",
+   "sha256": "3440631a754e35759edd6b8c6e7099037286fae49fe27112768fbace69bd0ad4"
+  },
+  {
+   "evidence": "licence-text",
+   "license": "GPL-3.0-or-later",
+   "modified": false,
+   "path": "src/uuid.m",
+   "sha256": "4c2a640c4ea190c2b9cc9b67148dbb23d2d3519f1f087784e9abb0f3daccfc9d"
+  }
+ ],
+ "name": "darling-libxpc",
+ "revision": "42a95180a19203caa8153ee369a53021e0aed48a",
+ "tool": "policy/imports/imports.py v0",
+ "tree_sha256": "7b88346ac505438f757f44392da2d7582d435b143868da395c8c9c938149a795",
+ "upstream": "https://github.com/darlinghq/darling-libxpc",
+ "v": 0
+}

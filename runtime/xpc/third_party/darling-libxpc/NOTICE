@@ -1,0 +1,14 @@
+darling-libxpc
+Upstream: https://github.com/darlinghq/darling-libxpc
+Revision: 42a95180a19203caa8153ee369a53021e0aed48a
+Imported into runtime/xpc/third_party/darling-libxpc by policy/imports/imports.py v0
+
+Licence BSD-3-Clause: 1 files; text: src/bsm_wrappers.c
+Licence GPL-3.0-or-later: 96 files; text: LICENSES/GPL-3.0-or-later.txt
+
+Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+Copyright (C) 2021 Darling developers
+Copyright (C) 2023 Darling developers
+Copyright (C) 2026 Lubos Dolezel
+Copyright (C) 2026 Darling Developers
+Copyright (c) 2004-2009 Apple Inc.
