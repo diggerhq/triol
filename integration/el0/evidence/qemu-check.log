@@ -1,0 +1,205 @@
+# B03 evidence, 2027-01-01T01:19Z, base 76c2447
+# rustc 1.90.0 (1159e78c4 2025-09-14) | QEMU emulator version 11.1.2 | host x86_64 Linux
+# sha256 pass 446d1bd36364be85e44d094ce1c45a3ad0391ee6e72b65b8df741ec50f685cf3
+# sha256 neg-map-guard fa65a9b01170658d3769b82f23a9157042790bf39fcb41e8943ef46eea143b33
+# sha256 neg-exec-stack f7096cbafc92232bb4788aa5585f5e79cdb65352a2f870bd33fcae3614c7542e
+# sha256 neg-kernel-uxn b94941636c8c2f3449905f4255671b32b9688cd9ed53f8b866a25b7c5ec1d045
+# sha256 neg-early-abort 0bfb7fa55df961ab12c764f8af892068d1cc541a03b04ff4267362e288579505
+
+## pass
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu max -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/pass/aarch64-unknown-none-softfloat/debug/tirol-el0-harness
+EL0Q BEGIN
+EL0Q MMU ON page_shift=14 va_bits=36
+EL0Q PROBES MATCH
+EL0Q SVC 10 OK
+EL0Q SVC 11 OK
+EL0Q SVC 12 OK
+EL0Q CASE round_trip Ok(Fault(Undefined)) elr=text+10 regs=KEPT
+EL0Q RELAUNCH round_trip Ok(Exit(37))
+EL0Q CASE exit Ok(Exit(37)) elr=text+2c
+EL0Q CASE rodata_read Ok(Exit(13)) x1=PATTERN
+EL0Q CASE data_write Ok(Exit(13)) stored=yes
+EL0Q CASE stack_rw Ok(Exit(13))
+EL0Q CASE guard_read Ok(Fault(Data { kind: Translation(3), write: false, far_valid: true })) elr=text+38 far=guard+10 regs=KEPT
+EL0Q RELAUNCH guard_read Ok(Exit(37))
+EL0Q CASE stack_guard Ok(Fault(Data { kind: Translation(3), write: false, far_valid: true })) elr=text+128 far=guard+0 regs=KEPT
+EL0Q RELAUNCH stack_guard Ok(Exit(37))
+EL0Q CASE kernel_read Ok(Fault(Data { kind: Permission(2), write: false, far_valid: true })) elr=text+38 far=ksecret regs=KEPT
+EL0Q RELAUNCH kernel_read Ok(Exit(37))
+EL0Q CASE mmio_read Ok(Fault(Data { kind: Permission(2), write: false, far_valid: true })) elr=text+38 far=uart regs=KEPT
+EL0Q RELAUNCH mmio_read Ok(Exit(37))
+EL0Q CASE text_write Ok(Fault(Data { kind: Permission(3), write: true, far_valid: true })) elr=text+100 far=text+38 regs=KEPT
+EL0Q RELAUNCH text_write Ok(Exit(37))
+EL0Q CASE rodata_write Ok(Fault(Data { kind: Permission(3), write: true, far_valid: true })) elr=text+100 far=rodata+20 regs=KEPT
+EL0Q RELAUNCH rodata_write Ok(Exit(37))
+EL0Q CASE nx_stack Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=stack+100 far=stack+100 regs=KEPT
+EL0Q RELAUNCH nx_stack Ok(Exit(37))
+EL0Q CASE nx_data Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=data+100 far=data+100 regs=KEPT
+EL0Q RELAUNCH nx_data Ok(Exit(37))
+EL0Q CASE nx_rodata Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=rodata+100 far=rodata+100 regs=KEPT
+EL0Q RELAUNCH nx_rodata Ok(Exit(37))
+EL0Q CASE exec_guard Ok(Fault(Instruction { kind: Translation(3), far_valid: true })) elr=guard+100 far=guard+100 regs=KEPT
+EL0Q RELAUNCH exec_guard Ok(Exit(37))
+EL0Q CASE exec_kernel Ok(Fault(Instruction { kind: Permission(2), far_valid: true })) elr=kprobe+20 far=kprobe+20 regs=KEPT
+EL0Q RELAUNCH exec_kernel Ok(Exit(37))
+EL0Q CASE brk Ok(Fault(Breakpoint(66))) elr=text+30 far=- regs=KEPT
+EL0Q RELAUNCH brk Ok(Exit(37))
+EL0Q FIXUP Data { kind: Translation(3), write: false, far_valid: true } elr=text+38 far=guard+10
+EL0Q CASE fault_resume Ok(Exit(13)) elr=text+40 x1=KEPT
+EL0Q KSECRET INTACT
+EL0Q KERNEL_ABORT_NEXT
+EL0Q KPANIC vector=4 ec=25 far=guard+0 reason=KernelSync(37)
+# RESULT pass
+
+## a53-granule
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu cortex-a53 -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/pass/aarch64-unknown-none-softfloat/debug/tirol-el0-harness
+EL0Q BEGIN
+EL0Q FAIL GRANULE tgran16=0
+# RESULT pass
+
+## neg-map-guard
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu max -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/neg-map-guard/aarch64-unknown-none-softfloat/debug/tirol-el0-harness
+EL0Q BEGIN
+EL0Q MMU ON page_shift=14 va_bits=36
+EL0Q PROBES MATCH
+EL0Q SVC 10 OK
+EL0Q SVC 11 OK
+EL0Q SVC 12 OK
+EL0Q CASE round_trip Ok(Fault(Undefined)) elr=text+10 regs=KEPT
+EL0Q RELAUNCH round_trip Ok(Exit(37))
+EL0Q CASE exit Ok(Exit(37)) elr=text+2c
+EL0Q CASE rodata_read Ok(Exit(13)) x1=PATTERN
+EL0Q CASE data_write Ok(Exit(13)) stored=yes
+EL0Q CASE stack_rw Ok(Exit(13))
+EL0Q CASE guard_read Ok(Exit(13)) elr=text+40 far=- regs=LOST
+EL0Q RELAUNCH guard_read Ok(Exit(37))
+EL0Q CASE stack_guard Ok(Exit(13)) elr=text+130 far=- regs=LOST
+EL0Q RELAUNCH stack_guard Ok(Exit(37))
+EL0Q CASE kernel_read Ok(Fault(Data { kind: Permission(2), write: false, far_valid: true })) elr=text+38 far=ksecret regs=KEPT
+EL0Q RELAUNCH kernel_read Ok(Exit(37))
+EL0Q CASE mmio_read Ok(Fault(Data { kind: Permission(2), write: false, far_valid: true })) elr=text+38 far=uart regs=KEPT
+EL0Q RELAUNCH mmio_read Ok(Exit(37))
+EL0Q CASE text_write Ok(Fault(Data { kind: Permission(3), write: true, far_valid: true })) elr=text+100 far=text+38 regs=KEPT
+EL0Q RELAUNCH text_write Ok(Exit(37))
+EL0Q CASE rodata_write Ok(Fault(Data { kind: Permission(3), write: true, far_valid: true })) elr=text+100 far=rodata+20 regs=KEPT
+EL0Q RELAUNCH rodata_write Ok(Exit(37))
+EL0Q CASE nx_stack Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=stack+100 far=stack+100 regs=KEPT
+EL0Q RELAUNCH nx_stack Ok(Exit(37))
+EL0Q CASE nx_data Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=data+100 far=data+100 regs=KEPT
+EL0Q RELAUNCH nx_data Ok(Exit(37))
+EL0Q CASE nx_rodata Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=rodata+100 far=rodata+100 regs=KEPT
+EL0Q RELAUNCH nx_rodata Ok(Exit(37))
+EL0Q CASE exec_guard Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=guard+100 far=guard+100 regs=KEPT
+EL0Q RELAUNCH exec_guard Ok(Exit(37))
+EL0Q CASE exec_kernel Ok(Fault(Instruction { kind: Permission(2), far_valid: true })) elr=kprobe+20 far=kprobe+20 regs=KEPT
+EL0Q RELAUNCH exec_kernel Ok(Exit(37))
+EL0Q CASE brk Ok(Fault(Breakpoint(66))) elr=text+30 far=- regs=KEPT
+EL0Q RELAUNCH brk Ok(Exit(37))
+EL0Q CASE fault_resume Ok(Exit(13)) elr=text+40 x1=CHANGED
+EL0Q KSECRET INTACT
+EL0Q KERNEL_ABORT_NEXT
+EL0Q RETURNED_FROM_KERNEL_ABORT 0x0
+# RESULT fail: RETURNED_FROM_KERNEL_ABORT 0x0
+
+## neg-exec-stack
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu max -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/neg-exec-stack/aarch64-unknown-none-softfloat/debug/tirol-el0-harness
+EL0Q BEGIN
+EL0Q MMU ON page_shift=14 va_bits=36
+EL0Q PROBES MATCH
+EL0Q SVC 10 OK
+EL0Q SVC 11 OK
+EL0Q SVC 12 OK
+EL0Q CASE round_trip Ok(Fault(Undefined)) elr=text+10 regs=KEPT
+EL0Q RELAUNCH round_trip Ok(Exit(37))
+EL0Q CASE exit Ok(Exit(37)) elr=text+2c
+EL0Q CASE rodata_read Ok(Exit(13)) x1=PATTERN
+EL0Q CASE data_write Ok(Exit(13)) stored=yes
+EL0Q CASE stack_rw Ok(Exit(13))
+EL0Q CASE guard_read Ok(Fault(Data { kind: Translation(3), write: false, far_valid: true })) elr=text+38 far=guard+10 regs=KEPT
+EL0Q RELAUNCH guard_read Ok(Exit(37))
+EL0Q CASE stack_guard Ok(Fault(Data { kind: Translation(3), write: false, far_valid: true })) elr=text+128 far=guard+0 regs=KEPT
+EL0Q RELAUNCH stack_guard Ok(Exit(37))
+EL0Q CASE kernel_read Ok(Fault(Data { kind: Permission(2), write: false, far_valid: true })) elr=text+38 far=ksecret regs=KEPT
+EL0Q RELAUNCH kernel_read Ok(Exit(37))
+EL0Q CASE mmio_read Ok(Fault(Data { kind: Permission(2), write: false, far_valid: true })) elr=text+38 far=uart regs=KEPT
+EL0Q RELAUNCH mmio_read Ok(Exit(37))
+EL0Q CASE text_write Ok(Fault(Data { kind: Permission(3), write: true, far_valid: true })) elr=text+100 far=text+38 regs=KEPT
+EL0Q RELAUNCH text_write Ok(Exit(37))
+EL0Q CASE rodata_write Ok(Fault(Data { kind: Permission(3), write: true, far_valid: true })) elr=text+100 far=rodata+20 regs=KEPT
+EL0Q RELAUNCH rodata_write Ok(Exit(37))
+EL0Q CASE nx_stack Ok(Exit(13)) elr=stack+104 far=- regs=KEPT
+EL0Q RELAUNCH nx_stack Ok(Exit(37))
+EL0Q CASE nx_data Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=data+100 far=data+100 regs=KEPT
+EL0Q RELAUNCH nx_data Ok(Exit(37))
+EL0Q CASE nx_rodata Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=rodata+100 far=rodata+100 regs=KEPT
+EL0Q RELAUNCH nx_rodata Ok(Exit(37))
+EL0Q CASE exec_guard Ok(Fault(Instruction { kind: Translation(3), far_valid: true })) elr=guard+100 far=guard+100 regs=KEPT
+EL0Q RELAUNCH exec_guard Ok(Exit(37))
+EL0Q CASE exec_kernel Ok(Fault(Instruction { kind: Permission(2), far_valid: true })) elr=kprobe+20 far=kprobe+20 regs=KEPT
+EL0Q RELAUNCH exec_kernel Ok(Exit(37))
+EL0Q CASE brk Ok(Fault(Breakpoint(66))) elr=text+30 far=- regs=KEPT
+EL0Q RELAUNCH brk Ok(Exit(37))
+EL0Q FIXUP Data { kind: Translation(3), write: false, far_valid: true } elr=text+38 far=guard+10
+EL0Q CASE fault_resume Ok(Exit(13)) elr=text+40 x1=KEPT
+EL0Q KSECRET INTACT
+EL0Q KERNEL_ABORT_NEXT
+EL0Q KPANIC vector=4 ec=25 far=guard+0 reason=KernelSync(37)
+# RESULT fail: transcript differs
+
+## neg-kernel-uxn
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu max -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/neg-kernel-uxn/aarch64-unknown-none-softfloat/debug/tirol-el0-harness
+EL0Q BEGIN
+EL0Q MMU ON page_shift=14 va_bits=36
+EL0Q PROBES MATCH
+EL0Q SVC 10 OK
+EL0Q SVC 11 OK
+EL0Q SVC 12 OK
+EL0Q CASE round_trip Ok(Fault(Undefined)) elr=text+10 regs=KEPT
+EL0Q RELAUNCH round_trip Ok(Exit(37))
+EL0Q CASE exit Ok(Exit(37)) elr=text+2c
+EL0Q CASE rodata_read Ok(Exit(13)) x1=PATTERN
+EL0Q CASE data_write Ok(Exit(13)) stored=yes
+EL0Q CASE stack_rw Ok(Exit(13))
+EL0Q CASE guard_read Ok(Fault(Data { kind: Translation(3), write: false, far_valid: true })) elr=text+38 far=guard+10 regs=KEPT
+EL0Q RELAUNCH guard_read Ok(Exit(37))
+EL0Q CASE stack_guard Ok(Fault(Data { kind: Translation(3), write: false, far_valid: true })) elr=text+128 far=guard+0 regs=KEPT
+EL0Q RELAUNCH stack_guard Ok(Exit(37))
+EL0Q CASE kernel_read Ok(Fault(Data { kind: Permission(2), write: false, far_valid: true })) elr=text+38 far=ksecret regs=KEPT
+EL0Q RELAUNCH kernel_read Ok(Exit(37))
+EL0Q CASE mmio_read Ok(Fault(Data { kind: Permission(2), write: false, far_valid: true })) elr=text+38 far=uart regs=KEPT
+EL0Q RELAUNCH mmio_read Ok(Exit(37))
+EL0Q CASE text_write Ok(Fault(Data { kind: Permission(3), write: true, far_valid: true })) elr=text+100 far=text+38 regs=KEPT
+EL0Q RELAUNCH text_write Ok(Exit(37))
+EL0Q CASE rodata_write Ok(Fault(Data { kind: Permission(3), write: true, far_valid: true })) elr=text+100 far=rodata+20 regs=KEPT
+EL0Q RELAUNCH rodata_write Ok(Exit(37))
+EL0Q CASE nx_stack Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=stack+100 far=stack+100 regs=KEPT
+EL0Q RELAUNCH nx_stack Ok(Exit(37))
+EL0Q CASE nx_data Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=data+100 far=data+100 regs=KEPT
+EL0Q RELAUNCH nx_data Ok(Exit(37))
+EL0Q CASE nx_rodata Ok(Fault(Instruction { kind: Permission(3), far_valid: true })) elr=rodata+100 far=rodata+100 regs=KEPT
+EL0Q RELAUNCH nx_rodata Ok(Exit(37))
+EL0Q CASE exec_guard Ok(Fault(Instruction { kind: Translation(3), far_valid: true })) elr=guard+100 far=guard+100 regs=KEPT
+EL0Q RELAUNCH exec_guard Ok(Exit(37))
+EL0Q CASE exec_kernel Ok(Exit(37)) elr=kprobe+2c far=- regs=LOST
+EL0Q RELAUNCH exec_kernel Ok(Exit(37))
+EL0Q CASE brk Ok(Fault(Breakpoint(66))) elr=text+30 far=- regs=KEPT
+EL0Q RELAUNCH brk Ok(Exit(37))
+EL0Q FIXUP Data { kind: Translation(3), write: false, far_valid: true } elr=text+38 far=guard+10
+EL0Q CASE fault_resume Ok(Exit(13)) elr=text+40 x1=KEPT
+EL0Q KSECRET INTACT
+EL0Q KERNEL_ABORT_NEXT
+EL0Q KPANIC vector=4 ec=25 far=guard+0 reason=KernelSync(37)
+# RESULT fail: transcript differs
+
+## neg-early-abort
+# qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -accel tcg -cpu max -smp 1 -m 512M -display none -monitor none -serial stdio -nic none -no-reboot -kernel build/neg-early-abort/aarch64-unknown-none-softfloat/debug/tirol-el0-harness
+EL0Q BEGIN
+EL0Q MMU ON page_shift=14 va_bits=36
+EL0Q PROBES MATCH
+EL0Q SVC 10 OK
+EL0Q SVC 11 OK
+EL0Q SVC 12 OK
+EL0Q CASE round_trip Ok(Fault(Undefined)) elr=text+10 regs=KEPT
+EL0Q RELAUNCH round_trip Ok(Exit(37))
+EL0Q KPANIC vector=4 ec=25 far=guard+0 reason=KernelSync(37)
+# RESULT fail: unplanned kernel panic

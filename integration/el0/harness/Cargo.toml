@@ -1,0 +1,34 @@
+[package]
+name = "tirol-el0-harness"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# B03 disposable QEMU harness: A07 vectors + stub MMU + raw EL0 probes.
+# Not the Tirol kernel.
+[[bin]]
+name = "tirol-el0-harness"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-traps = { path = "../../../kernel/traps" }
+tirol-el0-mmu-stub = { path = "../stubs/mmu" }
+
+[features]
+# Negative controls: each weakens exactly one protection; the pass transcript
+# must then be rejected (see check.sh).
+neg-map-guard = []
+neg-exec-stack = []
+neg-kernel-uxn = []
+neg-early-abort = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
