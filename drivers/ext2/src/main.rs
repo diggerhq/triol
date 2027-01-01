@@ -69,8 +69,8 @@ mod guest {
                 Err(FsError::NoSpace)
             );
             assert_eq!(calls, 1);
-            assert_eq!(fs.max_file_size(), 4096);
-            let mut buffer = [0xcc; 4096];
+            assert_eq!(fs.max_file_size(), 32768);
+            let mut buffer = [0xcc; 32768];
             assert_eq!(fs.load(name, &mut buffer), Ok(expected.len()));
             assert!(buffer[..expected.len()] == *expected);
             assert!(buffer[expected.len()..].iter().all(|&v| v == 0xcc));
@@ -83,12 +83,12 @@ mod guest {
         let mut challenge = [0; 22];
         read_file(d, b"test.txt", &mut challenge)?;
         let name = &challenge[6..];
-        let mut data = [0; 4096];
+        let mut data = [0; 32768];
         for (i, byte) in data.iter_mut().enumerate() {
-            *byte = name[i % 16] ^ (i as u8);
+            *byte = name[i % 16] ^ (i as u8) ^ ((i >> 12) as u8);
         }
         let now = 1798761600;
-        let mut actual = [0; 4096];
+        let mut actual = [0; 32768];
         let current = load_file(d, name, &mut actual);
         if d.read_only() {
             assert_eq!(create_file(d, name, &data, now), Err(Error::ReadOnly));
@@ -101,7 +101,10 @@ mod guest {
                 &data[..len],
             );
             print(match len {
-                4096 => b"FOUND ",
+                32768 => b"FOUND ",
+                4097 => b"PARTIAL ",
+                4096 => b"ONE ",
+                32767 => b"LONG ",
                 0 => b"EMPTY ",
                 17 => b"SHORT ",
                 _ => panic!(),
@@ -111,7 +114,7 @@ mod guest {
             match current {
                 Err(Error::Missing) => {
                     assert_eq!(create_file(d, b"../x", &data, now), Err(Error::Directory));
-                    assert_eq!(create_file(d, name, &[0; 4097], now), Err(Error::Length));
+                    assert_eq!(create_file(d, name, &[0; 32769], now), Err(Error::Length));
                     assert_eq!(replace_file(d, name, &[], now), Err(Error::Missing));
                     let mut disk = Ext2::open(d).unwrap();
                     let fs: &mut dyn RootFiles = &mut disk;
@@ -129,27 +132,27 @@ mod guest {
                     assert_eq!(create_file(d, name, b"x", now), Err(Error::Exists));
                     print(b"CREATED ");
                 }
-                Ok(4096) => {
-                    assert!(actual == data);
-                    Ext2::open(d)
-                        .unwrap()
-                        .store(Name::new(name).unwrap(), WriteMode::Replace, &[], now)
-                        .unwrap();
-                    print(b"TRUNCATED ");
-                }
-                Ok(0) => {
+                Ok(len) => {
+                    assert!(actual[..len] == data[..len]);
+                    let (size, label): (usize, &[u8]) = match len {
+                        32768 => (4097, b"SHRANK "),
+                        4097 => (4096, b"ALIGNED "),
+                        4096 => (0, b"TRUNCATED "),
+                        0 => (17, b"REGROWN "),
+                        17 => (32767, b"EXPANDED "),
+                        _ => panic!(),
+                    };
                     Ext2::open(d)
                         .unwrap()
                         .store(
                             Name::new(name).unwrap(),
                             WriteMode::Replace,
-                            &data[..17],
+                            &data[..size],
                             now,
                         )
                         .unwrap();
-                    print(b"REGROWN ");
+                    print(label);
                 }
-                Ok(_) => panic!(),
                 Err(e) => return Err(e),
             }
         }
