@@ -2,7 +2,7 @@
 //!
 //! `no_std`, no unsafe code, no allocation. Built on A06's [`tirol_memory`] ownership model:
 //! this crate decides what a Darwin call means, A06 decides which frames move, and the
-//! hardware adapter (B01) applies the ordered actions.
+//! B01's `tirol_mmu::Machine` applies them to real stage-1 tables.
 //!
 //! Every answer is one of three things: a value, a Darwin errno the reference would also
 //! return for the same input ([`Fail::Errno`]), or an explicit [`Fail::Unsupported`] that the
@@ -18,6 +18,7 @@ pub mod sysctl;
 pub mod vm;
 
 pub use tirol_memory;
+pub use tirol_mmu;
 
 /// Darwin errno values used here (xnu-12377.121.6 `bsd/sys/errno.h`).
 pub mod errno {

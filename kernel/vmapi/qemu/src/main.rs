@@ -2,9 +2,12 @@
 //!
 //! Measures the guest's own platform values (granule support, cache line, counter frequency,
 //! CPUs and RAM from the device tree, RTC), derives `Platform`, the clock and the sysctl table
-//! from them, and drives the VM calls against the A06 model over a RAM buffer.
+//! from them, and drives the VM calls through B01's `Machine`: real 16 KiB stage-1 tables in
+//! guest RAM, real TLBI/DSB/ISB and cache maintenance, kernel aliases flipped for executable
+//! frames. The MMU stays off here, so the tables are checked by B01's software walker and alias
+//! checker, not by the hardware walker (B01's own harness proves the two agree).
 //! Lines starting `F02Q MEASURED` vary by host and run; every other `F02Q` line is compared.
-//! This is not the Tirol kernel and applies no page tables (that is B01's evidence).
+//! This is not the Tirol kernel.
 #![no_std]
 #![no_main]
 
@@ -12,11 +15,15 @@ use core::arch::{asm, global_asm};
 use core::fmt::{self, Write};
 use core::ptr::{addr_of_mut, read_volatile, write_volatile};
 
+use core::cell::RefCell;
 use tirol_vmapi::clock::{Clock, Counter, WallAnchor};
 use tirol_vmapi::layout::MACOS_ARM64_16K as PROF;
 use tirol_vmapi::platform::{Platform, Raw};
 use tirol_vmapi::sysctl::{self, Value};
-use tirol_vmapi::tirol_memory::{Action, FrameAllocator, Granule, HwSink, Perm, SliceMemory};
+use tirol_vmapi::tirol_memory::{Asid, Error, FrameAllocator, FrameSource, Granule, Perm};
+use tirol_vmapi::tirol_mmu::desc::{self, Prot, KOFF};
+use tirol_vmapi::tirol_mmu::table::{self, Created, Walk};
+use tirol_vmapi::tirol_mmu::{alias, Arch, Machine, Memory, Phys};
 use tirol_vmapi::vm::{flags::*, Env, Kind, Vm};
 use tirol_vmapi::Fail;
 
@@ -157,34 +164,180 @@ fn dtb_facts() -> Option<(u32, u64)> {
     }
 }
 
-#[derive(Default)]
-struct Count {
-    maps: u32,
-    protects: u32,
-    unmaps: u32,
-    released: u32,
-    sync: u32,
-    other: u32,
-}
-impl HwSink for Count {
-    fn push(&mut self, a: Action) {
-        match a {
-            Action::Map { .. } => self.maps += 1,
-            Action::Protect { .. } => self.protects += 1,
-            Action::Unmap { .. } => self.unmaps += 1,
-            Action::FrameReleased { .. } => self.released += 1,
-            Action::SyncInstructions { .. } => self.sync += 1,
-            _ => self.other += 1,
-        }
-    }
-}
-
 const FRAMES: usize = 32;
+const TABLES: usize = 16;
+const KTABLES: usize = 8;
 const PAGE: u64 = 16 * 1024;
 
 #[repr(C, align(16384))]
-struct Ram([u8; FRAMES * PAGE as usize]);
-static mut RAM: Ram = Ram([0; FRAMES * PAGE as usize]);
+struct Pool<const N: usize>([[u8; PAGE as usize]; N]);
+static mut RAM: Pool<FRAMES> = Pool([[0; PAGE as usize]; FRAMES]);
+static mut UTAB: Pool<TABLES> = Pool([[0; PAGE as usize]; TABLES]);
+static mut KTAB: Pool<KTABLES> = Pool([[0; PAGE as usize]; KTABLES]);
+
+fn pool_base<const N: usize>(p: *mut Pool<N>) -> u64 {
+    p as u64
+}
+
+/// Guest RAM by physical address. The MMU is off, so a PA is also the address used here.
+struct Pa;
+impl Memory for Pa {
+    fn load(&self, pa: u64) -> u64 {
+        // SAFETY: B01 only passes slots of table frames taken from the static pools.
+        unsafe { read_volatile(pa as *const u64) }
+    }
+    fn store(&mut self, pa: u64, v: u64) {
+        // SAFETY: as for load; slots are 8-byte aligned.
+        unsafe { write_volatile(pa as *mut u64, v) }
+    }
+    fn read(&self, pa: u64, buf: &mut [u8]) -> Result<(), Error> {
+        for (i, b) in buf.iter_mut().enumerate() {
+            // SAFETY: Machine checked the kernel linear map covers these bytes (pool RAM).
+            *b = unsafe { read_volatile((pa + i as u64) as *const u8) };
+        }
+        Ok(())
+    }
+    fn write(&mut self, pa: u64, data: &[u8]) -> Result<(), Error> {
+        for (i, b) in data.iter().enumerate() {
+            // SAFETY: Machine checked the kernel linear map is writable here.
+            unsafe { write_volatile((pa + i as u64) as *mut u8, *b) };
+        }
+        Ok(())
+    }
+    fn zero(&mut self, pa: u64, len: u64) -> Result<(), Error> {
+        let mut a = pa;
+        while a < pa + len {
+            self.store(a, 0);
+            a += 8;
+        }
+        Ok(())
+    }
+}
+
+/// Real maintenance instructions, counted.
+#[derive(Default)]
+struct Cpu {
+    tlbi: u32,
+    barriers: u32,
+    icache: u32,
+    ttbr0: u32,
+}
+const VA_FIELD: u64 = (1 << 44) - 1;
+impl Arch for Cpu {
+    fn tlbi_va(&mut self, asid: Asid, va: u64) {
+        let arg = (u64::from(asid) << 48) | ((va >> 12) & VA_FIELD);
+        // SAFETY: TLB maintenance only.
+        unsafe { asm!("dsb ishst", "tlbi vae1is, {}", in(reg) arg, options(nostack)) }
+        self.tlbi += 1;
+    }
+    fn tlbi_kva(&mut self, va: u64) {
+        let arg = (va >> 12) & VA_FIELD;
+        // SAFETY: TLB maintenance only.
+        unsafe { asm!("dsb ishst", "tlbi vaae1is, {}", in(reg) arg, options(nostack)) }
+        self.tlbi += 1;
+    }
+    fn tlbi_asid(&mut self, asid: Asid) {
+        let arg = u64::from(asid) << 48;
+        // SAFETY: TLB maintenance only.
+        unsafe { asm!("dsb ishst", "tlbi aside1is, {}", in(reg) arg, options(nostack)) }
+        self.tlbi += 1;
+    }
+    fn barrier(&mut self) {
+        // SAFETY: barriers only.
+        unsafe { asm!("dsb ish", "isb", options(nostack)) }
+        self.barriers += 1;
+    }
+    fn sync_icache(&mut self, kva: u64, len: u64) {
+        // MMU off: the linear alias KVA = PA + KOFF is reached at its PA.
+        let pa = kva.wrapping_sub(KOFF);
+        let line = 4u64 << ((sysreg!("ctr_el0") >> 16) & 0xf);
+        let mut a = pa & !(line - 1);
+        while a < pa + len {
+            // SAFETY: cleaning a RAM line to PoU changes no contents.
+            unsafe { asm!("dc cvau, {}", in(reg) a, options(nostack)) }
+            a += line;
+        }
+        // SAFETY: cache maintenance and barriers only.
+        unsafe { asm!("dsb ish", "ic ialluis", "dsb ish", "isb", options(nostack)) }
+        self.icache += 1;
+    }
+    fn set_ttbr0(&mut self, v: u64) {
+        // SAFETY: the MMU is off; TTBR0 takes effect only once it is on.
+        unsafe { asm!("msr ttbr0_el1, {}", "isb", in(reg) v, options(nostack)) }
+        self.ttbr0 += 1;
+    }
+}
+
+/// Bump allocator over the kernel table pool (never freed, like a boot-time pool).
+struct Bump(u64, u64);
+impl FrameSource for Bump {
+    fn granule(&self) -> Granule {
+        Granule::K16
+    }
+    fn alloc(&mut self, _: Asid) -> Result<u64, Error> {
+        if self.0 >= self.1 {
+            return Err(Error::OutOfMemory);
+        }
+        self.0 += PAGE;
+        Ok(self.0 - PAGE)
+    }
+    fn free(&mut self, _: Asid, _: u64) -> Result<(), Error> {
+        Err(Error::Unsupported)
+    }
+    fn claim_asid(&mut self, _: Asid) -> Result<(), Error> {
+        Ok(())
+    }
+    fn release_asid(&mut self, _: Asid) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
+type Mmu = RefCell<Machine<Pa, Cpu>>;
+
+/// The machine: a kernel root whose linear map covers the data pool read/write.
+fn machine(data: u64) -> Mmu {
+    let k = pool_base(addr_of_mut!(KTAB));
+    let mut pool = Bump(k, k + KTABLES as u64 * PAGE);
+    let mut m = Pa;
+    let kroot = table::new_table(&mut m, &mut pool, 1).unwrap();
+    let empty = table::new_table(&mut m, &mut pool, 1).unwrap();
+    let mut pa = data;
+    while pa < data + FRAMES as u64 * PAGE {
+        let mut c = Created::default();
+        table::ensure(&mut m, &mut pool, 1, kroot, pa + KOFF, &mut c).unwrap();
+        table::install(
+            &mut m,
+            kroot,
+            pa + KOFF,
+            desc::page(pa, Prot::K_RW, true).unwrap(),
+        )
+        .unwrap();
+        pa += PAGE;
+    }
+    RefCell::new(Machine::new(m, Cpu::default(), kroot, empty))
+}
+
+fn uprot(m: &Mmu, asid: Asid, va: u64) -> &'static str {
+    let m = m.borrow();
+    let Ok(root) = m.root(asid) else {
+        return "no-root";
+    };
+    match table::walk(&m.mem, root, va) {
+        Walk::Page { desc: d, .. } => desc::prot_of(d).map_or("invalid", |p| p.name()),
+        Walk::Missing(1) => "missing-l1",
+        Walk::Missing(2) => "missing-l2",
+        Walk::Missing(_) => "missing-l3",
+        Walk::Bad(_) => "bad",
+    }
+}
+
+fn kprot(m: &Mmu, pa: u64) -> &'static str {
+    let m = m.borrow();
+    match table::walk(&m.mem, m.kroot, pa + KOFF) {
+        Walk::Page { desc: d, .. } => desc::prot_of(d).map_or("invalid", |p| p.name()),
+        _ => "missing",
+    }
+}
 
 fn show<T: fmt::Debug>(what: &str, r: Result<T, Fail>) {
     match r {
@@ -197,48 +350,60 @@ fn show<T: fmt::Debug>(what: &str, r: Result<T, Fail>) {
 }
 
 fn vm_script() {
-    // SAFETY: single-threaded probe; RAM is only reached through this one slice.
-    let ram: &mut [u8] = unsafe { &mut (*addr_of_mut!(RAM)).0 };
-    let base = ram.as_ptr() as u64;
-    let mut mem = SliceMemory::new(base, ram).unwrap();
+    let data = pool_base(addr_of_mut!(RAM));
+    let tabs = pool_base(addr_of_mut!(UTAB));
+    let mmu = machine(data);
     let mut fr =
-        FrameAllocator::<FRAMES>::new(Granule::K16, base, FRAMES as u64 * PAGE, &[]).unwrap();
-    let mut hw = Count::default();
-    let mut vm: Vm<64> = Vm::new(&mut fr, 1, PROF).unwrap();
+        FrameAllocator::<FRAMES>::new(Granule::K16, data, FRAMES as u64 * PAGE, &[]).unwrap();
+    let mut tb =
+        FrameAllocator::<TABLES>::new(Granule::K16, tabs, TABLES as u64 * PAGE, &[]).unwrap();
     macro_rules! env {
         () => {
             Env {
+                mmu: &mmu,
                 frames: &mut fr,
-                mem: &mut mem,
-                hw: &mut hw,
+                tables: &mut tb,
             }
         };
     }
+    let mut vm: Vm<64> = Vm::new(env!(), 1, PROF).unwrap();
+    out!("F02Q VM tables_after_new={}", tb.live_frames());
     const ANON: i32 = MAP_ANON | MAP_PRIVATE;
     const RW: i32 = PROT_READ | PROT_WRITE;
+    // Dirty the data pool first so zero fill is observable.
+    for f in 0..FRAMES as u64 {
+        Pa.write(data + f * PAGE, &[0xAA; 64]).unwrap();
+    }
     let a = vm.mmap(env!(), 0, 3 * PAGE, RW, ANON, -1, 0);
     show("mmap_anon", a);
     let a = a.unwrap();
+    out!(
+        "F02Q VM table a={} a+1={} a+3={} tables={}",
+        uprot(&mmu, 1, a),
+        uprot(&mmu, 1, a + PAGE),
+        uprot(&mmu, 1, a + 3 * PAGE),
+        tb.live_frames()
+    );
     let mut z = [0xffu8; 16];
-    vm.space().copy_in(&mem, a + PAGE, &mut z).unwrap();
+    vm.space().copy_in(&Phys(&mmu), a + PAGE, &mut z).unwrap();
     out!(
         "F02Q VM zero_fill {}",
         if z == [0; 16] { "ok" } else { "BAD" }
     );
-    show("mprotect_r", vm.mprotect(&mut hw, a, PAGE, PROT_READ));
-    let denied = vm.space().copy_out(&mut mem, a, b"x").is_err();
+    show("mprotect_r", vm.mprotect(&mmu, a, PAGE, PROT_READ));
+    out!("F02Q VM table a_after_r={}", uprot(&mmu, 1, a));
+    let denied = vm.space().copy_out(&mut Phys(&mmu), a, b"x").is_err();
     out!(
         "F02Q VM write_after_r {}",
         if denied { "denied" } else { "ALLOWED" }
     );
+    show("mprotect_none", vm.mprotect(&mmu, a, PAGE, PROT_NONE));
+    out!("F02Q VM table a_after_none={}", uprot(&mmu, 1, a));
     show(
         "mprotect_rx_anon",
-        vm.mprotect(&mut hw, a, PAGE, PROT_READ | PROT_EXEC),
+        vm.mprotect(&mmu, a, PAGE, PROT_READ | PROT_EXEC),
     );
-    show(
-        "mprotect_hole",
-        vm.mprotect(&mut hw, a, 4 * PAGE, PROT_READ),
-    );
+    show("mprotect_hole", vm.mprotect(&mmu, a, 4 * PAGE, PROT_READ));
     show(
         "mmap_shared",
         vm.mmap(env!(), 0, PAGE, RW, MAP_ANON | MAP_SHARED, -1, 0),
@@ -254,26 +419,57 @@ fn vm_script() {
         "mmap_fixed_commpage",
         vm.mmap(env!(), cp, PAGE, RW, ANON | MAP_FIXED, -1, 0),
     );
+    out!("F02Q VM table commpage={}", uprot(&mmu, 1, cp));
     show(
         "mmap_hint_commpage",
         vm.mmap(env!(), cp - PAGE, 2 * PAGE, RW, ANON, -1, 0),
     );
-    vm.install(env!(), 0x1_0000_0000, PAGE, Perm::RX, Perm::RX, Kind::Image)
+    let img = 0x1_0000_0000;
+    vm.install(env!(), img, PAGE, Perm::R, Perm::RX, Kind::Image)
         .unwrap();
+    let ipa = vm.space().translate(img).unwrap().0;
+    out!("F02Q VM alias image_r={}", kprot(&mmu, ipa));
+    let before = mmu.borrow().arch.icache;
+    show(
+        "mprotect_image_rx",
+        vm.mprotect(&mmu, img, PAGE, PROT_READ | PROT_EXEC),
+    );
+    out!(
+        "F02Q VM alias image_rx={} table={} icache_syncs={}",
+        kprot(&mmu, ipa),
+        uprot(&mmu, 1, img),
+        mmu.borrow().arch.icache - before
+    );
+    {
+        let m = mmu.borrow();
+        let root = m.root(1).unwrap();
+        match alias::check(&m.mem, m.kroot, &[root]) {
+            Ok(st) => out!(
+                "F02Q VM wx_alias_check ok kernel_pages={} user_pages={}",
+                st.kernel_pages,
+                st.user_pages
+            ),
+            Err(v) => out!("F02Q VM wx_alias_check BAD {v:?}"),
+        }
+    }
     show(
         "mmap_fixed_over_image",
-        vm.mmap(env!(), 0x1_0000_0000, PAGE, RW, ANON | MAP_FIXED, -1, 0),
+        vm.mmap(env!(), img, PAGE, RW, ANON | MAP_FIXED, -1, 0),
     );
-    show(
-        "mprotect_image_rw",
-        vm.mprotect(&mut hw, 0x1_0000_0000, PAGE, RW),
-    );
+    show("mprotect_image_rw", vm.mprotect(&mmu, img, PAGE, RW));
     show(
         "mmap_fixed_replace",
         vm.mmap(env!(), a + PAGE, PAGE, RW, ANON | MAP_FIXED, -1, 0),
     );
+    let t0 = mmu.borrow().arch.tlbi;
     show("munmap_hole_span", vm.munmap(env!(), a - PAGE, 5 * PAGE));
-    show("munmap_image", vm.munmap(env!(), 0x1_0000_0000, PAGE));
+    out!(
+        "F02Q VM table after_munmap a={} a+2={} tlbi={}",
+        uprot(&mmu, 1, a),
+        uprot(&mmu, 1, a + 2 * PAGE),
+        mmu.borrow().arch.tlbi - t0
+    );
+    show("munmap_image", vm.munmap(env!(), img, PAGE));
     show(
         "mmap_exhaust",
         vm.mmap(env!(), 0, 64 * PAGE, RW, ANON, -1, 0),
@@ -289,16 +485,6 @@ fn vm_script() {
         s.pages_unmapped,
         s.pages_protected
     );
-    out!(
-        "F02Q VM actions map={} protect={} unmap={} released={} sync={} other={} total={}",
-        hw.maps,
-        hw.protects,
-        hw.unmaps,
-        hw.released,
-        hw.sync,
-        hw.other,
-        s.hw_actions
-    );
     // Timing: 256 map/unmap cycles of one page, in counter ticks.
     let t0 = sysreg!("cntvct_el0");
     for _ in 0..256 {
@@ -307,8 +493,13 @@ fn vm_script() {
     }
     let t1 = sysreg!("cntvct_el0");
     out!("F02Q MEASURED vm_map_unmap_256 ticks={}", t1 - t0);
-    vm.destroy(&mut fr, &mut hw).unwrap();
-    out!("F02Q VM destroy live_frames={}", fr.live_frames());
+    vm.destroy(env!()).unwrap();
+    out!(
+        "F02Q VM destroy live_frames={} live_tables={} alias={}",
+        fr.live_frames(),
+        tb.live_frames(),
+        kprot(&mmu, ipa)
+    );
 }
 
 #[unsafe(no_mangle)]

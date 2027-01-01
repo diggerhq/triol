@@ -32,10 +32,15 @@ F02Q SYSCTL kern.osrelease UNSUPPORTED sysctl_kern_osrelease
 F02Q SYSCTL kern.version UNSUPPORTED sysctl_kern_version
 F02Q SYSCTL kern.hostname UNSUPPORTED sysctl_kern_hostname
 F02Q SYSCTL mib_6_7 Int(16384)
+F02Q VM tables_after_new=1
 F02Q VM mmap_anon ok 300000000
+F02Q VM table a=u-rw a+1=u-rw a+3=missing-l3 tables=3
 F02Q VM zero_fill ok
 F02Q VM mprotect_r ok ()
+F02Q VM table a_after_r=u-r
 F02Q VM write_after_r denied
+F02Q VM mprotect_none ok ()
+F02Q VM table a_after_none=k-r
 F02Q VM mprotect_rx_anon UNSUPPORTED vm_protect_wx errno=45
 F02Q VM mprotect_hole errno=12
 F02Q VM mmap_shared UNSUPPORTED vm_map_shared errno=45
@@ -43,14 +48,19 @@ F02Q VM mmap_file UNSUPPORTED vm_map_file errno=45
 F02Q VM mmap_wx UNSUPPORTED vm_prot_wx errno=45
 F02Q VM mmap_badflag errno=22
 F02Q VM mmap_fixed_commpage errno=12
+F02Q VM table commpage=missing-l2
 F02Q VM mmap_hint_commpage ok 1000000000
+F02Q VM alias image_r=k-rw
+F02Q VM mprotect_image_rx ok ()
+F02Q VM alias image_rx=k-r table=u-rx icache_syncs=1
+F02Q VM wx_alias_check ok kernel_pages=32 user_pages=6
 F02Q VM mmap_fixed_over_image UNSUPPORTED vm_fixed_overlap errno=45
 F02Q VM mprotect_image_rw errno=13
 F02Q VM mmap_fixed_replace ok 300004000
 F02Q VM munmap_hole_span ok ()
+F02Q VM table after_munmap a=missing-l3 a+2=missing-l3 tlbi=3
 F02Q VM munmap_image UNSUPPORTED vm_unmap_fixed errno=45
 F02Q VM mmap_exhaust errno=12
-F02Q VM stats calls=16 ok=5 errno=5 unsupported=6 mapped=7 unmapped=4 protected=1
-F02Q VM actions map=7 protect=1 unmap=4 released=4 sync=0 other=14 total=30
-F02Q VM destroy live_frames=0
+F02Q VM stats calls=18 ok=7 errno=5 unsupported=6 mapped=7 unmapped=4 protected=3
+F02Q VM destroy live_frames=0 live_tables=0 alias=k-rw
 F02Q END

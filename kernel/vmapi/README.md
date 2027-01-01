@@ -1,8 +1,9 @@
 # tirol-vmapi (F02)
 
 Darwin-facing VM calls and platform information for Tirol. `no_std`, `forbid(unsafe_code)`, no
-allocation. Built on A06 (`kernel/memory`): this crate decides what a Darwin call means, A06
-decides which frames move, B01 applies the ordered `Action`s.
+allocation. Built on A06 (`kernel/memory`) and B01 (`kernel/mmu`): this crate decides what a
+Darwin call means, A06 decides which frames move, and every call goes through B01's `Mmu`, so the
+stage-1 tables, TLB maintenance and kernel aliases change with the model.
 
 ```sh
 kernel/vmapi/check.sh          # fmt, clippy -D warnings, host tests, mutants, aarch64 build
@@ -38,7 +39,8 @@ Only private anonymous zero-fill memory is implemented.
 | `mprotect` | length 0 succeeds; W or X implies R; hole `ENOMEM`; above a loader page's max `EACCES`; guard unsupported |
 | anonymous R/RW ⇄ RX flip | unsupported `vm_protect_wx`: Darwin gives anonymous memory `VM_PROT_ALL` max, A06 refuses a W+X max |
 
-`Stats` counts calls, outcomes, pages mapped/unmapped/protected and hardware actions emitted.
+`Stats` counts calls, outcomes, and pages mapped/unmapped/protected. A `Vm` owns one ASID and L1 root from B01's
+`Machine`; `destroy` returns its frames, tables and ASID.
 
 ## Layout (`layout.rs`)
 
@@ -71,7 +73,10 @@ copying when a new value is given.
 
 ## Evidence
 
-- `tests/`: 21 host tests. `tests/common` holds the recording `HwSink` stand-in for B01.
-- `mutants.py`: 22 planted bugs, each must fail a test.
-- `qemu/`: guest probe on QEMU virt (MMU off, EL1). Four transcripts must match `qemu/expect/`: default, `-smp 2` (CPU count changes the answers), `virt-10.0` (1 GHz counter: timebase 1/1), and `-cpu cortex-a53` (no 16 KiB granule: refused). `F02Q MEASURED` lines (timings, wall seconds) are logged, not compared. Logs of the run cited in the PR are in `evidence/`.
-- `stubs/README.md`: what stands in for B01.
+- `tests/`: 22 host tests on B01's real `Machine` over a sparse RAM, with a recording `Arch` for
+  TLB, barrier and icache events; tables are checked by B01's walker and alias checker.
+- `mutants.py`: 26 planted bugs, each must fail a test.
+- `qemu/`: guest probe on QEMU virt (EL1). The VM calls build real B01 tables in guest RAM and issue real
+  TLBI, barrier and cache instructions, but the MMU stays off (turning it on needs A01's high-half
+  layout), so the tables are read back by B01's software walker, not the hardware walker. Four transcripts must match `qemu/expect/`: default, `-smp 2` (CPU count changes the answers), `virt-10.0` (1 GHz counter: timebase 1/1), and `-cpu cortex-a53` (no 16 KiB granule: refused). `F02Q MEASURED` lines (timings, wall seconds) are logged, not compared. Logs of the run cited in the PR are in `evidence/`.
+- `stubs/README.md`: no stubs remain.

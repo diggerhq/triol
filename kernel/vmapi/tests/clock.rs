@@ -1,6 +1,6 @@
 mod common;
 use common::*;
-use tirol_memory::SliceMemory;
+use tirol_mmu::Phys;
 use tirol_vmapi::clock::*;
 use tirol_vmapi::errno::*;
 use tirol_vmapi::vm::flags::*;
@@ -60,13 +60,12 @@ fn absolute_time_is_monotonic_or_reported() {
 
 #[test]
 fn gettimeofday_writes_each_pointer() {
-    let mut ram = ram();
-    let mut mem = SliceMemory::new(BASE, &mut ram).unwrap();
-    let (mut fr, mut hw) = (frames(), Rec::default());
-    let mut vm = vm(&mut fr, 1);
+    let mut w = world();
+    let mut vm = vm(&mut w, 1);
+    let mut mem = Phys(&w.m);
     let buf = vm
         .mmap(
-            env!(fr, mem, hw),
+            env!(w),
             0,
             PAGE,
             PROT_READ | PROT_WRITE,
@@ -111,13 +110,12 @@ fn gettimeofday_writes_each_pointer() {
 
 #[test]
 fn wall_time_without_rtc_is_unsupported_and_seconds_narrow_like_reference() {
-    let mut ram = ram();
-    let mut mem = SliceMemory::new(BASE, &mut ram).unwrap();
-    let (mut fr, mut hw) = (frames(), Rec::default());
-    let mut vm = vm(&mut fr, 1);
+    let mut w = world();
+    let mut vm = vm(&mut w, 1);
+    let mut mem = Phys(&w.m);
     let buf = vm
         .mmap(
-            env!(fr, mem, hw),
+            env!(w),
             0,
             PAGE,
             PROT_READ | PROT_WRITE,

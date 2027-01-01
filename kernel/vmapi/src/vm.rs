@@ -1,4 +1,5 @@
-//! Anonymous `mmap`, `munmap` and `mprotect` on top of A06's address-space model.
+//! Anonymous `mmap`, `munmap` and `mprotect` on top of A06's address-space model, applied to
+//! real stage-1 tables through B01's `Machine` (`tirol_mmu::Mmu`).
 //!
 //! Only private anonymous zero-fill memory is implemented. Every other mapping kind is an
 //! explicit [`Fail::Unsupported`]. Pages the loader installs (image, stack, guard) are tagged
@@ -7,9 +8,11 @@
 use crate::errno::{EACCES, EINVAL, ENOMEM};
 use crate::layout::Profile;
 use crate::{unsup, Fail, Ret};
+use core::cell::RefCell;
 use tirol_memory::{
-    Action, AddressSpace, Asid, Error, FrameAllocator, FrameSource, HwSink, Layout, Perm, PhysMem,
+    Action, AddressSpace, Asid, Error, FrameAllocator, FrameSource, HwSink, Layout, Perm,
 };
+use tirol_mmu::{Arch, Machine, Memory, Mmu};
 
 /// Darwin `PROT_*` and `MAP_*` values (xnu-12377.121.6 `bsd/sys/mman.h`).
 pub mod flags {
@@ -93,8 +96,6 @@ pub struct Stats {
     pub pages_mapped: u64,
     pub pages_unmapped: u64,
     pub pages_protected: u64,
-    /// Hardware actions emitted (maps, protects, invalidations, barriers, releases).
-    pub hw_actions: u64,
 }
 
 /// Frame sources that can say how many frames remain, for all-or-nothing replacement.
@@ -108,24 +109,19 @@ impl<const N: usize> Available for FrameAllocator<N> {
     }
 }
 
-/// What a VM call needs besides the space: frames, physical bytes, and the hardware sink.
-pub struct Env<'a, F, M, H> {
+/// What a VM call needs besides the space: B01's machine (tables, TLB, kernel aliases), data
+/// frames, and the frames its page tables come from.
+pub struct Env<'a, M, A, F, T> {
+    pub mmu: &'a RefCell<Machine<M, A>>,
     pub frames: &'a mut F,
-    pub mem: &'a mut M,
-    pub hw: &'a mut H,
+    pub tables: &'a mut T,
 }
 
-/// Counts actions on their way to the real sink.
-struct Counting<'a, H> {
-    inner: &'a mut H,
-    n: u64,
-}
+/// Drops actions. Used only to tear down a space whose tables were never created.
+struct Nothing;
 
-impl<H: HwSink> HwSink for Counting<'_, H> {
-    fn push(&mut self, a: Action) {
-        self.n += 1;
-        self.inner.push(a);
-    }
+impl HwSink for Nothing {
+    fn push(&mut self, _: Action) {}
 }
 
 /// A user address space with Darwin VM calls. Holds at most `P` pages (mapped or guard).
@@ -156,16 +152,28 @@ fn user_perm(prot: i32) -> Ret<Perm> {
 }
 
 impl<const P: usize> Vm<P> {
-    /// A fresh space for `asid` whose window is `[pagezero_end, user_max)` of `profile`.
-    pub fn new(frames: &mut impl FrameSource, asid: Asid, profile: Profile) -> Ret<Self> {
-        if frames.granule().shift() != profile.page_shift {
+    /// A fresh space for `asid` whose window is `[pagezero_end, user_max)` of `profile`, with
+    /// its own level-1 table in the machine.
+    pub fn new<M: Memory, A: Arch, F: FrameSource, T: FrameSource>(
+        env: Env<'_, M, A, F, T>,
+        asid: Asid,
+        profile: Profile,
+    ) -> Ret<Self> {
+        if env.frames.granule().shift() != profile.page_shift
+            || env.tables.granule().shift() != profile.page_shift
+        {
             return Err(unsup("vm_granule"));
         }
         let layout = Layout {
             lo: profile.pagezero_end,
             hi: profile.user_max,
         };
-        let space = AddressSpace::new(frames, asid, layout).map_err(map_err)?;
+        let space = AddressSpace::new(env.frames, asid, layout).map_err(map_err)?;
+        if let Err(e) = env.mmu.borrow_mut().create(env.tables, asid) {
+            // Nothing was mapped, so no table refers to the space: only the ASID comes back.
+            let _ = space.destroy(env.frames, &mut Nothing);
+            return Err(map_err(e));
+        }
         Ok(Vm {
             space,
             profile,
@@ -190,9 +198,12 @@ impl<const P: usize> Vm<P> {
     pub fn kind(&self, va: u64) -> Option<Kind> {
         self.tag(self.page(va)).map(|t| t.kind)
     }
-    /// Tear down, returning every frame and the ASID.
-    pub fn destroy(self, frames: &mut impl FrameSource, hw: &mut impl HwSink) -> Ret<()> {
-        self.space.destroy(frames, hw).map_err(map_err)
+    /// Tear down, returning every frame, every table and the ASID.
+    pub fn destroy<M: Memory, A: Arch, F: FrameSource, T: FrameSource>(
+        self,
+        env: Env<'_, M, A, F, T>,
+    ) -> Ret<()> {
+        Mmu::destroy(env.mmu, self.space, env.frames, env.tables).map_err(map_err)
     }
 
     fn page(&self, va: u64) -> u64 {
@@ -245,9 +256,9 @@ impl<const P: usize> Vm<P> {
 
     /// Loader entry: map `[va, va+len)` zero-filled as `kind` with `perm` under `max`.
     #[allow(clippy::too_many_arguments)]
-    pub fn install<F: FrameSource, M: PhysMem, H: HwSink>(
+    pub fn install<M: Memory, A: Arch, F: FrameSource, T: FrameSource>(
         &mut self,
-        env: Env<'_, F, M, H>,
+        env: Env<'_, M, A, F, T>,
         va: u64,
         len: u64,
         perm: Perm,
@@ -257,16 +268,17 @@ impl<const P: usize> Vm<P> {
         if kind == Kind::Anon || kind == Kind::Guard {
             return Err(Fail::Errno(EINVAL));
         }
-        let mut hw = Counting {
-            inner: env.hw,
-            n: 0,
-        };
-        let r = self
-            .space
-            .map_zeroed(env.frames, env.mem, &mut hw, va, len, perm, max)
-            .map_err(map_err);
-        self.stats.hw_actions += hw.n;
-        r?;
+        Mmu::map_zeroed(
+            env.mmu,
+            &mut self.space,
+            env.frames,
+            env.tables,
+            va,
+            len,
+            perm,
+            max,
+        )
+        .map_err(map_err)?;
         self.set_tags(va, va + len, kind, max);
         self.stats.pages_mapped += len / self.page_size();
         Ok(())
@@ -281,9 +293,9 @@ impl<const P: usize> Vm<P> {
 
     /// Darwin `mmap` restricted to private anonymous memory. Returns the mapped address.
     #[allow(clippy::too_many_arguments)]
-    pub fn mmap<F: Available, M: PhysMem, H: HwSink>(
+    pub fn mmap<M: Memory, A: Arch, F: Available, T: FrameSource>(
         &mut self,
-        env: Env<'_, F, M, H>,
+        env: Env<'_, M, A, F, T>,
         addr: u64,
         len: u64,
         prot: i32,
@@ -296,9 +308,9 @@ impl<const P: usize> Vm<P> {
         self.finish(r)
     }
 
-    fn mmap_inner<F: Available, M: PhysMem, H: HwSink>(
+    fn mmap_inner<M: Memory, A: Arch, F: Available, T: FrameSource>(
         &mut self,
-        env: Env<'_, F, M, H>,
+        env: Env<'_, M, A, F, T>,
         addr: u64,
         len: u64,
         prot: i32,
@@ -391,28 +403,27 @@ impl<const P: usize> Vm<P> {
         if flags & MAP_FIXED == 0 && (P - self.used() < pages || env.frames.available() < pages) {
             return Err(Fail::Errno(ENOMEM));
         }
-        let mut hw = Counting {
-            inner: env.hw,
-            n: 0,
-        };
         let end = va + alen;
         if flags & MAP_FIXED != 0 {
             // MAP_FIXED replaces existing anonymous pages (checked replaceable above).
             let old: [Option<Tag>; P] = self.tags;
             for t in old.iter().flatten().filter(|t| t.va >= va && t.va < end) {
-                self.space
-                    .unmap(env.frames, &mut hw, t.va, size)
-                    .map_err(map_err)?;
+                Mmu::unmap(env.mmu, &mut self.space, env.frames, t.va, size).map_err(map_err)?;
                 self.clear_tag(t.va);
                 self.stats.pages_unmapped += 1;
             }
         }
-        let r = self
-            .space
-            .map_zeroed(env.frames, env.mem, &mut hw, va, alen, perm, max)
-            .map_err(map_err);
-        self.stats.hw_actions += hw.n;
-        r?;
+        Mmu::map_zeroed(
+            env.mmu,
+            &mut self.space,
+            env.frames,
+            env.tables,
+            va,
+            alen,
+            perm,
+            max,
+        )
+        .map_err(map_err)?;
         self.set_tags(va, end, Kind::Anon, max);
         self.stats.pages_mapped += pages as u64;
         Ok(va)
@@ -454,9 +465,9 @@ impl<const P: usize> Vm<P> {
     }
 
     /// Darwin `munmap`. Holes are allowed; loader-installed pages are not Darwin's to free.
-    pub fn munmap<F: FrameSource, M, H: HwSink>(
+    pub fn munmap<M: Memory, A: Arch, F: FrameSource, T>(
         &mut self,
-        env: Env<'_, F, M, H>,
+        env: Env<'_, M, A, F, T>,
         addr: u64,
         len: u64,
     ) -> Ret<()> {
@@ -465,9 +476,9 @@ impl<const P: usize> Vm<P> {
         self.finish(r)
     }
 
-    fn munmap_inner<F: FrameSource, M, H: HwSink>(
+    fn munmap_inner<M: Memory, A: Arch, F: FrameSource, T>(
         &mut self,
-        env: Env<'_, F, M, H>,
+        env: Env<'_, M, A, F, T>,
         addr: u64,
         len: u64,
     ) -> Ret<()> {
@@ -486,10 +497,6 @@ impl<const P: usize> Vm<P> {
         if self.tagged_in(addr, end).any(|t| t.kind != Kind::Anon) {
             return Err(unsup("vm_unmap_fixed"));
         }
-        let mut hw = Counting {
-            inner: env.hw,
-            n: 0,
-        };
         let mut result = Ok(());
         let old: [Option<Tag>; P] = self.tags;
         for page in old
@@ -498,28 +505,36 @@ impl<const P: usize> Vm<P> {
             .filter(|t| t.va >= addr && t.va < end)
             .map(|t| t.va)
         {
-            let r = self
-                .space
-                .unmap(env.frames, &mut hw, page, size)
-                .map_err(map_err);
+            let r = Mmu::unmap(env.mmu, &mut self.space, env.frames, page, size).map_err(map_err);
             if r.is_ok() {
                 self.clear_tag(page);
                 self.stats.pages_unmapped += 1;
             }
             result = result.and(r);
         }
-        self.stats.hw_actions += hw.n;
         result
     }
 
     /// Darwin `mprotect`.
-    pub fn mprotect<H: HwSink>(&mut self, hw: &mut H, addr: u64, len: u64, prot: i32) -> Ret<()> {
+    pub fn mprotect<M: Memory, A: Arch>(
+        &mut self,
+        mmu: &RefCell<Machine<M, A>>,
+        addr: u64,
+        len: u64,
+        prot: i32,
+    ) -> Ret<()> {
         self.stats.mprotect += 1;
-        let r = self.mprotect_inner(hw, addr, len, prot);
+        let r = self.mprotect_inner(mmu, addr, len, prot);
         self.finish(r)
     }
 
-    fn mprotect_inner<H: HwSink>(&mut self, hw: &mut H, addr: u64, len: u64, prot: i32) -> Ret<()> {
+    fn mprotect_inner<M: Memory, A: Arch>(
+        &mut self,
+        mmu: &RefCell<Machine<M, A>>,
+        addr: u64,
+        len: u64,
+        prot: i32,
+    ) -> Ret<()> {
         let size = self.page_size();
         if addr & (size - 1) != 0 {
             return Err(Fail::Errno(EINVAL));
@@ -542,13 +557,7 @@ impl<const P: usize> Vm<P> {
                 Some(_) => return Err(Fail::Errno(EACCES)),
             }
         }
-        let mut hw = Counting { inner: hw, n: 0 };
-        let r = self
-            .space
-            .protect(&mut hw, addr, alen, perm)
-            .map_err(map_err);
-        self.stats.hw_actions += hw.n;
-        r?;
+        Mmu::protect(mmu, &mut self.space, addr, alen, perm).map_err(map_err)?;
         self.stats.pages_protected += alen / size;
         Ok(())
     }

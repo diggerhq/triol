@@ -5,7 +5,8 @@ import os, shutil, subprocess, sys, tempfile
 src = os.path.dirname(os.path.abspath(__file__))
 work = tempfile.mkdtemp(prefix="f02-mutants-")
 os.makedirs(os.path.join(work, "kernel"))
-os.symlink(os.path.join(src, "..", "memory"), os.path.join(work, "kernel", "memory"))
+for dep in ("memory", "mmu", "boot"):  # A06, B01 and the A01 crate B01 needs
+    os.symlink(os.path.join(src, "..", dep), os.path.join(work, "kernel", dep))
 muts = [
  ("W+X silently drops write", "src/vm.rs", "    Perm::from_bits(bits)", "    Perm::from_bits(if bits == 7 { 5 } else { bits })"),
  ("write does not imply read", "src/vm.rs", "    if bits & 6 != 0 {\n        bits |= 1;", "    if false {\n        bits |= 1;"),
@@ -28,6 +29,10 @@ muts = [
  ("short buffer truncates instead of ENOMEM", "src/sysctl.rs", "    if has_old && oldlen < enc.len {", "    if false {"),
  ("write to read-only accepted", "src/sysctl.rs", "    if has_new {\n        // Every value", "    if false {\n        // Every value"),
  ("unknown names silently zero", "src/sysctl.rs", "    let e = TABLE.iter().find(|e| e.name == name).ok_or(UNKNOWN)?;\n    resolve(e, p, false)", "    match TABLE.iter().find(|e| e.name == name) { Some(e) => resolve(e, p, false), None => Ok(Value::Int(0)) }"),
+ ("mprotect skips the page tables", "src/vm.rs", "Mmu::protect(mmu, &mut self.space, addr, alen, perm)", "self.space.protect(&mut Nothing, addr, alen, perm)"),
+ ("munmap skips the page tables and TLB", "src/vm.rs", "Mmu::unmap(env.mmu, &mut self.space, env.frames, page, size)", "self.space.unmap(env.frames, &mut Nothing, page, size)"),
+ ("destroy leaks page tables", "src/vm.rs", "Mmu::destroy(env.mmu, self.space, env.frames, env.tables)", "self.space.destroy(env.frames, &mut Nothing)"),
+ ("table granule not checked", "src/vm.rs", "            || env.tables.granule().shift() != profile.page_shift\n", ""),
  ("granule from profile, not register", "src/platform.rs", "                if !tgran16_supported(raw.id_aa64mmfr0_el1) {", "                if false {"),
 ]
 missed = 0

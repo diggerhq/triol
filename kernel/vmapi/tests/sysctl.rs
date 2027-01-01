@@ -1,6 +1,6 @@
 mod common;
 use common::*;
-use tirol_memory::SliceMemory;
+use tirol_mmu::Phys;
 use tirol_vmapi::errno::*;
 use tirol_vmapi::layout::MACOS_ARM64_16K;
 use tirol_vmapi::platform::*;
@@ -133,13 +133,12 @@ fn size_negotiation() {
 #[test]
 fn syscalls_copy_through_user_memory() {
     let p = plat();
-    let mut ram = ram();
-    let mut mem = SliceMemory::new(BASE, &mut ram).unwrap();
-    let (mut fr, mut hw) = (frames(), Rec::default());
-    let mut vm = vm(&mut fr, 1);
+    let mut w = world();
+    let mut vm = vm(&mut w, 1);
+    let mut mem = Phys(&w.m);
     let u = vm
         .mmap(
-            env!(fr, mem, hw),
+            env!(w),
             0,
             PAGE,
             PROT_READ | PROT_WRITE,
@@ -150,8 +149,8 @@ fn syscalls_copy_through_user_memory() {
         .unwrap();
     let (name, lenp, old) = (u, u + 0x100, u + 0x200);
     let sp = vm.space();
-    let put = |mem: &mut SliceMemory, va, b: &[u8]| sp.copy_out(mem, va, b).unwrap();
-    let get = |mem: &SliceMemory, va, n| {
+    let put = |mem: &mut Mem, va, b: &[u8]| sp.copy_out(mem, va, b).unwrap();
+    let get = |mem: &Mem, va, n| {
         let mut b = vec![0u8; n];
         sp.copy_in(mem, va, &mut b).unwrap();
         b
