@@ -73,3 +73,9 @@ void mig_dealloc_reply_port(mach_port_t port) {
   if (*slot == port) *slot = 0;
   _kernelrpc_mach_port_mod_refs_trap(task_self_trap(), port, MACH_PORT_RIGHT_RECEIVE, -1);
 }
+
+/* A successful RPC returns the loan to the calling thread. Its receive
+ * right stays cached until the receive-error path explicitly deallocates it. */
+void mig_put_reply_port(mach_port_t port) {
+  (void)port;
+}

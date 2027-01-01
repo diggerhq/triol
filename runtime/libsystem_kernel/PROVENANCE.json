@@ -33,7 +33,7 @@
         "facts/xnu-l04.json holds names, numbers, argument lists and constants read from APSL-2.0 XNU at xnu-12377.121.6 by tools/record.py (A11 decision 2). No XNU or Libsyscall code, comment or file is copied; Libsyscall's custom/*.s and create-syscalls.pl are read only for symbol naming and hashed in the facts file.",
         "The MIG wire format used by tools/gen.py is derived from the .defs declarations and the public message headers; it has not been compared with Apple's generated clients or a Mac (I03 blocked)."
       ],
-      "notes": "Recorder, generator, hand-written errno/mach_msg support, QEMU test harness (test configuration only), facts and vectors. The dylib is built under build/ and never committed; vectors/v0.json pins its sha256 for LLVM 21.1.8."
+      "notes": "Arm64 sigreturn wrapper and error tail checked against xnu-12377.121.6 libsyscall/custom/__sigreturn.s (digest in facts) and libsyscall/custom/SYS.h SHA256 40458623e1a7c3f1d0c4145a1d4fb0b37eeadf3165340bee752cf1ebe9cce284 (APSL-2.0 interface facts only). Reply-port return semantics checked against xnu-12377.121.6 libsyscall/mach/mig_reply_port.c SHA256 054139589b71038a6ad7a5db0db7d8d9518f16ca543fe7176e07d0a969be7e87 (interface facts only). Recorder, generator, hand-written errno/mach_msg support, QEMU test harness (test configuration only), facts and vectors. The dylib is built under build/ and never committed; vectors/v0.json pins its sha256 for LLVM 21.1.8."
     },
     {
       "id": "l04-xnu-12377.121.6",
