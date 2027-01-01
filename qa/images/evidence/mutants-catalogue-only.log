@@ -1,0 +1,39 @@
+magic              killed    3 failures; catalogue magic-32bit: a05 ACCEPTED, stated MAGIC (32-bit Mach-O magic)
+cpu                killed    1 failures; catalogue cpu-x86_64: a05 ACCEPTED, stated CPU (x86_64 (LLVM then reads the thread as x86 state))
+subtype            killed    2 failures; catalogue cpu-arm64e: a05 ACCEPTED, stated CPU (arm64e subtype)
+filetype           killed    2 failures; catalogue filetype-dylib: a05 ACCEPTED, stated FILETYPE (MH_DYLIB (LLVM wants LC_ID_DYLIB))
+flags              killed    3 failures; catalogue flags-pie: a05 ACCEPTED, stated FLAGS (MH_PIE)
+reserved           killed    1 failures; catalogue reserved: a05 ACCEPTED, stated RESERVED (reserved header word)
+ncmds-max          killed    1 failures; catalogue ncmds-10: a05 rejected with Limit, expected one of ['Commands'] for NCMDS
+cmdsize-min        killed    1 failures; catalogue cmdsize-0: a05 rejected with Thread, expected one of ['Commands'] for CMD_SIZE
+cmdsize-8          killed    1 failures; catalogue cmdsize-unaligned: a05 rejected with Thread, expected one of ['Commands'] for CMD_ALIGN
+cmdsize-end        killed    1 failures; catalogue thread-body-truncated: a05 rejected with CRASH, expected one of ['Commands'] for CMD_SIZE
+trailing           killed    1 failures; catalogue trailing-command-bytes: a05 ACCEPTED, stated CMDS_TRAILING (sizeofcmds covers 8 bytes past the last command)
+seg-cmdsize        killed    1 failures; catalogue seg-cmdsize-80: a05 ACCEPTED, stated SEG_SHAPE (72-byte segment padded to 80)
+seg-nsects         killed    1 failures; catalogue seg-nsects-no-room: a05 ACCEPTED, stated SEG_SHAPE (nsects 1 in a 72-byte command)
+seg-flags          killed    1 failures; catalogue seg-flags: a05 ACCEPTED, stated SEG_SHAPE (SG_NORELOC set)
+align-va           killed    1 failures; catalogue align-va: a05 ACCEPTED, stated SEG_ALIGN (VA on a 4 KiB boundary only; the rounded map would not overlap)
+align-fileoff      killed    1 failures; catalogue align-fileoff: a05 ACCEPTED, stated SEG_ALIGN (file offset on a 4 KiB boundary)
+align-mem          killed    1 failures; catalogue align-mem: a05 ACCEPTED, stated SEG_ALIGN (memory size 4 KiB; rounding up would be harmless)
+va-low             SURVIVED  0 failures; 
+va-top-boundary    killed    2 failures; catalogue va-past-2^47: a05 ACCEPTED, stated SEG_VA_RANGE (starts at 2^47)
+mem-zero           killed    1 failures; catalogue mem-zero: a05 ACCEPTED, stated SEG_EMPTY (zero memory size)
+file>mem           killed    1 failures; catalogue file-gt-mem: a05 ACCEPTED, stated SEG_FILE_GT_MEM (file bytes longer than the memory they go to)
+eof-boundary       killed    1 failures; catalogue seg-file-past-eof: a05 ACCEPTED, stated SEG_FILE_PAST_EOF (file bytes end one past the file)
+perm-bits          killed    1 failures; catalogue perm-bit8: a05 ACCEPTED, stated PERM_BITS (unknown max protection bit)
+perm-subset        killed    1 failures; catalogue perm-init-not-subset: a05 ACCEPTED, stated PERM_SUBSET (initial rw, max r)
+perm-wx            killed    2 failures; catalogue perm-max-wx: a05 ACCEPTED, stated PERM_WX (max rwx, initial r)
+limit-bytes        killed    1 failures; catalogue 64MiB-plus-page: a05 ACCEPTED, stated LIMIT_BYTES (aggregate 64 MiB + 16 KiB)
+limit-count        killed    1 failures; catalogue nine-segments: a05 rejected with CRASH, expected one of ['Commands', 'Limit'] for LIMIT_SEGMENTS
+overlap-edge       killed    2 failures; catalogue overlap-same: a05 ACCEPTED, stated OVERLAP (identical VA range)
+thread-dup         killed    1 failures; catalogue thread-dup: a05 ACCEPTED, stated THREAD_DUP (two LC_UNIXTHREAD)
+thread-size        killed    1 failures; catalogue thread-two-flavors: a05 ACCEPTED, stated THREAD_SHAPE (a second (empty) flavor follows)
+thread-flavor      killed    1 failures; catalogue thread-flavor-1: a05 ACCEPTED, stated THREAD_SHAPE (ARM_THREAD_STATE (32-bit) flavor)
+thread-count       killed    1 failures; catalogue thread-count-67: a05 ACCEPTED, stated THREAD_SHAPE (count 67 in a 288-byte command)
+unknown-cmd        killed    8 failures; catalogue cmd-LC_MAIN: a05 ACCEPTED, stated UNSUPPORTED_CMD (LC_MAIN is outside the static profile)
+entry-align        killed    1 failures; catalogue entry-unaligned: a05 ACCEPTED, stated ENTRY (pc % 4 == 2)
+entry-x            killed    1 failures; catalogue entry-max-x-only: a05 ACCEPTED, stated ENTRY (segment may become executable but is not initially)
+entry-initialized  killed    1 failures; catalogue entry-zero-fill: a05 rejected with CRASH, expected one of ['Entry'] for ENTRY
+entry-4-bytes      killed    1 failures; catalogue entry-straddles: a05 ACCEPTED, stated ENTRY (only two initialized bytes at pc)
+entry-header       killed    1 failures; catalogue entry-in-header: a05 ACCEPTED, stated ENTRY (pc points into the load commands)
+mutants: 38, killed: 37, equivalent: ['va-low'], not killed otherwise: 0

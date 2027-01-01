@@ -1,0 +1,2 @@
+PASS fuzz seeds 0..99 x 1000: 100000 inputs, 22562 accepted by both, 77438 rejected by both (67236 same category, 10202 different first check), 0 accept/reject or plan disagreements
+B04: 0 failure(s); report /tmp/b04-big/report.json

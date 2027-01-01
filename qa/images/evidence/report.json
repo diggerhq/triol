@@ -1,0 +1,1041 @@
+{
+ "v": 0,
+ "llvm": "19.1.7",
+ "failures": [],
+ "rows": [
+  {
+   "name": "min-text",
+   "sha256": "60d405ac43b96a66e31ada56d8bb88ca986459e22021c2aad89481e231d3b87b",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "A04 shape: one r-x segment from file offset 0, one thread"
+  },
+  {
+   "name": "flags-zero",
+   "sha256": "532f7c803836ed44f3b9f3c76f84ab727fa5b312b3a903fcb852da16ca81249d",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "MH_NOUNDEFS is optional"
+  },
+  {
+   "name": "text+bss",
+   "sha256": "8216de45c996c7cd81a592f9c774f9c3f67f1990e245e096bf0029c6a578c368",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "adjacent zero-fill rw segment, file size 0"
+  },
+  {
+   "name": "partial-file-data",
+   "sha256": "54ef82ae31af72da2f0a3997b03b2a349773920edc174813bbf5acfa92a9747d",
+   "size": 16675,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "file bytes shorter than memory and not page sized; gap page between segments"
+  },
+  {
+   "name": "eight-segments",
+   "sha256": "9958fea1193d42ab7bbf1456dc401705ce4307bb9dde99e0afa42c3435be0c0f",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "exactly eight segments, including a no-access one at the lowest legal VA"
+  },
+  {
+   "name": "64MiB-total",
+   "sha256": "f8188d4404bd5d2a4de9a5e14117183f527c7915a1e124bdd952feeeafcf415f",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "aggregate exactly 64 MiB"
+  },
+  {
+   "name": "ends-at-2^47",
+   "sha256": "0a58a5ba5137fe402ddb8453e64aac7c7405ce3ff3a68dfb60dec548283cf0bd",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "exclusive end exactly 2^47"
+  },
+  {
+   "name": "entry-last-word",
+   "sha256": "9a5f9ffa82f51b311fb65e9d9f3890ff153184a3956c5778ae2661b15beedbee",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "entry is the last four initialized bytes"
+  },
+  {
+   "name": "thread-first",
+   "sha256": "b412ec2e4302380fec883ea4b5ef8ddbdff70d7ee6e475d5fc10053ae40b038f",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "command order is free"
+  },
+  {
+   "name": "exec-only",
+   "sha256": "21cce776cb953f4f768a4ef3264c30743c2acc4702e217cc2f195336d48bff50",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "execute-only text is not W+X"
+  },
+  {
+   "name": "file-alias",
+   "sha256": "1342936a1293ab2b520cb79763fe15d5043f6c0f046f61f558a64b110847ce10",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "two segments copy the same file bytes privately"
+  },
+  {
+   "name": "initial-below-max",
+   "sha256": "8b880ad2ee172e9434ebd529f1050f3541ec9716a1e53433ba514e1f99ce4279",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "initial r is a strict subset of max rw"
+  },
+  {
+   "name": "descending-va",
+   "sha256": "12bb4a901040000cc959c5e2182fed875647fa155883829b8d28a2b7f324b96f",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "segments are planned in file order"
+  },
+  {
+   "name": "sp-ignored",
+   "sha256": "89587505714ff67fe0cfd7dab613ff0c953e651d829b40e822838b3169aa615f",
+   "size": 1544,
+   "stated": "ok",
+   "a05": "ok",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "file SP and other thread registers are not consumed"
+  },
+  {
+   "name": "empty",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "stated": "HEADER_TRUNCATED",
+   "a05": "Truncated",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "zero bytes"
+  },
+  {
+   "name": "header-31",
+   "sha256": "3b1363d3f24460853acc978d7fbadcd0a0dd82de5974cb9ab83add49d3f39e58",
+   "size": 31,
+   "stated": "HEADER_TRUNCATED",
+   "a05": "Truncated",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "one byte short of a header"
+  },
+  {
+   "name": "magic-32bit",
+   "sha256": "41ab7a233d0b7c07c3a8db46ef2d8f268b2eda897c3ba7ad1f2adad2e05c9fc2",
+   "size": 1544,
+   "stated": "MAGIC",
+   "a05": "Magic",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "32-bit Mach-O magic"
+  },
+  {
+   "name": "magic-swapped",
+   "sha256": "67f0efbebf665de55183ccd3acb59e3970136c73f93193720a2c376bf0c4a559",
+   "size": 1544,
+   "stated": "MAGIC",
+   "a05": "Magic",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "big-endian 64-bit magic"
+  },
+  {
+   "name": "magic-fat",
+   "sha256": "e8acc52c3e3be06cecc8f5a6524d09318e998176bd127b2078be55532e62c0d1",
+   "size": 32,
+   "stated": "MAGIC",
+   "a05": "Magic",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "fat wrapper"
+  },
+  {
+   "name": "cpu-x86_64",
+   "sha256": "60717dbf43fb558acfc25d72ed024f9f7537a6830bcbbf2e30f20b2a6eb0c6ce",
+   "size": 1544,
+   "stated": "CPU",
+   "a05": "Cpu",
+   "llvm": "malformed",
+   "mapping": "ok",
+   "why": "x86_64 (LLVM then reads the thread as x86 state)"
+  },
+  {
+   "name": "cpu-arm64e",
+   "sha256": "97e699673ecdcfac186b712cce593f7dd73cc4d7db095e7c196520464dacc5af",
+   "size": 1544,
+   "stated": "CPU",
+   "a05": "Cpu",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "arm64e subtype"
+  },
+  {
+   "name": "cpu-arm64-caps",
+   "sha256": "6209c67ca85dec9804373b197f16cf0d645e0fc2478b82b9eb3997d022efd5da",
+   "size": 1544,
+   "stated": "CPU",
+   "a05": "Cpu",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "subtype capability bits set"
+  },
+  {
+   "name": "filetype-dylib",
+   "sha256": "49d0d40cd25376487b38ab18bc77073a5ea151034561aa92efb8263c8d33a431",
+   "size": 1544,
+   "stated": "FILETYPE",
+   "a05": "Header",
+   "llvm": "malformed",
+   "mapping": "ok",
+   "why": "MH_DYLIB (LLVM wants LC_ID_DYLIB)"
+  },
+  {
+   "name": "filetype-object",
+   "sha256": "434178b5fc4f2d78bd64e57c704e41246e61ac31de41d0716e37ff1fb2c25f9a",
+   "size": 1544,
+   "stated": "FILETYPE",
+   "a05": "Header",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "MH_OBJECT"
+  },
+  {
+   "name": "flags-pie",
+   "sha256": "fda6f8565afdc210d479ccfdc929972e380912a77dfcd2825a2b2d7fb8f3d33a",
+   "size": 1544,
+   "stated": "FLAGS",
+   "a05": "Header",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "MH_PIE"
+  },
+  {
+   "name": "flags-dyldlink",
+   "sha256": "9726c01de0f593daa07989de75e20e5e37c538729a20f7864f6221baac2abc46",
+   "size": 1544,
+   "stated": "FLAGS",
+   "a05": "Header",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "MH_DYLDLINK"
+  },
+  {
+   "name": "flags-twolevel",
+   "sha256": "737cf0652f1fe13c9d05722b65ce8b0c716bfd55d0c3f315083dee590c31ad3e",
+   "size": 1544,
+   "stated": "FLAGS",
+   "a05": "Header",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "MH_TWOLEVEL"
+  },
+  {
+   "name": "reserved",
+   "sha256": "8dfac7e8826aea6475d5ff76230e7d81c95fa67476c681c5c9882d1531f4817b",
+   "size": 1544,
+   "stated": "RESERVED",
+   "a05": "Header",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "reserved header word"
+  },
+  {
+   "name": "ncmds-1",
+   "sha256": "2a50e58094dd4a3e6420ac705df102baa9d8264ef472f5fd05c584bbddd4e3b8",
+   "size": 1544,
+   "stated": "NCMDS",
+   "a05": "Commands",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "segment without thread, ncmds 1"
+  },
+  {
+   "name": "ncmds-10",
+   "sha256": "93c90cabb03e9b0906dcc70e1fd5542ab5eec2adcc8cc20c4921724898115269",
+   "size": 1544,
+   "stated": "NCMDS",
+   "a05": "Commands",
+   "llvm": "ok",
+   "mapping": null,
+   "why": "nine segments and a thread is ten commands"
+  },
+  {
+   "name": "sizeofcmds-past-eof",
+   "sha256": "1c772ce66a0dcfed0c57f36ee10878da68911d0a745d23e2bc4e1079f6ae4ac0",
+   "size": 1544,
+   "stated": "CMDS_PAST_EOF",
+   "a05": "Truncated",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "sizeofcmds runs beyond the file"
+  },
+  {
+   "name": "sizeofcmds-huge",
+   "sha256": "04b2bc4958b0e3251ebc93149d570570d6ddab70844a209ad3129e65657bb131",
+   "size": 1544,
+   "stated": "CMDS_PAST_EOF",
+   "a05": "Truncated",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "sizeofcmds = u32 max"
+  },
+  {
+   "name": "ncmds-more-than-fit",
+   "sha256": "584ef949f341999b8582812b27a0ce8c8ed777304461864f40c2cac195f233f9",
+   "size": 1544,
+   "stated": "CMD_TRUNCATED",
+   "a05": "Truncated",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "third command header would start exactly at the end of sizeofcmds"
+  },
+  {
+   "name": "cmd-header-split",
+   "sha256": "5b0e10385006614d010428d884ddf3ef87add3999d1700b51911826fa1bb49ae",
+   "size": 1544,
+   "stated": "CMD_TRUNCATED",
+   "a05": "Truncated",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "sizeofcmds ends four bytes into the thread command header"
+  },
+  {
+   "name": "thread-body-truncated",
+   "sha256": "593276f012cbfec3221328d22b9feb83cec2b233cb5d7a48f1ca85649076cfbb",
+   "size": 1544,
+   "stated": "CMD_SIZE",
+   "a05": "Commands",
+   "llvm": "ok",
+   "mapping": null,
+   "why": "thread cmdsize 288 runs past sizeofcmds but not past the file; LLVM 19 does not check commands against sizeofcmds"
+  },
+  {
+   "name": "file-ends-in-commands",
+   "sha256": "29b64e1e81aa0f08cb4bf8594ff1db15a4794fd9d2d0388da10524fcd7b6e25c",
+   "size": 204,
+   "stated": "CMDS_PAST_EOF",
+   "a05": "Truncated",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "file truncated inside the thread command"
+  },
+  {
+   "name": "cmdsize-0",
+   "sha256": "4eb46d1f4802679da568e2c30709993b87420dcad5446256dcbf04caae015ae4",
+   "size": 1544,
+   "stated": "CMD_SIZE",
+   "a05": "Commands",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "cmdsize 0 (loops forever in a naive reader)"
+  },
+  {
+   "name": "cmdsize-4",
+   "sha256": "6ee8d9f931ca5ef676c4dca5c6d9c0cce5a37c0505ef20a46fcc7718256af92b",
+   "size": 1544,
+   "stated": "CMD_SIZE",
+   "a05": "Commands",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "cmdsize smaller than the command header"
+  },
+  {
+   "name": "cmdsize-unaligned",
+   "sha256": "f86397bc95ac224d2bb07a4d6190eeb390482dd21e65d5d9f4829e57f5cc5635",
+   "size": 1544,
+   "stated": "CMD_ALIGN",
+   "a05": "Commands",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "cmdsize 292 is not a multiple of 8"
+  },
+  {
+   "name": "trailing-command-bytes",
+   "sha256": "689e84606a82644d027f3ef1f47b7b3a3d0bd4ac6a220a787c159e03ab103730",
+   "size": 1544,
+   "stated": "CMDS_TRAILING",
+   "a05": "Commands",
+   "llvm": "ok",
+   "mapping": null,
+   "why": "sizeofcmds covers 8 bytes past the last command"
+  },
+  {
+   "name": "cmd-LC_MAIN",
+   "sha256": "4325858ae5d55463d3d368b2a402b59c2618999a5db488096710682151181aee",
+   "size": 1544,
+   "stated": "UNSUPPORTED_CMD",
+   "a05": "UnsupportedCommand",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "LC_MAIN is outside the static profile"
+  },
+  {
+   "name": "cmd-LC_LOAD_DYLINKER",
+   "sha256": "cc9e19f0b29dfdc91f7d11cdd9787854a262ab9f7a02fa2cc946d269b620abfd",
+   "size": 1544,
+   "stated": "UNSUPPORTED_CMD",
+   "a05": "UnsupportedCommand",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "LC_LOAD_DYLINKER is outside the static profile"
+  },
+  {
+   "name": "cmd-LC_LOAD_DYLIB",
+   "sha256": "b2c3ce49e8e2bac896debb62e1e6bb8635dcc0e955773e825bb211cff6804cf7",
+   "size": 1544,
+   "stated": "UNSUPPORTED_CMD",
+   "a05": "UnsupportedCommand",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "LC_LOAD_DYLIB is outside the static profile"
+  },
+  {
+   "name": "cmd-LC_UUID",
+   "sha256": "3fb2f1df17bc8cded2ea2768370671e4cde73bb92abf38c249b854648112c942",
+   "size": 1544,
+   "stated": "UNSUPPORTED_CMD",
+   "a05": "UnsupportedCommand",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "LC_UUID is outside the static profile"
+  },
+  {
+   "name": "cmd-LC_SEGMENT",
+   "sha256": "ade455b29eb66d35bd5ba44fc54dd6c3b2f3cc15785b331fd3ca120e89b5d1b7",
+   "size": 1544,
+   "stated": "UNSUPPORTED_CMD",
+   "a05": "UnsupportedCommand",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "LC_SEGMENT is outside the static profile"
+  },
+  {
+   "name": "cmd-LC_THREAD",
+   "sha256": "8e511c0280c316e80256a2d2154e4ce2fe50c418354c5f9f9e4209446634f94e",
+   "size": 1544,
+   "stated": "UNSUPPORTED_CMD",
+   "a05": "UnsupportedCommand",
+   "llvm": "malformed",
+   "mapping": "ok",
+   "why": "LC_THREAD is outside the static profile"
+  },
+  {
+   "name": "cmd-LC_CODE_SIGNATURE",
+   "sha256": "90652d78b0b68e37e48254000cde57c98fcf7a708122b027239ab09367075090",
+   "size": 1544,
+   "stated": "UNSUPPORTED_CMD",
+   "a05": "UnsupportedCommand",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "LC_CODE_SIGNATURE is outside the static profile"
+  },
+  {
+   "name": "cmd-LC_DYLD_CHAINED_FIXUPS",
+   "sha256": "e5dfde86db082415f664ec643179b60273f3ca530f243ef95c45a4c693acc9ba",
+   "size": 1544,
+   "stated": "UNSUPPORTED_CMD",
+   "a05": "UnsupportedCommand",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "LC_DYLD_CHAINED_FIXUPS is outside the static profile"
+  },
+  {
+   "name": "seg-nsects-1",
+   "sha256": "2792239c1b60bbac33134498ec574b0a61c45586ad6ad6ee68479763ef72beda",
+   "size": 1544,
+   "stated": "SEG_SHAPE",
+   "a05": "UnsupportedSegment",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "one zerofill section header"
+  },
+  {
+   "name": "seg-nsects-no-room",
+   "sha256": "d7284189636a1a9b31bb384efcbec4c82a2dbfcea884a1dd264a3af15ebcbb96",
+   "size": 1544,
+   "stated": "SEG_SHAPE",
+   "a05": "UnsupportedSegment",
+   "llvm": "malformed",
+   "mapping": "ok",
+   "why": "nsects 1 in a 72-byte command"
+  },
+  {
+   "name": "seg-flags",
+   "sha256": "15cfdd9d695d77d14fd30b5f6a40dc08ddce04fd26b936cb3cf32eeea2f30a41",
+   "size": 1544,
+   "stated": "SEG_SHAPE",
+   "a05": "UnsupportedSegment",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "SG_NORELOC set"
+  },
+  {
+   "name": "seg-cmdsize-80",
+   "sha256": "f9810eae02c2a7931d50ca709d7fc841af6b0466c9adf61b6b1cbb20eab20f53",
+   "size": 1544,
+   "stated": "SEG_SHAPE",
+   "a05": "UnsupportedSegment",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "72-byte segment padded to 80"
+  },
+  {
+   "name": "seg-file-past-eof",
+   "sha256": "c8b833638d2d0cf1226ff90cf13ad7f6a67c7313de6a212d05f896e28aeb1d18",
+   "size": 1544,
+   "stated": "SEG_FILE_PAST_EOF",
+   "a05": "Range",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "file bytes end one past the file"
+  },
+  {
+   "name": "seg-fileoff-past-eof",
+   "sha256": "587019f301d1000664f982b04f41befe27fa77966abda4da3593d99f1455d6ce",
+   "size": 1544,
+   "stated": "SEG_FILE_PAST_EOF",
+   "a05": "Range",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "zero-length file range placed past the end of the file"
+  },
+  {
+   "name": "seg-file-wrap",
+   "sha256": "a3b157ae272d3c4e439b974df5ed3fc86e39a083cce973ecad7bccb67cb17898",
+   "size": 1544,
+   "stated": "SEG_FILE_PAST_EOF",
+   "a05": "Overflow",
+   "llvm": "malformed",
+   "mapping": null,
+   "why": "fileoff + filesize wraps u64"
+  },
+  {
+   "name": "align-va",
+   "sha256": "c6e4b61a6d67b8f3c885e495e26e73f40c0bfdf3d896f16807e35081d7f403fc",
+   "size": 1544,
+   "stated": "SEG_ALIGN",
+   "a05": "Alignment",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "VA on a 4 KiB boundary only; the rounded map would not overlap"
+  },
+  {
+   "name": "align-mem",
+   "sha256": "a5d270fc6eda2e98afb36bb07021dfcb587c2b6a1d49a4bc27a5705d07fe65f3",
+   "size": 1544,
+   "stated": "SEG_ALIGN",
+   "a05": "Alignment",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "memory size 4 KiB; rounding up would be harmless"
+  },
+  {
+   "name": "align-fileoff",
+   "sha256": "d40379ef885bdfc1d6267fb3056d344123a260dd2efe13f73efff7ef19ab8e64",
+   "size": 8192,
+   "stated": "SEG_ALIGN",
+   "a05": "Alignment",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "file offset on a 4 KiB boundary"
+  },
+  {
+   "name": "round-overlap-text-tail",
+   "sha256": "75882bb34e56839c14129e56c9921cf8ddac2ba698840007d301b6b2862cfeb2",
+   "size": 1544,
+   "stated": "SEG_ALIGN",
+   "a05": "Alignment",
+   "llvm": "ok",
+   "mapping": "OVERLAP",
+   "why": "declared [base+0x3000,+0x1000) lies inside TEXT's 16 KiB page; disjoint from TEXT's file bytes, overlaps after rounding"
+  },
+  {
+   "name": "round-overlap-pair",
+   "sha256": "bd66f70495e198a82d548bf95ea5d550c2491d4db5d877d7835f28eded16c275",
+   "size": 1544,
+   "stated": "SEG_ALIGN",
+   "a05": "Alignment",
+   "llvm": "ok",
+   "mapping": "OVERLAP",
+   "why": "two 8 KiB halves of one 16 KiB page with different permissions"
+  },
+  {
+   "name": "round-wx",
+   "sha256": "ea326b5d792fddeebfad034b805b91277c6cb598e91d47b6c17480ab41783287",
+   "size": 1544,
+   "stated": "SEG_ALIGN",
+   "a05": "Alignment",
+   "llvm": "ok",
+   "mapping": "OVERLAP",
+   "why": "rw and x 4 KiB neighbours would share one W+X granule"
+  },
+  {
+   "name": "round-past-2^47",
+   "sha256": "6ef5447942f500d14dc2432e588a4500d2d73eca1d32ecd37c67f74e5b00ddd9",
+   "size": 1544,
+   "stated": "SEG_ALIGN",
+   "a05": "Alignment",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "unaligned VA just below 2^47; rounding stays inside, so only the declaration rule rejects it"
+  },
+  {
+   "name": "va-zero",
+   "sha256": "a598cdf5463f529d626884b7c2ed725a06f76f43742eddd1e17eaa329be8cd7b",
+   "size": 1544,
+   "stated": "SEG_VA_RANGE",
+   "a05": "Range",
+   "llvm": "ok",
+   "mapping": "VA_RANGE",
+   "why": "first page is never mapped"
+  },
+  {
+   "name": "va-past-2^47",
+   "sha256": "c8cb93299a8a323b46bc21f0f04555fdf6f7eefc8c5dcbf4580247286715b329",
+   "size": 1544,
+   "stated": "SEG_VA_RANGE",
+   "a05": "Range",
+   "llvm": "ok",
+   "mapping": "VA_RANGE",
+   "why": "starts at 2^47"
+  },
+  {
+   "name": "end-past-2^47",
+   "sha256": "33fe13724c3fcf1d2191736b9f5de658b068c6c2a0d531f3b1f077ad8e1768da",
+   "size": 1544,
+   "stated": "SEG_VA_RANGE",
+   "a05": "Range",
+   "llvm": "ok",
+   "mapping": "VA_RANGE",
+   "why": "straddles 2^47"
+  },
+  {
+   "name": "va-wrap",
+   "sha256": "65343fca4fb90fc27a211970c8cd22322f5ac521d202fb372a5898cfbb482cd4",
+   "size": 1544,
+   "stated": "SEG_VA_RANGE",
+   "a05": "Overflow",
+   "llvm": "ok",
+   "mapping": "VA_RANGE",
+   "why": "va + mem wraps u64"
+  },
+  {
+   "name": "mem-zero",
+   "sha256": "ffe562ce357582a8a196cc52df11ef1deb984139e70d037ecc51138a8f5e55eb",
+   "size": 1544,
+   "stated": "SEG_EMPTY",
+   "a05": "Range",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "zero memory size"
+  },
+  {
+   "name": "file-gt-mem",
+   "sha256": "339af769cbf42d6cfd76dbb65d557ed19b462bacf8a266d3942ce3eaa72aa2d1",
+   "size": 16392,
+   "stated": "SEG_FILE_GT_MEM",
+   "a05": "Range",
+   "llvm": "malformed",
+   "mapping": "ok",
+   "why": "file bytes longer than the memory they go to"
+  },
+  {
+   "name": "perm-bit8",
+   "sha256": "4f7a9fdc6abd0c09954e28502015b2c2fc626095a6cf950681ee60c2dfa788a2",
+   "size": 1544,
+   "stated": "PERM_BITS",
+   "a05": "Permissions",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "unknown max protection bit"
+  },
+  {
+   "name": "perm-init-not-subset",
+   "sha256": "fc1d5b930ac6959391b96173a618ead3e0f4073c123f1eda1c1037119df22d3f",
+   "size": 1544,
+   "stated": "PERM_SUBSET",
+   "a05": "Permissions",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "initial rw, max r"
+  },
+  {
+   "name": "perm-max-wx",
+   "sha256": "b43927c3d5ecc9f74f5c36575ce404eed683d533adaac99c1dd15e9d173382aa",
+   "size": 1544,
+   "stated": "PERM_WX",
+   "a05": "Permissions",
+   "llvm": "ok",
+   "mapping": "WX",
+   "why": "max rwx, initial r"
+  },
+  {
+   "name": "perm-text-wx",
+   "sha256": "c573accaf4e53c8525a232207f727c40666b837f92065ea0f3f50b29983f01e6",
+   "size": 1544,
+   "stated": "PERM_WX",
+   "a05": "Permissions",
+   "llvm": "ok",
+   "mapping": "WX",
+   "why": "writable text"
+  },
+  {
+   "name": "overlap-same",
+   "sha256": "fe3610a12fcd0db1e2051ade5fe5cf7916dd5d02c9d2933ee0fb3900e83509b7",
+   "size": 1544,
+   "stated": "OVERLAP",
+   "a05": "Overlap",
+   "llvm": "ok",
+   "mapping": "OVERLAP",
+   "why": "identical VA range"
+  },
+  {
+   "name": "overlap-one-page",
+   "sha256": "85d7b6ed9d9665746b9e450f2f338537a0bef8204540c74bdf87747659cb2ef4",
+   "size": 1544,
+   "stated": "OVERLAP",
+   "a05": "Overlap",
+   "llvm": "ok",
+   "mapping": "OVERLAP",
+   "why": "second and third pages shared by one page"
+  },
+  {
+   "name": "overlap-contained",
+   "sha256": "79265b013d8b52e3e9a54d295cffbf051e7521ca0adc8ec58b0ab6f632ec73f6",
+   "size": 1544,
+   "stated": "OVERLAP",
+   "a05": "Overlap",
+   "llvm": "ok",
+   "mapping": "OVERLAP",
+   "why": "contains TEXT"
+  },
+  {
+   "name": "nine-segments",
+   "sha256": "d2bb915a0c53a94a41f8da6676e67473ab8f970db7dc5f6f31abdb6b3237048d",
+   "size": 1544,
+   "stated": "LIMIT_SEGMENTS",
+   "a05": "Limit",
+   "llvm": "ok",
+   "mapping": null,
+   "why": "nine segments fill ncmds 9, the maximum, leaving no thread"
+  },
+  {
+   "name": "64MiB-plus-page",
+   "sha256": "2971308a03439aef21d6697018a275b15f6e71e047f9282660c5aa1e8ec7ce79",
+   "size": 1544,
+   "stated": "LIMIT_BYTES",
+   "a05": "Limit",
+   "llvm": "ok",
+   "mapping": "LIMIT_BYTES",
+   "why": "aggregate 64 MiB + 16 KiB"
+  },
+  {
+   "name": "limit-huge",
+   "sha256": "d033c4519b4de684f6d4dde17e2d320b407f2c0e45a8b654a85496957fb2d74c",
+   "size": 1544,
+   "stated": "LIMIT_BYTES",
+   "a05": "Limit",
+   "llvm": "ok",
+   "mapping": "LIMIT_BYTES",
+   "why": "one huge segment below 2^47"
+  },
+  {
+   "name": "thread-missing",
+   "sha256": "f10d083ed583cd765add7dc8f3cf9f9e60cb13911c2feb2cffce0cea54f01b5b",
+   "size": 1544,
+   "stated": "THREAD_MISSING",
+   "a05": "Thread",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "two segments, no entry"
+  },
+  {
+   "name": "thread-dup",
+   "sha256": "80ebda656614f47bc1ea8f5e5af59c4dcf3da0ad98048155c2a393d7553e03c6",
+   "size": 1544,
+   "stated": "THREAD_DUP",
+   "a05": "Thread",
+   "llvm": "malformed",
+   "mapping": "ok",
+   "why": "two LC_UNIXTHREAD"
+  },
+  {
+   "name": "thread-flavor-1",
+   "sha256": "635cc0ebfa858bd8d86e85d3dfbe201b640d17a18a30b86279460879b26d8023",
+   "size": 1544,
+   "stated": "THREAD_SHAPE",
+   "a05": "Thread",
+   "llvm": "malformed",
+   "mapping": "ok",
+   "why": "ARM_THREAD_STATE (32-bit) flavor"
+  },
+  {
+   "name": "thread-count-67",
+   "sha256": "999e12f503df054afeb09e1cfbdc3950c7b530e4c6d5e7f067bec5529d73909d",
+   "size": 1544,
+   "stated": "THREAD_SHAPE",
+   "a05": "Thread",
+   "llvm": "malformed",
+   "mapping": "ok",
+   "why": "count 67 in a 288-byte command"
+  },
+  {
+   "name": "thread-two-flavors",
+   "sha256": "aa07f5d9742dd60d7b33688ba1b0b81f9e761ca1c385e4fa951ce08420279d5a",
+   "size": 1544,
+   "stated": "THREAD_SHAPE",
+   "a05": "Thread",
+   "llvm": "malformed",
+   "mapping": "ok",
+   "why": "a second (empty) flavor follows"
+  },
+  {
+   "name": "entry-unaligned",
+   "sha256": "870be025e957533a9b3b852a68cfad4b4d09dc22799049af8d807fa7bddfee71",
+   "size": 1544,
+   "stated": "ENTRY",
+   "a05": "Entry",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "pc % 4 == 2"
+  },
+  {
+   "name": "entry-in-header",
+   "sha256": "d6de98b693883599cc81ee9907ac6f6b306d1f01cbef98a25dfc4e69648f359d",
+   "size": 1544,
+   "stated": "ENTRY",
+   "a05": "Entry",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "pc points into the load commands"
+  },
+  {
+   "name": "entry-last-plus-4",
+   "sha256": "4726b07b0ab5c4417f73d8aade5473f043222963c3a4e8cdfabfbae2dadc3c7a",
+   "size": 1544,
+   "stated": "ENTRY",
+   "a05": "Entry",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "pc at the first zero-fill byte"
+  },
+  {
+   "name": "entry-zero-fill",
+   "sha256": "10e313b240c0d985eb7df8e2e44ef4b1e83745fbedf9062bedb51908b64ec3ff",
+   "size": 1544,
+   "stated": "ENTRY",
+   "a05": "Entry",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "pc inside the segment's memory but in zero fill, well past the file bytes"
+  },
+  {
+   "name": "entry-straddles",
+   "sha256": "1c661e75f6a01a2602c9b75f57ab82131d6a8c8710e6372d95739345a3aba258",
+   "size": 1544,
+   "stated": "ENTRY",
+   "a05": "Entry",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "only two initialized bytes at pc"
+  },
+  {
+   "name": "entry-in-rw",
+   "sha256": "3c340df139c130341522aa799c05465caafd07b9b1821ef06a648543eb26287f",
+   "size": 1544,
+   "stated": "ENTRY",
+   "a05": "Entry",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "pc in initialized but non-executable bytes"
+  },
+  {
+   "name": "entry-max-x-only",
+   "sha256": "ad492d65135bd2aa656e23f208afda6b5a3ba72f2646d7718f94662b7ebc4e70",
+   "size": 1544,
+   "stated": "ENTRY",
+   "a05": "Entry",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "segment may become executable but is not initially"
+  },
+  {
+   "name": "entry-unmapped",
+   "sha256": "a7eac9d9304e5b818a8b0b23ba2c1be3431580ec1af4c57150c02d7654e1a8c2",
+   "size": 1544,
+   "stated": "ENTRY",
+   "a05": "Entry",
+   "llvm": "ok",
+   "mapping": "ok",
+   "why": "pc below every segment"
+  },
+  {
+   "name": "a04/success.macho",
+   "sha256": "277a8e31da4b8ef58d18f3fde42df5e7585cb87da2f616dbdb67d9b71876fdc2",
+   "size": 628,
+   "stated": "ok",
+   "a05": "ok"
+  },
+  {
+   "name": "a04/guard_fault.macho",
+   "sha256": "55411797b27072359fe3553297653c2b6ae33299351149b9b4fc19849182619a",
+   "size": 440,
+   "stated": "ok",
+   "a05": "ok"
+  },
+  {
+   "name": "dynamic/dylib.exe",
+   "sha256": "a470e2e713405829870b60a366c12f4ffa9bbd1e25c2ccdd8175ac5fb16a93e9",
+   "size": 33440,
+   "stated": "reject",
+   "a05": "Header",
+   "model": "FLAGS",
+   "llvm": "ok",
+   "cmds": [
+    "LC_SEGMENT_64",
+    "LC_SEGMENT_64",
+    "LC_SEGMENT_64",
+    "LC_SEGMENT_64",
+    "LC_DYLD_CHAINED_FIXUPS",
+    "LC_DYLD_EXPORTS_TRIE",
+    "LC_SYMTAB",
+    "LC_DYSYMTAB",
+    "LC_LOAD_DYLINKER",
+    "LC_UUID",
+    "LC_BUILD_VERSION",
+    "LC_MAIN",
+    "LC_LOAD_DYLIB",
+    "LC_FUNCTION_STARTS",
+    "LC_DATA_IN_CODE",
+    "LC_CODE_SIGNATURE"
+   ]
+  },
+  {
+   "name": "dynamic/dylib.exe.flags1",
+   "sha256": "b6fad2ab3e5a0dd8c8710e5a99dd88c6535fbcef973692bc0867c71b56a1ef85",
+   "size": 33440,
+   "stated": "reject",
+   "a05": "Commands",
+   "model": "NCMDS",
+   "llvm": "ok",
+   "cmds": [
+    "LC_SEGMENT_64",
+    "LC_SEGMENT_64",
+    "LC_SEGMENT_64",
+    "LC_SEGMENT_64",
+    "LC_DYLD_CHAINED_FIXUPS",
+    "LC_DYLD_EXPORTS_TRIE",
+    "LC_SYMTAB",
+    "LC_DYSYMTAB",
+    "LC_LOAD_DYLINKER",
+    "LC_UUID",
+    "LC_BUILD_VERSION",
+    "LC_MAIN",
+    "LC_LOAD_DYLIB",
+    "LC_FUNCTION_STARTS",
+    "LC_DATA_IN_CODE",
+    "LC_CODE_SIGNATURE"
+   ]
+  },
+  {
+   "name": "dynamic/nolib.exe",
+   "sha256": "fe833fbe660fa933c85456fc9cd6d1730b2880f1d358e7d936a492b74f2ce406",
+   "size": 16832,
+   "stated": "reject",
+   "a05": "Header",
+   "model": "FLAGS",
+   "llvm": "ok",
+   "cmds": [
+    "LC_SEGMENT_64",
+    "LC_SEGMENT_64",
+    "LC_SEGMENT_64",
+    "LC_DYLD_INFO_ONLY",
+    "LC_SYMTAB",
+    "LC_DYSYMTAB",
+    "LC_LOAD_DYLINKER",
+    "LC_UUID",
+    "LC_BUILD_VERSION",
+    "LC_MAIN",
+    "LC_FUNCTION_STARTS",
+    "LC_DATA_IN_CODE",
+    "LC_CODE_SIGNATURE"
+   ]
+  },
+  {
+   "name": "dynamic/nolib.exe.flags1",
+   "sha256": "e3474015c2e9e18596825fcc0ac142db0a46a43be855cbbb34ad01cd65574ff5",
+   "size": 16832,
+   "stated": "reject",
+   "a05": "Commands",
+   "model": "NCMDS",
+   "llvm": "ok",
+   "cmds": [
+    "LC_SEGMENT_64",
+    "LC_SEGMENT_64",
+    "LC_SEGMENT_64",
+    "LC_DYLD_INFO_ONLY",
+    "LC_SYMTAB",
+    "LC_DYSYMTAB",
+    "LC_LOAD_DYLINKER",
+    "LC_UUID",
+    "LC_BUILD_VERSION",
+    "LC_MAIN",
+    "LC_FUNCTION_STARTS",
+    "LC_DATA_IN_CODE",
+    "LC_CODE_SIGNATURE"
+   ]
+  }
+ ],
+ "fuzz": {
+  "inputs": 10000,
+  "accepted_both": 2268,
+  "rejected_both": 7732,
+  "category_agree": 6699,
+  "category_other": 1033,
+  "disagreements": 0
+ }
+}
