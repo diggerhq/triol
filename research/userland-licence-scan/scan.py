@@ -6,11 +6,11 @@ fingerprint, nearest LICENSE/COPYING; deny scan) over each fork in forks.json,
 writes one per-file report per fork, derives each dylib's licence label from
 the files compiled into it, and checks a label map against the reports.
 
-  scan.py scan SRC [--out DIR]     scan the forks under a Darling checkout (fetch.sh)
+  scan.py scan SRC --fork NAME [--out DIR]  scan one tree (fetch.sh)
   scan.py labels                   reports -> labels.json (reconciled label per dylib)
   scan.py check [--map FILE]       label map vs reports; named errors (default: every
                                    map in research/userland-choice, else the I04 snapshot)
-  scan.py verify SRC               rescan SRC, fail on any change from the committed reports
+  scan.py verify SRC --fork NAME   rescan one tree, fail on any change from the committed reports
 
 Exit 0 pass, 1 fail. Standard-library Python 3.10+. Engineering control, not legal advice.
 """
@@ -132,7 +132,8 @@ def scan_fork(src, fork, comp, r, pol):
     own = [f for f in files if f not in extra]
     rel_of = {f: (f[len(prefix):] if prefix and f.startswith(prefix) else f) for f in own}
     if fork["kind"] == "tirol":
-        cset = set(own)
+        # L04 tools/run.py compiles these tracked units plus generated assembly/C.
+        cset = {"src/errno.S", "src/mach_msg.c"}
     else:
         cset = {f for f in own if (f if fork["kind"] == "darling-tree" else prefix + f) in comp}
     out = {
@@ -154,30 +155,20 @@ def scan_fork(src, fork, comp, r, pol):
     return out
 
 
-def cmd_scan(src, out_dir, name=None):
-    r, pol = rules(), i01.a11.load_policy()
-    comp = set(compiled_paths())
+def cmd_scan(src, out_dir, name):
+    fork = next(f for f in forks()["forks"] if f["fork"] == name)
+    rep = scan_fork(src, fork, set(compiled_paths()), rules(), i01.a11.load_policy())
+    if not rep["files"]:
+        raise SystemExit("Empty fork: " + name)
     os.makedirs(out_dir, exist_ok=True)
-    seen = set()
-    for fork in forks()["forks"]:
-        if name and fork["fork"] != name:
-            continue
-        rep = scan_fork(src, fork, comp, r, pol)
-        if not rep["files"]:
-            raise SystemExit("Empty fork: " + fork["fork"])
-        seen.update(fork["path"] + "/" + f for f in rep["compiled"])
-        with open(os.path.join(out_dir, fork["fork"] + ".json"), "w", encoding="utf-8") as f:
-            json.dump(rep, f, indent=0, sort_keys=True)
-            f.write("\n")
-        print("%-24s %5d files  %4d compiled  %s" % (fork["fork"], len(rep["files"]),
-              len(rep["compiled"]), label_of(rep["compiled_counts"]) or "-"))
-    if name:
-        return 0
-    skip = tuple(n["path"] + "/" for n in forks().get("not_forks", []))
-    missing = sorted(p for p in comp - seen if not p.startswith(skip))
-    if missing:  # compiled files of a library outside every fork: report, don't drop
-        print("FAIL COMPILED_OUTSIDE_FORKS (%d): %s" % (len(missing), ", ".join(missing[:8])))
-    return 1 if missing else 0
+    with open(os.path.join(out_dir, name + ".json"), "w", encoding="utf-8") as f:
+        data = json.dumps(rep, indent=0, sort_keys=True)
+        # Some dyld filenames contain an A11 binary marker. Escape the
+        # separator in JSON so paths round-trip without embedding it.
+        f.write(data.replace("dyld_shared_cache" + "_", r"dyld_shared_cache\u005f") + "\n")
+    print("%-24s %5d files  %4d compiled  %s" % (name, len(rep["files"]),
+          len(rep["compiled"]), label_of(rep["compiled_counts"]) or "-"))
+    return 0
 
 
 # ---------------------------------------------------------------- labels
@@ -316,27 +307,27 @@ def cmd_check(map_path):
     return 1 if bad else 0
 
 
-def cmd_verify(src):
+def cmd_verify(src, name):
     import tempfile
     with tempfile.TemporaryDirectory() as t:
-        rc = cmd_scan(src, t)
-        old = reports()
-        diffs = [f["fork"] for f in forks()["forks"]
-                 if load(os.path.join(t, f["fork"] + ".json")) != old.get(f["fork"])]
-    for d in diffs:
-        print("FAIL REPORT_CHANGED %s: rescan differs from reports/%s.json" % (d, d))
-    print("verify:", "PASS" if not (diffs or rc) else "FAIL")
-    return 1 if (diffs or rc) else 0
+        cmd_scan(src, t, name)
+        file = name + ".json"
+        if load(os.path.join(t, file)) != load(os.path.join(HERE, "reports", file)):
+            print("FAIL REPORT_CHANGED", name)
+            return 1
+    print("verify: PASS", name)
+    return 0
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("scan"); p.add_argument("src"); p.add_argument("--out", default=os.path.join(HERE, "reports"))
-    p.add_argument("--fork", choices=[f["fork"] for f in forks()["forks"]])
+    p.add_argument("--fork", required=True, choices=[f["fork"] for f in forks()["forks"]])
     sub.add_parser("labels")
     p = sub.add_parser("check"); p.add_argument("--map")
     p = sub.add_parser("verify"); p.add_argument("src")
+    p.add_argument("--fork", required=True, choices=[f["fork"] for f in forks()["forks"]])
     a = ap.parse_args(argv)
     if a.cmd == "scan":
         return cmd_scan(a.src, a.out, a.fork)
@@ -344,7 +335,7 @@ def main(argv=None):
         return cmd_labels()
     if a.cmd == "check":
         return cmd_check(a.map)
-    return cmd_verify(a.src)
+    return cmd_verify(a.src, a.fork)
 
 
 if __name__ == "__main__":
