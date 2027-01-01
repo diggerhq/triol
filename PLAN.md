@@ -3409,6 +3409,96 @@ From L05-6 (#352, runtime/libc-guest at df0ba324): L05-6 links five fixed-addres
 
 **Acceptance** — Positive: the guest runs all 111 stdio rows, 211 string rows and 20 C01 cases and grades each as pass/fail/unsupported/blocked/flaky with counts; pf.trunc and strtod.hex.eighth pass in EL0; C01 empty-no-args matches its native expectation; the run is reproducible. Negative control: the shim_snprintf mutant fails pf.trunc in EL0 with 3:123 instead of 5:123, and removing a C01 fixture file fails that case as missing, not as pass.
 
+### N01-3-4-1 · Export the Object class pair from R01's libobjc
+
+**Needs** R01, N01-3-4
+
+**Owns** `runtime/objc/`
+
+N01-3-4 (#375) graded merged R01 (ver/R01 #362, on main as 1a59ab4a) against the N01-3 surface: public 138/138, ABI 90/92, Foundation SPI 19/19, other SPI 67/69. The ABI misses are _OBJC_CLASS_$_Object and _OBJC_METACLASS_$_Object. llvm-nm -m shows both defined but private, so the class is built but hidden by R01's export list or visibility. The other-SPI misses are __objc_load_image and __objc_map_images. In runtime/objc, export the Object class and metaclass from libobjc.A.dylib with the same kind (objc class data) as Apple's. For the two SPI names, either export them (if R01 implements them) or record in R01's README why they stay absent. Update R01's exports list and its own check so the pair is required. Rebuild with R01's script and rerun N01-3-4's grader and its minimal repro (qa/objc-surface/object.s with relink.sh, pinned read-only) against the new dylib. Do not edit qa/objc-surface or research/objc-link-surface.
+
+**Acceptance** — Positive: R01's rebuilt libobjc exports _OBJC_CLASS_$_Object and _OBJC_METACLASS_$_Object as external (llvm-nm -m); N01-3-4's qa/objc-surface/check.sh at the pin grades ABI 92/92 with public and Foundation SPI unchanged at 138/138 and 19/19; check.sh --link and object.s relink succeed against the real dylib; R01's existing tests still pass; the two SPI names are either exported or documented as intentionally absent. Negative control: a build that hides _OBJC_METACLASS_$_Object again fails R01's own export check and N01-3-4's grader, both naming that symbol.
+
+### L16-1-1 · Accept the Swift runtime exception in I01 and reject the flattening
+
+**Needs** I01, I01-1, L16-1
+
+**Owns** `policy/imports/`
+
+L16-1 (#358) imported 123 Swift runtime files whose licence is the SPDX expression 'Apache-2.0 WITH Swift-exception'. Unmodified I01 rejects all 123 with LICENSE_NOT_ALLOWED LICENSE.txt: licence 'Apache-2.0 WITH Swift-exception'. If the spec declares plain Apache-2.0 instead, raw I01 passes, which wrongly drops the exception. L16-1's wrapper uses --policy-stub to add the exception in memory and MISSING_RUNTIME_EXCEPTION to catch the flattened form. Tirol policy allows any OSI licence per component, and this exception is approved. On top of I01-1 (#361), make policy/imports accept an import whose spec declares exactly 'Apache-2.0 WITH Swift-exception' when the fetched licence text contains the Swift runtime library exception. Reject an import whose licence text contains the exception but whose spec (or SPDX.json output) records plain Apache-2.0. Carry the full expression into SPDX.json and the A11 records I01 writes. Parse SPDX 'WITH' expressions generally (licence id + exception id), not as one string special case. If the A11 allowlist in policy/provenance must itself change, do not edit it: keep the exception acceptance inside policy/imports and propose a child for A11's owner.
+
+**Acceptance** — Positive: policy/imports/check.sh passes, including I01-1's 19 tests; a synthetic vector with the Swift exception text and spec 'Apache-2.0 WITH Swift-exception' imports with that exact expression in SPDX.json; L16-1's 123-file import spec at #358 39a9b3a4 imports without --policy-stub and gives tree SHA256 5ae75193...e801. Negative controls: the same files with the spec flattened to 'Apache-2.0' are rejected with a named error; a spec 'Apache-2.0 WITH Swift-exception' whose licence text lacks the exception is rejected; an unknown exception id ('Apache-2.0 WITH Made-up-exception') is rejected.
+
+### L16-1-2 · Swift concurrency hooks and missing imports in R02's libdispatch
+
+**Needs** R02, L16-1
+
+**Owns** `runtime/dispatch/`
+
+L16-1 (#358) cross-built libswift_Concurrency against R02 (#235 at 198ffbc1). tests/job.c fails to link with undefined symbol _dispatch_async_swift_job, so Concurrency currently uses Swift's own dispatch_async_f fallback in DispatchGlobalExecutor.cpp. The runtime link also needs seven names missing from R02's 45 exports: __dispatch_source_type_timer, _dispatch_assert_queue$V2, _dispatch_source_set_event_handler_f, _dispatch_source_set_timer, _dispatch_walltime, _voucher_adopt and _voucher_copy. L16-1 stubbed them in a test TBD. In runtime/dispatch, implement and export those seven plus the Swift job SPI that libswift_Concurrency imports when its dispatch overlay detects it (_dispatch_async_swift_job and any other dispatch Swift-job or executor hooks that Swift 6.4.4's DispatchGlobalExecutor.cpp and the matching libdispatch headers reference; list them from the pinned sources). Use open sources only (swift-corelibs-libdispatch / apple-oss libdispatch are Apache-2.0). Add host or guest tests in R02's harness for each new export. Then relink L16-1's tests/job.c (pinned read-only) against R02's export list and show when the fallback can be retired. Do not edit runtime/swift-concurrency.
+
+**Acceptance** — Positive: R02's build exports all seven names and the Swift job SPI with the right kind; R02's existing checks pass; new tests show dispatch_async_swift_job runs a job on the requested queue, dispatch_source_set_timer plus set_event_handler_f fires, and voucher_copy/voucher_adopt round-trip; L16-1's tests/job.c links against R02's real exports without the test TBD's extra names and imports _dispatch_async_swift_job. Negative control: removing _dispatch_async_swift_job from the export list makes the job.c link fail naming it, and a timer with an unset handler is reported by the test, not silently passed.
+
+### N01-3-2-1 · Close R04's ICU export gaps against the N01-3-2 surface
+
+**Needs** R04, N01-3-2
+
+**Owns** `runtime/icu/`
+
+N01-3-2 (#377, head 062acbfd) built research/icu-xpc-surface/libicucore.tsv (215 entries) and graded R04 (#244 pinned at daa04e36, ICU 78.3). Eight Apple extension rows and the deprecated ubrk_safeClone are missing from R04's export vector. In runtime/icu, compare those nine rows with what the ICU 78.3 provider actually supports. For each, either export it (a real implementation or a thin wrapper over ICU, e.g. ubrk_safeClone over ubrk_clone) or record in R04's README why it stays absent and what calls it. Use open ICU (Unicode-3.0 licence) and original code only; take the extension signatures from open headers or the surface TSV, never from Apple SDK headers. Update R04's export vector and checks. Rerun N01-3-2's check.sh (pinned read-only) against the new vector. Do not edit research/icu-xpc-surface.
+
+**Acceptance** — Positive: each of the nine rows is exported with a test that calls it, or is documented as intentionally absent with its callers; R04's checks pass; N01-3-2's check.sh at 062acbfd reports the exported rows as present and the rest as the documented gaps. Negative controls: removing ubrk_safeClone from the vector fails both R04's check and N01-3-2's check naming it; ubrk_safeClone's test fails if the clone shares iterator state with the original.
+
+### L03-1-1 · Terminate-by-signal outcome in B02's BSD dispatch
+
+**Needs** B02, B02-1, L03-1
+
+**Owns** `kernel/bsd/`
+
+L03-1 (#366, head 08a1ebdb) routes abort_with_payload (x16=521) in a standalone crate, kernel/abort-payload. Merged B02 has no signal death: decode(0x56000080, &frame) yields Unsupported(Bsd(521)), so L03-1 defined its own local Terminate variant that carries the signal. On top of B02-1 (#359, head 197ce51b, which adds the Block outcome), add a Terminate outcome to kernel/bsd's dispatch result that carries the signal number (and the optional reason/payload diagnostic). Route syscall 521 (and abort_with_reason if L03-1 covers it) through L03-1's handler so that it returns Terminate(SIGABRT) with the dyld_stub diagnostic. Keep every exhaustive match compiling, and keep v0 kernels without a context on their old unsupported result, as B02-1 did. Replace L03-1's local Terminate with B02's only through a documented adapter; propose a child to L03-1's owner rather than editing kernel/abort-payload. Wiring the integrated runner's supervisor is out of scope; write it up as a proposed child.
+
+**Acceptance** — Positive: kernel/bsd/check.sh passes (B02's 22 tests, mutants still killed, v0 vectors unchanged); a new test decodes 0x56000080 with x16=521 to Terminate(6) and the stub diagnostic; L03-1's kernel/abort-payload/check.sh at 08a1ebdb still passes against the new B02; B02-1's six kevent EL0 cases still match K04's expect. Negative controls: a mutant that maps 521 back to Unsupported fails a named test; a mutant that drops the signal number (Terminate(0)) fails; a non-terminating unrouted selector still returns ENOSYS.
+
+### N01-2-2-1-1 · Reproduce and supply UIFoundation's missing CFData dependency
+
+**Needs** N01-2-2-1
+
+**Owns** `research/uifoundation-cfdata/`
+
+N01-2-2-1 (#357, head bc1cb6b0) found 0/41 app/class pairs compile because all seven classes reach CoreFoundation/CFData.h through QuartzCore/LegacyIvarLayout.h and Foundation/NSLegacyIvarAccess.h. Compile a single #import <AppKit/AppKitIvarLayout.h> on the same include path as #357 to reproduce the missing CFData dependency in isolation. Then supply scanned open headers: CFData from open sources (swift-corelibs-foundation CoreFoundation, Apache-2.0, or CF-Lite, APSL-2.0), imported through I01's scripts into scratch, not committed. Rerun the 41 pairs and report which compile and what is missing next. Measure associated-object support (objc_setAssociatedObject/objc_getAssociatedObject) needed by these classes against GNUstep's libobjc2 and R01's surface. Tooling as #357: Debian trixie, clang 19.1.7, GNUstep Base/GUI 0.32. Keep everything in research/uifoundation-cfdata.
+
+**Acceptance** — Positive: the one-line AppKitIvarLayout.h import reproduces the CFData error deterministically from pinned commits; with the scanned open CFData headers the same import gets past CFData and the 41-pair rerun reports per-pair pass/fail with the next missing header or symbol; the associated-object measurement lists each call site and whether libobjc2 and R01 provide it; header provenance records licence and commit per file. Negative controls: removing the supplied CFData.h brings back the original error in the single-import repro; a header with an Apple-SDK-only licence banner is rejected by the scan.
+
+### I03-1-1-1 · Independent pthread sync-object layout headers (cond, rwlock, mutex)
+
+**Needs** I03-1-1, I03-1, I01
+
+**Owns** `runtime/pthread-sync-headers/`
+
+From I03-1-1 (#374): 8/13 libpthread units compile with runtime/pthread-headers; pthread_cond.c, pthread_rwlock.c and pthread_mutex.c still fail. Cond lacks the misalign field (pthread_cond.c:81), rwlock lacks rw_seq (pthread_rwlock.c:142) and mutex needs kern/kern_trace.h (pthread_mutex.c:55). Write independent Apache-2.0 headers for the sync-object layouts and trace macros, derived from open libpthread/xnu facts and coordinated with L06's pinned layout, layered after runtime/pthread-headers on the include path. Add compile-time offset assertions. Never import Apple types_internal.h or other non-open text.
+
+**Acceptance** — Positive: I03-1's reproducer with runtime/pthread-headers and runtime/pthread-sync-headers on the include path compiles more than 8/13 units including at least two of pthread_cond.c, pthread_rwlock.c, pthread_mutex.c; offset assertions match L06. Negative control: shifting one sync-object field offset fails the assertions by name; I01 exclusion unchanged.
+
+### I03-1-1-2 · Independent pthread SPI shim headers (mach_sync_ipc, posix_spawnattr_t)
+
+**Needs** I03-1-1, I03-1, I01
+
+**Owns** `runtime/pthread-spi-headers/`
+
+From I03-1-1 (#374): pthread.c and qos.c still fail: mach/mach_sync_ipc.h is missing (pthread.c:61) and posix_spawnattr_t is undefined (pthread/spawn.h:64). Provide independent Apache-2.0 SPI shim headers for exactly the names these units use, derived from open xnu/libpthread sources with each fact recorded in PROVENANCE.json, layered after runtime/pthread-headers.
+
+**Acceptance** — Positive: I03-1's reproducer with runtime/pthread-headers and runtime/pthread-spi-headers on the include path compiles pthread.c or qos.c (more than 8/13 total). Negative control: removing one shim declaration fails the named unit at the named line; an invented SPI name without a source citation fails the provenance check.
+
+### C06-1-1 · Multiple EL0 thread contexts and worker stacks in the C06 guest path
+
+**Needs** C06-1, C06, K01
+
+**Owns** `integration/dynamic/threads/`
+
+From C06-1 (#370): the guest path has one F03 thread slot and no worker stacks, so a second bsdthread_create returns ENOMEM and blocking waits or workqueue stack requests report pthread_blocked / workq_stack as unsupported. Add scheduling of additional EL0 thread contexts and worker stacks behind C06-1's K01 routing, in integration/dynamic/threads (wired from C06-1's guest glue via a narrow hook). Keep every C06, B06 and C06-1 row passing.
+
+**Acceptance** — Positive: a guest fixture creates two pthreads that each write a distinct value and join, and a blocking ulock wait/wake pair completes under QEMU; C06-1's check-pthread.sh rows still pass. Negative control: a mutant that reuses one stack for both threads fails the fixture by name, and an unrouted syscall still fails by name.
+
 ---
 
 # Reference index and evidence policy
