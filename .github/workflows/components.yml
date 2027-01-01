@@ -122,6 +122,11 @@ jobs:
           - { name: "L06-1 libsystem_platform QEMU", run: "runtime/libplatform/check.sh", apt: "clang qemu-user" }
           - { name: "U04-2 AppKit typesetting", run: "frameworks/AppKit/typesetting/check.sh", apt: "clang" }
           - { name: "U10-4 AppKit symbols", run: "frameworks/AppKit/symbols/check.sh", apt: "clang" }
+          - { name: "K03 kernel/signals QEMU", run: "kernel/signals/check.sh --qemu" }
+          - { name: "N01-2 research/cocotron-appkit", run: "research/cocotron-appkit/check.sh" }
+          - { name: "L05-3 stdio vectors", run: "runtime/libc-stdio/check.sh", apt: "clang musl-tools libbsd-dev pkg-config" }
+          - { name: "Q01-1 CoreGraphics raster", run: "frameworks/CoreGraphics/raster/check.sh", apt: "gcc python3-cairo" }
+          - { name: "I06 spec/mac-capture", run: "spec/mac-capture/check.sh", apt: "gcc" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
