@@ -3967,5 +3967,20 @@
     "positive": "K04-1's six kevent cases pass through B02's real trap dispatch under QEMU with an identical transcript; existing B02 checks unchanged.",
     "negative": "Block-as-return and 374-as-369 mutants fail named cases.",
     "base": "original (Apache-2.0)"
+  },
+  {
+    "id": "I01-1",
+    "track": "v2-core",
+    "layer": "eval",
+    "title": "Zip archive imports and sha256: revisions in the I01 importer",
+    "needs": [
+      "I01"
+    ],
+    "owns": "policy/imports",
+    "work": "From U04-2-1 (#347, proposed child U04-2-1-1). I01's importer cannot take a zip archive, so U04-2-1 carries a workaround (import/fetch.py) to import the Unicode UCD.zip, and I01 and A11 disagree on the `sha256:` revision format. Add a `zip` source type to policy/imports (download, verify the archive's pinned sha256, extract with path-traversal, symlink and size guards, then run the existing per-file licence scan and tree hash), and accept `sha256:<64 hex>` revisions consistently with A11's policy format. Keep every existing spec, vector and tree hash unchanged. Add vectors for a zip import (a small fixture built in the test, not a committed binary) and update the README. Do not edit frameworks/AppKit/linebreak-ucd; list the exact spec change U04-2-1 would make to drop fetch.py.",
+    "accept": "Positive: policy/imports/check.sh and all existing vectors pass unchanged; a spec of type zip for UCD 15.1.0 (sha256-pinned) reproduces the same tree hash c30b0717… that U04-2-1's fetch.py produces; a sha256: revision is accepted by both I01 and A11's check. Negative control: a zip with a `../` entry, a symlink entry, or a wrong archive sha256 is rejected with a named error; a tampered extracted file changes the tree hash and fails the lock check.",
+    "positive": "Zip imports reproduce U04-2-1's UCD tree hash; existing imports unchanged; sha256: revisions accepted.",
+    "negative": "Traversal, symlink and wrong-hash archives are rejected by name; a tampered file fails the lock.",
+    "base": "original (Apache-2.0)"
   }
 ]

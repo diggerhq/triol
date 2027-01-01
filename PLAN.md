@@ -3199,6 +3199,16 @@ From K04-1 (#339, proposed child K04-1-1). B02's Outcome has no blocking variant
 
 **Acceptance** — Positive: B02's check.sh and existing vectors pass unchanged; K04-1's six EL0 QEMU cases pass through B02's real dispatch (not the harness router) on 5 runs plus one -icount run, with the same T0 transcript as K04's expect/pass.txt; unrouted numbers still return B02's existing result. Negative control: a mutant that maps Block to an immediate return fails the named blocking cases (timeout reported, not pass); a mutant that routes 374 to the 369 decoder fails named cases.
 
+### I01-1 · Zip archive imports and sha256: revisions in the I01 importer
+
+**Needs** I01
+
+**Owns** `policy/imports/`
+
+From U04-2-1 (#347, proposed child U04-2-1-1). I01's importer cannot take a zip archive, so U04-2-1 carries a workaround (import/fetch.py) to import the Unicode UCD.zip, and I01 and A11 disagree on the `sha256:` revision format. Add a `zip` source type to policy/imports (download, verify the archive's pinned sha256, extract with path-traversal, symlink and size guards, then run the existing per-file licence scan and tree hash), and accept `sha256:<64 hex>` revisions consistently with A11's policy format. Keep every existing spec, vector and tree hash unchanged. Add vectors for a zip import (a small fixture built in the test, not a committed binary) and update the README. Do not edit frameworks/AppKit/linebreak-ucd; list the exact spec change U04-2-1 would make to drop fetch.py.
+
+**Acceptance** — Positive: policy/imports/check.sh and all existing vectors pass unchanged; a spec of type zip for UCD 15.1.0 (sha256-pinned) reproduces the same tree hash c30b0717… that U04-2-1's fetch.py produces; a sha256: revision is accepted by both I01 and A11's check. Negative control: a zip with a `../` entry, a symlink entry, or a wrong archive sha256 is rejected with a named error; a tampered extracted file changes the tree hash and fails the lock check.
+
 ---
 
 # Reference index and evidence policy
