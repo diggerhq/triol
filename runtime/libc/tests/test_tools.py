@@ -8,6 +8,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import warnings
+
+warnings.simplefilter("ignore", ResourceWarning)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIBC = os.path.dirname(HERE)
@@ -165,4 +168,4 @@ class Overlay(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=1)
+    unittest.main(verbosity=1, warnings="ignore")
