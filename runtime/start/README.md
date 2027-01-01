@@ -247,6 +247,12 @@ filesystem starts empty. To seed the public test file at `sample/message`,
 run `C05_SAMPLE_FILES=1 sh harness/build.sh OUT` with an existing output
 directory. Guest paths never reach the host filesystem.
 
+Directory reads (344) return complete Darwin arm64 records for dot, dot-dot
+and the immutable F01 entries in creation order. Each call stages at most
+8192 bytes. Buffers of 1024 bytes or more reserve the final four bytes
+for EOF flags. The open file offset advances only after copyout succeeds.
+Read-only open accepts O_DIRECTORY, O_NONBLOCK and O_CLOEXEC.
+
 BSD write (4) and write_nocancel (397) share the synchronous serial path.
 Both accept up to 4096 readable bytes on stdout or stderr. The harness
 returns EBADF for other descriptors and EFAULT for invalid or oversized buffers.

@@ -33,8 +33,9 @@ fn serve(files: &mut Files, args: &[u64; 5], path: &[u8]) -> Result<i64> {
     let (fs, p) = files.task();
     let fd = a as i32;
     let stat = match nr {
+        344 => return entries(fs, p, fd, b, c, d),
         5 | 398 => {
-            if b as u32 & !(O_CLOEXEC | O_DIRECTORY) != 0 {
+            if b as u32 & !(O_CLOEXEC | O_DIRECTORY | O_NONBLOCK) != 0 {
                 return Err(Error::Unsupported("open_flags"));
             }
             return fs.open(p, AT_FDCWD, path, b as u32, 0).map(i64::from);
@@ -103,4 +104,82 @@ pub extern "C" fn c05_file(
         Err(Error::Errno(e)) => -i64::from(e.code()),
         Err(Error::Console(_)) | Err(Error::Unsupported(_)) => -78,
     }
+}
+
+// The namespace is immutable during execution. Use creation-order indices
+// as seek cookies and the open description's offset as the next index.
+fn entries(
+    fs: &mut tirol_vfs::Vfs,
+    p: &mut tirol_vfs::Proc,
+    fd: i32,
+    dst: u64,
+    size: u64,
+    base: u64,
+) -> Result<i64> {
+    if fs.fstat(p, fd)?.file_type() != S_IFDIR {
+        return Err(Errno::EINVAL.into());
+    }
+    let start = fs.lseek(p, fd, 0, SEEK_CUR)?;
+    let mut path = [0; PATH_MAX];
+    let len = fs.getpath(p, fd, &mut path)?;
+    let mut data = [0u8; 8192];
+    let extended = size >= 1024;
+    let payload = if extended { size - 4 } else { size };
+    let cap = data.len().min(payload as usize);
+    let mut index = 0i64;
+    let mut used = 0usize;
+    let mut next = start;
+    let mut more = false;
+    let mut error = None;
+    let mut emit = |name: &[u8]| {
+        index += 1;
+        if index <= start || more || error.is_some() {
+            return;
+        }
+        let reclen = (21 + name.len() + 1 + 7) & !7;
+        if reclen > cap - used {
+            more = true;
+            return;
+        }
+        let stat = match fs.stat(p, fd, name, false) {
+            Ok(stat) => stat,
+            Err(e) => {
+                error = Some(e);
+                return;
+            }
+        };
+        let row = &mut data[used..used + reclen];
+        row[..8].copy_from_slice(&stat.ino.to_le_bytes());
+        row[8..16].copy_from_slice(&index.to_le_bytes());
+        row[16..18].copy_from_slice(&(reclen as u16).to_le_bytes());
+        row[18..20].copy_from_slice(&(name.len() as u16).to_le_bytes());
+        row[20] = (stat.file_type() >> 12) as u8;
+        row[21..21 + name.len()].copy_from_slice(name);
+        used += reclen;
+        next = index;
+    };
+    emit(b".");
+    emit(b"..");
+    fs.for_each_entry(p, &path[..len], |name, _| emit(name))?;
+    if let Some(e) = error {
+        return Err(e);
+    }
+    if used == 0 && more {
+        return Err(Errno::EINVAL.into());
+    }
+    let flags = u32::from(!more).to_le_bytes();
+    if !copy(dst, &data[..used])
+        || !copy(base, &start.to_le_bytes())
+        || (extended
+            && !dst
+                .checked_add(payload)
+                .is_some_and(|end| copy(end, &flags)))
+    {
+        return Ok(-14);
+    }
+    if used != 0 {
+        // Commit only complete records after all outputs reached the guest.
+        fs.lseek(p, fd, next, SEEK_SET)?;
+    }
+    Ok(used as i64)
 }

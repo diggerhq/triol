@@ -99,6 +99,27 @@ static long file_call(long nr, u64 a, u64 b, u64 c, u64 d) {
   return (long)x0;
 }
 
+static int check_directory(long fd) {
+  u64 words[1024], base = 99;
+  u64 buf = (u64)words, pos = (u64)&base;
+  unsigned char *bytes = (void *)words;
+  // Partial reads must return whole entries, leaving the next one pending.
+  if (file_call(344, fd, buf, 23, pos) != -22 ||
+      file_call(344, fd, 0, 8192, pos) != -14 ||
+      file_call(344, fd, buf, 8192, 0) != -14 ||
+      file_call(344, fd, buf, 24, pos) != 24 || base != 0 ||
+      !words[0] || words[1] != 1 || bytes[16] != 24 || bytes[18] != 1 ||
+      bytes[20] != 4 || bytes[21] != '.' || bytes[22]) return 106;
+  words[1023] = 0;
+  if (file_call(344, fd, buf, 8192, pos) != 56 || base != 1 ||
+      words[1] != 2 || bytes[18] != 2 || bytes[22] != '.' ||
+      !words[3] || words[4] != 3 || bytes[40] != 32 || bytes[42] != 7 ||
+      bytes[44] != 8 || bytes[52] || words[1023] != (1ul << 32)) return 107;
+  for (unsigned i = 0; i < 7; ++i)
+    if (bytes[45+i] != "message"[i]) return 108;
+  return file_call(344, fd, buf, 8192, pos) == 0 && base == 3 ? 0 : 109;
+}
+
 static int check_files(int seeded) {
   u64 path = (u64)"sample/message";
   u64 stat[18];
@@ -127,7 +148,10 @@ static int check_files(int seeded) {
       file_call(397, 1, (u64)data, 15, 0) != 15 ||
       file_call(399, fd, 0, 0, 0) ||
       file_call(3, fd, (u64)data, 1, 0) != -9) return 103;
-  long dir = file_call(398, (u64)"sample", 0x1000000, 0, 0);
+  long dir = file_call(398, (u64)"sample", 0x1100004, 0, 0);
+  if (dir != 2) return 110;
+  int result = check_directory(dir);
+  if (result) return result;
   if (dir != 2 || file_call(470, dir, (u64)"message", (u64)stat, 32) ||
       stat[12] != 15 || file_call(13, dir, 0, 0, 0) ||
       file_call(6, dir, 0, 0, 0) || file_call(13, dir, 0, 0, 0) != -9 ||
