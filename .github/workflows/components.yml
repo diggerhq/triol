@@ -127,6 +127,9 @@ jobs:
           - { name: "L05-3 stdio vectors", run: "runtime/libc-stdio/check.sh", apt: "clang musl-tools libbsd-dev pkg-config" }
           - { name: "Q01-1 CoreGraphics raster", run: "frameworks/CoreGraphics/raster/check.sh", apt: "gcc python3-cairo" }
           - { name: "I06 spec/mac-capture", run: "spec/mac-capture/check.sh", apt: "gcc" }
+          - { name: "L12-1 libm ULP", run: "runtime/libm/ulp/check.sh", apt: "clang lld llvm qemu-system-aarch64 python3-gmpy2" }
+          - { name: "L10-1 runtime/oslog/format", run: "runtime/oslog/format/check.sh", apt: "clang" }
+          - { name: "I08 CI coverage audit", run: "python3 -B qa/ci-coverage/test_audit.py -v && python3 qa/ci-coverage/audit.py", apt: "python3-yaml" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
