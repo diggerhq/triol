@@ -118,6 +118,10 @@ def bsd_table(f):
             aliases.append(asm)
             asm = "__" + asm
             private = True
+        # The public Darwin call has the same two pointer arguments as
+        # selector 142. Keep the private spelling for existing clients.
+        if name == "gethostuuid":
+            aliases.append("_gethostuuid")
         if name in syms:
             die("duplicate BSD name %s" % name)
         syms[name] = {"nr": r["nr"], "asm": asm, "private": private, "aliases": aliases,

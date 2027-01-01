@@ -10,6 +10,7 @@ path = "commpage.rs"
 crate-type = ["staticlib"]
 
 [dependencies]
+tirol-vmapi = { path = "../../../kernel/vmapi" }
 tirol-virt-disk = { path = "../../../drivers/ext2/virt-disk", optional = true }
 tirol-ext2 = { path = "../../../drivers/ext2", optional = true }
 tirol-fs-api = { path = "../../../drivers/fs-api", optional = true }
