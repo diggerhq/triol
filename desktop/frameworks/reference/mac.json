@@ -1,0 +1,8 @@
+{
+ "v": 0,
+ "status": "pending",
+ "blocked_by": "no authorized reference Mac (E02 / A09); G2 not done",
+ "app_sha256": "f8dba933209bd01070028892474bf0b72f36c673f7bcb8da5973f93ddc387420",
+ "how": "On an authorized Mac, run the same workflow (app.json) on the same pinned archive, read facts through the Accessibility API and the file system, and fill `steps` with the observed facts. Set status to recorded with the macOS build and machine. Do not fill in expected values by reasoning.",
+ "steps": {}
+}

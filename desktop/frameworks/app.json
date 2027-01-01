@@ -1,0 +1,34 @@
+{
+ "v": 0,
+ "ticket": "H04",
+ "app": {
+  "corpus_id": "textmate",
+  "name": "TextMate",
+  "version": "2.0.23",
+  "upstream": "https://github.com/textmate/textmate",
+  "license": "GPL-3.0-or-later",
+  "sha256": "f8dba933209bd01070028892474bf0b72f36c673f7bcb8da5973f93ddc387420",
+  "launch_image": "Contents/MacOS/TextMate",
+  "distribution": "Release archive published by the TextMate project on GitHub, Developer ID signed; pinned by E01 (research/v2-targets/corpus.json). Run unchanged; never redistributed by Tirol."
+ },
+ "vm": {
+  "machine": "QEMU virt, arm64 guest, TCG",
+  "graphics": "software only: X01 compositor (desktop/compositor) scanning out to ramfb today, to the M01 virtio-gpu 2D scanout (drivers/virtio-gpu) when M01 lands; no virgl/Venus",
+  "shell": "X03 Tirol shell (original), no Apple artwork or look",
+  "input": "X04 virtio-input keyboard to NSEvent",
+  "window_protocol": "X02 (AppKit windows as X01 surfaces)"
+ },
+ "workflow": {
+  "text": "Hello, Tirol\n",
+  "file": "h04.txt",
+  "steps": [
+   {"step": "launch", "do": "launch the bundle with no arguments", "observe": ["windows", "front_title"]},
+   {"step": "type", "do": "replay key events for workflow.text into the front text view", "observe": ["text"]},
+   {"step": "save", "do": "Cmd-S, type workflow.file in the save panel, Return", "observe": ["front_title", "file_sha256", "file_bytes"]},
+   {"step": "quit", "do": "Cmd-Q", "observe": ["exit_status", "running"]},
+   {"step": "reopen", "do": "launch with an open-documents event for workflow.file", "observe": ["front_title", "text"]},
+   {"step": "quit2", "do": "Cmd-Q", "observe": ["exit_status", "running"]}
+  ]
+ },
+ "reference": "reference/mac.json"
+}

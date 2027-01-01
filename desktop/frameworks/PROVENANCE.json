@@ -1,0 +1,89 @@
+{
+ "v": 0,
+ "owner": "H04",
+ "records": [
+  {
+   "generated": "yes",
+   "authors": [
+    "H04 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated_by": "claude-opus-5-5 in OpenComputer (H04 worker)",
+   "id": "h04-tools-and-tests",
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "paths": [
+    "tools/**",
+    "tests/**",
+    "check.sh",
+    "README.md",
+    "PROVENANCE.json",
+    ".gitignore"
+   ],
+   "notes": "Original routing, gate and grading tools; reuses E01's tools read-only. The model editor is a test fake; no third-party code."
+  },
+  {
+   "generated": "yes",
+   "authors": [
+    "H04 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated_by": "claude-opus-5-5 in OpenComputer (H04 worker)",
+   "id": "h04-config",
+   "location": "repo",
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "paths": [
+    "app.json",
+    "routing.json",
+    "children.json",
+    "reference/mac.json"
+   ],
+   "notes": "Hand-written config. reference/mac.json is an unrecorded stub."
+  },
+  {
+   "generated": "yes",
+   "authors": [
+    "H04 worker (Claude via OpenComputer) for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source pushed to GitHub; written via Claude on OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated_by": "claude-opus-5-5 in OpenComputer (H04 worker)",
+   "id": "h04-observations",
+   "location": "repo",
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "paths": [
+    "inventory/**"
+   ],
+   "notes": "Generated from TextMate 2.0.23 (GPL-3.0-or-later) by tools/imports.py: symbol names, install names and counts only. No app bytes, selectors list or artwork committed; the archive stays in $TIROL_V2_CACHE."
+  }
+ ]
+}
