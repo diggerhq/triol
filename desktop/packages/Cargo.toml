@@ -1,0 +1,16 @@
+[package]
+name = "tirol-packages"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+# H03: read-only UDIF disk images (raw and zero chunks), HFS+/HFSX volumes, XML property
+# lists, `.app` bundle lookup and arm64 slice selection. no_std, no allocation, no unsafe.
+
+[dependencies]
+
+# Standalone until the coordinator links crates.
+[workspace]
+exclude = ["guest"]
