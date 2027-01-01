@@ -65,9 +65,7 @@
    "Zlib",
    "0BSD",
    "Unicode-3.0",
-   "Apache-2.0+WITH+LLVM-exception"
-  ],
-  "escalate": [
+   "Apache-2.0+WITH+LLVM-exception",
    "APSL-1.0",
    "APSL-1.1",
    "APSL-1.2",
@@ -77,11 +75,14 @@
    "CDDL-1.0",
    "PSF-2.0"
   ],
+  "escalate": [],
   "escalate_prefixes": [
+   "LicenseRef-"
+  ],
+  "allowed_prefixes": [
    "GPL-",
    "LGPL-",
-   "AGPL-",
-   "LicenseRef-"
+   "AGPL-"
   ]
  },
  "known_classes": [

@@ -97,12 +97,17 @@ class Rules(unittest.TestCase):
         pol = check.load_policy()
         self.assertEqual(pol["third_party_licenses"]["status"], "approved")
         self.assertEqual(run_tree([rec], {}, pol).errors, [])
-        rec["license"] = "APSL-2.0"
+        # Owner decision 2027-01-01: any open-source licence, copyleft and APSL included.
+        for lic in ("APSL-2.0", "GPL-3.0-or-later", "LGPL-2.1-only", "MPL-2.0",
+                    "MIT OR GPL-2.0-only", "MIT AND GPL-2.0-only"):
+            rec["license"] = lic
+            self.assertEqual(run_tree([rec], {}, pol).errors, [], lic)
+        rec["license"] = "LicenseRef-Vendor-EULA"
         self.assertIn("LICENSE_ESCALATE", codes(run_tree([rec], {}, pol)))
-        rec["license"] = "MIT OR GPL-2.0-only"
-        self.assertEqual(run_tree([rec], {}, pol).errors, [])
-        rec["license"] = "MIT AND GPL-2.0-only"
+        rec["license"] = "MIT AND LicenseRef-Vendor-EULA"
         self.assertIn("LICENSE_ESCALATE", codes(run_tree([rec], {}, pol)))
+        rec["license"] = "SSPL-1.0"
+        self.assertIn("LICENSE_NOT_ALLOWED", codes(run_tree([rec], {}, pol)))
 
     def test_glob(self):
         rx = check.glob_to_regex("kernel/**")

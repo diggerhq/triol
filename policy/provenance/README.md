@@ -6,7 +6,7 @@ Ticket A11 owns `policy/provenance/`. It records where every input comes from, w
 
 | File | What it is |
 |---|---|
-| `policy.json` | Vocabulary, lanes, the proposed third-party licence allowlist and escalation list, forbidden classes and forbidden content markers (hex-encoded). |
+| `policy.json` | Vocabulary, lanes, the approved third-party licence allowlist (names and prefixes) and escalation list, forbidden classes and forbidden content markers (hex-encoded). |
 | `inventory.json` | Inventory of the current repository and every external input: origin, revision, licence, redistribution, service use, notices, object-only, SDK access, approval and unknowns. |
 | `check.py` | The metadata check. Standard-library Python 3.10+, no network. |
 | `vectors/allowed.json`, `vectors/forbidden.json` | Machine-readable test vectors. Each forbidden record and file names the error code it must produce (`expect`). |
