@@ -33,7 +33,9 @@ refused space is torn down before the next launch.
 `tools/diag.py` runs the `diag` build and checks these things independently:
 
 - Every image and every bound value differs between launches 1 and 2.
-- Every fixup lands in an image's text, and main binds into libc06's text.
+- Both stream pointers rebase to their respective writable libSystem objects
+  at the exact LLVM symbol addresses. All other fixups target executable
+  text, including the main program's bind into libc06.
 - Every system call comes from libSystem's slid text.
 - `getpid` comes before `write`.
 - Launches 3 and 4 never became tasks.
@@ -74,7 +76,7 @@ The shared path never prints guard values or consumes test descriptor fields.
 The extra `tools/protected.py` runs compile `fixtures/protected.c` with
 `-fstack-protector-all` and embed it in the same diagnostic kernel. Each
 slide must reach READY after the dylib initializer and observe a nonzero
-guard. A normal return reaches POST and exits 37. A damaged saved guard
+guard. Both paths write READY to stdout and ERR to stderr. A normal return reaches POST and exits 37. A damaged saved guard
 must emit DAMAGED and exit 127 from the slid failure handler before POST.
 The check also requires both loader refusals and clean teardown. It uses
 the shared C05 launch path without the standalone test wrapper.

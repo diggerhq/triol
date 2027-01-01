@@ -102,7 +102,7 @@ def check_launch(lines, n, challenge):
     if not fixups:
         fail(f"launch {n}: no fixups")
     # Only the two known stream rebases may point outside executable text.
-    lib = Path(os.environ["TIROL_C06_FIXTURES"]) / "libSystem.B.dylib"
+    lib = Path(os.environ.get("TIROL_C06_FIXTURES", Path(__file__).resolve().parents[1] / "build/fixtures")) / "libSystem.B.dylib"
     nm = subprocess.check_output(["llvm-nm", "-an", lib], text=True)
     data = {name: base[LIBSYSTEM] + int(off, 16)
             for off, name in re.findall(r"^([0-9a-fA-F]+) [Dd] (\S+)$", nm, re.M)}
