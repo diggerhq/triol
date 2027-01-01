@@ -20,6 +20,15 @@ _start:
     cmp x19, #2
     b.hs bad
     mov x20, x0
+    // A range crossing the lower boundary must leave both pages intact.
+    sub x0, x20, #4, lsl #12
+    mov x1, #32768
+    mov x16, #73
+    svc #0x80
+    b.cc bad
+    cmp x0, #22
+    b.ne bad
+    strb wzr, [x20]
     add x21, x20, #4, lsl #12
     ldrb w8, [x21]
     cbnz w8, bad

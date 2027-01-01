@@ -57,6 +57,9 @@ impl<'a> State<'a> {
                 fd as i32,
                 offset as i64,
             ),
+            // F02 allows holes. An interval starting below this window could
+            // otherwise cover a loader page and silently drop anonymous pages.
+            73 if addr < self.vm.profile().mmap_base => Err(Fail::Errno(EINVAL)),
             73 => self
                 .vm
                 .munmap(Self::env(&mut self.pools), addr, len)
