@@ -23,9 +23,24 @@ from the public case vector. The ordinary kernel starts with an empty VFS.
 * Call Files::handle before B02 on EL0 SVC. Forward None to B02 and
   propagate all other outcomes including Unsupported. F01 owns descriptor
   allocation. B02 serves writes only to surviving console slots. Stdin
-  is empty. No guest file writes, host paths or concurrent tasks.
+  defaults to empty. No guest file writes, host paths or concurrent tasks.
   Reads return at most 4096 bytes and commit the offset after checked
   A06 copyout. Paths use checked copyin through the first NUL.
+
+## Per-launch stdin
+
+The diagnostic `stdin-fixture` feature embeds a public input from the fixture
+directory. Each new task gets its own unread slice. The kernel records the
+live descriptor's backing bytes before guest entry only in this test build.
+An invalid destination leaves the offset unchanged. Closing fd 0 removes
+access to the slice, so a file opened on the reused descriptor reads VFS data.
+
+The ignored-input test requires the C01 newline and the eight input bytes
+from `cases.json`. Dropping the input or changing one byte must fail the
+delivery check even when the output still matches. A separate caller reads
+three then five bytes on both slides and checks repeated EOF, EFAULT,
+close and reuse. The public reader verifies the transport independently
+of the frozen executable.
 
 ## Public evidence
 

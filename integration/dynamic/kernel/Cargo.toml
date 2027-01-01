@@ -33,6 +33,7 @@ tirol-start = { path = "../../../runtime/start" }
 # slides, frame counts). The T0 runner must reject it; tools/diag.py reads it.
 diag = []
 file-fixture = ["diag"]
+stdin-fixture = ["diag"]
 neg-no-entropy = []
 # Negative controls, each must be rejected (see check.sh).
 neg-with-dylib = []   # launch 3 keeps libc06 in the store

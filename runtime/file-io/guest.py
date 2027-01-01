@@ -48,10 +48,14 @@ def caller(case):
     link(program, "-fixup_chains", "-pagezero_size", "0x4000", obj, provider, store / "libc06.dylib")
 
 
-def boot(case):
+def boot(case, stdin=None):
+    features = "file-fixture,neg-with-dylib"
+    if stdin is not None:
+        (store / "stdin.bin").write_bytes(stdin)
+        features += ",stdin-fixture"
     os.environ["TIROL_C06_FIXTURES"] = str(store)
     build("cargo", "build", "--quiet", "--locked", "--offline", "--manifest-path", kernel / "Cargo.toml",
-          "--target", target, "--features", "file-fixture,neg-with-dylib")
+          "--target", target, "--features", features)
     lines = run(work / "target" / target / "debug/tirol-dynamic", work / (case + ".log"))[1]
     print(case, [s for s in lines if s.startswith(("T0 EXIT", "T0 SIGNAL", "T0 FAULT"))], flush=True)
     assert lines[-2:] == ["T0 CLEAN 0 0", "T0 END"], lines[-10:]
@@ -85,6 +89,37 @@ def reference(name):
         err = err.rsplit(b": ", 1)[0] + b":"
     return "T0 EXIT {n} " + str(ref["exit"]), bytes.fromhex(ref["stdout_hex"]), err
 
+
+def check_delivery(lines, expected):
+    for n in (1, 2, 3):
+        event = dict(launch=str(n), len=str(len(expected)), bytes="x" + expected.hex())
+        if diag(lines, "STDIN", n) != [event]:
+            raise ValueError(f"stdin mismatch on launch {n}")
+
+
+# The ignored input is invisible in stdout. Compare live fd 0 before EL0
+# entry, then exercise the same backing through another compiled caller.
+ignored = "empty-stdin-ignored"
+stdin = bytes.fromhex(next(c["stdin_hex"] for c in cases if c["id"] == ignored))
+assert len(stdin) == 8
+caller("STDIN_IGNORE")
+for name, supplied in (("ignored", stdin), ("dropped", b""), ("altered", bytes([stdin[0] ^ 1]) + stdin[1:])):
+    lines = boot(name, supplied)
+    grade(lines, *reference(ignored))
+    check_delivery(lines, supplied)
+    if name != "ignored":
+        try:
+            check_delivery(lines, stdin)
+        except ValueError:
+            print(f"PASS {name} stdin rejected despite identical output")
+        else:
+            sys.exit(f"accepted {name} stdin")
+
+caller("STDIN_READER")
+lines = boot("reader", stdin)
+check_delivery(lines, stdin)
+grade(lines, "T0 EXIT {n} 0", stdin)
+print("PASS stdin reset, partial reads, EFAULT, EOF and descriptor reuse at both slides")
 
 # Use the shared provider unchanged for all positive file outcomes.
 caller("EXACT")
