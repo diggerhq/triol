@@ -1,0 +1,9 @@
+name	direct	provider	recommendation	profile
+___error	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	both
+___open	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	protected
+___udivti3	/usr/lib/libSystem.B.dylib	/usr/lib/system/libcompiler_rt.dylib	/usr/lib/system/libcompiler_rt.dylib	protected
+__exit	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	both
+_close	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	protected
+_getpid	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	both
+_read	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	protected
+_write	/usr/lib/libSystem.B.dylib	/usr/lib/system/libsystem_kernel.dylib	/usr/lib/system/libsystem_kernel.dylib	both

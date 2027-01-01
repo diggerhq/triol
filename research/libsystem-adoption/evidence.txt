@@ -1,0 +1,14 @@
+PASS rejected _fabricated_conflict
+Stubs.cpp.o sha256 60b785cbbd200d21ea1db7d392eb64d6230ce87adc03afa4097c464ac6176e9c
+#342 minimal 12 replay 94
+#379 minimal 9 replay 61
+PASS via -lSystem ___error __exit _getpid _write
+standard minimal 9 replay 55
+minimal ___stderrp ___stdinp ___stdoutp _flockfile _funlockfile _getline _putc _strlen _strtold_l
+replay __Block_copy __Block_release __DefaultRuneLocale __NSGetArgc __NSGetArgv __NSGetMachExecuteHeader ___progname ___stack_chk_fail ___stack_chk_guard ___stderrp ___stdinp ___stdoutp __dyld_is_objc_constant _abort _arc4random_buf _asprintf _backtrace _calloc _dispatch_once_f _dladdr _dlerror _dlopen _dlsym _fflush _flockfile _fprintf _fputc _fputs _free _funlockfile _fwrite _getline _getsectiondata _malloc _malloc_default_zone _malloc_good_size _malloc_size _malloc_zone_from_ptr _os_system_version_get_current_version _posix_memalign _printf _pthread_key_init_np _putc _putchar _realloc _snprintf _strchr _strcmp _strdup _strlen _strncmp _strrchr _strtold_l _vfprintf _vsnprintf
+PASS via -lSystem ___error ___open ___udivti3 __exit _close _getpid _read _write
+protected minimal 6 replay 42
+minimal ___stdinp _flockfile _funlockfile _getline _putc _strtold_l
+replay __Block_copy __Block_release __DefaultRuneLocale __NSGetArgc __NSGetArgv __NSGetMachExecuteHeader ___progname ___stdinp __dyld_is_objc_constant _arc4random_buf _asprintf _backtrace _calloc _dispatch_once_f _dladdr _dlerror _dlopen _dlsym _flockfile _fputc _free _funlockfile _getline _getsectiondata _malloc _malloc_default_zone _malloc_good_size _malloc_size _malloc_zone_from_ptr _os_system_version_get_current_version _posix_memalign _pthread_key_init_np _putc _realloc _snprintf _strchr _strdup _strncmp _strrchr _strtold_l _vfprintf _vsnprintf
+drop platform minimal 9 replay 61
+PASS restored _bzero _memchr _memcmp _memcpy _memmove _memset
