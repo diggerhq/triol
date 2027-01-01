@@ -1,0 +1,25 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSFileManager.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-1, 2027-01-01. Use fixed method prototypes for objc4 IMP
+calls on Darwin arm64, where variadic arguments would go on the stack.
+
+--- a/Source/NSFileManager.m
++++ b/Source/NSFileManager.m
+@@ -914 +914 @@
+-      while ((tempPath = (*nxtImp)(direnum, @selector(nextObject))) != nil)
++      while ((tempPath = ((id (*)(id, SEL))nxtImp)(direnum, @selector(nextObject))) != nil)
+@@ -2598 +2598 @@
+-      while ((path = (*nxtImp)(direnum, @selector(nextObject))) != nil)
++      while ((path = ((id (*)(id, SEL))nxtImp)(direnum, @selector(nextObject))) != nil)
+@@ -2600 +2600 @@
+-	  (*addImp)(content, @selector(addObject:), path);
++	  ((void (*)(id, SEL, id))addImp)(content, @selector(addObject:), path);
+@@ -2661 +2661 @@
+-      while ((path = (*nxtImp)(direnum, @selector(nextObject))) != nil)
++      while ((path = ((id (*)(id, SEL))nxtImp)(direnum, @selector(nextObject))) != nil)
+@@ -2663 +2663 @@
+-	  (*addImp)(content, @selector(addObject:), path);
++	  ((void (*)(id, SEL, id))addImp)(content, @selector(addObject:), path);

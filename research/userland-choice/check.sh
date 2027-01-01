@@ -6,8 +6,18 @@
 # and I03's own scripts and reject any number that does not reproduce.
 set -eu
 cd "$(dirname "$0")"
-python3 -I -m unittest discover -s tests
+# Validate the fork label before running the in-memory AGPL negative control.
+python3 -I - <<'PY'
+import json
+with open("license-map.json") as f:
+    cf = json.load(f)["map"]["/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"]
+label = cf["licence"]
+if label != "APSL-2.0 AND GPL-3.0-or-later":
+    raise SystemExit(f"REJECT CF licence: {label}")
+print(f"CF licence: {label}")
+PY
 python3 -I decide.py check
+python3 -I -m unittest discover -s tests
 if [ -n "${I02_OUT:-}" ]; then python3 -I verify.py i02 "$I02_OUT"; fi
 if [ -n "${I03_OUT:-}" ]; then python3 -I verify.py i03 "$I03_OUT" ${I03_DIR:+"$I03_DIR"}; fi
 echo "I04 check: PASS"
