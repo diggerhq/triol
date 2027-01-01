@@ -1,5 +1,7 @@
 # runtime/icu: ICU as libicucore (R04)
 
+[N01-3-2-1](https://github.com/diggerhq/triol/blob/f7c8be0d/first-wave/next/N01-3-2-1.md) claimed on `worker/N01-3-2-1` against R04 daa04e36 and N01-3-2 062acbfd.
+
 Builds ICU4C 78.3 (Unicode 17.0, CLDR 48.2, tz 2026a) the way Apple ships it: one arm64 Mach-O, `/usr/lib/libicucore.A.dylib`, with unversioned C entry points (`uregex_open`, not `uregex_open_78`), plus the data archive `/usr/share/icu/icudt78l.dat`.
 
 ```sh
@@ -14,7 +16,7 @@ runtime/icu/check.sh      # build, check, probe and negative controls (~2 min on
 |---|---|
 | Source | `icu4c-78.3-sources.tgz`, sha256 `3a2e7a47…e0c0`, pinned in `import/icu.json` (I01 spec format); unmodified |
 | Library | `build/root/usr/lib/libicucore.A.dylib`: install name `/usr/lib/libicucore.A.dylib`, compatibility 1, current 78.3, arm64 macOS 14.0 |
-| Exports | 1,222 public C entry points (`vectors/exports.json`): every `U_CAPI` function in the common, i18n and io headers that the build defines, plus 14 Apple-only traps. C++ classes stay hidden |
+| Exports | 1,223 public C entry points (`vectors/exports.json`): every `U_CAPI` function in the common, i18n and io headers that the build defines, plus deprecated `ubrk_safeClone` and 14 Apple-only traps. C++ classes stay hidden |
 | Imports | only `/usr/lib/libSystem.B.dylib` (75 symbols) and `/usr/lib/libc++.1.dylib` (16): `vectors/imports.json`, the list L05/L06/L08/C04 must provide |
 | Data | `build/root/usr/share/icu/icudt78l.dat`: upstream archive minus `brkitr/cjdict.dict` (IPADIC terms; excluded unless approved) |
 
