@@ -34,11 +34,10 @@ use tirol_events::abi::{self, errno::*, KEvent, PollFd, KEVENT_SIZE, POLLFD_SIZE
 use tirol_events::events::{Buf, Hub, Outcome, WaitId};
 use tirol_traps::TrapFrame;
 
-#[path = "../stubs/sched.rs"]
-mod sched;
+mod threads;
 mod user;
 
-use sched::{Block, Pick, Sched, State, NT};
+use threads::{Pick, Threads, NT};
 use tirol_events::fdlayer::{self, FdLayer};
 use tirol_vfs::Vfs;
 
@@ -250,7 +249,7 @@ enum Pending {
     None,
     Kevent { id: WaitId, out: u64, n: usize },
     Poll { id: WaitId, fds: u64, n: usize },
-    Join(usize),
+    Join,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -277,7 +276,7 @@ struct Kernel {
     hub: EvHub,
     /// F01 descriptors (set at the first case, renewed per case).
     files: Option<Layer>,
-    sched: Sched<TrapFrame>,
+    sched: Threads,
     pending: [Pending; NT],
     log: WakeLog,
     st: CaseStats,
@@ -292,7 +291,7 @@ struct Kernel {
 static mut K: Kernel = Kernel {
     hub: Hub::new(),
     files: None,
-    sched: Sched::new(TrapFrame::zeroed()),
+    sched: Threads::new(),
     pending: [Pending::None; NT],
     log: WakeLog { t: [0; LOG], n: 0 },
     st: CaseStats {
@@ -322,7 +321,7 @@ fn k() -> &'static mut Kernel {
 }
 
 /// The hub's wake callback: unpark the thread blocked on `id`.
-fn waker<'a>(sched: &'a mut Sched<TrapFrame>, log: &'a mut WakeLog) -> impl FnMut(WaitId) + 'a {
+fn waker<'a>(sched: &'a mut Threads, log: &'a mut WakeLog) -> impl FnMut(WaitId) + 'a {
     move |id| {
         if cfg!(feature = "break-wake") {
             // Negative control: the wake is lost.
@@ -354,6 +353,8 @@ enum Ret {
     Ok(u64, Option<u64>),
     Err(i32),
     Blocked,
+    /// Not blocked after all: finish the pending wait now.
+    Resume,
 }
 
 impl From<Result<u64, i32>> for Ret {
@@ -447,8 +448,12 @@ impl Kernel {
         self.pending[t] = p;
         self.st.blocks += 1;
         self.st.cur_rewaits[t] = 0;
-        self.sched.block(Block::Wait(id));
-        Ret::Blocked
+        if self.sched.block_wait(t, id) {
+            Ret::Blocked
+        } else {
+            // A park permit: the thread keeps running and resumes the wait.
+            Ret::Resume
+        }
     }
 
     fn sys_kevent(&mut self, t: usize, a: [u64; 6]) -> Ret {
@@ -610,7 +615,7 @@ impl Kernel {
 
     /// Darwin BSD call of thread `t`.
     fn darwin(&mut self, t: usize) {
-        let f = self.sched.ctx[t];
+        let f = self.sched.ctx(t);
         let mut a = [0u64; 6];
         a.copy_from_slice(&f.x[..6]);
         let r = match f.x[16] {
@@ -630,40 +635,33 @@ impl Kernel {
             // kevent_id, and anything else: not provided.
             _ => Ret::Err(ENOSYS),
         };
-        let f = &mut self.sched.ctx[t];
+        let f = self.sched.ctx_mut(t);
         match r {
             Ret::Ok(v, x1) => set_ok(f, v, x1),
             Ret::Err(e) => set_err(f, e),
             Ret::Blocked => {}
+            Ret::Resume => {
+                let _ = self.finish_pending(t);
+            }
         }
     }
 
     /// Harness call of thread `t`. Some(end) ends the case.
     fn harness(&mut self, t: usize) -> Option<End> {
-        let f = self.sched.ctx[t];
+        let f = self.sched.ctx(t);
         let (a0, a1, a2) = (f.x[0], f.x[1], f.x[2]);
         match f.x[16] {
             harness::SPAWN => {
-                let v = match self.sched.spawn(TrapFrame::new_user(a0, 0)) {
-                    Some(n) => {
-                        let c = &mut self.sched.ctx[n];
-                        c.sp_el0 = stack_top(n);
-                        c.x[0] = a1;
-                        self.pending[n] = Pending::None;
-                        n as u64
-                    }
+                let v = match self.spawn_thread(a0, a1) {
+                    Some((_, raw)) => raw,
                     None => u64::MAX,
                 };
-                set_ok(&mut self.sched.ctx[t], v, None);
+                set_ok(self.sched.ctx_mut(t), v, None);
             }
-            harness::JOIN => match self.sched.state(a0 as usize) {
-                State::Exited(v) => set_ok(&mut self.sched.ctx[t], v, None),
-                State::Free => set_ok(&mut self.sched.ctx[t], u64::MAX, None),
-                _ if a0 as usize == t => set_ok(&mut self.sched.ctx[t], u64::MAX, None),
-                _ => {
-                    self.pending[t] = Pending::Join(a0 as usize);
-                    self.sched.block(Block::Join(a0 as usize));
-                }
+            harness::JOIN => match self.sched.join(a0) {
+                Ok(Some(v)) => set_ok(self.sched.ctx_mut(t), v, None),
+                Ok(None) => self.pending[t] = Pending::Join,
+                Err(()) => set_ok(self.sched.ctx_mut(t), u64::MAX, None),
             },
             harness::EXIT => self.sched.exit(a0),
             harness::EXIT_PROCESS => return Some(End::Exit(a0)),
@@ -690,12 +688,9 @@ impl Kernel {
     fn finish_pending(&mut self, t: usize) -> bool {
         match self.pending[t] {
             Pending::None => true,
-            Pending::Join(x) => {
-                let v = match self.sched.state(x) {
-                    State::Exited(v) => v,
-                    _ => u64::MAX,
-                };
-                set_ok(&mut self.sched.ctx[t], v, None);
+            Pending::Join => {
+                let v = self.sched.joined(t);
+                set_ok(self.sched.ctx_mut(t), v, None);
                 self.pending[t] = Pending::None;
                 true
             }
@@ -742,13 +737,16 @@ impl Kernel {
         self.st.rewaits_by[t] += 1;
         self.st.cur_rewaits[t] += 1;
         self.st.max_rewaits = self.st.max_rewaits.max(self.st.cur_rewaits[t]);
-        self.sched.block(Block::Wait(id));
-        false
+        if self.sched.block_wait(t, id) {
+            false
+        } else {
+            self.finish_pending(t)
+        }
     }
 
     fn finish(&mut self, t: usize, r: Result<usize, i32>) -> bool {
         self.pending[t] = Pending::None;
-        let f = &mut self.sched.ctx[t];
+        let f = self.sched.ctx_mut(t);
         match r {
             Ok(c) => set_ok(f, c as u64, None),
             Err(e) => set_err(f, e),
@@ -838,7 +836,7 @@ impl Kernel {
             match self.sched.pick() {
                 Pick::Run(t) => {
                     if self.finish_pending(t) {
-                        *f = self.sched.ctx[t];
+                        *f = self.sched.ctx(t);
                         self.program_timer();
                         return;
                     }
@@ -848,15 +846,22 @@ impl Kernel {
                         self.end_case(End::Fail(r));
                     }
                 }
-                Pick::AllExited => {
-                    let code = match self.sched.state(0) {
-                        State::Exited(v) => v,
-                        _ => 999,
-                    };
+                Pick::AllExited(code) => {
                     self.end_case(End::Exit(code));
                 }
             }
         }
+    }
+
+    /// A new EL0 thread at `pc` with `arg` in x0, on its slot's stack.
+    fn spawn_thread(&mut self, pc: u64, arg: u64) -> Option<(usize, u64)> {
+        // The slot is chosen by F03; the stack follows the slot.
+        let (n, raw) = self.sched.spawn(TrapFrame::new_user(pc, 0), 0)?;
+        let c = self.sched.ctx_mut(n);
+        c.sp_el0 = stack_top(n);
+        c.x[0] = arg;
+        self.pending[n] = Pending::None;
+        Some((n, raw))
     }
 
     fn start_case(&mut self, i: usize) {
@@ -874,7 +879,7 @@ impl Kernel {
             None => unsafe { &mut *addr_of_mut!(VFS) },
         };
         self.files = Some(FdLayer::new(vfs, FD_MAX));
-        self.sched = Sched::new(TrapFrame::zeroed());
+        self.sched.reset();
         self.pending = [Pending::None; NT];
         self.log = WakeLog { t: [0; LOG], n: 0 };
         self.st = CaseStats::default();
@@ -885,11 +890,9 @@ impl Kernel {
         self.last_spin = 0;
         let c = &user::CASES[i];
         out!("F07Q START {}", c.name);
-        let main = self
-            .sched
-            .spawn(TrapFrame::new_user(c.main as usize as u64, stack_top(0)))
-            .unwrap_or_else(|| halt());
-        self.sched.ctx[main].sp_el0 = stack_top(main);
+        if self.spawn_thread(c.main as usize as u64, 0).is_none() {
+            halt();
+        }
     }
 
     /// Tear the process down, report, and start the next case.
@@ -1009,7 +1012,7 @@ extern "C" fn f07_trap(frame: *mut TrapFrame, kind: u64, esr: u64) {
             halt()
         }
     };
-    kk.sched.ctx[cur] = *f;
+    *kk.sched.ctx_mut(cur) = *f;
     let end = match kind {
         1 => {
             let ec = esr >> 26;

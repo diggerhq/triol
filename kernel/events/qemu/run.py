@@ -4,7 +4,8 @@
 Usage: run.py ELF [--expect FILE] [--log FILE] [--timeout S] [--icount]
 
 Runs qemu-system-aarch64 -M virt,gic-version=3 -cpu cortex-a72 -nographic
--kernel ELF (stdlib only; run with python3 -I). Keeps `F07Q` lines; `F07Q
+-nic none -kernel ELF (stdlib only; run with python3 -I; no NIC, so no
+network option ROM is needed). Keeps `F07Q` lines; `F07Q
 STAT` lines (timing-dependent) are written to stderr and the log but not
 compared. Stops at the overall `F07Q PASS` / `F07Q FAIL` or at `F07Q PANIC`,
 or at the wall-clock timeout. Exit 0 only when the compared lines equal FILE
@@ -30,7 +31,7 @@ a = p.parse_args()
 
 qemu = os.environ.get("QEMU", "qemu-system-aarch64")
 cmd = [qemu, "-M", "virt,gic-version=3", "-cpu", "cortex-a72", "-m", "128M",
-       "-nographic", "-no-reboot", "-kernel", a.elf]
+       "-nographic", "-no-reboot", "-nic", "none", "-kernel", a.elf]
 if a.icount:
     cmd += ["-icount", "shift=4,align=off,sleep=off"]
 
@@ -70,7 +71,7 @@ sys.stdout.write(text)
 for s in stats:
     print(s, file=sys.stderr)
 if err.strip():
-    sys.stderr.write(err.decode(errors="replace"))
+    sys.stderr.write(err.decode(errors="replace").rstrip("\n") + "\n")
 if final is None:
     print("RESULT fail: timeout or no terminal record", file=sys.stderr)
     sys.exit(2)

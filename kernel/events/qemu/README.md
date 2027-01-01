@@ -33,10 +33,18 @@ Nothing here tests cross-process behaviour.
 ## Stubs (in `stubs/`, each replaced when its owner merges)
 
 - `vectors.S`: copied from F03 `kernel/threads/stubs/vectors.S` at
-  `3616d7e9` (PR #31), symbols renamed `f03_` -> `f07_`. Replaced by F03's
-  vectors / the IRQ-capable trap entry.
-- `sched.rs`: minimal cooperative FIFO scheduler, 3 threads. Replaced by
-  F03's scheduler (`kernel/threads`).
+  `3616d7e9` (PR #31), symbols renamed `f03_` -> `f07_`. F03 keeps the same
+  stub on main, because A07 does not yet deliver EL0 IRQs; replaced by the
+  IRQ-capable trap entry.
+
+Threads are not stubbed: `src/threads.rs` runs them on F03's `Scheduler`
+(`kernel/threads`, merged). A thread blocked in kevent or poll is `park`ed;
+the hub's wake callback `unpark`s the thread parked on that `WaitId` and
+ignores any other (no stray permit). spawn/join use F03's generation-checked
+`Tid`. No timer preemption, so each case's order is a function of its code
+and the hub's wakes. QEMU runs with `-nic none`, so the guest needs no
+network option ROM (Debian's `qemu-system-arm` without recommends lacks
+`efi-virtio.rom`).
 
 Descriptors are not stubbed: they come from F01 (`kernel/vfs`, merged)
 through `src/fdlayer.rs`, over one static F01 filesystem. Darwin `open` (5)

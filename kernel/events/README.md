@@ -43,9 +43,9 @@ The hub (`src/events.rs`) never blocks and never touches a scheduler. A call tha
 
 ## Stubs
 
-F03 (threads, PR #31) is not merged. Nothing here path-depends on it. F01 is merged and not stubbed: host and guest descriptors come from `kernel/vfs` through `src/fdlayer.rs`.
+F01 and F03 are merged and not stubbed: descriptors come from `kernel/vfs` through `src/fdlayer.rs`, and the guest's threads run on F03's `Scheduler` (`kernel/threads`) through `qemu/src/threads.rs` (a hub wait is an F03 `park`, a hub wake an `unpark`).
 
-- Guest: `qemu/stubs/` holds a copy of F03's exception vectors and a minimal scheduler stub. See `qemu/README.md` for sources and commits. F03's scheduler replaces the stub: block on `WaitId`, wake by `WaitId`, and idle until `next_deadline(now)`.
+- Guest: `qemu/stubs/vectors.S` is the one stub left, a copy of F03's own stub vectors (EL0 IRQs), which F03 also keeps until A07 delivers EL0 timer IRQs. See `qemu/README.md`.
 
 ## Unknowns
 

@@ -14,8 +14,16 @@ name = "tirol-events-qemu"
 version = "0.1.0"
 dependencies = [
  "tirol-events",
+ "tirol-threads",
  "tirol-traps",
  "tirol-vfs",
+]
+
+[[package]]
+name = "tirol-threads"
+version = "0.1.0"
+dependencies = [
+ "tirol-traps",
 ]
 
 [[package]]

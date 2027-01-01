@@ -8,6 +8,8 @@ T=aarch64-unknown-none-softfloat
 ELF=debug/tirol-events-qemu
 fails=0
 summary=""
+# QEMU's own complaint (for example a missing ROM), if it printed one.
+why() { grep -m1 '^qemu-system' "$1"; }
 note() { summary="$summary
 $1"; [ "${1#FAIL}" = "$1" ] || fails=$((fails + 1)); }
 
@@ -30,25 +32,25 @@ for i in 1 2 3 4 5; do
         >/dev/null 2>target/run-pass-$i.err; then
         note "ok   pass run $i: $(grep RESULT target/run-pass-$i.err)"
     else
-        note "FAIL pass run $i: $(grep RESULT target/run-pass-$i.err)"
+        note "FAIL pass run $i: $(grep RESULT target/run-pass-$i.err) $(why target/run-pass-$i.err)"
     fi
 done
 if python3 -I run.py target/pass/$T/$ELF --expect expect/pass.txt --icount --timeout 60 \
     >/dev/null 2>target/run-icount.err; then
     note "ok   pass run -icount shift=4: $(grep RESULT target/run-icount.err)"
 else
-    note "FAIL pass run -icount shift=4: $(grep RESULT target/run-icount.err)"
+    note "FAIL pass run -icount shift=4: $(grep RESULT target/run-icount.err) $(why target/run-icount.err)"
 fi
 
 neg() { # feature, expected FAIL line prefix
     out=target/run-$1.out
-    python3 -I run.py target/$1/$T/$ELF --expect expect/pass.txt --timeout 60 >"$out" 2>/dev/null
+    python3 -I run.py target/$1/$T/$ELF --expect expect/pass.txt --timeout 60 >"$out" 2>"$out.err"
     rc=$?
     line=$(grep -m1 -F "$2" "$out")
     if [ $rc -ne 0 ] && [ -n "$line" ] && grep -qx "F07Q FAIL" "$out"; then
         note "ok   $1 fails as planted: $line"
     else
-        note "FAIL $1 did not fail with '$2' (rc=$rc)"
+        note "FAIL $1 did not fail with '$2' (rc=$rc) $(why "$out.err")"
     fi
 }
 neg break-wake "F07Q CASE pingpong FAIL deadlock"

@@ -63,7 +63,7 @@
    "sdk_access": "public-docs",
    "status": "recorded",
    "unknowns": [],
-   "notes": "Test harness only. stubs/vectors.S is copied from this repository's F03 branch (kernel/threads/stubs/vectors.S at 3616d7e9, unchanged at 603746e6) with symbols renamed; link.ld and build.rs follow F03's harness. stubs/sched.rs is a minimal stand-in for F03. Depends on kernel/traps (A07) and kernel/vfs (F01) in this repository."
+   "notes": "Test harness only. stubs/vectors.S is copied from this repository's F03 branch (kernel/threads/stubs/vectors.S at 3616d7e9, unchanged at 603746e6) with symbols renamed; link.ld and build.rs follow F03's harness. Threads run on F03 (kernel/threads) through src/threads.rs. Depends on kernel/traps (A07), kernel/vfs (F01) and kernel/threads (F03) in this repository."
   }
  ]
 }
