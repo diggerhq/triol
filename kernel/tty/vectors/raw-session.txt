@@ -1,0 +1,65 @@
+# v=0 K14 scripted serial session on /dev/console.
+# A key reader in the style of a small Mac-built program: it prints a prompt, saves the
+# terminal (tcgetattr), switches to raw mode (cfmakeraw + tcsetattr TCSAFLUSH), reads keys
+# one at a time, then restores the saved attributes. A shell (10) runs it as job 20.
+# Expected bytes follow termios(4) semantics as Darwin documents them; they are not yet a
+# capture from the reference Mac (README, "Evidence status").
+#
+# ops: spawn <pid> <ppid> | setsid <pid> | setpgid <caller> <pid> <pgid> | open <pid>
+#      mask <pid> ttin|ttou | tcsetpgrp <pid> <pgid>
+#      in <hex>             serial bytes arrive
+#      out <hex>|-          all console output since the last `out` (- = none)
+#      read <pid> <n> <hex>|BLOCK|EOF|EIO|RESTART
+#      write <pid> <hex>    must be fully accepted
+#      raw <pid> | restore <pid>
+#      sig g|p <id> <signo> a signal sent since the last check (in order); every signal
+#                           must be listed before the next `in`, `read`, `write` or the end
+spawn 1 0
+spawn 10 1
+setsid 10
+open 10
+mask 10 ttou
+spawn 20 10
+setpgid 10 20 20
+tcsetpgrp 10 20
+# "press a key\n"
+write 20 70726573732061206b65790a
+out 70726573732061206b65790d0a
+raw 20
+# type-ahead before raw mode was flushed by TCSAFLUSH; now keys arrive one by one
+in 61
+out -
+read 20 1 61
+# ^C, ^Z, ^\ are data in raw mode: no signal, no echo
+in 03
+read 20 1 03
+in 1a1c
+read 20 8 1a1c
+# up arrow
+in 1b5b41
+read 20 8 1b5b41
+# CR is not translated (no ICRNL)
+in 0d
+read 20 1 0d
+read 20 1 BLOCK
+# output is not post-processed: no CR before LF
+write 20 6f6b0a
+out 6f6b0a
+restore 20
+# back in canonical mode: echo, CR->NL, line editing
+in 68697874
+in 7f0d
+out 686978740820080d0a
+read 20 64 6869780a
+# ^C now interrupts the foreground job only
+in 03
+sig g 20 2
+out 5e43
+# the shell takes the terminal back; ^C then goes to the shell
+tcsetpgrp 10 10
+in 03
+sig g 10 2
+out 5e43
+# the job, now in the background, stops when it reads
+read 20 1 RESTART
+sig g 20 21

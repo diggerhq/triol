@@ -1,0 +1,31 @@
+{
+ "v": 0,
+ "note": "K14 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-k14-tty",
+   "location": "repo",
+   "paths": ["kernel/tty/**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer K14 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer K14 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "termios/winsize layouts, ioctl numbers, flag bits, c_cc indices and TTYDEF defaults (vectors/facts.txt) were written from the model's knowledge of the public <sys/termios.h>, <sys/ttycom.h>, <sys/ttydefaults.h> interfaces and termios(4); no APSL or BSD kernel source was opened in this thread and no Mac capture was taken, so they are unverified against a Mac",
+    "Behaviour the README lists as unverified (slave open before unlockpt, master read after slave close, TIOCNOTTY on a direct fd, NO_PID) follows macOS as recalled, not as observed"
+   ],
+   "notes": "Rust no_std crate, no external crates. Line discipline and job-control model written from POSIX/termios(4) semantics; tests, scripted session vectors and the mutation sweep are original."
+  }
+ ]
+}
