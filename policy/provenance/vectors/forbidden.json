@@ -1,0 +1,781 @@
+{
+ "v": 0,
+ "note": "A11 forbidden vector: each record alone must fail with at least its `expect` code. File cases live in files_expect.",
+ "records": [
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "NOASSERTION",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-unknown-licence",
+   "expect": "UNKNOWN_PROVENANCE"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "unknown"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-unknown-author",
+   "expect": "UNKNOWN_PROVENANCE"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "yes",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-generated-unnamed",
+   "expect": "UNKNOWN_PROVENANCE"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "unconfirmed",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-generated-unconfirmed-silent",
+   "expect": "UNKNOWN_PROVENANCE"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "MIT",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-outbound-licence-chosen",
+   "expect": "LICENSE_SELECTED"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "userspace/lib/**"
+   ],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "main"
+   },
+   "license": "MIT",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "id": "f-mutable-revision",
+   "expect": "MUTABLE_REVISION"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-apple-sdk",
+   "classes": [
+    "apple-sdk"
+   ],
+   "expect": "FORBIDDEN_CLASS"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-shared-cache",
+   "classes": [
+    "shared-cache"
+   ],
+   "expect": "FORBIDDEN_CLASS"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-leaked-source",
+   "classes": [
+    "leaked-source"
+   ],
+   "expect": "FORBIDDEN_CLASS"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-verbatim-port",
+   "classes": [
+    "verbatim-port"
+   ],
+   "expect": "FORBIDDEN_CLASS"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-app-store-app",
+   "classes": [
+    "app-store-app"
+   ],
+   "expect": "FORBIDDEN_CLASS"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "authorized-host-only",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-sdk-host-only",
+   "expect": "FORBIDDEN_CLASS"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "userspace/lib/**"
+   ],
+   "kind": "binary",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "MIT",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": true,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "id": "f-third-party-binary",
+   "expect": "THIRD_PARTY_BINARY"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "userspace/lib/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "APSL-2.0",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "id": "f-apsl-in-kernel",
+   "expect": "LANE_MISMATCH"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "userspace/lib/**"
+   ],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "APSL-2.0",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "id": "f-apsl-userspace",
+   "expect": "LICENSE_ESCALATE"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "userspace/lib/**"
+   ],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "GPL-3.0-only",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "id": "f-gpl-userspace",
+   "expect": "LICENSE_ESCALATE"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "userspace/lib/**"
+   ],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "WTFPL",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "id": "f-unlisted-licence",
+   "expect": "LICENSE_NOT_ALLOWED"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "userspace/lib/**"
+   ],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "MIT",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "unknowns": [],
+   "id": "f-mit-unapproved",
+   "expect": "UNAPPROVED_THIRD_PARTY"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "userspace/lib/**"
+   ],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "MIT",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "id": "f-mit-allowlist-unsettled",
+   "expect": "POLICY_UNSETTLED"
+  },
+  {
+   "location": "external",
+   "paths": [],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "MIT",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [
+    "licence of bundled parts"
+   ],
+   "id": "f-external-unknowns-approved",
+   "expect": "UNKNOWN_PROVENANCE"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "userspace/lib/**"
+   ],
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "MIT",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "id": "f-no-licence-evidence",
+   "expect": "MISSING_FIELD"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-missing-service-use",
+   "expect": "MISSING_FIELD"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "vendor",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-bad-lane",
+   "expect": "BAD_VALUE"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "../kernel/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-path-escape",
+   "expect": "BAD_VALUE"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "userspace/lib/**"
+   ],
+   "kind": "source",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "authors": [
+    "Upstream"
+   ],
+   "generated": "no",
+   "upstream": {
+    "url": "https://example.invalid/lib",
+    "revision": "0123456789abcdef0123456789abcdef01234567"
+   },
+   "license": "MIT",
+   "license_evidence": "https://example.invalid/lib/LICENSE",
+   "redistribution": "allowed-with-notices",
+   "service_use": "none",
+   "notices": [
+    "userspace/lib/LICENSE"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "approved_by": "Mohamed Habib",
+   "unknowns": [],
+   "id": "f-host-tool-committed",
+   "expect": "LANE_MISMATCH"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "authorized-reference",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "id": "f-reference-code",
+   "expect": "LANE_MISMATCH"
+  },
+  {
+   "location": "repo",
+   "paths": [
+    "kernel/x/**"
+   ],
+   "kind": "source",
+   "lane": "original-kernel",
+   "origin": "original",
+   "authors": [
+    "A. Worker"
+   ],
+   "generated": "no",
+   "upstream": {},
+   "license": "LicenseRef-Tirol-Unselected",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "unknowns": [],
+   "id": "f-approved-without-approver",
+   "expect": "MISSING_FIELD"
+  }
+ ],
+ "files_expect": [
+  {
+   "name": "uncovered-file",
+   "path": "vendor/unknown.c",
+   "text": "int x;\n",
+   "expect": "UNCOVERED"
+  },
+  {
+   "name": "apsl-header-in-original",
+   "path": "kernel/x/copied.c",
+   "marker": "apple-license-header",
+   "expect": "FORBIDDEN_MARKER"
+  },
+  {
+   "name": "gpl-text-in-original",
+   "path": "kernel/x/copied2.c",
+   "marker": "gpl-name",
+   "expect": "FORBIDDEN_MARKER"
+  },
+  {
+   "name": "macho-without-fixture-record",
+   "path": "kernel/x/blob.bin",
+   "hex": "cffaedfe0c000001",
+   "expect": "THIRD_PARTY_BINARY"
+  },
+  {
+   "name": "shared-cache-magic",
+   "path": "kernel/x/cache.bin",
+   "hex": "64796c645f763120",
+   "expect": "THIRD_PARTY_BINARY"
+  },
+  {
+   "name": "fixture-digest-mismatch",
+   "path": "fixtures/tiny.macho",
+   "hex": "cffaedfe00",
+   "expect": "DIGEST_MISMATCH"
+  }
+ ]
+}
