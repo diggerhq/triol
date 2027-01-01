@@ -6,6 +6,12 @@ usage: tbd.py dylib  NM DYLIB OUT.tbd          exports of a built Mach-O dylib (
        tbd.py list   INSTALL_NAME LIST OUT.tbd  exports from a JSON list or a file of names
                                                (one per line, '#' comments)
        tbd.py drop   IN.tbd NAME OUT.tbd        copy IN.tbd without export NAME (negative control)
+       tbd.py system OUTDIR NM CORE.tbd R02.json GAP L15_TBD_DIR OBJ...
+           link stubs for what OBJ... (the Concurrency objects) import from outside
+           libswiftCore: libSystem.B, libc++.1, libobjc.A (L15's stub names plus
+           ours, L15's grouping), and libdispatch = R02's recorded exports plus
+           GAP. Fails when a Swift runtime name is not exported by CORE.tbd, or
+           when the dispatch names R02 lacks differ from GAP (no silent widening).
 
 The TBD only tells the static linker which names an install name exports. It
 says nothing about whether the target OS implements them. Not an Apple file.
@@ -46,6 +52,76 @@ def read_tbd(path):
     return text
 
 
+DISPATCH = re.compile(r"^(_dispatch_|__dispatch_|_voucher_)")
+CXX = re.compile(r"^(__Z|___cxa_|___gxx_|___dynamic_cast)")
+OBJC = re.compile(r"^(_objc_|_class_|_object_|_sel_|_protocol_|_method_|_ivar_|_property_|"
+                  r"_OBJC_CLASS_\$_|_OBJC_METACLASS_\$_|_OBJC_EHTYPE_\$_|__objc_|_imp_)")
+SYSTEM = {"libSystem": ("/usr/lib/libSystem.B.dylib", "1351"),
+          "libc++": ("/usr/lib/libc++.1.dylib", "1900"),
+          "libobjc": ("/usr/lib/libobjc.A.dylib", "228")}
+
+
+def tbd_names(path):
+    text = open(path, encoding="utf-8").read()
+    names = set()
+    for key, pre in (("symbols", ""), ("objc-classes", None)):
+        for m in re.finditer(rf"{key}: \[([^\]]*)\]", text):
+            for n in re.findall(r"'([^']*)'|([A-Za-z_][\w$.]*)", m.group(1)):
+                n = n[0] or n[1]
+                if pre is None:
+                    names |= {"_OBJC_CLASS_$_" + n, "_OBJC_METACLASS_$_" + n}
+                else:
+                    names.add(n)
+    return names
+
+
+def read_list(path):
+    return [l.split("#")[0].strip() for l in open(path, encoding="utf-8")
+            if l.split("#")[0].strip()]
+
+
+def nm_set(nm, paths, undefined):
+    flag = ["-u"] if undefined else ["-g", "-U"]
+    out = subprocess.run([nm, "-j", *flag, *paths], capture_output=True, text=True,
+                         check=True).stdout
+    return {l.strip() for l in out.splitlines() if l.strip() and not l.endswith(":")}
+
+
+def system(outdir, nm, core_tbd, r02_json, gap_file, l15_dir, objs):
+    import os
+    need = nm_set(nm, objs, True) - nm_set(nm, objs, False) - tbd_names(core_tbd)
+    swift = sorted(n for n in need if n.startswith(("_$s", "_swift", "__swift")))
+    if swift:
+        raise SystemExit("CORE_MISSING (not exported by libswiftCore): " + " ".join(swift))
+    r02 = set(json.load(open(r02_json, encoding="utf-8"))["exports"])
+    disp = {n for n in need if DISPATCH.match(n)}
+    gap, want = sorted(disp - r02), sorted(read_list(gap_file))
+    if gap != want:
+        raise SystemExit(f"DISPATCH_GAP_CHANGED: R02 lacks {gap}, {gap_file} records {want}")
+    os.makedirs(outdir, exist_ok=True)
+    os.makedirs(os.path.join(outdir, "system"), exist_ok=True)
+    write(os.path.join(outdir, "system", "libdispatch.tbd"), "/usr/lib/system/libdispatch.dylib",
+          "1", "1", r02 | set(gap), "R02 vectors/interfaces.json exports plus "
+          + os.path.basename(gap_file) + " (STUB: names R02 does not export yet)")
+    groups = {k: set() for k in SYSTEM}
+    for k in SYSTEM:
+        groups[k] |= tbd_names(os.path.join(l15_dir, k + ".tbd"))
+    for n in need - disp:
+        groups["libc++" if CXX.match(n) else "libobjc" if OBJC.match(n) else "libSystem"].add(n)
+    for k, (install, cur) in SYSTEM.items():
+        path = os.path.join(outdir, k + ".tbd")
+        names = groups[k]
+        classes = sorted({n.split("$_", 1)[1] for n in names if n.startswith("_OBJC_CLASS_$_")})
+        plain = [n for n in names if not n.startswith(("_OBJC_CLASS_$_", "_OBJC_METACLASS_$_"))]
+        write(path, install, cur, "1", plain, f"L15's {k}.tbd stub names plus the Concurrency objects' imports")
+        if classes:
+            text = open(path, encoding="utf-8").read().replace(
+                " ]\n...", " ]\n    objc-classes: [ " + ", ".join(classes) + " ]\n...")
+            open(path, "w", encoding="utf-8").write(text)
+        print(f"{k}.tbd: {len(names)} names -> {install}")
+    print(f"libdispatch.tbd: {len(r02)} R02 exports + {len(gap)} gap -> /usr/lib/system/libdispatch.dylib")
+
+
 def main(a):
     if len(a) == 4 and a[0] == "dylib":
         nm, dylib, out = a[1:]
@@ -71,6 +147,8 @@ def main(a):
         if new == text:
             raise SystemExit(f"{name} not exported by {src}")
         open(out, "w", encoding="utf-8").write(new)
+    elif len(a) >= 8 and a[0] == "system":
+        system(a[1], a[2], a[3], a[4], a[5], a[6], a[7:])
     else:
         print(__doc__, file=sys.stderr)
         return 2

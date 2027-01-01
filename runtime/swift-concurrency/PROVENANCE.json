@@ -1,33 +1,143 @@
 {
-  "v": 0,
-  "records": [
-    {
-      "id": "tirol-l16-1-concurrency",
-      "location": "repo",
-      "paths": [
-        "**"
-      ],
-      "kind": "source",
-      "lane": "original-support",
-      "origin": "original",
-      "authors": [
-        "Codex via OpenComputer"
-      ],
-      "generated": "yes",
-      "generated_by": "Codex, 2027-01-01",
-      "upstream": {},
-      "license": "Apache-2.0",
-      "redistribution": "owner-decision",
-      "service_use": "none",
-      "notices": [],
-      "object_only": false,
-      "sdk_access": "public-docs",
-      "classes": [
-        "apple-interface-facts"
-      ],
-      "status": "recorded",
-      "unknowns": [],
-      "notes": "Original import and link checks. Interface names checked against swiftlang/swift 92e53ed5986fdf5c873876b5fb2ea6e0e4143eda test/abi/Inputs/macOS/arm64/concurrency/baseline. No upstream code, SDK or binary included."
-    }
-  ]
+ "v": 0,
+ "note": "L16-1 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l16-1-original",
+   "location": "repo",
+   "paths": [
+    ".gitignore",
+    "README.md",
+    "check.sh",
+    "pins.tsv",
+    "PROVENANCE.json",
+    "tools/**",
+    "import/**",
+    "tests/required-exports.txt",
+    "tests/stubs/dispatch-gap.txt"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer L16-1 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L16-1 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "tests/required-exports.txt and tests/stubs/dispatch-gap.txt are symbol names taken from the pinned Swift sources (test/abi baseline, Concurrency objects' undefined symbols); no Apple SDK file was opened."
+   ],
+   "notes": "Build and check scripts, the I01 import spec, pins and name lists. No Swift source is committed; the Concurrency runtime is imported through I01 into the git-ignored work/ at build time."
+  },
+  {
+   "id": "tirol-l16-1-tbd-stubs",
+   "location": "repo",
+   "paths": [
+    "tests/stubs/tbd/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer L16-1 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "tools/tbd.py system: L15's stub names plus the undefined symbols of the Concurrency objects; libdispatch from R02 vectors/interfaces.json plus tests/stubs/dispatch-gap.txt, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "current-version values (libSystem 1351, libc++ 1900, libobjc 228) are placeholders, not observed on the reference Mac.",
+    "Compiler-rt builtins (___divti3, ___isPlatformVersionAtLeast, ...) are routed to libSystem; on the Mac some come from libclang_rt.osx.a (L08).",
+    "libdispatch.tbd exports 8 names R02 does not implement yet (dispatch-gap.txt), including the SPI dispatch_async_swift_job; current-version 1 is a placeholder."
+   ],
+   "notes": "Link-only stand-ins for libSystem.B, libc++.1, libobjc.A and /usr/lib/system/libdispatch. Names and install names only; no Apple .tbd was read. STUB until L15 and R02 merge."
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "authors": [
+    "Swift project authors"
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "swift-swift",
+   "paths": [],
+   "lane": "external-oss",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://github.com/swiftlang/swift",
+    "revision": "92e53ed5986fdf5c873876b5fb2ea6e0e4143eda",
+    "tag": "swift-6.4.4-RELEASE"
+   },
+   "license": "Apache-2.0 WITH Swift-exception",
+   "notices": [
+    "LICENSE.txt",
+    "NOTICE.txt"
+   ],
+   "sdk_access": "none",
+   "classes": [
+    "permissive-oss-source"
+   ],
+   "unknowns": [
+    "The Swift version of the reference profile (Xcode 27.2) is assumed to be 6.4.x; 6.4.4 is the newest release tag. Confirm with `swift --version` on the reference Mac.",
+    "A11's allowlist does not list Apache-2.0 WITH Swift-exception yet; the import passes only with tools/import.py --policy-stub."
+   ],
+   "notes": "stdlib/public/Concurrency and Runtimes/Core/Concurrency imported through I01 (import/swift-concurrency.json) into work/ and compiled unmodified into libswift_Concurrency.dylib with the dispatch global executor. Licence: Apache-2.0 WITH Swift-exception (Runtime Library Exception).",
+   "license_evidence": "https://github.com/swiftlang/swift/blob/92e53ed5986fdf5c873876b5fb2ea6e0e4143eda/LICENSE.txt"
+  },
+  {
+   "location": "external",
+   "kind": "tool",
+   "authors": [
+    "Swift project authors"
+   ],
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "object_only": false,
+   "status": "pending",
+   "id": "swift-org-toolchain",
+   "paths": [],
+   "lane": "host-tool",
+   "origin": "third-party",
+   "upstream": {
+    "url": "https://download.swift.org/swift-6.4.4-release/ubuntu2404/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE-ubuntu24.04.tar.gz",
+    "revision": "sha256:d43c5cd756284117b617ffc7a2bfa262073c2777eb13c26ef5f2fc68b6e28ef6"
+   },
+   "license": "Apache-2.0 WITH Swift-exception / LLVM-exception",
+   "notices": [
+    "LICENSE.txt in the toolchain"
+   ],
+   "sdk_access": "none",
+   "classes": [],
+   "unknowns": [
+    "The .sig PGP signature is not verified by build.sh; the sha256 is pinned."
+   ],
+   "notes": "Host compilers (clang 21, swiftc). Its Linux stdlib is not used; nothing from it ships.",
+   "license_evidence": "https://www.swift.org/install/linux/ (toolchain bundles LICENSE.txt)"
+  }
+ ]
 }
