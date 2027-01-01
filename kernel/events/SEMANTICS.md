@@ -124,7 +124,8 @@ For each eligible knote, in order, until `nevents` events are written:
 
 The clock is a monotonic value in ns. `advance(now)` runs at each clock
 change, in this order:
-1. Every enabled TIMER knote with `deadline <= now` fires: `n = (now -
+1. Every enabled TIMER knote with `deadline <= now` fires, in order of
+   deadline, ties by the order the knotes were created (choice): `n = (now -
    deadline) / period + 1`, expirations += n, deadline += n × period, and the
    knote is activated, waking its kqueue's waiters.
 2. Every blocked wait with a deadline `<= now` is woken.
@@ -190,17 +191,17 @@ every distinct woken wait **in block order**.
 
 | Input | Effect | Output |
 |---|---|---|
-| `pipe` | new pipe: read end, then write end | `pipe <r> <w>` |
+| `pipe` | new pipe: read end, then write end. Fewer than two free descriptors: `pipe err EMFILE`. | `pipe <r> <w>` |
 | `write <fd> <n>` | If fd is not a pipe write end: `write <fd> err EBADF`. If the read end is closed: `write <fd> err EPIPE`. Otherwise accept `min(n, space)` bytes, then readiness change of the read end. | `write <fd> <accepted>` |
 | `read <fd> <n>` | If fd is not a pipe read end: EBADF. Otherwise take `min(n, buffered)` bytes, then readiness change of the write end (if open). | `read <fd> <taken>` |
 | `close <fd>` | If fd is not open: `close <fd> err EBADF`. Otherwise release it, run the close hook (section 8), then a readiness change of the peer end if it is a pipe end and the peer is open. | `close <fd> ok` |
-| `kqueue` | new kqueue descriptor | `kqueue <fd>` |
+| `kqueue` | new kqueue descriptor. No free descriptor, or the kqueue limit reached: `kqueue err EMFILE`. | `kqueue <fd>` |
 | `kevent <name> <kq> <nevents> <timeout> [change...]` | section 3. Timeout is `inf` or a number of ms. | result (below) |
 | `poll <name> <timeout> [fd:events...]` | section 6 | result |
 | `resume <name>` | section 7 | result, or `resume <name> err ENOWAIT` if the name is not blocked |
 | `cancel <name>` | section 7 | `cancel <name> live` or `cancel <name> dead` |
 | `clock <ms>` | set the clock to that absolute time (never backwards), then advance | nothing |
-| `check` | invariants | `check ok kqueues=<n> knotes=<n> waits=<n>` |
+| `check` | invariants | `check ok kqueues=<n> knotes=<n> waits=<n>`, or `check fail` followed by free text (implementations may word it differently; vectors never expect it) |
 
 A **change** is `filter,ident,flags,fflags,data,udata`:
 - filter: `read`, `write`, `timer`, `user`, `proc`, `vnode`, or a decimal integer.

@@ -1,0 +1,26 @@
+# Timer firing order and resource limits.
+kqueue
+# created in one order, due in the other: fire by deadline
+kevent a 3 4 0 timer,1,add,0,30,1 timer,2,add,0,20,2 timer,3,add,0,20,3
+clock 100
+kevent b 3 4 0
+# kqueue limit (4) and descriptor limit (15)
+kqueue
+kqueue
+kqueue
+kqueue
+pipe
+pipe
+pipe
+pipe
+pipe
+kqueue
+# knote limit (16): 3 timers + 13 more, the 14th fails
+kevent c 3 14 0 user,1,add|receipt,0,0,0 user,2,add|receipt,0,0,0 user,3,add|receipt,0,0,0 user,4,add|receipt,0,0,0 user,5,add|receipt,0,0,0 user,6,add|receipt,0,0,0 user,7,add|receipt,0,0,0 user,8,add|receipt,0,0,0 user,9,add|receipt,0,0,0 user,10,add|receipt,0,0,0 user,11,add|receipt,0,0,0 user,12,add|receipt,0,0,0 user,13,add|receipt,0,0,0 user,14,add|receipt,0,0,0
+# wait limit (4): the 5th blocking call fails
+kevent w1 3 1 inf
+kevent w2 4 1 inf
+kevent w3 5 1 inf
+poll w4 inf 7:in
+poll w5 inf 7:in
+check

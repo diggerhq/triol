@@ -114,6 +114,8 @@ struct Knote {
     /// EVFILT_USER: saved fflags (low 24 bits) and trigger state.
     ufflags: u32,
     triggered: bool,
+    /// Creation order: breaks ties between timers due at the same deadline.
+    born: u64,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -394,16 +396,24 @@ impl<const Q: usize, const K: usize, const W: usize, const P: usize> Hub<Q, K, W
 
     /// The clock reached `now`: fire due timers and end due waits.
     pub fn advance(&mut self, now: u64, wake: &mut dyn FnMut(WaitId)) {
-        for i in 0..K {
-            let Some(k) = self.knotes[i] else { continue };
-            if k.filter != abi::EVFILT_TIMER || !k.enabled || k.deadline > now {
-                continue;
-            }
-            let n = (now - k.deadline) / k.period + 1;
-            if let Some(m) = self.knotes[i].as_mut() {
-                m.fired = m.fired.saturating_add(n.min(i64::MAX as u64) as i64);
-                m.deadline = k.deadline.saturating_add(n.saturating_mul(k.period));
-            }
+        // Due timers fire in deadline order, ties by creation, so their
+        // queue order does not depend on table slots.
+        let mut last: Option<(u64, u64)> = None;
+        loop {
+            let next = (0..K)
+                .filter_map(|i| {
+                    let k = self.knotes[i]?;
+                    let key = (k.deadline, k.born);
+                    (k.filter == abi::EVFILT_TIMER
+                        && k.enabled
+                        && k.deadline <= now
+                        && last.is_none_or(|l| key > l))
+                    .then_some((key, i))
+                })
+                .min();
+            let Some((key, i)) = next else { break };
+            last = Some(key);
+            self.advance_one(i, now);
             self.activate(i, wake);
         }
         self.wake_if(wake, |w| {
@@ -520,6 +530,7 @@ impl<const Q: usize, const K: usize, const W: usize, const P: usize> Hub<Q, K, W
                     timer_period(c.data, c.fflags)?;
                 }
                 let slot = self.knotes.iter().position(|k| k.is_none()).ok_or(ENOMEM)?;
+                let born = self.next_seq();
                 self.knotes[slot] = Some(Knote {
                     kq,
                     ident: c.ident,
@@ -534,6 +545,7 @@ impl<const Q: usize, const K: usize, const W: usize, const P: usize> Hub<Q, K, W
                     fired: 0,
                     ufflags: 0,
                     triggered: false,
+                    born,
                 });
                 slot
             }
