@@ -1,0 +1,1891 @@
+{
+"compiled": [
+"config-agent-info/config_agent_info.c",
+"darling/src/dnsinfo/dnsinfo.c",
+"libSystemConfiguration/libSystemConfiguration_client.c",
+"nwi/network_information.c"
+],
+"compiled_counts": {
+"APSL-2.0": 3,
+"NOASSERTION": 1
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_configuration.dylib"
+],
+"files": {
+".gitignore": [
+"NOASSERTION",
+"none"
+],
+"APPLE_LICENSE": [
+"APSL-2.0",
+"licence-text"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"CODEOWNERS": [
+"NOASSERTION",
+"none"
+],
+"CategoryManager/CategoryManager.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CategoryManager/CategoryManager.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CategoryManager/CategoryManagerCommon.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CategoryManager/CategoryManagerCommon.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CategoryManager/CategoryManagerInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CategoryManager/CategoryManagerPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CategoryManager/CategoryManagerServer.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CategoryManager/CategoryManagerServer.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CategoryManager/Makefile": [
+"NOASSERTION",
+"none"
+],
+"EventFactory/EventFactory.h": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/EventFactory.m": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/IPConfigurationParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/IPConfigurationParser.m": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/IPMonitorParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/IPMonitorParser.m": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"EventFactory/InterfaceNamerParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/InterfaceNamerParser.m": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/KernelEventMonitorParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/KernelEventMonitorParser.m": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/PreferencesMonitorParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/PreferencesMonitorParser.m": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/SCDynamicStoreParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/SCDynamicStoreParser.m": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/SCLogParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/SCLogParser.m": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/SCPreferencesParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/SCPreferencesParser.m": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/StateDumpParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"EventFactory/StateDumpParser.m": [
+"APSL-2.0",
+"licence-text"
+],
+"IPMonitorControl/AWD/AWDIPMonitorGlobalEnums.h": [
+"NOASSERTION",
+"none"
+],
+"IPMonitorControl/AWD/AWDIPMonitorInterfaceAdvisoryReport.h": [
+"NOASSERTION",
+"none"
+],
+"IPMonitorControl/AWD/AWDIPMonitorInterfaceAdvisoryReport.m": [
+"NOASSERTION",
+"none"
+],
+"IPMonitorControl/AWD/AWDMetricIds_IPMonitor.h": [
+"NOASSERTION",
+"none"
+],
+"IPMonitorControl/AWD/AwdMetadata-0x81-IPMonitor.bin": [
+"NOASSERTION",
+"none"
+],
+"IPMonitorControl/IPMonitorControl.c": [
+"APSL-2.0",
+"licence-text"
+],
+"IPMonitorControl/IPMonitorControl.h": [
+"APSL-2.0",
+"licence-text"
+],
+"IPMonitorControl/IPMonitorControlPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"IPMonitorControl/IPMonitorControlServer.c": [
+"APSL-2.0",
+"licence-text"
+],
+"IPMonitorControl/IPMonitorControlServer.h": [
+"APSL-2.0",
+"licence-text"
+],
+"IPMonitorControl/Makefile": [
+"NOASSERTION",
+"none"
+],
+"IPMonitorControl/main.c": [
+"APSL-2.0",
+"licence-text"
+],
+"IPMonitorControl/test_rank.sh": [
+"NOASSERTION",
+"none"
+],
+"IPMonitorLogging.mobileconfig": [
+"NOASSERTION",
+"none"
+],
+"Makefile": [
+"NOASSERTION",
+"none"
+],
+"Plugins/IPMonitor/Control/IPMonitorControlPrefs.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/Control/IPMonitorControlPrefs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/Control/Makefile": [
+"NOASSERTION",
+"none"
+],
+"Plugins/IPMonitor/Info-EmbeddedSimulator.plist": [
+"NOASSERTION",
+"none"
+],
+"Plugins/IPMonitor/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"Plugins/IPMonitor/Makefile": [
+"NOASSERTION",
+"none"
+],
+"Plugins/IPMonitor/agent-monitor.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/agent-monitor.m": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/configAgent.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/configAgent.m": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/configAgentDefines.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/controller.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/controller.m": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/dns-configuration.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/dns-configuration.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/dnsAgent.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/dnsAgent.m": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/ifutil.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/ip_plugin.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/ip_plugin.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/nat64-configuration.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/nat64-configuration.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/proxy-configuration.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/proxy-configuration.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/proxyAgent.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/proxyAgent.m": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/routelist_output_filter.sh": [
+"NOASSERTION",
+"none"
+],
+"Plugins/IPMonitor/set-hostname.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/set-hostname.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/smb-configuration.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/smb-configuration.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/IPMonitor/test_ipv4_routelist_reference.txt": [
+"NOASSERTION",
+"none"
+],
+"Plugins/IPMonitor/test_ipv6_routelist_reference.txt": [
+"NOASSERTION",
+"none"
+],
+"Plugins/IPMonitor/test_reference.sh": [
+"NOASSERTION",
+"none"
+],
+"Plugins/InterfaceNamer/Control/InterfaceNamerControlPrefs.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/InterfaceNamer/Control/InterfaceNamerControlPrefs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/InterfaceNamer/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"Plugins/InterfaceNamer/Makefile": [
+"NOASSERTION",
+"none"
+],
+"Plugins/InterfaceNamer/NetworkInterfaceUtil.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/InterfaceNamer/NetworkInterfaceUtil.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/InterfaceNamer/ifnamer.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/KernelEventMonitor/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"Plugins/KernelEventMonitor/Makefile": [
+"NOASSERTION",
+"none"
+],
+"Plugins/KernelEventMonitor/ev_dlil.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/KernelEventMonitor/ev_dlil.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/KernelEventMonitor/ev_extra.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/KernelEventMonitor/ev_extra.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/KernelEventMonitor/ev_ipv4.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/KernelEventMonitor/ev_ipv4.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/KernelEventMonitor/ev_ipv6.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/KernelEventMonitor/ev_ipv6.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/KernelEventMonitor/eventmon.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/KernelEventMonitor/eventmon.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/LinkConfiguration/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"Plugins/LinkConfiguration/Makefile": [
+"NOASSERTION",
+"none"
+],
+"Plugins/LinkConfiguration/linkconfig.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/PreferencesMonitor/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"Plugins/PreferencesMonitor/Makefile": [
+"NOASSERTION",
+"none"
+],
+"Plugins/PreferencesMonitor/preboot.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/PreferencesMonitor/preboot.m": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/PreferencesMonitor/prefsmon.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/PreferencesMonitor/prefsmon_log.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/PreferencesMonitor/prefsmon_log.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/QoSMarking/Info-Embedded.plist": [
+"NOASSERTION",
+"none"
+],
+"Plugins/QoSMarking/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"Plugins/QoSMarking/Makefile": [
+"NOASSERTION",
+"none"
+],
+"Plugins/QoSMarking/qos-marking.m": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/SCNetworkReachability/Makefile": [
+"NOASSERTION",
+"none"
+],
+"Plugins/SimulatorSupport/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"Plugins/SimulatorSupport/simulator_support.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/common/Makefile": [
+"NOASSERTION",
+"none"
+],
+"Plugins/common/WiFiUtil.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/common/WiFiUtil.m": [
+"APSL-2.0",
+"licence-text"
+],
+"Plugins/common/entitlements-wifi.plist": [
+"NOASSERTION",
+"none"
+],
+"Plugins/common/plugin_shared.h": [
+"APSL-2.0",
+"licence-text"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"SCMonitor/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"SCMonitor/en.lproj/Localizable.strings": [
+"NOASSERTION",
+"none"
+],
+"SCMonitor/monitor.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SCTest-ObjC/test-objC.m": [
+"APSL-2.0",
+"licence-text"
+],
+"SCTest-Swift/main.swift": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/BondConfiguration.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/BridgeConfiguration.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/CaptiveNetwork.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/CaptiveNetwork.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/DHCP.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/DHCPClientPreferences.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/Info-Embedded.plist": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/LinkConfiguration.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/Makefile": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/Modules/SystemConfiguration.modulemap": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/Modules/SystemConfiguration.private.modulemap": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/Network.tiff": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/NetworkConfiguration.plist": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/PrivateStrings.plist": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/SCControlPrefs.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCControlPrefs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCD.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCD.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDAdd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDCache.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDConsoleUser.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDGet.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDHostName.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDKeys.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDList.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDNotifierAdd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDNotifierCancel.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDNotifierGetChanges.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDNotifierInformViaCallback.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDNotifierInformViaFD.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDNotifierRemove.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDNotifierSetKeys.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDNotifierWait.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDNotify.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDOpen.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDPlugin.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDPlugin.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDPrivate.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDRemove.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDSet.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDSnapshot.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDynamicStore.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDynamicStoreCopyDHCPInfo.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDynamicStoreCopySpecific.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDynamicStoreCopySpecificPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDynamicStoreInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDynamicStoreKey.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDynamicStorePrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCDynamicStoreSetSpecificPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCErrorMessages.h": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/SCInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCLocation.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetwork.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetwork.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkCategory.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkCategory.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkCategoryManager.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkCategoryManager.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkCategoryManagerInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkCategoryTypes.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkConfiguration.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkConfigurationInternal.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkConfigurationInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkConfigurationPrivate.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkConfigurationPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkConnection.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkConnection.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkConnectionInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkConnectionPrivate.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkConnectionPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkInterface.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkInterfaceProvider.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkInterfaceProvider.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkMigration.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkProtocol.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkReachability.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkReachability.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkReachabilityInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkReachabilityLogging.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkService.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkSet.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkSettingsManager.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkSettingsManager.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkSignature.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkSignature.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCNetworkSignaturePrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCP.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPAdd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPApply.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPCommit.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPGet.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPList.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPLock.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPOpen.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPPath.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPRemove.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPSet.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPUnlock.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferences.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferencesGetSpecificPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferencesInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferencesKeychainPrivate.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferencesKeychainPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferencesPath.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferencesPathKey.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferencesPathKey.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferencesPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferencesSetSpecific.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPreferencesSetSpecificPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCProxies.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCSchemaDefinitions.c": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/SCSchemaDefinitions.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCSchemaDefinitionsPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCValidation.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SCValidation.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SystemConfiguration.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/SystemConfigurationInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/VLANConfiguration.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/VPNAppLayer.c": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/VPNAppLayerPrivate.h": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/VPNConfiguration.c": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/VPNConfiguration.h": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/VPNService.c": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/VPNTunnel.c": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/VPNTunnel.h": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/VPNTunnelPrivate.h": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/WiFi.tiff": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/category-manager-entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/category-observer-entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/com.apple.SystemConfiguration.plist": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/config-read.defs": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/config.defs": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/config_types.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/en.lproj/Localizable.strings": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/en.lproj/NetworkInterface.strings": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/genSCPreferences.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/helper/SCHelper_client.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/helper/SCHelper_client.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/helper/SCHelper_server.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/helper/com.apple.SCHelper-embedded.plist": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/helper/com.apple.SCHelper.plist": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/helper/helper.defs": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/helper/helper_types.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/pppcontroller.defs": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/scprefs_observer.c": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/scprefs_observer.h": [
+"APSL-2.0",
+"licence-text"
+],
+"SystemConfiguration.fproj/strict.h": [
+"NOASSERTION",
+"none"
+],
+"SystemConfiguration.fproj/tests.mk": [
+"NOASSERTION",
+"none"
+],
+"common/reference_output.sh": [
+"NOASSERTION",
+"none"
+],
+"common/scdtest.h": [
+"APSL-2.0",
+"licence-text"
+],
+"common/symbol_scope.h": [
+"APSL-2.0",
+"licence-text"
+],
+"config-agent-info/config_agent_info.c": [
+"APSL-2.0",
+"licence-text"
+],
+"config-agent-info/config_agent_info.h": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_SCD.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_SCD.h": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_configadd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_configclose.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_configget.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_configlist.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_confignotify.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_configopen.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_configremove.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_configset.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_configunlock.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_notifyadd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_notifycancel.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_notifychanges.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_notifyremove.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_notifyviafd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_notifyviaport.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/_snapshot.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/com.apple.configd.plist": [
+"NOASSERTION",
+"none"
+],
+"configd.tproj/com.apple.configd_sim.plist": [
+"NOASSERTION",
+"none"
+],
+"configd.tproj/configd.8": [
+"NOASSERTION",
+"none"
+],
+"configd.tproj/configd.h": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/configd.m": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/configd_server.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/configd_server.h": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/entitlements-ios.plist": [
+"NOASSERTION",
+"none"
+],
+"configd.tproj/entitlements-macOS.plist": [
+"NOASSERTION",
+"none"
+],
+"configd.tproj/pattern.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/pattern.h": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/plugin_support.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/plugin_support.h": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/session.c": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/session.h": [
+"APSL-2.0",
+"licence-text"
+],
+"configd.tproj/update-mach-services": [
+"NOASSERTION",
+"none"
+],
+"configd.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"darling/include/SystemConfiguration/CaptiveNetwork.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/DHCPClientPreferences.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCDynamicStore.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCDynamicStoreCopyDHCPInfo.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCDynamicStoreCopySpecific.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCDynamicStoreCopySpecificPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCDynamicStoreKey.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCDynamicStorePrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCDynamicStoreSetSpecificPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCNetwork.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCNetworkConfiguration.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCNetworkConfigurationPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCNetworkConnection.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCNetworkConnectionPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCNetworkReachability.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCPreferences.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCPreferencesGetSpecificPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCPreferencesKeychainPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCPreferencesPath.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCPreferencesPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCPreferencesSetSpecific.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCPreferencesSetSpecificPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCSchemaDefinitions.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCSchemaDefinitionsPrivate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SCValidation.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/include/SystemConfiguration/SystemConfiguration.h": [
+"APSL-2.0",
+"licence-text"
+],
+"darling/notes/UPDATE_SOURCE.md": [
+"NOASSERTION",
+"none"
+],
+"darling/src/SystemConfiguration.fproj/network-interface.c": [
+"NOASSERTION",
+"none"
+],
+"darling/src/SystemConfiguration.fproj/stubs.c": [
+"NOASSERTION",
+"none"
+],
+"darling/src/SystemConfiguration.fproj/stubs.cpp": [
+"NOASSERTION",
+"none"
+],
+"darling/src/configd/read-server.c": [
+"NOASSERTION",
+"none"
+],
+"darling/src/configd/read-store.c": [
+"NOASSERTION",
+"none"
+],
+"darling/src/configd/read-store.h": [
+"NOASSERTION",
+"none"
+],
+"darling/src/dnsinfo/dnsinfo.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/dns-notify-key.rb": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-console-information.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-keylist-and-network-set.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-network-interface-display-names.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-network-interface-types.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-network-interface-types.md": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-network-service.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-network-service.md": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-network-state.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-network-state.md": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-preferences-notifications.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-reachability-callback.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-store-copy-multiple.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-store-notify.c": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/sc-store-notify.md": [
+"NOASSERTION",
+"none"
+],
+"deprecated-get-network-info": [
+"NOASSERTION",
+"none"
+],
+"dnsinfo/Makefile": [
+"NOASSERTION",
+"none"
+],
+"dnsinfo/dnsinfo.h": [
+"APSL-2.0",
+"licence-text"
+],
+"dnsinfo/dnsinfo_copy.c": [
+"APSL-2.0",
+"licence-text"
+],
+"dnsinfo/dnsinfo_create.c": [
+"APSL-2.0",
+"licence-text"
+],
+"dnsinfo/dnsinfo_create.h": [
+"APSL-2.0",
+"licence-text"
+],
+"dnsinfo/dnsinfo_flatfile.c": [
+"APSL-2.0",
+"licence-text"
+],
+"dnsinfo/dnsinfo_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"dnsinfo/dnsinfo_logging.h": [
+"APSL-2.0",
+"licence-text"
+],
+"dnsinfo/dnsinfo_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"dnsinfo/dnsinfo_server.c": [
+"APSL-2.0",
+"licence-text"
+],
+"dnsinfo/dnsinfo_server.h": [
+"APSL-2.0",
+"licence-text"
+],
+"get-mobility-info": [
+"NOASSERTION",
+"none"
+],
+"get-network-info/GNICollector.swift": [
+"APSL-2.0",
+"licence-text"
+],
+"get-network-info/GNIRunTables.swift": [
+"APSL-2.0",
+"licence-text"
+],
+"get-network-info/GNISubprocessRunner.swift": [
+"APSL-2.0",
+"licence-text"
+],
+"get-network-info/GetNetworkInfo.swift": [
+"APSL-2.0",
+"licence-text"
+],
+"libSystemConfiguration/libSystemConfiguration_client.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libSystemConfiguration/libSystemConfiguration_client.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libSystemConfiguration/libSystemConfiguration_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libSystemConfiguration/libSystemConfiguration_server.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libSystemConfiguration/libSystemConfiguration_server.h": [
+"APSL-2.0",
+"licence-text"
+],
+"logging/liblog_SystemConfiguration.m": [
+"APSL-2.0",
+"licence-text"
+],
+"logging/liblog_SystemConfiguration_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"netconfig/Makefile": [
+"NOASSERTION",
+"none"
+],
+"netconfig/netconfig.c": [
+"APSL-2.0",
+"licence-text"
+],
+"netconfig/test-netconfig": [
+"NOASSERTION",
+"none"
+],
+"nwi/Makefile": [
+"NOASSERTION",
+"none"
+],
+"nwi/network_config_agent_info_priv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"nwi/network_information.c": [
+"APSL-2.0",
+"licence-text"
+],
+"nwi/network_information.h": [
+"APSL-2.0",
+"licence-text"
+],
+"nwi/network_information_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"nwi/network_information_server.c": [
+"APSL-2.0",
+"licence-text"
+],
+"nwi/network_information_server.h": [
+"APSL-2.0",
+"licence-text"
+],
+"nwi/network_state_information_logging.h": [
+"APSL-2.0",
+"licence-text"
+],
+"nwi/network_state_information_priv.c": [
+"APSL-2.0",
+"licence-text"
+],
+"nwi/network_state_information_priv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"nwi/test_nwi_reference.txt": [
+"NOASSERTION",
+"none"
+],
+"scselect.tproj/scselect.8": [
+"NOASSERTION",
+"none"
+],
+"scselect.tproj/scselect.c": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/Makefile": [
+"NOASSERTION",
+"none"
+],
+"sctest/SCTest.h": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTest.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestConfigAgents.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestDynamicStore.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestInterfaceNamer.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestNetworkConfiguration.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestOptions.h": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestOptions.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestPreferences.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestRankAssertion.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestReachability.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestUnitTest.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestUtils.h": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/SCTestUtils.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/genSCTestOptions.c": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/main.m": [
+"APSL-2.0",
+"licence-text"
+],
+"sctest/npt_configd.plist": [
+"NOASSERTION",
+"none"
+],
+"sctest/ps_filtering_rules.txt": [
+"NOASSERTION",
+"none"
+],
+"sctest/sctest-entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"scutil.tproj/cache.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/cache.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/commands.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/commands.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/dictionary.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/dictionary.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"scutil.tproj/nc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/nc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/net.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/net.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/net_interface.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/net_interface.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/net_protocol.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/net_protocol.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/net_service.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/net_service.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/net_set.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/net_set.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/notifications.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/notifications.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/prefs.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/prefs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/scutil.8": [
+"NOASSERTION",
+"none"
+],
+"scutil.tproj/scutil.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/scutil.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/session.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/session.h": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/tests.c": [
+"APSL-2.0",
+"licence-text"
+],
+"scutil.tproj/tests.h": [
+"APSL-2.0",
+"licence-text"
+],
+"secure-coding.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"tests/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/ReachabilityTester.c": [
+"APSL-2.0",
+"licence-text"
+],
+"xcconfig/get-network-info.xcconfig": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "configd",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/configd",
+"revision": "c647ae58a9d0e1ebd8a3de19b5dff1473f5785de",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 347,
+"NOASSERTION": 118
+},
+"tree_sha256": "1df9fa0d26801d012807af85c764a51bbf1db846443db5c2140e792c16dc3c8f",
+"url": "https://github.com/darlinghq/darling-configd",
+"v": 0
+}

@@ -1,0 +1,2704 @@
+{
+"compiled": [
+"libmacho/arch.c",
+"libmacho/get_end.c",
+"libmacho/getsecbyname.c",
+"libmacho/getsegbyname.c",
+"libmacho/i386_swap.c",
+"libmacho/slot_name.c",
+"libmacho/swap.c"
+],
+"compiled_counts": {
+"APSL-2.0": 7
+},
+"deny": [
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/i386/eflags.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/mach/i386/_structs.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/mach/i386/fp_reg.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/mach/i386/thread_state.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/mach/i386/thread_status.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/mach/ppc/_structs.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/mach/ppc/thread_status.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "libmacho/slot_name.c",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/data/echo.fat",
+"why": "prebuilt fat Mach-O"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/ctf_insert-no-text/in.exe",
+"why": "prebuilt Mach-O 64-bit"
+},
+{
+"code": "BINARY",
+"file": "tests/test-cases/nmedit-reloc-bypass/ex.a",
+"why": "prebuilt static archive"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-o-rel32/hi-abs-32.dylib",
+"why": "name matches **/*.dylib"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-o-rel32/hi-abs-64.dylib",
+"why": "name matches **/*.dylib"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-o-rel32/hi-dir-32.dylib",
+"why": "name matches **/*.dylib"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-o-rel32/hi-dir-64.dylib",
+"why": "name matches **/*.dylib"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-o-rel32/hi-rel-32.dylib",
+"why": "name matches **/*.dylib"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-o-rel32/hi-rel-64.dylib",
+"why": "name matches **/*.dylib"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-pointer-formats/tool_ARM64E",
+"why": "prebuilt Mach-O 64-bit"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-pointer-formats/tool_NONE",
+"why": "prebuilt Mach-O 64-bit"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-pointer-formats/tool_PTR_32",
+"why": "prebuilt Mach-O 32-bit"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-pointer-formats/tool_PTR_32_FIRMWARE",
+"why": "prebuilt Mach-O 32-bit"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-pointer-formats/tool_PTR_64",
+"why": "prebuilt Mach-O 64-bit"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-pointer-formats/tool_PTR_ARM64E_USERLAND24",
+"why": "prebuilt Mach-O 64-bit"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/otool-classic-pointer-formats/tool_THREADED",
+"why": "prebuilt Mach-O 64-bit"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/pagestuff-usage/testfile",
+"why": "prebuilt Mach-O 64-bit"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/strip-S-dice/dice.o",
+"why": "prebuilt Mach-O 64-bit"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/strip-S-nosyms/nosyms.o",
+"why": "prebuilt Mach-O 64-bit"
+},
+{
+"code": "APPLE_BINARY",
+"file": "tests/test-cases/strip-indirectsym_pad/dylib.sym",
+"why": "prebuilt Mach-O 64-bit"
+}
+],
+"dylibs": [
+"/usr/lib/system/libmacho.dylib"
+],
+"files": {
+"APPLE_LICENSE": [
+"APSL-2.0",
+"licence-text"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"ar/append.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/ar.1": [
+"BSD-3-Clause",
+"licence-text"
+],
+"ar/ar.5": [
+"BSD-3-Clause",
+"licence-text"
+],
+"ar/ar.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/archive.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/archive.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/contents.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/delete.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/extern.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/extract.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/misc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/move.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/pathnames.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/print.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ar/replace.c": [
+"APSL-2.0",
+"licence-text"
+],
+"cctools.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"cctools.xcodeproj/project.xcworkspace/contents.xcworkspacedata": [
+"NOASSERTION",
+"none"
+],
+"cctools.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist": [
+"NOASSERTION",
+"none"
+],
+"darling/include/mach-o/cctools_helpers.h": [
+"NOASSERTION",
+"none"
+],
+"darling/make_obj_file.c": [
+"NOASSERTION",
+"none"
+],
+"efitools/makerelocs.c": [
+"APSL-2.0",
+"licence-text"
+],
+"efitools/mtoc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"efitools/mtor.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/arcs.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/calls.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/dfn.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/getnfile.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/gprof.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/gprof.callg": [
+"NOASSERTION",
+"none"
+],
+"gprof/gprof.flat": [
+"NOASSERTION",
+"none"
+],
+"gprof/gprof.h": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/hertz.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/lookup.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/m68k.h": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/printgprof.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/printlist.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/scatter.c": [
+"APSL-2.0",
+"licence-text"
+],
+"gprof/vax.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/architecture/i386/fpu.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/architecture/i386/frame.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/architecture/m88k/fp_regs.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/architecture/m88k/reg_help.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/architecture/nrw/macro_help.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/architecture/nrw/reg_help.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/architecture/sparc/reg.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/coff/Base.h": [
+"BSD-2-Clause-Patent",
+"spdx-tag"
+],
+"include/coff/PeImage.h": [
+"BSD-2-Clause-Patent",
+"spdx-tag"
+],
+"include/coff/base_relocs.h": [
+"NOASSERTION",
+"none"
+],
+"include/coff/bytesex.h": [
+"NOASSERTION",
+"none"
+],
+"include/coff/coff.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/coff/debug_directory.h": [
+"NOASSERTION",
+"none"
+],
+"include/gnu/a.out.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/gnu/exec.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/gnu/symseg.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/i386/eflags.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/llvm-c/Disassembler.h": [
+"NOASSERTION",
+"none"
+],
+"include/mach-o/arch.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/arm/reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/arm64/reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/dyld.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/dyld_debug.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/dyld_gdb.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/dyld_priv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/fat.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/getsect.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/gmon.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/hppa/reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/hppa/swap.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/i386/swap.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/i860/reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/i860/swap.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/kld.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/ldsyms.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/loader.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/m68k/swap.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/m88k/reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/m88k/swap.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/nlist.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/ppc/reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/ppc/swap.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/ranlib.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/redo_prebinding.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/rld.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/rld_state.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/sarld.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/sparc/reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/sparc/swap.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/stab.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/swap.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach-o/x86_64/reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach/arm/_structs.h": [
+"NOASSERTION",
+"none"
+],
+"include/mach/arm/thread_state.h": [
+"NOASSERTION",
+"none"
+],
+"include/mach/arm/thread_status.h": [
+"NOASSERTION",
+"none"
+],
+"include/mach/hppa/thread_status.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/mach/i386/_structs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach/i386/fp_reg.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach/i386/thread_state.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach/i386/thread_status.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach/i860/thread_status.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/mach/m68k/thread_status.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/mach/m88k/thread_status.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/mach/machine-cctools.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach/ppc/_structs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach/ppc/thread_status.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/mach/slot_name.h": [
+"NOASSERTION",
+"none"
+],
+"include/mach/sparc/thread_status.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/modules/MachO.exclavecore.modulemap": [
+"NOASSERTION",
+"none"
+],
+"include/modules/MachO.exclavekit.modulemap": [
+"NOASSERTION",
+"none"
+],
+"include/modules/MachO_Private.exclavekit.modulemap": [
+"NOASSERTION",
+"none"
+],
+"include/modules/mach-o.exclavekit.modulemap": [
+"NOASSERTION",
+"none"
+],
+"include/modules/mach-o.exclavekit.private.modulemap": [
+"NOASSERTION",
+"none"
+],
+"include/standalone/getsect.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/standalone/libsa.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/SymLoc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/align.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/allocate.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/arch.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/args.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/best_arch.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/bool.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/stuff/breakout.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/bytesex.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/stuff/code_directory.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/crc32.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/depinfo.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/diagnostics.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/dylib_roots.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/dylib_table.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/errors.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/stuff/execute.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/guess_short_name.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/hash_string.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/hppa.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/llvm.h": [
+"NOASSERTION",
+"none"
+],
+"include/stuff/lto.h": [
+"NOASSERTION",
+"none"
+],
+"include/stuff/macosx_deployment_target.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/ofile.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/openstep_mach.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/stuff/print.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/rnd.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"include/stuff/seg_addr_table.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/symbol.h": [
+"NOASSERTION",
+"none"
+],
+"include/stuff/symbol_list.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/unix_standard_mode.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/version_number.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/vm_flush_cache.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/write64.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/stuff/xcode.h": [
+"NOASSERTION",
+"none"
+],
+"include/sys/gmon.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/xar/xar.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"ld/4byte_literals.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/4byte_literals.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/8byte_literals.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/8byte_literals.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/arm_reloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/arm_reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/coalesced_sections.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/coalesced_sections.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/cstring_literals.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/cstring_literals.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/debugcompunit.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/debugcompunit.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/debugline.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/debugline.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/dwarf2.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/dylibs.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/dylibs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/fvmlibs.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/fvmlibs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/generic_reloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/generic_reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/hash_string.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/hppa_reloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/hppa_reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/i860_reloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/i860_reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/indirect_sections.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/indirect_sections.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/layout.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/layout.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/ld.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/ld.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/librld.ofileList": [
+"NOASSERTION",
+"none"
+],
+"ld/literal_pointers.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/literal_pointers.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/live_refs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/m88k_reloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/m88k_reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/mod_sections.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/mod_sections.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/objects.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/objects.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/pass1.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/pass1.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/pass2.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/pass2.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/ppc_reloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/ppc_reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/rld.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/sections.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/sections.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/sets.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/sets.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/sparc_reloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/sparc_reloc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/specs.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/specs.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/symbols.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/symbols.h": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/uuid.c": [
+"APSL-2.0",
+"licence-text"
+],
+"ld/uuid.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libmacho/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"libmacho/arch.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libmacho/dylib.ofileList": [
+"NOASSERTION",
+"none"
+],
+"libmacho/get_end.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libmacho/getsecbyname.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libmacho/getsegbyname.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libmacho/i386_swap.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libmacho/shlib.ofileList": [
+"NOASSERTION",
+"none"
+],
+"libmacho/slot_name.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libmacho/swap.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libmacho/tests/swap-fileset-entry.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"libstuff/SymLoc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/align.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/allocate.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/apple_version.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/arch.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/arch_usage.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/args.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/best_arch.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/breakout.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/bytesex.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"libstuff/checkout.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/code_directory.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/coff_bytesex.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff/crc32.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/depinfo.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/diagnostics.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/dylib_roots.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/dylib_table.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/errors.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/execute.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/fatal_arch.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/fatals.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/get_arch_from_host.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/get_toc_byte_sex.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/guess_short_name.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/hash_string.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/hppa.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/llvm.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff/lto.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff/macosx_deployment_target.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/ofile.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"libstuff/ofile_error.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/ofile_get_word.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/print.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/reloc.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/rnd.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"libstuff/seg_addr_table.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/set_arch_flag_name.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/swap_headers.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/symbol_list.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/unix_standard_mode.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/version_number.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/vm_flush_cache.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/write64.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/writeout.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libstuff/xcode.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/align_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/allocate_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/arch_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/args_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/depinfo_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/get_arch_from_host_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/guess_short_name_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/libstuff_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/null_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/reset_load_command_pointers_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/rnd_test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/test.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/test.h": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/test_main.h": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/test_util.c": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/test_util.h": [
+"NOASSERTION",
+"none"
+],
+"libstuff_test/version_number_test.c": [
+"NOASSERTION",
+"none"
+],
+"man/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"man/Mach-O.5": [
+"NOASSERTION",
+"none"
+],
+"man/a.out.5": [
+"NOASSERTION",
+"none"
+],
+"man/as.1": [
+"NOASSERTION",
+"none"
+],
+"man/bitcode_strip.1": [
+"NOASSERTION",
+"none"
+],
+"man/codesign_allocate.1": [
+"NOASSERTION",
+"none"
+],
+"man/ctf_insert.1": [
+"NOASSERTION",
+"none"
+],
+"man/depinfo.1": [
+"NOASSERTION",
+"none"
+],
+"man/diagtest.1": [
+"NOASSERTION",
+"none"
+],
+"man/dyld.1": [
+"NOASSERTION",
+"none"
+],
+"man/getsectbyname.3": [
+"NOASSERTION",
+"none"
+],
+"man/getsectbynamefromheader.3": [
+"NOASSERTION",
+"none"
+],
+"man/getsectdata.3": [
+"NOASSERTION",
+"none"
+],
+"man/getsectdatafromheader.3": [
+"NOASSERTION",
+"none"
+],
+"man/getsegbyname.3": [
+"NOASSERTION",
+"none"
+],
+"man/install_name_tool.1": [
+"NOASSERTION",
+"none"
+],
+"man/libtool.1": [
+"NOASSERTION",
+"none"
+],
+"man/lipo.1": [
+"NOASSERTION",
+"none"
+],
+"man/llvm-otool.1": [
+"NOASSERTION",
+"none"
+],
+"man/mtoc.1": [
+"NOASSERTION",
+"none"
+],
+"man/mtor.1": [
+"NOASSERTION",
+"none"
+],
+"man/nm-classic.1": [
+"NOASSERTION",
+"none"
+],
+"man/nm.1": [
+"NOASSERTION",
+"none"
+],
+"man/nmedit.1": [
+"NOASSERTION",
+"none"
+],
+"man/otool-classic.1": [
+"NOASSERTION",
+"none"
+],
+"man/otool.1": [
+"NOASSERTION",
+"none"
+],
+"man/ranlib.1": [
+"NOASSERTION",
+"none"
+],
+"man/ranlib.5": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/segedit.1": [
+"NOASSERTION",
+"none"
+],
+"man/size-classic.1": [
+"NOASSERTION",
+"none"
+],
+"man/size.1": [
+"NOASSERTION",
+"none"
+],
+"man/stab.5": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/strings.1": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/strip.1": [
+"NOASSERTION",
+"none"
+],
+"man/vtool.1": [
+"NOASSERTION",
+"none"
+],
+"misc/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"misc/Info.plist": [
+"NOASSERTION",
+"none"
+],
+"misc/as": [
+"NOASSERTION",
+"none"
+],
+"misc/bitcode_strip.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/codesign_allocate-Info.plist": [
+"NOASSERTION",
+"none"
+],
+"misc/codesign_allocate.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/ctf_insert.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/depinfo.c": [
+"NOASSERTION",
+"none"
+],
+"misc/diagtest.c": [
+"NOASSERTION",
+"none"
+],
+"misc/install_name_tool.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/libtool.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/lipo.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/nm.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/segedit.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/size.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/strings.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/strip.c": [
+"APSL-2.0",
+"licence-text"
+],
+"misc/vtool.c": [
+"NOASSERTION",
+"none"
+],
+"otool/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"otool/arm64_disasm.c": [
+"NOASSERTION",
+"none"
+],
+"otool/arm64_disasm.h": [
+"NOASSERTION",
+"none"
+],
+"otool/arm_disasm.c": [
+"NOASSERTION",
+"none"
+],
+"otool/arm_disasm.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/coff_print.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/cxa_demangle.h": [
+"NOASSERTION",
+"none"
+],
+"otool/dyld_bind_info.c": [
+"NOASSERTION",
+"none"
+],
+"otool/dyld_bind_info.h": [
+"NOASSERTION",
+"none"
+],
+"otool/fixup-chains.h": [
+"APSL-2.0",
+"licence-text"
+],
+"otool/i386_disasm.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/i386_disasm.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/main.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/ofile_print.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/ofile_print.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/otool.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/print_bitcode.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/print_objc.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/print_objc2_32bit.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/print_objc2_64bit.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"otool/print_objc2_util.c": [
+"NOASSERTION",
+"none"
+],
+"otool/print_objc2_util.h": [
+"NOASSERTION",
+"none"
+],
+"tests/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/README.md": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/check.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/exit-non-zero-pass.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/fail-if-exit-non-zero.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/fail-if-exit-zero.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/fail-if-no-stdin.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/fail-if-stdin.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/fail-iff-exit-zero.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/new-makefile-test.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/note-tool.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/pass-iff-exit-non-zero.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/pass-iff-exit-zero.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/pass-iff-no-stdin.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/pass-iff-stdin.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/rewrite-macho.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/run-tests.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/bin/verify-align.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/data/echo.fat": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/ArchiveObject.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/Base.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/CPU.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/FatHeader.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/FatObject.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/LEB128.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/LoadCommands.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/MachHeader.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/MachObject.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/StringTable.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/SymbolTable.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/MachO/Trie.pm": [
+"NOASSERTION",
+"none"
+],
+"tests/include/common.makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/run-tests": [
+"NOASSERTION",
+"none"
+],
+"tests/src/bar.c": [
+"NOASSERTION",
+"none"
+],
+"tests/src/foo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/src/hello.c": [
+"NOASSERTION",
+"none"
+],
+"tests/src/hello_textexec.c": [
+"NOASSERTION",
+"none"
+],
+"tests/src/objc_hi.m": [
+"NOASSERTION",
+"none"
+],
+"tests/src/preload.c": [
+"NOASSERTION",
+"none"
+],
+"tests/src/preload_bss.c": [
+"NOASSERTION",
+"none"
+],
+"tests/src/times.c": [
+"NOASSERTION",
+"none"
+],
+"tests/src/verstool.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/1a_harness_test/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/1b_check_test/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/as-gas/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/as-llvm/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/as-symbol/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/as-symbol/x.s": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/bitcode_strip-bigendian/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/bitcode_strip-chained-binds/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/bitcode_strip-codesign/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/bitcode_strip-resign/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/bitcode_strip_arm64_32/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/bitcode_strip_arm64_32/empty.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/bitcode_strip_large/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/cc_log_diagnostics/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/codesign/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/codesign_allocate-bigendian/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/codesign_allocate-chained-binds/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/codesign_allocate_arm64_32/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/codesign_allocate_debug/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/codesign_allocate_large/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/codesign_allocate_requirement/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ctf_insert-no-text/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ctf_insert-no-text/in.exe": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ctf_insert-no-text/in.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ctf_insert-split_seg-chained/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ctf_insert-split_seg-chained/preload.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ctf_insert-split_seg/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ctf_insert-split_seg/preload.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ctf_insert/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/install_name_tool-change/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/install_name_tool-change/client.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/install_name_tool-id/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libstuff-unit-tests/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-atfile/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-atfile/deterministic.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-atfile/libfoo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-atfile/loop.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-atfile/object.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-atfile/static.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-atomic/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-atomic/libfoo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-cpusubtype-flags/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-deterministic/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-deterministic/libfoo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-filelist-commapath/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-filelist-commapath/filelist, dir/filelist": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-filelist-commapath/libfoo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-ldtrace-file/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-ldtrace-json-file/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-ldtrace-json-stderr/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-ldtrace-stderr/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-static-times/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-static/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/libtool-static/libfoo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/lipo-arch_blank/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/lipo-archs/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/lipo-bigendian/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/lipo-cpusubtype-order/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/lipo-cpusubtype-order/foo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/lipo-hidden/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/lipo-hidden/empty.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/lipo-info/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/lipo-large/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/lipo-thin-times/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/llvm-otool/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/mtor-bad-file/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/mtor-preload-bss/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/mtor-preload-packdata/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/mtor-preload/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/mtor-usage/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-lto-weak-ref/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-lto-weak-ref/weak-ref.cpp": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m-cold-func/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m-cold-func/symtool.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/atsPathVersSuffix.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/atsVersSuffix.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/foo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/fooPath.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/fooPathSuffix.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/fooPathVers.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/fooSuffix.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/fooVers.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/foo_bar.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/foo_barSuffix.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/main.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/qt.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/qtPath.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/x.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/xPathSuffix.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nm-classic-m/xSuffix.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nmedit-D/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nmedit-reloc-bypass/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nmedit-reloc-bypass/ex.a": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nmedit-reloc-bypass/ex.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nmedit-reloc-bypass/ex.exp": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/nmedit-usage/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-L/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-L/mangle.pl": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-S/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-addr-slide/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-bind_info-chained-weak/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-bind_info-chained-weak/weak-large-addends.cpp": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-bind_info-chained-weak/weak-no-addends.cpp": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-bind_info-chained-weak/weak-small-addends.cpp": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-bind_info-chained/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-bind_info/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-cpusubtype-flags/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-f/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-rel32/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-rel32/hi-abs-32.dylib": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-rel32/hi-abs-64.dylib": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-rel32/hi-dir-32.dylib": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-rel32/hi-dir-64.dylib": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-rel32/hi-rel-32.dylib": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-rel32/hi-rel-64.dylib": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-rel32/hi.h": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-rel32/hi.m": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-rel32/main.m": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-selrefs/Dylib.h": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-selrefs/Dylib.m": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-selrefs/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-selrefs/Protocol.h": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o-selrefs/Tool.m": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o/Dylib.h": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o/Dylib.m": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o/Protocol.h": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-o/Tool.m": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-pointer-formats/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-pointer-formats/firmware.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-pointer-formats/tool.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-pointer-formats/tool_ARM64E": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-pointer-formats/tool_NONE": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-pointer-formats/tool_PTR_32": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-pointer-formats/tool_PTR_32_FIRMWARE": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-pointer-formats/tool_PTR_64": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-pointer-formats/tool_PTR_ARM64E_USERLAND24": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-pointer-formats/tool_THREADED": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-ptrauth-flag/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-t/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-t/hello.s": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/otool-classic-x/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/pagestuff-chained-binds/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/pagestuff-usage/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/pagestuff-usage/testfile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/pagestuff-usage/verstool.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ranlib-8byte-aligned/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ranlib-atomic/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ranlib-atomic/libfoo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/ranlib-t/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-extract/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-extract/MementoMori1.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-extract/main.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace-bigendian/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace-bigendian/MementoMori1.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace-bigendian/MementoMori2.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace-bigendian/dirty_data.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace-bigendian/main.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace-chained-binds/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace-chained-binds/MementoMori1.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace-chained-binds/MementoMori2.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace-chained-binds/dirty_data.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace-chained-binds/main.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace/MementoMori1.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace/MementoMori2.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace/dirty_data.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/segedit-replace/main.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/size-usage/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strings-stdin/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-D/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-R/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-R/list.txt": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-S-dice/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-S-dice/dice.o": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-S-nosyms/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-S-nosyms/nosyms.o": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-T/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-T/hello.swift": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-archive-times/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-chained-binds/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-chained-binds/symbols.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-dylib-exports-trie/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-dylib-exports-trie/foo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-indirectsym_pad/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-indirectsym_pad/dylib.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-indirectsym_pad/dylib.sym": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-prestripped/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-resign/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-uniq/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-uniq/bar.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-uniq/foo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-uniq/main.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/strip-zero-ar-date/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/verify-build-version/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/verify-build-version/foo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/verify-iosmac-backdeploy/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/verify-iosmac-backdeploy/foo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/verify-iosmac/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/verify-iosmac/foo.c": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/vtool-remove/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/vtool-set/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/vtool-show/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/test-cases/vtool-usage/Makefile": [
+"NOASSERTION",
+"none"
+],
+"xcode/as_license.sh": [
+"NOASSERTION",
+"none"
+],
+"xcode/cctools.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/codesign_allocate.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/copy_if.sh": [
+"NOASSERTION",
+"none"
+],
+"xcode/copy_macho_headers_standalone.sh": [
+"NOASSERTION",
+"none"
+],
+"xcode/create_symlink.sh": [
+"NOASSERTION",
+"none"
+],
+"xcode/libstuff.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/macho_dynamic.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/macho_dynamic_driverkit.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/macho_headers.sh": [
+"NOASSERTION",
+"none"
+],
+"xcode/macho_headers.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/macho_static.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/otool.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/private_efi.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/private_test.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/private_tool.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/public_tool.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcode/strip.xcconfig": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "cctools",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/cctools",
+"revision": "f5a265efb2b05d1fc14d0ad07f5de957febd3b02",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 226,
+"BSD-2-Clause-Patent": 2,
+"BSD-3-Clause": 37,
+"NOASSERTION": 367
+},
+"tree_sha256": "386ec325a0381f12dfa0f7cc3150f91bd920893813be7970d066d74ce5fde49b",
+"url": "https://github.com/darlinghq/darling-cctools",
+"v": 0
+}

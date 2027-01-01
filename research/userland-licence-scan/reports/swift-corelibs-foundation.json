@@ -1,0 +1,4099 @@
+{
+"compiled": [
+"CoreFoundation/URL.subproj/CFURLComponents.c",
+"CoreFoundation/URL.subproj/CFURLComponents_URIParser.c"
+],
+"compiled_counts": {
+"Apache-2.0": 2
+},
+"deny": [
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "bootstrap/x86_64-apple-darwin/usr/local/include/sys/random.h",
+"why": "text: apple_osreference_license_header_start"
+}
+],
+"dylibs": [
+"/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
+],
+"files": {
+"CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CODE_OF_CONDUCT.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CONTRIBUTING.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/AppServices.subproj/CFNotificationCenter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/AppServices.subproj/CFUserNotification.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/AppServices.subproj/CFUserNotification.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFAsmMacros.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFAvailability.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFBase.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFBase.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFByteOrder.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFCGTypes.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFFileUtilities.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFInternal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFKnownLocations.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFKnownLocations.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFLocking.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFLogUtilities.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFOverflow.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFPlatform.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFPriv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFRuntime.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFRuntime.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFRuntime_Internal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFSortFunctions.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFSystemDirectories.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFUUID.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFUUID.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFUtilities.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFUtilities.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CFWindowsUtilities.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CoreFoundation.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/CoreFoundation_Prefix.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/DarwinSymbolAliases": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/ForFoundationOnly.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/ForSwiftFoundationOnly.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/SwiftRuntime/CoreFoundation.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/SwiftRuntime/TargetConditionals.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/SymbolAliases": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/module.map": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/module.modulemap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Base.subproj/static/module.map": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/CharacterSets/CFCharacterSetBitmaps.bitmap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/CharacterSets/CFUniCharPropertyDatabase.data": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/CharacterSets/CFUnicodeData-B.mapping": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/CharacterSets/CFUnicodeData-L.mapping": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFArray.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFArray.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFBag.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFBag.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFBasicHash.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFBasicHash.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFBasicHashFindBucket.m": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFBinaryHeap.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFBinaryHeap.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFBitVector.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFBitVector.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFCollections_Internal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFData.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFData.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFDictionary.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFDictionary.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFSet.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFSet.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFStorage.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFStorage.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFTree.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Collections.subproj/CFTree.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/CoreFoundation.rc": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Error.subproj/CFError.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Error.subproj/CFError.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Error.subproj/CFError_Private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Info.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFCalendar.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFCalendar.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFCalendar_Enumerate.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFCalendar_Internal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFDateComponents.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFDateComponents.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFDateFormatter.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFDateFormatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFDateFormatter_Private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFDateInterval.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFDateInterval.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFDateIntervalFormatter.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFDateIntervalFormatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFICULogging.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFListFormatter.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFListFormatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFLocale.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFLocale.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFLocaleIdentifier.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFLocaleInternal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFLocaleKeys.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFLocale_Private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFNumberFormatter.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFNumberFormatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFRelativeDateTimeFormatter.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFRelativeDateTimeFormatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Locale.subproj/CFStringLocalizedFormattingInternal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/NumberDate.subproj/CFBigNumber.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/NumberDate.subproj/CFBigNumber.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/NumberDate.subproj/CFDate.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/NumberDate.subproj/CFDate.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/NumberDate.subproj/CFNumber.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/NumberDate.subproj/CFNumber.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/NumberDate.subproj/CFNumber_Private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/NumberDate.subproj/CFTimeZone.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/NumberDate.subproj/CFTimeZone.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/OlsonWindowsMapping.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/CFBinaryPList.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/CFOldStylePList.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/CFPropertyList.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/CFPropertyList.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/CFPropertyList_Internal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/CFPropertyList_Private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/CFXMLInterface.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/CFXMLInterface.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/module.map": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/module.modulemap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Parsing.subproj/static/module.map": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundlePriv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_Binary.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_BinaryTypes.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_DebugStrings.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_Executable.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_Grok.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_InfoPlist.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_Internal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_Locale.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_Main.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_ResourceFork.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_Resources.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_SplitFileName.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_SplitFileName.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_Strings.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFBundle_Tables.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFPlugIn.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFPlugIn.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFPlugInCOM.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/PlugIn.subproj/CFPlugIn_Factory.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Preferences.subproj/CFApplicationPreferences.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Preferences.subproj/CFPreferences.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Preferences.subproj/CFPreferences.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Preferences.subproj/CFXMLPreferencesDomain.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFMachPort.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFMachPort.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFMachPort_Internal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFMachPort_Lifetime.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFMachPort_Lifetime.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFMessagePort.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFMessagePort.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFRunLoop.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFRunLoop.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFSocket.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/RunLoop.subproj/CFSocket.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Stream.subproj/CFConcreteStreams.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Stream.subproj/CFSocketStream.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Stream.subproj/CFStream.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Stream.subproj/CFStream.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Stream.subproj/CFStreamAbstract.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Stream.subproj/CFStreamInternal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Stream.subproj/CFStreamPriv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFAttributedString.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFAttributedString.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFAttributedStringPriv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFBurstTrie.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFBurstTrie.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFCharacterSet.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFCharacterSet.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFCharacterSetData.S": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFCharacterSetPriv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFRegularExpression.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFRegularExpression.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFRunArray.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFRunArray.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFString.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFString.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFStringDefaultEncoding.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFStringEncodingExt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFStringEncodings.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFStringLocalizedFormattingInternal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFStringScanner.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFStringTransform.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFStringUtilities.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFString_Internal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFString_Private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFUniCharPropertyDatabase.S": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/String.subproj/CFUnicodeData.S": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFBuiltinConverters.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFICUConverters.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFICUConverters.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFPlatformConverters.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFStringEncodingConverter.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFStringEncodingConverter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFStringEncodingConverterExt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFStringEncodingConverterPriv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFStringEncodingDatabase.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFStringEncodingDatabase.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFUniChar.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFUniChar.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFUniCharPriv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFUnicodeDecomposition.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFUnicodeDecomposition.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFUnicodePrecomposition.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/StringEncodings.subproj/CFUnicodePrecomposition.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Tools/OlsonWindowsDatabase.xsl": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/Tools/WindowsOlsonDatabase.xsl": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURL.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURL.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURL.inc.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURLAccess.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURLAccess.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURLComponents.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURLComponents.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURLComponents_Internal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURLComponents_URIParser.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURLPriv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURLSessionInterface.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/CFURLSessionInterface.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/module.map": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/module.modulemap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/URL.subproj/static/module.map": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/WindowsOlsonMapping.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/WindowsResources.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/build.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation/cmake/modules/CoreFoundationAddFramework.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Config/install-swiftmodules.sh": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Config/overlay-base.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Config/overlay-debug.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Config/overlay-release.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Config/overlay-shared.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Config/overlay-tests-shared.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/CoreFoundation-swiftoverlay-Tests/CoreFoundationTests.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/CoreFoundation-swiftoverlay-Tests/CoreFoundationTests.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/CoreFoundation-swiftoverlay-Tests/Info.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/CoreFoundation-swiftoverlay/CoreFoundation.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/CoreFoundation-swiftoverlay/CoreFoundation.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/CoreFoundation-swiftoverlay/magic-symbols-for-install-name.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/CoreFoundation-swiftoverlay/magic-symbols-for-install-name.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/CodableTests.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/FoundationBridge.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/FoundationBridge.m": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/FoundationTests.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/Info.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/StdlibUnittest checkEquatable.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/StdlibUnittest checkHashable.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/StdlibUnittest expectEqual Types.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestAffineTransform.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestCalendar.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestCharacterSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestData.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestDate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestDateInterval.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestDecimal.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestFileManager.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestIndexPath.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestIndexSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestJSONEncoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestLocale.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestMeasurement.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestNSRange.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestNSString.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestNotification.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestPersonNameComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestPlistEncoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestProgress.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestTimeZone.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestURL.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestUUID.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay-Tests/TestUserInfo.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay.xcodeproj/project.pbxproj": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay.xcodeproj/xcshareddata/xcschemes/CoreFoundation-swiftoverlay.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay.xcodeproj/xcshareddata/xcschemes/Foundation-swiftoverlay.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/AffineTransform.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Boxing.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/BundleLookup.mm": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Calendar.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/CharacterSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/CheckClass.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Codable.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Collections+DataProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/CombineTypealiases.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/ContiguousBytes.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Data.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/DataProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/DataThunks.m": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Date.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/DateComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/DateInterval.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Decimal.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/DispatchData+DataProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/FileManager.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Foundation.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Foundation.xcconfig": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/IndexPath.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/IndexSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/JSONEncoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Locale.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Measurement.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSArray.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSCoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSData+DataProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSDate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSDictionary.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSError.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSExpression.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSFastEnumeration.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSGeometry.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSIndexSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSItemProvider.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSNumber.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSObject.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSOrderedCollectionDifference.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSPredicate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSRange.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSSortDescriptor.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSString.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSStringAPI.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSStringEncodings.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSTextCheckingResult.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSURL.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSUndoManager.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/NSValue.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Notification.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/PersonNameComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/PlistEncoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Pointers+DataProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Progress.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Publishers+KeyValueObserving.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Publishers+Locking.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Publishers+NotificationCenter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Publishers+Timer.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Publishers+URLSession.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/ReferenceConvertible.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Scanner.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Schedulers+Date.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Schedulers+OperationQueue.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/Schedulers+RunLoop.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/String.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/TimeZone.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/URL.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/URLCache.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/URLComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/URLRequest.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/URLSession.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/UUID.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/magic-symbols-for-install-name.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/Foundation-swiftoverlay/magic-symbols-for-install-name.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/CFCharacterSetShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/CFHashingShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/CoreFoundationOverlayShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/FoundationOverlayShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/FoundationShimSupport.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSCalendarShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSCharacterSetShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSCoderShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSDataShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSDictionaryShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSErrorShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSFileManagerShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSIndexPathShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSIndexSetShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSKeyedArchiverShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSLocaleShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSTimeZoneShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/NSUndoManagerShims.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Darwin/shims/module.modulemap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"DarwinCompatibilityTests.xcodeproj/project.pbxproj": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"DarwinCompatibilityTests.xcodeproj/xcshareddata/xcschemes/xdgTestHelper.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"DarwinCompatibilityTests/DarwinShims.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"DarwinCompatibilityTests/Info.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"DarwinCompatibilityTests/TestsToSkip.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"DarwinCompatibilityTests/xcode-build.sh": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/API Surface.tasks": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/Archiving.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/Design.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/FHS Bundles.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/GettingStarted.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/Issues.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/Performance Refinement of Data.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/Proposals/0001-jsonencoder-key-strategy.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/ReleaseNotes_Swift5.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/Status.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/Testing.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/DataDesign.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/access_count.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/append_array_of_bytes.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/append_n_arrays.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/append_n_bytes_with_data.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/bridge_from_objectivec.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/bridge_to_objectivec.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/getting_subscript.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/grow_from_mid_to_large.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/grow_large.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/grow_small.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/replace_entire_subrange.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/replace_fixed_subrange.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Docs/images/setting_subscript.png": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/project.pbxproj": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/xcshareddata/xcschemes/CFURLSessionInterface.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/xcshareddata/xcschemes/CFXMLInterface.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/xcshareddata/xcschemes/CoreFoundation.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/xcshareddata/xcschemes/GenerateTestFixtures.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/xcshareddata/xcschemes/SwiftFoundation.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/xcshareddata/xcschemes/SwiftFoundationNetworking.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/xcshareddata/xcschemes/SwiftFoundationXML.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/xcshareddata/xcschemes/TestFoundation.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/xcshareddata/xcschemes/plutil.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcodeproj/xcshareddata/xcschemes/xdgTestHelper.xcscheme": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcworkspace/contents.xcworkspacedata": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcworkspace/xcshareddata/Foundation.xcscmblueprint": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Foundation.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"LICENSE": [
+"Apache-2.0",
+"licence-text"
+],
+"README.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/BlocksRuntime/Block.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/BlocksRuntime/Block_private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/BlocksRuntime/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/BlocksRuntime/data.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/BlocksRuntime/runtime.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/AffineTransform.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Array.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/AttributedString/AttributedString+Locking.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/AttributedString/AttributedString.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/AttributedString/AttributedStringAttribute.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/AttributedString/AttributedStringCodable.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/AttributedString/AttributedStringRunCoalescing.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/AttributedString/Conversion.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/AttributedString/FoundationAttributes.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Boxing.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Bridging.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Bundle.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/ByteCountFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/CGFloat.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Calendar.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/CharacterSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Codable.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Collections+DataProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/ContiguousBytes.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Data.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/DataProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Date.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/DateComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/DateComponentsFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/DateFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/DateInterval.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/DateIntervalFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Decimal.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Dictionary.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/DispatchData+DataProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/EnergyFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/ExtraStringAPIs.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/FileHandle.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/FileManager+POSIX.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/FileManager+Win32.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/FileManager+XDG.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/FileManager.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Formatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/FoundationErrors.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Headers/SwiftFoundation.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Host.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/ISO8601DateFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/IndexPath.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/IndexSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/JSONDecoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/JSONEncoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/JSONSerialization+Parser.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/JSONSerialization.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/LengthFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Locale.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/MassFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Measurement.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/MeasurementFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Morphology.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSArray.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSAttributedString.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCFArray.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCFBoolean.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCFCharacterSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCFDictionary.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCFSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCFString.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCFTypeShims.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCache.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCalendar.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCharacterSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSComparisonPredicate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSCompoundPredicate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSConcreteValue.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSData+DataProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSData.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSDate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSDateComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSDecimalNumber.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSDictionary.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSEnumerator.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSError.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSExpression.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSGeometry.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSIndexPath.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSIndexSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSKeyedArchiver.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSKeyedArchiverHelpers.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSKeyedCoderOldStyleArray.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSKeyedUnarchiver.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSLocale.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSLock.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSLog.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSMeasurement.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSNotification.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSNull.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSNumber.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSObjCRuntime.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSObject.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSOrderedSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSPathUtilities.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSPersonNameComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSPlatform.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSPredicate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSRange.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSRegularExpression.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSSortDescriptor.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSSpecialValue.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSString.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSStringAPI.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSSwiftRuntime.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSTextCheckingResult.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSTimeZone.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSURL.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSURLComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSURLError.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSURLQueryItem.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSUUID.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NSValue.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Notification.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NotificationQueue.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/NumberFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Operation.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/PersonNameComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/PersonNameComponentsFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Pointers+DataProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Port.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/PortMessage.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Process.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/ProcessInfo.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Progress.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/ProgressFraction.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/PropertyListEncoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/PropertyListSerialization.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/ReferenceConvertible.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Resources/Info.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/RunLoop.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Scanner.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/ScannerAPI.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Set.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Stream.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/String.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/StringEncodings.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Thread.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/TimeZone.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Timer.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/URL.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/URLComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/URLQueryItem.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/URLResourceKey.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/UUID.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/Unit.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Foundation/UserDefaults.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/DataURLProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/HTTPCookie.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/HTTPCookieStorage.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/NSURLRequest.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/Resources/Info.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLAuthenticationChallenge.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLCache.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLCredential.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLCredentialStorage.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLProtectionSpace.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLRequest.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLResponse.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/BodySource.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/Configuration.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/FTP/FTPURLProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/HTTP/HTTPMessage.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/HTTP/HTTPURLProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/Message.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/NativeProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/NetworkingSpecific.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/TaskRegistry.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/TransferState.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/URLSession.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/URLSessionConfiguration.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/URLSessionDelegate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/URLSessionTask.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/URLSessionTaskMetrics.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/libcurl/EasyHandle.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/libcurl/MultiHandle.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationNetworking/URLSession/libcurl/libcurlHelpers.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationXML/CFAccess.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationXML/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationXML/Resources/Info.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationXML/XMLDTD.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationXML/XMLDTDNode.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationXML/XMLDocument.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationXML/XMLElement.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationXML/XMLNode.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/FoundationXML/XMLParser.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Tools/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Tools/plutil/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/Tools/plutil/main.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/UUID/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Sources/UUID/uuid.c": [
+"BSD-2-Clause",
+"licence-text"
+],
+"Sources/UUID/uuid.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"Tests/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/FTPServer.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/FixtureValues.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/HTTPServer.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Imports.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/ByteCountFormatter-AllFieldsSet.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/ByteCountFormatter-Default.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/DateIntervalFormatter-Default.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/DateIntervalFormatter-ValuesSetWithTemplate.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/DateIntervalFormatter-ValuesSetWithoutTemplate.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/ISO8601DateFormatter-Default.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/ISO8601DateFormatter-OptionsSet.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSAttributedString.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSCountedSet-Empty.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSCountedSet-NumbersAppearingOnce.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSCountedSet-NumbersAppearingSeveralTimes.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSIndexPath-Empty.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSIndexPath-ManyIndices.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSIndexPath-OneIndex.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSIndexSet-Empty.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSIndexSet-ManyRanges.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSIndexSet-OneRange.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMeasurement-Angle.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMeasurement-Frequency.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMeasurement-Length.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMeasurement-Zero.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMutableAttributedString.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMutableIndexSet-Empty.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMutableIndexSet-ManyRanges.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMutableIndexSet-OneRange.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMutableOrderedSet-Empty.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMutableOrderedSet-Numbers.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMutableSet-Empty.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSMutableSet-Numbers.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSOrderedSet-Empty.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSOrderedSet-Numbers.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSSet-Empty.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSSet-Numbers.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSTextCheckingResult-ComplexRegex.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSTextCheckingResult-ExtendedRegex.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Fixtures/macOS-10.14/NSTextCheckingResult-SimpleRegex.archive": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Info.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSKeyedUnarchiver-ArrayTest.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSKeyedUnarchiver-ComplexTest.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSKeyedUnarchiver-ConcreteValueTest.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSKeyedUnarchiver-EdgeInsetsTest.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSKeyedUnarchiver-NotificationTest.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSKeyedUnarchiver-OrderedSetTest.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSKeyedUnarchiver-RangeTest.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSKeyedUnarchiver-RectTest.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSKeyedUnarchiver-URLTest.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSKeyedUnarchiver-UUIDTest.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSString-ISO-8859-1-data.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSString-UTF16-BE-data.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSString-UTF16-LE-data.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSString-UTF32-BE-data.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSString-UTF32-LE-data.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSStringTestData.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSURLTestData.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSXMLDTDTestData.xml": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/NSXMLDocumentTestData.xml": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/PropertyList-1.0.dtd": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/Test.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Resources/TestFileWithZeros.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestAffineTransform.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestAttributedString.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestAttributedStringCOW.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestAttributedStringPerformance.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestAttributedStringSupport.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestBridging.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestBundle.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestByteCountFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestCachedURLResponse.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestCalendar.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestCharacterSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestCodable.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestDataURLProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestDate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestDateComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestDateFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestDateInterval.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestDateIntervalFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestDecimal.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestDimension.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestEnergyFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestFileHandle.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestFileManager.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestHTTPCookie.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestHTTPCookieStorage.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestHTTPURLResponse.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestHost.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestISO8601DateFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestIndexPath.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestIndexSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestJSONEncoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestJSONSerialization.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestLengthFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestMassFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestMeasurement.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSArray.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSAttributedString.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSCache.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSCalendar.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSCompoundPredicate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSData.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSDateComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSDictionary.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSError.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSGeometry.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSKeyedArchiver.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSKeyedUnarchiver.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSLocale.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSLock.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSNull.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSNumber.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSNumberBridging.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSOrderedSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSPredicate.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSRange.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSRegularExpression.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSSet.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSSortDescriptor.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSString.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSTextCheckingResult.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSURL.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSURLRequest.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSUUID.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNSValue.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNotification.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNotificationCenter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNotificationQueue.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestNumberFormatter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestObjCRuntime.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestOperationQueue.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestPersonNameComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestPipe.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestProcess.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestProcessInfo.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestProgress.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestProgressFraction.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestPropertyListEncoder.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestPropertyListSerialization.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestRunLoop.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestScanner.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestSocketPort.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestStream.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestThread.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestTimeZone.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestTimer.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURL.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURLCache.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURLComponents.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURLCredential.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURLCredentialStorage.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURLProtectionSpace.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURLProtocol.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURLRequest.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURLResponse.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURLSession.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestURLSessionFTP.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestUUID.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestUnit.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestUnitConverter.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestUnitInformationStorage.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestUnitVolume.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestUserDefaults.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestUtils.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestXMLDocument.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Tests/TestXMLParser.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/Utilities.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Foundation/main.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Tools/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Tools/GenerateTestFixtures/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Tools/GenerateTestFixtures/Utilities.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Tools/GenerateTestFixtures/main.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Tools/XDGTestHelper/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Tools/XDGTestHelper/Resources/Info.plist": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"Tests/Tools/XDGTestHelper/main.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bin/test": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/sys/random.h": [
+"APSL-2.0",
+"licence-text"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/alphaindex.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/appendable.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/basictz.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/brkiter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/bytestream.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/bytestrie.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/bytestriebuilder.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/calendar.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/caniter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/casemap.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/char16ptr.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/chariter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/choicfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/coleitr.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/coll.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/compactdecimalformat.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/curramt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/currpinf.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/currunit.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/datefmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/dbbi.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/dcfmtsym.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/decimfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/docmain.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/dtfmtsym.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/dtintrv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/dtitvfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/dtitvinf.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/dtptngen.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/dtrule.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/edits.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/enumset.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/errorcode.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/fieldpos.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/filteredbrk.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/fmtable.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/format.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/formattedvalue.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/fpositer.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/gender.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/gregocal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/icudataver.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/icuplug.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/idna.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/listformatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/localebuilder.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/localpointer.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/locdspnm.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/locid.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/measfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/measunit.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/measure.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/messagepattern.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/module.private.modulemap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/msgfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/normalizer2.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/normlzr.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/nounit.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/numberformatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/numberrangeformatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/numfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/numsys.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/parseerr.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/parsepos.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/platform.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/plurfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/plurrule.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ptypes.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/putil.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/rbbi.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/rbnf.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/rbtz.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/regex.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/region.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/reldatefmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/rep.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/resbund.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/schriter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/scientificnumberformatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/search.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/selfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/simpleformatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/simpletz.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/smpdtfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/sortkey.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/std_string.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/strenum.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/stringoptions.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/stringpiece.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/stringtriebuilder.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/stsearch.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/symtable.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/tblcoll.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/timezone.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/tmunit.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/tmutamt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/tmutfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/translit.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/tzfmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/tznames.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/tzrule.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/tztrans.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ualoc.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uameasureformat.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uatimeunitformat.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ubidi.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ubiditransform.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ubrk.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucasemap.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucat.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uchar.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucharstrie.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucharstriebuilder.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uchriter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uclean.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucnv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucnv_cb.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucnv_err.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucnvsel.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucol.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucoleitr.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uconfig.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucpmap.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucptrie.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucsdet.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ucurr.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/udat.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/udata.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/udateintervalformat.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/udatintv.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/udatpg.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/udisplaycontext.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uenum.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ufieldpositer.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uformattable.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uformattedvalue.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ugender.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uidna.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uiter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uldnames.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ulistformatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uloc.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ulocdata.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/umachine.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/umisc.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/umsg.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/umutablecptrie.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/unifilt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/unifunct.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/unimatch.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/unirepl.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uniset.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/unistr.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/unorm.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/unorm2.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/unum.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/unumberformatter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/unumsys.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uobject.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uplrule.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/upluralrules.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/urbtok.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uregex.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uregion.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ureldatefmt.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/urename.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/urep.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ures.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uscript.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/usearch.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uset.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/usetiter.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ushape.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uspoof.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/usprep.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ustdio.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ustream.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ustring.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/ustringtrie.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/utext.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/utf.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/utf16.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/utf32.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/utf8.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/utf_old.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/utmscale.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/utrace.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/utrans.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/utypes.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uvernum.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/uversion.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"bootstrap/x86_64-apple-darwin/usr/local/include/unicode/vtzone.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"build-android": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"build.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/FoundationConfig.cmake.in": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/SwiftSupport.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/XCTest.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/XCTestAddTests.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"configure": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"lib/__init__.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"lib/config.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"lib/path.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"lib/phases.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"lib/pkg_config.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"lib/product.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"lib/script.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"lib/target.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"lib/workspace.py": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"xcode-build.sh": [
+"Apache-2.0",
+"directory: LICENSE"
+]
+},
+"fork": "swift-corelibs-foundation",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/corefoundation/submodules/swift-corelibs-foundation",
+"revision": "bec43f6507ca3f8373b51e97b1cfb80b58ce8845",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 1,
+"Apache-2.0": 1013,
+"BSD-2-Clause": 2
+},
+"tree_sha256": "de31254e7d44c83b702ccb6bdf6dfa4028dd4c1d507b81f3c79c504b1c87f203",
+"url": "https://github.com/darlinghq/darling-swift-corelibs-foundation",
+"v": 0
+}

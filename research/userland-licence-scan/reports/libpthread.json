@@ -1,0 +1,965 @@
+{
+"compiled": [
+"src/pthread.c",
+"src/pthread_asm.S",
+"src/pthread_atfork.c",
+"src/pthread_cancelable.c",
+"src/pthread_cond.c",
+"src/pthread_cwd.c",
+"src/pthread_dependency.c",
+"src/pthread_mutex.c",
+"src/pthread_rwlock.c",
+"src/pthread_tsd.c",
+"src/pthread_workgroup.c",
+"src/qos.c",
+"src/resolver/resolver.c",
+"src/variants/pthread_cancelable_cancel.c"
+],
+"compiled_counts": {
+"APSL-2.0": 13,
+"Apache-2.0": 1
+},
+"deny": [
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_attr_t.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_cond_t.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_condattr_t.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_key_t.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_mutex_t.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_mutexattr_t.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_once_t.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_rwlock_t.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_rwlockattr_t.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_t.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/sys/_pthread/_pthread_types.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "kern/kern_internal.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "kern/kern_support.c",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "kern/kern_synch.c",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "kern/kern_trace.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "src/types_internal.h",
+"why": "text: apple_osreference_license_header_start"
+}
+],
+"dylibs": [
+"/usr/lib/system/libsystem_pthread.dylib"
+],
+"files": {
+".gitignore": [
+"NOASSERTION",
+"none"
+],
+".upstream_base_commits": [
+"NOASSERTION",
+"none"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"include/pthread/introspection.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/pthread/pthread.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/pthread/pthread_impl.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/pthread/pthread_spis.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/pthread/qos.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/pthread/sched.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/pthread/spawn.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/pthread/stack_np.h": [
+"Apache-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_attr_t.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_cond_t.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_condattr_t.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_key_t.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_mutex_t.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_mutexattr_t.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_once_t.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_rwlock_t.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_rwlockattr_t.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_t.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/_pthread/_pthread_types.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys/qos.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/sys_pthread_types.modulemap": [
+"NOASSERTION",
+"none"
+],
+"kern/kern_init.c": [
+"NOASSERTION",
+"none"
+],
+"kern/kern_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"kern/kern_support.c": [
+"APSL-2.0",
+"licence-text"
+],
+"kern/kern_synch.c": [
+"APSL-2.0",
+"licence-text"
+],
+"kern/kern_trace.h": [
+"APSL-2.0",
+"licence-text"
+],
+"kern/pthread-Info.plist": [
+"NOASSERTION",
+"none"
+],
+"kern/synch_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libpthread.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"lldbmacros/init.py": [
+"NOASSERTION",
+"none"
+],
+"man/pthread.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_atfork.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_attr.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_attr_init_destroy.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_attr_set_getdetachstate.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_attr_set_getinheritsched.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_attr_set_getschedparam.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_attr_set_getschedpolicy.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_attr_set_getscope.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_attr_set_getstackaddr.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_attr_set_getstacksize.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_cancel.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_cleanup_pop.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_cleanup_push.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_cond_broadcast.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_cond_destroy.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_cond_init.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_cond_signal.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_cond_timedwait.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_cond_wait.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_condattr.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_create.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_detach.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_equal.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_exit.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_getschedparam.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_getspecific.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_jit_write_protect_np.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_join.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_key_create.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_key_delete.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_kill.2": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_main_np.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_mutex_destroy.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_mutex_init.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_mutex_lock.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_mutex_trylock.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_mutex_unlock.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_mutexattr.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_once.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_rwlock_destroy.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_rwlock_init.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_rwlock_rdlock.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_rwlock_unlock.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_rwlock_wrlock.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_rwlockattr_destroy.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_rwlockattr_getpshared.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_rwlockattr_init.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_rwlockattr_setpshared.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_self.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_setcancelstate.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_setname_np.3": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_setspecific.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"man/pthread_sigmask.2": [
+"BSD-2-Clause",
+"licence-text"
+],
+"man/pthread_threadid_np.3": [
+"NOASSERTION",
+"none"
+],
+"man/pthread_yield_np.3": [
+"NOASSERTION",
+"none"
+],
+"private/pthread/dependency_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/pthread/introspection_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/pthread/jit_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/pthread/posix_sched.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/pthread/private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/pthread/qos.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/pthread/qos_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/pthread/spinlock_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/pthread/tsd_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/pthread/workgroup_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/pthread/workqueue_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"private/sys/qos_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"src/exports_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/imports_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/inline_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/offsets_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/old-pthread/pthread_mutex.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/plockstat.d": [
+"NOASSERTION",
+"none"
+],
+"src/ppc-aliases.txt": [
+"NOASSERTION",
+"none"
+],
+"src/prototypes_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread_asm.S": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread_atfork.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread_cancelable.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread_cond.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread_cwd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread_dependency.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread_mutex.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread_rwlock.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread_tsd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/pthread_workgroup.c": [
+"APSL-2.0",
+"spdx-tag"
+],
+"src/qos.c": [
+"APSL-2.0",
+"licence-text"
+],
+"src/resolver/resolver.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/resolver/resolver.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/resolver/resolver_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/types_internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"src/variants/pthread_cancelable_cancel.c": [
+"APSL-2.0",
+"licence-text"
+],
+"tests/.gitignore": [
+"NOASSERTION",
+"none"
+],
+"tests/Makefile": [
+"NOASSERTION",
+"none"
+],
+"tests/add_timer_termination.c": [
+"NOASSERTION",
+"none"
+],
+"tests/atfork.c": [
+"NOASSERTION",
+"none"
+],
+"tests/bsdthread_set_self.c": [
+"NOASSERTION",
+"none"
+],
+"tests/cond.c": [
+"NOASSERTION",
+"none"
+],
+"tests/cond_hang3.c": [
+"NOASSERTION",
+"none"
+],
+"tests/cond_prepost.c": [
+"NOASSERTION",
+"none"
+],
+"tests/cond_stress.c": [
+"NOASSERTION",
+"none"
+],
+"tests/cond_timed.c": [
+"NOASSERTION",
+"none"
+],
+"tests/custom_stack.c": [
+"NOASSERTION",
+"none"
+],
+"tests/darwintest_defaults.h": [
+"APSL-2.0",
+"licence-text"
+],
+"tests/detach.c": [
+"NOASSERTION",
+"none"
+],
+"tests/helpers/libpthreadjittest.c": [
+"NOASSERTION",
+"none"
+],
+"tests/helpers/pthread_jit_write_with_callback_tool.c": [
+"NOASSERTION",
+"none"
+],
+"tests/helpers/stackoverflow_crash.c": [
+"NOASSERTION",
+"none"
+],
+"tests/i386_chkstk.c": [
+"NOASSERTION",
+"none"
+],
+"tests/i386_legacy_symbols.c": [
+"NOASSERTION",
+"none"
+],
+"tests/join.c": [
+"NOASSERTION",
+"none"
+],
+"tests/main_stack.c": [
+"NOASSERTION",
+"none"
+],
+"tests/main_stack_custom.c": [
+"NOASSERTION",
+"none"
+],
+"tests/main_stack_legacy.c": [
+"NOASSERTION",
+"none"
+],
+"tests/maxwidth.c": [
+"NOASSERTION",
+"none"
+],
+"tests/mutex.c": [
+"NOASSERTION",
+"none"
+],
+"tests/mutex_prepost.c": [
+"NOASSERTION",
+"none"
+],
+"tests/mutex_try.c": [
+"NOASSERTION",
+"none"
+],
+"tests/once_cancel.c": [
+"NOASSERTION",
+"none"
+],
+"tests/perf_contended_mutex_rwlock.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_attr_setstacksize.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_bulk_create.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_cancel.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_create_from_mach_thread.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_cwd.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_dependency.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_exit.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_get_qos_class_np.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_introspection.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_jit_write_protection-entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_jit_write_protection.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_jit_write_test_inline.h": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_jit_write_with_callback-entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_jit_write_with_callback.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_setspecific.c": [
+"NOASSERTION",
+"none"
+],
+"tests/pthread_threadid_np.c": [
+"NOASSERTION",
+"none"
+],
+"tests/qos.c": [
+"NOASSERTION",
+"none"
+],
+"tests/rdar_32848402.c": [
+"NOASSERTION",
+"none"
+],
+"tests/rwlock-22244050.c": [
+"NOASSERTION",
+"none"
+],
+"tests/rwlock-signal.c": [
+"NOASSERTION",
+"none"
+],
+"tests/rwlock.c": [
+"NOASSERTION",
+"none"
+],
+"tests/setrlimit_sigsegv.c": [
+"NOASSERTION",
+"none"
+],
+"tests/stack.c": [
+"NOASSERTION",
+"none"
+],
+"tests/stack_aslr.c": [
+"NOASSERTION",
+"none"
+],
+"tests/stack_size.c": [
+"NOASSERTION",
+"none"
+],
+"tests/tsd.c": [
+"NOASSERTION",
+"none"
+],
+"tests/wq_block_handoff.c": [
+"NOASSERTION",
+"none"
+],
+"tests/wq_event_manager.c": [
+"NOASSERTION",
+"none"
+],
+"tests/wq_kevent.c": [
+"NOASSERTION",
+"none"
+],
+"tests/wq_kevent.h": [
+"NOASSERTION",
+"none"
+],
+"tests/wq_kevent_stress.c": [
+"NOASSERTION",
+"none"
+],
+"tests/wq_limits.c": [
+"NOASSERTION",
+"none"
+],
+"tools/locktrace.lua": [
+"NOASSERTION",
+"none"
+],
+"tools/pthtrace.lua": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/eos.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/install-codes.sh": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/install-lldbmacros.sh": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/install-manpages.sh": [
+"APSL-2.0",
+"licence-text"
+],
+"xcodescripts/install-symlinks.sh": [
+"APSL-2.0",
+"licence-text"
+],
+"xcodescripts/install-sys-headers.sh": [
+"APSL-2.0",
+"licence-text"
+],
+"xcodescripts/kext.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/kext_development.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/pthread-i386.aliases": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/pthread-tapi.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/pthread.aliases": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/pthread.dirty": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/pthread.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/pthread_driverkit.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/pthread_introspection.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/resolved.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/resolver.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/run-on-install.sh": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/static.xcconfig": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "libpthread",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/libpthread",
+"revision": "795d382b718715fdac2e5c16ca3d5c11488fa6f9",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 61,
+"Apache-2.0": 4,
+"BSD-2-Clause": 18,
+"BSD-3-Clause": 25,
+"NOASSERTION": 102
+},
+"tree_sha256": "d9c50f383a9e1700d3e312fe40b0a3f5f03706dc963f5c67a134424c4a813e92",
+"url": "https://github.com/darlinghq/darling-libpthread",
+"v": 0
+}

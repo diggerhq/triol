@@ -1,0 +1,5874 @@
+{
+"compiled": [
+"src/NSAEDescriptorTranslator.m",
+"src/NSAddressCheckingResult.m",
+"src/NSAffineTransform.m",
+"src/NSAggregateExpression.m",
+"src/NSAnyKeyExpression.m",
+"src/NSAppleEventDescriptor.m",
+"src/NSAppleEventDescriptorValues.m",
+"src/NSAppleEventManager.m",
+"src/NSAppleEventManagerHandlers.m",
+"src/NSAppleScript.m",
+"src/NSArchiver.m",
+"src/NSArray.m",
+"src/NSAttributedString.m",
+"src/NSAttributedStringMarkdown.m",
+"src/NSAutoreleasePool.m",
+"src/NSBOMEncoding.m",
+"src/NSBackgroundActivityScheduler.m",
+"src/NSBetweenPredicateOperator.m",
+"src/NSBlockExpression.m",
+"src/NSBlockPredicate.m",
+"src/NSBundle.m",
+"src/NSBundleLocalizationCompletions.m",
+"src/NSBundleResourceRequest.m",
+"src/NSByteCountFormatter.m",
+"src/NSCFType.m",
+"src/NSCalendar.m",
+"src/NSCalendarDate.m",
+"src/NSCallBacks.m",
+"src/NSCheapMutableString.m",
+"src/NSClassDescription.m",
+"src/NSCocoaErrorDescriptions.m",
+"src/NSCoder.m",
+"src/NSComparisonPredicate.m",
+"src/NSComparisonPredicateOperator.m",
+"src/NSCompoundPredicate.m",
+"src/NSCompoundPredicateOperator.m",
+"src/NSConcreteDistantObjectRequest.m",
+"src/NSConcreteHashTable.m",
+"src/NSConcreteMapTable.m",
+"src/NSConcretePortCoder.m",
+"src/NSConcreteProtocolChecker.m",
+"src/NSConnection.m",
+"src/NSConstantNumbers.m",
+"src/NSConstantValueExpression.m",
+"src/NSCustomPredicateOperator.m",
+"src/NSData.m",
+"src/NSDataCompletions.m",
+"src/NSDataDetector.m",
+"src/NSDate.m",
+"src/NSDateCheckingResult.m",
+"src/NSDateComponentsFormatter.m",
+"src/NSDateFormatter.m",
+"src/NSDateInterval.m",
+"src/NSDateIntervalFormatter.m",
+"src/NSDateStringCompletions.m",
+"src/NSDebug.m",
+"src/NSDecimal.m",
+"src/NSDecimalNumber.m",
+"src/NSDeprecatedKeyValueCoding.m",
+"src/NSDeserializer.m",
+"src/NSDictionary.m",
+"src/NSDimension.m",
+"src/NSDirectoryEnumerator.m",
+"src/NSDistantObject.m",
+"src/NSDistantObjectRequest.m",
+"src/NSDistributedLock.m",
+"src/NSDistributedNotificationCenter.m",
+"src/NSEnergyFormatter.m",
+"src/NSEqualityPredicateOperator.m",
+"src/NSErrorConstants.m",
+"src/NSErrorUnderlyingErrors.m",
+"src/NSException.m",
+"src/NSExpression.m",
+"src/NSExtensionContext.m",
+"src/NSExtensionItem.m",
+"src/NSExternals.m",
+"src/NSFalsePredicate.m",
+"src/NSFileAttributes.m",
+"src/NSFileCoordinator.m",
+"src/NSFileHandle.m",
+"src/NSFileManager.m",
+"src/NSFileVersion.m",
+"src/NSFileWrapper.m",
+"src/NSFileWrapperSerialization.m",
+"src/NSFilesystemItemRemoveOperation.m",
+"src/NSFormatter.m",
+"src/NSFunctionExpression.m",
+"src/NSGarbageCollector.m",
+"src/NSGeometry.m",
+"src/NSGrammarCheckingResult.m",
+"src/NSHFSFileTypes.m",
+"src/NSHashTable.m",
+"src/NSHost.m",
+"src/NSISO8601DateFormatter.m",
+"src/NSInPredicateOperator.m",
+"src/NSIndexPath.m",
+"src/NSIndexSet.m",
+"src/NSInflectionRule.m",
+"src/NSItemProvider+FoundationClasses.m",
+"src/NSItemProvider.m",
+"src/NSJSONSerialization.m",
+"src/NSKeyPathExpression.m",
+"src/NSKeyPathSpecifierExpression.m",
+"src/NSKeyValueAccessor.m",
+"src/NSKeyValueChangeDictionary.m",
+"src/NSKeyValueCoding.m",
+"src/NSKeyValueCodingInternal.m",
+"src/NSKeyValueCodingValidation.m",
+"src/NSKeyValueCollectionProxies.m",
+"src/NSKeyValueComputedProperty.m",
+"src/NSKeyValueContainerClass.m",
+"src/NSKeyValueNestedProperty.m",
+"src/NSKeyValueObservance.m",
+"src/NSKeyValueObservationInfo.m",
+"src/NSKeyValueObserving.m",
+"src/NSKeyValueProperty.m",
+"src/NSKeyValueUnnestedProperty.m",
+"src/NSKeyedArchiver.m",
+"src/NSKeyedPortCoder.m",
+"src/NSKeyedUnarchiver.m",
+"src/NSLengthFormatter.m",
+"src/NSLikePredicateOperator.m",
+"src/NSLinguisticTagger.m",
+"src/NSLinkCheckingResult.m",
+"src/NSListFormatter.m",
+"src/NSLocale.m",
+"src/NSLocalizableString.m",
+"src/NSLocalizedFormatString.m",
+"src/NSLock.m",
+"src/NSLog.m",
+"src/NSMachBootstrapServer.m",
+"src/NSMapTable.m",
+"src/NSMassFormatter.m",
+"src/NSMatchingPredicateOperator.m",
+"src/NSMeasurement.m",
+"src/NSMeasurementFormatter.m",
+"src/NSMetadata.m",
+"src/NSMiscSmallCompletions.m",
+"src/NSMorphology.m",
+"src/NSMorphologyPronoun.m",
+"src/NSMutableStringProxy.m",
+"src/NSNestedDictionary.m",
+"src/NSNetServices.m",
+"src/NSNotification.m",
+"src/NSNotificationCenter.m",
+"src/NSNotificationQueue.m",
+"src/NSNumber.m",
+"src/NSNumberFormatter.m",
+"src/NSNumberFormatterSettings.m",
+"src/NSObjCRuntime.m",
+"src/NSObject+NSComparisonMethods.m",
+"src/NSObject+NSScriptClassDescription.m",
+"src/NSObjectInternal.m",
+"src/NSObjectLegacyCompletions.m",
+"src/NSObjectScriptKeyValueCoding.m",
+"src/NSObjectScripting.m",
+"src/NSOpaqueStringConstants.m",
+"src/NSOperation.m",
+"src/NSOrderedCollectionChange.m",
+"src/NSOrderedCollectionDifference.m",
+"src/NSOrderedCollectionDiffing.m",
+"src/NSOrthography.m",
+"src/NSOrthographyCheckingResult.m",
+"src/NSPathStore.m",
+"src/NSPathUtilities.m",
+"src/NSPersonNameComponents.m",
+"src/NSPersonNameComponentsFormatter.m",
+"src/NSPhoneNumberCheckingResult.m",
+"src/NSPlatform.m",
+"src/NSPlatform_Apportable.m",
+"src/NSPlatform_darwin.m",
+"src/NSPlatform_posix.m",
+"src/NSPointerArray.m",
+"src/NSPointerFunctions.m",
+"src/NSPort.m",
+"src/NSPortCoder.m",
+"src/NSPortMessage.m",
+"src/NSPortNameServer.m",
+"src/NSPredicate.m",
+"src/NSPredicateLexer.m",
+"src/NSPredicateOperator.m",
+"src/NSPredicateParser.tab.c",
+"src/NSPresentationIntent.m",
+"src/NSProcessInfo.m",
+"src/NSProgress.m",
+"src/NSProtocolChecker.m",
+"src/NSProxy.m",
+"src/NSRaise.m",
+"src/NSRange.m",
+"src/NSRangeEntries.m",
+"src/NSRegularExpression.m",
+"src/NSRegularExpressionCheckingResult.m",
+"src/NSRelativeDateTimeFormatter.m",
+"src/NSReplacementCheckingResult.m",
+"src/NSRunLoop.m",
+"src/NSScanner.m",
+"src/NSScriptClassDescription.m",
+"src/NSScriptCoercionHandler.m",
+"src/NSScriptCommand.m",
+"src/NSScriptCommandDescription.m",
+"src/NSScriptExecutionContext.m",
+"src/NSScriptObjectSpecifiers.m",
+"src/NSScriptStandardSuiteCommands.m",
+"src/NSScriptSuiteRegistry.m",
+"src/NSScriptWhoseTests.m",
+"src/NSSecurityScopedURLWrapper.m",
+"src/NSSelfExpression.m",
+"src/NSSet.m",
+"src/NSSetExpression.m",
+"src/NSSocketPort.m",
+"src/NSSocketPortNameServer.m",
+"src/NSSortDescriptor.m",
+"src/NSSpellCheckingResult.m",
+"src/NSSpellEngine.m",
+"src/NSSpellServer.m",
+"src/NSStreamConstants.m",
+"src/NSString.m",
+"src/NSStringCompletions.m",
+"src/NSStringPredicateOperator.m",
+"src/NSSubqueryExpression.m",
+"src/NSSubstringPredicateOperator.m",
+"src/NSSymbolicExpression.m",
+"src/NSTask.m",
+"src/NSTermOfAddress.m",
+"src/NSTernaryExpression.m",
+"src/NSTextCheckingResult.m",
+"src/NSThread.m",
+"src/NSTimeZone.m",
+"src/NSTimer.m",
+"src/NSTokenMatchingPredicateOperator.m",
+"src/NSTransitInformationCheckingResult.m",
+"src/NSTruePredicate.m",
+"src/NSURL.m",
+"src/NSURLComponents.m",
+"src/NSURLError.m",
+"src/NSURLFileTypeMappings.m",
+"src/NSURLHandle.m",
+"src/NSURLXMLCompletions.m",
+"src/NSUUID.m",
+"src/NSUbiquitousKeyValueStore.m",
+"src/NSUnarchiver.m",
+"src/NSUndoGroup.m",
+"src/NSUndoManager.m",
+"src/NSUndoProgressCompletions.m",
+"src/NSUnit.m",
+"src/NSUnitConverter.m",
+"src/NSUnitConverterLinear.m",
+"src/NSUnitDimensions.m",
+"src/NSUnkeyedPortCoder.m",
+"src/NSUserActivity.m",
+"src/NSUserDefaults.m",
+"src/NSUserNotification.m",
+"src/NSUserScriptTask.m",
+"src/NSValue.m",
+"src/NSValueTransformer.m",
+"src/NSVariableAssignmentExpression.m",
+"src/NSVariableExpression.m",
+"src/NSWebKitSupport.m",
+"src/NSXMLDTD.m",
+"src/NSXMLDTDNode.m",
+"src/NSXMLDocument.m",
+"src/NSXMLElement.m",
+"src/NSXMLNode.m",
+"src/NSXMLParser.m",
+"src/NSXPCActivationCompletions.m",
+"src/NSXPCCoder.m",
+"src/NSXPCConnection.m",
+"src/NSXPCDecoder.m",
+"src/NSXPCEncoder.m",
+"src/NSXPCInterface.m",
+"src/NSXPCSerialization.c",
+"src/NSXPCSerializationObjC.m",
+"src/NSZone.m",
+"src/_DebugUtils.m",
+"src/_NSFileErrors.m",
+"src/_NSFileIO.m",
+"src/_NSKeyedCoderOldStyleArray.m",
+"src/_NSPredicateOperatorUtilities.m",
+"src/_NSPredicateUtilities.m",
+"src/_NSXPCDistantObject.m"
+],
+"compiled_counts": {
+"GPL-3.0-or-later": 84,
+"LGPL-2.0-or-later": 11,
+"LGPL-2.1-only": 170,
+"MIT": 15
+},
+"deny": [],
+"dylibs": [
+"/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation"
+],
+"files": {
+"CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"Foundation/en.lproj/InfoPlist.strings": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"Info.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"LICENSE": [
+"LGPL-2.1-only",
+"licence-text"
+],
+"LICENSES/Apache-2.0.txt": [
+"Apache-2.0",
+"licence-text"
+],
+"README.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"THIRD-PARTY-NOTICES.md": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/Foundation.apinotes": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/Foundation.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/FoundationErrors.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSAffineTransform.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSAppleEventDescriptor.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSAppleEventManager.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSAppleScript.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSArchiver.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSArray.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSAttributedString.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSAutoreleasePool.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSBackgroundActivityScheduler.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSBlockInvocation.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSBundle.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSBundleResourceRequest.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSByteCountFormatter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSByteOrder.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSCache.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSCalendar.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSCalendarDate.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSCharacterSet.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSCheapMutableString.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSClassDescription.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSCoder.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSComparisonPredicate.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSCompoundPredicate.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSConnection.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSData.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSData_Private.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSDate.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSDateComponentsFormatter.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSDateFormatter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSDateInterval.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSDateIntervalFormatter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSDebug.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSDecimal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSDecimalNumber.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSDeprecatedKeyValueCoding.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSDictionary.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSDimension.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSDistantObject.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSDistantObjectRequest.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSDistributedLock.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSDistributedNotificationCenter.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSEnergyFormatter.h": [
+"LGPL-2.1-or-later",
+"licence-text"
+],
+"include/Foundation/NSEnumerator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSError.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSError_Private.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSException.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSExpression.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSExtensionContext.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSExtensionItem.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSFileAccessIntent.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSFileCoordinator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSFileHandle.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSFileManager.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSFilePresenter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSFileVersion.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSFileWrapper.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSFormatter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSGarbageCollector.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSGeometry.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSHFSFileTypes.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSHTTPCookie.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSHTTPCookieStorage.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSHashTable.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSHost.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSISO8601DateFormatter.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSIndexPath.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSIndexSet.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSInflectionRule.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSInvocation.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSItemProvider.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSJSONSerialization.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSKeyValueCoding.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSKeyValueObserving.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSKeyedArchiver.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSKeyedArchiver_Private.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSKeyedUnarchiver.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSLegacyIvarAccess.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSLegacyIvarLayout.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSLengthFormatter.h": [
+"LGPL-2.1-or-later",
+"licence-text"
+],
+"include/Foundation/NSLinguisticTagger.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSListFormatter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSLocale.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSLock.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMachBootstrapServer.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSMapTable.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSMassFormatter.h": [
+"LGPL-2.1-or-later",
+"licence-text"
+],
+"include/Foundation/NSMeasurement.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSMeasurementFormatter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMetadata.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMethodSignature.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMorphology.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMutableArray.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMutableAttributedString.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMutableCharacterSet.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMutableData.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMutableDictionary.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMutableIndexSet.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMutableOrderedSet.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMutableSet.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMutableString.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSMutableURLRequest.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSNetServices.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSNotification.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSNotificationCenter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSNotificationQueue.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSNull.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSNumber.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSNumberFormatter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSObjCRuntime.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSObject.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSObjectScripting.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSOperation.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSOrderedCollectionChange.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSOrderedCollectionDifference.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSOrderedSet.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSOrthography.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSPathUtilities.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSPersonNameComponents.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSPersonNameComponentsFormatter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSPipe.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSPlatform.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSPlatform_darwin.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSPlatform_posix.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSPointerArray.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSPointerFunctions.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSPort.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSPortCoder.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSPortMessage.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSPortNameServer.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSPredicate.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSProcessInfo.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSProgress.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSPropertyList.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSProtocolChecker.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSProxy.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSRaise.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSRaiseException.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSRange.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSRangeEntries.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSRegularExpression.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSRelativeDateTimeFormatter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSRunLoop.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSScanner.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSScriptClassDescription.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSScriptCoercionHandler.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSScriptCommand.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSScriptCommandDescription.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSScriptExecutionContext.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSScriptKeyValueCoding.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSScriptObjectSpecifiers.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSScriptStandardSuiteCommands.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSScriptSuiteRegistry.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSScriptWhoseTests.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSSerialization.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSSerializer.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSSet.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSSocketPort.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSSortDescriptor.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSSpellEngine.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSSpellServer.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSStream.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSString.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSTask.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSTermOfAddress.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSTextCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSThread.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSTimeZone.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSTimer.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURL.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLAuthenticationChallenge.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLCache.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLComponents.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLConnection.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLCredential.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLCredentialStorage.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLDownload.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSURLError.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLHandle.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLProtectionSpace.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLProtocol.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLRequest.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLResponse.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLResponsePrivate.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSURLSession.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSUUID.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSUbiquitousKeyValueStore.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSUndoGroup.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSUndoManager.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSUnit.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSUnitConverter.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSUnitConverterLinear.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSUnitDuration.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSUnitLength.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSUserActivity.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSUserDefaults.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSUserNotification.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSUserScriptTask.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSValue.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSValueTransformer.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSXMLDTD.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSXMLDTDNode.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSXMLDocument.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSXMLElement.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSXMLNode.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSXMLNodeOptions.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSXMLParser.h": [
+"MIT",
+"licence-text"
+],
+"include/Foundation/NSXPCCoder.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSXPCConnection.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSXPCConnection_Private.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSXPCInterface.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"include/Foundation/NSXPCProxyCreating.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/Foundation/NSZone.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"internal_include/Foundation/CFInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"internal_include/Foundation/NSCFType.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"internal_include/Foundation/NSFileCoordinator+Internal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"internal_include/Foundation/NSObjectInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"reexport_arm64.exp": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"reexport_coreautolayout_i386.exp": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"reexport_i386.exp": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"reexport_metadata.exp": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"reexport_x86_64.exp": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/AppleArbiter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/FileAccessRequest.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/FileAccessRequest.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/XPCObject.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/XPCObject.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/com.apple.FileCoordination.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/daemon.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/daemon.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/logging.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"services/filecoordinationd/logging.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/CFInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/GSIMap.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/GSPrivate.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/GSUnion.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSAEDescriptorTranslator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSAddressCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSAddressCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSAffineTransform.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSAggregateExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSAnyKeyExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSAppleEventDescriptor.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSAppleEventDescriptorValues.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSAppleEventManager.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSAppleEventManagerHandlers.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSAppleScript.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSArchiver.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSArray.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSArrayInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSAttributedString.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSAttributedStringInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSAttributedStringMarkdown.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSAutoreleasePool.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSBOMEncoding.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSBOMEncoding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSBackgroundActivityScheduler.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSBetweenPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSBetweenPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSBlockExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSBlockPredicate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSBundle.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSBundleLocalizationCompletions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSBundleResourceRequest.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSByteCountFormatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCFTSDKeys.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSCFType.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCFType.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCalendar.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCalendarDate.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSCalendarInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCallBacks.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSCallBacks.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSCharacterSetInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCheapMutableString.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSClassDescription.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSCocoaErrorDescriptions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCoder.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCoderInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSComparisonPredicate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSComparisonPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSComparisonPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCompoundPredicate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCompoundPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCompoundPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSConcreteDistantObjectRequest.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSConcreteDistantObjectRequest.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSConcreteHashTable.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSConcreteHashTableInternal.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSConcreteMapTable.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSConcretePortCoder.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSConcretePortCoder.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSConcreteProtocolChecker.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSConcreteProtocolChecker.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSConcreteScanner.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSConnection.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSConnectionInternal.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSConstantNumbers.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSConstantValueExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCustomPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSCustomPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSData.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDataCompletions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSDataDetector.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDataInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDateCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDateCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDateComponentsFormatter.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSDateFormatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDateInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDateInterval.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSDateIntervalFormatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDateStringCompletions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSDebug.m": [
+"MIT",
+"licence-text"
+],
+"src/NSDecimal.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDecimalNumber.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDeprecatedKeyValueCoding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDeserializer.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDictionary.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDictionaryInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDimension.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSDirectoryEnumerator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDirectoryEnumerator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSDistantObject.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSDistantObjectRequest.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSDistributedLock.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSDistributedNotificationCenter.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSEnergyFormatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSEqualityPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSEqualityPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSErrorConstants.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSErrorInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSErrorUnderlyingErrors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSException.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSExpressionInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSExtensionContext.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSExtensionItem.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSExternals.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSExternals.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFalsePredicate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFastEnumerationEnumerator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFileAttributes.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFileAttributes.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFileCoordinator+Internal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFileCoordinator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFileHandle.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFileManager.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFileManagerInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFileVersion.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSFileWrapper.m": [
+"MIT",
+"licence-text"
+],
+"src/NSFileWrapperSerialization.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSFilesystemItemRemoveOperation.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFilesystemItemRemoveOperation.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFormatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFormatterInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSFunctionExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSGarbageCollector.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSGeometry.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSGrammarCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSGrammarCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSHFSFileTypes.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSHashTable.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSHost.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSISO8601DateFormatter.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSInPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSInPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSIndexPath.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSIndexSet.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSInflectionRule.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSItemProvider+FoundationClasses.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSItemProvider.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSJSONSerialization.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSJSONSerializationInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyPathExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyPathSpecifierExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueAccessor.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueAccessor.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueChangeDictionary.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueChangeDictionary.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueCoding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueCodingInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueCodingInternal.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueCodingValidation.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSKeyValueCollectionProxies.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueCollectionProxies.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueComputedProperty.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueComputedProperty.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueContainerClass.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueContainerClass.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueNestedProperty.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueNestedProperty.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueObservance.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueObservance.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueObservationInfo.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueObservationInfo.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueObserving.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueObservingInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueProperty.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueProperty.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueUnnestedProperty.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyValueUnnestedProperty.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyedArchiver.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyedArchiverInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSKeyedPortCoder.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSKeyedPortCoder.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSKeyedUnarchiver.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLengthFormatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLikePredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLikePredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLinguisticTagger.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSLinkCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLinkCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSListFormatter.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSLocale.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLocaleInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLocalizableString.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLocalizableString.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLocalizedFormatString.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSLock.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLog.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSLogInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSMachBootstrapServer.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSMapTable.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSMapTableInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSMassFormatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSMatchingPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSMatchingPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSMeasurement.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSMeasurementFormatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSMeasurementFormatterRules.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSMetadata.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSMiscSmallCompletions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSMorphology.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSMorphologyInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSMorphologyPronoun.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSMutableStringProxy.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSMutableStringProxy.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSMutableStringProxyForMutableAttributedString.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSMutableStringProxyForMutableAttributedStringInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSNestedDictionary.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSNestedDictionary.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSNetServices.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSNotification.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSNotificationCenter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSNotificationInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSNotificationQueue.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSNumber.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSNumberCompareInternal.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"src/NSNumberFormatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSNumberFormatterSettings.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSObjCRuntime.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSObjCRuntimeInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSObject+NSComparisonMethods.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSObject+NSScriptClassDescription.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSObjectInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSObjectInternal.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSObjectLegacyCompletions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSObjectScriptKeyValueCoding.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSObjectScripting.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSOpaqueStringConstants.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSOperation.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSOrderedCollectionChange.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSOrderedCollectionDifference.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSOrderedCollectionDiffing.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSOrderedSetInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSOrthography.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSOrthographyCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSOrthographyCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPathStore.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPathStore.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPathUtilities.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPersonNameComponents.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSPersonNameComponentsFormatter.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSPhoneNumberCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPhoneNumberCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPlatform.m": [
+"MIT",
+"licence-text"
+],
+"src/NSPlatform_Apportable.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPlatform_darwin.m": [
+"MIT",
+"licence-text"
+],
+"src/NSPlatform_posix.m": [
+"MIT",
+"licence-text"
+],
+"src/NSPointerArray.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPointerArrayInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPointerFunctions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPointerFunctionsArchiving.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSPointerFunctionsInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPort.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPortCoder.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPortCoderUtil.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSPortMessage.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"src/NSPortNameServer.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSPredicate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPredicateInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPredicateLexer.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPredicateLexer.lm": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPredicateLexer.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPredicateParser.tab.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSPredicateParser.tab.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSPredicateParser.ym": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSPresentationIntent.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSProcessInfo.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSProgress.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSProgressInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSProtocolChecker.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSProxy.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSRaise.m": [
+"MIT",
+"licence-text"
+],
+"src/NSRange.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSRangeCheck.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSRangeEntries.m": [
+"MIT",
+"licence-text"
+],
+"src/NSRegularExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSRegularExpressionCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSRegularExpressionCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSRelativeDateTimeFormatter.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSReplacementCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSReplacementCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSRunLoop.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSScanner.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSScriptClassDescription.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSScriptCoercionHandler.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSScriptCommand.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSScriptCommandDescription.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSScriptExecutionContext.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSScriptObjectSpecifiers.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSScriptStandardSuiteCommands.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSScriptSuiteRegistry.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSScriptSuitesPrivate.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSScriptWhoseTests.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSSecurityScopedURLWrapper.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSelfExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSet.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSetExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSetInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSocketPort.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSSocketPortNameServer.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSSortDescriptor.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSpellCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSpellCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSpellEngine.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSpellServer.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSStreamConstants.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSStreamInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSString.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSStringCompletions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSStringInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSStringPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSStringPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSStubSignature.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSubqueryExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSubstringPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSubstringPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSSymbolicExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTask.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTemporaryDirectory.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTermOfAddress.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSTernaryExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTextCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTextCheckingResultCoding.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSThread.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSThreadInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTimeZone.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTimeZoneInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTimer.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTimerInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTokenMatchingPredicateOperator.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTokenMatchingPredicateOperator.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTransitInformationCheckingResult.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTransitInformationCheckingResult.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTruePredicate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSTypedStream.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSURL.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSURLComponents.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSURLError.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSURLFileTypeMappings.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSURLHandle.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSURLInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSURLXMLCompletions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUUID.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSUUIDInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSUbiquitousKeyValueStore.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSUbiquitousKeyValueStoreInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSUnarchiver.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSUndoGroup.m": [
+"MIT",
+"licence-text"
+],
+"src/NSUndoManager.m": [
+"MIT",
+"licence-text"
+],
+"src/NSUndoProgressCompletions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUnit.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUnitConverter.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUnitConverterLinear.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUnitDimensions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUnitFormatterInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSUnitInternal.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUnkeyedPortCoder.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUnkeyedPortCoder.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUserActivity.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUserDefaults.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSUserNotification.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSUserScriptTask.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSValue.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSValueInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSValueTransformer.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSValueTransformerInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSVariableAssignmentExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSVariableExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSWebKitSupport.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSXMLDTD.m": [
+"MIT",
+"licence-text"
+],
+"src/NSXMLDTDNode.m": [
+"MIT",
+"licence-text"
+],
+"src/NSXMLDocument.m": [
+"MIT",
+"licence-text"
+],
+"src/NSXMLElement.m": [
+"MIT",
+"licence-text"
+],
+"src/NSXMLNode.m": [
+"MIT",
+"licence-text"
+],
+"src/NSXMLNodeInternal.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSXMLParser.m": [
+"MIT",
+"licence-text"
+],
+"src/NSXPCActivationCompletions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSXPCCoder.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSXPCCoderInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSXPCConnection.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSXPCConnectionInternal.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSXPCDecoder.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSXPCDecoder.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSXPCEncoder.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSXPCEncoder.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/NSXPCInterface.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSXPCInterfaceInternal.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSXPCSerialization.c": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSXPCSerialization.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSXPCSerializationObjC.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSXPCSerializationObjC.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/NSZone.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_DebugUtils.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_NSFileErrors.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_NSFileErrors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_NSFileIO.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_NSFileIO.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_NSKeyedCoderOldStyleArray.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_NSPredicateOperatorUtilities.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_NSPredicateOperatorUtilities.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_NSPredicateUtilities.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_NSPredicateUtilities.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/_NSXPCDistantObject.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/_NSXPCDistantObject.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"src/build-predicate-parser.sh": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/common.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"src/utlist.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"swift_overlay_placeholder.c": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/collection-value-for-at-key/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/collection-value-for-at-key/CollectionValueForAtKey.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/compound-predicate-isequal/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/compound-predicate-isequal/CompoundPredicateIsEqual.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/dnc-block-observer/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/dnc-block-observer/DNCBlockObserver.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/expression-conditional/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/expression-conditional/ExpressionConditional.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeAttributedString.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeAttributedString.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeComparisonPredicate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeComparisonPredicate.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeCompoundPredicate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeCompoundPredicate.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeExpression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeExpression.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeKeyedArchiver.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeKeyedArchiver.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapePredicateConversion.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeSecureCoding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeSecureCoding.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapeSortDescriptor.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/header-shapes/HeaderShapes.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/keyed-archiver-encodeddata/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/keyed-archiver-encodeddata/KeyedArchiverEncodedData.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/keyed-unarchiver-delegate/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/keyed-unarchiver-delegate/KeyedUnarchiverOptionalDelegate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/keypath-operand-type/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/keypath-operand-type/KeyPathOperandType.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/kvo-dealloc-observation-info/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/kvo-dealloc-observation-info/KVODeallocObservationInfo.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nserror-properties/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nserror-properties/NSErrorProperties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nserror-properties/NSErrorProperties.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsstring-compare-nonliteral/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsstring-compare-nonliteral/NSStringCompareNonliteral.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsstring-range-nonliteral/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsstring-range-nonliteral/NSStringRangeNonliteral.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsxpc-launchd-service/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsxpc-launchd-service/client.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsxpc-launchd-service/common.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsxpc-launchd-service/org.darlinghq.Foundation.nsxpc-test-service.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsxpc-launchd-service/service.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsxpc-launchd-service/service.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/nsxpc-launchd-service/version-client.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/predicate-nil-constant/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/predicate-nil-constant/PredicateNilConstant.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/predicate-parse-error/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/predicate-parse-error/PredicateParseError.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/predicate-subquery/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/predicate-subquery/PredicateSubquery.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/predicate-variable-keypath/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/predicate-variable-keypath/PredicateVariableKeyPath.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/sortdescriptor-properties/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/sortdescriptor-properties/SortDescriptorProperties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/standardized-url-uninit/CMakeLists.txt": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"test/standardized-url-uninit/StandardizedURLUninit.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/NSDirectoryEnumeratorRecursion.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/abbreviate-tilde-paths.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/allocate-scanned-uncollectable.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/appleevent-descriptor-round-trip.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/appleeventmanager-dispatch-raw.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/appleeventmanager-forward-host.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/appleeventmanager-forward-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/atomic-write-cleanup-host.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/atomic-write-cleanup-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/attributed-string-intent-keys.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/autorelease-pool-push-pop.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/autorelease-pool-release-before-init.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/bool-from-string-and-url-wrapper.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/byte-count-formatting-context.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/byte-count-formatting.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/byte-count-measurement.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/calendar-add-unit.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/calendar-date-template.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/cfstring-custom-mutable.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/cocoa-error-descriptions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/cocoaerror-descriptions-swift.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/coder-missing-geometry-keys.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/collection-set-value-for-key.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/collections-write-to-url-decl.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/date-interval-formatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/datecomponentsformatter-rounding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/datecomponentsformatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/datecomponentsformatter.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/dateformatter-swift-name.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/declared-properties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/defaults-cli.expected": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/defaults-cli.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/dictionary-contents-of-url-error.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/directory-enumerator-url-ownership.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/dispatch-data-as-nsdata.m": [
+"MIT",
+"spdx-tag"
+],
+"tests/error-underlying-errors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/expression-secure-coding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/extension-point-ui-services.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/file-attribute-key-types.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/file-error-variant.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/file-errors-descriptions-swift.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/file-read-error-injection.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/file-read-error-userinfo.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/file-read-errors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/file-url-empty-path.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/fileattributes-lazy.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/filecoordinator-non-file-url.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-contents-hidden-keys.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-directory-urls-memory.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-home-directory-for-user.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-item-replacement-directory.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-relationship.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-remove-copy.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-setattributes-error.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-subpaths.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-trash-volumes.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-unicode-normalization.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filemanager-volumes.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/filewrapper-swift-name.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/formatter-swift-names.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/foundation-api-additions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/foundation-delayed-perform.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/foundation-empty-indexset.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/foundation-private-symbols.c": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/foundation-property-accessors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/foundation-public-api.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/foundation-sdk-import-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/function-expression-format.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/hashtable-hash-function.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/hashtable-maptable-generics.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/hashtable-nil.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/home-directory-override.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/home-directory-without-home.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/indexset-many-ranges.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/indexset-reverse-enumeration-from-zero.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/iso8601-date-formatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/iso8601-date-formatter.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/json-control-characters.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/json-fragments.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/json-number-digits.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/json-perf-and-bugs.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/json-perf-host/harness-extra.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/json-perf-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/json-perf-host/mock-impl.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/json-perf-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/json-perf-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/json-trailing-comma.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/keyed-archive-decimal-bounds.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/keyed-archive-decode.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/keyed-archiver-class-names.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/keyed-archiver-decimal-number.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/keyed-archiver-objc-bool.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/keyed-geometry-secure-coding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/keyed-port-coder-cstring-no-overread.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/keyed-port-coder-short.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/keyed-unarchiver-class-hints.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvc-char-accessors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvc-ivar-getter-types.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvc-nil-values.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvc-nil-values.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvc-primitive-setter-ivar.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvc-set-proxy-member.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvc-set-values-null.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvc-struct-getters.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvc-struct-value-size-host.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/kvc-struct-value-size-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/kvc-struct-value-size.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvc-unions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-dependent-key-affecting-properties-ownership.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-dependent-nested-key-related-object.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-forward-invocation-argument.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-key-paths.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-lock-exception-and-opqueue-deadlock.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-long-struct-setter-names.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/kvo-nested-collection-members.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-nested-collection-members.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-nested-computed-collection-change.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-nested-path-in-place-removal.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-nested-path-in-place-removal.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-nested-pop-shrinks-pending.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/kvo-observer-removed-during-notification.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/kvo-pointer-observation-info.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/kvo-pop-index-shifted-by-nested-pop.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/kvo-struct-setter-notifies.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/kvo-unswizzled-observation-info-clear.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/length-formatter-meters-conversion.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/linguistic-tagger.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/link-destination.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/locale-language-identifier.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/localized-file-size-description.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos10.14/copy-strong.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos10.14/several-tables.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos10.14/strong-hash.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos10.14/weak-hash.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos10.14/weak-keys-partial.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos10.14/weak-keys-unreferenced.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos10.14/weak-keys.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos10.14/weak-pointer-keys.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos10.14/weak-values.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos10.14/weak-weak.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos26/copy-strong.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos26/several-tables.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos26/strong-hash.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos26/weak-hash.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos26/weak-keys-partial.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos26/weak-keys-unreferenced.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos26/weak-keys.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos26/weak-pointer-keys.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos26/weak-values.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-archive-fixtures/macos26/weak-weak.plist": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-get-weak-barrier.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-insert-absent-subclass-key.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-insert-weak-replace.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-opaque-keys-weak-values.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/maptable-set-object-retain-new-first.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/measurementformatter-rules-host.c": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/measurementformatter-rules-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/measurementformatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/mkfix-filewrapper.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nonnull-shared-instances.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/normalization.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/normalization.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/notification-center-index-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/notification-center-index-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/notification-center-index-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/notification-center-weak-observers-host.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/notification-center-weak-observers-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/notification-retained-by-observer.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/ns-error-enum.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsaffinetransform-archive.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsappleeventdescriptor-bookmark-coercion.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsappleeventdescriptor-values.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsarchiver-integral-reals.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsarchiver-round-trip.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsarray-difference.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsattributedstring-declarations.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsattributedstring-format.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsattributedstring-longest-range.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbackgroundactivityscheduler.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-bundle-with-identifier.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-bundlewithidentifier-loaded-framework.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-bundlewithidentifier-loaded-framework.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-class-named.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-completions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-did-load-notification-plugin.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-did-load-notification.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-load-already-loaded.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-localizations-matching.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-localized-strings-for-table.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-perf-and-bugs.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-perf-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsbundle-perf-host/mock-impl.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsbundle-perf-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsbundle-perf-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsbundle-principal-class-main.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-principal-class-plugin.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsbundle-principal-class.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscalendar-calendarwithidentifier.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscalendar-calendarwithidentifier.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscalendar-convenience.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscalendar-date-with-era.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscalendar-date-with-era.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscalendar-matching.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscalendar-setting.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscalendardate-basic.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscalendardate-basic.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscalendardate-description.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscoder-class-set-types.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscoder-decode-size.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nscoder-top-level-and-collections.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsconnection-class-version.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsconnection-enable-multiple-threads.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsconnection-enable-multiple-threads.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsconnection-independent-conversation-queueing.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsconnection-independent-conversation-queueing.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsconnection-struct-arguments.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsconstant-and-nsnumber-bugs.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsconstant-and-nsnumber-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsconstant-number-host/harness-extra.inc": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsconstant-number-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsconstant-number-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsconstant-number-host/mock_cfnumber.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsconstant-number-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdata-atomic-write-exclusive-temp.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdata-atomic-write-long-name.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-atomic-write.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdata-atomic-write.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-bytes-nonnull.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-completions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-compression-macos.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-compression.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-compression.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-deallocator-stack-block.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-growth-oob-and-bugs.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-growth-oob-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdata-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdata-host/mock_impl.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdata-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdata-over-2gb.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdata-zeroing-copy.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdate-strings-completions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdatecompfmt-fast-and-bugs.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdatecompfmt-fast-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdatecompfmt-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdatecompfmt-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdatecompfmt-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdatecompfmt-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdateformatter-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdateformatter-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdateformatter-host/mock_cf.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdateformatter-host/mock_cf.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdateformatter-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdateformatter-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdateformatter-lazy-and-bugs.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdateformatter-lazy-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdeallocateobject-dealloc.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdeallocateobject-frees.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdecimal-arithmetic.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdecimalnumber-behaviors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdecimalnumber-getvalue-host.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdecimalnumber-getvalue-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdecimalnumber-getvalue.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdictionary-contents-not-a-dictionary.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdictionary-literal-archiving.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdictionary-strings-file-format.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsdividerect-empty-rect.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nserror-web-localized-description.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsextensionitem.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfileattributes-lazy-host-mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsfileattributes-lazy-host.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsfileattributes-lazy-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsfilecoordinator-access-rules.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsfilecoordinator-error.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsfilecoordinator-own-presenter.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsfilecoordinator-presenter-optional-methods.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsfilecoordinator-presenter-order.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsfilecoordinator-presenter-registry.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilecoordinator-write.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilehandle-close-in-handler.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilehandle-error-methods.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/nsfilehandle-handler-when-closed.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilehandle-pipe-pty-reads.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilehandle-read-to-end-in-background.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilemanager-cocoa-errors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilemanager-cocoa-read-errors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilemanager-copypath-handler.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilemanager-copypath-handler.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilemanager-legacy-remove-move-handler.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfileversion.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilewrapper-attributes-ownership.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilewrapper-key-and-add-regular-file.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilewrapper-read-match-url.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilewrapper-recycled-child-retain.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilewrapper-serialized-representation.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilewrapper-subclass-alloc.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsfilewrapper-write-url.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexpath-host/harness.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexpath-host/mock.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexpath-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsindexpath-oob-and-bugs.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsindexpath-oob-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexset-add-remove-range.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexset-ascending-ranges.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexset-cache-and-ops.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexset-cache-host/harness.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexset-cache-host/mock.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexset-cache-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsindexset-rangeatindex.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexset-remove-range-split.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsindexset-remove-range-split.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsinflectionrule.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsitemprovider-load-object.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsitemprovider-type-conformance.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nskeyedunarchiver-collections.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nslistformatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nslocale-countrycode.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nslocale-countrycode.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nslocale-display-names.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nslocale-language-context.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nslock-host/harness.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nslock-host/mock.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nslock-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nslock-timeout-and-bugs.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nslock-timeout-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nslog-stderr.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsmachport-send-and-parse-host.c": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsmachport-send-and-parse-host.sh": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsmaptable-nil-pointer-functions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsmisc-small-completions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsmorphology.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsmorphologypronoun.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnotificationcenter-add-observer-options.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnotificationcenter-add-observer-options.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnotificationcenter-indexed-dispatch.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnotificationcenter-post-waits-for-queue.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnotificationcenter-post-without-sender.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnotificationcenter-post-without-sender.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnotificationcenter-removed-observer.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnumber-value-properties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnumber-value-properties.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnumberformatter-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumberformatter-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumberformatter-host/mock_cf.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumberformatter-host/mock_cf.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumberformatter-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumberformatter-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumberformatter-keyed-coding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnumberformatter-lazy-and-bugs.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnumberformatter-lazy-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnumberformatter-localizes-format.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsnumberformatter-settings.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsobjcruntime-swift-concurrency-macros.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsobject-comparison-methods.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsobject-does-contain.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsobject-key-value-coding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsobject-legacy-completions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsobject-script-key-value-coding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsobjectscripting.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsopaque-string-constants.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsoperation-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsoperation-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsoperation-host/mock_extra.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsoperation-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsoperation-host/mock_runtime.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsoperation-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsoperation-perf-and-bugs.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsoperation-perf-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsoperation-queue-barrier-progress.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsoperationqueue-inflight-lifetime.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsoperationqueue-inflight-lifetime.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsoperationqueue-overcommits.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsoperationqueue-overcommits.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsoperationqueue-properties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsoperationqueue-underlying-queue.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsorderedcollectionchange.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsorderedcollectiondifference.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsorderedset-value-for-key.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nspathstore-and-utils-fast.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nspathstore-fast-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nspathstore-fast-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nspathstore-fast-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nspathutilities-searchpaths-threads.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nspersonnamecomponents.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nspersonnamecomponentsformatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsport-class-in-cf.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nspredicate-format-printf-conversions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nspredicate-properties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsprocessinfo-cache-and-bugs.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsprocessinfo-cache-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsprocessinfo-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsprocessinfo-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsprocessinfo-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsprocessinfo-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsprogress-file-counts.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsprogress-file-url-kind.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsqualityofservice-defaults.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsrelativedatetimeformatter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscanner-subclass.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscanner-unsigned-longlong.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscanner-zeroalloc-and-overflow.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscanner-zeroalloc-host/harness-decimal.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsscanner-zeroalloc-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsscanner-zeroalloc-host/mock-impl.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsscanner-zeroalloc-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsscanner-zeroalloc-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsscriptclassdescription.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptcoercionhandler.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptcommand-currentcommand.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptcommand-currentcommand.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptcommand-evaluation.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptcommand-execute.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptcommanddescription.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptobjectspecifiers.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptpositionalspecifier.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptstandardcommands.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptsuiteregistry.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsscriptwhosetests.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nssecureunarchivefromdatatransformer.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nssortdescriptor-keyed-missing-selector.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nssortdescriptor-nonkeyed-decoding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-ascii-search.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-bool-value.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-byte-order-mark.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-common-prefix.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-contents-of-file-keeps-data-buffer.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsstring-encoding-detection.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-enumerate-substrings.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-format-locale.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-format-locale.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-is-like.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-localized-contains.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-nil-format-raises.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-nil-format-raises.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-number-value-bounds.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-path-completion.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-path-extension-rules.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-path-extension-rules.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-path-properties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-path-properties.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-quoted-representation.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-read-byte-order-mark.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-resolve-symlinks-cache.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-transforms-date-now.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-validated-format.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsstring-web-looks-like-ip-address.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstask-empty-argument.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstask-inherited-stdio.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstask-launch-after-failure.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstask-pty-run-loop.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstask-qualityofservice-default.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstask-spawned-process-disclaimed.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstask-stdio-handles.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstask-termination-signal.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstask-wait-until-exit.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstermofaddress.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsthread-block.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsthread-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsthread-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsthread-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsthread-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsthread-leaks-and-bugs.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsthread-leaks-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsthread-perform-order.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstimer-properties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nstimezone-coding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsunarchiver-allowed-classes.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsunarchiver-legacy-byte-array.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsunarchiver-version-for-class-name.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsundo-progress-completions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsundomanager-register-undo-target-ownership.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsundomanager-registration.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsundomanager-remove-actions-with-target.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsunit-nsmeasurement.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurl-data-representation.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurl-has-directory-path.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurl-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsurl-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsurl-host/mock_cf.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsurl-host/mock_cf.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsurl-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsurl-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsurl-placeholder-and-bugs.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurl-placeholder-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurl-resource-key-constants.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurl-secure-coding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurl-standardized-dot-segments.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurl-subclass-refcount.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurl-thumbnail-dictionary-item.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurl-xml-completions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurlerror-class.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsurlhandle.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsuser-script-task.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsuseractivity.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsuseractivity.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsuserdefaults-fast-host/harness.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsuserdefaults-fast-host/mock.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsuserdefaults-fast-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsuserdefaults-leak-and-fast-reads.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsusernotification-properties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsuuid-host/harness.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsuuid-host/mock.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsuuid-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsuuid-null-and-bugs.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsuuid-null-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsvalue-edge-insets-archive.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsvalue-get-value-size.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsvalue-nil-equal-and-hash.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsvalue-placeholder-singleton.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsvalue-struct-getters-host.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsvalue-struct-getters-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsvalue-struct-getters.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsvalue-subclass-is-equal-to-value.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsvaluetransformer-class-name-lookup.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxml-empty-children-attributes.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxml-namespace-lifetime.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxml-resolve-namespaces.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxml-tree.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-activation.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-bplist-version.c": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-cross-arch-client.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-cross-arch-service.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-cross-arch.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-cross-arch.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsxpc-custom-transport.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-decoder-reply-block.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-endpoint-leak.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-exported-interface.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-interface-concurrent-protocol.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-invalid-reply-host.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsxpc-invalid-reply-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsxpc-invalid-reply.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsxpc-proxy-conforms-to-protocol.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-release-keeps-root-export.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-reply-leak.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-serialization-c.c": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-set-queue.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-struct-arguments.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpc-xpc-connection-accessor.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpcinterface-block-and-return-class.m": [
+"GPL-3.0-only",
+"spdx-tag"
+],
+"tests/nsxpcinterface-default-classes.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/nsxpcinterface-inherited-protocols.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/number-formatter-format.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/number-formatter-get-object-value.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/numberformatter-bundle-properties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/numberformatter-bundle-properties.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/numberformatter-copy.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/numberformatter-minimum-maximum.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/operation-cancel.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/operation-cancel.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/operation-name.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/operation-name.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/ordered-set-sort-descriptors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/percent-encoding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/percent-encoding.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/plist-compare-swift-names.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/plutil-extract-type.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/plutil-read-errors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/pointer-array-setcount.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/pointer-functions-weak-barriers.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/pointer-functions-weak-memory.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/predicate-bit-operators.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/predicate-bitwise-operators.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/predicate-custom-selector.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/predicate-format-functions.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/predicate-format-values.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/predicate-function-names.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/predicate-function-selectors.m": [
+"MIT",
+"spdx-tag"
+],
+"tests/predicate-nil-arguments.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/predicate-operator-precedence.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/predicate-string-literals.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/predicate-template-substitution.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/presentation-intent.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/process-info-activities.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/process-info-automatic-termination.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/process-info-mac-catalyst.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/process-info-sudden-termination.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/processinfo-low-power-mode.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/processinfo-physical-memory.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/processinfo-thermal-state.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/processinfo-version-host.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/processinfo-version-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/progress-swift.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/progress-tree.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/regex-host/harness-extra.inc": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/regex-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/regex-host/mock-impl.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/regex-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/regex-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/regex-matching-report-options.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/regex-named-captures.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/regex-replace-cache.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/regex-search-range.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/regex-zeroalloc-and-bugs.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/regex-zeroalloc-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/runloop-host/harness.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/runloop-host/mock.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/runloop-host/mock_cf.h": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/runloop-host/mock_impl.inc": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/runloop-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/runloop-notificationcenter-swift.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/runloop-perform-block.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/runloop-race-and-bugs.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/runloop-race-and-bugs.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/scripting-stub-returns.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/scripting-stub-signature-host.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/scripting-stub-signature-host.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/search-path-account-domain.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/search-path-domains.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/secure-archive-policy.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/secure-coding-conformance.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/secure-coding-predicate-specifier.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/secure-unarchiver-allowed-classes.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/string-encoding-names.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/string-line-paragraph-range.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/swift-import-macros.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/symlink-order.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/symlink-order.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/text-checking-result-adjust-ranges.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/text-checking-result-optional-properties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/text-checking-result-subclass-coding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/thread-callbacks.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/thread-perform-multiple-modes.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/thread-perform-raise-wakes-waiter.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/thread-perform-releases-before-wake.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/thread-perform-wait-spurious-wakeup.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/tilde-user-paths.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/truncate-offset.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/truncate-offset.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/typedstream-fixtures.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/typedstream-fixtures/foundation.typedstream": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/typedstream-fixtures/primitives.typedstream": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/unarchiver-decoding-cycles.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/unarchiver-decoding-cycles.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/unarchiver-missing-class.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/unarchiver-refined-for-swift.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/unarchiver-struct-tags.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/unit-formatters.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/unkeyed-port-coder-endian-host.c": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/unkeyed-port-coder-endian-host.sh": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/url-append-create-directory.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/url-directory-enumerator-errors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/url-file-type-mappings.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/url-is-package.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/url-loading-constants-reexport.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/url-query-item.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/url-query-item.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/urlcomponents-full-api.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/urlcomponents-query.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/urlcomponents-query.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/urlsession-priority-websocket-message.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/urlsession-response-properties.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/urlsession-shared-swift.swift": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/userdefaults-argument-domain.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/userdefaults-no-locale-seeding.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/userdefaults-object-for-key-in-domain.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/userdefaults-object-for-key-in-domain.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/userdefaults-persistent-domains.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/userdefaults-volatile-domains-cfpreferences.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/userdefaults-volatile-domains.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/weak-collection-registration.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/weak-table-fast-enumeration.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/xml-abort.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/xml-delegate.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/xml-delegate.md": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/xml-document-callbacks.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/xml-errors.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/xml-namespaces.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/xml-node-lifetime.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/xml-node-registry-leak.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/xml-node-stress.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/xml-node-weak-load.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tests/xml-subclass-layout.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+],
+"tools/defaults.1": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tools/defaults.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tools/plutil.m": [
+"LGPL-2.1-only",
+"directory: LICENSE"
+]
+},
+"fork": "foundation",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/foundation",
+"revision": "4bca94ddd83b80e7e9b6f0b219d5790cabd7e1c3",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"Apache-2.0": 1,
+"GPL-3.0-only": 1,
+"GPL-3.0-or-later": 273,
+"LGPL-2.0-or-later": 22,
+"LGPL-2.1-only": 1057,
+"LGPL-2.1-or-later": 3,
+"MIT": 33
+},
+"tree_sha256": "70202c4185885612fbfe4bb23fb21cbc1b878d1dde0a67c2434d43a062bf6c89",
+"url": "https://github.com/darlinghq/darling-foundation",
+"v": 0
+}

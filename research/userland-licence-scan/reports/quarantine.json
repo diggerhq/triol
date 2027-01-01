@@ -1,0 +1,44 @@
+{
+"compiled": [
+"quarantine.c"
+],
+"compiled_counts": {
+"LGPL-3.0-only": 1
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libquarantine.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"LGPL-3.0-only",
+"directory: src/quarantine/LICENSE"
+],
+"LICENSE": [
+"LGPL-3.0-only",
+"licence-text"
+],
+"include/quarantine.h": [
+"LGPL-3.0-only",
+"directory: src/quarantine/LICENSE"
+],
+"quarantine.c": [
+"LGPL-3.0-only",
+"directory: src/quarantine/LICENSE"
+]
+},
+"fork": "quarantine",
+"governing": {
+"LICENSE": "GPL-3.0-only"
+},
+"kind": "darling-tree",
+"path": "src/quarantine",
+"revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"LGPL-3.0-only": 4
+},
+"tree_sha256": "6229b5bfabc1f64e2f04626a863bc25baa5ecd64ac64904fe58e8fafc16af4aa",
+"url": "https://github.com/darlinghq/darling",
+"v": 0
+}

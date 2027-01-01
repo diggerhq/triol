@@ -1,0 +1,598 @@
+{
+"compiled": [
+"data.c",
+"data.m",
+"generic_helpers.c",
+"runtime.cpp"
+],
+"compiled_counts": {
+"NOASSERTION": 4
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_blocks.dylib"
+],
+"files": {
+"Block.h": [
+"NOASSERTION",
+"none"
+],
+"BlockImplementation.txt": [
+"MIT",
+"licence-text"
+],
+"BlockSpec.rtf": [
+"MIT",
+"licence-text"
+],
+"Block_private.h": [
+"NOASSERTION",
+"none"
+],
+"Blocks-Release.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"Blocks.alias": [
+"NOASSERTION",
+"none"
+],
+"Blocks.dirty": [
+"NOASSERTION",
+"none"
+],
+"Blocks.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"Blocks.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArrayBlocksAPI/ArrayApplyBlock.1": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArrayBlocksAPI/ArrayApplyBlock.m": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArrayBlocksAPI/ArrayApplyBlock.xcodeproj/bblocal.pbxuser": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArrayBlocksAPI/ArrayApplyBlock.xcodeproj/bbum.mode1v3": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArrayBlocksAPI/ArrayApplyBlock.xcodeproj/bbum.pbxuser": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArrayBlocksAPI/ArrayApplyBlock.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArrayBlocksAPI/ArrayApplyBlock_Prefix.pch": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArraySortExample/Sort.1": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArraySortExample/Sort.m": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArraySortExample/Sort.xcodeproj/TemplateIcon.icns": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArraySortExample/Sort.xcodeproj/bbum.mode1v3": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArraySortExample/Sort.xcodeproj/bbum.pbxuser": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArraySortExample/Sort.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"Examples/ArraySortExample/Sort_Prefix.pch": [
+"NOASSERTION",
+"none"
+],
+"Examples/BasicByRef/BasicByRef.1": [
+"NOASSERTION",
+"none"
+],
+"Examples/BasicByRef/BasicByRef.m": [
+"NOASSERTION",
+"none"
+],
+"Examples/BasicByRef/BasicByRef.xcodeproj/bbum.mode1v3": [
+"NOASSERTION",
+"none"
+],
+"Examples/BasicByRef/BasicByRef.xcodeproj/bbum.pbxuser": [
+"NOASSERTION",
+"none"
+],
+"Examples/BasicByRef/BasicByRef.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"Examples/BasicByRef/BasicByRef_Prefix.pch": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"RewriterBlockTest/BlockTest.sln": [
+"NOASSERTION",
+"none"
+],
+"RewriterBlockTest/BlockTest/BlockTest.cpp": [
+"NOASSERTION",
+"none"
+],
+"RewriterBlockTest/BlockTest/BlockTest.vcproj": [
+"NOASSERTION",
+"none"
+],
+"RewriterBlockTest/BlockTest/stdafx.cpp": [
+"NOASSERTION",
+"none"
+],
+"RewriterBlockTest/BlockTest/stdafx.h": [
+"NOASSERTION",
+"none"
+],
+"RewriterBlockTest/README.txt": [
+"NOASSERTION",
+"none"
+],
+"RewriterBlockTest/simpleblock.c": [
+"NOASSERTION",
+"none"
+],
+"RewriterBlockTest/simpleblock.cpp": [
+"NOASSERTION",
+"none"
+],
+"blocks_objc.h": [
+"NOASSERTION",
+"none"
+],
+"data.c": [
+"NOASSERTION",
+"none"
+],
+"data.m": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/btest.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/common.h": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/common.m": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/escape.m": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/escape2.m": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/escape3.m": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/escape4.m": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/escape5.m": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/escape6.m": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/escape7.m": [
+"NOASSERTION",
+"none"
+],
+"escapeTests/makefile": [
+"NOASSERTION",
+"none"
+],
+"generic_helpers.c": [
+"NOASSERTION",
+"none"
+],
+"libclosure-vs2005/libclosure-vs2005.sln": [
+"NOASSERTION",
+"none"
+],
+"libclosure-vs2005/libclosure-vs2005.vcproj": [
+"NOASSERTION",
+"none"
+],
+"objectTests/__blockObjectAssign.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/block-static.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/block_layout.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/blockimport.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/byrefaccess.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/byrefcopy.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/byrefcopycopy.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/byrefcopyid.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/byrefcopyinner.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/byrefcopyint.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/byrefcopystack.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/byrefgc.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/byrefstruct.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/c99.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/constassign.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/copyconstructor.cpp": [
+"NOASSERTION",
+"none"
+],
+"objectTests/copynull.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/copyproperty.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/copytest.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/counting.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/dispatch_async.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/dispatch_call_Block_with_release.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/enumerateObjectsUsingBlock.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/flagsisa.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/forin.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/globalexpression.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/goto.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/importedblockcopy.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/josh.cpp": [
+"NOASSERTION",
+"none"
+],
+"objectTests/k-and-r.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/large-struct.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/localisglobal.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/macro.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/makefile": [
+"NOASSERTION",
+"none"
+],
+"objectTests/member.mm": [
+"NOASSERTION",
+"none"
+],
+"objectTests/modglobal.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/nestedBlock.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/nestedId.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/nestedSelf.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/nestedimport.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/notcopied.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/nullblockisa.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/objectassign.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/orbars.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/predicateBlock.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/rdar6396238.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/rdar6405500.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/rdar6414583.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/recover.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/recovercpp.mm": [
+"NOASSERTION",
+"none"
+],
+"objectTests/recovermany.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/recursive-assign-int.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/recursive-block.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/recursive-test.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/recursiveassign.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/refcounting.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/reference.cpp": [
+"NOASSERTION",
+"none"
+],
+"objectTests/retainproperty.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/retainrelease.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/rettypepromotion.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/returnfunctionptr.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/shorthandexpression.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/signature.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/simpleassign.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/simplemessage.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/simpleproperty.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/simplerelease.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/sizeof.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/small-struct.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/sort.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/structmember.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/test.h": [
+"NOASSERTION",
+"none"
+],
+"objectTests/test.pl": [
+"NOASSERTION",
+"none"
+],
+"objectTests/testroot.i": [
+"NOASSERTION",
+"none"
+],
+"objectTests/this.mm": [
+"NOASSERTION",
+"none"
+],
+"objectTests/varargs-bad-assign.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/varargs.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/variadic.c": [
+"NOASSERTION",
+"none"
+],
+"objectTests/weakblock.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/weakblockcopy.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/weakblockrecover.m": [
+"NOASSERTION",
+"none"
+],
+"objectTests/weakblockretain.m": [
+"NOASSERTION",
+"none"
+],
+"runtests.sh": [
+"NOASSERTION",
+"none"
+],
+"runtime.cpp": [
+"NOASSERTION",
+"none"
+],
+"tests/block-classes-without-corefoundation.c": [
+"NOASSERTION",
+"none"
+],
+"tests/generic-helpers.m": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "libclosure",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/libclosure",
+"revision": "a66953bf8820ab3e8ea241122a57fb58ce8f6c9e",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"MIT": 2,
+"NOASSERTION": 140
+},
+"tree_sha256": "b5c61c9abc851d40c1300b471ba0096d0138397a0107ae95e10ffca6a5e5542c",
+"url": "https://github.com/darlinghq/darling-libclosure",
+"v": 0
+}

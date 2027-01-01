@@ -1,0 +1,2457 @@
+{
+"compiled": [
+"darling/client/dnssd_compat.c",
+"mDNSMacOSX/DNSServiceDiscovery.c",
+"mDNSShared/dnssd_clientlib.c",
+"mDNSShared/dnssd_clientstub.c",
+"mDNSShared/dnssd_ipc.c"
+],
+"compiled_counts": {
+"Apache-2.0": 2,
+"BSD-3-Clause": 3
+},
+"deny": [
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "mDNSShared/utilities/bsd_queue.h",
+"why": "text: apple_osreference_license_header_start"
+}
+],
+"dylibs": [
+"/usr/lib/system/libsystem_dnssd.dylib"
+],
+"files": {
+".commit-signing.policy": [
+"NOASSERTION",
+"none"
+],
+".gitignore": [
+"NOASSERTION",
+"none"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"Clients/BonjourExample/BonjourExample.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/BonjourExample/BonjourExample.sln": [
+"NOASSERTION",
+"none"
+],
+"Clients/BonjourExample/BonjourExample.vcproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/BonjourExample/stdafx.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/BonjourExample/stdafx.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ClientCommon.c": [
+"AML",
+"licence-text"
+],
+"Clients/ClientCommon.h": [
+"AML",
+"licence-text"
+],
+"Clients/DNS-SD.VisualStudio/DNS-SD.manifest": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNS-SD.VisualStudio/DNS-SD64.manifest": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNS-SD.VisualStudio/dns-sd.rc": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNS-SD.VisualStudio/dns-sd.sdk.rc": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNS-SD.VisualStudio/dns-sd.sdk.vcproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNS-SD.VisualStudio/dns-sd.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNS-SD.VisualStudio/dns-sd.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNS-SD.VisualStudio/resource.h": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNS-SD.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.NET/App.ico": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.NET/AssemblyInfo.cs": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/DNSServiceBrowser.NET/DNSServiceBrowser.NET.csproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.NET/DNSServiceBrowser.cs": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/DNSServiceBrowser.NET/DNSServiceBrowser.resx": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.VB/DNSServiceBrowser.Designer.vb": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.VB/DNSServiceBrowser.VB.vbproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.VB/DNSServiceBrowser.resx": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.VB/DNSServiceBrowser.vb": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/DNSServiceBrowser.VB/My Project/Application.Designer.vb": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.VB/My Project/Application.myapp": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.VB/My Project/AssemblyInfo.vb": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.VB/My Project/Resources.Designer.vb": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.VB/My Project/Resources.resx": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.VB/My Project/Settings.Designer.vb": [
+"NOASSERTION",
+"none"
+],
+"Clients/DNSServiceBrowser.VB/My Project/Settings.settings": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/About.cpp": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/About.h": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/ClassFactory.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/ClassFactory.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/ExplorerBar.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/ExplorerBar.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/ExplorerBarWindow.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/ExplorerBarWindow.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/ExplorerPlugin.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/ExplorerPlugin.def": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/ExplorerPlugin.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/ExplorerPlugin.rc": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/ExplorerPlugin.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/ExplorerPlugin.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/ExplorerPluginLocRes.rc": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/ExplorerPluginLocRes.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/ExplorerPluginLocRes.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/ExplorerPluginRes.rc": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/ExplorerPluginRes.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/ExplorerPluginRes.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/LoginDialog.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/LoginDialog.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/ReadMe.txt": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/Resource.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/StdAfx.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/StdAfx.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/ExplorerPlugin/res/ExplorerPlugin.manifest": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/res/ExplorerPlugin64.manifest": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/res/about.bmp": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/res/button-2k.ico": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/res/button-xp.ico": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/res/cold.ico": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/res/hot.ico": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/res/logo.bmp": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/resource_dll.h": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/resource_loc_res.h": [
+"NOASSERTION",
+"none"
+],
+"Clients/ExplorerPlugin/resource_res.h": [
+"NOASSERTION",
+"none"
+],
+"Clients/Java/BrowserApp.java": [
+"AML",
+"licence-text"
+],
+"Clients/Java/BrowserApp.manifest": [
+"NOASSERTION",
+"none"
+],
+"Clients/Java/DNSSDUnitTest.java": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/Java/JavaSamples.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/Java/SimpleChat.java": [
+"AML",
+"licence-text"
+],
+"Clients/Java/SimpleChat.manifest": [
+"NOASSERTION",
+"none"
+],
+"Clients/Java/SwingBrowseListener.java": [
+"AML",
+"licence-text"
+],
+"Clients/Java/SwingDomainListener.java": [
+"AML",
+"licence-text"
+],
+"Clients/Java/SwingQueryListener.java": [
+"AML",
+"licence-text"
+],
+"Clients/Java/nmakefile": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/Makefile": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/About.cpp": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/About.h": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/FirstPage.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/FirstPage.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/FourthPage.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/FourthPage.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/Logger.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/Logger.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizard.ncb": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizard.rc": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizard.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizard.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizardApp.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizardApp.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizardLocRes.rc": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizardLocRes.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizardLocRes.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizardRes.rc": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizardRes.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizardRes.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizardSheet.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/PrinterSetupWizardSheet.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/ReadMe.txt": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/SecondPage.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/SecondPage.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/ThirdPage.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/ThirdPage.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/UtilTypes.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/res/Info.ico": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/NetworkPrinter.ico": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/Print.ico": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/PrinterSetupWizard.ico": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/PrinterSetupWizard.manifest": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/PrinterSetupWizard.rc2": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/PrinterSetupWizard64.manifest": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/PrinterSetupWizardLocRes.rc2": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/PrinterSetupWizardRes.rc2": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/Thumbs.db": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/about.bmp": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/banner_icon.bmp": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/res/watermark.bmp": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/resource.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/resource_exe.h": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/resource_loc_res.h": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/resource_res.h": [
+"NOASSERTION",
+"none"
+],
+"Clients/PrinterSetupWizard/stdafx.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/stdafx.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/PrinterSetupWizard/tcpxcv.h": [
+"NOASSERTION",
+"none"
+],
+"Clients/ReadMe.txt": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.NET/App.ico": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.NET/AssemblyInfo.cs": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/SimpleChat.NET/SimpleChat.NET.csproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.NET/SimpleChat.cs": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/SimpleChat.NET/SimpleChat.resx": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/My Project/Application.Designer.vb": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/My Project/Application.myapp": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/My Project/AssemblyInfo.vb": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/My Project/Resources.Designer.vb": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/My Project/Resources.resx": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/My Project/Settings.Designer.vb": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/My Project/Settings.settings": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/SimpleChat.Designer.vb": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/SimpleChat.VB.vbproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/SimpleChat.resx": [
+"NOASSERTION",
+"none"
+],
+"Clients/SimpleChat.VB/SimpleChat.vb": [
+"Apache-2.0",
+"licence-text"
+],
+"Clients/dns-sd.c": [
+"AML",
+"licence-text"
+],
+"Clients/mDNSNetMonitor.VisualStudio/mDNSNetMonitor.manifest": [
+"NOASSERTION",
+"none"
+],
+"Clients/mDNSNetMonitor.VisualStudio/mDNSNetMonitor.rc": [
+"NOASSERTION",
+"none"
+],
+"Clients/mDNSNetMonitor.VisualStudio/mDNSNetMonitor.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"Clients/mDNSNetMonitor.VisualStudio/mDNSNetMonitor.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"Clients/mDNSNetMonitor.VisualStudio/resource.h": [
+"NOASSERTION",
+"none"
+],
+"DSO/dso-transport.c": [
+"Apache-2.0",
+"licence-text"
+],
+"DSO/dso-transport.h": [
+"Apache-2.0",
+"licence-text"
+],
+"DSO/dso.c": [
+"Apache-2.0",
+"licence-text"
+],
+"DSO/dso.h": [
+"Apache-2.0",
+"licence-text"
+],
+"Documents/Automatic Discovery of DNS Push Zones.md": [
+"NOASSERTION",
+"none"
+],
+"Documents/ServiceRegistrationConventions.md": [
+"NOASSERTION",
+"none"
+],
+"Documents/advertising-proxy.md": [
+"NOASSERTION",
+"none"
+],
+"Documents/discovery-proxy.md": [
+"NOASSERTION",
+"none"
+],
+"Documents/dns-sd.md": [
+"NOASSERTION",
+"none"
+],
+"Documents/dnssd-client-library.md": [
+"NOASSERTION",
+"none"
+],
+"Documents/mDNSResponder.md": [
+"NOASSERTION",
+"none"
+],
+"Documents/openthread-border-router.md": [
+"NOASSERTION",
+"none"
+],
+"Documents/relative-time-in-mDNSResponder.md": [
+"NOASSERTION",
+"none"
+],
+"Documents/srp-client.md": [
+"NOASSERTION",
+"none"
+],
+"Documents/srp-update-proxy.md": [
+"NOASSERTION",
+"none"
+],
+"LICENSE": [
+"NOASSERTION",
+"none"
+],
+"PrivateDNS.txt": [
+"NOASSERTION",
+"none"
+],
+"README.apple.txt": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"ServiceRegistration/Makefile": [
+"NOASSERTION",
+"none"
+],
+"ServiceRegistration/README.md": [
+"NOASSERTION",
+"none"
+],
+"ServiceRegistration/adv-resolve.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/config-parse.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/config-parse.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/cti-common.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/cti-server.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/cti-services.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/dns-msg.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/dnssd-client.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/dnssd-client.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/dnssd-proxy.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/dnssd-proxy.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/dnssd-relay.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/dso-utils.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/dso-utils.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/fromwire.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/hmac-macos.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/hmac-mbedtls.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/hmac-openssl.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/ifpermit.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/ifpermit.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/interface-monitor-macos.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/ioloop-common.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/ioloop-common.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/ioloop.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/ioloop.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/keydump.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/object-types.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/posix.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/ra-tester.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/sign-macos.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/sign-mbedtls.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-api.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-client.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-clientstub.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-clientstub.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-codec.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-compress.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-crypto.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-decompress.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-dns-proxy.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-dnssd.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-features.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-filedata.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-gw.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-ioloop.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-log.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-log.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-mdns-proxy.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-mdns-proxy.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-parse.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-proxy.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-replication.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-replication.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-strict.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-thread.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-thread.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp-tls.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/srp.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/thread-network-data.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/thread-network-data.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/tls-macos.h": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/tls-mbedtls.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/towire.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/verify-macos.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/verify-mbedtls.c": [
+"Apache-2.0",
+"licence-text"
+],
+"ServiceRegistration/wireutils.c": [
+"Apache-2.0",
+"licence-text"
+],
+"darling/AWACS.h": [
+"NOASSERTION",
+"none"
+],
+"darling/DeviceToDeviceManager/DeviceToDeviceManager.h": [
+"NOASSERTION",
+"none"
+],
+"darling/SymptomReporter/SymptomReporter.h": [
+"NOASSERTION",
+"none"
+],
+"darling/client/dnssd_compat.c": [
+"Apache-2.0",
+"licence-text"
+],
+"darling/daemon/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"darling/daemon/README.md": [
+"Apache-2.0",
+"licence-text"
+],
+"darling/daemon/avahi.c": [
+"Apache-2.0",
+"licence-text"
+],
+"darling/daemon/com.apple.mDNSResponder.plist": [
+"NOASSERTION",
+"none"
+],
+"darling/daemon/ipc.c": [
+"Apache-2.0",
+"licence-text"
+],
+"darling/daemon/local.c": [
+"Apache-2.0",
+"licence-text"
+],
+"darling/daemon/main.c": [
+"Apache-2.0",
+"licence-text"
+],
+"darling/daemon/mdnsd.h": [
+"Apache-2.0",
+"licence-text"
+],
+"darling/daemon/unicast.c": [
+"Apache-2.0",
+"licence-text"
+],
+"darling/ipsec_options.h": [
+"NOASSERTION",
+"none"
+],
+"darling/tests/mdns-client-library.c": [
+"NOASSERTION",
+"none"
+],
+"mDNSCore/DNSCommon.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSCore/DNSCommon.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSCore/DNSDigest.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSCore/Implementer Notes.txt": [
+"NOASSERTION",
+"none"
+],
+"mDNSCore/mDNS.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSCore/mDNSDebug.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSCore/mDNSEmbeddedAPI.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSCore/mdns_strict.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSCore/uDNS.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSCore/uDNS.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/DNSServiceDiscovery.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/DNSServiceDiscovery.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/DNSServiceDiscoveryDefines.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/log_mdns.m": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_address.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_address.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_base.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_dns_service.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_dns_service.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_helpers.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_helpers.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_interface_monitor.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_interface_monitor.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_managed_defaults.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_managed_defaults.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_message.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_message.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_object.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_object.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_objects.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_objects.m": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_powerlog.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_powerlog.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_resolver.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_resolver.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_set.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_set.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_symptoms.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_symptoms.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_tlv.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_tlv.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_trust.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_trust.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_trust_checks.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_trust_checks.m": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_xpc.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSMacOSX/mdns_objects/mdns_xpc.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/Client.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/ExampleClientApp.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/ExampleClientApp.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/Identify.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/Makefile": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/NetMonitor.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/PosixDaemon.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/ProxyResponder.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/ReadMe.txt": [
+"NOASSERTION",
+"none"
+],
+"mDNSPosix/Responder.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/Services.txt": [
+"NOASSERTION",
+"none"
+],
+"mDNSPosix/libnss_mdns.8": [
+"NOASSERTION",
+"none"
+],
+"mDNSPosix/mDNSPosix.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/mDNSPosix.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/mDNSUNP.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/mDNSUNP.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/mbedtls.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/mdnsd.sh": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSPosix/nss_ReadMe.txt": [
+"NOASSERTION",
+"none"
+],
+"mDNSPosix/nss_mdns.c": [
+"NOASSERTION",
+"none"
+],
+"mDNSPosix/nss_mdns.conf": [
+"NOASSERTION",
+"none"
+],
+"mDNSPosix/nss_mdns.conf.5": [
+"NOASSERTION",
+"none"
+],
+"mDNSPosix/parselog.py": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSResponder.proj": [
+"NOASSERTION",
+"none"
+],
+"mDNSShared/ClientRequests.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/ClientRequests.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/CommonServices.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/DebugServices.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/DebugServices.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/GenLinkedList.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/GenLinkedList.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/BaseListener.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/BrowseListener.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/DNSRecord.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/DNSSD.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/DNSSDException.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/DNSSDRecordRegistrar.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/DNSSDRegistration.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/DNSSDService.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/DomainListener.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/JNISupport.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/QueryListener.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/RegisterListener.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/RegisterRecordListener.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/ResolveListener.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/Java/TXTRecord.java": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/PlatformCommon.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/PlatformCommon.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/SCCSVersioning.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/discover_resolver.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/discover_resolver.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns-sd.1": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/base/dns_obj.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/base/dns_obj.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/base/ref_count.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/base/ref_count.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_domain_name.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_domain_name.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_dnskey.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_dnskey.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_ds.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_ds.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_nsec3.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_nsec3.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_soa.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_soa.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_srv.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/objs/dns_obj_rr_srv.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/base_encoding.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/base_encoding.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/dns_assert_macros.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/dns_common.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/dns_common.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/dns_obj_crypto.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/dns_obj_crypto.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/dns_obj_log.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/domain_name_labels.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/domain_name_labels.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/rdata_parser.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_objects/utilities/rdata_parser.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_sd.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"mDNSShared/dns_sd_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dns_sd_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dnsextd.8": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dnsextd.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dnsextd.conf": [
+"NOASSERTION",
+"none"
+],
+"mDNSShared/dnsextd.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dnsextd_lexer.l": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dnsextd_parser.y": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dnssd_clientlib.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"mDNSShared/dnssd_clientshim.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dnssd_clientstub.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"mDNSShared/dnssd_clientstub.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"mDNSShared/dnssd_errstring.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/dnssd_ipc.c": [
+"BSD-3-Clause",
+"licence-text"
+],
+"mDNSShared/dnssd_ipc.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"mDNSShared/general.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/mDNSDebug.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/mDNSFeatures.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/mDNSResponder.8": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/uds_daemon.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/uds_daemon.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/utilities/bsd_queue.h": [
+"APSL-2.0",
+"licence-text"
+],
+"mDNSShared/utilities/mdns_addr_tailq.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/utilities/mdns_addr_tailq.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/utilities/misc_utilities.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/utilities/misc_utilities.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSShared/utilities/nullability.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/BonjourQuickLooks.sln": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/BonjourQuickLooksInstaller/BonjourQuickLooksInstaller.wixproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/BonjourQuickLooksInstaller/Product.wxs": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/BrowsingPage.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/BrowsingPage.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ConfigDialog.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ConfigDialog.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ConfigPropertySheet.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ConfigPropertySheet.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ControlPanel.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ControlPanel.def": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ControlPanel.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ControlPanel.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/ControlPanel.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/ControlPanel.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/ControlPanelDll.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/ControlPanelExe.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ControlPanelExe.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ControlPanelExe.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/ControlPanelLocRes.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/ControlPanelLocRes.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/ControlPanelLocRes.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/ControlPanelRes.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/ControlPanelRes.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/ControlPanelRes.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/FourthPage.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/FourthPage.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/RegistrationPage.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/RegistrationPage.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/SecondPage.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/SecondPage.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ServicesPage.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/ServicesPage.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/SharedSecret.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/SharedSecret.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/res/ControlPanel.dll.manifest": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/res/ControlPanel.exe.manifest": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/res/ControlPanel.manifest": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/res/ControlPanel.rc2": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/res/ControlPanel64.manifest": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/res/EnergySaver.ico": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/res/controlpanel.ico": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/res/failure.ico": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/res/success.ico": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/resource.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/ControlPanel/stdafx.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/ControlPanel/stdafx.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLL.NET/AssemblyInfo.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLL.NET/PString.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLL.NET/Stdafx.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLL.NET/Stdafx.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLL.NET/dnssd_NET.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLL.NET/dnssd_NET.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLL.NET/dnssd_NET.ico": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLL.NET/dnssd_NET.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLL.NET/dnssd_NET.vcproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLL.NET/resource.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLL/dll.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLL/dllmain.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLL/dnssd.def": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLL/dnssd.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLL/dnssd.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLL/resource.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLStub/DLLStub.cpp": [
+"BSD-3-Clause",
+"licence-text"
+],
+"mDNSWindows/DLLStub/DLLStub.h": [
+"BSD-3-Clause",
+"licence-text"
+],
+"mDNSWindows/DLLStub/DLLStub.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLStub/DLLStub.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/DLLX.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/DLLX.def": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/DLLX.idl": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/DLLX.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/DLLX.rgs": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/DLLX.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/DLLX.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/DNSSD.cpp": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/DNSSDEventManager.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/DNSSDEventManager.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/DNSSDEventManager.rgs": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/DNSSDRecord.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/DNSSDRecord.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/DNSSDRecord.rgs": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/DNSSDService.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/DNSSDService.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/DNSSDService.rgs": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/StringServices.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/StringServices.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/TXTRecord.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/TXTRecord.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/TXTRecord.rgs": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/_IDNSSDEvents_CP.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/dlldatax.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/dlldatax.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DLLX/resource.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DLLX/stdafx.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/ApplicationVS2002.sln": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/ApplicationVS2002.vcproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/ApplicationVS2003.sln": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/ApplicationVS2003.vcproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Resources/Application.ico": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Resources/Application.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Resources/Application.rc2": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Resources/Resource.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Sources/AboutDialog.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Sources/AboutDialog.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Sources/Application.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Sources/Application.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Sources/ChooserDialog.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Sources/ChooserDialog.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Sources/LoginDialog.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Sources/LoginDialog.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Sources/StdAfx.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/Windows/Sources/StdAfx.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Application.vcc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Application.vcp": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Application.vcw": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Resources/Application.ico": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Resources/Application.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Resources/Application.rc2": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Resources/newres.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Resources/resource.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Sources/Application.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Sources/Application.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Sources/BrowserDialog.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Sources/BrowserDialog.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Sources/StdAfx.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/DNSServiceBrowser/WindowsCE/Sources/StdAfx.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/Java/Java.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/Java/jdns_sd.rc": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/Java/makefile": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/Java/makefile64": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/NSPTool/NSPTool.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/NSPTool/NSPTool.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/NSPTool/NSPTool.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/NSPTool/NSPTool.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/NSPTool/Prefix.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/NSPTool/resource.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/Poll.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/Poll.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/PosixCompat.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/PosixCompat.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/README.txt": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/RegNames.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/Secret.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/Secret.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/EventLog.mc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/Firewall.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/Firewall.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/Prefix.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/Service.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/Service.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/Service.mcp": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/Service.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/dllmain.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/exports.def": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/mDNSResponder.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/mDNSResponder.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/mDNSResponderDLL.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/mDNSResponderDLL.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/mDNSResponderLib.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/main.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/res/mDNSResponder.manifest": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/res/mDNSResponder64.manifest": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/resource.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/resrc1.h": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/SystemService/stdafx.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/stdafx.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/SystemService/targetver.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/VPCDetect.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/VPCDetect.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/VisualStudioSupport.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/VisualStudioSupport.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/WinServices.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/WinServices.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/WinVersRes.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/XBS.targets": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/isocode.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/loclibrary.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/loclibrary.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/mDNSResponder.sln": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/mDNSWin32.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/mDNSWin32.h": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/mdnsNSP/ReadMe.txt": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/mdnsNSP/mdnsNSP.c": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/mdnsNSP/mdnsNSP.def": [
+"Apache-2.0",
+"licence-text"
+],
+"mDNSWindows/mdnsNSP/mdnsNSP.rc": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/mdnsNSP/mdnsNSP.vcxproj": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/mdnsNSP/mdnsNSP.vcxproj.filters": [
+"NOASSERTION",
+"none"
+],
+"mDNSWindows/mdnsNSP/resource.h": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "mDNSResponder",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/mDNSResponder",
+"revision": "a318ce5d4cd0611c2a8d9c7a6c9ca4b9fa38ac19",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"AML": 8,
+"APSL-2.0": 1,
+"Apache-2.0": 367,
+"BSD-3-Clause": 8,
+"NOASSERTION": 220
+},
+"tree_sha256": "229b51c9c1f3090d8f682cd0e901add66b38d0084453651e49932013f0ae97fa",
+"url": "https://github.com/darlinghq/darling-mDNSResponder",
+"v": 0
+}

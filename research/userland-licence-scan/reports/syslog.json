@@ -1,0 +1,408 @@
+{
+"compiled": [
+"aslcommon/asl_common.c",
+"aslcommon/asl_memory.c",
+"libsystem_asl.tproj/src/asl.c",
+"libsystem_asl.tproj/src/asl_client.c",
+"libsystem_asl.tproj/src/asl_core.c",
+"libsystem_asl.tproj/src/asl_fd.c",
+"libsystem_asl.tproj/src/asl_file.c",
+"libsystem_asl.tproj/src/asl_legacy1.c",
+"libsystem_asl.tproj/src/asl_msg.c",
+"libsystem_asl.tproj/src/asl_msg_list.c",
+"libsystem_asl.tproj/src/asl_mt_shim.c",
+"libsystem_asl.tproj/src/asl_object.c",
+"libsystem_asl.tproj/src/asl_store.c",
+"libsystem_asl.tproj/src/asl_string.c",
+"libsystem_asl.tproj/src/asl_util.c",
+"libsystem_asl.tproj/src/syslog.c"
+],
+"compiled_counts": {
+"APSL-2.0": 16
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_asl.dylib"
+],
+"files": {
+"APPLE_LICENSE": [
+"APSL-2.0",
+"licence-text"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"CODEOWNERS": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"aslcommon/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"aslcommon/asl_common.c": [
+"APSL-2.0",
+"licence-text"
+],
+"aslcommon/asl_common.h": [
+"APSL-2.0",
+"licence-text"
+],
+"aslcommon/asl_ipc.defs": [
+"APSL-2.0",
+"licence-text"
+],
+"aslcommon/asl_memory.c": [
+"APSL-2.0",
+"licence-text"
+],
+"aslcommon/asl_memory.h": [
+"APSL-2.0",
+"licence-text"
+],
+"aslmanager.tproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"aslmanager.tproj/aslmanager.8": [
+"NOASSERTION",
+"none"
+],
+"aslmanager.tproj/aslmanager.c": [
+"APSL-2.0",
+"licence-text"
+],
+"aslmanager.tproj/com.apple.aslmanager.plist": [
+"NOASSERTION",
+"none"
+],
+"aslmanager.tproj/daemon.c": [
+"APSL-2.0",
+"licence-text"
+],
+"aslmanager.tproj/daemon.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"libsystem_asl.tproj/include/asl.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/include/asl.modulemap": [
+"NOASSERTION",
+"none"
+],
+"libsystem_asl.tproj/include/asl_client.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/include/asl_core.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/include/asl_file.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/include/asl_legacy1.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/include/asl_msg.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/include/asl_msg_list.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/include/asl_object.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/include/asl_once.h": [
+"NOASSERTION",
+"none"
+],
+"libsystem_asl.tproj/include/asl_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/include/asl_private.modulemap": [
+"NOASSERTION",
+"none"
+],
+"libsystem_asl.tproj/include/asl_store.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/include/asl_string.h": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/man/asl.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"libsystem_asl.tproj/man/syslog.3": [
+"BSD-3-Clause",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_client.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_core.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_fd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_file.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_legacy1.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_msg.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_msg_list.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_mt_shim.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_object.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_store.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_string.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/asl_util.c": [
+"APSL-2.0",
+"licence-text"
+],
+"libsystem_asl.tproj/src/syslog.c": [
+"APSL-2.0",
+"licence-text"
+],
+"newsyslog/com.apple.newsyslog.plist": [
+"NOASSERTION",
+"none"
+],
+"newsyslog/extern.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"newsyslog/newsyslog.8": [
+"NOASSERTION",
+"none"
+],
+"newsyslog/newsyslog.c": [
+"BSD-2-Clause",
+"licence-text"
+],
+"newsyslog/newsyslog.conf": [
+"NOASSERTION",
+"none"
+],
+"newsyslog/newsyslog.conf.5": [
+"NOASSERTION",
+"none"
+],
+"newsyslog/pathnames.h": [
+"NOASSERTION",
+"none"
+],
+"newsyslog/ptimes.c": [
+"BSD-2-Clause",
+"licence-text"
+],
+"syslog.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/after_install.sh": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/asl.conf.5": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/asl.conf.ios": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/asl.conf.ios_sim": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/asl.conf.osx": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/asl_action.c": [
+"APSL-2.0",
+"licence-text"
+],
+"syslogd.tproj/bsd_in.c": [
+"APSL-2.0",
+"licence-text"
+],
+"syslogd.tproj/bsd_out.c": [
+"APSL-2.0",
+"licence-text"
+],
+"syslogd.tproj/com.apple.syslogd.disabled.plist": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/com.apple.syslogd.plist": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/com.apple.syslogd_sim.plist": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/com.apple.system.log": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/com.apple.system.log.bridgeos": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/daemon.c": [
+"APSL-2.0",
+"licence-text"
+],
+"syslogd.tproj/daemon.h": [
+"APSL-2.0",
+"licence-text"
+],
+"syslogd.tproj/dbserver.c": [
+"APSL-2.0",
+"licence-text"
+],
+"syslogd.tproj/klog_in.c": [
+"APSL-2.0",
+"licence-text"
+],
+"syslogd.tproj/remote.c": [
+"APSL-2.0",
+"licence-text"
+],
+"syslogd.tproj/syslog.conf": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/syslog.conf.5": [
+"BSD-3-Clause",
+"licence-text"
+],
+"syslogd.tproj/syslogd.8": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/syslogd.c": [
+"APSL-2.0",
+"licence-text"
+],
+"syslogd.tproj/syslogd.sb": [
+"NOASSERTION",
+"none"
+],
+"syslogd.tproj/udp_in.c": [
+"APSL-2.0",
+"licence-text"
+],
+"util.tproj/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"util.tproj/entitlements.plist": [
+"NOASSERTION",
+"none"
+],
+"util.tproj/syslog.1": [
+"NOASSERTION",
+"none"
+],
+"util.tproj/syslog.c": [
+"APSL-2.0",
+"licence-text"
+],
+"xcodeconfig/aslmanager.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/base.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/libasl.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/newsyslog.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/syslogd.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"xcodeconfig/util.xcconfig": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "syslog",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/syslog",
+"revision": "8d4e8b85c7fac62afb33daf69792fa94d3755790",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 45,
+"BSD-2-Clause": 3,
+"BSD-3-Clause": 3,
+"NOASSERTION": 40
+},
+"tree_sha256": "6cb89f60283266a1648e5fcc6a17fd12678adb6a30bbf4100dc37f03961db153",
+"url": "https://github.com/darlinghq/darling-syslog",
+"v": 0
+}

@@ -1,0 +1,125 @@
+{
+"compiled": [
+".gitignore",
+"PROVENANCE.json",
+"README.md",
+"check.sh",
+"facts/e04-standin.json",
+"facts/xnu-l04.json",
+"harness/common.h",
+"harness/driver.c",
+"harness/kernel.c",
+"harness/link.ld",
+"src/errno.S",
+"src/mach_msg.c",
+"src/mig_support.h",
+"tests/l06_tsd_stub.h",
+"tools/gen.py",
+"tools/mutants.py",
+"tools/record.py",
+"tools/run.py",
+"vectors/v0.json",
+"vectors/v0.txt"
+],
+"compiled_counts": {
+"Apache-2.0": 20
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_kernel.dylib"
+],
+"files": {
+".gitignore": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"PROVENANCE.json": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"README.md": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"check.sh": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"facts/e04-standin.json": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"facts/xnu-l04.json": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"harness/common.h": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"harness/driver.c": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"harness/kernel.c": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"harness/link.ld": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"src/errno.S": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"src/mach_msg.c": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"src/mig_support.h": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"tests/l06_tsd_stub.h": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"tools/gen.py": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"tools/mutants.py": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"tools/record.py": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"tools/run.py": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"vectors/v0.json": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"vectors/v0.txt": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+]
+},
+"fork": "libsystem_kernel",
+"governing": {},
+"kind": "tirol",
+"path": "runtime/libsystem_kernel",
+"revision": null,
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"Apache-2.0": 20
+},
+"tree_sha256": "0f10a3937737d2abfc5c7a804be54dce759628c22bdccf48da4eae50eb4fbc37",
+"url": null,
+"v": 0
+}

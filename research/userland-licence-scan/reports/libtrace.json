@@ -1,0 +1,327 @@
+{
+"compiled": [
+"libsbuf/libsbuf.c",
+"libsystem_trace/classes.m",
+"libsystem_trace/init.c",
+"libsystem_trace/libtrace_assert.c",
+"libsystem_trace/os_activity.m",
+"libsystem_trace/os_log.c",
+"libsystem_trace/os_log_compose.c",
+"libsystem_trace/os_log_create.c",
+"libsystem_trace/os_log_pack.c",
+"libsystem_trace/os_log_spi.c",
+"libsystem_trace/os_signpost.c",
+"libsystem_trace/stubs.c",
+"libsystem_trace/unpack_buffer.m"
+],
+"compiled_counts": {
+"BSD-2-Clause": 12,
+"GPL-3.0-or-later": 1
+},
+"deny": [
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "include/os/trace_base.h",
+"why": "text: apple_osreference_license_header_start"
+}
+],
+"dylibs": [
+"/usr/lib/system/libsystem_trace.dylib"
+],
+"files": {
+".gitignore": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"CMakeLists.txt": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"LICENSE.txt": [
+"BSD-2-Clause",
+"licence-text"
+],
+"Libtrace.xcodeproj/project.pbxproj": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"Libtrace.xcodeproj/project.xcworkspace/contents.xcworkspacedata": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"Libtrace.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"Libtrace.xcodeproj/xcshareddata/xcschemes/world.xcscheme": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"README.md": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"include/os/activity_private.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"include/os/log.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"include/os/log_private.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"include/os/trace_base.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/os/trace_private.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"libsbuf/libsbuf.c": [
+"BSD-2-Clause",
+"licence-text"
+],
+"libsbuf/libsbuf.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"libsystem_trace/classes.m": [
+"BSD-2-Clause",
+"licence-text"
+],
+"libsystem_trace/init.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"libsystem_trace/libtrace_assert.c": [
+"BSD-2-Clause",
+"licence-text"
+],
+"libsystem_trace/libtrace_assert.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"libsystem_trace/org.puredarwin.os_log.asl": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"libsystem_trace/os_activity.m": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"libsystem_trace/os_log.c": [
+"BSD-2-Clause",
+"licence-text"
+],
+"libsystem_trace/os_log_compose.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"libsystem_trace/os_log_create.c": [
+"BSD-2-Clause",
+"licence-text"
+],
+"libsystem_trace/os_log_pack.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"libsystem_trace/os_log_s.h": [
+"BSD-2-Clause",
+"licence-text"
+],
+"libsystem_trace/os_log_spi.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"libsystem_trace/os_signpost.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"libsystem_trace/stubs.c": [
+"BSD-2-Clause",
+"licence-text"
+],
+"libsystem_trace/unpack_buffer.m": [
+"BSD-2-Clause",
+"licence-text"
+],
+"tests/host/decode-buffer-safety.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-create/os/availability.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-create/os/lock.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-create/os/log.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-create/os/object.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-create/os/object_private.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-create/os/trace_base.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-stderr/Block.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-stderr/asl.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-stderr/darwin-stubs.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-stderr/os/availability.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-stderr/os/log.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-stderr/os/object.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-stderr/os/object_private.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-stderr/os/trace.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-stderr/os/trace_base.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc-stderr/xpc/xpc.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc/Foundation/NSString.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc/objc/runtime.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc/os/base.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc/os/log.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc/os_log_s.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/inc/sys/_types.h": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/null-arguments.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/os-log-compose.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/os-log-create.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/os-log-levels.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/os-log-pack.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/os-log-stderr.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/run-compose.sh": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/run-create.sh": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/run-levels.sh": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/run-stderr.sh": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/run.sh": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/host/stubs.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/os-activity-start.m": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/os-log-decode-format.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/os-log-levels.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"tests/os-log-spi.c": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+],
+"xcodescripts/.gitkeep": [
+"BSD-2-Clause",
+"directory: LICENSE.txt"
+]
+},
+"fork": "libtrace",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/libtrace",
+"revision": "ab7592a9675630cd65fd42eecc577ce6e600dcd2",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 1,
+"BSD-2-Clause": 68,
+"GPL-3.0-or-later": 1
+},
+"tree_sha256": "74190ac745eadb42db2a99f769984441928eb797fd994c153926e9bee933c5d3",
+"url": "https://github.com/darlinghq/darling-libtrace",
+"v": 0
+}

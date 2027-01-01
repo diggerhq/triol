@@ -1,0 +1,1180 @@
+{
+"compiled": [
+"resolver/resolver.c",
+"src/allocator.c",
+"src/apply.c",
+"src/benchmark.c",
+"src/block.cpp",
+"src/data.c",
+"src/data.m",
+"src/event/event.c",
+"src/event/event_epoll.c",
+"src/event/event_kevent.c",
+"src/event/event_windows.c",
+"src/event/workqueue.c",
+"src/eventlink.c",
+"src/init.c",
+"src/introspection.c",
+"src/io.c",
+"src/mach.c",
+"src/object.c",
+"src/object.m",
+"src/once.c",
+"src/queue.c",
+"src/semaphore.c",
+"src/shims.c",
+"src/shims/lock.c",
+"src/shims/yield.c",
+"src/source.c",
+"src/swift_concurrency.c",
+"src/time.c",
+"src/transform.c",
+"src/voucher.c",
+"src/workgroup.c"
+],
+"compiled_counts": {
+"Apache-2.0": 31
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libdispatch.dylib"
+],
+"files": {
+"CMakeLists.apple.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"INSTALL.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"LICENSE": [
+"Apache-2.0",
+"licence-text"
+],
+"PATCHES": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"README.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/config.h.in": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/ClangClCompileRules.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/DTrace.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/DispatchAppleOptions.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/DispatchCompilerWarnings.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/DispatchSanitization.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/DispatchUtilities.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/DispatchWindowsSupport.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/FindBlocksRuntime.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/FindLibRT.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"cmake/modules/SwiftSupport.cmake": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"config/config.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"dispatch/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"dispatch/base.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/block.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/darwin/module.modulemap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"dispatch/data.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/dispatch.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/generic/module.modulemap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"dispatch/group.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/introspection.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/io.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/object.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/once.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/queue.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/semaphore.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/source.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/time.h": [
+"Apache-2.0",
+"licence-text"
+],
+"dispatch/workloop.h": [
+"Apache-2.0",
+"licence-text"
+],
+"libdispatch.xcodeproj/project.pbxproj": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_after.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_api.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_apply.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_async.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_benchmark.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_data_create.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_group_create.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_io_create.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_io_read.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_object.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_once.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_queue_create.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_read.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_semaphore_create.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_source_create.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"man/dispatch_time.3": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"os/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"os/clock.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"os/eventlink_private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"os/firehose_buffer_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"os/firehose_server_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"os/generic_unix_base.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"os/generic_win_base.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"os/object.h": [
+"Apache-2.0",
+"licence-text"
+],
+"os/object_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"os/voucher_activity_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"os/voucher_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"os/workgroup.h": [
+"Apache-2.0",
+"licence-text"
+],
+"os/workgroup_base.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"os/workgroup_interval.h": [
+"Apache-2.0",
+"licence-text"
+],
+"os/workgroup_interval_private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"os/workgroup_object.h": [
+"Apache-2.0",
+"licence-text"
+],
+"os/workgroup_object_private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"os/workgroup_parallel.h": [
+"Apache-2.0",
+"licence-text"
+],
+"os/workgroup_private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"private/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"private/benchmark.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/channel_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/darwin/module.modulemap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"private/data_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/generic/module.modulemap": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"private/introspection_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/io_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/layout_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/mach_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/queue_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/source_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/swift_concurrency_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/time_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"private/workloop_private.h": [
+"Apache-2.0",
+"licence-text"
+],
+"resolver/resolved.h": [
+"Apache-2.0",
+"licence-text"
+],
+"resolver/resolver.c": [
+"Apache-2.0",
+"licence-text"
+],
+"resolver/resolver.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/BlocksRuntime/Block.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/BlocksRuntime/Block_private.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/BlocksRuntime/BlocksRuntime.def": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/BlocksRuntime/data.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/BlocksRuntime/runtime.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/allocator.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/allocator_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/apply.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/benchmark.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/block.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"src/data.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/data.m": [
+"Apache-2.0",
+"licence-text"
+],
+"src/data_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/event/event.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/event/event_config.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/event/event_epoll.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/event/event_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/event/event_kevent.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/event/event_windows.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/event/workqueue.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/event/workqueue_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/eventlink.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/eventlink_internal.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/firehose/firehose.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"src/firehose/firehose_buffer.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/firehose/firehose_buffer_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/firehose/firehose_inline_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/firehose/firehose_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/firehose/firehose_reply.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"src/firehose/firehose_server.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/firehose/firehose_server_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/firehose/firehose_server_object.m": [
+"Apache-2.0",
+"licence-text"
+],
+"src/firehose/firehose_types.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"src/init.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/inline_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/introspection.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/introspection_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/io.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/io_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/libdispatch.codes": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/mach.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/mach_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/object.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/object.m": [
+"Apache-2.0",
+"licence-text"
+],
+"src/object_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/once.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/protocol.defs": [
+"Apache-2.0",
+"licence-text"
+],
+"src/provider.d": [
+"Apache-2.0",
+"licence-text"
+],
+"src/queue.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/queue_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/semaphore.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/semaphore_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/android_stubs.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/shims/atomic.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/atomic_sfb.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/generic_sys_queue.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/generic_win_stubs.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/shims/generic_win_stubs.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/shims/getprogname.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/getprogname.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/hw_config.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/lock.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/lock.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/mach.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/perfmon.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/priority.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/target.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/time.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/tsd.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/yield.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/shims/yield.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/source.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/source_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/swift/Block.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift/Data.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift/Dispatch.apinotes": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift/Dispatch.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift/DispatchStubs.cc": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift/IO.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift/Private.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift/Queue.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift/Source.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift/Time.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift/Wrapper.swift": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/swift_concurrency.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/time.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/trace.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/transform.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/voucher.c": [
+"Apache-2.0",
+"licence-text"
+],
+"src/voucher_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"src/workgroup.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"src/workgroup_internal.h": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/.gitignore": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/CMakeLists.apple.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/CMakeLists.txt": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/Foundation/bench.mm": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/Foundation/dispatch_apply_gc.m": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/Foundation/dispatch_sync_gc.m": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/Foundation/nsoperation.m": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/SWIFT-JOBS.md": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/bsdtestharness.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/bsdtests.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/bsdtests.h": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/bsdtestsummarize.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/cffd.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/darling/run-all.sh.in": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/darling/run-single.sh": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/dispatch-data-lifetime.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/dispatch-swift-concurrency-spis.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/dispatch-swift-queue.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/dispatch_after.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_api.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_apply.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_block_weak.m": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/dispatch_c99.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_cascade.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_cf_main.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_concur.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_context_for_key.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_data.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_deadname.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_debug.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_drift.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_group.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_io.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_io_muxed.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_io_net.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_io_pipe.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_io_pipe_close.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_overcommit.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_pingpong.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_plusplus.cpp": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_priority.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_proc.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_queue_finalizer.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_read.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_read2.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_readsync.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_select.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_sema.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_starfish.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_suspend_timer.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_sync_on_main.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_test.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_test.h": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_timer.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_timer_bit31.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_timer_bit63.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_timer_set_time.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_timer_short.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_timer_timeout.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_transform.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_vm.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/dispatch_vnode.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/func.c": [
+"Apache-2.0",
+"licence-text"
+],
+"tests/generic_unix_port.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/generic_win_port.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/generic_win_port.h": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/global-queue-cooperative.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/global-queue-lost-wakeup.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/leaks-wrapper.sh": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/serial-executor-class.m": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tests/swift-runtime-task.c": [
+"Apache-2.0",
+"directory: LICENSE"
+],
+"tools/dispatch_timers.d": [
+"Apache-2.0",
+"licence-text"
+],
+"tools/dispatch_trace.d": [
+"Apache-2.0",
+"licence-text"
+],
+"tools/voucher_trace.d": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libdispatch-introspection.xcconfig": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libdispatch-mp-static.xcconfig": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libdispatch-resolved.xcconfig": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libdispatch-resolver.xcconfig": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libdispatch.aliases": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libdispatch.clean": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libdispatch.dirty": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libdispatch.interposable": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libdispatch.order": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libdispatch.xcconfig": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libfirehose.xcconfig": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodeconfig/libfirehose_kernel.xcconfig": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodescripts/check-order.sh": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodescripts/install-dtrace.sh": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodescripts/install-headers.sh": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodescripts/install-manpages.sh": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodescripts/mig-headers.sh": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodescripts/postprocess-headers.sh": [
+"Apache-2.0",
+"licence-text"
+],
+"xcodescripts/run-on-install.sh": [
+"Apache-2.0",
+"licence-text"
+]
+},
+"fork": "libdispatch",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/libdispatch",
+"revision": "23f70bf520ed11f567093fb18b57aeac9b63b567",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"Apache-2.0": 281
+},
+"tree_sha256": "3e0d12b2ef7f061dfebde770dcfa71e92fe07492c3596093d05a9f76ff62e6d2",
+"url": "https://github.com/darlinghq/darling-libdispatch",
+"v": 0
+}

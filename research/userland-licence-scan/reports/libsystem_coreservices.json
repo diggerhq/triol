@@ -1,0 +1,52 @@
+{
+"compiled": [
+"NSSystemDirectories.c",
+"dirhelper.c",
+"sysdir.c"
+],
+"compiled_counts": {
+"APSL-2.0": 1,
+"GPL-3.0-only": 2
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_coreservices.dylib"
+],
+"files": {
+"CMakeLists.txt": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"NSSystemDirectories.c": [
+"APSL-2.0",
+"licence-text"
+],
+"dirhelper.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+],
+"dirhelper_priv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"sysdir.c": [
+"GPL-3.0-only",
+"directory: LICENSE"
+]
+},
+"fork": "libsystem_coreservices",
+"governing": {
+"LICENSE": "GPL-3.0-only"
+},
+"kind": "darling-tree",
+"path": "src/libsystem_coreservices",
+"revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 2,
+"GPL-3.0-only": 3
+},
+"tree_sha256": "87b17f86cd5709fbe7b144a23b16d80a2dd4a8f6de28e85d02ff65fb591cdbbf",
+"url": "https://github.com/darlinghq/darling",
+"v": 0
+}

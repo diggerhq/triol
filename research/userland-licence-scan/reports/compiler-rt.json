@@ -1,0 +1,8022 @@
+{
+"compiled": [
+"lib/builtins/absvdi2.c",
+"lib/builtins/absvsi2.c",
+"lib/builtins/absvti2.c",
+"lib/builtins/adddf3.c",
+"lib/builtins/addsf3.c",
+"lib/builtins/addtf3.c",
+"lib/builtins/addvdi3.c",
+"lib/builtins/addvsi3.c",
+"lib/builtins/addvti3.c",
+"lib/builtins/apple_versioning.c",
+"lib/builtins/ashldi3.c",
+"lib/builtins/ashlti3.c",
+"lib/builtins/ashrdi3.c",
+"lib/builtins/ashrti3.c",
+"lib/builtins/atomic.c",
+"lib/builtins/atomic_flag_clear.c",
+"lib/builtins/atomic_flag_clear_explicit.c",
+"lib/builtins/atomic_flag_test_and_set.c",
+"lib/builtins/atomic_flag_test_and_set_explicit.c",
+"lib/builtins/atomic_signal_fence.c",
+"lib/builtins/atomic_thread_fence.c",
+"lib/builtins/clear_cache.c",
+"lib/builtins/clzdi2.c",
+"lib/builtins/clzsi2.c",
+"lib/builtins/clzti2.c",
+"lib/builtins/cmpdi2.c",
+"lib/builtins/cmpti2.c",
+"lib/builtins/comparedf2.c",
+"lib/builtins/comparesf2.c",
+"lib/builtins/comparetf2.c",
+"lib/builtins/ctzdi2.c",
+"lib/builtins/ctzsi2.c",
+"lib/builtins/ctzti2.c",
+"lib/builtins/divdc3.c",
+"lib/builtins/divdf3.c",
+"lib/builtins/divdi3.c",
+"lib/builtins/divmoddi4.c",
+"lib/builtins/divmodsi4.c",
+"lib/builtins/divsc3.c",
+"lib/builtins/divsf3.c",
+"lib/builtins/divsi3.c",
+"lib/builtins/divtf3.c",
+"lib/builtins/divti3.c",
+"lib/builtins/divxc3.c",
+"lib/builtins/emutls.c",
+"lib/builtins/enable_execute_stack.c",
+"lib/builtins/eprintf.c",
+"lib/builtins/extenddftf2.c",
+"lib/builtins/extendhfsf2.c",
+"lib/builtins/extendsfdf2.c",
+"lib/builtins/extendsftf2.c",
+"lib/builtins/ffsdi2.c",
+"lib/builtins/ffsti2.c",
+"lib/builtins/fixdfdi.c",
+"lib/builtins/fixdfsi.c",
+"lib/builtins/fixdfti.c",
+"lib/builtins/fixsfdi.c",
+"lib/builtins/fixsfsi.c",
+"lib/builtins/fixsfti.c",
+"lib/builtins/fixtfdi.c",
+"lib/builtins/fixtfsi.c",
+"lib/builtins/fixtfti.c",
+"lib/builtins/fixunsdfdi.c",
+"lib/builtins/fixunsdfsi.c",
+"lib/builtins/fixunsdfti.c",
+"lib/builtins/fixunssfdi.c",
+"lib/builtins/fixunssfsi.c",
+"lib/builtins/fixunssfti.c",
+"lib/builtins/fixunstfdi.c",
+"lib/builtins/fixunstfsi.c",
+"lib/builtins/fixunstfti.c",
+"lib/builtins/fixunsxfdi.c",
+"lib/builtins/fixunsxfsi.c",
+"lib/builtins/fixunsxfti.c",
+"lib/builtins/fixxfdi.c",
+"lib/builtins/fixxfti.c",
+"lib/builtins/floatdidf.c",
+"lib/builtins/floatdisf.c",
+"lib/builtins/floatditf.c",
+"lib/builtins/floatdixf.c",
+"lib/builtins/floatsidf.c",
+"lib/builtins/floatsisf.c",
+"lib/builtins/floatsitf.c",
+"lib/builtins/floattidf.c",
+"lib/builtins/floattisf.c",
+"lib/builtins/floattixf.c",
+"lib/builtins/floatundidf.c",
+"lib/builtins/floatundisf.c",
+"lib/builtins/floatunditf.c",
+"lib/builtins/floatundixf.c",
+"lib/builtins/floatunsidf.c",
+"lib/builtins/floatunsisf.c",
+"lib/builtins/floatunsitf.c",
+"lib/builtins/floatuntidf.c",
+"lib/builtins/floatuntisf.c",
+"lib/builtins/floatuntixf.c",
+"lib/builtins/gcc_personality_v0.c",
+"lib/builtins/int_util.c",
+"lib/builtins/lshrdi3.c",
+"lib/builtins/lshrti3.c",
+"lib/builtins/moddi3.c",
+"lib/builtins/modsi3.c",
+"lib/builtins/modti3.c",
+"lib/builtins/muldc3.c",
+"lib/builtins/muldf3.c",
+"lib/builtins/muldi3.c",
+"lib/builtins/mulodi4.c",
+"lib/builtins/mulosi4.c",
+"lib/builtins/muloti4.c",
+"lib/builtins/mulsc3.c",
+"lib/builtins/mulsf3.c",
+"lib/builtins/multc3.c",
+"lib/builtins/multf3.c",
+"lib/builtins/multi3.c",
+"lib/builtins/mulvdi3.c",
+"lib/builtins/mulvsi3.c",
+"lib/builtins/mulvti3.c",
+"lib/builtins/mulxc3.c",
+"lib/builtins/negdf2.c",
+"lib/builtins/negdi2.c",
+"lib/builtins/negsf2.c",
+"lib/builtins/negti2.c",
+"lib/builtins/negvdi2.c",
+"lib/builtins/negvsi2.c",
+"lib/builtins/negvti2.c",
+"lib/builtins/paritydi2.c",
+"lib/builtins/paritysi2.c",
+"lib/builtins/parityti2.c",
+"lib/builtins/popcountdi2.c",
+"lib/builtins/popcountsi2.c",
+"lib/builtins/popcountti2.c",
+"lib/builtins/powidf2.c",
+"lib/builtins/powisf2.c",
+"lib/builtins/powitf2.c",
+"lib/builtins/powixf2.c",
+"lib/builtins/subdf3.c",
+"lib/builtins/subsf3.c",
+"lib/builtins/subtf3.c",
+"lib/builtins/subvdi3.c",
+"lib/builtins/subvsi3.c",
+"lib/builtins/subvti3.c",
+"lib/builtins/trampoline_setup.c",
+"lib/builtins/truncdfhf2.c",
+"lib/builtins/truncdfsf2.c",
+"lib/builtins/truncsfhf2.c",
+"lib/builtins/trunctfdf2.c",
+"lib/builtins/trunctfsf2.c",
+"lib/builtins/ucmpdi2.c",
+"lib/builtins/ucmpti2.c",
+"lib/builtins/udivdi3.c",
+"lib/builtins/udivmoddi4.c",
+"lib/builtins/udivmodsi4.c",
+"lib/builtins/udivmodti4.c",
+"lib/builtins/udivsi3.c",
+"lib/builtins/udivti3.c",
+"lib/builtins/umoddi3.c",
+"lib/builtins/umodsi3.c",
+"lib/builtins/umodti3.c"
+],
+"compiled_counts": {
+"MIT": 158
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libcompiler_rt.dylib"
+],
+"files": {
+".arcconfig": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+".gitignore": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"CODE_OWNERS.TXT": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"CREDITS.TXT": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"LICENSE.TXT": [
+"MIT",
+"licence-text"
+],
+"Makefile": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"README.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"cmake/Modules/AddCompilerRT.cmake": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"cmake/Modules/CompilerRTCompile.cmake": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"cmake/Modules/CompilerRTDarwinUtils.cmake": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"cmake/Modules/CompilerRTLink.cmake": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"cmake/Modules/CompilerRTUtils.cmake": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"cmake/Modules/SanitizerUtils.cmake": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"cmake/config-ix.cmake": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"include/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"include/sanitizer/allocator_interface.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"include/sanitizer/asan_interface.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"include/sanitizer/common_interface_defs.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"include/sanitizer/coverage_interface.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"include/sanitizer/dfsan_interface.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"include/sanitizer/linux_syscall_hooks.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"include/sanitizer/lsan_interface.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"include/sanitizer/msan_interface.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"include/sanitizer/tsan_interface_atomic.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/BlocksRuntime/Block.h": [
+"MIT",
+"licence-text"
+],
+"lib/BlocksRuntime/Block_private.h": [
+"MIT",
+"licence-text"
+],
+"lib/BlocksRuntime/config.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/BlocksRuntime/data.c": [
+"MIT",
+"licence-text"
+],
+"lib/BlocksRuntime/runtime.c": [
+"MIT",
+"licence-text"
+],
+"lib/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/README.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan.syms.extra": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_activation.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_activation.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_activation_flags.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_allocator.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_allocator.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_blacklist.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_debugging.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_fake_stack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_fake_stack.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_flags.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_flags.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_flags.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_globals.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_init_version.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_interceptors.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_interceptors.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_interface_internal.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_internal.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_linux.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_lock.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_mac.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_malloc_linux.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_malloc_mac.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_malloc_win.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_mapping.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_new_delete.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_poisoning.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_poisoning.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_posix.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_preinit.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_report.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_report.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_rtl.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_stack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_stack.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_stats.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_stats.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_suppressions.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_suppressions.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_thread.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_thread.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_win.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_win_dll_thunk.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/asan_win_dynamic_runtime_thunk.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/scripts/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/scripts/asan_device_setup": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/scripts/asan_symbolize.py": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_asm_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_benchmarks_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_exceptions_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_fake_stack_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_globals_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_interface_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_mac_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_mac_test.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_mac_test_helpers.mm": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_mem_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_noinst_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_oob_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_racy_double_free_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_str_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_test.ignore": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_test_config.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_test_main.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/asan/tests/asan_test_utils.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/10.4-x86_64.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/10.4.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/README.TXT": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/ios-armv7.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/ios-armv7s.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/ios.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/ios6-armv7.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/ios6-armv7s.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/ios7-arm64.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/iossim-i386.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/iossim-x86_64.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/iossim.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/osx-i386.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/osx-x86_64.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/Darwin-excludes/osx.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/LLVM-LICENSE.TXT": [
+"Apache-2.0",
+"licence-text"
+],
+"lib/builtins/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/README.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/absvdi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/absvsi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/absvti2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/adddf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/addsf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/addtf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/addvdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/addvsi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/addvti3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/apple_versioning.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/adddf3vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/addsf3vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_cdcmp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_cdcmpeq_check_nan.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_cfcmp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_cfcmpeq_check_nan.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_dcmp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_div0.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_drsub.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_fcmp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_frsub.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_idivmod.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_ldivmod.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_memcmp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_memcpy.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_memmove.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_memset.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_uidivmod.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/aeabi_uldivmod.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/bswapdi2.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/bswapsi2.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/clzdi2.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/clzsi2.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/comparesf2.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/divdf3vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/divmodsi4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/divsf3vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/divsi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/eqdf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/eqsf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/extendsfdf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/fixdfsivfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/fixsfsivfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/fixunsdfsivfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/fixunssfsivfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/floatsidfvfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/floatsisfvfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/floatunssidfvfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/floatunssisfvfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/gedf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/gesf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/gtdf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/gtsf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/ledf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/lesf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/ltdf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/ltsf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/modsi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/muldf3vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/mulsf3vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/nedf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/negdf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/negsf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/nesf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/restore_vfp_d8_d15_regs.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/save_vfp_d8_d15_regs.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/softfloat-alias.list": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/subdf3vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/subsf3vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/switch16.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/switch32.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/switch8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/switchu8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync-ops.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_add_4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_add_8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_and_4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_and_8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_max_4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_max_8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_min_4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_min_8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_nand_4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_nand_8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_or_4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_or_8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_sub_4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_sub_8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_umax_4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_umax_8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_umin_4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_umin_8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_xor_4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_fetch_and_xor_8.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/sync_synchronize.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/truncdfsf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/udivmodsi4.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/udivsi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/umodsi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/unorddf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm/unordsf2vfp.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/arm64/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/armv6m/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ashldi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ashlti3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ashrdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ashrti3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/assembly.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/atomic.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/atomic_flag_clear.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/atomic_flag_clear_explicit.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/atomic_flag_test_and_set.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/atomic_flag_test_and_set_explicit.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/atomic_signal_fence.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/atomic_thread_fence.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/clear_cache.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/clzdi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/clzsi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/clzti2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/cmpdi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/cmpti2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/comparedf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/comparesf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/comparetf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ctzdi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ctzsi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ctzti2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divdc3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divdf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divmoddi4.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divmodsi4.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divsc3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divsf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divsi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divtf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divti3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/divxc3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/empty.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/emutls.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/enable_execute_stack.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/eprintf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/extenddftf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/extendhfsf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/extendsfdf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/extendsftf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ffsdi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ffsti2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixdfdi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixdfsi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixdfti.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixsfdi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixsfsi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixsfti.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixtfdi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixtfsi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixtfti.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunsdfdi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunsdfsi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunsdfti.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunssfdi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunssfsi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunssfti.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunstfdi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunstfsi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunstfti.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunsxfdi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunsxfsi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixunsxfti.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixxfdi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fixxfti.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatdidf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatdisf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatditf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatdixf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatsidf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatsisf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatsitf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floattidf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floattisf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floattixf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatundidf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatundisf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatunditf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatundixf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatunsidf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatunsisf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatunsitf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatuntidf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatuntisf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/floatuntixf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fp_add_impl.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fp_extend.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fp_extend_impl.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fp_fixint_impl.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fp_fixuint_impl.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fp_lib.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fp_mul_impl.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fp_trunc.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/fp_trunc_impl.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/gcc_personality_v0.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/ashldi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/ashrdi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/chkstk.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/chkstk2.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/divdi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/floatdidf.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/floatdisf.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/floatdixf.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/floatundidf.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/floatundisf.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/floatundixf.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/lshrdi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/moddi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/muldi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/udivdi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/i386/umoddi3.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/int_endianness.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/int_lib.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/int_math.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/int_types.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/int_util.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/int_util.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/lshrdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/lshrti3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/macho_embedded/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/macho_embedded/arm.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/macho_embedded/common.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/macho_embedded/i386.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/macho_embedded/thumb2-64.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/macho_embedded/thumb2.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/moddi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/modsi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/modti3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/muldc3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/muldf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/muldi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/mulodi4.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/mulosi4.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/muloti4.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/mulsc3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/mulsf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/multc3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/multf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/multi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/mulvdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/mulvsi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/mulvti3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/mulxc3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/negdf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/negdi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/negsf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/negti2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/negvdi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/negvsi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/negvti2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/os_version_check.c": [
+"Apache-2.0 WITH LLVM-exception",
+"spdx-tag"
+],
+"lib/builtins/paritydi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/paritysi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/parityti2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/popcountdi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/popcountsi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/popcountti2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/powidf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/powisf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/powitf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/powixf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/DD.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/divtc3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/fixtfdi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/fixunstfdi.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/floatditf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/floatunditf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/gcc_qadd.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/gcc_qdiv.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/gcc_qmul.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/gcc_qsub.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/multc3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/restFP.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/restGPR.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/saveFP.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ppc/saveGPR.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/subdf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/subsf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/subtf3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/subvdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/subvsi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/subvti3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/trampoline_setup.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/truncdfhf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/truncdfsf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/truncsfhf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/trunctfdf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/trunctfsf2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ucmpdi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/ucmpti2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/udivdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/udivmoddi4.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/udivmodsi4.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/udivmodti4.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/udivsi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/udivti3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/umoddi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/umodsi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/umodti3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/x86_64/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/x86_64/chkstk.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/x86_64/chkstk2.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/x86_64/floatdidf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/x86_64/floatdisf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/x86_64/floatdixf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/x86_64/floatundidf.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/x86_64/floatundisf.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/builtins/x86_64/floatundixf.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/cfi/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/cfi/cfi_blacklist.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/dfsan.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/dfsan.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/dfsan.syms.extra": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/dfsan_custom.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/dfsan_flags.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/dfsan_interceptors.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/done_abilist.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/libc_ubuntu1404_abilist.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/scripts/build-libc-list.py": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/dfsan/scripts/check_custom_wrappers.sh": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/interception/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/interception/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/interception/interception.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/interception/interception_linux.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/interception/interception_linux.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/interception/interception_mac.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/interception/interception_mac.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/interception/interception_type_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/interception/interception_win.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/interception/interception_win.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan_allocator.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan_allocator.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan_common.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan_common.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan_common_linux.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan_flags.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan_interceptors.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan_preinit.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan_thread.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/lsan/lsan_thread.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan.syms.extra": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_allocator.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_allocator.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_blacklist.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_chained_origin_depot.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_chained_origin_depot.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_flags.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_flags.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_interceptors.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_interface_internal.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_linux.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_new_delete.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_origin.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_poisoning.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_poisoning.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_report.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_thread.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/msan_thread.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/tests/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/tests/msan_loadable.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/tests/msan_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/tests/msan_test_config.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/msan/tests/msan_test_main.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/GCDAProfiling.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfiling.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfiling.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfilingBuffer.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfilingFile.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfilingInternal.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfilingPlatformDarwin.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfilingPlatformLinux.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfilingPlatformOther.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfilingRuntime.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfilingUtil.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/InstrProfilingUtil.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/profile/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/safestack/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/safestack/safestack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_addrhashmap.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_allocator.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_allocator.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_allocator_interface.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_allocator_internal.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_asm.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_atomic.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_atomic_clang.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_atomic_clang_other.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_atomic_clang_x86.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_atomic_msvc.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_bitvector.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_bvgraph.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_common.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_common.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_common_interceptors.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_common_interceptors_format.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_common_interceptors_ioctl.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_common_libcdep.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_common_nolibc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_common_syscalls.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_coverage_libcdep.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_coverage_mapping_libcdep.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_deadlock_detector.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_deadlock_detector1.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_deadlock_detector2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_deadlock_detector_interface.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_flag_parser.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_flag_parser.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_flags.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_flags.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_flags.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_freebsd.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_interface_internal.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_internal_defs.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_lfstack.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_libc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_libc.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_libignore.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_libignore.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_linux.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_linux.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_linux_libcdep.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_list.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_mac.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_mac.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_mutex.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_persistent_allocator.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_persistent_allocator.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_placement_new.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_platform.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_platform_interceptors.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_platform_limits_linux.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_platform_limits_posix.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_platform_limits_posix.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_posix.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_posix.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_posix_libcdep.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_printf.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_procmaps.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_procmaps_common.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_procmaps_freebsd.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_procmaps_linux.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_procmaps_mac.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_quarantine.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_report_decorator.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_stackdepot.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_stackdepot.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_stackdepotbase.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_stacktrace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_stacktrace.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_stacktrace_libcdep.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_stacktrace_printer.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_stacktrace_printer.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_stoptheworld.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_stoptheworld_linux_libcdep.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_suppressions.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_suppressions.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_symbolizer.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_symbolizer.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_symbolizer_internal.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_symbolizer_libbacktrace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_symbolizer_libbacktrace.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_symbolizer_libcdep.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_symbolizer_mac.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_symbolizer_mac.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_symbolizer_posix_libcdep.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_symbolizer_win.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_syscall_generic.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_syscall_linux_aarch64.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_syscall_linux_x86_64.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_thread_registry.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_thread_registry.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_tls_get_addr.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_tls_get_addr.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_unwind_linux_libcdep.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/sanitizer_win.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/scripts/check_lint.sh": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/scripts/cpplint.py": [
+"BSD-3-Clause",
+"licence-text"
+],
+"lib/sanitizer_common/scripts/gen_dynamic_list.py": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/scripts/litlint.py": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/scripts/litlint_test.py": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/scripts/sancov.py": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_allocator_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_allocator_testlib.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_atomic_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_bitvector_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_bvgraph_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_common_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_deadlock_detector_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_flags_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_format_interceptor_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_ioctl_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_libc_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_linux_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_list_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_mutex_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_nolibc_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_nolibc_test_main.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_posix_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_printf_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_procmaps_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_pthread_wrappers.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_stackdepot_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_stacktrace_printer_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_stacktrace_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_stoptheworld_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_stoptheworld_testlib.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_suppressions_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_symbolizer_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_test_config.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_test_main.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_test_utils.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/sanitizer_thread_registry_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/sanitizer_common/tests/standalone_malloc_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/Makefile.old": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/analyze_libtsan.sh": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/benchmarks/mini_bench_local.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/benchmarks/mini_bench_shared.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/benchmarks/start_many_threads.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/benchmarks/vts_many_threads_bench.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/check_analyze.sh": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/check_cmake.sh": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/check_memcpy.sh": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/dd/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/dd/dd_interceptors.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/dd/dd_rtl.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/dd/dd_rtl.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/go/build.bat": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/go/buildgo.sh": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/go/test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/go/tsan_go.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/Makefile.old": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan.syms.extra": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_clock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_clock.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_defs.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_dense_alloc.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_fd.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_fd.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_flags.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_flags.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_flags.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_ignoreset.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_ignoreset.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_interceptors.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_interceptors.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_interface.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_interface.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_interface_ann.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_interface_ann.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_interface_atomic.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_interface_inl.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_interface_java.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_interface_java.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_md5.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_mman.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_mman.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_mutex.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_mutex.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_mutexset.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_mutexset.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_new_delete.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_platform.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_platform_linux.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_platform_mac.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_platform_windows.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_report.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_report.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_rtl.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_rtl.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_rtl_amd64.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_rtl_mutex.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_rtl_report.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_rtl_thread.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_stack_trace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_stack_trace.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_stat.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_stat.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_suppressions.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_suppressions.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_symbolize.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_symbolize.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_sync.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_sync.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_trace.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_update_shadow_word_inl.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/rtl/tsan_vector.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/rtl/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/rtl/tsan_bench.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/rtl/tsan_mop.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/rtl/tsan_mutex.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/rtl/tsan_posix.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/rtl/tsan_string.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/rtl/tsan_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/rtl/tsan_test_util.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/rtl/tsan_test_util_linux.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/rtl/tsan_thread.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_clock_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_dense_alloc_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_flags_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_mman_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_mutex_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_mutexset_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_shadow_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_stack_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_sync_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_unit_test_main.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/tsan/tests/unit/tsan_vector_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/Makefile.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan.syms.extra": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_checks.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_diag.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_diag.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_flags.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_flags.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_flags.inc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_handlers.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_handlers.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_handlers_cxx.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_handlers_cxx.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_init.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_init.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_init_standalone.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_platform.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_type_hash.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_type_hash.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_type_hash_itanium.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_type_hash_win.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_value.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"lib/ubsan/ubsan_value.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/AppleBI.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/config.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/filter-inputs": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/lib_info.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/lib_platforms.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/lib_util.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/options.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/platform/clang_darwin.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/platform/clang_darwin_test_input.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/platform/clang_linux.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/platform/clang_linux_test_input.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/platform/clang_macho_embedded.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/platform/clang_macho_embedded_test_input.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/platform/darwin_bni.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/platform/multi_arch.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/subdir.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/test/test-util.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"make/util.mk": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/block-static.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/blockimport.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/byrefaccess.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/byrefcopy.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/byrefcopycopy.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/byrefcopyinner.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/byrefcopyint.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/byrefcopystack.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/byrefsanity.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/byrefstruct.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/c99.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/cast.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/constassign.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/copy-block-literal-rdar6439600.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/copyconstructor.C": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/copynull.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/dispatch_async.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/dispatch_call_Block_with_release.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/fail.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/flagsisa.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/globalexpression.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/goto.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/hasdescriptor.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/josh.C": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/k-and-r.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/large-struct.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/localisglobal.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/macro.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/makefile": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/modglobal.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/nestedimport.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/nullblockisa.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/objectRRGC.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/objectassign.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/orbars.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/rdar6396238.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/rdar6405500.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/rdar6414583.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/recursive-block.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/recursive-test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/recursiveassign.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/reference.C": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/rettypepromotion.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/returnfunctionptr.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/shorthandexpression.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/sizeof.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/small-struct.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/structmember.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/testfilerunner.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/testfilerunner.m": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/varargs-bad-assign.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/varargs.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/variadic.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/BlocksRuntime/voidarg.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Android/coverage-android.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Android/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/abort_on_error.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/address-range-limit.mm": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/asan_gen_prefixes.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/atos-symbolizer-dyld-root-path.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/atos-symbolizer.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/crashlog-stacktraces.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/cstring_literals_regtest.mm": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/dladdr-demangling.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/dyld_insert_libraries_reexec.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/dyld_insert_libraries_remove.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/empty-section.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/interface_symbols_darwin.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/linked-only.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/malloc_set_zone_name-mprotect.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/malloc_zone-protected.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/mixing-global-constructors.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/objc-odr.mm": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/reexec-insert-libraries-env.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/sandbox-symbolizer.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/suppressions-darwin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/suppressions-sandbox.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Darwin/unset-insert-libraries-on-exec.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/blacklist-extra.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/echo-env.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/init-order-atexit-extra.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/initialization-blacklist-extra.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/initialization-blacklist-extra2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/initialization-blacklist.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/initialization-bug-extra.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/initialization-bug-extra2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/initialization-constexpr-extra.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/initialization-nobug-extra.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Helpers/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/abort_on_error.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/activation-options.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/asan-asm-stacktrace-test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/asan_default_suppressions.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/asan_dlopen_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/asan_prelink_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/asan_preload_test-1.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/asan_preload_test-2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/asan_rt_confict_test-1.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/asan_rt_confict_test-2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/clang_gcc_abi.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/clone_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/coverage-missing.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/function-sections-are-bad.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/globals-gc-sections.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/init-order-dlopen.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/init_fini_sections.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/initialization-bug-any-order.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/interception_malloc_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/interception_readdir_r_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/interception_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/interface_symbols_linux.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/kernel-area.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/leak.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/leak_check_segv.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/malloc-in-qsort.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/malloc_delete_mismatch.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/nohugepage_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/odr-violation.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/overflow-in-qsort.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/preinit_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/pthread_create_version.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/ptrace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/quarantine_size_mb.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/read_binary_name_regtest.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/rlimit_mmap_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/shmctl.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/signal_during_stop_the_world.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/sized_delete_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/stack-overflow-sigbus.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/stack-trace-dlclose.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/static_tls.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/stress_dtls.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/swapcontext_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/syscalls.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/uar_signals.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Linux/unpoison_tls.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/allow_user_segv.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/asan-symbolize-bad-path.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/asan-symbolize-sanity-test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/asprintf.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/assign_large_valloc_to_global.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/closed-fds.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/coverage-caller-callee.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/coverage-direct-activation.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/coverage-direct-large.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/coverage-direct.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/coverage-fork-direct.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/coverage-fork.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/coverage-maybe-open-file.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/coverage-module-unloaded.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/coverage-sandboxing.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/coverage.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/current_allocated_bytes.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/deep_call_stack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/deep_thread_stack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/dlclose-test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/free_hook_realloc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/freopen.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/gc-test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/glob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/glob_test_root/aa": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/glob_test_root/ab": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/glob_test_root/ba": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/init-order-pthread-create.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/interception-in-shared-lib-test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/ioctl.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/large_allocator_unpoisons_on_free.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/log_path_fork_test.cc.disabled": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/new_array_cookie_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/new_array_cookie_uaf_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/new_array_cookie_with_new_from_class.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/readv.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/shared-lib-test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/stack-overflow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/stack-use-after-return.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/start-deactivated.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/strerror_r_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/tsd_dtor_leak.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/wait.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/wait3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/wait4.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Posix/waitid.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/aligned_mallocs.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/allocators_sanity.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/beginthreadex.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/bind_io_completion_callback.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/bitfield.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/bitfield_uaf.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/calloc_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/calloc_right_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/calloc_uaf.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/coverage-basic.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/crt_initializers.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/default_options.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/demangled_names.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_aligned_mallocs.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_allocators_sanity.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_and_lib.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_cerr.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_control_c.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_host.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_intercept_memchr.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_intercept_memcpy.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_intercept_memcpy_indirect.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_intercept_memset.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_intercept_strlen.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_large_function.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_malloc_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_malloc_uaf.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_noreturn.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_null_deref.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_operator_array_new_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_operator_array_new_with_dtor_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_poison_unpoison.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_report_globals_symbolization_at_startup.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_seh.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_stack_use_after_return.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/dll_thread_stack_array_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/double_free.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/double_operator_delete.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/free_hook_realloc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/fuse-lld.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/global_const_string.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/global_const_string_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/hello_world.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/intercept_memcpy.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/intercept_strdup.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/intercept_strlen.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/iostream_sbo.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/longjmp.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/malloc_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/malloc_right_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/malloc_uaf.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/null_deref.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/null_deref_multiple_dlls.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/on_error_callback.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/oom.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/operator_array_new_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/operator_array_new_right_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/operator_array_new_uaf.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/operator_array_new_with_dtor_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/operator_delete_wrong_argument.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/operator_new_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/operator_new_right_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/operator_new_uaf.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/queue_user_work_item.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/queue_user_work_item_report.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/realloc_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/realloc_right_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/realloc_uaf.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/report_after_syminitialize.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/report_globals_reload_dll.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/report_globals_vs_freelibrary.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/seh.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/shadow_mapping_failure.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/stack_array_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/stack_array_right_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/stack_array_sanity.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/stack_use_after_return.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/symbols_path.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/thread_simple.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/thread_stack_array_left_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/thread_stack_array_right_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/thread_stack_reuse.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/thread_stress.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/thread_suspended.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/throw_catch.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/unsymbolized.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/use_after_realloc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/use_after_return_linkage.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/windows_h.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/wrong_downcast_on_heap.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/Windows/wrong_downcast_on_stack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/alloca_big_alignment.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/alloca_detect_custom_size_.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/alloca_instruments_all_paddings.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/alloca_loop_unpoisoning.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/alloca_overflow_partial.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/alloca_overflow_right.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/alloca_safe_access.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/alloca_underflow_left.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/alloca_vla_interact.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/allocator_returns_null.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/asan_and_llvm_coverage_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/asan_options-help.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/atexit_stats.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/atoi_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/atol_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/atoll_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/blacklist.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/contiguous_container.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/contiguous_container_crash.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/coverage-and-lsan.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/coverage-caller-callee-total-count.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/coverage-disabled.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/coverage-levels.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/coverage-order-pcs.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/coverage-reset.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/coverage-tracing.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/debug_locate.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/debug_mapping.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/debug_ppc64_mapping.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/debug_report.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/debug_stacks.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/deep_stack_uaf.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/deep_tail_call.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/default_blacklist.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/default_options.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/describe_address.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/double-free.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/dump_instruction_bytes.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/force_inline_opt0.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/frexp_interceptor.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/global-demangle.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/global-location.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/global-overflow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/heap-overflow-large.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/heap-overflow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/heavy_uar_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/huge_negative_hea_oob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/init-order-atexit.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/initialization-blacklist.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/initialization-bug.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/initialization-constexpr.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/initialization-nobug.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/inline.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/interception_failure_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/interface_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/intra-object-overflow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/invalid-free.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/large_func_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/log-path_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/longjmp.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/lsan_annotations.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/malloc_context_size.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/malloc_fill.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/max_redzone.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/memcmp_strict_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/memcmp_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/memset_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/mmap_limit_mb.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/no_asan_gen_globals.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/null_deref.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/on_error_callback.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/partial_right.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/poison_partial.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/print_summary.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/printf-1.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/printf-2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/printf-3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/printf-4.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/printf-5.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/sanity_check_pure_c.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/sleep_before_dying.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/speculative_load.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/stack-buffer-overflow-with-position.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/stack-buffer-overflow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/stack-frame-demangle.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/stack-oob-frames.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strcasestr-1.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strcasestr-2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strcasestr_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strcat_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strchr_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strcmp_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strcspn-1.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strcspn-2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strcspn_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strdup_oob_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strip_path_prefix.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strncat_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strncpy-overflow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strpbrk-1.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strpbrk-2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strpbrk_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strspn-1.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strspn-2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strspn_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strstr-1.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strstr-2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strstr_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strtol_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/strtoll_strict.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/suppressions-exec-relative-location.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/suppressions-function.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/suppressions-interceptor.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/suppressions-library.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/throw_call_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/throw_catch.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/throw_invoke_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/time_interceptor.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/uar_and_exceptions.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/unaligned_loads_and_stores.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/use-after-delete.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/use-after-free-right.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/use-after-free.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/use-after-poison.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/use-after-scope-dtor-order.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/use-after-scope-inlined.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/use-after-scope-nobug.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/use-after-scope-temp.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/use-after-scope.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/verbose-log-path_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/vla_chrome_testcase.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/vla_condition_overflow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/vla_loop_overfow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/TestCases/zero_page_pc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/Unit/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/android_commands/android_common.py": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/android_commands/android_compile.py": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/android_commands/android_run.py": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/lit.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/asan/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/absvdi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/absvsi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/absvti2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/adddf3vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/addsf3vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/addtf3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/addvdi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/addvsi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/addvti3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/arm/aeabi_cdcmpeq_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/arm/aeabi_cdcmple_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/arm/aeabi_cfcmpeq_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/arm/aeabi_cfcmple_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/arm/aeabi_drsub_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/arm/aeabi_frsub_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/arm/call_apsr.S": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/arm/call_apsr.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ashldi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ashlti3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ashrdi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ashrti3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/bswapdi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/bswapsi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/clear_cache_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/clzdi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/clzsi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/clzti2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/cmpdi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/cmpti2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/comparedf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/comparesf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ctzdi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ctzsi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ctzti2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divdc3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divdf3vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divdi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divmodsi4_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divsc3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divsf3vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divsi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divtc3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divtf3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divti3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/divxc3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/enable_execute_stack_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/endianness.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/eqdf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/eqsf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/eqtf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/extebdsfdf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/extenddftf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/extendhfsf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/extendsftf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ffsdi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ffsti2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixdfdi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixdfsivfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixdfti_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixsfdi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixsfsivfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixsfti_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixtfsi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunsdfdi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunsdfsi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunsdfsivfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunsdfti_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunssfdi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunssfsi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunssfsivfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunssfti_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunstfdi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunstfsi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunsxfdi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunsxfsi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixunsxfti_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixxfdi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fixxfti_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatdidf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatdisf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatditf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatdixf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatsidfvfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatsisfvfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatsitf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floattidf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floattisf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floattixf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatundidf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatundisf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatunditf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatundixf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatunsitf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatunssidfvfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatunssisfvfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatuntidf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatuntisf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/floatuntixf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/fp_test.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/gcc_personality_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/gcc_personality_test_helper.cxx": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/gedf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/gesf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/getf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/gtdf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/gtsf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/gttf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ledf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/lesf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/letf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/lshrdi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/lshrti3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ltdf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ltsf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/lttf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/moddi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/modsi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/modti3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/muldc3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/muldf3vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/muldi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/mulodi4_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/mulosi4_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/muloti4_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/mulsc3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/mulsf3vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/multc3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/multf3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/multi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/mulvdi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/mulvsi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/mulvti3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/mulxc3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/nedf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/negdf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/negdi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/negsf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/negti2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/negvdi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/negvsi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/negvti2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/nesf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/netf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/paritydi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/paritysi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/parityti2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/popcountdi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/popcountsi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/popcountti2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/powidf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/powisf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/powitf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/powixf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/DD.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/fixtfdi_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/floatditf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/floatditf_test.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/floatunditf_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/floatunditf_test.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/qadd_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/qdiv_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/qmul_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/qsub_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ppc/test": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/subdf3vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/subsf3vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/subtf3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/subvdi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/subvsi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/subvti3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/test": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/trampoline_setup_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/truncdfhf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/truncdfsf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/truncdfsf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/truncsfhf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/trunctfdf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/trunctfsf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ucmpdi2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/ucmpti2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/udivdi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/udivmoddi4_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/udivmodsi4_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/udivmodti4_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/udivsi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/udivti3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/umoddi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/umodsi3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/umodti3_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/unorddf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/unordsf2vfp_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/Unit/unordtf2_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/ashldi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/ashrdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/divdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/floatdidf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/floatdisf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/floatdixf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/floatundidf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/floatundisf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/floatundixf.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/lshrdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/moddi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/modsi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/muldi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/negdi2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/time": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/timing.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/udivdi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/builtins/timing/umoddi3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/README.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/anon-namespace.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/bad-cast.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/base-derived-destructor.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/create-derivers.test": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/icall/bad-signature.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/icall/external-call.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/icall/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/lit.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/multiple-inheritance.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/nvcall.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/overwrite.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/sibling.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/simple-fail.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/simple-pass.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/utils.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/cfi/vdtor.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/Inputs/flags_abilist.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/basic.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/custom.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/dump_labels.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/flags.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/fncall.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/label_count.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/lit.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/propagate.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/vararg.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/dfsan/write_callback.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lit.common.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lit.common.configured.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/cleanup_in_tsd_destructor.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/disabler.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/disabler_in_tsd_destructor.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/do_leak_check_override.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/fork.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/fork_threaded.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/high_allocator_contention.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/ignore_object.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/ignore_object_errors.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/large_allocation_leak.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/leak_check_at_exit.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/leak_check_before_thread_started.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/link_turned_off.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/new_array_with_dtor_0.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/pointer_to_self.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/print_suppressions.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/recoverable_leak_check.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/register_root_region.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/sanity_check_pure_c.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/stale_stack_leak.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/suppressions_default.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/suppressions_file.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/swapcontext.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_after_return.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_globals_initialized.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_globals_uninitialized.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_poisoned_asan.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_registers.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_stacks.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_stacks_threaded.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_tls_dynamic.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_tls_pthread_specific_dynamic.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_tls_pthread_specific_static.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_tls_static.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/TestCases/use_unaligned.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/lit.common.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/lsan/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/fopencookie.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/forkpty.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/getresid.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/glob.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/glob_altdirfunc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/glob_nomatch.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/glob_test_root/aa": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/glob_test_root/ab": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/glob_test_root/ba": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/ioctl_sound.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/mallinfo.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/mincore.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/obstack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/process_vm_readv.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/sunrpc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/sunrpc_bytes.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/sunrpc_string.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/syscalls.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/tcgetattr.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/xattr.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Linux/xattr_test_root/a": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/Unit/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/allocator_mapping.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/allocator_returns_null.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/backtrace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/c-strdup.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/chained_origin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/chained_origin_empty_stack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/chained_origin_limits.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/chained_origin_memcpy.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/chained_origin_with_signals.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/check_mem_is_initialized.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/coverage-levels.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/cxa_atexit.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/death-callback.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/default_blacklist.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dlerror.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dso-origin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtls_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtor-base-access.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtor-bit-fields.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtor-derived-class.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtor-member.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtor-multiple-inheritance-nontrivial-class-members.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtor-multiple-inheritance.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtor-trivial-class-members.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtor-trivial.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtor-vtable-multiple-inheritance.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/dtor-vtable.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/errno.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/fork.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/ftime.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/getaddrinfo-positive.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/getaddrinfo.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/getc_unlocked.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/getline.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/heap-origin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/icmp_slt_allones.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/iconv.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/if_indextoname.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/ifaddrs.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/initgroups.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/inline.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/insertvalue_origin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/ioctl.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/ioctl_custom.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/keep-going-dso.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/keep-going.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/lit.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/memcmp_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/mktime.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/mmap.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/mmap_below_shadow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/msan_check_mem_is_initialized.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/msan_copy_shadow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/msan_dump_shadow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/msan_print_shadow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/msan_print_shadow2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/msan_print_shadow3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/mul_by_const.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/no_sanitize_memory.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/no_sanitize_memory_prop.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/origin-store-long.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/param_tls_limit.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/poison_in_free.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/print_stats.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/pthread_getattr_np_deadlock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/pthread_setcancelstate.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/rand_r.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/readdir64.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/realloc-large-origin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/realloc-origin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/report-demangling.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/scandir.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/scandir_null.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/scandir_test_root/aaa": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/scandir_test_root/aab": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/scandir_test_root/bbb": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/select.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/select_float_origin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/select_origin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/sem_getvalue.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/setlocale.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/signal_stress_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/sigwait.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/sigwaitinfo.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/stack-origin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/stack-origin2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/strerror_r-non-gnu.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/strlen_of_shadow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/strxfrm.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/sync_lock_set_and_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/test.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/textdomain.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/times.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/tls_reuse.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/tsearch.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/tzset.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/unaligned_read_origin.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/unpoison_string.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/use-after-dtor.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/use-after-free.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/vector_cvt.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/msan/vector_select.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/Inputs/gcc-flag-compatibility.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/Inputs/instrprof-dlopen-func.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/Inputs/instrprof-dlopen-func2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/Inputs/instrprof-dlopen-main.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/Inputs/instrprof-dynamic-a.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/Inputs/instrprof-dynamic-b.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/Inputs/instrprof-dynamic-header.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/Inputs/instrprof-dynamic-main.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/gcc-flag-compatibility.test": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-basic.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-dlopen.test": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-dynamic-one-shared.test": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-dynamic-two-shared.test": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-override-filename-then-reset-default.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-override-filename-with-env.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-override-filename.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-reset-counters.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-set-filename-then-reset-default.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-set-filename.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-without-libc.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-write-file-atexit-explicitly.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-write-file-only.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/instrprof-write-file.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/lit.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/profile/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/buffer-copy-vla.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/buffer-copy.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/init.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/lit.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/lto.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/overflow.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/pthread-cleanup.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/pthread.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/safestack/utils.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Darwin/abort_on_error.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Darwin/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/abort_on_error.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/aligned_alloc.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/assert.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/clock_gettime.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/fpe.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/getpass.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/getpwnam_r_invalid_user.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/hard_rss_limit_mb_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/mlock_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/open_memstream.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/ptrace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/sanitizer_set_death_callback_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/sched_getparam.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/sem_init_glibc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/signal_segv_handler.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/soft_rss_limit_mb_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Linux/timerfd.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Posix/decorate_proc_maps.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/Posix/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/corelimit.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/malloc_hook.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/options-help.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/options-include.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/options-invalid.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/print-stack-trace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/pthread_mutexattr_get.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/strcasestr.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/strcspn.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/strpbrk.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/strspn.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/TestCases/strstr.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/Unit/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/lit.common.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/sanitizer_common/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/Linux/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/Linux/mutex_robust.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/Linux/mutex_robust2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/Linux/user_fopen.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/Linux/user_malloc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/Unit/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/aligned_vs_unaligned_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/allocator_returns_null.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/annotate_happens_before.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/atexit.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/atexit2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/atomic_free.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/atomic_free2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/atomic_free3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/atomic_norace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/atomic_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/atomic_stack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/barrier.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/bench.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/bench_acquire_only.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/bench_acquire_release.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/bench_local_mutex.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/bench_mutex.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/bench_release_only.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/bench_rwmutex.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/bench_shadow_flush.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/bench_single_writer.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/bench_ten_mutexes.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/benign_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/blacklist.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/blacklist2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/cond.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/cond_cancel.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/cond_destruction.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/cond_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/cond_version.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/deadlock_detector_stress_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/deep_stack1.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/default_options.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/deflake.bash": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/dl_iterate_phdr.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/dlclose.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_close_norace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_close_norace2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_dup_norace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_dup_norace2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_dup_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_location.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_pipe_norace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_pipe_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_socket_connect_norace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_socket_norace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_socketpair_norace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fd_stdout_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fork_atexit.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fork_deadlock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fork_multithreaded.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/fork_multithreaded3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/free_race.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/free_race.c.supp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/free_race2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/getline_nohang.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/global_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/global_race2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/global_race3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/halt_on_error.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/heap_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_free.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_lib0.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_lib0.cc.supp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_lib1.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_lib1.cc.supp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_lib2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_lib2.cc.supp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_lib3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_lib3.cc.supp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_lib_lib.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_malloc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/ignore_sync.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/inlined_memcpy_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/inlined_memcpy_race2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/interface_atomic_test.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_alloc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_finalizer.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_heap_init.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_lock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_lock_move.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_lock_rec.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_lock_rec_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_move_overlap.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_move_overlap_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_race_move.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_race_pc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_rwlock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_symbolization.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/java_volatile.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/large_malloc_meta.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/libcxx/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/libcxx/std_shared_ptr.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/lit.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/load_shared_lib.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/longjmp.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/longjmp2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/longjmp3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/longjmp4.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/malloc_overflow.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/malloc_stack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/map32bit.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/memcmp_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/memcpy_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mmap_large.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mmap_stress.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mop1.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mop_with_offset.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mop_with_offset2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/must_deadlock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutex_bad_read_lock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutex_bad_read_unlock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutex_bad_unlock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutex_cycle2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutex_destroy_locked.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutex_double_lock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutexset1.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutexset2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutexset3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutexset4.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutexset5.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutexset6.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutexset7.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/mutexset8.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/printf-1.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/pthread_atfork_deadlock.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_on_barrier.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_on_barrier2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_on_heap.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_on_mutex.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_on_mutex2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_on_puts.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_on_read.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_on_speculative_load.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_on_write.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_stress.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_top_suppression.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_top_suppression1.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/race_with_finished_thread.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/real_deadlock_detector_stress_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/restore_stack.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/setuid.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/setuid2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/signal_cond.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/signal_errno.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/signal_longjmp.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/signal_malloc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/signal_recursive.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/signal_reset.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/signal_sync.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/signal_thread.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/signal_write.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/sigsuspend.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/simple_race.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/simple_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/simple_stack.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/simple_stack2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/sleep_sync.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/sleep_sync2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/stack_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/stack_race2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/stack_sync_reuse.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/static_init1.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/static_init2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/static_init3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/static_init4.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/static_init5.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/static_init6.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/sunrpc.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/suppress_same_address.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/suppress_same_stacks.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/suppressions_global.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/suppressions_global.cc.supp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/suppressions_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/suppressions_race.cc.supp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/suppressions_race2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/suppressions_race2.cc.supp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/test.h": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/test_output.sh": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_detach.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_detach2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_end_with_ignore.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_end_with_ignore2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_end_with_ignore3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_leak.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_leak2.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_leak3.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_leak4.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_leak5.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_name.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/thread_name2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/tiny_race.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/tls_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/tls_race2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/tsan-vs-gvn.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/unaligned_norace.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/unaligned_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/vfork.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/virtual_inheritance_compile_bug.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/vptr_benign_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/vptr_harmful_race.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/vptr_harmful_race2.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/vptr_harmful_race3.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/vptr_harmful_race4.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/tsan/write_in_reader_lock.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Float/cast-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/add-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/div-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/div-zero.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/incdec-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/mul-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/negate-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/no-recover.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/shift.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/sub-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/summary.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/uadd-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/uincdec-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/umul-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Integer/usub-overflow.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/Linux/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/Linux/ubsan_options.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/bool.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/bounds.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/coverage-levels.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/deduplication.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/enum.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/log-path_test.cc": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/missing_return.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/nonnull-arg.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/nonnull.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/unreachable.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/Misc/vla.c": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/TypeCheck/Function/function.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/TypeCheck/Function/lit.local.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/TypeCheck/misaligned.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/TypeCheck/null.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/TypeCheck/vptr-virtual-base-construction.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/TypeCheck/vptr-virtual-base.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/TestCases/TypeCheck/vptr.cpp": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/lit.common.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"test/ubsan/lit.site.cfg.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"unittests/CMakeLists.txt": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"unittests/lit.common.unit.cfg": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"unittests/lit.common.unit.configured.in": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"www/content.css": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"www/index.html": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"www/menu.css": [
+"MIT",
+"directory: LICENSE.TXT"
+],
+"www/menu.html.incl": [
+"MIT",
+"directory: LICENSE.TXT"
+]
+},
+"fork": "compiler-rt",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/compiler-rt",
+"revision": "b9cde1220085b4c669d1aff700f2db4ada979008",
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"Apache-2.0": 1,
+"Apache-2.0 WITH LLVM-exception": 1,
+"BSD-3-Clause": 1,
+"MIT": 1956
+},
+"tree_sha256": "5fde5f19da2031ccc09f58db800997c52bb7bc83f1f8cdd492989d96a72a2f5a",
+"url": "https://github.com/darlinghq/darling-compiler-rt",
+"v": 0
+}
