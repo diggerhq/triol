@@ -1,0 +1,41 @@
+== 2027-01-01T02:05:19.945Z STEP build
+== 2027-01-01T02:05:19.956Z STEP host
+== 2027-01-01T02:05:50.519Z STEP clone
+== 2027-01-01T02:06:01.802Z STEP build-image
+build-image rc=0 seconds=182 copied_paths=194 built_drvs=22
+== 2027-01-01T02:09:03.622Z STEP build-runner
+build-runner rc=0 seconds=152 copied_paths=295 built_drvs=5
+== 2027-01-01T02:11:35.991Z STEP artifacts
+image /nix/store/rcxrsf8wdhcfyjwqfpvva2pggln1rkix-puredarwin-image-0.1
+runner /nix/store/kzh9pfgfm2487qak2r5kpsinz82d0q9x-puredarwin-arm64-virt
+-r--r--r-- 1 agent agent 1358954496 Jan  1  1970 puredarwin-arm64-virt-minimal.img
+edc47e009503e8112666f34568093809cdfd63e7e6ebc81a5477870fa2208d1d  /home/agent/.local/share/nix/root/nix/store/rcxrsf8wdhcfyjwqfpvva2pggln1rkix-puredarwin-image-0.1/puredarwin-arm64-virt-minimal.img
+qemu /nix/store/1gw9h1cydc2d1pxmcjpsqaacmy7swr7n-qemu-10.2.4
+== 2027-01-01T02:11:37.526Z STEP done
+build rc=0 seconds=378
+== 2027-01-01T02:11:37.532Z STEP jq-disk
+/tmp/d02-pdl/jq: OK
+size=841504
+== 2027-01-01T02:11:37.657Z STEP boot-and-run
+serialdrive rc=0 seconds=132
+boot {'status': 'prompt', 's': 66.519, 'proven_s': 67.076, 'probes': [30.939, 66.519]}
+probe done 0
+fetch done 0
+hash done 0
+version done 134
+case-normal-add done 0
+case-select-map done 0
+case-group-count done 0
+case-raw-csv done 0
+case-arg-null-input done 0
+case-unicode-explode done 0
+case-slurp-file done 0
+case-fail-truncated-json done 0
+case-fail-filter-syntax done 0
+case-fail-type-error done 0
+case-fail-error-builtin done 0
+case-fail-missing-file done 0
+case-fail-exit-status-null done 0
+case-fail-halt-error-7 done 0
+case-fail-unknown-option done 0
+== 2027-01-01T02:13:49.748Z STEP done
