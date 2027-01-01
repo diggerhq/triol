@@ -1,0 +1,77 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/deps/tirol_process-9e3529dd463399ff)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lifecycle.rs (target/debug/deps/lifecycle-5a0edb575cc3dfbd)
+
+running 22 tests
+test adopting_a_zombie_wakes_pid_1 ... ok
+test inherited_file_shares_its_offset ... ok
+test kill_results ... ok
+test newest_exited_child_is_reaped_first ... ok
+test exit_status_words ... ok
+test reader_sees_eof_when_the_last_writer_goes ... ok
+test full_pipe_blocks_the_writer_until_read ... ok
+test failed_exec_keeps_the_caller ... ok
+test dup2_onto_itself_keeps_cloexec ... ok
+test argv_and_environment_reach_the_image ... ok
+test parent_killed_while_waiting ... ok
+test closed_ends_and_bad_descriptors ... ok
+test spawn_inherits_and_applies_file_actions ... ok
+test waiter_wakes_when_a_child_exits ... ok
+test failing_spawns_leave_nothing ... ok
+test table_full_is_eagain_and_recovers ... ok
+test writer_with_no_reader_dies_of_sigpipe ... ok
+test successful_child_is_reaped_once ... ok
+test pids_wrap_and_skip_zombies ... ok
+test grandchildren_outlive_and_are_reaped_by_pid_1 ... ok
+test wnohang_and_selectors ... ok
+test many_rounds_leave_nothing ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/real.rs (target/debug/deps/real-fcd829e3ea8f0f44)
+
+running 3 tests
+test leaking_release_is_caught ... ok
+test real_tasks_come_and_go ... ok
+test failed_loads_leave_no_task ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vector.rs (target/debug/deps/vector-3af73d595bfb8c37)
+
+running 1 test
+test cases_match_the_darwin_column ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tirol_process
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+host model: 19 cases match the linux column
+unmutated copy passes
+caught: exit leaks its image (reap leaks a handle)
+caught: exit keeps descriptors open
+caught: reap leaves the zombie in the table
+caught: orphans are not reparented
+caught: oldest exited child reaped first (Linux order)
+caught: kill of a zombie is ESRCH
+caught: SIGPIPE does not kill the writer
+caught: failed spawn is not rolled back
+caught: close-on-exec descriptors survive spawn
+caught: failed exec releases the old image first
+caught: last writer closing does not wake the reader
+caught: exit status not shifted
+caught: wait4 does not sleep
+caught: PSFA_CLOSE of a closed descriptor ignored (glibc behavior)
+14/14 mutants caught
+F06 check: pass

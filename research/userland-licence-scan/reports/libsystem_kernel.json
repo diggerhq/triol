@@ -1,0 +1,192 @@
+{
+"compiled": [
+"src/errno.S",
+"src/mach_msg.c"
+],
+"compiled_counts": {
+"Apache-2.0": 2
+},
+"deny": [],
+"dylibs": [
+"/usr/lib/system/libsystem_kernel.dylib"
+],
+"files": {
+".gitignore": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"PROVENANCE.json": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"README.md": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"check.sh": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"facts/e04-standin.json": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"facts/xnu-l04.json": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"harness/common.h": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"harness/driver.c": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"harness/kernel.c": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"harness/link.ld": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"src/errno.S": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"src/mach_msg.c": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"src/mig_support.h": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"tests/l06_tsd_stub.h": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"tools/gen.py": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"tools/mutants.py": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"tools/record.py": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"tools/run.py": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"vectors/v0.json": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+],
+"vectors/v0.txt": [
+"Apache-2.0",
+"a11: tirol-l04-libsystem-kernel"
+]
+},
+"fork": "libsystem_kernel",
+"governing": {},
+"kind": "tirol",
+"path": "runtime/libsystem_kernel",
+"revision": null,
+"stock_counts": {
+"NOASSERTION": 20
+},
+"stock_differences": {
+".gitignore": [
+"NOASSERTION",
+"none"
+],
+"PROVENANCE.json": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"check.sh": [
+"NOASSERTION",
+"none"
+],
+"facts/e04-standin.json": [
+"NOASSERTION",
+"none"
+],
+"facts/xnu-l04.json": [
+"NOASSERTION",
+"none"
+],
+"harness/common.h": [
+"NOASSERTION",
+"none"
+],
+"harness/driver.c": [
+"NOASSERTION",
+"none"
+],
+"harness/kernel.c": [
+"NOASSERTION",
+"none"
+],
+"harness/link.ld": [
+"NOASSERTION",
+"none"
+],
+"src/errno.S": [
+"NOASSERTION",
+"none"
+],
+"src/mach_msg.c": [
+"NOASSERTION",
+"none"
+],
+"src/mig_support.h": [
+"NOASSERTION",
+"none"
+],
+"tests/l06_tsd_stub.h": [
+"NOASSERTION",
+"none"
+],
+"tools/gen.py": [
+"NOASSERTION",
+"none"
+],
+"tools/mutants.py": [
+"NOASSERTION",
+"none"
+],
+"tools/record.py": [
+"NOASSERTION",
+"none"
+],
+"tools/run.py": [
+"NOASSERTION",
+"none"
+],
+"vectors/v0.json": [
+"NOASSERTION",
+"none"
+],
+"vectors/v0.txt": [
+"NOASSERTION",
+"none"
+]
+},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"Apache-2.0": 20
+},
+"tree_sha256": "0f10a3937737d2abfc5c7a804be54dce759628c22bdccf48da4eae50eb4fbc37",
+"url": null,
+"v": 0
+}

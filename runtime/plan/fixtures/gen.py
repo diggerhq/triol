@@ -22,6 +22,7 @@ MH_MAGIC_64 = 0xFEEDFACF
 CPU_TYPE_ARM64 = 0x0100000C
 MH_EXECUTE, MH_DYLIB = 2, 6
 MH_NOUNDEFS, MH_DYLDLINK, MH_TWOLEVEL, MH_PIE = 0x1, 0x4, 0x80, 0x200000
+MH_HAS_TLV_DESCRIPTORS = 0x800000
 
 LC_SEGMENT_64 = 0x19
 LC_LOAD_DYLIB = 0xC
@@ -35,6 +36,7 @@ LC_DYLD_CHAINED_FIXUPS = 0x80000034
 LC_DYLD_EXPORTS_TRIE = 0x80000033
 
 S_REGULAR, S_NON_LAZY, S_LAZY, S_MOD_INIT = 0x0, 0x6, 0x7, 0x9
+S_TLV_REGULAR, S_TLV_ZEROFILL, S_TLV_VARIABLES, S_TLV_INIT = 0x11, 0x12, 0x13, 0x15
 S_ATTR_PURE_INSTRUCTIONS = 0x80000000
 S_ATTR_DEBUG = 0x02000000
 
@@ -268,7 +270,7 @@ RET = 0xD65F03C0
 
 def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), rebases_data=(),
           init_ptrs=1, chained=False, extra_cmds=(), entry_off=0x1000, pie=True, twolevel=True,
-          extra_seg=None):
+          extra_seg=None, tlv=None):
     """Build one image. Layout (segment index: name):
     exe: 0 __PAGEZERO, 1 __TEXT, 2 __DATA, 3 __LINKEDIT  (base 0x100000000)
     dylib: 0 __TEXT, 1 __DATA, 2 __LINKEDIT               (base 0)
@@ -280,6 +282,10 @@ def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), re
     extra_seg: dict(name, vmoff, vmsize, filesize, file_bytes, prot) appends one more segment
     (after __LINKEDIT, so fixup segment indices do not move) whose file range is `file_bytes`
     bytes appended after the linkedit data, with one S_REGULAR debug section covering them.
+    tlv (A12-1): dict(offsets, data, bss, flag=True, init_funcs=False). Adds __thread_vars at
+    __DATA+0x200 (one 24-byte descriptor {thunk, key 0, offset} per entry of `offsets`; bind
+    each thunk with a binds entry of slot 'tlv'), __thread_data at +0x280 holding `data`, and
+    __thread_bss (`bss` bytes) at the next 16-byte boundary, both aligned 2^4.
     """
     exe = kind == "exe"
     base = 0x100000000 if exe else 0
@@ -309,8 +315,12 @@ def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), re
         fix_chain.append((0x100 + doff, "rebase", toff))
 
     nb, lb, imports = [], [], []
+    if tlv:
+        for i, o in enumerate(tlv["offsets"]):
+            struct.pack_into("<QQ", f, data_fileoff + 0x200 + 24 * i + 8, 0, o)
+        f[data_fileoff + 0x280:data_fileoff + 0x280 + len(tlv["data"])] = tlv["data"]
     for slot, idx, ordinal, sym, weak, addend in binds:
-        off = (0x0 if slot == "got" else 0x40) + 8 * idx
+        off = {"got": 0x0, "la": 0x40, "tlv": 0x200}[slot] + (24 if slot == "tlv" else 8) * idx
         entry = dict(seg=data_seg, off=off, ordinal=ordinal, name=sym, weak=weak, addend=addend)
         (nb if slot == "got" else lb).append(entry)
         if chained:
@@ -349,6 +359,17 @@ def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), re
     text_s = section("__text", "__TEXT", text_vm + 0x1000, 0x40, 0x1000, S_ATTR_PURE_INSTRUCTIONS | 0x400, 2)
 
     data_sects = [got_s, la_s] + ([init_s] if init_ptrs else []) + [dat_s]
+    if tlv:
+        nd, bss_at = len(tlv["offsets"]), 0x280 + (len(tlv["data"]) + 15) // 16 * 16
+        data_sects += [
+            section("__thread_vars", "__DATA", data_vm + 0x200, 24 * nd, data_fileoff + 0x200, S_TLV_VARIABLES),
+            section("__thread_data", "__DATA", data_vm + 0x280, len(tlv["data"]), data_fileoff + 0x280,
+                    S_TLV_REGULAR, 4),
+            section("__thread_bss", "__DATA", data_vm + bss_at, tlv["bss"], 0, S_TLV_ZEROFILL, 4),
+        ]
+        if tlv.get("init_funcs"):
+            data_sects.append(section("__thread_init", "__DATA", data_vm + 0x300, 8, data_fileoff + 0x300,
+                                      S_TLV_INIT))
     if exe:
         cmds.append(segment("__PAGEZERO", 0, base, 0, 0, 0, 0, []))
     cmds.append(segment("__TEXT", text_vm, PAGE, 0, PAGE, 5, 5, [text_s]))
@@ -382,6 +403,8 @@ def image(kind, install=None, deps=(), exports=None, binds=(), lazy_binds=(), re
     flags = MH_DYLDLINK | (MH_TWOLEVEL if twolevel else 0)
     if exe and pie:
         flags |= MH_PIE
+    if tlv and tlv.get("flag", True):
+        flags |= MH_HAS_TLV_DESCRIPTORS
     sizeofcmds = sum(len(c) for c in cmds)
     hdr = struct.pack("<IiiIIIII", MH_MAGIC_64, CPU_TYPE_ARM64, 0, MH_EXECUTE if exe else MH_DYLIB,
                       len(cmds), sizeofcmds, flags, 0)
@@ -464,7 +487,31 @@ def cases():
                             LIB: lib()}
     c["flat_weak_lookup"] = {main: exe(twolevel=False, binds=BASE_BINDS + [("got", 3, -3, "_tp_add", False, 0)]),
                              LIB: lib()}
+    # A12-1: thread-local variables. Two descriptors (offsets 0x8 in __thread_data, 0x20 in
+    # __thread_bss) bound to __tlv_bootstrap in libtplan; the template's first word is a rebased
+    # pointer, so a fixup lands in its initial bytes. Template: 0x10 data + 0x20 zerofill.
+    tlib = dict(exports=dict(LIB_EXPORTS, __tlv_bootstrap=(0x0, 0x1020)))
+    tdata = struct.pack("<QQ", 0, 0x1122334455667788)
+    tv = dict(offsets=[0x8, 0x20], data=tdata, bss=0x20)
+    tbinds = [("tlv", 0, 1, "__tlv_bootstrap", False, 0), ("tlv", 1, 1, "__tlv_bootstrap", False, 0)]
+    texe = dict(binds=BASE_BINDS + tbinds, tlv=tv, rebases_data=[(0, 0x1000), (8, 0x1010), (0x180, 0x1000)])
+    c["tlv"] = {main: exe(**texe), LIB: lib(**tlib)}
+    c["tlv_chained"] = {main: exe(chained=True, **texe), LIB: lib(chained=True, **tlib)}
+    c["tlv_no_flag"] = {main: exe(**dict(texe, tlv=dict(tv, flag=False))), LIB: lib(**tlib)}
+    c["tlv_wrong_thunk"] = {main: exe(**dict(texe, binds=BASE_BINDS + [tbinds[0], ("tlv", 1, 1, "_tp_add", False, 0)])),
+                            LIB: lib(**tlib)}
+    c["tlv_offset_past_template"] = {main: exe(**dict(texe, tlv=dict(tv, offsets=[0x8, 0x30]))), LIB: lib(**tlib)}
+    c["tlv_init_funcs"] = {main: exe(**dict(texe, tlv=dict(tv, init_funcs=True))), LIB: lib(**tlib)}
+    # C04 does not export __tlv_bootstrap yet: a library without it leaves the thunks unresolved
+    c["tlv_no_bootstrap"] = {main: exe(**texe), LIB: lib()}
     return main, c
+
+
+def stub_lib(install, names):
+    """Test-only stand-in dylib: `install` exporting every name in `names` (all at one
+    function). Used to plan a real executable whose dependency is not in the store."""
+    return image(kind="lib", install=install, exports={n: (0x0, 0x1000) for n in names},
+                 rebases_data=[], init_ptrs=0)
 
 
 def patch_rebase_into_text(b):
@@ -484,6 +531,12 @@ def patch_rebase_into_text(b):
 
 
 def main():
+    if sys.argv[1] == "--stub":
+        # gen.py --stub OUTFILE INSTALL NAMES_FILE (one symbol per line)
+        _, _, path, install, names = sys.argv
+        with open(path, "wb") as fh:
+            fh.write(stub_lib(install, open(names).read().split()))
+        return
     out = sys.argv[1]
     main_path, cs = cases()
     cs["rebase_into_text"][main_path] = patch_rebase_into_text(cs["rebase_into_text"][main_path])

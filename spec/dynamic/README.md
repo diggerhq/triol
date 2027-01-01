@@ -7,14 +7,11 @@ marked unsupported, plus a ranked dependency graph and a minimal sample for each
 
 ## Result
 
-- **The first divergence is TLS.** On the untouched target, A12 `tplan` stops at `thread_local_variables`
-  (`MH_HAS_TLV_DESCRIPTORS`, one 24-byte `__thread_vars` descriptor, 4-byte `__thread_bss`, thunk bound to
-  `__tlv_bootstrap`). `--survey` lists nothing else.
-- **The second divergence is the missing provider.** A *diagnostic* copy with the TLV markers cleared is
-  kept in a temp directory and never committed or counted. On it, the next failure is `missing_dylib
-  /usr/lib/libSystem.B.dylib`. With a synthetic flat provider that exports the 135 imported names, A12 plans
-  all 1232 rebases and 135 binds, which matches A03's count. Dropping one export (`_malloc`) fails the whole load.
-  A12's loader model therefore lacks only TLS for this target.
+- **The first divergence is the missing provider.** Untouched jq reports `missing_dylib` for
+  `/usr/lib/libSystem.B.dylib`. With a synthetic provider exporting all 135 names, A12 plans
+  1232 rebases and 135 binds, matching A03. The TLV plan contains one 24-byte descriptor bound
+  to `__tlv_bootstrap` and a four-byte zero-fill template. The diagnostic copy with TLV markers
+  cleared remains a control. Dropping `_malloc` from its provider fails the load.
 - **All 135 imports are strong and bound at load.** There are no weak imports, weak dylibs or lazy binds, so
   the guest libSystem must export every name before `main`, whether or not it is called. Names without an
   implementation must stop the task with `T0 UNSUPPORTED` and must never return success (`imports.stubs`).
@@ -24,8 +21,8 @@ marked unsupported, plus a ranked dependency graph and a minimal sample for each
   clock (`F02`), threads (`F03`) and abort/raise (`F06`) are all feature-track tickets. No ticket provides
   entropy (`arc4random`, stack guard seed).
 
-Counts (generated): classes 7 modeled / 4 planned / 2 unsupported / 4 not required; services 3 planned /
-8 needs-feature / 1 unsupported; imports 89 planned / 43 needs-feature / 3 unsupported. See [GRAPH.md](GRAPH.md).
+Counts (generated): classes 8 modeled / 4 planned / 1 unsupported / 4 not required; services 3 planned /
+8 needs-feature / 1 unsupported; imports 90 planned / 43 needs-feature / 2 unsupported. See [GRAPH.md](GRAPH.md).
 
 ## Status vocabulary
 
@@ -34,7 +31,7 @@ Counts (generated): classes 7 modeled / 4 planned / 2 unsupported / 4 not requir
 | `unsupported` | A12 rejects the mechanism on the target bytes, or no registry ticket provides a needed service |
 | `needs-feature` | The provider is a `feature`-track ticket that is not on the core path |
 | `planned` | A core ticket is assigned and nothing is implemented yet |
-| `modeled` | A12 plans it on target bytes (fixups on the TLV-cleared diagnostic copy). The provider does not exist yet |
+| `modeled` | A12 plans it on target bytes (synthetic provider for fixups). The provider does not exist yet |
 | `not-required` | Observed absent or not enforced, with the reason recorded |
 
 There is deliberately no `implemented` or `pass` status. `check.py` rejects one with `FALSE_SUCCESS`, and it
@@ -45,7 +42,7 @@ also rejects any call sample whose `now` is not `pending`.
 | Path | What |
 |---|---|
 | `providers.json` | The only hand-written input: classes, kernel services and family/symbol to provider map, with `basis` (observed or inferred) |
-| `evidence/real-jq.json` | A12 `tplan` runs on the untouched target, with the diagnostic next divergence |
+| `evidence/real-jq.json` | A12 `tplan` runs on the untouched target, with and without a synthetic provider |
 | `profile/jq-1.8.2-macos-arm64.json` | Generated profile: every class, service and import, with providers, blockers, samples and the sha256 of each input |
 | `profile/jq-1.8.2-macos-arm64.graph.json`, `GRAPH.md` | Generated ranked graph and edges |
 | `vectors/samples.json` | Minimal samples. `macho` samples run through A12 now, each with a positive control. `call` samples are provider vectors, pending |
@@ -70,8 +67,8 @@ then id.
 - Service assignments marked `inferred` come from public libc semantics, not from a trace. Without a
   reference Mac (A09 is blocked) or a guest run (C06), it is unknown which imports the `normal-add` case
   actually calls. Every import is required at link time either way.
-- `modeled` for fixups rests on the TLV-cleared diagnostic copy and a synthetic provider. It shows the
-  planner has no further loader gap. It is not a load of the target.
+- `modeled` for fixups rests on the untouched binary and a synthetic provider. Guest mapping, registration
+  and execution remain separate checks.
 - A12 checks neither the 16 KiB segment alignment nor the code signature. Signature enforcement is recorded
   as not required, a choice the coordinator may revisit.
 - `__DefaultRuneLocale` is a data ABI: ctype macros read its table layout inline. C04 must match that layout.

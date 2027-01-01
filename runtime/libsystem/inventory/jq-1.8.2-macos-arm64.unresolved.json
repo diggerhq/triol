@@ -124,10 +124,8 @@
    "weak": false
   },
   {
-   "c02_blockers": [
-    ""
-   ],
-   "c02_status": "unsupported",
+   "c02_blockers": [],
+   "c02_status": "planned",
    "c04": "unresolved",
    "family": "tlv",
    "lib_ordinal": 1,

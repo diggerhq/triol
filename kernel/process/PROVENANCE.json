@@ -1,0 +1,58 @@
+{
+ "v": 0,
+ "note": "A12 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-f06-process",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer F06 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer F06 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts",
+    "model-generated"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "The darwin column of vectors/cases.tsv is derived from these source facts, not observed on a Mac (no Mac run allowed by the brief)",
+    "No independence review of the interface facts exists yet (A11 open decision 2)"
+   ],
+   "notes": "Rust crate with no external crates; original Python host model (tools/host_model.py, run on the Linux builder) and mutation script. The one-page Mach-O image in tests/real.rs follows kernel/threads/b05/tests/task.rs (same project).",
+   "interface_sources": [
+    {
+     "note": "Read for interface facts only: wait status layout, signal numbers and default actions (sigprop), kill of a zombie succeeds and the NSIG bound, PIPE_SIZE/PIPE_BUF/ARG_MAX, PID_MAX and the wrap to 100, child-list head insertion and the wait4 walk order, PSFA_CLOSE/PSFA_DUP2 semantics, spawn attribute flags. No code or text copied; the table is written from these facts. Fetched from apple-oss-distributions/xnu at 9b6e7590204b89788e28b137ddfc897bb1292d8b into a temp directory outside the repository.",
+     "license": "APSL-2.0",
+     "files": {
+      "bsd/kern/kern_exec.c": "ecec070f1cb5139f3681d7a95167a4bfe8f034f6fd1cc58bda5d9b447d85e045",
+      "bsd/kern/kern_exit.c": "3bf5d40cf482254ec47626108c760e0879fac2e41145bd63566d13f9acab311a",
+      "bsd/kern/kern_fork.c": "145c0b61c2e6e6288d65166a987869a60c1bb8aa4fbf9bd0700eae842f32bfdd",
+      "bsd/kern/kern_proc.c": "76f81fddf8562ae06c9229fef4be95bd9505cdd3866b2d0565b8104d2120f0c7",
+      "bsd/kern/kern_sig.c": "8ce8c8d74345256e8598fc36b79976406fb165ae88d90721f3d918a3dd317495",
+      "bsd/sys/pipe.h": "3bfa0dea8d09dd4e7b2289cc0157a5a3ad7519798eea9267c956a2c925d0a2b0",
+      "bsd/sys/proc_internal.h": "ce91da98eee5a61856756781c2738a23278d7ac285fe85febca77def961d80af",
+      "bsd/sys/signal.h": "2efb1aca5abdfa6f9e8bad155f2db319fdca1a029400cad1558e4df981d6eeea",
+      "bsd/sys/signalvar.h": "f05feb319366d6fc2948fdb728891c87bc2406a1028041382bc13251cbf0e17e",
+      "bsd/sys/spawn.h": "b34765529855f41b8d3598c1443065c67fcdcb8ad734ba6d60c8d255bc5d4379",
+      "bsd/sys/syslimits.h": "c82fe60eac5d7864220e1468e6b75740b07d2ad6d18fe923b495059e48c2f100",
+      "bsd/sys/wait.h": "3a82112a1dc8025e7d3a09cb6d9d39bb60c13018052838d3f8ade1b208f83983"
+     }
+    }
+   ]
+  }
+ ]
+}

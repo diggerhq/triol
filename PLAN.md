@@ -3129,6 +3129,586 @@ From U04-2 #334 (U04-2-1). Import UCD LineBreak.txt and LineBreakTest.txt (Unico
 
 **Acceptance** — Positive: every line of LineBreakTest.txt at the pinned version passes, the generated table is reproducible from the import lock, and U04-2's pinned core wraps its vectors unchanged through this table. Negative control: dropping one rule (for example LB25 numeric or LB30a regional indicators) or mis-classing one code point fails the named conformance lines.
 
+### K10-1-2 · Test-seed entropy Source for the commpage RFC vector on the real kernel
+
+**Needs** K10, K10-1
+
+**Owns** `kernel/commpage/`
+
+From K10-1 #344 (proposed child K10-1-2). Add a test-seed entropy Source to kernel/commpage behind a cargo feature that is off by default, so the RFC 8439 / arc4random vector from K10-1 runs on the real kernel in a QEMU guest (not only on the host). The default build keeps RNDR/hardware entropy only; the feature must not be reachable in a release image.
+
+**Acceptance** — Positive: the K10-1 RFC vector passes in a QEMU guest built with the test-seed feature, and the default build has no test-seed symbol. Negative control: a build that enables the test seed without the feature (or a wrong seed) fails the vector; a default-build check that finds the test-seed symbol fails.
+
+### K01-1 · Timed ulock waits, bsdthread_ctl QoS and __pthread_markcancel in the kernel
+
+**Needs** K01
+
+**Owns** `kernel/pthread/`
+
+Follow-up to K01 requested by L06 (PR #211, proposed L06-2 and L06-3). K01 currently refuses these calls as UNSUPPORTED. (1) Timed waits: serve ulock_wait's timeout in microseconds and ulock_wait2's timeout in nanoseconds. A waiter that times out returns ETIMEDOUT, or -ETIMEDOUT with ULF_NO_ERRNO, and is removed from the wait queue. A wake that races a timeout is delivered exactly once. Also serve __semwait_signal (timed and untimed) for pthread_cond_timedwait and nanosleep. F03 has no timed block in v0, so keep a deadline list inside kernel/pthread that the existing timer-preemption tick drives, behind a Clock trait in env.rs. The host model uses a seeded virtual clock. (2) bsdthread_ctl: BSDTHREAD_CTL_QOS_OVERRIDE_START/END/RESET, BSDTHREAD_CTL_SET_SELF (QoS, voucher no-op, fixed-priority flags) and BSDTHREAD_CTL_QOS_MAX_PARALLELISM. Keep per-thread QoS and report it to workq thread requests. Report main_qos from bsdthread_register as the Darwin default. (3) __pthread_markcancel and __pthread_canceled (syscalls 332 and 333): mark the target thread. If it is blocked in ulock_wait or __semwait_signal, wake it with EINTR so libpthread's cancellation point can act. __disable_threadsignal may stay UNSUPPORTED. Update the README call table, abi.rs, the tests, the model scenarios and vectors/k01-v0.json. Do not touch kernel/threads or runtime/libpthread.
+
+**Acceptance** — Positive: The host model and the QEMU guest pass new seeded scenarios over 100 seeds. A timed ulock_wait with no wake returns ETIMEDOUT after the deadline. A wake that races a timeout is seen exactly once. __semwait_signal with a relative timeout returns ETIMEDOUT. bsdthread_ctl SET_SELF followed by a read-back gives the set QoS. A thread parked in ulock_wait returns EINTR after __pthread_markcancel. K01's existing check.sh and its QEMU row still pass, and the UNSUPPORTED list in the README shrinks by exactly the served calls. Negative control: A mutant that never fires the deadline makes the timed-wait scenario hang, and the runner reports timeout, not pass. A mutant that ignores markcancel on a blocked thread fails the cancel scenario by name.
+
+### I02-1 · Relink Darling's userland onto Tirol's L04 libsystem_kernel
+
+**Needs** I02, L04
+
+**Owns** `research/darling-l04/`
+
+Step two of I02 (research/darling-userland/README.md, Stubs). I02 built Darling 2e20fd3 as arm64 Mach-O, but every row links against Darling's own libsystem_kernel emulation (darlingserver). Reuse I02's pinned build.sh and submodules.lock by reference, without copying them. Replace Darling's libsystem_kernel with Tirol's L04 libsystem_kernel.dylib, either by swapping the link input or by giving ld64 an L04-generated .tbd under Darling's install name. Then relink the libSystem closure: libsystem_c, libsystem_pthread, libsystem_malloc, libsystem_platform, libdispatch, libdyld, libsystem_info, libsystem_blocks, libxpc, libobjc and libSystem.B. For each dylib, record which libsystem_kernel imports L04 does not export, and which Darling-only private calls (darlingserver, mldr, __linux_*) remain. Emit a per-dylib gap table as JSON and Markdown that joins E04 demand, and an original verifier that re-derives it from the build. Nothing from Darling is committed; licences come from the I01 scanner.
+
+**Acceptance** — Positive: run.sh reproduces the relinked closure, and the gap table lists, per dylib, link status against L04 plus every unresolved libsystem_kernel import and every Darling-only call, each ranked by E04 demand. The verifier reproduces every row from the build output, and the resulting lists become L04's and I04's next inputs. Negative control: The verifier rejects a row that claims a clean link when one L04 export is removed from the .tbd, and rejects a table in which a Darling darlingserver call has been hand-deleted.
+
+### I03-1 · Open Darwin base headers and build config for Apple OSS userland
+
+**Needs** A02, I01, L04
+
+**Owns** `runtime/darwin-headers/`
+
+Unblock the I03 sweep, where 35 of 1,463 units compiled and no library linked, and the Libc, libplatform, libpthread, libmalloc, objc4, dyld and CF builds behind L05, L06, L06-1, L07 and R02. The first causes are missing xnu and SDK base headers. Write original, SDK-free arm64 Darwin headers from A02 facts and public interface facts (decisions rows 5 and 16; no xnu source, no SDK files): sys/cdefs.h, sys/_types.h and sys/_types/*, sys/types.h, sys/param.h, sys/errno.h, sys/syscall.h (numbers from L04's A02 table), sys/fcntl.h, Availability.h, AvailabilityMacros.h, AvailabilityInternal.h, os/availability.h, TargetConditionals.h, mach/port.h, mach/arm/syscall_sw.h, mach/machine.h, mach/kern_return.h and mach/message.h. Also write an original generator for Libc's build-phase libc-features.h and an xcconfig-to-flags table for the pinned releases. Install as an -isystem tree with PROVENANCE.json. Include a probe that static-asserts every size and offset against A02 and the L05-2 oracle.
+
+**Acceptance** — Positive: Re-running I03's sweep.sh (pinned worker/I03) with -isystem runtime/darwin-headers and the generated libc-features.h clears every failure whose first cause is one of the header names above. Libc's compiled-unit count rises from 5 to at least 300, and libplatform and libpthread each compile at least half their units. The script reproduces the new per-library table. The probe passes its static asserts for arm64-apple-macos14. Negative control: A header with off_t or ino_t at 4 bytes, or with a changed errno value, fails the probe's A02 and L05-2 asserts by name. A sweep table with a hand-raised count is rejected by I03's sweep_table.py verify.
+
+### L05-6 · Run L05's libsystem_c in a QEMU guest without dyld
+
+**Needs** L04, C06, A02
+
+**Owns** `runtime/libc-guest/`
+
+From L05 (PR #229). The guest run of L05's Darling libsystem_c is blocked on dyld (L02) and 18 sibling dylibs. Bypass dyld the way L07 did: statically link L05's libsystem_c objects (pinned worker/L05 4da6297) into a C06-launched EL0 image, together with L04's libsystem_kernel objects. Use pinned worker branches for libsystem_malloc (L07), libsystem_pthread (L06) and libsystem_platform (L06-1). Back every other sibling import with a generated trapping stub (T0 UNSUPPORTED <launch> <sym>). Call libc's initializer where libSystem_initializer would. Build the L05-3 stdio runner and the L05-4 string and conversion runner for the guest, plus the C01 probe, and grade their iso and posix rows (and the darwin rows the build provides) against the host results. Record each first divergence and each missing sibling symbol hit at run time.
+
+**Acceptance** — Positive: Under QEMU, the guest image passes every iso and posix row of the pinned L05-3 and L05-4 vector files, and the C01 probe output matches its reference profile lines. Any row that reaches a stub is reported as T0 UNSUPPORTED with the symbol name, not as pass. check.sh rebuilds the image reproducibly from the pins. Negative control: Relinking with a libsystem_c whose snprintf returns the truncated length fails the named L05-3 row in the guest. Removing one stub makes the link step name the missing symbol.
+
+### N01-2-2-1 · Open AppKit headers for the seven Darling UIFoundation text classes stopped at AppKitIvarLayout.h
+
+**Needs** N01-2-2, I01
+
+**Owns** `research/uifoundation-headers/`
+
+From N01-2-2 (#343, proposed child). Seven Darling UIFoundation text classes stop compiling at AppKitIvarLayout.h, and NSTextStorage also needs Foundation/NSRangeEntries.h. Import the matching Cocotron AppKit headers (MIT) through the I01 scanner, or write original headers from public interface facts where no open header exists, under research/uifoundation-headers with PROVENANCE.json. Then rerun N01-2-2's measurement (pinned worker/N01-2-2 by commit, not copied) with these headers on the include path, and report per class and per cell which of the seven classes now compile and which cells remain missing. No Apple SDK headers, dumps or binaries.
+
+**Acceptance** — Positive: with research/uifoundation-headers on the include path, N01-2-2's check reruns reproducibly and the seven classes that stopped at AppKitIvarLayout.h get past that header; the per-class table is regenerated from the build and shows the new compiled and missing cells, and the I01 scan passes on every imported file. Negative control: removing one imported ivar-layout header makes the rerun name that header as the first failure for the affected classes, and a table row with a hand-edited compiled count is rejected by the verifier.
+
+### B02-1 · Blocking outcome in B02's BSD trap layer and K04-1's kevent router on the real trap path
+
+**Needs** B02, K04-1
+
+**Owns** `kernel/bsd/`
+
+From K04-1 (#339, proposed child K04-1-1). B02's Outcome has no blocking variant, so K04-1's router defines its own Outcome::Block(Parked) and is not chained into B02's real trap path. Add a Block(Parked) outcome to B02's Outcome (with the wake/resume contract K04-1 uses: re-read the eventlist on resume), and route BSD syscalls 369 (kevent), 374 (kevent_qos) and 375 (kevent_id) from B02's dispatch to kernel/kevent-syscalls. Keep every existing B02 syscall result unchanged. Update B02's README, tests, vectors and mutants. Do not edit kernel/kevent-syscalls or kernel/kevent-ext; pin them by worker-branch commit while K04 #200 and K04-1 #339 are unmerged.
+
+**Acceptance** — Positive: B02's check.sh and existing vectors pass unchanged; K04-1's six EL0 QEMU cases pass through B02's real dispatch (not the harness router) on 5 runs plus one -icount run, with the same T0 transcript as K04's expect/pass.txt; unrouted numbers still return B02's existing result. Negative control: a mutant that maps Block to an immediate return fails the named blocking cases (timeout reported, not pass); a mutant that routes 374 to the 369 decoder fails named cases.
+
+### I01-1 · Zip archive imports and sha256: revisions in the I01 importer
+
+**Needs** I01
+
+**Owns** `policy/imports/`
+
+From U04-2-1 (#347, proposed child U04-2-1-1). I01's importer cannot take a zip archive, so U04-2-1 carries a workaround (import/fetch.py) to import the Unicode UCD.zip, and I01 and A11 disagree on the `sha256:` revision format. Add a `zip` source type to policy/imports (download, verify the archive's pinned sha256, extract with path-traversal, symlink and size guards, then run the existing per-file licence scan and tree hash), and accept `sha256:<64 hex>` revisions consistently with A11's policy format. Keep every existing spec, vector and tree hash unchanged. Add vectors for a zip import (a small fixture built in the test, not a committed binary) and update the README. Do not edit frameworks/AppKit/linebreak-ucd; list the exact spec change U04-2-1 would make to drop fetch.py.
+
+**Acceptance** — Positive: policy/imports/check.sh and all existing vectors pass unchanged; a spec of type zip for UCD 15.1.0 (sha256-pinned) reproduces the same tree hash c30b0717… that U04-2-1's fetch.py produces; a sha256: revision is accepted by both I01 and A11's check. Negative control: a zip with a `../` entry, a symlink entry, or a wrong archive sha256 is rejected with a named error; a tampered extracted file changes the tree hash and fails the lock check.
+
+### L03-1 · Route abort_with_payload and terminate_with_payload from the BSD trap layer
+
+**Needs** B02, A06, A08
+
+**Owns** `kernel/abort-payload/`
+
+From L03 #241 (Stubs: the guest run waits on the kernel handling abort_with_payload, BSD 521) and L02 #218, whose dyld ends every missing-image, missing-symbol and malformed-image error in abort_with_payload (namespace 6, dyld codes 1/4/7). Today only L02's test-only runtime/dyld/harness/kernel.c and L02-3's standalone kernel serve 521. The real trap path does not. Build a no_std crate that decodes BSD 521 abort_with_payload(namespace, code, payload, payload_size, reason_string, flags) and 520 terminate_with_payload(pid, namespace, code, payload, payload_size, reason_string, flags) from kernel/bsd's TrapFrame. It returns Option<Outcome> for the numbers it owns, so the B02 owner can chain it the way K04-1 and K11-3 do. Read the payload and the reason string with A06/B02 checked user reads, capped at Darwin's payload and reason-string limits (cite xnu, as decisions row 1 allows). Neither call returns to user mode. 521 ends the task with SIGABRT and 520 on the caller's own pid ends it with SIGKILL. Report the end with the termination record C06 already uses (`T0 SIGNAL <launch> <sig>`), plus one diagnostic line with the namespace, code and reason. Namespace 6 (OS_REASON_DYLD) with code 0x7f is the trapping-stub convention shared by L02 and L03. It also emits `T0 UNSUPPORTED <launch> dyld_stub` first. A bad payload or reason pointer still kills the task with the same signal and the reason marked absent. It never panics the kernel. terminate_with_payload on a missing pid returns ESRCH. On another live pid it reports `T0 UNSUPPORTED <launch> terminate_with_payload_other`. If B02's Outcome cannot express termination by signal, define this crate's own Terminate variant, as K04-1 did for Block, and report the interface gap with a minimal example. Run an EL0 guest under QEMU on A07's vectors, built the way K04-1's qemu/ is built. Do not edit kernel/bsd, runtime/dyld, runtime/layout or integration/dynamic.
+
+**Acceptance** — Positive: Under QEMU, over 5 runs plus one -icount run, a guest that runs L03's trapping-stub sequence (write, abort_with_payload(6, 0x7f, "stub"), exit(134)) prints `T0 UNSUPPORTED n dyld_stub` and then `T0 SIGNAL n 6`, and never `T0 EXIT n 134`. A dyld-style missing-symbol abort (namespace 6, code 4, with a reason string) ends with `T0 SIGNAL n 6` and its reason on the diagnostic line. A bad reason pointer still ends with SIGABRT and no PANIC. terminate_with_payload on the caller's own pid ends with SIGKILL. The launch after each case starts fresh and the run ends with `T0 CLEAN 0 0`. Host tests cover the decoding and the length caps. Negative control: A mutant that returns to user mode after 521 fails the stub case by name (the trailing exit(134) shows as `T0 EXIT n 134`). A mutant that maps every namespace to dyld_stub fails the non-dyld case. A mutant that ignores payload_size reads past the cap and fails the bounds test. Numbers the crate does not own return None with the frame untouched.
+
+### L06-4 · pthread_rwlock and thread names for libsystem_pthread over K01 ulocks
+
+**Needs** K01, L04
+
+**Owns** `runtime/pthread-rwlock/`
+
+From L06 #211 (proposed child L06-4, rwlocks). L06's libsystem_pthread traps `pthread_rwlock_*`, `pthread_setname_np` and `pthread_getname_np` as `UNSUPPORTED libpthread:<name>`. E04 demand (research/v2-demand/ranked/L06.tsv) ranks pthread_rwlock_unlock/wrlock/rdlock/destroy/init/tryrdlock/trywrlock at 9 to 29, used by up to 12 apps, and setname_np at 35. Write original C sources for pthread_rwlock_init/destroy/rdlock/wrlock/tryrdlock/trywrlock/unlock, pthread_rwlockattr_init/destroy/getpshared/setpshared and pthread_setname_np/getname_np. Compile them against L06's pinned public header and facts (runtime/libpthread/include/l06_pthread.h and facts/darwin-pthread.json at worker/L06 af35716). Keep Darwin's pthread_rwlock_t size and signature, and make PTHREAD_RWLOCK_INITIALIZER work without an init call. Block only on K01's existing untimed ulock_wait/ulock_wake. Apple's psynch_rw_* syscalls are not used. Record that divergence in the README. Keep Darwin's error returns: EBUSY from the try forms, EDEADLK for a write lock taken again by its writer, EINVAL for a bad signature. Store the thread name in the pthread_t and cap it at Darwin's 64 bytes. A build script in this directory links these objects with L06's pinned objects into a test libsystem_pthread.dylib, in which the names no longer trap. It runs L06's pinned QEMU harness read-only with a new tests/rwlock.c program. Do not edit runtime/libpthread. Folding the sources in is for L06's merge.
+
+**Acceptance** — Positive: Under QEMU over 100 seeds × 2 slides with seeded preemption, tests/rwlock.c passes with 4 readers and 2 writers on both a static and an init'd rwlock: no reader sees a writer in progress, writers are exclusive, final counters are exact, the try forms return EBUSY when contended, a writer's second wrlock returns EDEADLK, and a set thread name reads back. The test dylib exports every L06 name plus the new ones, L06's tests/prog.c still matches vectors/prog.expected, and the build is reproducible. Negative control: A mutant rdlock that skips the writer-held check fails the named reader-exclusion check within the 100 seeds. A mutant static signature constant makes the statically initialized rwlock return EINVAL and fails its named step.
+
+### C05-2 · Grow C05's image store past 32 entries for a full libSystem closure
+
+**Needs** C05, C05-1
+
+**Owns** `runtime/start/`
+
+From the I02 evaluation (#340): C05 refuses store slot 33 (runtime/start/src/store.rs MAX_STORE_ENTRIES = 32) when jq, dyld, the rebuilt libSystem and its 36 direct re-exports are staged; the minimum is 39. Replace the fixed 32-entry cap with a table that grows (bounded by a documented project limit), or at least a fixed cap of 64 entries, keeping the TST0 store format versioned (bump STORE_VERSION only if the wire format changes, with a migration vector). Keep every existing C05 and C05-1 behaviour and vector unchanged. Keep the diff small and rebase on main often: Codex's C07 probe also loads through C05; do not edit C07's paths.
+
+**Acceptance** — Positive: a 39-image store (jq, dyld, libSystem and 36 re-exports, as staged by I02's reproducer in #340, or synthetic images with the same count and sizes) loads under QEMU and reaches the launcher; C05's existing check.sh, vectors and QEMU rows pass unchanged. Negative control: a store one entry past the new documented limit is refused with the named store-full error (not a panic or silent truncation), and a mutant that keeps the old 32 cap fails the 39-image case by name.
+
+### C03-3 · Accept LC_CODE_SIGNATURE in the C03 loader without enforcing it
+
+**Needs** C03, C03-1, C03-2
+
+**Owns** `runtime/linker/`
+
+From the I02 evaluation (#340): even an empty executable linked only against L04's libsystem_kernel stops on command 29 (LC_CODE_SIGNATURE), which runtime/linker's load_profile refuses in both profiles as unsupported_command. Accept LC_CODE_SIGNATURE on the load path: validate only that it is well formed (cmdsize 16, dataoff/datasize inside __LINKEDIT and the file, no overlap with other link-edit ranges), then skip it and record it in the Program (e.g. a signature range field). Do not verify or enforce signatures. Update the README, the fixtures generator, tests and vectors; the existing refusal vectors for signatures become accept vectors, with new malformed-signature vectors. Keep every other refusal unchanged. Coordinate with C05-1, which already skips the command in the launcher.
+
+**Acceptance** — Positive: an executable and a dylib (including L04's libsystem_kernel.dylib as built on main) that carry a well-formed LC_CODE_SIGNATURE load through load and load_c05, the Program records the signature range, and C03, C03-1 and C03-2's other vectors pass unchanged. Negative control: a cmd 29 with cmdsize != 16, or with dataoff/datasize outside __LINKEDIT or past end of file, still fails with a named error; a mutant that skips cmd 29 without bounds checks fails those malformed vectors.
+
+### C06-1 · Route K01 thread and bsdthread calls through the C06 guest path
+
+**Needs** C06, K01
+
+**Owns** `integration/dynamic/`
+
+From L05-6 (#352): C06's dynamic integration rejects mach trap 27 and BSD calls 366 (bsdthread_register) and 372 (thread_selfid) before main, so a pinned Darling libc guest never reaches main; L06 then traps on U_KERNEL_FEATURES and direct libc init hits __os_alloc_once_table. Route these calls (and the other K01 thread/ulock/workq numbers K01 already implements) from C06's trap dispatch into K01 Process::dispatch, and provide the commpage/kernel-features word L06 reads. Check the exact mach trap 27 name against xnu's syscall table and record it. Do not touch K10-1-1's getentropy branch if it lands first; keep each routing as a separate table entry. Keep every existing C06 row passing.
+
+**Acceptance** — Positive: L05-6's smoke (runtime/libc-guest/check.sh --smoke from #352, pinned read-only) gets past mach 27, BSD 366 and 372 and the U_KERNEL_FEATURES trap under QEMU, and C06's existing rows pass unchanged. Negative control: an unrouted syscall number still fails by name (not silently returns 0), and a mutant that drops the 366 route fails the smoke at the same named rejection as before.
+
+### C03-3-1 · Load L04's libsystem_kernel: accept LC_DYSYMTAB and unaligned __LINKEDIT vmsize
+
+**Needs** C03-3, C03, C03-1, C03-2
+
+**Owns** `runtime/linker/`
+
+From C03-3 (#367): after cmd 29 is accepted, L04's libsystem_kernel.dylib still fails: `load` refuses LC_DYSYMTAB and `load_c05` refuses __LINKEDIT vmsize 0xa760 (not page-aligned). Decide the profile (record it in the README and docs row proposal): accept and validate LC_DYSYMTAB (all index/count ranges inside the symbol table and file), and accept a __LINKEDIT vmsize that is not page-aligned by rounding the mapping up to the page size while keeping filesize bounds. Keep all other refusals.
+
+**Acceptance** — Positive: L04's libsystem_kernel.dylib as built on main (and the empty executable linked only against it, from #340) loads through both load and load_c05; C03, C03-1, C03-2 and C03-3 vectors pass unchanged. Negative control: an LC_DYSYMTAB with an out-of-range index or count fails by name, and a __LINKEDIT whose filesize exceeds vmsize still fails.
+
+### C05-2-1 · Update C05's start test to accept-and-record code signatures
+
+**Needs** C05-2, C03-3, C05, C05-1
+
+**Owns** `runtime/start/`
+
+From C03-3 (#367): runtime/start/tests/start.rs:537 still expects the old LC_CODE_SIGNATURE refusal and now fails on alignment instead once C03-3 lands. Update the test to C03-3's accept-and-record behaviour (the signature range is recorded, not enforced) and add a malformed-signature case. Touch only runtime/start tests and README unless a launcher change is strictly needed.
+
+**Acceptance** — Positive: runtime/start/check.sh passes on main plus C03-3 and C05-2, with a signed executable launching. Negative control: a malformed cmd 29 (cmdsize != 16 or data out of range) is refused by name through the launcher.
+
+### I03-1-1 · Independent pthread private layout headers for the Apple OSS sweep
+
+**Needs** I03-1, I01
+
+**Owns** `runtime/pthread-headers/`
+
+From I03-1 (#360): all 11 remaining libpthread units fail at src/internal.h:69 on types_internal.h, which I01 records as APPLE_NON_OPEN_TERMS and excludes. Do not relax I01. Write an independent, Apache-2.0 header set for the private pthread layout and OS support interfaces the 13 libpthread units need, derived from public ABI facts (struct sizes, offsets and constants observable from open xnu/libpthread sources or the public SDK-free ABI) and coordinated with L06's layout (pin worker/L06 read-only). Add compile-time offset assertions.
+
+**Acceptance** — Positive: I03-1's reproducer reruns the same 13 libpthread units with runtime/pthread-headers on the include path and more than 2/13 compile; offset assertions match L06's pinned layout. Negative control: a mutant that shifts one field offset fails the offset assertions by name, and I01's scan still reports types_internal.h as excluded (no Apple text imported).
+
+### L04-2 · Add the Darling-demanded syscall and Mach wrappers missing from libsystem_kernel
+
+**Needs** L04, L04-1
+
+**Owns** `runtime/libsystem_kernel/`
+
+From I02-1 (#351, research/darling-l04/gaps.json at f68c3c84): 10 of 11 Darling userland relinks onto L04's libsystem_kernel fail on 123 distinct missing names (211 references). The top ones are plain libsystem_kernel exports on Darwin: _unlink (24 apps), _mach_timebase_info (19), _rmdir (17), _kill, _mach_task_self_ (13), _mmap (12), _munmap (11), _mach_port_deallocate (10), _ioctl, _getrlimit, _setrlimit, _execve, _mach_host_self, _open/$NOCANCEL variants, _openat$NOCANCEL, _fcntl$NOCANCEL, _sigsuspend(+$NOCANCEL), _mach_approximate_time, _mach_continuous_approximate_time, _mach_boottime_usec, _setpriority and the posix_spawn/posix_spawnattr/posix_spawn_file_actions family. Extend L04's generator and facts so every name in gaps.json whose Darwin owner is libsystem_kernel is exported with the Darwin arm64 symbol name, symbol variant and syscall/Mach trap number (cite xnu syscalls.master / syscall_sw.c as A02 facts do). Each wrapper traps with its real number; whatever the kernel does not serve stays an UNSUPPORTED trap at run time, never a fake return. Produce a table (owners.tsv in this directory) that classifies all 123 names as libsystem_kernel (done here), another provider (libsystem_c, libsystem_platform, libdispatch, libsystem_pthread, libdyld, Darling-private such as ___darling_*) or out of scope, with the reason. Darling-private names (___darling_nanosleep, ___darling_tsd_slot_offset, _sys_thread_get_tsd_base) are not added. Keep every existing L04 export, vector and the L04-1 errno TSD behaviour byte-for-byte; no change to the install name or current/compat versions. Do not edit research/darling-l04, runtime/libsystem or runtime/linker.
+
+**Acceptance** — Positive: the regenerated libsystem_kernel.dylib exports every name that owners.tsv assigns to libsystem_kernel, with the trap number of each checked against the cited xnu table by a test; replaying I02-1's pinned relink (research/darling-l04/run.sh or verify.py at f68c3c84, read-only, in scratch) against the new dylib removes every such name from the undefined lists and the number of failing relinks drops from 10; the existing L04 and L04-1 checks and vectors pass unchanged and the build is reproducible. Negative control: dropping _unlink from the generator makes the replay report `_unlink` undefined again for libsystem_c, and a mutant that gives _kill the wrong syscall number fails the number test by name.
+
+### L15-4-1 · Map every missing libSystem umbrella symbol to its provider dylib and re-export
+
+**Needs** L15-4, C04, L04
+
+**Owns** `research/libsystem-owners/`
+
+From L15-4 (#342, runtime/tbd at 11a55a12): with generated TBDs, linking L15's Swift core leaves 94 unresolved names (92 in the full link), because C04's libSystem exports six names and no umbrella re-exports. llvm-nm already finds 18 in libsystem_m, 7 in libsystem_pthread, 6 in libcompiler_rt, 1 in libunwind and 1 in libsystem_kernel. Build, in this new directory, the symbol ownership map for libSystem.B: for each name in L15-4's vectors.json missing list, in I02-1's gaps.json (f68c3c84) and in E04's libSystem.B demand, record the Darwin provider sub-dylib (libsystem_c, _kernel, _m, _pthread, _platform, _malloc, _blocks, libdispatch, libdyld, libunwind, libcompiler_rt, ...), the Tirol ticket and path that provides it, and whether a Tirol build exports it today (measured with llvm-nm/llvm-readtapi on the pinned builds, not guessed). Emit the LC_REEXPORT_DYLIB list and a reexports.tbd/linker-argument file that C04's owner can adopt to turn libSystem.B into an umbrella, and a check that relinks L15-4's --minimal case against it. Do not edit runtime/libsystem, runtime/tbd or any provider; adoption is for C04's owner (Codex's C04-2/C04-3 paths stay untouched).
+
+**Acceptance** — Positive: owners.tsv covers 100% of the union of the three input name lists with exactly one provider each (or an explicit `unknown` with reason), each `exported` claim is reproduced from the pinned builds' symbol tables by check.sh, and L15-4's --minimal relink against the generated re-export list has strictly fewer undefined names than L15-4's recorded 12, with the remaining ones listed by provider. Negative control: deleting the libsystem_m re-export row makes the minimal relink report the libsystem_m names undefined again, and a row claiming an export the pinned dylib lacks fails check.sh by name.
+
+### N01-3-1 · Compile the 60 failing darling CoreFoundation/Foundation/CFNetwork sources for arm64
+
+**Needs** N01-3
+
+**Owns** `research/darling-foundation-compile/`
+
+From N01-3 (#320, research/objc-link-surface at 7c17daec): 60 of the darling-foundation stack's sources fail to compile in N01's profile (results/failures.tsv: 23 darling-cfnetwork, 12 darling-corefoundation, 22 darling-foundation, 3 darling-coreautolayout), e.g. CFRuntime.c (undeclared _CFIsCFObject), NSInvocation.m (unknown marg_list), CFNetServices.c (dns_sd.h). Classify each first error (missing open header, Darling-only macro, GNU/Linux-only API, objc4 ABI difference, genuinely private Apple header) and fix what can be fixed with an original shim header or profile flag in this directory, or with a small patch kept under the upstream licence (Darling code stays in its licence, as a fork patch, per I01). Never add Apple SDK or private headers; a file that needs a private Apple header stays failed with that reason. Then rerun N01-3's closure tool (read-only at the pin) over the larger object set and report the change in the unresolved count.
+
+**Acceptance** — Positive: a table of all 60 files with first error, class and outcome; at least CFRuntime.c and NSInvocation.m compile to thin arm64 MH_OBJECTs with their N01-3 errors gone; the compiled count rises from N01's 457/517 with the new total reproduced by check.sh --full from a fresh fetch; the rerun closure's unresolved count and newly defined names are recorded. Negative control: removing each shim line fails its file with the recorded first error, and editing a compiled count in the results is rejected by the checker.
+
+### N01-3-2 · libicucore and libxpc link surfaces for the Foundation candidates
+
+**Needs** N01-3, E04, I01
+
+**Owns** `research/icu-xpc-surface/`
+
+From N01-3 (#320): of the darling-foundation closure's 626 unresolved imports, 17 are ICU and the E04 join shows 204 ICU and 75 xpc names demanded by the corpus. Produce, like N01-3's objc-surface.tsv, a libicucore surface and a libxpc surface: the name list with tier (public C API from the open ICU headers at the version R04 pins / the public xpc headers in the open Darling or libxpc sources, versioned ICU suffix handling as Apple's unversioned libicucore exports), the E04 app count, and which N01 candidates import it. Generate original libicucore.tbd and libxpc.tbd stand-ins from those lists, rerun N01-3's strict link (tools/link.py at the pin, read-only) with them, and report the remaining undefined names. Do not edit runtime/icu (R04) or runtime/xpc (L14); those owners are graded against these files later.
+
+**Acceptance** — Positive: both surface files list every ICU and xpc name from the closure and the E04 join with a source citation per name; the strict N01-3 link with the two new TBDs drops every ICU and xpc name from its 58 undefined; check.sh regenerates both files byte-for-byte from pinned inputs. Negative control: removing one ICU name (e.g. _ubrk_open) from the surface makes the strict link report exactly that name undefined, and an invented name with no header citation fails the checker.
+
+### N01-3-4 · Grade R01's libobjc exports against the Objective-C link surface
+
+**Needs** N01-3
+
+**Owns** `qa/objc-surface/`
+
+From N01-3 (#320): results/objc-surface.tsv lists 318 objc runtime symbols (138 public, 92 abi, 88 spi; 19 spi imported by Foundation), and its libobjc.tbd is a stand-in until R01. Build a grading harness that takes a built libobjc.A.dylib (or its TBD) and reports, per symbol, present/absent/wrong-kind (function vs data vs objc class) against the surface: public and abi are required, the 19 imported spi are reported separately, other spi is informational. Run it on R01 as pinned by ver/R01 (#362 at b396f813, built in scratch by R01's own script, read-only) and record the result, then relink N01-3's consumer (tools/link.py at the pin) against R01's real export list instead of the stand-in. Do not edit runtime/objc or research/objc-link-surface.
+
+**Acceptance** — Positive: the harness grades R01's pinned build with exact counts per tier and the list of any missing public/abi names; N01-3's relaxed consumer link succeeds against R01's real exports (or fails naming exactly the missing objc names the grader reported); the grade is reproducible from pinned commits. Negative control: an R01 export list with _objc_msgSend removed is graded FAIL naming it, and a surface row whose kind is changed from function to data is reported as wrong-kind.
+
+### N01-1-1-1 · Typed IMP casts for the remaining 24 libs-base units on arm64 objc4
+
+**Needs** N01-1-1
+
+**Owns** `research/gnustep-imp-casts/`
+
+From N01-1-1 (#336, research/gnustep-objc4-compat at e4f5f6d7): arm64 objc4 forces OBJC_OLD_DISPATCH_PROTOTYPES 0, so IMP is void(*)(void); 24 further libs-base TUs (base-1_32_0, 15dd3752) still call IMPs uncast (gap G3). Write LGPL-2.0-or-later patches (SPDX line and notice preamble, as N01-1-1 did) that add typed casts to those 24 TUs, and extend N01-1-1's audit approach: every cast is checked against clang's AST of the selector's declaration; a variadic IMP cast is rejected as an ABI bug. Use N01-1-1's header layer read-only at the pin (git archive into scratch) plus N01-1's configuration. Do not edit research/gnustep-objc4-compat or research/gnustep-config.
+
+**Acceptance** — Positive: all 24 TUs compile to thin arm64 MH_OBJECTs with the patches (compile only); the audit validates every new cast; libs-base's compiled count rises from N01-1-1's 215/280 by the number recorded, reproduced by check.sh --full. Negative control: reverting one cast per TU fails that TU at the recorded line, and a cast with a wrong return type or a variadic prototype fails the audit.
+
+### N01-1-1-2 · objc/encoding.h shim over objc4's type-encoding API for libs-base
+
+**Needs** N01-1-1
+
+**Owns** `research/gnustep-objc-encoding/`
+
+From N01-1-1 (#336): 12 libs-base TUs include GNU `objc/encoding.h` (objc_sizeof_type, objc_alignof_type, objc_skip_typespec, objc_skip_argspec, objc_get_type_qualifiers, etc.), which objc4 does not ship. Write an original header and C implementation over objc4's public API (NSGetSizeAndAlignment-free; use method_getTypeEncoding, the documented @encode grammar and the arm64 AAPCS/Darwin sizes from spec/arm64) giving the GNU declarations these 12 TUs use, and compile them with N01-1-1's layer read-only at e4f5f6d7 plus N01-1's configuration. Host-run a unit test of the encoding walker over clang-emitted @encode strings for structs, unions, bitfields, pointers and arrays on arm64-apple-macosx (checking size/alignment against clang's sizeof/_Alignof). Do not edit research/gnustep-objc4-compat.
+
+**Acceptance** — Positive: the 12 TUs compile to thin arm64 objects with the shim (compile only); the walker returns the clang size and alignment for every test encoding (at least 40 types including nested structs and bitfields) and skips type specs to the right offset. Negative control: removing one declaration fails the first TU that uses it with the recorded error, and a mutant that ignores struct padding fails the named size test.
+
+### N01-2-3 · FreeType-free font path for Cocotron's NSFont on arm64
+
+**Needs** N01-2
+
+**Owns** `research/cocotron-fonts/`
+
+From N01-2 (#310, research/cocotron-appkit at a055d0f): 5 Cocotron AppKit TUs, including NSFont*.m, fail on FreeType host-backend headers, so the font classes count as missing. Determine what NSFont and its helpers need from the backend, and provide a FreeType-free path: an original backend-interface header (and a stub backend that reports UNSUPPORTED at run time, not fake metrics) shaped so Q03's CoreText/font path can implement it later. Compile the 5 TUs with N01-2's profile and shim read-only at the pin plus this directory's header, then recount E04-demanded AppKit classes defined (NSFont, NSFontManager, NSFontDescriptor ...). Do not edit research/cocotron-appkit or frameworks/CoreText.
+
+**Acceptance** — Positive: the 5 FreeType-blocked TUs compile to thin arm64 MH_OBJECTs with no FreeType header on the include path; llvm-nm shows _OBJC_CLASS_$_NSFont defined; N01-2's class and demand counts are recomputed with the delta, reproducible from a fresh fetch. Negative control: putting the FreeType include back and removing the interface header restores the recorded first error, and any stub function that returns a metric instead of trapping fails a named test.
+
+### U04-2-2 · TsMetrics adapter over Q03's CoreText fonts with grapheme clusters and bidi
+
+**Needs** U04-2, Q03
+
+**Owns** `frameworks/AppKit/typesetting-metrics/`
+
+From U04-2 (#334, frameworks/AppKit/typesetting at e369a4ec): the line-breaking core takes advances and line metrics through TsMetrics (typesetting.h) and today runs on tests/stub_metrics.c. Implement TsMetrics over Q03's CoreText/HarfBuzz/FreeType path (worker/Q03 at c199b3ef, read-only): shaped advances per cluster, ascent/descent/leading from the font, grapheme cluster boundaries (UAX #29 from the UCD via I01) so breaks never split a cluster, and UAX #9 bidi run levels with visual reordering per line. Both pins are consumed by git archive into scratch. Do not edit frameworks/AppKit/typesetting or frameworks/CoreText.
+
+**Acceptance** — Positive: U04-2's layout tests rerun with this adapter on a fixed open font (e.g. a pinned DejaVu or Noto) give advances equal to Q03's CTLine widths within 1/64 pt; GraphemeBreakTest.txt passes in full; BidiCharacterTest.txt passes for the paragraph levels used; a mixed Latin/Arabic/emoji paragraph lays out with no cluster split across lines, reproducibly. Negative control: a mutant that measures per code point instead of per cluster fails the emoji ZWJ case by name, and one that skips reordering fails the named bidi line.
+
+### Q01-2-1 · Faster separable blend modes and NEON Porter-Duff for the CG compositor
+
+**Needs** Q01-2
+
+**Owns** `frameworks/CoreGraphics/blend-simd/`
+
+From Q01-2 (#333, frameworks/CoreGraphics/blend at 364fc75a): Dodge/Burn/SoftLight/HSL are slow, and coverage/alpha Normal and the Porter-Duff modes are scalar. Write, as a separate library with Q01-2's interfaces (headers read-only at the pin), reciprocal-table or float-free Newton versions of Dodge/Burn/SoftLight and the HSL modes, and NEON (aarch64) plus portable SIMD paths for Normal with coverage and the Porter-Duff modes. Run aarch64 under qemu-user on the Linux host (no Arm hardware needed). Keep Q01-2's exhaustive grid as the oracle: every output must be bit-identical to Q01-2's scalar result. Report speedups from a fixed benchmark on x86_64 and qemu-user aarch64 (qemu timings labelled as not native). Do not edit frameworks/CoreGraphics/blend.
+
+**Acceptance** — Positive: for every mode on Q01-2's full grid the new paths equal Q01-2's scalar outputs bit for bit on x86_64 and under qemu-aarch64 with NEON; the benchmark shows each slow mode faster than scalar on x86_64 with the numbers recorded. Negative control: a reciprocal table off by one entry, and a NEON Normal that drops the coverage multiply, each fail the grid with the first mismatching (src,dst,cov) named.
+
+### K06-1 · TCP over K06's sockets on virtio-net
+
+**Needs** K06, F10
+
+**Owns** `kernel/net-tcp/`
+
+From K06 (#324, kernel/net at 97755465): K06 has BSD sockets and routing over F10's virtio-net; TCP segments are its first requested child. Write a no_std TCP crate (RFC 9293 state machine: three-way handshake, sequence/ack, retransmission with RTO per RFC 6298, window, FIN/RST, TIME_WAIT, MSS option) behind the socket-protocol hook K06 exposes, consumed read-only by pinned commit. Keep Darwin errno values (ECONNREFUSED, ETIMEDOUT, ECONNRESET, EPIPE with SIGPIPE as K06 returns it). Test on the host against the in-memory hub with a seeded lossy/reordering link, and under QEMU with user-mode networking (slirp) to a host TCP echo server. No cloud, no external network. Do not edit kernel/net or drivers/network.
+
+**Acceptance** — Positive: over 100 seeds with 5% loss and reordering, a 1 MiB transfer in each direction arrives intact with correct close; under QEMU a guest connect/write/read/close to a host echo server succeeds and its bytes match; connect to a closed port returns ECONNREFUSED; write after peer reset returns EPIPE/SIGPIPE as K06 defines. Negative control: a mutant that never retransmits fails the lossy transfer within the seeds, and one that accepts out-of-window segments corrupts the named stream check.
+
+### L05-6-2 · C01 fixtures and full libc row grading in the EL0 guest after startup
+
+**Needs** L05-6, C06-1, L06-1
+
+**Owns** `runtime/libc-guest-cases/`
+
+From L05-6 (#352, runtime/libc-guest at df0ba324): L05-6 links five fixed-address EL0 images over L05's libsystem_c, but zero of 111 stdio rows, 211 string rows and 20 C01 probe cases reached main, because C06 did not route the K01 thread calls and libplatform's os_alloc_once table was missing. Once C06's K01 routing and L06-1's libplatform are available (pin both by commit), supply the C01 file fixtures and stdin through F01-1's guest VFS path as C06 does, finish L05-6's comparison against L05-3/L05-4 vectors and the C01 expectations, and prove L05-6's negative (shim_snprintf truncation mutant) in EL0, not only on the host. Consume L05-6's harness read-only by commit (git archive into scratch); do not edit runtime/libc-guest, integration/dynamic or runtime/libplatform.
+
+**Acceptance** — Positive: the guest runs all 111 stdio rows, 211 string rows and 20 C01 cases and grades each as pass/fail/unsupported/blocked/flaky with counts; pf.trunc and strtod.hex.eighth pass in EL0; C01 empty-no-args matches its native expectation; the run is reproducible. Negative control: the shim_snprintf mutant fails pf.trunc in EL0 with 3:123 instead of 5:123, and removing a C01 fixture file fails that case as missing, not as pass.
+
+### N01-3-4-1 · Export the Object class pair from R01's libobjc
+
+**Needs** R01, N01-3-4
+
+**Owns** `runtime/objc/`
+
+N01-3-4 (#375) graded merged R01 (ver/R01 #362, on main as 1a59ab4a) against the N01-3 surface: public 138/138, ABI 90/92, Foundation SPI 19/19, other SPI 67/69. The ABI misses are _OBJC_CLASS_$_Object and _OBJC_METACLASS_$_Object. llvm-nm -m shows both defined but private, so the class is built but hidden by R01's export list or visibility. The other-SPI misses are __objc_load_image and __objc_map_images. In runtime/objc, export the Object class and metaclass from libobjc.A.dylib with the same kind (objc class data) as Apple's. For the two SPI names, either export them (if R01 implements them) or record in R01's README why they stay absent. Update R01's exports list and its own check so the pair is required. Rebuild with R01's script and rerun N01-3-4's grader and its minimal repro (qa/objc-surface/object.s with relink.sh, pinned read-only) against the new dylib. Do not edit qa/objc-surface or research/objc-link-surface.
+
+**Acceptance** — Positive: R01's rebuilt libobjc exports _OBJC_CLASS_$_Object and _OBJC_METACLASS_$_Object as external (llvm-nm -m); N01-3-4's qa/objc-surface/check.sh at the pin grades ABI 92/92 with public and Foundation SPI unchanged at 138/138 and 19/19; check.sh --link and object.s relink succeed against the real dylib; R01's existing tests still pass; the two SPI names are either exported or documented as intentionally absent. Negative control: a build that hides _OBJC_METACLASS_$_Object again fails R01's own export check and N01-3-4's grader, both naming that symbol.
+
+### L16-1-1 · Accept the Swift runtime exception in I01 and reject the flattening
+
+**Needs** I01, I01-1, L16-1
+
+**Owns** `policy/imports/`
+
+L16-1 (#358) imported 123 Swift runtime files whose licence is the SPDX expression 'Apache-2.0 WITH Swift-exception'. Unmodified I01 rejects all 123 with LICENSE_NOT_ALLOWED LICENSE.txt: licence 'Apache-2.0 WITH Swift-exception'. If the spec declares plain Apache-2.0 instead, raw I01 passes, which wrongly drops the exception. L16-1's wrapper uses --policy-stub to add the exception in memory and MISSING_RUNTIME_EXCEPTION to catch the flattened form. Tirol policy allows any OSI licence per component, and this exception is approved. On top of I01-1 (#361), make policy/imports accept an import whose spec declares exactly 'Apache-2.0 WITH Swift-exception' when the fetched licence text contains the Swift runtime library exception. Reject an import whose licence text contains the exception but whose spec (or SPDX.json output) records plain Apache-2.0. Carry the full expression into SPDX.json and the A11 records I01 writes. Parse SPDX 'WITH' expressions generally (licence id + exception id), not as one string special case. If the A11 allowlist in policy/provenance must itself change, do not edit it: keep the exception acceptance inside policy/imports and propose a child for A11's owner.
+
+**Acceptance** — Positive: policy/imports/check.sh passes, including I01-1's 19 tests; a synthetic vector with the Swift exception text and spec 'Apache-2.0 WITH Swift-exception' imports with that exact expression in SPDX.json; L16-1's 123-file import spec at #358 39a9b3a4 imports without --policy-stub and gives tree SHA256 5ae75193...e801. Negative controls: the same files with the spec flattened to 'Apache-2.0' are rejected with a named error; a spec 'Apache-2.0 WITH Swift-exception' whose licence text lacks the exception is rejected; an unknown exception id ('Apache-2.0 WITH Made-up-exception') is rejected.
+
+### L16-1-2 · Swift concurrency hooks and missing imports in R02's libdispatch
+
+**Needs** R02, L16-1
+
+**Owns** `runtime/dispatch/`
+
+L16-1 (#358) cross-built libswift_Concurrency against R02 (#235 at 198ffbc1). tests/job.c fails to link with undefined symbol _dispatch_async_swift_job, so Concurrency currently uses Swift's own dispatch_async_f fallback in DispatchGlobalExecutor.cpp. The runtime link also needs seven names missing from R02's 45 exports: __dispatch_source_type_timer, _dispatch_assert_queue$V2, _dispatch_source_set_event_handler_f, _dispatch_source_set_timer, _dispatch_walltime, _voucher_adopt and _voucher_copy. L16-1 stubbed them in a test TBD. In runtime/dispatch, implement and export those seven plus the Swift job SPI that libswift_Concurrency imports when its dispatch overlay detects it (_dispatch_async_swift_job and any other dispatch Swift-job or executor hooks that Swift 6.4.4's DispatchGlobalExecutor.cpp and the matching libdispatch headers reference; list them from the pinned sources). Use open sources only (swift-corelibs-libdispatch / apple-oss libdispatch are Apache-2.0). Add host or guest tests in R02's harness for each new export. Then relink L16-1's tests/job.c (pinned read-only) against R02's export list and show when the fallback can be retired. Do not edit runtime/swift-concurrency.
+
+**Acceptance** — Positive: R02's build exports all seven names and the Swift job SPI with the right kind; R02's existing checks pass; new tests show dispatch_async_swift_job runs a job on the requested queue, dispatch_source_set_timer plus set_event_handler_f fires, and voucher_copy/voucher_adopt round-trip; L16-1's tests/job.c links against R02's real exports without the test TBD's extra names and imports _dispatch_async_swift_job. Negative control: removing _dispatch_async_swift_job from the export list makes the job.c link fail naming it, and a timer with an unset handler is reported by the test, not silently passed.
+
+### N01-3-2-1 · Close R04's ICU export gaps against the N01-3-2 surface
+
+**Needs** R04, N01-3-2
+
+**Owns** `runtime/icu/`
+
+N01-3-2 (#377, head 062acbfd) built research/icu-xpc-surface/libicucore.tsv (215 entries) and graded R04 (#244 pinned at daa04e36, ICU 78.3). Eight Apple extension rows and the deprecated ubrk_safeClone are missing from R04's export vector. In runtime/icu, compare those nine rows with what the ICU 78.3 provider actually supports. For each, either export it (a real implementation or a thin wrapper over ICU, e.g. ubrk_safeClone over ubrk_clone) or record in R04's README why it stays absent and what calls it. Use open ICU (Unicode-3.0 licence) and original code only; take the extension signatures from open headers or the surface TSV, never from Apple SDK headers. Update R04's export vector and checks. Rerun N01-3-2's check.sh (pinned read-only) against the new vector. Do not edit research/icu-xpc-surface.
+
+**Acceptance** — Positive: each of the nine rows is exported with a test that calls it, or is documented as intentionally absent with its callers; R04's checks pass; N01-3-2's check.sh at 062acbfd reports the exported rows as present and the rest as the documented gaps. Negative controls: removing ubrk_safeClone from the vector fails both R04's check and N01-3-2's check naming it; ubrk_safeClone's test fails if the clone shares iterator state with the original.
+
+### L03-1-1 · Terminate-by-signal outcome in B02's BSD dispatch
+
+**Needs** B02, B02-1, L03-1
+
+**Owns** `kernel/bsd/`
+
+L03-1 (#366, head 08a1ebdb) routes abort_with_payload (x16=521) in a standalone crate, kernel/abort-payload. Merged B02 has no signal death: decode(0x56000080, &frame) yields Unsupported(Bsd(521)), so L03-1 defined its own local Terminate variant that carries the signal. On top of B02-1 (#359, head 197ce51b, which adds the Block outcome), add a Terminate outcome to kernel/bsd's dispatch result that carries the signal number (and the optional reason/payload diagnostic). Route syscall 521 (and abort_with_reason if L03-1 covers it) through L03-1's handler so that it returns Terminate(SIGABRT) with the dyld_stub diagnostic. Keep every exhaustive match compiling, and keep v0 kernels without a context on their old unsupported result, as B02-1 did. Replace L03-1's local Terminate with B02's only through a documented adapter; propose a child to L03-1's owner rather than editing kernel/abort-payload. Wiring the integrated runner's supervisor is out of scope; write it up as a proposed child.
+
+**Acceptance** — Positive: kernel/bsd/check.sh passes (B02's 22 tests, mutants still killed, v0 vectors unchanged); a new test decodes 0x56000080 with x16=521 to Terminate(6) and the stub diagnostic; L03-1's kernel/abort-payload/check.sh at 08a1ebdb still passes against the new B02; B02-1's six kevent EL0 cases still match K04's expect. Negative controls: a mutant that maps 521 back to Unsupported fails a named test; a mutant that drops the signal number (Terminate(0)) fails; a non-terminating unrouted selector still returns ENOSYS.
+
+### N01-2-2-1-1 · Reproduce and supply UIFoundation's missing CFData dependency
+
+**Needs** N01-2-2-1
+
+**Owns** `research/uifoundation-cfdata/`
+
+N01-2-2-1 (#357, head bc1cb6b0) found 0/41 app/class pairs compile because all seven classes reach CoreFoundation/CFData.h through QuartzCore/LegacyIvarLayout.h and Foundation/NSLegacyIvarAccess.h. Compile a single #import <AppKit/AppKitIvarLayout.h> on the same include path as #357 to reproduce the missing CFData dependency in isolation. Then supply scanned open headers: CFData from open sources (swift-corelibs-foundation CoreFoundation, Apache-2.0, or CF-Lite, APSL-2.0), imported through I01's scripts into scratch, not committed. Rerun the 41 pairs and report which compile and what is missing next. Measure associated-object support (objc_setAssociatedObject/objc_getAssociatedObject) needed by these classes against GNUstep's libobjc2 and R01's surface. Tooling as #357: Debian trixie, clang 19.1.7, GNUstep Base/GUI 0.32. Keep everything in research/uifoundation-cfdata.
+
+**Acceptance** — Positive: the one-line AppKitIvarLayout.h import reproduces the CFData error deterministically from pinned commits; with the scanned open CFData headers the same import gets past CFData and the 41-pair rerun reports per-pair pass/fail with the next missing header or symbol; the associated-object measurement lists each call site and whether libobjc2 and R01 provide it; header provenance records licence and commit per file. Negative controls: removing the supplied CFData.h brings back the original error in the single-import repro; a header with an Apple-SDK-only licence banner is rejected by the scan.
+
+### I03-1-1-1 · Independent pthread sync-object layout headers (cond, rwlock, mutex)
+
+**Needs** I03-1-1, I03-1, I01
+
+**Owns** `runtime/pthread-sync-headers/`
+
+From I03-1-1 (#374): 8/13 libpthread units compile with runtime/pthread-headers; pthread_cond.c, pthread_rwlock.c and pthread_mutex.c still fail. Cond lacks the misalign field (pthread_cond.c:81), rwlock lacks rw_seq (pthread_rwlock.c:142) and mutex needs kern/kern_trace.h (pthread_mutex.c:55). Write independent Apache-2.0 headers for the sync-object layouts and trace macros, derived from open libpthread/xnu facts and coordinated with L06's pinned layout, layered after runtime/pthread-headers on the include path. Add compile-time offset assertions. Never import Apple types_internal.h or other non-open text.
+
+**Acceptance** — Positive: I03-1's reproducer with runtime/pthread-headers and runtime/pthread-sync-headers on the include path compiles more than 8/13 units including at least two of pthread_cond.c, pthread_rwlock.c, pthread_mutex.c; offset assertions match L06. Negative control: shifting one sync-object field offset fails the assertions by name; I01 exclusion unchanged.
+
+### I03-1-1-2 · Independent pthread SPI shim headers (mach_sync_ipc, posix_spawnattr_t)
+
+**Needs** I03-1-1, I03-1, I01
+
+**Owns** `runtime/pthread-spi-headers/`
+
+From I03-1-1 (#374): pthread.c and qos.c still fail: mach/mach_sync_ipc.h is missing (pthread.c:61) and posix_spawnattr_t is undefined (pthread/spawn.h:64). Provide independent Apache-2.0 SPI shim headers for exactly the names these units use, derived from open xnu/libpthread sources with each fact recorded in PROVENANCE.json, layered after runtime/pthread-headers.
+
+**Acceptance** — Positive: I03-1's reproducer with runtime/pthread-headers and runtime/pthread-spi-headers on the include path compiles pthread.c or qos.c (more than 8/13 total). Negative control: removing one shim declaration fails the named unit at the named line; an invented SPI name without a source citation fails the provenance check.
+
+### C06-1-1 · Multiple EL0 thread contexts and worker stacks in the C06 guest path
+
+**Needs** C06-1, C06, K01
+
+**Owns** `integration/dynamic/threads/`
+
+From C06-1 (#370): the guest path has one F03 thread slot and no worker stacks, so a second bsdthread_create returns ENOMEM and blocking waits or workqueue stack requests report pthread_blocked / workq_stack as unsupported. Add scheduling of additional EL0 thread contexts and worker stacks behind C06-1's K01 routing, in integration/dynamic/threads (wired from C06-1's guest glue via a narrow hook). Keep every C06, B06 and C06-1 row passing.
+
+**Acceptance** — Positive: a guest fixture creates two pthreads that each write a distinct value and join, and a blocking ulock wait/wake pair completes under QEMU; C06-1's check-pthread.sh rows still pass. Negative control: a mutant that reuses one stack for both threads fails the fixture by name, and an unrouted syscall still fails by name.
+
+### A12-1-1 · Map TLV ranges and apply the __tlv_bootstrap thunk binds in the C03 loader
+
+**Needs** A12-1, C03, C03-1, C03-2, C03-3, C03-3-1
+
+**Owns** `runtime/linker/`
+
+I02 rerun unblocker. The I02 evaluation (#340) found all 15 D01 jq argument lists stop in A12 on TLS before guest entry. A12-1 (#337, runtime/plan at dc336a85) now records each image's __thread_vars, __thread_data and __thread_bss ranges, template init/total size and alignment in the LinkPlan, and plans the descriptor thunk bind to __tlv_bootstrap; its proposed C03 child is this ticket. On top of C03-3-1 (#369 at 90ab96a7, stacked on C03-3 #367 at 038e3ef7), make runtime/linker map the TLV sections from the plan (keep __thread_data/__thread_bss as the per-image template, not as live storage), bind each descriptor's thunk slot to __tlv_bootstrap through the ordinary bind path, and expose the per-image descriptor array, count and template to C05 through the existing handoff record (a versioned field, not a new side channel). Keep A12-1's still-unsupported typed errors (tlv_variable_pointers, tlv_init_functions, tlv_alignment > 2^12, tlv_export) as load errors. Do not register with L01 here; that is A12-1-2.
+
+**Acceptance** — Positive: runtime/linker's tests pass, including C03-3/C03-3-1's LC_CODE_SIGNATURE, LC_DYSYMTAB and unaligned __LINKEDIT cases; a synthetic dylib with two TLVs (one initialized, one zero-fill) loads, every descriptor's thunk resolves to the __tlv_bootstrap address, and the handoff record lists the descriptor range, count 2 and the template's init/total size; jq from the I02 recipe (#340 b2509fa6) gets past the TLS refusal in C03's loader on the host load path. Negative controls: a descriptor whose thunk bind is dropped fails a named test; a TLV image with __thread_vars outside its segment is refused with a typed error; A12-1's four unsupported forms still refuse with their typed names.
+
+### A12-1-2 · Register each image's TLVs with L01 before initializers in C05
+
+**Needs** A12-1, A12-1-1, L01, L01-1, C05, C05-1, C05-2, C05-2-1
+
+**Owns** `runtime/start/`
+
+I02 rerun unblocker, A12-1's (#337) proposed C05 child. Using the per-image TLV descriptors, count and template that A12-1-1 hands off from runtime/linker, make runtime/start call L01's tirol_tlv_register(image, descs, n, template...) for each image in dependency order, after fixups and before that image's initializers and before main, on the same thread that will run main. Build on C05-2-1 (#371 at 4aecf164, on C05-2 #364 at 6d582911): keep the grown store and the signed-fixture tests. A TLV image with no registered provider must stop with L01-1's T0 UNSUPPORTED reason rather than continue. Record the ordering in runtime/start's README.
+
+**Acceptance** — Positive: runtime/start's tests pass, including C05-2's store growth and C05-2-1's signature cases; with a synthetic two-image TLV fixture, a host test sees tirol_tlv_register called once per TLV image with the exact descriptor range and count, before the first initializer; in the QEMU guest (C05's existing harness, TCG only) an initializer and main each read the initialized TLV value and a zero-fill TLV; jq from the I02 recipe passes C05 TLS setup and reports its next stop. Negative controls: registering after initializers makes the initializer-reads-TLV fixture fail by name; a TLV image with registration removed stops with L01-1's T0 UNSUPPORTED record, not a silent zero.
+
+### I02-2 · Preflight the I02 rerun on the combined C05-2/C03-3/A12-1 stack
+
+**Needs** I02, C05-2, C05-2-1, C03-3, C03-3-1, A12-1
+
+**Owns** `research/darling-userland-preflight/`
+
+I02 (#340 at b2509fa6) failed with 0/398 loads. Its blockers were C05 store slot 33, L04 stopping on load command 29 and A12 refusing TLS; their fixes are C05-2 (#364), C05-2-1 (#371), C03-3 (#367), C03-3-1 (#369) and A12-1 (#337), all unmerged. Before the coordinator reruns I02, compose those branches at their pinned commits in scratch (git archive each owner's path onto main, no edits to them) and rerun I02-eval's recipe in three parts: the empty executable linked only against L04, jq with the rebuilt libSystem and its 36 direct re-exports, and a 20-row sample of the 398 G3 rows. Record per case the first stop (component, load command or trap, and the owning ticket), and whether it is a known open ticket (A12-1-1 map/binds, A12-1-2 registration, L01 TLS) or new. Write a preflight.sh that reproduces this from pins, and list any new blocker as a proposed child. Do not change the rerun's grading or I02's evidence.
+
+**Acceptance** — Positive: preflight.sh reproduces from the pinned commits; the empty executable gets past command 29 and LC_DYSYMTAB, jq gets past store slot 33, and each of the three cases reports its next first stop with its owner; results.tsv covers all 20 sample rows. Negative controls: removing C05-2 from the composed stack brings back the slot 33 refusal and removing C03-3 brings back command 29, each named in the output.
+
+### L16-1-3 · Run an async main from libswift_Concurrency in the guest
+
+**Needs** L16-1, L16-1-2, L15, L16, R02, C06-1
+
+**Owns** `integration/swift-async/`
+
+L16-1 (#358 at 39a9b3a4) cross-built libswift_Concurrency.dylib for arm64-apple-macosx with no guest execution; its proposed L16-1-3 executes an async main in the guest after L15, R02 and L16 merge. In a new integration/swift-async, build a minimal Swift program (async main that awaits a child task and a Task.sleep, prints, exits 0) against L15's stdlib, L16's overlays, L16-1's Concurrency and R02's dispatch with L16-1-2's Swift job SPI, and run it in the QEMU guest through C06's dynamic path with C06-1's thread routing. Record the first stop if it does not reach exit 0, with its owner. Stage all Swift builds in scratch.
+
+**Acceptance** — Positive: the program prints its expected lines in order and exits 0 in the guest over five boots; a trace shows the job ran through _dispatch_async_swift_job, not the dispatch_async_f fallback; check.sh reproduces from pins. Negative controls: an R02 export list without _dispatch_async_swift_job gives a named link or load failure; a program that awaits a never-completing task is stopped by the harness timeout and reported, not passed.
+
+### K06-1-1 · Dispatch nonlocal TCP stream sockets through a K06 protocol hook
+
+**Needs** K06, K06-1
+
+**Owns** `kernel/net/`
+
+K06-1 (#380 at e50de82e, kernel/net-tcp) implements TCP behind a local SocketProtocol stand-in because K06 has no en0 protocol hook: Net::connect returns Unsupported("tcp_segment") before any TCP dispatch (tests/link.rs L48-69). K06 is merged (ver/K06 #385). In kernel/net, add the protocol hook K06-1 needs: dispatch nonlocal SOCK_STREAM sockets (connect, accept, send, recv, shutdown, close, poll readiness) to a registered protocol, share en0 demux (by IPv4 protocol and tuple) and K06's timers with it, and keep local and UDP sockets unchanged. Wire K06-1's crate through the hook by an adapter with a cargo path dependency at its pinned commit; do not edit kernel/net-tcp. Validate the socket calls from EL0 through K06's syscall path in the QEMU guest against a host-side peer on user-mode networking.
+
+**Acceptance** — Positive: K06's existing tests pass; K06-1's tests/link.rs reproducer now reaches TCP dispatch and its host tests pass through the hook; an EL0 guest program connects to a host echo peer, sends and receives 64 KiB, shuts down and closes, with Darwin errno for refused (ECONNREFUSED) and reset (ECONNRESET). Negative controls: unregistering the hook brings back Unsupported("tcp_segment") from connect; a demux mutant that ignores the port delivers to the wrong socket and fails a named test.
+
+### N01-1-1-2-1 · Type-check and patch the 233 IMP calls in the GNUstep archive/coder/data TUs
+
+**Needs** N01-1-1-2, N01-1-1, N01-1-1-1
+
+**Owns** `research/gnustep-archive-imp/`
+
+N01-1-1-2 (#383 at d542b3d1) proposed N01-1-1-2-1 after its encoding shim and #336: type-check and patch 233 IMP calls across the five archive/coder/data consumers of libs-base base-1_32_0 (15dd3752). arm64 objc4 sets OBJC_OLD_DISPATCH_PROTOTYPES 0 so IMP is void(*)(void); the minimal failure is `void f(IMP p, id x, SEL s) { p(x,s); }`. Write LGPL-2.0-or-later patches (SPDX line and notice preamble, as N01-1-1 and N01-1-1-1 did) that cast each call to the method's real type, derived from the selector's signature, layered after N01-1-1's and N01-1-1-1's patches. A check must compare every cast with the method type encoding using N01-1-1-2's walker, so a wrong cast is caught, not just compiled.
+
+**Acceptance** — Positive: all 233 call sites are patched and listed in audit.tsv with selector, cast type and encoding; the five TUs compile to thin arm64 MH_OBJECTs with N01-1-1-2's shim and flags; the N01-1-1-1 count (239/280) does not regress. Negative controls: a patch casting one call to the wrong return type is caught by the encoding check by name; removing one cast brings back the IMP call error at its line.
+
+### N01-1-1-2-2 · Resolve GNU dispatch, KVO and slot interfaces for the last three GNUstep TUs
+
+**Needs** N01-1-1-2, R01
+
+**Owns** `research/gnustep-dispatch-profile/`
+
+N01-1-1-2 (#383) proposed N01-1-1-2-2 after R01 and its shim: GSFFIInvocation.m first diverges at :110 on missing sel_get_any_typed_uid, `#include <objc/slot.h>` fails, and NSKVOSwizzling.m only builds with NSKVO_FORCE_PORTABLE. For those three TUs, decide per GNU runtime interface (typed selectors, forwarding hooks, slot-based method caching, KVO isa-swizzling install) whether to map it onto objc4/R01 public API, provide a compile-time shim, or switch to an existing portable path in libs-base, and record the decision. Measure what R01 (merged, 1a59ab4a) actually exports for each mapped call with llvm-nm.
+
+**Acceptance** — Positive: decisions.tsv lists every GNU runtime interface these three TUs use with the chosen route and the R01 export it relies on; the three TUs compile to thin arm64 objects with the chosen profile; the routes that rely on R01 are confirmed present in R01's exports. Negative controls: removing the slot.h shim brings back the include failure; a route naming an R01 symbol that R01 does not export is flagged by the check.
+
+### N01-3-1-1 · Compile the DNSServiceDiscovery and spnegoKrb units of Darling Foundation
+
+**Needs** N01-3-1, I01
+
+**Owns** `research/darling-netservices/`
+
+N01-3-1 (#373 at 434704e5) compiles 510/517 Darling Foundation units; of the seven left it proposes N01-3-1-1 for the two legacy DNSServiceDiscovery users and spnegoKrb, which need reviewed open DNS-SD and Kerberos/GSS interfaces. Import open headers through I01 into scratch: Apple's mDNSResponder dns_sd.h (Apache-2.0 / BSD-3-Clause, open source) and MIT krb5 or Heimdal GSS-API headers (BSD-style). Add them to N01-3-1's profile as a layered overlay and compile the three units. Leave JavaScriptGlue and SecureTransportPriv failed as N01-3-1 decided.
+
+**Acceptance** — Positive: the three units compile to thin arm64 objects with the overlay; each header's licence and commit is recorded; N01-3-1's other 510 stay compiled and its unresolved count is re-reported. Negative controls: removing dns_sd.h from the overlay brings back the original first error for both DNSServiceDiscovery units; a header without an open licence is refused by I01.
+
+### N01-3-1-2 · Decide GSFFIInvocation's frame and cifframe ABI for Darling Foundation
+
+**Needs** N01-3-1, R01
+
+**Owns** `research/darling-invocation/`
+
+N01-3-1 (#373) proposed N01-3-1-2 for GNUstep GSFFIInvocation in Darling Foundation: it fails on a duplicate _frame and a missing cifframe, and needs a runtime ABI decision. Decide how NSInvocation forwarding works on arm64 against R01: libffi-based cifframe (libffi is MIT), or objc4's own forwarding (_objc_msgForward with __forwarding__-style frames). Record the decision with the arm64 AAPCS facts it relies on, implement the chosen profile as a compile overlay on N01-3-1's, and compile GSFFIInvocation and NSInvocation together. Add a host test that builds a cifframe (or frame) for a few method signatures (int, double, struct by value, variadic excluded) and checks argument offsets.
+
+**Acceptance** — Positive: decision recorded; GSFFIInvocation compiles without the duplicate _frame; the offset test passes for the chosen signatures; N01-3-1's 510 other units stay compiled. Negative controls: a struct-by-value signature with the wrong HFA classification fails the offset test by name; dropping the overlay brings back the duplicate _frame error.
+
+### L15-4-1-1 · Propose C04's adoption of the libSystem provider map (research only)
+
+**Needs** L15-4-1, C04
+
+**Owns** `research/libsystem-adoption/`
+
+L15-4-1 (#379 at d9581748) mapped 1,080 names to providers and generated five LC_REEXPORT_DYLIB commands; #342's minimal link improved 12 to 9 undefined and the replay 94 to 61. It leaves adoption in runtime/libsystem to C04, including direct export conflicts. runtime/libsystem is Codex's to adopt, so this ticket changes nothing there. In research/libsystem-adoption, produce the adoption proposal as data: the exact re-export list per provider, every name that runtime/libsystem exports directly and a provider also exports (the conflicts), with a recommended owner for each, and a replay showing the link results if C04 adopted it. Apply the proposal to a scratch copy of runtime/libsystem only, and commit the proposal and the replay script, never a runtime/libsystem patch.
+
+**Acceptance** — Positive: conflicts.tsv lists every duplicate export with both sources and a recommendation; the scratch replay reproduces L15-4-1's 9 and 61 undefined counts and reports what remains after the proposal; check.sh reproduces it from pins. Negative controls: a fabricated conflict row not present in either export list fails the check by name; a scratch replay that drops one re-export changes the undefined count by the expected names.
+
+### U04-2-2-1 · Native cluster and line shaping hook for incremental typesetting
+
+**Needs** U04-2, U04-2-2
+
+**Owns** `frameworks/AppKit/typesetting/`
+
+U04-2-2 (#381 at e5df1ac5) wraps U04-2's unchanged breaker from outside: U04-2 passes the same scalar arguments for a woman emoji alone and at the start of a ZWJ sequence, can split a flag at width 1, rebuilds fully after edits, and isolating [0,4) of the mixed test changes Arabic joining from 25.89062 to 26.89453 pt. It proposes U04-2-2-1 in frameworks/AppKit/typesetting after #334 and the adapter. Add a native cluster/line shaping hook to U04-2's typesetter: break on grapheme clusters, shape each line with its surrounding context so soft wraps keep joining, lay out incrementally after an edit (reshape only the affected paragraph's lines), and apply kerning across line edges where the font requests it. Let U04-2-2's adapter switch to the hook.
+
+**Acceptance** — Positive: U04-2's and U04-2-2's checks pass; the ZWJ and flag cases keep their clusters at every width; the mixed Latin/Arabic/emoji test gives the same starts 0, 4, 9, 15 and 25.89062 pt for the isolated range; after a one-character edit only the affected lines are reshaped (counted) and the result equals a full rebuild. Negative controls: a mutant that shapes lines without context gives 26.89453 pt and fails by name; a mutant that reshapes nothing after an edit differs from the full rebuild.
+
+### L05-6-2-1 · Route anonymous mmap through F02 in C06's guest path
+
+**Needs** C06, C06-1, F02, L05-6-2
+
+**Owns** `integration/dynamic/mmap/`
+
+L05-6-2 (#384 at 18b056e7) ran its first libc row in EL0: stdio row 0 pf.trunc stopped at T0 UNSUPPORTED 1 bsd_197 (mmap) and blocked all 341 rows. It proposes L05-6-2-1 for the C06 owner in integration/dynamic. In integration/dynamic/mmap, wired from C06-1's guest glue through a narrow hook as C06-1-1 does for threads, route BSD 197 (mmap) for MAP_ANON|MAP_PRIVATE with PROT_READ/WRITE through F02's VM API, plus munmap (73) and mprotect (74) for those regions, with teardown at process exit. Return Darwin errno for unsupported flags (file-backed maps stay UNSUPPORTED with their flags in the record). Then replay L05-6-2's first row per its README.
+
+**Acceptance** — Positive: C06, C06-1 and B06 rows still pass; a guest fixture maps, writes, reads, mprotects read-only (a write then faults as expected) and unmaps anonymous memory; L05-6-2's pf.trunc row gets past bsd_197 and reports its next result; teardown leaves no mapped pages (F02 count). Negative controls: a file-backed mmap still stops with UNSUPPORTED and its flags; a mutant that skips teardown is caught by the page count.
+
+### U10-4-2-1 · Follow ObjC-method wrappers, csel ternaries and iterm2's picker table in symbol demand
+
+**Needs** U10-4-2
+
+**Owns** `research/symbol-demand/wrappers/`
+
+U10-4-2 (#363 at 5318f77b) scans call sites with a linear constant propagator that misses ternaries (csel), name tables (iterm2's symbol picker, 49 dynamic sites), ObjC-method wrappers and more than one wrapper level. It proposes U10-4-2-1 for these. In research/symbol-demand/wrappers, extend the scan (as a layered pass over U10-4-2's outputs, not by editing its scanner) to follow ObjC-method wrappers through objc_msgSend selector refs, both arms of csel, multi-level wrappers, and the iterm2 picker table, and add the names found to a separate names-wrappers.tsv with provenance per site.
+
+**Acceptance** — Positive: each of the four cases has a synthetic arm64 fixture that the pass resolves; iterm2's 49 dynamic picker sites are resolved or listed with the reason; the pass adds names without changing U10-4-2's names.tsv. Negative controls: a fixture whose csel arm is a non-constant register yields no invented name; a wrapper chain deeper than the configured limit is reported as unresolved, not guessed.
+
+### U10-4-2-2 · Collect symbol names from AppIntents, NSImage(named:) and plists
+
+**Needs** U10-4-2
+
+**Owns** `research/symbol-demand/apis/`
+
+U10-4-2 (#363) proposes U10-4-2-2 for other name-taking APIs: AppIntents systemImageName, NSImage(named:) with SF Symbol names, and names in plists. In research/symbol-demand/apis, add a pass over the same pinned app set that extracts names from these sources (static call sites with constant strings, Info.plist and other bundled plists, AppIntents metadata), keeps only names that exist in the symbol catalogue U10-4-2 uses, and writes names-apis.tsv with provenance per site, kept separate from U10-4-2's names.tsv and custom.tsv.
+
+**Acceptance** — Positive: each source has a fixture the pass resolves; the real app set produces names-apis.tsv with provenance; NSImage(named:) names that are app assets go to a custom list, not names. Negative controls: a non-symbol image name (an asset catalogue image) is not counted as a symbol; a plist key with a non-string value is skipped with a note.
+
+### L06-4-1 · Integrate the rwlock and thread-name functions into L06's libsystem_pthread
+
+**Needs** L06, L06-4
+
+**Owns** `runtime/libpthread/`
+
+L06-4 (#365 at 62a0e13d) implemented seven pthread_rwlock functions, four attribute functions and pthread_setname_np/getname_np in a test dylib under runtime/pthread-rwlock and says integration belongs to L06. L06's libsystem_pthread (#211 at af357169) still traps these as UNSUPPORTED libpthread:<name>. In runtime/libpthread, replace those traps with L06-4's implementations (built from runtime/pthread-rwlock at its pin, not copied by hand), store the thread name in L06's pthread_t layout instead of L06-4's local table, and keep process-shared init returning ENOTSUP. Rerun L06-4's tests against the integrated dylib.
+
+**Acceptance** — Positive: L06's checks pass; L06-4's tests/rwlock.c gives its expected output against libsystem_pthread; the exports include the eleven rwlock names and both name functions; no UNSUPPORTED libpthread:pthread_rwlock_* traps remain. Negative controls: a build with one rwlock function still trapped fails the L06-4 test naming it; getname_np on another thread reads that thread's name from the pthread_t, and a mutant using a global name fails.
+
+### I05-1 · Scripted serial-session harness and transcript comparer for the interactive shell rung
+
+**Needs** A08
+
+**Owns** `integration/shell-harness/`
+
+Build the harness I05 will grade with: a driver that boots a Tirol QEMU image, attaches to the serial console, types a session script with per-line timing and control keys (^C, ^Z, fg, bg), records an asciicast v2 transcript bound to an A08 challenge, and a normalizer plus byte-for-byte comparer against a reference transcript (prompt, CR/LF and timing normalisation documented). Ship a host-only self-test that runs the same script against a Linux pty running a local shell, so the harness is proven before the guest can run zsh. Include the I05 session script (ls, a pipe through grep, a background job with fg, a failing command's $?) and the reference-transcript format; the Mac reference transcript itself is captured later by the coordinator.
+
+**Acceptance** — Positive: the host self-test drives a local shell through the I05 script and the comparer reports an exact match against a transcript recorded from the same shell; the driver boots the current main QEMU image and records its serial console into a valid asciicast bound to a fresh A08 challenge. Negative controls: a session whose pipe drops its last buffer is caught byte for byte; a stale capture with a reused challenge is rejected; a transcript differing only in a timing field passes the normalizer while one differing in output fails.
+
+### I05-2 · Build zsh for arm64-apple-macosx from upstream with Darling's toolchain and rank its missing imports
+
+**Needs** I01, L04
+
+**Owns** `research/zsh-build/`
+
+Import zsh (upstream release, pinned through I01 with PROVENANCE.json and its licence notice) and build it reproducibly for arm64-apple-macosx with the Darling-style cross toolchain already used under research/darling-userland, linking against the Tirol link TBDs on main (L04's libsystem_kernel plus the libSystem umbrella TBDs). Configure without optional modules that need unavailable libraries, record the configure cache, and produce a table of every undefined import the binary needs, with the provider dylib expected on Tirol and whether main already exports it. Also build the small coreutils set the rung needs (echo, ls, cat, grep, mkdir) from Darling's or Apple's open-source sources the same way, or list the blocker for each.
+
+**Acceptance** — Positive: build.sh reproduces zsh and the helper tools bit-for-bit twice on one toolchain; the binaries are arm64 Mach-O for macOS with the expected install names; the import table lists every undefined symbol with its provider and main-export status, regenerated by the verifier from the binary. Negative controls: removing one export from a TBD makes the table flag that symbol as missing; a table row not reproducible from the build output is rejected.
+
+### I05-3 · Job-control syscall audit and guest micro-tests for the shell rung
+
+**Needs** K14, K03, K11
+
+**Owns** `integration/jobctl/`
+
+List every kernel interface zsh job control and pipelines use (setsid, setpgid, getpgrp, tcsetpgrp/tcgetpgrp and TIOCSPGRP, SIGCHLD/SIGTSTP/SIGTTIN/SIGTTOU/SIGCONT/SIGINT delivery to process groups, waitpid/wait4 with WUNTRACED and WCONTINUED, sigsuspend, pipe, dup2, fcntl FD_CLOEXEC, posix_spawn and fork/exec paths) and check each against main's kernel/tty, kernel/signals and kernel/spawn code and their open PRs (K14 on main, K03 #214, K11 #323). Write small C tests built as Mac-format arm64 binaries the way fixtures/native builds its fixtures, run them in QEMU through the C05 launcher, and publish a gap table: interface, owner ticket, guest result (pass, wrong result, T0 UNSUPPORTED). Pin unmerged PRs read-only and stub where needed.
+
+**Acceptance** — Positive: every interface on the list has a guest test and a row in the gap table whose result the verifier reproduces in QEMU; the tests cover a foreground job stopped by ^Z and resumed by fg, a background job reading the tty getting SIGTTIN, and a pipeline's exit status. Negative controls: a mutant kernel that sends ^C to the shell's group instead of the foreground job fails the named test; a row claiming pass for an interface that traps is rejected.
+
+### K14-1 · Guest evidence for K14: raw-mode program and job-control ^C under a scripted serial session
+
+**Needs** K14
+
+**Owns** `kernel/tty/guest/`
+
+K14 is merged (667260d) but unaccepted: its positive needs a Mac-format program running in the guest, which C05 now allows. Write the raw-mode test program (switch to raw mode, read keys, restore the terminal) and a job-control test (foreground child receives ^C, the shell does not), build them as Mac-format arm64 binaries the way fixtures/native does, run them in QEMU through the C05 launcher under a scripted serial session, and record the transcripts as K14 evidence. Fix only what is under kernel/tty/guest; report kernel/tty defects as proposed children.
+
+**Acceptance** — Positive: in QEMU, the raw-mode program reads the scripted keys unechoed and restores canonical mode; ^C reaches only the foreground process group; transcripts match the expected reference written from the K14 spec and are reproducible by the verifier. Negative control: a kernel mutant that delivers ^C to the session leader is caught by the job-control test.
+
+### L04-2-1 · Tirol shims for the Darling-private names left in I02-1's relinks
+
+**Needs** L04-2
+
+**Owns** `runtime/darling-compat/`
+
+L04-2 (#372) cut I02-1's failing relinks from 10 to 7; 24 remaining undefined names are Darling-private, including nine darlingserver interval hooks and _mach_fork_parent. For each, decide from Darling's source (GPL/AGPL forks are approved) whether Tirol needs a real implementation, a no-op, or a T0 UNSUPPORTED trap, and provide it in a small dylib under runtime/darling-compat that the I02-1 relink can link against, without touching runtime/libsystem_kernel. Replay I02-1's pinned relink (research/darling-l04, read-only, in scratch) with L04-2's dylib plus yours.
+
+**Acceptance** — Positive: the replayed relink has no undefined Darling-private names and the failing relink count drops from 7 toward 0, with any remaining failure named and owned; each shim's choice (implement, no-op, trap) is justified in a table the verifier checks against Darling's source. Negative controls: dropping one shim brings back exactly that undefined name in the replay; a shim claimed as no-op that Darling's callers depend on for a return value is rejected by a test.
+
+### I02-3 · Rung 5 draft: Darling-built echo, ls and cat on Tirol's kernel
+
+**Needs** I02
+
+**Owns** `integration/rung5/`
+
+Drive milestone rung 5 end to end on the combined C05-2/C03-3/C03-3-1/C05-2-1/A12-1-1/A12-1-2 stack (pin those PRs read-only until they land; I02-2's preflight findings apply): take Darling's echo, ls and cat from research/darling-userland's build, put them and their dylib closure in a QEMU image, run each through the C05 launcher, and record the serial console. For every failure, reduce it to the first missing export, trap or loader refusal and name the owning ticket. Produce a draft rung-5 recording and a failure table; the graded recording comes from an evaluator later.
+
+**Acceptance** — Positive: a script reproduces the image and the run; echo prints its argument, ls lists a known directory and cat prints a known file, or each failure is reduced to a first cause with an owner, reproducible by the verifier in QEMU. Negative controls: removing one dylib from the closure produces the expected loader error in the table; a table row whose cause is not reproducible is rejected.
+
 ---
 
 # Reference index and evidence policy

@@ -103,6 +103,9 @@ def inputs(over=None):
             "research/darling-userland/table.json", i03_path,
             "research/v2-demand/matrix.tsv", "fixtures/native/evidence/facts.json")},
     }
+    scan = "research/userland-licence-scan/labels.json"
+    d["scanned"] = load(scan)["map"]
+    d["sources"][scan] = sha256_file(scan)
     d.update(over or {})
     return d
 
@@ -191,7 +194,13 @@ def decide(d):
             tir = {"available": True, "path": ent["tirol"], "exports": tm[lib]["exports"],
                    "provides": len(want & have), "c01_provides": len(want & have & c01),
                    "licence": "Apache-2.0"}
-        if lib in PER_FILE and dar.get("arm64"):
+        if dar.get("arm64") and lib in d.get("scanned", {}) and not ent.get("host_bridge"):
+            label = d["scanned"][lib]
+            dar["i02_licence"] = dar["licence"]
+            dar["licence"] = label["licence"]
+            dar["licence_class"] = licence_class(dar["licence"])
+            dar["licence_files"] = label["files_by_licence"]
+        elif lib in PER_FILE and dar.get("arm64"):
             dar["i02_licence"] = dar["licence"]
             dar["licence"], dar["licence_class"] = per_file_licence(m["source_licences"])
             dar["licence_files"] = m["source_licences"]
@@ -232,7 +241,7 @@ def decide(d):
     dec = {"v": 0, "rule": "per library, the available candidate providing the most demanded names; ties Apple > Tirol > Darling; none available: original Tirol code",
            "sources": d["sources"], "darling_rev": d["darling"]["darling_rev"],
            "c01_binds": len(c01), "libsystem_demand": len(sysd), "rows": rows}
-    lic = {"v": 0, "note": "Per-dylib licence of the chosen base, for the coordinator. CoreFoundation is labelled per file: the licence header of each source file compiled into the dylib, else the nearest directory LICENSE (measure.py classify; list in inputs/darling-source-licences.json, GPL files in cf-gpl-files.txt); files_by_licence counts files per SPDX expression; headers are not counted. I02's label for it (AGPL-3.0-only) was wrong: its MPL-2.0 text mentions the AGPL. Every other Darling library keeps I02's top-level label until I01's import scan.", "map": lmap}
+    lic = {"v": 0, "note": "I04-1 scan of the chosen source trees. See research/userland-licence-scan/labels.json for unclassified files, deny hits and shared-fork limitations.", "map": lmap}
     return dec, lic
 
 

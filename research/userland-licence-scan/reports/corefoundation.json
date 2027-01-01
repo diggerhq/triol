@@ -1,0 +1,4894 @@
+{
+"compiled": [
+"CFAppVersionCheck.c",
+"CFApplicationPreferences.c",
+"CFArray.c",
+"CFAttributedString.c",
+"CFBag.c",
+"CFBase.c",
+"CFBasicHash.c",
+"CFBigNumber.c",
+"CFBinaryHeap.c",
+"CFBinaryPList.c",
+"CFBitVector.c",
+"CFBuiltinConverters.c",
+"CFBundle.c",
+"CFBundle_Binary.c",
+"CFBundle_Grok.c",
+"CFBundle_InfoPlist.c",
+"CFBundle_Locale.c",
+"CFBundle_ResourceMap.c",
+"CFBundle_Resources.c",
+"CFBundle_Strings.c",
+"CFBurstTrie.c",
+"CFCalendar.c",
+"CFCharacterSet.c",
+"CFConcreteStreams.c",
+"CFData.c",
+"CFDate.c",
+"CFDateFormatter.c",
+"CFDictionary.c",
+"CFDistributedNotification.c",
+"CFError.c",
+"CFFileDescriptor.c",
+"CFFileUtilities.c",
+"CFForwardingPrep.S",
+"CFICUConverters.c",
+"CFLocale.c",
+"CFLocaleIdentifier.c",
+"CFLocaleKeys.c",
+"CFMachPort.c",
+"CFMessagePort.c",
+"CFNotificationCenter.c",
+"CFNumber.c",
+"CFNumberFormatter.c",
+"CFOldStylePList.c",
+"CFPasteboard.c",
+"CFPasteboardMach.c",
+"CFPasteboardService.c",
+"CFPasteboardStore.c",
+"CFPlatform.c",
+"CFPlatformConverters.c",
+"CFPlugIn.c",
+"CFPlugIn_Factory.c",
+"CFPlugIn_Instance.c",
+"CFPlugIn_PlugIn.c",
+"CFPreferences.c",
+"CFPropertyList.c",
+"CFRunLoop.c",
+"CFRuntime.c",
+"CFSet.c",
+"CFSocket.c",
+"CFSocketStream.c",
+"CFSortFunctions.c",
+"CFStorage.c",
+"CFStream.c",
+"CFString.c",
+"CFStringEncodingConverter.c",
+"CFStringEncodingDatabase.c",
+"CFStringEncodings.c",
+"CFStringLocalizedFormat.m",
+"CFStringScanner.c",
+"CFStringTokenizer.c",
+"CFStringTransform.c",
+"CFStringUtilities.c",
+"CFSystemDirectories.c",
+"CFTimeZone.c",
+"CFTree.c",
+"CFURL.c",
+"CFURLAccess.c",
+"CFURLConstants.c",
+"CFURLEnumerator.c",
+"CFURLResourceKeys.c",
+"CFUUID.c",
+"CFUniChar.c",
+"CFUnicodeDecomposition.c",
+"CFUnicodePrecomposition.c",
+"CFUserNotification.c",
+"CFUtilities.c",
+"CFVersion.c",
+"CFXMLInputStream.c",
+"CFXMLNode.c",
+"CFXMLParser.c",
+"CFXMLPreferencesDomain.c",
+"CFXMLTree.c",
+"CFXPCBridge.c",
+"FoundationExceptions.m",
+"NSArray.m",
+"NSAttributedString.m",
+"NSBlock.m",
+"NSBlockInvocation.m",
+"NSCFType.m",
+"NSCache.m",
+"NSCalendar.m",
+"NSCharacterSet.m",
+"NSConstantCollections.m",
+"NSConstantString.m",
+"NSData.m",
+"NSDate.m",
+"NSDateComponents.m",
+"NSDictionary.m",
+"NSEnumerator.m",
+"NSError.m",
+"NSException.m",
+"NSFastEnumerationEnumerator.m",
+"NSFileSecurity.m",
+"NSForwarding.m",
+"NSGenericDeallocHandler.m",
+"NSInputStream.m",
+"NSInvocation.m",
+"NSInvoke-x86.S",
+"NSLocale.m",
+"NSLocaleDeviceLanguage.m",
+"NSMessageBuilder.m",
+"NSMethodSignature.m",
+"NSNull.m",
+"NSNumber.m",
+"NSObjCRuntime.m",
+"NSObject.m",
+"NSOrderedSet.m",
+"NSOutputStream.m",
+"NSPort.m",
+"NSPropertyList.m",
+"NSRunLoop.m",
+"NSRunLoopModes.m",
+"NSSet.m",
+"NSSharedKeyDictionary.m",
+"NSSharedKeySet.m",
+"NSStream.m",
+"NSString.m",
+"NSTimeZone.m",
+"NSTimer.m",
+"NSURL.m",
+"NSUserDefaults.m",
+"NSZombie.m",
+"cfurlcomponents-shim/CFURLComponentsRegistration.c"
+],
+"compiled_counts": {
+"APSL-2.0": 75,
+"GPL-3.0-or-later": 12,
+"MPL-2.0": 56
+},
+"deny": [],
+"dylibs": [
+"/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
+],
+"files": {
+".gitmodules": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"APPLE_LICENSE": [
+"APSL-2.0",
+"licence-text"
+],
+"CFAppVersionCheck.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFApplicationPreferences.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFArray.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFArray.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFAttributedString.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFBag.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBase.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBasicHash.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBasicHash.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBasicHashFindBucket.m": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBigNumber.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBigNumber.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBinaryHeap.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBinaryPList.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBitVector.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBuiltinConverters.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundle.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundle.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundlePriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundle_Binary.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundle_BinaryTypes.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundle_Grok.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundle_InfoPlist.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundle_Internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundle_Locale.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundle_ResourceMap.c": [
+"MPL-2.0",
+"spdx-tag"
+],
+"CFBundle_Resources.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBundle_Strings.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBurstTrie.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFBurstTrie.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFCalendar.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFCalendarConstants.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFCharacterSet.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFCharacterSetBitmaps.bitmap": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFCharacterSetBitmaps.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFCharacterSetPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFConcreteStreams.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFData.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFDate.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFDateFormatter.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFDictionary.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFDistributedNotification.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFDistributedNotificationInternal.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFError.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFError_Private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFFileDescriptor.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFFileDescriptor.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFFileSecurity.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFFileUtilities.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFForwardingPrep-ppc.S": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFForwardingPrep.S": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFICUConverters.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFICUConverters.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFICULogging.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFLocale.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFLocaleIdentifier.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFLocaleInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFLocaleKeys.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFLogUtilities.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFMachPort.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFMessagePort.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFNotificationCenter.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFNumber.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFNumberFormatter.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFOldStylePList.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFOnce.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFPasteboard.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFPasteboardMach.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFPasteboardMach.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFPasteboardProtocol.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFPasteboardService.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFPasteboardStore.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFPasteboardStore.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFPlatform.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFPlatformConverters.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFPlugIn.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFPlugIn_Factory.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFPlugIn_Factory.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFPlugIn_Instance.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFPlugIn_PlugIn.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFPreferences.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFPropertyList.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFRunLoop.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFRuntime.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFRuntime.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFSet.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFSocket.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFSocketStream.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFSortFunctions.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFSortFunctions.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFStorage.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStorage.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStream.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStreamAbstract.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStreamInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStreamPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFString.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStringDefaultEncoding.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStringEncodingConverter.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStringEncodingConverter.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStringEncodingConverterExt.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStringEncodingConverterPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStringEncodingDatabase.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStringEncodingDatabase.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStringEncodings.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStringLocalizedFormat.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFStringLocalizedFormat.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFStringScanner.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFStringTokenizer.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFStringTokenizer.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFStringTokenizerCache.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFStringTransform.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFStringUtilities.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFSystemDirectories.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFTimeZone.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFTree.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFURL.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFURL.inc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFURLAccess.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFURLConstants.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFURLEnumerator.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFURLEnumerator.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFURLPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFURLResourceKeys.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFUUID.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFUniChar.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFUniChar.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFUniCharPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFUniCharPropertyDatabase.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFUniCharPropertyDatabase.data": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFUnicodeData-B.mapping": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFUnicodeData-L.mapping": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFUnicodeDataB.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFUnicodeDataL.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CFUnicodeDecomposition.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFUnicodeDecomposition.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFUnicodePrecomposition.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFUnicodePrecomposition.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFUserNotification.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFUtilities.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFVersion.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFWindowsUtilities.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFXMLInputStream.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFXMLInputStream.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFXMLNode.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFXMLNode.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFXMLParser.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFXMLParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"CFXMLPreferencesDomain.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFXMLTree.c": [
+"APSL-2.0",
+"licence-text"
+],
+"CFXPCBridge.c": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"CFXPCBridge.h": [
+"LGPL-2.1-or-later",
+"licence-text"
+],
+"CMakeLists.txt": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"CoreFoundation_Prefix.h": [
+"APSL-2.0",
+"licence-text"
+],
+"Examples/plconvert.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"ForFoundationOnly.h": [
+"APSL-2.0",
+"licence-text"
+],
+"FoundationExceptions.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"FoundationExceptions.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"GNUstep.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"GSFFIInvocation.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"GSInvocation.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"GSObjCRuntime.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"GSObjCRuntime.m": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"Info.plist": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"LICENSE": [
+"MPL-2.0",
+"licence-text"
+],
+"Makefile": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"MakefileLinux": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"MakefileVersion": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSArray.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSAttributedString.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSBasicHash.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSBlock.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSBlock.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSBlockInvocation.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSBlockInvocationInternal.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSCFType.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSCache.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSCalendar.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSCharacterSet.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSConstantCollections.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSConstantString.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSData.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSDate.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSDateComponents.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSDictionary.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSEnumerator.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSError.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSException.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSFastEnumerationEnumerator.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSFileSecurity.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSForwarding.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"NSGenericDeallocHandler.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSGenericDeallocHandler.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSInputStream.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSInvocation.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSInvocationInternal.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSInvoke-ppc.S": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSInvoke-x86.S": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSLocale.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSLocaleDeviceLanguage.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSMessageBuilder.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSMessageBuilder.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSMethodSignature.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSNull.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSNumber.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSNumberInternal.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSObjCRuntime.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSObjCRuntimeInternal.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSObject.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSOrderedSet.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSOutputStream.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSPort.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSPropertyList.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSRunLoop.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSRunLoopModes.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSRunLoopModesInternal.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSSet.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSSharedKeyDictionary.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSSharedKeyDictionary.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSSharedKeySet.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSSharedKeySet.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSStream.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSString.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSTimeZone.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSTimer.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSURL.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSUserDefaults.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSZombie.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"NSZombie.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"PropertyList.dtd": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"README_CFLITE": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"SymbolAliases": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"THIRD-PARTY-NOTICES.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"_CFUtilities.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"_zone_tab.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"cfurlcomponents-shim/CFRuntime_Internal.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"cfurlcomponents-shim/CFURLComponentsRegistration.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/CFArray.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFBasicHash.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFBigNumber.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFBundle.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFBundlePriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFBundle_BinaryTypes.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFBundle_Internal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFBurstTrie.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFCharacterSetPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFDistributedNotification_Private.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/CoreFoundation/CFError_Private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFFileDescriptor.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/CFFileSecurity.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/CFICUConverters.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFICULogging.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFLocaleInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFLogUtilities.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFPasteboard_Private.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/CoreFoundation/CFPlugIn_Factory.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFRuntime.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFStorage.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFStreamAbstract.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFStreamInternal.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFStreamPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFStringDefaultEncoding.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFStringEncodingConverter.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFStringEncodingConverterExt.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFStringEncodingConverterPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFStringEncodingDatabase.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFStringTokenizer.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/CFURL.inc.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFURLEnumerator.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/CFURLPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFUniChar.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFUniCharPriv.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFUnicodeDecomposition.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFUnicodePrecomposition.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFXMLInputStream.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFXMLNode.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFXMLParser.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/CFXPCBridge.h": [
+"LGPL-2.1-or-later",
+"licence-text"
+],
+"include/CoreFoundation/ForFoundationOnly.h": [
+"APSL-2.0",
+"licence-text"
+],
+"include/CoreFoundation/FoundationExceptions.h": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"include/CoreFoundation/GNUstep.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"include/CoreFoundation/GSInvocation.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"include/CoreFoundation/GSObjCRuntime.h": [
+"LGPL-2.0-or-later",
+"licence-text"
+],
+"include/CoreFoundation/NSBasicHash.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSBlock.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSGenericDeallocHandler.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSInvocationInternal.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSMessageBuilder.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSNumberInternal.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSObjCRuntimeInternal.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSSharedKeyDictionary.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSSharedKeySet.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSZombie.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"include/CoreFoundation/_CFUtilities.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"known-issues.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"macros.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"plconvert.c": [
+"APSL-2.0",
+"licence-text"
+],
+"reexport_arm64.exp": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"reexport_i386.exp": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"reexport_x86_64.exp": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/ArrayAllObjects.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/ArrayAllObjects.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/ArrayBinarySearch.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/ArrayBinarySearch.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/BundleDevelopmentRegion.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/BundleDevelopmentRegion.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/BundleLocTable.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/BundleLocTable.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFAppVersionCheck.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFAppVersionCheck.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFAppVersionCheckLessThan.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFAppVersionCheckLessThan.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFBundleResourceMap.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFErrorLocalizedDescriptionKeyExport.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFErrorUnderlyingError.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFErrorUnderlyingError.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFRunLoopNullSource.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFStringTokenizerCacheTest.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFTypeIDDescription.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLAttachSecurityScopeToFileURL.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLAttachSecurityScopeToFileURL.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLCopyPromiseURLOfLogicalURL.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorEntryTypes.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorGetRule.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorGetRule.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorLevel.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorMountedVolumes.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorPackages.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorPaths.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorPaths.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorRecursion.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorRecursion.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorUnknownDirectoryType.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CalendarCopy.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CalendarCopy.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CalendarWeekDifference.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/CalendarWeekDifference.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/DateFormatSkeletonUnits.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/DateFormatSkeletonUnits.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/DictionaryKeyCopy.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/DictionaryKeyCopy.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/ISO8601DateFormatter.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/ISO8601DateFormatter.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/MutableArrayRemoveRange.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/MutableArrayRemoveRange.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/NSDictionaryCopyItemsOwnership.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/NSExceptionBacktraceEdgeCases.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/NSExceptionBacktraceEdgeCases.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/NSExceptionBacktraceHook.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/SetAnyObject.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/StringsDictPluralFormat.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/StringsDictPluralFormat.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLContentType.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLContentType.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLFileSizeKeys.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/URLFileSizeKeys.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLIsHidden.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLIsPackage.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLIsPackage.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLLocalizedTypeDescription.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLResourceErrors.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLResourceErrors.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLTypeIdentifier.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/URLTypeIdentifier.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/array-components-joined.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/array-components-joined.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/attributed-string-bidi-levels.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/attributed-string-longest-range.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/attributed-string-objc-subclass.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/attributed-string-replace-with-itself.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/bookmark-files.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/bundle-infoplist-file-name.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/bundle-infoplist-file-name.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cache-constant-string-class.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cache-constant-string-class.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-gregorian-start-date.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-gregorian-start-date.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-identifiers.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-identifiers.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-iso8601.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-iso8601.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-nanosecond-host/harness.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-nanosecond-host/run.sh": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-nanosecond.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-nanosecond.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/calendar-undefined-chinese.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cf-allocator-typed.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cf-allocator-typed.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cf-distnotif-mach-wire-host.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cf-distnotif-mach-wire-host.sh": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cf-is-cfobject-and-retain.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cf-spi-stubs.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/bench_main.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/harness.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/mock.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/mock_col.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/mock_core.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/run.sh": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbundle-error-unicode.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbundle-error-unicode.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbundle-lazy-handle-and-dyld-scan.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbundle-lazy-handle-and-dyld-scan.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfbundle-xpc-bootstrap.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfcgtypes.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfcgtypes.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfcharacterset-bitmap-and-equal.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfcharacterset-bitmap-and-equal.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfcharacterset-host/harness.c": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/cfcharacterset-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/cfcharacterset-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/cfcopyusername-count-interposer.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfcopyusername-count.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfcopyusername-kept.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfcopyusername-kept.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfdictionary-values.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfdictionary-values.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cffiledescriptor.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cffiledescriptor.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cffilesecurity.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfnotification-null-name-observer.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfnotification-null-name-observer.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfnotification-post-without-object.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfnotification-post-without-object.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-begin-generation.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-copy-items-and-flavors.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-copy.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-enumerate.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-promises.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-provider-lifetime.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-store.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-store.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfprefs-fast-cache-and-init-race.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfprefs-fast-cache-and-init-race.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfprefs-fast-cache-host/harness.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfprefs-fast-cache-host/mock.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfprefs-fast-cache-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/cfprefs-register-default-values.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfprefs-register-default-values.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfprefs-set-read-only.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfrunloop-is-current.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/cfrunloop-is-current.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfrunloop_main_queue.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfrunloop_main_queue.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstring-compare-nul.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstring-composed-emoji.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstring-find-bounds.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstring-find-canonical.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstring-find-joiner.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstring-paragraph-bounds.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstring-paragraph-bounds.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstring-strip-marks.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstring-transform-identifiers.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstringtokenizer-any-range.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstringtokenizer-range.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstringtokenizer-range.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstringtokenizer-text-lifetime.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstringtokenizer-text-lifetime.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfstringtransform-range.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cftimezone-reset-env.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-bookmark-alias-record.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-canonical-path-key.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-create-from-fsref.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-create-from-fsref.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-fsref-concurrent.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-fsref-concurrent.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-get-fsref-guards.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/cfurl-get-fsref-guards.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-hfs-paths.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-hfs-paths.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-lazy-string-race.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-lazy-string-race.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-more-resource-keys.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-resource-cache-calls.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfurl-resource-cache-calls.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfxpcbridge-primitives.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/cfxpcbridge-primitives.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/collection-enum-fast.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/collection-enum-fast.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/collection-enum-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/collection-enum-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/collection-enum-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/collections-write-to-url.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/collections-write-to-url.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/contents-of-url-null-error.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/dictionary-nil-subscript.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/dictionary-nil-subscript.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/empty-collections-never-deallocated.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/exception-survives-pool-drain.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/exception-survives-pool-drain.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/keyed-archiver-xml-uid.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/locale-applelocale-pref.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/locale-applelocale-pref.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/locale-languages-argument.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/locale-numbering-system.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/locale-user-preferences.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/methodsignature-block-and-class.m": [
+"GPL-3.0-only",
+"spdx-tag"
+],
+"tests/methodsignature-unique.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/mutable-characterset-init.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/mutable-characterset-init.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/ns-size-alignment-quoted-object.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-and-stackbuf.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-and-stackbuf.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-host/harness-extra.inc": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-host/harness.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-host/mock.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsarray-init-with-object.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsarray-init-with-object.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsblockinvocation-forwarding-layout.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/nsblockinvocation-forwarding-layout.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-delegate-outside-lock.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-delegate-outside-lock.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-evicts-background.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-evicts-background.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-evicts-discarded-content.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-evicts-discarded-content.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-lru-and-bugs.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-lru-host/harness-extra.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscache-lru-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscache-lru-host/mock-impl.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscache-lru-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscache-lru-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscache-replace-key-accounting.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-replace-key-accounting.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-trim-incoming-object.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscache-trim-incoming-object.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscalendar-bugs-and-guards.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscalendar-bugs-and-guards.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscalendar-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscalendar-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscalendar-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscalendar-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscfdictionary-immutable-iskindofclass.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscfdictionary-immutable-iskindofclass.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscharacterset-bugs-and-guards.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscharacterset-bugs-and-guards.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nscharacterset-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscharacterset-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscharacterset-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscharacterset-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nscharacterset-secure-coding.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsdate-desc-and-bugs.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsdate-desc-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdate-desc-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdate-desc-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsdatecomponents-equality.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/nsdatecomponents-equality.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsdatecomponents-validity.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/nsdatecomponents-validity.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsdatecomponents-value-for-component.m": [
+"GPL-3.0-or-later",
+"licence-text"
+],
+"tests/nserror-equality.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nserror-equality.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nserror-lifetime.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nserror-lifetime.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nserror-value-provider.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsexception-throw-non-nsexception.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsexception-throw-non-nsexception.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsfilesecurity-secure-coding.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-abi.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-abi.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-arm64-host/common.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-arm64-host/forward.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-arm64-host/invoke.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-arm64-host/run.sh": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-abi.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-abi.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-host/forward.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-host/forward32.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-host/invoke.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-host/invoke32.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-host/run.sh": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nslocale-base-language.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nslocale-bugs-and-guards.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nslocale-bugs-and-guards.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nslocale-device-language.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nslocale-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nslocale-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nslocale-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nslocale-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nslocale-most-preferred-language.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsmutablearray-presize.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutablearray-presize.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsmutabledictionary-kvo-and-ops.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutabledictionary-kvo-and-ops.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsmutabledictionary-kvo-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutabledictionary-kvo-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutabledictionary-kvo-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutabledictionary-presize.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutabledictionary-presize.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsmutableset-presize.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutableset-presize.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsmutableset-set-ops-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutableset-set-ops-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutableset-set-ops-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutableset-set-ops.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsmutableset-set-ops.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsmutablestring-replace-buffer.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsnumber-bool-bugs.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumber-bool-bugs.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsnumber-bool-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumber-bool-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumber-bool-host/mock_cfnumber.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumber-bool-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsnumber-boolean-compare.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsnumber-boolean-compare.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsnumber-description.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsorderedset-ops-host/harness-extra.inc": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsorderedset-ops-host/harness.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsorderedset-ops-host/mock.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsorderedset-ops-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nsorderedset-ops-perf.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsorderedset-remove-with-test.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsorderedset-remove-with-test.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimer-bugs-and-guards.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimer-bugs-and-guards.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimer-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nstimer-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nstimer-host/mock_objc.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nstimer-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nstimezone-abbreviation-for-date.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimezone-abbreviation-for-date.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimezone-bugs-and-zeroalloc.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nstimezone-bugs-and-zeroalloc.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimezone-copy.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimezone-copy.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimezone-host/harness.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimezone-host/mock.h": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimezone-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/nstimezone-local-timezone.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nstimezone-local-timezone.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-alias-file-resolution.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-bookmark-data.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-canonical-path.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-file-reference.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-file-reference.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-name-keys.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-promised-items.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-resource-value-ownership.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-resource-value-ownership.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-temporary-resource-values.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-volume-and-identifier-keys.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/nsurl-volume-keys.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/number-formatter-nostyle.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/object-kind-functions.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/object-kind-functions.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/observed-ns-constants.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/observed-ns-constants.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/opaque-constants.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/opaque-constants.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/opaque-runtime-observed-constants.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/opaque-runtime-observed-constants.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/open-source-constants.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/open-source-constants.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/percent-escapes-at-end.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/plist-xml-bom.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/plist-xml-bom.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferences-any-user-domains.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferences-any-user-domains.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferences-arguments.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferences-container.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferences-current-application-name.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferences-flush-at-exit.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferences-flush-at-exit.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferences-two-writers.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferences-write-through.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferences-write-through.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferred-languages-fallback.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/preferred-languages-fallback.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/protocol-object-messages.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/protocol-object-messages.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/run-host-test.sh": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/runloop-null-source.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/runloop-null-source.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/sharedkey-fast-and-bugs.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/sharedkey-fast-host/harness.m": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/sharedkey-fast-host/mock-impl.inc": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/sharedkey-fast-host/mock.h": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/sharedkey-fast-host/run.sh": [
+"GPL-3.0-or-later",
+"spdx-tag"
+],
+"tests/string-format-incomplete-star.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/string-format-incomplete-star.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/string-format-metadata.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/string-format-unsigned-locale.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/string-format-unsigned-locale.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/strings-file-unicode-escape.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/strings-file-unicode-escape.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/supplemental-version-dictionary.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/system-version-platform.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/system-version-platform.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/timezone-container-host.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/timezone-localtime-copy.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/timezone-system-link.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/timezone-system-link.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-application-has-supported-format-key.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-application-has-supported-format-key.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-bookmark-directory.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-bookmark-reachable.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-character-sets.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-character-sets.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-private-resource-keys.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-private-resource-keys.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-promise-physical-url.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-resource-bulk-values.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-resource-bulk-values.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-resource-dates-size.m": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-resource-info-isolation.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-resource-info-isolation.md": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/url-temporary-value-after-read.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/urlcomponents-query.c": [
+"MPL-2.0",
+"directory: LICENSE"
+],
+"tests/urlcomponents-query.md": [
+"MPL-2.0",
+"directory: LICENSE"
+]
+},
+"fork": "corefoundation",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/corefoundation",
+"revision": "d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba",
+"stock_counts": {
+"AGPL-3.0-only": 462,
+"APSL-2.0": 154,
+"GPL-3.0-only": 1,
+"GPL-3.0-or-later": 87,
+"LGPL-2.0-or-later": 8,
+"LGPL-2.1-or-later": 2,
+"MPL-2.0": 1
+},
+"stock_differences": {
+".gitmodules": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFAttributedString.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFCalendarConstants.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFCharacterSetBitmaps.bitmap": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFCharacterSetBitmaps.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFFileDescriptor.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFFileSecurity.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFForwardingPrep-ppc.S": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFForwardingPrep.S": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFNotificationCenter.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFOnce.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFSortFunctions.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFStringTokenizer.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFStringTokenizer.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFStringTokenizerCache.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFStringTransform.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFURLConstants.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFURLEnumerator.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFURLEnumerator.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFUniCharPropertyDatabase.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFUniCharPropertyDatabase.data": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFUnicodeData-B.mapping": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFUnicodeData-L.mapping": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFUnicodeDataB.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CFUnicodeDataL.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"CMakeLists.txt": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"Examples/plconvert.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"Info.plist": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"LICENSE": [
+"AGPL-3.0-only",
+"licence-text"
+],
+"Makefile": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"MakefileLinux": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"MakefileVersion": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSArray.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSAttributedString.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSBasicHash.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSBlock.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSBlock.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSBlockInvocation.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSBlockInvocationInternal.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSCFType.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSCache.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSCalendar.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSCharacterSet.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSConstantCollections.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSConstantString.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSData.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSDate.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSDateComponents.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSDictionary.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSEnumerator.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSError.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSException.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSFastEnumerationEnumerator.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSFileSecurity.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSGenericDeallocHandler.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSGenericDeallocHandler.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSInputStream.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSInvocation.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSInvocationInternal.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSInvoke-ppc.S": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSInvoke-x86.S": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSLocale.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSLocaleDeviceLanguage.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSMessageBuilder.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSMessageBuilder.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSMethodSignature.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSNull.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSNumber.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSNumberInternal.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSObjCRuntime.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSObjCRuntimeInternal.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSObject.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSOrderedSet.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSOutputStream.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSPort.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSPropertyList.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSRunLoop.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSRunLoopModes.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSRunLoopModesInternal.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSSet.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSSharedKeyDictionary.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSSharedKeyDictionary.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSSharedKeySet.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSSharedKeySet.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSStream.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSString.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSTimeZone.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSTimer.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSURL.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSUserDefaults.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSZombie.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"NSZombie.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"PropertyList.dtd": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"README_CFLITE": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"SymbolAliases": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"THIRD-PARTY-NOTICES.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"_CFUtilities.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"_zone_tab.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"cfurlcomponents-shim/CFRuntime_Internal.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"cfurlcomponents-shim/CFURLComponentsRegistration.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/CFFileDescriptor.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/CFFileSecurity.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/CFStringTokenizer.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/CFURLEnumerator.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSBasicHash.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSBlock.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSGenericDeallocHandler.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSInvocationInternal.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSMessageBuilder.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSNumberInternal.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSObjCRuntimeInternal.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSSharedKeyDictionary.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSSharedKeySet.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/NSZombie.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"include/CoreFoundation/_CFUtilities.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"known-issues.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"macros.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"reexport_arm64.exp": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"reexport_i386.exp": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"reexport_x86_64.exp": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/ArrayAllObjects.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/ArrayBinarySearch.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/BundleDevelopmentRegion.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/BundleDevelopmentRegion.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/BundleLocTable.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/BundleLocTable.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFAppVersionCheck.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFAppVersionCheck.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFAppVersionCheckLessThan.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFAppVersionCheckLessThan.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFBundleResourceMap.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFErrorLocalizedDescriptionKeyExport.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFErrorUnderlyingError.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFErrorUnderlyingError.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFRunLoopNullSource.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFStringTokenizerCacheTest.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFTypeIDDescription.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLAttachSecurityScopeToFileURL.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLAttachSecurityScopeToFileURL.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLCopyPromiseURLOfLogicalURL.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorEntryTypes.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorGetRule.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorGetRule.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorLevel.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorMountedVolumes.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorPackages.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorPaths.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorPaths.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorRecursion.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorRecursion.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CFURLEnumeratorUnknownDirectoryType.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CalendarCopy.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CalendarCopy.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CalendarWeekDifference.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/CalendarWeekDifference.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/DateFormatSkeletonUnits.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/DateFormatSkeletonUnits.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/DictionaryKeyCopy.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/DictionaryKeyCopy.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/ISO8601DateFormatter.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/ISO8601DateFormatter.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/MutableArrayRemoveRange.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/MutableArrayRemoveRange.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/NSDictionaryCopyItemsOwnership.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/NSExceptionBacktraceEdgeCases.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/NSExceptionBacktraceEdgeCases.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/NSExceptionBacktraceHook.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/StringsDictPluralFormat.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/StringsDictPluralFormat.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLContentType.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLContentType.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLFileSizeKeys.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLIsHidden.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLIsPackage.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLIsPackage.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLLocalizedTypeDescription.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLResourceErrors.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLResourceErrors.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLTypeIdentifier.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/URLTypeIdentifier.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/array-components-joined.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/array-components-joined.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/attributed-string-bidi-levels.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/attributed-string-longest-range.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/attributed-string-objc-subclass.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/attributed-string-replace-with-itself.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/bookmark-files.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/bundle-infoplist-file-name.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/bundle-infoplist-file-name.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cache-constant-string-class.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cache-constant-string-class.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-gregorian-start-date.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-gregorian-start-date.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-identifiers.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-identifiers.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-iso8601.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-iso8601.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-nanosecond-host/harness.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-nanosecond-host/run.sh": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-nanosecond.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-nanosecond.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/calendar-undefined-chinese.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cf-allocator-typed.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cf-allocator-typed.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cf-distnotif-mach-wire-host.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cf-distnotif-mach-wire-host.sh": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cf-is-cfobject-and-retain.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cf-spi-stubs.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/bench_main.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/harness.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/mock.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/mock_col.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/mock_core.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbplist-host/run.sh": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbundle-error-unicode.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbundle-error-unicode.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbundle-lazy-handle-and-dyld-scan.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbundle-lazy-handle-and-dyld-scan.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfbundle-xpc-bootstrap.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfcgtypes.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfcgtypes.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfcharacterset-bitmap-and-equal.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfcharacterset-bitmap-and-equal.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfcopyusername-count-interposer.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfcopyusername-count.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfcopyusername-kept.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfcopyusername-kept.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfdictionary-values.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfdictionary-values.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cffiledescriptor.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cffiledescriptor.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cffilesecurity.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfnotification-null-name-observer.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfnotification-null-name-observer.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfnotification-post-without-object.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfnotification-post-without-object.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-begin-generation.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-copy-items-and-flavors.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-copy.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-enumerate.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-promises.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-provider-lifetime.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-store.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfpasteboard-store.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfprefs-fast-cache-and-init-race.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfprefs-fast-cache-and-init-race.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfprefs-fast-cache-host/harness.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfprefs-fast-cache-host/mock.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfprefs-register-default-values.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfprefs-register-default-values.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfprefs-set-read-only.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfrunloop-is-current.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfrunloop_main_queue.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfrunloop_main_queue.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstring-compare-nul.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstring-composed-emoji.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstring-find-bounds.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstring-find-canonical.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstring-find-joiner.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstring-paragraph-bounds.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstring-paragraph-bounds.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstring-strip-marks.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstring-transform-identifiers.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstringtokenizer-any-range.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstringtokenizer-range.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstringtokenizer-range.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstringtokenizer-text-lifetime.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstringtokenizer-text-lifetime.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfstringtransform-range.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cftimezone-reset-env.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-bookmark-alias-record.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-canonical-path-key.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-create-from-fsref.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-create-from-fsref.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-fsref-concurrent.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-fsref-concurrent.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-get-fsref-guards.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-hfs-paths.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-hfs-paths.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-lazy-string-race.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-lazy-string-race.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-more-resource-keys.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-resource-cache-calls.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfurl-resource-cache-calls.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfxpcbridge-primitives.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/cfxpcbridge-primitives.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/collection-enum-fast.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/collections-write-to-url.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/collections-write-to-url.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/contents-of-url-null-error.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/dictionary-nil-subscript.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/dictionary-nil-subscript.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/empty-collections-never-deallocated.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/exception-survives-pool-drain.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/exception-survives-pool-drain.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/keyed-archiver-xml-uid.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/locale-applelocale-pref.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/locale-applelocale-pref.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/locale-languages-argument.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/locale-numbering-system.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/locale-user-preferences.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/methodsignature-unique.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/mutable-characterset-init.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/mutable-characterset-init.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/ns-size-alignment-quoted-object.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-and-stackbuf.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-and-stackbuf.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-host/harness-extra.inc": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-host/harness.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsarray-bulk-ops-host/mock.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsarray-init-with-object.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsarray-init-with-object.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsblockinvocation-forwarding-layout.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-delegate-outside-lock.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-delegate-outside-lock.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-evicts-background.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-evicts-background.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-evicts-discarded-content.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-evicts-discarded-content.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-lru-and-bugs.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-replace-key-accounting.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-replace-key-accounting.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-trim-incoming-object.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscache-trim-incoming-object.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscalendar-bugs-and-guards.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscalendar-bugs-and-guards.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscfdictionary-immutable-iskindofclass.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscfdictionary-immutable-iskindofclass.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscharacterset-bugs-and-guards.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscharacterset-bugs-and-guards.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nscharacterset-secure-coding.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsdate-desc-and-bugs.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsdatecomponents-equality.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsdatecomponents-validity.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nserror-equality.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nserror-equality.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nserror-lifetime.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nserror-lifetime.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nserror-value-provider.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsexception-throw-non-nsexception.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsexception-throw-non-nsexception.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsfilesecurity-secure-coding.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-abi.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-abi.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-arm64-host/common.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-arm64-host/forward.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-arm64-host/invoke.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-arm64-host/run.sh": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-abi.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-abi.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-host/forward.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-host/forward32.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-host/invoke.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-host/invoke32.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsinvocation-sysv-host/run.sh": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nslocale-base-language.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nslocale-bugs-and-guards.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nslocale-bugs-and-guards.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nslocale-device-language.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nslocale-most-preferred-language.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsmutablearray-presize.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsmutabledictionary-kvo-and-ops.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsmutabledictionary-presize.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsmutableset-presize.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsmutableset-set-ops.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsmutablestring-replace-buffer.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsnumber-bool-bugs.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsnumber-boolean-compare.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsnumber-boolean-compare.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsnumber-description.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsorderedset-ops-host/harness-extra.inc": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsorderedset-ops-host/harness.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsorderedset-ops-host/mock.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsorderedset-ops-perf.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsorderedset-remove-with-test.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsorderedset-remove-with-test.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimer-bugs-and-guards.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimer-bugs-and-guards.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimezone-abbreviation-for-date.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimezone-abbreviation-for-date.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimezone-bugs-and-zeroalloc.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimezone-copy.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimezone-copy.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimezone-host/harness.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimezone-host/mock.h": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimezone-local-timezone.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nstimezone-local-timezone.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-alias-file-resolution.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-bookmark-data.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-canonical-path.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-file-reference.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-file-reference.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-name-keys.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-promised-items.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-resource-value-ownership.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-resource-value-ownership.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-temporary-resource-values.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-volume-and-identifier-keys.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/nsurl-volume-keys.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/number-formatter-nostyle.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/object-kind-functions.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/object-kind-functions.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/observed-ns-constants.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/observed-ns-constants.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/opaque-constants.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/opaque-constants.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/opaque-runtime-observed-constants.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/opaque-runtime-observed-constants.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/open-source-constants.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/open-source-constants.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/percent-escapes-at-end.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/plist-xml-bom.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/plist-xml-bom.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferences-any-user-domains.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferences-any-user-domains.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferences-arguments.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferences-container.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferences-current-application-name.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferences-flush-at-exit.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferences-flush-at-exit.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferences-two-writers.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferences-write-through.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferences-write-through.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferred-languages-fallback.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/preferred-languages-fallback.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/protocol-object-messages.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/protocol-object-messages.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/run-host-test.sh": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/runloop-null-source.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/runloop-null-source.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/sharedkey-fast-and-bugs.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/string-format-incomplete-star.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/string-format-incomplete-star.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/string-format-metadata.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/string-format-unsigned-locale.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/string-format-unsigned-locale.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/strings-file-unicode-escape.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/strings-file-unicode-escape.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/supplemental-version-dictionary.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/system-version-platform.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/system-version-platform.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/timezone-container-host.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/timezone-localtime-copy.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/timezone-system-link.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/timezone-system-link.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-application-has-supported-format-key.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-application-has-supported-format-key.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-bookmark-directory.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-bookmark-reachable.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-character-sets.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-character-sets.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-private-resource-keys.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-private-resource-keys.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-promise-physical-url.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-resource-bulk-values.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-resource-bulk-values.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-resource-dates-size.m": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-resource-info-isolation.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-resource-info-isolation.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/url-temporary-value-after-read.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/urlcomponents-query.c": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+],
+"tests/urlcomponents-query.md": [
+"AGPL-3.0-only",
+"directory: LICENSE"
+]
+},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 154,
+"GPL-3.0-only": 1,
+"GPL-3.0-or-later": 87,
+"LGPL-2.0-or-later": 8,
+"LGPL-2.1-or-later": 2,
+"MPL-2.0": 463
+},
+"tree_sha256": "c8973ad1321a359911ded41a907144fea0d34a0ab1641c43b4297271af73abb0",
+"url": "https://github.com/darlinghq/darling-corefoundation",
+"v": 0
+}
