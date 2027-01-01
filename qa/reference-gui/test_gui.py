@@ -36,10 +36,10 @@ class Base(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def run_capture(self, name, skip=None, **model):
+    def run_capture(self, name, skip=None, text_mode="unicode", **model):
         sock = str(self.tmp / f"{name}.sock")
         fp = FakeProbe(sock, **model)
-        rec = gui.capture(SCRIPT, self.app, self.tmp / name, probe_socket=sock, skip=skip)
+        rec = gui.capture(SCRIPT, self.app, self.tmp / name, probe_socket=sock, skip=skip, text_mode=text_mode)
         fp.thread.join(5)
         return rec, fp
 
@@ -114,6 +114,32 @@ class Capture(Base):
         p.write_text(json.dumps(r))
         res = gui.compare(self.tmp / "a", self.tmp / "b", REGIONS)
         self.assertEqual((res["status"], res["outcome_differs"]), ("fail", ["stdout_hex"]))
+
+    def test_activation_request_ignored_falls_back_to_title_click(self):
+        rec, fp = self.run_capture("a", activate_works=False)
+        self.assertEqual(rec["transcript"]["status"], "pass")
+        self.assertEqual(rec["capture"]["activation"], {"method": "title-click", "active": True})
+        click = next(r for r in fp.log if r["op"] == "pointer")
+        self.assertEqual((click["x"], click["y"]), (80 + 160, 105 + 14))  # middle of the title bar
+        self.run_capture("b")
+        self.assertEqual(gui.compare(self.tmp / "a", self.tmp / "b", REGIONS)["status"], "pass")
+
+    def test_failed_run_leaves_a_diagnosis(self):
+        rec, _ = self.run_capture("u", unicode_works=False)
+        self.assertEqual(rec["transcript"]["status"], "fail")
+        d = json.loads((self.tmp / "u" / "diagnosis.json").read_text())
+        self.assertTrue(d["front"]["target_active"])
+        self.assertEqual(d["front"]["target_focused"]["value"], "")
+        self.assertIn("windows", d["ax"])
+        man = gui.publish(self.tmp / "u", self.tmp / "pub")
+        self.assertTrue((self.tmp / "pub" / "diagnosis.json").exists())
+        self.assertEqual(len(man["files"]), 1)  # only "initial" was captured
+
+    def test_keys_text_mode(self):
+        rec, fp = self.run_capture("k", text_mode="keys", unicode_works=False)
+        self.assertEqual(rec["transcript"]["status"], "pass")
+        self.assertEqual(rec["capture"]["text_mode"], "keys")
+        self.assertEqual(next(r for r in fp.log if r["op"] == "text")["mode"], "keys")
 
     def test_refuses_nonempty_run_dir(self):
         (self.tmp / "a").mkdir()
