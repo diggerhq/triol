@@ -1,0 +1,27 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-n05-foundation-coding",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5), 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts", "format-facts"],
+    "status": "recorded",
+    "unknowns": [
+      "Mac byte identity not observed: binary dict key order, NSNumber uniquing and JSON double spelling are inferred from open source"
+    ],
+    "notes": "Original code. Format facts (bplist00, XML plist, keyed-archive layout, JSON writer/reader rules, error codes and messages) were read as reference data from swift-corelibs-foundation (Apache-2.0) at a8b50edda6d730571f491f5889bace2c6d4fece4: CFBinaryPList.c, CFPropertyList.c, CFNumber.c, NSKeyedArchiver.swift, NSKeyedUnarchiver.swift, JSONSerialization.swift. Nothing vendored or translated line by line. Python stdlib plistlib/json are used only as a test oracle. No SDK or private inputs."
+  }]
+}

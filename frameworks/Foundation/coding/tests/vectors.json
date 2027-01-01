@@ -1,0 +1,147 @@
+{
+ "schema": "tirol-n05-vectors/1",
+ "about": "Inputs fed to tests/tc_tool (args) on stdin; expected stdout (expect / expect_hex) or an error code on stderr (expect_error). Expected outputs are hand-derived from the format rules in README.md, not produced by this implementation. Archive inputs for the Gadget vectors were written with Python plistlib.",
+ "vectors": [
+  {
+   "id": "bplist-dict-a1",
+   "args": [
+    "plist",
+    "bin"
+   ],
+   "input": "<plist version=\"1.0\"><dict><key>a</key><integer>1</integer></dict></plist>",
+   "expect_hex": "62706c6973743030 d10102 5161 1001 080b0d 000000000000 0101 0000000000000003 0000000000000000 000000000000000f"
+  },
+  {
+   "id": "bplist-bool-dead-slot",
+   "args": [
+    "json",
+    "bin"
+   ],
+   "input": "[true,true]",
+   "expect_hex": "62706c6973743030 a20101 09 09 080b0c 000000000000 0101 0000000000000003 0000000000000000 000000000000000d"
+  },
+  {
+   "id": "bplist-cfequal-merge",
+   "args": [
+    "json",
+    "bin"
+   ],
+   "input": "[1,1.0]",
+   "expect_hex": "62706c6973743030 a20101 1001 080b 000000000000 0101 0000000000000002 0000000000000000 000000000000000d"
+  },
+  {
+   "id": "bplist-typed-no-merge",
+   "args": [
+    "json",
+    "bin-typed"
+   ],
+   "input": "[1,1.0]",
+   "expect_hex": "62706c6973743030 a20102 1001 233ff0000000000000 080b0d 000000000000 0101 0000000000000003 0000000000000000 0000000000000016"
+  },
+  {
+   "id": "bplist-uid-to-xml",
+   "args": [
+    "plist",
+    "xml"
+   ],
+   "input_hex": "62706c697374303081012c08000000000000010100000000000000010000000000000000000000000000000b",
+   "expect": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>CF$UID</key>\n\t<integer>300</integer>\n</dict>\n</plist>\n"
+  },
+  {
+   "id": "xml-mixed",
+   "args": [
+    "plist",
+    "xml"
+   ],
+   "input": "<plist version=\"1.0\"><dict><key>b</key><true/><key>a</key><array><integer>1</integer><real>2.5</real><string>x&lt;&amp;&gt;</string></array><key>f</key><dict/><key>e</key><data>aGVsbG8=</data><key>d</key><date>2001-01-01T00:00:00Z</date></dict></plist>",
+   "expect": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>a</key>\n\t<array>\n\t\t<integer>1</integer>\n\t\t<real>2.5</real>\n\t\t<string>x&lt;&amp;&gt;</string>\n\t</array>\n\t<key>b</key>\n\t<true/>\n\t<key>d</key>\n\t<date>2001-01-01T00:00:00Z</date>\n\t<key>e</key>\n\t<data>\n\taGVsbG8=\n\t</data>\n\t<key>f</key>\n\t<dict/>\n</dict>\n</plist>\n"
+  },
+  {
+   "id": "bplist-corrupt-ref",
+   "args": [
+    "plist",
+    "xml"
+   ],
+   "input_hex": "62706c6973743030a1010108000000000000010100000000000000010000000000000000000000000000000b",
+   "expect_error": 3840
+  },
+  {
+   "id": "json-compact",
+   "args": [
+    "json",
+    "json"
+   ],
+   "input": "{\"b\":[1,2.5,\"a/b\"],\"a\":null}",
+   "expect": "{\"b\":[1,2.5,\"a\\/b\"],\"a\":null}"
+  },
+  {
+   "id": "json-pretty-sorted",
+   "args": [
+    "json",
+    "json-pretty-sorted"
+   ],
+   "input": "{\"b\":[1,2.5,\"a/b\"],\"a\":null}",
+   "expect": "{\n  \"a\" : null,\n  \"b\" : [\n    1,\n    2.5,\n    \"a\\/b\"\n  ]\n}"
+  },
+  {
+   "id": "json-numbers-escapes",
+   "args": [
+    "json",
+    "json"
+   ],
+   "input": "[0.1,1e20,1e-7,100.0,-0.0,123456789012345678,\"\\u0001\\t\\ud83d\\ude00\"]",
+   "expect": "[0.1,1e+20,1e-07,100,-0,123456789012345678,\"\\u0001\\t😀\"]"
+  },
+  {
+   "id": "json-trailing-comma",
+   "args": [
+    "json",
+    "json"
+   ],
+   "input": "[1,]",
+   "expect_error": 3840
+  },
+  {
+   "id": "json-fragment-refused",
+   "args": [
+    "json",
+    "json"
+   ],
+   "input": "1",
+   "expect_error": 3840
+  },
+  {
+   "id": "json-fragment-allowed",
+   "args": [
+    "jsonf",
+    "json-fragments"
+   ],
+   "input": "\"x\"",
+   "expect": "\"x\""
+  },
+  {
+   "id": "keyed-archive-nsstring",
+   "args": [
+    "unarchive"
+   ],
+   "input_hex": "62706c6973743030d4010203040506070a582476657273696f6e592461726368697665725424746f7058246f626a6563747312000186a05f100f4e534b657965644172636869766572d1080954726f6f748001a20b0c55246e756c6c52686908111a24293237494c5153565c0000000000000101000000000000000d0000000000000000000000000000005f",
+   "expect": "\"hi\"\n"
+  },
+  {
+   "id": "keyed-secure-refuses-gadget-root",
+   "args": [
+    "unarchive"
+   ],
+   "input_hex": "62706c6973743030d4010203040506070a582476657273696f6e592461726368697665725424746f7058246f626a6563747312000186a05f100f4e534b657965644172636869766572d1080954726f6f748001a30b0c1155246e756c6cd20d0e0f1055706f7765725624636c61737310018002d2121314155a24636c6173736e616d655824636c617373657356476164676574a21416584e534f626a65637408111a24293237494c5153575d62686f717378838c9396000000000000010100000000000000170000000000000000000000000000009f",
+   "expect_error": 4864
+  },
+  {
+   "id": "keyed-insecure-accepts-gadget-root",
+   "args": [
+    "unarchive-insecure"
+   ],
+   "input_hex": "62706c6973743030d4010203040506070a582476657273696f6e592461726368697665725424746f7058246f626a6563747312000186a05f100f4e534b657965644172636869766572d1080954726f6f748001a30b0c1155246e756c6cd20d0e0f1055706f7765725624636c61737310018002d2121314155a24636c6173736e616d655824636c617373657356476164676574a21416584e534f626a65637408111a24293237494c5153575d62686f717378838c9396000000000000010100000000000000170000000000000000000000000000009f",
+   "expect": "Gadget{1}\n"
+  }
+ ]
+}
