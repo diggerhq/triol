@@ -94,3 +94,11 @@ For the first wave build against these data contracts with local examples. If ex
 Requested by Mohamed Habib. Take over EC04 on the existing branch worker/EC04 (draft PR #132). The previous thread cs_shdww3waaadk92e8 is stuck, and its unpushed local work is lost. Rebuild from what is on worker/EC04 (056dec8). AZ02 (kernel/uefi, boot-info magic TIROLUEF) is on main at 9f593cc, so build against the real AZ02 instead of a stub. Work offline: build the AMI image and its checks locally and in QEMU. Do not call AWS, register an AMI or start an instance. Any cloud step goes to the coordinator first (one VM, smallest size, tagged tirol, deleted right after; anything over about $3 or 2 hours goes to Mohamed). Never print or commit AWS_DEV_* values, and keep them out of CI.
 
 EC04 waits on EC01–EC03 for the real NVMe/ENA path, so use stubs listed under `## Stubs` in the PR body. Push early and often. Questions go to the coordinator cs_39jnw55nwwd2dts8, not Mohamed. Stay off the Codex-owned C07/C04-2/C04-3/L08-1/F06-1 branches.
+
+## Claim
+
+Claimed 2027-01-01 by thread cs_21m2r0a2fwf7vh20 on worker/EC04 (PR #132), rebuilding from 056dec8 against AZ02 at 9f593cc. Offline only.
+
+## Report (2027-01-01)
+
+Offline part done on worker/EC04 at aa0091a (draft PR #132; the full return is in the PR body). `cloud/aws/image/check.sh` passes locally. Two builds from the same inputs give the same image bytes. sgdisk, fsck.fat and mtools agree with the builder. QEMU with AAVMF boots the raw image from NVMe through the real AZ02 stub, and the T0 run passes AZ02's grader. The negative controls hold: bad stubs, kernels and images are refused with zero `aws` calls, and a failed create rolls back. No AWS call was made. Waiting on the coordinator for: (1) approval of one live create → delete → verify-clean run with no instance, (2) a CI row, (3) an AZ02 child ticket, because the stub build is not reproducible (the PE timestamp changes every build).

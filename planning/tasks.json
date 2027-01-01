@@ -630,7 +630,8 @@
     "track": "feature",
     "title": "Extend runtime for a language toolchain",
     "needs": [
-      "C06"
+      "C06",
+      "F08-5"
     ],
     "owns": "runtime/languages",
     "work": "Create one child per observed Go, Rust, Objective-C or Swift runtime requirement. Pin binary metadata, implement TLS and language-specific initialization only as evidenced and route missing kernel services back to their owners.",
@@ -641,7 +642,6 @@
     "track": "feature",
     "title": "Plan file-only segments and flat-namespace images",
     "needs": [
-      "F08",
       "A12"
     ],
     "owns": "runtime/plan",
@@ -653,7 +653,6 @@
     "track": "feature",
     "title": "Set TPIDRRO_EL0 and EL0 counter access at launch",
     "needs": [
-      "F08",
       "B07"
     ],
     "owns": "kernel/launch",
@@ -665,7 +664,6 @@
     "track": "feature",
     "title": "Launch gofmt through the dynamic path",
     "needs": [
-      "F08",
       "C06",
       "F08-1",
       "F08-4"

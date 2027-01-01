@@ -1,0 +1,20 @@
+M1 BOOT
+M1 TRANSPORT pci dev=1 hostmem=67108864
+M1 FEATURES 0x100000019 scanouts=1
+M1 CAPSET id=1 max_version=1 max_size=308
+M1 CAPSET id=2 max_version=2 max_size=1384
+M1 CAPSET id=4 max_version=0 max_size=160
+M1 CAPSET-DATA 4 len=64 head=010000000d3140000100000002000000
+M1 CTX 1 venus OK
+M1 CTX 2 bogus refused-locally
+M1 CTX 2 bogus host=acknowledged
+T0 UNSUPPORTED virtio-gpu.cross-domain
+M1 BLOB 10 guest task=1 va=0x300000000 size=65536 rw=1
+M1 CTX 1 attach 10 OK
+M1 HOSTMEM base=0x14000000 len=0x4000000
+T0 UNSUPPORTED virtio-gpu.host3d-blob
+M1 CTX 1 destroy OK
+M1 DISPLAY 0 320x240 enabled=1
+M1 SCANOUT 0 res=1 320x240 stride=1280
+M1 STATS commands=16 device_errors=0
+M1 READY

@@ -1,0 +1,35 @@
+[package]
+name = "tirol-virtio-gpu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tirol-virtio-gpu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+# F09's virtio-mmio register window and `Regs` trait (MMIO transport).
+tirol-virtio = { path = "../virtio" }
+
+[features]
+# Negative control: the driver skips its stride check and the harness fills the scanout
+# backing with a padded stride. The host framebuffer readback must catch it.
+wrong-stride = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

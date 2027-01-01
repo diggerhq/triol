@@ -1,0 +1,15 @@
+rank	apps	kind	lib	symbol
+1	2	c	/usr/lib/libicucore.A.dylib	_u_errorName
+2	2	c	/usr/lib/libicucore.A.dylib	_u_strlen
+3	2	c	/usr/lib/libicucore.A.dylib	_uregex_appendReplacement
+4	2	c	/usr/lib/libicucore.A.dylib	_uregex_appendTail
+5	2	c	/usr/lib/libicucore.A.dylib	_uregex_clone
+6	2	c	/usr/lib/libicucore.A.dylib	_uregex_close
+7	2	c	/usr/lib/libicucore.A.dylib	_uregex_end
+8	2	c	/usr/lib/libicucore.A.dylib	_uregex_find
+9	2	c	/usr/lib/libicucore.A.dylib	_uregex_findNext
+10	2	c	/usr/lib/libicucore.A.dylib	_uregex_groupCount
+11	2	c	/usr/lib/libicucore.A.dylib	_uregex_open
+12	2	c	/usr/lib/libicucore.A.dylib	_uregex_reset
+13	2	c	/usr/lib/libicucore.A.dylib	_uregex_setText
+14	2	c	/usr/lib/libicucore.A.dylib	_uregex_start

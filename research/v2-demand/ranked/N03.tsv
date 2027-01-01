@@ -1,0 +1,17 @@
+rank	apps	kind	lib	symbol
+1	28	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSNotificationCenter
+2	27	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSThread
+3	26	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSOperationQueue
+4	19	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSOperation
+5	19	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_METACLASS_$_NSOperation
+6	18	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSLock
+7	11	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSRecursiveLock
+8	3	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSCondition
+9	3	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSNotification
+10	3	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_METACLASS_$_NSThread
+11	2	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSConditionLock
+12	1	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSPortDidBecomeInvalidNotification
+13	1	c	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_NSThreadWillExitNotification
+14	1	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_CLASS_$_NSPort
+15	1	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_METACLASS_$_NSLock
+16	1	objc_class	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation	_OBJC_METACLASS_$_NSNotificationCenter

@@ -1047,7 +1047,7 @@ Trigger on actual poll or kqueue use. Add only needed timers, notifications and 
 
 ### F08 · Extend runtime for a language toolchain
 
-**Needs** C06
+**Needs** C06, F08-5
 
 **Owns** `runtime/languages/`
 
@@ -1057,7 +1057,7 @@ Create one child per observed Go, Rust, Objective-C or Swift runtime requirement
 
 ### F08-1 · Plan file-only segments and flat-namespace images
 
-**Needs** F08, A12
+**Needs** A12
 
 **Owns** `runtime/plan/`
 
@@ -1067,7 +1067,7 @@ Follow-up to A12 on its path, from F08 discovery (go1.27.4 gofmt). tplan accepts
 
 ### F08-4 · Set TPIDRRO_EL0 and EL0 counter access at launch
 
-**Needs** F08, B07
+**Needs** B07
 
 **Owns** `kernel/launch/`
 
@@ -1077,7 +1077,7 @@ Follow-up to B07 on its path, from F08 discovery. The launched initial thread ge
 
 ### F08-5 · Launch gofmt through the dynamic path
 
-**Needs** F08, C06, F08-1, F08-4
+**Needs** C06, F08-1, F08-4
 
 **Owns** `integration/languages/`
 
