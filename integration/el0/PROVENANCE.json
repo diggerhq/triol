@@ -1,0 +1,30 @@
+{
+ "v": 0,
+ "note": "B03 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-b03-el0-harness",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer B03 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer B03 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [],
+   "status": "recorded",
+   "unknowns": [
+    "Architecture constants (descriptor bits, TCR/SCTLR fields, ESR classes) were written from the model's knowledge of the public Arm ARM DDI 0487 and confirmed only by the QEMU 11.1.2 TCG behaviour recorded in evidence/qemu-check.log"
+   ],
+   "notes": "QEMU harness. Uses kernel/traps (A07) and kernel/mmu (B01) unchanged as path dependencies. No external crates, no Apple material. Build products stay under build/ (git-ignored)."
+  }
+ ]
+}
