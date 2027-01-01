@@ -5,9 +5,8 @@ ulock-style wait/wake, park permits, join/detach, deferred cancellation, exit
 and zombies, process teardown with a resource-release ledger, and the per-thread
 integer, FP/SIMD and TLS register state that a context switch moves.
 
-Speculative start: B03 (`integration/el0/`) and B05 (`kernel/tasks/`) are not
-merged, so the pieces that need them are stubbed inside this directory (see
-Stubs).
+B05 tasks are joined in `b05/` (host). The EL0 IRQ path is still stubbed here,
+because A07 does not yet deliver EL0 timer IRQs (see Stubs).
 
 ## Layout
 
@@ -78,18 +77,15 @@ normal exit (`deadlock`).
 ./check.sh                  # fmt, clippy, tests, explorer vector, builds
 ./check.sh --qemu           # + harness: 10 wall-clock runs, 1 icount run, 3 negatives, 8 planted bugs
 ./check.sh --qemu --mutants # + 12 scheduler mutants
-./check.sh --b05             # + B05 pre-integration (below)
 ```
 
 Needs Rust 1.90.0 with `aarch64-unknown-none-softfloat`, and
 `qemu-system-aarch64` for `--qemu`.
 
-## B05 pre-integration
+## B05 integration
 
-`b05/` is a host crate that joins F03 to a real B05 task (`kernel/tasks`,
-not on main yet). `b05/run.sh [REF]` builds it in a temporary tree with
-main's kernel crates and `kernel/tasks` from B05 commit REF (default: pinned
-`f425c834`, worker/B05, PR #33), then runs:
+`b05/` is a host crate joining F03 to a real B05 task (`kernel/tasks`);
+`b05/run.sh`, run by `check.sh`, covers:
 
 - glue tests: the first thread is the launch frame unchanged (x0 challenge,
   x1 = 16, SP, PC); ulock compares read through A06 `copy_in` (text,
@@ -104,15 +100,12 @@ main's kernel crates and `kernel/tasks` from B05 commit REF (default: pinned
   (`Task::space` is shared-only; `Backend` has no unmap or map-guard).
   Until it does, extra threads' stacks cannot live in the task.
 
-It prints `NOT RUN` (exit 3) when REF cannot be fetched.
-
 ## Stubs
 
 | Stub | Replaced by |
 |---|---|
 | `stubs/vectors.S`: vector table and entry that deliver EL0 IRQs to the handler and let it rewrite the frame | A07 (`kernel/traps`) IRQ classification + B03 (`integration/el0`) |
 | Harness-only call numbers and `Resources { stack, tls }` in `qemu/` | kernel/bsd Darwin mapping (child ticket), B05 (`kernel/tasks`) task/VM ownership |
-| `b05/`: pre-integrated against worker/B05 @ `f425c834` (PR #33), built out of tree | B05 merge: the coordinator links the crates; then `b05/` moves into the normal check |
 | Thread stacks for threads after the first (`b05/blocked/second_stack.rs`) | B05 follow-up: mutable space or Backend unmap/map-guard |
 
 ## Limits

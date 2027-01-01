@@ -1,26 +1,23 @@
 #!/bin/sh
 # F03 check. Host: format, lint, unit tests, the schedule explorer against its
-# recorded vector, the bare-metal library and harness builds.
+# recorded vector, the bare-metal library and harness builds, and b05/run.sh
+# (F03 joined to B05 tasks: glue tests, glue mutants, blocked interface).
 #   --qemu     also boot the harness kernel: the pass transcript (wall-clock
 #              timer x10 and icount x1) and three negative controls that must
 #              be caught (GPR, FP/SIMD, TLS restore skipped/corrupted), and
 #              qemu/planted.py: one planted bug per scenario.
 #   --mutants  also run mutants.py (scheduler mutants must all be killed).
-#   --b05[=REF] also run b05/run.sh: glue tests and mutants against B05's
-#              kernel/tasks at REF (default: the pinned worker/B05 commit).
 # Run from anywhere.
 set -eu
 cd "$(dirname "$0")"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target}"
 T=aarch64-unknown-none-softfloat
-QEMU_RUN=0 MUTANTS=0 B05=
+QEMU_RUN=0 MUTANTS=0
 for a in "$@"; do
     case $a in
         --qemu) QEMU_RUN=1 ;;
         --mutants) MUTANTS=1 ;;
-        --b05) B05=pin ;;
-        --b05=*) B05=${a#--b05=} ;;
-        *) echo "usage: check.sh [--qemu] [--mutants] [--b05[=REF]]" >&2; exit 2 ;;
+        *) echo "usage: check.sh [--qemu] [--mutants]" >&2; exit 2 ;;
     esac
 done
 
@@ -30,6 +27,7 @@ cargo clippy --locked --all-targets --features std -- -D warnings
 cargo test --locked --features std
 cargo run --locked --quiet --features std --bin explore -- --bound 4 --expect vectors/f03-explore-v0.json
 cargo build --locked --target $T
+CARGO_TARGET_DIR=$CARGO_TARGET_DIR/b05 sh b05/run.sh
 # The harness is its own workspace; keep its target dir inside qemu/.
 (cd qemu && CARGO_TARGET_DIR=target cargo clippy --locked --target $T -- -D warnings)
 for f in "" break-gpr break-fp break-tls; do
@@ -65,8 +63,5 @@ fi
 
 if [ $MUTANTS = 1 ]; then
     python3 -I mutants.py
-fi
-if [ -n "$B05" ]; then
-    if [ "$B05" = pin ]; then sh b05/run.sh; else sh b05/run.sh "$B05"; fi
 fi
 echo "F03 check: pass"
