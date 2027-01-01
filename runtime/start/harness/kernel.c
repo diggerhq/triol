@@ -255,7 +255,7 @@ static long file_call(u64 nr, const u64 *f) {
     len = 24; /* Darwin attrlist */
     if (f[1] >= (1ul << 47) || !user_readable(f[1], len)) return -14;
     for (u64 i = 0; i < len; ++i) path[i] = ((volatile const u8 *)f[1])[i];
-  } else if (nr == 5 || nr == 398 || nr == 338 || nr == 340 || nr == 470) {
+  } else if (nr == 5 || nr == 398 || nr == 136 || nr == 338 || nr == 340 || nr == 470) {
     u64 addr = f[nr == 470];
     if (addr >= (1ul << 47)) return -14;
     for (; len < sizeof path; ++len) {
@@ -439,6 +439,7 @@ static void serve(u64 kind, u64 *f) {
     }
     if (thread_ready && c05_file && &C05_FILES &&
         (nr == 3 || nr == 396 || nr == 5 || nr == 398 || nr == 13 ||
+         nr == 60 || nr == 136 || nr == 199 ||
          nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 461 || nr == 470)) {
       long n = file_call(nr, f);
       if (n < 0) f[32] |= 1ul << 29;

@@ -1,6 +1,6 @@
 {
  "v": 0,
- "note": "C05 sidecar. Engineering record, not legal clearance.",
+ "note": "C05 sidecar. Guest umask (60), mkdir (136) and lseek (199) use selector facts from runtime/libsystem_kernel/facts/xnu-l04.json and in-tree F01 semantics. Engineering record, not legal clearance.",
  "records": [
   {
    "id": "tirol-c05-start",
