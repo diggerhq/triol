@@ -1,0 +1,7 @@
+case	owner	status	reason	detail
+echo	A12/I02-2-2	unsupported	encryption_info	Load(Plan(PlanError { image: "/bin/echo", kind: Unsupported(Encryption), detail: "" }))
+omit	A12/I02-2-2	unsupported	encryption_info	Load(Plan(PlanError { image: "/bin/echo", kind: Unsupported(Encryption), detail: "" }))
+probe	A12/I02-2-1	fail	malformed	Load(Plan(PlanError { image: "/usr/lib/libSystem.B.dylib", kind: Malformed(Malformed { what: "too many dependencies", at: 3584 }), detail: "too many dependencies" }))
+probe-omit	A12/expected	fail	missing_dylib	Load(Plan(PlanError { image: "/bin/probe", kind: MissingDylib, detail: "/usr/lib/libSystem.B.dylib" }))
+ls	A12/I02-2-2	unsupported	encryption_info	Load(Plan(PlanError { image: "/bin/ls", kind: Unsupported(Encryption), detail: "" }))
+cat	A12/I02-2-2	unsupported	encryption_info	Load(Plan(PlanError { image: "/bin/cat", kind: Unsupported(Encryption), detail: "" }))

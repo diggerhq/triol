@@ -1,0 +1,9 @@
+{
+  "v": 0,
+  "files": {"sample/message": "from rung five\n"},
+  "cases": [
+    {"argv": ["/bin/echo", "rung-five"], "stdout": "rung-five\n"},
+    {"argv": ["/bin/ls", "sample"], "stdout": "message\n"},
+    {"argv": ["/bin/cat", "sample/message"], "stdout": "from rung five\n"}
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "echo": {
+    "v": 0,
+    "status": "unsupported",
+    "reason": "encryption_info",
+    "detail": "Load(Plan(PlanError { image: \"/bin/echo\", kind: Unsupported(Encryption), detail: \"\" }))"
+  },
+  "omit": {
+    "v": 0,
+    "status": "unsupported",
+    "reason": "encryption_info",
+    "detail": "Load(Plan(PlanError { image: \"/bin/echo\", kind: Unsupported(Encryption), detail: \"\" }))"
+  },
+  "probe": {
+    "v": 0,
+    "status": "fail",
+    "reason": "malformed",
+    "detail": "Load(Plan(PlanError { image: \"/usr/lib/libSystem.B.dylib\", kind: Malformed(Malformed { what: \"too many dependencies\", at: 3584 }), detail: \"too many dependencies\" }))"
+  },
+  "probe-omit": {
+    "v": 0,
+    "status": "fail",
+    "reason": "missing_dylib",
+    "detail": "Load(Plan(PlanError { image: \"/bin/probe\", kind: MissingDylib, detail: \"/usr/lib/libSystem.B.dylib\" }))"
+  },
+  "ls": {
+    "v": 0,
+    "status": "unsupported",
+    "reason": "encryption_info",
+    "detail": "Load(Plan(PlanError { image: \"/bin/ls\", kind: Unsupported(Encryption), detail: \"\" }))"
+  },
+  "cat": {
+    "v": 0,
+    "status": "unsupported",
+    "reason": "encryption_info",
+    "detail": "Load(Plan(PlanError { image: \"/bin/cat\", kind: Unsupported(Encryption), detail: \"\" }))"
+  }
+}

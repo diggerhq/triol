@@ -17,4 +17,4 @@ do
 done
 mkdir "$out"
 git archive "$base" kernel/{memory,traps,fpsimd} runtime/{libsystem,libsystem_kernel} spec/arm64 research/darling-userland | tar -xC "$out"
-git archive "$stack" runtime/{plan,start,linker} | tar -xC "$out"
+git archive "$stack" runtime/{plan,start,linker,tlv} | tar -xC "$out"
