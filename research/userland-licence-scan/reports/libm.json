@@ -2796,6 +2796,2027 @@
 "kind": "darling-tree",
 "path": "src/libm",
 "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"stock_counts": {
+"AGPL-3.0-or-later": 503,
+"APSL-1.1": 101,
+"BSD-2-Clause": 8,
+"BSD-3-Clause": 49,
+"GPL-3.0-or-later": 7
+},
+"stock_differences": {
+"CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/darlingIntel.alias": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libm_Intel.a.alias": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libm_Intel.a.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libm_PowerPC.a.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libm_arm_softfp.a.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libm_arm_vfp.a.alias": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libm_arm_vfp.a.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libm_ppc64.a.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libm_static_Intel.a.alias": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libm_static_Intel.a.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libm_static_PowerPC.a.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libmathCommonIntel.alias": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libmathCommonIntel.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libmathCommonPowerPC.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libmx.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Exports/libmx_ppc.exp": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Libm.xcodeproj/iano.mode1": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Libm.xcodeproj/iano.pbxuser": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Libm.xcodeproj/project.pbxproj": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/abi.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/acos_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/acosf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/acosh_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/acoshf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/arm64_builtins.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/arm64_classify.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/arm64_complex_helpers.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/arm64_misc.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/asin_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/asinf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/asinh_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/asinhf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/atanh_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/atanhf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/cbrt.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/containsNothing.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/cosh_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/coshf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/d2i.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/e_atan2.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/e_atan2f.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/e_hypot.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/e_hypotf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/e_pow.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/e_powf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/e_rem_pio2_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/e_rem_pio2f_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/erf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/erf.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/erfc.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/erfcf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/erff.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/exp_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/expf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/expm1_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/expm1f_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/f2i.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/fdim.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/fdimf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/fegetfltrounds.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/fenv.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/fmaf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/fmod_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/fmodf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/fpclassify.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/fpclassifyf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/ilogb.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/ilogbf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/j0y0_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/j1y1_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/jnyn_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/k_cos.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/k_cosf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/k_log.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/k_logf.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/k_rem_pio2_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/k_sin.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/k_sinf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/k_tan_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/k_tanf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/lgamma.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/lgammaf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/log.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/log10f_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/log1pf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/log2_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/log2f_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/log_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/logb.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/logbf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/logf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/math_errhandling.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/math_private.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/nextafter.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/nextafterf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/nexttoward.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/nexttowardf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/remainder.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/remainderf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/remquo.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/remquof.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/required_arithmetic.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_atan.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_atanf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_cbrtf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_cos.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_cosf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_frexp.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_frexpf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_ldexp.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_ldexpf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_modf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_modff.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_sin.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_sinf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_tan.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/s_tanf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/scalb.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/scalbln.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/scalblnf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/signgam.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/sinh_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/sinhf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/tanf.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/tanh_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/tanhf_freeBSD.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/tgamma.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/tgammaf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/ARM/version_info.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/Unused/e_minmax.s": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/Unused/s_ldexp.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/Unused/xmm_dimMinMax.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/abi.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/acos.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/acosf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/acoshf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/asin.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/asinf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/asinhf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/atan.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/atan2f.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/atanf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/atanhf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/cbrtf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/ceil.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/ceilf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/ceill.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/containsNothingIntel.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/copysign.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/cosh.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/coshf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_acos.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_acosh.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_asin.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_atan2.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_atanh.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_cbrtl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_cosh.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_exp.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_j0.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_j1.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_jn.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_log.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_log10.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_remainder.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_remquol.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_sinh.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/e_sqrt.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/exp.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/exp2.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/exp2f.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/expf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/expf_logf_powf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/expl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/expm1.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/expm1f.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/fenv.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/floor.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/floorf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/floorl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/fmaf.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/fmaxfminfdim.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/fmod.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/frexp.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/fyl2x.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/hypot.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/hypotf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/hypotl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/ilogb.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/log.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/log10f.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/log1p.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/log2f.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/log_universal.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/logf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/lrintl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/lround.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/lroundf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/lroundl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/math_private.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/modf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/modff.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/modfl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/nearbyint.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/nearbyintf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/nearbyintl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/nextafter.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/nextafterf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/nextafterl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/powf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/rint.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/rintf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/rintl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/round.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/roundf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/roundl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_asinh.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_atan.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_cos.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_cosisin.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_ilogb.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_log1p.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_logb.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_rint.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_significand.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_sin.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_tan.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/s_tanh.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/scalbn.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/scalbnf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/scalbnl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/sincostan.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/sinfcosf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/sinfcosfTable.s": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/sinh.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/sinhf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/tanf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/tanfTable.s": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/tanh.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/tanhf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/trunc.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/truncf.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/truncl.S": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/xmmLibm_prefix.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/xmm_arcsincostan.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/xmm_exp.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/xmm_fma.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/xmm_log.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/xmm_misc.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/xmm_nextafter.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/xmm_power.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/xmm_remainder.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/Intel/xmm_sqrt.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/c99extra.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/containsNothingPowerPC.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/e_j0.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/e_j1.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/e_jn.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/fpmacros_legacy.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/math_private.h": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/nanl64.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/s_cbrt.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/sincos.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/PowerPC/sqrt970.s": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/abs.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/empty.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/exp10.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/libmx.s": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/simd_invert.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/sincos.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"Source/version_info.c": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/FIXDATES.py": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_1_PI.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_2_PI.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_2_SQRTPI.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_E.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_LN10.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_LN2.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_LOG10E.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_LOG2E.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_PI.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_PI_2.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_PI_4.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_SQRT2.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/M_SQRT_1_2.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/acosf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/acoshf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/acoshl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/acosl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/asinf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/asinhf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/asinhl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/asinl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/atan2f.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/atan2l.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/atanf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/atanhf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/atanhl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/atanl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cabs.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cabsf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cabsl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cacos.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cacosf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cacosh.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cacoshf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cacoshl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cacosl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/carg.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cargf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cargl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/casin.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/casinf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/casinh.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/casinhf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/casinhl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/casinl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/catan.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/catanf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/catanh.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/catanhf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/catanhl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/catanl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cbrtf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cbrtl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ccos.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ccosf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ccosh.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ccoshf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ccoshl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ccosl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ceilf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ceill.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cexp.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cexpf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cexpl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cimag.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cimagf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cimagl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/clog.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/clogf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/clogl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/complex.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/conj.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/conjf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/conjl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/copysignf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/copysignl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cosf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/coshf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/coshl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cosl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cpow.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cpowf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cpowl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cproj.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cprojf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/cprojl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/creal.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/crealf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/creall.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/csin.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/csinf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/csinh.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/csinhf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/csinhl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/csinl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/csqrt.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/csqrtf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/csqrtl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ctan.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ctanf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ctanh.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ctanhf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ctanhl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ctanl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/drem.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/erfc.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/erfcf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/erfcl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/erff.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/erfl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/exp2.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/exp2f.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/exp2l.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/expf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/expl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/expm1.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/expm1f.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/expm1l.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fabsf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fabsl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fdimf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fdiml.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/floorf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/floorl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fmaf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fmal.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fmaxf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fmaxl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fminf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fminl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fmodf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/fmodl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/frexpf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/frexpl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/gamma.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/gamma_r.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/hypotf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/hypotl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ilogbf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ilogbl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/isfinite.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/isgreaterequal.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/isinf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/isless.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/islessequal.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/islessgreater.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/isnan.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/isnormal.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/isunordered.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/j1.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/jn.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ldexpf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/ldexpl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lgamma.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lgamma_r.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lgammaf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lgammaf_r.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lgammal.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lgammal_r.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/llrint.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/llrintf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/llrintl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/llround.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/llroundf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/llroundl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/log10.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/log10f.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/log10l.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/log1p.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/log1pf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/log1pl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/log2.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/log2f.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/log2l.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/logbf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/logbl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/logf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/logl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lrint.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lrintf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lrintl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lround.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lroundf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/lroundl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/modff.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/modfl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/nanf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/nanl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/nearbyintf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/nearbyintl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/nextafterf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/nextafterl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/nexttowardf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/nexttowardl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/powf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/powl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/remainderf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/remainderl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/remquof.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/remquol.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/rintf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/rintl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/rinttol.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/roundf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/roundl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/roundtol.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/scalb.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/scalbln.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/scalblnf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/scalblnl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/scalbnf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/scalbnl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/sinf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/sinhf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/sinhl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/sinl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/sqrtf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/sqrtl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/tanf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/tanhf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/tanhl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/tanl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/tgammaf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/tgammal.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/truncf.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/truncl.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/y0.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/y1.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"man3/yn.3": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+],
+"rename_wrapper": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+]
+},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "APSL-1.1": 101,
