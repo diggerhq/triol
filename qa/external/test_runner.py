@@ -24,7 +24,7 @@ HOLDOUT = HERE / "holdout" / "result.json"
 HOLDOUT_KEYS = {"v", "sealed_id", "status", "blocked_on", "disclosed"}
 DISCLOSED_KEYS = {"opening_verified", "results_sha256", "results_files", "cases", "valid", "invalid",
                   "repeat", "sessions", "sessions_identical", "native_status", "host",
-                  "dependency_classes", "outcomes"}
+                  "dependency_classes", "outcomes", "store"}
 FORBIDDEN = ("argv", "stdin_hex", "stdout_hex", "stderr_hex", "fixtures", "project", "tag",
              "asset_url", "nonce", "binary_sha256", "asset_sha256")
 
@@ -225,6 +225,25 @@ class HoldoutDisclosure(unittest.TestCase):
             self.assertEqual(h["disclosed"]["native_status"], "native")
             self.assertGreaterEqual(h["disclosed"]["valid"], 5)
             self.assertGreaterEqual(h["disclosed"]["invalid"], 5)
+            self.assertTrue(h["disclosed"]["sessions_identical"])
+            self.assertEqual(sum(h["disclosed"]["outcomes"].values()), h["disclosed"]["cases"])
+            self.assertEqual(h["disclosed"]["valid"], h["disclosed"]["outcomes"]["exit_0"])
+
+    @unittest.skipUnless(os.environ.get("TIROL_HOLDOUT_OPENING"), "evaluator-only: needs the private opening")
+    def test_no_opening_value_in_tree(self):
+        opening = load(os.environ["TIROL_HOLDOUT_OPENING"])
+        needles = []
+        for k, v in opening.items():
+            for item in (v if isinstance(v, list) else [v]):
+                if isinstance(item, str):
+                    needles += [item, item.rsplit("/", 1)[-1]]
+        needles.append(opening["project"].split("/")[-1])
+        needles = {n.lower() for n in needles if len(n) >= 6}
+        for p in HERE.rglob("*"):
+            if p.is_file() and "__pycache__" not in p.parts:
+                text = p.read_bytes().decode("utf-8", "replace").lower()
+                leaked = any(n in text for n in needles)
+                self.assertFalse(leaked, f"{p.name} leaks a holdout opening value")
 
     def test_no_holdout_vectors_in_tree(self):
         for p in HERE.rglob("*"):

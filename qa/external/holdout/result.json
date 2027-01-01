@@ -1,7 +1,25 @@
 {
  "v": 0,
  "sealed_id": "21a0f105e6dd8b354789aaf93c500bc22a763061aa29f357bdc9eed383538198",
- "status": "blocked",
- "blocked_on": "the holdout opening (identity, hashes, nonce) has not reached the D01 evaluator; research/targets/holdout/sealed.json names the project owner as the channel",
- "disclosed": {}
+ "status": "captured",
+ "disclosed": {
+  "opening_verified": true,
+  "native_status": "native",
+  "host": "Limrun macOS VM, macOS 27.2.1 (26B131), VirtualMac2,1, proc_translated 0, page size 16384",
+  "cases": 13,
+  "valid": 7,
+  "invalid": 6,
+  "outcomes": {"exit_0": 7, "exit_1": 2, "exit_2": 4},
+  "repeat": 3,
+  "sessions": 2,
+  "sessions_identical": true,
+  "results_sha256": "cce527dfd710174bcfa7db95bb4b05f378c8f74d113e23f23f863410ea559217",
+  "results_files": 40,
+  "dependency_classes": ["libSystem", "one additional OS dylib (character-set conversion)", "no rpaths", "thin arm64, not arm64e"],
+  "store": {
+   "volume": "tirol-reference",
+   "capture_archive": "d01/16d4767da20f4770a39a9da297946a320e9d31157a5f66869b8989e4954bb514",
+   "case_vector": "d01/496c267b87cecd601737eab76cc3b3a1e9040d8b33cd8baf213ff4bfc76fffb0"
+  }
+ }
 }

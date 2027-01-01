@@ -6,8 +6,9 @@ freezes the observed results as the expected results for every later Tirol compa
 A second, sealed holdout corpus (A03 `research/targets/holdout/sealed.json`) is evaluated
 the same way; its identity and vectors never enter Git.
 
-**Status:** primary corpus frozen (native). Holdout **blocked**: the opening has not
-reached this evaluator (`holdout/result.json`).
+**Status:** primary corpus frozen (native). Holdout captured (native): opening verified
+against the A03 commitment, 7 valid + 6 invalid cases, 3 runs × 2 sessions identical
+(`holdout/result.json`).
 
 ## Reference Mac
 
@@ -41,6 +42,17 @@ Repeatability: every case ran 3× per session, in 2 independent sessions; all 30
 per case agree, and the two result directories have the same digest
 (`4b7e7ede542ee66a61b1f7462e799ba3425eb9bf5dacff3af5eaefbc79465db4`, 46 files).
 
+## Store (A11 decision, docs/decisions.md)
+
+Full Mac captures (raw streams, records, summaries) are on the private Modal Volume
+`tirol-reference`; Git keeps only hashes. No Apple or vendor binary is stored or committed.
+
+| Key | What |
+|---|---|
+| `d01/1ba996e1bdc2859613156ec53197e24c37cbf9becea93dd3e50427e28e2c5d73` | primary capture archive (sessions a and b) |
+| `d01/16d4767da20f4770a39a9da297946a320e9d31157a5f66869b8989e4954bb514` | holdout capture archive |
+| `d01/496c267b87cecd601737eab76cc3b3a1e9040d8b33cd8baf213ff4bfc76fffb0` | holdout case vector (private) |
+
 ## Commands
 
 Linux (CI, no Mac):
@@ -66,8 +78,9 @@ A Tirol run is judged the same way: capture in the guest with the same case file
 ## Holdout
 
 Only what the commitment scheme allows goes in Git (`holdout/result.json`): the sealed id,
-status, and once captured the result-set SHA-256, counts and dependency classes. The case
-file and records live under `/workspace/artifacts/D01/holdout/` on the evaluator's machine.
+status, the result-set SHA-256, counts, exit histogram, dependency classes and volume keys.
+The case vector and records are only on the private volume. `test_runner.py` rejects any
+identity or vector field in that file.
 
 ## Files
 
