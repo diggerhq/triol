@@ -223,6 +223,18 @@ int main(int argc, char **argv) {
   __asm__ volatile("mrs %0, cntvct_el0" : "=r"(counter));
   if (!counter || argc != 2 || current_pid() <= 0) return 84;
   switch (argv[1][0]) {
+    case 'i': {
+      unsigned char data[2] = {0, 0x5a};
+      if (file_call(3, 0, 0, 0, 0) || file_call(396, 0, (u64)ro, 1, 0) != -14)
+        return 110;
+      if (file_call(3, 0, (u64)data, 2, 0) != 1 || data[0] != 'a' || data[1] != 0x5a)
+        return 111;
+      if (file_call(396, 0, (u64)data, 1, 0) != 1 || data[0] != '\n')
+        return 112;
+      if (file_call(6, 0, 0, 0, 0) || file_call(3, 0, (u64)data, 1, 0) != -9)
+        return 113;
+      return 37;
+    }
     case 'w': rw[0x100] = 1; break;
     case 'r': ro[0x25] = 1; break;
     case 'x': ((void (*)(void))rw)(); break;

@@ -19,6 +19,8 @@ pub extern "C" fn c05_seed(files: &mut Files) -> u32 {
 }
 
 extern "C" {
+    #[cfg(feature = "serial-stdin")]
+    fn c05_serial_read(dst: u64) -> i64;
     fn c05_copyout(dst: u64, src: *const u8, len: usize) -> u32;
 }
 
@@ -35,10 +37,12 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
     let stat = match nr {
         54 => {
             use tirol_tty::{consts::FIONREAD, errno::ENOTTY};
-            // Captured streams have no terminal or queued input. In
+            // Raw serial input and captured streams have no line discipline. In
             // particular, TIOCGETA must not make isatty report success.
             return match p.slot(fd) {
                 Slot::Free => Err(Errno::EBADF.into()),
+                #[cfg(feature = "serial-stdin")]
+                Slot::Console(0) => Ok(-i64::from(ENOTTY)),
                 Slot::Console(_) if b == u64::from(FIONREAD) => {
                     Ok(if copy(c, &0i32.to_le_bytes()) { 0 } else { -14 })
                 }
@@ -58,6 +62,12 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
                 return Err(Errno::EINVAL.into());
             }
             if matches!(p.slot(fd), Slot::Console(0)) {
+                #[cfg(feature = "serial-stdin")]
+                if c != 0 {
+                    // SAFETY: EL0 is stopped. The harness validates dst before
+                    // receiving one byte and retains no guest pointer.
+                    return Ok(unsafe { c05_serial_read(b) });
+                }
                 return Ok(0);
             }
             let mut buf = [0; 4096];

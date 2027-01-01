@@ -191,6 +191,10 @@ with tempfile.TemporaryDirectory() as tmp:
     sample = out / "sample-build"
     sample.mkdir()
     subprocess.run(["env", "C05_SAMPLE_FILES=1", "sh", root / "harness/build.sh", sample], check=True)
+    uart = out / "serial-build"
+    uart.mkdir()
+    subprocess.run(["env", "C05_SERIAL_STDIN=1", "C05_SAMPLE_FILES=1",
+                    "sh", root / "harness/build.sh", uart], check=True)
     probe = out / "commpage"
     subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
                     "-fno-stack-protector", "-c", root / "fixtures/commpage.c",
@@ -199,7 +203,7 @@ with tempfile.TemporaryDirectory() as tmp:
                          files["libSystem.B.dylib"]], check=True)
     inputs = dict(files, c05prog=str(probe))
     for label, slides in run["SLIDES"].items():
-        for mode, ec, far in [("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
+        for mode, ec, far in [("i", None, None), ("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),
                               ("t", None, None), ("z", "20", "7fffffe000e0")]:
@@ -209,7 +213,10 @@ with tempfile.TemporaryDirectory() as tmp:
             if rc:
                 raise RuntimeError((result, err))
             kernel = str(sample / "kernel.elf") if mode == "f" else files["kernel.elf"]
-            serial = run["qemu"](str(dest), kernel, 10)
+            if mode == "i":
+                serial = run["qemu"](str(dest), str(uart / "kernel.elf"), 10, serial_input=b"a\n")
+            else:
+                serial = run["qemu"](str(dest), kernel, 10)
             if mode == "f" and serial.count("from rung five\n") != 1:
                 raise RuntimeError((label, mode, serial[-500:]))
             if mode == "o" and serial.count("C05-out:err\n") != 2:
