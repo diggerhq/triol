@@ -237,9 +237,19 @@ static int large_region(void) {
   // large aligned reservation when the lower half has room for both.
   unsigned high[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0x2c000000, 1, 1, 0, 1};
   if (vm_rpc(high, 52, reply)) return 222;
+  // Reproduce the high ANYWHERE hint and sizes from grep. Both mappings
+  // used to occupy the second 128 MiB extent, blocking the next request.
+  for (unsigned size = 0x100000; size <= 0x800000; size *= 8) {
+    unsigned hinted[25] = {0x80001513, 100, task, reply, 0, 4811, 1, 0, 0, 19 << 16,
+                           0, 1, 0x2e600000, 1, size, 0, size-1, 0,
+                           0xc000001, 0, 0, 0, 3, 7, 1};
+    if (vm_rpc(hinted, 100, reply) || hinted[10] != 1 ||
+        hinted[9] < 0x20000000 || hinted[9] > 0x28000000 - size ||
+        (hinted[9] & (size-1))) return 223;
+  }
   for (int round = 0; round < 2; ++round) {
     unsigned region[25] = {0x80001513, 100, task, reply, 0, 4811, 1, 0, 0, 19 << 16,
-                           0, 1, 0x15600000, 1, 0x8000000, 0, 0x7ffffff, 0,
+                           0, 1, round ? 0x15600000 : 0x2e600000, 1, 0x8000000, 0, 0x7ffffff, 0,
                            0xc000001, 0, 0, 0, 3, 7, 1};
     if (vm_rpc(region, 100, reply) || region[9] != 0x28000000 || region[10] != 1) return 218;
     volatile unsigned char *p = (void *)0x128000000ul;
