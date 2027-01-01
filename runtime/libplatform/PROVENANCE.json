@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-l06-1-libplatform",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Claude via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5), 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": [],
+    "notes": "Original C and assembly. Interface facts only: public man-page semantics of mem*, memset_pattern, OSAtomic, OSSpinLock, os_unfair_lock, setjmp; public struct sigaction/__sigaction and jmp_buf sizes; function signatures of the private _simple_*, _os_alloc_once and OSQueueHead interfaces as published in libplatform's private headers (read in Darling's Apache-2.0 copies, for signatures and struct shapes only; no code copied). Syscall numbers and the TSD/lock-word format come from in-repo L04 facts and docs/decisions.md. Import lists in imports/ are derived from L05's built libsystem_c (worker/L05 4da6297), jq's inventory (C04) and E04's matrix. tests/guest.py adapts runtime/c-strings/guest.py (Apache-2.0)."
+  }]
+}
