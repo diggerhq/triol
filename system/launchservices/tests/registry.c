@@ -2,6 +2,22 @@
 #include <assert.h>
 #include <string.h>
 
+static int trapped;
+static void trap(const char *reason) {
+    assert(!strcmp(reason, "ls_launch"));
+    ++trapped;
+}
+
+static Status resolve(const char *item, Target *target) {
+    *target = (Target){item, item};
+    return OK;
+}
+
+static Status reject(const Bundle *app, const Target *target) {
+    assert(!strcmp(app->id, "org.test"));
+    return target ? FAILED : UNSUPPORTED;
+}
+
 int main(void) {
     Registry r;
     ls_init(&r);
@@ -26,7 +42,11 @@ int main(void) {
     assert(ls_register(&r,&bad) == FULL);
     bad.executable = "../test";
     assert(ls_register(&r,&bad) == INVALID);
-    Workspace w = {.registry=r};
+    Workspace w = {.registry=r, .resolve=resolve, .launch=reject, .unsupported=trap};
+    assert(workspace_open_url(&w, "test.aa") == NO_HANDLER);
+    assert(ls_open(&w, "Test", "test.aa") == FAILED);
+    assert(ls_open(&w, "Test", NULL) == UNSUPPORTED);
+    assert(trapped == 1);
     assert(ls_open(&w, "missing", NULL) == NO_HANDLER);
     assert(workspace_application(&r,"test.APP") == &app);
     return 0;

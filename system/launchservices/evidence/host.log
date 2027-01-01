@@ -1,0 +1,22 @@
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Python 3.12.3
+e89fe03c2cb95b0bcdb337f5a9d959f5564ba568a5cbfab5b7686589fd4936b0  tests/vector.json
+registry assertions passed
+open ['My.NOTE'] 0 'Writer My.NOTE\n'
+open ['file:///a.note'] 0 'Writer file:///a.note\n'
+open ['a.txt', 'b.html'] 0 'Text a.txt\nText b.html\n'
+open ['a.old'] 0 'Writer a.old\n'
+open ['DEMO+Write://a.png'] 0 'Writer DEMO+Write://a.png\n'
+open ['-a', 'Export'] 0 'Export -\n'
+open ['-a', 'text.app', 'a.note'] 0 'Text a.note\n'
+open ['-a', '/Applications/Write.app', 'a.png'] 0 'Writer a.png\n'
+open ['--', '-a.note'] 0 'Writer -a.note\n'
+open ['a.png'] 1 'open: no matching application\n'
+open ['.note'] 1 'open: no matching application\n'
+open ['dir.note/a'] 1 'open: no matching application\n'
+open ['other:a.note'] 1 'open: no matching application\n'
+open ['-a', 'Absent', 'a.note'] 1 'open: no matching application\n'
+open ['-a'] 1 'usage: open [-a application] [--] [file | URL ...]\n'
+open [] 1 'usage: open [-a application] [--] [file | URL ...]\n'
+open ['-R'] 1 'T0 UNSUPPORTED 1 open_option\n'
+open ['file://remote/a.note'] 1 'T0 UNSUPPORTED 1 ls_url\n'
