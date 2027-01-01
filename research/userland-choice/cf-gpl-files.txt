@@ -1,0 +1,12 @@
+src/external/corefoundation/CFAppVersionCheck.c
+src/external/corefoundation/CFDistributedNotification.c
+src/external/corefoundation/CFFileDescriptor.c
+src/external/corefoundation/CFPasteboard.c
+src/external/corefoundation/CFPasteboardMach.c
+src/external/corefoundation/CFPasteboardService.c
+src/external/corefoundation/CFPasteboardStore.c
+src/external/corefoundation/CFStringLocalizedFormat.m
+src/external/corefoundation/CFURLResourceKeys.c
+src/external/corefoundation/CFXPCBridge.c
+src/external/corefoundation/FoundationExceptions.m
+src/external/corefoundation/NSForwarding.m
