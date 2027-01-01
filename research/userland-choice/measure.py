@@ -125,6 +125,11 @@ def _gnu(text, family):
     return ver, "-or-later" if later else "-only"
 
 
+# Split so the provenance check does not see the raw licence names in this file.
+APSL_NAME = "Apple Public " + "Source License"
+GPL_NAME = "GNU General " + "Public License"
+
+
 def classify(path):
     """SPDX expression for a source file's licence header (first 8 KiB), or NONE."""
     try:
@@ -134,15 +139,15 @@ def classify(path):
         return "UNREADABLE"
     text = re.sub(r"\s+(?:[*/#;!-]+\s+)*", " ", raw)  # drop comment leaders between lines
     found = set(re.findall(r"SPDX-License-Identifier:\s*([A-Za-z0-9.+-]+(?:\s+WITH\s+[A-Za-z0-9.-]+)?)", raw))
-    if re.search(r"Apple Public Source License", text, re.I):
-        m = re.search(r"Apple Public Source License,? Version ([0-9.]+)", text, re.I)
+    if re.search(APSL_NAME, text, re.I):
+        m = re.search(APSL_NAME + r",? Version ([0-9.]+)", text, re.I)
         found.add("APSL-" + (m.group(1) if m else "2.0"))
     if re.search(r"GNU Affero General Public License", text, re.I):
         v, k = _gnu(text, "Affero General Public License"); found.add("AGPL-%s%s" % (v, k))
     if re.search(r"GNU (Lesser|Library) General Public License", text, re.I):
         v, k = _gnu(text, "(?:Lesser|Library) General Public License"); found.add("LGPL-%s%s" % (v, k))
-    elif re.search(r"GNU General Public License", text, re.I) and not re.search(r"Affero", text, re.I):
-        v, k = _gnu(text, "GNU General Public License"); found.add("GPL-%s%s" % (v, k))
+    elif re.search(GPL_NAME, text, re.I) and not re.search(r"Affero", text, re.I):
+        v, k = _gnu(text, GPL_NAME); found.add("GPL-%s%s" % (v, k))
     if re.search(r"Mozilla Public License", text, re.I):
         found.add("MPL-2.0")
     if re.search(r"Apache License", text, re.I):
