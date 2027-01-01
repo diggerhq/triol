@@ -75,3 +75,20 @@ fn every_ordering_keeps_invariants() {
     }
     assert_eq!(runs, 120);
 }
+
+/// Timer catch-up must be arithmetic, not a loop per elapsed period: a 1 ns
+/// timer advanced by 1000 s (10^12 periods) finishes at once with the count.
+#[test]
+fn timer_catch_up_is_constant_time() {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let out =
+            run("kqueue\nkevent t 3 1 0 timer,1,add,nseconds,1,0\nclock 1000000\nkevent c 3 1 0\n")
+                .unwrap();
+        let _ = tx.send(out);
+    });
+    let out = rx
+        .recv_timeout(std::time::Duration::from_secs(10))
+        .expect("catch-up did not finish in 10 s: a loop per period");
+    assert!(out.contains("  ev 1 timer 0 0x0 1000000000000 0"), "{out}");
+}
