@@ -96,15 +96,16 @@ run is in `evidence/`.
 
 ## Stubs
 
-- **AZ03 (kernel/acpi) parsed tables**: `src/tables.rs` is a minimal
-  RSDP → XSDT → FADT walk to the MCFG, DSDT, SSDTs, MADT and IORT, and
-  `gic::madt` keeps only the GIC bases. Replace with AZ03's parses when it
-  merges.
+The RSDP → XSDT → FADT walk and every table checksum are AZ03's
+(`tirol_acpi::tables`, kernel/acpi); `src/tables.rs` only picks out the MCFG,
+DSDT, SSDTs, MADT and IORT, and its refusals keep AZ03's names.
+
 - **Scratch memory**: ITS/LPI tables and the NVMe test queues sit at fixed
   RAM addresses (0x44000000-0x44063000, `src/guest/irq.rs`) until a page
   allocator exists.
 - **One CPU**: collection 0 targets the boot CPU's redistributor only.
-- **AZ02 firmware hand-off**: the guest runs QEMU's fw_cfg table-loader
-  itself (`src/guest/loader.rs`, copied from AZ03) to get the RSDP, and sizes
-  RAM by probing instead of reading the UEFI memory map.
+- **AZ02 firmware hand-off**: the guest boots with `-kernel` and runs QEMU's
+  fw_cfg table-loader itself (`src/guest/loader.rs`) to get the RSDP, and
+  sizes RAM by probing instead of reading the UEFI memory map, so that it,
+  not AAVMF, assigns the BARs.
 - **Console**: the virt board's fixed PL011, not the SPCR UART.
