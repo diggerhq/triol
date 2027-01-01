@@ -167,7 +167,8 @@ fn launch_inner<'a, const P: usize>(
         main: req.main,
         slides: req.slides,
     };
-    let (plan, resolved_exit) = if profile == LinkProfile::Aliases && report.is_some() {
+    let verified_aliases = profile == LinkProfile::Aliases && report.is_some();
+    let (plan, resolved_exit) = if verified_aliases {
         tirol_linker::plan_aliases_with_function(store, &request, EXIT_IMAGE, EXIT_SYMBOL)
             .map_err(StartError::Load)?
     } else {
@@ -315,7 +316,12 @@ fn launch_inner<'a, const P: usize>(
         main_path: req.main,
         interp_path: &ie.path,
     }
-    .encode_with_tlv(&crate::tlv::registrations(&plan, &program, store)?)
+    .encode_with_tlv(&crate::tlv::registrations(
+        &plan,
+        &program,
+        store,
+        verified_aliases.then_some(&request),
+    )?)
     .ok_or(StartError::Layout {
         why: "handoff does not fit one page".to_string(),
     })?;

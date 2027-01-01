@@ -191,3 +191,9 @@ executable segment and recomputes the plan before mapping. The harness
 uses the executable range containing that address for exit attribution.
 If libSystem is present but does not supply `_exit`, startup fails.
 Only an absent libSystem permits the existing raw exit fallback.
+
+Verified aliases launches also resolve `_tirol_tlv_register` once per
+bootstrap provider using the same planner. The plan must match exactly.
+The registration function must lie in that provider's own executable
+mapping. Missing or foreign registrars leave a zero call target so the
+guest reports `tlv_unregistered_image` before running constructors.
