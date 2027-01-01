@@ -871,9 +871,19 @@ Implement the compiler-rt ABI subset for ___udivti3 under the protected C04 libS
 
 **Acceptance** — Show a compiled arm64 caller importing the helper and resolving it at both slides through shared startup. Compare exact quotient, remainder, output streams and status with C01 normal-divide-u128 and fail-divide-zero. Reject zero in the caller with stderr and status 66 before division. Check bad operands (65), zero dividend, divisor one, larger divisor, high halves and maximum values against independent integer arithmetic. A corrupted high quotient bit must fail grading. Removing the export must fail binding before entry. Keep C04 and C06 green. Independently replay private unchanged C01 at both layouts with refusal controls and record the next divergence. No private inputs or captures in Git or CI.
 
+### F06-1 · Terminate the native caller by default SIGABRT
+
+**Needs** L08-1, B02, C06, C01
+
+**Owns** `runtime/abort/`
+
+Implement the default-disposition self-abort subset of F06 svc.signals for a single guest task. Export _abort through protected C04 libSystem using an evidenced Darwin request. Provide the matching kernel-side handler as a separate freestanding module in this subtree. Validate the request against the current task and record typed signal termination. Coordinate shared kernel dispatch, teardown, diagnostic reporting and C04 linking with the coordinator. Keep general process lifecycle with F06, general signals with K03 and general libc with L05. Preserve the frozen caller. Do not special-case the probe or infer a signal from a fault or exit code.
+
+**Acceptance** — On both shared layouts run a compiled caller importing _abort. Match C01 fail-abort-signal with signal 6, null exit, empty stdout and stderr and no timeout. Verify kernel task termination, no return to the caller, zero leaked resources and a subsequent healthy launch. Reject a wrong target and unsupported signal without terminating an unrelated task. Require independent grading to reject exit 134, a trap and an ordinary return. Removing the export must fail before entry. Keep C04 and C06 green and replay frozen C01 privately at both layouts with refusal controls. Record the next divergence without claiming C07, F06, K03 or L05. No private inputs or captures in Git or CI.
+
 ### C07 · Close native probe gaps
 
-**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1
+**Needs** C06, C01, C02, C04-1, C04-2, C04-3, L08-1, F06-1
 
 **Owns** `integration/native/`
 
