@@ -1487,7 +1487,7 @@ Map the arm64 commpage with the fields libSystem reads (CPU capabilities, ncpus,
 
 posix_spawn with Darwin attributes and file actions, execve of Mach-O and #! scripts, process groups and sessions, proc_info/proc_pidinfo subsets used by Foundation and ps-like tools.
 
-**Acceptance** — Positive: A Mac-built tool that spawns /bin/sh-free children with file actions, waits and reads proc_pidinfo matches the Mac. Negative control: A spawn with an unsupported attribute flag fails EINVAL, not success. Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
+**Acceptance** — Positive: A Mac-built tool that spawns /bin/sh-free children with file actions, waits and reads proc_pidinfo matches the Mac. Negative control: A spawn whose file action dup2s a closed descriptor fails EBADF, not success. Unknown attribute flag bits are ignored, as on xnu (docs/decisions.md). Evidence from a guest run graded against the reference profile; unimplemented entry points trap as T0 UNSUPPORTED.
 
 ### K12 · Run at native speed on arm64 KVM hosts
 
