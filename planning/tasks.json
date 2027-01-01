@@ -2188,6 +2188,55 @@
     "base": "original (Apache-2.0)"
   },
   {
+    "id": "U18",
+    "track": "v2-feature",
+    "title": "Carbon hotkeys and input sources",
+    "needs": [
+      "U01",
+      "X04",
+      "E04"
+    ],
+    "owns": "frameworks/Carbon",
+    "work": "Original implementation of the Carbon/HIToolbox subset Mac apps still link: RegisterEventHotKey/UnregisterEventHotKey, InstallEventHandler for hot-key events, and the TIS input-source calls (TISCopyCurrentKeyboardInputSource, TISGetInputSourceProperty). Scope is the E04-ranked symbols only; no Apple code.",
+    "accept": "Positive: a guest test app registers a global hot key, receives it when X04 injects the chord while another window has focus, and reads the current input source ID. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check."
+  },
+  {
+    "id": "U19",
+    "track": "v2-feature",
+    "title": "ServiceManagement login items",
+    "needs": [
+      "Y01",
+      "Y04"
+    ],
+    "owns": "frameworks/ServiceManagement",
+    "work": "SMAppService (mainApp, loginItem, agent, daemon: register, unregister, status) and the legacy SMLoginItemSetEnabled, backed by Y01 launchd jobs and Y04 bundle lookup. Registrations persist across a guest session restart.",
+    "accept": "Positive: a guest app registers a login item and an agent; after a session restart launchd starts both and status reports enabled; unregister removes them. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check."
+  },
+  {
+    "id": "U20",
+    "track": "v2-feature",
+    "title": "UserNotifications",
+    "needs": [
+      "X03",
+      "Y03"
+    ],
+    "owns": "frameworks/UserNotifications",
+    "work": "UNUserNotificationCenter: authorization (granted by default on Tirol), add/remove pending and delivered requests with time-interval triggers, categories and actions, and delegate callbacks; X03's shell shows the banner.",
+    "accept": "Positive: a guest app posts a notification that appears in the X03 shell; clicking its action delivers didReceiveNotificationResponse with the action ID. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check."
+  },
+  {
+    "id": "U21",
+    "track": "v2-feature",
+    "title": "Accessibility client and event taps",
+    "needs": [
+      "U01",
+      "X04"
+    ],
+    "owns": "frameworks/ApplicationServices/HIServices",
+    "work": "AXUIElement client API across processes (AXIsProcessTrusted, copy attribute values, perform actions on another app's windows), AXObserver notifications, and CGEventTapCreate/CGEventPost through X04. Trust is a per-app guest setting, off by default.",
+    "accept": "Positive: an untrusted helper is refused; once trusted, it lists another guest app's window titles, presses its button via AXPress, and an event tap sees and rewrites a key event. Negative control: a call outside the implemented set traps as T0 UNSUPPORTED with its symbol name and is caught by the check."
+  },
+  {
     "id": "W01",
     "track": "v2-feature",
     "layer": 8,

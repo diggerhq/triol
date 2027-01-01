@@ -64,3 +64,16 @@ acceptance until the corresponding reviews and reproductions are recovered.
   omitted integration/dynamic. Run the new Components job on its unchanged
   tree from 7cbdd6f and review the fresh challenges and negative controls
   before acceptance. G2 still requires a separate native comparison.
+
+### 2027-01-01 integration update
+
+At 03:33 UTC the owner authorized ongoing reviewed merges. This supersedes
+the PR-only restriction above. Check current heads, prerequisites, component
+logs and failure controls before merging. Recheck the resulting main commit.
+Paid resources remain out of scope.
+
+- #133 landed as ecdf748 with the C06 guest from #107. Both fresh challenges,
+  seven negative controls and B06 passed in [main CI](https://github.com/diggerhq/triol/actions/runs/53082855702).
+- #126 landed as f36c0d7 with the boot screen from #109. The E07 test now
+  requires a captured fixed echo to be rejected as unbound. The demo grade
+  remains pending.
