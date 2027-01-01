@@ -1,0 +1,181 @@
+{
+ "after_end": "host_stop",
+ "challenge": "604eda3226064a9e0f03d6d660918904",
+ "command": [
+  "/run/slack-presence/sandbox/779bd34cbcf06ce7/toolchain/bin/python3",
+  "-I",
+  "/workspace/triol/qa/demos/tap.py",
+  "--qmp",
+  "/tmp/tirol-e07-bfb303710170.qmp",
+  "--dir",
+  "/tmp/tmp.OI1uOmhxre/r11-2b76a84b",
+  "--at",
+  "T0 END",
+  "--",
+  "/tmp/tmp.OI1uOmhxre/gpu/gpu-qemu",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-device",
+  "ramfb",
+  "-qmp",
+  "unix:/tmp/tirol-e07-bfb303710170.qmp,server=on,wait=off",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "/tmp/tmp.OI1uOmhxre/blank.elf",
+  "-device",
+  "loader,file=/tmp/tirol-t0-8gum4nr_/challenge.bin,addr=0x41000000,force-raw=on"
+ ],
+ "elapsed_s": 0.499,
+ "events": [
+  [
+   "stderr",
+   0.1625,
+   "5830322d3220646973706c61793a202d676c6f62616c2076697274696f2d6d6d696f2e666f7263652d6c65676163793d66616c7365202d6465766963652076697274696f2d6770752d6465766963652c787265733d3830302c797265733d3630300a"
+  ],
+  [
+   "serial",
+   0.2238,
+   "543020424f4f542031340a543020535441525420310a54302044415441203120312036303465646133323236303634613965306630"
+  ],
+  [
+   "serial",
+   0.2238,
+   "336436643636303931383930340a"
+  ],
+  [
+   "serial",
+   0.227,
+   "54302045584954"
+  ],
+  [
+   "serial",
+   0.227,
+   "20"
+  ],
+  [
+   "serial",
+   0.227,
+   "3120"
+  ],
+  [
+   "serial",
+   0.227,
+   "300a"
+  ],
+  [
+   "stderr",
+   0.2329,
+   "4530372053435245454e2031203739203830307836303020326663646465323635306237666365353737386531363163303137666665663934386662343837623030613766616532633737343739373337386532306365300a"
+  ],
+  [
+   "serial",
+   0.233,
+   "543020454e440a"
+  ]
+ ],
+ "expected": [
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 DATA 1 1 CHALLENGE",
+  "T0 EXIT 1 0",
+  "T0 END"
+ ],
+ "kind": "tirol-t0-run",
+ "process_returncode": 143,
+ "profile": {
+  "at": [
+   "T0 END"
+  ],
+  "cpu": "max",
+  "e07_expect": "/workspace/triol/integration/rung11/tests/expect.json",
+  "e07_rung": 11,
+  "elf": "/tmp/tmp.OI1uOmhxre/blank.elf",
+  "elf_sha256": "b002c8629666f25f49eb4648a95da1808f764ac12e2e4c13ab8220c2f0260806",
+  "input_addr": "0x41000000",
+  "limits": {
+   "chatter_bytes": 16384,
+   "chatter_line": 1024,
+   "data_bytes": 512,
+   "record_line": 1100,
+   "serial_bytes": 65536,
+   "stderr_bytes": 16384
+  },
+  "machine": "virt-8.2",
+  "name": "qemu-virt-tcg",
+  "qemu": "/tmp/tmp.OI1uOmhxre/gpu/gpu-qemu",
+  "ram_mib": 512,
+  "tap": "qa/demos/tap.py",
+  "tap_sha256": "f13d3f1a010f502417c1acbba1754eea00882bb5efa5ce0fa79217ec14fb0072"
+ },
+ "seed": "c979f01ba93d7e5fcbee265321e062a5c0b2efda8df7ebeeb0197e8d5c088d26",
+ "serial_sha256": "024e991240d9eef2db1077d7949fb4ed7c2d01609aaa7fe19b63a0ab0444e863",
+ "stale": [
+  "a30b5554d9fe04328670f6d261a997ea"
+ ],
+ "stop": "end",
+ "stop_detail": "",
+ "template": [
+  "/run/slack-presence/sandbox/779bd34cbcf06ce7/toolchain/bin/python3",
+  "-I",
+  "/workspace/triol/qa/demos/tap.py",
+  "--qmp",
+  "/tmp/tirol-e07-bfb303710170.qmp",
+  "--dir",
+  "/tmp/tmp.OI1uOmhxre/r11-2b76a84b",
+  "--at",
+  "T0 END",
+  "--",
+  "/tmp/tmp.OI1uOmhxre/gpu/gpu-qemu",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-device",
+  "ramfb",
+  "-qmp",
+  "unix:/tmp/tirol-e07-bfb303710170.qmp,server=on,wait=off",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "/tmp/tmp.OI1uOmhxre/blank.elf",
+  "-device",
+  "loader,file={challenge},addr=0x41000000,force-raw=on"
+ ],
+ "v": 0,
+ "verdict": {
+  "class": "pass",
+  "detail": "5 records",
+  "line": null,
+  "reason": "pass",
+  "status": "pass"
+ }
+}

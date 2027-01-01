@@ -1,0 +1,207 @@
+{
+ "after_end": null,
+ "challenge": "3718fbad3263499aa98e3414606f9536",
+ "command": [
+  "/run/slack-presence/sandbox/779bd34cbcf06ce7/toolchain/bin/python3",
+  "-I",
+  "/workspace/triol/qa/demos/tap.py",
+  "--qmp",
+  "/tmp/tirol-e07-002b79dd9efc.qmp",
+  "--dir",
+  "/tmp/tmp.OI1uOmhxre/r11-6b04fe3e",
+  "--at",
+  "T0 FAULT",
+  "--",
+  "/tmp/tmp.OI1uOmhxre/gpu/gpu-qemu",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-device",
+  "ramfb",
+  "-qmp",
+  "unix:/tmp/tirol-e07-002b79dd9efc.qmp,server=on,wait=off",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "/tmp/tmp.OI1uOmhxre/hello.elf",
+  "-device",
+  "loader,file=/tmp/tirol-t0-waftda5t/challenge.bin,addr=0x41000000,force-raw=on"
+ ],
+ "elapsed_s": 0.346,
+ "events": [
+  [
+   "stderr",
+   0.1723,
+   "5830322d3220646973706c61793a202d676c6f62616c2076697274696f2d6d6d696f2e666f7263652d6c65676163793d66616c7365202d6465766963652076697274696f2d6770752d6465766963652c787265733d3830302c797265733d3630300a"
+  ],
+  [
+   "serial",
+   0.2323,
+   "5449524f4c20424f4f540a"
+  ],
+  [
+   "serial",
+   0.2992,
+   "5449524f4c2052414d5f4d494220"
+  ],
+  [
+   "serial",
+   0.2993,
+   "353132"
+  ],
+  [
+   "serial",
+   0.2993,
+   "204652454520"
+  ],
+  [
+   "serial",
+   0.2994,
+   "30783431303034303030"
+  ],
+  [
+   "serial",
+   0.2994,
+   "0a"
+  ],
+  [
+   "serial",
+   0.3016,
+   "5449524f4c2052454144590a"
+  ],
+  [
+   "serial",
+   0.302,
+   "543020424f4f5420"
+  ],
+  [
+   "serial",
+   0.302,
+   "31340a"
+  ],
+  [
+   "serial",
+   0.325,
+   "543020535441525420310a"
+  ],
+  [
+   "stderr",
+   0.3305,
+   "4530372053435245454e2031203739203634307834383020656234356239353139393030313463633838353762393565353431326163323532396539333637346338646463363162353735333138373665356262653763380a"
+  ],
+  [
+   "serial",
+   0.3305,
+   "5430204641554c542031204c435f52504154480a"
+  ]
+ ],
+ "expected": [
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 DATA 1 1 CHALLENGE",
+  "T0 EXIT 1 37",
+  "T0 START 2",
+  "T0 DATA 2 1 CHALLENGE",
+  "T0 EXIT 2 37",
+  "T0 START 3",
+  "T0 FAULT 3 MISSING_DYLIB",
+  "T0 START 4",
+  "T0 FAULT 4 FIXUP_BOUNDS",
+  "T0 CLEAN 0 0",
+  "T0 END"
+ ],
+ "kind": "tirol-t0-run",
+ "process_returncode": 143,
+ "profile": {
+  "at": [
+   "T0 FAULT"
+  ],
+  "cpu": "max",
+  "e07_expect": "integration/dynamic/expect/dynamic.json",
+  "e07_rung": 11,
+  "elf": "/tmp/tmp.OI1uOmhxre/hello.elf",
+  "elf_sha256": "7df1272557fa569454a75284bd39e2dc59cd89c801502554bc6deca58d030dc7",
+  "input_addr": "0x41000000",
+  "limits": {
+   "chatter_bytes": 16384,
+   "chatter_line": 1024,
+   "data_bytes": 512,
+   "record_line": 1100,
+   "serial_bytes": 65536,
+   "stderr_bytes": 16384
+  },
+  "machine": "virt-8.2",
+  "name": "qemu-virt-tcg",
+  "qemu": "/tmp/tmp.OI1uOmhxre/gpu/gpu-qemu",
+  "ram_mib": 512,
+  "tap": "qa/demos/tap.py",
+  "tap_sha256": "f13d3f1a010f502417c1acbba1754eea00882bb5efa5ce0fa79217ec14fb0072"
+ },
+ "seed": "087a7f1715ba3ac8e748d4375dc1a5e11f63c4e31abc2d390e47fc857378e587",
+ "serial_sha256": "684afda57586eafb8ab8e75f141e5304f2d7e1d7f791c904731606096ef4c5d4",
+ "stale": [],
+ "stop": "verdict",
+ "stop_detail": "",
+ "template": [
+  "/run/slack-presence/sandbox/779bd34cbcf06ce7/toolchain/bin/python3",
+  "-I",
+  "/workspace/triol/qa/demos/tap.py",
+  "--qmp",
+  "/tmp/tirol-e07-002b79dd9efc.qmp",
+  "--dir",
+  "/tmp/tmp.OI1uOmhxre/r11-6b04fe3e",
+  "--at",
+  "T0 FAULT",
+  "--",
+  "/tmp/tmp.OI1uOmhxre/gpu/gpu-qemu",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-device",
+  "ramfb",
+  "-qmp",
+  "unix:/tmp/tirol-e07-002b79dd9efc.qmp,server=on,wait=off",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "/tmp/tmp.OI1uOmhxre/hello.elf",
+  "-device",
+  "loader,file={challenge},addr=0x41000000,force-raw=on"
+ ],
+ "v": 0,
+ "verdict": {
+  "class": "guest_failure",
+  "detail": "got 'T0 FAULT 1 LC_RPATH', want 'T0 DATA 1 1 3718fbad3263499aa98e3414606f9536'",
+  "line": 6,
+  "reason": "unexpected_record",
+  "status": "fail"
+ }
+}

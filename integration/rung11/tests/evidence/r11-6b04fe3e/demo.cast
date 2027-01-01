@@ -1,0 +1,12 @@
+{"env": {"TERM": "tirol-serial"}, "height": 40, "tirol": {"challenge": "3718fbad3263499aa98e3414606f9536", "kind": "tirol-e07-demo", "serial_sha256": "684afda57586eafb8ab8e75f141e5304f2d7e1d7f791c904731606096ef4c5d4", "ticket": "r11-6b04fe3e"}, "title": "Tirol rung 11 (r11-6b04fe3e)", "version": 2, "width": 120}
+[0.2323, "o", "TIROL BOOT\r\n"]
+[0.2992, "o", "TIROL RAM_MIB "]
+[0.2993, "o", "512"]
+[0.2993, "o", " FREE "]
+[0.2994, "o", "0x41004000"]
+[0.2994, "o", "\r\n"]
+[0.3016, "o", "TIROL READY\r\n"]
+[0.302, "o", "T0 BOOT "]
+[0.302, "o", "14\r\n"]
+[0.325, "o", "T0 START 1\r\n"]
+[0.3305, "o", "T0 FAULT 1 LC_RPATH\r\n"]

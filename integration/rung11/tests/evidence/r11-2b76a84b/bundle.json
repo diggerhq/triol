@@ -1,0 +1,21 @@
+{
+ "cast": "demo.cast",
+ "cast_sha256": "b103c1f7b0f01a91b8f68b47d1cbc3b25a21bf1b939ba543763288d946c59f0d",
+ "created_at": "2027-01-01T16:31:55+00:00",
+ "kind": "tirol-e07-demo",
+ "record": "run.json",
+ "record_sha256": "6f5d3455bc8d330ece674530390ca695efee6c7e0054fa97bd92b2fcfbbc3d7d",
+ "rung": 11,
+ "screens": [
+  {
+   "file": "screen-1.png",
+   "n": 1,
+   "pixel_sha256": "2fcdde2650b7fce5778e161c017ffef948fb487b00a7fae2c774797378e20ce0",
+   "sha256": "77c5a0f618b282bc0058ae4b9f339334fa913a8d3cd85a72840bc0bcb3b88a13"
+  }
+ ],
+ "stand_in": "Q03-3 stand-in: EL1 scanout of host-rendered pixels or blank control",
+ "ticket": "r11-2b76a84b",
+ "transcript": "transcript.txt",
+ "v": 0
+}
