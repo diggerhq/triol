@@ -26,6 +26,16 @@
 "kind": "darling-tree",
 "path": "src/libsystem_eligibility",
 "revision": "2e20fd3dfb6c93ffa52a38288c779be77bd256a0",
+"stock_counts": {
+"AGPL-3.0-or-later": 1,
+"GPL-3.0-or-later": 1
+},
+"stock_differences": {
+"CMakeLists.txt": [
+"AGPL-3.0-or-later",
+"directory: LICENSE"
+]
+},
 "tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
 "tree_counts": {
 "GPL-3.0-only": 1,
