@@ -1,0 +1,217 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSArchiver.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-2-1, 2027-01-01. Cast objc4 IMP calls to fixed method
+prototypes for Darwin arm64.
+
+--- a/Source/NSArchiver.m
++++ b/Source/NSArchiver.m
+@@ -313 +313 @@
+-	  (*_tagImp)(_dst, tagSel, _GSC_ARY_B);
++	  ((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_ARY_B);
+@@ -318 +318 @@
+-		  (*_serImp)(_dst, serSel, bytePtr + i, @encode(uint8_t), nil);
++		  ((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, bytePtr + i, @encode(uint8_t), nil);
+@@ -323 +323 @@
+-	      (*_serImp)(_dst, serSel, &c, @encode(uint32_t), nil);
++	      ((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, &c, @encode(uint32_t), nil);
+@@ -326 +326 @@
+-		  (*_serImp)(_dst, serSel, &count, @encode(NSUInteger), nil);
++		  ((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, &count, @encode(NSUInteger), nil);
+@@ -333 +333 @@
+-	  (*_eValImp)(self, eValSel, type, (char*)buf + offset);
++	  ((void (*)(id, SEL, const char *, const void *))_eValImp)(self, eValSel, type, (char*)buf + offset);
+@@ -339 +339 @@
+-      (*_tagImp)(_dst, tagSel, _GSC_ARY_B);
++      ((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_ARY_B);
+@@ -344 +344 @@
+-	      (*_serImp)(_dst, serSel, bytePtr + i, @encode(uint8_t), nil);
++	      ((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, bytePtr + i, @encode(uint8_t), nil);
+@@ -349 +349 @@
+-	  (*_serImp)(_dst, serSel, &c, @encode(uint32_t), nil);
++	  ((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, &c, @encode(uint32_t), nil);
+@@ -352,5 +352,5 @@
+-	      (*_serImp)(_dst, serSel, &count, @encode(NSUInteger), nil);
+-	    }
+-	}
+-
+-      (*_tagImp)(_dst, tagSel, info);
++	      ((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, &count, @encode(NSUInteger), nil);
++	    }
++	}
++
++      ((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, info);
+@@ -359 +359 @@
+-	  (*_serImp)(_dst, serSel, (char*)buf + offset, type, nil);
++	  ((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (char*)buf + offset, type, nil);
+@@ -372 +372 @@
+-	(*_eObjImp)(self, eObjSel, *(void**)buf);
++	((void (*)(id, SEL, id))_eObjImp)(self, eObjSel, *(void**)buf);
+@@ -386 +386 @@
+-	      (*_tagImp)(_dst, tagSel, _GSC_ARY_B);
++	      ((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_ARY_B);
+@@ -399 +399 @@
+-	      (*_tagImp)(_dst, tagSel, _GSC_STRUCT_B);
++	      ((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_STRUCT_B);
+@@ -410 +410 @@
+-	      (*_eValImp)(self, eValSel, ftype, (char*)buf + offset);
++	      ((void (*)(id, SEL, const char *, const void *))_eValImp)(self, eValSel, ftype, (char*)buf + offset);
+@@ -423 +423 @@
+-		(*_tagImp)(_dst, tagSel, _GSC_PTR | _GSC_XREF | _GSC_X_0);
++		((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_PTR | _GSC_XREF | _GSC_X_0);
+@@ -443 +443 @@
+-		    (*_eValImp)(self, eValSel, type, buf);
++		    ((void (*)(id, SEL, const char *, const void *))_eValImp)(self, eValSel, type, buf);
+@@ -460 +460 @@
+-		(*_xRefImp)(_dst, xRefSel, _GSC_PTR, node->value.nsu);
++		((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_PTR, node->value.nsu);
+@@ -463 +463 @@
+-		(*_eValImp)(self, eValSel, type, buf);
++		((void (*)(id, SEL, const char *, const void *))_eValImp)(self, eValSel, type, buf);
+@@ -470 +470 @@
+-		(*_xRefImp)(_dst, xRefSel, _GSC_PTR|_GSC_XREF,
++		((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_PTR|_GSC_XREF,
+@@ -492 +492 @@
+-	    (*_tagImp)(_dst, tagSel, _GSC_CLASS | _GSC_XREF | _GSC_X_0);
++	    ((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_CLASS | _GSC_XREF | _GSC_X_0);
+@@ -504 +504 @@
+-		(*_xRefImp)(_dst, xRefSel, _GSC_CLASS | _GSC_XREF,
++		((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_CLASS | _GSC_XREF,
+@@ -524 +524 @@
+-		(*_xRefImp)(_dst, xRefSel, _GSC_CLASS, node->value.nsu);
++		((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_CLASS, node->value.nsu);
+@@ -528,2 +528,2 @@
+-		(*_serImp)(_dst, serSel, &c, @encode(Class), nil);
+-		(*_serImp)(_dst, serSel, &version, @encode(unsigned), nil);
++		((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, &c, @encode(Class), nil);
++		((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, &version, @encode(unsigned), nil);
+@@ -550 +550 @@
+-	    (*_tagImp)(_dst, tagSel, _GSC_NONE);
++	    ((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_NONE);
+@@ -560 +560 @@
+-	    (*_tagImp)(_dst, tagSel, _GSC_SEL | _GSC_XREF | _GSC_X_0);
++	    ((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_SEL | _GSC_XREF | _GSC_X_0);
+@@ -571 +571 @@
+-		(*_xRefImp)(_dst, xRefSel, _GSC_SEL, node->value.nsu);
++		((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_SEL, node->value.nsu);
+@@ -575 +575 @@
+-		(*_serImp)(_dst, serSel, buf, @encode(SEL), nil);
++		((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, buf, @encode(SEL), nil);
+@@ -579 +579 @@
+-		(*_xRefImp)(_dst, xRefSel, _GSC_SEL|_GSC_XREF,
++		((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_SEL|_GSC_XREF,
+@@ -591 +591 @@
+-	    (*_tagImp)(_dst, tagSel, _GSC_CHARPTR | _GSC_XREF | _GSC_X_0);
++	    ((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_CHARPTR | _GSC_XREF | _GSC_X_0);
+@@ -602,2 +602,2 @@
+-		(*_xRefImp)(_dst, xRefSel, _GSC_CHARPTR, node->value.nsu);
+-		(*_serImp)(_dst, serSel, buf, type, nil);
++		((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_CHARPTR, node->value.nsu);
++		((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, buf, type, nil);
+@@ -607 +607 @@
+-		(*_xRefImp)(_dst, xRefSel, _GSC_CHARPTR|_GSC_XREF,
++		((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_CHARPTR|_GSC_XREF,
+@@ -614,2 +614,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_CHR);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(signed char), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_CHR);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(signed char), nil);
+@@ -619,2 +619,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_UCHR);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(unsigned char), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_UCHR);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(unsigned char), nil);
+@@ -624,2 +624,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_SHT | _GSC_S_SHT);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(short), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_SHT | _GSC_S_SHT);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(short), nil);
+@@ -629,2 +629,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_USHT | _GSC_S_SHT);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(unsigned short), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_USHT | _GSC_S_SHT);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(unsigned short), nil);
+@@ -634,2 +634,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_INT | _GSC_S_INT);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(int), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_INT | _GSC_S_INT);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(int), nil);
+@@ -639,2 +639,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_UINT | _GSC_S_INT);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(unsigned int), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_UINT | _GSC_S_INT);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(unsigned int), nil);
+@@ -644,2 +644,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_LNG | _GSC_S_LNG);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(long), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_LNG | _GSC_S_LNG);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(long), nil);
+@@ -649,2 +649,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_ULNG | _GSC_S_LNG);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(unsigned long), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_ULNG | _GSC_S_LNG);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(unsigned long), nil);
+@@ -654,2 +654,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_LNG_LNG | _GSC_S_LNG_LNG);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(long long), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_LNG_LNG | _GSC_S_LNG_LNG);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(long long), nil);
+@@ -659,2 +659,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_ULNG_LNG | _GSC_S_LNG_LNG);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(unsigned long long), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_ULNG_LNG | _GSC_S_LNG_LNG);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(unsigned long long), nil);
+@@ -664,2 +664,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_FLT);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(float), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_FLT);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(float), nil);
+@@ -669,2 +669,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_DBL);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(double), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_DBL);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(double), nil);
+@@ -675,2 +675,2 @@
+-	(*_tagImp)(_dst, tagSel, _GSC_BOOL);
+-	(*_serImp)(_dst, serSel, (void*)buf, @encode(_Bool), nil);
++	((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_BOOL);
++	((void (*)(id, SEL, const void *, const char *, id <NSObjCTypeSerializationCallBack>))_serImp)(_dst, serSel, (void*)buf, @encode(_Bool), nil);
+@@ -704 +704 @@
+-  (*_eObjImp)(self, eObjSel, rootObject);
++  ((void (*)(id, SEL, id))_eObjImp)(self, eObjSel, rootObject);
+@@ -710 +710 @@
+-  (*_eObjImp)(self, eObjSel, rootObject);
++  ((void (*)(id, SEL, id))_eObjImp)(self, eObjSel, rootObject);
+@@ -769 +769 @@
+-      (*_eObjImp)(self, eObjSel, nil);
++      ((void (*)(id, SEL, id))_eObjImp)(self, eObjSel, nil);
+@@ -787 +787 @@
+-	  (*_eObjImp)(self, eObjSel, nil);
++	  ((void (*)(id, SEL, id))_eObjImp)(self, eObjSel, nil);
+@@ -791 +791 @@
+-	  (*_eObjImp)(self, eObjSel, anObject);
++	  ((void (*)(id, SEL, id))_eObjImp)(self, eObjSel, anObject);
+@@ -800 +800 @@
+-  (*_eValImp)(self, eValSel, @encode(unsigned int), &l);
++  ((void (*)(id, SEL, const char *, const void *))_eValImp)(self, eValSel, @encode(unsigned int), &l);
+@@ -811 +811 @@
+-      (*_eValImp)(self, eValSel, @encode(unsigned char), &c);
++      ((void (*)(id, SEL, const char *, const void *))_eValImp)(self, eValSel, @encode(unsigned char), &c);
+@@ -827 +827 @@
+-	  (*_tagImp)(_dst, tagSel, _GSC_ID | _GSC_XREF, _GSC_X_0);
++	  ((void (*)(id, SEL, unsigned char))_tagImp)(_dst, tagSel, _GSC_ID | _GSC_XREF | _GSC_X_0);
+@@ -886,2 +886,2 @@
+-	      (*_xRefImp)(_dst, xRefSel, _GSC_CID, node->value.nsu);
+-	      (*_eValImp)(self, eValSel, @encode(Class), &obj);
++	      ((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_CID, node->value.nsu);
++	      ((void (*)(id, SEL, const char *, const void *))_eValImp)(self, eValSel, @encode(Class), &obj);
+@@ -903,2 +903,2 @@
+-	      (*_xRefImp)(_dst, xRefSel, _GSC_ID, node->value.nsu);
+-	      (*_eValImp)(self, eValSel, @encode(Class), &cls);
++	      ((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_ID, node->value.nsu);
++	      ((void (*)(id, SEL, const char *, const void *))_eValImp)(self, eValSel, @encode(Class), &cls);
+@@ -910 +910 @@
+-	  (*_xRefImp)(_dst, xRefSel, _GSC_ID | _GSC_XREF, node->value.nsu);
++	  ((void (*)(id, SEL, unsigned char, unsigned int))_xRefImp)(_dst, xRefSel, _GSC_ID | _GSC_XREF, node->value.nsu);

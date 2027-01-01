@@ -1,0 +1,34 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSCoder.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-2-1, 2027-01-01. Cast objc4 IMP calls to fixed method
+prototypes for Darwin arm64.
+
+--- a/Source/NSCoder.m
++++ b/Source/NSCoder.m
+@@ -121 +121 @@
+-      (*imp)(self, @selector(encodeValueOfObjCType:at:), type, where);
++      ((void (*)(id, SEL, const char *, const void *))imp)(self, @selector(encodeValueOfObjCType:at:), type, where);
+@@ -142 +142 @@
+-  (*imp)(self, @selector(encodeValueOfObjCType:at:),
++  ((void (*)(id, SEL, const char *, const void *))imp)(self, @selector(encodeValueOfObjCType:at:),
+@@ -145 +145 @@
+-    (*imp)(self, @selector(encodeValueOfObjCType:at:), type, where++);
++    ((void (*)(id, SEL, const char *, const void *))imp)(self, @selector(encodeValueOfObjCType:at:), type, where++);
+@@ -195 +195 @@
+-      (*imp)(self, @selector(encodeValueOfObjCType:at:), types,
++      ((void (*)(id, SEL, const char *, const void *))imp)(self, @selector(encodeValueOfObjCType:at:), types,
+@@ -217 +217 @@
+-      (*imp)(self, @selector(decodeValueOfObjCType:at:), type, where);
++      ((void (*)(id, SEL, const char *, void *))imp)(self, @selector(decodeValueOfObjCType:at:), type, where);
+@@ -231 +231 @@
+-  (*imp)(self, @selector(decodeValueOfObjCType:at:),
++  ((void (*)(id, SEL, const char *, void *))imp)(self, @selector(decodeValueOfObjCType:at:),
+@@ -238 +238 @@
+-      (*imp)(self, @selector(decodeValueOfObjCType:at:), type, where++);
++      ((void (*)(id, SEL, const char *, void *))imp)(self, @selector(decodeValueOfObjCType:at:), type, where++);
+@@ -305 +305 @@
+-      (*imp)(self, @selector(decodeValueOfObjCType:at:),
++      ((void (*)(id, SEL, const char *, void *))imp)(self, @selector(decodeValueOfObjCType:at:),
