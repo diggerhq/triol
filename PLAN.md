@@ -3039,6 +3039,96 @@ Make unimplemented TLV paths stop with a T0 UNSUPPORTED reason (x16 code + brk #
 
 **Acceptance** — Positive: the runtime/tlv check passes, with each unimplemented TLV path reporting its T0 UNSUPPORTED reason through K01 dispatch, and the template word preserved. Negative control: a half-copied template, or dropping the UNSUPPORTED stop, fails check.sh.
 
+### K11-3 · Route process syscalls from the BSD trap layer to F06 and K11
+
+**Needs** B02, F03, F01
+
+**Owns** `kernel/bsd-proc/`
+
+From K11 #323 (K11-3) and F06 #166 ('BSD layer: syscall mapping'). Build a no_std crate that decodes BSD numbers from kernel/bsd's TrapFrame and routes them: posix_spawn 244, execve 59, wait4 7, kill 37, pipe 42, exit 1, setpgid 82, setsid 147 and proc_info 336. It reaches F06 through its Lifecycle/Exec traits and K11 through its spawn API, and returns Option<Outcome> for the numbers it owns so the B02 owner can chain it without this ticket editing kernel/bsd. When either engine returns Block, park the F03 thread and wake it on the matching event: a child exit for wait4, a pipe becoming readable or writable. Run an EL0 guest under QEMU that spawns a child, reaps it with wait4 and reads across a pipe.
+
+**Acceptance** — Positive: the QEMU guest issues svc #0x80 244/7/42/1 and prints a T0 transcript. It shows the child's exit status 3<<8 from wait4, pipe bytes delivered in order, a wait4 that blocks and is woken by the child's exit rather than by spinning, and Darwin carry/errno on ESRCH and ECHILD. Negative control: a router that drops the F03 wake after a child exits makes the wait4 case time out by name, and an unknown number returns None instead of being claimed.
+
+### K04-1 · Route kevent64, kevent_qos and kevent_id from the BSD trap layer to K04
+
+**Needs** B02, F07, K01, F04
+
+**Owns** `kernel/kevent-syscalls/`
+
+From K04 #200 (child 1). Build a crate that decodes BSD numbers 369, 374 and 375 from kernel/bsd's TrapFrame and calls K04's calls::syscall/resume, returning Option<Outcome> so the B02 owner can chain it. Park the calling F03 thread on K04's Block and resume it on wake. Port K04's six EL0 QEMU cases (mach source, dispatch_after on the workq, workloop timer, read source, EVFILT_USER, unsupported) from harness-only svc #0 setup to this routing wherever B02/F04 numbers exist.
+
+**Acceptance** — Positive: the six K04 EL0 cases pass under QEMU through this router over 5 runs and one -icount run, with the same T0 transcript as K04's harness. Negative control: routing 374 to the 369 decoder, or resuming without re-reading the eventlist, fails a named case, and an unowned number returns None.
+
+### L06-1 · libsystem_platform: mem*, os_unfair_lock, OSAtomic and setjmp
+
+**Needs** L04, A02, E04
+
+**Owns** `runtime/libplatform/`
+
+From L06 #211 (L06-1 libplatform split) and L05 #229, whose libsystem_c links a libsystem_platform that nobody builds (memcpy/strlen/bzero and os_unfair_lock are missing). Write an original arm64 Mach-O /usr/lib/system/libsystem_platform.dylib with the _platform_* string/memory routines and the public mem*/bzero/memset_pattern{4,8,16} names, os_unfair_lock_*, OSAtomic*/OSSpinLock*, os_once and _setjmp/_longjmp/sigsetjmp. Also emit a linkable object so C04's protected libSystem can take the jq memory family. Take the export list from E04 demand joined with the libsystem_platform imports of L05's built libsystem_c.
+
+**Acceptance** — Positive: every libsystem_platform import of L05's libsystem_c (pinned worker/L05 4da6297) and all 8 non-malloc jq memory imports resolve against the dylib. Host vectors for the mem* edge cases (overlap, zero length, unaligned heads and tails) pass. A C06-launched caller linked to the object runs memmove/memset_pattern16 under QEMU. Negative control: an overlapping memmove that copies forward, or an os_unfair_lock_unlock by a non-owner that does not trap, fails a named vector, and removing one export makes the resolve check name it.
+
+### K10-1 · Supply arc4random over getentropy for the jq profile
+
+**Needs** K10, L04, C04, C06, C02
+
+**Owns** `runtime/arc4random/`
+
+C02's jq graph ranks svc.entropy #2 with no provider (arc4random; init.runtime is blocked on it too). Write an original arm64 object with arc4random, arc4random_buf and arc4random_uniform on a ChaCha20 keystream. It rekeys from getentropy (BSD 500, served by K10 on FEAT_RNG), reseeds after fork and gives uniform without modulo bias. Like the L05-1 providers, it links into C04's protected libSystem only in a temporary build, and the integration notes go to the C04 owner.
+
+**Acceptance** — Positive: under QEMU -cpu max a C06-launched caller draws arc4random_buf output whose first bytes match the ChaCha20 RFC 8439 vector when K10's test entropy seed is injected. arc4random_uniform(n) passes a chi-square test on host runs, and with -cpu cortex-a76 (no RNG) the call gives T0 UNSUPPORTED entropy_source, never predictable bytes. Negative control: a provider that never rekeys, or uses `r % n` in uniform, fails a named vector, and the check names a missing _arc4random export.
+
+### L16-1 · Build libswift_Concurrency for arm64-apple-macosx
+
+**Needs** I01, K01, A11
+
+**Owns** `runtime/swift-concurrency/`
+
+From L16 #268 (L16-1), whose minimal link first fails on swift_job_run and swift_task_get* once dispatch is present. Import the Concurrency runtime from the swift tag L15 pins, through I01 (Apache-2.0 with Runtime Library Exception). Build libswift_Concurrency.dylib for arm64-apple-macosx against the TBDs of L15's libswiftCore and R02's libdispatch, with the global executor on dispatch. Grade the exports against a recorded public list and check that L16's minimal link closes.
+
+**Acceptance** — Positive: the dylib builds reproducibly (two clean builds, same sha256), exports every name in the recorded list (swift_task_create, swift_job_run, swift_task_getCurrent, swift_continuation_*, swift_task_enqueueGlobal hooks…), and L16's pinned minimal link resolves all of its Concurrency names. Negative control: removing one export makes the L16 link fail naming that symbol, and an import spec without the runtime-exception licence is rejected by I01.
+
+### L15-4 · Generate link TBDs from built Tirol dylibs
+
+**Needs** C04, I01, L04, L12
+
+**Owns** `runtime/tbd/`
+
+From L15 #270 (L15-4), which links against hand-written TBD stubs for L08, R01 and C04; N01-3 #320 ships its own libobjc.tbd stub too. Write a host tool that turns a built Mach-O dylib into a TAPI v4/v5 .tbd (install name, current/compat version, arm64-macos target, exports, re-exports, weak defs) and a shared directory of generated TBDs for the merged dylibs (C04 libSystem, L04, L12). Pinned worker commits of L08, R01 and L06 produce TBDs marked provisional. Consumers switch their -L path to runtime/tbd; this ticket does not edit them.
+
+**Acceptance** — Positive: for each merged dylib, llvm-readtapi --compare of the generated TBD against the dylib reports no difference, and L15's pinned link succeeds with runtime/tbd in place of its stubs. Negative control: a TBD missing one export, or with a wrong install name, fails the compare by name, and L15's link fails on the removed symbol.
+
+### U10-4-2 · Measure SF Symbol name demand across the E01 corpus
+
+**Needs** E01, E01-1, E04
+
+**Owns** `research/symbol-demand/`
+
+From U10-4 #328 (U10-4-2). Scan the E01 corpus for symbol names in nib and storyboard archives, asset catalogs, string literals passed to imageWithSystemSymbolName: and SwiftUI Image(systemName:) call sites, and explain the 2 apps with no literal names. Publish a ranked names.tsv (name, apps, sources) that U10-4's symbol set can be checked against.
+
+**Acceptance** — Positive: names.tsv is generated reproducibly from the pinned corpus, every row cites its app and source kind, and the 2 apps without literal names are explained (dynamic names or none). Negative control: a planted fixture app with one known name in a storyboard and one in a Swift literal must appear in the output, and the check fails by name when either extractor is disabled.
+
+### U10-4-3 · Symbol text-style, hierarchical, palette and multicolor configurations
+
+**Needs** E04, A11
+
+**Owns** `frameworks/AppKit/symbol-styles/`
+
+From U10-4 #328 (U10-4-3). Implement the configuration layer U10-4 leaves out: text-style sizing (pointSize/weight/scale from the text style table), hierarchical opacity per layer, palette colour assignment per layer and multicolor fallback. It resolves a configuration plus a layered symbol to per-layer (colour, opacity, transform) and is consumed by U10-4's renderer. Host vectors come from public documentation facts.
+
+**Acceptance** — Positive: host vectors cover configuration combining (applyingConfiguration precedence), all four rendering modes on a three-layer symbol, and text-style sizing for each style and scale. U10-4's renderer at its pinned commit draws the palette case through the adapter. Negative control: swapping the palette layer order, or letting hierarchical ignore layer level, fails named vectors.
+
+### U04-2-1 · UAX #14 line-break classes and conformance from the UCD
+
+**Needs** I01, A11
+
+**Owns** `frameworks/AppKit/linebreak-ucd/`
+
+From U04-2 #334 (U04-2-1). Import UCD LineBreak.txt and LineBreakTest.txt (Unicode-3.0) at a pinned version through I01. Generate a compact class table and implement the full UAX #14 rule set, including the 15.1 rules, behind the break-opportunity function U04-2's core calls. Run the whole conformance file on the host.
+
+**Acceptance** — Positive: every line of LineBreakTest.txt at the pinned version passes, the generated table is reproducible from the import lock, and U04-2's pinned core wraps its vectors unchanged through this table. Negative control: dropping one rule (for example LB25 numeric or LB30a regional indicators) or mis-classing one code point fails the named conformance lines.
+
 ---
 
 # Reference index and evidence policy
