@@ -88,10 +88,12 @@ virglrenderer renders Venus on lavapipe. `egl-headless` needs a render node, and
 
 ## Stubs
 
-- K02 Mach VM (`kernel/machvm`, PR #90): `src/vm.rs` `StubVm` records memory entries and
-  task mappings and translates addresses. It changes no page tables, because the harness
-  runs with the MMU off. To replace it, implement `MachVm` over K02 and delete `StubVm`.
-  A blob "mapped into a task" is proven only as far as the stub goes.
+- K02 Mach VM (`kernel/machvm`, merged in 394dd66): `src/vm.rs` `StubVm` still stands in.
+  K02's `make_memory_entry` creates an entry only from a map's own anonymous or mapped range.
+  It has no entry over existing physical pages (a device-pager equivalent), which a guest or
+  HOST3D blob needs. Hook requested from K02: `make_memory_entry` over physical frames the
+  kernel owns. Until then `StubVm` records entries and task mappings and changes no page
+  tables (the harness runs with the MMU off).
 - Host-visible (HOST3D) blobs: `create_host_blob` and `map_blob` are written, but a HOST3D
   blob needs a `blob_id` that a Venus command stream allocates (`vkAllocateMemory`). That
   stream is M02's. Until M02 lands, the harness reports `T0 UNSUPPORTED

@@ -1,6 +1,6 @@
 //! The slice of K02's Mach VM interface M01 needs to map blob resources into guest tasks.
 //!
-//! STUB (see README `## Stubs`). K02 (`kernel/machvm`, PR #90) is not merged. [`MachVm`] is
+//! STUB (see README `## Stubs`). K02 (`kernel/machvm`) is merged but cannot make a memory entry over existing physical pages. [`MachVm`] is
 //! the shape M01 calls: `mach_make_memory_entry_64` over physical pages, then `mach_vm_map`
 //! of that entry into a task. [`StubVm`] only records the entries and mappings and translates
 //! task addresses back to physical ones; the harness runs with the MMU off, so no page table
