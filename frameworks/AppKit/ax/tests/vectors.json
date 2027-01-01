@@ -1,0 +1,33 @@
+{
+ "v": 0,
+ "about": "U11 host vectors. Each case runs tests/standin with args, sends requests (JSON lines) to its AX server, converts the last ax response with qa/reference-gui's to_e03 and grades it with qa/visual/axdiff against a Mac capture of the E02 stand-in. 'structure' drops frames on both sides (roles, identifiers, labels, values, state, hierarchy, order); 'strict' keeps them.",
+ "viewport": {"w": 320, "h": 200},
+ "cases": [
+  {"name": "initial-structure", "args": [], "requests": [{"op": "ax", "pid": 1}],
+   "reference": "qa/reference-gui/evidence/mac-1/run1/captures/initial.ax.json", "compare": "structure", "expect": "pass"},
+  {"name": "done-after-press", "args": ["--filled"],
+   "requests": [{"op": "press", "pid": 1, "path": "main/ok"}, {"op": "ax", "pid": 1}],
+   "reference": "qa/reference-gui/evidence/mac-1/run1/captures/done.ax.json", "compare": "structure", "expect": "pass"},
+  {"name": "negative-unlabeled-ok", "args": ["--unlabeled"], "requests": [{"op": "ax", "pid": 1}],
+   "reference": "qa/reference-gui/evidence/mac-1/run1/captures/initial.ax.json", "compare": "structure", "expect": "fail",
+   "expect_diffs": [{"kind": "attr", "path": "window[main]/button[ok]", "attr": "title"}]},
+  {"name": "negative-unpressed", "args": ["--filled"], "requests": [{"op": "ax", "pid": 1}],
+   "reference": "qa/reference-gui/evidence/mac-1/run1/captures/done.ax.json", "compare": "structure", "expect": "fail",
+   "expect_diffs": [{"kind": "attr", "path": "window[main]/statictext[status]", "attr": "value"}]},
+  {"name": "initial-frames", "args": [], "requests": [{"op": "ax", "pid": 1}],
+   "reference": "qa/reference-gui/evidence/mac-1/run1/captures/initial.ax.json", "compare": "strict", "expect": "record",
+   "note": "Frames come from the stub views, not U03 cells or X02 title-bar geometry: recorded, not graded."}
+ ],
+ "protocol": [
+  {"request": "{\"op\":\"hello\"}", "response": {"ok": true, "server": "tirol-ax", "v": 0}},
+  {"request": "{\"op\":\"press\",\"pid\":1,\"path\":\"main/status\"}", "response": {"ok": false, "error": "element has no press action"}},
+  {"request": "{\"op\":\"press\",\"pid\":1,\"path\":\"main/nope\"}", "response": {"ok": false, "error": "no element at path"}},
+  {"request": "{\"op\":\"press\",\"pid\":1,\"path\":\"main/#6\"}", "response": {"ok": true}},
+  {"request": "{\"op\":\"ax\",\"pid\":2}", "response": {"ok": false, "error": "no such application"}},
+  {"request": "{\"op\":\"ax\",\"pid\":1,}", "response": {"ok": false, "error": "bad request"}},
+  {"request": "{\"op\":[1]}", "response": {"ok": false, "error": "bad request"}},
+  {"request": "{\"op\":\"fly\"}", "response": {"ok": false, "error": "unknown op or missing field"}},
+  {"request": "LONG", "response": {"ok": false, "error": "request over 1024 bytes"}},
+  {"request": "{\"op\":\"quit\"}", "response": {"ok": true}}
+ ]
+}
