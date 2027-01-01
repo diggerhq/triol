@@ -278,6 +278,32 @@ def reexport_cases():
         check(run(store, "--upward")[1].get("reason") == "dependency_cycle",
               "reject unsafe cycle")
 
+    # LC_ROUTINES_64 is a dylib initializer VA, preceding section constructors.
+    import struct
+    def routine(addr=0x1010, module=0, reserved=0, width=72):
+        return struct.pack("<II8Q", 0x1a, width, addr, module, 0, 0, 0, 0, 0, reserved)[:width]
+
+    def routines(*commands):
+        return {"/bin/tplan": exe(), root: lib(extra_cmds=commands, deps=[(load, mid)]),
+                mid: lib(install=mid)}
+
+    good = routines(routine())
+    for mode in (None, "--weak"):
+        check(run(good, mode)[1].get("reason") == "load_command", "routine requires aliases")
+    code, p = run(good, "--aliases")
+    check(code == 0 and [(i["image"], int(i["pc"], 16)) for i in p["init_order"]] ==
+          [(2, 0x400001008), (1, 0x200001010), (1, 0x200001008), (0, 0x100001008)],
+          "routine between dependency and local constructors")
+    for bad in [routines(routine(width=64)), routines(routine(), routine()),
+                routines(routine(module=1)), routines(routine(reserved=1)),
+                routines(routine(0)), routines(routine(0x1002)), routines(routine(0x1040)),
+                routines(routine(0x4000)), routines(routine(0xfffffffffffffffc)),
+                {**good, "/bin/tplan": exe(extra_cmds=[routine()])}]:
+        check(run(bad, "--aliases")[0] != 0, "reject malformed or misplaced routine")
+    unsafe = {**plain, root: lib(deps=edges, init_ptrs=0, extra_cmds=[routine()])}
+    check(run(unsafe, "--aliases")[1].get("reason") == "dependency_cycle",
+          "LC_ROUTINES_64 prevents inert cycle acceptance")
+
     # Data pointer at offset 0x100 originally rebases to a local weak definition.
     slot = b"@_candidate\0\x51\x71\x80\x02\x90\0"
     weak = dict(g["LIB_EXPORTS"], _candidate=(4, 0x1000))

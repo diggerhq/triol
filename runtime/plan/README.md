@@ -361,3 +361,18 @@ The strict survey continues to report chained_high8. The loader test in
 runtime/linker/fixtures/tagged.py generates both pairs plus malformed cases.
 These checks cover pointer representation only. They do not resolve the
 application's framework dependencies or establish startup.
+
+### Dylib initialization routines
+
+In the aliases profile, a dylib may have one 72-byte LC_ROUTINES_64 command
+with a zero module index and zero reserved words. The initializer is a
+preferred virtual address. After adding the slide it must identify an
+aligned instruction in file-backed, executable, non-writable __TEXT,__text.
+A routine makes its dependency cycle ineligible for the inert-cycle rule.
+The planner schedules it after dependencies and before the same dylib's
+section constructors. The strict profile still reports load_command 0x1a.
+
+The verified startup test inserts the command into an original fixture
+before signing. Its section constructor traps unless the routine ran first.
+The two guest layouts test this calling order independently of the Darling
+CoreFoundation framework that motivated the change.

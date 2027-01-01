@@ -522,6 +522,7 @@ fn validate<'a, S: Store + ?Sized>(
             use tirol_link_plan::Unsupported::*;
             img.unsupported.iter().find(|reason| match reason {
                 WeakCoalescing | InitFuncOffsets => false,
+                LoadCommand(macho::LC_ROUTINES_64) => img.routine.is_none(),
                 Rpath | RelativeDylibPath => img.kind != macho::Kind::Executable,
                 ReexportDylib | UpwardDylib => img.kind != macho::Kind::Dylib,
                 _ => true,

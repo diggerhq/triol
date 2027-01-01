@@ -127,6 +127,55 @@ with tempfile.TemporaryDirectory() as tmp:
     payload.write_bytes(data)
     reject("tampered-split", tampered, opts, "signature preflight denied")
 
+    # ld64.lld ignores -init. Insert LC_ROUTINES_64 into our own header
+    # padding before signing. The ordinary constructor checks the early call.
+    routine = out / "routine.dylib"
+    early = out / "early.o"
+    subprocess.run(["clang", "--target=arm64-apple-macos14", "-O2", "-ffreestanding",
+                    "-fno-stack-protector", "-DC05_ROUTINE", "-c", root / "fixtures/fix.c",
+                    "-o", early], check=True)
+    subprocess.run([flag if flag != "-adhoc_codesign" else "-no_adhoc_codesign" for flag in ld]
+                   + ["-headerpad", "0x100", "-dylib", "-install_name", run["FIX"],
+                      "-compatibility_version", "1.0.0", "-current_version", "1.0.0",
+                      "-o", routine, early, files["libSystem.B.dylib"]], check=True)
+    data = bytearray(routine.read_bytes())
+    ncmd, width = struct.unpack_from("<II", data, 16)
+    pos = 32
+    code = edit = entry = None
+    for _ in range(ncmd):
+        kind, length = struct.unpack_from("<II", data, pos)
+        if kind == 0x19:
+            name = data[pos+8:pos+24].rstrip(b"\0")
+            if name == b"__LINKEDIT":
+                edit = pos
+            if name == b"__TEXT":
+                code, = struct.unpack_from("<Q", data, pos+48)
+                begin, = struct.unpack_from("<I", data, pos+120)
+        pos += length
+    symbols = subprocess.check_output(["llvm-nm", routine], text=True)
+    entry, = [int(line.split()[0], 16) for line in symbols.splitlines() if line.endswith(" _fix_first")]
+    if not code or not edit or pos != 32 + width or begin < pos + 88 or any(data[pos:pos+88]):
+        raise RuntimeError("invalid routine fixture layout")
+    data.extend(bytes(-len(data) % 16))
+    length = len(sign(data, code))
+    struct.pack_into("<II", data, 16, ncmd+2, width+88)
+    struct.pack_into("<II8Q4I", data, pos, 0x1a, 72, entry, *([0]*7), 0x1d, 16, len(data), length)
+    off, = struct.unpack_from("<Q", data, edit+40)
+    used = len(data) + length - off
+    struct.pack_into("<Q", data, edit+32, (used + 16383) & ~16383)
+    struct.pack_into("<Q", data, edit+48, used)
+    routine.write_bytes(data + sign(data, code))
+    for label, slides in run["SLIDES"].items():
+        dest = out / ("routine-" + label)
+        rc, result, err = run["tstart"](str(dest), {**signed, lib.name: str(routine)}, slides, extra=opts)
+        if rc:
+            raise RuntimeError((result, err))
+        serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+        if not all(s in serial for s in ("init_lib_seen=1", "init_exe_seen=2",
+                                         "C05 K EXIT status=37 via=libSystem")):
+            raise RuntimeError(serial[-800:])
+        print("PASS signed LC_ROUTINES_64 before constructors", label)
+
     # The executable and fixture keep their original libSystem ordinals.
     # Only the umbrella exposes the implementation library via re-export.
     provider = "/usr/lib/system/libexample.dylib"

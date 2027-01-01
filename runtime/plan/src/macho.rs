@@ -44,6 +44,7 @@ pub const LC_LOAD_DYLIB: u32 = 0xc;
 pub const LC_ID_DYLIB: u32 = 0xd;
 pub const LC_LOAD_DYLINKER: u32 = 0xe;
 pub const LC_SEGMENT_64: u32 = 0x19;
+pub const LC_ROUTINES_64: u32 = 0x1a;
 pub const LC_UUID: u32 = 0x1b;
 pub const LC_CODE_SIGNATURE: u32 = 0x1d;
 pub const LC_SEGMENT_SPLIT_INFO: u32 = 0x1e;
@@ -190,6 +191,8 @@ pub struct Image<'a> {
     pub sections: Vec<Section>,
     /// LC_MAIN (entryoff, stacksize)
     pub main: Option<(u64, u64)>,
+    /// Unslid virtual address of a dylib LC_ROUTINES_64 initializer.
+    pub routine: Option<u64>,
     pub dylinker: Option<&'a str>,
     pub id: Option<&'a str>,
     pub deps: Vec<Dep<'a>>,
@@ -313,6 +316,7 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
         segments: Vec::new(),
         sections: Vec::new(),
         main: None,
+        routine: None,
         dylinker: None,
         id: None,
         deps: Vec::new(),
@@ -598,6 +602,17 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                 }
                 img.rpaths.push(cstr(bytes, p + off, end, "LC_RPATH")?);
                 img.unsupported.push(Unsupported::Rpath);
+            }
+            LC_ROUTINES_64 if kind == Kind::Dylib => {
+                let what = "LC_ROUTINES_64";
+                if img.routine.is_some()
+                    || size != 72
+                    || slice(bytes, p + 16, 56, what)?.iter().any(|&b| b != 0)
+                {
+                    return Err(Malformed { what, at: p });
+                }
+                img.routine = Some(u64_at(bytes, p + 8, what)?);
+                img.unsupported.push(Unsupported::LoadCommand(cmd));
             }
             LC_UNIXTHREAD => img.unsupported.push(Unsupported::UnixThreadEntry),
             LC_ENCRYPTION_INFO_64 => {
