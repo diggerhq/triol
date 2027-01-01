@@ -943,6 +943,10 @@ impl Kernel<'_> {
             }
         };
         let pid = Pid::new(task.pid()).unwrap_or_else(|| panic_record(format_args!("pid")));
+        #[cfg(feature = "stdin-fixture")]
+        let input = include_bytes!(concat!(env!("TIROL_C06_FIXTURES"), "/stdin.bin"));
+        #[cfg(not(feature = "stdin-fixture"))]
+        let input = &[];
         // SAFETY: single vCPU; the callbacks read this only during run_user below.
         unsafe {
             *addr_of_mut!(RUNNING) = Some(Running {
@@ -950,12 +954,24 @@ impl Kernel<'_> {
                 bsd: tirol_bsd::Task::new(pid),
                 signals: signals::Record::default(),
                 // The previous Running has been dropped before this exclusive borrow.
-                files: tirol_file_io::Files::new(&mut *addr_of_mut!(VFS)),
+                files: tirol_file_io::Files::with_stdin(&mut *addr_of_mut!(VFS), input),
                 space: task.space() as *const _,
                 fault: "",
                 svcs: 0,
             })
         };
+        #[cfg(feature = "stdin-fixture")]
+        {
+            let bytes = running()
+                .files
+                .stdin_remaining()
+                .unwrap_or_else(|| fail("STDIN"));
+            diag!(
+                "TIROL DIAG STDIN launch={n} len={} bytes=x{}",
+                bytes.len(),
+                hex(bytes)
+            );
+        }
         let asid = task.space().asid();
         self.cell
             .borrow_mut()
