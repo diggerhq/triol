@@ -1,0 +1,5 @@
+GRADE pass transcript_complete
+GRADE pass no_guest_panic
+GRADE pass raw_present
+GRADE pass granule16_absent_refused [['build', 'Granule16Absent']]
+RESULT refused

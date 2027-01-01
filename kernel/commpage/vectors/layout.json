@@ -1,0 +1,93 @@
+{
+  "_about": "Independent reference for probe.py: commpage offsets, capability bits and sysctl types observed in xnu-12377.121.6 (APSL-2.0), written by hand from the observed facts, not generated from the Rust crate. Values only; no header text.",
+  "rw_base": "0xfffffc000",
+  "ro_base": "0xfffff4000",
+  "signature": "commpage 64-bit",
+  "version": 3,
+  "rw": {
+    "signature":        [0,   16],
+    "caps64":           [16,  8],
+    "version":          [30,  2],
+    "caps32":           [32,  4],
+    "user_shift32":     [36,  1],
+    "user_shift64":     [37,  1],
+    "cache_line":       [38,  2],
+    "clusters":         [47,  1],
+    "mem_pressure":     [48,  4],
+    "active_cpus":      [52,  1],
+    "physical_cpus":    [53,  1],
+    "logical_cpus":     [54,  1],
+    "kernel_shift":     [55,  1],
+    "memsize":          [56,  8],
+    "timeofday":        [64,  40],
+    "cpufamily":        [128, 4],
+    "dev_firm_legacy":  [132, 4],
+    "timebase_offset":  [136, 8],
+    "user_timebase":    [144, 1],
+    "cont_hwclock":     [145, 1],
+    "cont_timebase":    [152, 8],
+    "boottime_usec":    [160, 8],
+    "cont_hw_timebase": [168, 8],
+    "approx_time":      [192, 8],
+    "approx_supported": [200, 1],
+    "newtimeofday":     [288, 40],
+    "cpu_to_cluster":   [512, 256]
+  },
+  "ro": {
+    "user_shift32": [36,  1],
+    "user_shift64": [37,  1],
+    "kernel_shift": [55,  1],
+    "dev_firm":     [132, 4]
+  },
+  "ncpus_byte_of_caps32": 2,
+  "user_timebase_spec": 1,
+  "cap_bits": {
+    "fp16": 3, "cache32": 4, "cache64": 5, "cache128": 6, "advsimd": 8, "hpfpcvt": 9, "vfp": 10,
+    "event": 12, "fma": 13, "fhm": 14, "up": 15, "crypto": 24, "lse": 25, "crc32": 26,
+    "sha512": 31, "sha3": 32, "fcma": 33, "flagm": 40, "flagm2": 41, "dotprod": 42, "rdm": 43,
+    "specres": 44, "sb": 45, "frintts": 46, "lrcpc": 48, "lrcpc2": 49, "jscvt": 50, "dpb": 52,
+    "dpb2": 53, "lse2": 54, "csv2": 55, "csv3": 56, "dit": 57
+  },
+  "ncpu_shift": 16,
+  "_id_fields": "Arm ARM ID register fields: [register, lsb, minimum]; FP/AdvSIMD are present unless 0xf.",
+  "id_fields": {
+    "aes": ["isar0", 4, 1], "pmull": ["isar0", 4, 2], "sha1": ["isar0", 8, 1],
+    "sha256": ["isar0", 12, 1], "sha512": ["isar0", 12, 2], "crc32": ["isar0", 16, 1],
+    "lse": ["isar0", 20, 2], "rdm": ["isar0", 28, 1], "sha3": ["isar0", 32, 1],
+    "dotprod": ["isar0", 44, 1], "fhm": ["isar0", 48, 1], "flagm": ["isar0", 52, 1],
+    "flagm2": ["isar0", 52, 2], "rng": ["isar0", 60, 1],
+    "dpb": ["isar1", 0, 1], "dpb2": ["isar1", 0, 2], "jscvt": ["isar1", 12, 1],
+    "fcma": ["isar1", 16, 1], "lrcpc": ["isar1", 20, 1], "lrcpc2": ["isar1", 20, 2],
+    "frintts": ["isar1", 32, 1], "sb": ["isar1", 36, 1], "specres": ["isar1", 40, 1],
+    "bf16": ["isar1", 44, 1], "i8mm": ["isar1", 52, 1],
+    "dit": ["pfr0", 48, 1], "csv2": ["pfr0", 56, 1], "csv3": ["pfr0", 60, 1],
+    "lse2": ["mmfr2", 32, 1]
+  },
+  "feat_sysctl": {
+    "FEAT_FP16": "fp16", "FEAT_CRC32": "crc32", "FEAT_AES": "aes", "FEAT_PMULL": "pmull",
+    "FEAT_SHA1": "sha1", "FEAT_SHA256": "sha256", "FEAT_SHA512": "sha512", "FEAT_SHA3": "sha3",
+    "FEAT_LSE": "lse", "FEAT_LSE2": "lse2", "FEAT_RDM": "rdm", "FEAT_DotProd": "dotprod",
+    "FEAT_FHM": "fhm", "FEAT_FlagM": "flagm", "FEAT_FlagM2": "flagm2", "FEAT_RNG": "rng",
+    "FEAT_DPB": "dpb", "FEAT_DPB2": "dpb2", "FEAT_JSCVT": "jscvt", "FEAT_FCMA": "fcma",
+    "FEAT_LRCPC": "lrcpc", "FEAT_LRCPC2": "lrcpc2", "FEAT_FRINTTS": "frintts", "FEAT_SB": "sb",
+    "FEAT_SPECRES": "specres", "FEAT_BF16": "bf16", "FEAT_I8MM": "i8mm", "FEAT_DIT": "dit",
+    "FEAT_CSV2": "csv2", "FEAT_CSV3": "csv3"
+  },
+  "legacy_sysctl": {
+    "hw.optional.floatingpoint": "fp", "hw.optional.neon": "advsimd",
+    "hw.optional.neon_hpfp": "advsimd", "hw.optional.neon_fp16": "fp16",
+    "hw.optional.armv8_crc32": "crc32", "hw.optional.armv8_1_atomics": "lse",
+    "hw.optional.armv8_2_fhm": "fhm", "hw.optional.armv8_2_sha512": "sha512",
+    "hw.optional.armv8_2_sha3": "sha3", "hw.optional.armv8_3_compnum": "fcma"
+  },
+  "_sysctl_types": "Mac type letter per name: I int, Q 64-bit, A string, S struct (timeval).",
+  "sysctl_types": {
+    "hw.optional.arm64": "I", "hw.cpu64bit_capable": "I", "hw.ncpu": "I", "hw.activecpu": "I",
+    "hw.logicalcpu_max": "I", "hw.pagesize": "Q", "hw.memsize": "Q", "hw.tbfrequency": "Q",
+    "hw.machine": "A", "kern.usrstack64": "Q", "kern.boottime": "S"
+  },
+  "must_refuse": ["hw.optional.arm.caps", "kern.osproductversion", "kern.osversion", "hw.optional.arm.FEAT_NOPE"],
+  "getentropy_max": 256,
+  "errno": {"EINVAL": 22, "EFAULT": 14, "ENOENT": 2, "ENOTSUP": 45},
+  "monotonic_reads": 1000000
+}

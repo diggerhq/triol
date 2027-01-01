@@ -58,6 +58,7 @@ jobs:
           - { name: "B08 kernel/fpsimd QEMU", run: "kernel/fpsimd/check.sh --qemu", apt: "clang" }
           - { name: "B07 kernel/launch", run: "kernel/launch/check.sh", apt: "clang" }
           - { name: "F03 kernel/threads QEMU", run: "kernel/threads/check.sh --qemu" }
+          - { name: "K10 kernel/commpage QEMU", run: "kernel/commpage/check.sh --qemu" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
