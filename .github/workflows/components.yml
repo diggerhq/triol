@@ -121,6 +121,7 @@ jobs:
           - { name: "N01-1-1 research/gnustep-objc4-compat", run: "research/gnustep-objc4-compat/check.sh --full", apt: "clang" }
           - { name: "L06-1 libsystem_platform QEMU", run: "runtime/libplatform/check.sh", apt: "clang qemu-user" }
           - { name: "U04-2 AppKit typesetting", run: "frameworks/AppKit/typesetting/check.sh", apt: "clang" }
+          - { name: "U10-4 AppKit symbols", run: "frameworks/AppKit/symbols/check.sh", apt: "clang" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
