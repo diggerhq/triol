@@ -23,6 +23,7 @@ def main():
     image = (modal.Image.debian_slim(python_version="3.12")
              .apt_install("ca-certificates", "curl", "xz-utils", "git", "procps", "time", "file")
              .add_local_dir(str(ROOT / "tools"), "/work/a10/tools")
+             .add_local_dir(str(ROOT / "profiles"), "/work/a10/profiles")
              .add_local_file(str(pathlib.Path(a.stage).resolve()), "/work/a10/stage.sh"))
     app = modal.App.lookup("tirol", create_if_missing=True)
     env = dict(kv.split("=", 1) for kv in a.env)
