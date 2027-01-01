@@ -1,0 +1,52 @@
+{
+ "consumer": "tests/consumer.m",
+ "foundation_objects": 259,
+ "inputs": {
+  "closure.tsv": "b4d99b29aa11548619cdff948e4154f16f676f6c1fde356229f6aec4578ea980",
+  "libobjc.tbd": "012f78c88a4ac78cb9baa4865bb801e25dd59d63f13b9bc4533a8d623c9324d9",
+  "symbols.tsv": "551d4336d240f6aab7901771255a25fe716d293c8d375120ae2d94e34fdef8e9"
+ },
+ "ld": "Debian LLD 19.1.7",
+ "negatives": [
+  {
+   "closure": "unresolved objc4-public-not-in-stub:message.h",
+   "link_rc": 1,
+   "link_undefined": [
+    "_objc_msgSend"
+   ],
+   "removed": "_objc_msgSend"
+  },
+  {
+   "closure": "unresolved objc4-public-not-in-stub:runtime.h",
+   "link_rc": 1,
+   "link_undefined": [
+    "_objc_getClass"
+   ],
+   "removed": "_objc_getClass"
+  }
+ ],
+ "relaxed": {
+  "consumer_imports": {
+   "_OBJC_CLASS_$_NSArray": "from CoreFoundation",
+   "_OBJC_CLASS_$_NSObject": "from libobjc",
+   "_OBJC_CLASS_$_NSString": "defined-in-image",
+   "_objc_alloc_init": "from libobjc",
+   "_objc_msgSend": "from libobjc"
+  },
+  "deferred": 58,
+  "rc": 0
+ },
+ "strict": {
+  "other_errors": 0,
+  "rc": 1,
+  "undefined": 58,
+  "undefined_by_hint": {
+   "cf-or-framework-private": 6,
+   "e04-other-lib": 22,
+   "icu": 17,
+   "none": 13
+  },
+  "undefined_objc": []
+ },
+ "v": 0
+}
