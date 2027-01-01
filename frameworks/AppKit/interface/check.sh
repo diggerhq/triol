@@ -10,6 +10,8 @@ out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 CC=${CC:-clang}
 # Apple-target column: the arm64 Mach-O profile, freestanding (no SDK, no libc).
+# matrix/libc holds test-only prototypes for the few libc calls the matrix
+# sources make; it is searched last, after the compiler's own freestanding headers.
 APPLE=${APPLE_CC:-$CC}
 W="-Qunused-arguments -Wall -Wextra -Werror -ferror-limit=0"
 INC="$here/include"
@@ -18,7 +20,7 @@ HEADERS="include/AppKit/NSResponder.h include/AppKit/NSEvent.h include/AppKit/NS
 syn() { # syn host|apple <args...>
     col=$1; shift
     if [ "$col" = apple ]; then
-        $APPLE -x objective-c -fsyntax-only $W -target arm64-apple-macos11 -ffreestanding "$@"
+        $APPLE -x objective-c -fsyntax-only $W -target arm64-apple-macos11 -ffreestanding -nostdlibinc "$@" -idirafter "$here/matrix/libc"
     else
         $CC -x objective-c -fsyntax-only $W "$@"
     fi
@@ -70,19 +72,30 @@ row() {
     # Baseline: unmodified pinned sources with their own stubs (host column).
     for f in $apple $host; do (cd "$src" && syn host -Itests -I. "$f"); done
     # Adopted: the same sources against the interface headers.
-    inc="-I$INC"
-    [ -n "$extra" ] && inc="-I$here/matrix/$name/$extra $inc"
-    for f in $apple; do (cd "$dst" && syn apple $FLAGS -Itests $inc -I. "$f"); done
-    for f in $apple $host; do (cd "$dst" && syn host $FLAGS -Itests $inc -I. "$f"); done
+    printf '%s|%s|%s|%s|%s\n' "$name" "$FLAGS" "$extra" "$apple" "$host" >>"$out/rows"
+    adopted "$name" "$FLAGS" "$extra" "$apple" "$host" "$INC" >"$out/$name.log" 2>&1 || {
+        cat "$out/$name.log"; echo "matrix $name FAIL"; exit 1; }
     echo "matrix $name@$(echo "$sha" | cut -c1-7): baseline ok; adopted ok:$apple$host"
+}
+adopted() { # adopted <name> <flags> <extra> <apple files> <host files> <include dir>
+    inc="-I$6"
+    [ -n "$3" ] && inc="-I$here/matrix/$1/$3 $inc"
+    for f in $4; do (cd "$out/$1/adopted" && syn apple $2 -Itests $inc -I. "$f") || return 1; done
+    for f in $4 $5; do (cd "$out/$1/adopted" && syn host $2 -Itests $inc -I. "$f") || return 1; done
+}
+report() { # report <include dir>: one "<row> ok|FAIL" line per matrix row
+    while IFS='|' read -r name flags extra apple host; do
+        if adopted "$name" "$flags" "$extra" "$apple" "$host" "$1" >"$out/$name.log" 2>&1
+        then echo "$name ok"; else echo "$name FAIL"; fi
+    done <"$out/rows"
 }
 FLAGS="-Wno-incomplete-implementation"
 row U01 265783f0d26299e00e3dd52f74e8d0b674789001 core shim Core.m -- tests/chain.m tests/replay.m tests/ports.m tests/root.m
 FLAGS=""
 row U03 63178551c43b58feb39d79eedbc1eba45898878b controls "" Controls.m -- tests/replay.m
-row U07 c1519f92cdba817e3f57b85d2af1e02aa5d55a3e layout "" -- Layout.m tests/layout.m
+row U07 c1519f92cdba817e3f57b85d2af1e02aa5d55a3e layout "" Layout.m -- tests/layout.m
 FLAGS="-include AppKit/AppKit.h"
-row U10 be094f3c23280ae90b35d9836141d9f253d8775f appearance "" -- Appearance.m Image.m Png.m tests/View.m tests/root.m tests/scene.m tests/units.m
+row U10 be094f3c23280ae90b35d9836141d9f253d8775f appearance "" Appearance.m -- Image.m Png.m tests/View.m tests/root.m tests/scene.m tests/units.m
 FLAGS=""
 
 # 6. U01's implementation gap: declared here, not yet defined in Core.m. Pinned.
@@ -120,6 +133,15 @@ must_fail "mouseDragged: removed vs required.m" "mouseDragged" syn host -Itests 
 mutate NSView.h '/- (NSArray \*)subviews;/d'
 (cd "$out/U07/adopted" && must_fail "subviews removed vs U07 Layout.m" "subviews" syn host -Itests -I"$out/mut/include" -I. Layout.m)
 (cd "$out/U03/adopted" && must_fail "subviews removed vs U03 Controls.m" "subviews" syn host -Itests -I"$out/mut/include" -I. Controls.m)
+# Per-row report: removing convertPoint:fromView: must fail U03 by name (its
+# tracking loops call it); U01, U07 and U10 compile on (U10's test view only
+# overrides it). required.m is deliberately not run here.
+mutate NSView.h '/convertPoint:(NSPoint)point fromView:/d'
+report "$out/mut/include" >"$out/report.txt"
+printf 'U01 ok\nU03 FAIL\nU07 ok\nU10 ok\n' | diff -u - "$out/report.txt" || {
+    echo "FAIL convertPoint:fromView: report differs"; exit 1; }
+grep -Eq "error: .*convertPoint" "$out/U03.log" || { echo "FAIL U03 failed for another reason"; cat "$out/U03.log"; exit 1; }
+echo "negative convertPoint:fromView: removed, per-row report: $(tr '\n' ' ' <"$out/report.txt")"
 # Control for the matrix itself: U03 with only the stub swapped (its own event
 # enums kept) must clash with <AppKit/NSEvent.h>, proving the headers are used.
 cp -r "$out/U03/base" "$out/U03/half"

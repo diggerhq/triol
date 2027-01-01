@@ -19,7 +19,7 @@
     "sdk_access": "public-docs",
     "classes": ["apple-interface-facts"],
     "status": "recorded",
-    "unknowns": ["Class, selector, signature and enum facts from Apple's public AppKit documentation as known to the model; no SDK header was read and no reference capture exists. Values unverified until C01."],
-    "notes": "Original declarations-only headers and host checks. matrix/ holds adoption shims and edit scripts applied to scratch copies of sibling sources fetched at pinned commits; no sibling source is copied into this tree except the U01 declarations re-expressed in matrix/U01/shim. vectors/demand.tsv is derived from research/v2-demand (E04) counts. Clang, Python and git are external host tools only."
+    "unknowns": ["Class, selector and signature facts from Apple's public AppKit documentation as known to the model; enum values cross-checked against GNUstep libs-gui 079c742 (LGPL-2.1+), Cocotron 9cda7d7 (MIT) and ebiten 0b0aa45 (Apache-2.0), cited per value in vectors/enums.json, numbers only, no text copied. No SDK header was read and no reference capture exists. Values unverified until C01."],
+    "notes": "Original declarations-only headers and host checks. matrix/ holds adoption shims and edit scripts applied to scratch copies of sibling sources fetched at pinned commits; no sibling source is copied into this tree except the U01 declarations re-expressed in matrix/U01/shim. vectors/demand.tsv is derived from research/v2-demand (E04) counts. matrix/libc holds original test-only prototypes of standard C functions for the arm64-apple syntax column. Clang, Python and git are external host tools only."
   }]
 }

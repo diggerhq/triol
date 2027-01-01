@@ -10,9 +10,25 @@ import sys
 RUNTIME = {"NSNormalWindowLevel", "NSFloatingWindowLevel"}
 
 
+def check_sources(d):
+    """Every value and size cites at least one ref:file:line from d["refs"]."""
+    for table, cites in (("values", "sources"), ("sizes", "size_sources")):
+        missing = [n for n in d[table] if not d[cites].get(n)]
+        assert not missing, f"{table} without a source: {missing}"
+        extra = set(d[cites]) - set(d[table])
+        assert not extra, f"{cites} for unknown names: {sorted(extra)}"
+        for name, refs in d[cites].items():
+            for ref in refs:
+                key, path, line = ref.split(":")
+                assert key in d["refs"] and path and int(line) > 0, f"{name}: bad source {ref}"
+    for name in d["divergent"]:
+        assert name in d["values"], f"divergent note for unknown {name}"
+
+
 def main(vector, out):
     d = json.load(open(vector))
     assert d["v"] == 0
+    check_sources(d)
     lines = ["#import <AppKit/AppKit.h>", "#include <stdio.h>", ""]
     for name, value in d["values"].items():
         v = int(value, 16) if isinstance(value, str) else value

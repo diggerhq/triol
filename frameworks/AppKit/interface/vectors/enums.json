@@ -1,83 +1,340 @@
 {
-  "v": 0,
-  "source": "Apple public AppKit documentation (developer.apple.com/documentation/appkit), enum and option values only",
-  "note": "Hypotheses until a reference capture (C01) measures them on a Mac.",
-  "values": {
-    "NSEventTypeLeftMouseDown": 1,
-    "NSEventTypeLeftMouseUp": 2,
-    "NSEventTypeRightMouseDown": 3,
-    "NSEventTypeRightMouseUp": 4,
-    "NSEventTypeMouseMoved": 5,
-    "NSEventTypeLeftMouseDragged": 6,
-    "NSEventTypeRightMouseDragged": 7,
-    "NSEventTypeMouseEntered": 8,
-    "NSEventTypeMouseExited": 9,
-    "NSEventTypeKeyDown": 10,
-    "NSEventTypeKeyUp": 11,
-    "NSEventTypeFlagsChanged": 12,
-    "NSEventTypeAppKitDefined": 13,
-    "NSEventTypeSystemDefined": 14,
-    "NSEventTypeApplicationDefined": 15,
-    "NSEventTypePeriodic": 16,
-    "NSEventTypeCursorUpdate": 17,
-    "NSEventTypeRotate": 18,
-    "NSEventTypeBeginGesture": 19,
-    "NSEventTypeEndGesture": 20,
-    "NSEventTypeScrollWheel": 22,
-    "NSEventTypeTabletPoint": 23,
-    "NSEventTypeTabletProximity": 24,
-    "NSEventTypeOtherMouseDown": 25,
-    "NSEventTypeOtherMouseUp": 26,
-    "NSEventTypeOtherMouseDragged": 27,
-    "NSEventTypeGesture": 29,
-    "NSEventTypeMagnify": 30,
-    "NSEventTypeSwipe": 31,
-    "NSEventTypeSmartMagnify": 32,
-    "NSEventTypeQuickLook": 33,
-    "NSEventTypePressure": 34,
-    "NSEventTypeDirectTouch": 37,
-    "NSEventTypeChangeMode": 38,
-    "NSEventMaskLeftMouseDown": "0x2",
-    "NSEventMaskLeftMouseUp": "0x4",
-    "NSEventMaskLeftMouseDragged": "0x40",
-    "NSEventMaskKeyDown": "0x400",
-    "NSEventMaskKeyUp": "0x800",
-    "NSEventMaskFlagsChanged": "0x1000",
-    "NSEventMaskPeriodic": "0x10000",
-    "NSEventMaskScrollWheel": "0x400000",
-    "NSEventMaskAny": "0xffffffffffffffff",
-    "NSEventModifierFlagCapsLock": "0x10000",
-    "NSEventModifierFlagShift": "0x20000",
-    "NSEventModifierFlagControl": "0x40000",
-    "NSEventModifierFlagOption": "0x80000",
-    "NSEventModifierFlagCommand": "0x100000",
-    "NSEventModifierFlagNumericPad": "0x200000",
-    "NSEventModifierFlagHelp": "0x400000",
-    "NSEventModifierFlagFunction": "0x800000",
-    "NSEventModifierFlagDeviceIndependentFlagsMask": "0xffff0000",
-    "NSWindowStyleMaskBorderless": 0,
-    "NSWindowStyleMaskTitled": 1,
-    "NSWindowStyleMaskClosable": 2,
-    "NSWindowStyleMaskMiniaturizable": 4,
-    "NSWindowStyleMaskResizable": 8,
-    "NSWindowStyleMaskUtilityWindow": 16,
-    "NSWindowStyleMaskDocModalWindow": 64,
-    "NSWindowStyleMaskNonactivatingPanel": 128,
-    "NSWindowStyleMaskUnifiedTitleAndToolbar": 4096,
-    "NSWindowStyleMaskHUDWindow": 8192,
-    "NSWindowStyleMaskFullScreen": 16384,
-    "NSWindowStyleMaskFullSizeContentView": 32768,
-    "NSBackingStoreRetained": 0,
-    "NSBackingStoreNonretained": 1,
-    "NSBackingStoreBuffered": 2,
-    "NSNormalWindowLevel": 0,
-    "NSFloatingWindowLevel": 3
+ "v": 0,
+ "source": "Values cross-checked against the open-source references in \"refs\"; every value cites file:line in \"sources\". Nothing copied; GNUstep/Cocotron text is not reused, only the numbers they publish.",
+ "note": "Hypotheses until a reference capture (C01) measures them on a Mac.",
+ "refs": {
+  "gnustep": {
+   "repo": "https://github.com/gnustep/libs-gui",
+   "commit": "079c742212b7498bccb83a3f7c40a6072d75aa4f",
+   "licence": "LGPL-2.1-or-later"
   },
-  "sizes": {
-    "NSEventType": 8,
-    "NSEventMask": 8,
-    "NSEventModifierFlags": 8,
-    "NSWindowStyleMask": 8,
-    "NSBackingStoreType": 8
+  "cocotron": {
+   "repo": "https://github.com/cjwl/cocotron",
+   "commit": "9cda7d719428a8ff940b134e391e511104ee0b5d",
+   "licence": "MIT"
+  },
+  "ebiten": {
+   "repo": "https://github.com/hajimehoshi/ebiten",
+   "commit": "0b0aa451313f935cb29d7f47b45fbb33a2aa007f",
+   "licence": "Apache-2.0"
   }
+ },
+ "values": {
+  "NSEventTypeLeftMouseDown": 1,
+  "NSEventTypeLeftMouseUp": 2,
+  "NSEventTypeRightMouseDown": 3,
+  "NSEventTypeRightMouseUp": 4,
+  "NSEventTypeMouseMoved": 5,
+  "NSEventTypeLeftMouseDragged": 6,
+  "NSEventTypeRightMouseDragged": 7,
+  "NSEventTypeMouseEntered": 8,
+  "NSEventTypeMouseExited": 9,
+  "NSEventTypeKeyDown": 10,
+  "NSEventTypeKeyUp": 11,
+  "NSEventTypeFlagsChanged": 12,
+  "NSEventTypeAppKitDefined": 13,
+  "NSEventTypeSystemDefined": 14,
+  "NSEventTypeApplicationDefined": 15,
+  "NSEventTypePeriodic": 16,
+  "NSEventTypeCursorUpdate": 17,
+  "NSEventTypeRotate": 18,
+  "NSEventTypeBeginGesture": 19,
+  "NSEventTypeEndGesture": 20,
+  "NSEventTypeScrollWheel": 22,
+  "NSEventTypeTabletPoint": 23,
+  "NSEventTypeTabletProximity": 24,
+  "NSEventTypeOtherMouseDown": 25,
+  "NSEventTypeOtherMouseUp": 26,
+  "NSEventTypeOtherMouseDragged": 27,
+  "NSEventTypeGesture": 29,
+  "NSEventTypeMagnify": 30,
+  "NSEventTypeSwipe": 31,
+  "NSEventTypeSmartMagnify": 32,
+  "NSEventTypeQuickLook": 33,
+  "NSEventTypePressure": 34,
+  "NSEventTypeDirectTouch": 37,
+  "NSEventTypeChangeMode": 38,
+  "NSEventMaskLeftMouseDown": "0x2",
+  "NSEventMaskLeftMouseUp": "0x4",
+  "NSEventMaskLeftMouseDragged": "0x40",
+  "NSEventMaskKeyDown": "0x400",
+  "NSEventMaskKeyUp": "0x800",
+  "NSEventMaskFlagsChanged": "0x1000",
+  "NSEventMaskPeriodic": "0x10000",
+  "NSEventMaskScrollWheel": "0x400000",
+  "NSEventMaskAny": "0xffffffffffffffff",
+  "NSEventModifierFlagCapsLock": "0x10000",
+  "NSEventModifierFlagShift": "0x20000",
+  "NSEventModifierFlagControl": "0x40000",
+  "NSEventModifierFlagOption": "0x80000",
+  "NSEventModifierFlagCommand": "0x100000",
+  "NSEventModifierFlagNumericPad": "0x200000",
+  "NSEventModifierFlagHelp": "0x400000",
+  "NSEventModifierFlagFunction": "0x800000",
+  "NSEventModifierFlagDeviceIndependentFlagsMask": "0xffff0000",
+  "NSWindowStyleMaskBorderless": 0,
+  "NSWindowStyleMaskTitled": 1,
+  "NSWindowStyleMaskClosable": 2,
+  "NSWindowStyleMaskMiniaturizable": 4,
+  "NSWindowStyleMaskResizable": 8,
+  "NSWindowStyleMaskUtilityWindow": 16,
+  "NSWindowStyleMaskDocModalWindow": 64,
+  "NSWindowStyleMaskNonactivatingPanel": 128,
+  "NSWindowStyleMaskUnifiedTitleAndToolbar": 4096,
+  "NSWindowStyleMaskHUDWindow": 8192,
+  "NSWindowStyleMaskFullScreen": 16384,
+  "NSWindowStyleMaskFullSizeContentView": 32768,
+  "NSBackingStoreRetained": 0,
+  "NSBackingStoreNonretained": 1,
+  "NSBackingStoreBuffered": 2,
+  "NSNormalWindowLevel": 0,
+  "NSFloatingWindowLevel": 3
+ },
+ "sources": {
+  "NSEventTypeLeftMouseDown": [
+   "gnustep:Headers/AppKit/NSEvent.h:140"
+  ],
+  "NSEventTypeLeftMouseUp": [
+   "gnustep:Headers/AppKit/NSEvent.h:141"
+  ],
+  "NSEventTypeRightMouseDown": [
+   "gnustep:Headers/AppKit/NSEvent.h:142"
+  ],
+  "NSEventTypeRightMouseUp": [
+   "gnustep:Headers/AppKit/NSEvent.h:143"
+  ],
+  "NSEventTypeMouseMoved": [
+   "gnustep:Headers/AppKit/NSEvent.h:144"
+  ],
+  "NSEventTypeLeftMouseDragged": [
+   "gnustep:Headers/AppKit/NSEvent.h:145"
+  ],
+  "NSEventTypeRightMouseDragged": [
+   "gnustep:Headers/AppKit/NSEvent.h:146"
+  ],
+  "NSEventTypeMouseEntered": [
+   "gnustep:Headers/AppKit/NSEvent.h:147"
+  ],
+  "NSEventTypeMouseExited": [
+   "gnustep:Headers/AppKit/NSEvent.h:148"
+  ],
+  "NSEventTypeKeyDown": [
+   "gnustep:Headers/AppKit/NSEvent.h:149"
+  ],
+  "NSEventTypeKeyUp": [
+   "gnustep:Headers/AppKit/NSEvent.h:150"
+  ],
+  "NSEventTypeFlagsChanged": [
+   "gnustep:Headers/AppKit/NSEvent.h:151"
+  ],
+  "NSEventTypeAppKitDefined": [
+   "gnustep:Headers/AppKit/NSEvent.h:152"
+  ],
+  "NSEventTypeSystemDefined": [
+   "gnustep:Headers/AppKit/NSEvent.h:153"
+  ],
+  "NSEventTypeApplicationDefined": [
+   "gnustep:Headers/AppKit/NSEvent.h:154"
+  ],
+  "NSEventTypePeriodic": [
+   "gnustep:Headers/AppKit/NSEvent.h:155"
+  ],
+  "NSEventTypeCursorUpdate": [
+   "gnustep:Headers/AppKit/NSEvent.h:156"
+  ],
+  "NSEventTypeRotate": [
+   "gnustep:Headers/AppKit/NSEvent.h:157"
+  ],
+  "NSEventTypeBeginGesture": [
+   "gnustep:Headers/AppKit/NSEvent.h:158"
+  ],
+  "NSEventTypeEndGesture": [
+   "gnustep:Headers/AppKit/NSEvent.h:159"
+  ],
+  "NSEventTypeScrollWheel": [
+   "gnustep:Headers/AppKit/NSEvent.h:161"
+  ],
+  "NSEventTypeTabletPoint": [
+   "gnustep:Headers/AppKit/NSEvent.h:162"
+  ],
+  "NSEventTypeTabletProximity": [
+   "gnustep:Headers/AppKit/NSEvent.h:163"
+  ],
+  "NSEventTypeOtherMouseDown": [
+   "gnustep:Headers/AppKit/NSEvent.h:164"
+  ],
+  "NSEventTypeOtherMouseUp": [
+   "gnustep:Headers/AppKit/NSEvent.h:165"
+  ],
+  "NSEventTypeOtherMouseDragged": [
+   "gnustep:Headers/AppKit/NSEvent.h:166"
+  ],
+  "NSEventTypeGesture": [
+   "gnustep:Headers/AppKit/NSEvent.h:168"
+  ],
+  "NSEventTypeMagnify": [
+   "gnustep:Headers/AppKit/NSEvent.h:169"
+  ],
+  "NSEventTypeSwipe": [
+   "gnustep:Headers/AppKit/NSEvent.h:170"
+  ],
+  "NSEventTypeSmartMagnify": [
+   "gnustep:Headers/AppKit/NSEvent.h:171"
+  ],
+  "NSEventTypeQuickLook": [
+   "gnustep:Headers/AppKit/NSEvent.h:172"
+  ],
+  "NSEventTypePressure": [
+   "gnustep:Headers/AppKit/NSEvent.h:173"
+  ],
+  "NSEventTypeDirectTouch": [
+   "gnustep:Headers/AppKit/NSEvent.h:175"
+  ],
+  "NSEventTypeChangeMode": [
+   "gnustep:Headers/AppKit/NSEvent.h:176"
+  ],
+  "NSEventMaskLeftMouseDown": [
+   "cocotron:AppKit/NSEvent.subproj/NSEvent.h:39",
+   "gnustep:Headers/AppKit/NSEvent.h:233"
+  ],
+  "NSEventMaskLeftMouseUp": [
+   "cocotron:AppKit/NSEvent.subproj/NSEvent.h:40",
+   "gnustep:Headers/AppKit/NSEvent.h:234"
+  ],
+  "NSEventMaskLeftMouseDragged": [
+   "cocotron:AppKit/NSEvent.subproj/NSEvent.h:44",
+   "gnustep:Headers/AppKit/NSEvent.h:238"
+  ],
+  "NSEventMaskKeyDown": [
+   "cocotron:AppKit/NSEvent.subproj/NSEvent.h:48",
+   "gnustep:Headers/AppKit/NSEvent.h:242"
+  ],
+  "NSEventMaskKeyUp": [
+   "cocotron:AppKit/NSEvent.subproj/NSEvent.h:49",
+   "gnustep:Headers/AppKit/NSEvent.h:243"
+  ],
+  "NSEventMaskFlagsChanged": [
+   "cocotron:AppKit/NSEvent.subproj/NSEvent.h:50",
+   "gnustep:Headers/AppKit/NSEvent.h:244"
+  ],
+  "NSEventMaskPeriodic": [
+   "cocotron:AppKit/NSEvent.subproj/NSEvent.h:51",
+   "gnustep:Headers/AppKit/NSEvent.h:248"
+  ],
+  "NSEventMaskScrollWheel": [
+   "cocotron:AppKit/NSEvent.subproj/NSEvent.h:53",
+   "gnustep:Headers/AppKit/NSEvent.h:250"
+  ],
+  "NSEventMaskAny": [
+   "ebiten:internal/glfw/api_darwin.go:94"
+  ],
+  "NSEventModifierFlagCapsLock": [
+   "gnustep:Headers/AppKit/NSEvent.h:315"
+  ],
+  "NSEventModifierFlagShift": [
+   "gnustep:Headers/AppKit/NSEvent.h:316"
+  ],
+  "NSEventModifierFlagControl": [
+   "gnustep:Headers/AppKit/NSEvent.h:317"
+  ],
+  "NSEventModifierFlagOption": [
+   "gnustep:Headers/AppKit/NSEvent.h:318"
+  ],
+  "NSEventModifierFlagCommand": [
+   "gnustep:Headers/AppKit/NSEvent.h:319"
+  ],
+  "NSEventModifierFlagNumericPad": [
+   "gnustep:Headers/AppKit/NSEvent.h:320"
+  ],
+  "NSEventModifierFlagHelp": [
+   "cocotron:AppKit/NSEvent.subproj/NSEvent.h:68",
+   "gnustep:Headers/AppKit/NSEvent.h:312"
+  ],
+  "NSEventModifierFlagFunction": [
+   "gnustep:Headers/AppKit/NSEvent.h:321"
+  ],
+  "NSEventModifierFlagDeviceIndependentFlagsMask": [
+   "gnustep:Headers/AppKit/NSEvent.h:322"
+  ],
+  "NSWindowStyleMaskBorderless": [
+   "gnustep:Headers/AppKit/NSWindow.h:130"
+  ],
+  "NSWindowStyleMaskTitled": [
+   "gnustep:Headers/AppKit/NSWindow.h:131"
+  ],
+  "NSWindowStyleMaskClosable": [
+   "gnustep:Headers/AppKit/NSWindow.h:132"
+  ],
+  "NSWindowStyleMaskMiniaturizable": [
+   "gnustep:Headers/AppKit/NSWindow.h:133"
+  ],
+  "NSWindowStyleMaskResizable": [
+   "gnustep:Headers/AppKit/NSWindow.h:134"
+  ],
+  "NSWindowStyleMaskUtilityWindow": [
+   "gnustep:Headers/AppKit/NSWindow.h:135"
+  ],
+  "NSWindowStyleMaskDocModalWindow": [
+   "gnustep:Headers/AppKit/NSWindow.h:136"
+  ],
+  "NSWindowStyleMaskNonactivatingPanel": [
+   "gnustep:Headers/AppKit/NSWindow.h:138"
+  ],
+  "NSWindowStyleMaskUnifiedTitleAndToolbar": [
+   "gnustep:Headers/AppKit/NSWindow.h:140"
+  ],
+  "NSWindowStyleMaskHUDWindow": [
+   "gnustep:Headers/AppKit/NSWindow.h:121"
+  ],
+  "NSWindowStyleMaskFullScreen": [
+   "gnustep:Headers/AppKit/NSWindow.h:141"
+  ],
+  "NSWindowStyleMaskFullSizeContentView": [
+   "gnustep:Headers/AppKit/NSWindow.h:142"
+  ],
+  "NSBackingStoreRetained": [
+   "gnustep:Headers/AppKit/NSGraphicsContext.h:61"
+  ],
+  "NSBackingStoreNonretained": [
+   "gnustep:Headers/AppKit/NSGraphicsContext.h:62"
+  ],
+  "NSBackingStoreBuffered": [
+   "gnustep:Headers/AppKit/NSGraphicsContext.h:63"
+  ],
+  "NSNormalWindowLevel": [
+   "ebiten:internal/glfw/api_darwin.go:73",
+   "gnustep:Headers/AppKit/NSWindow.h:80"
+  ],
+  "NSFloatingWindowLevel": [
+   "ebiten:internal/glfw/api_darwin.go:74"
+  ]
+ },
+ "divergent": {
+  "NSFloatingWindowLevel": "GNUstep NSWindow.h:81 has 2 and says its levels do not match Cocoa (FIXME above the enum); Cocoa value 3 from ebiten.",
+  "NSEventMaskAny": "GNUstep NSEvent.h:259 and Cocotron NSEvent.h:56 use 0xffffffff (32-bit); NSEventMask is 64-bit, value from ebiten."
+ },
+ "sizes": {
+  "NSEventType": 8,
+  "NSEventMask": 8,
+  "NSEventModifierFlags": 8,
+  "NSWindowStyleMask": 8,
+  "NSBackingStoreType": 8
+ },
+ "size_sources": {
+  "NSEventType": [
+   "gnustep:Headers/AppKit/NSEvent.h:179"
+  ],
+  "NSEventMask": [
+   "gnustep:Headers/AppKit/NSEvent.h:287"
+  ],
+  "NSEventModifierFlags": [
+   "gnustep:Headers/AppKit/NSEvent.h:325"
+  ],
+  "NSWindowStyleMask": [
+   "gnustep:Headers/AppKit/NSWindow.h:147"
+  ],
+  "NSBackingStoreType": [
+   "gnustep:Headers/AppKit/NSGraphicsContext.h:66"
+  ]
+ }
 }

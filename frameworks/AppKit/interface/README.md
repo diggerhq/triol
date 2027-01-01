@@ -18,10 +18,11 @@ wrapper that injects host linker flags (Nix). No guest run, no Mac reference.
 |---|---|
 | `include/AppKit/*.h` | the headers; `#import <AppKit/AppKit.h>` with `-I include` |
 | `tests/required.m` | every selector the ticket lists, overridden in subclasses with Apple's signature and calling `super` |
-| `tests/gen_enums.py`, `vectors/enums.json` | enum and option values (public docs) checked by `_Static_assert` and a run |
+| `tests/gen_enums.py`, `vectors/enums.json` | enum and option values, each citing an open-source `file:line` (`refs`, `sources`), checked by `_Static_assert` and a run |
 | `tests/selectors.py`, `vectors/demand.tsv` | each declared selector with its E04 corpus app count (none is zero) |
 | `tests/Foundation/` | test-only Foundation stand-in for compiling the headers alone |
 | `matrix/<U>/adopt.sh`, `matrix/<U>/shim/` | the edits each sibling makes to adopt the headers |
+| `matrix/libc/` | test-only libc prototypes for the arm64-apple column (no SDK or libc for that target) |
 | `matrix/U01/gaps.txt` | selectors declared here that U01 265783f does not yet implement |
 
 ## Compile matrix
@@ -31,8 +32,9 @@ scratch directory), checks the unmodified sources against their own stubs
 (baseline), applies `matrix/<U>/adopt.sh`, then runs `-fsyntax-only -Wall
 -Wextra -Werror` against these headers, with each sibling's own test
 Foundation. Columns: host (Linux, GCC libobjc ABI) for all listed sources;
-`arm64-apple-macos11 -ffreestanding` for the framework sources that need no
-libc (Core.m, Controls.m) and for the headers.
+`arm64-apple-macos11 -ffreestanding -nostdlibinc` for the headers and the
+framework sources (Core.m, Controls.m, Layout.m, Appearance.m), with the few
+libc calls they make declared by `matrix/libc/`.
 
 | Row | Commit | Adoption edits |
 |---|---|---|
@@ -45,7 +47,20 @@ Negative controls (each must fail, for the named reason): `NSEventTypeKeyDown
 = 11` against the enum vector; `setNeedsDisplay:` retyped to `NSRect` and
 `mouseDragged:` removed against `required.m`; `subviews` removed against U03
 and U07; U03 with only its stub swapped (own event enums kept) clashes with
-`<AppKit/NSEvent.h>`, proving the matrix uses these headers.
+`<AppKit/NSEvent.h>`, proving the matrix uses these headers. A per-row
+report with `convertPoint:fromView:` removed must read `U01 ok`, `U03 FAIL`
+(error names `convertPoint`), `U07 ok`, `U10 ok`; `required.m` is not in that
+run, so the failure is attributed to the row that needs the selector.
+
+## Enum sources
+
+Every value in `vectors/enums.json` cites at least one `ref:file:line` in a
+pinned open-source tree (`refs`): GNUstep libs-gui (LGPL-2.1+), Cocotron
+(MIT), ebiten (Apache-2.0). Only numbers are taken; no text is copied.
+`gen_enums.py` refuses a value or size without a source. Two values
+disagree between references (`divergent`): `NSFloatingWindowLevel` is 3 per
+ebiten, GNUstep uses 2 and notes its levels do not match Cocoa;
+`NSEventMaskAny` is all 64 bits per ebiten, GNUstep and Cocotron use 32.
 
 ## Design choices
 
@@ -68,8 +83,9 @@ and U07; U03 with only its stub swapped (own event enums kept) clashes with
 
 ## Limits
 
-Compile-only: nothing here proves behaviour. Enum values and signatures are
-public-documentation facts as recalled, unverified by a Mac capture (C01).
+Compile-only: nothing here proves behaviour. Enum values are cross-checked
+against open-source references, signatures are public-documentation facts;
+neither is verified by a Mac capture (C01).
 Foundation is each sibling's stub; the U03/U07 rows declare a two-method
 `NSArray` in their shim because their stubs have none (a Foundation gap, not
 AppKit). U03's tracking loop still uses its `U03NextEvent()` port;
