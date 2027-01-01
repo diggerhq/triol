@@ -343,9 +343,15 @@ def reexport_cases():
             f, = [f for f in p["fixups"] if int(f["addr"], 16) == 0x100004040]
             check(f["kind"] == "bind" and f["lazy"] != eager and int(f["value"], 16) == 0x200001000,
                   "keep only the final bind")
+    for eager in (False, True):
+        optional = lazy[:-2] + (True, 0)
+        fixture = {"/bin/tplan": exe(helper=0x1080, eager=eager, binds=[optional]), root: lib()}
+        code, p = run(fixture, "--aliases")
+        check(code == 0 and any(f.get("weak_import") and f["resolved"] and f["from"] == 1
+              and int(f["value"], 16) == 0x200001000 for f in p["fixups"]), "present weak provider")
     for helper, binds in [(0x1000, [lazy]), (0x1082, [lazy]), (0x1090, [lazy]),
                           (0x1080, [lazy, lazy]), (0x1080, [lazy[:-1] + (8,)]),
-                          (0x1080, [lazy[:-2] + (True, 0)])]:
+                          (0x1080, [lazy[:3] + ("_not_here", True, 0)])]:
         bad = {"/bin/tplan": exe(helper=helper, binds=binds), root: lib()}
         check(run(bad, "--aliases")[1].get("reason") == "duplicate_fixup", "reject unchecked pair")
 
