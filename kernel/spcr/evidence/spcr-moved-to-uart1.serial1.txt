@@ -1,4 +1,0 @@
-TIROL BOOT
-TIROL SPCR v=0 rev=2 type=0x03 iface=pl011 base=0x0000000009040000 width=32 access=3 baud=9600 gsiv=33 table=0x40211803
-TIROL CONSOLE SPCR
-TIROL READY

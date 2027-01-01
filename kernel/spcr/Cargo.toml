@@ -21,3 +21,9 @@ debug = 1
 [profile.release]
 panic = "abort"
 debug = 1
+
+[dependencies]
+# AZ03's ACPI discovery (RSDP -> XSDT -> SPCR) and error names.
+tirol-acpi = { path = "../acpi" }
+# AZ02's boot-info block v0: header, memory map and checks.
+tirol-uefi-handoff = { path = "../uefi/handoff" }
