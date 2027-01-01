@@ -1,4 +1,4 @@
-//! F04 against B05: two tasks launched by the real B05 launcher (A06 backend, one shared
+//! F04 with B05: two tasks launched by the real B05 launcher (A06 backend, one shared
 //! frame pool and RAM), each bound to a Mach task. Messages are copied in and out of the
 //! launched images' own data segments through the trap layer. Still host-only: the
 //! trap entry itself (svc from EL0) is A07/B03 work and is not exercised here.

@@ -53,7 +53,7 @@
         "MACH_PORT_UREFS_MAX = 0xffff is from the model's knowledge; the fetched files show only the 16-bit IE_BITS_UREFS_MASK and saturating comparisons against it",
         "No independence review of these interface facts exists yet (A11 open decision 2)"
       ],
-      "notes": "no_std Rust model of Mach port rights and messages, trap entry for five Mach traps, host tests, random-walk explorer, mutant script and a round-trip vector. Depends only on A06 kernel/memory (path dependency). No external crates. b05/ is a test-only crate that pre-integrates with B05 (kernel/tasks from PR #33, worker/B05) through path dev-dependencies; check.sh runs it only when kernel/tasks exists."
+      "notes": "no_std Rust model of Mach port rights and messages, trap entry for five Mach traps, host tests, random-walk explorer, mutant script and a round-trip vector. Depends only on A06 kernel/memory (path dependency). No external crates. b05/ is a test-only crate that integrates with B05 (kernel/tasks) through path dev-dependencies; check.sh runs it."
     }
   ]
 }

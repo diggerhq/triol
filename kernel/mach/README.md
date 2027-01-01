@@ -17,9 +17,9 @@ Toolchain: the repository's `rust-toolchain.toml` (1.90.0) plus `clippy`.
 Speculative start. The ticket's trigger, a *measured* Mach dependency, has not happened:
 no merged or open guest path calls a Mach trap yet (only A02's synthetic
 `task_self_trap` call site). Host evidence passes. The **guest** two-endpoint round trip is
-**blocked** on B05 (tasks/launcher, PR #33, not merged) and A07/B03 trap entry from EL0 to
-Mach; B01 and B03 are on main. `tests/roundtrip.rs` runs the exchange through the trap
-layer against real A06 address spaces. `b05/` pre-integrates with B05's branch: two tasks
+**blocked** on the EL0 `svc #0x80` to Mach dispatch (A07/B03 entry path); B01, B03 and
+B05 are on main. `tests/roundtrip.rs` runs the exchange through the trap
+layer against real A06 address spaces. `b05/` integrates with B05: two tasks
 launched by the real B05 launcher exchange messages through their own data segments,
 names stay per task, read-only, guard and text pages fault, and Mach teardown plus B05
 exit return every port, message and frame. Neither is a guest run.
@@ -119,9 +119,8 @@ Regenerate the vector only on purpose: `TIROL_WRITE_VECTOR=1 cargo test --test r
 ## Stubs (test-only)
 
 - `tests/common/mod.rs` `Guest`: stands in for B05 tasks and the launcher (A06 address
-  spaces on a host `SliceMemory`). Replaced by B05 and the real guest run; `b05/` already
-  runs against B05's branch (`worker/B05`, PR #33) and is skipped by `check.sh` when
-  `kernel/tasks` is absent (prints `B05 integration: NOT RUN`).
+  spaces on a host `SliceMemory`) for the model tests. `b05/` runs the same exchange on
+  tasks from the real B05 launcher; the guest run replaces both.
 - `Ipc::insert_send`: kernel-side seeding of a send right (bootstrap-port style), used by
   the tests as the launcher would. Kept for B05; not reachable from user space.
 
