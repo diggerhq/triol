@@ -274,5 +274,13 @@ store stops at unresolved_symbol for _open. Neither reaches guest entry.
 A classic lazy pointer slot may have a rebase to a file-backed executable
 __TEXT,__stub_helper and a second, ordinary or lazy, resolved bind. Keep
 only the final eager value for an aligned S_LAZY_SYMBOL_POINTERS slot.
-Reject weak imports, nonzero addends and unrelated duplicate writes.
+Reject unresolved weak imports, nonzero addends and unrelated duplicate writes.
 The strict, re-export, upward and weak profiles keep their existing behavior.
+
+The aliases profile accepts a zero-size ordinary binding stream in a dylib
+after checking its file offset. It also accepts a final decoded DO_BIND
+(0x90) at the exact end of an eight-byte-sized stream. The latter occurs in
+libsystem_c, libmacho and libxpc in the fresh arm64 build. The rule does
+not extend to weak streams, executable ordinary streams or incomplete
+operands. A resolved weak import is eligible for lazy-pointer pairing only
+with its actual provider. An unresolved weak import still fails the pair.

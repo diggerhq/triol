@@ -681,3 +681,55 @@ fn command_capacity_includes_non_dependency_commands() {
     add_command(&mut b, LC_UUID, 24);
     assert_eq!(survey(&b).unwrap_err().what, "too many load commands");
 }
+
+#[test]
+fn sized_classic_bind_streams_require_complete_records() {
+    let mut c = case("base");
+    let opt = |c: &Case| {
+        let store: Vec<_> = c.iter().map(|(p, b)| (p.as_str(), b.as_slice())).collect();
+        tirol_link_plan::plan_with_aliases(
+            store.as_slice(),
+            &Request {
+                main: MAIN,
+                slides: &std_slides(),
+            },
+        )
+    };
+    let expected = run(&c, &std_slides()).unwrap();
+    let lib = &c[LIB];
+    let word = |i| u32::from_le_bytes(lib[i..i + 4].try_into().unwrap());
+    let mut cmd = 32;
+    while word(cmd) != tirol_link_plan::macho::LC_DYLD_INFO_ONLY {
+        cmd += word(cmd + 4) as usize;
+    }
+    let original = word(cmd + 16) as usize;
+    let end = lib.len() as u32;
+    for off in [0, end] {
+        let b = c.get_mut(LIB).unwrap();
+        b[cmd + 16..cmd + 20].copy_from_slice(&off.to_le_bytes());
+        b[cmd + 20..cmd + 24].fill(0);
+        assert!(run(&c, &std_slides()).is_err());
+        assert_eq!(opt(&c).unwrap(), expected);
+    }
+    c.get_mut(LIB).unwrap()[cmd + 16..cmd + 20].copy_from_slice(&(end + 1).to_le_bytes());
+    assert!(matches!(opt(&c).unwrap_err().kind, ErrorKind::Malformed(_)));
+    let b = c.get_mut(LIB).unwrap();
+    b[cmd + 16..cmd + 20].copy_from_slice(&(original as u32).to_le_bytes());
+    b[cmd + 20..cmd + 24].copy_from_slice(&1u32.to_le_bytes());
+    b[original] = 0x51;
+    assert_eq!(opt(&c).unwrap_err().detail, "bind stream without DONE");
+    // Exactly eight bytes: pointer, segment 1, optional "_a", DO_BIND.
+    let b = c.get_mut(LIB).unwrap();
+    b[cmd + 20..cmd + 24].copy_from_slice(&8u32.to_le_bytes());
+    b[original..original + 8].copy_from_slice(&[0x51, 0x71, 0, 0x41, b'_', b'a', 0, 0x90]);
+    assert_eq!(
+        run(&c, &std_slides()).unwrap_err().detail,
+        "bind stream without DONE"
+    );
+    assert!(opt(&c).unwrap().fixups.iter().any(|f| matches!(&f.action,
+        Action::Bind {symbol,resolved:false,weak_import:true,..} if symbol=="_a")));
+    for tail in [[0, 0x51], [0x80, 0x90], [0, 0x91]] {
+        c.get_mut(LIB).unwrap()[original + 6..original + 8].copy_from_slice(&tail);
+        assert!(opt(&c).is_err());
+    }
+}
