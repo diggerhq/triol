@@ -1,6 +1,97 @@
 /* Signed EL0 single-child probe. No host-side process substitution. */
 static volatile u64 private_word = 47;
 
+static int redirect_probe(void) {
+  if (file_call(12, (u64)"sample", 0, 0, 0) ||
+      file_call(12, (u64)"message", 0, 0, 0) != -20 ||
+      file_call(12, (u64)"missing", 0, 0, 0) != -2 ||
+      file_call(12, 1, 0, 0, 0) != -14) return 165;
+  char cwd[9];
+  long dir = file_call(5, (u64)".", 0, 0, 0);
+  if (dir < 0 || file_call(92, dir, 50, 1, 0) != -14 ||
+      file_call(406, dir, 50, (u64)cwd, 0) || file_call(6, dir, 0, 0, 0)) return 166;
+  for (int i = 0; i < 8; ++i)
+    if (cwd[i] != "/sample"[i]) return 167;
+  u64 path = (u64)"redir";
+  long saved = file_call(92, 1, 0, 10, 0);
+  long fd = file_call(398, path, 0x601, 0666, 0);
+  if (saved != 10 || fd < 3 || file_call(90, fd, 1, 0, 0) != 1 ||
+      file_call(6, fd, 0, 0, 0) || file_call(4, 1, 1, 2, 0) != -14 ||
+      file_call(397, 1, (u64)"one", 3, 0) != 3 ||
+      file_call(90, saved, 1, 0, 0) != 1 || file_call(6, saved, 0, 0, 0) ||
+      file_call(5, path, 0xa01, 0600, 0) != -17) return 156;
+  fd = file_call(5, path, 0xa, 0, 0);
+  char data[5];
+  if (fd < 3 || file_call(4, fd, (u64)"!", 1, 0) != 1 ||
+      file_call(199, fd, 0, 0, 0) || file_call(3, fd, (u64)data, 5, 0) != 4 ||
+      data[0] != 'o' || data[1] != 'n' || data[2] != 'e' || data[3] != '!' ||
+      file_call(6, fd, 0, 0, 0)) return 157;
+  fd = file_call(5, path, 0x402, 0, 0);
+  if (fd < 3 || file_call(3, fd, (u64)data, 1, 0) ||
+      file_call(6, fd, 0, 0, 0)) return 158;
+  return 0;
+}
+
+static int pipeline_probe(long parent) {
+  register long r __asm__("x0"), w __asm__("x1");
+  register long nr __asm__("x16") = 42;
+  unsigned failed;
+  __asm__ volatile("svc #0x80\n\tcset %w2, cs" : "=r"(r), "=r"(w), "=r"(failed)
+                   : "r"(nr) : "memory", "cc");
+  if (failed || r < 3 || w != r+1) return 168;
+  long reader = r, writer = w;
+  char data[4];
+  if (file_call(3, reader, (u64)data, 4, 0) != -35) return 169;
+  long first = file_call(2, 0, 0, 0, 0);
+  if (current_pid() != parent) {
+    if (file_call(6, reader, 0, 0, 0) || file_call(90, writer, 1, 0, 0) != 1 ||
+        file_call(6, writer, 0, 0, 0) || file_call(397, 1, (u64)"pipe", 4, 0) != 4)
+      return 170;
+    return 11;
+  }
+  if (first < 0 || file_call(6, writer, 0, 0, 0)) return 171;
+  long second = file_call(2, 0, 0, 0, 0);
+  if (current_pid() != parent) {
+    if (file_call(90, reader, 0, 0, 0) || file_call(6, reader, 0, 0, 0) ||
+        file_call(3, 0, 1, 4, 0) != -14 || file_call(396, 0, (u64)data, 4, 0) != 4 ||
+        data[0] != 'p' || data[1] != 'i' || data[2] != 'p' || data[3] != 'e' ||
+        file_call(3, 0, (u64)data, 4, 0)) return 172;
+    return 12;
+  }
+  unsigned status;
+  if (second <= first || file_call(6, reader, 0, 0, 0) ||
+      file_call(7, second, (u64)&status, 0, 0) != second || status != 12*256 ||
+      file_call(7, first, (u64)&status, 0, 0) != first || status != 11*256) return 173;
+  return 37;
+}
+
+static int queue_probe(long parent) {
+  long ids[8];
+  unsigned status;
+  for (int i = 0; i < 8; ++i) {
+    long child = file_call(2, 0, 0, 0, 0);
+    if (child < 0) return 160;
+    if (current_pid() != parent) {
+      if (file_call(7, -1, 0, 0, 0) != -10 ||
+          file_call(82, 0, i ? ids[0] : 0, 0, 0) ||
+          file_call(81, 0, 0, 0, 0) != (i ? ids[0] : current_pid())) return 161;
+      return 20+i;
+    }
+    ids[i] = child;
+  }
+  if (file_call(2, 0, 0, 0, 0) != -35 ||
+      file_call(7, 0, 0, 0, 0) != -10 ||
+      file_call(7, ids[5], 1, 0, 0) != -14 ||
+      file_call(7, ids[5], (u64)&status, 0, 0) != ids[5] || status != 25*256 ||
+      file_call(7, ids[5], 0, 0, 0) != -10) return 162;
+  for (int i = 0; i < 8; ++i) {
+    if (i == 5) continue;
+    if (file_call(7, i % 2 ? -1 : -ids[0], (u64)&status, 0, 0) != ids[i] ||
+        status != (unsigned)(20+i)*256) return 163;
+  }
+  return file_call(7, -1, 0, 0, 0) == -10 ? pipeline_probe(parent) : 164;
+}
+
 static int child_probe(void) {
   long parent = current_pid();
   long parent_tid = file_call(372, 0, 0, 0, 0);
@@ -21,6 +112,8 @@ static int child_probe(void) {
       if (x1 != 1 || x0 != (u64)parent || current_pid() == parent ||
           file_call(39, 0, 0, 0, 0) != parent || file_call(81, 0, 0, 0, 0) != parent ||
           file_call(2, 0, 0, 0, 0) != -35) return 134;
+      int redir = redirect_probe();
+      if (redir) return redir;
       long child_tid = file_call(372, 0, 0, 0, 0);
       if (child_tid <= 0 || child_tid == parent_tid ||
           child_tid != ((1L << 32) | current_pid()) ||
@@ -43,8 +136,11 @@ static int child_probe(void) {
     }
     long child = x0;
     if (child <= last || child == parent || current_pid() != parent ||
-        private_word != 47 || local != 11 || file_call(2, 0, 0, 0, 0) != -35) return 138;
+        private_word != 47 || local != 11) return 138;
     if (parent_tid <= 0 || file_call(372, 0, 0, 0, 0) != parent_tid) return 144;
+    long shared = file_call(5, (u64)"sample/redir", 0, 0, 0);
+    if (shared < 3 || file_call(3, shared, (u64)&byte, 1, 0) ||
+        file_call(6, shared, 0, 0, 0)) return 159;
     last = child;
     u64 alt[3] = {0};
     if (file_call(53, 0, (u64)alt, 0, 0) || alt[2] != 4) return 139;
@@ -61,10 +157,20 @@ static int child_probe(void) {
     if (file_call(3, fd, (u64)&byte, 1, 0) != 1 || byte != "rm"[pass] ||
         file_call(4, 2, 0, 0, 0)) return 141;
   }
-  return file_call(6, fd, 0, 0, 0) ? 142 : 37;
+  return file_call(6, fd, 0, 0, 0) ? 142 : queue_probe(parent);
 }
 
 static int exec_probe(void) {
+  u64 target = (u64)"/bin/c05prog";
+  unsigned short st[72];
+  if (file_call(338, target, (u64)st, 0, 0) || st[2] != 0100111 ||
+      file_call(340, target, 1, 0, 0) != -14 ||
+      file_call(470, -2, target, (u64)st, 0) || st[2] != 0100111 ||
+      file_call(33, target, 1, 0, 0) || file_call(33, target, 0, 0, 0) ||
+      file_call(33, target, 2, 0, 0) != -13 ||
+      file_call(33, (u64)"/other/c05prog", 1, 0, 0) != -2 ||
+      file_call(338, (u64)"c05prog", (u64)st, 0, 0) != -2 ||
+      file_call(33, (u64)"sample/message", 1, 0, 0) != -13) return 155;
   long parent = current_pid();
   for (int pass = 0; pass < 2; pass++) {
     long child = file_call(2, 0, 0, 0, 0);

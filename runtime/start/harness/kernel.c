@@ -264,11 +264,20 @@ static long file_call(u64 nr, const u64 *f) {
   u64 args[] = {nr, f[0], f[1], f[2], f[3], f[4]};
   u8 path[1024] = {0};
   u64 len = 0;
+#ifdef C05_SINGLE_CHILD
+  if (nr == 4 || nr == 397) {
+    if (f[2] > 0x7fffffff) return -22;
+    len = f[2] < sizeof path ? f[2] : sizeof path;
+    if (len && (f[1] >= (1ul << 47) || !user_readable(f[1], len))) return -14;
+    for (u64 i = 0; i < len; ++i) path[i] = ((volatile const u8 *)f[1])[i];
+    return c05_file(&C05_FILES, args, path, len);
+  }
+#endif
   if (nr == 461) {
     len = 24; /* Darwin attrlist */
     if (f[1] >= (1ul << 47) || !user_readable(f[1], len)) return -14;
     for (u64 i = 0; i < len; ++i) path[i] = ((volatile const u8 *)f[1])[i];
-  } else if (nr == 5 || nr == 398 || nr == 136 || nr == 338 || nr == 340 || nr == 470) {
+  } else if (nr == 5 || nr == 398 || nr == 12 || nr == 33 || nr == 136 || nr == 338 || nr == 340 || nr == 470) {
     u64 addr = f[nr == 470];
     if (addr >= (1ul << 47)) return -14;
     for (; len < sizeof path; ++len) {
@@ -459,9 +468,19 @@ static void serve(u64 kind, u64 *f) {
     }
     if (thread_ready && c05_file && &C05_FILES &&
         (nr == 3 || nr == 396 || nr == 5 || nr == 398 || nr == 13 ||
-         nr == 60 || nr == 136 || nr == 199 ||
+#ifdef C05_SINGLE_CHILD
+         nr == 12 || nr == 41 || nr == 42 || nr == 90 || nr == 92 || nr == 406 ||
+         ((nr == 4 || nr == 397) && !c05_output(&C05_FILES, (int)f[0])) ||
+#endif
+         nr == 33 || nr == 60 || nr == 136 || nr == 199 ||
          nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 461 || nr == 470)) {
       long n = file_call(nr, f);
+#ifdef C05_SINGLE_CHILD
+      if (nr == 42 && n >= 0) {
+        f[1] = (u64)n >> 32;
+        n = (u32)n;
+      }
+#endif
       if (n < 0) f[32] |= 1ul << 29;
       f[0] = n < 0 ? -n : n;
       return;
@@ -473,7 +492,11 @@ static void serve(u64 kind, u64 *f) {
     }
     if (nr == 4 || nr == 397) {
       u64 fd = f[0], buf = f[1], len = f[2];
-      int live = (fd == 1 || fd == 2) &&
+      int live =
+#ifdef C05_SINGLE_CHILD
+                 thread_ready ? c05_output(&C05_FILES, (int)fd) :
+#endif
+                 (fd == 1 || fd == 2) &&
                  (!thread_ready || (c05_output && &C05_FILES && c05_output(&C05_FILES, (int)fd)));
       if (!live || len > 4096 || !user_readable(buf, len)) {
         f[0] = live ? 14 : 9; /* EBADF or EFAULT */

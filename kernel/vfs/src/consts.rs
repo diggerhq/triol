@@ -55,6 +55,7 @@ pub const F_DUPFD_CLOEXEC: i32 = 67;
 pub const FD_CLOEXEC: u32 = 1;
 
 pub const S_IFMT: u16 = 0o170000;
+pub const S_IFIFO: u16 = 0o010000;
 pub const S_IFDIR: u16 = 0o040000;
 pub const S_IFREG: u16 = 0o100000;
 pub const S_IFLNK: u16 = 0o120000;
@@ -81,3 +82,8 @@ pub const FDS: usize = 64;
 /// Fixed identity values reported by stat.
 pub const DEV: i32 = 0x7469_726f; // "tiro"
 pub const BLKSIZE: i32 = 4096;
+
+/// Bounded anonymous pipe storage, in bytes.
+pub const PIPE_CAPACITY: usize = 4096;
+/// Atomic write bound shared with the F06 process model.
+pub const PIPE_BUF: usize = 512;
