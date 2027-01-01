@@ -55,6 +55,7 @@ jobs:
           - { name: "F09 drivers/virtio QEMU", run: "drivers/virtio/check.sh --qemu" }
           - { name: "E07 qa/demos", run: "qa/demos/check.sh --qemu", apt: "procps" }
           - { name: "G1 qa/gates/raw", run: "python3 qa/gates/raw/grade.py --builder github-actions" }
+          - { name: "B08 kernel/fpsimd QEMU", run: "kernel/fpsimd/check.sh --qemu", apt: "clang" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
