@@ -1,0 +1,2 @@
+normal	0	PASS page=work sync=true other=false name=Café size=2 commits=1 dismissals=1
+--wrong	2	FAIL sync=false other=true

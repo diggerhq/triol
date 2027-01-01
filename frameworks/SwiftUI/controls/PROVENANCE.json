@@ -1,0 +1,33 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-u16-controls",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original Swift control factories and synthetic host replay based on U16 and E04 ranked symbol facts. Uses sibling U15 at build time. No imports, Apple SDK or artwork."
+    }
+  ]
+}
