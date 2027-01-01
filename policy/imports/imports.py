@@ -155,16 +155,22 @@ def is_license_file(rel, rules):
     return matches(rules["license_files"], os.path.basename(rel))
 
 
-def zsh_notice(data, rules):
+def zsh_notice(data, rules, rel=""):
     # Some secondary grants occur well past the header (compat.c, FAQ).
     norm = normalize(data)
     header_text = normalize(data[:16384])
     header = fingerprint(header_text, rules)
-    # Do not inherit over an unrecognised notice. Inspect comments and
-    # plain text, avoiding quoted command options in completion scripts.
-    if re.search(rb"(?im)^[ \t]*(?:/\*+|\*|#+|//|dnl)[^\n]*\b(proprietary|confidential)\b",
-                 data[:16384]):
+    # Match restrictions across comment leaders and line breaks. Shell
+    # completion entries can also describe proprietary software (quoted
+    # 'key:description' or escaped key\:description), outside a notice.
+    if re.search(r"\bredistribution (?:and use )?(?:is |are )?"
+                 r"(?:prohibited|not permitted)\b", header_text):
         return "NOASSERTION"
+    for line in data[:16384].splitlines():
+        if rel.startswith("Completion/") and re.match(rb"""\s*(?:['"][\w-]+:|[\w-]+\\:)""", line):
+            continue
+        if re.search(rb"(?i)\b(?:proprietary|confidential)\b", line):
+            return "NOASSERTION"
     for fp in rules.get("zsh_fingerprints", []):
         if all(phrase in norm for phrase in fp["all"]):
             if fp.get("additional"):
@@ -178,9 +184,8 @@ def zsh_notice(data, rules):
     if not header and re.search(r"\ball rights reserved\b", header_text):
         return "NOASSERTION"
     if not header and re.search(
-            rb"(?im)^\s*(?:/\*+|\*|#+|//|dnl)?\s*(?:proprietary|confidential|"
-            rb"permission is (?:hereby )?granted|licensed under|"
-            rb"redistribution (?:is |and use )?prohibited)\b", data[:16384]):
+            rb"(?im)^\s*(?:/\*+|\*|#+|//|dnl)?\s*"
+            rb"(?:permission is (?:hereby )?granted|licensed under)\b", data[:16384]):
         return "NOASSERTION"
     return header
 
@@ -206,7 +211,7 @@ def scan_licenses(root, files, rules, overrides=()):
         if is_text(data):
             tag = spdx_tag(data)
             if zsh:
-                lid = zsh_notice(data, rules)
+                lid = zsh_notice(data, rules, rel)
             elif not tag:
                 lid = fingerprint(normalize(data if is_license_file(rel, rules)
                                             else data[:16384]), rules)

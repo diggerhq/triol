@@ -46,6 +46,7 @@ class Release(unittest.TestCase):
             main = dest / "Src/main.c"
             body = main.read_bytes().split(b"*/", 1)[1]
             for notice in (b"/* Proprietary. No copying. */",
+                           b"/* Copyright Example. Redistribution prohibited. */",
                            b"/* Copyright (c) 2027 Example. All rights reserved. */"):
                 with self.subTest(notice=notice):
                     main.write_bytes(notice + body)

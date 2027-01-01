@@ -283,9 +283,14 @@ class Zsh(Base):
                          "NOASSERTION")
         self.assertEqual(self.scan(self.grant[:160])["license"], "NOASSERTION")
 
-    def test_reserved_rights_without_grant_blocks_inheritance(self):
+    def test_restrictive_notices_block_inheritance(self):
         notice = "/* Copyright (c) 2027 Example. All rights reserved. */"
-        for text in (notice, "# Copyright Example. ALL rights\n# reserved."):
+        for text in (notice, "# Copyright Example. ALL rights\n# reserved.",
+                     "/* Copyright Example. Redistribution prohibited. */",
+                     "/* Copyright Example. Redistribution is\n * NOT permitted. */",
+                     "# Copyright Example. Redistribution and use\n# prohibited.",
+                     "Copyright Example. Proprietary terms.",
+                     "/* Copyright Example.\nThis is confidential. */"):
             with self.subTest(text=text):
                 self.assertEqual(self.scan(text)["license"], "NOASSERTION")
                 scan = imports.scan_tree(self.repo, ["LICENCE", "file"], RULES, POL)
