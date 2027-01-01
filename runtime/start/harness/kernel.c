@@ -181,7 +181,7 @@ static int user_readable(u64 va, u64 len) {
 #define VM_BASE 0x4000000000ul
 static u8 pool[16ul << 20] __attribute__((aligned(16384)));
 static u64 *arena_entries;
-extern __attribute__((weak)) u32 c05_rpc(const struct ports *, u8 *, const u64 *, u64, const u64 *, u64 *);
+extern __attribute__((weak)) u32 c05_rpc(struct ports *, u8 *, const u64 *, u64, const u64 *, u64 *, u32);
 
 static int user_writable(u64 va, u64 len) {
   if (va >= (1ul << 47) || len > (1ul << 47) - va) return 0;
@@ -203,7 +203,7 @@ static u32 task_rpc(const u64 *f) {
   if (!user_writable(addr, recv < 44 ? recv : 44)) return 0x10004008;
   volatile u8 *user = (volatile u8 *)addr;
   for (u32 i = 0; i < send; ++i) msg[i] = user[i];
-  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, out);
+  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, out, recv >= 56 && user_writable(addr, 56));
   if (status) return status;
   if (out[0] > recv || out[0] > 80 || out[2] > sizeof pool ||
       out[1] > sizeof pool - out[2] || ((out[1] | out[2]) & 0x3fff))
@@ -254,7 +254,7 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     if (thread_ready && (nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 ||
-                         nr == (u64)-29 || nr == (u64)-18)) {
+                         nr == (u64)-29 || nr == (u64)-18 || nr == (u64)-33 || nr == (u64)-36)) {
       f[0] = c05_self_trap(&C05_PORTS, (long)nr, (u32)f[0], (u32)f[1]);
       return;
     }

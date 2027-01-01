@@ -18,6 +18,89 @@ static u64 trap(long selector, u64 a, u64 b, u64 c, u64 d, u64 e) {
   return x0;
 }
 
+static int services(u32 task, u32 reply) {
+  u32 host = trap(-29, 0, 0, 0, 0, 0);
+  u32 clock = 0;
+  for (int i = 0; i < 4; i++) {
+    u32 msg[14] = {0x1513, 36, host, reply, 0, 206, 0, 1, i == 0};
+    if (i == 1)
+      msg[2] = task;
+    u64 ret = trap(-31, (u64)msg, 3, 36, 56, reply);
+    if (i == 0) {
+      if (ret || msg[1] != 36 || msg[8] != 46)
+        return 102;
+    } else if (i == 1) {
+      if (ret != 0x10000003)
+        return 103;
+    } else {
+      if (ret || !msg[7] || (clock && msg[7] != clock))
+        return 104;
+      clock = msg[7];
+      const u32 expected[14] = {0x80001200, 48, 0,        reply, 0, 306, 1,
+                                clock,      0,  17 << 16, 0,     1, 0,   8};
+      for (int j = 0; j < 14; j++)
+        if (msg[j] != expected[j])
+          return 105;
+    }
+  }
+  if (trap(-18, task, host, 0, 0, 0) || trap(-18, task, clock, 0, 0, 0))
+    return 106;
+  u64 previous = 0;
+  for (int i = 0; i < 3; i++) {
+    u32 msg[13] = {0x1513, 24, clock, reply, 0, 1000};
+    if (i == 2 && trap(-18, task, clock, 0, 0, 0))
+      return 107;
+    u64 ret = trap(-31, (u64)msg, 3, 24, 52, reply);
+    if (i == 2) {
+      if (ret != 0x10000003)
+        return 108;
+    } else {
+      u64 now = (u64)msg[9] * 1000000000 + msg[10];
+      if (ret || msg[1] != 44 || msg[5] != 1100 || msg[8] || msg[10] >= 1000000000 ||
+          now <= previous)
+        return 109;
+      previous = now;
+    }
+  }
+  u32 sem[8];
+  for (int i = -4; i <= 9; i++) {
+    u32 msg[14] = {0x1513, 40, task, reply, 0, 3418, 0, 1, i == -3, i == -2 ? ~0u : i == 1};
+    if (i == -4) {
+      volatile u32 *edge = (void *)(0x4000010000ul - 44);
+      for (int j = 0; j < 10; j++)
+        edge[j] = msg[j];
+      if (trap(-31, (u64)edge, 3, 40, 56, reply) != 0x10004008)
+        return 110;
+      continue;
+    }
+    if (i == 9 && trap(-18, task, sem[0], 0, 0, 0))
+      return 111;
+    u64 ret = trap(-31, (u64)msg, 3, 40, i == -1 ? 55 : 56, reply);
+    if (i == -1) {
+      if (ret != 0x10004004)
+        return 112;
+    } else if (i < 0 || i == 8) {
+      if (ret || msg[1] != 36 || msg[8] != (i == -3 ? 46 : i == -2 ? 4 : 6))
+        return 113;
+    } else {
+      if (ret || msg[1] != 48 || msg[5] != 3518 || msg[6] != 1 || !msg[7] || msg[9] != (17 << 16) ||
+          msg[11] != 1 || msg[13] != 8)
+        return 114;
+      if (i == 9) {
+        if (trap(-33, sem[0], 0, 0, 0, 0) != 4 || trap(-36, msg[7], 0, 0, 0, 0) != 46)
+          return 115;
+      } else
+        sem[i] = msg[7];
+    }
+    if (i == 1 && (trap(-33, task, 0, 0, 0, 0) != 4 || trap(-36, sem[0], 0, 0, 0, 0) != 46 ||
+                   trap(-36, sem[1], 0, 0, 0, 0) || trap(-36, sem[1], 0, 0, 0, 0) != 46 ||
+                   trap(-33, sem[0], 0, 0, 0, 0) || trap(-36, sem[0], 0, 0, 0, 0) ||
+                   trap(-33, sem[0], 0, 0, 0, 0)))
+      return 116;
+  }
+  return 37;
+}
+
 int main(int argc, char **argv) {
   if (argc != 2 || current_pid() <= 0) return 80;
   u32 task = trap(-28, 0, 0, 0, 0, 0);
@@ -99,5 +182,5 @@ int main(int argc, char **argv) {
   }
   if (argv[1][0] == 'x') ((void (*)(void))first)();
   if (argv[1][0] == 'u') return first[0x10000];
-  return 37;
+  return services(task, reply);
 }

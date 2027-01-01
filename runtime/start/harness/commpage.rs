@@ -46,21 +46,52 @@ pub extern "C" fn c05_commpage(
 
 // EL1 owns this state for a single boot. The C entry point passes its
 // opaque address exclusively during boot and synchronous traps on one CPU.
+#[derive(Clone, Copy)]
+struct Service {
+    receive: u32,
+    send: u32,
+    refs: u32,
+}
+
+impl Service {
+    const EMPTY: Self = Self {
+        receive: 0,
+        send: 0,
+        refs: 0,
+    };
+    fn issue(&mut self, ipc: &mut Ipc, owner: TaskId, task: TaskId) -> Option<u32> {
+        if self.receive == 0 {
+            self.receive = ipc.alloc_receive(owner)?;
+        }
+        self.send = ipc.insert_send(owner, self.receive, task)?;
+        self.refs = (self.refs + 1).min(tirol_mach::abi::UREFS_MAX);
+        Some(self.send)
+    }
+    fn release(&mut self, name: u32) {
+        if self.send == name && self.refs != 0 {
+            self.refs -= 1;
+            if self.refs == 0 {
+                self.send = 0;
+            }
+        }
+    }
+}
+
 pub struct Ports {
     ipc: Ipc,
     thread: Option<(TaskId, u32, TaskId)>,
-    host_receive: u32,
-    host_send: u32,
-    host_refs: u32,
+    host: Service,
+    clock: Service,
+    semaphores: [(Service, i32); 8],
 }
 
 #[no_mangle]
 pub static mut C05_PORTS: Ports = Ports {
     ipc: Ipc::new(),
     thread: None,
-    host_receive: 0,
-    host_send: 0,
-    host_refs: 0,
+    host: Service::EMPTY,
+    clock: Service::EMPTY,
+    semaphores: [(Service::EMPTY, 0); 8],
 };
 
 #[no_mangle]
@@ -85,7 +116,7 @@ pub extern "C" fn c05_thread_init(ports: &mut Ports) -> u32 {
     let Some(host) = ipc.alloc_receive(owner) else {
         return 0;
     };
-    ports.host_receive = host;
+    ports.host.receive = host;
     ports.thread = Some((owner, receive, task));
     send
 }
@@ -101,25 +132,39 @@ pub extern "C" fn c05_self_trap(ports: &mut Ports, selector: i64, x0: u32, x1: u
         -26 => ipc.alloc_receive(task).unwrap_or(0),
         -27 => ipc.insert_send(owner, receive, task).unwrap_or(0),
         -28 => ipc.task_self(task).unwrap_or(0),
-        // The synchronous harness permits no right transfers. Only host_self
-        // and port_deallocate change the host send name's user references.
-        -29 => {
-            let Some(name) = ipc.insert_send(owner, ports.host_receive, task) else {
-                return 0;
-            };
-            ports.host_send = name;
-            ports.host_refs = (ports.host_refs + 1).min(tirol_mach::abi::UREFS_MAX);
-            name
-        }
+        -29 => ports.host.issue(ipc, owner, task).unwrap_or(0),
         -18 if ipc.task_of_name(task, x0) == Some(task) => {
             let result = ipc.deallocate(task, x1);
-            if result == 0 && x1 == ports.host_send && ports.host_refs > 0 {
-                ports.host_refs -= 1;
-                if ports.host_refs == 0 {
-                    ports.host_send = 0;
+            if result == 0 {
+                ports.host.release(x1);
+                ports.clock.release(x1);
+                for (service, _) in &mut ports.semaphores {
+                    service.release(x1);
                 }
             }
             result
+        }
+        -33 | -36 => {
+            use tirol_machvm::abi::*;
+            let Some((_, count)) = ports
+                .semaphores
+                .iter_mut()
+                .find(|(s, _)| x0 != 0 && s.send == x0)
+            else {
+                return KERN_INVALID_ARGUMENT;
+            };
+            if selector == -33 {
+                let Some(next) = count.checked_add(1) else {
+                    return KERN_RESOURCE_SHORTAGE;
+                };
+                *count = next;
+            } else if *count > 0 {
+                *count -= 1;
+            } else {
+                // No second thread can wake this caller.
+                return KERN_NOT_SUPPORTED;
+            }
+            0
         }
         _ => SEND_INVALID_DEST,
     }

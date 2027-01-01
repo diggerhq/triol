@@ -53,14 +53,15 @@ fn anonymous(data: &[u8], base: u64, pages: &[u64; 1024]) -> Result<(u64, u64), 
 // before dispatch. No queued traffic can race this direct send-once reply.
 #[no_mangle]
 pub extern "C" fn c05_rpc(
-    ports: &Ports,
+    ports: &mut Ports,
     buf: &mut [u8; 100],
     args: &[u64; 7],
     base: u64,
     pages: &[u64; 1024],
     out: &mut [u64; 3],
+    writable_port_reply: u32,
 ) -> u32 {
-    let Some((_, _, task)) = ports.thread else {
+    let Some((owner, _, task)) = ports.thread else {
         return SEND_INVALID_DEST;
     };
     let len = args[2] as u32 as usize;
@@ -72,10 +73,10 @@ pub extern "C" fn c05_rpc(
         Err(MsgErr::Ret(e)) => return e,
         Err(_) => return SEND_INVALID_HEADER,
     };
-    let destination_ok = if m.id == 200 {
-        ports.host_refs != 0 && m.remote == ports.host_send
-    } else {
-        ports.ipc.task_of_name(task, m.remote) == Some(task)
+    let destination_ok = match m.id {
+        200 | 206 => ports.host.refs != 0 && m.remote == ports.host.send,
+        1000 => ports.clock.refs != 0 && m.remote == ports.clock.send,
+        _ => ports.ipc.task_of_name(task, m.remote) == Some(task),
     };
     if m.remote_disp != COPY_SEND || !destination_ok {
         return SEND_INVALID_DEST;
@@ -92,7 +93,8 @@ pub extern "C" fn c05_rpc(
     let d = &m.data;
     enum Reply {
         Mapping(u64, u64),
-        NoBootstrap,
+        Port(u32),
+        Time(u32, u32),
         PriorityInfo,
     }
     let result = match m.id {
@@ -108,7 +110,7 @@ pub extern "C" fn c05_rpc(
         3409 if !m.complex && m.len == 12 && d[..8] == NDR => {
             // TASK_BOOTSTRAP_PORT is unset in this single-task harness.
             match word(d, 8) {
-                4 => Ok(Reply::NoBootstrap),
+                4 => Ok(Reply::Port(PORT_NULL)),
                 _ => Err(vm::KERN_NOT_SUPPORTED),
             }
         }
@@ -117,13 +119,59 @@ pub extern "C" fn c05_rpc(
             (5, _) => Ok(Reply::PriorityInfo),
             _ => Err(vm::KERN_NOT_SUPPORTED),
         },
-        200 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
+        206 | 3418
+            if !m.complex && m.len == (if m.id == 206 { 12 } else { 16 }) && d[..8] == NDR =>
+        {
+            if word(d, 8) != 0 {
+                Err(vm::KERN_NOT_SUPPORTED)
+            } else if m.id == 3418 && (word(d, 12) as i32) < 0 {
+                Err(vm::KERN_INVALID_ARGUMENT)
+            } else if (args[3] as u32) < 56 {
+                return RCV_TOO_LARGE;
+            } else if writable_port_reply == 0 {
+                return RCV_INVALID_DATA;
+            } else {
+                // Publish the right only after validating the entire reply range.
+                let name = if m.id == 206 {
+                    ports.clock.issue(&mut ports.ipc, owner, task)
+                } else {
+                    ports
+                        .semaphores
+                        .iter_mut()
+                        .find(|(s, _)| s.refs == 0)
+                        .and_then(|(s, count)| {
+                            let name = s.issue(&mut ports.ipc, owner, task)?;
+                            *count = word(d, 12) as i32;
+                            Some(name)
+                        })
+                };
+                name.map(Reply::Port).ok_or(vm::KERN_RESOURCE_SHORTAGE)
+            }
+        }
+        1000 if !m.complex && m.len == 0 => {
+            let ticks: u64;
+            let frequency: u64;
+            // SAFETY: EL1 can read the architectural timer on QEMU virt.
+            unsafe {
+                core::arch::asm!("isb", "mrs {}, cntvct_el0", "mrs {}, cntfrq_el0",
+                out(reg) ticks, out(reg) frequency, options(nostack, nomem));
+            }
+            if frequency == 0 || frequency > u32::MAX as u64 {
+                Err(vm::KERN_FAILURE)
+            } else {
+                Ok(Reply::Time(
+                    (ticks / frequency) as u32,
+                    ((ticks % frequency) * 1_000_000_000 / frequency) as u32,
+                ))
+            }
+        }
+        200 | 206 | 1000 | 3418 | 4811 | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
         _ => Err(MIG_BAD_ID as u32),
     };
     let (size, flags) = match result {
         Ok(Reply::PriorityInfo) => (72, 0),
-        Ok(Reply::NoBootstrap) => (48, BITS_COMPLEX),
-        Ok(Reply::Mapping(..)) => (44, 0),
+        Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
+        Ok(Reply::Time(..) | Reply::Mapping(..)) => (44, 0),
         Err(_) => (36, 0),
     };
     if (args[3] as u32 as usize) < size + TRAILER_SIZE {
@@ -146,8 +194,14 @@ pub extern "C" fn c05_rpc(
             }
             (0, 0)
         }
-        Ok(Reply::NoBootstrap) => {
-            // One null port descriptor, then NDR. No send right is created.
+        Ok(Reply::Time(seconds, nanos)) => {
+            buf[24..32].copy_from_slice(&NDR);
+            buf[36..40].copy_from_slice(&seconds.to_le_bytes());
+            buf[40..44].copy_from_slice(&nanos.to_le_bytes());
+            (0, 0)
+        }
+        Ok(Reply::Port(name)) => {
+            buf[28..32].copy_from_slice(&name.to_le_bytes());
             buf[24..28].copy_from_slice(&1u32.to_le_bytes());
             buf[38] = PORT_SEND;
             buf[40..48].copy_from_slice(&NDR);

@@ -253,3 +253,13 @@ For verified aliases, the apple vector also carries `main_stack` as four
 comma-separated hexadecimal numbers. The stack top and usable byte count
 exclude the guard. The reservation base and total bytes include the guard.
 Both pairs come from the same mapping used to construct the argument block.
+
+The host's SYSTEM_CLOCK service (206) issues a send right for
+clock_get_time (1000), using the ARM virtual counter and its frequency.
+Task semaphore_create (3418) supports eight simultaneous FIFO counting
+semaphores. Signal (-33) increments the count and wait (-36) consumes a
+permit. A wait that would block returns KERN_NOT_SUPPORTED in this
+single-thread harness. Timed waits and clock alarms remain unsupported.
+EL1 retains the receive endpoints and reuses semaphore slots only after
+the last guest right is released. The probe checks clock progress, right
+lifetime, independent counts, exhaustion and failed reply copyout.
