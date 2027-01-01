@@ -9,10 +9,12 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+mod backend;
 mod check;
 mod handles;
 mod launch;
 
+pub use backend::{Backend, A06, B01};
 pub use check::{check, check_segments, Reject};
 pub use handles::{Handle, Handles, HANDLES};
 pub use launch::{launch, Exit, Task};

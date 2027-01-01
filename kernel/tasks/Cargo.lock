@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "tirol-boot"
+version = "0.1.0"
+
+[[package]]
 name = "tirol-image"
 version = "0.1.0"
 
@@ -11,11 +15,20 @@ name = "tirol-memory"
 version = "0.1.0"
 
 [[package]]
+name = "tirol-mmu"
+version = "0.1.0"
+dependencies = [
+ "tirol-boot",
+ "tirol-memory",
+]
+
+[[package]]
 name = "tirol-tasks"
 version = "0.1.0"
 dependencies = [
  "tirol-image",
  "tirol-memory",
+ "tirol-mmu",
  "tirol-traps",
 ]
 

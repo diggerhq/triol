@@ -13,7 +13,15 @@ fn go(
     hw: &mut Rec,
 ) -> tirol_tasks::Result<T> {
     let p = plan(img);
-    launch::<SLOTS>(img, &p, cfg, &CHALLENGE, 7, 3, f, mem, hw)
+    launch::<SLOTS>(
+        img,
+        &p,
+        cfg,
+        &CHALLENGE,
+        7,
+        3,
+        &mut A06 { frames: f, mem, hw },
+    )
 }
 
 #[test]
@@ -188,7 +196,12 @@ fn rollback_after_every_allocation() {
         // The same ASID and frames launch cleanly afterwards.
         let t = go(&img, &Config::V0, &mut base, &mut mem, &mut hw).unwrap();
         assert_eq!(base.live_frames(), THREE_FRAMES);
-        t.exit(&mut base, &mut hw).unwrap();
+        t.exit(&mut A06 {
+            frames: &mut base,
+            mem: &mut mem,
+            hw: &mut hw,
+        })
+        .unwrap();
         assert_eq!(base.live_frames(), 0);
     }
 }
@@ -375,7 +388,17 @@ fn rejects_before_allocating() {
         let mut mem = SliceMemory::new(RAM, &mut ram).unwrap();
         let mut hw = Rec::default();
         let r = launch::<SLOTS>(
-            bytes, &p, &cfg, &CHALLENGE, pid, 3, &mut f, &mut mem, &mut hw,
+            bytes,
+            &p,
+            &cfg,
+            &CHALLENGE,
+            pid,
+            3,
+            &mut A06 {
+                frames: &mut f,
+                mem: &mut mem,
+                hw: &mut hw,
+            },
         );
         assert_eq!(r.err(), Some(Error::Rejected(want)), "{name}");
         assert_eq!((f.live_frames(), f.live_asids()), (0, 0), "{name}");
@@ -399,9 +422,11 @@ fn rejects_before_allocating() {
         &CHALLENGE,
         1,
         3,
-        &mut f,
-        &mut mem,
-        &mut Rec::default(),
+        &mut A06 {
+            frames: &mut f,
+            mem: &mut mem,
+            hw: &mut Rec::default(),
+        },
     );
     assert_eq!(res.err(), Some(Error::Rejected(Reject::Budget)));
     // A 4 KiB frame source cannot satisfy the v0 profile.
@@ -421,9 +446,11 @@ fn rejects_before_allocating() {
         &CHALLENGE,
         1,
         3,
-        &mut f4,
-        &mut mem,
-        &mut Rec::default(),
+        &mut A06 {
+            frames: &mut f4,
+            mem: &mut mem,
+            hw: &mut Rec::default(),
+        },
     );
     assert_eq!(r.err(), Some(Error::Rejected(Reject::Granule)));
 }
@@ -568,7 +595,13 @@ fn close_on_exit_is_ascending_and_frees_everything() {
     assert_eq!(h.get(-3), Handle::Closed);
     assert_eq!(h.get(1000), Handle::Closed, "A04's invalid descriptor");
     hw.0.clear();
-    let e = t.exit(&mut f, &mut hw).unwrap();
+    let e = t
+        .exit(&mut A06 {
+            frames: &mut f,
+            mem: &mut mem,
+            hw: &mut hw,
+        })
+        .unwrap();
     assert_eq!(e.pid, 7);
     assert_eq!(&e.closed[..e.closed_count], &[0, 1, 2, 3, 4, 5, 6, 7]);
     assert_eq!(e.frames_released, THREE_FRAMES);
@@ -608,7 +641,12 @@ fn relaunch_after_exit_sees_fresh_memory() {
     t.space()
         .copy_out(&mut mem, Config::V0.stack_top - 64, &[0xee; 64])
         .unwrap();
-    t.exit(&mut f, &mut hw).unwrap();
+    t.exit(&mut A06 {
+        frames: &mut f,
+        mem: &mut mem,
+        hw: &mut hw,
+    })
+    .unwrap();
     let t = go(&img, &Config::V0, &mut f, &mut mem, &mut hw).unwrap();
     let mut b = [0u8; 64];
     t.space().copy_in(&mem, segs[1].va + 0x200, &mut b).unwrap();
@@ -617,7 +655,12 @@ fn relaunch_after_exit_sees_fresh_memory() {
         .copy_in(&mem, Config::V0.stack_top - 64, &mut b)
         .unwrap();
     assert_eq!(b, [0; 64]);
-    t.exit(&mut f, &mut hw).unwrap();
+    t.exit(&mut A06 {
+        frames: &mut f,
+        mem: &mut mem,
+        hw: &mut hw,
+    })
+    .unwrap();
     assert_eq!(f.live_frames(), 0);
 }
 
@@ -635,9 +678,11 @@ fn two_live_tasks_do_not_share_frames() {
         &CHALLENGE,
         1,
         1,
-        &mut f,
-        &mut mem,
-        &mut hw,
+        &mut A06 {
+            frames: &mut f,
+            mem: &mut mem,
+            hw: &mut hw,
+        },
     )
     .unwrap();
     let dup = launch::<SLOTS>(
@@ -647,9 +692,11 @@ fn two_live_tasks_do_not_share_frames() {
         &CHALLENGE,
         2,
         1,
-        &mut f,
-        &mut mem,
-        &mut hw,
+        &mut A06 {
+            frames: &mut f,
+            mem: &mut mem,
+            hw: &mut hw,
+        },
     );
     assert_eq!(
         dup.err(),
@@ -666,15 +713,27 @@ fn two_live_tasks_do_not_share_frames() {
         &CHALLENGE,
         2,
         2,
-        &mut f,
-        &mut mem,
-        &mut hw,
+        &mut A06 {
+            frames: &mut f,
+            mem: &mut mem,
+            hw: &mut hw,
+        },
     )
     .unwrap();
     assert_eq!(f.live_frames(), 2 * THREE_FRAMES);
     assert_ne!(a.space().translate(BASE), b.space().translate(BASE));
-    a.exit(&mut f, &mut hw).unwrap();
+    a.exit(&mut A06 {
+        frames: &mut f,
+        mem: &mut mem,
+        hw: &mut hw,
+    })
+    .unwrap();
     assert_eq!(f.owned_by(2), THREE_FRAMES);
-    b.exit(&mut f, &mut hw).unwrap();
+    b.exit(&mut A06 {
+        frames: &mut f,
+        mem: &mut mem,
+        hw: &mut hw,
+    })
+    .unwrap();
     assert_eq!(f.live_frames(), 0);
 }

@@ -36,9 +36,11 @@ fn a04_sequence() {
             &CHALLENGE,
             launch_no,
             launch_no as u16,
-            &mut f,
-            &mut mem,
-            &mut hw,
+            &mut A06 {
+                frames: &mut f,
+                mem: &mut mem,
+                hw: &mut hw,
+            },
         )
         .unwrap();
         let fr = t.frame();
@@ -60,7 +62,13 @@ fn a04_sequence() {
         s.copy_in(&mem, fr.x[0], &mut c).unwrap();
         assert_eq!(c, CHALLENGE);
         assert_eq!(s.probe(fr.x[0], Access::Write), Probe::Denied);
-        let e = t.exit(&mut f, &mut hw).unwrap();
+        let e = t
+            .exit(&mut A06 {
+                frames: &mut f,
+                mem: &mut mem,
+                hw: &mut hw,
+            })
+            .unwrap();
         assert_eq!(e.frames_released, 3, "text, stack, challenge");
         assert_eq!(
             f.live_frames(),

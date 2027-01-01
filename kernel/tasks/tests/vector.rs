@@ -48,7 +48,20 @@ fn vector_v0() {
     let (mut f, mut ram) = (frames(), ram());
     let mut mem = SliceMemory::new(RAM, &mut ram).unwrap();
     let mut hw = Rec::default();
-    let t = launch::<SLOTS>(&img, &p, &cfg, &CHALLENGE, 7, 3, &mut f, &mut mem, &mut hw).unwrap();
+    let t = launch::<SLOTS>(
+        &img,
+        &p,
+        &cfg,
+        &CHALLENGE,
+        7,
+        3,
+        &mut A06 {
+            frames: &mut f,
+            mem: &mut mem,
+            hw: &mut hw,
+        },
+    )
+    .unwrap();
     let mut s = String::new();
     writeln!(s, "{{\n \"v\": 0,").unwrap();
     writeln!(s, " \"input\": {{\"image_len\": \"{:x}\", \"image_fnv1a64\": \"{:016x}\", \"pid\": 7, \"asid\": 3, \"challenge\": \"{}\",", img.len(), fnv(&img), CHALLENGE.iter().map(|b| format!("{b:02x}")).collect::<String>()).unwrap();
@@ -79,7 +92,13 @@ fn vector_v0() {
     )
     .unwrap();
     hw.0.clear();
-    let e = t.exit(&mut f, &mut hw).unwrap();
+    let e = t
+        .exit(&mut A06 {
+            frames: &mut f,
+            mem: &mut mem,
+            hw: &mut hw,
+        })
+        .unwrap();
     let closed: Vec<String> = e.closed[..e.closed_count]
         .iter()
         .map(|c| c.to_string())

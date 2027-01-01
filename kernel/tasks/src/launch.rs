@@ -1,7 +1,8 @@
 //! Building a task: map, load, protect, and the initial user frame.
 use crate::check::{check, perms, reserved};
+use crate::Backend;
 use crate::{Config, Error, Handles, Result, SegmentPlan, Step, TrapFrame, CHALLENGE_LEN, HANDLES};
-use tirol_memory::{AddressSpace, Asid, FrameSource, HwSink, Perm, PhysMem};
+use tirol_memory::{AddressSpace, Asid, Perm};
 
 /// A launched task: PID, its exclusively owned address space, the frame to enter EL0
 /// with, and its descriptor table. End it with [`Task::exit`]; dropping it leaks its
@@ -28,7 +29,7 @@ pub struct Exit {
 }
 
 /// Launch `plan`, parsed by A05 from exactly `image`, as task `pid` with address-space
-/// identifier `asid`.
+/// identifier `asid`, through `be`.
 ///
 /// Entry state is the kernel's alone: PC from the plan, SP = `cfg.stack_top`, x0 = the
 /// challenge VA, x1 = 16, every other general register zero, SPSR = EL0t with DAIF and
@@ -44,11 +45,9 @@ pub fn launch<const P: usize>(
     challenge: &[u8; CHALLENGE_LEN],
     pid: i32,
     asid: Asid,
-    frames: &mut impl FrameSource,
-    mem: &mut impl PhysMem,
-    hw: &mut impl HwSink,
+    be: &mut impl Backend,
 ) -> Result<Task<P>> {
-    let g = frames.granule();
+    let g = be.granule();
     if pid <= 0 {
         return Err(Error::Rejected(crate::Reject::Pid));
     }
@@ -56,8 +55,9 @@ pub fn launch<const P: usize>(
     let [stack, guard, chal] = reserved(cfg, g).map_err(Error::Rejected)?;
     let page = g.size();
 
-    let mut space =
-        AddressSpace::<P>::new(frames, asid, cfg.window).map_err(|err| Error::Memory {
+    let mut space = be
+        .create::<P>(asid, cfg.window)
+        .map_err(|err| Error::Memory {
             step: Step::Space,
             err,
         })?;
@@ -68,23 +68,18 @@ pub fn launch<const P: usize>(
             // check() proved these convert; stage at R (or none) until every byte is in.
             let (_, max) = perms(s).map_err(|_| (Step::Map(n), tirol_memory::Error::Protection))?;
             let stage = if max.read() { Perm::R } else { Perm::NONE };
-            space
-                .map_zeroed(frames, mem, hw, s.va, s.memory_size, stage, max)
+            be.map_zeroed(&mut space, s.va, s.memory_size, stage, max)
                 .map_err(|e| (Step::Map(n), e))?;
             let bytes = &image[s.file_offset as usize..(s.file_offset + s.file_size) as usize];
-            space
-                .kernel_write(mem, hw, s.va, bytes)
+            be.kernel_write(&space, s.va, bytes)
                 .map_err(|e| (Step::Load(n), e))?;
         }
-        space
-            .map_zeroed(frames, mem, hw, stack, page, Perm::RW, Perm::RW)
+        be.map_zeroed(&mut space, stack, page, Perm::RW, Perm::RW)
             .map_err(|e| (Step::Stack, e))?;
         space.map_guard(guard, page).map_err(|e| (Step::Guard, e))?;
-        space
-            .map_zeroed(frames, mem, hw, chal, page, Perm::R, Perm::R)
+        be.map_zeroed(&mut space, chal, page, Perm::R, Perm::R)
             .map_err(|e| (Step::Challenge, e))?;
-        space
-            .kernel_write(mem, hw, chal, challenge)
+        be.kernel_write(&space, chal, challenge)
             .map_err(|e| (Step::Challenge, e))?;
         // Final protections last, so a page becomes executable only after its bytes are
         // written (A06 emits the instruction sync for it here).
@@ -94,8 +89,7 @@ pub fn launch<const P: usize>(
                 perms(s).map_err(|_| (Step::Protect(n), tirol_memory::Error::Protection))?;
             let stage = if max.read() { Perm::R } else { Perm::NONE };
             if init != stage {
-                space
-                    .protect(hw, s.va, s.memory_size, init)
+                be.protect(&mut space, s.va, s.memory_size, init)
                     .map_err(|e| (Step::Protect(n), e))?;
             }
         }
@@ -103,7 +97,7 @@ pub fn launch<const P: usize>(
     })();
 
     if let Err((step, err)) = built {
-        return match space.destroy(frames, hw) {
+        return match be.destroy(space) {
             Ok(()) => Err(Error::Memory { step, err }),
             Err(err) => Err(Error::Rollback { step, err }),
         };
@@ -145,13 +139,12 @@ impl<const P: usize> Task<P> {
     /// violation; the caller must treat it as fatal.
     pub fn exit(
         mut self,
-        frames: &mut impl FrameSource,
-        hw: &mut impl HwSink,
+        be: &mut impl Backend,
     ) -> core::result::Result<Exit, tirol_memory::Error> {
         let (closed, closed_count) = self.handles.close_all();
         let handles_left = self.handles.live();
         let frames_released = self.space.mapped_pages();
-        self.space.destroy(frames, hw)?;
+        be.destroy(self.space)?;
         Ok(Exit {
             pid: self.pid,
             closed,
