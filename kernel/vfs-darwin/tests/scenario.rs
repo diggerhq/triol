@@ -61,8 +61,7 @@ fn unsupported_traps() {
     assert_eq!(c.unsup, vec!["clonefile_dir".to_string()]);
 }
 
-/// The full scenario matches the pinned Tirol output (not a reference; the Mac capture is
-/// vectors/darwin.out, pending).
+/// The full scenario matches the pinned Tirol output (vectors/tirol.out).
 #[test]
 fn scenario_pinned() {
     let c = go(Which::Ops, "ops.txt");
@@ -73,4 +72,13 @@ fn scenario_pinned() {
     let want = std::fs::read_to_string(&path).unwrap_or_default();
     assert_eq!(c.out, want, "ops.txt vs tirol.out");
     assert!(c.unsup.is_empty(), "unexpected unsupported: {:?}", c.unsup);
+}
+
+/// The full scenario matches the Mac byte-for-byte: vectors/darwin.out is tools/attrprobe.c's
+/// output on macOS 27.2.1 (26B131), committed verbatim. Never blessed from Tirol.
+#[test]
+fn scenario_matches_mac() {
+    let c = go(Which::Ops, "ops.txt");
+    let want = std::fs::read_to_string(vec_path("darwin.out")).unwrap();
+    assert_eq!(c.out, want, "ops.txt vs darwin.out");
 }
