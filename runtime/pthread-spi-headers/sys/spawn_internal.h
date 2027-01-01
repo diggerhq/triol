@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+#pragma once
+#define POSIX_SPAWN_PROC_CLAMP_UTILITY 1
+#define POSIX_SPAWN_PROC_CLAMP_BACKGROUND 2
+#define POSIX_SPAWN_PROC_CLAMP_MAINTENANCE 3

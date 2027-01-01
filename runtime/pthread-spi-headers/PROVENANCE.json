@@ -1,0 +1,195 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-i03-1-1-2-pthread-spi",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenComputer I03-1-1-2 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Private field placement and extern values are compile-only. No link or runtime claim."
+      ],
+      "notes": "Original declarations and tests. Scratch composition extends Apache-2.0 Tirol #374 declarations. No Apple text imported. evidence.json is replay output."
+    }
+  ],
+  "facts": [
+    {
+      "source": "xnu:libsyscall/mach/mach/mach_sync_ipc.h#L118-L124",
+      "names": [
+        "THREAD_SPECIAL_REPLY_PORT_ALL",
+        "thread_destruct_special_reply_port_rights_t",
+        "thread_destruct_special_reply_port"
+      ],
+      "fact": "All rights ordinal zero, Mach port name and rights enum to kernel result. Only case used by libpthread src/pthread.c:757."
+    },
+    {
+      "source": "xnu:libsyscall/wrappers/spawn/spawn.h#L51",
+      "names": [
+        "posix_spawnattr_t"
+      ],
+      "fact": "Opaque void pointer, consumed at libpthread include/pthread/spawn.h:64 and 87."
+    },
+    {
+      "source": "xnu:libsyscall/wrappers/spawn/spawn_private.h#L88-L89",
+      "names": [
+        "posix_spawnattr_get_qos_clamp_np",
+        "posix_spawnattr_set_qos_clamp_np"
+      ],
+      "fact": "Integer result, const handle pointer and 64-bit output pointer or input value."
+    },
+    {
+      "source": "xnu:bsd/sys/spawn_internal.h#L374-L376",
+      "names": [
+        "POSIX_SPAWN_PROC_CLAMP_UTILITY",
+        "POSIX_SPAWN_PROC_CLAMP_BACKGROUND",
+        "POSIX_SPAWN_PROC_CLAMP_MAINTENANCE"
+      ],
+      "fact": "Clamp values 1, 2, 3 used at libpthread src/qos.c:637-669."
+    },
+    {
+      "source": "libpthread:include/sys/qos.h#L131-L153",
+      "names": [
+        "QOS_CLASS_UNSPECIFIED",
+        "QOS_CLASS_BACKGROUND",
+        "QOS_CLASS_UTILITY",
+        "QOS_CLASS_DEFAULT",
+        "QOS_CLASS_USER_INITIATED",
+        "QOS_CLASS_USER_INTERACTIVE",
+        "QOS_MIN_RELATIVE_PRIORITY"
+      ],
+      "fact": "Class codes 0,9,17,21,25,33 and relative floor -15."
+    },
+    {
+      "source": "libpthread:private/sys/qos_private.h#L38",
+      "names": [
+        "QOS_CLASS_MAINTENANCE"
+      ],
+      "fact": "Maintenance code 5."
+    },
+    {
+      "source": "xnu:osfmk/mach/thread_policy_private.h#L68-L77",
+      "names": [
+        "THREAD_QOS_UNSPECIFIED",
+        "THREAD_QOS_MAINTENANCE",
+        "THREAD_QOS_BACKGROUND",
+        "THREAD_QOS_UTILITY",
+        "THREAD_QOS_LEGACY",
+        "THREAD_QOS_USER_INITIATED",
+        "THREAD_QOS_USER_INTERACTIVE",
+        "THREAD_QOS_LAST"
+      ],
+      "fact": "Contiguous thread indices 0 through 6 and limit 7."
+    },
+    {
+      "source": "xnu:bsd/pthread/priority_private.h#L157-L177",
+      "names": [
+        "_PTHREAD_PRIORITY_FLAGS_MASK",
+        "_PTHREAD_PRIORITY_OVERRIDE_QOS_FLAG",
+        "_PTHREAD_PRIORITY_VALID_OVERRIDE_QOS_MASK",
+        "_PTHREAD_PRIORITY_SCHED_PRI_FLAG"
+      ],
+      "fact": "Flags, override, valid override and scheduling bits ff000000, 800000, 3fc000, 20000000 in hex."
+    },
+    {
+      "source": "xnu:bsd/pthread/bsdthread_private.h#L43-L58",
+      "names": [
+        "BSDTHREAD_CTL_SET_SELF",
+        "BSDTHREAD_CTL_QOS_OVERRIDE_START",
+        "BSDTHREAD_CTL_QOS_OVERRIDE_END",
+        "BSDTHREAD_CTL_QOS_OVERRIDE_RESET",
+        "BSDTHREAD_CTL_QOS_OVERRIDE_DISPATCH",
+        "BSDTHREAD_CTL_QOS_DISPATCH_ASYNCHRONOUS_OVERRIDE_ADD",
+        "BSDTHREAD_CTL_QOS_DISPATCH_ASYNCHRONOUS_OVERRIDE_RESET",
+        "BSDTHREAD_CTL_QOS_MAX_PARALLELISM"
+      ],
+      "fact": "Selectors 256,64,128,512,1024,1025,1026,2048."
+    },
+    {
+      "source": "libpthread:private/pthread/tsd_private.h#L65-L75",
+      "names": [
+        "_PTHREAD_TSD_SLOT_PTHREAD_QOS_CLASS",
+        "_PTHREAD_TSD_SLOT_PTHREAD_QOS_CLASS_TYPE"
+      ],
+      "fact": "Priority-typed slot, index unresolved."
+    },
+    {
+      "source": "libpthread:src/qos.c#L125-L142",
+      "names": [
+        "_PTHREAD_ATTR_SIG",
+        "schedset",
+        "qosset",
+        "qosclass"
+      ],
+      "fact": "Signature unresolved. Flag bytes and priority placement are local within 64 bytes."
+    },
+    {
+      "source": "libpthread:src/qos.c#L282",
+      "names": [
+        "wq_outsideqos"
+      ],
+      "fact": "Boolean test, local placement in reserved storage."
+    },
+    {
+      "source": "libpthread:src/qos.c#L351-L356",
+      "names": [
+        "vm_page_size",
+        "VM_MEMORY_LIBDISPATCH"
+      ],
+      "fact": "Use predecessor Mach page declaration and symbolic VM tag."
+    },
+    {
+      "source": "libpthread:src/qos.c#L477",
+      "names": [
+        "TRUE"
+      ],
+      "fact": "Boolean initializer, local C true value 1."
+    },
+    {
+      "source": "libpthread:src/qos.c#L561-L570",
+      "names": [
+        "_COMM_PAGE_LOGICAL_CPUS",
+        "_COMM_PAGE_PHYSICAL_CPUS"
+      ],
+      "fact": "Addresses for byte reads, symbolic."
+    },
+    {
+      "source": "libpthread:src/qos.c#L594-L627",
+      "names": [
+        "_PTHREAD_QOS_PARALLELISM_COUNT_LOGICAL",
+        "_PTHREAD_QOS_PARALLELISM_CLUSTER_SHARED_RSRC",
+        "_PTHREAD_QOS_PARALLELISM_REALTIME",
+        "QOS_PARALLELISM_NOT_QUERIED",
+        "qmp_logical",
+        "qmp_physical",
+        "cluster_physical"
+      ],
+      "fact": "Symbolic flags and sentinel. Three uint16_t arrays indexed by tier, see also src/pthread.c:212-215. Local placement after existing globals."
+    }
+  ],
+  "sources": {
+    "xnu": "apple-oss-distributions/xnu@f6217f891ac0bb64f3d375211650a4c1ff8ca1ea (interface facts only, APSL-2.0 and file-specific terms, no source reuse)",
+    "libpthread": "apple-oss-distributions/libpthread@1f4f5265b319111142f1bf3a27d4484ef5a98314 (I01-filtered APSL-2.0 consumers)",
+    "profile": "diggerhq/triol@1d0e5bf0589e9ec105c0aadbd53a724341f7aab9 runtime/pthread-headers (Apache-2.0), storage sizes, Mach and priority types, replay driver. I03-1 adapter at 0eb814dc7309fa4956501889b3a7ba9f78d47ba4."
+  }
+}
