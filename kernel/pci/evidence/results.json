@@ -24,7 +24,9 @@
     "01:00.0": 9,
     "00:02.0": 1,
     "02:00.0": 3
-   }
+   },
+   "lpis": 14,
+   "delivered": "TIROL PCI IRQ DELIVERED 01:00.0 msix vector=0 intid=8193 identify_vid=0x1b36"
   },
   "mcfg-over-ram": {
    "result": "pass",
@@ -45,6 +47,21 @@
    "result": "pass",
    "wall_s": 0.11,
    "record": "TIROL PCI NONE reason=NO_MCFG"
+  },
+  "no-its": {
+   "result": "pass",
+   "wall_s": 0.31,
+   "record": "TIROL PCI IRQ DELIVERED 01:00.0 intx pin=A intid=36 identify_vid=0x1b36"
+  },
+  "iort-no-mapping": {
+   "result": "pass",
+   "wall_s": 0.31,
+   "record": "TIROL PCI FAIL IORT_NO_MAPPING 00:01.0"
+  },
+  "iort-wrong-devid": {
+   "result": "pass",
+   "wall_s": 2.11,
+   "record": "TIROL PCI FAIL LPI_NOT_DELIVERED 01:00.0"
   }
  }
 }

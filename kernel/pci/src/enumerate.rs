@@ -130,7 +130,7 @@ pub struct Function {
     /// Legacy interrupt pin, 1..=4 for INTA..INTD, 0 for none.
     pub pin: u8,
     /// Whether every bridge above this function has a 64-bit prefetchable window.
-    pref_ok: bool,
+    pub(crate) pref_ok: bool,
 }
 
 impl Function {

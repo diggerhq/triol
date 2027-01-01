@@ -19,4 +19,10 @@ TIROL PCI BAR 02:00.0 4 mem64 pref size=0x4000 addr=0x8000000000
 TIROL PCI BAR 02:00.0 6 rom size=0x40000 addr=0x10100000
 TIROL PCI MSIX 02:00.0 vectors=3 table=bar1+0x0 pba=bar1+0x800
 TIROL PCI SUMMARY functions=5 buses=0-2
+TIROL PCI IRQ GIC gicd=0x8000000 gicr=0x80a0000 its=1 iort=1 mode=its
+TIROL PCI MSI 00:01.0 its=0 devid=0x8 vectors=1 lpi=8192-8192 doorbell=0x8090040
+TIROL PCI MSI 01:00.0 its=0 devid=0x100 vectors=9 lpi=8193-8201 doorbell=0x8090040
+TIROL PCI MSI 00:02.0 its=0 devid=0x10 vectors=1 lpi=8202-8202 doorbell=0x8090040
+TIROL PCI MSI 02:00.0 its=0 devid=0x200 vectors=3 lpi=8203-8205 doorbell=0x8090040
+TIROL PCI IRQ DELIVERED 01:00.0 msix vector=0 intid=8193 identify_vid=0x1b36
 T0 BOOT 14
