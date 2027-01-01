@@ -1,0 +1,23 @@
+[package]
+name = "i05-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+
+[[bin]]
+name = "i05-probe"
+path = "guest.rs"
+
+[dependencies]
+tirol-tty = { path = "../../../kernel/tty" }
+tirol-events = { path = "../../../kernel/events" }
+tirol-vfs = { path = "../../../kernel/vfs" }
+
+[features]
+drop-tail = []
+
+[profile.release]
+panic = "abort"
+
+[workspace]

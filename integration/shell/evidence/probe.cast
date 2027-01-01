@@ -1,0 +1,12 @@
+{"version": 2, "width": 80, "height": 24, "title": "I05 QEMU test double (no Bash or Mac capture)"}
+[0.063389, "o", "$ "]
+[0.065314, "o", "mkdir work\r\n$ "]
+[0.067619, "o", "echo first > work/a\r\n$ "]
+[0.068336, "o", "echo last-buffer > work/b\r\n$ "]
+[0.068993, "o", "ls -1 work\r\na\r\nb\r\n$ "]
+[0.070831, "o", "cat work/a work/b | grep buffer\r\nlast-buffer\r\n$ "]
+[0.071245, "o", "cat &\r\n[1] stopped cat\r\n$ "]
+[0.072244, "o", "fg\r\nresumed\r\nresumed\r\n^D\b\b$ "]
+[0.072745, "o", "grep absent work/a\r\n$ "]
+[0.073008, "o", "echo $?\r\n1\r\n$ "]
+[0.073553, "o", "exit 0\r\n"]
