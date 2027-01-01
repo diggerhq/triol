@@ -31,7 +31,8 @@ The script needs `cc` and `python3`. Two steps are optional: with `clang`, it ch
 | `scenes/` | the 60 frozen scenes and their format |
 | `reference/cairo/` | the same scenes rendered by Cairo 1.18.6 (proxy oracle), with `MANIFEST.json` |
 | `tools/oracle_cairo.py`, `tools/grade.py` | oracle renderer; grader built on E03 `qa.visual.compare` |
-| `evidence/` | recorded verdicts (`grade.json`, `negative.json`) |
+| `tests/bench.c`, `tools/bench_cairo.py`, `tools/perf_report.py` | fill-rate measurement (perf row) |
+| `evidence/` | recorded verdicts (`grade.json`, `negative.json`, `perf.json`) |
 
 ## Grading
 
@@ -40,6 +41,24 @@ Each scene is rendered by this library and by Cairo. Both are composited over mi
 For the negative control, the harness swaps winding and even-odd. The six scenes where the fill rule matters must then fail the comparator.
 
 Cairo stands in for the Mac. Comparing against real Mac PNGs and grading a guest run are both **blocked**: there is no Mac and no guest yet.
+
+## Fill rate
+
+`tests/bench.c` draws five fixed workloads on a 512×512 RGBA8 context through the public API only:
+
+- an opaque rect
+- an AA circle
+- an even-odd star at alpha 0.8
+- 64 half-alpha circles
+- a linear gradient
+
+It reports canvas Mpix/s, computed as 512²·frames/s. `tools/bench_cairo.py` times the same shapes in Cairo, and `tools/perf_report.py` writes them side by side to `perf.json`.
+
+A work guard checks that the work was done: every frame must be byte-identical, and the rect and the circle must cover their analytic area within 0.5%. The `--no-draw` mode is the negative control, and the guard must reject it. The only speed gate is a floor of 1 Mpix/s, which catches pathological regressions and is not a target.
+
+Recorded on the Linux x86_64 worker host, this renderer reaches 1–19% of Cairo's rate (`evidence/perf.json`). Cairo has SIMD span fillers; this renderer composites per pixel in double precision.
+
+The rasterizer sits behind the CG API (`cg_rasterize` in `src/raster.c`), so a faster backend such as Skia can replace it without changing the API.
 
 ## Semantics chosen
 

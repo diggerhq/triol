@@ -121,29 +121,61 @@ static void span(float *row, int w, double xa, double xb, float wgt) {
     if (ib < w) row[ib] += (float)((xb - ib) * wgt);
 }
 
-void cg_rasterize(const cg_edges *e, bool eo, bool aa, int w, int h, float *mask) {
+typedef struct { double ymin; size_t i; } edge_key;
+static int cmp_ymin(const void *a, const void *b) {
+    const edge_key *p = a, *q = b;
+    return p->ymin < q->ymin ? -1 : p->ymin > q->ymin ? 1 : (p->i > q->i) - (p->i < q->i);
+}
+
+/* box (may be NULL) receives the touched region {x0, r0, x1, r1}, half-open;
+ * the mask is zero outside it. */
+void cg_rasterize(const cg_edges *e, bool eo, bool aa, int w, int h, float *mask, int *box) {
     cg_memset(mask, 0, sizeof(float) * (size_t)w * (size_t)h);
+    if (box) box[0] = box[1] = box[2] = box[3] = 0;
     if (!e->n) return;
     xing *xs = malloc(sizeof(xing) * e->n);
-    if (!xs) return;
-    double ymin = CG_INF, ymax = -CG_INF;
+    edge_key *ord = malloc(sizeof(edge_key) * e->n);
+    size_t *act = malloc(sizeof(size_t) * e->n);
+    if (!xs || !ord || !act) { free(xs); free(ord); free(act); return; }
+    double ymin = CG_INF, ymax = -CG_INF, xmin = CG_INF, xmax = -CG_INF;
     for (size_t i = 0; i < e->n; i++) {
         const double *s = e->seg + 4 * i;
         ymin = cg_min(ymin, cg_min(s[1], s[3]));
         ymax = cg_max(ymax, cg_max(s[1], s[3]));
+        xmin = cg_min(xmin, cg_min(s[0], s[2]));
+        xmax = cg_max(xmax, cg_max(s[0], s[2]));
+        ord[i].ymin = cg_min(s[1], s[3]);
+        ord[i].i = i;
     }
+    /* active edge list: edges sorted by top, admitted per row, dropped when passed */
+    qsort(ord, e->n, sizeof *ord, cmp_ymin);
     int r0 = (int)floor(ymin), r1 = (int)ceil(ymax);
     if (r0 < 0) r0 = 0;
     if (r1 > h) r1 = h;
+    int c0 = (int)floor(xmin) - 1, c1 = (int)ceil(xmax) + 1;
+    if (c0 < 0) c0 = 0;
+    if (c1 > w) c1 = w;
+    if (box && r0 < r1 && c0 < c1) { box[0] = c0; box[1] = r0; box[2] = c1; box[3] = r1; }
     int subs = aa ? SUBS : 1;
     float wgt = 1.0f / (float)subs;
+    size_t next = 0, na = 0;
     for (int r = r0; r < r1; r++) {
         float *row = mask + (size_t)r * (size_t)w;
+        while (next < e->n) {
+            if (ord[next].ymin >= r + 1) break;
+            act[na++] = ord[next++].i;
+        }
+        size_t keep = 0;
+        for (size_t i = 0; i < na; i++) {
+            const double *s = e->seg + 4 * act[i];
+            if (cg_max(s[1], s[3]) > r) act[keep++] = act[i];
+        }
+        na = keep;
         for (int sl = 0; sl < subs; sl++) {
             double y = r + (sl + 0.5) / subs;
             size_t n = 0;
-            for (size_t i = 0; i < e->n; i++) {
-                const double *s = e->seg + 4 * i;
+            for (size_t j = 0; j < na; j++) {
+                const double *s = e->seg + 4 * act[j];
                 double y0 = s[1], y1 = s[3];
                 /* half-open in y so shared vertices count once */
                 if ((y0 <= y) == (y1 <= y)) continue;
@@ -169,8 +201,10 @@ void cg_rasterize(const cg_edges *e, bool eo, bool aa, int w, int h, float *mask
                 }
             }
         }
-        for (int x = 0; x < w; x++)
+        for (int x = c0; x < c1; x++)
             if (row[x] > 1.0f) row[x] = 1.0f;
     }
     free(xs);
+    free(ord);
+    free(act);
 }

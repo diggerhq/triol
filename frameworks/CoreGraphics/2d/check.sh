@@ -23,6 +23,7 @@ echo "== build (host, $cc)"
 $cc $flags $d/src/*.c $d/tests/harness.c -lm -o "$b/harness"
 $cc $flags $d/src/*.c $d/tests/unit.c -lm -o "$b/unit"
 $cc $flags -c $d/tests/layout.c -o "$b/layout.o"
+$cc $flags $d/src/*.c $d/tests/bench.c -lm -o "$b/bench"
 
 echo "== unit tests (API facts, formats, state, T0 UNSUPPORTED traps)"
 "$b/unit"
@@ -40,6 +41,16 @@ echo "== negative control: even-odd <-> winding swap must fail the comparator"
 "$b/harness" $d/scenes/scenes.txt "$b/neg" --swap-fill-rule >/dev/null
 python3 $d/tools/grade.py $d/reference/cairo "$b/neg" "$b/negative.json" --negative \
     fill_star_winding,fill_star_evenodd,nested_same_dir_evenodd,overlapping_circles_evenodd,eoclip_ring,clip_winding_ring_filled
+
+echo "== fill rate on fixed 512x512 scenes (tests/bench.c; Cairo timed beside it when available)"
+"$b/bench" "$b/perf_cg.json"
+if "$b/bench" "$b/perf_nodraw.json" --no-draw >/dev/null; then
+    echo "FAIL bench negative control: --no-draw passed the work guard"; exit 1
+fi
+echo "bench negative control: --no-draw rejected by the work guard"
+py=${CAIRO_PYTHON:-python3}
+if $py -c 'import cairo' 2>/dev/null; then $py $d/tools/bench_cairo.py "$b/perf_cairo.json"; else echo "SKIP Cairo timing: no python with pycairo"; fi
+python3 $d/tools/perf_report.py "$b/perf_cg.json" "$b/perf_cairo.json" "$b/perf.json"
 
 echo "== arm64-apple-macos14 freestanding compile (layout asserts + library)"
 if command -v clang >/dev/null 2>&1 && echo 'int x;' | clang -target arm64-apple-macos14 -ffreestanding -x c -c - -o /dev/null 2>/dev/null; then
@@ -73,6 +84,7 @@ fi
 if [ $record = 1 ]; then
     cp "$b/grade.json" $d/evidence/grade.json
     cp "$b/negative.json" $d/evidence/negative.json
-    echo "recorded evidence/grade.json and evidence/negative.json"
+    cp "$b/perf.json" $d/evidence/perf.json
+    echo "recorded evidence/grade.json, evidence/negative.json and evidence/perf.json"
 fi
 echo "Q01 check: PASS"

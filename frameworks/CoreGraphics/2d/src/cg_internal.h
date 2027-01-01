@@ -6,11 +6,12 @@
 
 /* The library needs only these C library functions. They are declared here
  * instead of including hosted headers so the sources compile freestanding for
- * arm64-apple-macos without an SDK (see tools/target_check.sh). */
+ * arm64-apple-macos without an SDK (see check.sh). */
 void *malloc(size_t n);
 void *calloc(size_t n, size_t m);
 void *realloc(void *p, size_t n);
 void free(void *p);
+void qsort(void *base, size_t n, size_t size, int (*cmp)(const void *, const void *));
 void abort(void);
 long write(int fd, const void *buf, size_t n);
 #define cg_memcpy __builtin_memcpy
@@ -125,7 +126,7 @@ void cg_edges_free(cg_edges *e);
 void cg_flatten(const struct CGPath *p, const CGAffineTransform *m, double tol, cg_edges *out);
 /* Accumulate coverage in [0,1] of the edge list into mask (w*h floats, y-up
  * device space with row 0 at y in [0,1)). Mask is overwritten. */
-void cg_rasterize(const cg_edges *e, bool eo, bool aa, int w, int h, float *mask);
+void cg_rasterize(const cg_edges *e, bool eo, bool aa, int w, int h, float *mask, int *box);
 
 /* Stroker: outline of path p (user space) as closed polygons in a new path. */
 typedef struct cg_stroke_style {

@@ -55,6 +55,7 @@ struct CGContext {
     int nlayers;
     struct CGPath *path; /* device space */
     float *mask;         /* scratch w*h */
+    int mbox[4];         /* region of mask written by the last mask_path: x0 r0 x1 r1, zero outside */
 };
 
 static const cg_fmt k_rgba = {3, 4, 0, 1, 2, 3, true};
@@ -507,7 +508,8 @@ static bool sample(const struct CGContext *c, const source *s, int x, int r, dou
     return true;
 }
 
-/* Composite source through coverage (mask or full) and the clip. */
+/* Composite source through coverage (mask or full) and the clip. Only the
+ * region where c->mask is non-zero is visited when mask is c->mask. */
 static void paint(struct CGContext *c, const source *s, const float *mask) {
     gstate *g = G(c);
     uint8_t *base;
@@ -516,19 +518,32 @@ static void paint(struct CGContext *c, const source *s, const float *mask) {
     int L = g->layer;
     if (L >= 0) { base = c->layers[L].buf; f = &k_rgba; bpr = (size_t)c->w * 4; }
     else { base = c->data; f = &c->fmt; bpr = c->bpr; }
-    for (int r = 0; r < c->h; r++) {
+    int x0 = 0, r0 = 0, x1 = c->w, r1 = c->h;
+    if (mask && mask == c->mask) { x0 = c->mbox[0]; r0 = c->mbox[1]; x1 = c->mbox[2]; r1 = c->mbox[3]; }
+    /* An opaque solid source in Normal mode at full coverage replaces the
+     * pixel: write its bytes directly (the general path gives the same bytes). */
+    bool opaque = s->kind == 0 && g->blend == kCGBlendModeNormal && s->color[3] * s->alpha >= 1.0;
+    uint8_t obytes[16] = {0};
+    if (opaque) {
+        double sv[4];
+        sample(c, s, 0, 0, sv);
+        cg_fmt_write(f, obytes, sv);
+    }
+    for (int r = r0; r < r1; r++) {
         uint8_t *row = base + (size_t)(c->h - 1 - r) * bpr;
-        for (int x = 0; x < c->w; x++) {
+        for (int x = x0; x < x1; x++) {
             size_t k = (size_t)r * (size_t)c->w + (size_t)x;
             double cov = mask ? mask[k] : 1.0;
             if (g->clip) cov *= g->clip[k];
             if (cov <= 0) continue;
+            uint8_t *px = row + (size_t)x * (size_t)f->bytes;
+            if (opaque && cov >= 1.0) { cg_memcpy(px, obytes, (size_t)f->bytes); continue; }
             double sv[4], dv[4], rv[4];
             if (!sample(c, s, x, r, sv)) continue;
-            uint8_t *px = row + (size_t)x * (size_t)f->bytes;
             cg_fmt_read(f, px, dv);
             blend(g->blend, sv, dv, rv);
-            for (int i = 0; i < 4; i++) rv[i] = dv[i] + (rv[i] - dv[i]) * cov;
+            if (cov < 1.0) /* full coverage keeps the blend result exactly */
+                for (int i = 0; i < 4; i++) rv[i] = dv[i] + (rv[i] - dv[i]) * cov;
             cg_fmt_write(f, px, rv);
         }
     }
@@ -548,7 +563,7 @@ static bool aa_on(const struct CGContext *c) { return G(c)->aa && G(c)->allow_aa
 static void mask_path(struct CGContext *c, const struct CGPath *p, bool eo, bool aa) {
     cg_edges e = {0};
     cg_flatten(p, NULL, DEV_TOL, &e);
-    cg_rasterize(&e, eo, aa, c->w, c->h, c->mask);
+    cg_rasterize(&e, eo, aa, c->w, c->h, c->mask, c->mbox);
     cg_edges_free(&e);
 }
 

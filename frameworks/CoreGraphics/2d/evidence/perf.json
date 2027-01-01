@@ -1,0 +1,58 @@
+{
+ "v": 0,
+ "host": {
+  "machine": "x86_64",
+  "system": "Linux",
+  "cpus": 16
+ },
+ "canvas": [
+  512,
+  512
+ ],
+ "unit": "canvas Mpix/s = 512*512*frames/s/1e6",
+ "floor_mpix_per_s": 1.0,
+ "cairo_version": "1.18.6",
+ "workloads": [
+  {
+   "name": "rect_opaque",
+   "cg_mpix_per_s": 142.12,
+   "cg_ms_per_frame": 1.8446,
+   "cairo_mpix_per_s": 14540.67,
+   "cg_over_cairo": 0.0098,
+   "guard": "pass"
+  },
+  {
+   "name": "circle_aa",
+   "cg_mpix_per_s": 247.15,
+   "cg_ms_per_frame": 1.0607,
+   "cairo_mpix_per_s": 6288.97,
+   "cg_over_cairo": 0.0393,
+   "guard": "pass"
+  },
+  {
+   "name": "star_evenodd_alpha",
+   "cg_mpix_per_s": 204.51,
+   "cg_ms_per_frame": 1.2818,
+   "cairo_mpix_per_s": 5769.88,
+   "cg_over_cairo": 0.0354,
+   "guard": "pass"
+  },
+  {
+   "name": "circles64_alpha",
+   "cg_mpix_per_s": 13.99,
+   "cg_ms_per_frame": 18.7342,
+   "cairo_mpix_per_s": 153.4,
+   "cg_over_cairo": 0.0912,
+   "guard": "pass"
+  },
+  {
+   "name": "linear_gradient",
+   "cg_mpix_per_s": 54.0,
+   "cg_ms_per_frame": 4.8544,
+   "cairo_mpix_per_s": 288.11,
+   "cg_over_cairo": 0.1874,
+   "guard": "pass"
+  }
+ ],
+ "status": "pass"
+}
