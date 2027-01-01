@@ -1,0 +1,21 @@
+{
+ "v": 0,
+ "note": "Each script must be rejected by inputscript.check with an error containing `expect`. `steps` replaces the steps of a valid base script.",
+ "cases": [
+  {"id": "unknown-op", "steps": [{"op": "sleep", "ms": 100}], "expect": "unknown op"},
+  {"id": "unknown-key", "steps": [{"op": "key", "key": "Enter"}], "expect": "unknown key"},
+  {"id": "dup-mods", "steps": [{"op": "key", "key": "a", "mods": ["cmd", "cmd"]}], "expect": "mods"},
+  {"id": "control-char-text", "steps": [{"op": "text", "text": "A\nB"}], "expect": "printable"},
+  {"id": "pointer-out-of-viewport", "steps": [{"op": "pointer", "action": "click", "x": 500, "y": 10}], "expect": "out of range"},
+  {"id": "pointer-bad-action", "steps": [{"op": "pointer", "action": "drag", "x": 5, "y": 10}], "expect": "action"},
+  {"id": "scroll-bad-unit", "steps": [{"op": "scroll", "x": 5, "y": 5, "dy": 1, "unit": "page"}], "expect": "unit"},
+  {"id": "wait-no-timeout", "steps": [{"op": "wait", "until": {"exists": "window"}}], "expect": "timeout_ms"},
+  {"id": "wait-too-long", "steps": [{"op": "wait", "until": {"exists": "window"}, "timeout_ms": 600000}], "expect": "timeout_ms"},
+  {"id": "wait-bad-selector", "steps": [{"op": "wait", "until": {"exists": "window[main]//button"}, "timeout_ms": 10}], "expect": "selector"},
+  {"id": "wait-unknown-cond", "steps": [{"op": "wait", "until": {"visible": "window"}, "timeout_ms": 10}], "expect": "unknown condition"},
+  {"id": "wait-bad-attr", "steps": [{"op": "wait", "until": {"attr": "window", "name": "frame", "equals": 1}, "timeout_ms": 10}], "expect": "attr"},
+  {"id": "dup-capture", "steps": [{"op": "capture", "name": "a"}, {"op": "capture", "name": "a"}], "expect": "unique"},
+  {"id": "extra-key", "steps": [{"op": "text", "text": "A", "delay_ms": 5}], "expect": "unknown keys"},
+  {"id": "empty", "steps": [], "expect": "non-empty"}
+ ]
+}
