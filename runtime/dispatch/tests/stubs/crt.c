@@ -67,6 +67,13 @@ void exit(int code) {
 
 void abort(void) { exit(134); }
 
+/* The guest switches threads only at a call, so tests yield inside the windows whose
+ * overlap they check. Mach trap swtch_pri (-59), as a Darwin thread yield would use. */
+int sched_yield(void) {
+  stub_svc(-59, 0, 0, 0, 0, 0, 0, 0);
+  return 0;
+}
+
 void *memset(void *d, int c, unsigned long n) {
   volatile unsigned char *p = d;
   while (n--) *p++ = (unsigned char)c;

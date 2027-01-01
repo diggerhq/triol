@@ -79,6 +79,12 @@ Statically linked into each guest program because their owners are not on main:
    with `vectors/<test>.expected` and its end code.
 3. Negative control: the guest built with `--features wq-one` (pool cap 1) must deadlock
    `dispatch_concur` (three items that rendezvous): it prints `ALL_BLOCKED` and times out.
+4. Mutant control: `tools/run.py --mutant no-barrier-wait` builds the library from a copy
+   of `src/` whose `pump()` no longer waits for running items before a barrier, and
+   `dispatch_barrier` must fail (`FAIL line ...: violations == 0`) in at least one seed.
+   The guest switches threads only at a call, so the test's readers and writers call
+   `sched_yield` (Mach trap `swtch_pri`, which the guest honours half the time; stand-in in
+   `tests/stubs/crt.c`) inside the windows whose overlap they check.
 
 The tests build unchanged against the macOS SDK (`clang -fblocks tests/<t>.c`), so the same
 vectors can be compared on a Mac; that run is a child job (no Mac in this ticket). Expected

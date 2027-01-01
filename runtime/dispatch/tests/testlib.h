@@ -5,7 +5,11 @@
 #ifdef __APPLE__
 #include <stdio.h>
 #include <stdlib.h>
+#include <sched.h>
 #else
+/* Guest: tests/stubs/crt.c, Mach trap swtch_pri (-59); the R02 guest switches threads
+ * on it half the time. */
+int sched_yield(void);
 int printf(const char *fmt, ...);
 __attribute__((noreturn)) void exit(int code);
 #endif

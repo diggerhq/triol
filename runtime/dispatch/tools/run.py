@@ -4,9 +4,12 @@ exports and imports against vectors/interfaces.json, then run every test program
 K01-based QEMU guest over many seeds and compare with vectors/<test>.expected.
 
   python3 -I tools/run.py [--out DIR] [--seeds N] [--only TEST] [--wq-one] [--timeout S]
+  python3 -I tools/run.py --mutant no-barrier-wait [--out DIR] [--seeds N]
 
 --wq-one runs dispatch_concur on the guest built with the `wq-one` feature (a workqueue
 pool capped at one thread): the negative control, which must deadlock and time out.
+--mutant NAME builds the library from a copy of src/ with one check removed (MUTANTS)
+and requires the named test to fail with a CHECK failure in at least one seed.
 Set R02_CLANG_RESOURCE if clang lacks its builtin headers (some Nix wrappers).
 Apache-2.0, original code."""
 import argparse
@@ -42,6 +45,11 @@ TESTS = {
     "dispatch_once": (0, None),
     "unsupported_after": (80, 3),
     "crash_group_leave": (81, 3),
+}
+# name: (source file, line removed, test that must catch it)
+MUTANTS = {
+    # pump() lets a barrier (or a serial item) start while non-barrier items still run.
+    "no-barrier-wait": ("queue.c", "    if (excl && q->running) break;\n", "dispatch_barrier"),
 }
 results = []
 
@@ -107,13 +115,14 @@ def build_dylib(out):
     return lib, exports, imports, svcs
 
 
-def build_guest_objs(out):
+def build_guest_objs(out, src=None):
+    src = src or os.path.join(HERE, "src")
     objs = []
-    for c in sorted(os.listdir(os.path.join(HERE, "src"))):
+    for c in sorted(os.listdir(src)):
         if c.endswith(".c"):
             o = os.path.join(out, "elf-" + c + ".o")
             run(["clang", "--target=aarch64-none-elf"] + RES + COMMON + LIB_FLAGS +
-                ["-c", os.path.join(HERE, "src", c), "-o", o])
+                ["-c", os.path.join(src, c), "-o", o])
             objs.append(o)
     return objs
 
@@ -183,9 +192,36 @@ def main():
     ap.add_argument("--only")
     ap.add_argument("--timeout", type=int, default=300)
     ap.add_argument("--wq-one", action="store_true")
+    ap.add_argument("--mutant", choices=sorted(MUTANTS))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     print("input sha256 " + input_hash())
+
+    if a.mutant:
+        fname, line, test = MUTANTS[a.mutant]
+        msrc = os.path.join(a.out, "mutant-src")
+        os.makedirs(msrc, exist_ok=True)
+        for c in os.listdir(os.path.join(HERE, "src")):
+            text = open(os.path.join(HERE, "src", c)).read()
+            if c == fname:
+                if text.count(line) != 1:
+                    step("mutant %s applies" % a.mutant, False, "line not found once in src/" + fname)
+                    print("RESULT FAIL")
+                    sys.exit(1)
+                text = text.replace(line, "")
+            open(os.path.join(msrc, c), "w").write(text)
+        elf = build_prog(a.out, test, build_guest_objs(a.out, msrc), a.seeds)
+        serial, timed_out, secs = qemu(guest(None), elf, a.timeout)
+        with open(os.path.join(a.out, test + ".serial"), "w") as f:
+            f.write(serial)
+        fails = sorted({int(m.group(1)) for m in re.finditer(r"R02 s=(\d+) FAIL line", serial)})
+        caught = [l for l in serial.splitlines() if re.match(r"R02 s=\d+ FAIL line", l)][:3]
+        print("\n".join(caught))
+        ok = not timed_out and "R02 END" in serial and len(fails) > 0
+        step("mutant %s: %s fails in %d/%d seeds" % (a.mutant, test, len(fails), a.seeds), ok,
+             "timed_out=%s after %.0fs" % (timed_out, secs))
+        print("RESULT " + ("PASS" if ok else "FAIL"))
+        sys.exit(0 if ok else 1)
 
     if a.wq_one:
         g = guest("wq-one")
