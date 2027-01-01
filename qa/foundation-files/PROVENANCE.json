@@ -1,0 +1,36 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-n04-1-qa",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer N04-1"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Original host models and probe from public Foundation interface facts. Mac semantics, ABI and guest support remain unverified. No SDK or third-party code imported."
+      ],
+      "notes": "Original host QA vectors and test-only models. Public API references in README.md. Builds pinned N04 from Git."
+    }
+  ]
+}
