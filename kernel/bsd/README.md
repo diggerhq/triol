@@ -139,3 +139,9 @@ SPSR C bit). XNU `bsd/kern/sys_generic.c` at `9b6e7590204b89788e28b137ddfc897bb1
 B02-1 additions are original Apache-2.0 work by Codex, based on the in-tree
 B02 and pinned Tirol K04/K04-1 interfaces and fixtures. The guest patch
 adapts the K04-1 harness under the same license.
+
+## Signal termination (L03-1-1)
+
+Claim against [L03-1-1](https://github.com/diggerhq/triol/blob/f7c8be0d/first-wave/next/L03-1-1.md)
+on B02-1 197ce51b. The standalone `abort/` adapter links B02 with
+L03-1 08a1ebdb, which already imports B02. Only `kernel/bsd/` is owned here.
