@@ -13,6 +13,7 @@
 - (id)copyWithZone:(void *)zone { return [self retain]; }
 @end
 @implementation NSNumber
++ (instancetype)valueWithPointer:(const void *)p { tirol_foundation_unsupported("ns_number_pointer"); }
 + (instancetype)numberWithInteger:(NSInteger)n {
     NSNumber *v = [self new];
     v->_integer = n;

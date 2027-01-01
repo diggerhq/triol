@@ -3,6 +3,7 @@
   "profile": "linux-host-only",
   "cases": [
     ["", 0, "values and collections ok"],
+    ["cf", 0, "CF selector views ok"],
     ["good", 0, "equal key found"],
     ["bad", 42, "equal key missed"],
     ["raise", 78, "ns_raise"],

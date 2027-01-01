@@ -9,6 +9,11 @@ for src in "$@" Darwin.m tests/probe.m; do
         -Wno-unused-command-line-argument -c "$src" -o "$out/${src##*/}.o"
 done
 echo "Darwin arm64 objects compiled"
+if [ "${SANITIZE:-0}" = 1 ]; then
+    set -- "$@" -fsanitize=address,undefined -fno-sanitize-recover=all
+    # GNU runtime retains class metadata globally. Host.m checks live instances.
+    export ASAN_OPTIONS=detect_leaks=0
+fi
 clang -Wall -Werror -O1 "$@" tests/*.m -l:libobjc.so.4 -o "$out/probe"
 python3 - "$out/probe" <<'PY'
 import json, subprocess, sys

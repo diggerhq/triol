@@ -19,6 +19,17 @@
     return _items[i];
 }
 - (id)objectAtIndexedSubscript:(NSUInteger)i { return [self objectAtIndex:i]; }
+- (id)copyWithZone:(void *)zone {
+    return [[NSArray arrayWithObjects:_items count:_count] retain];
+}
+- (NSUInteger)hash { return _count; }
+- (BOOL)isEqual:(id)o {
+    if (self == o) return 1;
+    if (![o isKindOfClass:[NSArray class]] || [o count] != _count) return 0;
+    for (NSUInteger i = 0; i < _count; i++)
+        if (![_items[i] isEqual:[o objectAtIndex:i]]) return 0;
+    return 1;
+}
 - (void)dealloc {
     while (_count) [_items[--_count] release];
     free(_items);
@@ -79,6 +90,14 @@ struct Entry { NSUInteger hash; id key, value; };
         [d insert:_entries[i].value key:_entries[i].key];
     return d;
 }
+- (NSUInteger)hash { return _count; }
+- (BOOL)isEqual:(id)o {
+    if (self == o) return 1;
+    if (![o isKindOfClass:[NSDictionary class]] || [o count] != _count) return 0;
+    for (NSUInteger i = 0; i < _count; i++)
+        if (![_entries[i].value isEqual:[o objectForKey:_entries[i].key]]) return 0;
+    return 1;
+}
 - (void)dealloc {
     while (_count) {
         struct Entry e = _entries[--_count];
@@ -122,6 +141,15 @@ struct Entry { NSUInteger hash; id key, value; };
     return [_items count];
 }
 - (BOOL)containsObject:(id)o { return [self find:o] != [_items count]; }
+- (id)copyWithZone:(void *)zone { return [[NSSet setWithArray:_items] retain]; }
+- (NSUInteger)hash { return [self count]; }
+- (BOOL)isEqual:(id)o {
+    if (self == o) return 1;
+    if (![o isKindOfClass:[NSSet class]] || [o count] != [self count]) return 0;
+    for (NSUInteger i = 0; i < [self count]; i++)
+        if (![o containsObject:[_items objectAtIndex:i]]) return 0;
+    return 1;
+}
 - (void)dealloc { [_items release]; [super dealloc]; }
 @end
 @implementation NSMutableSet

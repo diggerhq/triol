@@ -94,3 +94,34 @@ static BOOL decode(const unsigned char *s, unichar *out, NSUInteger *length) {
     _utf8 = joined;
 }
 @end
+
+// CF can borrow either buffer until mutation. Never present multibyte UTF-8
+// as one byte per UTF-16 code unit.
+@implementation NSString (TirolCF)
+- (const char *)_fastCStringContents:(unsigned char)terminated {
+    return strlen(_utf8) == _length ? _utf8 : 0;
+}
+- (const unichar *)_fastCharacterContents { return _units; }
+- (unsigned char)_getCString:(char *)out maxLength:(NSUInteger)max encoding:(unsigned)enc {
+    if (enc == 0x600) {
+        if (![self _fastCStringContents:1]) return 0;
+    } else if (enc != 0x08000100) {
+        tirol_foundation_unsupported("ns_cf_encoding");
+    }
+    NSUInteger n = strlen(_utf8);
+    if (n >= max) return 0;
+    memcpy(out, _utf8, n + 1);
+    return 1;
+}
+- (unsigned char)_encodingCantBeStoredInEightBitCFString {
+    // A non-BMP scalar cannot fit any single-byte encoding. Otherwise let
+    // CF try conversion, since the system eight-bit encoding varies.
+    for (NSUInteger i = 0; i < _length; i++)
+        if (_units[i] >= 0xd800 && _units[i] <= 0xdbff) return 1;
+    return 0;
+}
+- (unsigned)_smallestEncodingInCFStringEncoding {
+    return [self _fastCStringContents:1] ? 0x600 : 0x100;
+}
+- (unsigned)_fastestEncodingInCFStringEncoding { return 0x100; }
+@end

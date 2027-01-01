@@ -1,0 +1,26 @@
+N02 Linux x86_64 host evidence only, 2027-01-01
+clang version 21.1.8
+GNU libobjc4 12.2.0-14+deb12u1
+29998b10b4c3f13f50f80a703424dfd59d48753f153f0ee1f9c8a4b50bf41c1d  tests/probe.m
+545f0f228d7a9eccb31dcce681d3fd0e4d6d47fa325e6237051fe8a4617c1a69  tests/cases.json
+8c49892f52fa5ddeef7663f781306c6b6795332be724893bfe5e11ea265cb04f  tests/controls.m
+./check.sh
+Darwin arm64 objects compiled
+probe: 0 values and collections ok
+cf: 0 CF selector views ok
+good: 0 equal key found
+bad: 42 equal key missed
+raise: 78 ns_raise
+array: 78 ns_array_range
+index: 78 ns_index_range
+SANITIZE=1 ./check.sh
+Darwin arm64 objects compiled
+probe: 0 values and collections ok
+cf: 0 CF selector views ok
+good: 0 equal key found
+bad: 42 equal key missed
+raise: 78 ns_raise
+array: 78 ns_array_range
+index: 78 ns_index_range
+Temporary copy of Collections.m, replace "_entries[i].hash == h && " with "(void)h, "
+Observed ./check.sh exit 1: bad returned 0, equal key found (expected exit 42, equal key missed)

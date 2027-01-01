@@ -31,6 +31,7 @@ int probe(void) {
     CHECK(![d count]);
     [d setObject:s forKey:NSLocalizedDescriptionKey];
     NSError *error = [NSError errorWithDomain:key code:-7 userInfo:d];
+    CHECK([[error userInfo] isEqual:d]);
     [d removeObjectForKey:NSLocalizedDescriptionKey];
     CHECK([error code] == -7 && [[error domain] isEqual:key]);
     CHECK([[error localizedDescription] isEqual:s] && [[error userInfo] count] == 1);
@@ -41,13 +42,18 @@ int probe(void) {
     NSMutableArray *m = [NSMutableArray array];
     [m addObject:key];
     [m addObject:s];
+    NSArray *snapshot = [m copy];
+    CHECK([m isEqual:snapshot] && [m hash] == [snapshot hash]);
     [m removeObjectAtIndex:0];
+    CHECK(![m isEqual:snapshot] && [snapshot count] == 2);
+    [snapshot release];
     CHECK([m objectAtIndex:0] == s && [a count] == 3);
     CHECK([[NSSet setWithArray:a] count] == 2);
     NSMutableSet *set = [NSMutableSet set];
     [set addObject:s];
     [set addObject:STR([s UTF8String])];
     CHECK([set count] == 1 && [set containsObject:s]);
+    CHECK([set isEqual:[NSSet setWithArray:m]]);
     [set removeObject:s];
     CHECK(![set count]);
     unsigned char bytes[16] = {0xab, 0xcd};

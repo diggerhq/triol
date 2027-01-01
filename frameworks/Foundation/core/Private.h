@@ -15,3 +15,13 @@ static inline void *resize(void *old, NSUInteger count, NSUInteger width) {
     if (!p && count) tirol_foundation_unsupported("ns_alloc");
     return p;
 }
+
+// R03 CF dispatch sites. Keep private selectors out of the client header.
+@interface NSString (TirolCF)
+- (const char *)_fastCStringContents:(unsigned char)terminated;
+- (const unichar *)_fastCharacterContents;
+- (unsigned char)_getCString:(char *)out maxLength:(NSUInteger)max encoding:(unsigned)enc;
+- (unsigned char)_encodingCantBeStoredInEightBitCFString;
+- (unsigned)_smallestEncodingInCFStringEncoding;
+- (unsigned)_fastestEncodingInCFStringEncoding;
+@end
