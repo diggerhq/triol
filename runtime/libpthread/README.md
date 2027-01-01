@@ -44,5 +44,10 @@ Keys are capped at 256 (slots 256..511) so every key lies inside the 512-word la
 - Unsupported (trap `brk #0x4c06`, guest prints `UNSUPPORTED libpthread:<name>`):
   `pthread_kill`, `pthread_sigmask`, `pthread_cond_timedwait(_relative_np)`, `pthread_rwlock_*`,
   `pthread_setname_np`, `pthread_atfork`, workqueue threads, `pthread_exit` on the main thread.
+- Scheduling: `pthread_setschedparam` and the attr sched param are recorded and reported back;
+  nothing reaches the kernel (K01 has no `thread_policy`). Default priority 31.
+- Main thread stack: no launch arguments describe it, so `pthread_get_stackaddr_np` reports
+  the page above the sp at `__pthread_init` and the size is the macOS default 8 MiB.
+- Thread names are not kept: `pthread_getname_np` returns an empty name.
 - 256 keys instead of Darwin's 512.
 - The expected vector is derived from the facts, not from a Mac (no Mac in this ticket).
