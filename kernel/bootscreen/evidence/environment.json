@@ -1,9 +1,8 @@
 {
- "command": "kernel/bootscreen/check.sh --qemu build/v01-evidence",
- "container": "public.ecr.aws/docker/library/debian:trixie-slim with the Actions components install steps",
- "qemu": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+ "command": "kernel/bootscreen/check.sh --qemu build/v01-evidence (V01-1)",
+ "container": "none: OpenComputer thread host, nixpkgs QEMU (CI runs the same check on debian:trixie-slim, QEMU 10)",
+ "qemu": "QEMU emulator version 11.1.2",
  "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)",
- "python": "Python 3.13.5",
- "os": "Debian GNU/Linux 13 (trixie)",
+ "python": "Python 3.12.3",
  "date": "2027-01-01"
 }

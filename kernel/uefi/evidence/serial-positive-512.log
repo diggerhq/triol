@@ -1,0 +1,56 @@
+UEFI firmware (version edk2-stable202408-prebuilt.qemu.org built at 16:28:50 on Sep 12 2024)
+ArmTrngLib could not be correctly initialized.
+Error: Image at 0005FD66000 start failed: Not Found
+Error: Image at 0005FC8E000 start failed: Unsupported
+Error: Image at 0005FC13000 start failed: Not Found
+Tpm2SubmitCommand - Tcg2 - Not Found
+Tpm2GetCapabilityPcrs fail!
+Tpm2SubmitCommand - Tcg2 - Not Found
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+ConvertPages: failed to find range 140000000 - 14000BFFF
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+TIROL UEFI STUB v0
+TIROL UEFI STUB RSDP 0x5cb43018 DTB 0x0 ST 0x5ffd0018
+TIROL UEFI STUB KERNEL 0x40200000-0x40230000 entry 0x40200000
+TIROL UEFI STUB BLOCK 0x5cb40000 pages 1
+TIROL UEFI INFO v=0 block=0x5cb40000 st=0x5ffd0018 st_rev=0x20046 key=0x7a5 ebs_attempts=1 stub_el=1 kernel=0x40200000-0x40230000 entry=0x40200000 dtb=0x0
+TIROL UEFI RSDP 0x5cb43018 rev=2 oem=BOCHS rsdt=0x0 xsdt=0x5cb43f18
+TIROL UEFI MEM conventional 0x40000000 0x40200000 0x8
+TIROL UEFI MEM loader_code 0x40200000 0x40230000 0x8
+TIROL UEFI MEM conventional 0x40230000 0x44000000 0x8
+TIROL UEFI MEM boot_data 0x44000000 0x44020000 0x8
+TIROL UEFI MEM conventional 0x44020000 0x47666000 0x8
+TIROL UEFI MEM boot_data 0x47666000 0x47687000 0x8
+TIROL UEFI MEM boot_code 0x47687000 0x476cc000 0x8
+TIROL UEFI MEM boot_data 0x476cc000 0x47eea000 0x8
+TIROL UEFI MEM boot_code 0x47eea000 0x47ef2000 0x8
+TIROL UEFI MEM boot_data 0x47ef2000 0x47ff3000 0x8
+TIROL UEFI MEM boot_code 0x47ff3000 0x47ffa000 0x8
+TIROL UEFI MEM boot_data 0x47ffa000 0x48000000 0x8
+TIROL UEFI MEM conventional 0x48000000 0x5c69c000 0x8
+TIROL UEFI MEM boot_code 0x5c69c000 0x5c770000 0x8
+TIROL UEFI MEM rt_code 0x5c770000 0x5c7f0000 0x8000000000000008
+TIROL UEFI MEM rt_data 0x5c7f0000 0x5c960000 0x8000000000000008
+TIROL UEFI MEM rt_code 0x5c960000 0x5c9b0000 0x8000000000000008
+TIROL UEFI MEM rt_data 0x5c9b0000 0x5ca50000 0x8000000000000008
+TIROL UEFI MEM rt_code 0x5ca50000 0x5cb40000 0x8000000000000008
+TIROL UEFI MEM loader_data 0x5cb40000 0x5cb41000 0x8
+TIROL UEFI MEM acpi_reclaim 0x5cb41000 0x5cb44000 0x8
+TIROL UEFI MEM conventional 0x5cb44000 0x5cb4c000 0x8
+TIROL UEFI MEM loader_code 0x5cb4c000 0x5cb58000 0x8
+TIROL UEFI MEM conventional 0x5cb58000 0x5ea07000 0x8
+TIROL UEFI MEM boot_data 0x5ea07000 0x5ef6d000 0x8
+TIROL UEFI MEM conventional 0x5ef6d000 0x5efb2000 0x8
+TIROL UEFI MEM boot_data 0x5efb2000 0x5fa38000 0x8
+TIROL UEFI MEM boot_code 0x5fa38000 0x5fe20000 0x8
+TIROL UEFI MEM rt_code 0x5fe20000 0x5feb0000 0x8000000000000008
+TIROL UEFI MEM conventional 0x5feb0000 0x5fec0000 0x8
+TIROL UEFI MEM rt_data 0x5fec0000 0x5ffe0000 0x8000000000000008
+TIROL UEFI MEM conventional 0x5ffe0000 0x5ffff000 0x8
+TIROL UEFI MEM boot_data 0x5ffff000 0x60000000 0x8
+TIROL UEFI MEM mmio 0x4000000 0x8000000 0x8000000000000001
+TIROL UEFI MEM mmio 0x9010000 0x9011000 0x8000000000000001
+TIROL UEFI MAP n=35 desc=48 ram_kib=524288 conventional_kib=487284 loader_kib=244 digest=0xded499d8f1b3e053
+TIROL UEFI EBS boot_services=0x0 cntv_ctl=0x0 cntp_ctl=0x0
+T0 BOOT 14
+T0 END

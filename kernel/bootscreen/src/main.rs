@@ -9,13 +9,13 @@ use core::arch::{asm, global_asm};
 use core::fmt::{self, Write};
 use core::ptr::{read_volatile, write_volatile};
 use tirol_boot::{
-    is_pl011, parse_virt, plan, supports_16k, CpuFeatures, ImageSpans, Span, DTB_CAP, PAGE,
-    RAM_BASE, UART_BASE,
+    is_pl011, parse_virt, plan, supports_16k, CpuFeatures, ImageSpans, Span, DTB_CAP, INPUT_BASE,
+    INPUT_LEN, PAGE, RAM_BASE, UART_BASE,
 };
 use tirol_bootscreen::{
-    dma_write_control, draw_scene, find_file, ramfb_config, Canvas, History, Screen, DMA_ERROR,
-    FB_BYTES, FW_CFG_FILE_DIR, FW_CFG_ID, FW_CFG_ID_DMA, FW_CFG_SIGNATURE, HEIGHT, RAMFB_FILE,
-    WIDTH,
+    dma_write_control, draw_scene, find_file, ramfb_config, write_challenge, Canvas, History,
+    Screen, DMA_ERROR, FB_BYTES, FW_CFG_FILE_DIR, FW_CFG_ID, FW_CFG_ID_DMA, FW_CFG_SIGNATURE,
+    HEIGHT, RAMFB_FILE, WIDTH,
 };
 
 // A01's entry: masks interrupts, sets the stack and fatal vectors, clears BSS,
@@ -75,7 +75,9 @@ impl Write for Uart {
 }
 
 /// The boot console: serial always, plus the history buffer until the
-/// screen exists and the screen afterwards.
+/// screen exists and the screen afterwards. The screen is drawn before the
+/// serial bytes leave, so a host that screendumps when it sees a line gets
+/// that line on the screen too (E07's tap pauses at `T0 END`).
 struct Console<'a> {
     history: History,
     screen: Option<Screen<'a>>,
@@ -83,11 +85,11 @@ struct Console<'a> {
 
 impl Write for Console<'_> {
     fn write_str(&mut self, s: &str) -> fmt::Result {
-        Uart.write_str(s)?;
         match &mut self.screen {
-            Some(screen) => screen.write_str(s),
-            None => self.history.write_str(s),
+            Some(screen) => screen.write_str(s)?,
+            None => self.history.write_str(s)?,
         }
+        Uart.write_str(s)
     }
 }
 
@@ -265,5 +267,21 @@ extern "C" fn boot() -> ! {
     }
     let _ = writeln!(con, "TIROL DISPLAY RAMFB {WIDTH}X{HEIGHT}");
     let _ = con.write_str("TIROL READY\n");
+
+    // E07 binding: echo the runner's challenge from A01's input page.
+    let mut challenge = [0u8; INPUT_LEN];
+    if !cfg!(feature = "skip-input") {
+        // SAFETY: as in A01: INPUT_BASE is the reserved 16 KiB input page
+        // (BootInfo.input, excluded from `free` and so from the framebuffer);
+        // only the host loader writes it, before the single vCPU starts.
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                INPUT_BASE as *const u8,
+                challenge.as_mut_ptr(),
+                INPUT_LEN,
+            )
+        };
+    }
+    let _ = write_challenge(&challenge, &mut con);
     halt()
 }

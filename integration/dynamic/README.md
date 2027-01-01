@@ -1,0 +1,75 @@
+# integration/dynamic (C06): controlled dynamic execution
+
+C-path rung 3 on the G1 kernel. The B06 kernel glue (A01, B01, A07, B02, B05) plus
+B07 (`from_prepared`), B08 (FP/SIMD) and C05 (user-mode startup: C03 loads and binds,
+the guest dyld runs initializers, then `main`, then libSystem `_exit`). The program
+imports a real guest dylib that is linked against the C04 libSystem, and runs at EL0.
+
+```
+integration/dynamic/check.sh        # everything below, then integration/raw/check.sh (~2 min warm)
+C06_SKIP_RAW=1 integration/dynamic/check.sh   # without the raw gate
+```
+
+## What runs
+
+| Launch | Store | Slides | T0 |
+|---|---|---|---|
+| 1 | c06prog, libSystem, libc06, dyld | set A | `DATA 1 1 CHALLENGE`, `EXIT 1 37` |
+| 2 | same | set B | `DATA 2 1 CHALLENGE`, `EXIT 2 37` |
+| 3 | libc06 missing | set A | `FAULT 3 MISSING_DYLIB` |
+| 4 | libc06 with one bind moved onto `__TEXT` | set A | `FAULT 4 FIXUP_BOUNDS` |
+
+then `CLEAN 0 0` (`expect/dynamic.json`). The host's 16-byte challenge is passed as
+`argv[1]` in hex. `c06prog` masks it, calls `c06_unmask` in libc06 through a bound
+pointer, and writes the result through libSystem's `write`. The unmask key comes from
+libc06's initializer, so the challenge comes back only if the initializer ran exactly
+once. Exit 37 also needs the pid that the initializer read through its own bound
+`getpid` to match. The check runs the same ELF twice with two challenges.
+
+A launch that C05 refuses prints `START n` and then `FAULT n <REASON>`. REASON is the
+C05/A12 reason, upper-cased (C06's convention, raised with the coordinator). The
+refused space is torn down before the next launch.
+
+`tools/diag.py` runs the `diag` build and checks these things independently:
+
+- Every image and every bound value differs between launches 1 and 2.
+- Every fixup lands in an image's text, and main binds into libc06's text.
+- Every system call comes from libSystem's slid text.
+- `getpid` comes before `write`.
+- Launches 3 and 4 never became tasks.
+- All frames and tables are returned.
+
+## Negative controls (vectors/c06-v0.json)
+
+| Build | Rejected as |
+|---|---|
+| `neg-with-dylib` | launch 3 runs: `unexpected_record` |
+| `neg-good-fixup` | launch 4 runs: `unexpected_record` |
+| `neg-no-init` (libc06 without its initializer) | `wrong_challenge` |
+| `neg-no-fp` (no B08 `start_task` or `preserve`) | `FAULT 1 UNSUPPORTED`: the compiled code uses SIMD |
+| `neg-leak` (refused spaces never destroyed) | `cleanup_delta`, `CLEAN 2 0` |
+| `diag` | `untyped_output` |
+| `diag,neg-same-slide` | diag.py: launches 1 and 2 share addresses |
+
+## Layout
+
+- `kernel/`: the QEMU kernel (standalone Cargo workspace). `src/guest.rs` starts
+  from integration/raw and adds a bump heap, a `HwSink` that builds B01 tables for
+  C05's A06 maps, the guest store and the launch order.
+- `fixtures/`: original C sources and `build.sh`. The images go into `build/`
+  and are never committed. LLVM versions differ between hosts, so the check is
+  behavioural and does not pin hashes; check.sh prints the hashes in its log.
+- `tools/malform.py`: makes the malformed-fixup library by moving its one classic
+  bind onto `__TEXT`.
+
+## Stubs
+
+None. G1, B07, B08, C03, C04 and C05 (`runtime/start`, b513c63) are used from main unchanged.
+
+## Limits
+
+- One task at a time. Both positive launches are the same program under two slide
+  sets. FP is preserved for a single task (B08); thread switching is F03.
+- The kernel has a 4 MiB bump heap that never reuses memory apart from the last
+  block. The four launches peak at about 1.5 MiB.
+- This result needs no Mac and cannot certify Mac parity.

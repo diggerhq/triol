@@ -1,0 +1,50 @@
+{
+ "negative-skip-ebs": {
+  "elapsed_s": 5.891,
+  "panic": "uefi_boot_services_live",
+  "result": "pass",
+  "t0": "boot_failure panic"
+ },
+ "negative-stale-key": {
+  "elapsed_s": 5.939,
+  "panic": "uefi_boot_services_live",
+  "result": "pass",
+  "t0": "boot_failure panic"
+ },
+ "negative-stale-map": {
+  "elapsed_s": 5.805,
+  "panic": "uefi_stale_map",
+  "result": "pass",
+  "t0": "boot_failure panic"
+ },
+ "positive-1024": {
+  "conventional_kib": 1011572,
+  "descriptors": 35,
+  "digest": "0xb49cdeec9c862e75",
+  "ebs_attempts": 1,
+  "elapsed_s": 5.938,
+  "map_key": "0x7a7",
+  "oem": "BOCHS",
+  "ram_kib": 1048576,
+  "result": "pass",
+  "rsdp": "0x7cb43018",
+  "system_table": "0x7ffd0018",
+  "t0": "pass pass",
+  "xsdt": "0x7cb43f18"
+ },
+ "positive-512": {
+  "conventional_kib": 487284,
+  "descriptors": 35,
+  "digest": "0xded499d8f1b3e053",
+  "ebs_attempts": 1,
+  "elapsed_s": 5.968,
+  "map_key": "0x7a5",
+  "oem": "BOCHS",
+  "ram_kib": 524288,
+  "result": "pass",
+  "rsdp": "0x5cb43018",
+  "system_table": "0x5ffd0018",
+  "t0": "pass pass",
+  "xsdt": "0x5cb43f18"
+ }
+}

@@ -10,7 +10,7 @@ ELF Header:
   Version:                           0x1
   Entry point address:               0x40200000
   Start of program headers:          64 (bytes into file)
-  Start of section headers:          901824 (bytes into file)
+  Start of section headers:          907576 (bytes into file)
   Flags:                             0x0
   Size of this header:               64 (bytes)
   Size of program headers:           56 (bytes)
@@ -21,8 +21,8 @@ ELF Header:
 
 Program Headers:
   Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
-  LOAD           0x010000 0x0000000040200000 0x0000000040200000 0x005358 0x005358 R E 0x10000
-  LOAD           0x018000 0x0000000040208000 0x0000000040208000 0x000818 0x000818 R   0x10000
+  LOAD           0x010000 0x0000000040200000 0x0000000040200000 0x005b40 0x005b40 R E 0x10000
+  LOAD           0x018000 0x0000000040208000 0x0000000040208000 0x000898 0x000898 R   0x10000
   LOAD           0x01c000 0x000000004020c000 0x000000004020c000 0x000000 0x020000 RW  0x10000
 
  Section to Segment mapping:

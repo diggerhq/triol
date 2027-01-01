@@ -1,0 +1,369 @@
+{
+ "after_end": "host_stop",
+ "challenge": "09518bacbeb6f823be18f4f475393a14",
+ "command": [
+  "/usr/bin/python3",
+  "-I",
+  "/workspace/triol/qa/demos/tap.py",
+  "--qmp",
+  "/tmp/tirol-e07-43fc4470cfdf.qmp",
+  "--dir",
+  "/tmp/e07/r1-96af1fe7",
+  "--at",
+  "T0 END",
+  "--",
+  "qemu-system-aarch64",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-device",
+  "ramfb",
+  "-qmp",
+  "unix:/tmp/tirol-e07-43fc4470cfdf.qmp,server=on,wait=off",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "build/v01/aarch64-unknown-none-softfloat/release/tirol-bootscreen",
+  "-device",
+  "loader,file=/tmp/tirol-t0-ogkd2vev/challenge.bin,addr=0x41000000,force-raw=on"
+ ],
+ "elapsed_s": 0.496,
+ "events": [
+  [
+   "serial",
+   0.213,
+   "5449524f4c2042"
+  ],
+  [
+   "serial",
+   0.213,
+   "4f4f"
+  ],
+  [
+   "serial",
+   0.2131,
+   "54"
+  ],
+  [
+   "serial",
+   0.2131,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2131,
+   "5449"
+  ],
+  [
+   "serial",
+   0.2132,
+   "52"
+  ],
+  [
+   "serial",
+   0.2132,
+   "4f"
+  ],
+  [
+   "serial",
+   0.2132,
+   "4c"
+  ],
+  [
+   "serial",
+   0.2132,
+   "20"
+  ],
+  [
+   "serial",
+   0.2133,
+   "45"
+  ],
+  [
+   "serial",
+   0.2133,
+   "4c"
+  ],
+  [
+   "serial",
+   0.2133,
+   "20"
+  ],
+  [
+   "serial",
+   0.2133,
+   "31"
+  ],
+  [
+   "serial",
+   0.2133,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2146,
+   "5449524f4c2052414d5f4d494220"
+  ],
+  [
+   "serial",
+   0.2155,
+   "353132"
+  ],
+  [
+   "serial",
+   0.2155,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2156,
+   "5449524f4c204752414e554c455f4b49422031360a"
+  ],
+  [
+   "serial",
+   0.2215,
+   "5449524f4c20444953504c41592052414d46422038303058"
+  ],
+  [
+   "serial",
+   0.2215,
+   "363030"
+  ],
+  [
+   "serial",
+   0.2215,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2216,
+   "544952"
+  ],
+  [
+   "serial",
+   0.2216,
+   "4f"
+  ],
+  [
+   "serial",
+   0.2217,
+   "4c"
+  ],
+  [
+   "serial",
+   0.2217,
+   "2052"
+  ],
+  [
+   "serial",
+   0.2217,
+   "45"
+  ],
+  [
+   "serial",
+   0.2217,
+   "4144"
+  ],
+  [
+   "serial",
+   0.2218,
+   "59"
+  ],
+  [
+   "serial",
+   0.2218,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2219,
+   "543020424f4f542031340a54302053"
+  ],
+  [
+   "serial",
+   0.2221,
+   "5441525420310a543020444154412031203120"
+  ],
+  [
+   "serial",
+   0.2221,
+   "3039"
+  ],
+  [
+   "serial",
+   0.2222,
+   "3531"
+  ],
+  [
+   "serial",
+   0.2222,
+   "38626163"
+  ],
+  [
+   "serial",
+   0.2222,
+   "6265"
+  ],
+  [
+   "serial",
+   0.2222,
+   "6236"
+  ],
+  [
+   "serial",
+   0.2222,
+   "6638"
+  ],
+  [
+   "serial",
+   0.2223,
+   "3233"
+  ],
+  [
+   "serial",
+   0.2223,
+   "6265"
+  ],
+  [
+   "serial",
+   0.2223,
+   "31386634"
+  ],
+  [
+   "serial",
+   0.2223,
+   "66343735"
+  ],
+  [
+   "serial",
+   0.2224,
+   "33393361"
+  ],
+  [
+   "serial",
+   0.2224,
+   "3134"
+  ],
+  [
+   "serial",
+   0.2224,
+   "0a"
+  ],
+  [
+   "serial",
+   0.2226,
+   "54302045584954203120300a"
+  ],
+  [
+   "stderr",
+   0.2295,
+   "4530372053435245454e203120313830203830307836303020373464613630393661366634343764653430643162313133313935343439376536386532633862643664363962383336626463366637373339306635353730370a"
+  ],
+  [
+   "serial",
+   0.2296,
+   "543020454e440a"
+  ]
+ ],
+ "expected": [
+  "T0 BOOT 14",
+  "T0 START 1",
+  "T0 DATA 1 1 CHALLENGE",
+  "T0 EXIT 1 0",
+  "T0 END"
+ ],
+ "kind": "tirol-t0-run",
+ "process_returncode": 143,
+ "profile": {
+  "at": [
+   "T0 END"
+  ],
+  "cpu": "max",
+  "e07_expect": "qa/demos/expect/boot-screen-proposed.json",
+  "e07_rung": 1,
+  "elf": "build/v01/aarch64-unknown-none-softfloat/release/tirol-bootscreen",
+  "elf_sha256": "95ab9fbb69e6b256a29bc6ad774b27cfb65a168a1a4ba7e49c822899a71bd828",
+  "input_addr": "0x41000000",
+  "limits": {
+   "chatter_bytes": 16384,
+   "chatter_line": 1024,
+   "data_bytes": 512,
+   "record_line": 1100,
+   "serial_bytes": 65536,
+   "stderr_bytes": 16384
+  },
+  "machine": "virt-8.2",
+  "name": "qemu-virt-tcg",
+  "qemu": "qemu-system-aarch64",
+  "ram_mib": 512,
+  "tap": "qa/demos/tap.py",
+  "tap_sha256": "f13d3f1a010f502417c1acbba1754eea00882bb5efa5ce0fa79217ec14fb0072"
+ },
+ "seed": "013b123d7a9ec7f19f95c2188a5812c86dec1b29e0135ea13ee872376d61f094",
+ "serial_sha256": "b940c40b419a332df458f007344fc885602d774889c02cb3074189df3c6923a3",
+ "stale": [],
+ "stop": "end",
+ "stop_detail": "",
+ "template": [
+  "/usr/bin/python3",
+  "-I",
+  "/workspace/triol/qa/demos/tap.py",
+  "--qmp",
+  "/tmp/tirol-e07-43fc4470cfdf.qmp",
+  "--dir",
+  "/tmp/e07/r1-96af1fe7",
+  "--at",
+  "T0 END",
+  "--",
+  "qemu-system-aarch64",
+  "-machine",
+  "virt-8.2,gic-version=3,virtualization=off,secure=off",
+  "-accel",
+  "tcg",
+  "-cpu",
+  "max",
+  "-smp",
+  "1",
+  "-m",
+  "512M",
+  "-device",
+  "ramfb",
+  "-qmp",
+  "unix:/tmp/tirol-e07-43fc4470cfdf.qmp,server=on,wait=off",
+  "-display",
+  "none",
+  "-monitor",
+  "none",
+  "-serial",
+  "stdio",
+  "-nic",
+  "none",
+  "-no-reboot",
+  "-kernel",
+  "build/v01/aarch64-unknown-none-softfloat/release/tirol-bootscreen",
+  "-device",
+  "loader,file={challenge},addr=0x41000000,force-raw=on"
+ ],
+ "v": 0,
+ "verdict": {
+  "class": "pass",
+  "detail": "5 records",
+  "line": null,
+  "reason": "pass",
+  "status": "pass"
+ }
+}
