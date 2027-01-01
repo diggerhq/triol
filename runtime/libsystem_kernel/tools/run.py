@@ -230,6 +230,9 @@ def main():
         for al in row["aliases"]:
             if trie.get(al) != trie[sym]:
                 bad.append(al + ":alias")
+    # Check the public import independently of the generated alias list.
+    if decoded_bsd.get("___gethostuuid") != 142 or trie.get("_gethostuuid") != trie.get("___gethostuuid"):
+        bad.append("_gethostuuid:selector or alias")
     step("roundtrip_bsd_stub_shapes", not bad, " ".join(bad[:8]))
     gen_bsd = {s: r["nr"] for s, r in table["bsd"].items()}
     step("roundtrip_bsd_decoded_equals_table", decoded_bsd == gen_bsd, "%d stubs" % len(decoded_bsd))
