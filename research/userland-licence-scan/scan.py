@@ -114,6 +114,7 @@ def scan_fork(src, fork, comp, r, pol):
                  for f in [(d + "/" + f) if d else f]]
         files = extra + files
     s = i01.scan_tree(root, files, r, pol)
+    stock = i01.scan_tree(root, files, rules(stock=True), pol)
     lic = s["licenses"]
     if fork["kind"] == "tirol":
         # Original Tirol code carries no per-file header; its A11 sidecar is the grant.
@@ -133,6 +134,10 @@ def scan_fork(src, fork, comp, r, pol):
         "v": 0, "tool": TOOL, "fork": fork["fork"], "path": fork["path"], "kind": fork["kind"],
         "url": fork["url"], "revision": fork["revision"], "dylibs": fork["dylibs"],
         "tree_sha256": i01.tree_digest({rel_of[f]: digests[f] for f in own}),
+        "stock_counts": dict(sorted(collections.Counter(
+            stock["licenses"][f]["license"] for f in own).items())),
+        "stock_differences": {rel_of[f]: [v["license"], v["evidence"]]
+                              for f in own for v in [stock["licenses"][f]] if v != lic[f]},
         "governing": {f: lic[f]["license"] for f in extra},
         "files": {rel_of[f]: [lic[f]["license"], lic[f]["evidence"]] for f in own},
         "compiled": sorted(rel_of[f] for f in cset),
@@ -144,19 +149,25 @@ def scan_fork(src, fork, comp, r, pol):
     return out
 
 
-def cmd_scan(src, out_dir):
+def cmd_scan(src, out_dir, name=None):
     r, pol = rules(), i01.a11.load_policy()
     comp = set(compiled_paths())
     os.makedirs(out_dir, exist_ok=True)
     seen = set()
     for fork in forks()["forks"]:
+        if name and fork["fork"] != name:
+            continue
         rep = scan_fork(src, fork, comp, r, pol)
+        if not rep["files"]:
+            raise SystemExit("Empty fork: " + fork["fork"])
         seen.update(fork["path"] + "/" + f for f in rep["compiled"])
         with open(os.path.join(out_dir, fork["fork"] + ".json"), "w", encoding="utf-8") as f:
             json.dump(rep, f, indent=0, sort_keys=True)
             f.write("\n")
         print("%-24s %5d files  %4d compiled  %s" % (fork["fork"], len(rep["files"]),
               len(rep["compiled"]), label_of(rep["compiled_counts"]) or "-"))
+    if name:
+        return 0
     skip = tuple(n["path"] + "/" for n in forks().get("not_forks", []))
     missing = sorted(p for p in comp - seen if not p.startswith(skip))
     if missing:  # compiled files of a library outside every fork: report, don't drop
@@ -306,12 +317,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("scan"); p.add_argument("src"); p.add_argument("--out", default=os.path.join(HERE, "reports"))
+    p.add_argument("--fork", choices=[f["fork"] for f in forks()["forks"]])
     sub.add_parser("labels")
     p = sub.add_parser("check"); p.add_argument("--map")
     p = sub.add_parser("verify"); p.add_argument("src")
     a = ap.parse_args(argv)
     if a.cmd == "scan":
-        return cmd_scan(a.src, a.out)
+        return cmd_scan(a.src, a.out, a.fork)
     if a.cmd == "labels":
         return cmd_labels()
     if a.cmd == "check":

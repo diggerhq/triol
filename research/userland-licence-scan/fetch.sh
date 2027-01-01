@@ -1,26 +1,29 @@
 #!/bin/sh
-# Fetch the sources scan.py reads: Darling at the revision in forks.json and every
-# submodule fork at its pinned commit (shallow, verified). Network, no build.
-#   ./fetch.sh DIR        -> DIR/darling, then: python3 -I scan.py verify DIR/darling
+# Fetch just the repository needed for one report. Use an empty scratch directory.
 set -eu
-here=$(cd "$(dirname "$0")" && pwd)
-dir=${1:?usage: fetch.sh DIR}
-mkdir -p "$dir"
-fetch() {  # DEST URL REV
-  [ -e "$1/.git" ] && return 0
-  rm -rf "$1"
-  git init -q "$1"
-  git -C "$1" fetch -q --depth 1 "$2" "$3"
-  git -C "$1" -c advice.detachedHead=false checkout -q FETCH_HEAD
-  test "$(git -C "$1" rev-parse HEAD)" = "$3"
-  echo "fetched ${1#"$dir/"} $3"
-}
-python3 -I -c '
-import json, sys
-d = json.load(open(sys.argv[1]))
-print("darling", d["darling"]["url"], d["darling"]["revision"])
-for f in d["forks"]:
-    if f["kind"] == "submodule":
-        print("darling/" + f["path"], f["url"], f["revision"])
-' "$here/forks.json" | while read -r dest url rev; do fetch "$dir/$dest" "$url" "$rev"; done
-echo "fetch: $dir/darling"
+cd "$(dirname "$0")"
+dir=${1:?usage: fetch.sh DIR FORK}
+name=${2:?missing fork}
+python3 -I - "$dir" "$name" <<'PY'
+import json, pathlib, subprocess, sys
+manifest = json.loads(pathlib.Path("forks.json").read_text())
+fork = next(f for f in manifest["forks"] if f["fork"] == sys.argv[2])
+if fork["kind"] == "tirol":
+    sys.exit()
+dest = pathlib.Path(sys.argv[1]) / "darling"
+if fork["kind"] == "submodule":
+    dest /= fork["path"]
+else:
+    fork = manifest["darling"]
+def git(*args):
+    return subprocess.check_output(["git", "-C", dest, *args], text=True).strip()
+if not (dest / ".git").is_dir():
+    dest.mkdir(parents=True, exist_ok=True)
+    if any(dest.iterdir()):
+        sys.exit(f"Refusing to overwrite {dest}")
+    git("init", "-q")
+    git("fetch", "-q", "--depth=1", fork["url"], fork["revision"])
+    git("checkout", "-q", "--detach", "FETCH_HEAD")
+if git("rev-parse", "HEAD") != fork["revision"] or git("status", "--porcelain"):
+    sys.exit(f"Wrong revision or dirty tree: {dest}")
+PY
