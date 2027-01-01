@@ -12,7 +12,8 @@
    "lane": "original-support",
    "origin": "original",
    "authors": [
-    "Claude via OpenComputer C05/B07 worker thread"
+    "Claude via OpenComputer C05/B07 worker thread",
+    "Claude via OpenComputer F08-4 worker thread"
    ],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer C05/B07 worker thread), 2027-01-01",
@@ -26,7 +27,7 @@
    "classes": [],
    "status": "recorded",
    "unknowns": [],
-   "notes": "Original Rust crate (no external crates; depends on in-repo kernel/tasks (B05), kernel/memory (A06), kernel/traps (A07); dev-depends on kernel/image (A05) and runtime/start (C05)). The QEMU step reuses runtime/start's fixtures and EL1 test kernel; all binaries are built under target/ and never committed."
+   "notes": "Original Rust crate (no external crates; depends on in-repo kernel/tasks (B05), kernel/memory (A06), kernel/traps (A07); dev-depends on kernel/image (A05) and runtime/start (C05)). The QEMU step reuses runtime/start's fixtures and EL1 test kernel; all binaries are built under target/ and never committed. F08-4 (2027-01-01): src/lib.rs launch/El0Regs/arch::install, the F08-4 tests and qemu/payloads/tsd.s are original. qemu/ (Cargo.toml, build.rs, link.ld, src/entry.S, src/main.rs, src/guest.rs, payloads/build.sh) is adapted from in-repo integration/raw/kernel (B06, original, same license); it embeds A04's success.macho (fixtures/static, built from source). Built payloads and kernels go to qemu/build/ and are never committed."
   }
  ]
 }

@@ -1,0 +1,16 @@
+{
+ "v": 0,
+ "ticket": "F08-4",
+ "input_addr": "0x41000000",
+ "tsd_va": "0x7fffffe00000",
+ "cntkctl_el1": "0x2",
+ "payloads": {
+  "success": "277a8e31da4b8ef58d18f3fde42df5e7585cb87da2f616dbdb67d9b71876fdc2",
+  "tsd": "cd60807677906950df09b023d299c9e37cf1e8a4ca74ce115102529472b254da"
+ },
+ "expect_file": "expect/tsd.json",
+ "negatives": [
+  {"name": "neg-no-tsd", "what": "B07 from_prepared, TPIDRRO_EL0 left 0; probe exits 101", "reason": "unexpected_record", "got": "T0 EXIT 1 101"},
+  {"name": "neg-counter-trap", "what": "CNTKCTL_EL1 = 0; mrs CNTFRQ_EL0 traps (ESR EC 0x18)", "reason": "unexpected_record", "got": "T0 FAULT 1 UNDEFINED"}
+ ]
+}
