@@ -577,13 +577,7 @@ pub(crate) fn decode_profile<'a>(
     aliases: bool,
     large: bool,
 ) -> FR<Vec<RawFixup<'a>>> {
-    // A signature command only selects a parsing budget. C03 verifies
-    // the actual signature and repeats planning before mapping.
-    let limit = if aliases
-        && large
-        && img.kind == crate::macho::Kind::Dylib
-        && img.ignored.contains(&crate::macho::LC_CODE_SIGNATURE)
-    {
+    let limit = if img.large_dylib(aliases, large) {
         LARGE_DYLIB_FIXUPS
     } else {
         MAX_FIXUPS

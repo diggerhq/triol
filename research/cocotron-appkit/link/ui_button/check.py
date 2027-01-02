@@ -46,7 +46,7 @@ def sources(a, work, target):
     return [*src, HERE / "Button.swift"], pins
 
 
-def native(a, extra=(), clients=(), prepare=sources):
+def native(a, extra=(), clients=(), prepare=sources, library_flags=(), module_flags=()):
     work = a.work / "linux"
     work.mkdir()
     src, _ = prepare(a, work, False)
@@ -65,6 +65,7 @@ def native(a, extra=(), clients=(), prepare=sources):
         "-L",
         num,
         "-lCoreGraphics",
+        *module_flags,
     ]
     subprocess.run(
         [
@@ -77,6 +78,7 @@ def native(a, extra=(), clients=(), prepare=sources):
             *src,
             "-o",
             "libSwiftUI.so",
+            *library_flags,
         ],
         cwd=work,
         check=True,
@@ -179,7 +181,18 @@ def negative(work, src, flags, run, group):
     require("concrete witness", prefix + "WP" in needs, True)
 
 
-def check_group(a, here, extra, export_hash, coverage, fixups, prepare=sources):
+def check_group(
+    a,
+    here,
+    extra,
+    export_hash,
+    coverage,
+    fixups,
+    prepare=sources,
+    flags_extra=(),
+    linked_objects=(),
+    libraries=(),
+):
     work = a.work
     work.mkdir()
     src, pins = prepare(a, work, True)
@@ -187,6 +200,7 @@ def check_group(a, here, extra, export_hash, coverage, fixups, prepare=sources):
     _, swift, ld = prior.toolchain(a)
     flags = [
         *swift,
+        *flags_extra,
         "-I",
         a.observation,
         "-I",
@@ -255,6 +269,12 @@ def check_group(a, here, extra, export_hash, coverage, fixups, prepare=sources):
     objects = [a.base / "Shortcuts.o", a.base / "Constants.o"]
     for p in [*providers, *objects]:
         require(p.name, digest(p), pins[p.name])
+    for install_name, sha in libraries:
+        ids.append(install_name)
+        provider = a.sdk / install_name[1:]
+        require(install_name, digest(provider), sha)
+        providers.append(provider)
+    objects.extend(linked_objects)
     image = work / "SwiftUI"
     run(
         *ld,
@@ -266,9 +286,9 @@ def check_group(a, here, extra, export_hash, coverage, fixups, prepare=sources):
         "-current_version",
         "1",
         *objects,
-        *providers[:-1],
+        *providers[:9],
         "Full.o",
-        a.combine,
+        *providers[9:],
         "-exported_symbols_list",
         "exports",
         "-o",
