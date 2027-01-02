@@ -365,7 +365,7 @@ MACH_RCV_LARGE poll (0x03000106). This test supplies none of those.
 Original code. Trap ABI facts from runtime/libsystem_kernel/facts/
 xnu-l04.json and Darling XNU 45136fd1 bsd/vm/vm_unix.c (APSL 2.0).
 
-### One declared bootstrap service
+### Bootstrap services for one job
 
 Set `C05_BOOTSTRAP_SERVICE=com.apple.coreservices.launchservicesd.mach`
 when invoking `harness/build.sh` to enable single-child mode and a local
@@ -374,6 +374,32 @@ right and declares the service before EL0 starts. This lets clients queue
 messages before check-in, including clients that cache the first lookup.
 Only the image in trusted exec catalog slot 1 can claim the endpoint.
 The launcher must put the intended listener there.
+
+For LaunchServices, build with both names in a fresh output directory.
+
+```sh
+mkdir "$OUT"
+C05_BOOTSTRAP_SERVICE=com.apple.coreservices.launchservicesd.mach \
+C05_BOOTSTRAP_SECOND_SERVICE=com.apple.coreservices.launchservicesd \
+sh runtime/start/harness/build.sh "$OUT"
+```
+
+Darling 2e20fd3d launchservicesd.m:72–85 resumes the named XPC listener
+before LSDStartMachListener. libxpc 12de628 src/connection.m:1082 checks
+in the unsuffixed service. LSDMachListener.m:523–531 then checks in the
+separate .mach service and creates a loopback to the first name (default
+environment, flags zero). Each endpoint has its own receive right and
+queue. Both belong to catalog job 1. Duplicate declarations fail boot.
+
+Signed X/Y probes first try the unsuffixed check-in. With only .mach
+declared they exit 64 on BOOTSTRAP_UNKNOWN_SERVICE. With both names
+they verify distinct receive rights, loopback delivery of a raw Mach
+descriptor, the queued .mach request and cleanup of both names (exit 37).
+This checks the bootstrap dependency only. The daemon starts dispatch
+and scans bundles before these calls. A dynamic trace is needed to
+identify the first failure of the full executable. The XPC handshake
+itself uses MOVE_RECEIVE plus MAKE_SEND (connection.m:1129–1139),
+which the raw guest send path does not yet accept.
 
 The F05 server processes simple vproc requests sent to the actual F04
 bootstrap right. Check-in (402, 168 bytes, options 3) moves the receive

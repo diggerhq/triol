@@ -633,9 +633,13 @@ with tempfile.TemporaryDirectory() as tmp:
             print("PASS ext2 shell profile", label)
     pack = runpy.run_path(str(root / "tools/execpack.py"))["pack"]
     registry = out / "registry-build"
-    registry.mkdir()
-    subprocess.run(["env", "C05_BOOTSTRAP_SERVICE=com.apple.coreservices.launchservicesd.mach",
-                    "sh", root / "harness/build.sh", registry], check=True)
+    dual = out / "dual-build"
+    for profile, extra_env in [(registry, []), (dual, [
+            "C05_BOOTSTRAP_SECOND_SERVICE=com.apple.coreservices.launchservicesd"])]:
+        profile.mkdir()
+        subprocess.run(["env", "-u", "C05_BOOTSTRAP_SECOND_SERVICE",
+                        "C05_BOOTSTRAP_SERVICE=com.apple.coreservices.launchservicesd.mach",
+                        *extra_env, "sh", root / "harness/build.sh", profile], check=True)
     for label, slides in run["SLIDES"].items():
         catalog = out / ("catalog-" + label)
         pack(catalog, [out / label])
@@ -660,17 +664,19 @@ with tempfile.TemporaryDirectory() as tmp:
         if "C05 K EXIT status=37 via=libSystem" not in serial or "el1_traps=0" not in serial:
             raise RuntimeError(serial[-2000:])
         print("PASS 128 MiB aligned VM regions, 32 KiB pipe, WNOHANG, nonblocking and broken reader", label)
-        dest = out / ("bootstrap-" + label)
-        rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
-                                       args=[run["MAIN"], "B"])
-        if rc:
-            raise RuntimeError((result, err))
-        pack(catalog, [dest])
-        for boot_kernel, status in [(child, 54), (registry, 37)]:
-            serial = run["qemu"](str(dest), str(boot_kernel / "kernel.elf"), 10, catalog=catalog)
-            if f"C05 K EXIT status={status} via=libSystem" not in serial or "el1_traps=0" not in serial:
-                raise RuntimeError(serial[-2000:])
-        print("PASS bootstrap disabled control, early lookup, check-in, queued delivery and death", label)
+        for mode, cases in [("B", [(child, 54), (registry, 37)]),
+                            ("X", [(registry, 64), (dual, 37)])]:
+            dest = out / ("bootstrap-" + mode + label)
+            rc, result, err = run["tstart"](str(dest), inputs, slides, extra=opts,
+                                           args=[run["MAIN"], mode])
+            if rc:
+                raise RuntimeError((result, err))
+            pack(catalog, [dest])
+            for boot_kernel, status in cases:
+                serial = run["qemu"](str(dest), str(boot_kernel / "kernel.elf"), 10, catalog=catalog)
+                if f"C05 K EXIT status={status} via=libSystem" not in serial or "el1_traps=0" not in serial:
+                    raise RuntimeError((mode, boot_kernel, serial[-2000:]))
+            print("PASS bootstrap omission, check-in, queued delivery and death", mode, label)
         for mode, ec, far in [("h", None, None), ("b", None, None), ("a", None, None), ("g", None, None), ("s", None, None), ("i", None, None), ("c", None, None), ("n", None, None), ("f", None, None), ("o", None, None), ("p", None, None), ("e", None, None), ("w", "24", "fffffc100"),
                               ("r", "24", "fffff4025"), ("x", "20", "fffffc000"),
                               ("y", "20", "fffff4000"),

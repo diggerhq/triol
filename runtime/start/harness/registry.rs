@@ -1,4 +1,4 @@
-//! Opt-in C05 root bootstrap for one declared service. EL1 owns the
+//! Opt-in C05 root bootstrap for one job with up to two services. EL1 owns the
 //! receive port in the initial task's kernel service space for this boot.
 use super::Ports;
 use tirol_mach::{abi::*, msg, Ipc, MsgErr, TaskId, MAX_NAMES};
@@ -10,7 +10,6 @@ use tirol_mig::{
 pub(super) struct Registry {
     owner: TaskId,
     server: Server,
-    slot: u8,
 }
 
 impl Registry {
@@ -19,10 +18,14 @@ impl Registry {
     }
 
     pub(super) fn reap(&mut self, ipc: &mut Ipc) {
-        let port = self.server.port(self.slot);
-        if port != PORT_NULL && ipc.mod_refs(self.owner, port, RIGHT_DEAD_NAME, 0) == KERN_SUCCESS {
-            ipc.deallocate(self.owner, port);
-            self.server.forget(self.slot);
+        for slot in 0..tirol_mig::bootstrap::MAX_SERVICES as u8 {
+            let port = self.server.port(slot);
+            if port != PORT_NULL
+                && ipc.mod_refs(self.owner, port, RIGHT_DEAD_NAME, 0) == KERN_SUCCESS
+            {
+                ipc.deallocate(self.owner, port);
+                self.server.forget(slot);
+            }
         }
     }
 }
@@ -40,22 +43,25 @@ pub extern "C" fn c05_registry_init(ports: &mut Ports) -> u32 {
     let Some(bootstrap) = ipc.alloc_receive(owner) else {
         return 1;
     };
-    let Some(endpoint) = ipc.alloc_receive(owner) else {
-        return 1;
-    };
-    if ipc.make_send_local(owner, bootstrap) != 0 || ipc.make_send_local(owner, endpoint) != 0 {
+    if ipc.make_send_local(owner, bootstrap) != 0 {
         return 1;
     }
     let mut server = Server::new(bootstrap);
-    let Ok(slot) = server.declare(name.as_bytes(), endpoint) else {
-        return 1;
-    };
+    for service in [Some(name), option_env!("C05_BOOTSTRAP_SECOND_SERVICE")]
+        .into_iter()
+        .flatten()
+    {
+        let Some(endpoint) = ipc.alloc_receive(owner) else {
+            return 1;
+        };
+        if ipc.make_send_local(owner, endpoint) != 0
+            || server.declare(service.as_bytes(), endpoint).is_err()
+        {
+            return 1;
+        }
+    }
     ports.bootstrap = bootstrap;
-    ports.registry = Some(Registry {
-        owner,
-        server,
-        slot,
-    });
+    ports.registry = Some(Registry { owner, server });
     0
 }
 

@@ -8,6 +8,10 @@ out=$1
 KF="--target=aarch64-none-elf -ffreestanding -fno-builtin -nostdlib -mgeneral-regs-only -mstrict-align -ffixed-x18 -fno-pic -O1"
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then KF="$KF -DC05_SERIAL_STDIN"; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then C05_SINGLE_CHILD=1; fi
+if [ -n "${C05_BOOTSTRAP_SECOND_SERVICE:-}" ] && [ -z "${C05_BOOTSTRAP_SERVICE:-}" ]; then
+  echo "C05_BOOTSTRAP_SECOND_SERVICE requires C05_BOOTSTRAP_SERVICE" >&2
+  exit 1
+fi
 if [ -n "${C05_BOOTSTRAP_SERVICE:-}" ]; then
   C05_SINGLE_CHILD=1
   KF="$KF -DC05_BOOTSTRAP"
