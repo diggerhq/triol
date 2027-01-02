@@ -84,3 +84,17 @@ sleep_objs=("${objs[@]/mig.c.o/mig-dir.o}")
 ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-reply -o sleep.dylib "${sleep_objs[@]/compat.o/compat-sleep.o}" pgroup.o reply.o nanosleep.o
 llvm-nm -gjU sleep.dylib | sort | diff -u exports-reply -
 echo "3041c626ed3f0a9a4830d799d3455d85138cada44a83ea5e8f4d0d88d5ace901  sleep.dylib" | sha256sum -c -
+
+# The public arm64 caller passes mach_timespec_t in x1. Only the raw
+# semaphore_timedwait_trap takes seconds and nanoseconds separately.
+python3 -IB - <<'PY'
+from pathlib import Path
+src = Path('gen/bsd.S').read_text()
+label = '_semaphore_timedwait:\n'
+assert src.count(label + 'movn x16, #37\nsvc #0x80\nret\n') == 1
+Path('bsd-timed.S').write_text(src.replace(label, label + 'lsr x2, x1, #32\nmov w1, w1\n'))
+PY
+"${cc[@]}" -c bsd-timed.S -o bsd-timed.o
+ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-reply -o timed.dylib "${sleep_objs[@]/bsd.S.o/bsd-timed.o}" pgroup.o reply.o
+llvm-nm -gjU timed.dylib | sort | diff -u exports-reply -
+echo "fc210f3f60d80db7c3dd763b96ab4b5413484496e7f1c807081e9e0e7f21e0ba  timed.dylib" | sha256sum -c -

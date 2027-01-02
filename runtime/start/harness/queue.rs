@@ -67,6 +67,23 @@ impl Ports for UserOnly {
     }
 }
 
+#[cfg(feature = "worker")]
+fn now_ns() -> u64 {
+    // The worker profile validated this fixed counter frequency at init.
+    let scale = tirol_commpage::time::timebase(worker::frequency()).unwrap();
+    tirol_kevent_ext::abi::mach_to_ns(crate::runloop::ticks(), scale.numer, scale.denom)
+}
+
+#[cfg(feature = "worker")]
+pub(super) fn resume(queues: &mut Queues, pending: calls::Pending) -> Option<Result<u64, u64>> {
+    let now = now_ns();
+    queues.advance(now, &mut |_| {});
+    match calls::resume(queues, &UserOnly, &mut UserOnly, &mut Memory, pending, now) {
+        Sys::Ret(r) => Some(r.map_err(|e| e as u64)),
+        Sys::Block(_) => None,
+    }
+}
+
 impl Local {
     pub fn queue_call(&mut self, nr: u64, args: &[u64; 8]) -> Option<Result<u64, i32>> {
         let fd = args[0] as i32;
@@ -90,6 +107,14 @@ impl Local {
                 if nr == SYS_KEVENT_QOS && args[7] as u32 & KEVENT_FLAG_WORKQ != 0 {
                     return Some(Err(ENOTSUP));
                 }
+                #[cfg(feature = "worker")]
+                let now = {
+                    let time = now_ns();
+                    self.queues.advance(time, &mut |_| {});
+                    time
+                };
+                #[cfg(not(feature = "worker"))]
+                let now = 0;
                 let r = calls::syscall(
                     &mut self.queues,
                     &UserOnly,
@@ -97,12 +122,20 @@ impl Local {
                     &mut Memory,
                     nr,
                     *args,
-                    0,
+                    now,
                     &mut |_| {},
                 )?;
                 Some(match r {
                     Sys::Ret(r) => r,
                     Sys::Block(p) => {
+                        #[cfg(feature = "worker")]
+                        if nr == SYS_KEVENT_QOS
+                            && self.pthread.wq.live() != 0
+                            && self.pair.as_mut().is_some_and(|pair| pair.defer_queue(p))
+                        {
+                            // The scheduler replaces this temporary result before EL0 resumes.
+                            return Some(Ok(0));
+                        }
                         self.queues.cancel(p.id);
                         Err(EAGAIN)
                     }
