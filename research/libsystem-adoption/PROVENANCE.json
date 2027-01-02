@@ -1,0 +1,37 @@
+{
+  "v": 0,
+  "note": "L15-4-1-1 link research. No change to underlying licenses.",
+  "records": [
+    {
+      "id": "tirol-l15-4-1-1-adoption",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex, replay.py and LLVM 19.1.7",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "model-generated",
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Guest resolution, errno and provider initialization remain untested."
+      ],
+      "notes": "Original host checks and interface facts from C04, #379, #342, #382, #211 and #270. See check.sh for immutable commits. No binaries or third-party sources included."
+    }
+  ]
+}
