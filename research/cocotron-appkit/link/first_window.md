@@ -42,6 +42,24 @@ link/appkit.py (including its original AppKit.inputs and build objects).
 python3 -IB link/tirol_display.py "$scratch/src" "$scratch/combined" "$scratch/display"
 ```
 
+For an independent screen identity comparison use a second output path.
+
+```sh
+python3 -IB link/tirol_display.py --cg-screen-id "$scratch/src" "$scratch/combined" "$scratch/display-id"
+```
+
+Only this opt-in backend sets the screen's cgDirectDisplayID from
+CGMainDisplayID(), which returns the first active display ID or zero.
+Both builds check the presence or absence of that import and selector.
+Keep the signed #817 baseline before testing the change. For a customized
+backend add `-DTIROL_CG_SCREEN_ID` to its existing compile flags, keeping
+keyboard and presentation options unchanged. Substitute only that object
+in a fresh strict AppKit link. Compare exports and providers, then repeat
+the signed cg and screen probes on both layouts. Require the same active,
+online and main ID and mask and a matching NSScreenNumber. A nonzero mask
+can reach WebCore's required renderer calls. Test optional discovery
+before adopting this variant on systems without OpenGL.
+
 The script rebuilds the pinned NSApplication.m constructor variant in scratch.
 For a standalone executable, the main bundle path can be nil. Comparing
 its extension then returns zero, the same value as NSOrderedSame. Skip
