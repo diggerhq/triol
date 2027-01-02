@@ -149,3 +149,23 @@ ABI facts for this original helper come from Darling 2e20fd3d's XNU
 `bsd/sys/spawn_internal.h` and `libsyscall/wrappers/spawn/posix_spawn.c`.
 The 32-bit group starts at offset 12 after two shorts and two signal sets.
 A missing handle returns EINVAL. No XNU source is built or included.
+
+The final optional research image `$out/obj/reply.dylib` adds three
+imports to the preceding layout probe (961 exports). The host checks use
+original wire vectors. They do not execute the kernel or a framework.
+
+- IOKit's `mig_reply_setup` prepares a 36-byte MIG error reply using
+  L04's NDR record. The caller supplies the return code and voucher.
+- libbsm's legacy `getaudit` uses the existing `getaudit_addr` wrapper
+  (BSD 357) and projects the first terminal address word. Its host test
+  injects a record and a failure. Guest syscall support remains unverified.
+- MobileGestalt's private `__darling_get_platform_identity` returns EIO
+  without writing an identity because Tirol has no Darling server cache.
+  Device identification remains unavailable. Keep this compatibility
+  refusal confined to the host probe.
+
+Interface facts are from Darling 2e20fd3d under `src/external/xnu`,
+specifically `osfmk/mach/message.h`, `libsyscall/mach/mig_reply_setup.c`,
+`bsd/bsm/audit.h`, `libsyscall/wrappers/legacy/getaudit.c` and Darling's
+`linux_premigration/ext/for-platform-identity.c`. No upstream code is
+compiled into these helpers.

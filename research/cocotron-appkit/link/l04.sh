@@ -8,6 +8,7 @@ w=${1:?fresh absolute path}
 mkdir -- "$w"
 cp research/cocotron-appkit/link/getcpu.S "$w/"
 cp research/cocotron-appkit/link/pgroup{,_test}.c "$w/"
+cp research/cocotron-appkit/link/layout_support{,_test}.c "$w/"
 b=runtime/libsystem_kernel
 c=runtime/darling-closure
 git archive 44139e0a6bce897bfaefc237fff63ab8b5ab3409 "$b" spec | tar -xC "$w"
@@ -55,3 +56,12 @@ test "$(wc -l <exports-layout)" = 958
 ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-layout -o layout.dylib "${objs[@]}" pgroup.o
 llvm-nm -gjU layout.dylib | sort | diff -u exports-layout -
 echo "088812467041064c745a72a968995e48ff2ffd09c91cedadf95790042c5618f8  layout.dylib" | sha256sum -c -
+# Probe the remaining three imports separately from the two pinned inputs.
+cc -O2 ../layout_support_test.c ../layout_support.c -o reply-test
+./reply-test
+"${cc[@]}" -O2 -ffreestanding -fno-stack-protector -ffixed-x18 -mgeneral-regs-only -c ../layout_support.c -o reply.o
+{ cat exports-layout; printf "%s\n" _mig_reply_setup _getaudit ___darling_get_platform_identity; } | sort -u >exports-reply
+test "$(wc -l <exports-reply)" = 961
+ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-reply -o reply.dylib "${objs[@]}" pgroup.o reply.o
+llvm-nm -gjU reply.dylib | sort | diff -u exports-reply -
+echo "70ba4266c5fb20be51b73d0eeb587961369f20dae35971c333041ea98d8a1554  reply.dylib" | sha256sum -c -
