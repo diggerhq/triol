@@ -833,7 +833,10 @@ reapplying the changes. Timer deadlines use the guest counter and Mach
 timebase. The scheduler checks events at syscall boundaries and during
 bounded sleeps when neither thread can run. A CPU-bound main thread can
 still delay the worker. The signed fixture checks reuse flags, thread-local
-state, a user trigger from main, an absolute Mach timer and EBADF on close.
+state, a user trigger from main and EBADF on close. It arms an absolute
+Mach one-shot both in the worker call and from main after the worker
+parks. K04 accepts the leeway hint and fires at the deadline. A second
+immediate poll must be empty.
 This alone does not establish delivery of future Dispatch callbacks.
 
 Mach wait-until (-90) accepts an absolute virtual counter deadline no

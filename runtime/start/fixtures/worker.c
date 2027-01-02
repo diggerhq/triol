@@ -90,6 +90,11 @@ struct event_qos {
   unsigned fflags, xflags;
   word data, ext[4];
 };
+// The signed Dispatch trace uses an absolute Mach one-shot with leeway.
+static struct event_qos timer = {
+  .ident=~255ul, .filter=-7, .flags=0x15, .qos=0x02000000,
+  .tag=72, .fflags=0x118, .ext={0,1000000,0,0}
+};
 static volatile word runs, saved_self, saved_port, queue_fd, delivered;
 
 static void queue_start(word self, word port, word bottom, word events, word flags, word count) {
@@ -108,19 +113,20 @@ static void queue_start(word self, word port, word bottom, word events, word fla
         out.ident != 44 || out.tag != 71 || out.filter != -10) call(1,197,0,0,0,0,0);
     delivered = 1;
   }
-  if (runs == 5) {
-    word deadline = now() + 125000;
-    struct event_qos in = {.ident=45,.filter=-7,.flags=0x11,.tag=72,
-                           .fflags=0x108,.data=deadline}, out;
-    if (call8(374,queue_fd,(word)&in,1,(word)&out,1,0,0,0) != 1 ||
-        now() < deadline || out.ident != 45 || out.filter != -7 ||
-        out.tag != 72 || !out.data) call(1,198,0,0,0,0,0);
-    delivered = 2;
+  if (runs == 5 || runs == 6) {
+    struct event_qos out[16];
+    word buffer[4], space = sizeof buffer;
+    if (runs == 5) timer.data = now() + 125000;
+    if (call8(374,queue_fd,(word)&timer,runs == 5,(word)out,16,(word)buffer,(word)&space,0) != 1 ||
+        now() < timer.data || out[0].ident != timer.ident || out[0].filter != -7 ||
+        out[0].tag != timer.tag || out[0].data != 1 || (out[0].flags & 0x4000) ||
+        call8(374,queue_fd,0,0,(word)out,16,0,0,1)) call(1,198,0,0,0,0,0);
+    delivered = runs - 3;
   }
-  if (runs == 6) {
+  if (runs == 7) {
     struct event_qos out;
     if (call8(374,queue_fd,0,0,(word)&out,1,0,0,0) != -9) call(1,202,0,0,0,0,0);
-    delivered = 3;
+    delivered = 4;
   }
   call(368,4,0,0,0,0,0);
   call(1,193,0,0,0,0,0);
@@ -200,7 +206,11 @@ int main(void) {
   if (call8(374,queue_fd,(word)&trigger,1,0,0,0,0,0) || delivered != 1) return 200;
   if (call(368,0x20,0,1,0x2000000,0,0) || runs != 5 ||
       call(-90,now()+1250000,0,0,0,0,0) || delivered != 2) return 201;
-  if (call(368,0x20,0,1,0x2000000,0,0) || runs != 6 || delivered != 2 ||
-      call(6,queue_fd,0,0,0,0,0) || delivered != 3) return 203;
+  if (call(368,0x20,0,1,0x2000000,0,0) || runs != 6 || delivered != 2) return 204;
+  timer.data = now() + 125000;
+  if (call8(374,queue_fd,(word)&timer,1,0,0,0,0,0) ||
+      call(-90,now()+1250000,0,0,0,0,0) || delivered != 3) return 205;
+  if (call(368,0x20,0,1,0x2000000,0,0) || runs != 7 || delivered != 3 ||
+      call(6,queue_fd,0,0,0,0,0) || delivered != 4) return 203;
   return 37;
 }
