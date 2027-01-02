@@ -1,0 +1,11 @@
+$ qemu-system-aarch64 -machine virt-8.2,gic-version=3,virtualization=off,secure=off -cpu max -smp 1 -m 512M -display none -monitor none -serial stdio -qmp unix:build/x03-evidence/guest-unsupported/qmp.sock,server=on,wait=off -device ramfb -nic none -no-reboot -device loader,file=build/x03-evidence/guest-unsupported/input.bin,addr=0x41000000,force-raw=on -kernel build/x03-guest/aarch64-unknown-none-softfloat/release/tirol-shell-guest
+T0 BOOT 14
+T0 START 1
+T0 DATA 1 1 1eb8279541b8bc5783cbf8bde579ee8e
+T0 DATA 1 1 58303320434b203120666f6375733d2d2072756e6e696e673d2d2073776974636865723d2d206d656e753d2d2066696c65733d2d20756e726561643d30206e6f7465733d302063656e7465723d300a
+T0 UNSUPPORTED 1 shell_settings
+T0 DATA 1 1 58303320434b203220666f6375733d2d2072756e6e696e673d2d2073776974636865723d2d206d656e753d2d2066696c65733d2d20756e726561643d30206e6f7465733d302063656e7465723d300a
+T0 EXIT 1 0
+T0 CLEAN 0 0
+T0 END
+host: stopped QEMU via QMP quit after the last record

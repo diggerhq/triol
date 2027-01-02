@@ -1,0 +1,26 @@
+[package]
+name = "tirol-shell"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "X03: Tirol desktop shell (launcher rail, global menu bar host, app switcher, file panel, notifications)"
+
+# Standalone until the coordinator links crates into a root workspace.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+# Negative control: the shell never reaps app exits the window host reports,
+# so a quit app stays lit on the launcher rail and listed as running.
+stale-running = []
+
+[dependencies]
+# V01 (merged): Canvas and the 5x7 font. Pure, no_std, no dependencies of its own.
+tirol-bootscreen = { path = "../../kernel/bootscreen" }
+
+[profile.release]
+panic = "abort"

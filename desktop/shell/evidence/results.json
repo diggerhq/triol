@@ -1,0 +1,250 @@
+{
+ "checks": [
+  "ok   clean: PASS with 13 checkpoints []",
+  "ok   stale-running: FAIL, caught by shell state and rail pixels at ck 11",
+  "ok   unsupported: fails only on T0 UNSUPPORTED 1 shell_settings ['unsupported: T0 UNSUPPORTED 1 shell_settings']",
+  "ok   guest-clean: PASS with 13 checkpoints []",
+  "ok   guest-stale-running: FAIL, caught by shell state and rail pixels at ck 11",
+  "ok   guest-unsupported: fails only on T0 UNSUPPORTED 1 shell_settings ['unsupported: T0 UNSUPPORTED 1 shell_settings']",
+  "ok   replayed records fail the challenge check",
+  "ok   guest frames equal host-sim frames {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0}"
+ ],
+ "clean": {
+  "case": "clean",
+  "checkpoints": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "frames": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "reasons": [],
+  "records": 28,
+  "verdict": "PASS"
+ },
+ "guest-clean": {
+  "case": "guest-clean",
+  "checkpoints": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "frames": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "reasons": [],
+  "records": 28,
+  "verdict": "PASS"
+ },
+ "guest-stale-running": {
+  "case": "guest-stale-running",
+  "checkpoints": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "frames": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "reasons": [
+   "quit app still shown as running: SKETCH:3 (ck 11, shell state)",
+   "focus on an app that is not running: SKETCH:3 (ck 11)",
+   "ck 11 state differs from the profile: got 'focus=SKETCH:3 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=0 notes=1 center=0'",
+   "quit app still shown as running: SKETCH (ck 11, rail pixel 4,124)",
+   "ck 11: menu bar chip e07a5f != 81b1e0 (TALLY)",
+   "ck 11: focused title bar at 530,135 is 56616e, not TALLY's accent",
+   "quit app still shown as running: SKETCH:3 (ck 12, shell state)",
+   "focus on an app that is not running: SKETCH:3 (ck 12)",
+   "ck 12 state differs from the profile: got 'focus=SKETCH:3 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=0 notes=1 center=0'",
+   "quit app still shown as running: SKETCH (ck 12, rail pixel 4,124)",
+   "ck 12: menu bar chip e07a5f != 5fb3a1 (NOTES)",
+   "ck 12: focused title bar at 450,63 is 56616e, not NOTES's accent",
+   "quit app still shown as running: SKETCH:3 (ck 13, shell state)",
+   "focus on an app that is not running: SKETCH:3 (ck 13)",
+   "ck 13 state differs from the profile: got 'focus=SKETCH:3 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=0 notes=1 center=0'",
+   "quit app still shown as running: SKETCH (ck 13, rail pixel 4,124)",
+   "ck 13: menu bar chip e07a5f != 141c26 (no focus)",
+   "resources left behind: T0 CLEAN 2 2",
+   "record 21 differs from the profile: got 'CK 12', want 'T0 EXIT 4 0'"
+  ],
+  "records": 26,
+  "verdict": "FAIL"
+ },
+ "guest-unsupported": {
+  "as_success": "FAIL",
+  "case": "guest-unsupported",
+  "checkpoints": [
+   1,
+   2
+  ],
+  "frames": [
+   1,
+   2
+  ],
+  "records": 9,
+  "trap_reasons": [
+   "unsupported: T0 UNSUPPORTED 1 shell_settings"
+  ]
+ },
+ "guest-vs-sim-pixels": {
+  "1": 0,
+  "2": 0,
+  "3": 0,
+  "4": 0,
+  "5": 0,
+  "6": 0,
+  "7": 0,
+  "8": 0,
+  "9": 0,
+  "10": 0,
+  "11": 0,
+  "12": 0,
+  "13": 0
+ },
+ "replayed-records": {
+  "reasons": [
+   "challenge mismatch: stale or replayed run",
+   "record 2 differs from the profile: got 'T0 DATA 1 1 STALE', want 'T0 DATA 1 1 CHALLENGE'"
+  ],
+  "verdict": "FAIL"
+ },
+ "stale-running": {
+  "case": "stale-running",
+  "checkpoints": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "frames": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "reasons": [
+   "quit app still shown as running: SKETCH:3 (ck 11, shell state)",
+   "focus on an app that is not running: SKETCH:3 (ck 11)",
+   "ck 11 state differs from the profile: got 'focus=SKETCH:3 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=0 notes=1 center=0'",
+   "quit app still shown as running: SKETCH (ck 11, rail pixel 4,124)",
+   "ck 11: menu bar chip e07a5f != 81b1e0 (TALLY)",
+   "ck 11: focused title bar at 530,135 is 56616e, not TALLY's accent",
+   "quit app still shown as running: SKETCH:3 (ck 12, shell state)",
+   "focus on an app that is not running: SKETCH:3 (ck 12)",
+   "ck 12 state differs from the profile: got 'focus=SKETCH:3 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=0 notes=1 center=0'",
+   "quit app still shown as running: SKETCH (ck 12, rail pixel 4,124)",
+   "ck 12: menu bar chip e07a5f != 5fb3a1 (NOTES)",
+   "ck 12: focused title bar at 450,63 is 56616e, not NOTES's accent",
+   "quit app still shown as running: SKETCH:3 (ck 13, shell state)",
+   "focus on an app that is not running: SKETCH:3 (ck 13)",
+   "ck 13 state differs from the profile: got 'focus=SKETCH:3 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=0 notes=1 center=0'",
+   "quit app still shown as running: SKETCH (ck 13, rail pixel 4,124)",
+   "ck 13: menu bar chip e07a5f != 141c26 (no focus)",
+   "resources left behind: T0 CLEAN 2 2",
+   "record 21 differs from the profile: got 'CK 12', want 'T0 EXIT 4 0'"
+  ],
+  "records": 26,
+  "verdict": "FAIL"
+ },
+ "unsupported": {
+  "as_success": "FAIL",
+  "case": "unsupported",
+  "checkpoints": [
+   1,
+   2
+  ],
+  "frames": [
+   1,
+   2
+  ],
+  "records": 9,
+  "trap_reasons": [
+   "unsupported: T0 UNSUPPORTED 1 shell_settings"
+  ]
+ }
+}

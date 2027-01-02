@@ -1,0 +1,15 @@
+date: 2027-01-01T07:00:20Z
+Linux 7.0.0-1017-azure x86_64
+rustc 1.90.0 (1159e78c4 2025-09-14)
+cargo 1.90.0 (840b83a10 2025-07-30)
+QEMU emulator version 11.1.2
+Python 3.12.3
+host: OpenComputer Linux VM, native (not the Actions debian:trixie-slim container)
+command: desktop/shell/check.sh --qemu
+d8fc9e434fed76f27f85e2f9d86cfe3588442e502ab1b1377143525b304033d5  vectors/layout.json
+a44d69a9b6b6450a5477c7eb8fb9f29fe474ac67b5f545dfa7ab6468ac6f3896  vectors/replay-unsupported.json
+ba690fd190c1a88c42faa90988f748fe86d60207c737940b12dc49fc03e06699  vectors/replay.json
+b21e73c93743351589f14f9bfdcc860de5b63f0b34896a2e359f1956e952af68  expect/profile-unsupported.json
+9274ba813b34aea73b11ce6455bfce73530d9d90851553975f30c133f4749ab7  expect/profile.json
+script replay 376 bytes sha256 d59e4f8605eaa9abdf741fd7a14311492c40eaf49ce04117ff9f929c11344f9d
+script replay-unsupported 40 bytes sha256 e585f182fab96b76d7884b1003dd8dedc0f0bf3edf5abdd1bc6229fac5b3f0d0

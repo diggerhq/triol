@@ -1,0 +1,10 @@
+{
+  "v": 0,
+  "comment": "X03 unsupported control: the SETTINGS rail entry has no implementation yet and must trap as T0 UNSUPPORTED 1 shell_settings, which fails the success profile.",
+  "events": [
+    ["ck", 1, "empty desktop"],
+    ["click", 32, 304, "rail: SETTINGS"],
+    ["ck", 2, "after the trap"],
+    ["end"]
+  ]
+}

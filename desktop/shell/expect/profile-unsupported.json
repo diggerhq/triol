@@ -1,0 +1,13 @@
+{
+  "v": 0,
+  "comment": "Expected records for vectors/replay-unsupported.json. This run must FAIL the success grade because of the UNSUPPORTED record; the grader checks it fails for exactly that reason.",
+  "records": [
+    "T0 BOOT 14", "T0 START 1", "T0 DATA 1 1 CHALLENGE",
+    "CK 1", "T0 UNSUPPORTED 1 shell_settings", "CK 2",
+    "T0 EXIT 1 0", "T0 CLEAN 0 0", "T0 END"
+  ],
+  "states": {
+    "1": "focus=- running=- switcher=- menu=- files=- unread=0 notes=0 center=0",
+    "2": "focus=- running=- switcher=- menu=- files=- unread=0 notes=0 center=0"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "v": 0,
+  "comment": "X03 reference profile for vectors/replay.json, written by hand from the replay (not captured from a run). records: the T0 skeleton every run must match (CHALLENGE is the fresh input-page challenge; APP lines are the apps' own hello records). states: the shell's expected checkpoint state. The grader also derives running sets from START/EXIT and checks pixels from vectors/layout.json.",
+  "records": [
+    "T0 BOOT 14", "T0 START 1", "T0 DATA 1 1 CHALLENGE",
+    "CK 1",
+    "T0 START 2", "APP 2 NOTES", "T0 START 3", "APP 3 SKETCH", "T0 START 4", "APP 4 TALLY",
+    "CK 2", "CK 3", "CK 4", "CK 5", "CK 6", "CK 7", "CK 8", "CK 9", "CK 10",
+    "T0 EXIT 3 0", "CK 11",
+    "T0 EXIT 4 0", "CK 12",
+    "T0 EXIT 2 0", "CK 13",
+    "T0 EXIT 1 0", "T0 CLEAN 0 0", "T0 END"
+  ],
+  "states": {
+    "1":  "focus=- running=- switcher=- menu=- files=- unread=0 notes=0 center=0",
+    "2":  "focus=TALLY:4 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=1 notes=1 center=0",
+    "3":  "focus=TALLY:4 running=NOTES:2,SKETCH:3,TALLY:4 switcher=SKETCH menu=- files=- unread=1 notes=1 center=0",
+    "4":  "focus=TALLY:4 running=NOTES:2,SKETCH:3,TALLY:4 switcher=NOTES menu=- files=- unread=1 notes=1 center=0",
+    "5":  "focus=NOTES:2 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=1 notes=1 center=0",
+    "6":  "focus=SKETCH:3 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=1 notes=1 center=0",
+    "7":  "focus=TALLY:4 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=1 notes=1 center=0",
+    "8":  "focus=TALLY:4 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=/USERS/TIROL/DOCUMENTS unread=1 notes=1 center=0",
+    "9":  "focus=TALLY:4 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=- files=- unread=0 notes=1 center=1",
+    "10": "focus=SKETCH:3 running=NOTES:2,SKETCH:3,TALLY:4 switcher=- menu=SKETCH files=- unread=0 notes=1 center=0",
+    "11": "focus=TALLY:4 running=NOTES:2,TALLY:4 switcher=- menu=- files=- unread=0 notes=1 center=0",
+    "12": "focus=NOTES:2 running=NOTES:2 switcher=- menu=- files=- unread=0 notes=1 center=0",
+    "13": "focus=- running=- switcher=- menu=- files=- unread=0 notes=1 center=0"
+  }
+}

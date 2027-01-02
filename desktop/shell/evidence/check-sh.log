@@ -1,0 +1,111 @@
+== fmt
+== clippy
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.05s
+== host tests
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (build/x03-host/debug/deps/tirol_shell-d3dd1217879db357)
+
+running 5 tests
+test input::tests::rejects_bad_scripts ... ok
+test input::tests::round_trip ... ok
+test records::tests::unsupported_names_are_checked ... ok
+test records::tests::data_is_hex ... ok
+test records::tests::overflow_panics_instead_of_truncating ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tirol_shell
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (build/x03-host/debug/deps/tirol_shell_x01_stub-58e2cf2bd1576a1e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/sim.rs (build/x03-host/debug/deps/x03_sim-6624d1c2e2bf981b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shell.rs (build/x03-host/debug/deps/shell-222e11f7888792a8)
+
+running 6 tests
+test layout_matches_vector ... ok
+test quit_reaps_running_entry ... ok
+test launch_three_apps ... ok
+test relaunch_focuses_instead_of_duplicating ... ok
+test switcher_wraps_in_mru_order ... ok
+test unimplemented_app_traps_unsupported ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tirol_shell_x01_stub
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (build/x03-stale/debug/deps/tirol_shell_x01_stub-5b46bb536c064c5c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/sim.rs (build/x03-stale/debug/deps/x03_sim-b457348926b5fdfb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shell.rs (build/x03-stale/debug/deps/shell-fc10ec4291c73406)
+
+running 6 tests
+test launch_three_apps ... ok
+test layout_matches_vector ... ok
+test quit_reaps_running_entry ... ok
+test switcher_wraps_in_mru_order ... ok
+test relaunch_focuses_instead_of_duplicating ... ok
+test unimplemented_app_traps_unsupported ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tirol_shell_x01_stub
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== host sim builds
+    Finished `release` profile [optimized] target(s) in 0.00s
+    Finished `release` profile [optimized] target(s) in 0.00s
+ok   unmodified: PASS []
+ok   SKETCH exit record dropped: FAIL ['running app missing from shell state: SKETCH:3 (ck 11)', 'running app not shown on the rail: SKETCH (ck 11, rail pixel 4,124)']
+ok   rail shows quit SKETCH (pixels only): FAIL ['quit app still shown as running: SKETCH (ck 11, rail pixel 4,124)']
+ok   END missing: FAIL ["record 27 differs from the profile: got '<missing>', want 'T0 END'", 'no T0 END']
+ok   untyped output after BOOT: FAIL ["untyped serial output after BOOT: 'hello'"]
+ok   checkpoint frame missing: FAIL ['ck 7: no frame captured']
+ok   challenge mismatch: FAIL ['challenge mismatch: stale or replayed run', "record 2 differs from the profile: got 'T0 DATA 1 1 STALE', want 'T0 DATA 1 1 CHALLENGE'"]
+X03 GRADER SELF-TEST PASS
+== guest builds
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.05s
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.00s
+== QEMU replay cases
+ok   clean: PASS with 13 checkpoints []
+ok   stale-running: FAIL, caught by shell state and rail pixels at ck 11
+ok   unsupported: fails only on T0 UNSUPPORTED 1 shell_settings ['unsupported: T0 UNSUPPORTED 1 shell_settings']
+ok   guest-clean: PASS with 13 checkpoints []
+ok   guest-stale-running: FAIL, caught by shell state and rail pixels at ck 11
+ok   guest-unsupported: fails only on T0 UNSUPPORTED 1 shell_settings ['unsupported: T0 UNSUPPORTED 1 shell_settings']
+ok   replayed records fail the challenge check
+ok   guest frames equal host-sim frames {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0}
+X03 CHECK PASS
+CHECK PASS
