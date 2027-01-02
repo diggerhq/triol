@@ -23,6 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     "-no_uuid", "-adhoc_codesign", "-no_fixup_chains", "-pagezero_size", "0x4000",
                     "-o", client, obj, system], check=True)
     for mode, enabled, queues, expected in [
+            ("%", "1", "1", 37),
             ("S", "0", "0", 78), ("S", "1", "0", 37), ("P", "1", "0", 37), ("P", "1", "1", 37),
             ("T", "1", "0", 78), ("T", "1", "1", 37), ("#", "1", "1", 37)]:
         env = dict(os.environ, C05_SINGLE_CHILD="1", C05_CHILD_WORKER=enabled, C05_CHILD_KQUEUE=queues)

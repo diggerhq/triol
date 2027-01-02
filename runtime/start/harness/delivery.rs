@@ -4,6 +4,7 @@ use super::{Ports, Service};
 use tirol_mach::{abi::*, msg, MsgErr, TaskId};
 
 pub(super) struct Local {
+    runloop: super::runloop::Names,
     thread: Option<(TaskId, u32, TaskId)>,
     host: Service,
     clock: Service,
@@ -16,6 +17,7 @@ pub(super) struct Local {
 
 impl Local {
     pub(super) const EMPTY: Self = Self {
+        runloop: [None; tirol_mach::MAX_NAMES],
         thread: None,
         host: Service::EMPTY,
         clock: Service::EMPTY,
@@ -28,6 +30,7 @@ impl Local {
 
     pub(super) fn swap(&mut self, ports: &mut Ports) {
         use core::mem::swap;
+        swap(&mut self.runloop, &mut ports.runloop);
         swap(&mut self.thread, &mut ports.thread);
         swap(&mut self.host, &mut ports.host);
         swap(&mut self.clock, &mut ports.clock);

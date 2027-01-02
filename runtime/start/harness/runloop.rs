@@ -1,4 +1,4 @@
-//! Port lifetime for a single-task run loop. One-shot timers, no worker thread.
+//! Task-local guarded ports and one-shot timers. Unix handles synchronous expiry delivery.
 use crate::Ports;
 use tirol_mach::abi::{KERN_INVALID_NAME, RIGHT_RECEIVE, RIGHT_SEND};
 use tirol_machvm::abi::*;
@@ -49,6 +49,16 @@ pub type Names = [Option<(u32, Kind)>; tirol_mach::MAX_NAMES];
 
 impl Ports {
     pub fn destroy_local(&mut self, task: tirol_mach::TaskId, name: u32) -> u32 {
+        self.remove_local(name, |ipc| ipc.destroy_name(task, name))
+    }
+
+    #[cfg(feature = "single-child")]
+    pub fn drop_receive(&mut self, task: tirol_mach::TaskId, name: u32) -> u32 {
+        // Preserve outstanding send references as dead names on mod_refs.
+        self.remove_local(name, |ipc| ipc.mod_refs(task, name, RIGHT_RECEIVE, -1))
+    }
+
+    fn remove_local(&mut self, name: u32, remove: impl FnOnce(&mut tirol_mach::Ipc) -> u32) -> u32 {
         let slot = self
             .runloop
             .iter_mut()
@@ -56,7 +66,7 @@ impl Ports {
         if matches!(slot, Some(Some((_, Kind::Guarded(_))))) {
             return KERN_INVALID_RIGHT;
         }
-        let status = self.ipc.destroy_name(task, name);
+        let status = remove(&mut self.ipc);
         if status == KERN_SUCCESS {
             if let Some(s) = slot {
                 *s = None;
