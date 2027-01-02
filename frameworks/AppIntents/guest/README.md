@@ -140,3 +140,31 @@ and a title-only default summary. Renaming a type or module changes the
 fallback. Authentication policy is metadata only. There is no system intent
 registration, authorization or invocation service. Native witness ordering,
 defaults and result layout remain unverified.
+
+### Parameters and media
+
+Use `--parameters` with the same inputs as `--intent`. The Swift class now
+provides its own projected value, so omit both Projection.o and Default.o.
+The Linux object matches 157 required and three weak names. The separate
+client checks optional defaults and assignment, projected identity, input
+options, enum choices, range storage and summary key paths. Options and
+ranges are metadata only. No UI, range enforcement or provider invocation
+is implied. Required reads before assignment trap. Storage is unsynchronized
+and intended for sequential use.
+
+Use `--media` only with a Foundation module and library that also supply
+URL and Data. Pass each additional Clang module directory with a separate
+`--include DIR` after the mode and before CACHE. For example, from the guest
+directory with absolute paths to the combined build inputs, run
+
+```sh
+./entity-arm64.sh --media --include "$URL_DIR" --include "$DATA_FILES_DIR" \
+  "$CACHE" "$RUNTIME" "$FRESH" "$MODULE" "$FOUNDATION" "$SDK_ROOT"
+```
+
+The Linux UUID check uses tests/MediaValues.swift for this last step only.
+It tests URL and byte retention and replacement of optional images.
+The resulting 165 required and three weak name matches measure symbol
+coverage only. The ARM64 script never includes those test types. This
+mode adds stored image data to the resilient representation, so rebuild
+the whole module together. There is no file access or image decoding here.

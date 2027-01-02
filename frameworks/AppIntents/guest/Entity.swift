@@ -34,6 +34,9 @@ public struct TypeDisplayRepresentation {
 public struct DisplayRepresentation {
     public var title: LocalizedStringResource
     public var subtitle: LocalizedStringResource?
+    #if TIROL_INTENT_MEDIA
+    public var image: Image?
+    #endif
 
     public init(title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil) {
         self.title = title

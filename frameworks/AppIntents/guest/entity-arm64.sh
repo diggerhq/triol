@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 # Without a Foundation module this only compiles the isolated object.
+set -euo pipefail
 sources=(Entity.swift)
+includes=()
 digest=dbb3eff83bbaf0710f2b2bf3ad159d4a74ad561e2d149b7e8b453a2dbb6cb956
 mode=${1:-}
-if [[ $mode == --uuid || $mode == --properties || $mode == --intent ]]; then
+if [[ $mode == --uuid || $mode == --properties || $mode == --intent || $mode == --parameters || $mode == --media ]]; then
     shift
+    while [[ ${1:-} == --include ]]; do
+        includes+=(-I "$(realpath -e "${2:?include directory}")")
+        shift 2
+    done
     if (( $# < 4 )); then
         echo "$mode requires a combined Foundation module" >&2
         exit 2
@@ -15,16 +21,23 @@ if [[ $mode == --uuid || $mode == --properties || $mode == --intent ]]; then
         sources+=(Properties.swift)
         digest=e5b4cdd9a733d2a4182e172e5899c65c13bcee7e7a4f7f6cc50578e413903875
     fi
-    if [[ $mode == --intent ]]; then
+    if [[ $mode != --uuid && $mode != --properties ]]; then
         sources+=(Intent.swift)
         digest=344020332b2d86b80f503e0fce614a1e96ce871b937ffa4a2d9ef49a7be7b54f
     fi
+    if [[ $mode == --parameters || $mode == --media ]]; then
+        sources+=(Parameters.swift)
+        digest=cd0ab8d890c54a4aeddd2d63d8719fa0fa938a18182c5c0b001557b6b95037bb
+    fi
+    if [[ $mode == --media ]]; then
+        sources+=(-D TIROL_INTENT_MEDIA Media.swift)
+        digest=82a9338ded4aae26a2f72ded8c2da1f6b3ebf5a62be61bf3ef40f4c540814208
+    fi
 fi
 if (( $# != 3 && $# != 4 && $# != 6 )); then
-    echo "usage: $0 [--uuid|--properties|--intent] CACHE RUNTIME OUT [Foundation.swiftmodule [Foundation SDK]]" >&2
+    echo "usage: $0 [--uuid|--properties|--intent|--parameters|--media] [--include DIR ...] CACHE RUNTIME OUT [Foundation.swiftmodule [Foundation SDK]]" >&2
     exit 2
 fi
-set -euo pipefail
 export LC_ALL=C
 cache=$(realpath "${1:?L15 cache}")
 runtime=$(realpath "${2:?Darwin concurrency output}")
@@ -53,7 +66,7 @@ if (( $# == 3 )); then
     module=$out/Foundation.swiftmodule
     compile -module-name Foundation -emit-module FoundationInterface.swift -o "$module"
 fi
-compile -module-name AppIntents -I "$(dirname "$module")" -emit-object "${sources[@]}" \
+compile -module-name AppIntents -I "$(dirname "$module")" "${includes[@]}" -emit-object "${sources[@]}" \
     -emit-loaded-module-trace-path "$out/loaded.json" -o "$out/Entity.o"
 python3 -I tests/module.py "$out/loaded.json" "$module"
 llvm-nm -gj --defined-only "$out/Entity.o" | sort -u >"$out/names"
@@ -70,17 +83,20 @@ echo "$digest  $out/matches" | sha256sum -c -
 if (( $# == 6 )); then
     sw=$runtime/install/lib/swift
     extra=()
-    if [[ $mode != --intent ]]; then
+    if [[ $mode != --intent && $mode != --parameters && $mode != --media ]]; then
         compile -module-name AppIntents -parse-stdlib -emit-object Default.swift -o "$out/Default.o"
         extra+=("$out/Default.o")
     fi
-    clang -target arm64-apple-macosx27.0 -c Projection.s -o "$out/Projection.o"
+    if [[ $mode != --parameters && $mode != --media ]]; then
+        clang -target arm64-apple-macosx27.0 -c Projection.s -o "$out/Projection.o"
+        extra+=("$out/Projection.o")
+    fi
     link_entity() {
         ld64.lld -arch arm64 -platform_version macos 27 27 -syslibroot "$sdk" \
             -Z -ignore_auto_link -dylib -fixup_chains -adhoc_codesign -undefined error \
             -no_uuid -compatibility_version 1 -current_version 1 \
             -install_name /System/Library/Frameworks/AppIntents.framework/Versions/A/AppIntents \
-            -o "$out/AppIntents" "${extra[@]}" "$out/Projection.o" "$out/Entity.o" \
+            -o "$out/AppIntents" "${extra[@]}" "$out/Entity.o" \
             "$sw/libswiftCore.dylib" "$sw/libswift_Concurrency.dylib" \
             "$sdk/usr/lib/libobjc.A.dylib" "$sdk/usr/lib/libSystem.B.dylib" "$@"
     }
