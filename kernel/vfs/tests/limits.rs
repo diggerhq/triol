@@ -567,3 +567,40 @@ fn saved_console_is_local_to_the_shell() {
     v.fcntl(&mut p, saved, F_SETFD, 1).unwrap();
     assert_eq!(v.close_on_exec(&mut p), 1);
 }
+
+#[test]
+fn descriptor_times_are_atomic_and_follow_the_inode() {
+    use tirol_vfs::stat::Timespec;
+    let (mut v, mut p) = fresh();
+    let fd = v
+        .open(&mut p, CWD, b"stamp", O_CREAT | O_RDWR, 0o600)
+        .unwrap();
+    let before = v.fstat(&p, fd).unwrap();
+    let time = Timespec {
+        sec: -1,
+        nsec: 999_999_999,
+    };
+    let invalid = Timespec {
+        sec: 0,
+        nsec: 1_000_000_000,
+    };
+    assert_eq!(
+        v.set_file_times(&p, fd, Some(time), Some(invalid)),
+        Err(e(Errno::EINVAL))
+    );
+    v.set_file_times(&p, fd, None, None).unwrap();
+    assert_eq!(v.fstat(&p, fd).unwrap(), before);
+    v.set_file_times(&p, fd, None, Some(time)).unwrap();
+    let updated = v.stat(&p, CWD, b"stamp", true).unwrap();
+    assert_eq!(updated.atime, before.atime);
+    assert_eq!(updated.mtime, time);
+    assert_ne!(updated.ctime, before.ctime);
+    v.unlink(&mut p, CWD, b"stamp").unwrap();
+    v.set_file_times(&p, fd, Some(time), None).unwrap();
+    assert_eq!(v.fstat(&p, fd).unwrap().atime, time);
+    v.close(&mut p, fd).unwrap();
+    assert_eq!(
+        v.set_file_times(&p, fd, None, Some(time)),
+        Err(e(Errno::EBADF))
+    );
+}

@@ -41,9 +41,17 @@ struct Node {
     blocks: [u16; FILE_BLOCKS],
     /// Only anonymous pipes have a ring head. Their size is the queued byte count.
     pipe_head: Option<u16>,
-    mtime: u64,
+    atime: Option<Timespec>,
+    mtime: Timespec,
     ctime: u64,
     birth: u64,
+}
+
+fn timestamp(t: u64) -> Timespec {
+    Timespec {
+        sec: t as i64,
+        nsec: 0,
+    }
 }
 
 impl Node {
@@ -59,7 +67,8 @@ impl Node {
         name: NONE,
         blocks: [NONE; FILE_BLOCKS],
         pipe_head: None,
-        mtime: 0,
+        atime: None,
+        mtime: Timespec { sec: 0, nsec: 0 },
         ctime: 0,
         birth: 0,
     };
@@ -349,7 +358,7 @@ impl Vfs {
             kind,
             perm,
             ino,
-            mtime: t,
+            mtime: timestamp(t),
             ctime: t,
             birth: t,
             ..Node::FREE
@@ -436,7 +445,7 @@ impl Vfs {
         let t = self.tick();
         let node = &mut self.nodes[n as usize];
         node.size = node.size.max(end);
-        node.mtime = t;
+        node.mtime = timestamp(t);
         node.ctime = t;
         Ok(())
     }
@@ -467,7 +476,7 @@ impl Vfs {
         let t = self.tick();
         let node = &mut self.nodes[n as usize];
         node.size = len;
-        node.mtime = t;
+        node.mtime = timestamp(t);
         node.ctime = t;
         Ok(())
     }
@@ -500,7 +509,7 @@ impl Vfs {
         let t = self.tick();
         let p = &mut self.nodes[dir as usize];
         p.entries += 1;
-        p.mtime = t;
+        p.mtime = timestamp(t);
         p.ctime = t;
         let c = &mut self.nodes[node as usize];
         c.links += 1;
@@ -519,7 +528,7 @@ impl Vfs {
         let t = self.tick();
         let p = &mut self.nodes[d.dir as usize];
         p.entries -= 1;
-        p.mtime = t;
+        p.mtime = timestamp(t);
         p.ctime = t;
         let c = &mut self.nodes[d.node as usize];
         c.links -= 1;
@@ -1058,10 +1067,6 @@ impl Vfs {
                 self.alloc_units(n) * 8,
             ),
         };
-        let ts = |t: u64| Timespec {
-            sec: t as i64,
-            nsec: 0,
-        };
         Stat {
             dev: DEV,
             mode: ty | node.perm,
@@ -1070,10 +1075,10 @@ impl Vfs {
             uid: 0,
             gid: 0,
             rdev: 0,
-            atime: ts(node.mtime),
-            mtime: ts(node.mtime),
-            ctime: ts(node.ctime),
-            birthtime: ts(node.birth),
+            atime: node.atime.unwrap_or(node.mtime),
+            mtime: node.mtime,
+            ctime: timestamp(node.ctime),
+            birthtime: timestamp(node.birth),
             size,
             blocks,
             blksize: BLKSIZE,
@@ -1093,6 +1098,32 @@ impl Vfs {
 
     pub fn fstat(&self, p: &Proc, fd: i32) -> Result<Stat> {
         self.file_node(p, fd).map(|n| self.stat_node(n))
+    }
+
+    /// Apply an atomic descriptor timestamp update. Omitted fields retain
+    /// their previous values, including the initial synthesized access time.
+    pub fn set_file_times(
+        &mut self,
+        p: &Proc,
+        fd: i32,
+        access: Option<Timespec>,
+        modified: Option<Timespec>,
+    ) -> Result<()> {
+        let id = self.file_node(p, fd)?;
+        if access.is_none() && modified.is_none() {
+            return Ok(());
+        }
+        for time in [access, modified].into_iter().flatten() {
+            if !(0..1_000_000_000).contains(&time.nsec) {
+                return err(Errno::EINVAL);
+            }
+        }
+        let changed = self.tick();
+        let node = &mut self.nodes[id as usize];
+        node.atime = Some(access.or(node.atime).unwrap_or(node.mtime));
+        node.mtime = modified.unwrap_or(node.mtime);
+        node.ctime = changed;
+        Ok(())
     }
 
     /// `stat` (follow) / `lstat` (no follow) / `fstatat` with AT_SYMLINK_NOFOLLOW.
@@ -1214,9 +1245,9 @@ impl Vfs {
             d.name = tname.b;
         }
         self.nodes[old_dir as usize].entries -= 1;
-        self.nodes[old_dir as usize].mtime = t_now;
+        self.nodes[old_dir as usize].mtime = timestamp(t_now);
         self.nodes[t.parent as usize].entries += 1;
-        self.nodes[t.parent as usize].mtime = t_now;
+        self.nodes[t.parent as usize].mtime = timestamp(t_now);
         let s = &mut self.nodes[src as usize];
         s.ctime = t_now;
         if src_dir {

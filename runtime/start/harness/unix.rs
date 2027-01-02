@@ -82,6 +82,8 @@ impl Console for Guest {
     }
 }
 
+#[path = "file_attrs.rs"]
+mod file_attrs;
 #[cfg(feature = "display")]
 #[path = "peer.rs"]
 mod peer;
@@ -119,23 +121,20 @@ impl Local {
         }
     }
 
+    fn file_handle(&self, fd: i32) -> Result<u32, i64> {
+        let entry = self.proc.fdt.get(fd).map_err(|_| -i64::from(EBADF))?;
+        match entry.obj {
+            Obj::File(h) if h != queue::TAG => Ok(h),
+            _ => Err(-i64::from(EOPNOTSUPP)),
+        }
+    }
+
     pub fn translate(&self, mut args: [u64; 6]) -> Result<[u64; 6], i64> {
         match args[0] {
             5 | 398 if self.proc.fdt.free() == 0 => return Err(-i64::from(EMFILE)),
             470 if args[1] as i32 == tirol_vfs::consts::AT_FDCWD => (),
             13 | 153 | 414 | 199 | 339 | 344 | 346 | 461 | 470 | IOCTL => {
-                let e = self
-                    .proc
-                    .fdt
-                    .get(args[1] as i32)
-                    .map_err(|_| -i64::from(EBADF))?;
-                let Obj::File(h) = e.obj else {
-                    return Err(-i64::from(EOPNOTSUPP));
-                };
-                if h == queue::TAG {
-                    return Err(-i64::from(EOPNOTSUPP));
-                }
-                args[1] = u64::from(h);
+                args[1] = u64::from(self.file_handle(args[1] as i32)?);
             }
             _ => (),
         }
@@ -217,6 +216,10 @@ fn register_dispatch(local: &mut Local, addr: u64, size: u64) -> i64 {
 
 #[no_mangle]
 pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: &mut i64) -> i32 {
+    if matches!(nr, 229 | 465 | 488) {
+        *result = file_attrs::call(files, nr, regs).unwrap_or_else(|e| e);
+        return 1;
+    }
     if nr == 194 {
         // Darwin getrlimit takes an int. libc may set _RLIMIT_POSIX_FLAG.
         // K06 has one fixed descriptor table, so both rlim_t values agree.
