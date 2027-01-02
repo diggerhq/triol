@@ -13,6 +13,7 @@ use tirol_start::{GuestStore, Kind, LaunchRequest, StartError};
 
 const DEFAULT_FRAMES: usize = 1536;
 const LARGE_FRAMES: usize = 8192; // ends at the catalog base
+const CPU_FRAMES: usize = 33_792;
 const FRAMES: usize = 9216; // extended standalone only, no catalog
 const SLOTS: usize = FRAMES + 1; // The stack guard consumes a slot without a frame.
 const PAGE: u64 = 0x4000;
@@ -78,10 +79,12 @@ fn main() {
     let mut verify = false;
     let mut large_store = false;
     let mut extended = false;
+    let mut cpu = false;
     let mut profile = LinkProfile::Strict;
     while let Some(k) = a.next() {
         let mut v = || a.next().unwrap_or_else(|| die("missing value for", &k));
         match k.as_str() {
+            "--cpu-frames" if !cpu => cpu = true,
             "--extended-frames" if !extended => extended = true,
             "--large-store" if !large_store => large_store = true,
             "--verify-signatures" if !verify => verify = true,
@@ -135,13 +138,44 @@ fn main() {
             "--extended-frames",
         );
     }
-    let mut store = if large_store {
+    if cpu
+        && (!large_store
+            || !verify
+            || profile != LinkProfile::Aliases
+            || extended
+            || fp_off
+            || !mutate.is_empty()
+            || vals["ram-base"] != 0x4800_0000)
+    {
+        die("requires --aliases --verify-signatures --large-store, default RAM base, FP enabled, no mutations or extended frames", "--cpu-frames");
+    }
+    let mut store = if cpu {
+        GuestStore::cpu()
+    } else if large_store {
         GuestStore::large()
     } else {
         GuestStore::new()
     };
     for (p, f, interp) in &images {
-        let bytes = std::fs::read(f).unwrap_or_else(|e| die(&e.to_string(), f));
+        let bytes = if cpu {
+            use std::io::Read;
+            let mut bytes = Vec::new();
+            std::fs::File::open(f)
+                .and_then(|file| {
+                    file.take(tirol_link_plan::macho::HOST_DYLIB_BYTES as u64 + 1)
+                        .read_to_end(&mut bytes)
+                })
+                .unwrap_or_else(|e| die(&e.to_string(), f));
+            if bytes.len() > tirol_link_plan::macho::HOST_DYLIB_BYTES {
+                refuse(&StartError::Store {
+                    path: p.clone(),
+                    why: "CPU image too large",
+                });
+            }
+            bytes
+        } else {
+            std::fs::read(f).unwrap_or_else(|e| die(&e.to_string(), f))
+        };
         let kind = if *interp {
             Kind::Interpreter
         } else if tirol_link_plan::macho::parse(&bytes).map(|i| i.kind)
@@ -154,31 +188,6 @@ fn main() {
         store.add(p, kind, bytes).unwrap_or_else(|e| refuse(&e));
     }
 
-    let ram_base = vals["ram-base"];
-    let count = if extended {
-        FRAMES
-    } else if large_store {
-        LARGE_FRAMES
-    } else {
-        DEFAULT_FRAMES
-    };
-    let mut ram = vec![0u8; count * PAGE as usize];
-    let mut frames = Box::new(
-        FrameAllocator::<FRAMES>::new(Granule::K16, ram_base, ram.len() as u64, &[]).unwrap(),
-    );
-    let mut hw = Rec::default();
-    let mut space = Box::new(
-        AddressSpace::<SLOTS>::new(
-            &mut *frames,
-            1,
-            Layout {
-                lo: vals["lo"],
-                hi: 1 << 47,
-            },
-        )
-        .unwrap(),
-    );
-    let mut mem = SliceMemory::new(ram_base, &mut ram).unwrap();
     let sl: Vec<(&str, u64)> = slides.iter().map(|(p, s)| (p.as_str(), *s)).collect();
     let argv: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
     let envp: Vec<&str> = env.iter().map(|s| s.as_str()).collect();
@@ -193,6 +202,84 @@ fn main() {
         args: &argv,
         env: &envp,
     };
+
+    let options = Options {
+        req,
+        store,
+        out,
+        profile,
+        verify,
+        mutate,
+        fp_off,
+        large_store,
+        extended,
+        cpu,
+        ram_base: vals["ram-base"],
+        lo: vals["lo"],
+    };
+    if cpu {
+        // A06 constructs fixed-size slot arrays before boxing them.
+        std::thread::scope(|scope| {
+            std::thread::Builder::new()
+                .stack_size(32 << 20)
+                .spawn_scoped(scope, move || {
+                    prepare::<CPU_FRAMES, { CPU_FRAMES + 1 }>(options)
+                })
+                .unwrap()
+                .join()
+                .unwrap()
+        });
+    } else {
+        prepare::<FRAMES, SLOTS>(options);
+    }
+}
+
+struct Options<'a> {
+    req: LaunchRequest<'a>,
+    store: GuestStore,
+    out: String,
+    profile: LinkProfile,
+    verify: bool,
+    mutate: Vec<String>,
+    fp_off: bool,
+    large_store: bool,
+    extended: bool,
+    cpu: bool,
+    ram_base: u64,
+    lo: u64,
+}
+
+fn prepare<const FRAMES: usize, const SLOTS: usize>(options: Options<'_>) {
+    let Options {
+        req,
+        store,
+        out,
+        profile,
+        verify,
+        mutate,
+        fp_off,
+        large_store,
+        extended,
+        cpu,
+        ram_base,
+        lo,
+    } = options;
+
+    let count = if cpu || extended {
+        FRAMES
+    } else if large_store {
+        LARGE_FRAMES
+    } else {
+        DEFAULT_FRAMES
+    };
+    let mut ram = vec![0u8; count * PAGE as usize];
+    let mut frames = Box::new(
+        FrameAllocator::<FRAMES>::new(Granule::K16, ram_base, ram.len() as u64, &[]).unwrap(),
+    );
+    let mut hw = Rec::default();
+    let mut space =
+        Box::new(AddressSpace::<SLOTS>::new(&mut *frames, 1, Layout { lo, hi: 1 << 47 }).unwrap());
+    let mut mem = SliceMemory::new(ram_base, &mut ram).unwrap();
     let mut report = tirol_start::launch::Report::default();
     let (l, pending) = if verify {
         if profile != LinkProfile::Aliases || !mutate.is_empty() {
@@ -341,6 +428,7 @@ fn main() {
     // the actual mappings fit, even for a large-store request.
     let normal_bytes = DEFAULT_FRAMES * PAGE as usize;
     if large_store
+        && !cpu
         && pages
             .values()
             .all(|(pa, _)| *pa - ram_base < normal_bytes as u64)
@@ -409,6 +497,20 @@ fn main() {
     } else {
         0
     };
+    let required = tirol_linker::CS_SIGNED | tirol_linker::CS_VALID;
+    if cpu
+        && (status & required != required
+            || pages.len() > CPU_FRAMES
+            || pages.values().any(|(pa, perm)| {
+                !(ram_base..ram_base + ram.len() as u64).contains(pa)
+                    || pa % PAGE != 0
+                    || perm & 6 == 6
+            }))
+    {
+        refuse(&StartError::Layout {
+            why: "invalid CPU launch descriptor".into(),
+        });
+    }
     let mut d: Vec<u64> = vec![
         DESC_MAGIC,
         entry.pc,

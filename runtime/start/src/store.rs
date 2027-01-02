@@ -13,6 +13,7 @@ pub const STORE_VERSION: u32 = 0;
 pub const MAX_STORE_ENTRIES: usize = 64;
 pub const LARGE_STORE_ENTRIES: usize = tirol_linker::LARGE_MAX_IMAGES + 1;
 pub const MAX_STORE_BYTES: usize = 16 << 20;
+pub const CPU_STORE_BYTES: usize = 260 << 20;
 pub const LARGE_STORE_BYTES: usize = 128 << 20;
 pub const MAX_PATH: usize = 1024;
 const HEADER: usize = 16;
@@ -37,6 +38,7 @@ pub struct Entry {
 pub struct GuestStore {
     entries: Vec<Entry>,
     large: bool,
+    cpu: bool,
 }
 
 /// Absolute, no empty, `.` or `..` component, no NUL, bounded.
@@ -61,6 +63,14 @@ impl GuestStore {
         Self {
             large: true,
             ..Self::default()
+        }
+    }
+
+    /// Standalone CPU image, requiring verified aliases at launch.
+    pub fn cpu() -> Self {
+        Self {
+            cpu: true,
+            ..Self::large()
         }
     }
 
@@ -91,8 +101,21 @@ impl GuestStore {
         let count = self.entries.len() + 1;
         // Keep the v0 allowance for small stores. Each path and payload can
         // independently require up to seven bytes of padding in blob().
-        let padding = 512.max(2 * 7 * count);
-        let limit = if self.large {
+        let padding = if self.cpu {
+            // Charge exact TST0 alignment, including the prospective entry.
+            let pad = |n: usize| n.next_multiple_of(8) - n;
+            self.entries
+                .iter()
+                .map(|e| pad(e.bytes.len()) + pad(e.path.len()))
+                .sum::<usize>()
+                + pad(path.len())
+                + pad(bytes.len())
+        } else {
+            512.max(2 * 7 * count)
+        };
+        let limit = if self.cpu {
+            CPU_STORE_BYTES
+        } else if self.large {
             LARGE_STORE_BYTES
         } else {
             MAX_STORE_BYTES
@@ -155,6 +178,10 @@ impl GuestStore {
 
 /// The planner and loader see executables and libraries only, never the interpreter.
 impl Store for GuestStore {
+    fn cpu_frames(&self) -> bool {
+        self.cpu
+    }
+
     fn large_store(&self) -> bool {
         self.large
     }

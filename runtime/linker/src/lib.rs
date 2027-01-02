@@ -36,6 +36,7 @@ pub const MEASURED_IGNORED: &[u32] = &[
     macho::LC_DATA_IN_CODE,
 ];
 /// Share the planner's image count and default per-image fixup budget.
+pub use tirol_codesign::flags::{CS_SIGNED, CS_VALID};
 pub use tirol_link_plan::{LARGE_MAX_IMAGES, MAX_IMAGES};
 pub const MAX_FIXUPS: usize = tirol_link_plan::fixups::MAX_FIXUPS;
 /// Aggregate limit for signature-enforced aliases loads. A12 still bounds
@@ -494,6 +495,13 @@ fn validate<'a, S: Store + ?Sized>(
     verified: Option<&enforce::Verified<'a, '_>>,
 ) -> Result<(Vec<LoadedImage>, Vec<&'a [u8]>), LoadError> {
     let verified_aliases = verified.is_some() && profile == LinkProfile::Aliases;
+    let cpu = store.cpu_frames();
+    if cpu && !(verified_aliases && store.large_store()) {
+        return Err(LoadError::Image {
+            image: String::new(),
+            why: "CPU frames require verified large aliases",
+        });
+    }
     let image_limit = if verified_aliases && store.large_store() {
         LARGE_MAX_IMAGES
     } else {
@@ -502,7 +510,9 @@ fn validate<'a, S: Store + ?Sized>(
     if plan.images.is_empty() || plan.images.len() > image_limit {
         return Err(LoadError::TooMany { what: "images" });
     }
-    let limit = if !verified_aliases {
+    let limit = if cpu {
+        tirol_link_plan::HOST_FIXUPS
+    } else if !verified_aliases {
         MAX_FIXUPS
     } else if store.large_store() {
         LARGE_VERIFIED_ALIAS_FIXUPS
@@ -528,7 +538,7 @@ fn validate<'a, S: Store + ?Sized>(
             })
         })?;
         // The plan must describe these very bytes: same segment table.
-        let img = macho::parse(bytes).map_err(|_| {
+        let img = macho::parse_dependency(bytes, cpu && ii != 0).map_err(|_| {
             lerr(p, |image| LoadError::Image {
                 image,
                 why: "bytes do not parse",
@@ -568,6 +578,15 @@ fn validate<'a, S: Store + ?Sized>(
         }
         // Check both sources so omitting a command cannot hide its diagnostic.
         for &cmd in img.ignored.iter().chain(&im.ignored) {
+            if cpu
+                && ii != 0
+                && matches!(cmd, macho::LC_SUB_FRAMEWORK | macho::LC_SUB_CLIENT)
+                && img.kind == macho::Kind::Dylib
+                && img.ignored.contains(&macho::LC_CODE_SIGNATURE)
+            {
+                // A12 checked the command-local name. K08 checks the bytes below.
+                continue;
+            }
             if cmd == macho::LC_CODE_SIGNATURE {
                 continue;
             }
@@ -601,7 +620,7 @@ fn validate<'a, S: Store + ?Sized>(
             && verified.is_some()
             && profile == LinkProfile::Aliases
         {
-            enforce::Verified::check(bytes, p, &mut Report::default())?;
+            enforce::Verified::check(bytes, p, &mut Report::default(), cpu)?;
         } else if metadata.signature.is_some() && !(ii == 0 && verified.is_some()) {
             return Err(LoadError::UnsupportedCommand {
                 image: p.to_string(),
@@ -942,7 +961,7 @@ pub fn load_c05_enforced_profile<'a, S: Store + ?Sized, const P: usize>(
         image: main.path.clone(),
         why: "missing main",
     })?;
-    let mut verified = enforce::Verified::check(bytes, &main.path, report)?;
+    let mut verified = enforce::Verified::check(bytes, &main.path, report, false)?;
     let program = load_profile(
         profile,
         plan,
@@ -971,6 +990,9 @@ struct LoadStore<'a, S: ?Sized> {
 }
 
 impl<S: Store + ?Sized> Store for LoadStore<'_, S> {
+    fn cpu_frames(&self) -> bool {
+        self.store.cpu_frames()
+    }
     fn large_store(&self) -> bool {
         self.store.large_store()
     }

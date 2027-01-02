@@ -171,6 +171,21 @@ area, so the single-child kernel rejects this layout before mapping.
 Single-child and disk builds retain their 48 and 49 translation tables. A signed fixture fills the
 larger pool with stack pages and tests rejection at 8,193 pages.
 
+For the separate CPU harness, use `tstart --cpu-frames --aliases --verify-signatures --large-store`.
+This requires the default physical base, FP enabled, no mutations and no
+`--extended-frames`. The output always contains 33,792 frames (528 MiB)
+at [0x48000000, 0x69000000), plus a guard slot in the address space.
+Only mapped frames have descriptor entries. The unchanged 16-word header
+uses flags 6 and a verified, signed main status. Each mapping adds 24 bytes.
+The stack guard has no physical frame. The initial pthread page does.
+Do not load this output with the ordinary QEMU harness or child catalog.
+
+The CPU store caps serialized TST0 at 260 MiB including alignment. Verified
+C03 and its pinned replay use the bounded A12 large-dylib profile, including
+the 786,432 aggregate raw fixup limit. K08 still verifies signed dependencies.
+After `check.sh`, run `cargo build --release --locked --bin tstart` and
+`python3 -IB tools/cpu_frames.py target/c05-run` for the host staging controls.
+
 For standalone launches only, add `--extended-frames` to
 `--aliases --verify-signatures --large-store` at the default RAM base.
 This permits 9,216 frames (144 MiB) ending at 0x51000000. The last
