@@ -1,0 +1,10 @@
+fifo 200 ok
+label org.tirol.r02.serial
+current org.tirol.r02.serial
+main com.apple.main-thread
+default com.apple.root.default-qos
+high com.apple.root.user-initiated-qos
+low com.apple.root.utility-qos
+background com.apple.root.background-qos
+qos-ui com.apple.root.user-initiated-qos
+PASS dispatch_queue

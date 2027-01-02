@@ -1,0 +1,34 @@
+{
+  "v": 0,
+  "note": "R02 sidecar. Engineering record, not legal clearance.",
+  "records": [
+    {
+      "id": "tirol-r02-libdispatch",
+      "location": "repo",
+      "paths": ["**"],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": ["Claude via OpenComputer R02 worker thread"],
+      "generated": "yes",
+      "generated_by": "claude-opus-5-5 (OpenComputer R02 worker thread), 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": ["apple-interface-facts", "model-generated"],
+      "status": "recorded",
+      "unknowns": [
+        "include/dispatch/dispatch.h uses public libdispatch API names, signatures, constant values (DISPATCH_TIME_*, priorities, QOS_CLASS_*) and root queue labels as interface facts from Apache-2.0 libdispatch (apple-oss-distributions/libdispatch, swift-corelibs-libdispatch). No libdispatch code, comment or header text is copied; the implementation is original.",
+        "Workqueue SPI names (_pthread_workqueue_init, _pthread_workqueue_addthreads), TSD slot 20 (__PTK_LIBDISPATCH_KEY0) and the registration layout come from K01's kernel/pthread ABI record, itself read from APSL-2.0 libpthread as data (docs/decisions.md rows 5 and 16).",
+        "tests/stubs/blocks.c follows the layouts and flag values in clang's Block-ABI-Apple document (Apache-2.0 WITH LLVM-exception, LLVM project); original code.",
+        "qemu/src/main.rs is adapted from L06's guest (runtime/libpthread/qemu, PR #211, original Tirol code, Apache-2.0).",
+        "vectors/*.expected come from the guest run and were checked against the test sources by hand, not from a Mac run (no Mac in this ticket)."
+      ],
+      "notes": "Library sources, test programs, test stand-ins, QEMU guest (test configuration only, reuses kernel/pthread and kernel/traps by path) and vectors. Build products live under build/ and are never committed."
+    }
+  ]
+}

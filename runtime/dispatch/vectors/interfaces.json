@@ -1,0 +1,122 @@
+{
+ "note": "R02 libdispatch interface record. exports/imports: the dylib's symbol tables (tools/run.py checks them exactly). kernel: every call the library makes itself. guest_stand_ins: what tests/stubs provides in place of libraries not on main.",
+ "exports": [
+  "__dispatch_main_q",
+  "__dispatch_queue_attr_concurrent",
+  "_dispatch_activate",
+  "_dispatch_after",
+  "_dispatch_after_f",
+  "_dispatch_apply",
+  "_dispatch_apply_f",
+  "_dispatch_async",
+  "_dispatch_async_f",
+  "_dispatch_barrier_async",
+  "_dispatch_barrier_async_f",
+  "_dispatch_barrier_sync",
+  "_dispatch_barrier_sync_f",
+  "_dispatch_get_context",
+  "_dispatch_get_global_queue",
+  "_dispatch_get_specific",
+  "_dispatch_group_async",
+  "_dispatch_group_async_f",
+  "_dispatch_group_create",
+  "_dispatch_group_enter",
+  "_dispatch_group_leave",
+  "_dispatch_group_notify",
+  "_dispatch_group_notify_f",
+  "_dispatch_group_wait",
+  "_dispatch_main",
+  "_dispatch_once",
+  "_dispatch_once_f",
+  "_dispatch_queue_create",
+  "_dispatch_queue_get_label",
+  "_dispatch_queue_get_specific",
+  "_dispatch_queue_set_specific",
+  "_dispatch_release",
+  "_dispatch_resume",
+  "_dispatch_retain",
+  "_dispatch_semaphore_create",
+  "_dispatch_semaphore_signal",
+  "_dispatch_semaphore_wait",
+  "_dispatch_set_context",
+  "_dispatch_set_finalizer_f",
+  "_dispatch_set_target_queue",
+  "_dispatch_source_create",
+  "_dispatch_suspend",
+  "_dispatch_sync",
+  "_dispatch_sync_f",
+  "_dispatch_time"
+ ],
+ "imports": [
+  "__Block_copy",
+  "__Block_release",
+  "__pthread_workqueue_addthreads",
+  "__pthread_workqueue_init",
+  "_calloc",
+  "_free"
+ ],
+ "kernel": [
+  {
+   "call": "ulock_wait",
+   "nr": 515,
+   "ops": [
+    "UL_COMPARE_AND_WAIT (1)",
+    "UL_COMPARE_AND_WAIT64 (5)"
+   ],
+   "flags": [
+    "ULF_NO_ERRNO"
+   ],
+   "timeout": "0 only (K01 refuses timed waits)",
+   "owner": "K01 kernel/pthread",
+   "used_by": "semaphores, groups, dispatch_once, internal mutex, dispatch_main"
+  },
+  {
+   "call": "ulock_wake",
+   "nr": 516,
+   "ops": [
+    "UL_COMPARE_AND_WAIT (1)",
+    "UL_COMPARE_AND_WAIT64 (5)"
+   ],
+   "flags": [
+    "ULF_NO_ERRNO",
+    "ULF_WAKE_ALL"
+   ],
+   "owner": "K01 kernel/pthread"
+  },
+  {
+   "call": "TPIDRRO_EL0 read",
+   "what": "TSD base; slot 20 (__PTK_LIBDISPATCH_KEY0) = current queue",
+   "owner": "K01 (wq threads) / launch state (main)"
+  }
+ ],
+ "via_libpthread": [
+  {
+   "call": "_pthread_workqueue_init(func, 160, 0)",
+   "kernel": [
+    "bsdthread_register 366 (wqthread entry, dispatch_queue_offset 160)",
+    "workq_open 367"
+   ],
+   "owner": "L06 (stand-in tests/stubs/pthread.c)"
+  },
+  {
+   "call": "_pthread_workqueue_addthreads(n, prio)",
+   "kernel": [
+    "workq_kernreturn 368 WQOPS_QUEUE_REQTHREADS (0x20)"
+   ],
+   "owner": "L06 (stand-in)"
+  },
+  {
+   "call": "wqthread upcall return",
+   "kernel": [
+    "workq_kernreturn 368 WQOPS_THREAD_RETURN (0x4)"
+   ],
+   "owner": "L06 (stand-in)"
+  }
+ ],
+ "not_touched_yet": [
+  "kevent_qos 374 / kevent_id 375 (K04: sources, timers, workloops)",
+  "workq_kernreturn WQOPS_THREAD_KEVENT_RETURN / WORKLOOP_RETURN / SETUP_DISPATCH",
+  "mach_absolute_time / clock (dispatch_time deltas)",
+  "mach ports (main queue wakeup port; Tirol uses a ulock word)"
+ ]
+}

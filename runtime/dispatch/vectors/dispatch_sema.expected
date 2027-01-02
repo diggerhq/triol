@@ -1,0 +1,4 @@
+count 2 ok
+producer/consumer 200 ok
+semaphore lock 500 ok
+PASS dispatch_sema
