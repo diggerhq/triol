@@ -1,0 +1,3 @@
+"window" = "Terminal";
+"row %d, col %u" = "列 %2$u · ligne %1$d";
+"bad %d" = "%1$u";
