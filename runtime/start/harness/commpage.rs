@@ -11,6 +11,10 @@ use tirol_mach::{Ipc, TaskId};
 #[cfg(feature = "ext2")]
 mod disk;
 mod files;
+#[cfg(any(feature = "unix", feature = "child-worker"))]
+mod pthread;
+#[cfg(feature = "child-worker")]
+mod child_worker;
 mod rpc;
 #[cfg(feature = "single-child")]
 mod delivery;
@@ -301,6 +305,8 @@ pub extern "C" fn c05_entropy(isar0: u64, size: usize, out: &mut [u8; 256]) -> u
 // One private F01 table per QEMU boot. EL1 lends it exclusively to each
 // synchronous trap. No descriptor or backing node survives power-off.
 pub struct Files {
+    #[cfg(feature = "child-worker")]
+    workers: child_worker::Local,
     #[cfg(feature = "unix")]
     unix: unix::Local,
     #[cfg(feature = "ext2")]
@@ -311,6 +317,8 @@ pub struct Files {
 
 #[no_mangle]
 pub static mut C05_FILES: Files = Files {
+    #[cfg(feature = "child-worker")]
+    workers: child_worker::Local::EMPTY,
     #[cfg(feature = "unix")]
     unix: unix::Local::new(),
     #[cfg(feature = "ext2")]
@@ -349,9 +357,15 @@ mod child {
 
     static mut PARENT: Option<tirol_vfs::Proc> = None;
     static mut SNAPSHOT: Local = Local::EMPTY;
+    // Only exec banks may run workers. The shell and pre-exec fork
+    // have no worker state. Parked exec slots rotate with their IPC spaces.
+    #[cfg(feature = "child-worker")]
+    static mut PARKED_WORKERS: child_worker::Local = child_worker::Local::EMPTY;
     static mut PARKED: Option<tirol_vfs::Proc> = None;
     static mut SAVED_PORTS: Local = Local::EMPTY;
 
+    #[cfg(feature = "child-worker")]
+    static mut SECOND_WORKERS: child_worker::Local = child_worker::Local::EMPTY;
     static mut SECOND_PROC: Option<tirol_vfs::Proc> = None;
     static mut SECOND_PORTS: Local = Local::EMPTY;
 
@@ -360,6 +374,8 @@ mod child {
         // SAFETY: Only the EL1 scheduler rotates parked contexts, with
         // both corresponding register frames stopped and no live borrows.
         unsafe {
+            #[cfg(feature = "child-worker")]
+            ptr::swap(ptr::addr_of_mut!(PARKED_WORKERS), ptr::addr_of_mut!(SECOND_WORKERS));
             ptr::swap(ptr::addr_of_mut!(PARKED), ptr::addr_of_mut!(SECOND_PROC));
             ptr::swap(ptr::addr_of_mut!(SAVED_PORTS), ptr::addr_of_mut!(SECOND_PORTS));
         }
@@ -396,6 +412,8 @@ mod child {
         // SAFETY: one EL1 dispatcher. Transfer the running writer into the
         // empty slot without closing its endpoints, then restore the shell.
         unsafe {
+            #[cfg(feature = "child-worker")]
+            ptr::swap(&mut files.workers, ptr::addr_of_mut!(PARKED_WORKERS));
             ptr::addr_of_mut!(PARKED).write(files.proc.take());
             (*ptr::addr_of_mut!(SAVED_PORTS)).swap(ports);
             files.proc = ptr::replace(ptr::addr_of_mut!(PARENT), None);
@@ -412,6 +430,14 @@ mod child {
         }
         // SAFETY: only after c05_park initialized both slots, while EL0 is stopped.
         unsafe {
+            #[cfg(feature = "child-worker")]
+            {
+                if exiting != 0 {
+                    files.workers = child_worker::Local::EMPTY;
+                }
+                ptr::swap(&mut files.workers, ptr::addr_of_mut!(PARKED_WORKERS));
+                files.workers.recheck_peer = true;
+            }
             ptr::swap(&mut files.proc, ptr::addr_of_mut!(PARKED));
             let other = &mut *ptr::addr_of_mut!(SAVED_PORTS);
             other.swap(ports);
@@ -445,6 +471,10 @@ mod child {
         let port = ports.replace_space(&mut previous);
         if port != 0 {
             previous.destroy(ports);
+            #[cfg(feature = "child-worker")]
+            {
+                files.workers = child_worker::Local::EMPTY;
+            }
             // The first trusted exec catalog entry owns this declaration.
             ports.service_job = catalog_id == 1;
             let (fs, proc) = files.task();
@@ -457,6 +487,10 @@ mod child {
     pub extern "C" fn c05_resume(files: &mut Files, ports: &mut Ports) {
         let (fs, proc) = files.task();
         fs.exit_proc(proc);
+        #[cfg(feature = "child-worker")]
+        {
+            files.workers = child_worker::Local::EMPTY;
+        }
         // SAFETY: A successful suspend precedes each resume. No other
         // threads can observe the transition or access the saved values.
         unsafe {

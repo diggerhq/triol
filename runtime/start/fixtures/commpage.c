@@ -306,13 +306,37 @@ int main(int argc, char **argv) {
     case 'h': return sysctl_probe();
     case 'b': return child_probe();
     case 'v': return exec_probe();
-    case 'S': return stream_probe();
+    case 'S':
+#ifdef TEST_CHILD_WORKER
+      if (register_worker() != -78 || setup((u64)offsets, 24) != -78) return 112;
+#endif
+      return stream_probe();
     case 'P': return lookup_probe();
+#ifdef TEST_CHILD_WORKER
+    case 'I': case 'K': {
+      int err = worker_round(0);
+      if (err) return err;
+      int result = argv[1][0] == 'I' ? lookup_listener() : lookup_client();
+      err = worker_round(1);
+      return err ? err : result;
+    }
+#else
     case 'I': return lookup_listener();
     case 'K': return lookup_client();
+#endif
     case 'B': case 'X': case 'A': return registry_probe(argv[1][0]);
     case 'L': case 'Y': case 'J': return service_child(argv[1][0]);
-    case 'W': case 'Q': case 'N': case 'E': return stream_stage(argv[1][0]);
+    case 'W': case 'Q': case 'N': case 'E':
+#ifdef TEST_CHILD_WORKER
+    {
+      int status = stream_stage(argv[1][0]);
+      if (!runs) return status;
+      int err = worker_round(1);
+      return err ? err : status;
+    }
+#else
+      return stream_stage(argv[1][0]);
+#endif
     case 'a': {
       u64 stack[4] = {~0ul, ~0ul, ~0ul, 0x12345678};
       u64 dst = (u64)stack;

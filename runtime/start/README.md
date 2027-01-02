@@ -1219,3 +1219,38 @@ compares all 480,000 pixels from `screendump` with the wire client's
 expected RGB output, including the background-only control at both slides.
 This tests final scanout only. Interactive refresh, an AppKit backend and
 Ghostty startup remain separate work.
+
+### Optional workers in exec children
+
+Build the child kernel with `C05_CHILD_WORKER=1 sh harness/build.sh "$out"`.
+This selects the single-child profile and leaves F01 descriptors and
+audited cross-task Mach delivery in place. Do not combine with C05_UNIX,
+C05_DISPLAY or the standalone C05_WORKER. Only a committed exec image
+can register pthread entry points (366), copy v2 dispatch offsets
+(368 operation 0x400), open a workqueue and run a worker. The shell and
+pre-exec child retain their original single-thread behavior.
+
+Each exec starts with a fresh K01 process. A failed exec leaves the active
+state intact. The F03 pair, thread rights, saved TLS and floating-point
+state and inactive receive deadline move with the task. Both parked slots
+rotate with their VFS and Mach spaces. Exit discards the outgoing pair
+before the slot is reused. Main keeps its PID-based thread ID. Worker IDs
+combine a high-bit tag, PID and the generation of the sole worker slot.
+
+An empty timed Mach receive retries the SVC after a runnable local peer
+gets a turn. The absolute deadline follows the receiving thread. When
+both threads are receiving, the earlier deadline governs parking and
+both can retry after a task exchange. This is cooperative scheduling with
+at most one detached or reusable worker per exec. Child kevent_qos and
+multiple concurrent workers are outside this profile.
+
+Run `python3 -I tools/child_worker.py "$C05_OUT"` after tools/run.py.
+The signed S stream probe uses distinct offsets in each bank and across
+replacement execs. It checks registration, conflicting and malformed
+setup, an invalid guest pointer, workqueue open, reuse, thread identity
+and a worker sending to its main thread during an empty receive. The
+disabled build must return ENOSYS for 366, 367 and 368. The P probe runs
+both exec peers through the three-task registry and dead-name sequence,
+then reuses each worker with its original offsets. Each enabled probe
+must exit 37 with zero EL1 traps on both slide sets. These are wire-level
+controls. They do not establish AppKit or LSDMachListener startup.

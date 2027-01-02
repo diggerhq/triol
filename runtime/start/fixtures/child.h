@@ -323,12 +323,19 @@ static int large_region(void) {
 #include "delivery.h"
 #include "task_name.h"
 
+#ifdef TEST_CHILD_WORKER
+#include "child_worker.h"
+#endif
 static int stream_stage(char mode) {
   // W and Q are the first and second fork/exec pairs of this boot.
   unsigned version = audit_version();
   if (!version || (mode == 'W' && version != 3) || (mode == 'Q' && version != 5)) return 226;
   int err = large_region();
   if (err) return err;
+#ifdef TEST_CHILD_WORKER
+  err = worker_round(0);
+  if (err) return err;
+#endif
   char buf[1024];
   long me = current_pid();
   private_word = me;
@@ -398,6 +405,9 @@ static int stream_probe(void) {
       if (ready != first || status != 25*256 || file_call(6, reader, 0, 0, 0)) return 211;
       continue;
     }
+#ifdef TEST_CHILD_WORKER
+    if (!pass && ready == first) return status >> 8;
+#endif
     if (ready != 0) return 212;
     if (!pass) {
       sender = first;
