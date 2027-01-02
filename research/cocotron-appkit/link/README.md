@@ -1,5 +1,8 @@
 # ARM64 AppKit export check for Ghostty
 
+Follow the [combined AppKit relink](appkit.md) and [Swift overlay](overlay/README.md)
+to check Ghostty’s separate framework and Swift dependencies.
+
 Research only. Both strict links fail. The subsequent diagnostic links use
 `-undefined dynamic_lookup` to inspect exports despite missing dependencies.
 Keep these images out of the guest store. No API behaviour, process startup

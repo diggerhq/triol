@@ -16,6 +16,7 @@ pub struct Mem {
     pub base: u64,
     pub b: Vec<u8>,
     pub top: usize,
+    pub deny_write: Option<u64>,
 }
 
 impl Mem {
@@ -24,6 +25,7 @@ impl Mem {
             base: 0x1000_0000,
             b: vec![0; 1 << 20],
             top: 0,
+            deny_write: None,
         }
     }
     pub fn alloc(&mut self, n: usize) -> u64 {
@@ -69,6 +71,9 @@ impl UserMem for Mem {
         }
     }
     fn copyout(&mut self, addr: u64, data: &[u8]) -> bool {
+        if self.deny_write == Some(addr) {
+            return false;
+        }
         let Some(o) = addr.checked_sub(self.base) else {
             return false;
         };

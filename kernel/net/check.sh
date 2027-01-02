@@ -1,6 +1,6 @@
 #!/bin/sh
 # K06 checks. Usage: kernel/net/check.sh [--qemu]   (from anywhere)
-# Host: F10 fetch (pinned, see tools/fetch-f10.sh), fmt, clippy (host and guest), host
+# Host: fmt, clippy (host and guest), host
 # tests, guest build of the layer and of the QEMU harness, mutants (negative coverage).
 # --qemu: qemu/check-qemu.sh, the guest run and its SIGPIPE/EPIPE-swapped negative control.
 # Needs rustup 1.90.0 with aarch64-unknown-none-softfloat, clippy, rustfmt, git, python3 and,
@@ -8,7 +8,6 @@
 set -eu
 cd "$(dirname "$0")"
 t=aarch64-unknown-none-softfloat
-tools/fetch-f10.sh
 cargo fmt -- --check
 (cd qemu && cargo fmt -- --check)
 cargo clippy --locked --all-targets -- -D warnings

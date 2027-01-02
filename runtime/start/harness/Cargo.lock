@@ -7,11 +7,14 @@ name = "c05-el1"
 version = "0.1.0"
 dependencies = [
  "tirol-commpage",
+ "tirol-compositor",
  "tirol-ext2",
  "tirol-fs-api",
  "tirol-mach",
  "tirol-machvm",
  "tirol-mig",
+ "tirol-net",
+ "tirol-network",
  "tirol-tty",
  "tirol-vfs",
  "tirol-virt-disk",
@@ -30,6 +33,10 @@ dependencies = [
  "tirol-mmu",
  "tirol-vmapi",
 ]
+
+[[package]]
+name = "tirol-compositor"
+version = "0.1.0"
 
 [[package]]
 name = "tirol-ext2"
@@ -75,6 +82,18 @@ dependencies = [
  "tirol-boot",
  "tirol-memory",
 ]
+
+[[package]]
+name = "tirol-net"
+version = "0.1.0"
+dependencies = [
+ "tirol-network",
+ "tirol-vfs",
+]
+
+[[package]]
+name = "tirol-network"
+version = "0.1.0"
 
 [[package]]
 name = "tirol-tty"
