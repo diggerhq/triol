@@ -1,0 +1,40 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSData.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-2-1, 2027-01-01. Cast objc4 IMP calls to fixed method
+prototypes for Darwin arm64.
+
+--- a/Source/NSData.m
++++ b/Source/NSData.m
+@@ -3287 +3287 @@
+-      (*imp)(self, sel, intBuffer[i]);
++      ((void (*)(id, SEL, int))imp)(self, sel, intBuffer[i]);
+@@ -3306 +3306 @@
+-      (*imp)(self, sel, intBuffer[i], index++);
++      ((void (*)(id, SEL, int, unsigned int))imp)(self, sel, intBuffer[i], index++);
+@@ -4613 +4613 @@
+-	(*appendImp)(self, appendSel, data, sizeof(unsigned char));
++	((void (*)(id, SEL, const void *, NSUInteger))appendImp)(self, appendSel, data, sizeof(unsigned char));
+@@ -4619 +4619 @@
+-	  (*appendImp)(self, appendSel, &ns, sizeof(unsigned short));
++	  ((void (*)(id, SEL, const void *, NSUInteger))appendImp)(self, appendSel, &ns, sizeof(unsigned short));
+@@ -4626 +4626 @@
+-	  (*appendImp)(self, appendSel, &ni, sizeof(unsigned));
++	  ((void (*)(id, SEL, const void *, NSUInteger))appendImp)(self, appendSel, &ni, sizeof(unsigned));
+@@ -4633 +4633 @@
+-	  (*appendImp)(self, appendSel, &nl, sizeof(unsigned long));
++	  ((void (*)(id, SEL, const void *, NSUInteger))appendImp)(self, appendSel, &nl, sizeof(unsigned long));
+@@ -4642 +4642 @@
+-	  (*appendImp)(self, appendSel, &nl, sizeof(unsigned long long));
++	  ((void (*)(id, SEL, const void *, NSUInteger))appendImp)(self, appendSel, &nl, sizeof(unsigned long long));
+@@ -4648 +4648 @@
+-	  (*appendImp)(self, appendSel, &nf, sizeof(NSSwappedFloat));
++	  ((void (*)(id, SEL, const void *, NSUInteger))appendImp)(self, appendSel, &nf, sizeof(NSSwappedFloat));
+@@ -4654 +4654 @@
+-	  (*appendImp)(self, appendSel, &nd, sizeof(NSSwappedDouble));
++	  ((void (*)(id, SEL, const void *, NSUInteger))appendImp)(self, appendSel, &nd, sizeof(NSSwappedDouble));
+@@ -4659 +4659 @@
+-	(*appendImp)(self, appendSel, data, sizeof(_Bool));
++	((void (*)(id, SEL, const void *, NSUInteger))appendImp)(self, appendSel, data, sizeof(_Bool));

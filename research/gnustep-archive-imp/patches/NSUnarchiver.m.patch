@@ -1,0 +1,127 @@
+SPDX-License-Identifier: LGPL-2.0-or-later
+GNUstep Base Library, Source/NSUnarchiver.m (base-1_32_0,
+15dd3752e86c84bbc10665d64a8b3a8fb0367cf1). Original copyright and licence
+notices remain in the source. This modification is distributed under the
+GNU Library General Public License, version 2 or later. See COPYING.LIB.
+Tirol N01-1-1-2-1, 2027-01-01. Cast objc4 IMP calls to fixed method
+prototypes for Darwin arm64.
+
+--- a/Source/NSUnarchiver.m
++++ b/Source/NSUnarchiver.m
+@@ -581 +581 @@
+-	  (*desImp)(src, desSel, &c, @encode(uint8_t), &cursor, nil);
++	  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &c, @encode(uint8_t), &cursor, nil);
+@@ -597 +597 @@
+-      (*desImp)(src, desSel, &c, @encode(uint32_t), &cursor, nil);
++      ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &c, @encode(uint32_t), &cursor, nil);
+@@ -601 +601 @@
+-	  (*desImp)(src, desSel, &count, @encode(NSUInteger), &cursor, nil);
++	  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &count, @encode(NSUInteger), &cursor, nil);
+@@ -641 +641 @@
+-	  (*dValImp)(self, dValSel, type, (char*)buf + offset);
++	  ((void (*)(id, SEL, const char *, void *))dValImp)(self, dValSel, type, (char*)buf + offset);
+@@ -657 +657 @@
+-	  (*desImp)(src, desSel, (char*)buf + offset, type, &cursor, nil);
++	  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, (char*)buf + offset, type, &cursor, nil);
+@@ -678 +678 @@
+-	  (*desImp)(src, desSel, &d, @encode(double), &cursor, nil);
++	  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &d, @encode(double), &cursor, nil);
+@@ -689 +689 @@
+-	  (*desImp)(src, desSel, &f, @encode(float), &cursor, nil);
++	  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &f, @encode(float), &cursor, nil);
+@@ -733 +733 @@
+-		  (*desImp)(src, desSel, &val, @encode(int16_t), &cursor, nil);
++		  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &val, @encode(int16_t), &cursor, nil);
+@@ -742 +742 @@
+-		  (*desImp)(src, desSel, &val, @encode(int32_t), &cursor, nil);
++		  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &val, @encode(int32_t), &cursor, nil);
+@@ -749 +749 @@
+-		  (*desImp)(src, desSel, &big, @encode(int64_t), &cursor, nil);
++		  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &big, @encode(int64_t), &cursor, nil);
+@@ -811 +811 @@
+-		  (*desImp)(src, desSel, &val, @encode(uint16_t), &cursor, nil);
++		  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &val, @encode(uint16_t), &cursor, nil);
+@@ -820 +820 @@
+-		  (*desImp)(src, desSel, &val, @encode(uint32_t), &cursor, nil);
++		  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &val, @encode(uint32_t), &cursor, nil);
+@@ -827 +827 @@
+-		  (*desImp)(src, desSel, &big, @encode(uint64_t), &cursor, nil);
++		  ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &big, @encode(uint64_t), &cursor, nil);
+@@ -932 +932 @@
+-		  (*dValImp)(self, dValSel, @encode(Class), &c);
++		  ((void (*)(id, SEL, const char *, void *))dValImp)(self, dValSel, @encode(Class), &c);
+@@ -1018 +1018 @@
+-	      (*desImp)(src, desSel, &nameLength, @encode(uint16_t),
++	      ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &nameLength, @encode(uint16_t),
+@@ -1034 +1034 @@
+-	      (*desImp)(src, desSel, &cver, @encode(unsigned), &cursor, nil);
++	      ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &cver, @encode(unsigned), &cursor, nil);
+@@ -1107 +1107 @@
+-	      (*desImp)(src, desSel, &sel, @encode(SEL), &cursor, nil);
++	      ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &sel, @encode(SEL), &cursor, nil);
+@@ -1142 +1142 @@
+-	      (*dValImp)(self, dValSel, ftype, (char*)address + offset);
++	      ((void (*)(id, SEL, const char *, void *))dValImp)(self, dValSel, ftype, (char*)address + offset);
+@@ -1188 +1188 @@
+-	      (*dValImp)(self, dValSel, type, *(void**)address);
++	      ((void (*)(id, SEL, const char *, void *))dValImp)(self, dValSel, type, *(void**)address);
+@@ -1220 +1220 @@
+-	      (*desImp)(src, desSel, address, @encode(char*), &cursor, nil);
++	      ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, address, @encode(char*), &cursor, nil);
+@@ -1236 +1236 @@
+-	    (*desImp)(src, desSel, address, type, &cursor, nil);
++	    ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, address, type, &cursor, nil);
+@@ -1247 +1247 @@
+-	    (*desImp)(src, desSel, &c, @encode(unsigned char), &cursor, nil);
++	    ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &c, @encode(unsigned char), &cursor, nil);
+@@ -1278 +1278 @@
+-	    (*desImp)(src, desSel, address, type, &cursor, nil);
++	    ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, address, type, &cursor, nil);
+@@ -1288 +1288 @@
+-	    (*desImp)(src, desSel, address, type, &cursor, nil);
++	    ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, address, type, &cursor, nil);
+@@ -1298 +1298 @@
+-	    (*desImp)(src, desSel, address, type, &cursor, nil);
++	    ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, address, type, &cursor, nil);
+@@ -1308 +1308 @@
+-	    (*desImp)(src, desSel, address, type, &cursor, nil);
++	    ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, address, type, &cursor, nil);
+@@ -1317 +1317 @@
+-	    (*desImp)(src, desSel, address, type, &cursor, nil);
++	    ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, address, type, &cursor, nil);
+@@ -1325 +1325 @@
+-	    (*desImp)(src, desSel, &val, @encode(float), &cursor, nil);
++	    ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &val, @encode(float), &cursor, nil);
+@@ -1334 +1334 @@
+-	    (*desImp)(src, desSel, address, type, &cursor, nil);
++	    ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, address, type, &cursor, nil);
+@@ -1342 +1342 @@
+-	    (*desImp)(src, desSel, &val, @encode(double), &cursor, nil);
++	    ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &val, @encode(double), &cursor, nil);
+@@ -1354 +1354 @@
+-	(*desImp)(src, desSel, address, type, &cursor, nil);
++	((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, address, type, &cursor, nil);
+@@ -1402 +1402 @@
+-              (*desImp)(src, desSel, &val, @encode(int16_t), &cursor, nil);
++              ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &val, @encode(int16_t), &cursor, nil);
+@@ -1411 +1411 @@
+-              (*desImp)(src, desSel, &val, @encode(int32_t), &cursor, nil);
++              ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &val, @encode(int32_t), &cursor, nil);
+@@ -1418 +1418 @@
+-              (*desImp)(src, desSel, &big, @encode(int64_t), &cursor, nil);
++              ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &big, @encode(int64_t), &cursor, nil);
+@@ -1473 +1473 @@
+-              (*desImp)(src, desSel, &val, @encode(uint16_t), &cursor, nil);
++              ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &val, @encode(uint16_t), &cursor, nil);
+@@ -1482 +1482 @@
+-              (*desImp)(src, desSel, &val, @encode(uint32_t), &cursor, nil);
++              ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &val, @encode(uint32_t), &cursor, nil);
+@@ -1489 +1489 @@
+-              (*desImp)(src, desSel, &big, @encode(uint64_t), &cursor, nil);
++              ((void (*)(id, SEL, void *, const char *, unsigned int *, id <NSObjCTypeSerializationCallBack>))desImp)(src, desSel, &big, @encode(uint64_t), &cursor, nil);
+@@ -1541 +1541 @@
+-  (*dValImp)(self, dValSel, @encode(unsigned int), &l);
++  ((void (*)(id, SEL, const char *, void *))dValImp)(self, dValSel, @encode(unsigned int), &l);
+@@ -1546 +1546 @@
+-      (*dValImp)(self, dValSel, @encode(unsigned char), &c);
++      ((void (*)(id, SEL, const char *, void *))dValImp)(self, dValSel, @encode(unsigned char), &c);
