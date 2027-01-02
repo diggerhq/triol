@@ -1,5 +1,8 @@
 //! Bank zero owns both the launcher's kernel endpoints and the root
 //! registry. Ordinary child exec would destroy the latter with the former.
+//! XNU xnu-12377.121.6 kern_exec.c:6095,6347 and ipc_tt.c:178,278:
+//! exec creates a new task and space, inheriting the bootstrap send right.
+//! A receive right held by the outgoing task dies with that task.
 use super::{Files, Ports, Service};
 use tirol_mach::{abi::PORT_DEAD, MAX_NAMES};
 
@@ -23,17 +26,21 @@ pub extern "C" fn c05_parent_exec(files: &mut Files, ports: &mut Ports) -> u32 {
     if ipc.space_table(owner, &mut names).is_err() {
         return 0;
     }
+    let Some(task) = ipc.create_task() else {
+        return 0;
+    };
     let mut staged = [0; 3];
     let mut prepare = || {
         for name in &mut staged {
             *name = ipc.alloc_receive(owner)?;
         }
-        ipc.exec_task(old, owner, staged[0])
+        ipc.insert_send(owner, staged[0], task)
     };
-    let Some((task, send)) = prepare() else {
+    let Some(send) = prepare() else {
         for name in staged.into_iter().filter(|n| *n != 0) {
             ipc.destroy_name(owner, name);
         }
+        ipc.destroy_task(task);
         return 0;
     };
 
@@ -41,6 +48,7 @@ pub extern "C" fn c05_parent_exec(files: &mut Files, ports: &mut Ports) -> u32 {
     // it was redirected to another process. An alias of a retiring kernel
     // receive right must die with that endpoint.
     ports.watches.teardown(old);
+    ipc.destroy_task(old);
     for row in names.chunks_exact(7) {
         let name = row[0];
         if name == 0 || registry.as_ref().is_some_and(|r| r.retains(name)) {
@@ -128,11 +136,13 @@ mod tests {
         );
         let (owner, thread, old) = p.thread.unwrap();
         let old_name = p.task_name;
+        let private = p.ipc.alloc_receive(old).unwrap();
         let mut parked = Local::EMPTY;
         assert_ne!(p.replace_space(&mut parked), 0);
         p.service_job = true;
         let listener = p.thread.unwrap().2;
         let rx = endpoint(&mut p, true);
+        let private_send = p.ipc.insert_send(old, private, listener).unwrap();
         let stale = p.ipc.insert_send(owner, old_name, listener).unwrap();
         let stale_thread = p.ipc.insert_send(owner, thread, listener).unwrap();
         let control = p.ipc.task_self(old).unwrap();
@@ -147,15 +157,6 @@ mod tests {
             .send(old, &msg::parse_send(&buf[..n]).unwrap())
             .unwrap();
 
-        // The launcher can also own a receive right. Its peer may already
-        // have sent to that exact name before the launcher calls exec.
-        let inbox = p.ipc.alloc_receive(old).unwrap();
-        let peer_send = p.ipc.insert_send(old, inbox, listener).unwrap();
-        let n = msg::encode_send(&mut buf, (peer_send, COPY_SEND), (0, 0), 43, None, b"pong");
-        p.ipc
-            .send(listener, &msg::parse_send(&buf[..n]).unwrap())
-            .unwrap();
-
         // Leave room for only two of three staged endpoints.
         let mut filler = 0;
         while p.ipc.live_names(owner) < MAX_NAMES - 2 {
@@ -166,6 +167,7 @@ mod tests {
             assert_eq!(c05_parent_exec(files, &mut p), 0);
             assert_eq!(p.ipc.live_ports(), before);
             assert_eq!(p.thread, Some((owner, thread, old)));
+            assert!(p.ipc.sends_to(listener, private_send, old, private));
             assert!(p.ipc.sends_to(listener, stale, owner, old_name));
             assert!(p.ipc.sends_to(old, dst, listener, rx));
             assert_eq!(p.ipc.queued(listener, rx), Some(1));
@@ -173,38 +175,13 @@ mod tests {
             p.ipc.audit().unwrap();
         }
         assert_eq!(p.ipc.destroy_name(owner, filler), 0);
-        // The thread send right needs a slot in the inherited user space.
-        let mut sets = [0; MAX_NAMES];
-        for set in &mut sets {
-            let Some(name) = p.ipc.alloc_set(old) else {
-                break;
-            };
-            *set = name;
-        }
-        let before = p.ipc.live_ports();
-        assert_eq!(c05_parent_exec(files, &mut p), 0);
-        assert_eq!(p.ipc.live_ports(), before);
-        assert_eq!(p.ipc.queued(old, inbox), Some(1));
-        assert!(p.ipc.sends_to(listener, stale, owner, old_name));
-        assert!(matches!(files.task().1.slot(1), Slot::Console(1)));
-        p.ipc.audit().unwrap();
-        for set in sets.into_iter().filter(|name| *name != 0) {
-            assert_eq!(p.ipc.destroy_name(old, set), 0);
-        }
         let send = c05_parent_exec(files, &mut p);
         assert_ne!(send, 0);
         let (same, fresh, task) = p.thread.unwrap();
         assert_eq!(same, owner);
-        assert!(p.ipc.sends_to(listener, peer_send, task, inbox));
-        p.ipc
-            .receive(task, inbox, 64, &mut |b| {
-                assert_eq!(&b[24..28], b"pong");
-                true
-            })
-            .unwrap();
         assert_ne!(old, task);
         assert!(p.ipc.sends_to(task, send, owner, fresh));
-        for name in [stale, stale_thread, stale_control] {
+        for name in [private_send, stale, stale_thread, stale_control] {
             assert_eq!(p.ipc.port_type(listener, name), Ok(1 << 20));
         }
         assert_eq!(p.ipc.queued(listener, rx), Some(1));
@@ -219,6 +196,13 @@ mod tests {
         assert_ne!(c05_parent_exec(files, &mut p), 0);
         let next = p.get_bootstrap().unwrap();
         assert!(p.ipc.sends_to(p.thread.unwrap().2, next, listener, rx));
+        // The same special right cannot keep its own receiver alive.
+        let user = p.thread.unwrap().2;
+        let published = p.ipc.alloc_receive(user).unwrap();
+        assert_eq!(p.ipc.make_send_local(user, published), 0);
+        p.set_bootstrap(published).unwrap();
+        assert_ne!(c05_parent_exec(files, &mut p), 0);
+        assert_eq!(p.get_bootstrap(), Ok(PORT_DEAD));
         p.ipc.audit().unwrap();
     }
 }
