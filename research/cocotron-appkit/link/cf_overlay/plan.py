@@ -43,6 +43,7 @@ def main():
     rows = json.loads(Path(__file__).with_name("closure.json").read_text())
     darwin = "/usr/lib/swift/libswiftDarwin.dylib"
     dispatch = "/usr/lib/swift/libswiftDispatch.dylib"
+    objc = "/usr/lib/swift/libswiftObjectiveC.dylib"
     additions = [
         (
             darwin,
@@ -52,11 +53,16 @@ def main():
         (
             dispatch,
             "4b66bb2fdea7070b7c729bffb941c58264014b10f93eb44935d6e405252c71ba",
-            "/usr/lib/swift/libswiftObjectiveC.dylib",
+            objc,
+        ),
+        (
+            objc,
+            "3642ca21872097cc685ad2fa9f3a8c5a46a59496fa2fa0fb49836ad3e241b237",
+            "/usr/lib/swift/libswiftSystem.dylib",
         ),
     ]
     if len(extra_images) > len(additions):
-        raise ValueError("expected optional Darwin then Dispatch")
+        raise ValueError("expected optional Darwin, Dispatch, ObjectiveC in order")
     cases = [({UN, CF}, UN), ({CF}, CF), (set(), darwin)]
     extra = {}
     for i, path in enumerate(extra_images, 1):

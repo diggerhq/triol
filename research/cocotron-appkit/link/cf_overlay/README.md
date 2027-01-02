@@ -78,3 +78,35 @@ The optional fourth plan input adds a fourth case after the previous
 three. Both layouts have disjoint spans for 123 images at 117,267,552
 bytes. Both tools next reported /usr/lib/swift/libswiftDispatch.dylib,
 with 34 strong ordinal 30 chained imports in the executable.
+
+## Swift Objective-C overlay
+
+Use the same stock drawing inputs and a fresh OBJECTIVE directory. DISPATCH
+is the [standalone Dispatch output](../dispatch_overlay/README.md).
+
+```sh
+python3 -IB link/cf_overlay/objc.py "$CACHE" "$RUNTIME" "$SRC" "$SDK" \
+  "$LAYOUT" "$TSTART" "$KERNEL" "$OBJECTIVE" "$THIN"
+python3 -IB link/cf_overlay/plan.py "$ROOT" "$TPLAN" "$TSTART" \
+  "$DARWIN/libswiftDarwin.dylib" "$DISPATCH/libswiftDispatch.dylib" \
+  "$OBJECTIVE/libswiftObjectiveC.dylib"
+```
+
+The executable has seven strong chained imports at ordinal 36. The weak
+swiftObjectiveC force-load symbol has no chained site. The separate client
+binds exactly those seven names from the overlay. Omitting it leaves all
+seven unresolved. The provider uses the signed libobjc for selector
+registration and Objective-C message sends.
+
+Both signed standalone layouts passed at 5,270 pages with exit 37. The
+Swift client compares a one-pointer Selector against the Objective-C
+compiler's @selector(isEqual:) and checks a different spelling. Three
+instances of a native NSObject subclass exercise value equality across
+distinct objects, inequality, generic Equatable and Hashable witnesses,
+and seeded hashing with 42 and -1. These checks cover the measured subset
+and do not establish general Objective-C overlay compatibility.
+
+The host-only plan has 125 disjoint images and 117,438,160 bytes. Both
+tools on both layouts next reported /usr/lib/swift/libswiftSystem.dylib
+(three strong FilePath names at ordinal 39). The intervening QuartzCore
+and Spatial overlays are weak loads with no chained sites.
