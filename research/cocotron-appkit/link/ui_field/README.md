@@ -15,8 +15,8 @@ The separate Swift 6 consumer binds all 13 names. It stores a
 `TextField<Text>`, so it also calls the metadata accessor
 `TextFieldVMa`. The check requires that name to lie outside Ghostty's imports and
 exports it. No field code is inlinable, so nothing else is emitted into
-clients. The fixup counts are printed rather than pinned until the first
-ARM64 replay.
+clients. The ARM64 replay pins 366 imports, 539 bind sites and 3,250
+rebases.
 
 `input.patch` gives `FocusState.Binding` an internal identity and lets the
 keyboard session hold one editing session. The check applies it to copies
