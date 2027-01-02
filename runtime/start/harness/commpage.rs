@@ -24,7 +24,7 @@ mod delivery;
 mod registry;
 #[cfg(feature = "single-child")]
 mod notification;
-#[cfg(feature = "unix")]
+#[cfg(any(feature = "unix", feature = "single-child"))]
 mod runloop;
 #[cfg(feature = "unix")]
 mod unix;
@@ -101,7 +101,7 @@ impl Service {
 }
 
 pub struct Ports {
-    #[cfg(feature = "unix")]
+    #[cfg(any(feature = "unix", feature = "single-child"))]
     runloop: runloop::Names,
     ipc: Ipc,
     #[cfg(feature = "single-child")]
@@ -123,7 +123,7 @@ pub struct Ports {
 #[no_mangle]
 pub static mut C05_PORTS: Ports = EMPTY_PORTS;
 const EMPTY_PORTS: Ports = Ports {
-    #[cfg(feature = "unix")]
+    #[cfg(any(feature = "unix", feature = "single-child"))]
     runloop: [None; tirol_mach::MAX_NAMES],
     ipc: Ipc::new(),
     #[cfg(feature = "single-child")]
@@ -225,6 +225,9 @@ pub extern "C" fn c05_self_trap(
         -19 if ipc.task_of_name(task, x0) == Some(task)
             && x2 == tirol_mach::abi::RIGHT_RECEIVE && x3 == u32::MAX =>
         {
+            if ports.runloop.iter().flatten().any(|(name, _)| *name == x1) {
+                return tirol_mach::abi::KERN_INVALID_RIGHT;
+            }
             ipc.mod_refs(task, x1, x2, -1)
         }
         -21 if ipc.task_of_name(task, x0) == Some(task) => {

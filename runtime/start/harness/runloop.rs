@@ -1,4 +1,4 @@
-//! Port lifetime for a single-task run loop. One-shot timers, no worker thread.
+//! Task-local guarded ports. Only the Unix profile dispatches timer traps.
 use crate::Ports;
 use tirol_mach::abi::{KERN_INVALID_NAME, RIGHT_RECEIVE, RIGHT_SEND};
 use tirol_machvm::abi::*;
