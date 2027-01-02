@@ -1,0 +1,7 @@
+--- a/View.swift
++++ b/View.swift
+@@ -89,3 +89,3 @@
+         }
+-        return _ViewOutputs(.text(runs))
++        return _ViewOutputs(.text(TextSelectionSession.resolve(runs, in: inputs.environment)))
+     }
