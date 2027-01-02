@@ -1,0 +1,28 @@
+T0 BOOT 14
+T0 START 1
+[1:1] zones count_delta=1 named=L07Zone version_ok=1
+[1:1] zones empty in_use=0
+[1:1] zones allocated=72 freed=24 live=48 in_use=48 foreign=0 each_once=1
+[1:1] zones stats blocks_in_use=48 size_in_use_matches=1
+[1:1] zones size null=0 stack=0 default_name=DefaultMallocZone
+[1:1] zones good_size 0:16 1:16 16:16 17:32 100:112 256:256 257:272 1008:1008 1009:1024 4096:4096 15000:15360 15361:16384 100000:114688
+[1:1] zones realloc calloc memalign batch ok=1
+[1:1] zones drained in_use=0 blocks_in_use=0
+[1:1] zones PASS
+T0 EXIT 1 0
+T0 START 2
+[2:1] wrongzone freeing A's block through B
+[2:2] wrongzone(102,0x0) malloc: *** error for object 0x10002c000: pointer being freed was not allocated
+[2:2] wrongzone(102,0x0) malloc: *** set a breakpoint in malloc_error_break to debug
+T0 SIGNAL 2 6
+T0 START 3
+[3:1] unsupported calling malloc_zone_print
+T0 UNSUPPORTED 3 malloc_zone_print
+T0 FAULT 3 BREAKPOINT
+T0 START 4
+[4:1] doublefree freeing a block twice
+[4:2] doublefree(104,0x0) malloc: *** error for object 0x1000242c0: pointer being freed was not allocated
+[4:2] doublefree(104,0x0) malloc: *** set a breakpoint in malloc_error_break to debug
+T0 SIGNAL 4 6
+T0 CLEAN 0 0 objects=0 exec_frames=0
+T0 END
