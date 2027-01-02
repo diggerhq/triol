@@ -1,0 +1,113 @@
+{
+  "v": 0,
+  "compiler": "clang version 21.1.8",
+  "target": "arm64-apple-macos14.0",
+  "sha256": "48b84991ace3ce5018103bda2c5566f6308cd468fff062027809ffe21b2652bf",
+  "excluded": {
+    "src/types_internal.h": "APPLE_NON_OPEN_TERMS",
+    "kern/kern_internal.h": "APPLE_NON_OPEN_TERMS"
+  },
+  "baseline": 8,
+  "direct": 8,
+  "direct_errors": [
+    "src/pthread.c:62:10: fatal error: 'mach/thread_switch.h' file not found",
+    "src/pthread_cond.c:81:12: error: no member named 'misalign' in 'pthread_cond_t'",
+    "src/pthread_mutex.c:55:10: fatal error: 'kern/kern_trace.h' file not found",
+    "src/qos.c:72:7: error: use of undeclared identifier 'QOS_CLASS_USER_INTERACTIVE'",
+    "src/pthread_rwlock.c:142:41: error: no member named 'rw_seq' in 'pthread_rwlock_t'"
+  ],
+  "extended": 9,
+  "units": [
+    {
+      "unit": "src/resolver/resolver.c",
+      "status": "ok",
+      "object": "extended/libpthread/src/resolver/resolver.c.o",
+      "sha256": "e92fd0886e913caa08e49c981b3dd8162a693a40bb32e5ba5faa9b89527b0c43"
+    },
+    {
+      "unit": "src/pthread.c",
+      "status": "fail",
+      "missing_header": "mach/thread_switch.h",
+      "include_next": false,
+      "error": "src/pthread.c:62:10: fatal error: 'mach/thread_switch.h' file not found"
+    },
+    {
+      "unit": "src/pthread_cancelable.c",
+      "status": "ok",
+      "object": "extended/libpthread/src/pthread_cancelable.c.o",
+      "sha256": "096f2ed09fbe6fc1c9ac8a42ccc1e13b991888f9b93a70cb42cb0c726bd146cb"
+    },
+    {
+      "unit": "src/pthread_cond.c",
+      "status": "fail",
+      "error": "src/pthread_cond.c:81:12: error: no member named 'misalign' in 'pthread_cond_t'"
+    },
+    {
+      "unit": "src/pthread_mutex.c",
+      "status": "fail",
+      "missing_header": "kern/kern_trace.h",
+      "include_next": false,
+      "error": "src/pthread_mutex.c:55:10: fatal error: 'kern/kern_trace.h' file not found"
+    },
+    {
+      "unit": "src/qos.c",
+      "status": "ok",
+      "object": "extended/libpthread/src/qos.c.o",
+      "sha256": "7df556c1c9c09da7ae081d01bf387592677e6ccf5e31188c525c9b12ff02055f"
+    },
+    {
+      "unit": "src/pthread_rwlock.c",
+      "status": "fail",
+      "error": "src/pthread_rwlock.c:142:41: error: no member named 'rw_seq' in 'pthread_rwlock_t'"
+    },
+    {
+      "unit": "src/pthread_cwd.c",
+      "status": "ok",
+      "object": "extended/libpthread/src/pthread_cwd.c.o",
+      "sha256": "479910d0ea551676afc5974fe6cbf8300c4066642cd9edc16a638a18e1e7b510"
+    },
+    {
+      "unit": "src/pthread_tsd.c",
+      "status": "ok",
+      "object": "extended/libpthread/src/pthread_tsd.c.o",
+      "sha256": "9382f04011495280bf172f38ef94e0ce872fffe11579ead0870396bed949d7f5"
+    },
+    {
+      "unit": "src/variants/pthread_cancelable_cancel.c",
+      "status": "ok",
+      "object": "extended/libpthread/src/variants/pthread_cancelable_cancel.c.o",
+      "sha256": "fe8a11f60d332f10e6522f1f19245ec91a5dc0cbb030264f07b8f742f1ecf454"
+    },
+    {
+      "unit": "src/pthread_atfork.c",
+      "status": "ok",
+      "object": "extended/libpthread/src/pthread_atfork.c.o",
+      "sha256": "da86b708552bc0a73953ec77f17d4e2d401dbd372b4cfe25a6bfe639f3b40536"
+    },
+    {
+      "unit": "src/pthread_dependency.c",
+      "status": "ok",
+      "object": "extended/libpthread/src/pthread_dependency.c.o",
+      "sha256": "1a51bca690d70570b4d3674d9dcf1609953ba480b5b3da8cd902685ef16fe991"
+    },
+    {
+      "unit": "src/pthread_asm.s",
+      "status": "ok",
+      "object": "extended/libpthread/src/pthread_asm.s.o",
+      "sha256": "d037e0b14fb978b8a85855b8fecb1953e49818c6bff07ebb7bdd8a3738dfccdc"
+    }
+  ],
+  "layout": {
+    "unit": "src/layout.c",
+    "status": "ok",
+    "object": "layout_spi/libpthread/src/layout.c.o",
+    "sha256": "e92fd0886e913caa08e49c981b3dd8162a693a40bb32e5ba5faa9b89527b0c43"
+  },
+  "probe": {
+    "unit": "src/spi_probe.c",
+    "status": "ok",
+    "object": "probe/libpthread/src/spi_probe.c.o",
+    "sha256": "06a63d00409f07c1c68ec08f14588edc53fca5282f6382c32c3e77660b135ba2"
+  },
+  "missing_attr": "include/pthread/spawn.h:64:34: error: unknown type name 'posix_spawnattr_t'"
+}
