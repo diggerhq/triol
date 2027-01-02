@@ -1,0 +1,38 @@
+# L16-1 recorded public list: runtime entry points libswift_Concurrency.dylib
+# must export (Mach-O names). Chosen from the brief (task creation, job run,
+# current task, continuations, global-executor enqueue and its hooks) and the
+# names L16's executor slice binds. Every name is also in upstream's macOS arm64
+# ABI baseline at the pinned tag (check.sh P4 grades the full baseline too).
+_swift_task_create
+_swift_job_run
+_swift_task_getCurrent
+_swift_task_getCurrentExecutor
+_swift_task_getMainExecutor
+_swift_task_isCurrentExecutor
+_swift_task_getJobFlags
+_swift_task_enqueue
+_swift_task_enqueueGlobal
+_swift_task_enqueueGlobalWithDelay
+_swift_task_enqueueGlobalWithDeadline
+_swift_task_enqueueMainExecutor
+_swift_task_enqueueOnDispatchQueue
+_swift_task_enqueueGlobal_hook
+_swift_task_enqueueGlobalWithDelay_hook
+_swift_task_enqueueGlobalWithDeadline_hook
+_swift_task_enqueueMainExecutor_hook
+_swift_task_asyncMainDrainQueue_hook
+_swift_task_isOnExecutor_hook
+_swift_continuation_init
+_swift_continuation_await
+_swift_continuation_resume
+_swift_continuation_throwingResume
+_swift_continuation_throwingResumeWithError
+_swift_task_alloc
+_swift_task_dealloc
+_swift_task_switch
+_swift_task_cancel
+_swift_task_isCancelled
+_swift_task_future_wait
+_swift_taskGroup_initialize
+_swift_asyncLet_begin
+_swift_defaultActor_initialize

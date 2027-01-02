@@ -1,0 +1,11 @@
+# STUB: libdispatch names the Concurrency runtime (dispatch global executor,
+# swift-6.4.4-RELEASE) imports that R02 (worker/R02 198ffbc) does not export.
+# tools/tbd.py adds them to the link-only libdispatch.tbd and fails if this
+# list stops matching what is actually missing. Each needs an R02 child.
+__dispatch_source_type_timer
+_dispatch_assert_queue$V2
+_dispatch_source_set_event_handler_f
+_dispatch_source_set_timer
+_dispatch_walltime
+_voucher_adopt
+_voucher_copy

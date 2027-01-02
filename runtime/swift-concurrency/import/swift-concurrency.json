@@ -1,0 +1,18 @@
+{
+ "name": "swift-concurrency",
+ "type": "git",
+ "url": "https://github.com/swiftlang/swift",
+ "revision": "92e53ed5986fdf5c873876b5fb2ea6e0e4143eda",
+ "tag": "swift-6.4.4-RELEASE",
+ "paths": ["LICENSE.txt", "stdlib/public/Concurrency", "Runtimes/Core/Concurrency"],
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required)",
+ "authors": ["Apple Inc. and the Swift project authors (https://swift.org/CONTRIBUTORS.txt)"],
+ "class": "permissive-oss-source",
+ "exclude": [],
+ "overrides": [
+  {"glob": "**", "license": "Apache-2.0 WITH Swift-exception",
+   "evidence": "file headers: 'Licensed under Apache License v2.0 with Runtime Library Exception', see https://swift.org/LICENSE.txt; LICENSE.txt at the revision is Apache-2.0 followed by the Runtime Library Exception (SPDX Swift-exception)"}
+ ],
+ "license_texts": {},
+ "modifications": []
+}
