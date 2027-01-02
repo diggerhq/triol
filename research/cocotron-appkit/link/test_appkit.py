@@ -6,9 +6,26 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from link.appkit import COLLECTION, KEYS, LAYOUT, UI, check_client
 from link.onyx import verify
+from link.imageio import native_heif
 
 
 class AppKit(unittest.TestCase):
+    def test_optional_elf_backend(self):
+        load = "    pthread_once(&backend_once, loadBackend);"
+        fixture = "\n".join(["#include <elfcalls.h>", "extern struct elf_calls *_elfcalls;",
+                             "static struct {} host;", "static pthread_once_t backend_once;",
+                             "loadBackend", "static bool formatAvailable", load,
+                             "return host.supported && host.supported(type);", load,
+                             "if (!host.open) return nil;"])
+        native = native_heif(fixture)
+        self.assertNotIn("elfcalls", native)
+        self.assertNotIn("loadBackend", native)
+        self.assertIn("if (!host.open) return nil;", native)
+        self.assertIn("host.supported &&", native)
+        for remove in [load, "if (!host.open)", "host.supported &&"]:
+            with self.assertRaises(ValueError):
+                native_heif(fixture.replace(remove, "", 1))
+
     def test_reexport_and_ordinal(self):
         info = {"dylibs": [{"name": UI, "kind": "reexport"}, {"name": LAYOUT, "kind": "load"}]}
         binds = [("key", 1, False), ("other", -2, True)]
