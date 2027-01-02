@@ -356,6 +356,9 @@ pub unsafe extern "C" fn c05_rpc(
         Ok(Reply::Destroy(name)) => {
             // The C entry point checked 44 writable bytes before dispatch.
             // Destroy only after the receive capacity check above.
+            #[cfg(feature = "unix")]
+            let status = ports.destroy_local(task, name);
+            #[cfg(not(feature = "unix"))]
             let status = ports.ipc.destroy_name(task, name);
             if status == KERN_SUCCESS {
                 for service in [&mut ports.host, &mut ports.clock]

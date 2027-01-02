@@ -109,3 +109,30 @@ See [CoreText font and shaping coverage](fonts.md) for the expanded host diagnos
 [Fontconfig bindings for Onyx2D](fontconfig.md) extend the FreeType experiment.
 
 [Native image codec check](jpeg.md) checks the ARM64 JPEG, PNG, GIF and zlib bindings.
+
+## Reproduce the full L04 input for the reduced AppKit host link
+
+Run from the repository root on Linux with Bash, GNU tools, Python 3 and
+unwrapped LLVM 21.1.8. The script reads pinned commits from the local Git
+object database. In a fresh clone of diggerhq/triol, fetch the additional
+PR histories if missing.
+
+    git fetch origin refs/pull/372/head refs/pull/428/head refs/pull/509/head
+    out=$(mktemp -d)/l04
+    bash research/cocotron-appkit/link/l04.sh "$out"
+
+Use `$out/obj/full615.dylib`. The script verifies the export count (957)
+and SHA-256 of this final image. The intermediate `obj/libsystem_kernel.dylib`
+already includes the public wrappers from #372 and exports 904 symbols.
+The standalone #615 build exports 804. Both lack symbols needed by other frameworks.
+
+The build starts at #615 on main. In scratch it adds public wrappers from
+#372, compatibility code from #428 and closure helpers from #509. The
+voucher and reply-port definitions already in mach_msg.c take precedence.
+The CPU query fallback accepts only the fixed-register call with a CPU
+output pointer on a single-CPU commpage. It assumes a writable output
+pointer. Other forms follow the existing refusal path.
+
+This reproduces one research input, including its unsupported operations.
+It does not install the image or exercise any syscall. The image targets
+macOS 14 and may cause a deployment-version warning when linking for 11.

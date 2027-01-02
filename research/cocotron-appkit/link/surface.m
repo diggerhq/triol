@@ -1,0 +1,84 @@
+// Local CPU surfaces only. No shared handles, driver connection or GPU work.
+#import <IOSurface/IOSurface.h>
+#import <IOSurface/IOSurfaceObjC.h>
+#import <IOSurface/IOSurfacePriv.h>
+#include "surface.h"
+
+typedef struct {
+    struct pixels pixels;
+    NSMutableDictionary *attachments;
+} Storage;
+
+#define STORE ((Storage *)_impl)
+#define PIXELS (STORE->pixels)
+
+@implementation IOSurface
+- (instancetype)initWithProperties:(NSDictionary *)properties {
+    self = [super init];
+    if (!self) return nil;
+    _impl = calloc(1, sizeof(Storage));
+    if (!_impl) goto fail;
+    for (id key in properties) {
+        if (![key isEqual:(id)kIOSurfaceWidth] && ![key isEqual:(id)kIOSurfaceHeight] &&
+            ![key isEqual:(id)kIOSurfaceBytesPerRow] && ![key isEqual:(id)kIOSurfaceBytesPerElement] &&
+            ![key isEqual:(id)kIOSurfacePixelFormat] && ![key isEqual:(id)kIOSurfaceAllocSize])
+            goto fail;
+        id number = [properties objectForKey:key];
+        if (![number isKindOfClass:[NSNumber class]] || [number longLongValue] < 0) goto fail;
+    }
+#define VALUE(key) [[properties objectForKey:(id)kIOSurface##key] unsignedLongLongValue]
+    if (!allocate_pixels(&PIXELS, VALUE(Width), VALUE(Height), VALUE(BytesPerElement),
+                         VALUE(BytesPerRow), VALUE(AllocSize), VALUE(PixelFormat))) goto fail;
+#undef VALUE
+    STORE->attachments = [[NSMutableDictionary alloc] init];
+    if (STORE->attachments) return self;
+fail:
+    [self release];
+    return nil;
+}
+- (void)dealloc {
+    if (_impl) {
+        [STORE->attachments release];
+        free(PIXELS.data);
+        free(_impl);
+    }
+    [super dealloc];
+}
+- (NSInteger)width { return PIXELS.width; }
+- (NSInteger)height { return PIXELS.height; }
+- (NSInteger)bytesPerRow { return PIXELS.stride; }
+- (NSInteger)bytesPerElement { return PIXELS.element; }
+- (NSInteger)allocationSize { return PIXELS.size; }
+- (void *)baseAddress { return PIXELS.data; }
+- (OSType)pixelFormat { return PIXELS.format; }
+- (uint32_t)seed { @synchronized(self) { return PIXELS.seed; } }
+- (void)setAttachment:(id)value forKey:(NSString *)key {
+    @synchronized(self) { [STORE->attachments setObject:value forKey:key]; }
+}
+- (id)_copyAttachmentForKey:(NSString *)key {
+    @synchronized(self) { return [[STORE->attachments objectForKey:key] retain]; }
+}
+- (void)incrementUseCount {
+    @synchronized(self) { if (PIXELS.users < INT32_MAX) ++PIXELS.users; }
+}
+- (void)decrementUseCount {
+    @synchronized(self) { if (PIXELS.users > 0) --PIXELS.users; }
+}
+- (BOOL)isInUse { @synchronized(self) { return PIXELS.users > 0; } }
+- (kern_return_t)lockWithOptions:(IOSurfaceLockOptions)flags seed:(uint32_t *)seed {
+    @synchronized(self) { return access_pixels(&PIXELS, 1, flags, seed) ? KERN_SUCCESS : KERN_FAILURE; }
+}
+- (kern_return_t)unlockWithOptions:(IOSurfaceLockOptions)flags seed:(uint32_t *)seed {
+    @synchronized(self) { return access_pixels(&PIXELS, 0, flags, seed) ? KERN_SUCCESS : KERN_FAILURE; }
+}
+- (kern_return_t)setPurgeable:(IOSurfacePurgeabilityState)next oldState:(IOSurfacePurgeabilityState *)old {
+    @synchronized(self) { return purge_pixels(&PIXELS, next, old) ? KERN_SUCCESS : KERN_FAILURE; }
+}
+- (mach_port_t)createMachPort { return MACH_PORT_NULL; }
+- (instancetype)initWithMachPort:(mach_port_t)port { [self release]; return nil; }
+@end
+
+bool _IOSurfaceHasPendingGPUWrite(IOSurfaceRef surface) {
+    // This backend has no GPU command submission path.
+    return false;
+}

@@ -143,6 +143,51 @@ extern "C" fn harness_main() -> ! {
     }
 }
 
+// Resource 11 is renderer shared memory (blob ID zero), not a Vulkan allocation.
+// Keep the mapping live through M1 READY for independent QMP readback.
+fn venus_version<T: Transport>(g: &mut Gpu<T>) -> Result<(u64, u32), Error> {
+    if !matches!(g.hostmem(), Some((_, size)) if size >= 4096) {
+        return Err(Error::Unsupported("hostmem"));
+    }
+    g.create_host_blob(1, 11, 0, 4096)?;
+    g.ctx_attach(1, 11)?;
+    let (pa, _) = g.map_blob(11, 0)?;
+    // Venus protocol. Pointers are 64-bit presence counts, size_t is 64 bits.
+    // Select the first 20 bytes of resource 11, then request a version reply.
+    let words: [u32; 13] = [
+        178, 0, 1, 0, 11, 0, 0, 20, 0, // vkSetReplyCommandStreamMESA
+        137, 1, 1, 0, // vkEnumerateInstanceVersion, generate reply
+    ];
+    let mut stream = [0; 52];
+    for (dst, word) in stream.chunks_exact_mut(4).zip(words) {
+        dst.copy_from_slice(&word.to_le_bytes());
+    }
+
+    // SAFETY: the live 4096-byte mapping is page-aligned and identity mapped
+    // in this MMU-off harness. Only the renderer writes the first 20 bytes.
+    let read = |i: usize| unsafe { read_volatile((pa as *const u32).add(i)) };
+    if read(4) != 0 {
+        return Err(Error::Range);
+    }
+    if cfg!(feature = "no-version-reply") {
+        stream[40] = 0; // clear GENERATE_REPLY, keep the same command and size
+    }
+    g.submit_3d(1, &stream)?;
+    // Queue completion alone cannot certify execution. Bound the wait for the last word.
+    for _ in 0..10_000_000 {
+        let version = read(4);
+        if version != 0 {
+            core::sync::atomic::fence(core::sync::atomic::Ordering::Acquire);
+            if [read(0), read(1), read(2), read(3)] != [137, 0, 1, 0] || version >> 22 != 1 {
+                return Err(Error::Unexpected(version));
+            }
+            return Ok((pa, version));
+        }
+        core::hint::spin_loop();
+    }
+    Err(Error::Timeout)
+}
+
 fn run<T: Transport>(mut g: Gpu<T>) -> ! {
     say!("M1 FEATURES {:#x} scanouts={}", g.features, g.num_scanouts);
     for c in &g.capsets[..g.num_capsets] {
@@ -155,11 +200,15 @@ fn run<T: Transport>(mut g: Gpu<T>) -> ! {
     }
 
     // Venus context.
+    let mut reply_supported = false;
     let venus = match g.capset(p::CAPSET_VENUS) {
         Some(c) => {
             let mut data = [0u8; 64];
             match g.get_capset(p::CAPSET_VENUS, c.max_version, &mut data) {
                 Ok(n) => {
+                    // Venus wire version 1 and supports_blob_id_0.
+                    reply_supported =
+                        n >= 20 && p::le32(&data, 0) == Ok(1) && p::le32(&data, 16) == Ok(1);
                     let _ = write!(Console, "M1 CAPSET-DATA 4 len={n} head=");
                     for b in &data[..n.min(16)] {
                         let _ = write!(Console, "{b:02x}");
@@ -252,12 +301,18 @@ fn run<T: Transport>(mut g: Gpu<T>) -> ! {
                 fail("ctx_attach", e)
             }
             say!("M1 CTX 1 attach 10 OK");
+            if reply_supported {
+                match venus_version(&mut g) {
+                    Ok((pa, version)) => say!("M1 REPLY pa={pa:#x} version={version:#x}"),
+                    Err(e) => fail("venus_version", e),
+                }
+            } else {
+                unsupported("venus-reply");
+            }
         }
-        // Host-visible blobs need a blob_id from a Venus allocation (M02's protocol).
         match g.hostmem() {
             Some((base, len)) => {
                 say!("M1 HOSTMEM base={base:#x} len={len:#x}");
-                unsupported("host3d-blob");
             }
             None => unsupported("hostmem"),
         }

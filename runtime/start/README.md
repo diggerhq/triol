@@ -617,6 +617,18 @@ F01. SCM_RIGHTS duplicates a reference to the open file description so
 a queued descriptor survives unlink and sender close. EL1 has 8 MiB of
 stack for construction of the fixed socket tables.
 
+Run-loop ports in the Unix profile use the same Mach name space and
+port sets as the task RPCs. The dispatch subset of mach_port_construct
+(-24) accepts a strict context guard with a local send right and an
+optional queue limit. mach_port_destruct (-25) checks the full guard
+and accepts a send delta of zero or minus one. Guard mismatches return
+an error without raising a guard exception. Ordinary destroy cannot
+remove a guarded port. The idle mk_timer subset allocates a receive
+right (-91), cancels with zero time remaining (-94) and destroys (-92).
+Arming (-93, -95) returns KERN_NOT_SUPPORTED. No timer fires.
+The signed Unix fixture exercises both port types beyond the capacity
+of the name table, including failed construction and stale names.
+
 Darwin kqueue (362) allocates in the same descriptor table as sockets
 and files. The single-task profile connects kevent64 (369) and
 kevent_qos (374) to K04 for EVFILT_USER only, up to 64 registrations.

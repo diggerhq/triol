@@ -3,7 +3,7 @@
 
 Verdicts come from the host: the scanout is read back from QEMU's framebuffer with QMP
 `screendump` and compared pixel by pixel with the pattern recomputed here; Venus context
-creation is confirmed from QEMU's own `virtio_gpu_cmd_ctx_create` trace. Guest serial lines
+creation and submission are traced and the reply is read with QMP pmemsave. Guest serial lines
 are only cross-checked.
 
 Cases:
@@ -18,6 +18,7 @@ import re
 import shutil
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -111,7 +112,7 @@ def argv_for(case, elf, qmp):
          "-qmp", f"unix:{qmp},server=on,wait=off",
          "-trace", "virtio_gpu_cmd_ctx_create", "-trace", "virtio_gpu_cmd_ctx_destroy",
          "-trace", "virtio_gpu_cmd_res_create_blob", "-trace", "virtio_gpu_cmd_set_scanout",
-         "-trace", "virtio_gpu_features"]
+         "-trace", "virtio_gpu_cmd_ctx_submit", "-D", qmp + ".trace", "-trace", "virtio_gpu_features"]
     if case == "mmio-2d":
         a += ["-display", "none", "-global", "virtio-mmio.force-legacy=false",
               "-device", f"virtio-gpu-device,xres={W},yres={H}"]
@@ -153,6 +154,7 @@ def boot(case, elf, work, timeout=240):
         kill()
     watchdog = threading.Timer(timeout, expire)
     watchdog.start()
+    reply = b""
     ready = False
     try:
         for raw in p.stdout:
@@ -167,6 +169,13 @@ def boot(case, elf, work, timeout=240):
             q = Qmp(qmp)
             if case != "venus":  # a GL scanout has no 2D surface for screendump
                 q.cmd("screendump", filename=shot)
+            else:
+                bases = re.findall(r"^M1 HOSTMEM base=(0x[0-9a-f]+) ", "\n".join(lines), re.M)
+                if len(bases) == 1:
+                    path = os.path.join(work, "reply.bin")
+                    q.cmd("pmemsave", val=int(bases[0], 16), size=20, filename=path)
+                    with open(path, "rb") as f:
+                        reply = f.read()
             q.cmd("quit")
         p.wait(timeout=30)
     finally:
@@ -175,9 +184,12 @@ def boot(case, elf, work, timeout=240):
         p.wait()
     time.sleep(0.1)
     stderr = b"".join(err).decode("latin-1")
+    if os.path.exists(qmp + ".trace"):
+        with open(qmp + ".trace") as trace:
+            stderr += "\n" + trace.read()
     if timed_out.is_set():
         stderr += f"\n[check.py] killed after {timeout}s without M1 READY\n"
-    return {"lines": lines, "stderr": stderr, "ready": ready, "shot": shot if ready and case != "venus" else None,
+    return {"reply": reply, "lines": lines, "stderr": stderr, "ready": ready, "shot": shot if ready and case != "venus" else None,
             "rc": p.returncode, "argv": argv, "seconds": round(time.monotonic() - t0, 2)}
 
 
@@ -216,6 +228,14 @@ def check_case(case, r):
         tr = re.findall(r"virtio_gpu_cmd_ctx_create ctx 0x1, name (\S+)", r["stderr"])
         need(tr == ["tirol-m01-venus"], f"QEMU trace of ctx 1: {tr}")
         need(re.search(r"virtio_gpu_cmd_ctx_destroy ctx 0x1", r["stderr"]), "no destroy trace")
+        need("virtio_gpu_cmd_res_create_blob res 0xb, size 4096" in r["stderr"], "missing reply blob")
+        need("virtio_gpu_cmd_ctx_submit ctx 0x1, size 52" in r["stderr"], "missing Venus submission")
+        need(len(r["reply"]) == 20, "missing QMP reply")
+        op, result, present, version = struct.unpack("<IIQI", r["reply"])
+        need((op, result, present) == (137, 0, 1) and version >> 22 == 1, "invalid Vulkan reply")
+        base = next(l.split()[2][5:] for l in s if l.startswith("M1 HOSTMEM base="))
+        need(f"M1 REPLY pa={base} version={version:#x}" in s, "guest and QMP disagree")
+        info["instance_version"] = f"1.{(version >> 12) & 1023}.{version & 4095}"
         info["venus_trace"] = tr
     else:
         need("T0 UNSUPPORTED virtio-gpu.venus" in s, "2D device must report Venus unsupported")

@@ -41,7 +41,7 @@ Gpu<PciTransport>   virtio-pci 1.x  ---> virtio-gpu-gl-pci        venus=on blob=
   (`mach_make_memory_entry_64`, `mach_vm_map`), and `StubVm` (see Stubs).
 - Unimplemented entry points return `Error::Unsupported(name)`. The harness prints them as
   `T0 UNSUPPORTED virtio-gpu.<name>`: `venus`, `cross-domain`, `resource-blob`, `hostmem`
-  and `host3d-blob`.
+  and `venus-reply`.
 - `src/guest.rs`, `src/entry.S`, `link.ld`: bare-metal harness at 0x40200000 with the MMU
   off (from F09). It finds the GPU on virtio-mmio or PCI and then runs these steps:
   1. features and capsets;
@@ -49,11 +49,12 @@ Gpu<PciTransport>   virtio-pci 1.x  ---> virtio-gpu-gl-pci        venus=on blob=
   3. a context for capset 0x7f, refused locally (the host's answer is recorded);
   4. cross-domain;
   5. a 64 KiB guest blob mapped into task 1 via `MachVm` and attached to context 1;
-  6. a 320×240 test pattern scanned out from resource 1.
+  6. a Venus version query through SUBMIT_3D into host-visible resource 11;
+  7. a 320×240 test pattern scanned out from resource 1.
 - `check.py`: boots each case, waits for `M1 READY`, takes a QMP `screendump` of the host
   framebuffer for the 2D cases and compares every pixel with the pattern it recomputes
   itself. It reads QEMU trace events (`virtio_gpu_cmd_*`) as host-side evidence for the
-  Venus case. Verdicts come from the framebuffer and the trace, not from guest claims.
+  Venus case and compares QMP physical memory readback with the guest version.
 - `tests/host.rs`: the driver against a fake device that walks the real split ring:
   - negotiation;
   - the scanout command sequence;
@@ -81,7 +82,11 @@ virglrenderer renders Venus on lavapipe. `egl-headless` needs a render node, and
   - `mmio-2d` and `pci-2d`: 76800 of 76800 pixels of the host framebuffer match the pattern.
   - `venus`: the host advertises capset 4 (Venus); the guest creates context 1. QEMU's trace
     shows `ctx_create ctx 0x1, name tirol-m01-venus`, then the blob create (res 0xa, 65536
-    bytes), attach and destroy.
+    bytes), attach and destroy. The kernel submits a 52-byte stream to context 1.
+    The guest reads a 20-byte vkEnumerateInstanceVersion result from resource 11.
+    QMP pmemsave checks the opcode, success, output presence and Vulkan 1.x version
+    at offset zero of the PCI host memory region. With no-version-reply the same
+    submission reaches QEMU but the guest must time out waiting for output.
 - Negative: the `wrong-stride` build scans out with stride = width × 4 + 64. check.sh
   requires both 2D cases to fail on readback (row 0 matches; every later row is sheared).
   The stride refusal in `Surface::new` also has a host test.
@@ -94,11 +99,12 @@ virglrenderer renders Venus on lavapipe. `egl-headless` needs a render node, and
   HOST3D blob needs. Hook requested from K02: `make_memory_entry` over physical frames the
   kernel owns. Until then `StubVm` records entries and task mappings and changes no page
   tables (the harness runs with the MMU off).
-- Host-visible (HOST3D) blobs: `create_host_blob` and `map_blob` are written, but a HOST3D
-  blob needs a `blob_id` that a Venus command stream allocates (`vkAllocateMemory`). That
-  stream is M02's. Until M02 lands, the harness reports `T0 UNSUPPORTED
-  virtio-gpu.host3d-blob` after finding the hostmem region.
+- Venus wire version 1 with supports_blob_id_0 allows renderer shared memory via
+  mappable HOST3D blob ID zero. This one-shot guest keeps the page mapped until reset.
+  Ordinary guest backing is unsuitable for the isolated render server. Vulkan memory
+  allocation, physical device selection, fences and a userspace driver remain open.
+  SUBMIT_3D accepts up to 4064 bytes of kernel-generated words. A queue acknowledgment
+  alone says nothing about renderer completion.
 - Cross-domain: QEMU's virglrenderer backend does not advertise capset 5 (only rutabaga
   does), so it traps as `T0 UNSUPPORTED virtio-gpu.cross-domain` on every case.
-- Venus readback: QMP `screendump` has no surface on the GL device, so the Venus case proves
-  context creation through the QEMU trace and does not check pixels.
+- The version query does not draw pixels. Only the two 2D cases grade scanout.
