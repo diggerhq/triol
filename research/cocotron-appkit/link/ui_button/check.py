@@ -46,10 +46,10 @@ def sources(a, work, target):
     return [*src, HERE / "Button.swift"], pins
 
 
-def native(a, extra=(), clients=()):
+def native(a, extra=(), clients=(), prepare=sources):
     work = a.work / "linux"
     work.mkdir()
-    src, _ = sources(a, work, False)
+    src, _ = prepare(a, work, False)
     src.extend(extra)
     num = a.numeric / "linux"
     flags = [
@@ -179,10 +179,10 @@ def negative(work, src, flags, run, group):
     require("concrete witness", prefix + "WP" in needs, True)
 
 
-def check_group(a, here, extra, export_hash, coverage, fixups):
+def check_group(a, here, extra, export_hash, coverage, fixups, prepare=sources):
     work = a.work
     work.mkdir()
-    src, pins = sources(a, work, True)
+    src, pins = prepare(a, work, True)
     src.extend(extra)
     _, swift, ld = prior.toolchain(a)
     flags = [

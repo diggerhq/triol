@@ -1,0 +1,40 @@
+--- Layout.swift
++++ Layout.swift
+@@ -14,0 +15,2 @@
++    case reader((Double, Double) -> _ViewOutputs)
++    case preference(PreferenceOperation)
+@@ -26,0 +29 @@
++    var preferences = Preferences()
+@@ -59,0 +63,5 @@
++            if case .reader(let build) = rule {
++                let w = width ?? 10, h = height ?? 10
++                guard let part = fit(build(w, h).node, width: w, height: h, text: text) else { return nil }
++                return Self(width: w, height: h, leaves: part.leaves, preferences: part.preferences)
++            }
+@@ -75 +83,3 @@
+-                for part in parts {
++                var preferences = Preferences()
++                for (index, part) in parts.enumerated() {
++                    preferences.append(part.preferences, index: index)
+@@ -81 +91 @@
+-                return Self(width: w, height: h, leaves: leaves)
++                return Self(width: w, height: h, leaves: leaves, preferences: preferences)
+@@ -87 +97 @@
+-                return Self(width: w, height: h, leaves: part.placed(alignment.dx(w - part.width), alignment.dy(h - part.height)))
++                return Self(width: w, height: h, leaves: part.placed(alignment.dx(w - part.width), alignment.dy(h - part.height)), preferences: part.preferences)
+@@ -95 +105 @@
+-                return Self(width: part.width, height: part.height, leaves: [background] + part.leaves)
++                return Self(width: part.width, height: part.height, leaves: [background] + part.leaves, preferences: part.preferences)
+@@ -98 +108 @@
+-                return Self(width: part.width, height: part.height, leaves: part.placed(x, y))
++                return Self(width: part.width, height: part.height, leaves: part.placed(x, y), preferences: part.preferences)
+@@ -110 +120 @@
+-                return Self(width: part.width + dx, height: part.height + dy, leaves: part.placed(x, y))
++                return Self(width: part.width + dx, height: part.height + dy, leaves: part.placed(x, y), preferences: part.preferences)
+@@ -121 +131,5 @@
+-            case .stack: return nil
++            case .preference(let operation):
++                guard var part = measure(width, height) else { return nil }
++                operation.apply(&part.preferences)
++                return part
++            case .stack, .reader: return nil
