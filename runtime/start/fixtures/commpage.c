@@ -261,6 +261,19 @@ int main(int argc, char **argv) {
   u64 counter;
   __asm__ volatile("mrs %0, cntvct_el0" : "=r"(counter));
   if (!counter || argc != 2 || current_pid() <= 0) return 84;
+  if (argv[1][0] == 'L') {
+    u64 expected = argv[1][1] == '1' ? 0x40000 : 0x2000000;
+    u64 limits[3] = {0, 0, 47};
+    for (u64 flag = 0; flag <= 0x1000; flag += 0x1000) {
+      if (file_call(194, flag | 3, (u64)limits, 0, 0) ||
+          limits[0] != expected || limits[1] != expected || limits[2] != 47) return 194;
+      limits[0] = limits[1] = 0;
+    }
+    if (file_call(194, 3, (u64)ro, 0, 0) != -14 ||
+        file_call(194, 0x1003, (1ul << 47) - 8, 0, 0) != -14 ||
+        file_call(194, 0x2003, (u64)limits, 0, 0) != -78 || limits[0]) return 195;
+    return 37;
+  }
   if (argv[1][0] == 'D' || argv[1][0] == 'R') {
     int writing = argv[1][0] == 'D';
     long fd = file_call(5, (u64)"/disk/large", writing ? 0xa01 : 0, 0600, 0);

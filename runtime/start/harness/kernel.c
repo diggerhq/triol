@@ -58,6 +58,7 @@ static u64 tabs[NTAB][ENT] __attribute__((aligned(16384)));
 static u32 ntab;
 static u64 el0_traps, el1_traps, writes;
 static u64 exit_lo, exit_hi, pid;
+static u64 stack_limit;
 static u32 signing_status;
 
 static void putc_(char c) {
@@ -671,6 +672,14 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
+    if (thread_ready && stack_limit && nr == 194 &&
+        ((u32)f[0] == 3 || (u32)f[0] == 0x1003)) {
+      u64 limits[2] = {stack_limit, stack_limit};
+      f[0] = c05_copyout(f[1], (const u8 *)limits, sizeof limits);
+      f[1] = 0;
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
     if (thread_ready && c05_sysctl && nr == 202) {
       f[0] = sysctl_call(f);
       if (f[0]) f[32] |= 1ul << 29;
@@ -940,6 +949,16 @@ void kmain(void) {
   SYSREG_W(SCTLR_EL1, sctlr);
   __asm__ volatile("isb");
   if (flags & 4) {
+#ifndef C05_SINGLE_CHILD
+    // Exec can replace a child stack. Only snapshot a fixed standalone launch.
+    if (x0 < (1ul << 47) && !(x0 & 0x3fff) && user_readable(x0, 16384)) {
+      const volatile u32 *h = (const volatile u32 *)x0;
+      if (h[0] == 0x30485354 && h[2] >= 128 && h[2] <= 16384 - 16) {
+        u64 usable = *(const volatile u64 *)(x0 + 16384 - 16);
+        if (!(usable & 0x3fff) && usable <= n * 16384) stack_limit = usable;
+      }
+    }
+#endif
     install_initial_thread(d[14]);
     if (d[15] > 0xfffffffful) die("invalid signing status");
     signing_status = (u32)d[15];

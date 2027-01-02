@@ -559,6 +559,14 @@ For verified aliases, the apple vector also carries `main_stack` as four
 comma-separated hexadecimal numbers. The stack top and usable byte count
 exclude the guard. The reservation base and total bytes include the guard.
 Both pairs come from the same mapping used to construct the argument block.
+For standalone verified launches with 16 or more spare handoff bytes,
+tstart also stores the usable byte count in the penultimate 64-bit word
+of the read-only handoff page. The final word remains available for dyld.
+EL1 snapshots the size at startup so consuming the apple strings does
+not change it. Darwin getrlimit (194) reports this fixed mapping size
+as both soft and hard RLIMIT_STACK (3 or 0x1003), excluding the guard.
+Single-child kernels leave this unsupported because exec can replace
+the stack. Rebuild tstart and the kernel together.
 
 The host's SYSTEM_CLOCK service (206) issues a send right for
 clock_get_time (1000), using the ARM virtual counter and its frequency.
@@ -752,8 +760,10 @@ stack for construction of the fixed socket tables.
 In this profile (including display), Darwin getrlimit (194) reports the
 K06 table capacity as both soft and hard limits for RLIMIT_NOFILE (8),
 including the POSIX form (0x1008) used by libc for _SC_STREAM_MAX.
-Other selectors return EINVAL. The kernel checks the full 16-byte output
-before copying. The default profile and setrlimit still return ENOSYS.
+Apart from the standalone stack query above, other selectors return
+EINVAL in this profile. The kernel checks the full 16-byte output before
+copying. The default profile still returns ENOSYS for RLIMIT_NOFILE.
+setrlimit remains unsupported.
 
 The Unix profile exposes the ARM virtual counter through mach_absolute_time
 (-3). mach_timebase_info_trap (-89) returns the K10 reduced ratio for
