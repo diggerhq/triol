@@ -37,17 +37,42 @@ class StrictReplay(unittest.TestCase):
             metal = library("Metal", coalesced, "-install_name", METAL)
             with self.assertRaisesRegex(ValueError, "ordinal -3"):
                 check_image(metal)
-            self.assertEqual(check_image(metal, allow_metal_coalescing=True), [("_increment", METAL)])
+            self.assertEqual(check_image(metal, metal_sdk=sdk), [("_increment", METAL)])
             with self.assertRaisesRegex(ValueError, "ordinal -3"):
-                check_image(metal, METAL, allow_metal_coalescing=True)
+                check_image(metal, METAL, metal_sdk=sdk)
             with self.assertRaisesRegex(ValueError, "ordinal -3"):
-                check_image(library("other", coalesced), allow_metal_coalescing=True)
+                check_image(library("other", coalesced), metal_sdk=sdk)
+            directory = sdk/"usr/lib"
+            directory.mkdir(parents=True)
+            abi = library("libc++abi.dylib", compile_unit("abi",
+                "__attribute__((weak)) void _ZdlPv(void *p){}"
+                "__attribute__((weak)) void unrelated(void){}"), "-adhoc_codesign")
+            installed = directory/abi.name
+            external = library("external", compile_unit("drop",
+                "extern void _ZdlPv(void *); void drop(void *p){_ZdlPv(p);}"),
+                "-install_name", METAL, abi)
+            unknown = library("unknown", compile_unit("unknown",
+                "extern void unrelated(void); void invoke(void){unrelated();}"),
+                "-install_name", METAL, abi)
+            with self.assertRaises(FileNotFoundError):
+                check_image(external, metal_sdk=sdk)
+            abi.rename(installed)
+            self.assertEqual(check_image(external, metal_sdk=sdk), [("__ZdlPv", "/usr/lib/libc++abi.dylib")])
+            with self.assertRaisesRegex(ValueError, "ordinal -3"):
+                check_image(unknown, metal_sdk=sdk)
+            empty = library("libc++abi.dylib", compile_unit("empty", "int empty;"), "-adhoc_codesign")
+            installed.write_bytes(empty.read_bytes())
+            with self.assertRaisesRegex(ValueError, "non-strict import __ZdlPv"):
+                check_image(external, metal_sdk=sdk)
+            installed.write_bytes(metal.read_bytes())
+            with self.assertRaisesRegex(ValueError, "ABI provider"):
+                check_image(external, metal_sdk=sdk)
             provider = library("inc.dylib", compile_unit("inc", "int inc(int n){return n+1;}"))
             other = library("dec.dylib", compile_unit("dec", "int dec(int n){return n-1;}"))
             caller = compile_unit("call", "extern int inc(int); int step(int n){return inc(n);}")
             flat_metal = library("flat-metal", caller, "-install_name", METAL, "-undefined", "dynamic_lookup")
             with self.assertRaisesRegex(ValueError, "ordinal -2"):
-                check_image(flat_metal, allow_metal_coalescing=True)
+                check_image(flat_metal, metal_sdk=sdk)
             link(root, sdk, [caller], [metal], allow_metal_coalescing=True)
             self.assertEqual((root/"strict.bindings").read_text(), "_inc\t" + METAL + "\n")
             (root/"QuartzCore.strict").unlink()

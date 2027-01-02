@@ -50,7 +50,11 @@ This exercises two handlers, failed and successful completions, duplicate
 delivery and reentrant delivery. It does not allocate a Metal resource.
 
 The opt-in provider check permits ordinal -3 (weak lookup) in the input
-Metal framework for locally exported definitions. This is distinct from
+Metal framework for locally exported definitions and seven C++ allocation
+operators when the SDK's ARM64 usr/lib/libc++abi.dylib directly exports
+them. This checks the provider identity and linker signature metadata.
+Guest signature verification and actual load order remain separate checks.
+Weak lookup is distinct from
 flat lookup (-2). The CPU-only recipe keeps its previous checks. Generated
 QuartzCore, MetalKit and client imports must all have positive ordinals
 and no weak imports. The MetalKit link explicitly lists CoreFoundation
