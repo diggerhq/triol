@@ -117,13 +117,13 @@ static int check_ports(void) {
       trap(-31,(word)buffer,poll,0,sizeof buffer,set) != timeout ||
       trap(-94,b,1,0,0,0) != 1 || trap(-94,b,(word)&cancelled,0,0,0) ||
       cancelled != ~0ul) return 97;
-  __asm__ volatile("isb; mrs %0, cntvct_el0" : "=r"(deadline));
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(deadline));
   deadline += hz / 200;
   buffer[29] = 0xabc;
   if (trap(-93,b,deadline,0,0,0) ||
       trap_args(-31,(word)buffer,0x07000806,0,sizeof buffer,set,~0u,0)) return 98;
   word now;
-  __asm__ volatile("isb; mrs %0, cntvct_el0" : "=r"(now));
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(now));
   if (now < deadline || buffer[0] != 0x1100 || buffer[1] != 48 ||
       buffer[2] || buffer[3] != b || buffer[4] || buffer[5] ||
       buffer[12] || buffer[13] != 68 || buffer[14] || buffer[29] != 0xabc ||
