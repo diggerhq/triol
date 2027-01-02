@@ -9,6 +9,8 @@ pub(super) struct Local {
     clock: Service,
     semaphores: [(Service, i32); 8],
     bootstrap: u32,
+    task_name: u32,
+    token: [u32; 8],
 }
 
 impl Local {
@@ -18,6 +20,8 @@ impl Local {
         clock: Service::EMPTY,
         semaphores: [(Service::EMPTY, 0); 8],
         bootstrap: 0,
+        task_name: 0,
+        token: [0; 8],
     };
 
     pub(super) fn swap(&mut self, ports: &mut Ports) {
@@ -27,6 +31,19 @@ impl Local {
         swap(&mut self.clock, &mut ports.clock);
         swap(&mut self.semaphores, &mut ports.semaphores);
         swap(&mut self.bootstrap, &mut ports.bootstrap);
+        swap(&mut self.task_name, &mut ports.task_name);
+        // The C scheduler switches PID/version only after saving this space.
+        if self.thread.is_some() {
+            self.token = current_audit();
+        }
+    }
+
+    pub(super) fn peer(&self) -> Option<Peer> {
+        Some(Peer {
+            owner: self.thread?.0,
+            receive: self.task_name,
+            token: self.token,
+        })
     }
 
     pub(super) fn destroy(&mut self, ipc: &mut Ipc) {
@@ -97,6 +114,65 @@ extern "C" {
     fn c05_task_audit(words: *mut u32);
 }
 
+fn current_audit() -> [u32; 8] {
+    let mut words = [0; 8];
+    // SAFETY: C writes exactly eight words and retains no pointer.
+    unsafe { c05_task_audit(words.as_mut_ptr()) };
+    words
+}
+
+pub(super) struct Peer {
+    owner: TaskId,
+    receive: u32,
+    token: [u32; 8],
+}
+
+impl Ports {
+    fn peers(&self) -> impl Iterator<Item = Peer> {
+        let current = self.thread.map(|(owner, _, _)| Peer {
+            owner,
+            receive: self.task_name,
+            token: current_audit(),
+        });
+        current
+            .into_iter()
+            .chain(super::child::suspended_peers().into_iter().flatten())
+    }
+
+    pub(super) fn named_audit(&self, name: u32) -> Option<[u32; 8]> {
+        let task = self.thread?.2;
+        self.peers()
+            .find(|p| self.ipc.sends_to(task, name, p.owner, p.receive))
+            .map(|p| p.token)
+    }
+}
+
+// The single-child profile has one immutable user. Issue a send right to
+// an EL1-held name endpoint, never to the target's control port.
+#[no_mangle]
+pub extern "C" fn c05_task_name(ports: &mut Ports, caller: u32, pid: i32, out: &mut u32) -> u32 {
+    use tirol_machvm::abi::{KERN_FAILURE, KERN_RESOURCE_SHORTAGE};
+    *out = PORT_NULL;
+    let Some((_, _, task)) = ports.thread else {
+        return KERN_FAILURE;
+    };
+    if pid <= 0 || ports.ipc.task_of_name(task, caller) != Some(task) {
+        return KERN_FAILURE;
+    }
+    let me = current_audit();
+    let Some(peer) = ports
+        .peers()
+        .find(|p| p.token[5] == pid as u32 && p.token[1] == me[1] && p.token[3] == me[3])
+    else {
+        return KERN_FAILURE;
+    };
+    let Some(name) = ports.ipc.insert_send(peer.owner, peer.receive, task) else {
+        return KERN_RESOURCE_SHORTAGE;
+    };
+    *out = name;
+    KERN_SUCCESS
+}
+
 // The only supported waits are zero-timeout polls. No user pointers survive
 // the synchronous trap. The existing combined send/receive path handles MIG.
 #[no_mangle]
@@ -118,17 +194,19 @@ pub extern "C" fn c05_delivery(ports: &mut Ports, args: &[u64; 7]) -> u32 {
                 Err(e) => return e,
             };
             let mut buf = [0; msg::MAX_SEND];
-            let mut token = [0; 8];
-            // SAFETY: C validates the EL0 range. Both outputs fit these
-            // exclusive stack buffers and are never retained by C.
+            let token = current_audit();
+            // SAFETY: C validates the EL0 range and copies at most
+            // MAX_SEND bytes into this exclusive stack buffer.
             unsafe {
                 if c05_copyin(args[0], buf.as_mut_ptr(), size) != 0 {
                     return SEND_INVALID_DATA;
                 }
-                c05_task_audit(token.as_mut_ptr());
             }
             msg::parse_send(&buf[..size]).and_then(|m| {
                 // Do not move receive rights or consume cached service names.
+                if ports.named_audit(m.remote).is_some() {
+                    return Err(MsgErr::Ret(SEND_INVALID_DEST));
+                }
                 if !matches!(m.remote_disp, COPY_SEND | MOVE_SEND_ONCE)
                     || !matches!(m.local_disp, 0 | MAKE_SEND_ONCE)
                     || m.desc[..m.ndesc as usize]

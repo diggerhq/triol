@@ -317,6 +317,7 @@ static int large_region(void) {
 }
 
 #include "delivery.h"
+#include "task_name.h"
 
 static int stream_stage(char mode) {
   // W and Q are the first and second fork/exec pairs of this boot.
@@ -339,6 +340,7 @@ static int stream_stage(char mode) {
   }
   unsigned service = 0, endpoint = 0;
   if (mode == 'W') {
+    if (!check_live_name(file_call(39,0,0,0,0),1)) return 239;
     service = bootstrap();
     endpoint = mach(-26,0,0);
     unsigned m[25];
@@ -361,6 +363,7 @@ static int stream_stage(char mode) {
 static int stream_probe(void) {
   unsigned service = publish_port(), peer = 0, sender = 0;
   if (!service) return 231;
+  unsigned name = 0;
   long parent = current_pid();
   for (int pass = 0; pass < 3; ++pass) {
     register long r __asm__("x0"), w __asm__("x1");
@@ -374,6 +377,10 @@ static int stream_probe(void) {
     if (current_pid() != parent) {
       unsigned data[25];
       if (transfer(data,0x03000102,0,100,service) != 0x10004002 || !bootstrap()) return 233;
+      if (!pass) {
+        unsigned before = check_live_name(current_pid(),2);
+        if (!before || send_right(bootstrap(),100,before,19)) return 240;
+      }
       const char *args[] = {"stream", pass == 0 ? "W" : pass == 1 ? "N" : "E", 0};
       if (file_call(6, reader, 0, 0, 0) || file_call(90, writer, 1, 0, 0) != 1 ||
           file_call(6, writer, 0, 0, 0) || file_call(82, 0, 0, 0, 0)) return 208;
@@ -390,8 +397,18 @@ static int stream_probe(void) {
     if (ready != 0) return 212;
     if (!pass) {
       sender = first;
-      peer = take_right(service,101,0,first,3);
+      // Same PID, new image. The pre-exec task-name right has died.
+      if (take_right(service,100,0,first,2) != ~0u) return 241;
+      name = check_live_name(first,3);
+      if (!name) return 242;
+      peer = take_right(service,101,1,first,3);
       if (!peer || peer == ~0u || send_right(peer,102,service,19)) return 232;
+    }
+    if (pass == 2) {
+      // Another fork/exec writer occupies the old writer's slot now.
+      unsigned replacement = check_live_name(first,9);
+      if (!replacement || replacement == name || !gone(name,sender) ||
+          mach(-18,mach(-28,0,0),replacement)) return 245;
     }
     if (!pass || pass == 2) {
       long second = file_call(2, 0, 0, 0, 0);
@@ -408,11 +425,13 @@ static int stream_probe(void) {
     }
     if (file_call(6, reader, 0, 0, 0) || file_call(7, -first, (u64)&status, 0, 0) != first ||
         status != (pass ? 26u : 23u)*256 || private_word != 47) return 216;
+    if (!pass && !gone(name,sender)) return 243;
     if (!pass && send_right(peer,104,service,19) != 0x10000003) return 234;
   }
   // Other processes have reused the writer's IPC slots since it exited.
   unsigned m[25];
-  if (take_right(service,103,1,sender,3) != ~0u ||
+  if (!gone(name,sender) || mach(-18,mach(-28,0,0),name)) return 244;
+  if (take_right(service,103,2,sender,3) != ~0u ||
       send_right(peer,104,service,19) != 0x10000003 ||
       transfer(m,0x03000102,0,100,service) != 0x10004003) return 235;
   return 37;

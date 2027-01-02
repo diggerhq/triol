@@ -962,6 +962,16 @@ impl Ipc {
         self.ports[p as usize].qlen > 0
     }
 
+    /// Check a live send right against a specific receiver without exporting
+    /// an object index or confusing equal names in distinct namespaces.
+    pub fn sends_to(&self, from: TaskId, name: u32, owner: TaskId, receive: u32) -> bool {
+        let Some(i) = self.lookup(from, name) else {
+            return false;
+        };
+        let e = self.spaces[from.0 as usize].entries[i];
+        e.send != 0 && self.recv_port(owner, receive) == Ok(e.port)
+    }
+
     // ---------- receive ----------
 
     /// Port behind a receive right name, or the error a receive on it reports.

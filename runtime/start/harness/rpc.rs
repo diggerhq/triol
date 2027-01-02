@@ -116,7 +116,23 @@ pub unsafe extern "C" fn c05_rpc(
         Err(MsgErr::Ret(e)) => return e,
         Err(_) => return SEND_INVALID_HEADER,
     };
+    // A task-name endpoint can only answer the audit query. It cannot
+    // enter the task-control dispatcher, even when naming the caller.
+    #[cfg(feature = "single-child")]
+    let named = if m.id == 3405
+        && !m.complex
+        && m.len == 16
+        && m.data[..8] == NDR
+        && word(&m.data, 8) == 15
+    {
+        ports.named_audit(m.remote)
+    } else {
+        None
+    };
+    #[cfg(not(feature = "single-child"))]
+    let named: Option<[u32; 8]> = None;
     let destination_ok = match m.id {
+        3405 if named.is_some() => true,
         200 | 206 => ports.host.refs != 0 && m.remote == ports.host.send,
         1000 => ports.clock.refs != 0 && m.remote == ports.clock.send,
         _ => ports.ipc.task_of_name(task, m.remote) == Some(task),
@@ -292,11 +308,15 @@ pub unsafe extern "C" fn c05_rpc(
             match (word(d, 8), word(d, 12), unsafe { c05_dyld_info() }) {
                 (15, 0..=7, _) => Err(vm::KERN_INVALID_ARGUMENT),
                 (15, _, _) => {
-                    let mut token = [0; 8];
-                    // SAFETY: synchronous EL1 snapshot writes exactly eight words,
-                    // retaining no pointer. The destination was checked as self.
-                    unsafe { c05_task_audit(token.as_mut_ptr()) };
-                    Ok(Reply::Words(token))
+                    if let Some(token) = named {
+                        Ok(Reply::Words(token))
+                    } else {
+                        let mut token = [0; 8];
+                        // SAFETY: synchronous EL1 snapshot writes exactly eight words,
+                        // retaining no pointer. The destination was checked as self.
+                        unsafe { c05_task_audit(token.as_mut_ptr()) };
+                        Ok(Reply::Words(token))
+                    }
                 }
                 (17, 5.., addr) if addr != 0 => Ok(Reply::DyldInfo(addr)),
                 (17, 0..=4, _) => Err(vm::KERN_INVALID_ARGUMENT),

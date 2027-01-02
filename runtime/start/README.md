@@ -313,8 +313,8 @@ receive with an audit trailer (0x03000102). The F04 limits are four
 port descriptors and 256 inline bytes. Descriptor dispositions are
 MAKE_SEND and COPY_SEND. EL1 stamps each message from the same snapshot
 as task_info flavor 15. No message includes a borrowed task pointer.
-There is no scheduler wait, MACH_RCV_LARGE, service registry or peer
-lookup here. The combined synchronous task RPC still accepts only options
+There is no scheduler wait, MACH_RCV_LARGE or service registry.
+The combined synchronous task RPC still accepts only options
 3 and sends up to 112 bytes. A bootstrap_look_up2 request using options
 0x03000003 and 188 bytes cannot pass that path.
 
@@ -322,7 +322,7 @@ Run `bash runtime/start/check.sh`. Signed mode S reuses normal pipe
 scheduling. A fork/exec writer inherits the parent's bootstrap send
 right, sends its own receive endpoint via MAKE_SEND and receives a
 COPY_SEND descriptor in reply. Each side checks the other's audit trailer.
-A second message waits through writer exit and later task-slot reuse.
+A final message waits through writer exit and later task-slot reuse.
 The original identity survives, its descriptor arrives dead and the old
 send right fails. An invalid copyout must leave each message queued.
 At both slides the old #796 kernel failed with 231 and the new kernel
@@ -331,6 +331,39 @@ guest IPC only. They do not run LaunchServices or a remote AX role read.
 
 Original implementation. Public interface facts from the XNU sources
 above and runtime/libsystem_kernel/facts/xnu-l04.json, routines 3409/3410.
+
+### Scoped peer identity in the single-child profile
+
+task_name_for_pid (-44) accepts the caller's own control right and a
+positive PID. EL1 checks real and effective UID against the live task
+or saved process contexts. This harness has one immutable guest account.
+The returned send right names a dedicated EL1 receive endpoint. It
+authorizes only task_info 3405 flavor 15, including on self. Neither a
+PID nor a matching numeric name in another space confers that access.
+Exec and exit destroy the endpoint. The lookup is limited to the current
+task, suspended parent and parked process. No host processes are visible.
+
+The signed stream test in `bash runtime/start/check.sh` checks the same
+PID across exec, a live writer and its parent, repeated lookup and release,
+invalid output, denied VM allocation and dyld info, short count, stale
+rights and later IPC slot reuse. PIDs increase within this profile, so
+this does not test recycling a numeric PID after exit. At s1 and s2 the
+#800 kernel exited 212 with the extended probe. The new kernel exited
+37 with 568 EL0 traps and no EL1 traps, also with #797 on #793.
+
+Darling 2e20fd3d LaunchServices/launchservicesd/LSDMachListener.m:400
+uses this lookup, reads the audit version and releases the name. To
+start the listener, line 523 first requires bootstrap_check_in. The
+liblaunch/libbootstrap.c call to vproc_mig_check_in2 (job.defs 402)
+needs a real bootstrap service and a MOVE_RECEIVE reply. Publish
+`com.apple.coreservices.launchservicesd.mach` before the first client
+lookup (404). LSDMach.c:194–206 caches even a failed lookup with
+pthread_once. Further requirements include Mach receive and send-death
+dispatch sources, the 1000 ms registration send and drainPort's audited
+MACH_RCV_LARGE poll (0x03000106). This test supplies none of those.
+
+Original code. Trap ABI facts from runtime/libsystem_kernel/facts/
+xnu-l04.json and Darling XNU 45136fd1 bsd/vm/vm_unix.c (APSL 2.0).
 
 ### Child exec in the QEMU harness
 
