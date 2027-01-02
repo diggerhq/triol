@@ -6,7 +6,7 @@ extern void c05_resume(struct files *, struct ports *);
 
 static struct {
   u64 frame[34], tid, parent_pid, next_pid, child_group;
-  u32 on_stack;
+  u32 on_stack, parent_version;
   struct tirol_fp_state fp;
   u64 image[MAX_PAGES], arena[ENT];
   u64 pages[MAX_PAGES + ENT][2048];
@@ -57,7 +57,7 @@ static unsigned nexited;
 
 static struct context {
   u64 id, parent, group, tid, tsd, frame[34], *arena;
-  u32 bank, tables, signing, alt;
+  u32 bank, tables, signing, alt, version;
   struct tirol_fp_state fp;
 } parked;
 static u64 stream_ino;
@@ -92,6 +92,7 @@ static u32 reap_child(u64 *f) {
 static u32 start_child(u64 *f) {
   if (suspended.parent_pid || nexited + !!parked.id >= MAX_EXITED) return 35; /* EAGAIN */
   if (!pid || pid >= 0x7ffffffful || suspended.next_pid >= 0x7ffffffful) return 35;
+  if (last_version == ~0u) return 35;
   u32 err = c05_suspend(&C05_FILES, &C05_PORTS);
   if (err) return err;
   checkpoint_memory(0);
@@ -102,6 +103,8 @@ static u32 start_child(u64 *f) {
   copy_words(&suspended.fp, &task_fp, sizeof task_fp);
   copy_words(suspended.frame, f, sizeof suspended.frame);
   if (!suspended.next_pid) suspended.next_pid = pid;
+  suspended.parent_version = pidversion;
+  pidversion = ++last_version;
   pid = ++suspended.next_pid;
   f[0] = suspended.parent_pid;
   f[1] = 1;
@@ -120,6 +123,7 @@ extern void c05_exchange(struct files *, struct ports *, u32);
 
 static void capture(struct context *c, u64 *f) {
   c->id = pid;
+  c->version = pidversion;
   c->parent = suspended.parent_pid;
   c->group = suspended.child_group;
   c->tid = SYSREG_R(TPIDR_EL0);
@@ -140,6 +144,7 @@ static void exchange(u64 *f, int exiting) {
   else capture(&parked, f);
   c05_exchange(&C05_FILES, &C05_PORTS, exiting);
   pid = next.id;
+  pidversion = next.version;
   suspended.parent_pid = next.parent;
   suspended.child_group = next.group;
   SYSREG_W(TPIDR_EL0, next.tid);
@@ -163,6 +168,7 @@ static void return_to_shell(u64 *f) {
   copy_words(f, suspended.frame, sizeof suspended.frame);
   f[0] = pid;
   pid = suspended.parent_pid;
+  pidversion = suspended.parent_version;
   suspended.parent_pid = 0;
   f[1] = 0;
 }

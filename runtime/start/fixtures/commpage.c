@@ -325,6 +325,7 @@ int main(int argc, char **argv) {
     }
     case 'g': {
       long leader = current_pid();
+      if (audit_version() != 1) return 228;
       if (file_call(81, ~0ul, 1, 2, 3) != leader ||
           file_call(82, 0, 0, 0, 0) != -78 ||
           file_call(81, 0, 0, 0, 0) != leader) return 127;

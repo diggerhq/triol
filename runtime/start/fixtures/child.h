@@ -124,7 +124,50 @@ static int queue_probe(long parent) {
   return file_call(7, -1, 0, 0, 0) == -10 ? pipeline_probe(parent) : 164;
 }
 
+static u64 task_rpc(unsigned *msg, unsigned size, unsigned reply, unsigned capacity) {
+  register u64 x0 __asm__("x0") = (u64)msg, x1 __asm__("x1") = 3;
+  register u64 x2 __asm__("x2") = size, x3 __asm__("x3") = capacity;
+  register u64 x4 __asm__("x4") = reply, x5 __asm__("x5") = 0, x6 __asm__("x6") = 0;
+  register long nr __asm__("x16") = -31;
+  __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x3),
+                   "r"(x4), "r"(x5), "r"(x6), "r"(nr) : "memory", "cc");
+  return x0;
+}
+
+/* Check the task's own identity through independent Mach and BSD calls.
+ * Reuse one reply right across all count and receive-size controls. */
+static unsigned audit_version(void) {
+  unsigned task = mach(-28, 0, 0), reply = mach(-26, 0, 0), version = 0;
+  if (!task || !reply) return 0;
+  for (unsigned i = 0; i < 4; ++i) {
+    unsigned m[21] = {0x1513,40,task,reply,0,3405,0,1,15,i ? (i == 3 ? 9 : 8) : 7};
+    m[20] = 0xcafe;
+    u64 kr = task_rpc(m, 40, reply, i == 1 ? 79 : 80);
+    if (m[20] != 0xcafe) return 0;
+    if (i == 1) {
+      if (kr != 0x10004004 || m[5] != 3405) return 0;
+      continue;
+    }
+    if (kr || m[0] != 0x1200 || m[2] || m[3] != reply || m[4] ||
+        m[5] != 3505 || m[6] || m[7] != 1) return 0;
+    if (!i) {
+      if (m[1] != 36 || m[8] != 4 || m[9] || m[10] != 8) return 0;
+      continue;
+    }
+    if (m[1] != 72 || m[8] || m[9] != 8 || m[10] != ~0u ||
+        m[11] != file_call(25,0,0,0,0) || m[12] != file_call(43,0,0,0,0) ||
+        m[13] != file_call(24,0,0,0,0) || m[14] != file_call(47,0,0,0,0) ||
+        !m[11] || !m[12] || m[15] != (unsigned)current_pid() || m[16] ||
+        !m[17] || (version && m[17] != version) || m[18] || m[19] != 8) return 0;
+    version = m[17];
+  }
+  /* A reply right cannot destroy itself. Drop only the task send ref here. */
+  return mach(-18, task, task) ? 0 : version;
+}
+
 static int child_probe(void) {
+  unsigned parent_version = audit_version();
+  if (!parent_version) return 223;
   long parent = current_pid();
   long parent_tid = file_call(372, 0, 0, 0, 0);
   long fd = file_call(5, (u64)"sample/message", 0, 0, 0);
@@ -144,6 +187,7 @@ static int child_probe(void) {
       if (x1 != 1 || x0 != (u64)parent || current_pid() == parent ||
           file_call(39, 0, 0, 0, 0) != parent || file_call(81, 0, 0, 0, 0) != parent ||
           file_call(2, 0, 0, 0, 0) != -35) return 134;
+      if (audit_version() != parent_version + 1 + pass) return 224;
       int redir = redirect_probe();
       if (redir) return redir;
       long child_tid = file_call(372, 0, 0, 0, 0);
@@ -186,6 +230,7 @@ static int child_probe(void) {
         file_call(pass ? 7 : 400, pass ? ~0ul : (u64)child, (u64)status, pass ? 0x12 : 1, 0) != child ||
         status[0] != (unsigned)(7+pass)*256 || status[1] != 321 ||
         file_call(7, child, 0, 0, 0) != -10) return 140;
+    if (audit_version() != parent_version) return 225;
     if (file_call(3, fd, (u64)&byte, 1, 0) != 1 || byte != "rm"[pass] ||
         file_call(4, 2, 0, 0, 0)) return 141;
   }
@@ -225,13 +270,7 @@ static int exec_probe(void) {
 }
 
 static int vm_rpc(unsigned *msg, unsigned size, unsigned reply) {
-  register u64 x0 __asm__("x0") = (u64)msg, x1 __asm__("x1") = 3;
-  register u64 x2 __asm__("x2") = size, x3 __asm__("x3") = 52;
-  register u64 x4 __asm__("x4") = reply, x5 __asm__("x5") = 0, x6 __asm__("x6") = 0;
-  register long nr __asm__("x16") = -31;
-  __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x3),
-                   "r"(x4), "r"(x5), "r"(x6), "r"(nr) : "memory", "cc");
-  return x0 || msg[8];
+  return task_rpc(msg, size, reply, 52) || msg[8];
 }
 
 /* Exercise the malloc region shape in both live exec address spaces. */
@@ -274,6 +313,9 @@ static int large_region(void) {
 }
 
 static int stream_stage(char mode) {
+  // W and Q are the first and second fork/exec pairs of this boot.
+  unsigned version = audit_version();
+  if (!version || (mode == 'W' && version != 3) || (mode == 'Q' && version != 5)) return 226;
   int err = large_region();
   if (err) return err;
   char buf[1024];
@@ -284,7 +326,7 @@ static int stream_stage(char mode) {
     for (;;) {
       long n = file_call(396, 0, (u64)buf, 733, 0);
       if (n < 0 || n > 733 || private_word != (u64)me || current_pid() != me) return 200;
-      if (!n) return total == 32*1024 ? 24 : 201;
+      if (!n) return audit_version() == version && total == 32*1024 ? 24 : 201;
       for (long j = 0; j < n; ++j, ++total)
         if (buf[j] != 'A' + total/1024) return 202;
     }
@@ -297,7 +339,7 @@ static int stream_stage(char mode) {
     if (i == 4 && mode == 'E') return n == -32 ? 26 : 205;
     if (n != 1024 || private_word != (u64)me || current_pid() != me) return 206;
   }
-  return 23;
+  return audit_version() == version ? 23 : 227;
 }
 
 static int stream_probe(void) {

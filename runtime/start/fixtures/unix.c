@@ -132,6 +132,8 @@ static int check_ports(void) {
       buffer[2] || buffer[3] != b || buffer[4] || buffer[5] ||
       buffer[12] || buffer[13] != 68 || buffer[14] || buffer[29] != 0xabc ||
       trap(-31,(word)buffer,poll,0,sizeof buffer,set) != timeout) return 99;
+  if (buffer[15] || buffer[16] != 1) return 101;
+  for (unsigned i = 17; i < 25; ++i) if (buffer[i]) return 102;
   if (trap(-93,a,0,0,0,0) || trap(-94,a,(word)&cancelled,0,0,0) || cancelled ||
       trap(-31,(word)buffer,poll,0,48,set) != 0x10004004 ||
       trap(-31,1,poll,0,sizeof buffer,set) != 0x10004008 ||

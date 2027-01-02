@@ -146,7 +146,7 @@ pub unsafe extern "C" fn c05_rpc(
         Release(u64, u64),
         Port(u32),
         Time(u32, u32),
-        PriorityInfo,
+        Words([u32; 8]),
         DyldInfo(u64),
     }
     let result = match m.id {
@@ -285,10 +285,19 @@ pub unsafe extern "C" fn c05_rpc(
         }
         3405 if !m.complex && m.len == 16 && d[..8] == NDR => {
             unsafe extern "C" {
+                fn c05_task_audit(words: *mut u32);
                 fn c05_dyld_info() -> u64;
             }
             // SAFETY: read-only snapshot of the current standalone launch.
             match (word(d, 8), word(d, 12), unsafe { c05_dyld_info() }) {
+                (15, 0..=7, _) => Err(vm::KERN_INVALID_ARGUMENT),
+                (15, _, _) => {
+                    let mut token = [0; 8];
+                    // SAFETY: synchronous EL1 snapshot writes exactly eight words,
+                    // retaining no pointer. The destination was checked as self.
+                    unsafe { c05_task_audit(token.as_mut_ptr()) };
+                    Ok(Reply::Words(token))
+                }
                 (17, 5.., addr) if addr != 0 => Ok(Reply::DyldInfo(addr)),
                 (17, 0..=4, _) => Err(vm::KERN_INVALID_ARGUMENT),
                 _ => Err(vm::KERN_NOT_SUPPORTED),
@@ -303,7 +312,9 @@ pub unsafe extern "C" fn c05_rpc(
         }
         200 if !m.complex && m.len == 16 && d[..8] == NDR => match (word(d, 8), word(d, 12)) {
             (5, 0..=7) => Err(vm::KERN_FAILURE),
-            (5, _) => Ok(Reply::PriorityInfo),
+            // HOST_PRIORITY_INFO: kernel, system, server, user, depressed,
+            // idle, minimum, maximum.
+            (5, _) => Ok(Reply::Words([80, 80, 64, 31, 0, 0, 0, 79])),
             _ => Err(vm::KERN_NOT_SUPPORTED),
         },
         206 | 3418
@@ -360,7 +371,7 @@ pub unsafe extern "C" fn c05_rpc(
         Ok(Reply::Space(_)) => (100, BITS_COMPLEX),
         Ok(Reply::Members(..)) => (56, BITS_COMPLEX),
         Ok(Reply::DyldInfo(_)) => (60, 0),
-        Ok(Reply::PriorityInfo) => (72, 0),
+        Ok(Reply::Words(_)) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
         Ok(Reply::Time(..) | Reply::Mapping(..) | Reply::Permanent(_)) => (44, 0),
         Ok(Reply::Protect) => (36, 0),
@@ -444,14 +455,11 @@ pub unsafe extern "C" fn c05_rpc(
             buf[56..60].copy_from_slice(&1u32.to_le_bytes()); // TASK_DYLD_ALL_IMAGE_INFO_64
             (0, 0)
         }
-        Ok(Reply::PriorityInfo) => {
-            // HOST_PRIORITY_INFO ABI levels, independent of run queue policy.
-            // Kernel, system, server, user, depressed, idle, minimum, maximum.
-            let levels = [80u32, 80, 64, 31, 0, 0, 0, 79];
+        Ok(Reply::Words(words)) => {
             buf[24..32].copy_from_slice(&NDR);
-            buf[36..40].copy_from_slice(&(levels.len() as u32).to_le_bytes());
-            for (dst, level) in buf[40..72].chunks_exact_mut(4).zip(levels) {
-                dst.copy_from_slice(&level.to_le_bytes());
+            buf[36..40].copy_from_slice(&(words.len() as u32).to_le_bytes());
+            for (dst, word) in buf[40..72].chunks_exact_mut(4).zip(words) {
+                dst.copy_from_slice(&word.to_le_bytes());
             }
             (0, 0)
         }

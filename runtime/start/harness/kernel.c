@@ -58,6 +58,18 @@ static u64 tabs[NTAB][ENT] __attribute__((aligned(16384)));
 static u32 ntab;
 static u64 el0_traps, el1_traps, writes;
 static u64 exit_lo, exit_hi, pid;
+/* One immutable, unprivileged guest account. No login audit session.
+ * EL1 serializes launch, fork and exec. The allocator is never checkpointed. */
+enum { GUEST_UID = 501, GUEST_GID = 20 };
+static u32 pidversion, last_version;
+void c05_task_audit(u32 *words) {
+  words[0] = ~0u; /* AU_DEFAUDITID */
+  words[1] = words[3] = GUEST_UID;
+  words[2] = words[4] = GUEST_GID;
+  words[5] = (u32)pid;
+  words[6] = 0; /* AU_DEFAUDITSID */
+  words[7] = pidversion;
+}
 static u32 signing_status;
 static u64 dyld_info;
 u64 c05_dyld_info(void) { return dyld_info; }
@@ -838,6 +850,11 @@ static void serve(u64 kind, u64 *f) {
       f[0] = len;
       return;
     }
+    if (thread_ready && (nr == 24 || nr == 25 || nr == 43 || nr == 47)) {
+      f[0] = nr == 24 || nr == 25 ? GUEST_UID : GUEST_GID;
+      f[1] = 0;
+      return;
+    }
     /* The lone initial task leads its own immutable process group. */
     if (nr == 20 || (thread_ready && nr == 81)) {
       f[0] = pid;
@@ -926,6 +943,8 @@ void kmain(void) {
   exit_lo = d[7];
   exit_hi = d[8];
   pid = d[11];
+  if (!pid || pid > 0x7ffffffful) die("bad launch pid");
+  pidversion = ++last_version;
   if (n > limit) die("too many pages");
   map_kernel();
   if (flags & 2) map_commpage();
