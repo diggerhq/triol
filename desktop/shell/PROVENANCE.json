@@ -7,7 +7,7 @@
    "location": "repo",
    "paths": ["src/**", "guest/**", "tests/**", "check.py", "check.sh", "test_check.py", "Cargo.toml", "Cargo.lock", "README.md", "PROVENANCE.json", "vectors/**", "expect/**"],
    "kind": "source",
-   "lane": "original-desktop",
+   "lane": "original-support",
    "origin": "original",
    "authors": ["Claude via OpenComputer thread for ticket X03", "OpenAI Codex via OpenComputer"],
    "generated": "yes",
