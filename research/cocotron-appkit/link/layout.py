@@ -1,0 +1,77 @@
+"""Rebuild the two layout reexports and optionally check strict I02 links."""
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from link.appkit import COLLECTION, LAYOUT, build, diagnostic, digest, exports, probe, require
+from link.strict import CF, FD, OBJC, SYSTEM
+
+CXX = "/usr/lib/libc++.1.dylib"
+BASE = {
+    COLLECTION: ("fec13ef445258858c5bbc8964769745a6b19308b4ea8d5c4a44746a0e1dfa57e", 17, 0),
+    LAYOUT: ("e95cdfc3a96a76daea73fa57db71a90c8402883995e40af665b96255f6c82a79", 72, 312),
+}
+
+
+def check_delta(before, after, direct, library_count):
+    """Preserve local coalescing and require every flat name to bind strongly."""
+    expected = []
+    for name, ordinal, weak in before:
+        if ordinal == -3:
+            require("local weak lookup", name in direct, True)
+            expected.append((name, ordinal, weak))
+        else:
+            require("unresolved baseline", (ordinal, weak), (-2, False))
+            expected.append((name, 1, False))
+    actual = []
+    for name, ordinal, weak in after:
+        if ordinal != -3:
+            require("provider index", 1 <= ordinal <= library_count, True)
+            ordinal = 1
+        actual.append((name, ordinal, weak))
+    require("layout bindings", sorted(actual), sorted(expected))
+
+
+def run(a):
+    a.metal = a.src/"darling/src/external/metal"
+    a.work.mkdir()
+    baseline = a.work/"baseline"
+    baseline.mkdir()
+    for install, units in build(a, layout_only=True).items():
+        name = Path(install).name
+        _, public, before = diagnostic(baseline, install, units, [], ("1", "1"))
+        require(name, (digest(baseline/name), sum(o == -2 for _, o, _ in before),
+                       sum(o == -3 for _, o, _ in before)), BASE[install])
+        require("local definitions", {n for n, o, _ in before if o == -3} - public, set())
+        if not a.sdk:
+            continue
+        libraries = [FD, CF, OBJC]
+        if install == LAYOUT:
+            libraries += [CXX, SYSTEM]
+        paths = [a.sdk/lib.lstrip("/") for lib in libraries]
+        image = a.work/name
+        cmd = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "11", "11",
+               "-dylib", "-fixup_chains", "-no_uuid", "-adhoc_codesign", "-install_name",
+               install, "-compatibility_version", "1", "-current_version", "1",
+               *units, *paths, "-syslibroot", a.sdk, "-Z", "-o", image]
+        subprocess.run(cmd, check=True)
+        data = image.read_bytes()
+        info = probe.macho.read(data)
+        require("identity", (info["id"], info["subtype"], info["filetype"]), (install, "arm64", "dylib"))
+        require("libraries", [(d["name"], d["kind"]) for d in info["dylibs"]],
+                [(lib, "load") for lib in libraries])
+        require("exports", exports(image), public)
+        imports = probe.chained(data)
+        check_delta(before, imports, public, len(libraries))
+        print(name, digest(image), len(public), "exports,", sum(o > 0 for _, o, _ in imports),
+              "external bindings")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for field in ("src", "work", "--sdk"):
+        parser.add_argument(field, type=lambda p: Path(p).resolve())
+    parser.add_argument("--jobs", type=int, default=4)
+    run(parser.parse_args())
