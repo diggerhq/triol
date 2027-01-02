@@ -99,3 +99,7 @@ Linux host and SelectionDemand.swift, six imports. `--transition` (implies
 layout.patch and render.patch after ui_effects', its Linux host,
 TransitionDemand.swift, five imports and three support exports. Both
 need FOUNDATION_OUTPUT, and their shared fixups are not pinned yet.
+
+`--popover` (implies `--transition`) adds [ui_popover](../ui_popover/README.md):
+Popover.swift, its Linux host, PopoverDemand.swift and five imports. No
+patches. `--transition` alone builds exactly as before.

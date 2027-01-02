@@ -207,6 +207,7 @@ def check_group(
     attributed=None,
     selection=None,
     transition=None,
+    popover=None,
     foundation=None,
 ):
     work = a.work
@@ -256,6 +257,7 @@ def check_group(
         *([attributed / "AttributedDemand.swift"] if attributed else []),
         *([selection / "SelectionDemand.swift"] if selection else []),
         *([transition / "TransitionDemand.swift"] if transition else []),
+        *([popover / "PopoverDemand.swift"] if popover else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -297,6 +299,8 @@ def check_group(
         group |= layout.read(selection / "imports.txt")
     if transition:
         group |= layout.read(transition / "imports.txt")
+    if popover:
+        group |= layout.read(popover / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",

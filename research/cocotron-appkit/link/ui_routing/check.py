@@ -21,7 +21,8 @@ uti = Path(os.environ["UTI_OUTPUT"]).resolve()
 # links against that Foundation and no stand-in is built.
 shared = Path(os.environ["FOUNDATION_OUTPUT"]).resolve() if os.environ.get("FOUNDATION_OUTPUT") else None
 includes = [Path(d).resolve() for d in os.environ.get("FOUNDATION_INCLUDES", "").split(os.pathsep) if d]
-transition = HERE.parent / "ui_transition" if "--transition" in sys.argv else None
+popover = HERE.parent / "ui_popover" if "--popover" in sys.argv else None
+transition = HERE.parent / "ui_transition" if popover or "--transition" in sys.argv else None
 selection = HERE.parent / "ui_selection" if transition or "--selection" in sys.argv else None
 attributed = HERE.parent / "ui_attributed" if selection or "--attributed" in sys.argv else None
 timeline = HERE.parent / "ui_timeline" if attributed or "--timeline" in sys.argv else None
@@ -34,7 +35,7 @@ access = HERE.parent / "ui_accessibility" if layer or "--accessibility" in sys.a
 scroll = HERE.parent / "ui_scroll" if access or "--scroll" in sys.argv else None
 editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
 keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
-for option in ("--transition", "--selection", "--attributed", "--timeline", "--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
+for option in ("--popover", "--transition", "--selection", "--attributed", "--timeline", "--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
     if option in sys.argv:
         sys.argv.remove(option)
 a = button.arguments(__doc__)
@@ -154,6 +155,8 @@ if selection:
     extra.extend([selection / "Selection.swift", selection / "Session.swift"])
 if transition:
     extra.append(transition / "Transition.swift")
+if popover:
+    extra.append(popover / "Popover.swift")
 
 
 originals = {}
@@ -290,10 +293,14 @@ def clients(raster, obj, lib):
         result.append(("selection", ["-parse-as-library", selection / "Host.swift"]))
     if transition:
         result.append(("transition", ["-parse-as-library", transition / "Host.swift"]))
+    if popover:
+        result.append(("popover", ["-parse-as-library", popover / "Host.swift"]))
     return result
 
 
-if transition:
+if popover:
+    coverage, fixups = (654, 164, 626, 4), None
+elif transition:
     coverage, fixups = (654, 159, 621, 4), None
 elif selection:
     coverage, fixups = (654, 154, 616, 4), None
@@ -351,6 +358,7 @@ framework, group, *_ = button.check_group(
     attributed=attributed,
     selection=selection,
     transition=transition,
+    popover=popover,
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
