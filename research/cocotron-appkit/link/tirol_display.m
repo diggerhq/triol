@@ -3,6 +3,9 @@
 #import <AppKit/NSDisplay.h>
 #import <AppKit/NSWindow.h>
 #import <AppKit/NSScreen.h>
+#ifdef TIROL_CG_SCREEN_ID
+#import <CoreGraphics/CGDirectDisplay.h>
+#endif
 #import <CoreGraphics/CGWindowPrivate.h>
 #import <CoreGraphics/CGBitmapContext.h>
 #include "../../../runtime/start/fixtures/xrgb.h"
@@ -161,12 +164,16 @@ enum { OutputScale = 2, ScreenWidth = 800 / OutputScale, ScreenHeight = 600 / Ou
     }
 }
 #endif
-// Keep NSDisplay's screen cache and invalidation. Only replace enumeration
-// and the origin conversion that would otherwise consult CGMainDisplayID.
+// Keep NSDisplay's cache and invalidation, with fixed CPU geometry.
 - (NSArray<NSScreen *> *)_screensFromDisplays {
     NSRect frame = NSMakeRect(0, 0, ScreenWidth, ScreenHeight);
     NSScreen *screen = [[[TirolScreen alloc] initWithFrame:frame visibleFrame:frame] autorelease];
     if (!screen) return [NSArray array];
+#ifdef TIROL_CG_SCREEN_ID
+    // The single CPU surface corresponds to the first active CG display.
+    // Preserve kCGNullDirectDisplay when the backend has no active display.
+    [screen setCgDirectDisplayID:CGMainDisplayID()];
+#endif
     [screen _setBackingScaleFactor:OutputScale];
     return [NSArray arrayWithObject:screen];
 }

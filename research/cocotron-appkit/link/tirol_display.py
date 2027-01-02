@@ -52,7 +52,7 @@ def check_bindings(old, new, providers):
     require("missing imports", expected - Counter(new), Counter())
 
 
-def run(src, app, work):
+def run(src, app, work, cg_screen_id=False):
     pins = measure.load("pins.json")
     for name, pin in dict(pins["repos"], darling=pins["darling"], objc4=pins["objc4"]).items():
         require(name, output("git", "-C", src/name, "rev-parse", "HEAD"), [pin["rev"]])
@@ -77,7 +77,14 @@ def run(src, app, work):
                               "clang", str(path), str(obj), flags)
         if obj == backend:
             cmd.append("-fvisibility=hidden")
+            if cg_screen_id:
+                cmd.append("-DTIROL_CG_SCREEN_ID")
         subprocess.run(cmd, check=True)
+    require("backend main display import", "_CGMainDisplayID" in output("llvm-nm", "-ju", backend),
+            cg_screen_id)
+    selectors = output("llvm-objdump", "--macho", "--section=__TEXT,__objc_methname", backend)
+    require("backend screen setter", any(row.endswith("setCgDirectDisplayID:") for row in selectors),
+            cg_screen_id)
     subprocess.run(["clang", "-target", measure.TARGET, "-O2", "-ffreestanding",
                     "-fno-stack-protector", "-fvisibility=hidden", "-c",
                     HERE.parents[1]/"runtime/start/fixtures/xrgb.c", "-o", sender], check=True)
@@ -111,6 +118,8 @@ def run(src, app, work):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cg-screen-id", action="store_true",
+                        help="propagate the active CoreGraphics ID to the CPU screen")
     for arg in ("src", "app", "work"):
         parser.add_argument(arg, type=lambda path: Path(path).resolve())
     run(**vars(parser.parse_args()))
