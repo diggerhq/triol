@@ -1,0 +1,70 @@
+L05-6 / 2027-01-01 / x86_64 Linux / virt-8.2 TCG
+QEMU emulator version 11.1.2
+Debian clang version 19.1.7 (3+b1)
+rustc 1.90.0 (1159e78c4 2025-09-14)
+SHA-256
+9923d6536b03c1ffa62ed32757c5d06e07d8ff755fff853035a5f5e09fd9c8bb libsystem_c.dylib
+b67b35354d592ec029d38def8a64ab22d6a022ddffbce6ee18936be025ccd809  runtime/libc-stdio/vectors.tsv
+a06f0dcd7ba46df34fb4a9a84f90331c8fada8fa12440d40829f0ca77c8c098f  runtime/libc-strings/vectors/conversions.tsv
+53a1d54c2ee6a1ce0f5340e1bac3e56a57665283a03b5bf7d48b8592e5bcfb8b  runtime/libc-strings/vectors/strings.tsv
+4ffec48347d31d703d3c1570f8d9024cb21c61948f4864384cdfb32b7e3a04b5  runtime/libc-strings/vectors/ctype.tsv
+5f358bbbed999ed5226c3a36da32ce118bac002eba7bedac1e3833c11d4327b7  runtime/libc-strings/vectors/sort.tsv
+63ea95c18e7c6e08e93d7791806ec6c9140ade38be9de660aaee8b3502f5701d  fixtures/native/cases.json
+7373b3c5e83a8efd411e79e1fa2298616be2bf2f56648a25ad5d498ef4ed765f  images/stdio
+a291a553064eab34571a6dd6c0dcbc288563756d8bb05657e1be05efb14a1da1  images/strings
+6ab2a7a11f482ee061a8b1f4f363d0fa9397dfe29d78e758404ee454f33a96aa  images/probe
+53d22465d6cfa4fbb1c18f2c4d5ecc224d04d812fafdb16382432dce870bcc06  images/diagnostic
+e8ab9c36a80d0d23dfb800a1a4c9188b4aac557c3530abe751d599526c2c7f5f  images/mutant
+
+check.sh --smoke (rc=0)
+exit ('T0 EXIT 1 37', [])
+trap ('T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 _missing'])
+thread ('T0 FAULT 1 BREAKPOINT', ['T0 UNSUPPORTED 1 mach_27'])
+grader controls passed
+
+check.sh (rc=1)
+stdio 59 traps, omission rejected _libSystem_atfork_child
+mutant 59 traps, omission rejected _libSystem_atfork_child
+diagnostic 59 traps, omission rejected _libSystem_atfork_child
+strings 54 traps, omission rejected _libSystem_atfork_child
+probe 48 traps, omission rejected _libSystem_atfork_child
+stdio 111 first divergence {'id': 'pf.trunc', 'tag': 'iso', 'terminal': 'T0 FAULT 1 BREAKPOINT', 'unsupported': ['T0 UNSUPPORTED 1 mach_27', 'T0 UNSUPPORTED 1 bsd_372', 'T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'], 'status': 'unsupported'}
+strings 211 first divergence {'id': 'strtod.hex.eighth', 'tag': 'iso', 'terminal': 'T0 FAULT 1 BREAKPOINT', 'unsupported': ['T0 UNSUPPORTED 1 mach_27', 'T0 UNSUPPORTED 1 bsd_372', 'T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'], 'status': 'unsupported'}
+probe 20 first divergence {'id': 'empty-no-args', 'tag': 'C01', 'terminal': 'T0 FAULT 1 BREAKPOINT', 'unsupported': ['T0 UNSUPPORTED 1 mach_27', 'T0 UNSUPPORTED 1 bsd_372', 'T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'], 'status': 'unsupported'}
+mutant 1 first divergence {'id': 'pf.trunc', 'tag': 'iso', 'terminal': 'T0 FAULT 1 BREAKPOINT', 'unsupported': ['T0 UNSUPPORTED 1 mach_27', 'T0 UNSUPPORTED 1 bsd_372', 'T0 UNSUPPORTED 1 bsd_366', 'T0 UNSUPPORTED 1 l06_11'], 'status': 'unsupported'}
+diagnostic 1 first divergence {'id': 'pf.trunc', 'tag': 'iso', 'terminal': 'T0 FAULT 1 UNMAPPED', 'unsupported': ['T0 UNSUPPORTED 1 __os_alloc_once_table'], 'status': 'unsupported'}
+ld64.lld: error: undefined symbol: _libSystem_atfork_child
+>>> referenced by images/start.o:(symbol ltmp3+0x38)
+
+stdio, strings, probe and mutant serial (identical)
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+T0 START 1
+T0 UNSUPPORTED 1 mach_27
+T0 UNSUPPORTED 1 bsd_372
+T0 UNSUPPORTED 1 bsd_366
+T0 UNSUPPORTED 1 l06_11
+T0 FAULT 1 BREAKPOINT
+T0 CLEAN 0 0
+T0 END
+
+diagnostic serial
+TIROL BOOT
+TIROL RAM_MIB 512 FREE 0x41004000
+TIROL READY
+T0 BOOT 14
+T0 START 1
+T0 UNSUPPORTED 1 __os_alloc_once_table
+T0 FAULT 1 UNMAPPED
+T0 CLEAN 0 0
+T0 END
+
+Host only, GCC + glibc and the L05-3 truncation mutant
+{"runner":"L05-3 stdio","v":0,"label":"unlabelled","glibc":"2.39","caps":[]}
+{"id":"pf.trunc","tag":"iso","status":"pass","source":"C11 7.21.6.5p2-3 snprintf"}
+{"summary":{"pass":1,"fail":0,"skip":0,"error":0}}
+{"runner":"L05-3 stdio","v":0,"label":"unlabelled","glibc":"2.39","caps":[]}
+{"id":"pf.trunc","tag":"iso","status":"fail","source":"C11 7.21.6.5p2-3 snprintf","got":"3:123","expect":"5:123"}
+{"summary":{"pass":0,"fail":1,"skip":0,"error":0}}
