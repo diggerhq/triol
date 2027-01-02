@@ -16,6 +16,11 @@ if [ -n "${C05_BOOTSTRAP_SERVICE:-}" ]; then
   C05_SINGLE_CHILD=1
   KF="$KF -DC05_BOOTSTRAP"
 fi
+if [ "${C05_PEER_CHILD:-0}" = 1 ]; then
+  [ "${C05_LARGE_CHILD:-0}" != 1 ] || { echo "choose one child catalog version" >&2; exit 1; }
+  C05_SINGLE_CHILD=1
+  KF="$KF -DC05_PEER_CHILD"
+fi
 if [ "${C05_LARGE_CHILD:-0}" = 1 ]; then
   C05_SINGLE_CHILD=1
   KF="$KF -DC05_LARGE_CHILD"

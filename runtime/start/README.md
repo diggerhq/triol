@@ -468,7 +468,7 @@ Use the existing QEMU loader address and keep the listener in slot 1.
 The listener directory must be trusted `tstart --verify-signatures
 --large-store` output. Use the ordinary parent descriptor and up to 1,536
 parent frames. A standalone large launch still conflicts with child memory.
-The two catalog versions have distinct magic and reject mismatched kernels.
+The catalog versions have distinct magic and reject mismatched kernels.
 The default remains version 1.
 
 All addresses are physical, with exclusive ends. Both profiles keep the
@@ -486,6 +486,60 @@ pages on both slides using extra stack pages to match the footprint.
 It checks two live banks with the stream fixture, incompatible catalog
 versions, 5,121 pages and invalid signing fields. These are capacity
 checks. The actual LaunchServices listener needs its own SDK replay.
+
+#### Shared immutable catalog for signed peers
+
+Version 3 is a separate, opt-in single-child build. From `runtime/start`:
+
+```sh
+C05_PEER_CHILD=1 sh harness/build.sh "$kernel_out"
+python3 -I tools/execpack.py --peer-child "$catalog" "$peer"
+```
+
+Keep the small parent, trusted signature-verified inputs and 0x50000000
+loader address described above. For a mixed catalog with the two bootstrap
+names, use the same build variables as version 2 except replace
+`C05_LARGE_CHILD=1` with `C05_PEER_CHILD=1`. Pack `"$listener" "$peer"`
+in that order for listener slot 1. Use one peer path for both argument
+vectors. As in the other profiles, the existing exec path rebuilds argv and
+envp, preserves Apple strings and updates the handoff's initial SP.
+
+Each entry allows 8,192 mapped 16 KiB pages, 144 tables and a 256 KiB
+descriptor. EL0 maps R and RX frames directly from the catalog. They
+lack ORIGINAL_RW, so protect_user, c05_replace_page and c05_max_read
+cannot promote them. Every exec copies all RW pages (including stack and
+TSD) plus the EL0 read-only handoff, which EL1 patches at byte 72. The
+packer and kernel both enforce a 2,048-page private limit before exec.
+
+| Physical range, exclusive end | Use |
+| --- | --- |
+| 0x48000000–0x49800000 | Standard parent frames |
+| 0x4a000000–0x4c000000 | First private bank |
+| 0x4c000000–0x50000000 | Two independent 32 MiB sparse pools |
+| 0x50000000–0x5c000000 | Trusted catalog, 192 MiB total |
+| 0x5c000000–0x5e000000 | Second private bank |
+| 0x5e000000–0x60000000 | Unassigned |
+
+SDK-reported #792 and listener footprints are 6,986 and 4,627 pages.
+Together with two descriptor slots and one index page they need
+190,808,064 bytes. The listener's 301 RW pages and two copies of the
+peer's 456 RW pages need 1,216 private frames including three handoffs.
+The SDK found only the top stack page and handoff differed between peer
+roles. A second full peer catalog entry would exceed capacity.
+
+For future three-task scheduling, the last 32 MiB could split into a
+16 MiB private bank and a 16 MiB sparse pool. That needs separate page
+tables, thread and IPC state, and a bound on actual resident usage.
+A K01 worker needs space in its own task's sparse pool for its 512 KiB
+stack, guard, 12 KiB offset and registered pthread storage including TSD.
+No third bank, worker dispatch or posix_spawn is enabled here.
+
+`bash check.sh` runs a signed 105-input fixture with a read-only payload
+and separated image slides. It checks two simultaneous execs of the same
+entry at 6,986 pages, private state, distinct argument block sizes and
+stable handoff SP across a context switch, rejected R/RX write upgrades,
+dual bootstrap, version mismatch and 2,048/2,049 private frames. These
+are harness tests. Real AppKit execution requires the SDK replay.
 
 For nonlocal jumps, sigreturn (184) supports only UC_SET_ALT_STACK and
 UC_RESET_ALT_STACK. These update the initial thread's on-stack bit without

@@ -3,7 +3,23 @@
 extern u32 c05_exec(struct files *, struct ports *, u32);
 /* Versioned boot layouts. Only a matching kernel may interpret the
  * frame offset. The parent checkpoint and both sparse pools stay put. */
-#ifdef C05_LARGE_CHILD
+#ifdef C05_PEER_CHILD
+#define CATALOG_MAGIC "C05EXEC3"
+#define CHILD_LIMIT 8192u
+#define CHILD_HEADER 0x40000ul
+#define CHILD_FIRST 0x4a000000ul
+#define CHILD_SECOND 0x5c000000ul
+#define CATALOG_END CHILD_SECOND
+#define PRIVATE_LIMIT 2048u
+_Static_assert(0x48000000ul + MAX_PAGES * 16384ul <= CHILD_FIRST, "parent overlap");
+_Static_assert(CHILD_FIRST + PRIVATE_LIMIT * 16384ul <= 0x4c000000ul, "exec pool overlap");
+_Static_assert(CHILD_SECOND + PRIVATE_LIMIT * 16384ul <= 0x5e000000ul, "private bank overflow");
+
+/* The handoff is read-only for EL0 but gets a fresh sp from EL1. */
+static int private_frame(const u64 *d, u64 i) {
+  return d[18+3*i] == 3 || d[16+3*i] == d[3];
+}
+#elif defined(C05_LARGE_CHILD)
 #define CATALOG_MAGIC "C05EXEC2"
 #define CHILD_LIMIT 5120u
 #define CHILD_HEADER 0x20000ul
@@ -21,7 +37,9 @@ _Static_assert(CHILD_FIRST + CHILD_LIMIT * 16384ul <= CHILD_SECOND, "exec bank o
 _Static_assert(CHILD_FIRST + CHILD_LIMIT * 16384ul <= 0x4c000000ul, "exec pool overlap");
 #endif
 _Static_assert((16 + 3 * CHILD_LIMIT) * sizeof(u64) <= CHILD_HEADER, "child descriptor overflow");
+#ifndef C05_PEER_CHILD
 _Static_assert(CHILD_SECOND + CHILD_LIMIT * 16384ul <= 0x60000000ul, "exec outside RAM");
+#endif
 
 struct catalog {
   u8 magic[8];
@@ -118,6 +136,19 @@ static u32 replace_child(u64 *f) {
       (u64)d + CHILD_HEADER + d[5]*16384 > CATALOG_END) return 8;
   for (u64 i = 0; i < d[5]; ++i)
     if (d[16+3*i] - VM_BASE < EXEC_PAGES * 16384ul) return 8;
+#ifdef C05_PEER_CHILD
+  /* Count before c05_exec commits. The thread port write must target
+   * a private writable TSD page, never the pristine catalog. */
+  u32 private_pages = 0;
+  int has_tsd = 0, has_handoff = 0;
+  for (u64 i = 0; i < d[5]; ++i) {
+    u64 va = d[16+3*i], perm = d[18+3*i];
+    if (private_frame(d, i)) ++private_pages;
+    if (va == d[3] && perm == 1) has_handoff = 1;
+    if (d[14] - va <= 16384 - 32 && perm == 3) has_tsd = 1;
+  }
+  if (private_pages > PRIVATE_LIMIT || !has_tsd || !has_handoff) return 8;
+#endif
   args.n = 1;
   args.used = 0;
   err = vector_in(f[1]);
@@ -128,7 +159,7 @@ static u32 replace_child(u64 *f) {
   if (err) return err;
 
   /* Commit. Each exec bank has identical EL1 mappings and a separate
-   * arena. Copy pristine frames so repeated launches cannot share writes. */
+   * arena. Only immutable frames can be shared across launches. */
   if (last_version == ~0u) return 35; /* EAGAIN before replacement */
   u32 port = c05_exec(&C05_FILES, &C05_PORTS, (u32)id);
   if (!port) return 35;
@@ -150,9 +181,17 @@ static u32 replace_child(u64 *f) {
   for (u32 i = 0; i < EXEC_PAGES / ENT; ++i)
     l2[((VM_BASE >> 25) & (ENT-1)) + i] = (u64)(arena_entries + i*ENT) | TABLE;
   u64 *handoff = 0;
+  u64 next_pa = replaced == 2 ? CHILD_SECOND : CHILD_FIRST;
   for (u64 i = 0; i < d[5]; ++i) {
-    u64 va = d[16+3*i], pa = (replaced == 2 ? CHILD_SECOND : CHILD_FIRST) + i*16384;
-    copy_words((void *)pa, (const u8 *)d + CHILD_HEADER + i*16384, 16384);
+    u64 va = d[16+3*i], pa = (u64)d + CHILD_HEADER + i*16384;
+#ifdef C05_PEER_CHILD
+    if (private_frame(d, i))
+#endif
+    {
+      copy_words((void *)next_pa, (const void *)pa, 16384);
+      pa = next_pa;
+      next_pa += 16384;
+    }
     map_user(va, pa, d[18+3*i]);
     if (va == d[3]) handoff = (u64 *)pa;
   }
