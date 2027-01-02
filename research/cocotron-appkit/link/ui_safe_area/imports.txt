@@ -1,0 +1,5 @@
+_$s7SwiftUI15SafeAreaRegionsV3allACvgZ
+_$s7SwiftUI15SafeAreaRegionsV9containerACvgZ
+_$s7SwiftUI30_EnvironmentKeyWritingModifierVMn
+_$s7SwiftUI30_EnvironmentKeyWritingModifierVyxGAA04ViewF0AAMc
+_$s7SwiftUI30_SafeAreaRegionsIgnoringLayoutVMn
