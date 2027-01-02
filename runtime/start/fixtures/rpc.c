@@ -389,11 +389,38 @@ static int fork_arena(u32 task, u32 reply) {
   return trap(7, child, (u64)&status, 0, 0, 0) == child && status == (9 << 8) ? 37 : 149;
 }
 
+// Reserve a small allocation before a 128 MiB aligned region. Touch only
+// its endpoints, then release and reuse the high page with zero fill.
+static int sparse(u32 task, u32 reply, char mode) {
+  u32 small[13] = {0x1513, 52, task, reply, 0, 4800, 0, 1, 0, 0, 0x4000, 0, 1};
+  if (trap(-31, (u64)small, 3, 52, 52, reply) || small[8] ||
+      mapping_address(small) != ARENA) return 201;
+  for (int i = 0; i < 2; ++i) {
+    u32 msg[25] = {0x80001513, 100, task, reply, 0, 4811, 1, 0, 0, 19 << 16,
+                   0, 1, 0, 0, 0x8000000, 0, 0x7ffffff, 0, 0x07000001, 0, 0, 0, 3, 7, 1};
+    if (trap(-31, (u64)msg, 3, 100, 52, reply) || msg[5] != 4911) return 202;
+    if (mode == 's') return msg[1] == 36 && msg[8] == 3 ? 37 : 203;
+    if (msg[1] != 44 || msg[8] || mapping_address(msg) != ARENA + 0x8000000) return 204;
+    volatile unsigned char *p = (void *)mapping_address(msg);
+    if (mode == 'z') {
+      for (u32 j = 0; j <= 2048; ++j) p[j * 16384] = 1;
+      return 205;
+    }
+    if (protect((u64)p, 1, 5) != 45 || p[0] || p[0x7ffffff]) return 206;
+    p[0] = 42;
+    p[0x7ffffff] = 43;
+    if (p[0] != 42 || !release(task, reply, 4801, (u64)p, 0x8000000, 0)) return 207;
+  }
+  return 37;
+}
+
 int main(int argc, char **argv) {
   if (argc != 2 || current_pid() <= 0) return 80;
   u32 task = trap(-28, 0, 0, 0, 0, 0);
   u32 reply = trap(-26, 0, 0, 0, 0, 0);
   if (!reply || !task || reply == task) return 81;
+  if (argv[1][0] == 's' || argv[1][0] == 'w' || argv[1][0] == 'z')
+    return sparse(task, reply, argv[1][0]);
   if (argv[1][0] == 'b') return fork_arena(task, reply);
   // A short reply buffer or a malformed request must leave the right live.
   u32 victim = trap(-26, 0, 0, 0, 0, 0);
