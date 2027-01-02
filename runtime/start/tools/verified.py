@@ -243,7 +243,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # A large malformed input must reach normal parsing only on opt-in.
     oversized = out / "oversized"
     with oversized.open("wb") as f:
-        f.truncate(75 << 20)  # Above the old 64 MiB preflight limit.
+        f.truncate(100 << 20)  # Above the old 80 MiB preflight limit.
     for flags in [[], opts, opts + ["--large-store"], ["--large-store"]]:
         dest = out / "large-refusal"
         proc = subprocess.run([files["tstart"], "--main", run["MAIN"], "--image",
