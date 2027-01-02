@@ -1,0 +1,67 @@
+{
+ "name": "darling-libxpc",
+ "type": "git",
+ "url": "https://github.com/darlinghq/darling-libxpc",
+ "revision": "42a95180a19203caa8153ee369a53021e0aed48a",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence incl. GPL; pinned source, notices and PROVENANCE.json required) and the PureDarwin/Darling import row; L14 in planning/tasks.json names Darling libxpc (GPL-3.0-or-later) as the base; outbound row: each imported component keeps its upstream licence",
+ "authors": [
+  "Darling developers",
+  "Ariel Abreu",
+  "Apple Inc. (BSD-licensed bsm wrappers)"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [
+  {
+   "glob": "test/**",
+   "reason": "upstream tests and their fixtures: most carry no licence grant and they build only inside Darling; Tirol's own tests under runtime/xpc/tests cover the behaviour"
+  },
+  {
+   "glob": ".gitignore",
+   "reason": "git metadata, no licence grant"
+  },
+  {
+   "glob": ".gitmodules",
+   "reason": "git metadata (test/ctest submodule, not imported), no licence grant"
+  },
+  {
+   "glob": "CMakeLists.txt",
+   "reason": "Darling build glue, no licence grant; Tirol builds with its own scripts"
+  },
+  {
+   "glob": "README.md",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "glob": "include/xpc/base.h",
+   "reason": "Apple copyright line with no licence grant; Tirol supplies its own base header when the dylib is built"
+  },
+  {
+   "glob": "include/xpc/availability.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "glob": "include/xpc/launchd.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "glob": "include/xpc/launchd_defs.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "glob": "internal-include/xpc_requirement.h",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  },
+  {
+   "glob": "scripts/reexported-symbols.exp",
+   "reason": "no licence grant in the file and the repository has no top-level licence file; left out rather than assumed GPL-3.0-or-later"
+  }
+ ],
+ "overrides": [],
+ "license_texts": {
+  "GPL-3.0-or-later": {
+   "url": "https://www.gnu.org/licenses/gpl-3.0.txt",
+   "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  }
+ },
+ "modifications": []
+}

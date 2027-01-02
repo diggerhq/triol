@@ -1,0 +1,19 @@
+[package]
+name = "tirol-xpc"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+# Guest runtime code: it reaches the kernel only through F05's `Mach` trait and the
+# bootstrap client. Host tests drive it through F04's real trap layer.
+[dependencies]
+tirol-mig = { path = "../mig" }
+
+[dev-dependencies]
+tirol-mach = { path = "../../kernel/mach" }
+tirol-memory = { path = "../../kernel/memory" }
+
+# Standalone until the coordinator links crates.
+[workspace]

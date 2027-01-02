@@ -1,0 +1,65 @@
+{
+ "v": 0,
+ "note": "L14 sidecar for the original Rust layer. third_party/darling-libxpc has its own I01 PROVENANCE.json. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l14-xpc",
+   "location": "repo",
+   "paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    ".gitignore",
+    "README.md",
+    "PROVENANCE.json",
+    "check.sh",
+    "mutants.py",
+    "dylibs.json",
+    "import/**",
+    "src/**",
+    "tests/**",
+    "vectors/**",
+    "evidence/**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer L14 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L14 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "status": "recorded",
+   "interface_sources": [
+    {
+     "note": "Read for interface facts only (the @XPC v5 wire format: magic, version, type codes, field layout and padding, container length rule, inline-data limit, port grouping by disposition; the connection protocol: check-in message id and its two rights, message and reply ids; xpc_main's bundle checks). Nothing translated: the Rust is written from these facts, and vectors/model.py re-derives the bytes independently. Files are in this repository under the I01 import.",
+     "license": "GPL-3.0-or-later",
+     "files": {
+      "third_party/darling-libxpc/internal-include/xpc/serialization.h": "8e8a141f6191ea3a1123edccad33778b12b772122a04d9b853747dd2bc04ba30",
+      "third_party/darling-libxpc/src/serialization.m": "cb0b8b613336fd31c9e682e9ef484f361ca6fa2185d853c3f1988087b58ceb35",
+      "third_party/darling-libxpc/src/connection.m": "2c419397ff18941987eee923a49f8c858c3c6cd40f017794fe4777636ab322fb",
+      "third_party/darling-libxpc/src/dictionary.m": "47d5ad80d0f8777d9cffd9927db15f7058c9307e9e14bf36f7f888b030224562",
+      "third_party/darling-libxpc/src/data.m": "25487a6949ad471f8521c098da3e07de3fdc62f9d41e6f77653d72622b5b36f7",
+      "third_party/darling-libxpc/src/runtime.m": "6440f7263a99b36a1a5f2e711feb9c958e60e5870e1a157d981783637c82e7ba",
+      "third_party/darling-libxpc/src/fd.m": "b976ca5e704db5599bac997154421ffd371f6647a3be05d8083052a088145fac",
+      "third_party/darling-libxpc/src/endpoint.m": "25cc1bb738e7a232173f9f9f156e68b8e64f817e770d04867ced633a9de25266"
+     }
+    }
+   ],
+   "unknowns": [
+    "No independence review of the interface facts exists yet (A11 open decision 2)",
+    "Darling's format was not compared with bytes from a Mac (Mac gate pending)"
+   ],
+   "notes": "no_std Rust XPC layer (object model, codec, connections, listeners, xpc_main step loop, fd helpers) plus host tests over F04's trap layer with F05's bootstrap server as the launchd stand-in. No external crates; depends on runtime/mig (F05), dev-depends on kernel/mach (F04) and kernel/memory (A06) by path. tests/common/mod.rs is copied from runtime/mig/tests/common (F05, same origin and licence)."
+  }
+ ]
+}
