@@ -1,0 +1,92 @@
+--- a/probe.m
++++ b/probe.m
+@@ -109,6 +109,54 @@
+     return ok;
+ }
+
++// Additional provider-specific checks. Keep the ordinary #792 controls.
++static BOOL rejectedToken(Class cls, NSData *token)
++{
++    id candidate = [[cls alloc] initWithRemoteToken:token];
++    BOOL rejected = candidate == nil;
++    [candidate release];
++    return rejected;
++}
++
++static BOOL rejectsWrongIdentity(Class cls, NSData *token)
++{
++    if ([token length] != 21)
++        return NO;
++    NSMutableData *changed = [token mutableCopy];
++    unsigned char *p = [changed mutableBytes];
++    // Flip a generation bit while keeping the version nonzero, PID and
++    // local object number valid. This must reach the transport check.
++    p[11] ^= 0x80;
++    if (!(p[8] | p[9] | p[10] | p[11]))
++        p[8] = 1;
++    BOOL wrongVersion = rejectedToken(cls, changed);
++    [changed release];
++    changed = [token mutableCopy];
++    memset((unsigned char *)[changed mutableBytes] + 13, 0, 8);
++    BOOL application = rejectedToken(cls, changed);
++    [changed release];
++    return wrongVersion && application;
++}
++
++static BOOL checkLifetime(Class cls, pid_t pid, NSData *token)
++{
++    id view = [[cls alloc] initWithRemoteToken:token];
++    BOOL unregistered = [[view accessibilityAttributeValue:@"AXRole"] isEqual:@"AXWindow"];
++    [view release];
++    id old = [[cls alloc] initWithRemoteToken:token];
++    [cls registerRemoteUIProcessIdentifier:pid];
++    [cls unregisterRemoteUIProcessIdentifier:pid];
++    BOOL invalidated = old && ![old accessibilityAttributeValue:@"AXRole"];
++    [cls registerRemoteUIProcessIdentifier:pid];
++    id fresh = [[cls alloc] initWithRemoteToken:token];
++    BOOL isolated = ![old accessibilityAttributeValue:@"AXRole"] &&
++        [[fresh accessibilityAttributeValue:@"AXTitle"] isEqual:title(pid)];
++    [cls unregisterRemoteUIProcessIdentifier:pid];
++    [fresh release];
++    [old release];
++    return unregistered && invalidated && isolated;
++}
++
+ static int runClient(pid_t pid, NSData *token)
+ {
+     AXUIElementRef window = findWindow(pid);
+@@ -119,6 +167,7 @@
+     if ([token length] && [cls instancesRespondToSelector:@selector(initWithRemoteToken:)] &&
+         [cls respondsToSelector:@selector(registerRemoteUIProcessIdentifier:)] &&
+         [cls respondsToSelector:@selector(unregisterRemoteUIProcessIdentifier:)]) {
++        BOOL lifetime = checkLifetime(cls, pid, token);
+         proxy = [[cls alloc] initWithRemoteToken:token];
+         if ([proxy respondsToSelector:@selector(processIdentifier)] &&
+             (pid_t)[(id<RemoteAX>)proxy processIdentifier] == pid) {
+@@ -127,7 +176,7 @@
+             remoteLive = [[proxy accessibilityAttributeValue:@"AXRole"] isEqual:@"AXWindow"] &&
+                 [[proxy accessibilityAttributeValue:@"AXTitle"] isEqual:title(pid)];
+             id invalid = [[cls alloc] initWithRemoteToken:[NSData data]];
+-            rejectsInvalid = invalid == nil;
++            rejectsInvalid = lifetime && invalid == nil && rejectsWrongIdentity(cls, token);
+             [invalid release];
+         }
+     }
+@@ -139,14 +188,15 @@
+     } while (reaped < 0 && errno == EINTR);
+     BOOL exited = !sent && reaped == pid && WIFSIGNALED(status) && WTERMSIG(status) == SIGTERM;
+     BOOL stale = live && exited && checkRole(window, NO);
+-    BOOL remoteGone = remoteLive && exited && ![proxy accessibilityAttributeValue:@"AXRole"];
++    BOOL remoteGone = remoteLive && exited && ![proxy accessibilityAttributeValue:@"AXRole"] &&
++        ![proxy accessibilityAttributeValue:@"AXTitle"] && rejectedToken(cls, token);
+     if (registered)
+         [cls unregisterRemoteUIProcessIdentifier:pid];
+     [proxy release];
+     if (window)
+         CFRelease(window);
+     fprintf(stderr, "control live=%d unavailableAfterExit=%d peerExited=%d "
+-        "proxy live=%d unavailableAfterExit=%d rejectedEmpty=%d\n",
++        "proxy live=%d unavailableAfterExit=%d rejectedInvalid=%d\n",
+         live, stale, exited, remoteLive, remoteGone, rejectsInvalid);
+     return live && stale && remoteLive && remoteGone && rejectsInvalid ? 0 : 1;
+ }
