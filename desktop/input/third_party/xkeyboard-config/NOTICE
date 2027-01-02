@@ -1,0 +1,14 @@
+xkeyboard-config
+Upstream: https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config.git
+Revision: 2ec770a0085bf776de749e185ca40e50213fb21f
+Imported into desktop/input/third_party/xkeyboard-config by policy/imports/imports.py v0
+
+Licence MIT: 14 files; text: COPYING
+
+Copyright 1996 by Joseph Moss
+Copyright (C) 2002-2007 Free Software Foundation, Inc.
+Copyright (C) 2004, Gregory Mokhin <mokhin@bog.msu.ru>
+Copyright (C) 2006 Erdal Ronahî
+Copyright (c) 1996  Digital Equipment Corporation
+Copyright 1996, 1998  The Open Group
+Copyright © 2007 Nicolas Mailhot <nicolas.mailhot @ laposte.net>

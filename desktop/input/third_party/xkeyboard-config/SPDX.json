@@ -1,0 +1,109 @@
+{
+ "excluded": [],
+ "files": [
+  {
+   "evidence": "licence-text",
+   "license": "MIT",
+   "modified": false,
+   "path": "COPYING",
+   "sha256": "fc03f6535d16b3fe9beece45b84214a37e6ca4b6550c03cadaed7e1b951fb294"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "keycodes/aliases",
+   "sha256": "85f774170fc1526e8a909a1e2952423dae3891b721abc293a27dc450818dcc6d"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "keycodes/evdev",
+   "sha256": "5f48b3c4c5f6d7db41699bc1e7c714743508ee22fe2948640d3660b2c438d4f9"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/jp",
+   "sha256": "f4f8dd810e46727e26b09b102be1910732001553dfaafd251631deed667856d7"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/keypad",
+   "sha256": "c4044b7ae212b78f9bfa31dbe0deb2d25123d8e8f40b7f241f2b5508cfcf482f"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/kpdl",
+   "sha256": "b81ef8aa7cfa4b3272986272150fd445b8effeff986c2097cd88fba880fed1bb"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/latin",
+   "sha256": "442253255e7aade71aab3caf325041cd2242d248ce856252e7eb364fef30b91b"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/level3",
+   "sha256": "cdeddada22f8593f89cb8693d728dc02a24abef92d62cf0ce61c4f947b6d47d0"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/macintosh_vndr/de",
+   "sha256": "f93279eb36f97c4397ca4dbc3efcad09fb153bcb1f74b41152851cbf2ce7e230"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/macintosh_vndr/jp",
+   "sha256": "cc6f20990c535877ca482725f9a21ba9399e3698dbc3cd1b4a75a275947383dc"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/macintosh_vndr/us",
+   "sha256": "13d95a5276acbcf0caf7819f588f14ea77c03f27e3bb0f7309343473826ebc91"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/pc",
+   "sha256": "e2e1c1501d8eedf2ba41ca153e244edf29ff8d7d83f9fa1a20d07d4729421794"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/srvr_ctrl",
+   "sha256": "652d16838143dbeb218aff2997cc603f9e9731e1e55e2300dee910d167e25d85"
+  },
+  {
+   "evidence": "directory: COPYING",
+   "license": "MIT",
+   "modified": false,
+   "path": "symbols/us",
+   "sha256": "d70b84ee6b8bc7aa796690d5e93d6a7382d919ddca03f3b05338efc3a4aa2739"
+  }
+ ],
+ "name": "xkeyboard-config",
+ "revision": "2ec770a0085bf776de749e185ca40e50213fb21f",
+ "tool": "policy/imports/imports.py v0",
+ "tree_sha256": "b1df735352c16e94c115de9094fde999f4191835a656c51ad73a3a742882654b",
+ "upstream": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config.git",
+ "v": 0
+}

@@ -1,0 +1,22 @@
+[package]
+name = "tirol-input"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+# X04: virtio-input keyboard, mouse, tablet and multitouch devices -> evdev events -> NSEvent
+# records (key codes, modifier flags, characters), keyboard layouts compiled from the pinned
+# xkeyboard-config subset, and an input-method hook. no_std, no allocation.
+
+[dependencies]
+tirol-virtio = { path = "../../drivers/virtio" }
+
+[features]
+# Negative control: Option and Command swapped (Alt reports Command, Super reports Option).
+swap-option-command = []
+
+# Standalone until the coordinator links crates.
+[workspace]
+exclude = ["guest"]

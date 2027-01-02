@@ -1,0 +1,19 @@
+# X04 Japanese (JIS) keyboard, Romaji/ABC input source: JIS punctuation, the yen and ro keys,
+# Eisu/Kana (input-method keys: empty characters, the IME hook consumes them).
+layout jp
+tap AC01 AD08                 # a i
+tap LFSH AE02                 # "
+tap LFSH AE07                 # '
+tap AE11 LFSH AE11            # - =
+tap AE12 LFSH AE12            # ^ ~
+tap AD11 LFSH AD11            # @ `
+tap AD12 BKSL                 # [ ]
+tap AC10 LFSH AC10            # ; +
+tap AC11 LFSH AC11            # : *
+tap AE13 LFSH AE13            # ¥ |
+tap AB11                      # _
+tap HNGL                      # Kana
+tap AC08 AC01                 # k a (Romaji source: plain characters)
+tap HJCV                      # Eisu
+tap LWIN AE13                 # Cmd-¥
+tap LCTL AC08                 # ^K

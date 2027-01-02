@@ -1,0 +1,36 @@
+[package]
+name = "tirol-x04-guest"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+# X04 guest harness: bare-metal QEMU virt (MMU off) reading virtio-input devices through
+# tirol-input and printing each NSEvent record as a T0 DATA line. Reuses the F09 harness
+# entry (drivers/virtio/src/entry.S) and link script.
+[[bin]]
+name = "tirol-x04-guest"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+tirol-input = { path = ".." }
+tirol-virtio = { path = "../../../drivers/virtio" }
+
+[features]
+# Negative control: Option and Command swapped in the translator.
+swap-option-command = ["tirol-input/swap-option-command"]
+# Diagnostics: print raw evdev events as DATA records instead of NSEvents.
+raw = []
+
+[profile.dev]
+panic = "abort"
+debug = 1
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

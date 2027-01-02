@@ -1,0 +1,14 @@
+# X04 virtio tablet: absolute positions (0..32767 across the 1280x800 screen), clicks, drag,
+# corners, wheel.
+device tablet
+abs 16384 16384
+click left
+abs 0 0
+abs 32767 32767
+abs 8192 24576
+btn left down
+abs 9000 24576
+abs 9000 20000
+btn left up
+wheel 1
+click right
