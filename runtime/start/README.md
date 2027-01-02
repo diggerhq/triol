@@ -209,14 +209,16 @@ profiles and guest mutations cannot be combined with this verification flag.
 The verified launch JSON reports main signing slots and compared text bytes.
 Its `fixup_counts` array reports applied actions per image in load order,
 excluding the interpreter. Sum the counts for the aggregate. The verified
-aliases limit is 196,608 actions, or 294,912 with `--large-store`. A loader
+aliases limit is 196,608 actions, or 303,104 with `--large-store`. A loader
 refusal reports `too_many` with detail `fixups`. A planner refusal reports
 `too_many_fixups` and the image. Only signed dylibs in the large profile
 may exceed the default 65,536 per image. The 69,632 limit covers the
 67,303 actions in signed AppKit. The L04 view and window --screen clients
 plan 272,630 and 272,624 fixups respectively after decoding 280,222 and
 280,216 raw actions. The signed generic Swift NSView subclass probe with L15 Core
-plans 291,914 fixups across 105 images. The aggregate limit rounds this up to a
+plans 291,914 fixups across 105 images. A host-only plan for the signed generic
+NSHostingView label client with Combine and concurrency needs 301,724 across
+109 images. The aggregate limit rounds this up to a
 multiple of 4,096.
 `launch_verified_aliases` returns pending main task state to its caller.
 After successful loading, tstart publishes the verified main in a temporary
