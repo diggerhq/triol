@@ -719,7 +719,20 @@ static void serve(u64 kind, u64 *f) {
 #ifdef C05_SINGLE_CHILD
       if ((u32)f[1] != 3) {
         extern u32 c05_delivery(struct ports *, const u64 *);
-        f[0] = c05_delivery(&C05_PORTS, f);
+        u32 kr = c05_delivery(&C05_PORTS, f);
+        u32 ms = (u32)f[5];
+        if (kr == 0x10000004 && ms) { /* MACH_SEND_TIMED_OUT */
+          // The child scheduler cannot park a Mach sender yet. Never
+          // report timeout while preventing another process from draining.
+          if (suspended.parent_pid || parked.id || !hz || hz > 0xfffffffful)
+            kr = 0x10000010; /* unsupported send options */
+          else {
+            const u64 duration = (hz * ms + 999) / 1000;
+            const u64 start = ticks_now();
+            while (ticks_now() - start < duration) __asm__ volatile("yield");
+          }
+        }
+        f[0] = kr;
         return;
       }
 #endif

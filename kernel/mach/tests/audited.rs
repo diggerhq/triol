@@ -117,3 +117,39 @@ fn kernel_and_root_process_have_distinct_security_tokens() {
         .unwrap();
     }
 }
+
+#[test]
+fn large_reports_body_and_preserves_queued_identity_across_sender_exit() {
+    let mut ipc = Ipc::new();
+    let receiver = ipc.create_task().unwrap();
+    let port = ipc.alloc_receive(receiver).unwrap();
+    let sender = ipc.create_task().unwrap();
+    let dest = ipc.insert_send(receiver, port, sender).unwrap();
+    let bytes: Vec<_> = [COPY_SEND as u32, 24, dest, 0, 0, 101]
+        .into_iter()
+        .flat_map(u32::to_le_bytes)
+        .collect();
+    let token = [u32::MAX, 501, 20, 501, 20, 87, 0, 7];
+    ipc.send_audited(sender, &parse_send(&bytes).unwrap(), token)
+        .unwrap();
+    ipc.destroy_task(sender);
+    let mut required = 0;
+    for capacity in [0, 24, 75] {
+        assert_eq!(
+            ipc.receive_audited_large(receiver, port, capacity, &mut required, &mut |_| panic!()),
+            Err(MsgErr::Ret(RCV_TOO_LARGE))
+        );
+        assert_eq!(required, 24);
+        assert_eq!(ipc.queued(receiver, port), Some(1));
+        ipc.audit().unwrap();
+    }
+    ipc.receive_audited_large(receiver, port, 76, &mut required, &mut |buf| {
+        assert_eq!(&buf[32..36], &0u32.to_le_bytes());
+        assert_eq!(&buf[64..68], &87u32.to_le_bytes());
+        assert_eq!(&buf[72..76], &7u32.to_le_bytes());
+        true
+    })
+    .unwrap();
+    assert_eq!(ipc.queued(receiver, port), Some(0));
+    ipc.audit().unwrap();
+}

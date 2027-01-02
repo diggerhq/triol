@@ -124,14 +124,18 @@ static int queue_probe(long parent) {
   return file_call(7, -1, 0, 0, 0) == -10 ? pipeline_probe(parent) : 164;
 }
 
-static u64 transfer(unsigned *msg, unsigned options, unsigned size, unsigned capacity, unsigned port) {
+static u64 timed_transfer(unsigned *msg, unsigned options, unsigned size, unsigned capacity, unsigned port, unsigned ms) {
   register u64 x0 __asm__("x0") = (u64)msg, x1 __asm__("x1") = options;
   register u64 x2 __asm__("x2") = size, x3 __asm__("x3") = capacity;
-  register u64 x4 __asm__("x4") = port, x5 __asm__("x5") = 0, x6 __asm__("x6") = 0;
+  register u64 x4 __asm__("x4") = port, x5 __asm__("x5") = ms, x6 __asm__("x6") = 0;
   register long nr __asm__("x16") = -31;
   __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x3),
                    "r"(x4), "r"(x5), "r"(x6), "r"(nr) : "memory", "cc");
   return x0;
+}
+
+static u64 transfer(unsigned *msg, unsigned options, unsigned size, unsigned capacity, unsigned port) {
+  return timed_transfer(msg,options,size,capacity,port,0);
 }
 
 static u64 task_rpc(unsigned *msg, unsigned size, unsigned reply, unsigned capacity) {

@@ -1040,7 +1040,7 @@ impl Ipc {
         rcv_size: u32,
         write: &mut dyn FnMut(&[u8]) -> bool,
     ) -> Result<(), MsgErr> {
-        self.deliver(t, name, rcv_size, false, write)
+        self.deliver(t, name, rcv_size, false, None, write)
     }
 
     /// Request a format-0 audit trailer. An unstamped message stays queued
@@ -1052,7 +1052,20 @@ impl Ipc {
         rcv_size: u32,
         write: &mut dyn FnMut(&[u8]) -> bool,
     ) -> Result<(), MsgErr> {
-        self.deliver(t, name, rcv_size, true, write)
+        self.deliver(t, name, rcv_size, true, None, write)
+    }
+
+    /// MACH_RCV_LARGE with a format-0 audit trailer. On RCV_TOO_LARGE
+    /// report the message size excluding the trailer and leave it queued.
+    pub fn receive_audited_large(
+        &mut self,
+        t: TaskId,
+        name: u32,
+        rcv_size: u32,
+        required: &mut u32,
+        write: &mut dyn FnMut(&[u8]) -> bool,
+    ) -> Result<(), MsgErr> {
+        self.deliver(t, name, rcv_size, true, Some(required), write)
     }
 
     fn deliver(
@@ -1061,6 +1074,7 @@ impl Ipc {
         name: u32,
         rcv_size: u32,
         audit: bool,
+        required: Option<&mut u32>,
         write: &mut dyn FnMut(&[u8]) -> bool,
     ) -> Result<(), MsgErr> {
         const AUDIT_SIZE: usize = 52;
@@ -1077,6 +1091,10 @@ impl Ipc {
         let body = recv_size(&m) - TRAILER_SIZE;
         let out = body + trailer;
         if rcv_size < out as u32 {
+            if let Some(size) = required {
+                *size = body as u32;
+                return Err(MsgErr::Ret(RCV_TOO_LARGE));
+            }
             // Without MACH_RCV_LARGE the message is dequeued and destroyed.
             let mut work = [0u16; MAX_PORTS];
             let mut n = 0;

@@ -180,15 +180,18 @@ pub extern "C" fn c05_task_name(ports: &mut Ports, caller: u32, pid: i32, out: &
     KERN_SUCCESS
 }
 
-// The only supported waits are zero-timeout polls. No user pointers survive
+// Receives poll. C handles a bounded send timeout on a full queue with
+// no runnable peer. No user pointers survive
 // the synchronous trap. The existing combined send/receive path handles MIG.
 #[no_mangle]
 pub extern "C" fn c05_delivery(ports: &mut Ports, args: &[u64; 7]) -> u32 {
     const SEND: u32 = SEND_MSG | SEND_TIMEOUT;
     const POLL: u32 = RCV_MSG | RCV_TIMEOUT;
     const AUDIT: u32 = POLL | (3 << 24);
+    const AUDIT_LARGE: u32 = AUDIT | 4;
     let options = args[1] as u32;
-    if args[5] as u32 != 0 || args[6] as u32 != 0 {
+    let timeout = args[5] as u32;
+    if (timeout != 0 && (options != SEND || timeout > 1000)) || args[6] as u32 != 0 {
         return SEND_INVALID_HEADER;
     }
     let Some((_, _, task)) = ports.thread else {
@@ -230,14 +233,35 @@ pub extern "C" fn c05_delivery(ports: &mut Ports, args: &[u64; 7]) -> u32 {
                 ports.ipc.send_audited(task, &m, token)
             })
         }
-        POLL | AUDIT if args[2] as u32 == 0 => {
+        POLL | AUDIT | AUDIT_LARGE if args[2] as u32 == 0 => {
             let mut write = |bytes: &[u8]| {
                 // SAFETY: C checks the whole EL0 range and copies synchronously.
                 unsafe { c05_copyout(args[0], bytes.as_ptr(), bytes.len()) == 0 }
             };
             let name = args[4] as u32;
             let capacity = args[3] as u32;
-            if options == AUDIT {
+            if options == AUDIT_LARGE {
+                let mut required = 0u32;
+                let rc = ports.ipc.receive_audited_large(
+                    task,
+                    name,
+                    capacity,
+                    &mut required,
+                    &mut write,
+                );
+                if matches!(rc, Err(MsgErr::Ret(RCV_TOO_LARGE))) && capacity >= 16 {
+                    // XNU writes only msgh_size when the buffer reaches
+                    // offsetof(msgh_reserved). Leave the other words intact.
+                    let Some(addr) = args[0].checked_add(4) else {
+                        return RCV_INVALID_DATA;
+                    };
+                    // SAFETY: C checks the EL0 destination before copying.
+                    if unsafe { c05_copyout(addr, required.to_le_bytes().as_ptr(), 4) } != 0 {
+                        return RCV_INVALID_DATA;
+                    }
+                }
+                rc
+            } else if options == AUDIT {
                 ports.ipc.receive_audited(task, name, capacity, &mut write)
             } else {
                 ports.ipc.receive(task, name, capacity, &mut write)

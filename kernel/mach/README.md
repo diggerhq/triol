@@ -78,7 +78,10 @@ or returns `*_TIMED_OUT` after the deadline, or `MACH_RCV_PORT_DIED` when the po
   enqueue. `receive_audited` requests a 52-byte format-0 trailer with
   per-port sequence, effective UID/GID and that snapshot. The all-zero
   kernel audit token carries security token {0, 1} (message.h:722–725). Unstamped
-  messages remain queued on audited receive. Failed copyout preserves
+  messages remain queued on audited receive. The additive
+  `receive_audited_large` reports the body size without the trailer
+  when the buffer is too short and leaves the message queued (Darling
+  XNU 45136fd1 osfmk/ipc/mach_msg.c:338–368). Failed copyout preserves
   the sequence and rights. Run `sh kernel/mach/check.sh` for the slot
   reuse, missing identity and short-buffer controls. Layout facts from
   Darling XNU 45136fd1 osfmk/mach/message.h (APSL 2.0).
@@ -100,7 +103,7 @@ or returns `*_TIMED_OUT` after the deadline, or `MACH_RCV_PORT_DIED` when the po
   Destroying a set removes its links before slot reuse. Moving a receive right
   drops its memberships, and failed transfers roll them back.
 - Not modelled: notifications (no-senders, send-once, dead-name, port-destroyed), receiving
-  on sets, `MACH_RCV_LARGE`, out-of-line memory and port arrays, vouchers, priorities,
+  on sets, unaudited `MACH_RCV_LARGE`, out-of-line memory and port arrays, vouchers, priorities,
   message to kernel objects (task-port MIG, needs F05), `mach_msg2` (-47).
 - Fixed sizes: 8 tasks, 64 ports, 32 names per task, 32 messages in flight, 4 descriptors
   and 256 inline bytes per message.

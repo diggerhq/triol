@@ -28,7 +28,10 @@ static unsigned service_call(unsigned dest, unsigned reply, unsigned id,
   return 0;
 }
 
-static int service_child(int dual) {
+#include "ax_checkin.h"
+
+static int service_child(int mode) {
+  int dual = mode == 'Y';
   unsigned bp = bootstrap(), reply = mach(-26,0,0), rx = 0;
   unsigned xpc = 0;
   if (dual) {
@@ -52,11 +55,13 @@ static int service_child(int dual) {
         send_right(loop,184,rx,20) || take_right(xpc,184,0,current_pid(),3) != rx ||
         mach(-18,mach(-28,0,0),rx) || mach(-18,mach(-28,0,0),loop)) return 66;
   }
-  unsigned dest = take_right(rx,181,0,file_call(39,0,0,0,0),1);
+  unsigned parent = file_call(39,0,0,0,0);
+  unsigned dest = mode == 'J' ? drain_ax(rx,parent) : take_right(rx,181,0,parent,1);
   return dest && !send_right(dest,182,rx,20) ? 37 : 53;
 }
 
-static int registry_probe(int dual) {
+static int registry_probe(int mode) {
+  int dual = mode == 'X';
   unsigned bp = bootstrap(), reply = mach(-26,0,0), rx = mach(-26,0,0), endpoint = 0;
   if (!bp || !reply || !rx) return 54;
   // The very first lookup must work, even before the listener runs.
@@ -68,11 +73,14 @@ static int registry_probe(int dual) {
       service_call(bp,reply,404,service_name,91,&scratch) != 0x10004004) return 56;
   for (int i=0; i<40; ++i)
     if (service_call(bp,reply,404,"missing",108,&scratch) != 1102) return 57;
-  if (send_right(endpoint,181,rx,20)) return 58;
+  if (mode == 'A') {
+    int error = queue_ax(endpoint,rx);
+    if (error) return error;
+  } else if (send_right(endpoint,181,rx,20)) return 58;
   long parent = current_pid(), child = file_call(2,0,0,0,0);
   if (child < 0) return 59;
   if (current_pid() != parent) {
-    const char *args[] = {"listener",dual ? "Y" : "L",0};
+    const char *args[] = {"listener",dual ? "Y" : mode == 'A' ? "J" : "L",0};
     file_call(59,(u64)"/bin/c05prog",(u64)args,(u64)(args+2),0);
     return 60;
   }
