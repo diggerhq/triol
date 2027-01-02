@@ -139,16 +139,18 @@ The guest must report a matching PID and exit 37. The test exercises the
 ordering rule using original C05 fixtures. It does not load AppKit.
 
 For larger inputs, `tstart --aliases --verify-signatures --large-store`
-raises the aggregate store input limit from 16 to 80 MiB, including the
+raises the aggregate store input limit from 16 to 128 MiB, including the
 entry table, paths and padding allowance. It keeps signature enforcement
 and allows 129 entries. The signed regression boots 72 and 80 images plus
 dyld and rejects a 130th entry before writing a launch. Lookup runs with
 80, 107 and 128 signed program images include Objective-C events from
 index 3 through the final image. Both slides must reach exit 37 and
 reject a duplicate of the final index (79, 106 or 127) with exit 101.
-The 78,501,614-byte Ghostty preflight input fits this budget. This allows
-planning and diagnostics beyond the default store. Launch still requires the
-mapped images, read-only store copy and startup state to fit in guest RAM.
+Adding native Swift and Combine to the Ghostty preflight exceeded the
+previous 80 MiB input limit. The new ceiling matches the large frame pool
+so the planner can diagnose dependencies before mapping. A store near the
+ceiling cannot launch in that pool. Its read-only copy must share guest RAM
+with the mapped images, stack and startup state.
 
 By default the C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
 additional virtual slot for the stack guard. Its standalone QEMU harness allows 144
@@ -397,7 +399,8 @@ and close. Directory creation uses the process mask and lasts for one boot.
 Console seeks return ESPIPE. Console fstat reports a
 character device with a 4096-byte preferred transfer size. A closed and
 reused slot reports the replacement file. Reads copy up to 4096 bytes per call
-and advance the offset only after successful user copyout. The ordinary
+and advance the offset only after successful user copyout. Positional reads
+(153, 414) use the same limit and leave the offset unchanged. The ordinary
 filesystem starts empty. To seed the public test file at `sample/message`,
 run `C05_SAMPLE_FILES=1 sh harness/build.sh OUT` with an existing output
 directory. Guest paths never reach the host filesystem.

@@ -190,6 +190,18 @@ static int check_files(int seeded) {
       file_call(199, 2, 0, 1, 0) != -9) return 145;
   long fd = file_call(5, path, 0, 0, 0);
   if (!seeded) return fd == -2 ? 37 : 102;
+  // Both positional reads leave the sequential cursor at zero.
+  if (file_call(153, fd, (u64)data, 4, 5) != 4 ||
+      data[0] != 'r' || data[1] != 'u' || data[2] != 'n' || data[3] != 'g' ||
+      file_call(414, fd, (u64)data, 8, 14) != 1 || data[0] != '\n' ||
+      file_call(153, fd, (u64)data, 1, 1ul << 33) != 0 ||
+      file_call(414, fd, (u64)data, 1, -1) != -22 ||
+      file_call(153, fd, 0, 1, 0) != -14 ||
+      file_call(153, fd, 0, 0, 0) != 0 ||
+      file_call(414, fd, (u64)data, 1ul << 32, 0) != -22 ||
+      file_call(153, 0, (u64)data, 1, 0) != -29 ||
+      file_call(414, -1, (u64)data, 1, 0) != -9 ||
+      file_call(199, fd, 0, 1, 0) != 0) return 147;
   if (file_call(199, fd, 1ul << 33, 0, 0) != (1L << 33) ||
       file_call(199, fd, -1, 2, 0) != 14 ||
       file_call(199, fd, -15, 1, 0) != -22 ||
