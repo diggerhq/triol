@@ -1,0 +1,28 @@
+{
+ "v": 0,
+ "note": "N01-2-3 FreeType-free font path for Cocotron AppKit. Original headers, stub, scripts and measured tables. base/ holds byte copies of three N01-2 files (this repo, PR #310). Upstream sources are fetched at pinned commits into scratch; none are committed.",
+ "records": [
+  {
+   "id": "n01-2-3-cocotron-fonts",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude Opus 5.5 for Mohamed Habib (ticket N01-2-3)"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_zs9qrkn7wnba0x0s (ticket N01-2-3 worker)",
+   "license": "Apache-2.0",
+   "status": "recorded",
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "tools/fetch.sh fetches diggerhq/triol a055d0f6 (N01-2, research/cocotron-appkit) and runs its tools/fetch.sh, which fetches darling-cocotron 28b9a60d and the other N01-2 pins into scratch; nothing fetched is committed",
+   "notes": "include/Onyx2D/O2Font_freetype.h is an original replacement: it declares only the nine function names the five TUs call (measured by compiling with a header that declares nothing), with parameter and result types taken from the call sites; no text of Cocotron's header (MIT) is copied. include/fontconfig/fontconfig.h declares the 13 fontconfig functions, 5 types and 14 constants DarlingDisplay.m uses; names and constant values are interface facts from fontconfig's public API documentation (fontconfig is under an MIT-style licence); no fontconfig source text. include/tirol/font_backend.h and stub/font_backend_stub.c are original. base/ files are copies from N01-2 (same project, Apache-2.0), sha256 in pins.json. results/ hold symbol names and compiler error lines only."
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+# clang: clang version 21.1.8; target: arm64-apple-macosx11; n01-2 shim: tirol_appkit_shim.h; fonts include: research/cocotron-fonts/include
+file	subsystem	status	first_error	classes	shim_hooks_undefined	backend_undefined	freetype_headers_read
+AppKit/DarlingDisplay.m	other	ok		DarlingDisplay	-	FcConfigSubstitute,FcDefaultSubstitute,FcFontSetDestroy,FcNameUnparse,FcObjectSetAdd,FcObjectSetCreate,FcObjectSetDestroy,FcPatternAddString,FcPatternCreate,FcPatternDestroy,FcPatternGetInteger,FcPatternGetString,FcStrFree,TirolFontBackendListFonts,TirolFontBackendMatchFont,TirolFontBackendSharedMatchConfig	-
+AppKit/NSFont.m	text	ok		NSFont,NSNibFontNameTranslator	-	TirolFontBackendIsEmojiStandIn	-
+AppKit/NSFontDescriptor.m	text	ok		NSFontDescriptor	-	TirolFontBackendHasFaceForName	-
+AppKit/NSFontFamily.m	text	ok		NSFontFamily	-	TirolFontBackendCopyInstalledFaces,TirolFontBackendRegistryGeneration	-
+AppKit/NSFontManager.m	text	ok		NSFontManager	-	TirolFontBackendCopyFamilyForStandardFamily,TirolFontBackendCopyStandardFamilyNamesWithStandIn	-
