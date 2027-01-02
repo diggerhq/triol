@@ -120,9 +120,8 @@ fn err(image: &str, kind: ErrorKind, detail: impl Into<String>) -> PlanError {
     }
 }
 
-fn chained_weak_main(img: &Image<'_>, profile: Profile) -> bool {
+fn chained_weak_lookup(img: &Image<'_>, profile: Profile) -> bool {
     profile == Profile::Aliases
-        && img.kind == Kind::Executable
         && !img.is_flat()
         && img.chained.is_some()
         && img.dyld_info.is_none()
@@ -222,7 +221,7 @@ fn first_unsupported(path: &str, img: &Image<'_>, profile: Profile) -> Result<()
         if matches!(u, Unsupported::InitFuncOffsets) && profile == Profile::Aliases {
             return false;
         }
-        if matches!(u, Unsupported::WeakCoalescing) && chained_weak_main(img, profile) {
+        if matches!(u, Unsupported::WeakCoalescing) && chained_weak_lookup(img, profile) {
             return false;
         }
         img.kind != Kind::Dylib
@@ -873,7 +872,7 @@ fn build<S: Store + ?Sized>(
                                 symbol,
                             ))
                         }
-                        -3 if chained_weak_main(&l.img, profile) && addend == 0 => {
+                        -3 if chained_weak_lookup(&l.img, profile) && addend == 0 => {
                             chained_provider(&l.path, symbol, &exports, &planned)?
                         }
                         -3 => {

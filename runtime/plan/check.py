@@ -430,6 +430,29 @@ def reexport_cases():
                             and int(f["value"], 16) == 0 for f in plan["fixups"]),
           "absent optional chained weak lookup")
 
+    # A chained dylib can both provide and consume a weak definition.
+    def dylib_graph(first=w1, second=w2, addend=0, optional=False, flag=True, twolevel=True):
+        consumer = lib(chained=True, weak_stream=b"" if flag else None, twolevel=twolevel,
+                       deps=[(load, mid)], exports=first,
+                       binds=[("got", 0, -3, "_candidate", optional, addend)])
+        return {"/bin/tplan": exe(binds=[]), root: consumer, mid: lib(install=mid, exports=second)}
+
+    for mode in (None, "--weak"):
+        check(run(dylib_graph(), mode)[1].get("reason") == "weak_definition_coalescing",
+              "chained dylib requires aliases")
+    for other_def, source, value in [(w2, 1, 0x200001010), (strong, 2, 0x400001020)]:
+        code, plan = run(dylib_graph(second=other_def), "--aliases")
+        check(code == 0 and any(f.get("ordinal") == -3 and f["from"] == source
+                                and int(f["value"], 16) == value for f in plan["fixups"]),
+              "chained dylib weak provider " + str(plan.get("reason")))
+    for bad in (dylib_graph(strong, strong), dylib_graph({}, {}), dylib_graph(addend=1),
+                dylib_graph(flag=False), dylib_graph(twolevel=False)):
+        check(run(bad, "--aliases")[0] != 0, "reject unsupported chained dylib lookup")
+    code, plan = run(dylib_graph({}, {}, optional=True), "--aliases")
+    check(code == 0 and any(f.get("ordinal") == -3 and not f["resolved"]
+                            and int(f["value"], 16) == 0 for f in plan["fixups"]),
+          "absent optional chained dylib lookup")
+
     def offsets(values=(0x1010, 0x1000), size=8, fileoff=0x1080, mixed=False):
         import struct
         data = bytearray(exe(chained=True, init_ptrs=int(mixed), rtti=struct.pack("<II", *values)))

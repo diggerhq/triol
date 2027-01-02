@@ -326,9 +326,9 @@ out-of-range or overflowing virtual addresses fail. The consumer must
 verify the returned plan against the loaded plan and check the provider's
 actual mapping and permissions for the intended code or data access.
 
-### Chained weak lookup in a main executable
+### Chained weak lookup in executables and dylibs
 
-Under `--aliases`, a two-level executable with MH_BINDS_TO_WEAK and
+Under `--aliases`, a two-level executable or dylib with MH_BINDS_TO_WEAK and
 chained fixups can bind a zero-addend ordinal −3 import to a direct
 definition. The first weak definition in load order wins unless there is
 one strong definition. Multiple strong definitions, aliases, absolute
