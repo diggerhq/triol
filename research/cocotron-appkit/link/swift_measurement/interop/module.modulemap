@@ -1,0 +1,4 @@
+module TirolMeasurementInterop {
+    header "MeasurementInterop.h"
+    export *
+}
