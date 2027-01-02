@@ -1,0 +1,61 @@
+part	file	error
+darling-cfnetwork	darling-cfnetwork/src/CFNetServices.c	error: 'dns_sd.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/HTTP/CFHTTPAuthentication.c	error: call to undeclared function 'GetSvcTicketForHost'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+darling-cfnetwork	darling-cfnetwork/src/HTTP/NSHTTPCookie.m	error: call to undeclared function 'CFHTTPCookieGetTypeID'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+darling-cfnetwork	darling-cfnetwork/src/HTTP/NTLM/NtlmGenerator.cpp	error: 'security_cdsa_utils/cuCdsaUtils.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/HTTP/NTLM/ntlmBlobPriv.cpp	error: no matching function for call to 'CSSM_EncryptDataUpdate'
+darling-cfnetwork	darling-cfnetwork/src/HTTP/SPNEGO/spnegoBlob.cpp	error: 'Kerberos/krb5.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/HTTP/SPNEGO/spnegoDER.cpp	error: 'Security/secasn1t.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/HTTP/SPNEGO/spnegoKrb.cpp	error: 'Kerberos/krb5.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/JavaScriptGlue.c	error: 'JavaScriptGlue/JavaScriptGlue.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/NetServices/CFNetServiceBrowser.c	error: 'dns_sd.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/NetServices/CFNetServiceMonitor.c	error: 'dns_sd.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/NetServices/CFNetServices.c	error: 'DNSServiceDiscovery.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/NetServices/DeprecatedDNSServiceDiscovery.c	error: 'DNSServiceDiscovery.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/Stream/CFSocketStream.c	error: 'SecureTransportPriv.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/URL/NSCFURLSession.m	error: 'curl/curl.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/URL/NSCFURLSessionWebSocketTask.m	error: 'curl/curl.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/URL/NSURLSession.m	error: 'curl/curl.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/URL/NSURLSessionCurl.m	error: 'curl/curl.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/URL/NSURLSessionCurlErrors.m	error: 'curl/curl.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/URL/NSURLSessionHTTPAuth.c	error: 'curl/curl.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/URL/NSURLSessionTLS.c	error: 'curl/curl.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/URL/NSURLSessionUploadStream.c	error: 'curl/curl.h' file not found
+darling-cfnetwork	darling-cfnetwork/src/security_cdsa_utils.c	error: 'security_cdsa_utils/cuEnc64.h' file not found
+darling-coreautolayout	darling-cocotron/CoreAutoLayout/DarlingLayout.mm	error: 'cstdlib' file not found
+darling-coreautolayout	darling-cocotron/CoreAutoLayout/DarlingLayoutCatch.cpp	error: 'string' file not found
+darling-coreautolayout	darling-cocotron/CoreAutoLayout/NSLayoutAnchor.m	error: use of undeclared identifier 'NSException'
+darling-corefoundation	darling-corefoundation/CFBasicHashFindBucket.m	error: All of FIND_BUCKET_NAME, FIND_BUCKET_HASH_STYLE, FIND_BUCKET_FOR_REHASH, and FIND_BUCKET_FOR_INDIRECT_KEY must be defined before #including this file.
+darling-corefoundation	darling-corefoundation/CFBundle_Binary.c	error: 'mach-o/arch.h' file not found
+darling-corefoundation	darling-corefoundation/CFBundle_Grok.c	error: 'mach-o/arch.h' file not found
+darling-corefoundation	darling-corefoundation/CFRunLoop.c	error: 'checkint.h' file not found
+darling-corefoundation	darling-corefoundation/CFRuntime.c	error: call to undeclared function '_CFIsCFObject'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+darling-corefoundation	darling-corefoundation/CFSystemDirectories.c	error: unknown type name 'NSSearchPathDirectory'; did you mean 'CFSearchPathDirectory'?
+darling-corefoundation	darling-corefoundation/CFUtilities.c	error: 'asl.h' file not found
+darling-corefoundation	darling-corefoundation/GSFFIInvocation.m	error: duplicate member '_frame'
+darling-corefoundation	darling-corefoundation/GSObjCRuntime.m	error: too few arguments to function call, expected 3, have 2
+darling-corefoundation	darling-corefoundation/NSForwarding.m	error: unknown type name 'marg_list'; did you mean 'va_list'?
+darling-corefoundation	darling-corefoundation/NSInvocation.m	error: unknown type name 'marg_list'; did you mean 'va_list'?
+darling-corefoundation	darling-corefoundation/NSMethodSignature.m	error: unknown type name 'marg_list'; did you mean 'va_list'?
+darling-foundation	darling-foundation/src/NSConnection.m	error: call to undeclared function 'NSThreadSharedInstance'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+darling-foundation	darling-foundation/src/NSConstantNumbers.m	error: incompatible pointer to integer conversion returning 'id' from a function with result type 'NSComparisonResult' (aka 'enum NSComparisonResult') [-Wint-conversion]
+darling-foundation	darling-foundation/src/NSData.m	error: use of undeclared identifier 'PAGE_SIZE'
+darling-foundation	darling-foundation/src/NSFileHandle.m	error: use of undeclared identifier 'PAGE_SIZE'
+darling-foundation	darling-foundation/src/NSKeyedArchiver.m	error: call to undeclared function '_CFPropertyListCreateXMLDataWithExtras'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+darling-foundation	darling-foundation/src/NSKeyedPortCoder.m	error: unknown type name 'marg_list'; did you mean 'va_list'?
+darling-foundation	darling-foundation/src/NSPlatform.m	error: call to undeclared function 'NSThreadSharedInstance'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+darling-foundation	darling-foundation/src/NSPlatform_posix.m	error: 'Foundation/NSConditionLock_posix.h' file not found
+darling-foundation	darling-foundation/src/NSPort.m	error: call to undeclared function 'mach_error_string'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+darling-foundation	darling-foundation/src/NSPredicateParser.tab.c	error: expected identifier or '('
+darling-foundation	darling-foundation/src/NSTask.m	error: 'os/log.h' file not found
+darling-foundation	darling-foundation/src/NSUnkeyedPortCoder.m	error: unknown type name 'marg_list'; did you mean 'va_list'?
+darling-foundation	darling-foundation/src/NSUserDefaults.m	error: call to undeclared function 'CFPreferencesAppValueIsForced'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+darling-foundation	darling-foundation/src/NSXMLDocument.m	error: 'libxml/tree.h' file not found
+darling-foundation	darling-foundation/src/NSXMLElement.m	error: 'libxml/tree.h' file not found
+darling-foundation	darling-foundation/src/NSXMLNode.m	error: 'libxml/tree.h' file not found
+darling-foundation	darling-foundation/src/NSXPCActivationCompletions.m	error: 'os/log.h' file not found
+darling-foundation	darling-foundation/src/NSXPCConnection.m	error: 'os/log.h' file not found
+darling-foundation	darling-foundation/src/NSXPCDecoder.m	error: unknown type name 'marg_list'; did you mean 'va_list'?
+darling-foundation	darling-foundation/src/NSXPCEncoder.m	error: unknown type name 'marg_list'; did you mean 'va_list'?
+darling-foundation	darling-foundation/src/NSXPCSerializationObjC.m	error: unknown type name 'marg_list'; did you mean 'va_list'?
+darling-foundation	darling-foundation/src/_NSXPCDistantObject.m	error: 'os/log.h' file not found
