@@ -12,6 +12,8 @@ mod disk;
 mod files;
 mod rpc;
 #[cfg(feature = "unix")]
+mod runloop;
+#[cfg(feature = "unix")]
 mod unix;
 
 #[panic_handler]
@@ -86,6 +88,8 @@ impl Service {
 }
 
 pub struct Ports {
+    #[cfg(feature = "unix")]
+    runloop: runloop::Names,
     ipc: Ipc,
     thread: Option<(TaskId, u32, TaskId)>,
     host: Service,
@@ -96,6 +100,8 @@ pub struct Ports {
 #[no_mangle]
 pub static mut C05_PORTS: Ports = EMPTY_PORTS;
 const EMPTY_PORTS: Ports = Ports {
+    #[cfg(feature = "unix")]
+    runloop: [None; tirol_mach::MAX_NAMES],
     ipc: Ipc::new(),
     thread: None,
     host: Service::EMPTY,
