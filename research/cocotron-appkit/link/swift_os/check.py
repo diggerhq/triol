@@ -61,7 +61,7 @@ def host(work):
     print("PASS Linux Logger to L10 and rejection of format arguments")
 
 
-def build(work):
+def build_object(work):
     # Type-check against the open-source toolchain's interface, without an SDK.
     # Drop only unsupported availability and x86 Float80 implementation details.
     paths = json.loads(output("swiftc", "-print-target-info"))["paths"]
@@ -87,6 +87,11 @@ def build(work):
         "-disable-implicit-concurrency-module-import", "-disable-implicit-string-processing-module-import",
         "-emit-object", "-parse-as-library", "-enable-library-evolution", "-module-name", "os",
         "-import-objc-header", HERE / "Bridge.h", HERE / "Logger.swift", "-o", obj)
+    return obj
+
+
+def build(work):
+    obj = build_object(work)
     dylib = work / "libswiftos.dylib"
     link = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
             "-dylib", "-install_name", LIB, "-compatibility_version", "1", "-current_version", "1",
@@ -98,8 +103,7 @@ def build(work):
     return dylib
 
 
-def arm64(dylib, required):
-    work = dylib.parent
+def verify_exports(dylib, required):
     data = dylib.read_bytes()
     info = probe.macho.read(data)
     require("image", (info["id"], info["subtype"], info["filetype"]), (LIB, "arm64", "dylib"))
@@ -116,6 +120,13 @@ def arm64(dylib, required):
                if row.startswith("0x")}
     require("missing swiftos exports", sorted(required - exports.keys()), [])
     print(f"PASS {len(required)} strong imports matched ARM64 exports")
+    return exports
+
+
+def arm64(dylib, required):
+    work = dylib.parent
+    data = dylib.read_bytes()
+    exports = verify_exports(dylib, required)
     offsets = {"ACCESSOR": exports["_$s2os6LoggerVMa"], "METADATA": exports["_$s2os6LoggerVN"],
                "DESCRIPTOR": exports["_$s2os6LoggerVMn"]}
     for level in ("info", "debug", "error", "fault"):
