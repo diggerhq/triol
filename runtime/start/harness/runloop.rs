@@ -267,6 +267,11 @@ pub(super) fn try_timer<'a>(
 }
 
 impl Timer {
+    #[cfg(feature = "child-kqueue")]
+    pub(super) fn deadline(&self) -> Option<u64> {
+        self.pending.or(self.armed)
+    }
+
     pub(super) fn deliver(&mut self, port: u32, dst: u64, capacity: u32, trailer: u32) -> u32 {
         use tirol_mach::abi::{PORT_SEND, RCV_INVALID_DATA, RCV_TOO_LARGE};
         let size = 48 + trailer;
@@ -281,8 +286,6 @@ impl Timer {
         msg[13] = trailer;
         if trailer >= 52 {
             msg[14] = self.sequence;
-        }
-        if trailer >= 52 {
             // KERNEL_SECURITY_TOKEN {0, 1}, KERNEL_AUDIT_TOKEN all zero.
             msg[16] = 1;
         }

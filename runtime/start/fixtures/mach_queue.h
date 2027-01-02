@@ -1,5 +1,6 @@
 // A checked-in listener blocks before the launcher can send. EV_DELETE
 // must be committed only once, even if another task retries the wait.
+static u64 queue_ticks(void);
 static int queue_listener(void) {
   unsigned service = 0, reply = mach(-26,0,0);
   if (service_call(bootstrap(),reply,402,service_name,72,&service)) return 181;
@@ -77,6 +78,21 @@ static int queue_listener(void) {
       transfer(data,0x106,0,sizeof data,inbox) || data[5] != 903 ||
       transfer(data,0x106,0,sizeof data,inbox) != 0x10004003) return 206;
   if (file_call(372,0,0,0,0) != worker_tid || mach(-27,0,0) != saved_port) return 207;
+  // Main has retired and the peer is in wait4. A registered timer must
+  // resume this worker's spent changelist without another sender.
+  unsigned timer=mach(-91,0,0);
+  u64 hz;
+  __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
+  u64 due=queue_ticks()+hz/100;
+  struct event_qos alarm={.ident=timer,.filter=-8,.flags=0x385,.tag=88,
+                          .fflags=0x0700020e};
+  avail=116;
+  if (!timer || mach(-93,timer,due) ||
+      qos_call(3,&alarm,1,out,16,(u64)data,(u64)&avail,0)!=1 ||
+      queue_ticks()<due || out[0].ident!=timer || out[0].tag!=88 ||
+      out[0].fflags || out[0].ext[1]!=116 || avail || data[3]!=timer ||
+      transfer(data,0x07000906,0,sizeof data,timer)!=0x10004003 ||
+      mach(-92,timer,0)) return 250;
   return 37;
 }
 
@@ -125,6 +141,34 @@ static int queue_timers(unsigned set, unsigned reply) {
   if (mach(-93,timer,due) || timed_transfer(m,0x03000106,0,sizeof m,set,500) ||
       queue_ticks()<due || m[13]!=52 || m[14]!=2 || m[16]!=1 ||
       mach(-92,timer,0) || transfer(m,poll,0,sizeof m,timer)!=0x10004002) return 235;
+  timer=mach(-91,0,0);
+  long fd=new_queue();
+  struct event_qos add={.ident=timer,.filter=-8,.flags=0x385,.tag=77}, out;
+  if (!timer || fd<0 || changes(fd,&add,1,&out,1,3) ||
+      mach(-93,timer,~0ul) || mach(-94,timer,(u64)&cancelled) ||
+      changes(fd,0,0,&out,1,1)) return 245;
+  due=queue_ticks()+hz/200;
+  if (mach(-93,timer,due) || changes(fd,0,0,&out,1,0)!=1 ||
+      queue_ticks()<due || out.ident!=timer || out.data!=timer ||
+      transfer(m,poll,0,sizeof m,timer) || m[3]!=timer ||
+      transfer(m,poll,0,sizeof m,timer)!=timeout) return 246;
+  add.flags=0x102;
+  if (changes(fd,&add,1,0,0,0)) return 247;
+  add.flags=0x385;
+  add.fflags=0x0700020e;
+  u64 avail=115;
+  if (mach(-93,timer,1) ||
+      qos_call(fd,&add,1,&out,1,(u64)m,(u64)&avail,1)!=1 ||
+      out.fflags!=0x10004004 || out.ext[1]!=48 || avail!=115) return 248;
+  add.flags=0x104;
+  avail=116;
+  if (qos_call(fd,&add,1,&out,1,1,(u64)&avail,1)!=1 ||
+      out.fflags!=0x10004008 || avail!=116 ||
+      qos_call(fd,&add,1,&out,1,(u64)m,(u64)&avail,1)!=1 ||
+      out.fflags || out.ext[1]!=116 || avail || m[3]!=timer ||
+      m[13]!=68 || m[14]!=1 || m[16]!=1 ||
+      transfer(m,poll,0,sizeof m,timer)!=timeout ||
+      file_call(6,fd,0,0,0) || mach(-92,timer,0)) return 249;
   return 0;
 }
 

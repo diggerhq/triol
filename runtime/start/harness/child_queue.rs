@@ -1,6 +1,10 @@
 //! K04 objects keyed by live F01 open descriptions, never by a guest fd.
 //! All guest tasks share the description pool but resolve their own names.
-use super::Files;
+use super::{
+    delivery,
+    runloop::{self, Kind, Names},
+    Files,
+};
 use tirol_kevent_ext::{
     abi::{errno::*, Kev, EVFILT_MACHPORT, EVFILT_USER, KEVENT_FLAG_WORKQ, SYS_KEVENT_QOS},
     calls::{self, Sys},
@@ -66,7 +70,7 @@ impl engine::Files for NoFiles {
     }
 }
 use calls::UserMem;
-use tirol_mach::{abi::*, msg, Ipc, MsgErr, TaskId};
+use tirol_mach::{abi::*, Ipc, MsgErr, TaskId};
 
 extern "C" {
     fn c05_event_writable(addr: u64, size: u64) -> u32;
@@ -78,7 +82,7 @@ fn writable(addr: u64, size: u64) -> bool {
 }
 
 // XNU ipc_pset.c filt_machportprocess, arm64 format-0 AV trailer.
-// The guest supports ordinary ports without a context, MAC labels or
+// The guest supports guarded receive contexts but no MAC labels or
 // voucher rights. Strict reply has no voucher context to associate.
 const LARGE_IDENTITY: u32 = 8;
 const STRICT_REPLY: u32 = 0x200;
@@ -90,6 +94,7 @@ const EXTRA: usize = AV_SIZE - AUDIT_SIZE;
 
 struct Inbox<'a> {
     ipc: &'a mut Ipc,
+    names: &'a mut Names,
     task: TaskId,
     addr: u64,
     remaining: u64,
@@ -97,7 +102,14 @@ struct Inbox<'a> {
 
 impl Ports for Inbox<'_> {
     fn queued(&self, name: u32) -> Option<usize> {
-        self.ipc.queued(self.task, name)
+        let depth = self.ipc.queued(self.task, name)?;
+        let due = self.names.iter().flatten().any(|(n, kind)| {
+            let Kind::Timer(timer) = kind else {
+                return false;
+            };
+            *n == name && timer.deadline().is_some_and(|d| d <= runloop::ticks())
+        });
+        Some(depth + usize::from(due))
     }
     fn notification_data(&self, name: u32, _: usize) -> i64 {
         i64::from(name)
@@ -126,20 +138,35 @@ impl Ports for Inbox<'_> {
         let mut required = 0;
         let mut used = 0;
         let dest = self.addr;
+        let now = runloop::ticks();
+        if self.ipc.queued(self.task, name) == Some(0) {
+            if let Some((due, _, timer)) = runloop::try_timer(self.names, &[name], now) {
+                if due <= now {
+                    let kr =
+                        timer.deliver(name, dest, self.remaining.min(u32::MAX as u64) as u32, 68);
+                    ev.fflags = kr;
+                    if kr == 0 {
+                        ev.ext[0] = dest;
+                        ev.ext[1] = 116;
+                        self.addr += 116;
+                        self.remaining -= 116;
+                    } else if kr == RCV_TOO_LARGE {
+                        ev.data = i64::from(name);
+                        ev.ext[1] = 48;
+                    }
+                    return;
+                }
+            }
+        }
+        let context = delivery::guard(self.names, name);
         let rc = self.ipc.receive_audited_large(
             self.task,
             name,
             capacity as u32,
             &mut required,
             &mut |bytes| {
-                // Preserve the queued kernel audit token and sequence.
-                // No context or label is installed, policy is ALLOW (0).
-                let mut buf = [0u8; msg::MAX_SEND + AV_SIZE];
                 let len = bytes.len() + EXTRA;
-                let size = bytes.len() - AUDIT_SIZE + 4;
-                buf[..bytes.len()].copy_from_slice(bytes);
-                buf[size..size + 4].copy_from_slice(&(AV_SIZE as u32).to_le_bytes());
-                if !Memory.write(dest, &buf[..len]) {
+                if !delivery::write_av(dest, bytes, context) {
                     return false;
                 }
                 used = len as u64;
@@ -163,6 +190,32 @@ impl Ports for Inbox<'_> {
             Err(_) => ev.fflags = RCV_INVALID_DATA,
         }
     }
+}
+
+// Only the current task can arm these timers. Re-read the active
+// registrations after every switch, including cancel, close and EV_DISABLE.
+fn next_timer(queues: &Queues, key: i32, names: &Names) -> Option<u64> {
+    names
+        .iter()
+        .flatten()
+        .filter_map(|(name, kind)| match kind {
+            Kind::Timer(t) if queues.watches_port(Target::Fd(key), *name) => t.deadline(),
+            _ => None,
+        })
+        .min()
+}
+
+#[cfg(feature = "child-worker")]
+#[no_mangle]
+pub extern "C" fn c05_event_timer(files: &Files, ports: &super::Ports) -> u64 {
+    files
+        .workers
+        .pair
+        .as_ref()
+        .and_then(|pair| pair.event)
+        .and_then(|(_, p)| next_timer(&files.queues, p.key, &ports.runloop))
+        .map(|d| d.max(1))
+        .unwrap_or(0)
 }
 
 // Keep the initial capacity and queue identity even if another local
@@ -251,6 +304,7 @@ pub extern "C" fn c05_kevent_qos(
     args[0] = key as u64;
     let mut inbox = Inbox {
         ipc: &mut ports.ipc,
+        names: &mut ports.runloop,
         task,
         addr: args[5],
         remaining: size,
@@ -258,7 +312,7 @@ pub extern "C" fn c05_kevent_qos(
     files
         .queues
         .refresh_queue(Target::Fd(key), &inbox, &mut |_| {});
-    let outcome = if let Some(p) = pending {
+    let mut outcome = if let Some(p) = pending {
         calls::resume(
             &mut files.queues,
             &NoFiles,
@@ -280,6 +334,33 @@ pub extern "C" fn c05_kevent_qos(
         )
         .unwrap()
     };
+    // Without a worker there is no saved call slot. Resume the original
+    // K04 wait locally for a bounded timer, never reapply the changelist.
+    #[cfg(feature = "child-worker")]
+    let local = files.workers.pair.is_none();
+    #[cfg(not(feature = "child-worker"))]
+    let local = true;
+    if local {
+        if let Sys::Block(p) = outcome {
+            if let Some(due) = next_timer(&files.queues, key, inbox.names) {
+                let hz: u64;
+                // SAFETY: same architected counter frequency as the C scheduler.
+                unsafe {
+                    core::arch::asm!("mrs {}, cntfrq_el0",out(reg) hz,options(nostack,nomem))
+                };
+                if due.saturating_sub(runloop::ticks()) <= hz {
+                    while runloop::ticks() < due {
+                        core::hint::spin_loop();
+                    }
+                    files
+                        .queues
+                        .refresh_queue(Target::Fd(key), &inbox, &mut |_| {});
+                    outcome =
+                        calls::resume(&mut files.queues, &NoFiles, &mut inbox, &mut Memory, p, 0);
+                }
+            }
+        }
+    }
     if inbox.remaining != size && !Memory.write(args[6], &inbox.remaining.to_le_bytes()) {
         return -i64::from(EFAULT);
     }

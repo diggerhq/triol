@@ -235,6 +235,16 @@ static void yield_deferred(u64 *f, int signal_wait) {
   if (signal_wait) die("signal wait without runnable task");
 #ifdef C05_CHILD_KQUEUE
   if (f[16] == 374) {
+    // No runnable peer remains. Retry the saved K04 call only on a
+    // deadline watched by this queue, with the original changelist spent.
+    extern u64 c05_event_timer(struct files *, struct ports *);
+    u64 due = c05_event_timer(&C05_FILES, &C05_PORTS);
+    u64 now = ticks_now();
+    if (due && (due <= now || due - now <= hz)) {
+      while (ticks_now() < due) __asm__ volatile("yield");
+      f[31] -= 4;
+      return;
+    }
     extern void c05_cancel_event(struct files *);
     c05_cancel_event(&C05_FILES);
   }

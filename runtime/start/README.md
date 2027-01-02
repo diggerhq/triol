@@ -1379,16 +1379,18 @@ per initialized exec scheduler can park using outcome 2. K04 resumes
 the original waiter with the saved queue key and auxiliary capacity.
 Local peer progress or a task switch can cause a readiness check. An
 empty check leaves the waiter pending. Changelists are never replayed.
-The cooperative scheduler returns EAGAIN if no process can run, the
-scheduler is absent or another retry already occupies the slot.
+If no other process can run or the worker scheduler is absent, an enabled
+Mach timer on this queue can wake the call within one second. EL1 waits
+until its absolute deadline and K04 retries the saved call. Otherwise
+the adapter returns EAGAIN, including when another retry owns the slot.
 Workq queues and MEMORYSTATUS remain unsupported.
 
 An ordinary Mach receive right can report readiness with zero fflags.
 The data field identifies the receiving port. Direct receive accepts
 LARGE, LARGE_IDENTITY and a format-0 AV trailer, with or without
 STRICT_REPLY (0x0700020e or 0x0700000e). This profile has no voucher
-rights, installed MAC labels or nonzero port contexts. It extends the
-real kernel audit trailer to 68 bytes with zero context, ALLOW and
+rights or installed MAC labels. It extends the kernel audit trailer
+to 68 bytes with the guarded receive context (zero by default), ALLOW and
 no sender label. Nonzero xflags, ext buffers, other receive options and
 send-only rights return ENOTSUP. Absent names return ENOENT. The usual
 EV_ERROR reporting applies when an output slot is available. Port sets,
@@ -1401,7 +1403,10 @@ sleeps in 410 and main exits via 361. A separate launcher sends an AX
 check-in, receives a reply through the transferred right, then sends a
 second message. Tests cover a non-repeatable deletion, sender PID and
 sequence, short and invalid buffers, exact capacity, rearming, and one
-ordinary receive after a readiness event. This is a guest wire test.
+ordinary receive after a readiness event. The worker then wakes on a
+Mach timer while the parent waits in wait4. The parent checks timer
+cancellation, readiness without consumption, and rollback of an auxiliary
+receive before successful delivery in exactly 116 bytes. This is a guest wire test.
 The full launchservicesd listener requires separate SDK replay.
 
 Interface references are XNU xnu-12377.121.6
