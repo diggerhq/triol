@@ -67,6 +67,32 @@ draw.clients(
 )
 
 
+def generic_imports(client):
+    data = client.read_bytes()
+    loads = [d["name"] for d in draw.probe.macho.read(data)["dylibs"]]
+    required = {
+        "_swift_allocateGenericClassMetadata",
+        "_swift_allocateGenericValueMetadata",
+        "_swift_getGenericMetadata",
+        "_swift_getTypeByMangledNameInContext2",
+        "_swift_initClassMetadata2",
+    }
+    draw.require(
+        "generic metadata",
+        {
+            n
+            for n, o, weak in draw.probe.chained(data)
+            if o > 0 and loads[o - 1] == draw.CORE and not weak and n in required
+        },
+        required,
+    )
+    draw.require("standalone providers", set(loads) - set(pins), set())
+
+
+for executable in ("draw", "stale"):
+    generic_imports(out / executable)
+
+
 def screen(name):
     data = (reference / name).read_bytes()
     w, h = data[:2]
