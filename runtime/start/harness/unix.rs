@@ -209,6 +209,25 @@ fn register_dispatch(local: &mut Local, addr: u64, size: u64) -> i64 {
 
 #[no_mangle]
 pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: &mut i64) -> i32 {
+    if nr == 194 {
+        // Darwin getrlimit takes an int. libc may set _RLIMIT_POSIX_FLAG.
+        // K06 has one fixed descriptor table, so both rlim_t values agree.
+        *result = match regs[0] as u32 {
+            8 | 0x1008 => {
+                let limit = (tirol_net::fdt::NFD as u64).to_le_bytes();
+                let mut pair = [0; 16];
+                pair[..8].copy_from_slice(&limit);
+                pair[8..].copy_from_slice(&limit);
+                if Guest.copyout(regs[1], &pair) {
+                    0
+                } else {
+                    -i64::from(EFAULT)
+                }
+            }
+            _ => -i64::from(EINVAL),
+        };
+        return 1;
+    }
     if nr == tirol_events::abi::SYS_WORKQ_KERNRETURN && regs[0] == 0x400 {
         *result = register_dispatch(&mut files.unix, regs[1], regs[2]);
         return 1;

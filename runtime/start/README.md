@@ -705,6 +705,12 @@ F01. SCM_RIGHTS duplicates a reference to the open file description so
 a queued descriptor survives unlink and sender close. EL1 has 8 MiB of
 stack for construction of the fixed socket tables.
 
+In this profile (including display), Darwin getrlimit (194) reports the
+K06 table capacity as both soft and hard limits for RLIMIT_NOFILE (8),
+including the POSIX form (0x1008) used by libc for _SC_STREAM_MAX.
+Other selectors return EINVAL. The kernel checks the full 16-byte output
+before copying. The default profile and setrlimit still return ENOSYS.
+
 The Unix profile exposes the ARM virtual counter through mach_absolute_time
 (-3). mach_timebase_info_trap (-89) returns the K10 reduced ratio for
 converting these ticks to nanoseconds. The signed probe brackets a trap
