@@ -13,10 +13,11 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
-scroll = HERE.parent / "ui_scroll" if "--scroll" in sys.argv else None
+access = HERE.parent / "ui_accessibility" if "--accessibility" in sys.argv else None
+scroll = HERE.parent / "ui_scroll" if access or "--scroll" in sys.argv else None
 editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
 keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
-for option in ("--scroll", "--keyboard", "--editor"):
+for option in ("--accessibility", "--scroll", "--keyboard", "--editor"):
     if option in sys.argv:
         sys.argv.remove(option)
 a = button.arguments(__doc__)
@@ -93,6 +94,10 @@ if scroll:
     extra.extend([scroll / "Offset.swift", scroll / "Scroll.swift"])
 
 
+if access:
+    extra.append(access / "Accessibility.swift")
+
+
 def prepare(a, work, target):
     sources, pins = image.prepare(a, work, target)
     if scroll:
@@ -103,6 +108,13 @@ def prepare(a, work, target):
             "a24ea3a5deaee89e6198655066e43345b11b0cc7b01fc42d1c24b0b46fa76829",
         )
         subprocess.run(["patch", "-F0", layout, scroll / "layout.patch"], check=True)
+    if access:
+        require(
+            "accessibility layout",
+            button.digest(layout),
+            "8672170e5c60982be16cfd43d99ff7003511ddce200cdb53cf28c685de728f6d",
+        )
+        subprocess.run(["patch", "-F0", layout, access / "layout.patch"], check=True)
     return sources, pins
 
 
@@ -114,10 +126,14 @@ def clients(raster, obj, lib):
         result.append(("editor", ["-parse-as-library", editor / "Host.swift"]))
     if scroll:
         result.append(("scroll", ["-parse-as-library", scroll / "Host.swift"]))
+    if access:
+        result.append(("accessibility", ["-parse-as-library", access / "Host.swift"]))
     return result
 
 
-if scroll:
+if access:
+    coverage, fixups = (654, 67, 529, 4), (362, {"rebase": 2889, "bind": 530})
+elif scroll:
     coverage, fixups = (654, 43, 505, 4), (359, {"rebase": 2832, "bind": 527})
 elif editor:
     coverage, fixups = (654, 35, 497, 4), (356, {"rebase": 2690, "bind": 506})
@@ -136,6 +152,7 @@ framework, group, *_ = button.check_group(
     fixups,
     prepare,
     scroll=scroll,
+    access=access,
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
