@@ -189,6 +189,29 @@ pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: 
         return 0;
     }
     let local = &mut files.unix;
+    // Follow the live descriptor through K06 and F01. A closed or reused
+    // descriptor zero must not consume input from the serial device.
+    #[cfg(feature = "display-input")]
+    if matches!(nr, READ | READ_NOCANCEL) {
+        if let Ok(Obj::File(h)) = local.proc.fdt.get(args[0] as i32).map(|e| e.obj) {
+            if matches!(
+                files.proc.as_ref().unwrap().slot(h as i32),
+                tirol_vfs::Slot::Console(0)
+            ) {
+                extern "C" {
+                    fn c05_serial_read(dst: u64) -> i64;
+                }
+                *result = match args[2] {
+                    0 => 0,
+                    n if n > i32::MAX as u64 => -i64::from(EINVAL),
+                    // SAFETY: EL0 is stopped. The C bridge validates the
+                    // destination before consuming a byte and keeps no pointer.
+                    _ => unsafe { c05_serial_read(args[1]) },
+                };
+                return 1;
+            }
+        }
+    }
     if nr == IOCTL
         && matches!(
             local.proc.fdt.get(args[0] as i32).map(|e| e.obj),

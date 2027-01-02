@@ -10,6 +10,10 @@ if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then KF="$KF -DC05_SERIAL_STDIN"; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then C05_SINGLE_CHILD=1; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then KF="$KF -DC05_SINGLE_CHILD"; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then KF="$KF -DC05_EXT2"; fi
+if [ "${C05_DISPLAY_INPUT:-0}" = 1 ]; then
+  [ "${C05_DISPLAY:-0}" = 1 ] || { echo "display input requires C05_DISPLAY=1" >&2; exit 1; }
+  KF="$KF -DC05_DISPLAY_INPUT"
+fi
 if [ "${C05_DISPLAY:-0}" = 1 ]; then C05_UNIX=1; KF="$KF -DC05_DISPLAY"; fi
 if [ "${C05_UNIX:-0}" = 1 ]; then
   [ "${C05_SINGLE_CHILD:-0}" != 1 ] && [ "${C05_SERIAL_STDIN:-0}" != 1 ] || { echo "Unix profile needs one task and no serial input" >&2; exit 1; }
@@ -30,6 +34,7 @@ if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then set -- "$@" --features single-child; f
 if [ "${C05_EXT2:-0}" = 1 ]; then set -- "$@" --features ext2; fi
 if [ "${C05_UNIX:-0}" = 1 ]; then set -- "$@" --features unix; fi
 if [ "${C05_DISPLAY:-0}" = 1 ]; then set -- "$@" --features display; fi
+if [ "${C05_DISPLAY_INPUT:-0}" = 1 ]; then set -- "$@" --features display-input; fi
 cargo build "$@" --locked --release --manifest-path "$here/Cargo.toml" --target "$target" \
   --target-dir "$out/el1"
 # Other fixtures link kernel.c alone, so its Rust references are weak.

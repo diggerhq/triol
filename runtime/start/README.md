@@ -785,6 +785,13 @@ and starts the X01 software compositor inside EL1. For a libwayland
 client set the guest's `XDG_RUNTIME_DIR=/tmp` and use the default
 `wayland-0` display. No host socket, NIC or GPU is involved.
 
+Add `C05_DISPLAY_INPUT=1` to allow nonblocking PL011 input from QEMU's
+serial channel. The default still returns EOF. In this opt-in profile
+read and read_nocancel on the input console return one raw byte or EAGAIN.
+The descriptor must still refer to the console. An invalid destination
+does not consume a byte. This is a polling interface without readiness
+notifications, keyboard mapping or AppKit event generation.
+
 One EL0 client connects to a separate K06 descriptor table. The harness
 services the peer synchronously after network calls. It snapshots regular
 files received via SCM_RIGHTS with pread and releases the references.
