@@ -15,9 +15,12 @@ from link.ui_draw import check as draw
 from link.ui_draw.check import DYLD
 from link.ui_font import check as font
 
+if len(sys.argv) not in (9, 10):
+    raise SystemExit("check.py CACHE RUNTIME SRC SDK LAYOUT TSTART KERNEL OUT [THIN]")
 cache, runtime, src, sdk, layout, tstart, kernel, out = (
-    Path(p).resolve() for p in sys.argv[1:]
+    Path(p).resolve() for p in sys.argv[1:9]
 )
+thin = Path(sys.argv[9]).resolve() if len(sys.argv) == 10 else None
 out.mkdir()
 pins, files = draw.inputs(SimpleNamespace(layout=layout, runtime=runtime))
 original = (
@@ -78,6 +81,47 @@ def run(*cmd):
     )
 
 
+cgid = "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics"
+demand = set()
+module_map = HERE / ("overlay.modulemap" if thin else "module.modulemap")
+imports = [
+    "-Xcc",
+    f"-F{headers}/System/Library/Frameworks",
+    "-Xcc",
+    "-fno-implicit-module-maps",
+    "-Xcc",
+    f"-fmodule-map-file={module_map}",
+    "-Xcc",
+    "-DTARGET_OS_WASI=0",
+]
+if thin:
+    draw.require("Ghostty", draw.digest(thin), draw.probe.PIN["sha256"])
+    data = thin.read_bytes()
+    draw.require(
+        "overlay ordinal",
+        draw.probe.macho.read(data)["dylibs"][46]["name"],
+        font.GRAPHICS,
+    )
+    demand = {n for n, o, w in draw.probe.chained(data) if o == 47 and not w}
+    draw.require("direct overlay imports", len(demand), 7)
+    run(
+        "swiftc",
+        "-swift-version",
+        "6",
+        "-Xcc",
+        f"-fmodule-map-file={module_map}",
+        "-Xcc",
+        f"-I{headers}/System/Library/Frameworks/CoreFoundation.framework/Headers",
+        "-module-name",
+        "CoreGraphics",
+        cg,
+        HERE / "Overlay.swift",
+        HERE / "Coding.swift",
+        "-o",
+        "coding",
+    )
+    run(out / "coding")
+
 for mode, name in [
     ("-emit-module", "CoreGraphics.swiftmodule"),
     ("-emit-object", "CGFloat.o"),
@@ -87,9 +131,11 @@ for mode, name in [
         "-module-name",
         "CoreGraphics",
         "-sdk",
-        runtime / "sysroot",
+        headers if thin else runtime / "sysroot",
+        *(imports if thin else []),
         mode,
         cg,
+        *([HERE / "Overlay.swift"] if thin else []),
         "-o",
         name,
     )
@@ -122,6 +168,7 @@ run(
     "-current_version",
     "1",
     *libs,
+    *([files[cgid]] if thin else []),
     "-install_name",
     font.GRAPHICS,
     "CGFloat.o",
@@ -136,17 +183,24 @@ flags = [
     headers,
     "-I",
     out,
-    "-Xcc",
-    f"-F{headers}/System/Library/Frameworks",
-    "-Xcc",
-    "-fno-implicit-module-maps",
-    "-Xcc",
-    f"-fmodule-map-file={HERE}/module.modulemap",
-    "-Xcc",
-    "-DTARGET_OS_WASI=0",
+    *imports,
     HERE / "Exact.swift",
     HERE / "Probe.swift",
 ]
+if thin:
+    flags.extend(["-D", "OVERLAY", HERE / "Pixels.swift"])
+    run(
+        cache / "tc/usr/bin/clang",
+        "-target",
+        draw.TARGET,
+        "-isysroot",
+        headers,
+        "-O2",
+        "-c",
+        HERE / "Pixels.c",
+        "-o",
+        "pixels.o",
+    )
 for mode, name in [("-emit-ir", "Probe.ll"), ("-emit-object", "Probe.o")]:
     run(*flags, mode, "-o", name)
 run(
@@ -157,11 +211,11 @@ run(
     headers,
     "-O2",
     "-c",
+    *(["-DOVERLAY"] if thin else []),
     HERE / "main.c",
     "-o",
     "main.o",
 )
-cgid = "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics"
 main = "/bin/geometry"
 client = out / "client"
 run(
@@ -169,6 +223,7 @@ run(
     "-pagezero_size",
     "0x4000",
     "main.o",
+    *(["pixels.o"] if thin else []),
     "Probe.o",
     overlay,
     files[cgid],
@@ -180,9 +235,11 @@ run(
 desc = "_$s12CoreGraphics7CGFloatVMn"
 exact = "_$s12CoreGraphics7CGFloatV7exactlyACSgx_tcSzRzlufC"
 draw.require(
-    "numeric runtime",
+    "runtime",
     draw.digest(overlay),
-    "9e1e5dfc24d515b99886d82b81677ea4478a98f375eef123155345c5c4d4d0f3",
+    "523fe9a8b3eb1d4da211aae64d473188b1f07015b09f57d37e8bd1f3c25e3760"
+    if thin
+    else "9e1e5dfc24d515b99886d82b81677ea4478a98f375eef123155345c5c4d4d0f3",
 )
 missing = s.run(
     [
@@ -190,6 +247,7 @@ missing = s.run(
         "-pagezero_size",
         "0x4000",
         "main.o",
+        *(["pixels.o"] if thin else []),
         "Probe.o",
         files[cgid],
         *libs,
@@ -203,27 +261,56 @@ missing = s.run(
 )
 (out / "omitted.log").write_text(missing.stderr)
 draw.require("missing overlay", missing.returncode != 0, True)
-for symbol in (desc, exact):
+for symbol in demand | {desc, exact}:
     draw.require(
         "omitted " + symbol, "undefined symbol: " + symbol in missing.stderr, True
     )
 api = font.exports(overlay)
-draw.require("numeric exports", len(api), 160)
+draw.require("covered", demand - api, set())
+draw.require("exports", len(api), 173 if thin else 160)
 draw.require(
     "runtime API",
     {desc, exact, "_$s12CoreGraphics7CGFloatVN", "_$s12CoreGraphics7CGFloatVMa"} - api,
     set(),
 )
-font.inspect(overlay, font.GRAPHICS, [draw.CORE, OBJC, SYSTEM], [193, 0, 2])
+if thin:
+    provider = font.inspect(
+        overlay, font.GRAPHICS, [draw.CORE, OBJC, SYSTEM, cgid], [201, 0, 2, 3]
+    )
+    draw.require(
+        "C drawing",
+        {n for n, o, w in provider if o == 4},
+        {"_CGColorCreateGenericGray", "_CGContextDrawImage", "_CGContextDrawTiledImage"},
+    )
+else:
+    font.inspect(overlay, font.GRAPHICS, [draw.CORE, OBJC, SYSTEM], [193, 0, 2])
 bindings = draw.probe.chained(client.read_bytes())
+expected = demand | {desc, exact}
+if thin:
+    expected.add("_$sSo6CGSizeV12CoreGraphicsE2eeoiySbAB_ABtFZ")
 draw.require(
-    "CGFloat demand", {n for n, o, w in bindings if o == 1 and not w}, {desc, exact}
+    "client overlay bindings", {n for n, o, w in bindings if o == 1 and not w}, expected
 )
-draw.require(
-    "C geometry",
-    {n for n, o, w in bindings if o == 2 and not w},
-    {"_CGRectInset", "_CGRectGetMaxX"},
-)
+geometry = {"_CGRectInset", "_CGRectGetMaxX"}
+if thin:
+    geometry.update(
+        {
+            "_CGColorSpaceRelease",
+            "_CGContextRelease",
+            "_CGImageRelease",
+            "_CGContextSetInterpolationQuality",
+            "_CGBitmapContextCreate",
+            "_CGBitmapContextCreateImage",
+            "_CGColorSpaceCreateDeviceRGB",
+            "_CGColorGetComponents",
+            "_CGColorGetNumberOfComponents",
+            "_CGColorGetAlpha",
+            "_CGContextSetFillColorWithColor",
+            "_CGContextFillRect",
+            "_CGContextSetBlendMode",
+        }
+    )
+draw.require("C geometry", {n for n, o, w in bindings if o == 2 and not w}, geometry)
 ir = (out / "Probe.ll").read_text()
 draw.require(
     "scalar ABI",
@@ -338,6 +425,8 @@ def boot(slide):
         s.run(boot, stdout=stream, stderr=s.STDOUT, timeout=40, check=True)
     serial = log.read_text()
     print(slide, serial.splitlines()[-1])
+    if thin and "pixels passed\n" not in serial:
+        raise ValueError(serial[-600:])
     if "CGFloat passed\n" not in serial or "C05 K EXIT status=0 " not in serial:
         raise ValueError(serial[-600:])
 
