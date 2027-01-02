@@ -1,0 +1,126 @@
+{
+ "v": 0,
+ "note": "Q01 sidecar: CoreGraphics 2D written for Tirol from public interface facts; no imported source. Cairo is used only as a host tool to render the proxy-oracle PNGs.",
+ "records": [
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer Q01 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_c5fzfw3ahef8zmen for ticket Q01 (2027-01-01)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "classes": [
+    "apple-interface-facts"
+   ],
+   "sdk_access": "public-docs",
+   "status": "recorded",
+   "unknowns": [
+    "CoreGraphics names, struct layouts and enum values were written from public Apple documentation as interface facts; no independence review yet"
+   ],
+   "lane": "original-support",
+   "id": "q01-cg2d-source",
+   "kind": "source",
+   "paths": [
+    "include/**",
+    "src/**",
+    "tests/**",
+    "tools/**",
+    "check.sh",
+    "README.md",
+    ".gitignore",
+    "PROVENANCE.json"
+   ],
+   "note": "original scanline rasterizer, stroker and compositor; blend formulas from the public PDF 1.7 specification; tests/stubs/CoreFoundation/CFBase.h is an original stub of CF typedefs until N02"
+  },
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer Q01 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_c5fzfw3ahef8zmen for ticket Q01 (2027-01-01); reference PNGs rendered by tools/oracle_cairo.py with cairo 1.18.6 / pycairo 1.29.0 (host tool, not committed)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "classes": [],
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "q01-cg2d-data",
+   "kind": "data",
+   "paths": [
+    "scenes/**",
+    "reference/**",
+    "evidence/**"
+   ],
+   "note": "synthetic scenes and their renders; no Mac captures, screenshots or artwork from elsewhere; file hashes in reference/cairo/MANIFEST.json"
+  },
+  {
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "id": "q01-host-cairo",
+   "authors": [
+    "cairo project",
+    "pycairo project"
+   ],
+   "upstream": {
+    "url": "https://cairographics.org/",
+    "revision": "cairo 1.18.6 / pycairo 1.29.0 (nixpkgs; CI would use Ubuntu python3-cairo), unpinned"
+   },
+   "license": "LGPL-2.1-only OR MPL-1.1",
+   "license_evidence": "https://gitlab.freedesktop.org/cairo/cairo/-/blob/master/COPYING",
+   "unknowns": [
+    "owner approval of cairo/pycairo as a host tool for Q01: it renders the proxy-oracle PNGs in a separate process; no cairo code is committed, linked or shipped; only its output images are committed"
+   ]
+  },
+  {
+   "location": "external",
+   "paths": [],
+   "kind": "tool",
+   "lane": "host-tool",
+   "origin": "third-party",
+   "generated": "no",
+   "redistribution": "not-distributed",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "pending",
+   "id": "q01-host-clang",
+   "authors": [
+    "LLVM project"
+   ],
+   "upstream": {
+    "url": "https://llvm.org/",
+    "revision": "clang 19.1.7 (nixpkgs), unpinned"
+   },
+   "license": "Apache-2.0 WITH LLVM-exception",
+   "license_evidence": "https://github.com/llvm/llvm-project/blob/main/llvm/LICENSE.TXT",
+   "unknowns": [
+    "owner approval of clang as a host tool for Q01 (arm64-apple-macos14 freestanding compile and layout asserts; no SDK used; nothing committed)"
+   ]
+  }
+ ]
+}

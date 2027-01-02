@@ -1,0 +1,692 @@
+# Q01 frozen scene set v1: 60 scenes, 64x64, user space y-up (CG default).
+# Format: scenes/README.md. Renderers: tests/harness.c (this library) and
+# tools/oracle_cairo.py (independent proxy oracle). Do not edit a scene
+# without re-freezing reference/ and recording why in reference/MANIFEST.json.
+
+# ---- fills and fill rules ----
+scene fill_rect 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.85 0.1 0.1 1
+fillrect 8 8 40 30
+end
+
+scene fill_rect_fractional 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.1 0.3 0.8 1
+fillrect 8.3 7.6 30.5 20.25
+fill 0.1 0.6 0.2 1
+fillrect 20.75 33.5 35.1 22.4
+end
+
+scene fill_star_winding 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.9 0.5 0 1
+move 32 60
+line 48.5 7.3
+line 4.6 40.6
+line 59.4 40.6
+line 15.5 7.3
+close
+draw fill
+end
+
+scene fill_star_evenodd 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.9 0.5 0 1
+move 32 60
+line 48.5 7.3
+line 4.6 40.6
+line 59.4 40.6
+line 15.5 7.3
+close
+draw eofill
+end
+
+scene nested_same_dir_evenodd 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.3 0.1 0.6 1
+rect 6 6 52 52
+rect 18 18 28 28
+draw eofill
+end
+
+scene nested_opposite_dir_winding 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0 0.5 0.5 1
+rect 6 6 52 52
+move 18 18
+line 18 46
+line 46 46
+line 46 18
+close
+draw fill
+end
+
+scene overlapping_circles_evenodd 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.7 0 0.3 1
+ellipse 4 14 36 36
+ellipse 24 14 36 36
+ellipse 14 2 36 36
+draw eofill
+end
+
+scene fill_ellipse 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.1 0.5 0.9 1
+ellipse 6 14 52 34
+draw fill
+end
+
+scene fill_cubic 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.1 0.1 0.5 1
+move 6 32
+curve 6 70 58 -6 58 32
+curve 58 50 6 14 6 32
+draw eofill
+end
+
+scene fill_pie 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.8 0.6 0 1
+move 32 32
+arc 32 32 26 20 250 0
+close
+draw fill
+end
+
+scene fill_aa_off 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+aa 0
+fill 0 0 0 1
+ellipse 8.3 10.1 47.2 40.6
+draw fill
+move 4 60
+line 60 56
+line 30 44
+close
+draw fill
+end
+
+# ---- arcs ----
+scene arc_clockwise_stroke 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0 0 0.7 1
+lw 3
+arc 32 32 22 30 300 1
+draw stroke
+end
+
+scene arc_to_corner 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0.5 0 0 1
+lw 4
+move 8 8
+arcto 56 8 56 56 14
+arcto 56 56 8 56 8
+line 8 56
+draw stroke
+end
+
+scene path_mixed_fillstroke 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.95 0.8 0.2 1
+stroke 0.2 0.1 0 1
+lw 2
+move 8 8
+line 30 8
+quad 40 30 30 40
+line 8 40
+close
+ellipse 36 36 22 22
+draw fillstroke
+end
+
+# ---- strokes ----
+scene stroke_hairline 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0 0 0 1
+lw 1
+move 4 32.5
+line 60 32.5
+move 10 4
+line 54 60
+draw stroke
+end
+
+scene stroke_round_caps 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0.1 0.4 0.1 1
+lw 10
+cap round
+move 14 14
+line 50 50
+draw stroke
+end
+
+scene stroke_square_caps 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0.1 0.4 0.1 1
+lw 10
+cap square
+move 14 14
+line 50 50
+draw stroke
+end
+
+scene join_miter 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0.3 0.3 0.6 1
+lw 7
+join miter
+move 6 12
+line 20 52
+line 32 14
+line 44 52
+line 58 12
+draw stroke
+end
+
+scene join_round 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0.3 0.3 0.6 1
+lw 7
+join round
+move 6 12
+line 20 52
+line 32 14
+line 44 52
+line 58 12
+draw stroke
+end
+
+scene miter_limit 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0.6 0.1 0.1 1
+lw 6
+join miter
+miter 2
+move 6 50
+line 58 40
+line 6 30
+miter 10
+move 6 20
+line 40 12
+line 6 6
+draw stroke
+end
+
+scene stroke_curve 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0.5 0.2 0.5 1
+lw 3
+cap round
+move 6 8
+curve 20 70 44 -10 58 56
+draw stroke
+end
+
+scene dash_line 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0 0 0 1
+lw 3
+dash 0 8 4
+move 4 20
+line 60 20
+dash 0 2 2 10 2
+move 4 44
+line 60 44
+draw stroke
+end
+
+scene dash_phase_caps 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+stroke 0.2 0.4 0.8 1
+lw 5
+cap round
+dash 5 10 6
+move 6 32
+line 58 32
+draw stroke
+cap square
+dash 3 6 8
+move 6 12
+line 58 52
+draw stroke
+end
+
+# ---- transforms and state ----
+scene ctm_translate_scale 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+translate 10 8
+scale 2 1.5
+fill 0.2 0.5 0.2 1
+fillrect 2 2 18 24
+fill 0.9 0.9 0.1 1
+ellipse 6 6 10 10
+draw fill
+end
+
+scene ctm_rotate 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+translate 32 32
+rotate 30
+fill 0.1 0.2 0.7 1
+fillrect -18 -10 36 20
+end
+
+scene ctm_nonuniform_stroke 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+translate 32 32
+scale 3 1
+stroke 0.8 0.1 0.1 1
+lw 2
+ellipse -9 -20 18 40
+draw stroke
+end
+
+scene ctm_after_path 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+move 8 8
+line 28 8
+line 28 28
+close
+scale 2 2
+stroke 0 0 0 1
+lw 1.5
+draw stroke
+end
+
+scene save_restore 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.8 0 0 1
+save
+fill 0 0.8 0 1
+translate 20 20
+fillrect 0 0 20 20
+restore
+fillrect 4 4 14 14
+save
+lw 8
+restore
+stroke 0 0 0 1
+strokerect 44.5 44.5 14 14
+end
+
+scene alpha_fill 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+alpha 0.5
+fill 0.9 0 0 1
+ellipse 6 20 34 34
+draw fill
+fill 0 0 0.9 1
+ellipse 24 20 34 34
+draw fill
+alpha 1
+fill 0 0.6 0 0.5
+fillrect 14 4 36 24
+end
+
+scene transparent_background 64 64
+fill 0.9 0.2 0.2 0.6
+ellipse 4 4 40 40
+draw fill
+fill 0.2 0.2 0.9 0.6
+ellipse 20 20 40 40
+draw fill
+end
+
+# ---- clipping ----
+scene clip_rect 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+cliprect 10.5 12 40 30.25
+fill 0 0.4 0.7 1
+ellipse 0 0 64 64
+draw fill
+end
+
+scene clip_circle 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+ellipse 8 8 48 48
+clip
+fill 0.8 0.2 0 1
+fillrect 0 0 32 64
+fill 0.2 0.2 0.2 1
+fillrect 32 0 32 32
+end
+
+scene eoclip_ring 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+ellipse 4 4 56 56
+ellipse 18 18 28 28
+eoclip
+fill 0.1 0.5 0.1 1
+fillrect 0 0 64 64
+end
+
+scene clip_winding_ring_filled 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+ellipse 4 4 56 56
+ellipse 18 18 28 28
+clip
+fill 0.1 0.5 0.1 1
+fillrect 0 0 64 64
+end
+
+scene clip_nested 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+cliprect 6 6 40 40
+ellipse 20 20 40 40
+clip
+fill 0.5 0 0.5 1
+fillrect 0 0 64 64
+end
+
+scene clip_restore 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+save
+cliprect 0 0 32 64
+fill 0.9 0.6 0 1
+ellipse 8 8 48 48
+draw fill
+restore
+fill 0 0 0 1
+fillrect 40 28 20 8
+end
+
+scene clearrect 64 64
+fill 0.2 0.6 0.9 1
+fillrect 0 0 64 64
+clearrect 10 10 24 30
+translate 44 40
+rotate 20
+clearrect -8 -10 16 20
+end
+
+# ---- gradients ----
+scene lgrad_two_stops 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+lgrad 10 0 54 0 0 2 0 1 0 0 1 1 0 0 1 1
+end
+
+scene lgrad_three_stops_extend 64 64
+lgrad 16 16 48 48 3 3 0 1 1 0 1 0.5 0 0.6 0.3 1 1 0.1 0.1 0.4 1
+end
+
+scene rgrad_concentric 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+rgrad 32 32 4 32 32 28 0 2 0 1 1 1 1 1 0.2 0.2 0.6 1
+end
+
+scene rgrad_focal_extend 64 64
+rgrad 24 28 2 34 34 24 3 3 0 1 1 0.5 1 0.5 0.9 0.3 0.1 1 1 0.1 0.2 0.1 1
+end
+
+scene rgrad_alpha 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0 0 0 1
+fillrect 0 28 64 8
+rgrad 32 32 0 32 32 30 0 2 0 0.8 0 0 1 1 0.8 0 0 0
+end
+
+scene grad_under_ctm 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+translate 32 32
+rotate 60
+scale 1 0.5
+cliprect -28 -28 56 56
+lgrad -20 0 20 0 3 2 0 0 0.5 0 1 1 1 1 0 1
+end
+
+# ---- images ----
+scene image_nearest 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+interp none
+image checker 0 0 64 64
+end
+
+scene image_bilinear 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+image ramp 0 0 64 64
+end
+
+scene image_mask 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+interp none
+fill 0.6 0 0.6 1
+image mask 8 8 48 48
+end
+
+scene image_rotated 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+interp none
+translate 32 32
+rotate 30
+image checker -20 -20 40 40
+end
+
+# ---- blend modes ----
+scene blend_multiply_screen 64 64
+lgrad 0 0 0 64 3 2 0 1 0.6 0.1 1 1 0.1 0.6 0.8 1
+blend multiply
+fill 0.9 0.2 0.5 1
+fillrect 4 4 24 56
+blend screen
+fill 0.2 0.5 0.9 1
+fillrect 36 4 24 56
+end
+
+scene blend_overlay_darken_lighten 64 64
+lgrad 0 0 0 64 3 2 0 0.9 0.8 0.1 1 1 0.1 0.2 0.5 1
+blend overlay
+fill 0.2 0.7 0.4 1
+fillrect 2 4 18 56
+blend darken
+fillrect 23 4 18 56
+blend lighten
+fillrect 44 4 18 56
+end
+
+scene blend_dodge_burn 64 64
+lgrad 0 0 0 64 3 2 0 0.2 0.3 0.8 1 1 0.9 0.6 0.3 1
+blend colordodge
+fill 0.5 0.4 0.2 1
+fillrect 4 4 24 56
+blend colorburn
+fillrect 36 4 24 56
+end
+
+scene blend_soft_hard 64 64
+lgrad 0 0 0 64 3 2 0 0.2 0.3 0.8 1 1 0.9 0.6 0.3 1
+blend softlight
+fill 0.8 0.3 0.6 1
+fillrect 4 4 24 56
+blend hardlight
+fillrect 36 4 24 56
+end
+
+scene blend_difference_exclusion 64 64
+lgrad 0 0 0 64 3 2 0 0.9 0.9 0.2 1 1 0.2 0.1 0.6 1
+blend difference
+fill 0.3 0.8 0.5 1
+ellipse 2 8 34 48
+draw fill
+blend exclusion
+ellipse 28 8 34 48
+draw fill
+end
+
+scene blend_hsl 64 64
+lgrad 0 0 64 0 3 2 0 0.9 0.2 0.2 1 1 0.2 0.5 0.9 1
+fill 0.3 0.8 0.3 1
+blend hue
+fillrect 0 0 64 16
+blend saturation
+fillrect 0 16 64 16
+blend color
+fillrect 0 32 64 16
+blend luminosity
+fill 0.9 0.9 0.5 1
+fillrect 0 48 64 16
+end
+
+scene blend_porter_duff 64 64
+fill 0.1 0.4 0.9 0.8
+fillrect 0 0 64 24
+fill 0.9 0.3 0.1 0.6
+blend sourcein
+fillrect 2 14 10 20
+blend sourceout
+fillrect 14 14 10 20
+blend sourceatop
+fillrect 26 14 10 20
+blend destover
+fillrect 38 14 10 20
+blend xor
+fillrect 50 14 10 20
+blend destin
+fillrect 2 40 14 10
+blend destout
+fillrect 18 40 14 10
+blend destatop
+fillrect 34 40 14 10
+blend copy
+fillrect 50 40 12 10
+end
+
+scene blend_plus_lighter 64 64
+fill 0 0 0 1
+fillrect 0 0 64 64
+blend pluslighter
+fill 0.8 0.2 0.2 1
+ellipse 4 14 36 36
+draw fill
+fill 0.2 0.2 0.8 1
+ellipse 24 14 36 36
+draw fill
+fill 0.2 0.8 0.2 1
+ellipse 14 2 36 36
+draw fill
+end
+
+scene blend_multiply_stroke 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.9 0.9 0.2 1
+fillrect 16 0 32 64
+blend multiply
+stroke 0.2 0.6 0.9 1
+lw 9
+join round
+move 6 10
+line 32 56
+line 58 10
+draw stroke
+end
+
+# ---- transparency layers ----
+scene layer_alpha 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+alpha 0.5
+beginlayer
+fill 0.9 0 0 1
+ellipse 6 14 36 36
+draw fill
+fill 0 0 0.9 1
+ellipse 22 14 36 36
+draw fill
+endlayer
+end
+
+scene layer_blend 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+fill 0.9 0.8 0.1 1
+fillrect 0 20 64 24
+blend multiply
+beginlayer
+fill 0.2 0.5 0.9 1
+ellipse 4 4 36 56
+draw fill
+fill 0.9 0.3 0.6 1
+ellipse 24 4 36 56
+draw fill
+endlayer
+end
+
+scene layer_clip 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+cliprect 8 8 48 48
+alpha 0.6
+beginlayer
+fill 0 0.5 0 1
+fillrect 0 0 64 40
+fill 0.5 0 0 1
+ellipse 16 16 48 48
+draw fill
+endlayer
+end
+
+scene layer_nested 64 64
+fill 1 1 1 1
+fillrect 0 0 64 64
+alpha 0.7
+beginlayer
+fill 0.1 0.1 0.6 1
+fillrect 4 4 40 40
+alpha 0.5
+beginlayer
+fill 0.9 0.5 0 1
+fillrect 20 20 40 40
+fill 0 0.6 0.3 1
+ellipse 24 8 30 30
+draw fill
+endlayer
+endlayer
+end
