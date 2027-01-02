@@ -1,0 +1,31 @@
+N01 research inputs
+
+This directory contains original tooling and observations. No upstream code,
+objects, media or headers are included. PROVENANCE.json lists origins and
+commits. candidates.json names the measured directories. At those revisions
+consult these upstream notices before considering a source import.
+
+* Apple objc4, APPLE_LICENSE (APSL 2.0). Only runtime headers used.
+* GNUstep libs-base and libs-gui, COPYING.LIB and file grants (LGPL family).
+* Cocotron, LICENSE.txt (MIT, Christopher J. W. Lloyd and contributors).
+  Darling Cocotron, LICENSE (MIT) plus file grants. In particular
+  AppKit/NSPrivateStubClasses.m is GPL-3.0-or-later.
+* Darling Foundation, LICENSE (LGPL 2.1), LICENSES/ and file grants.
+  src/NSUnit.m is GPL-3.0-or-later.
+* Darling CoreFoundation, APPLE_LICENSE and LICENSE (APSL, MPL fallback).
+  Its submodules/swift-corelibs-foundation gitlink at
+  bec43f6507ca3f8373b51e97b1cfb80b58ce8845 supplies headers under its
+  LICENSE (Apache 2.0 with runtime library exception, check file grants).
+* Darling CFNetwork, src/APPLE_LICENSE and THIRD-PARTY-NOTICES.md
+  (Apple material, GPL additions, separate MPL data).
+* Apportable Foundation, LICENSE and System/Foundation/LICENSE (LGPL 2.1
+  for Foundation, MPL 2.0 fallback elsewhere, file grants take precedence).
+* Darling build headers, LICENSE, THIRD-PARTY-NOTICES.md and per-file grants.
+  Header module revisions come from Darling gitlinks, also recorded by I02
+  in ../darling-userland/submodules.lock. Nested IOKitUser gitlinks used:
+  IOHIDFamily cd3d0f850ff1f06704141db6cd1b2b71fdc31846
+  IOGraphics 77bb7e70d23e94a3c6be083e1ec04ee11ce77298.
+
+Research labels describe upstream defaults and examples of exceptions.
+Before any reuse run I01 on the proposed subset, retain individual notices
+and supply the per-dylib report. No legal or redistribution clearance.

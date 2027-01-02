@@ -1,0 +1,523 @@
+{
+ "choice": {
+  "AppKit": {
+   "choice": "darling-cocotron-appkit",
+   "runner_up": "cocotron-appkit",
+   "runner_up_score": 45.5,
+   "score": 70.6
+  },
+  "Foundation": {
+   "choice": "darling-foundation",
+   "runner_up": "cocotron-foundation",
+   "runner_up_score": 60.3,
+   "score": 81.8
+  }
+ },
+ "rows": [
+  {
+   "c": {
+    "compiled": {
+     "cells": 969,
+     "cells_pct": 82.5,
+     "names": 179,
+     "names_pct": 50.9
+    },
+    "declared": {
+     "cells": 1158,
+     "cells_pct": 98.6,
+     "names": 343,
+     "names_pct": 97.4
+    }
+   },
+   "classes": {
+    "compiled": {
+     "cells": 1118,
+     "cells_pct": 81.3,
+     "names": 113,
+     "names_pct": 84.3
+    },
+    "declared": {
+     "cells": 1334,
+     "cells_pct": 97.0,
+     "names": 129,
+     "names_pct": 96.3
+    },
+    "implemented": {
+     "cells": 1375,
+     "cells_pct": 100.0,
+     "names": 134,
+     "names_pct": 100.0
+    }
+   },
+   "demand": {
+    "c": 352,
+    "c_cells": 1175,
+    "class_cells": 1375,
+    "classes": 134
+   },
+   "files": {
+    "compiled": 457,
+    "compiled_pct": 88.4,
+    "total": 517
+   },
+   "framework": "Foundation",
+   "id": "darling-foundation",
+   "license": "LGPL-2.1 + GPL-3.0-or-later additions (mixed stack)",
+   "score": 81.8,
+   "top_errors": [
+    [
+     "error: 'curl/curl.h' file not found",
+     8
+    ],
+    [
+     "error: unknown type name 'marg_list'; did you mean 'va_list'?",
+     8
+    ],
+    [
+     "error: 'os/log.h' file not found",
+     4
+    ],
+    [
+     "error: 'dns_sd.h' file not found",
+     3
+    ],
+    [
+     "error: 'libxml/tree.h' file not found",
+     3
+    ]
+   ]
+  },
+  {
+   "c": {
+    "compiled": {
+     "cells": 0,
+     "cells_pct": 0.0,
+     "names": 0,
+     "names_pct": 0.0
+    },
+    "declared": {
+     "cells": 1095,
+     "cells_pct": 93.2,
+     "names": 318,
+     "names_pct": 90.3
+    }
+   },
+   "classes": {
+    "compiled": {
+     "cells": 0,
+     "cells_pct": 0.0,
+     "names": 0,
+     "names_pct": 0.0
+    },
+    "declared": {
+     "cells": 1286,
+     "cells_pct": 93.5,
+     "names": 114,
+     "names_pct": 85.1
+    },
+    "implemented": {
+     "cells": 1306,
+     "cells_pct": 95.0,
+     "names": 117,
+     "names_pct": 87.3
+    }
+   },
+   "demand": {
+    "c": 352,
+    "c_cells": 1175,
+    "class_cells": 1375,
+    "classes": 134
+   },
+   "files": {
+    "compiled": 3,
+    "compiled_pct": 1.1,
+    "total": 280
+   },
+   "framework": "Foundation",
+   "id": "gnustep-base",
+   "license": "LGPL-2.1-or-later",
+   "score": 0.0,
+   "top_errors": [
+    [
+     "error: 'config.h' file not found",
+     218
+    ],
+    [
+     "error: 'GNUstepBase/GSConfig.h' file not found",
+     54
+    ],
+    [
+     "error: 'objc/encoding.h' file not found",
+     1
+    ],
+    [
+     "error: 'objc/thr.h' file not found",
+     1
+    ],
+    [
+     "error: cannot find interface declaration for 'NSValue', superclass of 'GSNonretainedObjectValue'",
+     1
+    ]
+   ]
+  },
+  {
+   "c": {
+    "compiled": {
+     "cells": 710,
+     "cells_pct": 60.4,
+     "names": 79,
+     "names_pct": 22.4
+    },
+    "declared": {
+     "cells": 782,
+     "cells_pct": 66.6,
+     "names": 103,
+     "names_pct": 29.3
+    }
+   },
+   "classes": {
+    "compiled": {
+     "cells": 828,
+     "cells_pct": 60.2,
+     "names": 66,
+     "names_pct": 49.3
+    },
+    "declared": {
+     "cells": 958,
+     "cells_pct": 69.7,
+     "names": 72,
+     "names_pct": 53.7
+    },
+    "implemented": {
+     "cells": 958,
+     "cells_pct": 69.7,
+     "names": 72,
+     "names_pct": 53.7
+    }
+   },
+   "demand": {
+    "c": 352,
+    "c_cells": 1175,
+    "class_cells": 1375,
+    "classes": 134
+   },
+   "files": {
+    "compiled": 328,
+    "compiled_pct": 92.9,
+    "total": 353
+   },
+   "framework": "Foundation",
+   "id": "cocotron-foundation",
+   "license": "MIT",
+   "score": 60.3,
+   "top_errors": [
+    [
+     "error: call to undeclared function 'objc_msg_lookup'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+     3
+    ],
+    [
+     "error: use of undeclared identifier '_PTHREAD_MUTEX_SIG_init'",
+     3
+    ],
+    [
+     "error: tentative definition has type 'struct objc_class' that is never completed",
+     2
+    ],
+    [
+     "error: 'Foundation/objc_debugHelpers.h' file not found",
+     1
+    ],
+    [
+     "error: 'OBJCRegisterModule_Darwin.h' file not found",
+     1
+    ]
+   ]
+  },
+  {
+   "c": {
+    "compiled": {
+     "cells": 0,
+     "cells_pct": 0.0,
+     "names": 0,
+     "names_pct": 0.0
+    },
+    "declared": {
+     "cells": 793,
+     "cells_pct": 67.5,
+     "names": 132,
+     "names_pct": 37.5
+    }
+   },
+   "classes": {
+    "compiled": {
+     "cells": 0,
+     "cells_pct": 0.0,
+     "names": 0,
+     "names_pct": 0.0
+    },
+    "declared": {
+     "cells": 1058,
+     "cells_pct": 76.9,
+     "names": 82,
+     "names_pct": 61.2
+    },
+    "implemented": {
+     "cells": 990,
+     "cells_pct": 72.0,
+     "names": 73,
+     "names_pct": 54.5
+    }
+   },
+   "demand": {
+    "c": 352,
+    "c_cells": 1175,
+    "class_cells": 1375,
+    "classes": 134
+   },
+   "files": {
+    "compiled": 64,
+    "compiled_pct": 19.6,
+    "total": 326
+   },
+   "framework": "Foundation",
+   "id": "apportable-foundation",
+   "license": "LGPL-2.1-only",
+   "score": 0.0,
+   "top_errors": [
+    [
+     "error: call to undeclared function 'OSAtomicCompareAndSwapPtr'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+     154
+    ],
+    [
+     "error: duplicate interface definition for class 'NSObject'",
+     30
+    ],
+    [
+     "error: call to undeclared function 'DEBUG_BREAK'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+     7
+    ],
+    [
+     "error: 'dns_sd.h' file not found",
+     6
+    ],
+    [
+     "error: 'CFNetworkPriv.h' file not found",
+     4
+    ]
+   ]
+  },
+  {
+   "c": {
+    "compiled": {
+     "cells": 868,
+     "cells_pct": 56.8,
+     "names": 336,
+     "names_pct": 59.1
+    },
+    "declared": {
+     "cells": 1524,
+     "cells_pct": 99.7,
+     "names": 568,
+     "names_pct": 99.8
+    }
+   },
+   "classes": {
+    "compiled": {
+     "cells": 1275,
+     "cells_pct": 84.7,
+     "names": 158,
+     "names_pct": 84.9
+    },
+    "declared": {
+     "cells": 1500,
+     "cells_pct": 99.7,
+     "names": 182,
+     "names_pct": 97.8
+    },
+    "implemented": {
+     "cells": 1391,
+     "cells_pct": 92.4,
+     "names": 166,
+     "names_pct": 89.2
+    }
+   },
+   "demand": {
+    "c": 569,
+    "c_cells": 1529,
+    "class_cells": 1505,
+    "classes": 186
+   },
+   "files": {
+    "compiled": 411,
+    "compiled_pct": 94.1,
+    "total": 437
+   },
+   "framework": "AppKit",
+   "id": "darling-cocotron-appkit",
+   "license": "MIT + GPL-3.0-or-later additions",
+   "score": 70.6,
+   "top_errors": [
+    [
+     "error: 'X11/Xlib.h' file not found",
+     5
+    ],
+    [
+     "error: 'ft2build.h' file not found",
+     5
+    ],
+    [
+     "error: 'wayland-util.h' file not found",
+     4
+    ],
+    [
+     "error: 'CoreSVG/CGSVGDocument.h' file not found",
+     3
+    ],
+    [
+     "error: 'dbus/dbus.h' file not found",
+     3
+    ]
+   ]
+  },
+  {
+   "c": {
+    "compiled": {
+     "cells": 0,
+     "cells_pct": 0.0,
+     "names": 0,
+     "names_pct": 0.0
+    },
+    "declared": {
+     "cells": 1178,
+     "cells_pct": 77.0,
+     "names": 376,
+     "names_pct": 66.1
+    }
+   },
+   "classes": {
+    "compiled": {
+     "cells": 0,
+     "cells_pct": 0.0,
+     "names": 0,
+     "names_pct": 0.0
+    },
+    "declared": {
+     "cells": 1412,
+     "cells_pct": 93.8,
+     "names": 165,
+     "names_pct": 88.7
+    },
+    "implemented": {
+     "cells": 1412,
+     "cells_pct": 93.8,
+     "names": 165,
+     "names_pct": 88.7
+    }
+   },
+   "demand": {
+    "c": 569,
+    "c_cells": 1529,
+    "class_cells": 1505,
+    "classes": 186
+   },
+   "files": {
+    "compiled": 0,
+    "compiled_pct": 0.0,
+    "total": 329
+   },
+   "framework": "AppKit",
+   "id": "gnustep-gui",
+   "license": "LGPL-2.1-or-later",
+   "score": 0.0,
+   "top_errors": [
+    [
+     "error: 'GNUstepBase/GSConfig.h' file not found",
+     244
+    ],
+    [
+     "error: 'config.h' file not found",
+     84
+    ],
+    [
+     "error: 'windows.h' file not found",
+     1
+    ]
+   ]
+  },
+  {
+   "c": {
+    "compiled": {
+     "cells": 434,
+     "cells_pct": 28.4,
+     "names": 176,
+     "names_pct": 30.9
+    },
+    "declared": {
+     "cells": 738,
+     "cells_pct": 48.3,
+     "names": 235,
+     "names_pct": 41.3
+    }
+   },
+   "classes": {
+    "compiled": {
+     "cells": 945,
+     "cells_pct": 62.8,
+     "names": 99,
+     "names_pct": 53.2
+    },
+    "declared": {
+     "cells": 1154,
+     "cells_pct": 76.7,
+     "names": 119,
+     "names_pct": 64.0
+    },
+    "implemented": {
+     "cells": 1154,
+     "cells_pct": 76.7,
+     "names": 119,
+     "names_pct": 64.0
+    }
+   },
+   "demand": {
+    "c": 569,
+    "c_cells": 1529,
+    "class_cells": 1505,
+    "classes": 186
+   },
+   "files": {
+    "compiled": 209,
+    "compiled_pct": 68.8,
+    "total": 304
+   },
+   "framework": "AppKit",
+   "id": "cocotron-appkit",
+   "license": "MIT",
+   "score": 45.5,
+   "top_errors": [
+    [
+     "error: 'GL/gl.h' file not found",
+     52
+    ],
+    [
+     "error: 'windows.h' file not found",
+     20
+    ],
+    [
+     "error: 'AppKit/CGEvent.h' file not found",
+     3
+    ],
+    [
+     "error: 'AppKit/O2DeviceContext_gdi.h' file not found",
+     3
+    ],
+    [
+     "error: 'AppKit/KTFont.h' file not found",
+     2
+    ]
+   ]
+  }
+ ],
+ "rule": "max share of E04 app/name pairs compiled for arm64-apple-macosx against Apple objc4 headers. Break ties by app-weighted source classes, then ID",
+ "v": 0
+}
