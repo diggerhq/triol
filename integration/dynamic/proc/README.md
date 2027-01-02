@@ -1,0 +1,113 @@
+# C06-2 · guest BSD call routing
+
+Claimed by worker/C06-2 at base 6cbfa2b3 for first-wave/next/C06-2.md.
+
+**Partial, blocked.** This is an opt-in C05/QEMU integration profile. The
+coordinator owns the brief and shared build files. No production kernel,
+ticket, reference image or expected transcript changes here.
+
+From the root, use Rust 1.90.0 with aarch64-unknown-none-softfloat, LLVM
+clang/ld64.lld 19+, QEMU virt-8.2, Git, Bash and Python 3.10+.
+
+```sh
+integration/dynamic/proc/check.sh
+C06_THREADS=1 integration/dynamic/proc/check.sh
+```
+
+The first command uses the checked-out C06 kernel. The second uses the
+read-only C06-1 kernel at af14247f instead. Each builds in a fresh printed
+directory. Inspect NAME.json there or run
+`python3 -m qa.runner.t0 replay /path/to/NAME.json`. Git read access is
+needed for missing pins. The check succeeds only if the passes **and the
+specified failures** reproduce. A new success in a blocked row needs review.
+
+## Dispatch boundary
+
+stage.py copies C06 into scratch, adds path dependencies and a 4 MiB EL1
+stack for by-value F06/VFS/K14 construction. Its single hook in serve_svc
+runs after A07 classifies the immediate and before the default abort and
+file handlers. The existing one-vCPU, masked, non-reentrant Running lifetime
+owns the boxed state and A06 borrows. A06 performs guest copies. No raw
+guest address is dereferenced. Unclaimed calls keep the old chain, including
+unknown-selector reporting. Default SIGABRT uses the F06 parent PID.
+
+The first handled trap registers the already executing C05 parent in K11-3.
+F06 supplies its PID and F03 slot. K11 reads the first 512 bytes of that
+same Mach-O from a private VFS. Only the parent can take its saved entry.
+There is no executable child loader. The C06 launcher still owns task exit.
+The original T0 CLEAN counts do not measure the private tables.
+
+## Route and first check
+
+Numbers after a check name the failure exit in probe.c. Letters select
+unmodified I05-3 source via job.c, one boot per key. For d/e/f the harness
+first runs a to acquire the console. For u/w it requires ENOENT because
+/bin/probe is absent. These are route checks, not a shell gate.
+
+| BSD | Interface | Owner | First guest check |
+|---|---|---|---|
+| 7 | wait4 | K11-3 → F06 | ECHILD 41, EFAULT 59 |
+| 147 | setsid | K11-3 → K11, mirror K14 | returns PID 42 |
+| 82 | setpgid | K11-3 → K11, mirror K14 | leader EPERM 43, fresh b succeeds |
+| 81 | getpgrp | K14 Jobs | session group 44 |
+| 54 | tcsetpgrp/TIOCSPGRP, TIOCGPGRP | K14 ioctl | set/get 45–46 |
+| 42 | pipe | K11-3 → F06 | distinct x0/x1 47 |
+| 90 | dup2 | F06 | alias 48, closed source EBADF 60 |
+| 92 | fcntl | F06 | F_SETFD/F_GETFD isolation 49 |
+| 4,3,6 | write/read/close | K11-3 → F06 | transfer via duplicate 50, close 51 |
+| 46 | sigaction | K03 | install SIGUSR1 trampoline 52 |
+| 48 | sigprocmask | K03 | block and query 53,56 |
+| 37 | kill | K03 | blocked self signal pending 54 |
+| 111,184 | sigsuspend, sigreturn | K03 | caught SIGUSR1, EINTR, restored mask 55–56 |
+| 244 | posix_spawn | K11-3 → K11/F06 | ENOENT 57 and #439 probe, adesc blocked |
+| 59 | execve | K11-3 → K11 | ENOENT 58 |
+| 2 | fork | no F06 interface | v, Z/B/P reach bsd_2 |
+| 20 | getpid | K11-3 → F06 | initializer PID equals main PID |
+
+## Stubs and first divergences
+
+- K03 is pinned at be27ce09 (#214). Only thread zero runs. Clock and
+  thread-port lookup are inert for this subset. Only self delivery and a
+  pending signal waking sigsuspend are covered. K14 posts only to the
+  session leader in this console profile. No foreground peer or PTY.
+- F06 has its own descriptors, separate from C06 Files. Do not mix C06
+  file opens and pipe descriptors. No child address space, context switch,
+  blocking I/O peer, independent timer or general signal termination.
+- K11-4 eea716ee (#439) and I05-3 aa10a7d7 (#425) are read-only inputs.
+  The signed full spawn guest fails C05 binding at UNRESOLVED_SYMBOL.
+  Independently, a non-null descriptor reaches K11-3's spawn_adesc refusal
+  before any action or attribute is decoded. No claim about child effects.
+- I05-3 g–l target a process group outside K03, m–p require F06 wait
+  options beyond WNOHANG, q has no pending wake, v/Z/B/P need fork.
+  The last three now reach fork after pipe. The original source's close
+  macro also uses selector 5, while K11-3 uses 6. No source correction here.
+
+## Proposed children
+
+1. C06-2-1, integration/dynamic/proc/children, after F06 fork and C05
+   child mapping. Connect scheduler switch, child exec and shared descriptors.
+2. C06-2-2, integration/dynamic/proc/actions, after C04 exports, K11-3-1
+   descriptor decoding, K11 signal inheritance and C06-2-1. Rerun #439.
+3. C06-2-3, integration/dynamic/proc/jobs, after K03 group delivery,
+   F06 stopped/continued waits and C06-2-1. Rerun #425 with real peers.
+
+All new sources are original Apache-2.0 work generated by Codex for C06-2.
+Interface facts and examples come from this repository's kernel crates,
+C06 fixtures and the pins in check.sh. No SDK, binary or third-party source
+is included. Independent verification and merge remain with the coordinator.
+
+## Recorded run
+
+Linux x86-64, Rust 1.90.0, LLVM 21.1.8, QEMU 11.1.2 TCG. Both commands
+produced 32 record files apiece. A08 replay reproduced 13 passes (routes,
+spawn, a–f, r–u, w), 17 unsupported calls and two unexpected records
+(wait4 mapped to getpid exits 41, full spawn faults at binding).
+The unclaimed 999 case reports exactly T0 UNSUPPORTED 1 bsd_999.
+Replay the selected base captures with
+`python3 -m qa.runner.t0 replay integration/dynamic/proc/evidence/*.json`.
+
+| Mach-O input | SHA-256 |
+|---|---|
+| routes | 8f085f6d4c440b0c63496b7be4ae7f030f02f7130a37dede6fe5bf26901f0521 |
+| #439 probe | 3a8f2d6635010328405d751941b704da57d640e17859f2eb5a35cf7a1f4d30ce |
+| #439 signed full | 076ab01e131baa80db8852c3c78deda8b163215e164c519cf363d000439ce090 |
