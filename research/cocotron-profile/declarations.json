@@ -1,0 +1,84 @@
+{
+ "v": 0,
+ "header": "include/tirol_cocotron_profile.h",
+ "n01_2": {
+  "branch": "worker/N01-2",
+  "commit": "a055d0f6849615e965acb1d847ae039b065ceb78",
+  "path": "research/cocotron-appkit",
+  "pr": 310,
+  "note": "Read-only stub: N01-2's pins, compile profile, fetch.sh and measure.py are used as they are; its shim is kept and this header is added to it."
+ },
+ "upstream": {
+  "repo": "https://github.com/darlinghq/darling-cocotron",
+  "rev": "28b9a60d5d16a137d6b40a1af7a3089982e2924c",
+  "license": "MIT",
+  "use": "read for interface facts; fetched into scratch by N01-2's fetch.sh, never committed"
+ },
+ "needs": {
+  "AppKit/NSAccessibilityServer.m": [
+   "NSWindowWillOrderOnScreenNotification",
+   "NSWindowWillOrderOffScreenNotification"
+  ],
+  "AppKit/nib.subproj/NSNib.m": [
+   "NIBDEBUG"
+  ],
+  "AppKit/nib.subproj/NSNibLoading.m": [
+   "NIBDEBUG"
+  ]
+ },
+ "declarations": [
+  {
+   "name": "NIBDEBUG",
+   "kind": "function-like macro",
+   "supplied": "variadic, expands to nothing",
+   "users": [
+    "AppKit/nib.subproj/NSNib.m",
+    "AppKit/nib.subproj/NSNibLoading.m"
+   ],
+   "negative_error": "error: call to undeclared function 'NIBDEBUG'",
+   "facts": [
+    "AppKit/include/AppKit/NSNibLoading.h:24-37 defines NIBDEBUG(desc, ...) only inside #ifndef IBOutlet; the non-debug branch (#if 0 ... #else) expands to nothing",
+    "AppKit/include/AppKit/NSNibLoading.h:39-41 gives the same empty NIBDEBUG only under defined(DARLING)",
+    "clang predefines IBOutlet for Apple targets (observed: N01-2 results/build-files.tsv, NSNib.m and NSNibLoading.m fail with 'call to undeclared function NIBDEBUG' on arm64-apple-macosx11)",
+    "AppKit/nib.subproj/NSNib.m:142 and AppKit/nib.subproj/NSNibLoading.m:99 call it as a statement with a format string and arguments"
+   ],
+   "probe": "void probe(void) { NIBDEBUG(\"nib %d\", 1); }"
+  },
+  {
+   "name": "NSWindowWillOrderOnScreenNotification",
+   "kind": "extern constant",
+   "supplied": "extern NSString *const",
+   "users": [
+    "AppKit/NSAccessibilityServer.m"
+   ],
+   "negative_error": "error: use of undeclared identifier 'NSWindowWillOrderOnScreenNotification'",
+   "facts": [
+    "AppKit/include/AppKit/NSWindow.h:235-241 declares it as APPKIT_EXPORT const NSNotificationName only under #ifdef DARLING, with the note that the macOS SDK does not declare it",
+    "AppKit/NSWindow.m:160 defines it as a const NSNotificationName (NSNotificationName is NSString *)",
+    "AppKit/NSAccessibilityServer.m:730 takes its address as NSString *const *"
+   ],
+   "probe": "NSString *const *probe[] = {&NSWindowWillOrderOnScreenNotification};"
+  },
+  {
+   "name": "NSWindowWillOrderOffScreenNotification",
+   "kind": "extern constant",
+   "supplied": "extern NSString *const",
+   "users": [
+    "AppKit/NSAccessibilityServer.m"
+   ],
+   "negative_error": "error: use of undeclared identifier 'NSWindowWillOrderOffScreenNotification'",
+   "facts": [
+    "AppKit/include/AppKit/NSWindow.h:235-241 declares it as APPKIT_EXPORT const NSNotificationName only under #ifdef DARLING, with the note that the macOS SDK does not declare it",
+    "AppKit/NSWindow.m:161 defines it as a const NSNotificationName",
+    "AppKit/NSAccessibilityServer.m:731 takes its address as NSString *const *"
+   ],
+   "probe": "NSString *const *probe[] = {&NSWindowWillOrderOffScreenNotification};"
+  }
+ ],
+ "not_supplied": [
+  {
+   "name": "NSWindowDidOrderOnScreenNotification, NSWindowDidOrderOffScreenNotification",
+   "why": "in the same DARLING block, but no N01-2 translation unit outside NSWindow.m (which defines them) uses them; a declaration no file needs would have no negative control"
+  }
+ ]
+}
