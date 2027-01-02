@@ -89,16 +89,22 @@ def arm64(work, objc, overlay, l10):
     check("public symbols", set(exports.splitlines()), API)
     print("PASS strict ARM64 provider link, private L10 symbols and missing NSObject control")
     if overlay:
-        # Keep the probe strict. No Swift runtime stand-ins or output image.
-        result = subprocess.run([*LINK, "-ignore_auto_link", overlay, provider, objc,
-                                 "-o", work / "libswiftos.dylib"], capture_output=True, text=True)
-        prefix = "ld64.lld: error: undefined symbol: "
-        errors = [s for s in result.stderr.splitlines() if "error:" in s]
-        check("Swift Core omitted", result.returncode, 1)
-        check("remaining imports", {s.removeprefix(prefix) for s in errors},
-              {"_swift_release", "_swift_bridgeObjectRelease",
-               "_$sSS11utf8CStrings15ContiguousArrayVys4Int8VGvg"})
+        missing_core([*LINK, "-ignore_auto_link", overlay, provider, objc,
+                      "-o", work / "libswiftos.dylib"])
         print("BLOCKED overlay strict link on three Swift Core imports only")
+    return provider, objc, Path(system)
+
+
+CORE_IMPORTS = {"_swift_release", "_swift_bridgeObjectRelease",
+                "_$sSS11utf8CStrings15ContiguousArrayVys4Int8VGvg"}
+
+
+def missing_core(command):
+    result = subprocess.run(command, capture_output=True, text=True)
+    prefix = "ld64.lld: error: undefined symbol: "
+    errors = [s for s in result.stderr.splitlines() if "error:" in s]
+    check("Swift Core omitted", result.returncode, 1)
+    check("remaining imports", {s.removeprefix(prefix) for s in errors}, CORE_IMPORTS)
 
 
 if __name__ == "__main__":
