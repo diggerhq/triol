@@ -157,5 +157,8 @@ static u32 replace_child(u64 *f) {
   f[0] = d[3];
   f[31] = d[1];
   f[33] = sp;
+#if defined(C05_CHILD_WORKER) && defined(C05_PARENT_EXEC)
+  if (!replaced) c05_parent_worker_exec();
+#endif
   return 0;
 }

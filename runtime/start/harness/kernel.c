@@ -788,7 +788,7 @@ static void serve(u64 kind, u64 *f) {
 #ifdef C05_SINGLE_CHILD
     if (thread_ready && child_call(nr, f)) return;
 #ifdef C05_CHILD_WORKER
-    if (thread_ready && replaced && (nr == 366 || nr == 368)) {
+    if (thread_ready && worker_image() && (nr == 366 || nr == 368)) {
       extern u32 c05_child_registration(struct files *, u64, const u64 *, long *);
       long value;
       if (c05_child_registration(&C05_FILES, nr, f, &value)) {
@@ -916,7 +916,16 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     if (thread_ready && (nr == 6 || nr == 399) && c05_close && &C05_FILES) {
+#ifdef C05_SPAWN
+      u64 closed = pid == spawned ? c05_blocking_pipe(&C05_FILES, (int)f[0]) : 0;
+#endif
       f[0] = c05_close(&C05_FILES, (int)f[0]);
+#ifdef C05_SPAWN
+      if (!f[0] && closed && closed == stream_ino && parked_reader()) {
+        exchange(f, 0);
+        return;
+      }
+#endif
       if (f[0]) f[32] |= 1ul << 29;
       return;
     }
@@ -992,7 +1001,7 @@ void trap(u64 kind, u64 *f) {
   u64 esr = SYSREG_R(ESR_EL1);
   if (thread_ready &&
 #ifdef C05_CHILD_WORKER
-      replaced &&
+      worker_image() &&
 #endif
       kind == 8 && !(f[32] & 15) && (esr >> 26) == 0x15 && (esr & 0xffff) == 0x80) {
 #ifdef C05_CHILD_WORKER

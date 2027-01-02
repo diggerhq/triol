@@ -1254,3 +1254,38 @@ both exec peers through the three-task registry and dead-name sequence,
 then reuses each worker with its original offsets. Each enabled probe
 must exit 37 with zero EL1 traps on both slide sets. These are wire-level
 controls. They do not establish AppKit or LSDMachListener startup.
+
+### Direct catalog spawn
+
+Set `C05_SPAWN=1` to route Darwin syscall 244 in the child harness.
+The pinned libsyscall wrapper passes pid output, path, a null descriptor,
+argv and envp in x0 through x4 when posix_spawn has neither actions nor
+attributes. A non-null descriptor returns ENOSYS. Path, vectors, signing
+and catalog bounds use the exec loader. The optional PID destination is
+checked before suspending the parent.
+
+One direct child can coexist with the first parked service. Spawn stages
+the child's F01 table and IPC space, then loads the signed image into the
+free exec bank. No parent pages are checkpointed. Failure restores the
+parent and drops the temporary task without exposing a child PID or wait
+status. The child inherits descriptors except those marked close-on-exec.
+With C05_CHILD_WORKER the parent retains its worker state on both paths.
+The parent-exec profile enables workers in bank zero only after commit.
+
+Scheduling is cooperative. A blocking pipe read or wait4 can run the
+spawned child. A full pipe or matching close lets the reader retry. A
+timed Mach receive gives the writer a turn after EOF. Only default
+SIGTERM for the live, directly spawned child is supported by the signal
+path. It tears down the task and records the signal for wait4. General
+signal handlers, spawn actions, and background execution without a
+scheduling point are outside this profile.
+
+The signed `tools/child_worker.py` controls cover disabled 244, bad input,
+rollback, capacity, CLOEXEC, pipe bytes and EOF, authenticated post-close
+Mach delivery, normal exit, SIGTERM and single reaping. On a combined
+tree with the peer catalog, parent exec and root Mach transaction, run
+`C05_TEST_PARENT_EXEC=1 python3 -I tools/child_worker.py "$C05_OUT"` to
+also park a service, replace bank zero, then spawn the same executable
+into bank two. Both layouts check the parent's PID, version and worker
+reuse after failed and successful launches. This tests the syscall path
+without launching the AppKit probe.

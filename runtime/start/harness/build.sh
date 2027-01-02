@@ -7,6 +7,7 @@ fp="$here/../../../kernel/fpsimd"
 out=$1
 KF="--target=aarch64-none-elf -ffreestanding -fno-builtin -nostdlib -mgeneral-regs-only -mstrict-align -ffixed-x18 -fno-pic -O1"
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then KF="$KF -DC05_SERIAL_STDIN"; fi
+if [ "${C05_SPAWN:-0}" = 1 ]; then C05_SINGLE_CHILD=1; KF="$KF -DC05_SPAWN"; fi
 if [ "${C05_CHILD_WORKER:-0}" = 1 ]; then
   C05_SINGLE_CHILD=1
   KF="$KF -DC05_CHILD_WORKER -DC05_WORKER"
