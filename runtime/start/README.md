@@ -141,7 +141,10 @@ For larger inputs, `tstart --aliases --verify-signatures --large-store`
 raises the aggregate store input limit from 16 to 64 MiB, including the
 entry table, paths and padding allowance. It keeps signature enforcement
 and allows 81 entries. The signed regression boots 72 and 80 images plus
-dyld and rejects an 82nd entry. This allows planning and diagnostics for images
+dyld and rejects an 82nd entry. A second 80-image run uses the lookup
+interpreter with Objective-C events for indices 3 through 79. Both slides
+must reach exit 37 and reject a duplicate of index 79 with exit 101.
+This allows planning and diagnostics for images
 larger than the default store. Successful launch still requires the
 mapped images, read-only store copy and startup state to fit in guest RAM.
 

@@ -73,18 +73,29 @@ def dense_fixups(out, lib, opts):
             print("PASS signed 153600 pointer slots", label)
 
 
-def wide_store(out, lib, opts):
+def wide_store(out, lib, opts, lookup=False):
     # Keep direct dependencies below the per-image limit. A second level
     # exercises graph indices above bit 63 in the aliases profile.
+    if lookup:
+        for stem, flags in [("leaf", []), ("provider", ["-DPROVIDER"])]:
+            subprocess.run(["clang", "--target=arm64-apple-macos14", "-ffreestanding",
+                            *flags, "-c", root / "fixtures/wide_lookup.c",
+                            "-o", out / (stem + ".o")], check=True)
     leaves = []
     for i in range(77):
         name = f"/usr/lib/libwide{i}.dylib"
+        obj = build / "libsystem.o"
+        if lookup:
+            obj = out / "leaf.o"
+            if i == 39:
+                name = "/usr/lib/system/libdyld.dylib"
+                obj = out / "provider.o"
         path = out / Path(name).name
         deps = [p for _, p in leaves[:38]] if i == 38 else []
         subprocess.run(ld + ["-dylib", "-install_name", name, "-o", path,
-                             build / "libsystem.o", *deps], check=True)
+                             obj, *deps], check=True)
         leaves.append((name, str(path)))
-    for count in (72, 80):
+    for count in ((80,) if lookup else (72, 80)):
         wide = out / f"wide{count}"
         libs = leaves[:count - 3]
         subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", wide, build / "prog_s.o",
@@ -109,17 +120,37 @@ def wide_store(out, lib, opts):
                 raise RuntimeError(("large store overflow", error))
         for label, slides in run["SLIDES"].items():
             dest = out / f"wide-{count}-{label}"
-            rc, launch, err = run["tstart"](str(dest), files, slides, extra=flags, images=images)
+            interp = [(run["DYLD"], str(build / "dyld-lookup"))] if lookup else None
+            rc, launch, err = run["tstart"](str(dest), files, slides, extra=flags,
+                                            images=images, interp=interp)
             if rc:
                 raise RuntimeError((launch, err))
             texts = {r["name"] for r in launch["regions"] if r["name"].startswith("libwide")
                      and r["name"].endswith(":__TEXT")}
-            if len(texts) != len(libs):
+            if len(texts) != len(libs) - int(lookup):
                 raise RuntimeError("missing wide dependencies")
             serial = run["qemu"](str(dest), files["kernel.elf"], 10)
             if "C05 K EXIT status=37 via=libSystem" not in serial:
                 raise RuntimeError(serial[-500:])
             print("PASS signed large store", count, "images plus dyld", label)
+            if lookup:
+                # The lookup handoff ends with event triples then all image paths.
+                ram = dest / "ram.bin"
+                data = bytearray(ram.read_bytes())
+                header, = [i for i in range(0, len(data), 0x4000) if data[i:i+4] == b"TSH0"]
+                end = header + struct.unpack_from("<I", data, header + 8)[0]
+                paths = end - sum(len(path) + 1 for path, _ in images)
+                first = paths - 3 * len(libs)
+                indices = data[first:paths:3]
+                if data[first-1] != len(libs) or sorted(indices) != list(range(3, count)):
+                    raise RuntimeError("unexpected wide Objective-C schedule")
+                # Duplicate a high index without changing either initializer bound.
+                data[first + 3 * indices.index(78)] = 79
+                ram.write_bytes(data)
+                serial = run["qemu"](str(dest), files["kernel.elf"], 10)
+                if "C05 K EXIT status=101 via=other" not in serial:
+                    raise RuntimeError((label, serial[-500:]))
+                print("PASS rejected duplicate Objective-C image 79", label)
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -136,6 +167,8 @@ with tempfile.TemporaryDirectory() as tmp:
     opts = ["--aliases", "--verify-signatures"]
     dense_fixups(out, lib, opts)
     wide_store(out, lib, opts)
+    (out / "lookup-wide").mkdir()
+    wide_store(out / "lookup-wide", lib, opts, lookup=True)
     # A large malformed input must reach normal parsing only on opt-in.
     oversized = out / "oversized"
     with oversized.open("wb") as f:

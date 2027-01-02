@@ -246,14 +246,15 @@ static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count,
   if (!inside(at, 3 * event_count, end))
     fail(1);
   events = h + at;
-  u64 seen = 0;
+  // Image indices can exceed the width of a single machine word.
+  u8 seen[MAX_IMAGES] = {0};
   for (unsigned i = 0; i < event_count; ++i) {
     unsigned image = events[3 * i], pos = events[3 * i + 1];
-    if (image >= count || (seen & (1ul << image)) || pos > events[3 * i + 2] ||
+    if (image >= count || seen[image] || pos > events[3 * i + 2] ||
         events[3 * i + 2] > rd32(h + 80) ||
         (i && pos < events[3 * i - 1]))
       fail(1);
-    seen |= 1ul << image;
+    seen[image] = 1;
   }
   at += 3 * event_count;
   if (!slot || (slot & 7) || !list.platform)
