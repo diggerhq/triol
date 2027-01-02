@@ -2,16 +2,35 @@
 
 ## Integration
 
-Use the existing #857 build with #862. Keep its independent URL include
+Use the existing #857 build with #862 and the shared-header revision of
+#867 when notifications are included. Keep its independent URL include
 configuration and add the following arguments. LINK is the absolute
 research/cocotron-appkit/link directory. OUT holds the shared Foundation
 and Foundation.swiftmodule.
 
 ```sh
+--include "$LINK/swift_string/shared" \
 --locale --include "$LINK/swift_url" --source "$LINK/swift_url/URL.swift" \
 --include "$LINK/swift_string" --source "$LINK/swift_string/String.swift" \
 --data "$SWIFT_FOUNDATION" --source "$LINK/swift_string/StringData.swift"
 ```
+
+The shared include directory selects one NSString declaration from
+TirolURLInterop for String, notifications and UTType. Use these same include
+paths for the Swift clients and ordinal 40 overlay. Start a fresh module
+cache for each profile. Clang can reuse a previously compiled module after
+include search paths change. Standalone builds omit the shared directory.
+
+Test with LLVM Clang and the #862 and #867 sources present:
+
+```sh
+python3 -I "$LINK/swift_string/check_interop.py" --url "$LINK/swift_url" \
+    --notifications "$LINK/swift_foundation/notifications/interop"
+```
+
+The check uses a temporary declaration-only NSObject header. It imports
+each standalone module, checks that each shared consumer rejects a missing
+URL dependency and imports the combined modules in both orders.
 
 Supply each argument once. If the pinned Data sources are absent, omit
 both --data and StringData.swift. That leaves one of 26 names unresolved.
@@ -23,7 +42,7 @@ module name, `-parse-as-library`, and these downstream include paths.
 Include any other Clang dependencies enabled by the shared build.
 
 ```bash
-imports=(-I "$OUT" -I "$LINK/swift_url" -I "$LINK/swift_string"
+imports=(-I "$OUT" -I "$LINK/swift_string/shared" -I "$LINK/swift_url" -I "$LINK/swift_string"
          -I "$LINK/swift_foundation/locale" -I "$LINK/swift_data/darwin"
          -I "$LINK/swift_data/bridge")
 ```

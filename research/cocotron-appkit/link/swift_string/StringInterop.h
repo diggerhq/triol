@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <objc/NSObject.h>
 #include <stdarg.h>
+#if __has_include(<TirolSharedURL.h>)
+#include <TirolSharedURL.h>
+#else
+#pragma clang assume_nonnull begin
+@interface NSString : NSObject
+- (nullable instancetype)initWithBytes:(const void *)bytes length:(unsigned long)length encoding:(unsigned long)encoding;
+- (const char * _Nullable)UTF8String;
+- (unsigned long)lengthOfBytesUsingEncoding:(unsigned long)encoding;
+@end
+#pragma clang assume_nonnull end
+#endif
+
 #pragma clang assume_nonnull begin
 typedef struct _NSRange { unsigned long location, length; } NSRange;
 typedef enum __attribute__((enum_extensibility(open))) NSComparisonResult : long {
@@ -12,11 +24,6 @@ typedef enum __attribute__((flag_enum, enum_extensibility(open))) NSStringCompar
     NSWidthInsensitiveSearch = 256, NSForcedOrderingSearch = 512, NSRegularExpressionSearch = 1024
 } NSStringCompareOptions;
 
-@interface NSString : NSObject
-- (nullable instancetype)initWithBytes:(const void *)bytes length:(unsigned long)length encoding:(unsigned long)encoding;
-- (const char * _Nullable)UTF8String;
-- (unsigned long)lengthOfBytesUsingEncoding:(unsigned long)encoding;
-@end
 @interface NSCharacterSet : NSObject
 + (instancetype)whitespaceCharacterSet;
 + (instancetype)newlineCharacterSet;
