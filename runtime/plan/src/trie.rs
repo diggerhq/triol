@@ -100,7 +100,9 @@ pub(crate) fn walk(t: &[u8], base_off: u64, extended: bool) -> Result<Vec<Export
                     return Err(TrieError::Unsupported(Unsupported::ExportResolver));
                 }
                 let kind = flags & EXPORT_SYMBOL_FLAGS_KIND_MASK;
-                if kind == KIND_THREAD_LOCAL && (!extended || flags != KIND_THREAD_LOCAL) {
+                if kind == KIND_THREAD_LOCAL
+                    && (!extended || flags & !FLAG_WEAK_DEFINITION != KIND_THREAD_LOCAL)
+                {
                     return Err(TrieError::Unsupported(Unsupported::TlvExport));
                 }
                 if kind == 3 || flags & !0x1f != 0 {

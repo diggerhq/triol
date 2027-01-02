@@ -318,8 +318,12 @@ on write. This does not authorize tagged pointers in general.
 
 The aliases profile accepts eager descriptor imports in two-level dylibs.
 Every slot of a file-backed, aligned, writable and non-executable
-S_THREAD_LOCAL_VARIABLE_POINTERS section requires a strong, positive-ordinal
-bind with zero addend to a thread-local export. Duplicate fixups are rejected.
+S_THREAD_LOCAL_VARIABLE_POINTERS section requires a nonoptional, zero-addend
+bind to a thread-local export. Ordinary exports require a positive ordinal.
+A weak descriptor definition is accepted only for a chained weak lookup
+(ordinal -3) in the defining dylib with MH_WEAK_DEFINES and MH_BINDS_TO_WEAK.
+That definition must be unique across the closure and used by a local slot.
+Competing providers, weak imports and duplicate fixups are rejected.
 The loader writes the descriptor address. Only the provider registers storage.
 The host tests cover classic and chained binds at two slides.
 

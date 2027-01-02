@@ -578,6 +578,44 @@ def reexport_cases():
         check(run(imported(**kw), "--aliases")[0] != 0, "reject invalid TLV pointer " + str(kw))
 
 
+    def local_thread(offset=0x4200, flags=5, ordinal=-3, weak=False, addend=0,
+                     competing=None, pointer=True, marked=True, use=True):
+        binds = [("tlv", 0, 1, "__tlv_bootstrap", False, 0)]
+        if use:
+            binds.append(("got", 0, ordinal, "_held", weak, addend))
+        obj = bytearray(lib(chained=True, weak_stream=b"", deps=[(load, leaf)],
+                            exports=dict(g["LIB_EXPORTS"], _held=(flags, offset)), binds=binds,
+                            tlv=dict(offsets=[0], data=b"", bss=16)))
+        if marked:
+            struct.pack_into("<I", obj, 24, struct.unpack_from("<I", obj, 24)[0] | 0x8000)
+        if pointer:
+            pos = obj.index(b"__got".ljust(16, b"\0"))
+            obj[pos:pos+16] = b"__thread_ptrs".ljust(16, b"\0")
+            struct.pack_into("<Q", obj, pos+40, 8)
+            struct.pack_into("<I", obj, pos+64, 0x14)
+        exports = {"__tlv_bootstrap": (0, 0x1020)}
+        if competing is not None:
+            exports["_held"] = (competing, 0x1000)
+        return {"/bin/tplan": exe(), root: obj, leaf: lib(install=leaf, exports=exports)}
+
+    for stride in (0x200000000, 0x300000000):
+        code, p = run(local_thread(), "--aliases", stride)
+        check(code == 0 and any(f.get("symbol") == "_held" and f["from"] == 1 and
+              f["ordinal"] == -3 and int(f["addr"], 16) == stride + 0x4000 and
+              int(f["value"], 16) == stride + 0x4200 for f in p["fixups"]),
+              "unique weak TLV descriptor " + str(p.get("reason")))
+    for mode in (None, "--weak"):
+        check(run(local_thread(), mode)[0] != 0, "weak TLV requires aliases")
+    for kw in (dict(competing=0), dict(competing=4), dict(addend=8), dict(weak=True),
+               dict(flags=1), dict(offset=0x4208), dict(ordinal=0), dict(pointer=False),
+               dict(marked=False), dict(pointer=False, use=False)):
+        check(run(local_thread(**kw), "--aliases")[0] != 0, "reject weak TLV " + str(kw))
+
+    foreign = local_thread()
+    foreign["/bin/tplan"] = exe(chained=True, weak_stream=b"",
+                                binds=[("got", 0, -3, "_held", False, 0)])
+    check(run(foreign, "--aliases")[0] != 0, "reject foreign weak TLV lookup")
+
     tag = 1 << 63
     table = "__ZTVN10__cxxabiv117__class_type_infoE"
 

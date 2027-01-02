@@ -193,6 +193,26 @@ static int verify(int initialized) {
   if (lookup("__dyld_dladdr_extra", &fn) || fn || !lookup("__dyld_dladdr", &fn) || !fn)
     return 84;
   int (*resolve)(const void *, word *) = fn;
+  if (lookup("__dyld_is_memory_immutabl", &fn) || fn ||
+      lookup("__dyld_is_memory_immutable_extra", &fn) || fn ||
+      !lookup("__dyld_is_memory_immutable", &fn) || !fn)
+    return 96;
+  _Bool (*immutable)(const void *, word) = fn;
+  if (!immutable("read-only", 10) || !immutable((const void *)check_cache, 4) ||
+      immutable(&checked, sizeof checked) || immutable(&fn, sizeof fn) ||
+      immutable(0, 1) || immutable((const void *)~0ul, 2) ||
+      immutable((const void *)records[0], 0) || immutable((const void *)records[0], ~0ul))
+    return 97;
+  if (lookup("__dyld_image_path_containing_addres", &fn) || fn ||
+      lookup("__dyld_image_path_containing_address_extra", &fn) || fn ||
+      !lookup("__dyld_image_path_containing_address", &fn) || !fn)
+    return 99;
+  const char *(*image_path)(const void *) = fn;
+  if (image_path(0) || image_path(&fn) || image_path((const void *)~0ul) ||
+      image_path((const void *)info[4]) || image_path((const void *)(records[0] - 1)) ||
+      image_path(&checked) != (const char *)records[7] ||
+      image_path((const void *)slot) != (const char *)records[7])
+    return 100;
   word result[6] = {11, 22, 33, 44, 55, 66};
   if (resolve((const void *)records[0], 0) || resolve(0, result + 1) ||
       resolve((const void *)(records[0] + 1), result + 1) ||
@@ -207,6 +227,15 @@ static int verify(int initialized) {
         !equal((const char *)records[i * 3 + 1], path))
       return 75;
     const word header = records[3 * i];
+    if (image_path((const void *)header) != (const char *)records[3 * i + 1] ||
+        image_path((const void *)(header + 0x3fff)) != (const char *)records[3 * i + 1])
+      return 101;
+    // Each fixture maps its header at the start of a single 16 KiB TEXT.
+    if (!immutable((const void *)header, 0x4000) ||
+        !immutable((const void *)(header + 0x3fff), 1) ||
+        immutable((const void *)(header + 0x3fff), 2) ||
+        immutable((const void *)(header - 1), 2))
+      return 98;
     if (resolve((const void *)header, result + 1) != 1 || result[0] != 11 || result[5] != 66 ||
         !equal((const char *)result[1], path) || result[2] != header ||
         !equal((const char *)result[3], "__dso_handle") || result[4] != header)
