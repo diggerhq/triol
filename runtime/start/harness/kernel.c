@@ -537,6 +537,13 @@ static void serve(u64 kind, u64 *f) {
     }
 #endif
     if (thread_ready && nr == (u64)-31) {
+#ifdef C05_UNIX
+      if ((u32)f[1] != 3) {
+        extern u32 c05_receive_poll(const struct ports *, const u64 *);
+        f[0] = c05_receive_poll(&C05_PORTS, f);
+        return;
+      }
+#endif
       f[0] = task_rpc(f);
       return;
     }

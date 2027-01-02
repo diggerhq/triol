@@ -113,3 +113,42 @@ pub extern "C" fn c05_runloop(
     }
     status
 }
+
+/// A zero-time receive needs no user copy when the queue is empty. Refuse
+/// queued traffic without dequeuing it until trailer copyout is supported.
+#[no_mangle]
+pub extern "C" fn c05_receive_poll(ports: &Ports, args: &[u64; 7]) -> u32 {
+    use tirol_mach::abi::{
+        RCV_INVALID_NAME, RCV_MSG, RCV_TIMED_OUT, RCV_TIMEOUT, SEND_INVALID_HEADER,
+    };
+    const POLL: u32 = RCV_MSG | RCV_TIMEOUT;
+    // Observed CFRunLoop options include LARGE, VOUCHER and a trailer request.
+    const CF_POLL: u32 = POLL | 0x0700_0804;
+    if !matches!(args[1] as u32, POLL | CF_POLL)
+        || args[2] as u32 != 0
+        || args[5] as u32 != 0
+        || args[6] as u32 != 0
+    {
+        return SEND_INVALID_HEADER;
+    }
+    let Some((_, _, task)) = ports.thread else {
+        return RCV_INVALID_NAME;
+    };
+    let name = args[4] as u32;
+    let mut members = [0; tirol_mach::MAX_NAMES];
+    let count = match ports.ipc.set_members(task, name, &mut members) {
+        Ok(n) => n,
+        Err(_) => {
+            members[0] = name;
+            1
+        }
+    };
+    for &member in &members[..count] {
+        match ports.ipc.queued(task, member) {
+            Some(0) => {}
+            Some(_) => return SEND_INVALID_HEADER,
+            None => return RCV_INVALID_NAME,
+        }
+    }
+    RCV_TIMED_OUT
+}

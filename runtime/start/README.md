@@ -695,6 +695,14 @@ Arming (-93, -95) returns KERN_NOT_SUPPORTED. No timer fires.
 The signed Unix fixture exercises both port types beyond the capacity
 of the name table, including failed construction and stale names.
 
+The Unix profile also supports receive-only mach_msg polls (-31) with
+zero timeout, send size and notify name. Options 0x102 and the observed
+CFRunLoop 0x07000906 are accepted. An empty receive right or a set with
+no queued messages returns MACH_RCV_TIMED_OUT without writing the buffer.
+Invalid and stale names return MACH_RCV_INVALID_NAME. Queued messages,
+blocking waits and trailer delivery remain unsupported. The harness
+rejects these without consuming a message.
+
 Darwin kqueue (362) allocates in the same descriptor table as sockets
 and files. The single-task profile connects kevent64 (369) and
 kevent_qos (374) to K04 for EVFILT_USER only, up to 64 registrations.
