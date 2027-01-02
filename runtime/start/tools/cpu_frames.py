@@ -64,7 +64,14 @@ with tempfile.TemporaryDirectory() as tmp:
                   opts + ["--extended-frames"], opts + ["--ram-base", "0x49000000"],
                   opts + ["--fp-off"], opts + ["--mutate", "sp-misalign"]]:
         check(out / "bad", s1, images, flags, (2, "requires"))
-    check(out / "small", s1, images, opts)
+    small = check(out / "small", s1, images, opts)
+    # Increase only the low layout stack. Include the pthread frame and
+    # leave the nonresident guard its own slot at the frame ceiling.
+    count = 16 + 33792 - small["pages"]
+    full = check(out / "full", s1, images, opts + ["--stack-size", hex(count * page)])
+    assert full["pages"] == 33792
+    check(out / "over", s1, images, opts + ["--stack-size", hex((count + 1) * page)],
+          (1, "OutOfMemory"))
 
     # Two signed dependencies cross the 128 MiB store and 303,104 action caps.
     obj, padding = out / "dense.o", out / "padding"
