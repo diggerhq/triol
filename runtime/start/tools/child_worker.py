@@ -22,8 +22,10 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
                     "-no_uuid", "-adhoc_codesign", "-no_fixup_chains", "-pagezero_size", "0x4000",
                     "-o", client, obj, system], check=True)
-    for mode, enabled, expected in [("S", "0", 78), ("S", "1", 37), ("P", "1", 37)]:
-        env = dict(os.environ, C05_SINGLE_CHILD="1", C05_CHILD_WORKER=enabled)
+    for mode, enabled, queues, expected in [
+            ("S", "0", "0", 78), ("S", "1", "0", 37), ("P", "1", "0", 37), ("P", "1", "1", 37),
+            ("T", "1", "0", 78), ("T", "1", "1", 37)]:
+        env = dict(os.environ, C05_SINGLE_CHILD="1", C05_CHILD_WORKER=enabled, C05_CHILD_KQUEUE=queues)
         env.pop("C05_BOOTSTRAP_SERVICE", None)
         env.pop("C05_BOOTSTRAP_SECOND_SERVICE", None)
         if mode == "P":
@@ -31,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["sh", root / "harness/build.sh", out], check=True,
                        env=env)
         for label, slides in run["SLIDES"].items():
-            dest = out / (mode + enabled + label)
+            dest = out / (mode + enabled + queues + label)
             rc, result, err = run["tstart"](str(dest), files, slides,
                 images=[(run["MAIN"], str(client)), (run["LIBSYS"], str(system))],
                 extra=["--aliases", "--verify-signatures"], args=[run["MAIN"], mode])
@@ -41,5 +43,5 @@ with tempfile.TemporaryDirectory() as tmp:
             pack(catalog, [dest], **({"large_child": True} if large else {}))
             serial = run["qemu"](str(dest), str(out / "kernel.elf"), 15, catalog=catalog)
             if f"C05 K EXIT status={expected} via=libSystem" not in serial or "el1_traps=0" not in serial:
-                raise RuntimeError((mode, label, enabled, serial[-1000:]))
-            print("PASS signed child worker", mode, label, enabled, expected)
+                raise RuntimeError((mode, label, enabled, queues, serial[-1000:]))
+            print("PASS signed child worker", mode, label, enabled, queues, expected)

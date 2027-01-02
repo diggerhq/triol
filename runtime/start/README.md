@@ -1254,3 +1254,20 @@ both exec peers through the three-task registry and dead-name sequence,
 then reuses each worker with its original offsets. Each enabled probe
 must exit 37 with zero EL1 traps on both slide sets. These are wire-level
 controls. They do not establish AppKit or LSDMachListener startup.
+
+### Child kqueue creation
+
+Add `C05_CHILD_KQUEUE=1` to the child build to route syscall 362 to
+K04. F01 assigns the lowest free descriptor and owns all aliases. The
+limit is eight distinct queues per process within the shared pool of
+64 open descriptions. The final close releases the queue, including
+when dup2 replaces its last descriptor. The initial flags are read/write
+and close-on-exec. Process confinement excludes even aliases with
+FD_CLOEXEC cleared from fork and exec. See XNU xnu-12377.121.6
+`bsd/kern/kern_event.c` lines 3066–3070 and `bsd/kern/kern_descrip.c`
+lines 1003–1007 for those interface rules.
+
+The T and U cases in `tools/child_worker.py` cover creation, aliases,
+exhaustion, close, reuse, fork, exec and exit on both slide sets. The
+disabled control expects ENOSYS. Child event registration and retrieval,
+including syscall 374, remain outside this change.

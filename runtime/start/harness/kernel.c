@@ -621,7 +621,7 @@ static u32 sysctl_call(const u64 *f) {
   return c05_sysctl(mib, f, len, SYSREG_R(CTR_EL0), hz);
 }
 
-static void serve(u64 kind, u64 *f) {
+static void serve_inner(u64 kind, u64 *f) {
   u64 esr = SYSREG_R(ESR_EL1), ec = esr >> 26, elr = f[31], spsr = f[32];
   if (kind != 8 || (spsr & 0xf) != 0) {
     el1_traps++;
@@ -786,6 +786,15 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
 #ifdef C05_SINGLE_CHILD
+#ifdef C05_CHILD_KQUEUE
+    if (thread_ready && nr == 362) {
+      extern long c05_kqueue(struct files *);
+      long result = c05_kqueue(&C05_FILES);
+      if (result < 0) f[32] |= 1ul << 29;
+      f[0] = result < 0 ? -result : result;
+      return;
+    }
+#endif
     if (thread_ready && child_call(nr, f)) return;
 #ifdef C05_CHILD_WORKER
     if (thread_ready && replaced && (nr == 366 || nr == 368)) {
@@ -985,6 +994,20 @@ u64 c05_workq_stack(u64 size, u64 guard) {
 }
 extern void c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *, u32);
 #endif
+
+static void serve(u64 kind, u64 *f) {
+#ifdef C05_CHILD_KQUEUE
+  /* Capture before exit/exec can switch frames. F01 owns all aliases. */
+  u64 nr = f[16];
+#endif
+  serve_inner(kind, f);
+#ifdef C05_CHILD_KQUEUE
+  if (thread_ready && (nr == 1 || nr == 6 || nr == 399 || nr == 59 || nr == 90)) {
+    extern void c05_reap_kqueues(struct files *);
+    c05_reap_kqueues(&C05_FILES);
+  }
+#endif
+}
 
 void trap(u64 kind, u64 *f) {
   tirol_fpsimd_save(&task_fp);

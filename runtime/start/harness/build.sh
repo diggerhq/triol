@@ -11,6 +11,10 @@ if [ "${C05_CHILD_WORKER:-0}" = 1 ]; then
   C05_SINGLE_CHILD=1
   KF="$KF -DC05_CHILD_WORKER -DC05_WORKER"
 fi
+if [ "${C05_CHILD_KQUEUE:-0}" = 1 ]; then
+  C05_SINGLE_CHILD=1
+  KF="$KF -DC05_CHILD_KQUEUE"
+fi
 if [ "${C05_EXT2:-0}" = 1 ]; then C05_SINGLE_CHILD=1; fi
 if [ -n "${C05_BOOTSTRAP_SECOND_SERVICE:-}" ] && [ -z "${C05_BOOTSTRAP_SERVICE:-}" ]; then
   echo "C05_BOOTSTRAP_SECOND_SERVICE requires C05_BOOTSTRAP_SERVICE" >&2
@@ -43,6 +47,7 @@ export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$root=/triol"
 set --
 if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- --features sample-files; fi
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then set -- "$@" --features serial-stdin; fi
+if [ "${C05_CHILD_KQUEUE:-0}" = 1 ]; then set -- "$@" --features child-kqueue; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then set -- "$@" --features single-child; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then set -- "$@" --features ext2; fi
 if [ "${C05_CHILD_WORKER:-0}" = 1 ]; then set -- "$@" --features child-worker; fi
