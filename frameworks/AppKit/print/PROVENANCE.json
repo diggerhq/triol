@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u17-appkit-print",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer U17 worker"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5), U17, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "OpenComputer and GitHub Actions",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": ["Class and selector names, NSPrintInfo default margins (72/72/90/90 pt), default pagination and centring, and the sharing service identifiers are public interface facts from model knowledge; no SDK, reference capture or Mac observation. PDF structure follows the public ISO 32000 / PDF 1.4 format description. GNUstep-gui, Cocotron and cairo were allowed but not used. tests/receipt.profile is produced by this code (a regression golden), not a Mac reference."],
+    "notes": "Original Rust and synthetic tests under the repository license. No source imports, no fonts embedded (standard 14 names only), no artwork. rustc, qpdf and poppler-utils are external host tools only."
+  }]
+}
