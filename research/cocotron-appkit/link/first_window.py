@@ -10,7 +10,7 @@ from link.appkit import AK, exports, measure, output, require
 
 CLASSES = {"_OBJC_CLASS_$_NSApplication", "_OBJC_CLASS_$_NSWindow"}
 RUNTIME = {"_objc_alloc", "_objc_msgSend", "_objc_release", "_objc_autoreleasePoolPush",
-           "_objc_autoreleasePoolPop", "___CFConstantStringClassReference", "_write"}
+           "_objc_autoreleasePoolPop", "___CFConstantStringClassReference", "_write", "_strcmp"}
 WINDOW = {"initWithContentRect:styleMask:backing:defer:", "isVisible", "windowNumber",
           "setTitle:", "makeKeyAndOrderFront:", "display", "flushWindow", "orderOut:"}
 
@@ -30,13 +30,14 @@ def run(src, appkit, work):
     require("external calls", set(output("llvm-nm", "-u", obj)), CLASSES | RUNTIME)
     names = output("llvm-objdump", "--macho", "--section=__TEXT,__objc_methname", obj)
     selectors = {line.split()[1] for line in names if re.match(r"^[0-9a-f]{16}\s", line)}
-    require("selector coverage", selectors, WINDOW | {"sharedApplication"})
+    require("selector coverage", selectors, WINDOW | {"sharedApplication", "activateIgnoringOtherApps:", "run"})
     require("AppKit install name", output("llvm-objdump", "--macho", "--dylib-id", appkit)[-1], AK)
     require("missing exports", CLASSES - exports(appkit), set())
     methods = {line.split(" t ", 1)[1] for line in output("llvm-nm", appkit) if " t " in line}
     needed = {f"-[NSWindow {name}]" for name in WINDOW} | {"+[NSApplication sharedApplication]"}
+    needed.update({"-[NSApplication activateIgnoringOtherApps:]", "-[NSApplication run]"})
     require("missing method symbols", needed - methods, set())
-    print("ARM64 object only: 2 AppKit classes, 9 method symbols, 7 runtime imports")
+    print("ARM64 object only: 2 AppKit classes, 11 method symbols, 8 runtime imports")
 
 
 if __name__ == "__main__":

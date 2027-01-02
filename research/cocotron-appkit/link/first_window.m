@@ -2,14 +2,16 @@
 #import <AppKit/NSApplication.h>
 #import <AppKit/NSWindow.h>
 #include <unistd.h>
+#include <string.h>
 
 #define TRACE(message) (void)write(2, message "\n", sizeof(message))
 
-int main(void) {
+int main(int argc, char **argv) {
     TRACE("window: entered");
     @autoreleasepool {
         TRACE("window: pool");
-        if (![NSApplication sharedApplication]) return 41;
+        NSApplication *app = [NSApplication sharedApplication];
+        if (!app) return 41;
         TRACE("window: application");
         NSWindow *window = [[NSWindow alloc]
             initWithContentRect:NSMakeRect(60, 60, 400, 240)
@@ -27,6 +29,11 @@ int main(void) {
         [window display];
         [window flushWindow];
         TRACE("window: flushed");
+        if (argc == 2 && strcmp(argv[1], "--present") == 0) {
+            [app activateIgnoringOtherApps:YES];
+            TRACE("window: dispatch");
+            [app run];
+        }
         [window orderOut:nil];
         if ([window isVisible]) return 46;
         [window release];
