@@ -1,0 +1,30 @@
+[
+  {
+    "name": "mdns",
+    "url": "https://github.com/apple-oss-distributions/mDNSResponder",
+    "revision": "61de0bf443286e23638b49252cda929ddfae637c",
+    "license": "BSD-3-Clause",
+    "files": {"mDNSShared/dns_sd.h": "dns_sd.h"}
+  },
+  {
+    "name": "discovery",
+    "url": "https://github.com/apple-oss-distributions/mDNSResponder",
+    "revision": "61de0bf443286e23638b49252cda929ddfae637c",
+    "license": "APSL-2.0",
+    "files": {
+      "APPLE_LICENSE": "LICENSE",
+      "mDNSWindows/DNSServices/DNSServiceDiscovery.h": "DNSServiceDiscovery.h"
+    }
+  },
+  {
+    "name": "heimdal",
+    "url": "https://github.com/heimdal/heimdal",
+    "revision": "1c0dbcaed7bc243b994564e79eac88e6c55d6efd",
+    "license": "BSD-3-Clause",
+    "files": {
+      "LICENSE": "LICENSE",
+      "lib/gssapi/gssapi/gssapi.h": "gssapi/gssapi.h",
+      "lib/gssapi/gssapi/gssapi_oid.h": "gssapi/gssapi_oid.h"
+    }
+  }
+]
