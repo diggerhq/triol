@@ -53,3 +53,45 @@ of five (slot 0x1aa360, target 0xc7b64). The routine handles logging.
 NSProcessInfo reads arguments via `_NSGetArgc` and `_NSGetArgv`. A strict
 build still needs a real Foundation dependency and guest verification of
 constructor execution.
+
+## Strict text dependency experiment
+
+Run `link/strict.py` independently of the AppKit diagnostic. It builds a
+CoreText constants library and nine UIFoundation units including the two
+text keys required by Ghostty. This is a partial implementation. For example,
+the upstream text block drawing and non-keyed paragraph encoding paths
+still contain unimplemented methods. The check measures linking only.
+
+Use the same pinned source tree and LLVM tools as above. Stage a scratch
+root from [I02](../../darling-userland/README.md) ARM64 libraries. Set
+`external` to the absolute build path ending in `src/external` and
+`system` to the absolute directory containing the staged ARM64 libSystem
+re-exports at their `/usr/lib/system` names. Use the same source-built
+stack throughout. No Apple SDK or AppKit diagnostic image is needed.
+
+```sh
+sdk="$scratch/sdk"
+fw="$sdk/System/Library/Frameworks"
+mkdir -p "$sdk/usr/lib" "$fw/Foundation.framework/Versions/C" \
+  "$fw/CoreFoundation.framework/Versions/A"
+ln -s "$external/objc4/runtime/libobjc.A.dylib" "$sdk/usr/lib/libobjc.A.dylib"
+ln -s "$external/libsystem/libSystem.B.dylib" "$sdk/usr/lib/libSystem.B.dylib"
+ln -s "$system" "$sdk/usr/lib/system"
+ln -s "$external/foundation/Foundation_arm64" "$fw/Foundation.framework/Versions/C/Foundation"
+ln -s "$external/corefoundation/CoreFoundation_arm64" "$fw/CoreFoundation.framework/Versions/A/CoreFoundation"
+python3 -IB link/strict.py "$scratch/src" "$scratch/text" "$sdk"
+```
+
+Use a fresh output directory. The linker needs CoreFoundation under its
+install name to follow Foundation's re-export. The script disables default
+search paths, requires strict resolution, checks both install names and
+decodes chained imports. CoreText must bind its constant string class to
+CoreFoundation. UIFoundation must export both text keys and bind the tracking
+key to CoreText. No weak imports or special ordinals are accepted. Run
+`sh check.sh` for offline rejection controls.
+
+The measured provider SHA-256 prefixes are `463a5f7c` (Foundation),
+`d16cf949` (CoreFoundation), `86d1d523` (libobjc) and `07ec9871` (libSystem).
+The linker warns about dependencies targeting newer macOS versions, including
+kernel 14 and dyld 26.4. A successful link does not establish deployment
+compatibility or guest execution. Keep all build products outside Git.
