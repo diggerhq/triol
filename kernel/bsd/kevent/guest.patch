@@ -1,0 +1,180 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -17,5 +17,6 @@
+ [dependencies]
+ tirol-kevent-ext = { path = "../../kevent-ext" }
+-tirol-kevent-syscalls = { path = ".." }
++tirol-kevent-syscalls = { path = "../../kevent-syscalls" }
++tirol-bsd-kevent = { path = "../kevent" }
+ tirol-bsd = { path = "../../bsd" }
+ tirol-events = { path = "../../events" }
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,12 +1,3 @@
+-//! K04-1 QEMU guest harness: K04's harness (kernel/kevent-ext/qemu at
+-//! worker/K04 14d7bd10) with its Darwin calls routed the way the kernel's
+-//! trap layer will route them. Every `svc #0x80` goes first to
+-//! `tirol_kevent_syscalls::route` (BSD 369/374/375 to K04's call layer over
+-//! B02's `TrapFrame`); what it declines goes to B02's decoder (`exit` 1; the
+-//! Mach range to F04's `Ipc`: mach_reply_port 26, task_self 28,
+-//! mach_port_deallocate 18, mach_port_mod_refs 19, mach_msg 31); the rest to
+-//! the harness's own descriptor calls (read 3, write 4, close 6, pipe 42,
+-//! kqueue 362; anything else ENOSYS).
+-//!
++//! B02-1 EL0 test using the K04-1 guest fixtures.
+ //! MMU off, EL1 kernel, EL0 threads. The EL1 physical timer (GICv3 INTID 30)
+ //! drives engine deadlines and a per-case watchdog. Each case is one
+@@ -20,5 +11,5 @@
+ //! Blocking: the router's `Outcome::Block(p)` parks the thread in F03's scheduler; the
+ //! engine's `Wake::Wait(id)` unparks it; when it runs again the harness calls
+-//! `tirol_kevent_syscalls::resume` (which may block again: a rewait). `Wake::Thread(t)` is a
++//! `tirol_bsd_kevent::resume` (which may block again: a rewait). `Wake::Thread(t)` is a
+ //! thread request: before the next pick the kernel calls `Engine::service`
+ //! for `t` and, if that returns events, spawns a detached EL0 workqueue
+@@ -41,9 +32,9 @@
+ use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
+
+-use tirol_bsd::{Request, Trap, Unsupported};
++use tirol_bsd::{Pid, Task, Unsupported};
++use tirol_bsd_kevent::{self as bsd, Ctx, Outcome, Parked};
+ use tirol_kevent_ext::abi::{errno::*, Kev, KEVENT_QOS_SIZE};
+ use tirol_kevent_ext::calls::UserMem;
+ use tirol_kevent_ext::engine::{Engine, Ports, Rcv, Target, Wake};
+-use tirol_kevent_syscalls::{self as router, Ctx, Outcome, Parked};
+ use tirol_mach::{msg, Ipc, MsgErr, TaskId};
+ use tirol_traps::TrapFrame;
+@@ -375,4 +366,5 @@
+
+ struct Kernel {
++    bsd_task: Option<Task>,
+     eng: Eng,
+     /// F01 descriptors (set at the first case, renewed per case).
+@@ -400,4 +392,5 @@
+
+ static mut K: Kernel = Kernel {
++    bsd_task: None,
+     eng: Engine::new(125, 3),
+     files: None,
+@@ -585,7 +578,7 @@
+     }
+
+-    /// K04-1: offer the trap to the router (BSD 369/374/375 to K04's call
+-    /// layer). None: not one of its numbers, frame untouched.
+-    fn route(&mut self, t: usize, esr: u64) -> Option<Ret> {
++    /// B02 handles exit, getpid and all three kevents. The MMU-off
++    /// fixture owns pipe writes, other local descriptors and Mach traps.
++    fn darwin(&mut self, t: usize, esr: u64) -> Option<End> {
+         let mut bf = to_bsd(self.sched.ctx(t));
+         let now = now_ns();
+@@ -603,5 +596,6 @@
+             task: task.unwrap(),
+         };
+-        let o = router::route(
++        let o = bsd::handle_svc(
++            self.bsd_task.as_mut().unwrap(),
+             esr,
+             &mut bf,
+@@ -614,11 +608,31 @@
+                 wake: &mut sink(sched, reqs),
+             },
+-        )?;
++            |_, _, _, _, _| Outcome::Unsupported(Unsupported::Bsd(4)),
++        );
+         self.drain_unsupported();
+-        from_bsd(&bf, self.sched.ctx_mut(t));
+-        Some(match o {
+-            Outcome::Resume => Ret::Done,
+-            Outcome::Block(p) => self.block_on(t, p),
+-        })
++        let r = match o {
++            Outcome::Resume => {
++                from_bsd(&bf, self.sched.ctx_mut(t));
++                Ret::Done
++            }
++            Outcome::Block(p) => {
++                assert_eq!(bf, to_bsd(self.sched.ctx(t)));
++                self.block_on(t, p)
++            }
++            Outcome::Exit { code, .. } => return Some(End::Exit(u64::from(code))),
++            Outcome::Unsupported(Unsupported::Mach(n)) => return self.mach_trap(t, n),
++            Outcome::Unsupported(_) => self.bsd_local(t),
++            Outcome::KernelPanic(p) => panic!("BSD {p:?}"),
++        };
++        let f = self.sched.ctx_mut(t);
++        match r {
++            Ret::Ok(v, x1) => set_ok(f, v, x1),
++            Ret::Err(e) => set_err(f, e),
++            Ret::Blocked | Ret::Done => {}
++            Ret::Resume => {
++                let _ = self.finish_pending(t);
++            }
++        }
++        None
+     }
+
+@@ -655,37 +669,4 @@
+     }
+
+-    /// Darwin call of thread `t` (`svc #0x80`): the K04-1 router first,
+-    /// then B02's decoder for exit and the Mach range (F04), then the
+-    /// harness's own descriptor calls. Some(end) ends the case.
+-    fn darwin(&mut self, t: usize, esr: u64) -> Option<End> {
+-        let r = match self.route(t, esr) {
+-            Some(r) => r,
+-            None => {
+-                let bf = to_bsd(self.sched.ctx(t));
+-                match tirol_bsd::decode(esr, &bf) {
+-                    // B02 exit(rval): the case's process ends; the status
+-                    // is rval & 0xff as B02's Outcome::Exit reports it.
+-                    Trap::Svc(Request::Exit { rval }) => {
+-                        return Some(End::Exit(u64::from(rval as u8)));
+-                    }
+-                    Trap::Svc(Request::Unsupported(Unsupported::Mach(n))) => {
+-                        return self.mach_trap(t, n);
+-                    }
+-                    _ => self.bsd_local(t),
+-                }
+-            }
+-        };
+-        let f = self.sched.ctx_mut(t);
+-        match r {
+-            Ret::Ok(v, x1) => set_ok(f, v, x1),
+-            Ret::Err(e) => set_err(f, e),
+-            Ret::Blocked | Ret::Done => {}
+-            Ret::Resume => {
+-                let _ = self.finish_pending(t);
+-            }
+-        }
+-        None
+-    }
+-
+     /// Descriptor calls no merged owner serves on this harness yet (stubs).
+     fn bsd_local(&mut self, t: usize) -> Ret {
+@@ -912,5 +893,6 @@
+                     task: task.unwrap(),
+                 };
+-                let o = router::resume(
++                let o = bsd::resume(
++                    self.bsd_task.as_ref().unwrap(),
+                     &mut bf,
+                     p,
+@@ -927,4 +909,7 @@
+                 from_bsd(&bf, self.sched.ctx_mut(t));
+                 match o {
++                    other @ (Outcome::KernelPanic(_)
++                    | Outcome::Exit { .. }
++                    | Outcome::Unsupported(_)) => panic!("resume {other:?}"),
+                     Outcome::Resume => {
+                         self.pending[t] = Pending::None;
+@@ -1115,4 +1100,5 @@
+         }
+         self.eng.reset();
++        self.bsd_task = Some(Task::new(Pid::new(1).unwrap()));
+         // A new process on the same F01 filesystem.
+         let vfs = match self.files.take() {
+@@ -1264,4 +1250,5 @@
+         );
+         self.eng.reset();
++        self.bsd_task = None;
+         if bad {
+             self.failed += 1;

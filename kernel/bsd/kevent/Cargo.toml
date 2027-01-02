@@ -1,0 +1,16 @@
+[package]
+name = "tirol-bsd-kevent"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+tirol-bsd = { path = ".." }
+tirol-kevent-syscalls = { path = "../../kevent-syscalls" }
+
+[workspace]
+
+[dev-dependencies]
+tirol-kevent-ext = { path = "../../kevent-ext" }
+tirol-memory = { path = "../../memory" }
