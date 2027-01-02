@@ -1,0 +1,68 @@
+{
+ "v": 0,
+ "note": "P03 sidecar for pilot/benchmark/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-p03-benchmark",
+   "location": "repo",
+   "paths": [
+    "README.md",
+    "PROVENANCE.json",
+    "benchmark.py",
+    "test_benchmark.py",
+    "requirements.json",
+    "check.sh",
+    ".gitignore"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer P03 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_1w2g54rsmhtx30sv for ticket P03 (worker/P03), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; run locally and on GitHub Actions, offline",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "classes": [
+    "model-generated"
+   ],
+   "notes": "Original grader and harness. Reuses the accepted P01 pilot/workload/workload.py and calls the P02 pilot/executor/executor.py CLI; no external source."
+  },
+  {
+   "id": "tirol-p03-evidence",
+   "location": "repo",
+   "paths": [
+    "evidence/**"
+   ],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer P03 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_1w2g54rsmhtx30sv for ticket P03 (worker/P03), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer; run locally and on GitHub Actions, offline",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "classes": [
+    "model-generated"
+   ],
+   "notes": "Grades produced by benchmark.py on Linux from the guest path (blocked) and the stub-blocked ranking; contains no guest or Mac binaries."
+  }
+ ]
+}

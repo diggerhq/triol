@@ -1,0 +1,706 @@
+{
+ "acceptance": "not met",
+ "acceptance_rule": "in both cold and warm: the good build and at least one intentional failure graded pass against the Mac reference, from the Tirol guest, with no skips",
+ "blocked_by_capability": [
+  {
+   "blocked_steps": 20,
+   "capability": "dynamic_exec",
+   "owner": "C06",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/pass/test",
+    "cold/pass/probe:gzip-bytes",
+    "cold/pass/probe:roundtrip",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-test/test",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/pass/test",
+    "warm/pass/probe:gzip-bytes",
+    "warm/pass/probe:roundtrip",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-test/test",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 20,
+   "capability": "job_api",
+   "owner": "P02",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/pass/test",
+    "cold/pass/probe:gzip-bytes",
+    "cold/pass/probe:roundtrip",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-test/test",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/pass/test",
+    "warm/pass/probe:gzip-bytes",
+    "warm/pass/probe:roundtrip",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-test/test",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 20,
+   "capability": "shell_userland",
+   "owner": "I02",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/pass/test",
+    "cold/pass/probe:gzip-bytes",
+    "cold/pass/probe:roundtrip",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-test/test",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/pass/test",
+    "warm/pass/probe:gzip-bytes",
+    "warm/pass/probe:roundtrip",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-test/test",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 20,
+   "capability": "spawn_wait",
+   "owner": "F06",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/pass/test",
+    "cold/pass/probe:gzip-bytes",
+    "cold/pass/probe:roundtrip",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-test/test",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/pass/test",
+    "warm/pass/probe:gzip-bytes",
+    "warm/pass/probe:roundtrip",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-test/test",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 16,
+   "capability": "files",
+   "owner": "F01",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/pass/test",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-test/test",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/pass/test",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-test/test",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 16,
+   "capability": "job_storage",
+   "owner": "F09",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/pass/test",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-test/test",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/pass/test",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-test/test",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 12,
+   "capability": "fs_semantics",
+   "owner": "K05",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 12,
+   "capability": "toolchain",
+   "owner": "F08",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 12,
+   "capability": "vm_interface",
+   "owner": "K02",
+   "steps": [
+    "cold/pass/configure",
+    "cold/pass/build",
+    "cold/fail-test/configure",
+    "cold/fail-test/build",
+    "cold/fail-compile/configure",
+    "cold/fail-compile/build",
+    "warm/pass/configure",
+    "warm/pass/build",
+    "warm/fail-test/configure",
+    "warm/fail-test/build",
+    "warm/fail-compile/configure",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 10,
+   "capability": "make",
+   "owner": "I02",
+   "steps": [
+    "cold/pass/build",
+    "cold/pass/test",
+    "cold/fail-test/build",
+    "cold/fail-test/test",
+    "cold/fail-compile/build",
+    "warm/pass/build",
+    "warm/pass/test",
+    "warm/fail-test/build",
+    "warm/fail-test/test",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 6,
+   "capability": "signals",
+   "owner": "K03",
+   "steps": [
+    "cold/pass/configure",
+    "cold/fail-test/configure",
+    "cold/fail-compile/configure",
+    "warm/pass/configure",
+    "warm/fail-test/configure",
+    "warm/fail-compile/configure"
+   ]
+  },
+  {
+   "blocked_steps": 6,
+   "capability": "threads",
+   "owner": "K01",
+   "steps": [
+    "cold/pass/build",
+    "cold/fail-test/build",
+    "cold/fail-compile/build",
+    "warm/pass/build",
+    "warm/fail-test/build",
+    "warm/fail-compile/build"
+   ]
+  },
+  {
+   "blocked_steps": 4,
+   "capability": "public_cli",
+   "owner": "G3",
+   "steps": [
+    "cold/pass/probe:gzip-bytes",
+    "cold/pass/probe:roundtrip",
+    "warm/pass/probe:gzip-bytes",
+    "warm/pass/probe:roundtrip"
+   ]
+  }
+ ],
+ "blocked_by_owner": [
+  {
+   "blocked_steps": 20,
+   "owner": "C06"
+  },
+  {
+   "blocked_steps": 20,
+   "owner": "F06"
+  },
+  {
+   "blocked_steps": 20,
+   "owner": "I02"
+  },
+  {
+   "blocked_steps": 20,
+   "owner": "P02"
+  },
+  {
+   "blocked_steps": 16,
+   "owner": "F01"
+  },
+  {
+   "blocked_steps": 16,
+   "owner": "F09"
+  },
+  {
+   "blocked_steps": 12,
+   "owner": "F08"
+  },
+  {
+   "blocked_steps": 12,
+   "owner": "K02"
+  },
+  {
+   "blocked_steps": 12,
+   "owner": "K05"
+  },
+  {
+   "blocked_steps": 6,
+   "owner": "K01"
+  },
+  {
+   "blocked_steps": 6,
+   "owner": "K03"
+  },
+  {
+   "blocked_steps": 4,
+   "owner": "G3"
+  }
+ ],
+ "cases": {
+  "blocked": 6,
+  "fail": 0,
+  "flaky": 0,
+  "pass": 0,
+  "unsupported": 0
+ },
+ "detail": [
+  {
+   "condition": "cold",
+   "executor": "stub:blocked",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "files",
+      "fs_semantics",
+      "make",
+      "shell_userland",
+      "toolchain",
+      "vm_interface",
+      "threads"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "signals",
+      "files",
+      "fs_semantics",
+      "shell_userland",
+      "toolchain",
+      "vm_interface"
+     ],
+     "status": "blocked"
+    },
+    "probe:gzip-bytes": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "dynamic_exec",
+      "spawn_wait",
+      "shell_userland",
+      "public_cli"
+     ],
+     "status": "blocked"
+    },
+    "probe:roundtrip": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "dynamic_exec",
+      "spawn_wait",
+      "shell_userland",
+      "public_cli"
+     ],
+     "status": "blocked"
+    },
+    "test": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "files",
+      "make",
+      "shell_userland"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "pass"
+  },
+  {
+   "condition": "cold",
+   "executor": "stub:blocked",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "files",
+      "fs_semantics",
+      "make",
+      "shell_userland",
+      "toolchain",
+      "vm_interface",
+      "threads"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "signals",
+      "files",
+      "fs_semantics",
+      "shell_userland",
+      "toolchain",
+      "vm_interface"
+     ],
+     "status": "blocked"
+    },
+    "test": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "files",
+      "make",
+      "shell_userland"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "fail-test"
+  },
+  {
+   "condition": "cold",
+   "executor": "stub:blocked",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "files",
+      "fs_semantics",
+      "make",
+      "shell_userland",
+      "toolchain",
+      "vm_interface",
+      "threads"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "signals",
+      "files",
+      "fs_semantics",
+      "shell_userland",
+      "toolchain",
+      "vm_interface"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "fail-compile"
+  },
+  {
+   "condition": "warm",
+   "executor": "stub:blocked",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "files",
+      "fs_semantics",
+      "make",
+      "shell_userland",
+      "toolchain",
+      "vm_interface",
+      "threads"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "signals",
+      "files",
+      "fs_semantics",
+      "shell_userland",
+      "toolchain",
+      "vm_interface"
+     ],
+     "status": "blocked"
+    },
+    "probe:gzip-bytes": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "dynamic_exec",
+      "spawn_wait",
+      "shell_userland",
+      "public_cli"
+     ],
+     "status": "blocked"
+    },
+    "probe:roundtrip": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "dynamic_exec",
+      "spawn_wait",
+      "shell_userland",
+      "public_cli"
+     ],
+     "status": "blocked"
+    },
+    "test": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "files",
+      "make",
+      "shell_userland"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "pass"
+  },
+  {
+   "condition": "warm",
+   "executor": "stub:blocked",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "files",
+      "fs_semantics",
+      "make",
+      "shell_userland",
+      "toolchain",
+      "vm_interface",
+      "threads"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "signals",
+      "files",
+      "fs_semantics",
+      "shell_userland",
+      "toolchain",
+      "vm_interface"
+     ],
+     "status": "blocked"
+    },
+    "test": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "files",
+      "make",
+      "shell_userland"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "fail-test"
+  },
+  {
+   "condition": "warm",
+   "executor": "stub:blocked",
+   "notes": [],
+   "problems": [
+    "blocked before completion"
+   ],
+   "status": "blocked",
+   "steps": {
+    "build": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "files",
+      "fs_semantics",
+      "make",
+      "shell_userland",
+      "toolchain",
+      "vm_interface",
+      "threads"
+     ],
+     "status": "blocked"
+    },
+    "configure": {
+     "detail": "stub: capability owner not accepted (requirements.json)",
+     "missing": [
+      "job_api",
+      "job_storage",
+      "dynamic_exec",
+      "spawn_wait",
+      "signals",
+      "files",
+      "fs_semantics",
+      "shell_userland",
+      "toolchain",
+      "vm_interface"
+     ],
+     "status": "blocked"
+    }
+   },
+   "variant": "fail-compile"
+  }
+ ],
+ "job": "p01-zlib-1.3.1-static",
+ "mac_reference": "pilot/workload/evidence/mac (sessions a, b)",
+ "steps": {
+  "blocked": 20,
+  "fail": 0,
+  "flaky": 0,
+  "pass": 0,
+  "unsupported": 0
+ },
+ "v": 0
+}
