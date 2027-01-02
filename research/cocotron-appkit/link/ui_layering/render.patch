@@ -1,0 +1,73 @@
+--- a/Accessibility.swift
++++ b/Accessibility.swift
+@@ -90,6 +90,7 @@
+             return [AccessibleElement(label: runs.map(\.string).joined(), traits: .isStaticText)]
+         case .group(let children): return children.flatMap(\.accessibleElements)
+         case .layout(let rule, let children):
++            if case .hidden = rule { return [] }
+             if case .accessibility(let attachment, let environment) = rule {
+                 if attachment.hidden { return [] }
+                 let nodes = attachment.siblings ?? children
+--- a/Effects.swift
++++ b/Effects.swift
+@@ -42,6 +42,7 @@
+         clips.allSatisfy { $0.contains(x, y) }
+     }
+     public func hitTest(x: Double, y: Double) -> Bool {
++        guard hittable else { return false }
+         let u = x - self.x, v = y - self.y
+         if let hitRegion { return hitRegion.contains(u,v) }
+         return u >= 0 && v >= 0 && u < width && v < height
+--- a/Image.swift
++++ b/Image.swift
+@@ -161,24 +161,24 @@
+                                    environment: EnvironmentValues = .init(),
+                                    text: (([Text.Run]) -> ImagePlane?)? = nil) -> ImagePlane? {
+         let output = Content._makeView(view: .init(content), inputs: .init(environment: environment))
+-        var lines: [ImagePlane] = []
++        // Decorations and ratio probes measure text out of paint order, so each
++        // text leaf is rendered from its own runs when it is painted.
++        func line(_ runs: [Text.Run]) -> ImagePlane? {
++            if let text { return text(runs) }
++            return fonts.render(runs, in: environment.colorScheme)
++        }
+         guard let fit = LayoutResult.fit(output.node, width: width, height: height, text: { runs,_,_ in
+-            let measured: ImagePlane?
+-            if let text { measured = text(runs) }
+-            else { measured = fonts.render(runs, in: environment.colorScheme) }
+-            guard let line = measured else { return nil }
+-            lines.append(line)
++            guard let line = line(runs) else { return nil }
+             return (Double(line.width),Double(line.height))
+         }),
+               fit.width > 0, fit.height > 0, fit.width <= 4096, fit.height <= 4096 else { return nil }
+         let w = Int(fit.width.rounded(.up)), h = Int(fit.height.rounded(.up))
+         var bytes = [UInt8](repeating: 0, count: w*h*4)
+         func byte(_ x: Double) -> UInt8 { UInt8(min(1,max(0,x))*255 + 0.5) }
+-        var pending = lines.makeIterator()
+         for leaf in fit.leaves {
+             let node: _ViewOutputs.Node
+-            if case .text = leaf.node {
+-                guard let plane = pending.next() else { return nil }
++            if case .text(let runs) = leaf.node {
++                guard let plane = line(runs) else { return nil }
+                 node = .layout(.bitmap(.init(plane: plane, resize: nil)), [])
+             } else { node = leaf.node }
+             for j in 0..<h {
+@@ -199,7 +199,7 @@
+                     default: return nil
+                     }
+                     let k = (j*w+i)*4
+-                    let (r,g,b,a) = rgba
++                    let (r,g,b,a) = (rgba.0, rgba.1, rgba.2, rgba.3 * leaf.opacity)
+                     guard r.isFinite,g.isFinite,b.isFinite,a.isFinite else { return nil }
+                     if a == 0 { continue }
+                     let old = Double(bytes[k+3])/255 * (1-a)
+@@ -214,7 +214,6 @@
+                 }
+             }
+         }
+-        guard pending.next() == nil else { return nil }
+         return ImagePlane(width: w, height: h, bytes: bytes)
+     }
+ }

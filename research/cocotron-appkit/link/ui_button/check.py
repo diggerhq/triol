@@ -197,6 +197,7 @@ def check_group(
     editor=None,
     scroll=None,
     access=None,
+    layer=None,
 ):
     work = a.work
     work.mkdir()
@@ -236,6 +237,7 @@ def check_group(
         *([keyboard / "Commands.swift"] if keyboard else []),
         *([editor / "Consumer.swift"] if editor else []),
         *([access / "AccessDemand.swift"] if access else []),
+        *([layer / "LayerDemand.swift"] if layer else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -259,6 +261,8 @@ def check_group(
         group |= layout.read(scroll / "imports.txt")
     if access:
         group |= layout.read(access / "imports.txt")
+    if layer:
+        group |= layout.read(layer / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -292,6 +296,24 @@ def check_group(
         )
         names |= support
         demand = (group - {conformance + "Mc"}) | support
+    if layer:
+        # Same existential rule for the hidden modifier, plus metadata the
+        # separate client needs for stored fields and the opaque position.
+        hidden = "_$s7SwiftUI15_HiddenModifierVAA04ViewD0AA"
+        support = {
+            hidden + "WP",
+            "_$s7SwiftUI12ViewModifierMp",
+            "_$s7SwiftUI14_OpacityEffectVN",
+            "_$s7SwiftUI16_FixedSizeLayoutVN",
+            "_$s7SwiftUI18_AspectRatioLayoutVN",
+            "_$s7SwiftUI25_AllowsHitTestingModifierVN",
+            "_$s7SwiftUI16_OverlayModifierVMa",
+            "_$s7SwiftUI19_BackgroundModifierVMa",
+            "_$s7SwiftUI4ViewPAAE8positionyQrSo7CGPointVFQOMQ",
+        }
+        require("layering support outside measured imports", support & (strong | weak), set())
+        names |= support
+        demand = (demand - {hidden + "Mc"}) | support
     layout.write_names(work / "exports", names)
     ids = [
         prior.CORE,
@@ -360,11 +382,15 @@ def check_group(
     require("names", {r[-1] for r in rows if r[4] == "bind"}, {n for n, _, _ in binds})
     layout.write_names(work / "remaining", strong - names)
     print(digest(image), len(binds), Counter(r[4] for r in rows), flush=True)
-    require(
-        "fixup counts",
-        (len(binds), Counter(r[4] for r in rows)),
-        fixups,
-    )
+    if fixups is None:
+        # A new group is first linked by the ARM64 replay, which pins these.
+        print("UNPINNED fixup counts", len(binds), dict(Counter(r[4] for r in rows)), flush=True)
+    else:
+        require(
+            "fixup counts",
+            (len(binds), Counter(r[4] for r in rows)),
+            fixups,
+        )
     require(
         "separate client imports",
         set(output("llvm-nm", "-uj", work / "Client.o")) & demand,
