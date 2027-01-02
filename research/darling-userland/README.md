@@ -59,3 +59,21 @@ I02 needs I01, L04 and C05. I01 is merged: licences come from its scanner
 - **C05 user-mode startup**: not available, so no dylib is loaded on a Tirol
   guest yet and no G3 CLI is run. Rows say `g3_cli: blocked`. Nothing is
   marked as loading or passing by reasoning alone.
+
+### Optional Mach deadlines for the single-task guest
+
+Use `I02_MACH_DEADLINES=1 ./run.sh /path/to/fresh-output` to select
+Darling CoreFoundation’s existing Mach timer port for finite run-loop
+deadlines. The default I02 build and its measured inventory stay unchanged.
+The single-task Unix harness has no dispatch worker to wake a sleeping
+run loop. This variant keeps main-queue dispatch and mode timers enabled.
+It requires guest clock traps and one-shot Mach timer delivery. It does
+not provide general dispatch workers or support arbitrary long waits.
+
+For a scratch rebuild, run `python3 -I runloop_timeout.py PATH/CFRunLoop.c`
+before compiling CoreFoundation. The tool checks both input and output
+hashes and refuses a second transformation. Use a disposable checkout of
+the revision in `submodules.lock`. To test without modifying that checkout,
+run `python3 -I tests/deadline.py PATH/CFRunLoop.c` on the pristine file
+with a C preprocessor installed. This checks branch selection and source
+drift. Signed guest execution requires a separate replay.
