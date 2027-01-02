@@ -90,6 +90,30 @@ python3 -I tools/summarize.py results/build-files.tsv ../v2-demand/matrix.tsv re
   `pins.json` / `profile.json`.
 - **Ticket** defined in PR #302, not yet on main.
 
+### Native Combine host link
+
+Use the L15 cache and the complete output of
+`runtime/swift/tools/concurrency.sh` from #684, including its sysroot and
+resource links. Keep the original paths available. Supply the pinned Ghostty
+1.4.0 ARM64 slice and a fresh scratch directory. Requires Git, tar, Python 3,
+llvm-nm, llvm-objdump and ld64.lld on PATH.
+
+```sh
+git fetch origin bdc1b6e3827d999c88914bc587826aa93dfe487d
+python3 -IB link/native_combine.py "$L15_CACHE" "$CONCURRENCY_OUT" "$THIN" /tmp/native-combine
+```
+
+The script compiles the U13 sources and helpers from scratch for ARM64
+macOS 27 using the L15 compiler and installed Darwin Swift modules. It
+checks that omitting concurrency fails on `_swift_task_alloc` and links
+`/tmp/native-combine/Combine` with explicit libraries and chained fixups.
+The JSON separates object references before linking from final image
+imports. It checks the 92 required exports, provider order and export
+coverage including libSystem reexports. The only special lookups are two
+weak C++ definitions. The audit reads signature metadata. Cryptographic
+verification, deployment compatibility and runtime behavior require
+separate testing. Nothing is staged.
+
 ### Combine object diagnostic
 
 From this directory, use the pinned Darling source tree from `tools/fetch.sh`
