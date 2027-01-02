@@ -24,8 +24,8 @@ extension UInt: _FormatSpecifiable {
     }
 }
 
-public struct LocalizedStringKey: ExpressibleByStringInterpolation {
-    fileprivate struct Argument {
+@frozen public struct LocalizedStringKey: ExpressibleByStringInterpolation {
+    @usableFromInline internal struct Argument {
         let specifier: String
         let value: any _FormatSpecifiable
     }
@@ -52,23 +52,27 @@ public struct LocalizedStringKey: ExpressibleByStringInterpolation {
         }
     }
 
-    @_spi(Tirol) public let lookupKey: String
+    private let key: String
+    @_spi(Tirol) public var lookupKey: String { key }
+    private let interpolated: Bool
     private let arguments: [Argument]
 
     public init(stringLiteral value: String) {
-        lookupKey = value
+        key = value
+        interpolated = false
         arguments = []
     }
 
     public init(stringInterpolation value: StringInterpolation) {
-        lookupKey = value.key
+        key = value.key
+        interpolated = true
         arguments = value.arguments
     }
 
     // Accept the original specifier or its positional form, never a C format string.
     @_spi(Tirol) public func resolved(using lookup: (String) -> String?) -> String? {
         let translation = lookup(lookupKey) ?? lookupKey
-        guard !arguments.isEmpty else { return translation }
+        guard interpolated else { return translation }
         var formatted: [String] = []
         for argument in arguments {
             guard argument.specifier.first == "%",

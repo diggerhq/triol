@@ -36,10 +36,18 @@ def run(thin, work):
     target = "arm64-apple-macosx14.0"
     prepare(work, target)
     obj = work/"Key.o"
-    subprocess.run(["swiftc", "-frontend", "-O", "-target", target, "-I", work,
+    frontend = ["swiftc", "-frontend", "-O", "-target", target, "-I", work,
                     "-disable-objc-interop", "-disable-implicit-concurrency-module-import",
-                    "-disable-implicit-string-processing-module-import", "-emit-object",
-                    "-parse-as-library", *flags, src, "-o", obj], check=True)
+                    "-disable-implicit-string-processing-module-import", "-parse-as-library", *flags, src]
+    subprocess.run([*frontend, "-emit-object", "-o", obj], check=True)
+    ir = work/"Key.ll"
+    subprocess.run([*frontend, "-emit-ir", "-o", ir], check=True)
+    constructors = [n for n in required if "13stringLiteral" in n or "19stringInterpolation" in n]
+    probe.require_equal("key constructors", len(constructors), 2)
+    definitions = [line for line in ir.read_text().splitlines() if line.startswith("define ")]
+    for symbol in constructors:
+        prefix, = (line.split("@", 1)[0] for line in definitions if f'@"{symbol[1:]}"(' in line)
+        probe.require_equal(symbol, prefix.strip().endswith("swiftcc { i64, ptr, i1, ptr }"), True)
     public = {row.split()[-1] for row in output("llvm-nm", "-gmU", obj) if "private external" not in row}
     probe.require_equal("localization definitions", sorted(public & strong), sorted(required))
     print("PASS Swift 6 client and 9 required names in the ARM64 localization object")

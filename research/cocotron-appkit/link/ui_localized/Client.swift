@@ -17,3 +17,8 @@ let unsupported: LocalizedStringKey = "\(1, specifier: "%@")"
 precondition(unsupported.resolved { _ in nil } == nil)
 let missing: LocalizedStringKey = "\(1, specifier: "")"
 precondition(missing.resolved { _ in nil } == nil)
+var literalOnly = LocalizedStringKey.StringInterpolation(literalCapacity: 4, interpolationCount: 0)
+literalOnly.appendLiteral("50%")
+let escaped = LocalizedStringKey(stringInterpolation: literalOnly)
+precondition(escaped.lookupKey == "50%%" && escaped.resolved { _ in nil } == "50%")
+precondition(MemoryLayout<LocalizedStringKey>.size == 32)

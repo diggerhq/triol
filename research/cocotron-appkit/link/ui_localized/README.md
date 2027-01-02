@@ -24,3 +24,15 @@ This original Apache-2.0 experiment uses public API shapes and measured
 names. The protocol requirement and storage are local choices. Bundle
 lookup, plural rules, locale-specific digits, Darwin layout and witness
 compatibility, rendering and guest execution remain unverified.
+
+## ARM64 return convention
+
+In the pinned slice, calls at 0x100019644 (literal) and 0x1000735b8
+(interpolation) feed the localized Text initializer at stub 0x1008ed7b0.
+Both callers mask bit zero of w2 and start the optional table name at x4.
+The frozen key uses a String, a Boolean and an argument array. The flag
+distinguishes a literal percent sign from an escaped interpolation with
+zero arguments. The old resilient key used an indirect result. The IR
+check covers the direct four-register return for both constructors.
+The exact meaning of the flag in Darwin and argument element layout
+cannot be inferred from those sites alone.
