@@ -1,0 +1,17 @@
+PASS rejected no-op kqueue_close
+/out/compat-cvejmghc
+PASS 24 exports, data, adapters, returns and trap paths
+libsystem_c 3 bound two-level
+libsystem_pthread 4 bound two-level
+libsystem_malloc 5 bound two-level
+libsystem_platform 2 bound two-level
+libdispatch 14 bound two-level
+libdyld 0 bound two-level
+libsystem_info 0 bound two-level
+libsystem_blocks 0 bound flat
+libxpc 0 bound two-level
+libobjc.A 2 bound two-level
+libSystem.B 8 bound two-level
+PASS 7 -> 0 failures, 38 private imports bound
+PASS removal restored only ___darling_nanosleep
+  "___darling_nanosleep", referenced from:
