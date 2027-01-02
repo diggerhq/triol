@@ -1,0 +1,32 @@
+{
+ "v": 0,
+ "note": "U18 sidecar for frameworks/Carbon. Engineering record, not legal clearance. Paths are relative to this directory.",
+ "records": [
+  {
+   "id": "u18-carbon-hotkeys-tis",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer thread for ticket U18"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in the U18 OpenComputer worker thread, 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "Source sent to GitHub, GitHub Actions and Claude via OpenComputer; built and run locally with clang",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "Carbon function signatures, OSStatus codes, event class/kind/parameter four-char codes, Carbon modifier bits, TIS property key names and input source IDs written from the model's knowledge of public Apple documentation; no Apple header, SDK or binary was opened",
+    "The string values of the kTIS* keys and LMGetKbdType's value 40 are unverified against a Mac",
+    "tests/symbols.tsv is derived from research/v2-demand/ranked/X04.tsv (E04, same repository) and holds only symbol names and app counts"
+   ],
+   "notes": "No Darling, Wine or other external source was read or reused. tests/ holds test-only stand-ins for CoreFoundation, X04 injection and U01 focus."
+  }
+ ]
+}

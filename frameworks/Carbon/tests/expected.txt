@@ -1,0 +1,41 @@
+install app status=0
+add types status=0
+install dispatcher status=0
+register k=28 cmd+shift TIRL/7 status=0
+register k=28 cmd+shift TIRL/8 status=-9878
+editor claims k=0e cmd+option status=0
+register k=0e cmd+option TIRL/9 status=-9878
+current id=com.apple.keylayout.US name=U.S. category=TISCategoryKeyboardInputSource type=TISTypeKeyboardLayout selected=1 ascii=1 mode=none
+editor keyDown k=28 f=100
+editor keyUp k=28 f=100
+dispatcher passes kind=5 id=7
+app hotkey pressed class=keyb sig=TIRL id=7 size=8 mods=0x300 focus=editor tag=app
+app hotkey released class=keyb sig=TIRL id=7 size=8 mods=0x300 focus=editor tag=app
+editor keyDown k=28 f=100108
+editor keyUp k=28 f=100108
+pid2 hotkey pressed k=0e
+pid2 hotkey released k=0e
+dispatcher passes kind=5 id=7
+app hotkey pressed class=keyb sig=TIRL id=7 size=8 mods=0x700 focus=editor tag=app
+app hotkey released class=keyb sig=TIRL id=7 size=8 mods=0x700 focus=editor tag=app
+saved id=com.apple.keylayout.US name=U.S. category=TISCategoryKeyboardInputSource type=TISTypeKeyboardLayout selected=1 ascii=1 mode=none
+user selects layout 1 status=0
+current id=com.apple.keylayout.German name=German category=TISCategoryKeyboardInputSource type=TISTypeKeyboardLayout selected=1 ascii=1 mode=none
+saved id=com.apple.keylayout.US name=U.S. category=TISCategoryKeyboardInputSource type=TISTypeKeyboardLayout selected=0 ascii=1 mode=none
+select saved status=0
+select null status=-50
+current id=com.apple.keylayout.US name=U.S. category=TISCategoryKeyboardInputSource type=TISTypeKeyboardLayout selected=1 ascii=1 mode=none
+secure on status=0 enabled=1
+remove dispatcher status=0
+remove again status=-50
+remove released status=0
+app hotkey pressed class=keyb sig=TIRL id=7 size=8 mods=0x300 focus=editor tag=app
+secure off status=0 enabled=0
+secure off status=-50 enabled=0
+unregister 7 status=0
+unregister 7 again status=-9879
+editor keyDown k=28 f=12010a
+editor keyUp k=28 f=12010a
+app keyDown k=28 f=100
+kbd type 40
+end
