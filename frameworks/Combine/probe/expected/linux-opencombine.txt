@@ -1,0 +1,126 @@
+just value 7
+just finished
+sequence value 1
+sequence value 2
+sequence value 3
+sequence finished
+empty finished
+fail failure odd(1)
+future value 42
+future finished
+deferred value lazy
+deferred finished
+record value 4
+record value 5
+record finished
+passthrough value 1
+passthrough value 2
+passthrough finished
+current value a
+current value b
+current value c
+current read c
+current finished
+map_filter value 20
+map_filter value 40
+map_filter value 60
+map_filter finished
+compact_map value 1
+compact_map value 3
+compact_map finished
+scan value 1
+scan value 3
+scan value 6
+scan value 10
+scan finished
+reduce value 10
+reduce finished
+remove_duplicates value 1
+remove_duplicates value 2
+remove_duplicates value 3
+remove_duplicates value 1
+remove_duplicates finished
+collect2 value [1, 2]
+collect2 value [3, 4]
+collect2 value [5]
+collect2 finished
+collect_all value [1, 2, 3]
+collect_all finished
+first_last value 4
+first_last value 6
+first_last finished
+drop_prefix value 3
+drop_prefix value 4
+drop_prefix value 5
+drop_prefix finished
+prepend_append value 1
+prepend_append value 2
+prepend_append value 5
+prepend_append value 9
+prepend_append finished
+flat_map value 1
+flat_map value 100
+flat_map value 2
+flat_map value 200
+flat_map finished
+merge value 1
+merge value 3
+merge value 2
+merge value 4
+merge finished
+zip value 1a
+zip value 2b
+zip finished
+combine_latest value 1x
+combine_latest value 2x
+combine_latest value 2y
+combine_latest finished
+try_map value 1
+try_map value 2
+try_map failure odd(5)
+catch value -1
+catch finished
+replace_error value 0
+replace_error finished
+map_error failure odd(6)
+set_failure value 1
+set_failure finished
+replace_nil value Optional(1)
+replace_nil value Optional(0)
+replace_nil value Optional(3)
+replace_nil finished
+contains value true
+contains finished
+all_satisfy value true
+all_satisfy finished
+count value 5
+count finished
+min_max value 1
+min_max value 3
+min_max finished
+output_at value 13
+output_at finished
+ignore_output finished
+eraseToAny value 2
+eraseToAny finished
+retry value 3
+retry finished
+share_a value 42
+share_a finished
+share_b value 42
+share_b finished
+demand value 1
+demand value 2
+cancel value 1
+cancel done
+assign 3
+immediate value 1
+immediate finished
+queue value 3
+queue value 6
+queue value 9
+queue finished
+delay value late
+debounce value hey
+schedule_interval fired>=3 true
+probe end

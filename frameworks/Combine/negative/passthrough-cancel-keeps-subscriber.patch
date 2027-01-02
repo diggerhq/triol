@@ -1,0 +1,18 @@
+--- a/Sources/OpenCombine/PassthroughSubject.swift
++++ b/Sources/OpenCombine/PassthroughSubject.swift
+@@ -194,13 +194,9 @@
+ 
+         override func cancel() {
+             lock.lock()
+-            if downstream.take() == nil {
+-                lock.unlock()
+-                return
+-            }
+-            let parent = self.parent.take()
++            // U13 negative-control mutation: cancel keeps the downstream and
++            // the parent link, so later sends still reach the subscriber.
+             lock.unlock()
+-            parent?.disassociate(self)
+         }
+ 
+         var description: String { return "PassthroughSubject" }

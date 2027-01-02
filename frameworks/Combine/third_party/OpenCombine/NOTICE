@@ -1,0 +1,13 @@
+OpenCombine
+Upstream: https://github.com/OpenSwiftUIProject/OpenCombine
+Revision: 4348b7071e198e75dd3dfde2d6a6762d0e16504a
+Imported into frameworks/Combine/third_party/OpenCombine by policy/imports/imports.py v0
+
+Licence Apache-2.0: 2 files; text: LICENSES/Apache-2.0.txt
+Licence BSD-2-Clause: 1 files; text: Sources/COpenCombineHelpers/include/Compiler.h
+Licence MIT: 266 files; text: LICENSE
+
+Copyright (c) 2019 Sergej Jaskiewicz
+Copyright (C) 2011-2020 Apple Inc. All rights reserved.
+Copyright (c) 2013-2016 Apple Inc. All rights reserved.
+Copyright (c) 2014 - 2020 Apple Inc. and the Swift project authors

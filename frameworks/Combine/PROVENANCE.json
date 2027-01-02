@@ -1,0 +1,55 @@
+{
+ "v": 0,
+ "note": "U13 sidecar for frameworks/Combine original files. third_party/OpenCombine has its own I01 PROVENANCE.json. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-u13-combine",
+   "location": "repo",
+   "paths": ["README.md", "check.sh", "PROVENANCE.json", "import/**", "probe/**", "negative/**", "abi/export-check.sh"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer U13 worker thread"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket U13 (worker/U13), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["model-generated"],
+   "status": "recorded",
+   "unknowns": [
+    "The probes use Combine's public API as documented by Apple and as implemented by OpenCombine; the expected trace is OpenCombine on Linux, not yet a Mac capture",
+    "negative/passthrough-cancel-keeps-subscriber.patch is a test-only mutation of the MIT OpenCombine file it patches; it is applied to a temporary copy and never to third_party/"
+   ],
+   "notes": "No Apple binary, header or SDK file was opened in this thread."
+  },
+  {
+   "id": "tirol-u13-combine-abi-facts",
+   "location": "repo",
+   "paths": ["abi/combine-binds.json"],
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": ["Claude via OpenComputer U13 worker thread"],
+   "generated": "yes",
+   "generated_by": "E01 inventory tool (worker/E01 6d25dd9a research/v2-targets) rerun by the U13 thread, 2027-01-01; demangled with swift-demangle 6.0.3",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "classes": ["apple-interface-facts", "model-generated"],
+   "status": "recorded",
+   "unknowns": [
+    "Symbol names are facts read from the bind tables of the 20 open-source E01 apps; no Apple framework binary was read. Export status is a Linux ELF build of OpenCombine, not Mach-O"
+   ],
+   "notes": "213 mangled Combine symbol names, their demangled form, which corpus apps bind them, and whether OpenCombine renamed to Combine exports the same name."
+  }
+ ]
+}

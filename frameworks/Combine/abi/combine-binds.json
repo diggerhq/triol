@@ -1,0 +1,2181 @@
+{
+ "schema": "tirol-u13-combine-binds-v1",
+ "source": {
+  "corpus": "E01 v2-targets inventory, branch worker/E01 @ 6d25dd9a, 20 apps whose Mach-O images import /System/Library/Frameworks/Combine.framework/Versions/A/Combine",
+  "symbols_are": "undefined (bound) symbol names only, leading Mach-O underscore removed; no Apple binary content"
+ },
+ "comparison": {
+  "build": "frameworks/Combine/abi/export-check.sh: OpenCombine pin renamed to module Combine, -enable-library-evolution, Linux ELF, swiftlang 6.0.3",
+  "note": "Linux approximation of the Mach-O export table; the Mac-match part comes later"
+ },
+ "summary": {
+  "symbols": 213,
+  "exported": 205,
+  "missing": 8,
+  "apps": 20
+ },
+ "symbols": [
+  {
+   "symbol": "$s16SchedulerOptions7Combine0A0PTl",
+   "demangled": "associated type descriptor for Combine.Scheduler.SchedulerOptions",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s25ObjectWillChangePublisher7Combine010ObservableA0PTl",
+   "demangled": "associated type descriptor for Combine.ObservableObject.ObjectWillChangePublisher",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "maccy",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s5Input7Combine10SubscriberPTl",
+   "demangled": "associated type descriptor for Combine.Subscriber.Input",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s5Input7Combine15TopLevelDecoderPTl",
+   "demangled": "associated type descriptor for Combine.TopLevelDecoder.Input",
+   "apps": [
+    "amethyst",
+    "codeedit",
+    "iterm2",
+    "periphery",
+    "sourcery",
+    "swiftgen",
+    "swiftlint",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s6Output7Combine15TopLevelEncoderPTl",
+   "demangled": "associated type descriptor for Combine.TopLevelEncoder.Output",
+   "apps": [
+    "xcbeautify"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s6Output7Combine9PublisherPTl",
+   "demangled": "associated type descriptor for Combine.Publisher.Output",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine06CustomA21IdentifierConvertibleMp",
+   "demangled": "protocol descriptor for Combine.CustomCombineIdentifierConvertible",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine06CustomA21IdentifierConvertibleP07combineC0AA0aC0VvgTq",
+   "demangled": "method descriptor for Combine.CustomCombineIdentifierConvertible.combineIdentifier.getter : Combine.CombineIdentifier",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine06CustomA21IdentifierConvertiblePAARlzCrlE07combineC0AA0aC0Vvg",
+   "demangled": "(extension in Combine):Combine.CustomCombineIdentifierConvertible< where A: AnyObject>.combineIdentifier.getter : Combine.CombineIdentifier",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO0A6LatestVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.CombineLatest",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO0A6LatestVyAEy_xq_Gx_q_tcfC",
+   "demangled": "Combine.Publishers.CombineLatest.init(A, B) -> Combine.Publishers.CombineLatest<A, B>",
+   "apps": [
+    "codeedit",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO0A6LatestVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.CombineLatest<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO10CompactMapVMa",
+   "demangled": "type metadata accessor for Combine.Publishers.CompactMap",
+   "apps": [
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO10CompactMapVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.CompactMap",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO10CompactMapVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.CompactMap<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO10MapKeyPathVMa",
+   "demangled": "type metadata accessor for Combine.Publishers.MapKeyPath",
+   "apps": [
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO10MapKeyPathVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.MapKeyPath",
+   "apps": [
+    "ghostty",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO10MapKeyPathVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.MapKeyPath<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty",
+    "ice",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO11AutoconnectCMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Autoconnect",
+   "apps": [
+    "ghostty",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO11AutoconnectCy_xGAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Autoconnect<A> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO11ConcatenateVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Concatenate",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO11ConcatenateVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Concatenate<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO12HandleEventsVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.HandleEvents",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO12HandleEventsVy_xGAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.HandleEvents<A> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO12ReplaceErrorVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.ReplaceError",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO12ReplaceErrorVy_xGAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.ReplaceError<A> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO14SetFailureTypeVMa",
+   "demangled": "type metadata accessor for Combine.Publishers.SetFailureType",
+   "apps": [
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO14SetFailureTypeVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.SetFailureType",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO14SetFailureTypeVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.SetFailureType<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO14SwitchToLatestVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.SwitchToLatest",
+   "apps": [
+    "codeedit",
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO14SwitchToLatestVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.SwitchToLatest<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO16RemoveDuplicatesVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.RemoveDuplicates",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "meetingbar",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO16RemoveDuplicatesVy_xGAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.RemoveDuplicates<A> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO3MapVMa",
+   "demangled": "type metadata accessor for Combine.Publishers.Map",
+   "apps": [
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO3MapVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Map",
+   "apps": [
+    "ghostty",
+    "ice",
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO3MapVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Map<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty",
+    "ice",
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO4DropVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Drop",
+   "apps": [
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO4DropVy_xGAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Drop<A> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO4ScanVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Scan",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO4ScanVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Scan<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO5DelayVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Delay",
+   "apps": [
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO5DelayVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Delay<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO5MergeVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Merge",
+   "apps": [
+    "codeedit",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO5MergeVyAEy_xq_Gx_q_tcfC",
+   "demangled": "Combine.Publishers.Merge.init(A, B) -> Combine.Publishers.Merge<A, B>",
+   "apps": [
+    "codeedit",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO5MergeVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Merge<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO6EncodeVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Encode",
+   "apps": [
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO6EncodeVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Encode<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO6FilterVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Filter",
+   "apps": [
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO6FilterVy_xGAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Filter<A> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO6Merge3VMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Merge3",
+   "apps": [
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO6Merge3VyAEy_xq_q0_Gx_q_q0_tcfC",
+   "demangled": "Combine.Publishers.Merge3.init(A, B, C) -> Combine.Publishers.Merge3<A, B, C>",
+   "apps": [
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO6Merge3Vy_xq_q0_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Merge3<A, B, C> : Combine.Publisher in Combine",
+   "apps": [
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO6Merge4VMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Merge4",
+   "apps": [
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO6Merge4VyAEy_xq_q0_q1_Gx_q_q0_q1_tcfC",
+   "demangled": "Combine.Publishers.Merge4.init(A, B, C, D) -> Combine.Publishers.Merge4<A, B, C, D>",
+   "apps": [
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO6Merge4Vy_xq_q0_q1_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Merge4<A, B, C, D> : Combine.Publisher in Combine",
+   "apps": [
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO7FlatMapVMa",
+   "demangled": "type metadata accessor for Combine.Publishers.FlatMap",
+   "apps": [
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO7FlatMapVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.FlatMap",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO7FlatMapVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.FlatMap<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO7TimeoutVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Timeout",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO7TimeoutVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Timeout<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO8DebounceVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Debounce",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO8DebounceVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Debounce<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO8SequenceVAASlRzs5NeverORs_rlE5firstSqAAE9PublisherVy7ElementQz_GyF",
+   "demangled": "(extension in Combine):Combine.Publishers.Sequence< where A: Swift.Collection, B == Swift.Never>.first() -> (extension in Combine):A.Element?.Publisher",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "missing",
+   "gap": "returns Optional.OCombine.Publisher in OpenCombine, Optional.Publisher in Apple Combine"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO8SequenceVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Sequence",
+   "apps": [
+    "codeedit",
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO8ThrottleVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.Throttle",
+   "apps": [
+    "codeedit",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO8ThrottleVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.Throttle<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO9MergeManyVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.MergeMany",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO9MergeManyVyAEy_xGqd__c7ElementQyd__RszSTRd__lufC",
+   "demangled": "Combine.Publishers.MergeMany.init<A where A == A1.Element, A1: Swift.Sequence>(A1) -> Combine.Publishers.MergeMany<A>",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO9MergeManyVy_xGAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.MergeMany<A> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO9ReceiveOnVMn",
+   "demangled": "nominal type descriptor for Combine.Publishers.ReceiveOn",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10PublishersO9ReceiveOnVy_xq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Publishers.ReceiveOn<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10SubscriberMp",
+   "demangled": "protocol descriptor for Combine.Subscriber",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10SubscriberP7FailureAC_s5ErrorTn",
+   "demangled": "associated conformance descriptor for Combine.Subscriber.Combine.Subscriber.Failure: Swift.Error",
+   "apps": [
+    "codeedit",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10SubscriberP7receive10completionyAA11SubscribersO10CompletionOy_7FailureQzG_tFTj",
+   "demangled": "dispatch thunk of Combine.Subscriber.receive(completion: Combine.Subscribers.Completion<A.Failure>) -> ()",
+   "apps": [
+    "codeedit",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10SubscriberP7receive10completionyAA11SubscribersO10CompletionOy_7FailureQzG_tFTq",
+   "demangled": "method descriptor for Combine.Subscriber.receive(completion: Combine.Subscribers.Completion<A.Failure>) -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10SubscriberP7receive12subscriptionyAA12Subscription_p_tFTj",
+   "demangled": "dispatch thunk of Combine.Subscriber.receive(subscription: Combine.Subscription) -> ()",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10SubscriberP7receive12subscriptionyAA12Subscription_p_tFTq",
+   "demangled": "method descriptor for Combine.Subscriber.receive(subscription: Combine.Subscription) -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10SubscriberP7receiveyAA11SubscribersO6DemandV5InputQzFTj",
+   "demangled": "dispatch thunk of Combine.Subscriber.receive(A.Input) -> Combine.Subscribers.Demand",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10SubscriberP7receiveyAA11SubscribersO6DemandV5InputQzFTq",
+   "demangled": "method descriptor for Combine.Subscriber.receive(A.Input) -> Combine.Subscribers.Demand",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10SubscriberPAA06CustomA21IdentifierConvertibleTb",
+   "demangled": "base conformance descriptor for Combine.Subscriber: Combine.CustomCombineIdentifierConvertible",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine10SubscriberTL",
+   "demangled": "protocol requirements base descriptor for Combine.Subscriber",
+   "apps": [
+    "codeedit",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine11CancellableMp",
+   "demangled": "protocol descriptor for Combine.Cancellable",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine11CancellableP6cancelyyFTj",
+   "demangled": "dispatch thunk of Combine.Cancellable.cancel() -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine11CancellableP6cancelyyFTq",
+   "demangled": "method descriptor for Combine.Cancellable.cancel() -> ()",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine11SubscribersO10CompletionOMa",
+   "demangled": "type metadata accessor for Combine.Subscribers.Completion",
+   "apps": [
+    "codeedit",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine11SubscribersO10CompletionOMn",
+   "demangled": "nominal type descriptor for Combine.Subscribers.Completion",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine11SubscribersO6DemandV2eeoiySbAE_AEtFZ",
+   "demangled": "static Combine.Subscribers.Demand.== infix(Combine.Subscribers.Demand, Combine.Subscribers.Demand) -> Swift.Bool",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine11SubscribersO6DemandV4noneAEvgZ",
+   "demangled": "static Combine.Subscribers.Demand.none.getter : Combine.Subscribers.Demand",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine11SubscribersO6DemandV9unlimitedAEvgZ",
+   "demangled": "static Combine.Subscribers.Demand.unlimited.getter : Combine.Subscribers.Demand",
+   "apps": [
+    "codeedit",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine11SubscribersO6DemandVMn",
+   "demangled": "nominal type descriptor for Combine.Subscribers.Demand",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine11SubscribersO6DemandVN",
+   "demangled": "type metadata for Combine.Subscribers.Demand",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12AnyPublisherV7receive10subscriberyqd___t5InputQyd__Rsz7FailureQyd__Rs_AA10SubscriberRd__lF",
+   "demangled": "Combine.AnyPublisher.receive<A where A == A1.Input, B == A1.Failure, A1: Combine.Subscriber>(subscriber: A1) -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12AnyPublisherVMa",
+   "demangled": "type metadata accessor for Combine.AnyPublisher",
+   "apps": [
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12AnyPublisherVMn",
+   "demangled": "nominal type descriptor for Combine.AnyPublisher",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12AnyPublisherVyACyxq_Gqd__c6OutputQyd__Rsz7FailureQyd__Rs_AA0C0Rd__lufC",
+   "demangled": "Combine.AnyPublisher.init<A where A == A1.Output, B == A1.Failure, A1: Combine.Publisher>(A1) -> Combine.AnyPublisher<A, B>",
+   "apps": [
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12AnyPublisherVyxq_GAA0C0AAMc",
+   "demangled": "protocol conformance descriptor for Combine.AnyPublisher<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12PublisherBoxCMn",
+   "demangled": "nominal type descriptor for Combine.PublisherBox",
+   "apps": [
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12PublisherBoxCMo",
+   "demangled": "class metadata base offset for Combine.PublisherBox",
+   "apps": [
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12SubscriptionMp",
+   "demangled": "protocol descriptor for Combine.Subscription",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12SubscriptionP7requestyyAA11SubscribersO6DemandVFTj",
+   "demangled": "dispatch thunk of Combine.Subscription.request(Combine.Subscribers.Demand) -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12SubscriptionP7requestyyAA11SubscribersO6DemandVFTq",
+   "demangled": "method descriptor for Combine.Subscription.request(Combine.Subscribers.Demand) -> ()",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12SubscriptionPAA06CustomA21IdentifierConvertibleTb",
+   "demangled": "base conformance descriptor for Combine.Subscription: Combine.CustomCombineIdentifierConvertible",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine12SubscriptionPAA11CancellableTb",
+   "demangled": "base conformance descriptor for Combine.Subscription: Combine.Cancellable",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AnyCancellableC5store2inyShyACGz_tF",
+   "demangled": "Combine.AnyCancellable.store(in: inout Swift.Set<Combine.AnyCancellable>) -> ()",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "rectangle"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AnyCancellableC5store2inyxz_tSmRzAC7ElementRtzlF",
+   "demangled": "Combine.AnyCancellable.store<A where A: Swift.RangeReplaceableCollection, A.Element == Combine.AnyCancellable>(in: inout A) -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AnyCancellableC6cancelyyF",
+   "demangled": "Combine.AnyCancellable.cancel() -> ()",
+   "apps": [
+    "codeedit",
+    "ice",
+    "iina",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AnyCancellableCMa",
+   "demangled": "type metadata accessor for Combine.AnyCancellable",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "rectangle"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AnyCancellableCMn",
+   "demangled": "nominal type descriptor for Combine.AnyCancellable",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "maccy",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AnyCancellableCSHAAMc",
+   "demangled": "protocol conformance descriptor for Combine.AnyCancellable : Swift.Hashable in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "rectangle"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AnyCancellableCSQAAMc",
+   "demangled": "protocol conformance descriptor for Combine.AnyCancellable : Swift.Equatable in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "rectangle"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AsyncPublisherV04makeB8IteratorAC0E0Vyx_GyF",
+   "demangled": "Combine.AsyncPublisher.makeAsyncIterator() -> Combine.AsyncPublisher<A>.Iterator",
+   "apps": [
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AsyncPublisherV8IteratorV4next6OutputQzSgyYaF",
+   "demangled": "Combine.AsyncPublisher.Iterator.next() async -> A.Output?",
+   "apps": [
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AsyncPublisherV8IteratorV4next6OutputQzSgyYaFTu",
+   "demangled": "async function pointer to Combine.AsyncPublisher.Iterator.next() async -> A.Output?",
+   "apps": [
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AsyncPublisherV8IteratorVMn",
+   "demangled": "nominal type descriptor for Combine.AsyncPublisher.Iterator",
+   "apps": [
+    "ghostty",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AsyncPublisherV8IteratorVyx_GScIAAMc",
+   "demangled": "protocol conformance descriptor for Combine.AsyncPublisher<A>.Iterator : Swift.AsyncIteratorProtocol in Combine",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AsyncPublisherVMn",
+   "demangled": "nominal type descriptor for Combine.AsyncPublisher",
+   "apps": [
+    "ghostty",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine14AsyncPublisherVyxGSciAAMc",
+   "demangled": "protocol conformance descriptor for Combine.AsyncPublisher<A> : Swift.AsyncSequence in Combine",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine15TopLevelDecoderMp",
+   "demangled": "protocol descriptor for Combine.TopLevelDecoder",
+   "apps": [
+    "amethyst",
+    "codeedit",
+    "iterm2",
+    "periphery",
+    "sourcery",
+    "swiftgen",
+    "swiftlint",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine15TopLevelDecoderP6decode_4fromqd__qd__m_5InputQztKSeRd__lFTq",
+   "demangled": "method descriptor for Combine.TopLevelDecoder.decode<A where A1: Swift.Decodable>(_: A1.Type, from: A.Input) throws -> A1",
+   "apps": [
+    "amethyst",
+    "codeedit",
+    "iterm2",
+    "periphery",
+    "sourcery",
+    "swiftgen",
+    "swiftlint",
+    "xcbeautify",
+    "xcodegen",
+    "xcodes-app",
+    "xcodes-cli"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine15TopLevelEncoderMp",
+   "demangled": "protocol descriptor for Combine.TopLevelEncoder",
+   "apps": [
+    "xcbeautify"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine15TopLevelEncoderP6encodey6OutputQzqd__KSERd__lFTq",
+   "demangled": "method descriptor for Combine.TopLevelEncoder.encode<A where A1: Swift.Encodable>(A1) throws -> A.Output",
+   "apps": [
+    "xcbeautify"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine16ObservableObjectMp",
+   "demangled": "protocol descriptor for Combine.ObservableObject",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "maccy",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine16ObservableObjectP0C19WillChangePublisherAC_AA0F0Tn",
+   "demangled": "associated conformance descriptor for Combine.ObservableObject.Combine.ObservableObject.ObjectWillChangePublisher: Combine.Publisher",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "maccy",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine16ObservableObjectP16objectWillChange0ceF9PublisherQzvgTq",
+   "demangled": "method descriptor for Combine.ObservableObject.objectWillChange.getter : A.ObjectWillChangePublisher",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "maccy",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine16ObservableObjectPA2A0bC9PublisherC0c10WillChangeD0RtzrlE06objecteF0AEvg",
+   "demangled": "(extension in Combine):Combine.ObservableObject< where A.ObjectWillChangePublisher == Combine.ObservableObjectPublisher>.objectWillChange.getter : Combine.ObservableObjectPublisher",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "maccy",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine18PassthroughSubjectC4send10completionyAA11SubscribersO10CompletionOy_q_G_tF",
+   "demangled": "Combine.PassthroughSubject.send(completion: Combine.Subscribers.Completion<B>) -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine18PassthroughSubjectC4sendyyxF",
+   "demangled": "Combine.PassthroughSubject.send(A) -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine18PassthroughSubjectCACyxq_Gycfc",
+   "demangled": "Combine.PassthroughSubject.init() -> Combine.PassthroughSubject<A, B>",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine18PassthroughSubjectCMn",
+   "demangled": "nominal type descriptor for Combine.PassthroughSubject",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine18PassthroughSubjectCyxq_GAA0C0AAMc",
+   "demangled": "protocol conformance descriptor for Combine.PassthroughSubject<A, B> : Combine.Subject in Combine",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine18PassthroughSubjectCyxq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.PassthroughSubject<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine19CurrentValueSubjectC4send10completionyAA11SubscribersO10CompletionOy_q_G_tF",
+   "demangled": "Combine.CurrentValueSubject.send(completion: Combine.Subscribers.Completion<B>) -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine19CurrentValueSubjectC4sendyyxF",
+   "demangled": "Combine.CurrentValueSubject.send(A) -> ()",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine19CurrentValueSubjectCMn",
+   "demangled": "nominal type descriptor for Combine.CurrentValueSubject",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine19CurrentValueSubjectCyACyxq_Gxcfc",
+   "demangled": "Combine.CurrentValueSubject.init(A) -> Combine.CurrentValueSubject<A, B>",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine19CurrentValueSubjectCyxq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.CurrentValueSubject<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine20ConnectablePublisherPAAE11autoconnectAA10PublishersO11AutoconnectCy_xGyF",
+   "demangled": "(extension in Combine):Combine.ConnectablePublisher.autoconnect() -> Combine.Publishers.Autoconnect<A>",
+   "apps": [
+    "ghostty",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine25ObservableObjectPublisherC4sendyyF",
+   "demangled": "Combine.ObservableObjectPublisher.send() -> ()",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine25ObservableObjectPublisherCAA0D0AAWP",
+   "demangled": "protocol witness table for Combine.ObservableObjectPublisher : Combine.Publisher in Combine",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "maccy",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine25ObservableObjectPublisherCMa",
+   "demangled": "type metadata accessor for Combine.ObservableObjectPublisher",
+   "apps": [
+    "codeedit",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine25ObservableObjectPublisherCMn",
+   "demangled": "nominal type descriptor for Combine.ObservableObjectPublisher",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "maccy",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine4JustVMn",
+   "demangled": "nominal type descriptor for Combine.Just",
+   "apps": [
+    "ghostty",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine4JustVyACyxGxcfC",
+   "demangled": "Combine.Just.init(A) -> Combine.Just<A>",
+   "apps": [
+    "ghostty",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine4JustVyxGAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Just<A> : Combine.Publisher in Combine",
+   "apps": [
+    "ghostty",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine5EmptyV19completeImmediatelyACyxq_GSb_tcfC",
+   "demangled": "Combine.Empty.init(completeImmediately: Swift.Bool) -> Combine.Empty<A, B>",
+   "apps": [
+    "codeedit",
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine5EmptyVMn",
+   "demangled": "nominal type descriptor for Combine.Empty",
+   "apps": [
+    "codeedit",
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine5EmptyVyxq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Empty<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine6FutureCMa",
+   "demangled": "type metadata accessor for Combine.Future",
+   "apps": [
+    "codeedit",
+    "iina"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine6FutureCMn",
+   "demangled": "nominal type descriptor for Combine.Future",
+   "apps": [
+    "iina",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine6FutureCMo",
+   "demangled": "class metadata base offset for Combine.Future",
+   "apps": [
+    "iina"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine6FutureCyACyxq_Gyys6ResultOyxq_GcccfC",
+   "demangled": "Combine.Future.__allocating_init(((Swift.Result<A, B>) -> ()) -> ()) -> Combine.Future<A, B>",
+   "apps": [
+    "codeedit",
+    "iina"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine6FutureCyACyxq_Gyys6ResultOyxq_Gcccfc",
+   "demangled": "Combine.Future.init(((Swift.Result<A, B>) -> ()) -> ()) -> Combine.Future<A, B>",
+   "apps": [
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine6FutureCyxq_GAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Future<A, B> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "iina",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine7SubjectPAAyt6OutputRtzrlE4sendyyF",
+   "demangled": "(extension in Combine):Combine.Subject< where A.Output == ()>.send() -> ()",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine8DeferredV15createPublisherACyxGxyc_tcfC",
+   "demangled": "Combine.Deferred.init(createPublisher: () -> A) -> Combine.Deferred<A>",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine8DeferredVMa",
+   "demangled": "type metadata accessor for Combine.Deferred",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine8DeferredVMn",
+   "demangled": "nominal type descriptor for Combine.Deferred",
+   "apps": [
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine8DeferredVyxGAA9PublisherAAMc",
+   "demangled": "protocol conformance descriptor for Combine.Deferred<A> : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublishedV12initialValueACyxGx_tcfC",
+   "demangled": "Combine.Published.init(initialValue: A) -> Combine.Published<A>",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "meetingbar",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublishedV14projectedValueAC9PublisherVyx_Gvg",
+   "demangled": "Combine.Published.projectedValue.getter : Combine.Published<A>.Publisher",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "meetingbar",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublishedV14projectedValueAC9PublisherVyx_Gvs",
+   "demangled": "Combine.Published.projectedValue.setter : Combine.Published<A>.Publisher",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "meetingbar",
+    "whisky"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublishedV18_enclosingInstance7wrapped7storagexqd___s24ReferenceWritableKeyPathCyqd__xGAHyqd__ACyxGGtcRld__CluiMZ",
+   "demangled": "static Combine.Published.subscript.modify : <A where A1: AnyObject>(_enclosingInstance: A1, wrapped: Swift.ReferenceWritableKeyPath<A1, A>, storage: Swift.ReferenceWritableKeyPath<A1, Combine.Published<A>>) -> A",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "meetingbar",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublishedV18_enclosingInstance7wrapped7storagexqd___s24ReferenceWritableKeyPathCyqd__xGAHyqd__ACyxGGtcRld__CluigZ",
+   "demangled": "static Combine.Published.subscript.getter : <A where A1: AnyObject>(_enclosingInstance: A1, wrapped: Swift.ReferenceWritableKeyPath<A1, A>, storage: Swift.ReferenceWritableKeyPath<A1, Combine.Published<A>>) -> A",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "meetingbar",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublishedV18_enclosingInstance7wrapped7storagexqd___s24ReferenceWritableKeyPathCyqd__xGAHyqd__ACyxGGtcRld__CluisZ",
+   "demangled": "static Combine.Published.subscript.setter : <A where A1: AnyObject>(_enclosingInstance: A1, wrapped: Swift.ReferenceWritableKeyPath<A1, A>, storage: Swift.ReferenceWritableKeyPath<A1, Combine.Published<A>>) -> A",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "meetingbar",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublishedV9PublisherVMn",
+   "demangled": "nominal type descriptor for Combine.Published.Publisher",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "meetingbar",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublishedV9PublisherVyx_GAadAMc",
+   "demangled": "protocol conformance descriptor for Combine.Published<A>.Publisher : Combine.Publisher in Combine",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "meetingbar",
+    "sequel-ace",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublishedVMa",
+   "demangled": "type metadata accessor for Combine.Published",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "meetingbar",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublishedVMn",
+   "demangled": "nominal type descriptor for Combine.Published",
+   "apps": [
+    "aerospace",
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "meetingbar",
+    "sequel-ace",
+    "whisky",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherMp",
+   "demangled": "protocol descriptor for Combine.Publisher",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherP7FailureAC_s5ErrorTn",
+   "demangled": "associated conformance descriptor for Combine.Publisher.Combine.Publisher.Failure: Swift.Error",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherP7receive10subscriberyqd___tAA10SubscriberRd__7FailureQyd__AGRtz5InputQyd__6OutputRtzlFTj",
+   "demangled": "dispatch thunk of Combine.Publisher.receive<A where A1: Combine.Subscriber, A.Failure == A1.Failure, A.Output == A1.Input>(subscriber: A1) -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherP7receive10subscriberyqd___tAA10SubscriberRd__7FailureQyd__AGRtz5InputQyd__6OutputRtzlFTq",
+   "demangled": "method descriptor for Combine.Publisher.receive<A where A1: Combine.Subscriber, A.Failure == A1.Failure, A.Output == A1.Input>(subscriber: A1) -> ()",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE010eraseToAnyB0AA0eB0Vy6OutputQz7FailureQzGyF",
+   "demangled": "(extension in Combine):Combine.Publisher.eraseToAnyPublisher() -> Combine.AnyPublisher<A.Output, A.Failure>",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE10compactMapyAA10PublishersO07CompactD0Vy_xqd__Gqd__Sg6OutputQzclF",
+   "demangled": "(extension in Combine):Combine.Publisher.compactMap<A>((A.Output) -> A1?) -> Combine.Publishers.CompactMap<A, A1>",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE12handleEvents19receiveSubscription0E6Output0E10Completion0E6Cancel0E7RequestAA10PublishersO06HandleD0Vy_xGyAA0F0_pcSg_y0G0QzcSgyAA11SubscribersO0H0Oy_7FailureQzGcSgyycSgyAU6DemandVcSgtF",
+   "demangled": "(extension in Combine):Combine.Publisher.handleEvents(receiveSubscription: ((Combine.Subscription) -> ())?, receiveOutput: ((A.Output) -> ())?, receiveCompletion: ((Combine.Subscribers.Completion<A.Failure>) -> ())?, receiveCancel: (() -> ())?, receiveRequest: ((Combine.Subscribers.Demand) -> ())?) -> Combine.Publishers.HandleEvents<A>",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE12replaceError4withAA10PublishersO07ReplaceD0Vy_xG6OutputQz_tF",
+   "demangled": "(extension in Combine):Combine.Publisher.replaceError(with: A.Output) -> Combine.Publishers.ReplaceError<A>",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE13combineLatestyAA10PublishersO0aD0Vy_xqd__Gqd__AaBRd__7FailureQyd__AJRtzlF",
+   "demangled": "(extension in Combine):Combine.Publisher.combineLatest<A where A1: Combine.Publisher, A.Failure == A1.Failure>(A1) -> Combine.Publishers.CombineLatest<A, A1>",
+   "apps": [
+    "ghostty",
+    "ice",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE3mapyAA10PublishersO10MapKeyPathVy_xqd__Gs0fG0Cy6OutputQzqd__GlF",
+   "demangled": "(extension in Combine):Combine.Publisher.map<A>(Swift.KeyPath<A.Output, A1>) -> Combine.Publishers.MapKeyPath<A, A1>",
+   "apps": [
+    "ghostty",
+    "ice",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE3mapyAA10PublishersO3MapVy_xqd__Gqd__6OutputQzclF",
+   "demangled": "(extension in Combine):Combine.Publisher.map<A>((A.Output) -> A1) -> Combine.Publishers.Map<A, A1>",
+   "apps": [
+    "ghostty",
+    "ice",
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE4scanyAA10PublishersO4ScanVy_xqd__Gqd___qd__qd___6OutputQztctlF",
+   "demangled": "(extension in Combine):Combine.Publisher.scan<A>(A1, (A1, A.Output) -> A1) -> Combine.Publishers.Scan<A, A1>",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE4sink17receiveCompletion0D5ValueAA14AnyCancellableCyAA11SubscribersO0E0Oy_7FailureQzGc_y6OutputQzctF",
+   "demangled": "(extension in Combine):Combine.Publisher.sink(receiveCompletion: (Combine.Subscribers.Completion<A.Failure>) -> (), receiveValue: (A.Output) -> ()) -> Combine.AnyCancellable",
+   "apps": [
+    "ice",
+    "iina"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE5delay3for9tolerance9scheduler7optionsAA10PublishersO5DelayVy_xqd__G17SchedulerTimeType_6StrideQYd___APSgqd__0J7OptionsQyd__SgtAA0J0Rd__lF",
+   "demangled": "(extension in Combine):Combine.Publisher.delay<A where A1: Combine.Scheduler>(for: A1.SchedulerTimeType.Stride, tolerance: A1.SchedulerTimeType.Stride?, scheduler: A1, options: A1.SchedulerOptions?) -> Combine.Publishers.Delay<A, A1>",
+   "apps": [
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE5merge4withAA10PublishersO5MergeVy_xqd__Gqd___tAaBRd__7FailureQyd__AKRtz6OutputQyd__ANRtzlF",
+   "demangled": "(extension in Combine):Combine.Publisher.merge<A where A1: Combine.Publisher, A.Failure == A1.Failure, A.Output == A1.Output>(with: A1) -> Combine.Publishers.Merge<A, A1>",
+   "apps": [
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE5merge4withAA10PublishersO9MergeManyVy_xGx_tF",
+   "demangled": "(extension in Combine):Combine.Publisher.merge(with: A) -> Combine.Publishers.MergeMany<A>",
+   "apps": [
+    "maccy",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE6filteryAA10PublishersO6FilterVy_xGSb6OutputQzcF",
+   "demangled": "(extension in Combine):Combine.Publisher.filter((A.Output) -> Swift.Bool) -> Combine.Publishers.Filter<A>",
+   "apps": [
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE7flatMap13maxPublishers_AA0F0O04FlatD0Vy_qd_0_xGAA11SubscribersO6DemandV_qd_0_6OutputQzctAOQyd_0_Rsd__AaBRd_0_7FailureQyd_0_ARRtzr0_lF",
+   "demangled": "(extension in Combine):Combine.Publisher.flatMap<A, B where A1 == B1.Output, B1: Combine.Publisher, A.Failure == B1.Failure>(maxPublishers: Combine.Subscribers.Demand, _: (A.Output) -> B1) -> Combine.Publishers.FlatMap<B1, A>",
+   "apps": [
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE7prependyAA10PublishersO11ConcatenateVy_AF8SequenceVy_Say6OutputQzG7FailureQzGxGALd_tF",
+   "demangled": "(extension in Combine):Combine.Publisher.prepend(A.Output...) -> Combine.Publishers.Concatenate<Combine.Publishers.Sequence<[A.Output], A.Failure>, A>",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE7receive2on7optionsAA10PublishersO9ReceiveOnVy_xqd__Gqd___16SchedulerOptionsQyd__SgtAA0I0Rd__lF",
+   "demangled": "(extension in Combine):Combine.Publisher.receive<A where A1: Combine.Scheduler>(on: A1, options: A1.SchedulerOptions?) -> Combine.Publishers.ReceiveOn<A, A1>",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE7timeout_9scheduler7options11customErrorAA10PublishersO7TimeoutVy_xqd__G17SchedulerTimeType_6StrideQYd___qd__0J7OptionsQyd__Sg7FailureQzycSgtAA0J0Rd__lF",
+   "demangled": "(extension in Combine):Combine.Publisher.timeout<A where A1: Combine.Scheduler>(_: A1.SchedulerTimeType.Stride, scheduler: A1, options: A1.SchedulerOptions?, customError: (() -> A.Failure)?) -> Combine.Publishers.Timeout<A, A1>",
+   "apps": [
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE8debounce3for9scheduler7optionsAA10PublishersO8DebounceVy_xqd__G17SchedulerTimeType_6StrideQYd___qd__0I7OptionsQyd__SgtAA0I0Rd__lF",
+   "demangled": "(extension in Combine):Combine.Publisher.debounce<A where A1: Combine.Scheduler>(for: A1.SchedulerTimeType.Stride, scheduler: A1, options: A1.SchedulerOptions?) -> Combine.Publishers.Debounce<A, A1>",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE8throttle3for9scheduler6latestAA10PublishersO8ThrottleVy_xqd__G17SchedulerTimeType_6StrideQYd___qd__SbtAA0I0Rd__lF",
+   "demangled": "(extension in Combine):Combine.Publisher.throttle<A where A1: Combine.Scheduler>(for: A1.SchedulerTimeType.Stride, scheduler: A1, latest: Swift.Bool) -> Combine.Publishers.Throttle<A, A1>",
+   "apps": [
+    "codeedit",
+    "ice",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAE9dropFirstyAA10PublishersO4DropVy_xGSiF",
+   "demangled": "(extension in Combine):Combine.Publisher.dropFirst(Swift.Int) -> Combine.Publishers.Drop<A>",
+   "apps": [
+    "ghostty",
+    "ice"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAASE6OutputRpzrlE6encode7encoderAA10PublishersO6EncodeVy_xqd__Gqd___tAA15TopLevelEncoderRd__lF",
+   "demangled": "(extension in Combine):Combine.Publisher< where A.Output: Swift.Encodable>.encode<A where A1: Combine.TopLevelEncoder>(encoder: A1) -> Combine.Publishers.Encode<A, A1>",
+   "apps": [
+    "ice"
+   ],
+   "opencombine_as_combine": "missing",
+   "gap": "OpenCombine puts the Output: Encodable constraint on the method, Apple on the extension"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAASQ6OutputRpzrlE16removeDuplicatesAA10PublishersO06RemoveE0Vy_xGyF",
+   "demangled": "(extension in Combine):Combine.Publisher< where A.Output: Swift.Equatable>.removeDuplicates() -> Combine.Publishers.RemoveDuplicates<A>",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "meetingbar",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAs5NeverO7FailureRtzAaB6OutputRpzAeH_AFRTzrlE14switchToLatestAA10PublishersO06SwitchgH0Vy_AIxGyF",
+   "demangled": "(extension in Combine):Combine.Publisher< where A.Failure == Swift.Never, A.Output: Combine.Publisher, A.Output.Failure == Swift.Never>.switchToLatest() -> Combine.Publishers.SwitchToLatest<A.Output, A>",
+   "apps": [
+    "codeedit",
+    "ghostty"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAs5NeverO7FailureRtzrlE03setD4Type2toAA10PublishersO03SetdF0Vy_xqd__Gqd__m_ts5ErrorRd__lF",
+   "demangled": "(extension in Combine):Combine.Publisher< where A.Failure == Swift.Never>.setFailureType<A where A1: Swift.Error>(to: A1.Type) -> Combine.Publishers.SetFailureType<A, A1>",
+   "apps": [
+    "ghostty",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAs5NeverO7FailureRtzrlE4sink12receiveValueAA14AnyCancellableCy6OutputQzc_tF",
+   "demangled": "(extension in Combine):Combine.Publisher< where A.Failure == Swift.Never>.sink(receiveValue: (A.Output) -> ()) -> Combine.AnyCancellable",
+   "apps": [
+    "codeedit",
+    "ghostty",
+    "ice",
+    "iina",
+    "maccy",
+    "meetingbar",
+    "rectangle",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAs5NeverO7FailureRtzrlE6assign2toyAA9PublishedVABVy6OutputQz_Gz_tF",
+   "demangled": "(extension in Combine):Combine.Publisher< where A.Failure == Swift.Never>.assign(to: inout Combine.Published<A.Output>.Publisher) -> ()",
+   "apps": [
+    "codeedit",
+    "ice",
+    "whisky"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAs5NeverO7FailureRtzrlE6valuesAA05AsyncB0VyxGvg",
+   "demangled": "(extension in Combine):Combine.Publisher< where A.Failure == Swift.Never>.values.getter : Combine.AsyncPublisher<A>",
+   "apps": [
+    "ghostty",
+    "xcodes-app"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherPAAs5NeverO7FailureRtzrlE7flatMap13maxPublishers_AA0H0O04FlatF0Vy_qd__xGAA11SubscribersO6DemandV_qd__6OutputQzctAaBRd__AeFRtd__lF",
+   "demangled": "(extension in Combine):Combine.Publisher< where A.Failure == Swift.Never>.flatMap<A where A1: Combine.Publisher, A1.Failure == Swift.Never>(maxPublishers: Combine.Subscribers.Demand, _: (A.Output) -> A1) -> Combine.Publishers.FlatMap<A1, A>",
+   "apps": [
+    "codeedit",
+    "meetingbar"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9PublisherTL",
+   "demangled": "protocol requirements base descriptor for Combine.Publisher",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9SchedulerMp",
+   "demangled": "protocol descriptor for Combine.Scheduler",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9SchedulerP8schedule7options_y0B7OptionsQzSg_yyctFTj",
+   "demangled": "dispatch thunk of Combine.Scheduler.schedule(options: A.SchedulerOptions?, _: () -> ()) -> ()",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Combine9SchedulerTL",
+   "demangled": "protocol requirements base descriptor for Combine.Scheduler",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Failure7Combine10SubscriberPTl",
+   "demangled": "associated type descriptor for Combine.Subscriber.Failure",
+   "apps": [
+    "codeedit",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$s7Failure7Combine9PublisherPTl",
+   "demangled": "associated type descriptor for Combine.Publisher.Failure",
+   "apps": [
+    "codeedit",
+    "ice",
+    "maccy",
+    "meetingbar",
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$sST7CombineE9publisherAA10PublishersO8SequenceVy_xs5NeverOGvg",
+   "demangled": "(extension in Combine):Swift.Sequence.publisher.getter : Combine.Publishers.Sequence<A, Swift.Never>",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "exported"
+  },
+  {
+   "symbol": "$sSq7CombineE9PublisherVMn",
+   "demangled": "nominal type descriptor for (extension in Combine):Swift.Optional.Publisher",
+   "apps": [
+    "codeedit"
+   ],
+   "opencombine_as_combine": "missing",
+   "gap": "OpenCombine nests this type as Optional.OCombine.Publisher / Result.OCombine.Publisher"
+  },
+  {
+   "symbol": "$ss6ResultO7CombineE9PublisherVMa",
+   "demangled": "type metadata accessor for (extension in Combine):Swift.Result.Publisher",
+   "apps": [
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "missing",
+   "gap": "OpenCombine nests this type as Optional.OCombine.Publisher / Result.OCombine.Publisher"
+  },
+  {
+   "symbol": "$ss6ResultO7CombineE9PublisherVMn",
+   "demangled": "nominal type descriptor for (extension in Combine):Swift.Result.Publisher",
+   "apps": [
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "missing",
+   "gap": "OpenCombine nests this type as Optional.OCombine.Publisher / Result.OCombine.Publisher"
+  },
+  {
+   "symbol": "$ss6ResultO7CombineE9PublisherVyxq__GAcdCMc",
+   "demangled": "protocol conformance descriptor for (extension in Combine):Swift.Result<A, B>.Publisher : Combine.Publisher in Combine",
+   "apps": [
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "missing",
+   "gap": "OpenCombine nests this type as Optional.OCombine.Publisher / Result.OCombine.Publisher"
+  },
+  {
+   "symbol": "$ss6ResultO7CombineE9publisherAbCE9PublisherVyxq__Gvg",
+   "demangled": "(extension in Combine):Swift.Result.publisher.getter : (extension in Combine):Swift.Result<A, B>.Publisher",
+   "apps": [
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "missing",
+   "gap": "OpenCombine nests this type as Optional.OCombine.Publisher / Result.OCombine.Publisher"
+  },
+  {
+   "symbol": "$ss6ResultO7CombineE9publisherAbCE9PublisherVyxq__GvpMV",
+   "demangled": "property descriptor for (extension in Combine):Swift.Result.publisher : (extension in Combine):Swift.Result<A, B>.Publisher",
+   "apps": [
+    "sequel-ace"
+   ],
+   "opencombine_as_combine": "missing",
+   "gap": "OpenCombine nests this type as Optional.OCombine.Publisher / Result.OCombine.Publisher"
+  }
+ ]
+}
