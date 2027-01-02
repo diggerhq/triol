@@ -36,7 +36,7 @@ pub const MEASURED_IGNORED: &[u32] = &[
     macho::LC_DATA_IN_CODE,
 ];
 /// Largest number of images and fixups the loader accepts (matches A12's bounds).
-pub const MAX_IMAGES: usize = 64;
+pub use tirol_link_plan::MAX_IMAGES;
 pub const MAX_FIXUPS: usize = 1 << 16;
 const PTR: u64 = 8;
 /// Exclusive end of user virtual addresses in this profile (48-bit VA, lower half).

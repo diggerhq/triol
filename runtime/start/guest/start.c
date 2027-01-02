@@ -14,11 +14,11 @@ typedef unsigned char u8;
 #define H_MAGIC 0x30485354u /* "TSH0" */
 #define S_MAGIC 0x30545354u /* "TST0" */
 #define MAX_INIT 64u
-#define MAX_IMAGES 64u
+#define MAX_IMAGES 80u
 #define MAX_ARGS 256u
 #define MAX_ENV 256u
 #define MAX_APPLE 16u
-#define MAX_STORE 64u
+#define MAX_STORE (MAX_IMAGES + 1u)
 #define KIND_EXEC 1u
 #define KIND_DYLIB 2u
 #define KIND_INTERP 3u

@@ -11,7 +11,7 @@ Run `./check.sh` (host tests, no_std build, QEMU EL0 run at two slide sets).
 
 | Path | What |
 |---|---|
-| `src/store.rs` | Guest store v0: ≤64 entries, ≤16 MiB, exact absolute paths (no `.`, `..`, `//`, NUL), kinds executable/dylib/interpreter; `blob()` serializes it for the guest (`TST0`). Interpreter entries are invisible to planner and loader. |
+| `src/store.rs` | Guest store v0: default ≤64 entries, ≤16 MiB, exact absolute paths (no `.`, `..`, `//`, NUL), kinds executable/dylib/interpreter; `blob()` serializes it for the guest (`TST0`). Interpreter entries are invisible to planner and loader. |
 | `src/stack.rs` | Argument block v0 at the stack top: `argc, argv…, 0, envp…, 0, apple…, 0`, then strings; sp 16-aligned; ≤256 args, ≤256 env, ≤16 apple, ≤64 KiB strings. |
 | `src/handoff.rs` | Handoff v0 (`TSH0`), one read-only page, address in x0 at entry. Field table in the module doc. |
 | `src/interp.rs` | Interpreter policy: only `/usr/lib/dyld`, only from the store as kind interpreter; must be a self-contained dylib exporting `__tirol_start`. Any other path → `unknown_interpreter`; nothing is ever looked up on the host. |
@@ -99,10 +99,10 @@ move registration after constructors or remove it in temporary builds.
 
 ### Loaded image capacity
 
-The C03 loader and both sides of the TSH0 handoff accept 1–64 image
+The C03 loader and both sides of the TSH0 handoff accept 1–80 image
 records. The interpreter has its own header field and consumes a TST0
 store slot. A 64-entry store therefore fits at most 63 program images
-plus dyld. The one-page handoff, initializer, store byte and frame limits
+plus dyld. The large store holds up to 80 program images and dyld. The one-page handoff, initializer, store byte and frame limits
 still apply independently.
 
 For the cross-stack regression use the expanded A12 planner (#491).
@@ -130,12 +130,13 @@ and exit through libSystem under QEMU with opt-in.
 For larger inputs, `tstart --aliases --verify-signatures --large-store`
 raises the aggregate store input limit from 16 to 64 MiB, including the
 entry table, paths and padding allowance. It keeps signature enforcement
-and the 64-entry limit. This allows planning and diagnostics for images
+and allows 81 entries. The signed regression boots 72 and 80 images plus
+dyld and rejects an 82nd entry. This allows planning and diagnostics for images
 larger than the default store. Successful launch still requires the
 mapped images, read-only store copy and startup state to fit in guest RAM.
 
 By default the C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
-additional virtual slot for the stack guard. Its QEMU harness allows 48
+additional virtual slot for the stack guard. Its standalone QEMU harness allows 96
 translation tables and 1,536 mapped pages. A full descriptor occupies
 36,992 bytes of the 64 KiB gap before the default RAM base. The table
 budget depends on virtual spacing as well as page count.
@@ -146,7 +147,7 @@ original 24 MiB RAM image. Otherwise the QEMU driver loads the descriptor
 at 0x47fc0000. At capacity its 196,736 bytes fit below RAM at 0x48000000.
 The larger frame pool ends at 0x50000000. It overlaps the child replacement
 area, so the single-child kernel rejects this layout before mapping.
-The translation table budget is unchanged. A signed fixture fills the
+Single-child and disk builds retain their 48 and 49 translation tables. A signed fixture fills the
 larger pool with stack pages and tests rejection at 8,193 pages.
 
 The startup check runs capacity.py at 16 MiB library spacing. With 42

@@ -623,28 +623,32 @@ fn dependency_and_image_limits_are_independent() {
     use tirol_link_plan::macho::{parse, LC_LOAD_DYLIB};
     let mut c = case("base");
     // The first dependency is already present. Give each copy a distinct ID.
-    for i in 2..=65u64 {
+    let template = c[LIB].clone();
+    for i in 2..=80u64 {
         let path = format!("/usr/lib/lib{i:05}.dylib");
         assert_eq!(path.len(), LIB.len());
-        let mut lib = c[LIB].clone();
+        let mut lib = template.clone();
         let id = lib
             .windows(LIB.len())
             .position(|w| w == LIB.as_bytes())
             .unwrap();
         lib[id..id + LIB.len()].copy_from_slice(path.as_bytes());
         c.insert(path.clone(), lib);
-        let b = c.get_mut(MAIN).unwrap();
+        // Preserve the 64-dependency limit. Continue through a second image.
+        let b = c.get_mut(if i <= 64 { MAIN } else { LIB }).unwrap();
         let at = add_command(b, LC_LOAD_DYLIB, 48);
         b[at + 8..at + 12].copy_from_slice(&24u32.to_le_bytes());
         b[at + 24..at + 24 + path.len()].copy_from_slice(path.as_bytes());
         if i == 65 {
-            assert_eq!(parse(b).err().unwrap().what, "too many dependencies");
-            break;
+            let mut bad = c[MAIN].clone();
+            let cmd = add_command(&mut bad, LC_LOAD_DYLIB, 48);
+            bad[cmd..cmd + 48].copy_from_slice(&c[LIB][at..at + 48]);
+            assert_eq!(parse(&bad).err().unwrap().what, "too many dependencies");
         }
-        if ![36, 38, 63, 64].contains(&i) {
+        if ![36, 38, 63, 64, 71, 79, 80].contains(&i) {
             continue;
         }
-        assert_eq!(parse(b).unwrap().deps.len(), i as usize);
+        assert_eq!(parse(&c[MAIN]).unwrap().deps.len(), i.min(64) as usize);
         let slides: Vec<_> = c
             .keys()
             .enumerate()
@@ -660,10 +664,35 @@ fn dependency_and_image_limits_are_independent() {
             })
             .collect();
         let result = run(&c, &slides);
-        if i == 64 {
+        if i == 80 {
             assert_eq!(result.unwrap_err().kind, ErrorKind::TooManyImages);
         } else {
             assert_eq!(result.unwrap().images.len(), i as usize + 1);
+            if i == 79 {
+                // The last loaded image has index 79. Its self-cycle must
+                // still be rejected when the aliases profile computes reachability.
+                let mut cyclic = c.clone();
+                let last = cyclic.get_mut(&path).unwrap();
+                let cmd = add_command(last, LC_LOAD_DYLIB, 48);
+                last[cmd..cmd + 48].copy_from_slice(&c[LIB][at..at + 48]);
+                let store: Vec<_> = cyclic
+                    .iter()
+                    .map(|(p, b)| (p.as_str(), b.as_slice()))
+                    .collect();
+                let err = tirol_link_plan::plan_with_aliases(
+                    store.as_slice(),
+                    &Request {
+                        main: MAIN,
+                        slides: &slides,
+                    },
+                )
+                .unwrap_err();
+                assert_eq!(
+                    err.kind,
+                    ErrorKind::Unsupported(Unsupported::DependencyCycle)
+                );
+                assert_eq!(err.image, path);
+            }
         }
     }
 }

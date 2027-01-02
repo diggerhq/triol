@@ -319,7 +319,7 @@ fn image_limit_precedes_mapping() {
     // Exercise C03 independently of the planner's own graph limit.
     let mut p = base_plan();
     let template = p.images[1].clone();
-    while p.images.len() < 63 {
+    while p.images.len() < 79 {
         let mut next = template.clone();
         let delta = (p.images.len() as u64) << 32;
         next.slide += delta;

@@ -1,4 +1,4 @@
-"""Cross-stack check with the 64-image A12 planner and C05 check.sh outputs."""
+"""Cross-stack check with the default 64-entry store and C05 check.sh outputs."""
 from pathlib import Path
 import runpy
 import subprocess
