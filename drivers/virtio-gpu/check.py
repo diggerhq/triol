@@ -173,7 +173,7 @@ def boot(case, elf, work, timeout=240):
                 bases = re.findall(r"^M1 HOSTMEM base=(0x[0-9a-f]+) ", "\n".join(lines), re.M)
                 if len(bases) == 1:
                     path = os.path.join(work, "reply.bin")
-                    q.cmd("pmemsave", val=int(bases[0], 16), size=20, filename=path)
+                    q.cmd("pmemsave", val=int(bases[0], 16), size=4096, filename=path)
                     with open(path, "rb") as f:
                         reply = f.read()
             q.cmd("quit")
@@ -195,6 +195,30 @@ def boot(case, elf, work, timeout=240):
 
 def serial(r):
     return [l for l in r["lines"] if l.startswith(("M1 ", "T0 "))]
+
+
+def discovery(page, version, lines):
+    def words(offset, count):
+        return struct.unpack_from(f"<{count}I", page, offset)
+
+    for end in (88, 164, 2240, 2880, 2308):
+        need(words(end, 5) == (137, 0, 1, 0, version), f"missing marker at {end}")
+    need(words(64, 6) == (0, 0, 1, 0, 100, 0), "instance creation failed")
+    op, result, *devices = words(128, 9)
+    need(op == 2 and result in (0, 5) and devices == [1, 0, 1, 1, 0, 101, 0],
+         "missing first physical device")
+    need(words(192, 3) == (6, 1, 0) and words(224, 2) == (256, 0), "bad properties")
+    api, driver, vendor, device, kind = words(204, 5)
+    name, nul, _ = page[232:488].partition(b"\0")
+    need(name and nul and api >> 22 == 1 and kind <= 4, "bad device identity")
+    need(words(2368, 9) == (147, 1, 0, 1000059000, 1, 0, 1000207000, 0, 0),
+         "bad timeline feature chain")
+    timeline, = words(2404, 1)
+    need(timeline <= 1 and f"M1 PHYSICAL api={api:#x} type={kind} timeline={timeline}" in lines,
+         "physical device disagrees with guest")
+    need(words(2304, 1) == (1,), "missing instance destruction")
+    return dict(name=name.decode("utf-8"), api=api, driver=driver, vendor=vendor,
+                device=device, type=kind, timeline=bool(timeline))
 
 
 def check_case(case, r):
@@ -230,12 +254,23 @@ def check_case(case, r):
         need(re.search(r"virtio_gpu_cmd_ctx_destroy ctx 0x1", r["stderr"]), "no destroy trace")
         need("virtio_gpu_cmd_res_create_blob res 0xb, size 4096" in r["stderr"], "missing reply blob")
         need("virtio_gpu_cmd_ctx_submit ctx 0x1, size 52" in r["stderr"], "missing Venus submission")
-        need(len(r["reply"]) == 20, "missing QMP reply")
-        op, result, present, version = struct.unpack("<IIQI", r["reply"])
+        need(len(r["reply"]) == 4096, "missing QMP reply")
+        op, result, present, version = struct.unpack_from("<IIQI", r["reply"])
         need((op, result, present) == (137, 0, 1) and version >> 22 == 1, "invalid Vulkan reply")
         base = next(l.split()[2][5:] for l in s if l.startswith("M1 HOSTMEM base="))
         need(f"M1 REPLY pa={base} version={version:#x}" in s, "guest and QMP disagree")
         info["instance_version"] = f"1.{(version >> 12) & 1023}.{version & 4095}"
+        info["physical_device"] = discovery(r["reply"], version, s)
+        # Independent control. Keep the version and command traces intact but
+        # remove the returned physical device handle from the QMP capture.
+        mutant = bytearray(r["reply"])
+        mutant[156:164] = bytes(8)
+        try:
+            discovery(mutant, version, s)
+        except Fail as exc:
+            need(str(exc) == "missing first physical device", "wrong discovery control failure")
+        else:
+            raise Fail("zero physical device handle accepted")
         info["venus_trace"] = tr
     else:
         need("T0 UNSUPPORTED virtio-gpu.venus" in s, "2D device must report Venus unsupported")

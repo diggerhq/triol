@@ -50,7 +50,8 @@ Gpu<PciTransport>   virtio-pci 1.x  ---> virtio-gpu-gl-pci        venus=on blob=
   4. cross-domain;
   5. a 64 KiB guest blob mapped into task 1 via `MachVm` and attached to context 1;
   6. a Venus version query through SUBMIT_3D into host-visible resource 11;
-  7. a 320×240 test pattern scanned out from resource 1.
+  7. instance creation, first physical device, properties, timeline semaphore support and instance destruction;
+  8. a 320×240 test pattern scanned out from resource 1.
 - `check.py`: boots each case, waits for `M1 READY`, takes a QMP `screendump` of the host
   framebuffer for the 2D cases and compares every pixel with the pattern it recomputes
   itself. It reads QEMU trace events (`virtio_gpu_cmd_*`) as host-side evidence for the
@@ -102,9 +103,22 @@ virglrenderer renders Venus on lavapipe. `egl-headless` needs a render node, and
 - Venus wire version 1 with supports_blob_id_0 allows renderer shared memory via
   mappable HOST3D blob ID zero. This one-shot guest keeps the page mapped until reset.
   Ordinary guest backing is unsuitable for the isolated render server. Vulkan memory
-  allocation, physical device selection, fences and a userspace driver remain open.
+  allocation, logical device creation, fences and a userspace driver remain open.
   SUBMIT_3D accepts up to 4064 bytes of kernel-generated words. A queue acknowledgment
   alone says nothing about renderer completion.
 - Cross-domain: QEMU's virglrenderer backend does not advertise capset 5 (only rutabaga
   does), so it traps as `T0 UNSUPPORTED virtio-gpu.cross-domain` on every case.
 - The version query does not draw pixels. Only the two 2D cases grade scanout.
+
+## Physical device discovery
+
+The standalone guest requests Vulkan 1.1 and one device. VK_INCOMPLETE is valid
+when more devices are available. Each query reserves a separate range in the
+same shared page. A subsequent version reply marks the end of command decoding.
+The guest validates the returned handle before querying properties and the
+timeline semaphore feature. It reports support as observed, including false.
+
+The checker reads all 4096 bytes with QMP, verifies the replies and markers,
+and records the device name, type, API and feature in results.json. It also
+requires the same capture with the physical handle erased to fail validation.
+This probe stops before logical device creation or any graphics work.

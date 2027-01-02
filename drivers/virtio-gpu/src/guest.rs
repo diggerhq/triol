@@ -164,8 +164,11 @@ fn venus_version<T: Transport>(g: &mut Gpu<T>) -> Result<(u64, u32), Error> {
     }
 
     // SAFETY: the live 4096-byte mapping is page-aligned and identity mapped
-    // in this MMU-off harness. Only the renderer writes the first 20 bytes.
-    let read = |i: usize| unsafe { read_volatile((pa as *const u32).add(i)) };
+    // in this MMU-off harness. Only the renderer writes replies. Limit reads to this page.
+    let read = |i: usize| {
+        assert!(i < 1024);
+        unsafe { read_volatile((pa as *const u32).add(i)) }
+    };
     if read(4) != 0 {
         return Err(Error::Range);
     }
@@ -181,6 +184,8 @@ fn venus_version<T: Transport>(g: &mut Gpu<T>) -> Result<(u64, u32), Error> {
             if [read(0), read(1), read(2), read(3)] != [137, 0, 1, 0] || version >> 22 != 1 {
                 return Err(Error::Unexpected(version));
             }
+            let (api, kind, timeline) = crate::discovery::probe(g, &read, version)?;
+            say!("M1 PHYSICAL api={api:#x} type={kind} timeline={timeline}");
             return Ok((pa, version));
         }
         core::hint::spin_loop();
