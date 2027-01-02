@@ -633,7 +633,7 @@ fn dependency_and_image_limits_are_independent() {
             true
         }
     }
-    for i in 2..=128u64 {
+    for i in 2..=160u64 {
         let path = format!("/usr/lib/lib{i:05}.dylib");
         assert_eq!(path.len(), LIB.len());
         let mut lib = template.clone();
@@ -643,8 +643,13 @@ fn dependency_and_image_limits_are_independent() {
             .unwrap();
         lib[id..id + LIB.len()].copy_from_slice(path.as_bytes());
         c.insert(path.clone(), lib);
-        // Preserve the 64-dependency limit. Continue through a second image.
-        let b = c.get_mut(if i <= 64 { MAIN } else { LIB }).unwrap();
+        // Preserve the 64-dependency limit. Spread further loads over two libraries.
+        let parent = match i {
+            ..=64 => MAIN,
+            ..=128 => LIB,
+            _ => "/usr/lib/lib00002.dylib",
+        };
+        let b = c.get_mut(parent).unwrap();
         let at = add_command(b, LC_LOAD_DYLIB, 48);
         b[at + 8..at + 12].copy_from_slice(&24u32.to_le_bytes());
         b[at + 24..at + 24 + path.len()].copy_from_slice(path.as_bytes());
@@ -654,7 +659,7 @@ fn dependency_and_image_limits_are_independent() {
             bad[cmd..cmd + 48].copy_from_slice(&c[LIB][at..at + 48]);
             assert_eq!(parse(&bad).err().unwrap().what, "too many dependencies");
         }
-        if ![36, 38, 63, 64, 71, 79, 80, 106, 127, 128].contains(&i) {
+        if ![36, 38, 63, 64, 71, 79, 80, 106, 127, 128, 129, 159, 160].contains(&i) {
             continue;
         }
         assert_eq!(parse(&c[MAIN]).unwrap().deps.len(), i.min(64) as usize);
@@ -687,10 +692,43 @@ fn dependency_and_image_limits_are_independent() {
                 assert_eq!(limited.unwrap_err().kind, ErrorKind::TooManyImages);
             }
             let wide = tirol_link_plan::plan_with_aliases(&Large(&c), &req);
-            if i == 128 {
+            if i == 160 {
                 assert_eq!(wide.unwrap_err().kind, ErrorKind::TooManyImages);
             } else {
                 assert_eq!(wide.unwrap().images.len(), i as usize + 1);
+                if i == 159 {
+                    let mut cyclic = c.clone();
+                    let last = cyclic.get_mut(&path).unwrap();
+                    let cmd = add_command(last, LC_LOAD_DYLIB, 48);
+                    last[cmd..cmd + 48].copy_from_slice(&c[parent][at..at + 48]);
+                    // An ordinary cycle back to the parent crosses word boundaries.
+                    // It must fail until both members are constructor-free.
+                    last[cmd + 24..cmd + 24 + parent.len()].copy_from_slice(parent.as_bytes());
+                    assert_eq!(
+                        tirol_link_plan::plan_with_aliases(&Large(&cyclic), &req)
+                            .unwrap_err()
+                            .kind,
+                        ErrorKind::Unsupported(Unsupported::DependencyCycle)
+                    );
+                    for member in [parent, path.as_str()] {
+                        let image = cyclic.get_mut(member).unwrap();
+                        let name = b"__mod_init_func";
+                        let section = image.windows(name.len()).position(|w| w == name).unwrap();
+                        // Change section_64.flags to S_REGULAR, retaining the rebased data.
+                        image[section + 64..section + 68].fill(0);
+                    }
+                    let allowed =
+                        tirol_link_plan::plan_with_aliases(&Large(&cyclic), &req).unwrap();
+                    assert_eq!(allowed.images.len(), 160);
+                    cyclic.get_mut(&path).unwrap()[cmd + 24..cmd + 24 + path.len()]
+                        .copy_from_slice(path.as_bytes());
+                    let err =
+                        tirol_link_plan::plan_with_aliases(&Large(&cyclic), &req).unwrap_err();
+                    assert_eq!(
+                        err.kind,
+                        ErrorKind::Unsupported(Unsupported::DependencyCycle)
+                    );
+                }
             }
         } else {
             assert_eq!(result.unwrap().images.len(), i as usize + 1);

@@ -42,7 +42,7 @@ pub const MAX_FIXUPS: usize = tirol_link_plan::fixups::MAX_FIXUPS;
 /// each image independently and the loader re-plans before mapping.
 pub const VERIFIED_ALIAS_FIXUPS: usize = 3 * MAX_FIXUPS;
 /// Aggregate only. A12 independently caps decoded actions per image.
-pub const LARGE_VERIFIED_ALIAS_FIXUPS: usize = 72 * 4096;
+pub const LARGE_VERIFIED_ALIAS_FIXUPS: usize = 74 * 4096;
 const PTR: u64 = 8;
 /// Exclusive end of user virtual addresses in this profile (48-bit VA, lower half).
 pub const USER_VA_END: u64 = 1 << 47;
