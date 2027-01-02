@@ -147,3 +147,58 @@ The Objective-C replay still produces the same signed overlay digest.
 Both host planners on both layouts reached
 /usr/lib/swift/libswift_StringProcessing.dylib with 126 disjoint images
 totaling 117,693,040 bytes. Only the separate client boots.
+
+## Swift regular expressions and logging
+
+Use the same stock drawing inputs as above, including the L15 cache with
+build-core/availability-macros.def. REGEX_REPO is a local Git repository
+for [Swift String Processing](https://github.com/swiftlang/swift-experimental-string-processing)
+with the swift-6.4.2-RELEASE object 7581e7b803d2ccc58409e45e1bfde40146cb8e41.
+Use fresh absolute REGEX and LOGGER paths.
+
+```sh
+python3 -IB link/cf_overlay/regex.py "$CACHE" "$RUNTIME" "$SRC" "$SDK" \
+  "$LAYOUT" "$TSTART" "$KERNEL" "$REGEX" "$THIN" "$REGEX_REPO"
+python3 -IB link/cf_overlay/logger.py "$CACHE" "$RUNTIME" "$SRC" "$SDK" \
+  "$LAYOUT" "$TSTART" "$KERNEL" "$LOGGER" "$THIN"
+python3 -IB link/cf_overlay/plan.py "$ROOT" "$TPLAN" "$TSTART" \
+  "$DARWIN/libswiftDarwin.dylib" "$DISPATCH/libswiftDispatch.dylib" \
+  "$OBJECTIVE/libswiftObjectiveC.dylib" "$PATHS/libswiftSystem.dylib" \
+  "$REGEX/libswift_StringProcessing.dylib" "$LOGGER/libswiftos.dylib"
+```
+
+The parser and engine are separate Swift modules compiled from unmodified
+upstream sources in Swift 5 language mode. The signed engine image includes
+both objects and the upstream C Unicode tables. The separate Swift 6
+consumer binds exactly the four strong names from ordinal 43. Removing
+the provider fails on exactly those names.
+
+The pinned executable loads a 17-byte pattern at 0x100913f30 and calls
+the versioned literal initializer at 0x100142850 with version 1. The client
+contains the same literal and exercises positive and negative matches,
+including punctuation, non-ASCII word characters and whitespace. It also
+tests anchors, digit repetition and a Unicode script property. Both slides
+exited 37 at 5,510 pages.
+
+**Known limit.** Append `--word-boundary` to the first command with a fresh
+output directory to exercise an additional interior `\b`. Both slides
+trapped in Swift Core at StringWordBreaking.swift:712, in the availability
+guard for StdlibDeploymentTarget 6.3. The checker reports a failure.
+The measured negated character class uses `\w` and passed independently.
+
+The logging replay recompiles [Logger.swift](../swift_os/Logger.swift)
+with the installed L15 modules and a Clang import of its existing bridge.
+It binds creation and emission to the signed Darling libsystem_trace
+already in the stock profile. The consumer demands exactly the eight strong
+ordinal 44 names and omission fails on all eight. Its C observer uses the
+pinned provider's os_log_spi.c record layout. It checks log object reuse,
+distinct categories, three decoded messages in order, levels, labels,
+empty argument headers and debug filtering. Both slides exited 37 at
+5,267 pages. This covers pointer-backed literals without substitutions.
+It does not test log persistence or formatted arguments.
+
+The host-only planner adds the providers separately. After regex, both
+tools on both slides stop at libswiftos.dylib (119,679,024 bytes).
+After logging they stop at libswiftAppKit.dylib (128 disjoint images,
+119,714,992 bytes). The guest probes load neither Ghostty nor the
+diagnostic SwiftUI graph.
