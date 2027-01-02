@@ -8,6 +8,7 @@ use tirol_net::{
     sys::{Bsd, Proc, Ret, UserMem},
 };
 use tirol_network::{mmio::Mmio, virtio_net::VirtioNet, Env, Policy};
+use tirol_pthread::dispatch::{setup_dispatch, DispatchOffsets, SetupError};
 
 type LocalBsd = Bsd<VirtioNet<Mmio>, Clock>;
 
@@ -58,7 +59,7 @@ mod peer;
 #[path = "queue.rs"]
 mod queue;
 pub struct Local {
-    dispatch_offsets: Option<(u64, u64)>,
+    dispatch_offsets: Option<DispatchOffsets>,
     queues: queue::Queues,
     #[cfg(feature = "display")]
     peer: Option<peer::Peer>,
@@ -151,35 +152,28 @@ pub extern "C" fn c05_unix_init(files: &mut Files, pid: i32) -> u32 {
 
 // WQOPS_SETUP_DISPATCH registers queue inspection offsets, not workers.
 // Keep the values per task. Never retain or dereference a guest pointer.
-fn setup_dispatch(local: &mut Local, addr: u64, size: u64) -> i64 {
+fn register_dispatch(local: &mut Local, addr: u64, size: u64) -> i64 {
     const EBUSY: i32 = 16;
-    let mut record = [0u8; 24];
-    if size != record.len() as u64 {
-        return -i64::from(EINVAL);
-    }
-    if !Guest.copyin(addr, &mut record) {
-        return -i64::from(EFAULT);
-    }
-    let version = u32::from_le_bytes(record[..4].try_into().unwrap());
-    let flags = u32::from_le_bytes(record[4..8].try_into().unwrap());
-    if version != 2 || flags != 0 {
-        return -i64::from(EINVAL);
-    }
-    let serial = u64::from_le_bytes(record[8..16].try_into().unwrap());
-    let label = u64::from_le_bytes(record[16..].try_into().unwrap());
-    match local.dispatch_offsets {
-        Some(old) if old != (serial, label) => -i64::from(EBUSY),
-        _ => {
-            local.dispatch_offsets = Some((serial, label));
+    match setup_dispatch(local.dispatch_offsets, addr, size, |at| {
+        let mut bytes = [0; 8];
+        Guest
+            .copyin(at, &mut bytes)
+            .then(|| u64::from_le_bytes(bytes))
+    }) {
+        Ok(offsets) => {
+            local.dispatch_offsets = Some(offsets);
             0
         }
+        Err(SetupError::Invalid) => -i64::from(EINVAL),
+        Err(SetupError::Fault) => -i64::from(EFAULT),
+        Err(SetupError::Busy) => -i64::from(EBUSY),
     }
 }
 
 #[no_mangle]
 pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: &mut i64) -> i32 {
     if nr == tirol_events::abi::SYS_WORKQ_KERNRETURN && regs[0] == 0x400 {
-        *result = setup_dispatch(&mut files.unix, regs[1], regs[2]);
+        *result = register_dispatch(&mut files.unix, regs[1], regs[2]);
         return 1;
     }
     if let Some(r) = files.unix.queue_call(nr, regs) {
