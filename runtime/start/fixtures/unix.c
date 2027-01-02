@@ -224,7 +224,19 @@ int main(void) {
   if (pid() <= 0) return 40;
   struct address name = {sizeof(name), 1, "/tmp/wayland-0"};
   long listener = call(97, 1, 1, 0);
-  if (listener == -78) return 78;
+  if (listener == -78) return call(194, 8, 0, 0) == -78 ? 78 : 101;
+  word limits[3] = {0, 0, 123};
+  if (call(194, 8, (word)limits, 0) || limits[0] != 32 ||
+      limits[1] != 32 || limits[2] != 123) return 102;
+  unsigned char bytes[18];
+  for (unsigned i = 0; i < sizeof bytes; i++) bytes[i] = 255;
+  if (call(194, 0x1008, (word)&bytes[1], 0) || bytes[0] != 255 ||
+      bytes[17] != 255) return 103;
+  for (unsigned i = 1; i <= 16; i++)
+    if (bytes[i] != (i == 1 || i == 9 ? 32 : 0)) return 104;
+  if (call(194, 0x2008, (word)&limits[2], 0) != -22 || limits[2] != 123 ||
+      call(194, 8, (word)main, 0) != -14 || call(194, 0x1008, 0, 0) != -14 ||
+      call(194, 8, (1ul << 47) - 8, 0) != -14) return 105;
   unsigned ratio[3] = {0,0,0xabcdef};
   word hz, before, after;
   __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
