@@ -225,6 +225,17 @@ re-exports. External prerequisites still run once. A back edge on one branch
 cannot hide an initializer on another. Default and re-export-only profiles
 continue to reject ordinary cycles and upward loads.
 
+The host check also generates a reduced model of the Foundation startup
+graph measured in the I02 builds. It keeps CFNetwork and Security's
+upward Foundation loads fixed and varies the return loads from
+CoreAutoLayout, MobileGestalt, LocalAuthentication and CryptoTokenKit.
+Only the all-upward combination schedules all 12 constructors. The
+client binds through its fourth dependency, Foundation, to a named
+CoreAutoLayout reexport. Removing the reexport must fail resolution.
+These synthetic images model the load directions, selected ordinals and
+constructor counts. They do not execute framework code or model the full
+Ghostty dependency graph.
+
 For the fresh #430 build, include upward commands in the inventory. Three
 references to /usr/lib/libobjc.A.dylib require the final objc target
 (src/external/objc4/runtime/libobjc.A.dylib), plus libc++.1 and libc++abi.

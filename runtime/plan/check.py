@@ -171,6 +171,58 @@ def plan_fixups(plan, image):
     return out
 
 
+def framework_order(g, run):
+    """Reduced Foundation graph. Vary every combination of the four return loads."""
+    lib, exe = g["lib"], g["exe"]
+    load, up = g["LC_LOAD_DYLIB"], 0x80000023
+    base, net, security = "/Foundation", "/CFNetwork", "/Security"
+    layout, mobile, auth, token = "/CoreAutoLayout", "/MobileGestalt", "/LocalAuthentication", "/CryptoTokenKit"
+    leaves = [(layout, 1, 2), (mobile, 2, 1), (auth, 2, 0), (token, 3, 1)]
+    # Stand-ins keep Foundation at ordinal four for the app and at the
+    # measured ordinals for each provider. They have no initializers.
+    support = ["/A", "/B", "/C"]
+    padding = [(load, path) for path in support]
+    store = {
+        "/bin/tplan": exe(deps=padding + [(load, base)], init_ptrs=0,
+                          binds=[("got", 0, 4, "_constraint", False, 0)]),
+        base: lib(install=base, deps=[(load, net), (load, layout)], init_ptrs=5,
+                  exports={"_constraint": (8, (2, "")), "_base": (0, 0x1000)}),
+        net: lib(install=net, deps=[(load, security), (up, base)], init_ptrs=0),
+        security: lib(install=security, deps=[(up, base), (load, mobile), (load, auth), (load, token)],
+                      init_ptrs=3),
+    }
+    for path in support:
+        store[path] = lib(install=path, init_ptrs=0)
+    for mask in range(16):
+        for bit, (path, ordinal, count) in enumerate(leaves):
+            kind = up if mask & (1 << bit) else load
+            store[path] = lib(install=path, deps=padding[:ordinal-1] + [(kind, base)],
+                              exports={"_constraint": (0, 0x1000)} if path == layout else {},
+                              binds=[("got", 0, ordinal, "_base", False, 0)], init_ptrs=count)
+        code, plan = run(store, "--aliases")
+        if mask != 15:
+            check(code == 2 and plan.get("reason") == "dependency_cycle",
+                  f"return loads {mask:04b} retain an initializer cycle")
+            continue
+        check(code == 0, f"four upward loads permit initialization ({plan.get('reason')})")
+        if code:
+            return
+        paths = [image["path"] for image in plan["images"]]
+        order = [paths[entry["image"]] for entry in plan["init_order"]]
+        check(sorted(order) == sorted([layout]*2 + [mobile, token] + [security]*3 + [base]*5)
+              and order[-5:] == [base]*5 and max(order.index(mobile), order.index(token)) < order.index(security),
+              "all 12 constructors scheduled with leaf and umbrella precedence")
+        binds = sorted((paths[f["image"]], f["ordinal"], paths[f["from"]], f["symbol"])
+                       for f in plan["fixups"] if f["kind"] == "bind")
+        expected = [(path, ordinal, base, "_base") for path, ordinal, _ in leaves]
+        check(binds == sorted(expected + [("/bin/tplan", 4, layout, "_constraint")]),
+              "app retains Foundation ordinal four and resolves through its named layout reexport")
+        store[base] = lib(install=base, deps=[(load, net), (load, layout)], init_ptrs=5,
+                          exports={"_base": (0, 0x1000)})
+        check(run(store, "--aliases")[1].get("reason") == "unresolved_symbol",
+              "removing the layout reexport breaks the app binding")
+
+
 def reexport_cases():
     """An umbrella, a nested re-export and a second provider in ordinal order."""
     import runpy
@@ -196,6 +248,7 @@ def reexport_cases():
             args += ["--image", f"{path}={f}", "--slide", f"{path}={i * stride:#x}"]
         return tplan(args)
 
+    framework_order(g, run)
     check(run(images, None)[1].get("reason") == "reexport_dylib", "default remains strict")
     for chained in (False, True):
         code, p = run({**images, "/bin/tplan": exe(chained=chained)})
