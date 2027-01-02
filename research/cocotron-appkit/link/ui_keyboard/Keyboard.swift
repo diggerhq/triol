@@ -8,6 +8,7 @@ private struct Scope {
     weak var session: KeyboardSession?
     var focus: Focus?
     var values = FocusedValues()
+    var handle: ((KeyboardShortcut, KeyTracking) -> Bool)?
     var shortcut: KeyboardShortcut?
     var exit: (() -> Void)?
     var move: ((MoveCommandDirection) -> Void)?
@@ -40,6 +41,13 @@ public final class KeyboardSession {
         return V._makeView(view: .init(content), inputs: .init(environment: env))
     }
 
+    static func attach(in environment: EnvironmentValues,
+                       handle: @escaping (KeyboardShortcut, KeyTracking) -> Bool) {
+        var scope = environment[KeyboardKey.self]
+        scope.handle = handle
+        scope.session?.scopes.append(scope)
+    }
+
     public func cancel() {
         pressedFocus = nil
         tracking.cancel()
@@ -58,6 +66,10 @@ public final class KeyboardSession {
         let input = KeyboardShortcut(key, modifiers: modifiers)
         let focused = current
         let scope = focused ?? scopes.first { $0.focus == nil }
+        if let focused, focused.handle?(input, tracking) == true {
+            pressedFocus = focused.focus
+            return true
+        }
         if modifiers.isEmpty, let scope {
             if key == .escape, let exit = scope.exit {
                 pressedFocus = scope.focus

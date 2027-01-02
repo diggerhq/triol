@@ -1,0 +1,4 @@
+_$s7SwiftUI10TextEditorV4textAcA7BindingVySSG_tcfC
+_$s7SwiftUI10TextEditorVAA4ViewAAMc
+_$s7SwiftUI10TextEditorVMa
+_$s7SwiftUI10TextEditorVMn

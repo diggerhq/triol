@@ -29,8 +29,15 @@ int keyEvent(NSView *view, NSEvent *event, int down) {
   int byte = [event.characters length] == 1
                  ? [event.characters characterAtIndex:0]
                  : 0;
+#ifdef TIROL_EDITOR
+  static int released;
+  int code = byte == 'A' ? 0 : byte == 'd' ? 2 : byte == 8 ? 51 : -1;
+  if (code < 0 || [event keyCode] != code ||
+      !!([event modifierFlags] & NSShiftKeyMask) != (byte == 'A')) {
+#else
   if (!byte || [event keyCode] != (byte == 'x' ? 7 : 12) ||
       !!([event modifierFlags] & NSShiftKeyMask) != (byte == 'Q')) {
+#endif
     result = 49;
     [NSApp stop:nil];
     return 0;
@@ -44,6 +51,10 @@ int keyEvent(NSView *view, NSEvent *event, int down) {
   } else {
     write(2, "key up\n", 7);
     result = pressed && byte == pressed ? 37 : 43;
+#ifdef TIROL_EDITOR
+    if (result == 37 && !cancel && ++released < 4)
+      return byte;
+#endif
     [NSApp stop:nil];
   }
   return byte;
