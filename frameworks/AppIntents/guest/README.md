@@ -38,3 +38,25 @@ The guest test gives x0 a distinct decoy and checks two objects, repeated
 projection and balanced counts. Only the test uses a counter in place of
 Swift core. A missing Swift core must stop loading. These checks do not
 establish native identity, Swift object allocation or Ghostty startup.
+
+## Explicit persistent identifiers
+
+Use `./build.sh OUT --identity` for an isolated protocol experiment. The
+default and --swift-core builds do not include this experiment. Ghostty's
+ARM64 slice has 11 adjacent pairs of references to the PersistentlyIdentifiable
+protocol and its static getter requirement, starting at 0x100f358a8.
+These are imports 107 and 108. The new image also provides a dispatch thunk
+for a caller with an explicit witness. It forwards the original arguments
+and the two-word String result without inspecting or taking ownership of it.
+
+The same C test runs against a host Swift compiler's protocol declaration
+and the ARM64 guest image. It checks the relative context links, name,
+requirement address, flags, slot selection, arguments and result words.
+On Linux set HOST_CC=/usr/bin/cc if the toolchain wrapper links a different
+host libc. Both guest layouts must reject the original standalone image.
+
+This tests explicit witnesses only. A protocol with a default implementation
+can have a nonzero fallback pointer in the requirement record. This experiment
+provides none. The separate default identifier getter is unresolved. There
+is no claim of native metadata parity, automatic conformance registration,
+Swift String construction or execution of Ghostty.
