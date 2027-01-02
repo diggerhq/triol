@@ -34,7 +34,7 @@ static inline __attribute__((always_inline)) void mark(word value) {
 }
 static unsigned char memory[32768] __attribute__((aligned(16384)));
 static volatile word done, tid, initial_port;
-static word cond[8], other[8];
+static word cond[8], other[8], mutex[8];
 static long timed_wait(word seq, word ns) {
   return call8(305, (word)cond, seq, 0, 0, 0, 0, 0, ns);
 }
@@ -53,6 +53,11 @@ static void work(word arg) {
   }
   if (arg == 2 && timed_wait(0x100000100ul, 500000000) != 0)
     call(1,181,0,0,0,0,0);
+  if (arg == 2 && call(301,(word)mutex,0x102,0,0,0x20a0,0) != 0x103)
+    call(1,184,0,0,0,0,0);
+  if (arg == 3 && call8(305,(word)cond,0x100,0,(word)mutex,0x10000000100ul,
+                        0x10a0,0,500000000) != 0)
+    call(1,185,0,0,0,0,0);
   done = arg;
 }
 
@@ -97,7 +102,7 @@ int main(void) {
   word main_tid = call(372,0,0,0,0,0,0), base = tsd();
   initial_port = *(word *)(base + 24);
   mark(77);
-  for (word i = 1; i <= 3; i++) {
+  for (word i = 1; i <= 36; i++) {
     word previous = tid;
     if (call(360,(word)work,i,self,self,0x90008ff,0) != self) return 169;
     if (call(360,(word)work,i,self,self,0x90008ff,0) != -12) return 173;
@@ -113,7 +118,16 @@ int main(void) {
       if (done == i || call(303,(word)other,0x100,0x100,0,0,0) != -78 ||
           call(303,(word)cond,0x200,0x100,0,0,0) != -78 ||
           call(303,(word)cond,0x100,0x100,0,0,0) != 0x101) return 180;
+      if (call(302,(word)other,0x100,0x100,0,0x30a0,0) != -78 ||
+          call(302,(word)mutex,0x200,0x200,0,0x30a0,0) != -78 ||
+          call(302,(word)mutex,0x10000000100ul,0x100,0,0x30a0,0) != 0) return 186;
     }
+    if (i == 3) {
+      if (call(301,(word)mutex,0x102,0,tid,0x20a0,0) != 0x103 ||
+          call(303,(word)cond,0x100,0x100,0,0,0) != 0x101) return 187;
+    }
+    // Worker exits without an unlock. No other thread can wake main.
+    if (i == 4 && call(301,(word)mutex,0x102,0,0,0x20a0,0) != -4) return 188;
     for (int j = 0; j < 12 && done != i; ++j)
       if (call(372,0,0,0,0,0,0) != main_tid) return 170;
     if (done != i || !tid || tid == previous || tid == main_tid ||

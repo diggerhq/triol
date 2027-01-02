@@ -800,7 +800,7 @@ void trap(u64 kind, u64 *f) {
 #ifdef C05_WORKER
   u64 esr = SYSREG_R(ESR_EL1);
   if (thread_ready && kind == 8 && !(f[32] & 15) && (esr >> 26) == 0x15 && (esr & 0xffff) == 0x80) {
-    if (f[16] == 303 || f[16] == 305 ||
+    if (f[16] == 301 || f[16] == 302 || f[16] == 303 || f[16] == 305 ||
         f[16] == 360 || f[16] == 361 || f[16] == 372 || f[16] == (u64)-90)
       el0_traps++;
     else

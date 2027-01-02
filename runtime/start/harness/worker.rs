@@ -12,9 +12,15 @@ use tirol_traps::TrapFrame;
 
 const WAIT_UNTIL: u64 = (-90i64) as u64;
 
+const MUTEXWAIT: u64 = 301;
+const MUTEXDROP: u64 = 302;
 const CVBROAD: u64 = 303;
 const CVWAIT: u64 = 305;
 const PSHARED: u64 = 0x10;
+const NOTIFY: u32 = 0x1000;
+const FIRSTFIT: u32 = 0x80;
+const POLICY_MASK: u32 = 0x1c0;
+const MUTEX_OPTIONS: u32 = PSHARED as u32 | NOTIFY | POLICY_MASK;
 const INC: u32 = 0x100;
 const COUNT: u32 = 0xffff_ff00;
 
@@ -39,8 +45,52 @@ fn result(frame: &mut TrapFrame, value: Result<u64, u64>) {
 }
 
 impl Pair {
-    // Only a private condition with one outstanding ticket. libpthread
-    // has already released the uncontended mutex before entering 305.
+    // First-fit libpthread retries its user-space acquire after the wake.
+    // The ticket consumed by the unlock must be the one held by our peer.
+    fn drop_mutex(&mut self, address: u64, l: u32, u: u32, flags: u32) -> Result<u64, u64> {
+        let Some((tid, key, ticket)) = self.mutex else {
+            return Err(ENOSYS);
+        };
+        if flags & MUTEX_OPTIONS != (FIRSTFIT | NOTIFY)
+            || key != address
+            || l & COUNT != ticket
+            || u != ticket
+        {
+            return Err(ENOSYS);
+        }
+        self.mutex = None;
+        result(self.threads.frame_mut(tid), Ok(u64::from(ticket | 3)));
+        assert!(self.threads.unpark(tid));
+        Ok(0)
+    }
+
+    fn mutex_call(&mut self, frame: &TrapFrame) -> Result<u64, u64> {
+        let x = &frame.x;
+        let (address, l, u, flags) = (x[0], x[1] as u32, x[2] as u32, x[4] as u32);
+        if x[16] == MUTEXDROP {
+            return self.drop_mutex(address, l, u, flags);
+        }
+        if flags & MUTEX_OPTIONS != FIRSTFIT || self.mutex.is_some() || self.threads.live() != 2 {
+            return Err(ENOSYS);
+        }
+        let ticket = l & COUNT;
+        if address == 0
+            || address >= 1 << 47
+            || address & 3 != 0
+            || l & 2 == 0
+            || ticket.wrapping_sub(u) != INC
+        {
+            return Err(EINVAL);
+        }
+        self.mutex = Some((self.threads.current(), address, ticket));
+        self.threads.park_current();
+        // If the owner exits without dropping, interrupt rather than
+        // granting the lock or leaving a thread parked with no peer.
+        Err(tirol_pthread::abi::errno::EINTR)
+    }
+
+    // Only a private condition with one outstanding ticket. A contended
+    // mutex drop and parking the waiter share one scheduler transition.
     fn condition(&mut self, frame: &TrapFrame) -> Result<u64, u64> {
         let x = &frame.x;
         let address = x[0];
@@ -68,7 +118,7 @@ impl Pair {
             // The broadcaster advances S once and marks the queue cleared.
             return Ok(INC as u64 | 1);
         }
-        if x[3] != 0 || x[4] != 0 || x[5] & PSHARED != 0 {
+        if x[5] & PSHARED != 0 || (x[3] == 0 && (x[4] != 0 || x[5] & u64::from(NOTIFY) != 0)) {
             return Err(ENOSYS);
         }
         if address == 0
@@ -85,6 +135,9 @@ impl Pair {
         if x[6] != 0 || ns == 0 || self.conditions[1 - slot].is_some_and(|c| c.0 == address) {
             return Err(ENOSYS);
         }
+        if x[3] != 0 {
+            self.drop_mutex(x[3], x[4] as u32, (x[4] >> 32) as u32, x[5] as u32)?;
+        }
         let delta = (ns * frequency()).div_ceil(1_000_000_000);
         self.waits[slot] = Some((self.threads.current(), ticks().saturating_add(delta)));
         self.conditions[slot] = Some((address, ticket));
@@ -96,6 +149,7 @@ impl Pair {
 }
 
 pub struct Pair {
+    mutex: Option<(Tid, u64, u32)>,
     conditions: [Option<(u64, u32)>; 2],
     waits: [Option<(Tid, u64)>; 2],
     threads: F03Threads<2>,
@@ -178,7 +232,14 @@ pub extern "C" fn c05_reschedule(
     let nr = raw[16];
     let dispatch = matches!(
         nr,
-        CVBROAD | CVWAIT | WAIT_UNTIL | BSDTHREAD_CREATE | BSDTHREAD_TERMINATE | THREAD_SELFID
+        MUTEXWAIT
+            | MUTEXDROP
+            | CVBROAD
+            | CVWAIT
+            | WAIT_UNTIL
+            | BSDTHREAD_CREATE
+            | BSDTHREAD_TERMINATE
+            | THREAD_SELFID
     );
     if !dispatch && local.pair.is_none() {
         return;
@@ -191,6 +252,7 @@ pub extern "C" fn c05_reschedule(
         let mut threads = F03Threads::new();
         let main = threads.adopt_main(frame);
         Pair {
+            mutex: None,
             waits: [None; 2],
             conditions: [None; 2],
             threads,
@@ -201,8 +263,11 @@ pub extern "C" fn c05_reschedule(
             tls: 0,
         }
     });
-    let cv = matches!(nr, CVBROAD | CVWAIT);
-    if cv {
+    let psynch = matches!(nr, MUTEXWAIT | MUTEXDROP | CVBROAD | CVWAIT);
+    if matches!(nr, MUTEXWAIT | MUTEXDROP) {
+        let outcome = pair.mutex_call(&frame);
+        result(&mut frame, outcome);
+    } else if psynch {
         let outcome = pair.condition(&frame);
         result(&mut frame, outcome);
     }
@@ -221,7 +286,7 @@ pub extern "C" fn c05_reschedule(
             pair.waits[usize::from(current != pair.main)] = Some((current, deadline));
             threads.park_current();
         }
-    } else if dispatch && !cv {
+    } else if dispatch && !psynch {
         if nr == BSDTHREAD_CREATE && invalid_stack(raw[2], raw[3]) {
             frame.x[0] = 14;
             frame.spsr_el1 |= 1 << 29;
@@ -246,7 +311,11 @@ pub extern "C" fn c05_reschedule(
             }
         }
     }
-    if !exited {
+    if exited {
+        if let Some((tid, _, _)) = pair.mutex.take() {
+            assert!(threads.unpark(tid));
+        }
+    } else {
         *threads.frame_mut(current) = frame;
         threads.preempt();
     }
