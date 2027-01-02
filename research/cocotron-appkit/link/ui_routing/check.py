@@ -134,18 +134,28 @@ def render(work, sources):
 
 
 def inputs(work, sources):
-    """Give the keyboard session a focus identity for text field editing."""
+    """Give the keyboard session a focus identity for text field editing.
+
+    Every invocation patches fresh copies of the unpatched originals; extra is
+    shared between builds, so a second call must not re-patch the first copy.
+    """
+    names = ("Environment.swift", "Keyboard.swift")
     target = work / "input"
     target.mkdir()
     for files in (sources, extra):
         for i, path in enumerate(files):
-            if Path(path).name in ("Environment.swift", "Keyboard.swift"):
-                copy = target / Path(path).name
-                copy.write_bytes(Path(path).read_bytes())
+            name = Path(path).name
+            if name in names:
+                original = originals.setdefault(name, Path(path))
+                copy = target / name
+                copy.write_bytes(original.read_bytes())
                 files[i] = copy
-    require("input copies", sorted(p.name for p in target.iterdir()),
-            ["Environment.swift", "Keyboard.swift"])
+    require("input copies", sorted(p.name for p in target.iterdir()), list(names))
+    before = {name: button.digest(originals[name]) for name in names}
+    require("input originals unpatched", "struct EditingScope" in originals["Keyboard.swift"].read_text(), False)
     subprocess.run(["patch", "-p1", "-F0", "-d", target, "-i", field / "input.patch"], check=True)
+    require("input originals unchanged", {name: button.digest(originals[name]) for name in names}, before)
+    require("input patched forward", "struct EditingScope" in (target / "Keyboard.swift").read_text(), True)
 
 
 def prepare(a, work, target):

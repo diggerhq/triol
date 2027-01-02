@@ -21,7 +21,10 @@ ARM64 replay.
 `input.patch` gives `FocusState.Binding` an internal identity and lets the
 keyboard session hold one editing session. The check applies it to copies
 of `Environment.swift` and `Keyboard.swift`; neither public interface
-changes.
+changes. Each build patches fresh copies of the unpatched originals, because
+the source list is shared between builds and a second patch would reverse
+the first. `tests/test_field_inputs.py` runs the step twice and checks both
+copies are patched forward and the originals are untouched.
 
 The Linux client checks:
 
