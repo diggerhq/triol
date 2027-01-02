@@ -35,9 +35,12 @@ pub const MEASURED_IGNORED: &[u32] = &[
     macho::LC_FUNCTION_STARTS,
     macho::LC_DATA_IN_CODE,
 ];
-/// Largest number of images and fixups the loader accepts (matches A12's bounds).
+/// Share the planner's image count and default per-image fixup budget.
 pub use tirol_link_plan::MAX_IMAGES;
-pub const MAX_FIXUPS: usize = 1 << 16;
+pub const MAX_FIXUPS: usize = tirol_link_plan::fixups::MAX_FIXUPS;
+/// Aggregate limit for signature-enforced aliases loads. A12 still bounds
+/// each image independently and the loader re-plans before mapping.
+pub const VERIFIED_ALIAS_FIXUPS: usize = 3 * MAX_FIXUPS;
 const PTR: u64 = 8;
 /// Exclusive end of user virtual addresses in this profile (48-bit VA, lower half).
 pub const USER_VA_END: u64 = 1 << 47;
@@ -491,7 +494,12 @@ fn validate<'a, S: Store + ?Sized>(
     if plan.images.is_empty() || plan.images.len() > MAX_IMAGES {
         return Err(LoadError::TooMany { what: "images" });
     }
-    if plan.fixups.len() > MAX_FIXUPS {
+    let limit = if verified.is_some() && profile == LinkProfile::Aliases {
+        VERIFIED_ALIAS_FIXUPS
+    } else {
+        MAX_FIXUPS
+    };
+    if plan.fixups.len() > limit {
         return Err(LoadError::TooMany { what: "fixups" });
     }
     let mut sources = Vec::new();
