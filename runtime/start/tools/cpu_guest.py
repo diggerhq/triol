@@ -10,11 +10,19 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 RUN = runpy.run_path(str(ROOT / "tools/run.py"))
 PAGE = 16384
-LIMIT = 33792
+LIMIT = 34816
 LD = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
       "-no_uuid", "-adhoc_codesign", "-no_function_starts", "-no_data_in_code_info"]
 CLASSIC = LD + ["-no_fixup_chains"]
 FLAGS = ["--aliases", "--verify-signatures", "--large-store"]
+
+
+def padding(out, i, text, bss):
+    src = out / f"pad{i}.s"
+    src.write_text(f".section __TEXT,__const\n.space {text * PAGE}\n"
+                   f".zerofill __DATA,__bss,Llocal,{bss * PAGE},3\n")
+    subprocess.run(["clang", "--target=arm64-apple-macos14", "-ffreestanding", "-c",
+                    src, "-o", src.with_suffix(".o")], check=True)
 
 
 def graph(out, build):
@@ -32,11 +40,8 @@ def graph(out, build):
         subprocess.run(cc + opts + [ROOT / "fixtures/wide_lookup.c", "-o", out / (stem + ".o")],
                        check=True)
     # Separate file bytes and zero-fill to exercise both TST0 and resident mappings.
-    for i, (text, bss) in enumerate(((117, 3), (117, 4), (146, 4))):
-        src = out / f"pad{i}.s"
-        src.write_text(f".section __TEXT,__const\n.space {text * PAGE}\n"
-                       f".zerofill __DATA,__bss,Llocal,{bss * PAGE},3\n")
-        subprocess.run(cc + [src, "-o", src.with_suffix(".o")], check=True)
+    for i, (text, bss) in enumerate(((117, 3), (117, 4), (656, 4))):
+        padding(out, i, text, bss)
     leaves = []
     for i in range(138):
         name = "/usr/lib/system/libdyld.dylib" if i == 39 else f"/usr/lib/libcpu{i}.dylib"
@@ -98,7 +103,7 @@ def check(out, build, host):
             raise RuntimeError(old)
         dest, info = launch("cpu", ["--cpu-frames"])
         n = info.get("pages", 0)
-        if not (33709 <= n <= LIMIT and info["k08_main_slots"] and
+        if not (34729 <= n <= LIMIT and info["k08_main_slots"] and
                 info["k08_main_text_bytes"] and len(info["fixup_counts"]) == 141):
             raise RuntimeError((label, n, info.get("detail")))
         path = dest / "launch.bin"
@@ -107,7 +112,7 @@ def check(out, build, host):
         start, end = struct.unpack_from("<QQ", data, 9 * 8)
         store = (end - start + PAGE - 1) // PAGE
         mapped = n - store - 18  # 16 stack, handoff and TSD
-        if store < 16590 or mapped < 17091:
+        if store < 17100 or mapped < 17601:
             raise RuntimeError((store, mapped))
         if not (161 <= tables <= 192 and len(data) == 128 + 24 * n):
             raise RuntimeError((tables, len(data)))
@@ -127,7 +132,7 @@ def check(out, build, host):
         for index, value, why in ((6, 2, "bad CPU launch"), (15, 1, "bad CPU launch"),
                                   (13, 144 << 20, "bad CPU launch"),
                                   (17, 0x47f00000, "bad CPU page"),
-                                  (17, 0x69000000, "bad CPU page"),
+                                  (17, 0x6a000000, "bad CPU page"),
                                   (20, struct.unpack_from("<Q", data, 17 * 8)[0], "duplicate CPU frame"),
                                   (18, 7, "page permission outside R, RW, RX"),
                                   (5, LIMIT + 1, "too many pages")):
@@ -144,16 +149,30 @@ def check(out, build, host):
         path.write_bytes(sparse)
         boot(dest, "C05 K PANIC out of page tables")
         path.write_bytes(data)
-        # At capacity even the high stack remains below 127 pages, clear of TSD.
+        # Change only zero-fill in the first leaf. Its signed file and
+        # the mapped store keep the same size on both layouts.
+        name, leaf = images[3]
+        original = Path(leaf).read_bytes()
         for pages in (LIMIT, LIMIT + 1):
-            full, result = launch(pages, ["--cpu-frames", "--stack-size", hex((pages - n + 16) * PAGE)])
+            padding(out, 2, 656, 4 + pages - n)
+            subprocess.run(CLASSIC + ["-dylib", "-install_name", name, "-o", leaf,
+                                      out / "leaf.o", out / "pad2.o"], check=True)
+            if Path(leaf).stat().st_size != len(original):
+                raise RuntimeError("zero-fill changed packed size")
+            full, result = launch(pages, ["--cpu-frames"])
             if pages == LIMIT:
                 if result.get("pages") != pages:
                     raise RuntimeError(result.get("detail"))
+                desc = (full / "launch.bin").read_bytes()
+                if (len(desc) != 835712 or (full / "ram.bin").stat().st_size != 544 << 20 or
+                        struct.unpack_from("<QQ", desc, 9 * 8) != (start, end) or
+                        max(pa for _, pa, _ in struct.iter_unpack("<QQQ", desc[128:])) != 0x69ffc000):
+                    raise RuntimeError("full CPU layout")
                 boot(full, "C05 K EXIT status=37 via=libSystem")
             elif "OutOfMemory" not in result.get("detail", ""):
                 raise RuntimeError(result.get("detail"))
-        print("PASS standalone, signing, W^X, frame range, alias, capacity and overflow controls")
+        Path(leaf).write_bytes(original)
+        print("PASS signed BSS 34816, 34817 refused, standalone, signing, W^X, frame range, alias, capacity and overflow controls")
 
 
 if __name__ == "__main__":
