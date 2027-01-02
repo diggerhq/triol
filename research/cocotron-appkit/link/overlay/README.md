@@ -72,3 +72,14 @@ client. This deliberately retains the normal return gate. On stock AppKit,
 QEMU in_asm traces reached NSBeep and the abstract NSDisplay beep method
 at image offsets 0x10cd4c and 0xd0618 on both layouts, then faulted with
 ELR zero after 213 traps. No audio or Ghostty execution is established.
+
+### Serial terminal bell
+
+Add `--serial-link LINK --bell` to the signed command above, using the
+trusted #681 link file described in ../ui_draw/README.md. The runner first
+reproduces the stock AppKit bytes, then substitutes the serial backend
+with TIROL_SERIAL_BELL. The only added bind is write. Both slides on
+61abd390 produced exactly one BEL byte on guest stderr between the call
+and return markers and exited 37. Repeat without --bell to require the
+event-loop sequence and zero BEL bytes. The stock and serial runs used
+byte-identical clients and overlays. This checks terminal routing only.
