@@ -1,0 +1,6 @@
+# Declared Blocks entry points Tirol does not implement. Each traps with
+# `movz x16,#<id>; brk #0x4c09` and is reported as `T0 UNSUPPORTED <launch> <name>`.
+# id  symbol            report name
+1     _Block_use_GC     block_use_gc
+2     _Block_use_GC5    block_use_gc5
+3     _Block_use_RR     block_use_rr

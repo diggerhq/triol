@@ -1,0 +1,27 @@
+T0 BOOT 14
+T0 START 1
+[1:1] global kind=global copy_same=1 value=49
+[1:1] stack kind=stack heap kind=malloc distinct=1 shared=1 value=6,7 size=36
+[1:1] byref x=211 live_delta=2
+[1:1] escaped count=102 live_delta=2
+[1:1] nested r1=12 r2=46 total=33 live_delta=3
+[1:1] shared=12001 live_delta=2
+[1:1] big tail=276 sum=19900
+[1:1] depth=2 sig=1 signature=v8@?0 stret=0
+[1:1] live_delta=0
+[1:1] blocks PASS
+T0 EXIT 1 0
+T0 START 2
+[2:1] copy retains=1 refs=2 value=41
+[2:1] release releases=1 refs=1 destructs=1
+[2:1] nested value=83 retains=3 o1=2 o2=2 live_delta=2
+[2:1] byref_object value=42 retains=3 o1=1 o2=1
+[2:1] totals retains=3 releases=3 destructs=4 live_delta=0
+[2:1] objects PASS
+T0 EXIT 2 0
+T0 START 3
+[3:1] calling _Block_use_GC
+T0 UNSUPPORTED 3 block_use_gc
+T0 FAULT 3 BREAKPOINT
+T0 CLEAN 0 0 objects=0 exec_frames=0
+T0 END

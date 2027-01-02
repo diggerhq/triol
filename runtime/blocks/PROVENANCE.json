@@ -1,0 +1,37 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-l09-blocks",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Claude (claude-opus-5-5) via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Exact export list of libsystem_blocks.dylib on the target macOS (whether _Block_use_GC, _Block_use_GC5, _Block_use_RR remain)",
+        "Mac transcript of tests/blocks.c and tests/objects.c (not captured)",
+        "Whether the Mac returns \"\" from _Block_extended_layout for a present-but-NULL layout"
+      ],
+      "notes": "Tirol-original Blocks runtime. Sources of facts: clang's Block Implementation Specification (clang/docs/Block-ABI-Apple.rst: block and byref layouts, flag values, helper protocol, BLOCK_FIELD_* constants) and public symbol names of libsystem_blocks (_NSConcrete* isa arrays, _Block_* entry points, Block_callbacks_RR field order). No code, text or structure taken from Apple libclosure (no expanded license terms) or LLVM compiler-rt BlocksRuntime; nothing imported, so no third-party notices. guest/, harness/start.S, harness/link.ld, tools/run.py, tools/layout.py, tools/gen_unsupported.py, tools/mutants.py are adapted from runtime/libmalloc (L07, same origin and license, branch worker/L07). tools/stubs/libsystem_malloc.tbd lists imported symbol names only."
+    }
+  ]
+}
