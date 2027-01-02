@@ -28,7 +28,11 @@ typedef unsigned char u8;
 #define MAX_PAGES 1536u
 #define LARGE_DESC_PA 0x47fc0000ul
 #define LARGE_PAGES 8192u
-_Static_assert((16 + 3 * LARGE_PAGES) * sizeof(u64) <= 0x48000000ul - LARGE_DESC_PA,
+/* Standalone only. No child catalog occupies 0x50000000 in this mode. */
+#define EXTENDED_PAGES 9216u
+_Static_assert(0x48000000ul + EXTENDED_PAGES * 16384ul <= 0x60000000ul,
+               "extended frames must fit in identity-mapped RAM");
+_Static_assert((16 + 3 * EXTENDED_PAGES) * sizeof(u64) <= 0x48000000ul - LARGE_DESC_PA,
                "large launch descriptor must fit before guest frames");
 _Static_assert(0x48000000ul + LARGE_PAGES * 16384ul <= 0x50000000ul,
                "large frames must fit before the catalog");
@@ -315,6 +319,30 @@ static u64 ticks_now(void) {
   return SYSREG_R(CNTVCT_EL0);
 }
 
+/* Mach -38 takes three 32-bit arguments. Use the same port lookup and
+ * atomic permit consumption as -36. Only an empty semaphore needs a timer. */
+static u32 semaphore_timedwait(u32 port, u32 sec, u32 nsec) {
+  const u32 unsupported = 46, timed_out = 49;
+  if (nsec >= 1000000000u) return 18; /* KERN_INVALID_VALUE */
+  u32 unused = 0;
+  u32 status = c05_self_trap(&C05_PORTS, -36, port, 0, 0, 0, &unused);
+  if (status != unsupported) return status;
+  if (!sec && !nsec) return timed_out;
+#ifdef C05_WORKER
+  /* A peer could signal. Never spin with that peer unable to run. */
+  extern u32 c05_has_peer(const struct files *);
+  if (c05_has_peer(&C05_FILES)) return unsupported;
+#endif
+  /* Bound synchronous EL1 work as in runloop.rs. With a 32-bit frequency
+   * the product fits in u64. Round up so a partial tick never expires early. */
+  if (sec > 1 || (sec && nsec)) return unsupported;
+  if (!hz || hz > 0xfffffffful) return 5; /* KERN_FAILURE */
+  const u64 duration = sec ? hz : (hz * nsec + 999999999ul) / 1000000000ul;
+  const u64 start = ticks_now();
+  while (ticks_now() - start < duration) __asm__ volatile("yield");
+  return timed_out;
+}
+
 static u32 time_of_day(u64 tp, u64 tzp, u64 mtp) {
   const u64 now = ticks_now();
   if (!hz || hz > 0xfffffffful || now < wall_ticks) return 5;
@@ -386,6 +414,23 @@ static u64 *user_leaf(u64 va) {
   if ((d & 3) != TABLE) return 0;
   u64 *p = &((u64 *)(d & OA_MASK))[(va >> 14) & (ENT - 1)];
   return (*p & 3) == PAGE ? p : 0;
+}
+
+/* Replace a private launch page with zero-filled anonymous memory in place.
+ * EL0 is stopped. Never change permissions, touch the arena or replace a
+ * permanent mapping. Launch pages outside the arena cannot be deallocated. */
+#define PERMANENT (1ul << 56)
+u32 c05_replace_page(u64 va, u64 reply) {
+  if (va >= (1ul << 47) || (va & 0x3fff)) return 4;
+  if (va - VM_BASE < ARENA_COUNT * 16384ul) return 46;
+  if (reply < va + 16384 && reply + 52 > va) return 4;
+  u64 *p = user_leaf(va);
+  if (!p) return 1;
+  if ((*p & (PERMANENT | ORIGINAL_RW | UXN | AP_RO)) != (ORIGINAL_RW | UXN | AP_RW))
+    return 2;
+  for (u64 i = 0; i < 16384; ++i) ((volatile u8 *)va)[i] = 0;
+  *p |= PERMANENT;
+  return 0;
 }
 
 /* Only change access bits on originally writable, non-executable pages.
@@ -475,7 +520,10 @@ static u32 task_rpc(const u64 *f) {
   if (!user_writable(addr, recv < 44 ? recv : 44)) return 0x10004008;
   volatile u8 *user = (volatile u8 *)addr;
   for (u32 i = 0; i < send; ++i) msg[i] = user[i];
-  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, names, recv >= 56 && user_writable(addr, 56));
+  /* Check the complete reply before borrowing the arena for dispatch. */
+  u32 writable = recv >= 56 && user_writable(addr, 56) ? 56 :
+                 recv >= 52 && user_writable(addr, 52) ? 52 : 0;
+  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, names, writable);
   if (status) return status;
   u64 capacity = ARENA_COUNT * 16384ul;
   if (out[4] > sizeof names / sizeof names[0] || (out[4] && (out[1] != 0x4000 || out[3])) ||
@@ -597,6 +645,10 @@ static void serve(u64 kind, u64 *f) {
       }
 #endif
       f[0] = task_rpc(f);
+      return;
+    }
+    if (thread_ready && nr == (u64)-38) {
+      f[0] = semaphore_timedwait((u32)f[0], (u32)f[1], (u32)f[2]);
       return;
     }
     if (thread_ready && (nr == (u64)-16 || nr == (u64)-21 || nr == (u64)-22 || nr == (u64)-23 ||
@@ -792,7 +844,17 @@ int c05_release_stack(u64 addr, u64 size) {
   u64 args[2] = {addr, size};
   return arena_entries ? anonymous_memory(args, 1) : 22;
 }
-extern void c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *);
+u64 c05_workq_stack(u64 size, u64 guard) {
+  u64 args[6] = {0, size, 3, 0x1002, ~0u, 0};
+  if (!arena_entries || anonymous_memory(args, 0)) return 0;
+  /* K01 includes sub-page alignment padding below the usable stack. */
+  if (protect_user(args[0], guard & ~0x3ffful, 0)) {
+    c05_release_stack(args[0], size);
+    return 0;
+  }
+  return args[0];
+}
+extern void c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *, u32);
 #endif
 
 void trap(u64 kind, u64 *f) {
@@ -800,13 +862,15 @@ void trap(u64 kind, u64 *f) {
 #ifdef C05_WORKER
   u64 esr = SYSREG_R(ESR_EL1);
   if (thread_ready && kind == 8 && !(f[32] & 15) && (esr >> 26) == 0x15 && (esr & 0xffff) == 0x80) {
-    if (f[16] == 301 || f[16] == 302 || f[16] == 303 || f[16] == 305 ||
-        f[16] == 360 || f[16] == 361 || f[16] == 372 || f[16] == (u64)-90)
+    u32 dispatch = f[16] == 301 || f[16] == 302 || f[16] == 303 || f[16] == 305 ||
+        f[16] == 360 || f[16] == 361 || f[16] == 372 || f[16] == (u64)-90 ||
+        f[16] == 367 || (f[16] == 368 && (f[0] == 0x20 || f[0] == 4));
+    if (dispatch)
       el0_traps++;
     else
       serve(kind, f);
     u64 tls[] = { SYSREG_R(TPIDRRO_EL0), SYSREG_R(TPIDR_EL0) };
-    c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls);
+    c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls, dispatch);
     SYSREG_W(TPIDRRO_EL0, tls[0]);
     SYSREG_W(TPIDR_EL0, tls[1]);
     __asm__ volatile("isb" ::: "memory");
@@ -826,10 +890,11 @@ void kmain(void) {
 #ifdef C05_SINGLE_CHILD
     die("large launch overlaps child memory");
 #else
-    if ((large[6] & 6) != 6 || !large[15] || large[12] != 0x48000000ul ||
-        large[13] != LARGE_PAGES * 16384ul) die("bad large launch");
+    if (large[13] == EXTENDED_PAGES * 16384ul) limit = EXTENDED_PAGES;
+    else if (large[13] == LARGE_PAGES * 16384ul) limit = LARGE_PAGES;
+    else die("bad large launch");
+    if ((large[6] & 6) != 6 || !large[15] || large[12] != 0x48000000ul) die("bad large launch");
     d = large;
-    limit = LARGE_PAGES;
 #endif
   }
   if (d[0] != DESC_MAGIC) die("bad launch descriptor");

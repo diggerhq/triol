@@ -27,6 +27,53 @@ def signed_system(out):
     return system
 
 
+def dense_exports(out, signed, opts):
+    # Keep the normal fix_state binding and constructor, with enough additional
+    # leaves to exceed the default node budget even before counting branches.
+    source = out / "exports.s"
+    obj = out / "exports.o"
+    with source.open("w") as asm:
+        asm.write(".text\n")
+        for i in range(32768):
+            asm.write(f".globl _wide{i:05}\n_wide{i:05}: ret\n")
+    subprocess.run(["clang", "--target=arm64-apple-macos14", "-c", source, "-o", obj],
+                   check=True)
+    lib = out / "exports.dylib"
+    inputs = dict(signed, **{"libc05fix.dylib": str(lib)})
+    large = [*opts, "--large-store"]
+    for case, flags, refusal in [
+        ("unsigned", large, "export trie too large"),
+        ("default", opts, "export trie too large"),
+        ("large", large, None),
+        ("tampered", large, "signature preflight denied"),
+    ]:
+        if case in ("unsigned", "default"):
+            link = list(ld)
+            if case == "unsigned":
+                link[link.index("-adhoc_codesign")] = "-no_adhoc_codesign"
+            subprocess.run(link + ["-dylib", "-install_name", run["FIX"],
+                                   "-compatibility_version", "1.0.0", "-current_version", "1.0.0",
+                                   "-o", lib, build / "fix.o", obj, files["libSystem.B.dylib"]],
+                           check=True)
+        if case == "tampered":
+            data = bytearray(lib.read_bytes())
+            data[0x1000] ^= 1
+            lib.write_bytes(data)
+        for label, slides in run["SLIDES"].items():
+            dest = out / f"exports-{case}-{label}"
+            rc, result, err = run["tstart"](str(dest), inputs, slides, extra=flags)
+            if refusal:
+                if rc != 1 or refusal not in result.get("detail", "") or dest.exists():
+                    raise RuntimeError((case, result, err))
+            else:
+                if rc:
+                    raise RuntimeError((case, result, err))
+                serial = run["qemu"](str(dest), files["kernel.elf"], 15)
+                if "C05 K EXIT status=37 via=libSystem" not in serial:
+                    raise RuntimeError(serial[-600:])
+            print("PASS dense exports", case, label)
+
+
 def dense_fixups(out, lib, opts):
     system = signed_system(out)
 
@@ -96,7 +143,7 @@ def dense_fixups(out, lib, opts):
     # outside each array. Change just one slot at the large-store boundary.
     large = [*opts, "--large-store"]
     libraries.append(array(4, 51200))
-    limit = 294912
+    limit = 303104
     overhead = counts[3] - 51200
     last = limit - sum(counts[:3]) - 5 * 51200 - 6 * overhead
     check("large", libraries + [array(5, last)], large, total=limit)
@@ -133,7 +180,7 @@ def wide_store(out, lib, opts, lookup=False):
                             *flags, "-c", root / "fixtures/wide_lookup.c",
                             "-o", out / (stem + ".o")], check=True)
     leaves = []
-    for i in range(125 if lookup else 77):
+    for i in range(157 if lookup else 77):
         name = f"/usr/lib/libwide{i}.dylib"
         obj = build / "libsystem.o"
         if lookup:
@@ -143,14 +190,14 @@ def wide_store(out, lib, opts, lookup=False):
                 obj = out / "provider.o"
         path = out / Path(name).name
         # Chain groups of 38 to keep every image below 64 direct dependencies.
-        deps = [p for _, p in leaves[i-38:i]] if i == 38 or (lookup and i == 76) else []
+        deps = [p for _, p in leaves[i-38:i]] if i == 38 or (lookup and i in (76, 114)) else []
         subprocess.run(ld + ["-dylib", "-install_name", name, "-o", path,
                              obj, *deps], check=True)
         leaves.append((name, str(path)))
-    for count in ((80, 107, 128) if lookup else (72, 80)):
+    for count in ((80, 107, 128, 160) if lookup else (72, 80)):
         wide = out / f"wide{count}"
         libs = leaves[:count - 3]
-        direct = libs[76:] if lookup else libs[38:]
+        direct = libs[114:] if count > 128 else libs[76:] if lookup else libs[38:]
         subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", wide, build / "prog_s.o",
                              build / "prog.o", str(system), lib,
                              *[p for _, p in direct]], check=True)
@@ -164,9 +211,11 @@ def wide_store(out, lib, opts, lookup=False):
         flags = opts + ["--large-store"]
         # At 64 MiB spacing each leaf needs its own 32 MiB L3 window.
         base, stride = (0x1000000000, 0x4000000) if count > 80 else (0x400000000, 0x1000000)
+        if count == 160:  # Share L3 windows within the unchanged table pool.
+            stride = 0x1000000
         for i, (name, _) in enumerate(libs):
             flags += ["--slide", f"{name}={base + i * stride:#x}"]
-        if count == 128:
+        if count == 160:
             # One extra store entry must fail before writing a launch.
             dest = out / "wide-overflow"
             rc, error, _ = run["tstart"](str(dest), files, run["SLIDES"]["s1"], extra=flags,
@@ -236,6 +285,7 @@ with tempfile.TemporaryDirectory() as tmp:
     signed = dict(files, c05prog=str(main))
     signed[lib.name] = str(lib)
     opts = ["--aliases", "--verify-signatures"]
+    dense_exports(out, signed, opts)
     dense_fixups(out, lib, opts)
     wide_store(out, lib, opts)
     (out / "lookup-wide").mkdir()
@@ -279,28 +329,46 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, base, err = run["tstart"](str(out / "low-base"), signed, slides, extra=opts)
     if rc:
         raise RuntimeError((base, err))
-    for count in (8192, 8193):
+    for extra in [[], ["--large-store", "--ram-base", "0x49000000"]]:
+        dest = out / "invalid-extended"
+        rc, _, err = run["tstart"](str(dest), signed, slides, extra=opts + extra + ["--extended-frames"])
+        if rc != 2 or dest.exists() or "requires --large-store and default RAM base" not in err:
+            raise RuntimeError(err)
+    for count in (8192, 8193, 8647, 9216, 9217):
+        limit = 9216 if count > 8193 else 8192
+        flags = opts + ["--large-store"] + (["--extended-frames"] if limit == 9216 else [])
         dest = out / f"large-{count}"
         stack = (16 + count - base["pages"]) * 0x4000
         rc, launch, err = run["tstart"](str(dest), signed, slides,
-                                       extra=opts + ["--large-store", "--stack-size", hex(stack)])
-        if count > 8192:
+                                       extra=flags + ["--stack-size", hex(stack)])
+        if count > limit:
             if rc != 1 or dest.exists() or "OutOfMemory" not in launch.get("detail", ""):
                 raise RuntimeError((launch, err))
             continue
-        if rc or launch["pages"] != count or (dest / "ram.bin").stat().st_size != 128 << 20:
+        if rc or launch["pages"] != count or (dest / "ram.bin").stat().st_size != limit * 0x4000:
             raise RuntimeError((launch, err))
         serial = run["qemu"](str(dest), files["kernel.elf"], 20)
-        if "C05 K ENTER pages=8192" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
+        if f"C05 K ENTER pages={count}" not in serial or "C05 K EXIT status=37 via=libSystem" not in serial:
             raise RuntimeError(serial[-500:])
         desc = dest / "launch.bin"
         data = bytearray(desc.read_bytes())
-        struct.pack_into("<Q", data, 40, count + 1)
+        if count == 8647:
+            try:
+                run["qemu"](str(dest), files["kernel.elf"], 10, catalog="unused")
+            except ValueError as error:
+                if str(error) != "guest frames overlap child catalog":
+                    raise
+            else:
+                raise RuntimeError("accepted overlapping catalog")
+            # A legacy pool cannot back the extended page list.
+            struct.pack_into("<Q", data, 13 * 8, 128 << 20)
+        else:
+            struct.pack_into("<Q", data, 40, count + 1)
         desc.write_bytes(data)
         serial = run["qemu"](str(dest), files["kernel.elf"], 10)
         if "C05 K PANIC too many pages" not in serial or "C05 K ENTER" in serial:
             raise RuntimeError(serial[-500:])
-    print("PASS verified standalone 8192 pages and both 8193 refusals")
+    print("PASS signed standalone 8192/8647/9216 pages, catalog overlap and pool bounds")
     slides = run["SLIDES"]["s2"]
 
     def reject(name, inputs, flags, detail):
@@ -691,7 +759,7 @@ with tempfile.TemporaryDirectory() as tmp:
         slides = dict(wide, handoff=0x12fffc000)
         reject("wide-overlap-" + label, inputs, expanded, "Mach VM arena overlap")
         slides = run["SLIDES"][label]
-        for mode in ("s", "w", "z"):
+        for mode in ("s", "w", "z", "m"):
             dest = out / ("sparse-" + label + mode)
             rc, result, err = run["tstart"](str(dest), inputs, wide,
                                            extra=opts if mode == "s" else expanded,
@@ -707,7 +775,8 @@ with tempfile.TemporaryDirectory() as tmp:
             if expected not in serial or "el1_traps=0" not in serial:
                 raise RuntimeError((label, mode, serial[-500:]))
             print("PASS sparse arena", label, mode)
-        for mode, expected in [("b", "C05 K EXIT status=37 via=libSystem"),
+        for mode, expected in [("m", "C05 K EXIT status=37 via=libSystem"),
+                               ("b", "C05 K EXIT status=37 via=libSystem"),
                                ("p", "C05 K EXIT status=37 via=libSystem"),
                                ("x", "ec=0x20 iss=0xf elr=0x120000000 far=0x120000000"),
                                ("r", "far=0x120000000"),
