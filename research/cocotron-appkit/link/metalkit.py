@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from link.corevideo import LD, check
 from link.check import AK, digest, measure, output, probe
-from link.strict import FD, OBJC, SYSTEM
+from link.strict import CF, FD, OBJC, SYSTEM
 from link.graphics import CG
 from link.appkit import QUARTZ, exports
 from link.metal_device import METAL
@@ -63,7 +63,7 @@ def build(src, work, ghostty, sdk):
     print("MTKView class and metaclass compiled,", len(missing), "external symbols before linking")
     if sdk is None:
         return
-    deps = [AK, QUARTZ, METAL, CG, FD, OBJC, SYSTEM]
+    deps = [AK, QUARTZ, METAL, CG, FD, CF, OBJC, SYSTEM]
     kit = work/"MetalKit"
     subprocess.run(provider + ["-syslibroot", sdk] + [sdk/n.lstrip("/") for n in deps] +
                    ["-o", kit], check=True)
@@ -72,8 +72,8 @@ def build(src, work, ghostty, sdk):
     require("exports", exports(kit), API)
     exe = work/"client"
     subprocess.run(LD + ["-syslibroot", sdk, "-pagezero_size", "0x4000", client, kit,
-                         sdk/FD[1:], sdk/OBJC[1:], sdk/SYSTEM[1:], "-o", exe], check=True)
-    imports = check(exe, [KIT, FD, OBJC, SYSTEM])
+                         sdk/FD[1:], sdk/CF[1:], sdk/OBJC[1:], sdk/SYSTEM[1:], "-o", exe], check=True)
+    imports = check(exe, [KIT, FD, CF, OBJC, SYSTEM])
     require("client bindings", {n for n, i, _ in imports if i == 1}, API)
 
 
