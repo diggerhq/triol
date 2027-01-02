@@ -13,11 +13,12 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
-access = HERE.parent / "ui_accessibility" if "--accessibility" in sys.argv else None
+layer = HERE.parent / "ui_layering" if "--layering" in sys.argv else None
+access = HERE.parent / "ui_accessibility" if layer or "--accessibility" in sys.argv else None
 scroll = HERE.parent / "ui_scroll" if access or "--scroll" in sys.argv else None
 editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
 keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
-for option in ("--accessibility", "--scroll", "--keyboard", "--editor"):
+for option in ("--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
     if option in sys.argv:
         sys.argv.remove(option)
 a = button.arguments(__doc__)
@@ -98,6 +99,30 @@ if access:
     extra.append(access / "Accessibility.swift")
 
 
+if layer:
+    extra.append(layer / "Layering.swift")
+
+
+originals = {}
+
+
+def render(work, sources):
+    """Swap the painter, hit test and semantic tree for patched copies."""
+    target = work / "render"
+    target.mkdir()
+    for files in (sources, extra):
+        for i, path in enumerate(files):
+            name = Path(path).name
+            if name in ("Image.swift", "Effects.swift", "Accessibility.swift"):
+                original = originals.setdefault(name, Path(path))
+                copy = target / name
+                copy.write_bytes(original.read_bytes())
+                files[i] = copy
+    require("render copies", sorted(p.name for p in target.iterdir()),
+            ["Accessibility.swift", "Effects.swift", "Image.swift"])
+    subprocess.run(["patch", "-p1", "-F0", "-d", target, "-i", layer / "render.patch"], check=True)
+
+
 def prepare(a, work, target):
     sources, pins = image.prepare(a, work, target)
     if scroll:
@@ -115,6 +140,9 @@ def prepare(a, work, target):
             "8672170e5c60982be16cfd43d99ff7003511ddce200cdb53cf28c685de728f6d",
         )
         subprocess.run(["patch", "-F0", layout, access / "layout.patch"], check=True)
+    if layer:
+        subprocess.run(["patch", "-F0", layout, layer / "layout.patch"], check=True)
+        render(work, sources)
     return sources, pins
 
 
@@ -128,10 +156,15 @@ def clients(raster, obj, lib):
         result.append(("scroll", ["-parse-as-library", scroll / "Host.swift"]))
     if access:
         result.append(("accessibility", ["-parse-as-library", access / "Host.swift"]))
+    if layer:
+        result.append(("layering", ["-parse-as-library", layer / "Host.swift"]))
     return result
 
 
-if access:
+if layer:
+    # Fixup counts come from the ARM64 link, which only the SDK replay runs.
+    coverage, fixups = (654, 86, 548, 4), None
+elif access:
     coverage, fixups = (654, 67, 529, 4), (362, {"rebase": 2889, "bind": 530})
 elif scroll:
     coverage, fixups = (654, 43, 505, 4), (359, {"rebase": 2832, "bind": 527})
@@ -153,6 +186,7 @@ framework, group, *_ = button.check_group(
     prepare,
     scroll=scroll,
     access=access,
+    layer=layer,
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
@@ -234,4 +268,6 @@ require(
     [0, 24, 32, 40, 48, 56],
 )
 image.stroke.native(a, extra, prepare, clients, link_raster=True)
+if fixups is None:
+    sys.exit("UNPINNED: every other check passed; pin the printed fixup counts")
 print(f"PASS {coverage[2]} strong total, {coverage[0] - coverage[2]} remaining")

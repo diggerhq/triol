@@ -1,0 +1,95 @@
+--- a/Layout.swift
++++ b/Layout.swift
+@@ -21,6 +21,13 @@
+     case reader((Double, Double) -> _ViewOutputs)
+     case preference(PreferenceOperation)
+     case stack(AxisLayout, Alignment, Double)
++    case decoration(Alignment, behind: Bool)
++    case opacity(Double)
++    case hidden
++    case hitTesting(Bool)
++    case position(Double, Double)
++    case fixedSize(Bool, Bool)
++    case aspectRatio(Double?, ContentMode)
+ }
+ 
+ @_spi(Tirol) public struct Placement {
+@@ -29,6 +36,8 @@
+     public let width, height: Double
+     var clips: [Region] = []
+     var hitRegion: Region?
++    public var opacity = 1.0
++    public var hittable = true
+ }
+ 
+ @_spi(Tirol) public struct LayoutResult {
+@@ -115,6 +124,22 @@
+                 }
+                 return Self(width: w, height: h, leaves: leaves, preferences: preferences, targets: targets)
+             }
++            if case .decoration(let alignment, let behind) = rule {
++                // The decoration is proposed exactly the content's size and never
++                // changes the result's extent.
++                guard children.count == 2,
++                      let content = fit(children[0], width: width, height: height, text: text),
++                      let extra = fit(children[1], width: content.width, height: content.height, text: text)
++                else { return nil }
++                let x = alignment.dx(content.width - extra.width), y = alignment.dy(content.height - extra.height)
++                let back = extra.placed(x, y)
++                var preferences = Preferences()
++                preferences.append(content.preferences, index: 0)
++                preferences.append(extra.preferences, index: 1)
++                return Self(width: content.width, height: content.height,
++                            leaves: behind ? back + content.leaves : content.leaves + back,
++                            preferences: preferences, targets: content.targets + extra.translated(x, y))
++            }
+             guard children.count == 1, let child = children.first else { return nil }
+             func measure(_ w: Double?, _ h: Double?) -> Self? { fit(child, width: w, height: h, text: text) }
+             func box(_ part: Self, _ w: Double, _ h: Double, _ alignment: Alignment) -> Self? {
+@@ -175,7 +200,45 @@
+                 guard var part = measure(width, height) else { return nil }
+                 operation.apply(&part.preferences)
+                 return part
+-            case .stack, .reader, .shape, .bitmap: return nil
++            case .opacity(let amount):
++                guard amount.isFinite, var part = measure(width, height) else { return nil }
++                let clamped = min(1, max(0, amount))
++                for i in part.leaves.indices { part.leaves[i].opacity *= clamped }
++                return part
++            case .hidden:
++                guard var part = measure(width, height) else { return nil }
++                part.leaves = []
++                return part
++            case .hitTesting(let enabled):
++                guard var part = measure(width, height) else { return nil }
++                if !enabled { for i in part.leaves.indices { part.leaves[i].hittable = false } }
++                return part
++            case .position(let x, let y):
++                guard x.isFinite, y.isFinite, let part = measure(width, height) else { return nil }
++                let dx = x - part.width / 2, dy = y - part.height / 2
++                let w = width ?? part.width, h = height ?? part.height
++                guard valid(w), valid(h) else { return nil }
++                return Self(width: w, height: h, leaves: part.placed(dx, dy), preferences: part.preferences, targets: part.translated(dx, dy))
++            case .fixedSize(let horizontal, let vertical):
++                return measure(horizontal ? nil : width, vertical ? nil : height)
++            case .aspectRatio(let ratio, let mode):
++                let r: Double
++                if let ratio { r = ratio }
++                else {
++                    guard let ideal = measure(nil, nil), ideal.height > 0 else { return nil }
++                    r = ideal.width / ideal.height
++                }
++                guard r.isFinite, r > 0 else { return nil }
++                var w = width, h = height
++                if let pw = width, let ph = height {
++                    let byWidth = pw / r
++                    let wide = mode == .fit ? byWidth <= ph : byWidth >= ph
++                    if wide { h = byWidth } else { w = ph * r }
++                } else if let pw = width { h = pw / r }
++                else if let ph = height { w = ph * r }
++                guard valid(w), valid(h) else { return nil }
++                return measure(w, h)
++            case .stack, .reader, .shape, .bitmap, .decoration: return nil
+             }
+         }
+     }
