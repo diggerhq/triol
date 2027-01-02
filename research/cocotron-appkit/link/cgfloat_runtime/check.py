@@ -237,7 +237,7 @@ exact = "_$s12CoreGraphics7CGFloatV7exactlyACSgx_tcSzRzlufC"
 draw.require(
     "runtime",
     draw.digest(overlay),
-    "2396d4d5619b145653f0a487cafd6d583daab3fbe645acab2a4b86de0ea5e67f"
+    "523fe9a8b3eb1d4da211aae64d473188b1f07015b09f57d37e8bd1f3c25e3760"
     if thin
     else "9e1e5dfc24d515b99886d82b81677ea4478a98f375eef123155345c5c4d4d0f3",
 )
@@ -275,12 +275,12 @@ draw.require(
 )
 if thin:
     provider = font.inspect(
-        overlay, font.GRAPHICS, [draw.CORE, OBJC, SYSTEM, cgid], [203, 0, 2, 3]
+        overlay, font.GRAPHICS, [draw.CORE, OBJC, SYSTEM, cgid], [201, 0, 2, 3]
     )
     draw.require(
         "C drawing",
         {n for n, o, w in provider if o == 4},
-        {"_CGColorCreateGenericRGB", "_CGContextDrawImage", "_CGContextDrawTiledImage"},
+        {"_CGColorCreateGenericGray", "_CGContextDrawImage", "_CGContextDrawTiledImage"},
     )
 else:
     font.inspect(overlay, font.GRAPHICS, [draw.CORE, OBJC, SYSTEM], [193, 0, 2])

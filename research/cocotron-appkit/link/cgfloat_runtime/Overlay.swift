@@ -1,12 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import OverlayABI
 
-private func requireEnd(_ values: UnkeyedDecodingContainer) throws {
-    guard values.isAtEnd else {
-        throw DecodingError.dataCorruptedError(in: values, debugDescription: "Unexpected geometry component")
-    }
-}
-
 extension CGSize: @retroactive Equatable, @retroactive Codable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.width == rhs.width && lhs.height == rhs.height
@@ -17,7 +11,6 @@ extension CGSize: @retroactive Equatable, @retroactive Codable {
         var values = try decoder.unkeyedContainer()
         width = try values.decode(CGFloat.self)
         height = try values.decode(CGFloat.self)
-        try requireEnd(values)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -33,9 +26,7 @@ extension CGRect: @retroactive Codable {
         var values = try decoder.unkeyedContainer()
         var point = try values.nestedUnkeyedContainer()
         origin = CGPoint(x: try point.decode(CGFloat.self), y: try point.decode(CGFloat.self))
-        try requireEnd(point)
         size = try values.decode(CGSize.self)
-        try requireEnd(values)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -49,7 +40,7 @@ extension CGRect: @retroactive Codable {
 
 #if !os(Linux)
 extension CGColor {
-    public static var clear: CGColor { CGColorCreateGenericRGB(0, 0, 0, 0)! }
+    public static var clear: CGColor { CGColorCreateGenericGray(0, 0)! }
 }
 
 extension CGContext {

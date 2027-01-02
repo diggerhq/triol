@@ -63,23 +63,36 @@ above, using a fresh output directory. Only the host reads this slice.
 This selects the extended provider and standalone client. Both the
 provider exports and the client's strong bindings cover all seven names
 from ordinal 47. Omitting the provider fails the link on every name.
-The provider exports 173 names and binds 203 SwiftCore symbols, two
+The provider exports 173 names and binds 201 SwiftCore symbols, two
 libSystem functions and three functions from the signed C framework.
 
 On Linux the same geometry extensions use the SDK's CFCGTypes.h and
 Swift Foundation JSONEncoder and JSONDecoder. Tests check a size pair,
-a nested origin and size, signed zero, NaN and 14 malformed inputs.
+a nested origin and size, signed zero, NaN and 11 malformed inputs.
 The standalone guest checks protocol metadata and size equality. JSON
 coding runs on Linux only.
 
-Both signed layouts exited zero after checking clear RGBA components,
+Both signed layouts exited zero after checking transparent gray components,
 copying clear over opaque white and drawing a red and green 2×1 source
 at x=1. The single draw leaves ten transparent pixels. Tiling repeats
 with the same phase across all twelve pixels. Each mode checks every
 byte of the 6×2 bitmap in guest memory.
 
 Using the extended output directory in the same host preflight gives
-301,806 fixups and 8,651 pages on each layout. The SwiftUI image still
+301,804 fixups and 8,651 pages on each layout. The SwiftUI image still
 lacks 192 strong names. The first in chained import order is the
 EnvironmentValues.openURL property descriptor. This ordering does not
 predict execution order.
+
+The pinned swift-corelibs-foundation NSGeometry.swift at lines 89, 182
+and 425 consumes only the required fields. Linux Foundation 6.4.2 also
+accepted trailing fields in the size, origin and rectangle arrays. The
+overlay checks the same behavior while rejecting missing or mistyped
+fields. These are Linux coding controls.
+
+Cocotron CoreGraphics/CGColor.m constructs kCGColorClear with
+CGColorCreateGenericGray(0, 0). The overlay uses the same constructor.
+Ghostty calls the getter at 0x1000946e4 for setBackgroundColor: and
+0x100149b3c for CGContextSetFillColorWithColor. Neither site inspects
+the component count. The signed guest checks both gray components and
+the resulting transparent pixels.

@@ -15,13 +15,17 @@ import class Foundation.JSONEncoder
         let decoded = try decoder.decode(CGSize.self, from: encoder.encode(size))
         precondition(decoded == size && decoded != CGSize(width: 3, height: -10.5))
         precondition(CGSize(width: -0.0, height: 1) == CGSize(width: 0, height: 1))
+        let extra = try decoder.decode(CGSize.self, from: .init("[-10.5,3,4]".utf8))
+        precondition(extra == size)
+        let nested = try decoder.decode(CGRect.self, from: .init("[[1,2,3],[-10.5,3,4],5]".utf8))
+        precondition(nested.origin.x == 1 && nested.origin.y == 2 && nested.size == size)
         let nan = CGSize(width: .nan, height: 1)
         precondition(nan != nan)
-        for input in ["[]", "[1]", "[1,2,3]", "[null,1]", "[true,1]", "{}", "[1,\"2\"]"] {
+        for input in ["[]", "[1]", "[null,1]", "[true,1]", "{}", "[1,\"2\"]"] {
             precondition((try? decoder.decode(CGSize.self, from: .init(input.utf8))) == nil)
         }
-        for input in ["[]", "[[1],[2,3]]", "[[1,2,3],[4,5]]", "[[1,2],[3]]",
-                      "[[1,2],[3,4],5]", "[1,2,3,4]", "[[1,2],[3,null]]"] {
+        for input in ["[]", "[[1],[2,3]]", "[[1,2],[3]]",
+                      "[1,2,3,4]", "[[1,2],[3,null]]"] {
             precondition((try? decoder.decode(CGRect.self, from: .init(input.utf8))) == nil)
         }
     }

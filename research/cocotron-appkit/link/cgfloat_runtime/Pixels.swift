@@ -20,9 +20,9 @@ public func paintGeometry(_ context: CGContext, _ image: CGImage, _ tiled: Int32
     let rect = CGRectMake(1, 0, 2, 1)
     guard accepts(rect), accepts(rect.size), equal(rect.size, CGSizeMake(2, 1)) else { return 10 }
     let clear = CGColor.clear
-    guard CGColorGetAlpha(clear) == 0, CGColorGetNumberOfComponents(clear) == 4,
+    guard CGColorGetAlpha(clear) == 0, CGColorGetNumberOfComponents(clear) == 2,
           let values = CGColorGetComponents(clear),
-          values[0] == 0, values[1] == 0, values[2] == 0 else { return 11 }
+          values[0] == 0, values[1] == 0 else { return 11 }
     CGContextSetFillColorWithColor(context, clear)
     CGContextFillRect(context, CGRectMake(0, 0, 6, 2))
     context.draw(image, in: rect, byTiling: tiled != 0)
