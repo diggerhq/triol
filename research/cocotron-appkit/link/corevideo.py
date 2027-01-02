@@ -36,7 +36,9 @@ def compile_objects(src, work, ghostty):
     profile = measure.load("profile.json")
     profile["appkit"]["prefix"] = []
     headers = measure.header_map(str(src), str(work), profile)
-    flags = ["-DDARLING", "-I" + str(root/"include"), f"-ffile-prefix-map={src}=/tirol-src",
+    headers_sdk = src/"darling/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+    services = headers_sdk/"System/Library/Frameworks/CoreServices.framework/Frameworks"
+    flags = ["-F", str(services), "-DDARLING", "-I" + str(root/"include"), f"-ffile-prefix-map={src}=/tirol-src",
              f"-ffile-prefix-map={work}=/tirol-work"]
     for path in (source, Path(__file__).with_name("display_link.m")):
         obj = work/(path.stem + ".o")
@@ -79,13 +81,13 @@ def build(src, work, ghostty, sdk):
     if sdk is None:
         return
     cg, cf, objc, system = [sdk/n.lstrip("/") for n in (CG, CF, OBJC, SYSTEM)]
-    subprocess.run(provider + [cg, cf, objc, system, "-o", cv], check=True)
+    subprocess.run(provider + ["-syslibroot", sdk, cg, cf, objc, system, "-o", cv], check=True)
     check(cv, [CG, CF, OBJC, SYSTEM])
     probe.require_equal("install name", probe.macho.read(cv.read_bytes())["id"], CV)
     exports = {line.split()[1] for line in output("llvm-objdump", "--macho", "--exports-trie", cv)
                if line.startswith("0x")}
     probe.require_equal("direct exports", exports, API)
-    subprocess.run(LD + [work/"display_link.o", cv, cg, system, "-o", client], check=True)
+    subprocess.run(LD + ["-syslibroot", sdk, work/"display_link.o", cv, cg, system, "-o", client], check=True)
     imports = check(client, [CV, CG, SYSTEM])
     probe.require_equal("client imports", {n for n, i, _ in imports if i == 1}, API)
 

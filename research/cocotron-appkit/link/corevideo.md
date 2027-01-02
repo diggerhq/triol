@@ -30,3 +30,12 @@ Linking alone gives no evidence of guest scheduling or screen refresh.
 
 Darling 2e20fd3d uses GPL-3.0 per its README and LICENSE. Its CoreVideo
 source stays in scratch. No upstream code or binaries are distributed here.
+
+The source SDK supplies the nested CoreServices framework search path
+for CarbonCore/Files.h. The separate --sdk root supplies the linker's
+-syslibroot for transitive reexports. A manual ARM64 provider link against
+the signed library tree produced seven exports and 41 bindings split
+across CoreGraphics (4), CoreFoundation (7), libobjc (2) and libSystem
+(28). The linker warned that libdyld targets 26.4 while this link targets
+14. Both verified host layouts next required Metal. This measurement
+does not establish client execution.
