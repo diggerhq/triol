@@ -1,0 +1,31 @@
+{
+ "v": 0,
+ "note": "L02 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l02-dyld",
+   "location": "repo",
+   "paths": ["**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer L02 worker thread"],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L02 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": ["apple-interface-facts"],
+   "status": "recorded",
+   "unknowns": [
+    "Mach-O load commands, chained-fixup formats (DYLD_CHAINED_PTR_64 and PTR_64_OFFSET), dyld info opcodes, export-trie encoding, interposing tuples, dlfcn/_dyld_* API shapes and dyld's error-message wording were written from the model's knowledge of public formats and behaviour and checked only against LLVM 21.1.8 output; no APSL or Darling source was opened in this thread, but no independence review of those interface facts exists yet (A11 open decision 2)",
+    "No Mac reference run: message wording, image order and tried-path lists are the model's recollection of macOS 14 behaviour, not observed"
+   ],
+   "notes": "Original guest dyld (C, asm), EL1 QEMU test kernel (test double for kernel exec/mmap; adapted from this repo's runtime/start harness and links B08 kernel/fpsimd at build time), fixtures (original C and .tbd stubs naming only fixture symbols), Python driver, format converter and mutants. The fixture libSystem links runtime/tlv/guest (L01) at build time; nothing from I04/Darling is imported. All binaries are built under out/ and never committed; their sha256 values are printed by tools/run.py."
+  }
+ ]
+}
