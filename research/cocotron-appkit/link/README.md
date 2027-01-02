@@ -122,8 +122,9 @@ PR histories if missing.
     bash research/cocotron-appkit/link/l04.sh "$out"
 
 Use `$out/obj/full615.dylib`. The script verifies the export count (957)
-and SHA-256 of this final image. The intermediate standalone L04 image
-has only 804 exports and lacks symbols needed by other frameworks.
+and SHA-256 of this final image. The intermediate `obj/libsystem_kernel.dylib`
+already includes the public wrappers from #372 and exports 904 symbols.
+The standalone #615 build exports 804. Both lack symbols needed by other frameworks.
 
 The build starts at #615 on main. In scratch it adds public wrappers from
 #372, compatibility code from #428 and closure helpers from #509. The
