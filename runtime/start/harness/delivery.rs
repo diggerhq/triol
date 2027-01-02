@@ -223,6 +223,13 @@ pub extern "C" fn c05_delivery(ports: &mut Ports, args: &[u64; 7], wake: &mut u6
                 }
             }
             msg::parse_send(&buf[..size]).and_then(|m| {
+                // Darling LSDMachProtocol.h. A sender can already hold a target
+                // or bridge right. Reserve this wire ID on every guest port
+                // until we can authorize automation for a specific target.
+                const LSD_MACH_MSGID_EVENT: i32 = 0x4c53_4401;
+                if m.id == LSD_MACH_MSGID_EVENT {
+                    return Err(MsgErr::Ret(SEND_INVALID_DEST));
+                }
                 // Do not move receive rights or consume cached service names.
                 if ports.named_audit(m.remote).is_some()
                     || ports

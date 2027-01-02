@@ -26,6 +26,12 @@ pub struct Timer {
     sequence: u32,
 }
 
+#[cfg(all(test, not(target_arch = "aarch64")))]
+pub(crate) fn ticks() -> u64 {
+    panic!("EL1 time is unavailable in host tests")
+}
+
+#[cfg(any(not(test), target_arch = "aarch64"))]
 pub(crate) fn ticks() -> u64 {
     let now;
     // SAFETY: EL1 reads the same virtual counter used for guest absolute time.
