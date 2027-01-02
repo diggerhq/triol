@@ -37,15 +37,13 @@ The hub (`src/events.rs`) never blocks and never touches a scheduler. A call tha
 - `vectors/*.trace` with `.expected`: eight hand-checked traces. They cover levels and edges, errors and receipts, wake order, close/timeout/cancel races, descriptor reuse, timers, USER and limits.
 - `tools/model.py`: an independent model, written by a separate agent from SEMANTICS.md only, without access to `src/`. check.sh requires its output to be byte-identical to the Rust runner on every trace, including the model's own traces.
 - `tests/vfs.rs`: regular F01 files. Readiness follows size minus offset, a write through one descriptor wakes a kevent blocked on another, an unrelated file doesn't wake it, and the number F01 reuses after close starts clean. The negative control skips the close hook and requires the hub to catch the stale knote by identity.
-- `tests/races.rs`: all 120 orderings of write, close-and-reuse, deadline, cancel and kqueue close around a blocked kevent and a blocked poll. It checks invariants, that every wait ends exactly once, and that no event is reported for a reused descriptor.
-- `mutants.py` (negative controls): 14 planted bugs, each of which must make the tests fail. Ten are in the hub: a close hook that keeps knotes, lost or reordered wakes, an ignored deadline, a timeout that wins over an event, no timer catch-up, CLEAR ignored, no poll wake, cancel left live, no EBADF on kqueue close, DISPATCH not disabling. Four are in the F01 layer: no generation bump, offset ignored, other descriptors on a file not told, pipe peer not told. The unmodified copy must pass.
+- `tests/races.rs`: all 120 orderings of write, close-and-reuse, deadline, cancel and kqueue close around a blocked kevent and a blocked poll. After each step it resumes only the waits the hub woke, as a scheduler would, and probes every wait it did not wake (re-running the call in a separate run of the same trace) to require that it would still block: a wait that could finish but was not woken is a lost wakeup. It also checks invariants, that every wait ends exactly once, and that no event is reported for a reused descriptor.
+- `mutants.py` (negative controls): 15 planted bugs, each of which must make the tests fail. Eleven are in the hub: a close hook that keeps knotes, lost or reordered wakes, an `activate` that queues a knote without waking its waiters (must fail `every_ordering_keeps_invariants` by name), an ignored deadline, a timeout that wins over an event, no timer catch-up, CLEAR ignored, no poll wake, cancel left live, no EBADF on kqueue close, DISPATCH not disabling. Four are in the F01 layer: no generation bump, offset ignored, other descriptors on a file not told, pipe peer not told. The unmodified copy must pass.
 - `qemu/`: the live two-task guest harness. See [qemu/README.md](qemu/README.md).
 
 ## Stubs
 
-F01 and F03 are merged and not stubbed: descriptors come from `kernel/vfs` through `src/fdlayer.rs`, and the guest's threads run on F03's `Scheduler` (`kernel/threads`) through `qemu/src/threads.rs` (a hub wait is an F03 `park`, a hub wake an `unpark`).
-
-- Guest: `qemu/stubs/vectors.S` is the one stub left, a copy of F03's own stub vectors (EL0 IRQs), which F03 also keeps until A07 delivers EL0 timer IRQs. See `qemu/README.md`.
+None. F01, F03 and A07 are merged and used as they are: descriptors come from `kernel/vfs` through `src/fdlayer.rs`, the guest's threads run on F03's `Scheduler` (`kernel/threads`) through `qemu/src/threads.rs` (a hub wait is an F03 `park`, a hub wake an `unpark`), and the guest's vectors, trap entry and EL0 IRQ delivery are A07's (`kernel/traps`), as in F03's harness since F03-2.
 
 ## Unknowns
 
