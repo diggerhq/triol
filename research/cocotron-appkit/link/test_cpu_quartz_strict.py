@@ -60,6 +60,10 @@ class StrictReplay(unittest.TestCase):
             self.assertEqual(check_image(external, metal_sdk=sdk), [("__ZdlPv", "/usr/lib/libc++abi.dylib")])
             with self.assertRaisesRegex(ValueError, "ordinal -3"):
                 check_image(unknown, metal_sdk=sdk)
+            alias = library("other-abi.dylib", root/"abi.o")
+            indirect = library("unloaded", root/"drop.o", "-install_name", METAL, alias)
+            with self.assertRaisesRegex(ValueError, "ordinal -3"):
+                check_image(indirect, metal_sdk=sdk)
             empty = library("libc++abi.dylib", compile_unit("empty", "int empty;"), "-adhoc_codesign")
             installed.write_bytes(empty.read_bytes())
             with self.assertRaisesRegex(ValueError, "non-strict import __ZdlPv"):

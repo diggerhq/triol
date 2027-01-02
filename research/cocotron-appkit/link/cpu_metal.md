@@ -51,7 +51,7 @@ delivery and reentrant delivery. It does not allocate a Metal resource.
 
 The opt-in provider check permits ordinal -3 (weak lookup) in the input
 Metal framework for locally exported definitions and seven C++ allocation
-operators when the SDK's ARM64 usr/lib/libc++abi.dylib directly exports
+operators when Metal directly loads the SDK's ARM64 usr/lib/libc++abi.dylib and it exports
 them. This checks the provider identity and linker signature metadata.
 Guest signature verification and actual load order remain separate checks.
 Weak lookup is distinct from

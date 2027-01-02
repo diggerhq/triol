@@ -32,7 +32,7 @@ def check_image(path, install=None, *, metal_sdk=None):
     if metal_sdk is not None and install is None and info["id"] == METAL:
         local = exports(path)
         missing = {n for n, o, w in bindings if o == -3 and not w} - local
-        if missing & ALLOCATORS:
+        if missing & ALLOCATORS and any(d["name"] == ABI and d["kind"] == "load" for d in info["dylibs"]):
             abi = metal_sdk/ABI[1:]
             provider = probe.macho.read(abi.read_bytes())
             require("ABI provider", (provider["id"], provider["filetype"], provider["subtype"]),
