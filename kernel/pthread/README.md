@@ -15,10 +15,11 @@ that runs multi-threaded programs through them.
 | `workq_open` | 367 | After register. |
 | `workq_kernreturn` | 368 | `QUEUE_NEWSPISUPP`, `QUEUE_REQTHREADS`, `THREAD_RETURN`, `SHOULD_NARROW` (never narrows), `SET_EVENT_MANAGER_PRIORITY` (recorded), `SETUP_DISPATCH` (v2). |
 
-**First thread-request policy.** The pool counts outstanding requests
-and keeps one priority for the batch. Mixed priorities queued concurrently
-behind a full pool are not supported reliably. C05 allows only one request
-and rejects requests while busy. A request goes to an idle workqueue thread first (unparked with
+**First thread-request policy.** The pool holds two pending request
+batches in FIFO order. Each batch retains its own count and decoded priority.
+A third batch fails with ENOMEM until the head batch has been assigned.
+C05 accepts one upcall per batch from main or the active worker.
+A request goes to an idle workqueue thread first (unparked with
 `WQ_FLAG_THREAD_REUSE`), else to a new one while the pool is under its cap
 (default 4), else it waits until a thread calls `THREAD_RETURN`, which reuses
 that thread at once. With nothing pending a returning thread parks. New

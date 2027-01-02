@@ -823,8 +823,8 @@ impl Machine {
             }
             Scenario::Workq => {
                 let wq = &self.proc_.wq;
-                if wq.pending != 0 {
-                    return Err(format!("{} requests still pending", wq.pending));
+                if wq.pending() != 0 {
+                    return Err(format!("{} requests still pending", wq.pending()));
                 }
                 if wq.live() > WQ_POOL {
                     return Err(format!(

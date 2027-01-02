@@ -332,7 +332,8 @@ pub extern "C" fn c05_reschedule(
                 || local.pthread.registration().is_none_or(|r| r.wqthread == 0))
         {
             result(&mut frame, Err(EINVAL));
-        } else if request && threads.live() == 2 && local.pthread.wq.idle() == 0 {
+        } else if request && threads.live() == 2 && local.pthread.wq.live() == 0 {
+            // A detached thread occupies the only slot and cannot serve a workqueue return.
             result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
         } else {
             let mut rights = Rights {
@@ -351,10 +352,9 @@ pub extern "C" fn c05_reschedule(
                 Outcome::Blocked => parked = true,
                 _ => unreachable!("unexpected worker operation"),
             }
-            // K01 queues an unfulfilled request. C05 has no asynchronous
-            // allocator or second worker, so report failure synchronously.
-            if request && local.pthread.wq.pending != 0 {
-                local.pthread.wq.pending = 0;
+            // Without an active worker there is no future return to
+            // service a failed allocation. Report that failure synchronously.
+            if request && local.pthread.wq.cancel_unserved_spawn() {
                 result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
             }
         }

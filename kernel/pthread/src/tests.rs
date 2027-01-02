@@ -619,8 +619,37 @@ fn workq_upcalls_select_the_requested_dispatch_root() {
             k.errno(sys::WORKQ_KERNRETURN, &[request, 0, 1, priority]),
             EINVAL
         );
-        assert_eq!((k.proc_.wq.idle(), k.proc_.wq.pending), (1, 0));
+        assert_eq!((k.proc_.wq.idle(), k.proc_.wq.pending()), (1, 0));
     }
+}
+
+#[test]
+fn workq_overlapping_batches_keep_fifo_priority_and_count() {
+    let mut k = K::new();
+    k.register();
+    k.ok(sys::WORKQ_OPEN, &[]);
+    let request = WQOPS_QUEUE_REQTHREADS as u64;
+    // Fill both workers, leaving two upcalls in the first batch.
+    k.ok(sys::WORKQ_KERNRETURN, &[request, 0, 4, 0x8400_08ff]);
+    let worker = k.t.last_spawned().unwrap();
+    k.ok(sys::WORKQ_KERNRETURN, &[request, 0, 2, 0x0400_08ff]);
+    assert_eq!(
+        k.errno(sys::WORKQ_KERNRETURN, &[request, 0, 1, 0x01ff]),
+        ENOMEM
+    );
+    assert_eq!(k.proc_.wq.pending(), 4);
+    k.run(worker);
+    for flags in [0x274004, 0x274004, 0x264004, 0x264004] {
+        let (outcome, frame) = k.call(sys::WORKQ_KERNRETURN, &[WQOPS_THREAD_RETURN as u64]);
+        assert_eq!(outcome, Outcome::Resume);
+        assert_eq!(frame.x[4], flags);
+    }
+    assert_eq!(k.proc_.wq.pending(), 0);
+    assert_eq!(
+        k.call(sys::WORKQ_KERNRETURN, &[WQOPS_THREAD_RETURN as u64])
+            .0,
+        Outcome::Blocked
+    );
 }
 
 #[test]
@@ -630,7 +659,7 @@ fn workq_pool_cap_reuse_and_park() {
     k.ok(sys::WORKQ_OPEN, &[]);
     kr(&mut k, WQOPS_QUEUE_REQTHREADS, 3);
     // Pool of two: two threads, one request pending.
-    assert_eq!((k.proc_.wq.live(), k.proc_.wq.pending), (2, 1));
+    assert_eq!((k.proc_.wq.live(), k.proc_.wq.pending()), (2, 1));
     let w = k.t.last_spawned().unwrap();
     let f = *k.t.frame_mut(w);
     let self_ = f.x[0];
@@ -668,7 +697,7 @@ fn workq_pool_cap_reuse_and_park() {
     assert_eq!(o, Outcome::Resume);
     assert_eq!((f.elr_el1, f.x[0]), (WQSTART, self_));
     assert_ne!(f.x[4] as u32 & WQ_FLAG_THREAD_REUSE, 0);
-    assert_eq!(k.proc_.wq.pending, 0);
+    assert_eq!(k.proc_.wq.pending(), 0);
     // Nothing pending: it parks.
     assert_eq!(
         k.call(
