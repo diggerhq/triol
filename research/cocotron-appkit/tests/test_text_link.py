@@ -83,3 +83,20 @@ class FontEngines(unittest.TestCase):
             verify(info, [(name, -2, False)], {name}, [], weak_flat={name})
         with self.assertRaises(ValueError):
             verify(info, [], set(), [], weak_flat={name})
+
+
+class FontconfigBindings(unittest.TestCase):
+    def test_fontconfig_provider(self):
+        from link.fontconfig import FT, check_fc
+        info = {"dylibs": [{"name": FT, "kind": "load"}]}
+        ft = {f"_FT_{i}" for i in range(19)}
+        xml = {f"_XML_{i}" for i in range(11)}
+        good = [(n, 1, False) for n in ft] + [(n, -2, False) for n in xml]
+        check_fc(info, good, ft | xml, ft)
+        for ordinal, weak in [(-2, False), (1, True), (2, False)]:
+            with self.subTest(ordinal=ordinal, weak=weak), self.assertRaises(ValueError):
+                check_fc(info, [(good[0][0], ordinal, weak)] + good[1:], ft | xml, ft)
+        with self.assertRaises(ValueError):
+            check_fc(info, good, ft | xml, ft - {"_FT_0"})
+        with self.assertRaises(ValueError):
+            check_fc(info, good[:-1], ft | xml - {good[-1][0]}, ft)
