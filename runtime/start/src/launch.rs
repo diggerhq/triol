@@ -180,7 +180,16 @@ fn launch_inner<'a, const P: usize>(
         )
     };
     let ie = interp::resolve(plan.dylinker.as_deref(), store)?;
-    let shape = interp::shape(ie)?;
+    let shape = if store.verify_interpreter {
+        if !verified_aliases {
+            return Err(StartError::Layout {
+                why: "signed interpreter requires verified aliases".into(),
+            });
+        }
+        interp::signed_shape(ie, page)?
+    } else {
+        interp::shape(ie)?
+    };
     // 2. Program images, fixups applied (C03).
     let (program, pending) = match report {
         Some(out) => tirol_linker::load_c05_enforced_profile(
@@ -222,6 +231,21 @@ fn launch_inner<'a, const P: usize>(
         space
             .kernel_write(mem, hw, va, bytes)
             .map_err(mem_err("interp copy"))?;
+        if store.verify_interpreter {
+            let mut buf = [0u8; 512];
+            for (i, chunk) in bytes.chunks(512).enumerate() {
+                let dst = &mut buf[..chunk.len()];
+                space
+                    .copy_in(mem, va + (i * 512) as u64, dst)
+                    .map_err(mem_err("interpreter readback"))?;
+                if dst != chunk {
+                    return Err(StartError::InterpreterShape {
+                        path: ie.path.clone(),
+                        why: "staged interpreter mismatch",
+                    });
+                }
+            }
+        }
         interp_mapped.push(Mapped {
             name: name.clone(),
             va,

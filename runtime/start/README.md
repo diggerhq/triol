@@ -61,6 +61,42 @@ fixture and a signature extending one byte past EOF, with both raw and
 rounded link-edit layouts. Unsigned controls must have no signature ranges. The latter yields
 `image_mismatch`. Only the K08-enforced entry may load a signed main.
 
+## Optional CPU interpreter integrity
+
+Run these host-only checks from runtime/start with the same LLVM tools
+used by the fixtures. The test builds its own temporary inputs.
+
+```sh
+cargo build --release --locked
+python3 -IB tools/signed_interpreter.py
+out=$(mktemp -d)
+sh guest/build.sh "$out" --signed-lookup
+```
+
+For a verified CPU staging command, replace the interpreter argument with
+`--interp "/usr/lib/dyld=$out/dyld-lookup-signed"` and add
+`--verify-interpreter` alongside `--cpu-frames --large-store --aliases
+--verify-signatures`. The usual build still produces the two unsigned
+interpreters. The default loader still rejects signed interpreters.
+
+The separate build links with `-adhoc_codesign` and never patches the
+output. C05 resolves the interpreter from the immutable store before
+mapping the program. C03 and K08 enforce a single linker ad hoc SHA-256
+CodeDirectory, covered executable text, contiguous code slots, a terminal
+signature in read-only link edit, no special slots and no CMS. The normal
+entry, install name, dependency, fixup and initializer rules still apply.
+Only the final read-only mapping rounds up. C05 compares file-backed bytes
+after copying. The test independently checks the RX, zero-fill RW and
+read-only pages, including padding, in ram.bin on both layouts.
+
+Clang and LLD 21.1.8 produced an 18,224-byte image with five 4 KiB slots
+covering 17,936 bytes and a 288-byte signature. The read-only segment
+occupies 1,840 bytes of a 16 KiB mapping. These measurements are diagnostic.
+Ad hoc integrity does not authenticate a system provider, build origin
+or Team ID. A replacement with its own valid ad hoc signature and matching
+shape could also pass. No trust anchor, library validation exception,
+guest signing status, child policy or bundle admission follows from this check.
+
 ## Known gaps worked around here (reported in the PR)
 
 - The older fixtures retain their rounded `__LINKEDIT`. The TLV pair and protected provider use the original linker output.

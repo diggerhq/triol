@@ -35,6 +35,32 @@ pub const MEASURED_IGNORED: &[u32] = &[
     macho::LC_FUNCTION_STARTS,
     macho::LC_DATA_IN_CODE,
 ];
+/// Integrity only. The caller separately checks interpreter role and shape.
+/// Never publish the interpreter's signing state as that of the main.
+pub fn check_interpreter_integrity(bytes: &[u8], path: &str) -> Result<(), LoadError> {
+    use tirol_codesign::{
+        flags::{CS_ADHOC, CS_LINKER_SIGNED},
+        sha::HashType,
+    };
+    let mut report = Report::default();
+    let checked = enforce::Verified::check(bytes, path, &mut report, false)?;
+    let bad = || LoadError::Image {
+        image: path.to_string(),
+        why: "unsupported interpreter signature",
+    };
+    let sig = checked.process.signature().ok_or_else(bad)?;
+    if sig.cd.flags != (CS_ADHOC | CS_LINKER_SIGNED)
+        || sig.cd.hash_type != HashType::Sha256
+        || sig.cd.n_special_slots != 0
+        || sig.cds.iter().flatten().count() != 1
+        || sig.cms.is_some()
+        || sig.range.offset as usize + sig.range.size as usize != bytes.len()
+    {
+        return Err(bad());
+    }
+    Ok(())
+}
+
 /// Share the planner's image count and default per-image fixup budget.
 pub use tirol_codesign::flags::{CS_SIGNED, CS_VALID};
 pub use tirol_link_plan::{LARGE_MAX_IMAGES, MAX_IMAGES};
