@@ -1,0 +1,33 @@
+--- a/Image.swift
++++ b/Image.swift
+@@ -281,6 +281,11 @@
+ private func reach(_ layer: CompositeLeaf, _ leaf: Placement) -> Bounds? {
+     guard let content = union(extent(layer.content), (0, 0, leaf.width, leaf.height)) else { return nil }
+     switch layer.effect {
++    case .transition(let transition, let fraction):
++        guard let t = transition.transform(fraction, leaf.width, leaf.height) else { return nil }
++        let x = t.scale * content.x0 + t.dx, y = t.scale * content.y0 + t.dy
++        let u = t.scale * content.x1 + t.dx, v = t.scale * content.y1 + t.dy
++        return union(content, (min(x,u), min(y,v), max(x,u), max(y,v)))
+     case .group, .blend, .mask: return content
+     case .blur(let radius, let opaque):
+         if opaque { return content }
+@@ -360,6 +365,18 @@
+     let cols = span(layerCanvas.ox, leaf.width, w), rows = span(layerCanvas.oy, leaf.height, h)
+     var mode = BlendMode.normal
+     switch layer.effect {
++    case .transition(let transition, let fraction):
++        guard let t = transition.transform(fraction, leaf.width, leaf.height) else { return false }
++        if t.scale == 0 || t.alpha == 0 { return true }
++        var frame = [Pixel](repeating: (0,0,0,0), count: w*h)
++        for j in 0..<h { for i in 0..<w {
++            let sx = (layerCanvas.ox + Double(i) + 0.5 - t.dx) / t.scale - layerCanvas.ox
++            let sy = (layerCanvas.oy + Double(j) + 0.5 - t.dy) / t.scale - layerCanvas.oy
++            guard sx >= 0, sy >= 0, sx < Double(w), sy < Double(h) else { continue }
++            let q = source[Int(sy)*w + Int(sx)]
++            frame[j*w+i] = (q.r*t.alpha, q.g*t.alpha, q.b*t.alpha, q.a*t.alpha)
++        }}
++        source = frame
+     case .group: break
+     case .blend(let chosen): mode = chosen
+     case .mask:
