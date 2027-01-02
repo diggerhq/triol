@@ -7,7 +7,7 @@ and KeyboardShortcut. The other 622 include View.keyboardShortcut and its
 opaque result descriptor. This does not establish startup order or launch.
 
 From research/cocotron-appkit, use a fresh output directory outside the tree
-and the [verified Ghostty cache](../../../integration/ghostty/README.md).
+and the [verified Ghostty cache](../../../../integration/ghostty/README.md).
 
 ```sh
 python3 -IB link/shortcuts/check.py "$scratch/shortcuts" --arm64
