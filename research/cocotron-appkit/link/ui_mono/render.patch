@@ -1,0 +1,34 @@
+--- a/TextPlane.swift
++++ b/TextPlane.swift
+@@ -3,9 +3,13 @@
+
+ struct FontFiles {
+     #if os(macOS)
++    var mono = "/sample/mono.ttf"
++    var monoBold = "/sample/mono-bold.ttf"
+     var regular = "/sample/regular.ttf"
+     var bold = "/sample/bold.ttf"
+     #else
++    var mono = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
++    var monoBold = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+     var regular = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+     var bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+     #endif
+@@ -15,14 +19,15 @@
+         var spans: [GlyphSpan] = []
+         for run in runs where !run.string.isEmpty {
+             let font = run.font.resolved(scale: 1)
+-            guard font.design == .default, !run.tabularDigits,
++            guard font.design == .default || font.design == .monospaced, !run.tabularDigits,
+                   font.points.isFinite, font.points >= 1, font.points <= 512,
+                   run.string.unicodeScalars.count <= 65536,
+                   let c = run.foreground.resolved(in: scheme),
+                   c.red.isFinite, c.green.isFinite, c.blue.isFinite, c.opacity.isFinite else { return nil }
+             let heavy = font.weight == .semibold || font.weight == .bold
++            let path = font.design == .monospaced ? (heavy ? monoBold : mono) : (heavy ? bold : regular)
+             let ink = LeafColor(r: byte(c.red), g: byte(c.green), b: byte(c.blue), a: byte(c.opacity))
+-            spans.append(GlyphSpan(path: heavy ? bold : regular, size: Int32(font.points + 0.5),
++            spans.append(GlyphSpan(path: path, size: Int32(font.points + 0.5),
+                                    text: run.string.unicodeScalars.map(\.value), ink: ink))
+         }
+         guard let line = GlyphLine(spans) else { return nil }

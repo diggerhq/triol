@@ -1,0 +1,6 @@
+--- a/Text.swift
++++ b/Text.swift
+@@ -116,2 +116,3 @@
+             if case .font(let font?) = fontOverride { base = font }
++            if environment[MonospacedKey.self] { base = base.monospaced() }
+             var color = environment.foregroundColor ?? .primary
