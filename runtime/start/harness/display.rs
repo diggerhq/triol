@@ -1,4 +1,4 @@
-//! Single-connection X01 adapter for the C05 one-frame display test.
+//! Single-connection X01 adapter for the C05 display tests.
 //! An SCM_RIGHTS transfer captures the file contents at send time. This
 //! supports immutable buffers, not subsequent writes to shared mappings.
 extern crate alloc;
@@ -69,6 +69,8 @@ pub struct Display {
     pixels: Vec<u8>,
     mapped: bool,
     frame_ms: u32,
+    #[cfg(feature = "repeat-display")]
+    frames: u8,
 }
 
 impl Display {
@@ -83,6 +85,8 @@ impl Display {
             pixels: vec![0; WIDTH * HEIGHT * 4],
             mapped: false,
             frame_ms: 0,
+            #[cfg(feature = "repeat-display")]
+            frames: 0,
         };
         display.render();
         display
@@ -137,8 +141,22 @@ impl Display {
                 HEIGHT as i32,
                 (WIDTH * 4) as i32,
             );
-            self.server.render(&mut fb, self.frame_ms);
+            let _painted = self.server.render(&mut fb, self.frame_ms);
             self.frame_ms = self.frame_ms.wrapping_add(16);
+            #[cfg(feature = "repeat-display")]
+            if !_painted.is_empty() {
+                // Neither background initialization nor callback-only renders
+                // count. Observe the actual scene, not the client's object IDs.
+                if let &[surface] = self.server.compositor.mapped_surfaces() {
+                    self.mapped = true;
+                    self.frames = self.frames.saturating_add(1);
+                    crate::unix::report_frame(surface, &self.pixels);
+                    if self.frames == 2 {
+                        self.server.request_close_mapped(self.client);
+                    }
+                }
+            }
+            #[cfg(not(feature = "repeat-display"))]
             if !self.mapped {
                 self.mapped = self.server.request_close_mapped(self.client) != 0;
             }

@@ -36,6 +36,7 @@ codegen-units = 1
 [workspace]
 
 [features]
+repeat-display = ["display"]
 display = ["dep:tirol-bootscreen", "unix", "dep:tirol-compositor", "tirol-vfs/display-pools"]
 ext2 = ["dep:tirol-virt-disk", "dep:tirol-ext2", "dep:tirol-fs-api", "single-child"]
 sample-files = []

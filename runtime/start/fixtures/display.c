@@ -24,5 +24,15 @@ int main(void) {
       tirol_present_xrgb(pixels, bytes, W - 1, H, stride, 2) != 57 ||
       tirol_present_xrgb(pixels, bytes, W, H, stride, 0) != 57) return 58;
   int rc = tirol_present_xrgb(pixels, bytes, W, H, stride, SCALE);
+#ifdef C05_REPEAT
+  if (rc) return rc;
+  if (tirol_present_xrgb(pixels, bytes, W - 2, H, stride, SCALE) != 57 ||
+      tirol_present_xrgb(pixels, bytes - 1, W, H, stride, SCALE) != 57) return 60;
+  for (unsigned y = 0; y < H; ++y)
+    for (unsigned x = 0; x < W; ++x)
+      pixels[y][x] ^= 0xffffff;
+  rc = tirol_present_xrgb(pixels, bytes, W, H, stride, SCALE);
+  if (!rc && tirol_present_xrgb(pixels, bytes, W, H, stride, SCALE) != 59) return 61;
+#endif
   return rc ? rc : 37;
 }

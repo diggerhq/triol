@@ -766,7 +766,7 @@ Finish writing before sending the descriptor. Later writes are invisible.
 The display profile enables F01's display-pools feature. One file may
 use all 4096 blocks (2 MiB). The compositor still caps each snapshot at
 800 × 600 × 4 bytes. Other profiles keep the 512-block store. The 16 MiB allocation arena lasts one boot and never reclaims
-space. Use only short, trusted tests. X01 requests close after the first
+space. Use only short, trusted tests. By default X01 requests close after the first
 mapped frame. At exit the serial log gives the mapping flag and FNV-1a
 hash of the 800×600 BGRA output.
 
@@ -787,6 +787,21 @@ magenta and rejects invalid stride, short buffers, address wrap, invalid
 scale and fractional logical dimensions before opening the socket.
 Use it once per process. A protocol or transport error ends the test.
 The display connection stays open for final readback.
+
+For two frames, build the harness with `C05_DISPLAY=1 C05_REPEAT=1`
+and compile both the sender and display fixture with `-DC05_REPEAT`.
+Use the same thread, width, height and scale for both calls. The sender
+keeps one socket and configured surface. After the first release and sync,
+it destroys the buffer and waits for delete_id before sending a fresh
+file snapshot. Invalid geometry leaves the second slot available.
+A third valid call returns 59. The adapter defers close until the second
+damaged render with a single mapped surface. The arena still lasts one
+boot. This mode is for bounded tests only.
+
+The repeat cases require two ordered full-frame hashes from the same
+X01 surface on both layouts and at both scales. The second pattern
+inverts all visible RGB channels. Both the serial and ramfb boots check
+the pair. QMP checks the final frame only.
 
 With QEMU virt TCG and `-device ramfb`, the display profile also publishes
 the final compositor frame at client exit. It uses V01's fw_cfg helpers,
