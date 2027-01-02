@@ -7,12 +7,10 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-L10 = ROOT / "runtime/oslog"
 sys.path.insert(0, str(ROOT / "runtime/libsystem_kernel/tools"))
 import run as kernel
 
-FLAGS = ["clang", "-O2", "-Wall", "-Wextra", "-Werror", "-Wno-unused-command-line-argument",
-         "-I", L10]
+FLAGS = ["clang", "-O2", "-Wall", "-Wextra", "-Werror", "-Wno-unused-command-line-argument"]
 LINK = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
         "-dylib", "-compatibility_version", "1", "-current_version", "1", "-fixup_chains", "-no_uuid", "-Z"]
 API = {"_os_log_create", "_os_log_type_enabled", "__os_log_impl",
@@ -25,13 +23,14 @@ def check(label, actual, expected):
         raise ValueError(f"{label}: got {actual!r}, expected {expected!r}")
 
 
-def objects(work, flags):
+def objects(work, flags, l10):
+    flags = [*flags, "-I", l10]
     work.mkdir()
     result = []
     for unit in ("runtime", "decode"):
         obj = work / (unit + ".o")
         subprocess.run([*FLAGS, *flags, "-ffreestanding", "-fvisibility=hidden",
-                        "-include", HERE / "Private.h", "-c", L10 / (unit + ".c"),
+                        "-include", HERE / "Private.h", "-c", l10 / (unit + ".c"),
                         "-o", obj], check=True)
         result.append(obj)
     obj = work / "Provider.o"
@@ -40,9 +39,11 @@ def objects(work, flags):
     return [*result, obj]
 
 
-def host(work, libs, source):
+def host(work, libs, source, l10):
     flags = ["-fobjc-runtime=gnustep-2.0", "-fPIC"]
-    objs = objects(work, flags)
+    objs = objects(work, flags, l10)
+    if source:
+        flags.append("-DSHARED_LABELS")
     client = work / "client"
     subprocess.run([*FLAGS, *flags, "-fobjc-arc", HERE / "Client.m", *objs,
                     *libs, "-o", client], check=True)
@@ -63,14 +64,15 @@ def host(work, libs, source):
         swift = work / "swift-client"
         subprocess.run(["swiftc", "-I", work, "-L", work, "-los", "-Xlinker", "-rpath",
                         "-Xlinker", work, source / "Client.swift", "-o", swift], check=True)
-        result = subprocess.run([swift], capture_output=True, check=True)
-        check("Swift L10 stderr", result.stderr, RECORD)
+        for args, count in [([], 1), (["repeat"], 101)]:
+            result = subprocess.run([swift, *args], capture_output=True, check=True)
+            check("Swift L10 stderr", result.stderr, RECORD * count)
         print("PASS Swift client to Objective-C provider to L10")
 
 
-def arm64(work, objc, overlay):
+def arm64(work, objc, overlay, l10):
     objs = objects(work / "arm64", ["-target", "arm64-apple-macos14", "-ffreestanding",
-                                     "-fno-stack-protector"])
+                                     "-fno-stack-protector"], l10)
     if not objc:
         objc = work / "r01/libobjc.A.dylib"
         subprocess.run([sys.executable, "-IB", ROOT / "runtime/objc/tools/build.py",
@@ -109,5 +111,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     work = args.work.resolve()
     work.mkdir()
-    host(work / "host", args.host_libs or ["-lgnustep-base", "-lobjc"], args.swift_source)
-    arm64(work, args.objc, args.overlay)
+    # Pair the optional Swift client with the L10 implementation from its checkout.
+    source = args.swift_source.resolve() if args.swift_source else None
+    l10 = (source.parents[3] if source else ROOT) / "runtime/oslog"
+    print("L10 source", l10)
+    host(work / "host", args.host_libs or ["-lgnustep-base", "-lobjc"], source, l10)
+    arm64(work, args.objc, args.overlay, l10)

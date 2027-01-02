@@ -2,6 +2,7 @@
 #include "Provider.h"
 #include <assert.h>
 #include <string.h>
+#include <stdio.h>
 
 static void checkDisabled(const char *subsystem, const char *category) {
     __weak OS_os_log *observer;
@@ -50,8 +51,18 @@ int main(int argc, char **argv) {
         if (observer) return held == observer ? 71 : 72;
         // Releasing a wrapper does not reclaim an L10 slot. Invalid labels
         // above must not have consumed any of the 64 slots.
-        for (int i = 1; i < 64; ++i)
-            assert(os_log_type_enabled(os_log_create("dev.tirol", "other"), 1));
+        for (int i = 1; i < 64; ++i) {
+            char label[16];
+            snprintf(label, sizeof label, "other-%d", i);
+            assert(os_log_type_enabled(os_log_create("dev.tirol", label), 1));
+        }
         checkDisabled("dev.tirol", "full");
+#ifdef SHARED_LABELS
+        // Identical labels stay enabled even when no new pair will fit.
+        for (int i = 0; i < 100; ++i) {
+            OS_os_log *again = os_log_create("dev.tirol", "startup");
+            assert(os_log_type_enabled(again, 1));
+        }
+#endif
     }
 }

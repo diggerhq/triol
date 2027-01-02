@@ -20,8 +20,9 @@ to reuse a built R01 instead of fetching its pinned headers and rebuilding.
 * The factory returns a retained OS_os_log instance. NSObject supplies ARC
   behavior. The only ivar points into the private, process-lifetime
   [L10](../../../../runtime/oslog) pool. Releasing the wrapper frees the
-  Objective-C object. L10 remains single-threaded with 64 successful
-  creations per process, including repeated labels.
+  Objective-C object. L10 remains single-threaded with 64 slots. At
+  #653 revision a035837b, equal label pairs share a slot, including when
+  the pool is full. Earlier L10 revisions consume a slot per creation.
 * Invalid labels and pool exhaustion return an owned wrapper around L10's
   disabled handle. Queries return false and emission produces no bytes.
   This fallback is a provider policy. Allocation failure traps.
@@ -41,9 +42,12 @@ v=0|info|dev.tirol|startup|none|startup complete
 
 ## Optional overlay checks
 
-For the original #653 revision 0223257e, pass `--swift-source /path/to/swift_os`
-to compile its Linux Swift client with this provider and compare the same
-record. Linux Swift sees an opaque C pointer and leaves it to process exit.
+Pass `--swift-source /path/to/checkout/research/cocotron-appkit/link/swift_os`
+from #653 at a035837b to use that checkout's L10 for both builds and run
+the Swift client. The ARC test fills 64 distinct pairs, checks an overflow
+pair and requires 100 more uses of the first pair to stay enabled. Swift
+repeat mode must emit exactly 101 identical records, including the last
+reuse after exhaustion. Linux Swift sees an opaque C pointer and leaves it to process exit.
 The Objective-C client independently tests lifetime. Pass `--overlay /path/to/os.o`
 with the ARM64 object from that revision's check.py build step to verify
 that strict overlay linking without Swift Core fails only on swift_release,
