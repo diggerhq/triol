@@ -48,6 +48,7 @@ def check_bindings(old, new, providers):
     ordinal = providers.index(CG) + 1
     expected = Counter(old)
     expected[("_OBJC_METACLASS_$_CGWindow", ordinal, False)] += 1
+    expected[("_CGBitmapContextCreateWithData", ordinal, False)] += 1
     require("added imports", Counter(new) - expected, Counter())
     require("missing imports", expected - Counter(new), Counter())
 
