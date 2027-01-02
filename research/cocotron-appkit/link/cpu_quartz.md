@@ -46,3 +46,31 @@ and the class and property methods from CAOpenGLLayer.m in the pinned
 Darling Cocotron tree (28b9a60d, mixed MIT and GPL-3.0-or-later, see
 individual notices). Hash checks guard the line ranges. Keep generated
 includes and binaries outside Git. The CPU-specific methods are original.
+
+## Strict SDK replay
+
+Run independently of the diagnostic above. Supply the original combined
+object directory, a fresh output directory, the SDK root and **all** provider
+files in link order, including system libraries. For example, with a Bash
+array of SDK owner paths in `providers`:
+
+```sh
+python3 -IB link/cpu_quartz_strict.py "$scratch/src" "$scratch/metal" \
+  "$scratch/combined" "$scratch/strict" "$sdk" "${providers[@]}"
+python3 -IB link/test_cpu_quartz_strict.py
+```
+
+The replay selects only the 43 objects from the combined build and compiles
+the CPU unit. It never takes the combined diagnostic dylibs automatically.
+Pass ARM64 dylibs or SDK text stubs. Binary inputs with special chained
+import ordinals are rejected. Text stubs are link interfaces only.
+The linker disables default library search and auto-linking. Undefined
+symbols fail the command with no dynamic lookup retry. Inspect
+`strict.command` and `strict.errors` for the full invocation and errors.
+
+A successful exit requires positive provider ordinals, no weak imports
+in QuartzCore, both animation definitions and the same 630 exports.
+`strict.bindings` maps symbols to install names. This checks direct
+bindings only. It does not certify the transitive SDK graph or execution.
+The fixture test links a real increment function, omits its provider,
+and rejects a flat-lookup dylib. Full SDK success remains unverified.

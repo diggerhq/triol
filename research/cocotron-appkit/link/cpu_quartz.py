@@ -50,6 +50,12 @@ def compile_cpu(src, metal, work):
     return obj, sorted(p.name + ".o" for p in sources(root) if p.stem not in DROP)
 
 
+def check_animations(image):
+    rows = (line.split() for line in output("llvm-nm", image))
+    defined = {row[2] for row in rows if len(row) == 3 and row[1] in ("t", "T")}
+    require("animation definitions", ANIM - defined, set())
+
+
 def run(src, metal, combined, app, thin, work, forward=None):
     work.mkdir()
     obj, names = compile_cpu(src, metal, work)
@@ -73,9 +79,7 @@ def run(src, metal, combined, app, thin, work, forward=None):
     require("flat imports", digest(work/"QuartzCore.flat"),
             "38c2071621cb7e85aeb85690e2ccaf12b777159a42585041122705c67515c9c4" if imageio else
             "fb84fc6a782178c2216f3f5c3e0c28b203da848808ccc134ca9202f2aaabbc7e")
-    rows = (line.split() for line in output("llvm-nm", work/"QuartzCore"))
-    defined = {row[2] for row in rows if len(row) == 3 and row[1] in ("t", "T")}
-    require("animation definitions", ANIM - defined, set())
+    check_animations(work/"QuartzCore")
     require("class gaps", (CORE | GL) - available, set())
     (work/"QuartzCore.inputs").write_text(shlex.join([*map(str, objects), str(obj), *engines]) + "\n")
     require("Ghostty", digest(thin), probe.PIN["sha256"])
