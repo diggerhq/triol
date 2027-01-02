@@ -1,6 +1,5 @@
-//! K08 guest harness: runs the signature parser, page check and csops on aarch64 under QEMU
-//! virt against the signed binaries check.sh packs in. Output is one line per
-//! binary on the PL011 UART; semihosting exit 0 on pass, 1 on any failure.
+//! K08 QEMU component harness. EL1 preflight plus isolated EL0 probes.
+//! PL011 diagnostics and semihosting exit 0 on pass, 1 on failure.
 #![no_std]
 #![no_main]
 
@@ -47,6 +46,7 @@ granule_failure:
 
     .section .data
     .balign 16384
+.global ttb
 ttb:
     .set block, 0
     .rept 32
@@ -61,6 +61,7 @@ ttb:
 "#
 );
 
+mod launch;
 struct Uart;
 impl Write for Uart {
     fn write_str(&mut self, s: &str) -> core::fmt::Result {
@@ -119,7 +120,7 @@ extern "C" fn k08_main() -> ! {
         let expected = match name {
             "lld" => 0x22020201,
             "devid" => 0x22011311,
-            "xml" | "der" | "both" => 0x22000205,
+            "xml" | "der" | "both" | "query" | "unsupported" => 0x22000205,
             _ => panic!("unexpected vector {name}"),
         };
 
@@ -144,12 +145,35 @@ extern "C" fn k08_main() -> ! {
                 matches!(name, "der" | "both"),
             ),
         ] {
-            if name != "devid" {
+            if !matches!(name, "devid" | "query" | "unsupported") {
                 assert_eq!(blob.is_some(), required);
             }
             let mut buf = [0u8; 4096];
             let result = csops(&mut procs, 1, 0, op, &mut buf).unwrap();
             assert_eq!(&buf[..result.written], blob.map_or(&[][..], |b| b.bytes));
+        }
+
+        // Compare token-qualified reads against the same live state, including
+        // the unmodified release which doesn't issue its own csops calls.
+        let token = [0, 0, 0, 0, 0, 1, 0, 1];
+        for (op, bytes) in [
+            (CS_OPS_STATUS, st.as_slice()),
+            (
+                CS_OPS_ENTITLEMENTS_BLOB,
+                sig.entitlements.map_or(&[][..], |b| b.bytes),
+            ),
+            (
+                CS_OPS_DER_ENTITLEMENTS_BLOB,
+                sig.der_entitlements.map_or(&[][..], |b| b.bytes),
+            ),
+        ] {
+            let mut buf = [0xa5; 4096];
+            let answer =
+                tirol_codesign::csops_audittoken(&mut procs, 1, 0, op, &mut buf, Some(&token))
+                    .unwrap();
+            assert_eq!(answer.written, bytes.len());
+            assert_eq!(&buf[..bytes.len()], bytes);
+            assert!(buf[bytes.len()..].iter().all(|b| *b == 0xa5));
         }
 
         // Simulate a changed first frame without duplicating the entire release.
@@ -178,6 +202,12 @@ extern "C" fn k08_main() -> ! {
             KILL_INVALID_PAGE.code,
             q.flags()
         );
+        match name {
+            "devid" => launch::probe(f, launch::Case::EntryBranch),
+            "query" => launch::probe(f, launch::Case::Query),
+            "unsupported" => launch::probe(f, launch::Case::Unsupported),
+            _ => (),
+        }
         n += 1;
     }
     let _ = writeln!(u, "K08 guest: {n} binaries pass");

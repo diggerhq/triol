@@ -11,4 +11,9 @@ name = "tirol-codesign-guest"
 version = "0.1.0"
 dependencies = [
  "tirol-codesign",
+ "tirol-traps",
 ]
+
+[[package]]
+name = "tirol-traps"
+version = "0.1.0"

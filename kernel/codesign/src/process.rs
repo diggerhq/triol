@@ -135,6 +135,20 @@ impl<'s> CsProcess<'s> {
         }
     }
 
+    /// Require an intact signed image in every mode. Only subsequent pager
+    /// events use the requested policy. This establishes integrity, not CMS
+    /// identity, launch eligibility or authorization to grant privileges.
+    pub fn load_verified(
+        pid: i32,
+        pidversion: i32,
+        macho: &'s [u8],
+        mode: Mode,
+    ) -> Result<Self, LoadError> {
+        let mut process = Self::load_enforced(pid, pidversion, macho)?;
+        process.mode = mode;
+        Ok(process)
+    }
+
     /// Evaluates the executable at exec. `macho` is the thin arm64 image.
     pub fn exec(
         pid: i32,
