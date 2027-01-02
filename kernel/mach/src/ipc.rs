@@ -34,7 +34,7 @@ enum Carried {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Recv {
     Task(u8),
-    /// Kernel object (task port). Never transferable in v0.
+    /// Kernel-held receive right. Only send rights may be transferred.
     Kernel,
     /// Inside queued message `kmsg`.
     Transit(u16),
@@ -42,12 +42,24 @@ enum Recv {
 }
 
 #[derive(Debug, Clone, Copy)]
+enum KernelObject {
+    Task(TaskId),
+    MemoryEntry,
+}
+
+/// Unique kernel receive handle for one VM entry. Keep it in the VM paired
+/// with this IPC instance until all senders (including messages) are gone.
+#[derive(Debug)]
+#[must_use]
+pub struct MemoryEntryPort(u16);
+
+#[derive(Debug, Clone, Copy)]
 struct Port {
     live: bool,
     recv: Recv,
     srights: u32,
     sorights: u32,
-    kobject: Option<u8>,
+    kobject: Option<KernelObject>,
     // One port can hold at most the entire shared message pool.
     queue: [u16; MAX_KMSGS],
     qlimit: u16,
@@ -202,7 +214,7 @@ impl Ipc {
     pub fn create_task(&mut self) -> Option<TaskId> {
         let t = self.spaces.iter().position(|s| !s.live)?;
         let p = self.alloc_port(Recv::Kernel)?;
-        self.ports[p as usize].kobject = Some(t as u8);
+        self.ports[p as usize].kobject = Some(KernelObject::Task(TaskId(t as u8)));
         self.spaces[t] = Space {
             live: true,
             task_port: p,
@@ -497,7 +509,55 @@ impl Ipc {
         if e.send == 0 {
             return None;
         }
-        self.ports[e.port as usize].kobject.map(TaskId)
+        match self.ports[e.port as usize].kobject {
+            Some(KernelObject::Task(id)) => Some(id),
+            _ => None,
+        }
+    }
+
+    /// Allocate the kernel receive right and its first task-local send right together.
+    pub fn new_memory_entry_port(&mut self, task: TaskId) -> Option<(MemoryEntryPort, u32)> {
+        if self.free_names(task) == 0 {
+            return None;
+        }
+        let p = self.alloc_port(Recv::Kernel)?;
+        let port = &mut self.ports[p as usize];
+        port.kobject = Some(KernelObject::MemoryEntry);
+        port.srights = 1;
+        match self.copyout(task, p, Right::Send) {
+            Ok(name) => Some((MemoryEntryPort(p), name)),
+            Err(()) => {
+                self.ports[p as usize] = PORT0;
+                None
+            }
+        }
+    }
+
+    /// Does this name in the caller's space carry a send right to this exact entry?
+    pub fn names_memory_entry(&self, task: TaskId, name: u32, handle: &MemoryEntryPort) -> bool {
+        let Some(i) = self.lookup(task, name) else {
+            return false;
+        };
+        let e = self.spaces[task.0 as usize].entries[i];
+        e.send != 0
+            && e.port == handle.0
+            && matches!(
+                self.ports[e.port as usize].kobject,
+                Some(KernelObject::MemoryEntry)
+            )
+    }
+
+    /// Consume the kernel receive handle only at a committed no-senders boundary.
+    /// Until then even an entry held solely in a message keeps its port slot.
+    pub fn retire_memory_entry(&mut self, handle: MemoryEntryPort) -> Result<(), MemoryEntryPort> {
+        let port = &mut self.ports[handle.0 as usize];
+        if !matches!(port.kobject, Some(KernelObject::MemoryEntry)) || port.srights != 0 {
+            return Err(handle);
+        }
+        // Kernel ports reject messages and cannot issue send-once rights.
+        debug_assert_eq!((port.qlen, port.sorights), (0, 0));
+        *port = PORT0;
+        Ok(())
     }
 
     /// Destroy a port's receive right and everything queued on it. Receive rights

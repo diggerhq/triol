@@ -767,6 +767,20 @@ fn scenario() {
         "make_memory_entry",
         s.vm.make_memory_entry(env!(s), a.map, PAGE, va, VM_PROT_DEFAULT),
     );
+    // Kernel-side publication and transfer. EL0 still performs the actual loads and stores.
+    let name = kr("publish entry", s.vm.publish_entry(&mut s.ipc, a.id, h));
+    let other = s
+        .ipc
+        .insert_send(a.id, name, b.id)
+        .unwrap_or_else(|| fail(format_args!("transfer entry")));
+    if s.ipc.task_of_name(a.id, name).is_some()
+        || s.vm.entry_for_port(&s.ipc, b.id, b.name) != Err(Fail::Kern(KERN_INVALID_RIGHT))
+        || s.ipc.deallocate(a.id, name) != KERN_SUCCESS
+        || kr("still held", s.vm.reap_entry_ports(env!(s), &mut s.ipc)) != 0
+    {
+        fail(format_args!("entry right or type"));
+    }
+    let received = kr("resolve entry", s.vm.entry_for_port(&s.ipc, b.id, other));
     let vb = kr(
         "map_entry",
         s.vm.map_entry(
@@ -776,7 +790,7 @@ fn scenario() {
             PAGE,
             0,
             VM_FLAGS_ANYWHERE,
-            Some(h),
+            Some(received),
             0,
             false,
             VM_PROT_DEFAULT,
@@ -784,6 +798,12 @@ fn scenario() {
             VM_INHERIT_SHARE,
         ),
     );
+    if s.ipc.deallocate(b.id, other) != KERN_SUCCESS
+        || kr("last sender", s.vm.reap_entry_ports(env!(s), &mut s.ipc)) != 1
+        || s.ipc.audit().is_err()
+    {
+        fail(format_args!("entry cleanup"));
+    }
     out!("K02Q ENTRY size={size:#x}");
     let (x, _) = done("B load", load(&b, vb));
     out!(
@@ -863,7 +883,6 @@ fn scenario() {
     out!("K02Q NEGATIVE foreign_task_allocate kr={:#x}", x[0]);
 
     let s = st();
-    kr("entry_release", s.vm.entry_release(env!(s), h));
     kr("destroy a", s.vm.map_destroy(env!(s), a.map));
     kr("destroy b", s.vm.map_destroy(env!(s), b.map));
 }

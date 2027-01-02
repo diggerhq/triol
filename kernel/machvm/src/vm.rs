@@ -12,6 +12,7 @@
 
 use crate::abi::*;
 use core::cell::RefCell;
+use tirol_mach::{ipc::MemoryEntryPort, Ipc, TaskId};
 use tirol_memory::{Action, AddressSpace, Asid, Error, FrameSource, Granule, Layout, Perm};
 use tirol_mmu::desc::{self, Prot};
 use tirol_mmu::table::{self, Walk};
@@ -183,8 +184,9 @@ struct Resident {
     pa: u64,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug)]
 struct Named {
+    port: Option<MemoryEntryPort>,
     obj: u8,
     off: u64,
     pages: u64,
@@ -342,7 +344,7 @@ impl Vm {
             ents: [None; MAX_ENTRIES],
             objs: [None; MAX_OBJECTS],
             pages: [None; MAX_PAGES],
-            named: [None; MAX_NAMED],
+            named: [const { None }; MAX_NAMED],
         })
     }
 
@@ -1513,6 +1515,7 @@ impl Vm {
         };
         self.obj(obj).refs += 1;
         self.named[slot] = Some(Named {
+            port: None,
             obj,
             off,
             pages,
@@ -1521,15 +1524,74 @@ impl Vm {
         Ok((EntryId(slot as u8), pages * PAGE))
     }
 
-    fn named_get(&self, h: EntryId) -> Ret<Named> {
+    fn named_get(&self, h: EntryId) -> Ret<&Named> {
         self.named
             .get(h.0 as usize)
-            .copied()
-            .flatten()
+            .and_then(Option::as_ref)
             .ok_or(Fail::Kern(KERN_INVALID_ARGUMENT))
     }
 
-    /// Drop a memory entry (its last send right went away). Pages no map holds are freed.
+    /// Transfer one kernel-owned entry to a send right. On failure the caller
+    /// still owns the entry and may retry or release it.
+    pub fn publish_entry(&mut self, ipc: &mut Ipc, task: TaskId, h: EntryId) -> Ret<u32> {
+        let entry = self
+            .named
+            .get_mut(h.0 as usize)
+            .and_then(Option::as_mut)
+            .ok_or(Fail::Kern(KERN_INVALID_ARGUMENT))?;
+        if entry.port.is_some() {
+            return kern(KERN_INVALID_RIGHT);
+        }
+        let (port, name) = ipc
+            .new_memory_entry_port(task)
+            .ok_or(Fail::Kern(KERN_RESOURCE_SHORTAGE))?;
+        entry.port = Some(port);
+        Ok(name)
+    }
+
+    /// Resolve a task-local send right for immediate kernel use. Never accept
+    /// a raw EntryId from userspace or cache it across IPC changes.
+    pub fn entry_for_port(&self, ipc: &Ipc, task: TaskId, name: u32) -> Ret<EntryId> {
+        self.named
+            .iter()
+            .position(|slot| {
+                slot.as_ref()
+                    .and_then(|e| e.port.as_ref())
+                    .is_some_and(|port| ipc.names_memory_entry(task, name, port))
+            })
+            .map(|i| EntryId(i as u8))
+            .ok_or(Fail::Kern(KERN_INVALID_RIGHT))
+    }
+
+    /// Run after an IPC operation can drop rights, including task destruction
+    /// and failed receives. Inspect committed counts only, never copyin/out
+    /// intermediate states. Outstanding mappings own independent references.
+    pub fn reap_entry_ports<M: Memory, A: Arch, F: FrameSource, T: FrameSource>(
+        &mut self,
+        mut env: Env<'_, M, A, F, T>,
+        ipc: &mut Ipc,
+    ) -> Ret<usize> {
+        let mut count = 0;
+        for slot in 0..MAX_NAMED {
+            let Some(entry) = self.named[slot].as_mut() else {
+                continue;
+            };
+            let Some(port) = entry.port.take() else {
+                continue;
+            };
+            if let Err(port) = ipc.retire_memory_entry(port) {
+                entry.port = Some(port);
+                continue;
+            }
+            let obj = entry.obj;
+            self.named[slot] = None;
+            self.unref(&mut env, obj)?;
+            count += 1;
+        }
+        Ok(count)
+    }
+
+    /// Drop an unpublished entry. Published entries follow IPC send rights.
     pub fn entry_release<M: Memory, A: Arch, F: FrameSource, T: FrameSource>(
         &mut self,
         env: Env<'_, M, A, F, T>,
@@ -1537,7 +1599,11 @@ impl Vm {
     ) -> Ret<()> {
         let mut env = env;
         let n = self.named_get(h)?;
+        if n.port.is_some() {
+            return kern(KERN_INVALID_RIGHT);
+        }
+        let obj = n.obj;
         self.named[h.0 as usize] = None;
-        self.unref(&mut env, n.obj)
+        self.unref(&mut env, obj)
     }
 }
