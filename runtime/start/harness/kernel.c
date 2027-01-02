@@ -20,6 +20,8 @@ typedef unsigned char u8;
 #define ENT 2048u
 #ifdef C05_EXT2
 #define NTAB 49u /* one extra L3 table for the virtio-mmio window */
+#elif !defined(C05_SINGLE_CHILD)
+#define NTAB 96u /* 80 image windows plus kernel, interpreter, store and stack */
 #else
 #define NTAB 48u
 #endif

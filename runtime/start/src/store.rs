@@ -11,6 +11,7 @@ use tirol_link_plan::Store;
 pub const STORE_MAGIC: u32 = 0x3054_5354; // "TST0"
 pub const STORE_VERSION: u32 = 0;
 pub const MAX_STORE_ENTRIES: usize = 64;
+pub const LARGE_STORE_ENTRIES: usize = tirol_linker::MAX_IMAGES + 1;
 pub const MAX_STORE_BYTES: usize = 16 << 20;
 pub const LARGE_STORE_BYTES: usize = 64 << 20;
 pub const MAX_PATH: usize = 1024;
@@ -74,7 +75,12 @@ impl GuestStore {
         if self.entries.iter().any(|e| e.path == path) {
             return Err(bad("duplicate path"));
         }
-        if self.entries.len() >= MAX_STORE_ENTRIES {
+        let max_entries = if self.large {
+            LARGE_STORE_ENTRIES
+        } else {
+            MAX_STORE_ENTRIES
+        };
+        if self.entries.len() >= max_entries {
             return Err(bad("too many entries"));
         }
         let used: usize = self

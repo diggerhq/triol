@@ -270,10 +270,10 @@ fn handoff_encoding_and_bounds() {
     }
     .encode()
     .is_none());
-    let table: Vec<_> = (0..65)
+    let table: Vec<_> = (0..81)
         .map(|i| (h.main_header + i * PAGE, i * PAGE))
         .collect();
-    for count in [32, 33, 39, 63, 64] {
+    for count in [32, 33, 39, 63, 64, 72, 80] {
         let bytes = Handoff {
             images: &table[..count],
             ..h.clone()
