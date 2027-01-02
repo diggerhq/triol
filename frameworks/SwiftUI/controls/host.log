@@ -1,0 +1,5 @@
+Swift version 6.0.3 (swift-6.0.3-RELEASE)
+Target: x86_64-pc-linux-gnu
+normal	0	PASS page=work sync=true other=false name=Café size=2 commits=1 dismissals=1
+--wrong	2	FAIL sync=false other=true
+PASS duplicate List row trapped (host diagnostic only)
