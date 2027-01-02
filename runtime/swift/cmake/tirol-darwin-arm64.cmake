@@ -27,7 +27,9 @@ set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 # codesign or dsymutil. Link-time libraries come from TBD stubs in
 # TIROL_SYSROOT/usr/lib (tools/mktbd.py), never from an SDK.
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
-set(CMAKE_Swift_FLAGS_INIT "-sdk ${TIROL_SYSROOT} -ld-path=${TIROL_LD64}")
+# LLD rebases the absolute immortal refcount in read-only static arrays.
+# Use Swift's runtime initialization path for static objects instead.
+set(CMAKE_Swift_FLAGS_INIT "-Xfrontend -disable-readonly-static-objects -sdk ${TIROL_SYSROOT} -ld-path=${TIROL_LD64}")
 
 # Link flags are per link language (swiftc and clang spell them differently),
 # so they are added from a project include rather than CMAKE_*_LINKER_FLAGS.

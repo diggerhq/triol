@@ -12,3 +12,6 @@ add_link_options(
 set(TIROL_SWIFT_DYLIB_CURRENT_VERSION "6.4.4" CACHE STRING "")
 add_link_options(
   "$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,SHARED_LIBRARY>:LINKER:-compatibility_version,1.0.0;LINKER:-current_version,${TIROL_SWIFT_DYLIB_CURRENT_VERSION}>")
+
+# Only Core calls the platform helpers. Keep the builtins private to it.
+add_link_options("$<$<STREQUAL:$<TARGET_PROPERTY:NAME>,swiftCore>:${TIROL_VERSION_OBJECT}>")

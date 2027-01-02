@@ -49,6 +49,11 @@ while IFS=$'\t' read -r kind name url tag commit; do
   esac
 done < <(grep -v '^#' "$pins")
 
+# Existing sparse checkouts predate the compiler-rt input.
+if [ ! -f llvm/compiler-rt/lib/builtins/os_version_check.c ]; then
+  git -C llvm sparse-checkout add compiler-rt/lib/builtins
+fi
+
 # 3. Header-only Darwin sysroot + libc++ headers.
 log "sysroot"; "$here/mksysroot.sh" oss sysroot > logs/sysroot.log 2>&1
 if [ ! -f build-cxxhdr/build.ninja ]; then
@@ -64,11 +69,14 @@ ninja -C build-cxxhdr install-cxx-headers install-cxxabi-headers > logs/cxxhdr.l
 
 # 4. Swift Core runtime (standalone Runtimes/Core build, Apple vendor cache).
 log "swift core"
+"$TC/bin/clang" -target arm64-apple-macosx27.0 -isysroot "$WORK/sysroot" \
+  -Oz -std=c11 -include stdbool.h -fblocks -fvisibility=hidden \
+  -c llvm/compiler-rt/lib/builtins/os_version_check.c -o "$WORK/os_version_check.o"
 (cd swift && cmake -P Runtimes/Resync.cmake > "$WORK/logs/resync.log" 2>&1)
 rm -rf build-core install-core
 cmake -G Ninja -S swift/Runtimes/Core -B build-core \
   -DCMAKE_TOOLCHAIN_FILE="$root/cmake/tirol-darwin-arm64.cmake" -DTIROL_SWIFT_TOOLCHAIN=$TC \
-  -DTIROL_SYSROOT=$WORK/sysroot -DTIROL_LD64="$(command -v ld64.lld)" \
+  -DTIROL_VERSION_OBJECT="$WORK/os_version_check.o" -DTIROL_SYSROOT=$WORK/sysroot -DTIROL_LD64="$(command -v ld64.lld)" \
   -DCMAKE_OSX_DEPLOYMENT_TARGET=27.0 -DSwiftCore_TARGET_VARIANT_DEPLOYMENT_TARGET=27.0 \
   -C swift/Runtimes/Core/cmake/caches/Vendors/Apple/arm64-MacOSX.cmake \
   -DSwiftCore_ENABLE_BACKTRACING=OFF -DSwiftCore_ENABLE_STDLIB_TRACING=OFF -DSwiftCore_OPTIMIZATION_REMARKS=OFF -DSwiftCore_ENABLE_RUNTIME_FUNCTION_COUNTERS=OFF \

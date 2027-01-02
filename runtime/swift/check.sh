@@ -59,6 +59,18 @@ chk_imports() { # every symbol the CLI binds from libswiftCore is exported by it
   [ ! -s "$tmp/unresolved" ] || { head -5 "$tmp/unresolved" | sed 's/^/  /'; return 1; }
 }
 
+# LLD can emit a pointer rebase for an absolute Swift refcount. Match the
+# decoded target, since the encoded word also contains the chain stride.
+chk_refcount() {
+  awk -v value="$1" '
+    $5 == "rebase" {
+      if (tolower($NF) == value || $NF !~ /^0x[[:xdigit:]]+$/) bad = 1
+      ++count
+    }
+    END { exit (bad || !count) }
+  ' "$2"
+}
+
 # -- positive checks --
 [ -f "$CORE" ] && [ -f "$ONONE" ] && [ -f "$CLI" ] || { echo "FAIL products missing under $WORK (run tools/build.sh)"; exit 1; }
 chk_pins && pass "P1 sources at pinned commits" || fail "P1 pins"
@@ -78,6 +90,24 @@ llvm-nm -m -u "$CLI" | grep 'from libswiftCore)' | awk '{print $(NF-2)}' > "$tmp
   && grep -Eq 'sdk 27\.0$' <<<"$(llvm-objdump --macho --all-headers "$CLI" | grep -A4 LC_BUILD_VERSION)" && chk_imports "$tmp/imports" \
   && pass "P7 test CLI is arm64 Mach-O, sdk 27.0; all $(wc -l < "$tmp/imports") libswiftCore imports resolve" || fail "P7 CLI imports"
 
+absolute=$(llvm-objdump --macho --exports-trie "$CORE" |
+  awk '$2 == "__swiftImmortalRefCount" && $3 == "[absolute]" {print tolower($1)}')
+if [[ $absolute =~ ^0x[0-9a-f]+$ ]] && llvm-objdump --macho --dyld-info "$CORE" > "$tmp/fixups" &&
+   chk_refcount "$absolute" "$tmp/fixups"; then
+  pass "P8 no chained rebase of the absolute immortal reference count"
+else
+  fail "P8 invalid or unavailable Swift Core refcount fixups"
+fi
+
+# These compiler helpers must be local definitions, never libSystem imports.
+if llvm-nm "$CORE" > "$tmp/names" &&
+   grep -Eq '^[[:xdigit:]]+ t ___isPlatformVersionAtLeast$' "$tmp/names" &&
+   grep -Eq '^[[:xdigit:]]+ t ___isPlatformOrVariantPlatformVersionAtLeast$' "$tmp/names"; then
+  pass "P9 private platform availability helpers"
+else
+  fail "P9 platform helper missing or not private"
+fi
+
 # -- negative controls: each check must reject a bad input --
 cp "$CORE" "$tmp/bad.dylib" && llvm-install-name-tool -id @rpath/libswiftCore.dylib "$tmp/bad.dylib" 2>/dev/null
 chk_id "$tmp/bad.dylib" /usr/lib/swift/libswiftCore.dylib >/dev/null && fail "N1 @rpath install name accepted" || pass "N1 wrong install name rejected"
@@ -86,6 +116,9 @@ grep -v '^_\$sSS5countSivg$' "$tmp/exports" > "$tmp/exports-minus"
 chk_abi "$tmp/exports-minus" >/dev/null && fail "N3 ABI gap (String.count getter) accepted" || pass "N3 ABI gap rejected"
 { cat "$tmp/imports"; echo '_swift_tirolNotARuntimeEntryPoint'; } > "$tmp/imports-plus"
 chk_imports "$tmp/imports-plus" >/dev/null && fail "N4 unresolved runtime import accepted" || pass "N4 unresolved runtime import rejected"
+
+awk -v value="$absolute" '$5 == "rebase" && !changed { $NF=value; changed=1 } { print }' "$tmp/fixups" > "$tmp/bad-fixups" &&
+  ! chk_refcount "$absolute" "$tmp/bad-fixups" && pass "N5 refcount rebase rejected" || fail "N5 refcount rebase accepted"
 
 echo "BLOCKED R1 run CLI and compare with the reference Mac (needs Darwin guest with dyld/libobjc/libSystem, or the Mac)"
 echo "BLOCKED R2 metadata/ABI-version refusal at load time (needs execution; see README)"
