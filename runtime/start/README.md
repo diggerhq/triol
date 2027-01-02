@@ -1288,5 +1288,7 @@ tree with the peer catalog, parent exec and root Mach transaction, run
 also park a service, replace bank zero, then spawn the same executable
 into bank two. Both layouts check the parent's PID, version and worker
 reuse after rejected exec (including duplicate registration), failed spawn
-and successful launches. This tests the syscall path
-without launching the AppKit probe.
+and successful launches. The two signal cases pass the same /bin/axpeer
+pointer for path and argv[0], followed by `--serve`, `4` and NULL. They
+call 37 with (pid, 15, 1) and 7 with both a writable status and NULL.
+These are signed syscall controls. They do not launch the AppKit probe.

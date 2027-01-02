@@ -39,9 +39,13 @@ with tempfile.TemporaryDirectory() as tmp:
                        env=env)
         for label, slides in run["SLIDES"].items():
             dest = out / (mode + enabled + label)
-            rc, result, err = run["tstart"](str(dest), files, slides,
-                images=[(run["MAIN"], str(client)), (run["LIBSYS"], str(system))],
-                extra=["--aliases", "--verify-signatures"], args=[run["MAIN"], mode])
+            main = "/bin/axpeer" if mode == "@" else run["MAIN"]
+            opts = ["--aliases", "--verify-signatures"]
+            if mode == "@":
+                opts += ["--slide", f"{main}={slides['exe']:#x}"]
+            rc, result, err = run["tstart"](str(dest), files, slides, main=main,
+                images=[(main, str(client)), (run["LIBSYS"], str(system))],
+                extra=opts, args=[main, mode])
             if rc:
                 raise RuntimeError((result, err))
             catalog = out / "catalog"

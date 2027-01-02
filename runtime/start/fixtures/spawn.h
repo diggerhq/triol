@@ -18,7 +18,7 @@ static int serve_pipe(char **argv) {
       file_call(6, fd, 0, 0, 0)) return 202;
   unsigned hello[] = {19, 24, bootstrap(), 0, 0, 901};
   if (worker_round(1) || transfer(hello, 0x11, sizeof hello, 0, 0)) return 203;
-  if (argv[1][7] == 'x') {
+  if (!argv[1][7]) {
     unsigned msg[32];
     timed_transfer(msg, 0x106, 0, sizeof msg, inbox, 1000);
     return 212;
@@ -65,8 +65,10 @@ static int spawn_probe(const char *path, int execed) {
   long listener = execed ? initial + 1 : launch_stage("Z");
   if (listener <= 0 || file_call(7, listener, 0, 1, 0)) return 205;
   if (execed && worker_round(2)) return 219;
-  for (unsigned round = 0; round < 2; ++round) {
-    if (round) args[1] = "--servex";
+  for (unsigned round = 0; round < 3; ++round) {
+    // Normal return first, then both SIGTERM cleanup paths with the
+    // exact --serve argv and the same path pointer in x1 and argv[0].
+    args[1] = round ? "--serve" : "--servex";
     register long r __asm__("x0"), w __asm__("x1"), nr __asm__("x16") = 42;
     __asm__ volatile("svc #0x80" : "=r"(r), "=r"(w) : "r"(nr) : "memory", "cc");
     long reader = r, writer = w;
@@ -88,8 +90,10 @@ static int spawn_probe(const char *path, int execed) {
                   file_call(37, id, 9, 1, 0) != -78 ||
                   file_call(37, id, 15, 1, 0) ||
                   file_call(37, id, 15, 1, 0) != -3)) return 208;
-    if (file_call(400, id, (u64)&status, 0, 0) != id ||
-        status != (round ? 15 : 29*256) || file_call(7, id, 0, 0, 0) != -10) return 209;
+    status = 0;
+    if (file_call(round ? 7 : 400, id, round == 2 ? 0 : (u64)&status, 0, 0) != id ||
+        status != (round == 2 ? 0 : round ? 15 : 29*256) ||
+        file_call(7, id, 0, 0, 0) != -10) return 209;
     if (current_pid() != initial || (execed && (audit_version() != 4 || worker_round(round+3))))
       return 220;
   }
