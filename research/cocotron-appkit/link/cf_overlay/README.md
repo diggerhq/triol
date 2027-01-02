@@ -110,3 +110,40 @@ The host-only plan has 125 disjoint images and 117,438,160 bytes. Both
 tools on both layouts next reported /usr/lib/swift/libswiftSystem.dylib
 (three strong FilePath names at ordinal 39). The intervening QuartzCore
 and Spatial overlays are weak loads with no chained sites.
+
+## Swift System paths
+
+Use the same stock inputs with a fresh PATHS directory. SWIFT_SYSTEM is a
+local Git repository containing apple/swift-system at the Darling
+submodule pin c8a44d836fe7913603e246acab7c528c2e780168. The script reads
+the pinned Git objects and does not modify the checkout.
+
+```sh
+python3 -IB link/cf_overlay/system.py "$CACHE" "$RUNTIME" "$SRC" "$SDK" \
+  "$LAYOUT" "$TSTART" "$KERNEL" "$PATHS" "$THIN" "$SWIFT_SYSTEM"
+python3 -IB link/cf_overlay/plan.py "$ROOT" "$TPLAN" "$TSTART" \
+  "$DARWIN/libswiftDarwin.dylib" "$DISPATCH/libswiftDispatch.dylib" \
+  "$OBJECTIVE/libswiftObjectiveC.dylib" "$PATHS/libswiftSystem.dylib"
+```
+
+The seven upstream FilePath units use their real SystemString storage,
+separator normalization and platform string conversions. Two internal
+support files are sliced in scratch to exclude unrelated errno, raw
+buffer and TLS helpers. The Darwin Clang module supplies SDK sys/types.h
+and string.h. The build leaves ENABLE_MOCKING off. File operations and
+temporary directory management are outside this subset.
+
+Ghostty calls the String initializer at 0x100013f1c with the destination
+in x8 and uses it in x20 at the string getter at 0x100013f24. The separate
+client uses the same indirect convention. Its only three ordinal-one
+imports match Ghostty ordinal 39 exactly, including the metadata accessor.
+Omitting the provider fails on exactly those three names.
+
+Both signed layouts passed at 5,292 pages with exit 37. UTF-8 comparisons
+cover empty and root paths, duplicate and trailing separators, retained
+dot components and backslashes, Unicode including decomposed spelling,
+and termination at an embedded NUL. No file access is requested.
+The Objective-C replay still produces the same signed overlay digest.
+Both host planners on both layouts reached
+/usr/lib/swift/libswift_StringProcessing.dylib with 126 disjoint images
+totaling 117,693,040 bytes. Only the separate client boots.
