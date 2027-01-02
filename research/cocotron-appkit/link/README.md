@@ -101,3 +101,5 @@ See [CoreText font and shaping coverage](fonts.md) for the expanded host diagnos
 [Check Onyx2D bindings](onyx.md) after building both graphics and text diagnostics.
 
 [Font engines](engines.md) checks HarfBuzz and FreeType bindings in the Onyx2D and CoreText diagnostics.
+
+[Fontconfig bindings for Onyx2D](fontconfig.md) extend the FreeType experiment.
