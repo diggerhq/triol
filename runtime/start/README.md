@@ -173,14 +173,17 @@ larger pool with stack pages and tests rejection at 8,193 pages.
 
 For the separate CPU harness, use `tstart --cpu-frames --aliases --verify-signatures --large-store`.
 This requires the default physical base, FP enabled, no mutations and no
-`--extended-frames`. The output always contains 33,792 frames (528 MiB)
-at [0x48000000, 0x69000000), plus a guard slot in the address space.
+`--extended-frames`. The output always contains 34,816 frames (544 MiB)
+at [0x48000000, 0x6a000000), plus a guard slot in the address space.
 Only mapped frames have descriptor entries. The unchanged 16-word header
 uses flags 6 and a verified, signed main status. Each mapping adds 24 bytes.
 The stack guard has no physical frame. The initial pthread page does.
 Do not load this output with the ordinary QEMU harness or child catalog.
 
-The CPU store caps serialized TST0 at 260 MiB including alignment. Verified
+The CPU store caps serialized TST0 at 268 MiB including alignment.
+A full store uses 17,152 read-only pages, leaving 17,664 frames for images
+and startup. Each new file-backed page may cost two frames, one in the
+store and one in the image. Use a matching 544 MiB CPU harness. Verified
 C03 and its pinned replay use the bounded A12 large-dylib profile, including
 the 786,432 aggregate raw fixup limit. K08 still verifies signed dependencies.
 After `check.sh`, run `cargo build --release --locked --bin tstart` and

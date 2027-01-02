@@ -653,3 +653,23 @@ fn check_signature_refusals(signed: &std::path::Path) {
         });
     }
 }
+
+#[test]
+fn cpu_store_counts_exact_serialized_size() {
+    use tirol_start::store::CPU_STORE_BYTES;
+    assert_eq!(CPU_STORE_BYTES, 268 << 20);
+    let mut s = GuestStore::cpu();
+    // Header, two entries, two eight-byte path slots, one padded byte of data.
+    s.add("/a", Kind::Executable, vec![1]).unwrap();
+    let rest = CPU_STORE_BYTES - 16 - 2 * 32 - 2 * 8 - 8;
+    assert!(matches!(
+        s.add("/dyld", Kind::Interpreter, vec![0; rest + 1]),
+        Err(StartError::Store {
+            why: "store size bound exceeded",
+            ..
+        })
+    ));
+    assert_eq!(s.entries().len(), 1);
+    s.add("/dyld", Kind::Interpreter, vec![0; rest]).unwrap();
+    assert_eq!(s.blob().len(), CPU_STORE_BYTES);
+}
