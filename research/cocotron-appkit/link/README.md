@@ -95,3 +95,5 @@ The measured provider SHA-256 prefixes are `463a5f7c` (Foundation),
 The linker warns about dependencies targeting newer macOS versions, including
 kernel 14 and dyld 26.4. A successful link does not establish deployment
 compatibility or guest execution. Keep all build products outside Git.
+
+See [CoreText font and shaping coverage](fonts.md) for the expanded host diagnostic.

@@ -21,3 +21,18 @@ class Bindings(unittest.TestCase):
         image["dylibs"][0]["kind"] = "weak"
         with self.assertRaises(ValueError):
             strict.check_bindings(image, good, counts)
+
+
+class FontCoverage(unittest.TestCase):
+    def test_missing_exports(self):
+        from link.fonts import verify
+        required = {f"client{i}" for i in range(60)}
+        appkit = {f"appkit{i}" for i in range(57)}
+        constants = {f"{prefix}{i}" for prefix in ("client", "appkit") for i in range(5)}
+        exports = required | appkit
+        verify(required, appkit, constants, exports)
+        for missing in ("client5", "appkit5"):
+            with self.subTest(missing=missing), self.assertRaises(ValueError):
+                verify(required, appkit, constants, exports - {missing})
+        with self.assertRaises(ValueError):
+            verify(required, appkit, constants | {"client5"}, exports)
