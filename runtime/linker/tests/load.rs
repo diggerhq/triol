@@ -341,6 +341,31 @@ fn image_limit_precedes_mapping() {
     let (result, pages, actions) = load_plan(&p);
     assert!(matches!(result, Err(LoadError::TooMany { what: "images" })));
     assert_eq!((pages, actions), (0, 0));
+
+    // An opted-in store alone must not expand unverified aliases loads.
+    struct Large;
+    impl tirol_link_plan::Store for Large {
+        fn large_store(&self) -> bool {
+            true
+        }
+        fn get(&self, _: &str) -> Option<&[u8]> {
+            panic!("must reject before reading images")
+        }
+    }
+    let mut m = Machine::new();
+    let mut space = m.space();
+    let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
+    let result = tirol_linker::load_c05_profile(
+        tirol_linker::LinkProfile::Aliases,
+        &p,
+        &Large,
+        &mut space,
+        &mut m.frames,
+        &mut mem,
+        &mut m.hw,
+    );
+    assert!(matches!(result, Err(LoadError::TooMany { what: "images" })));
+    assert_eq!((space.mapped_pages(), m.hw.0.len()), (0, 0));
 }
 
 #[test]

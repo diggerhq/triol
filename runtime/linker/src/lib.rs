@@ -36,7 +36,7 @@ pub const MEASURED_IGNORED: &[u32] = &[
     macho::LC_DATA_IN_CODE,
 ];
 /// Share the planner's image count and default per-image fixup budget.
-pub use tirol_link_plan::MAX_IMAGES;
+pub use tirol_link_plan::{LARGE_MAX_IMAGES, MAX_IMAGES};
 pub const MAX_FIXUPS: usize = tirol_link_plan::fixups::MAX_FIXUPS;
 /// Aggregate limit for signature-enforced aliases loads. A12 still bounds
 /// each image independently and the loader re-plans before mapping.
@@ -491,10 +491,16 @@ fn validate<'a, S: Store + ?Sized>(
     page: u64,
     verified: Option<&enforce::Verified<'a, '_>>,
 ) -> Result<(Vec<LoadedImage>, Vec<&'a [u8]>), LoadError> {
-    if plan.images.is_empty() || plan.images.len() > MAX_IMAGES {
+    let verified_aliases = verified.is_some() && profile == LinkProfile::Aliases;
+    let image_limit = if verified_aliases && store.large_store() {
+        LARGE_MAX_IMAGES
+    } else {
+        MAX_IMAGES
+    };
+    if plan.images.is_empty() || plan.images.len() > image_limit {
         return Err(LoadError::TooMany { what: "images" });
     }
-    let limit = if verified.is_some() && profile == LinkProfile::Aliases {
+    let limit = if verified_aliases {
         VERIFIED_ALIAS_FIXUPS
     } else {
         MAX_FIXUPS
@@ -961,6 +967,10 @@ struct LoadStore<'a, S: ?Sized> {
 }
 
 impl<S: Store + ?Sized> Store for LoadStore<'_, S> {
+    fn large_store(&self) -> bool {
+        self.store.large_store()
+    }
+
     fn get(&self, path: &str) -> Option<&[u8]> {
         match self.plan.images.iter().position(|im| im.path == path) {
             Some(i) => Some(self.sources[i]),
@@ -984,9 +994,8 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
     let (imgs, sources) = validate(profile, plan, store, page, verified.as_deref())?;
     // An externally supplied plan can drop a thunk or forge its value in both
     // records. Re-resolve against the immutable store before trusting TLV ranges.
-    if (1..=MAX_IMAGES).contains(&plan.images.len())
-        && (profile != LinkProfile::Strict || plan.images.iter().any(|im| im.tlv.is_some()))
-    {
+    // validate already checked the image count, including wide signed plans.
+    if profile != LinkProfile::Strict || plan.images.iter().any(|im| im.tlv.is_some()) {
         let slides: Vec<_> = plan
             .images
             .iter()

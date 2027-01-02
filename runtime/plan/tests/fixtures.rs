@@ -624,7 +624,16 @@ fn dependency_and_image_limits_are_independent() {
     let mut c = case("base");
     // The first dependency is already present. Give each copy a distinct ID.
     let template = c[LIB].clone();
-    for i in 2..=80u64 {
+    struct Large<'a>(&'a Case);
+    impl tirol_link_plan::Store for Large<'_> {
+        fn get(&self, path: &str) -> Option<&[u8]> {
+            self.0.get(path).map(Vec::as_slice)
+        }
+        fn large_store(&self) -> bool {
+            true
+        }
+    }
+    for i in 2..=128u64 {
         let path = format!("/usr/lib/lib{i:05}.dylib");
         assert_eq!(path.len(), LIB.len());
         let mut lib = template.clone();
@@ -645,7 +654,7 @@ fn dependency_and_image_limits_are_independent() {
             bad[cmd..cmd + 48].copy_from_slice(&c[LIB][at..at + 48]);
             assert_eq!(parse(&bad).err().unwrap().what, "too many dependencies");
         }
-        if ![36, 38, 63, 64, 71, 79, 80].contains(&i) {
+        if ![36, 38, 63, 64, 71, 79, 80, 106, 127, 128].contains(&i) {
             continue;
         }
         assert_eq!(parse(&c[MAIN]).unwrap().deps.len(), i.min(64) as usize);
@@ -664,8 +673,25 @@ fn dependency_and_image_limits_are_independent() {
             })
             .collect();
         let result = run(&c, &slides);
-        if i == 80 {
-            assert_eq!(result.unwrap_err().kind, ErrorKind::TooManyImages);
+        if i >= 80 {
+            let req = Request {
+                main: MAIN,
+                slides: &slides,
+            };
+            let store: Vec<_> = c.iter().map(|(p, b)| (p.as_str(), b.as_slice())).collect();
+            for limited in [
+                result,
+                plan(&Large(&c), &req),
+                tirol_link_plan::plan_with_aliases(store.as_slice(), &req),
+            ] {
+                assert_eq!(limited.unwrap_err().kind, ErrorKind::TooManyImages);
+            }
+            let wide = tirol_link_plan::plan_with_aliases(&Large(&c), &req);
+            if i == 128 {
+                assert_eq!(wide.unwrap_err().kind, ErrorKind::TooManyImages);
+            } else {
+                assert_eq!(wide.unwrap().images.len(), i as usize + 1);
+            }
         } else {
             assert_eq!(result.unwrap().images.len(), i as usize + 1);
             if i == 79 {

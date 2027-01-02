@@ -11,7 +11,7 @@ use tirol_link_plan::Store;
 pub const STORE_MAGIC: u32 = 0x3054_5354; // "TST0"
 pub const STORE_VERSION: u32 = 0;
 pub const MAX_STORE_ENTRIES: usize = 64;
-pub const LARGE_STORE_ENTRIES: usize = tirol_linker::MAX_IMAGES + 1;
+pub const LARGE_STORE_ENTRIES: usize = tirol_linker::LARGE_MAX_IMAGES + 1;
 pub const MAX_STORE_BYTES: usize = 16 << 20;
 pub const LARGE_STORE_BYTES: usize = 64 << 20;
 pub const MAX_PATH: usize = 1024;
@@ -155,6 +155,10 @@ impl GuestStore {
 
 /// The planner and loader see executables and libraries only, never the interpreter.
 impl Store for GuestStore {
+    fn large_store(&self) -> bool {
+        self.large
+    }
+
     fn get(&self, path: &str) -> Option<&[u8]> {
         self.entry(path)
             .filter(|e| e.kind != Kind::Interpreter)

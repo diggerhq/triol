@@ -76,13 +76,18 @@ def dense_fixups(out, lib, opts):
 def wide_store(out, lib, opts, lookup=False):
     # Keep direct dependencies below the per-image limit. A second level
     # exercises graph indices above bit 63 in the aliases profile.
+    system = out / "libSystem.B.dylib"
+    subprocess.run([flag for flag in ld if flag != "-no_fixup_chains"] +
+                   ["-fixup_chains", "-dylib", "-install_name", run["LIBSYS"],
+                    "-compatibility_version", "1", "-current_version", "1",
+                    "-o", system, build / "libsystem.o"], check=True)
     if lookup:
         for stem, flags in [("leaf", []), ("provider", ["-DPROVIDER"])]:
             subprocess.run(["clang", "--target=arm64-apple-macos14", "-ffreestanding",
                             *flags, "-c", root / "fixtures/wide_lookup.c",
                             "-o", out / (stem + ".o")], check=True)
     leaves = []
-    for i in range(77):
+    for i in range(125 if lookup else 77):
         name = f"/usr/lib/libwide{i}.dylib"
         obj = build / "libsystem.o"
         if lookup:
@@ -91,17 +96,19 @@ def wide_store(out, lib, opts, lookup=False):
                 name = "/usr/lib/system/libdyld.dylib"
                 obj = out / "provider.o"
         path = out / Path(name).name
-        deps = [p for _, p in leaves[:38]] if i == 38 else []
+        # Chain groups of 38 to keep every image below 64 direct dependencies.
+        deps = [p for _, p in leaves[i-38:i]] if i == 38 or (lookup and i == 76) else []
         subprocess.run(ld + ["-dylib", "-install_name", name, "-o", path,
                              obj, *deps], check=True)
         leaves.append((name, str(path)))
-    for count in ((80,) if lookup else (72, 80)):
+    for count in ((80, 107, 128) if lookup else (72, 80)):
         wide = out / f"wide{count}"
         libs = leaves[:count - 3]
+        direct = libs[76:] if lookup else libs[38:]
         subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", wide, build / "prog_s.o",
-                             build / "prog.o", files["libSystem.B.dylib"], lib,
-                             *[p for _, p in libs[38:]]], check=True)
-        images = [(run["MAIN"], str(wide)), (run["LIBSYS"], files["libSystem.B.dylib"]),
+                             build / "prog.o", str(system), lib,
+                             *[p for _, p in direct]], check=True)
+        images = [(run["MAIN"], str(wide)), (run["LIBSYS"], str(system)),
                   (run["FIX"], str(lib)), *libs]
         dest = out / f"default-{count}"
         rc, error, _ = run["tstart"](str(dest), files, run["SLIDES"]["s1"], extra=opts,
@@ -111,7 +118,7 @@ def wide_store(out, lib, opts, lookup=False):
         flags = opts + ["--large-store"]
         for i, (name, _) in enumerate(libs):
             flags += ["--slide", f"{name}={0x400000000 + i * 0x1000000:#x}"]
-        if count == 80:
+        if count == 128:
             # One extra store entry must fail before writing a launch.
             dest = out / "wide-overflow"
             rc, error, _ = run["tstart"](str(dest), files, run["SLIDES"]["s1"], extra=flags,
@@ -145,12 +152,12 @@ def wide_store(out, lib, opts, lookup=False):
                 if data[first-1] != len(libs) or sorted(indices) != list(range(3, count)):
                     raise RuntimeError("unexpected wide Objective-C schedule")
                 # Duplicate a high index without changing either initializer bound.
-                data[first + 3 * indices.index(78)] = 79
+                data[first + 3 * indices.index(count - 2)] = count - 1
                 ram.write_bytes(data)
                 serial = run["qemu"](str(dest), files["kernel.elf"], 10)
                 if "C05 K EXIT status=101 via=other" not in serial:
                     raise RuntimeError((label, serial[-500:]))
-                print("PASS rejected duplicate Objective-C image 79", label)
+                print("PASS rejected duplicate Objective-C image", count - 1, label)
 
 
 with tempfile.TemporaryDirectory() as tmp:
