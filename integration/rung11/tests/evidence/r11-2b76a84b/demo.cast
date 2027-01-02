@@ -1,0 +1,8 @@
+{"env": {"TERM": "tirol-serial"}, "height": 40, "tirol": {"challenge": "604eda3226064a9e0f03d6d660918904", "kind": "tirol-e07-demo", "serial_sha256": "024e991240d9eef2db1077d7949fb4ed7c2d01609aaa7fe19b63a0ab0444e863", "ticket": "r11-2b76a84b"}, "title": "Tirol rung 11 (r11-2b76a84b)", "version": 2, "width": 120}
+[0.2238, "o", "T0 BOOT 14\r\nT0 START 1\r\nT0 DATA 1 1 604eda3226064a9e0f0"]
+[0.2238, "o", "3d6d660918904\r\n"]
+[0.227, "o", "T0 EXIT"]
+[0.227, "o", " "]
+[0.227, "o", "1 "]
+[0.227, "o", "0\r\n"]
+[0.233, "o", "T0 END\r\n"]
