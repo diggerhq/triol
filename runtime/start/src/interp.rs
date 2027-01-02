@@ -47,15 +47,62 @@ pub struct InterpShape {
 /// The interpreter runs before any linking, so it must be self-contained: a dylib whose
 /// install name is its path, with no dependencies, fixups or initializers.
 pub fn shape(e: &Entry) -> Result<InterpShape, StartError> {
+    parse_shape(e, None)
+}
+
+pub(crate) fn signed_shape(e: &Entry, page: u64) -> Result<InterpShape, StartError> {
+    tirol_linker::check_interpreter_integrity(&e.bytes, &e.path).map_err(StartError::Load)?;
+    parse_shape(e, Some(page))
+}
+
+// The lookup interpreter has file-backed RX text, zero-fill data
+// and a final read-only link edit. Only the mapping size is rounded.
+fn signed_layout(segments: &mut [macho::Segment], page: u64) -> Option<()> {
+    let [text, data, link] = segments else {
+        return None;
+    };
+    if (
+        text.name(),
+        text.vmaddr,
+        text.fileoff,
+        text.initprot,
+        text.maxprot,
+    ) != ("__TEXT", 0, 0, 5, 5)
+        || text.vmsize != text.filesize
+        || text.vmsize % page != 0
+        || (data.name(), data.initprot, data.maxprot) != ("__DATA", 3, 3)
+        || data.vmaddr != text.vmsize
+        || data.fileoff != text.filesize
+        || data.filesize != 0
+        || data.vmsize == 0
+        || data.vmsize % page != 0
+        || (link.name(), link.initprot, link.maxprot) != ("__LINKEDIT", 1, 1)
+        || link.fileoff != text.filesize
+        || data.vmaddr.checked_add(data.vmsize)? != link.vmaddr
+        || link.vmsize != link.filesize
+        || link.vmsize == 0
+    {
+        return None;
+    }
+    link.vmsize = link.vmsize.checked_next_multiple_of(page)?;
+    link.vmaddr.checked_add(link.vmsize)?;
+    Some(())
+}
+
+fn parse_shape(e: &Entry, signed_page: Option<u64>) -> Result<InterpShape, StartError> {
     let bad = |why| StartError::InterpreterShape {
         path: e.path.clone(),
         why,
     };
-    let img = macho::parse(&e.bytes).map_err(|_| bad("does not parse"))?;
+    let mut img = macho::parse(&e.bytes).map_err(|_| bad("does not parse"))?;
     if img.kind != macho::Kind::Dylib || img.id != Some(e.path.as_str()) {
         return Err(bad("not a dylib whose install name is its path"));
     }
-    if !img.unsupported.is_empty() || img.ignored.iter().any(|c| !INTERP_IGNORED.contains(c)) {
+    if !img.unsupported.is_empty()
+        || img.ignored.iter().any(|c| {
+            !(INTERP_IGNORED.contains(c) || signed_page.is_some() && *c == macho::LC_CODE_SIGNATURE)
+        })
+    {
         return Err(bad("load command outside the interpreter subset"));
     }
     if !img.deps.is_empty() || img.dylinker.is_some() || img.main.is_some() {
@@ -95,6 +142,10 @@ pub fn shape(e: &Entry) -> Result<InterpShape, StartError> {
         .any(|s| s.initprot == 5 && pc >= s.vmaddr && pc - s.vmaddr < s.vmsize);
     if !in_text || pc % 4 != 0 {
         return Err(bad("entry outside executable code"));
+    }
+    if let Some(page) = signed_page {
+        signed_layout(&mut img.segments, page)
+            .ok_or_else(|| bad("invalid signed interpreter layout"))?;
     }
     Ok(InterpShape {
         base,

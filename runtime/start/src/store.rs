@@ -39,6 +39,7 @@ pub struct GuestStore {
     entries: Vec<Entry>,
     large: bool,
     cpu: bool,
+    pub(crate) verify_interpreter: bool,
 }
 
 /// Absolute, no empty, `.` or `..` component, no NUL, bounded.
@@ -71,6 +72,14 @@ impl GuestStore {
         Self {
             cpu: true,
             ..Self::large()
+        }
+    }
+
+    /// CPU staging with mandatory interpreter integrity. Not serialized to TST0.
+    pub fn cpu_with_signed_interpreter() -> Self {
+        Self {
+            verify_interpreter: true,
+            ..Self::cpu()
         }
     }
 
