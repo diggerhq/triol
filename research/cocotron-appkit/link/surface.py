@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from link.onyx import diagnostic, require, digest, measure, output, probe
+from link.onyx import CG, GRAPHICS, link, diagnostic, require, digest, measure, output, probe
 
 INSTALL = "/System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface"
 NAMES = set("""_IOSurfaceCreate _IOSurfaceCreateMachPort _IOSurfaceLookupFromMachPort
@@ -14,10 +14,14 @@ _IOSurfaceGetHeight _IOSurfaceGetSeed _IOSurfaceGetTypeID _IOSurfaceGetPixelForm
 _IOSurfaceLock _IOSurfaceUnlock __IOSurfaceHasPendingGPUWrite _IOSurfaceSetPurgeable
 _IOSurfaceSetValue _IOSurfaceCopyValue _IOSurfaceGetBytesPerRow _IOSurfaceGetBaseAddress
 _kIOSurfaceWidth _kIOSurfaceHeight _kIOSurfaceBytesPerRow _kIOSurfaceBytesPerElement
+_IOSurfaceAlignProperty _IOSurfaceGetAllocSize _IOSurfaceGetBaseAddressOfPlane
+_IOSurfaceGetBytesPerRowOfPlane _IOSurfaceGetUseCount _kIOSurfaceAllocSize
+_kIOSurfacePlaneBytesPerElement _kIOSurfacePlaneBytesPerRow _kIOSurfacePlaneHeight
+_kIOSurfacePlaneInfo _kIOSurfacePlaneOffset _kIOSurfacePlaneSize _kIOSurfacePlaneWidth
 _kIOSurfacePixelFormat _kIOSurfaceColorSpace""".split())
 
 
-def run(src, thin, work):
+def run(src, thin, work, graphics=None):
     require("Ghostty", digest(thin), probe.PIN["sha256"])
     data = thin.read_bytes()
     require("ordinal 18", probe.macho.read(data)["dylibs"][17]["name"], INSTALL)
@@ -46,12 +50,25 @@ def run(src, thin, work):
     require("public API", public, NAMES)
     require("Ghostty gaps", demand - public, set())
     require("surface imports", digest(work/"IOSurface.flat"),
-            "acf0a9391ca3d9da7e6bca3adfebbb3485f38d694acdfc3ca44fbe5fa4fd5888")
+            "33091cf91dc89d0bc4654366909e94d27643b88063200c63c54b0ec2dd01d858")
     require("strong imports", {(o, weak) for _, o, weak in binds}, {(-2, False)})
+
+    if graphics:
+        flat = graphics/"CoreGraphics.flat"
+        require("graphics requests", digest(flat), GRAPHICS)
+        needed = {n for n in flat.read_text().splitlines() if "IOSurface" in n}
+        require("graphics demand", len(needed), 27)
+        units = sorted(graphics.rglob("*.o"))
+        require("graphics objects", len(units), 79)
+        info, _, imports = link(work, CG, units, [work/"IOSurface"], ("64", "1070.22"))
+        require("library order", [d["name"] for d in info["dylibs"]], [INSTALL])
+        require("surface bindings", sorted(b for b in imports if "IOSurface" in b[0]),
+                sorted((n, 1, False) for n in needed))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("src", "thin", "work"):
         parser.add_argument(field, type=lambda p: Path(p).resolve())
+    parser.add_argument("--graphics", type=lambda p: Path(p).resolve())
     run(**vars(parser.parse_args()))

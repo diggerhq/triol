@@ -6,19 +6,28 @@ LLVM 21.1.8. Run from research/cocotron-appkit.
     python3 -IB link/surface.py SRC THIN FRESH
 
 This compiles Darling's IOSurface api.m and constants.m (GPL-3.0-or-later)
-in scratch with a separate local Objective-C implementation. The 25-name
+in scratch with a separate local Objective-C implementation. The 38-name
 export list includes all ten strong Ghostty imports at ordinal 18.
-The diagnostic leaves 24 imports for the system libraries. For a separate
+The diagnostic leaves 28 imports for the system libraries. For a separate
 strict check use api.m.o, constants.m.o and surface.m.o in order, with
 -dead_strip and -exported_symbols_list IOSurface.api. No guest installation.
 
-Only single-plane CPU storage is supported. Width, height and bytes per
+For packed CPU storage, width, height and bytes per
 element are required. Row stride, allocation size and pixel format are
-optional. Other keys are rejected. The surface supports exclusive CPU locks,
+optional. The display stream can also supply two explicit planes for
+420v or 420f with an allocation size. Plane zero stores luma and plane
+one stores interleaved chroma at half resolution rounded up. Each plane
+requires width, height, bytes per element, stride, offset and size.
+Overlapping or out-of-range storage and other keys are rejected. The surface supports exclusive CPU locks,
 write seeds, use counts, attachments and explicit purging. There is no
 automatic memory-pressure reclamation. Remote creation returns a null port
 and remote lookup returns nil. This backend never submits GPU writes.
 It cannot share pixels with a window server or present a Metal drawable.
+
+Add `--graphics GRAPHICS` with the original graphics probe directory to
+relink its 79 objects with IOSurface alone. This checks all 27 IOSurface
+bindings, including the 13 additional display stream symbols. The
+alignment helper uses the pinned CPU path with DMA-BUF unavailable.
 
 The offline suite runs the C storage code natively, including overflow,
 padding, invalid unlock, read-only access and purge controls. Objective-C

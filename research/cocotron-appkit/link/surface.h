@@ -1,4 +1,4 @@
-// Single-plane CPU storage shared by the host tests and ARM64 probe.
+// Packed and bi-planar CPU storage shared by the host tests and ARM64 probe.
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,6 +8,7 @@ struct pixels {
     uint32_t format, seed, purge;
     int32_t users;
     unsigned lock;
+    size_t chroma_offset, chroma_stride;
     void *data;
 };
 
@@ -24,6 +25,41 @@ static int allocate_pixels(struct pixels *p, size_t width, size_t height,
     *p = (struct pixels){.width = width, .height = height, .element = element,
                          .stride = stride, .size = size, .format = format, .data = data};
     return 1;
+}
+
+struct plane {
+    size_t width, height, element, stride, offset, size;
+};
+
+// The display stream supplies a full-resolution Y plane followed by
+// interleaved CbCr at half resolution, rounded up on both axes.
+static int allocate_420(struct pixels *p, size_t width, size_t height,
+                        size_t size, uint64_t format, const struct plane planes[2]) {
+    if (format != 0x34323076 && format != 0x34323066) return 0; // 420v, 420f
+    if (!width || !height || !size || size > INT64_MAX || width > size || height > size)
+        return 0;
+    for (unsigned i = 0; i < 2; ++i) {
+        const struct plane *q = &planes[i];
+        if (q->width != (width + i) / (1 + i) || q->height != (height + i) / (1 + i) ||
+            q->element != 1 + i || q->stride < q->width * q->element ||
+            q->offset > size || q->size > size - q->offset ||
+            q->height > q->size / q->stride) return 0;
+    }
+    if (planes[0].offset || planes[1].offset < planes[0].size) return 0;
+    if (!allocate_pixels(p, width, height, 1, planes[0].stride, size, format)) return 0;
+    p->chroma_offset = planes[1].offset;
+    p->chroma_stride = planes[1].stride;
+    return 1;
+}
+
+static void *plane_base(const struct pixels *p, size_t i) {
+    if (!i) return p->data;
+    if (i != 1 || !p->chroma_stride) return NULL;
+    return (unsigned char *)p->data + p->chroma_offset;
+}
+
+static size_t plane_stride(const struct pixels *p, size_t i) {
+    return !i ? p->stride : i == 1 ? p->chroma_stride : 0;
 }
 
 static int access_pixels(struct pixels *p, int begin, uint32_t flags, uint32_t *seed) {
