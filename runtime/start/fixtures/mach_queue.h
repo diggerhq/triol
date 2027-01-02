@@ -80,8 +80,23 @@ static int queue_listener(void) {
   return 37;
 }
 
+static unsigned member_rpc(unsigned id, unsigned reply, unsigned member, unsigned set) {
+  unsigned m[11] = {0x1513,40,mach(-28,0,0),reply,0,id,0,1,member,set};
+  if (transfer(m,3,40,44,reply) || m[5] != id+100 || m[1] != 36) return ~0u;
+  return m[8];
+}
+
 static int queue_peer(void) {
-  unsigned service=0, reply=mach(-26,0,0), port=mach(-26,0,0), status=0;
+  unsigned service=0, reply=mach(-26,0,0), idle=mach(-26,0,0), status=0;
+  unsigned set = 0, port = mach(-26,0,0), task = mach(-28,0,0);
+  if (port_call(-16,3,(u64)&set,0) || !set ||
+      member_rpc(3226,reply,2,set) != 15 || member_rpc(3226,reply,8,set) != 15 ||
+      member_rpc(3226,reply,task,set) != 17 || member_rpc(3226,reply,idle,set) ||
+      member_rpc(3226,reply,port,set) || member_rpc(3226,reply,port,set) != 11) return 209;
+  unsigned scratch[32];
+  if (transfer(scratch,0x106,0,sizeof scratch,task) != 0x10004002 ||
+      transfer(scratch,0x106,0,sizeof scratch,2) != 0x10004002 ||
+      transfer(scratch,0x106,0,sizeof scratch,set) != 0x10004003) return 210;
   long child = launch_stage("@");
   if (child <= 0 || file_call(7,child,(u64)&status,1,0)) return status ? status>>8 : 194;
   if (service_call(bootstrap(),reply,404,service_name,108,&service)) return 195;
@@ -90,9 +105,20 @@ static int queue_peer(void) {
   unsigned second[] = {19,24,service,0,0,901};
   unsigned ack[32];
   if (transfer(msg,0x11,sizeof msg,0,0) ||
-      timed_transfer(ack,0x03000106,0,sizeof ack,port,1000) ||
+      timed_transfer(ack,0x03000106,0,sizeof ack,set,1000) || ack[3] != port ||
       ack[5] != 902 || ack[16] != child ||
       file_call(7,child,0,1,0) || transfer(second,0x11,sizeof second,0,0)) return 196;
   if (file_call(7,child,(u64)&status,0,0) != child || !status) return 197;
-  return status>>8;
+  if (status != 37*256) return status>>8;
+  if (file_call(-21,task,port,port,20)) return 211;
+  unsigned note[] = {19,24,port,0,0,904};
+  if (transfer(note,0x11,sizeof note,0,0) || member_rpc(3227,reply,port,set) ||
+      member_rpc(3227,reply,port,set) != 12 ||
+      transfer(scratch,0x106,0,sizeof scratch,set) != 0x10004003 ||
+      member_rpc(3226,reply,port,set)) return 212;
+  if (transfer(scratch,0x106,0,16,set) != 0x10004004 || scratch[1] != 24 ||
+      transfer((void *)1,0x106,0,sizeof scratch,set) != 0x10004008 ||
+      transfer(scratch,0x106,0,sizeof scratch,set) || scratch[3] != port || scratch[5] != 904 ||
+      transfer(scratch,0x106,0,sizeof scratch,port) != 0x10004003) return 213;
+  return 37;
 }
