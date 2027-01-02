@@ -37,7 +37,9 @@ def check_image(path, install=None, *, metal_sdk=None):
             provider = probe.macho.read(abi.read_bytes())
             require("ABI provider", (provider["id"], provider["filetype"], provider["subtype"]),
                     (ABI, "dylib", "arm64"))
-            require("ABI signature", provider["signature"]["kind"], "linker-signed")
+            kind = (provider.get("signature") or {}).get("kind")
+            if kind not in ("linker-signed", "adhoc"):
+                raise ValueError(f"ABI signature: expected linker-signed or adhoc, got {kind!r}")
             allocators = ALLOCATORS & exports(abi)
     resolved = []
     for name, ordinal, weak in bindings:

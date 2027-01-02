@@ -52,7 +52,9 @@ delivery and reentrant delivery. It does not allocate a Metal resource.
 The opt-in provider check permits ordinal -3 (weak lookup) in the input
 Metal framework for locally exported definitions and seven C++ allocation
 operators when Metal directly loads the SDK's ARM64 usr/lib/libc++abi.dylib and it exports
-them. This checks the provider identity and linker signature metadata.
+them. This checks the provider identity and requires linker-signed or ad hoc signature metadata.
+With ldid on PATH, test_cpu_quartz_strict.py also signs an original
+fixture ad hoc and checks it alongside linker-signed and unsigned cases.
 Guest signature verification and actual load order remain separate checks.
 Weak lookup is distinct from
 flat lookup (-2). The CPU-only recipe keeps its previous checks. Generated

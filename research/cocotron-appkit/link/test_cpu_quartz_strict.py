@@ -2,6 +2,7 @@
 from contextlib import redirect_stderr
 import io
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,6 +11,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from link.cpu_quartz_strict import link, check_image
 from link.metal_device import METAL
+from link.check import probe
 
 
 class StrictReplay(unittest.TestCase):
@@ -68,6 +70,14 @@ class StrictReplay(unittest.TestCase):
             installed.write_bytes(empty.read_bytes())
             with self.assertRaisesRegex(ValueError, "non-strict import __ZdlPv"):
                 check_image(external, metal_sdk=sdk)
+            unsigned = library("libc++abi.dylib", root/"abi.o", "-no_adhoc_codesign")
+            installed.write_bytes(unsigned.read_bytes())
+            with self.assertRaisesRegex(ValueError, "ABI signature"):
+                check_image(external, metal_sdk=sdk)
+            if shutil.which("ldid"):
+                subprocess.run(["ldid", "-S", "-Cadhoc", installed], check=True)
+                self.assertEqual(probe.macho.read(installed.read_bytes())["signature"]["kind"], "adhoc")
+                self.assertEqual(check_image(external, metal_sdk=sdk), [("__ZdlPv", "/usr/lib/libc++abi.dylib")])
             installed.write_bytes(metal.read_bytes())
             with self.assertRaisesRegex(ValueError, "ABI provider"):
                 check_image(external, metal_sdk=sdk)
