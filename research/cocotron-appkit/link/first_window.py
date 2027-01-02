@@ -15,21 +15,25 @@ WINDOW = {"initWithContentRect:styleMask:backing:defer:", "isVisible", "windowNu
           "setTitle:", "makeKeyAndOrderFront:", "display", "flushWindow", "orderOut:"}
 
 
-def run(src, appkit, work):
+def compile_probe(src, work, source, obj):
     pins = measure.load("pins.json")
     for name, pin in dict(pins["repos"], darling=pins["darling"], objc4=pins["objc4"]).items():
         require(name, output("git", "-C", src/name, "rev-parse", "HEAD"), [pin["rev"]])
     work.mkdir()
     profile = measure.load("profile.json")
     flags = measure.header_map(str(src), str(work), profile)
-    obj = work/"window.o"
-    source = Path(__file__).with_suffix(".m")
     subprocess.run(measure.command(str(src), str(work), profile, None, "clang",
                                    str(source), str(obj), flags), check=True)
     require("object architecture", output("llvm-lipo", "-archs", obj)[0].strip(), "arm64")
-    require("external calls", set(output("llvm-nm", "-u", obj)), CLASSES | RUNTIME)
     names = output("llvm-objdump", "--macho", "--section=__TEXT,__objc_methname", obj)
     selectors = {line.split()[1] for line in names if re.match(r"^[0-9a-f]{16}\s", line)}
+    return selectors
+
+
+def run(src, appkit, work):
+    obj = work/"window.o"
+    selectors = compile_probe(src, work, Path(__file__).with_suffix(".m"), obj)
+    require("external calls", set(output("llvm-nm", "-u", obj)), CLASSES | RUNTIME)
     require("selector coverage", selectors, WINDOW | {"sharedApplication", "activateIgnoringOtherApps:", "run"})
     require("AppKit install name", output("llvm-objdump", "--macho", "--dylib-id", appkit)[-1], AK)
     require("missing exports", CLASSES - exports(appkit), set())
