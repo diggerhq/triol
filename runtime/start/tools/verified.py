@@ -633,6 +633,7 @@ with tempfile.TemporaryDirectory() as tmp:
             dest = out / f"lookup-{label}-{initial}"
             rc, result, err = run["tstart"](str(dest), files, slides, images=images,
                 interp=[(run["DYLD"], str(build / "dyld-lookup"))],
+                args=["alias", *run["ARGS"][1:]] if initial == 0 else run["ARGS"],
                 extra=opts + ["--slide", f"{provider}={slides['fix']:#x}",
                               "--env", "DYLD_LIBRARY_PATH=/alternate"])
             if initial in (3, 4, 6, 7):
