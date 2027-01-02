@@ -1,0 +1,33 @@
+{
+ "v": 0,
+ "note": "I03 original probes and measured metadata. No upstream source or binaries in this subtree.",
+ "records": [
+  {
+   "id": "i03-release-probes",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "OpenAI Codex for Mohamed Habib",
+    "Claude (Anthropic) for Mohamed Habib"
+   ],
+   "generated": "yes",
+   "generated_by": "OpenAI Codex, I03",
+   "license": "Apache-2.0",
+   "status": "recorded",
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "Pinned Apple OSS release files fetched into scratch storage for I01 checks and local compiler probes.",
+   "notes": "sources.json records upstream revisions and SHA-256. table.json records local measurements. include/ is original probe-only code. sweep.py, sweep.sh, sweep_table.py and pbx.py are original sweep tooling (Claude for Mohamed Habib); sweep.json pins, sweep-table.json and SWEEP.md are measurements. xnu is consulted by file name only."
+  }
+ ]
+}
