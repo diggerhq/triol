@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: LGPL-2.0-or-later
+   Copyright (C) 2000 Free Software Foundation, Inc.
+# Modified for Tirol 2027-01-01. Original notices retained in source.
+--- a/GSFFIInvocation.m
++++ b/GSFFIInvocation.m
+@@ -265,0 +266 @@
++#if !defined(NeXTRUNTIME)
+@@ -280,0 +282 @@
++#endif
+@@ -427,8 +429,3 @@
+-      if (GSObjCIsInstance(_target))
+-	cls = class_getSuperclass(object_getClass(_target));
+-      else
+-	cls = class_getSuperclass((Class)_target);
+-      {
+-        struct objc_super	s = {_target, cls};
+-        imp = objc_msg_lookup_super(&s, _selector);
+-      }
++      // For a class receiver start at the superclass of its metaclass.
++      cls = class_getSuperclass(object_getClass(_target));
++      imp = class_getMethodImplementation(cls, _selector);
