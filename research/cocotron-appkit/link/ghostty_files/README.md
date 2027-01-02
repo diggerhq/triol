@@ -17,8 +17,37 @@ The first command using build.sh checks the original digest, tests the
 spawn action allocator and rebuilds only the MIG and public wrapper unit.
 It reuses the other #806 objects. The result has 967 exports, SHA-256
 `3b447f0d3673257e00cb75cc2ce3c0e84f95e937b79909ffcd57c2f5442f7888`.
-This is an independent extension of #806. For a combined link with #839
-include its port_guard.o and two export names as well.
+The two-argument build stays independent of #839.
+
+## Combined WebKit and Ghostty image
+
+Run from the #854 repository root. Fetch the pinned #839 commit once if
+absent. Use the same existing #806 output and LLVM 21.1.8 as above.
+
+```bash
+git fetch origin 5a6c650bac5c2100a0deb4bc6b7f5607545420b0
+bash research/cocotron-appkit/link/ghostty_files/build.sh "$OUT806" "$NEW" --with-guards
+```
+
+Use `$NEW/libsystem_kernel.dylib` as the single kernel library in the
+overlay below. Its SHA-256 is
+`421e58b3ea367594e6bd7e9871840ebb1c8a8046a07f61c3a1fa83a2ff7a5d52`.
+The 969 exports retain mach_port_unguard from #806 and add mach_port_guard
+and mach_voucher_deallocate from #839 alongside the four file APIs.
+The library requires the #839 guest guard enforcement and #854 Unix file
+handlers for the tested behavior.
+
+For regression coverage run from a committed #854 checkout:
+
+```bash
+bash research/cocotron-appkit/link/ghostty_files/check_combined.sh "$OUT806" "$work/regression"
+```
+
+This compares the combined exports with the union of both standalone
+builds and checks the original file image digest. It overlays the pinned
+#839 guard implementation on an isolated archive of #854 for both signed
+guest clients. The two runs must produce identical kernel binaries.
+No source checkout or SDK is modified.
 
 ## SDK replay
 
