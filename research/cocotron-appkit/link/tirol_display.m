@@ -24,7 +24,11 @@
     NSWindow *_owner;
     CGContextRef _bitmap;
     int _result;
+#ifdef TIROL_TWO_SUBMITS
+    unsigned _sent;
+#else
     BOOL _sent;
+#endif
     NSString *_title;
     int _level;
     int _titlebarKind;
@@ -96,8 +100,14 @@
 - (CGFloat)backingScaleFactor { return 1; }
 - (CGContextRef)cgContext { return _bitmap; }
 - (void)flushBuffer {
+#ifdef TIROL_TWO_SUBMITS
+    // The repeat transport accepts two submissions, even for identical pixels.
+    if (_sent >= 2 || !_owner || !_visible) return;
+    ++_sent;
+#else
     if (_sent || !_owner || !_visible) return;
     _sent = YES;
+#endif
     CGContextFlush(_bitmap);
     size_t stride = CGBitmapContextGetBytesPerRow(_bitmap);
     size_t h = CGBitmapContextGetHeight(_bitmap);
