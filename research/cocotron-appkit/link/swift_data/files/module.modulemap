@@ -1,0 +1,4 @@
+module TirolDataFiles {
+    header "Options.h"
+    export *
+}
