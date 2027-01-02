@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "ticket": "U10-3",
+  "note": "Machine-readable expectations for check.sh. Every check must print 'ok <name>' in each build mode; each trap must exit 77 with 'T0 UNSUPPORTED 0 <what>'; each mutant must print 'FAIL <fails>'.",
+  "checks": [
+    "DYNAMIC", "RESOLVE_AQUA", "RESOLVE_DARK", "STATIC_PASSTHROUGH", "U10_ROLE",
+    "SYSTEM_DEFAULT", "NESTED_SCOPE", "SCOPE_RESTORE", "SCOPE_RESTORE_OUTERMOST", "SCOPE_FOLLOWS_SYSTEM",
+    "SCOPE_RESTORE_ON_RAISE", "PROVIDER_RAISE",
+    "CACHE_PER_APPEARANCE", "CACHE_ONCE", "INVALIDATE_EXPLICIT", "INVALIDATE_ON_APPEARANCE_CHANGE",
+    "PROVIDER_SEES_APPEARANCE", "ALPHA", "ALPHA_COMPONENT", "BLEND", "FILL"
+  ],
+  "hook_checks": ["OVERRIDE_RESTORE"],
+  "traps": [
+    {"case": "nested_role", "what": "nscolor_provider_dynamic"},
+    {"case": "nested_provider", "what": "nscolor_provider_dynamic"},
+    {"case": "nil_result", "what": "nscolor_provider_nil"},
+    {"case": "components", "what": "nscolor_components_of_dynamic"},
+    {"case": "name", "what": "nscolor_name_of_provider"}
+  ],
+  "mutants": [
+    {"define": "U103_MUTANT_NO_RESTORE", "fails": "SCOPE_RESTORE"},
+    {"define": "U103_MUTANT_NO_FINALLY", "fails": "SCOPE_RESTORE_ON_RAISE"},
+    {"define": "U103_MUTANT_SHARED_CACHE", "fails": "CACHE_PER_APPEARANCE"}
+  ]
+}

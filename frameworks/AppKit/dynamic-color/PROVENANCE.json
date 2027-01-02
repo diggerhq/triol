@@ -1,0 +1,28 @@
+{
+ "v": 0,
+ "note": "U10-3 sidecar for frameworks/AppKit/dynamic-color/. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-u10-3-dynamic-color",
+   "location": "repo",
+   "paths": ["*.m", "*.h", "*.sh", "*.md", "*.json", "NOTICE", "stub/**", "tests/**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude via OpenComputer U10-3 worker thread"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread for ticket U10-3 (worker/U10-3), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source sent to GitHub and to Claude via OpenComputer",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "classes": ["model-generated"],
+   "unknowns": [],
+   "notes": "No imports. Class and selector names (colorWithName:dynamicProvider:, performAsCurrentDrawingAppearance:) are public AppKit interface facts. stub/ restates the subset of Tirol's own U10 interface (worker/U10 be094f3, same licence and origin) that this module uses; its color values are arbitrary test values. libBlocksRuntime and libobjc4 are linked from Debian packages at test time only; nothing of them is committed."
+  }
+ ]
+}
