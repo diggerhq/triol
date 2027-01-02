@@ -192,6 +192,7 @@ def check_group(
     flags_extra=(),
     linked_objects=(),
     libraries=(),
+    external=(),
 ):
     work = a.work
     work.mkdir()
@@ -273,6 +274,10 @@ def check_group(
         ids.append(install_name)
         provider = a.sdk / install_name[1:]
         require(install_name, digest(provider), sha)
+        providers.append(provider)
+    for install_name, provider, sha in external:
+        require(install_name, digest(provider), sha)
+        ids.append(install_name)
         providers.append(provider)
     objects.extend(linked_objects)
     image = work / "SwiftUI"

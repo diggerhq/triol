@@ -1,0 +1,170 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Check the routing additions on top of the image renderer. Host only."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from link.ui_image import check as image
+
+button = image.button
+require = button.require
+uti = Path(os.environ["UTI_OUTPUT"]).resolve()
+a = button.arguments(__doc__)
+host = a.work.parent / (a.work.name + "-headers")
+host.mkdir()
+old = a.layout.parent / (a.layout.name + "-headers")
+for n, sha in {
+    "module.modulemap": "55700f29fb8e02a2f6758a22e278076a178c9f972a8afe9d3a38313120f118f8",
+    "ColorKit.h": "cbf2d2cb9e2829911d550666e81728f3ad95b98936660b6e584485ec5e0676db",
+    "Bridge.h": "be03e6c70b26dd9a58d5939f6137a6843ca24f41907e2bee80392d6179acdcf8",
+}.items():
+    require(n, button.digest(old / n), sha)
+    (host / n).write_bytes((old / n).read_bytes())
+(host / "Routing.h").write_bytes((HERE / "Routing.h").read_bytes())
+with (host / "ColorKit.h").open("a") as f:
+    f.write('\n#import "Routing.h"\n')
+interop = (HERE.parent / "uti/Interop.h").read_text()
+(host / "UT.h").write_text(
+    "#import <objc/NSObject.h>\n@class NSString;\n#pragma clang assume_nonnull begin\n"
+    + interop[interop.index("@interface UTType") :]
+)
+(host / "UT.modulemap").write_text('module TirolUTInterop { header "UT.h" export * }\n')
+a.color = host
+headers, swift, ld = button.prior.toolchain(a)
+swift[swift.index("-module-cache-path") + 1] = host / "cache"
+raster = image.stroke.raster_source()
+image.compile_raster(headers, host, raster)
+image.compile_present(headers, host)
+image.bridge.build(a.cache, a.runtime, headers, host)
+flags = [
+    "-I",
+    host,
+    "-I",
+    uti,
+    "-Xcc",
+    f"-fmodule-map-file={host}/UT.modulemap",
+    "-Xcc",
+    f"-fmodule-map-file={image.PRESENT}/module.modulemap",
+    "-Xcc",
+    f"-fmodule-map-file={raster}/module.modulemap",
+]
+for mode, name in [
+    ("-emit-object", "URL.o"),
+    ("-emit-module", "Foundation.swiftmodule"),
+]:
+    subprocess.run(
+        [
+            *swift,
+            *flags,
+            "-module-name",
+            "Foundation",
+            mode,
+            HERE / "URL.swift",
+            "-o",
+            host / name,
+        ],
+        check=True,
+        env=dict(os.environ, LD_LIBRARY_PATH=str(a.cache / "hostlibs")),
+    )
+extra = [
+    image.HERE / n for n in ("Image.swift", "GlyphLine.swift", "TextPlane.swift")
+] + [HERE / "Routing.swift"]
+
+
+def clients(raster, obj, lib):
+    return [("routing", ["-parse-as-library", HERE / "Host.swift"])]
+
+
+UT = "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+framework, group, *_ = button.check_group(
+    a,
+    HERE,
+    extra,
+    "c24fb0c05961481f17bdfe663675f48516be744ada4c98420f292e26b3480d61",
+    (654, 17, 479, 4),
+    (340, {"rebase": 2543, "bind": 462}),
+    image.prepare,
+    flags_extra=flags,
+    linked_objects=[host / "raster.o", host / "Present.o", host / "URL.o"],
+    libraries=[
+        (image.FT, "50eb8c5878b0497f71e3b9a7e4210da292a57abc9904cecedbd4cd63098b0c1f"),
+        (image.CG, "48ddc4b443623091e2ddd6abe971d70d11b0d831f688ba1542f9b4948e94c033"),
+    ],
+    external=[
+        (
+            UT,
+            uti / Path(UT).name,
+            "c1cd8009f30e3345aeec71ad7c6c303587c1b945dd17911e4b0237cff94d3e89",
+        )
+    ],
+)
+# Link the independent consumer against only the restricted exports.
+core = a.runtime / "install/lib/swift/libswiftCore.dylib"
+providers = [
+    framework,
+    core,
+    a.numeric / "libswiftCoreGraphics.dylib",
+    uti / Path(UT).name,
+]
+client = a.work / "StrictClient"
+cmd = [*ld, "-dylib", a.work / "Client.o", *providers]
+subprocess.run([*cmd, "-o", client], check=True)
+bindings = button.probe.chained(client.read_bytes())
+require("strict client", {n for n, o, w in bindings if o == 1 and not w} & group, group)
+require("client ordinals", all(o > 0 and not w for n, o, w in bindings), True)
+failure = subprocess.run(
+    [*cmd[:-1], "-o", a.work / "missing"], capture_output=True, text=True, check=False
+)
+require(
+    "missing UTType",
+    failure.returncode != 0
+    and "_$s22UniformTypeIdentifiers6UTTypeVMn" in failure.stderr,
+    True,
+)
+info = button.probe.macho.read(framework.read_bytes())
+methods = button.output("llvm-nm", a.sdk / button.prior.FD[1:])
+for selector, method in [
+    (
+        "hasItemConformingToTypeIdentifier:",
+        "-[NSItemProvider hasItemConformingToTypeIdentifier:]",
+    ),
+    ("URLWithString:", "+[NSURL(NSURL) URLWithString:]"),
+]:
+    require(selector, selector in info["selectors"], True)
+    require(method, any(method in line for line in methods), True)
+require(
+    "native routing imports",
+    {
+        (n, o)
+        for n, o, _ in button.probe.chained(framework.read_bytes())
+        if o == 13 or n == "_OBJC_CLASS_$_NSURL"
+    },
+    {
+        ("_OBJC_CLASS_$_NSURL", 6),
+        ("_$s22UniformTypeIdentifiers6UTTypeVMn", 13),
+        ("_$s22UniformTypeIdentifiers6UTTypeVMa", 13),
+        ("_$s22UniformTypeIdentifiers6UTTypeV10identifierSSvg", 13),
+    },
+)
+references = {
+    int(row[2], 16): row[-1]
+    for row in button.prior.rows(a.thin)
+    if row[4] == "bind" and row[-1] in group
+}
+names = [references[0x100F3A650 + 8 * i] for i in range(6)]
+symbols = {
+    line.split()[-1]: int(line.split()[0], 16)
+    for line in button.output("llvm-nm", "-ngU", framework)
+    if line.split() and line.split()[-1] in names
+}
+require(
+    "DropDelegate descriptor order",
+    [symbols[n] - symbols[names[0]] for n in names],
+    [0, 24, 32, 40, 48, 56],
+)
+image.stroke.native(a, extra, image.prepare, clients, link_raster=True)
+print("PASS 17 strong additions, 479 strong total, 175 remaining")
