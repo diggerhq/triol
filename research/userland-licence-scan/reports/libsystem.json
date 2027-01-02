@@ -1,0 +1,204 @@
+{
+"compiled": [
+"CompatibilityHacks.c",
+"chkstk_darwin_stub.S",
+"containermanager/container.c",
+"containermanager/error.c",
+"containermanager/persona.c",
+"containermanager/query.c",
+"darling/src/dummy.c",
+"init.c"
+],
+"compiled_counts": {
+"APSL-2.0": 2,
+"GPL-3.0-only": 1,
+"NOASSERTION": 5
+},
+"deny": [
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "CompatibilityHacks.c",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "alloc_once_private.h",
+"why": "text: apple_osreference_license_header_start"
+},
+{
+"code": "APPLE_NON_OPEN_TERMS",
+"file": "init.c",
+"why": "text: apple_osreference_license_header_start"
+}
+],
+"dylibs": [
+"/usr/lib/libSystem.B.dylib",
+"/usr/lib/system/libsystem_containermanager.dylib"
+],
+"files": {
+"APPLE_LICENSE": [
+"APSL-2.0",
+"licence-text"
+],
+"CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"CompatibilityHacks.c": [
+"APSL-2.0",
+"licence-text"
+],
+"Info.plist": [
+"NOASSERTION",
+"none"
+],
+"Libsystem.xcconfig": [
+"NOASSERTION",
+"none"
+],
+"Libsystem.xcodeproj/project.pbxproj": [
+"NOASSERTION",
+"none"
+],
+"Libsystem.xcodeproj/project.xcworkspace/contents.xcworkspacedata": [
+"NOASSERTION",
+"none"
+],
+"README.md": [
+"NOASSERTION",
+"none"
+],
+"alloc_once_private.h": [
+"APSL-2.0",
+"licence-text"
+],
+"chkstk_darwin_stub.S": [
+"NOASSERTION",
+"none"
+],
+"containermanager/CMakeLists.txt": [
+"NOASSERTION",
+"none"
+],
+"containermanager/container.c": [
+"NOASSERTION",
+"none"
+],
+"containermanager/error-private.h": [
+"NOASSERTION",
+"none"
+],
+"containermanager/error.c": [
+"NOASSERTION",
+"none"
+],
+"containermanager/persona.c": [
+"NOASSERTION",
+"none"
+],
+"containermanager/query-private.h": [
+"GPL-3.0-only",
+"spdx-tag"
+],
+"containermanager/query.c": [
+"GPL-3.0-only",
+"spdx-tag"
+],
+"darling/src/dummy.c": [
+"NOASSERTION",
+"none"
+],
+"enable_asan_mode": [
+"NOASSERTION",
+"none"
+],
+"featureflags/Libsystem.plist": [
+"NOASSERTION",
+"none"
+],
+"init.c": [
+"APSL-2.0",
+"licence-text"
+],
+"optionallibs": [
+"NOASSERTION",
+"none"
+],
+"optionallibs_driverkit": [
+"NOASSERTION",
+"none"
+],
+"optionallibs_exclavekit": [
+"NOASSERTION",
+"none"
+],
+"requiredlibs": [
+"NOASSERTION",
+"none"
+],
+"requiredlibs_driverkit": [
+"NOASSERTION",
+"none"
+],
+"requiredlibs_exclavekit": [
+"NOASSERTION",
+"none"
+],
+"tests/KQUEUE-REGISTRY.md": [
+"NOASSERTION",
+"none"
+],
+"tests/container-manager-functions.c": [
+"NOASSERTION",
+"none"
+],
+"tests/container-query-set-platform.c": [
+"NOASSERTION",
+"none"
+],
+"tests/container-query-single-result.c": [
+"NOASSERTION",
+"none"
+],
+"tests/kqueue-registry.c": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/create_asan_override_file.sh": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/create_dylib_symlinks.sh": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/create_system_framework.sh": [
+"NOASSERTION",
+"none"
+],
+"xcodescripts/linker_arguments.sh": [
+"NOASSERTION",
+"none"
+]
+},
+"fork": "libsystem",
+"governing": {},
+"kind": "submodule",
+"path": "src/external/libsystem",
+"revision": "1b0507057a4d0fc820a55be0f2274589aa67be22",
+"stock_counts": {
+"APSL-2.0": 4,
+"GPL-3.0-only": 2,
+"NOASSERTION": 30
+},
+"stock_differences": {},
+"tool": "research/userland-licence-scan/scan.py v0 over policy/imports/imports.py scan_tree",
+"tree_counts": {
+"APSL-2.0": 4,
+"GPL-3.0-only": 2,
+"NOASSERTION": 30
+},
+"tree_sha256": "caf97ecdb53559e06da5c738c1e9820586fe73ed9f4dc6f0809144c9f2c593f2",
+"url": "https://github.com/darlinghq/darling-Libsystem",
+"v": 0
+}

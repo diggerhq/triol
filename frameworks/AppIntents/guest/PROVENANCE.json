@@ -1,0 +1,38 @@
+{
+  "v": 0,
+  "note": "AppIntents foreground policy and experimental projected value.",
+  "records": [
+    {
+      "id": "tirol-appintents-default",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "No native comparison of the default policy.",
+        "Projected object identity has not been compared on a native Mac.",
+        "Explicit identifier witnesses only. No default fallback or native comparison."
+      ],
+      "notes": "Original Swift, C, Python, shell and documentation using the in-tree runtime/start harness. Interface facts from research/v2-demand/matrix.tsv, the Ghostty 1.4.0 ARM64 image pinned by integration/ghostty, LLVM disassembly, Swift demangling and https://developer.apple.com/documentation/appintents/appintent/openappwhenrun. No SDK or external implementation included. Original ARM64 assembly and linker declaration based on the pinned Ghostty call sites, Swift 6.4.2 compilation of an original generic class and https://developer.apple.com/documentation/appintents/intentparameter/projectedvalue. Reference counter is test-only. Original protocol experiment based on https://developer.apple.com/documentation/appintents/persistentlyidentifiable and Swift ABI observations from compiling tests/Protocol.swift with Swift 6.4.2. No Apple implementation or SDK input."
+    }
+  ]
+}

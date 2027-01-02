@@ -1,0 +1,35 @@
+[package]
+name = "c05-el1"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+
+[lib]
+path = "commpage.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+tirol-vmapi = { path = "../../../kernel/vmapi" }
+tirol-virt-disk = { path = "../../../drivers/ext2/virt-disk", optional = true }
+tirol-ext2 = { path = "../../../drivers/ext2", optional = true }
+tirol-fs-api = { path = "../../../drivers/fs-api", optional = true }
+tirol-tty = { path = "../../../kernel/tty" }
+tirol-vfs = { path = "../../../kernel/vfs" }
+tirol-commpage = { path = "../../../kernel/commpage" }
+tirol-mach = { path = "../../../kernel/mach" }
+tirol-machvm = { path = "../../../kernel/machvm" }
+tirol-mig = { path = "../../mig" }
+
+[profile.release]
+panic = "abort"
+# Keep archive layout stable when Cargo hashes differ across checkout paths.
+codegen-units = 1
+
+[workspace]
+
+[features]
+ext2 = ["dep:tirol-virt-disk", "dep:tirol-ext2", "dep:tirol-fs-api", "single-child"]
+sample-files = []
+serial-stdin = []
+single-child = []

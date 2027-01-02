@@ -62,7 +62,8 @@ def build(out, mutant):
     for s in [os.path.join(gen, "bsd.S"), os.path.join(gen, "mach.S"),
               os.path.join(gen, "mig_unsupported.S"), os.path.join(HERE, "src/errno.S")]:
         o = os.path.join(out, os.path.basename(s) + ".o")
-        run(["clang", "--target=" + TARGET, "-c", s, "-o", o])
+        defs = ["-DL04_MUTANT_ERRNO_IN_SLOT"] if (mutant == "errno_in_slot" and s.endswith("errno.S")) else []
+        run(["clang", "--target=" + TARGET] + defs + ["-c", s, "-o", o])
         objs.append(o)
     for c in [os.path.join(gen, "mig.c"), os.path.join(HERE, "src/mach_msg.c")]:
         o = os.path.join(out, os.path.basename(c) + ".o")
@@ -188,6 +189,15 @@ def main():
         if ad is None:
             bad.append(sym + ":unexported")
             continue
+        if sym in ("___pipe", "_pipe"):
+            if word(ad) != 0xaa0003e9:  # save the int[2] pointer in x9
+                bad.append(sym + ":pointer")
+            ad += 4
+        if sym == "___gettimeofday":
+            if dec(ad) != {"op": "movz", "rd": 2, "imm": 0}:
+                bad.append(sym + ":x2")
+            else:
+                ad += 4
         d0, d1 = dec(ad), dec(ad + 4)
         if not d0 or d0.get("op") != "movz" or d0.get("rd") != 16:
             bad.append(sym + ":movz")
@@ -205,13 +215,24 @@ def main():
             if ok:
                 tramp = ad + 8 + d2["offset"] if "offset" in d2 else None
                 ok = tramp is not None and b_target(tramp) == trie.get(row["cerror"])
-            ok = ok and dec(ad + 12) == {"op": "ret", "rn": 30}
+            ret = ad + 12
+            if sym in ("___pipe", "_pipe"):
+                ok = ok and word(ret) == 0x29000520 and word(ret + 4) == 0xd2800000
+                ret += 8
+            if sym == "___fork":
+                # cmp x1, #0 then csel x0, x0, xzr, eq
+                ok = ok and word(ret) == 0xf100003f and word(ret + 4) == 0x9a9f0000
+                ret += 8
+            ok = ok and dec(ret) == {"op": "ret", "rn": 30}
         if not ok:
             bad.append(sym + ":shape")
         decoded_bsd[sym] = nr
         for al in row["aliases"]:
-            if trie.get(al) != ad:
+            if trie.get(al) != trie[sym]:
                 bad.append(al + ":alias")
+    # Check the public import independently of the generated alias list.
+    if decoded_bsd.get("___gethostuuid") != 142 or trie.get("_gethostuuid") != trie.get("___gethostuuid"):
+        bad.append("_gethostuuid:selector or alias")
     step("roundtrip_bsd_stub_shapes", not bad, " ".join(bad[:8]))
     gen_bsd = {s: r["nr"] for s, r in table["bsd"].items()}
     step("roundtrip_bsd_decoded_equals_table", decoded_bsd == gen_bsd, "%d stubs" % len(decoded_bsd))
@@ -334,7 +355,7 @@ def main():
             f.write("".join('"%s" = 0x%x;\n' % (cname(s), slide + trie[s]) for s in sorted(trie)))
         cflags = ["clang", "--target=aarch64-none-elf", "-ffreestanding", "-fno-builtin", "-nostdlib",
                   "-mgeneral-regs-only", "-mstrict-align", "-ffixed-x18", "-fno-pic", "-O1",
-                  "-fno-stack-protector", "-I", os.path.join(HERE, "harness"), "-I", g,
+                  "-fno-stack-protector", "-I", os.path.join(HERE, "harness"), "-I", os.path.join(HERE, "tests"), "-I", g,
                   "-I", P("gen"), "-c"]
         objs = []
         for s in [os.path.join(C04, "boot.S"), os.path.join(HERE, "harness/kernel.c"),

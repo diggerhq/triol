@@ -7,7 +7,7 @@ use tirol_memory::{
 };
 use tirol_start::handoff::Handoff;
 use tirol_start::stack::{self, MAX_APPLE, MAX_ARGS, MAX_ENV};
-use tirol_start::store::{valid_path, MAX_STORE_ENTRIES};
+use tirol_start::store::{valid_path, MAX_STORE_BYTES, MAX_STORE_ENTRIES};
 use tirol_start::{interp, launch, GuestStore, Kind, LaunchRequest, StartError};
 
 const PAGE: u64 = 0x4000;
@@ -147,6 +147,45 @@ fn store_paths_and_bounds() {
 }
 
 #[test]
+fn large_store_retains_aggregate_bound() {
+    use tirol_start::store::LARGE_STORE_BYTES;
+    let mut s = GuestStore::large();
+    s.add("/app", Kind::Executable, vec![1; 21 << 20]).unwrap();
+    let rest = LARGE_STORE_BYTES - (21 << 20) - 16 - 2 * 32 - 512 - 8;
+    assert!(matches!(
+        s.add("/lib", Kind::Dylib, vec![0; rest + 1]),
+        Err(StartError::Store {
+            why: "store size bound exceeded",
+            ..
+        })
+    ));
+    assert_eq!(s.entries().len(), 1);
+    s.add("/lib", Kind::Dylib, vec![0; rest]).unwrap();
+    assert!(s.blob().len() <= LARGE_STORE_BYTES);
+}
+
+#[test]
+fn store_padding_counts_toward_byte_limit() {
+    let mut s = GuestStore::new();
+    // Nine-byte paths and one-byte payloads each need seven padding bytes.
+    for i in 0..63 {
+        s.add(&format!("/image{i:03}"), Kind::Dylib, vec![0])
+            .unwrap();
+    }
+    let remaining = MAX_STORE_BYTES - (16 + 64 * 32 + 64 * 16 + 63 * 8);
+    assert!(matches!(
+        s.add("/image063", Kind::Dylib, vec![0; remaining + 1]),
+        Err(StartError::Store {
+            why: "store size bound exceeded",
+            ..
+        })
+    ));
+    s.add("/image063", Kind::Dylib, vec![0; remaining - 7])
+        .unwrap();
+    assert_eq!(s.blob().len(), MAX_STORE_BYTES);
+}
+
+#[test]
 fn store_blob_and_interpreter_hidden_from_planner() {
     use tirol_link_plan::Store;
     let mut s = GuestStore::new();
@@ -231,6 +270,29 @@ fn handoff_encoding_and_bounds() {
     }
     .encode()
     .is_none());
+    let table: Vec<_> = (0..65)
+        .map(|i| (h.main_header + i * PAGE, i * PAGE))
+        .collect();
+    for count in [32, 33, 39, 63, 64] {
+        let bytes = Handoff {
+            images: &table[..count],
+            ..h.clone()
+        }
+        .encode()
+        .unwrap();
+        assert_eq!(u32_at(&bytes, 84) as usize, count);
+        let last = u64_at(&bytes, 112) as usize + (count - 1) * 16;
+        assert_eq!(
+            (u64_at(&bytes, last), u64_at(&bytes, last + 8)),
+            table[count - 1]
+        );
+    }
+    assert!(Handoff {
+        images: &table,
+        ..h.clone()
+    }
+    .encode()
+    .is_none());
     assert!(Handoff { images: &[], ..h }.encode().is_none());
 }
 
@@ -295,11 +357,14 @@ fn built() -> &'static PathBuf {
 }
 
 fn store() -> GuestStore {
+    store_with_program(std::fs::read(built().join("c05prog")).unwrap())
+}
+
+fn store_with_program(program: Vec<u8>) -> GuestStore {
     let d = built();
     let mut s = GuestStore::new();
     let rd = |n: &str| std::fs::read(d.join(n)).unwrap();
-    s.add("/bin/c05prog", Kind::Executable, rd("c05prog"))
-        .unwrap();
+    s.add("/bin/c05prog", Kind::Executable, program).unwrap();
     s.add(
         "/usr/lib/libSystem.B.dylib",
         Kind::Dylib,
@@ -379,6 +444,11 @@ fn launch_two_slides_read_only_store_lookup() {
             // Entry state: interpreter entry, handoff in x0, EL0t.
             assert_eq!(l.entry.x0, 0x5_8000_0000 + slide);
             assert_eq!(l.entry.spsr, 0);
+            assert!(l
+                .program
+                .images
+                .iter()
+                .all(|image| image.signature.is_none()));
             // The A07 frame handed to B05: x0 = handoff, everything else zero, EL0t.
             let f = l.entry.frame();
             assert_eq!(
@@ -487,14 +557,12 @@ fn launch_refuses_before_mapping_unknown_interpreter() {
     });
 }
 
-/// Ad-hoc-signed main (LC_CODE_SIGNATURE, cmd 0x1d): the loader skips the command and
-/// K08 verifies the signature. Negative control: the unsigned build carries no 0x1d.
 #[test]
-fn launch_accepts_code_signature_command() {
+fn launch_refuses_unverified_and_out_of_range_signatures() {
     let d = built();
-    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let signed = d.join("c05prog-signed");
-    let st = Command::new("ld64.lld")
+    let signed = "c05prog-signed";
+    assert!(Command::new("ld64.lld")
+        .current_dir(d)
         .args([
             "-arch",
             "arm64",
@@ -510,44 +578,67 @@ fn launch_accepts_code_signature_command() {
             "-pagezero_size",
             "0x4000",
             "-o",
+            signed,
+            "prog_s.o",
+            "prog.o",
+            "libSystem.B.dylib",
+            "libc05fix.dylib"
         ])
-        .arg(&signed)
-        .args([d.join("prog_s.o"), d.join("prog.o")])
-        .args([d.join("libSystem.B.dylib"), d.join("libc05fix.dylib")])
         .status()
-        .expect("ld64.lld");
-    assert!(st.success());
-    let st = Command::new("python3")
-        .arg("-I")
-        .arg(here.join("tools/round_linkedit.py"))
+        .unwrap()
+        .success());
+    let signed = d.join(signed);
+    check_signature_refusals(&signed);
+    assert!(Command::new("python3")
+        .args(["-I", "tools/round_linkedit.py"])
         .arg(&signed)
         .status()
-        .expect("python3");
-    assert!(st.success());
-    let has_cs = |b: &[u8]| {
-        let (ncmds, mut off) = (u32_at(b, 16), 32usize);
-        (0..ncmds).any(|_| {
-            let (cmd, size) = (u32_at(b, off), u32_at(b, off + 4));
-            off += size as usize;
-            cmd == 0x1d
-        })
+        .unwrap()
+        .success());
+    check_signature_refusals(&signed);
+}
+
+fn check_signature_refusals(signed: &std::path::Path) {
+    let d = built();
+    let signature_command = |b: &[u8]| {
+        let mut off = 32;
+        for _ in 0..u32_at(b, 16) {
+            if u32_at(b, off) == 0x1d {
+                assert_eq!(u32_at(b, off + 4), 16);
+                return Some(off);
+            }
+            off += u32_at(b, off + 4) as usize;
+        }
+        None
     };
-    let exe = std::fs::read(&signed).unwrap();
-    assert!(has_cs(&exe), "signed build carries LC_CODE_SIGNATURE");
-    assert!(!has_cs(&std::fs::read(d.join("c05prog")).unwrap()));
-    let mut s = GuestStore::new();
-    let rd = |n: &str| std::fs::read(d.join(n)).unwrap();
-    s.add("/bin/c05prog", Kind::Executable, exe).unwrap();
-    for (p, n) in [
-        ("/usr/lib/libSystem.B.dylib", "libSystem.B.dylib"),
-        ("/usr/lib/libc05fix.dylib", "libc05fix.dylib"),
-    ] {
-        s.add(p, Kind::Dylib, rd(n)).unwrap();
+    assert!(signature_command(&std::fs::read(d.join("c05prog")).unwrap()).is_none());
+    let mut exe = std::fs::read(signed).unwrap();
+    let cmd = signature_command(&exe).expect("signed fixture carries LC_CODE_SIGNATURE");
+    let start = u64::from(u32_at(&exe, cmd + 8));
+    let end = start + u64::from(u32_at(&exe, cmd + 12));
+    assert!(start < end && end <= exe.len() as u64);
+    let signed_store = store_with_program(exe.clone());
+
+    // Change only datasize so the signature extends one byte past EOF.
+    let bad_size = u32::try_from(exe.len() as u64 + 1 - start).unwrap();
+    exe[cmd + 12..cmd + 16].copy_from_slice(&bad_size.to_le_bytes());
+    let malformed_store = store_with_program(exe);
+    for slide in [0, 0x7_0000_c000] {
+        run_launch(&signed_store, slide, |space, _, result| {
+            assert!(matches!(result.unwrap_err(),
+                StartError::Load(tirol_linker::LoadError::UnsupportedCommand { image, cmd: 0x1d })
+                    if image == "/bin/c05prog"));
+            assert_eq!(space.mapped_pages(), 0);
+        });
+        run_launch(&malformed_store, slide, |space, _, result| {
+            let err = result.unwrap_err();
+            assert_eq!(err.reason(), "image_mismatch");
+            assert!(matches!(
+                err,
+                StartError::Load(tirol_linker::LoadError::Image { image, .. })
+                    if image == "/bin/c05prog"
+            ));
+            assert_eq!(space.mapped_pages(), 0);
+        });
     }
-    s.add("/usr/lib/dyld", Kind::Interpreter, rd("dyld"))
-        .unwrap();
-    run_launch(&s, 0, |_, _, r| {
-        let l = r.expect("signed main launches");
-        assert_eq!(l.entry.x0, 0x5_8000_0000);
-    });
 }

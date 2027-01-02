@@ -1,0 +1,108 @@
+service wq err ENOENT
+kevent q1 = 0
+kevent q2 = 0
+request wq
+kevent q3 = 0
+service wq = 2
+  ev 1 user 0 0x0 0 1 0 0 0
+  ev 2 user clear 0x0 0 2 0 0 0
+request wq
+service wq = 1
+  ev 1 user 0 0x0 0 1 0 0 0
+request wq
+kevent q4 = 0
+service wq = 0
+service wq = 0
+kevent q5 = 1
+  ev 1 user 0 0x0 0 1 0 0 0
+request wq
+request wq
+kevent q6 = 1
+  ev 2 user oneshot 0x0 0 22 -3 0 0
+kevent q7 = 0
+kevent q8 = 1
+  ev 3 user error 0x0 0 3 0 0 0
+request wq
+kevent q9 = 0
+kevent q10 = 0
+request wq
+service wq = 1
+  ev 3 user dispatch 0x0 0 3 0 0 0
+kevent q11 = 1
+  ev 3 user dispatch 0x0 0 3 0 0 0
+request wq
+kevent q12 = 0
+request wq
+service wq = 1
+  ev 9 timer 0 0x0 2 9 5 0 0
+kevent q13 = 0
+kevent q14 err EINVAL
+kevent q15 err EINVAL
+kevent q16 err EINVAL
+check ok kqueues=1 knotes=1 waits=0
+kevent l1 err ENOENT
+kevent l2 = 0
+service wl:7 err ENOENT
+kevent l3 = 0
+service wl:7 = 0
+kevent l4 err EEXIST
+kevent l5 = 0
+request wl:7
+kevent l6 = 0
+check ok kqueues=2 knotes=1 waits=0
+service wl:7 = 0
+service wl:7 err ENOENT
+check ok kqueues=1 knotes=1 waits=0
+kevent l7 = 1
+  ev 5 user oneshot 0x0 0 55 9 0 0
+request wl:8
+service wl:8 err ENOENT
+pipe 3 4
+kevent l8 = 0
+close 3 ok
+check ok kqueues=2 knotes=1 waits=0
+write 4 err EPIPE
+kevent l9 err EEXIST
+kevent l10 err ENOENT
+close 4 ok
+pipe 3 4
+kevent l11 = 0
+write 4 5
+request wl:12
+close 3 ok
+kevent l12 = 0
+service wl:12 = 0
+service wl:12 err ENOENT
+close 4 ok
+port 259
+kevent p1 = 0
+send 259 ok
+request wl:10
+service wl:10 = 1
+  ev 259 machport udata_specific 0x0 0 1 0 512 16
+request wl:10
+destroy 259 ok
+service wl:10 = 1
+  ev 259 machport udata_specific|vanished|eof 0x0 0 1 0 0 0
+service wl:10 err ENOENT
+port 515
+kevent p2 err ENOTSUP
+unsupported kevent_rcv_stack
+kevent p3 = 1
+  ev 515 machport error 0x0 45 1 0 0 0
+unsupported kevent_rcv_stack
+kevent p4 = 0
+check ok kqueues=1 knotes=1 waits=0
+kevent x1 = 0
+kevent x2 = 0
+kqueue 3
+kqueue 4
+kqueue 5
+kevent x3 err ENOMEM
+check ok kqueues=6 knotes=3 waits=0
+close 5 ok
+kevent x4 = 0
+kevent x5 = 0
+kevent x6 = 0
+kevent x7 = 0
+check ok kqueues=3 knotes=1 waits=0

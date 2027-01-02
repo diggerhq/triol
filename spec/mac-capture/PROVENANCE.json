@@ -1,0 +1,35 @@
+{
+  "v": 0,
+  "note": "I06 capture kit",
+  "records": [
+    {
+      "id": "i06-mac-capture",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "I06 worker for Mohamed Habib"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex via OpenComputer",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "OpenComputer and GitHub Actions",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts",
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original probes from ticket criteria and public interface facts. Coordinator uses installed system tools on authorized Mac only. No SDK contents or binaries tracked."
+    }
+  ]
+}

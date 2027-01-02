@@ -1,10 +1,11 @@
+#include "../../tlv/guest/tlv.h"
 /* C05 test harness kernel (test configuration only). Original code, Apache-2.0.
  *
  * Reads the launch descriptor written by `tstart`, builds AArch64 stage-1 tables with the
  * 16 KiB granule (identity blocks for itself and the UART, EL1-only; the task's pages
  * from the A06 page list, EL0 permissions), enables the MMU, optionally enables FP/SIMD
  * for EL0 through B08 (kernel/fpsimd), enters EL0 with the A07 frame B07 accepts and
- * serves the A02 BSD raw calls exit(1), write(4), getpid(20). Every EL0 trap saves and
+ * serves the A02 BSD raw calls exit(1), write(4, 397), getpid(20). Every EL0 trap saves and
  * restores the task's FP/SIMD state with B08's routines (its `preserve` pattern); the
  * kernel itself is built with -mgeneral-regs-only. */
 #include "tirol_fpsimd.h"
@@ -17,8 +18,20 @@ typedef unsigned char u8;
 #define DESC_PA 0x47ff0000ul
 #define DESC_MAGIC 0x3048434e55414c54ul /* "TLAUNCH0" */
 #define ENT 2048u
-#define NTAB 24u
-#define MAX_PAGES 1024u
+#ifdef C05_EXT2
+#define NTAB 49u /* one extra L3 table for the virtio-mmio window */
+#else
+#define NTAB 48u
+#endif
+#define MAX_PAGES 1536u
+#define LARGE_DESC_PA 0x47fc0000ul
+#define LARGE_PAGES 8192u
+_Static_assert((16 + 3 * LARGE_PAGES) * sizeof(u64) <= 0x48000000ul - LARGE_DESC_PA,
+               "large launch descriptor must fit before guest frames");
+_Static_assert(0x48000000ul + LARGE_PAGES * 16384ul <= 0x50000000ul,
+               "large frames must fit before the catalog");
+_Static_assert((16 + 3 * MAX_PAGES) * sizeof(u64) <= 0x48000000ul - DESC_PA,
+               "launch descriptor must fit before guest frames");
 
 void power_off(void) __attribute__((noreturn));
 void c05_enter_el0(const u64 *frame) __attribute__((noreturn));
@@ -26,11 +39,20 @@ void c05_enter_el0(const u64 *frame) __attribute__((noreturn));
 static struct tirol_fp_state task_fp; /* zero: B08 FpState::INITIAL */
 static u64 entry_frame[34] __attribute__((aligned(16)));
 
+#ifdef C05_SINGLE_CHILD
+static u64 roots[3][ENT] __attribute__((aligned(16384)));
+static u64 banks[3][NTAB][ENT] __attribute__((aligned(16384)));
+static u32 replaced;
+#define l1 roots[replaced]
+#define tabs banks[replaced]
+#else
 static u64 l1[ENT] __attribute__((aligned(16384)));
 static u64 tabs[NTAB][ENT] __attribute__((aligned(16384)));
+#endif
 static u32 ntab;
 static u64 el0_traps, el1_traps, writes;
 static u64 exit_lo, exit_hi, pid;
+static u32 signing_status;
 
 static void putc_(char c) {
   volatile u32 *dr = (volatile u32 *)UART;
@@ -86,6 +108,7 @@ static void die(const char *why) {
 #define NG (1ul << 11)
 #define PXN (1ul << 53)
 #define UXN (1ul << 54)
+#define ORIGINAL_RW (1ul << 55) /* software bit in a stage-1 page descriptor */
 #define OA_MASK 0x0000ffffffffc000ul
 
 static u64 *next_table(u64 *t, u32 i) {
@@ -108,30 +131,297 @@ static void map_user(u64 va, u64 pa, u64 perm) {
   u64 d = (pa & OA_MASK) | PAGE | AF | SH_INNER | ATTR_MEM | NG | PXN;
   switch (perm) {
     case 1: d |= AP_RO | UXN; break;          /* R   */
-    case 3: d |= AP_RW | UXN; break;          /* RW  */
+    case 3: d |= AP_RW | UXN | ORIGINAL_RW; break;          /* RW  */
     case 5: d |= AP_RO; break;                /* RX  */
     default: die("page permission outside R, RW, RX");
   }
   l3[i] = d;
 }
 
+/* Standalone component kernels also include this file without the K10 bridge. */
+extern __attribute__((weak)) u32 c05_commpage(const u64 *regs, u8 *rw, u8 *ro, u64 *bases);
+static u8 comm[2][16384] __attribute__((aligned(16384)));
+
+static void map_commpage(void) {
+  const u64 regs[] = {SYSREG_R(ID_AA64ISAR0_EL1), SYSREG_R(ID_AA64ISAR1_EL1),
+                      SYSREG_R(ID_AA64PFR0_EL1), SYSREG_R(ID_AA64MMFR2_EL1),
+                      SYSREG_R(ID_AA64MMFR0_EL1), SYSREG_R(CTR_EL0)};
+  u64 bases[2];
+  if (!c05_commpage) die("commpage unavailable");
+  if (!c05_commpage(regs, comm[0], comm[1], bases)) die("invalid commpage facts");
+  for (u32 i = 0; i < 2; i++) map_user(bases[i], (u64)comm[i], 1);
+  /* K10 advertises the virtual counter to EL0. */
+  SYSREG_W(CNTKCTL_EL1, SYSREG_R(CNTKCTL_EL1) | 2ul);
+}
+
+struct ports;
+extern struct ports C05_PORTS __attribute__((weak));
+extern __attribute__((weak)) u32 c05_thread_init(struct ports *);
+extern __attribute__((weak)) u32 c05_self_trap(struct ports *, long, u32, u32);
+extern __attribute__((weak)) u32 c05_entropy(u64, u64, u8 *);
+extern struct files C05_FILES __attribute__((weak));
+extern u32 c05_close(struct files *, int) __attribute__((weak));
+extern u32 c05_output(struct files *, int) __attribute__((weak));
+extern long c05_file(struct files *, const u64 *, const u8 *, u64) __attribute__((weak));
+extern u32 c05_seed(struct files *) __attribute__((weak));
+static int thread_ready;
+static u32 on_alt_stack;
+#define UC_SET_ALT_STACK 0x40000000u
+#define UC_RESET_ALT_STACK 0x80000000u
+
+static void install_initial_thread(u64 tsd) {
+  if (!tsd) die("missing TSD address");
+  if (!c05_thread_init || !c05_self_trap || !&C05_PORTS) die("thread ports unavailable");
+  const u64 header = 0xe0;
+  if (tsd <= header || (tsd & 0x3fff) != header || tsd >> 47) die("invalid TSD address");
+  __asm__ volatile("at s1e0w, %0; isb" :: "r"(tsd) : "memory");
+  if (SYSREG_R(PAR_EL1) & 1) die("TSD not user writable");
+  volatile u64 *slots = (volatile u64 *)tsd;
+  if (slots[0] != tsd - header || slots[3]) die("invalid initial TSD");
+  u32 port = c05_thread_init(&C05_PORTS);
+  if (!port) die("thread right allocation failed");
+  slots[3] = port;
+  if (c05_seed && c05_seed(&C05_FILES)) die("guest seed failed");
+#ifdef C05_EXT2
+  extern u32 c05_mount(struct files *);
+  if (c05_mount(&C05_FILES)) die("ext2 mount failed");
+  puts_("C05 K ext2 ready\n");
+#endif
+  thread_ready = 1;
+  SYSREG_W(TPIDRRO_EL0, tsd);
+  __asm__ volatile("isb" ::: "memory");
+}
+
 static void map_kernel(void) {
   u64 *l2 = next_table(l1, 0);
   /* 32 MiB blocks: UART region (device) and RAM 0x40000000..0x60000000 (normal). */
   l2[UART >> 25] = (UART & ~((1ul << 25) - 1)) | VALID | AF | ATTR_DEV | AP_EL1RW | UXN | PXN;
+#ifdef C05_EXT2
+  /* Reserve only the 32 QEMU virtio-mmio slots. map_user rejects
+   * collisions with this leaf in both initial and exec address spaces. */
+  u64 *io = next_table(l2, 0x0a000000ul >> 25);
+  io[0] = 0x0a000000ul | PAGE | AF | ATTR_DEV | AP_EL1RW | UXN | PXN;
+#endif
   for (u64 a = 0x40000000ul; a < 0x60000000ul; a += 1ul << 25)
     l2[a >> 25] = a | VALID | AF | SH_INNER | ATTR_MEM | AP_EL1RW | UXN;
 }
+
+#define VM_BASE 0x120000000ul
+static u8 pool[ENT * 16384ul] __attribute__((aligned(16384)));
+static u64 *arena_entries;
+#ifdef C05_SINGLE_CHILD
+/* Two exec banks with independent 256 MiB reservations. Invalid entries
+ * with ORIGINAL_RW carry intended access until first use. Each physical
+ * page is zeroed before publishing a valid translation. */
+#define EXEC_PAGES (8u * ENT)
+static u64 exec_pt[2][EXEC_PAGES] __attribute__((aligned(16384)));
+static u8 resident[2][ENT];
+#define ACTIVE_POOL (replaced == 2 ? (u8 *)0x4e000000ul : (u8 *)0x4c000000ul)
+#define ARENA_COUNT (replaced ? EXEC_PAGES : ENT)
+
+static u64 *reservation(u64 va) {
+  if (!replaced || va - VM_BASE >= EXEC_PAGES * 16384ul) return 0;
+  u64 *p = arena_entries + ((va - VM_BASE) >> 14);
+  return *p & ORIGINAL_RW ? p : 0;
+}
+
+static int demand_page(u64 va, int writing) {
+  u64 *p = reservation(va);
+  if (!p || (*p & VALID) || !(*p & AP_RW) || (writing && (*p & (1ul << 7)))) return 0;
+  u8 *used = resident[replaced-1];
+  for (u32 i = 0; i < ENT; ++i) {
+    if (used[i]) continue;
+    used[i] = 1;
+    volatile u64 *page = (volatile u64 *)(ACTIVE_POOL + i*16384ul);
+    for (u32 j = 0; j < 2048; ++j) page[j] = 0;
+    *p |= (u64)page | PAGE | AF | SH_INNER | ATTR_MEM | NG | PXN | UXN;
+    __asm__ volatile("dsb ishst; isb" ::: "memory");
+    return 1;
+  }
+  return 0;
+}
+#else
+#define ARENA_COUNT ENT
+#endif
 
 /* EL0 may read [va, va+len): checked with the MMU itself (AT S1E0R), page by page. */
 static int user_readable(u64 va, u64 len) {
   if (len == 0) return 1;
   if (va + len < va) return 0;
   for (u64 p = va & ~0x3ffful; p < va + len; p += 0x4000) {
+#ifdef C05_SINGLE_CHILD
+    demand_page(p, 0);
+#endif
     __asm__ volatile("at s1e0r, %0; isb" ::"r"(p));
     if (SYSREG_R(PAR_EL1) & 1) return 0;
   }
   return 1;
+}
+
+extern __attribute__((weak)) u32 c05_rpc(struct ports *, u8 *, const u64 *, u64, const u64 *, u64, u64 *, u32);
+
+static int user_writable(u64 va, u64 len) {
+  if (va >= (1ul << 47) || len > (1ul << 47) - va) return 0;
+  for (u64 p = va & ~0x3ffful; p < va + len; p += 0x4000) {
+#ifdef C05_SINGLE_CHILD
+    demand_page(p, 1);
+#endif
+    __asm__ volatile("at s1e0w, %0; isb" :: "r"(p) : "memory");
+    if (SYSREG_R(PAR_EL1) & 1) return 0;
+  }
+  return 1;
+}
+
+#ifdef C05_SERIAL_STDIN
+/* QEMU virt PL011. Check the byte destination before consuming input.
+ * This harness runs one task with a fixed mapping throughout the trap. */
+long c05_serial_read(u64 dst) {
+  if (!user_writable(dst, 1)) return -14;
+  volatile const u32 *fr = (volatile const u32 *)(UART + 0x18);
+  while (*fr & (1u << 4)) __asm__ volatile("yield"); /* RXFE */
+  u32 data = *(volatile const u32 *)UART;
+  if (data & 0xf00) return -5; /* receive error */
+  *(volatile u8 *)dst = (u8)data;
+  return 1;
+}
+#endif
+
+u32 c05_copyout(u64 dst, const u8 *src, u64 size) {
+  if (!user_writable(dst, size)) return 14;
+  for (u64 i = 0; i < size; i++) ((volatile u8 *)dst)[i] = src[i];
+  return 0;
+}
+
+/* PL031 counts Unix seconds. Anchor once per boot and interpolate with
+ * the same virtual counter exposed to EL0. Initial precision is one second. */
+static u64 wall_seconds, wall_ticks, hz;
+
+static u64 ticks_now(void) {
+  __asm__ volatile("isb" ::: "memory");
+  return SYSREG_R(CNTVCT_EL0);
+}
+
+static u32 time_of_day(u64 tp, u64 tzp, u64 mtp) {
+  const u64 now = ticks_now();
+  if (!hz || hz > 0xfffffffful || now < wall_ticks) return 5;
+  const u64 delta = now - wall_ticks;
+  /* Darwin arm64 timeval has a signed 64-bit seconds field, a 32-bit
+   * microsecond field and four zero pad bytes. The guest is little endian. */
+  const u64 tv[2] = {(u32)(wall_seconds + delta / hz), (delta % hz) * 1000000 / hz};
+  const u64 zone = 0;
+  if ((tp && c05_copyout(tp, (const u8 *)tv, sizeof tv)) ||
+      (tzp && c05_copyout(tzp, (const u8 *)&zone, sizeof zone)) ||
+      (mtp && c05_copyout(mtp, (const u8 *)&now, sizeof now))) return 14;
+  return 0;
+}
+
+static long file_call(u64 nr, const u64 *f) {
+  u64 args[] = {nr, f[0], f[1], f[2], f[3], f[4]};
+  u8 path[1024] = {0};
+  u64 len = 0;
+#ifdef C05_SINGLE_CHILD
+  if (nr == 4 || nr == 397) {
+    if (f[2] > 0x7fffffff) return -22;
+    len = f[2] < sizeof path ? f[2] : sizeof path;
+    if (len && (f[1] >= (1ul << 47) || !user_readable(f[1], len))) return -14;
+    for (u64 i = 0; i < len; ++i) path[i] = ((volatile const u8 *)f[1])[i];
+    return c05_file(&C05_FILES, args, path, len);
+  }
+#endif
+  if (nr == 461) {
+    len = 24; /* Darwin attrlist */
+    if (f[1] >= (1ul << 47) || !user_readable(f[1], len)) return -14;
+    for (u64 i = 0; i < len; ++i) path[i] = ((volatile const u8 *)f[1])[i];
+  } else if (nr == 5 || nr == 398 || nr == 12 || nr == 33 || nr == 136 || nr == 338 || nr == 340 || nr == 470) {
+    u64 addr = f[nr == 470];
+    if (addr >= (1ul << 47)) return -14;
+    for (; len < sizeof path; ++len) {
+      if (!user_readable(addr + len, 1)) return -14;
+      path[len] = *(volatile const u8 *)(addr + len);
+      if (!path[len]) break;
+    }
+    if (len == sizeof path) return -63;
+  }
+  return c05_file(&C05_FILES, args, path, len);
+}
+
+/* Walk only existing user leaves. Never allocate tables on a failed request. */
+static u64 *user_leaf(u64 va) {
+#ifdef C05_SINGLE_CHILD
+  u64 *reserved = reservation(va);
+  if (reserved) return reserved;
+#endif
+  u64 d = l1[va >> 36];
+  if ((d & 3) != TABLE) return 0;
+  d = ((u64 *)(d & OA_MASK))[(va >> 25) & (ENT - 1)];
+  if ((d & 3) != TABLE) return 0;
+  u64 *p = &((u64 *)(d & OA_MASK))[(va >> 14) & (ENT - 1)];
+  return (*p & 3) == PAGE ? p : 0;
+}
+
+/* Only change access bits on originally writable, non-executable pages.
+ * EL1-only leaves retain ownership when EL0 requests PROT_NONE. */
+static u32 protect_user(u64 addr, u64 len, u32 prot) {
+  if (addr & 0x3fff) return 22;
+  if (!len) return 0;
+  if (len > ~0ul - 0x3fff) return 22;
+  len = (len + 0x3fff) & ~0x3ffful;
+  if (addr > ~0ul - len) return 22;
+  if (addr + len > (1ul << 47)) return 12;
+  if (prot & ~3u) return 45; /* ENOTSUP, including execute */
+  for (u64 va = addr; va < addr + len; va += 0x4000) {
+    u64 *p = user_leaf(va);
+    if (!p) return 12; /* ENOMEM */
+    if ((*p & (ORIGINAL_RW | UXN)) != (ORIGINAL_RW | UXN)) return 13;
+  }
+  u64 access = prot & 2 ? AP_RW : prot & 1 ? AP_RO : AP_EL1RW;
+  for (u64 va = addr; va < addr + len; va += 0x4000) {
+    u64 *p = user_leaf(va);
+    *p = (*p & ~AP_RO) | access;
+  }
+  __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  return 0;
+}
+
+static u32 task_rpc(const u64 *f) {
+  u8 msg[100] = {0};
+  u64 out[4] = {0};
+  u64 addr = f[0];
+  u32 send = (u32)f[2], recv = (u32)f[3];
+  if (!c05_rpc || (u32)f[1] != 3) return 0x10000010; /* invalid header */
+  if (send > sizeof msg) return 0x1000000e;
+  if (addr >= (1ul << 47) || !user_readable(addr, send)) return 0x10000002;
+  if (!user_writable(addr, recv < 44 ? recv : 44)) return 0x10004008;
+  volatile u8 *user = (volatile u8 *)addr;
+  for (u32 i = 0; i < send; ++i) msg[i] = user[i];
+  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, recv >= 56 && user_writable(addr, 56));
+  if (status) return status;
+  u64 capacity = ARENA_COUNT * 16384ul;
+  if (out[0] > recv || out[0] > 80 || out[2] > capacity ||
+      out[1] > capacity - out[2] || ((out[1] | out[2]) & 0x3fff))
+    die("invalid RPC result");
+  if (!user_writable(addr, out[0])) return 0x10004008;
+  if (out[1]) {
+    for (u64 off = out[2]; off < out[2] + out[1]; off += 0x4000) {
+      u64 *p = arena_entries + (off >> 14);
+#ifdef C05_SINGLE_CHILD
+      if (replaced) {
+        if (out[3] && (*p & VALID))
+          resident[replaced-1][((*p & OA_MASK) - (u64)ACTIVE_POOL) >> 14] = 0;
+        *p = out[3] ? 0 : ORIGINAL_RW | AP_RW | UXN;
+        continue;
+      }
+#endif
+      if (out[3]) *p = 0;
+      else map_user(VM_BASE + off, (u64)&pool[off], 3);
+    }
+    __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+    if (out[3] && capacity == sizeof pool)
+      for (u64 off = out[2]; off < out[2] + out[1]; ++off)
+        ((volatile u8 *)pool)[off] = 0;
+  }
+  for (u32 i = 0; i < out[0]; ++i) user[i] = msg[i];
+  return 0;
 }
 
 static void fini(const char *what) __attribute__((noreturn));
@@ -146,6 +436,27 @@ static void fini(const char *what) {
   power_off();
 }
 
+#ifdef C05_SINGLE_CHILD
+#include "child.h"
+
+extern u32 c05_sysctl(const int *, const u64 *, u64, u64, u64);
+static u32 sysctl_call(const u64 *f) {
+  int mib[12] = {0};
+  u32 count = (u32)f[1];
+  if (count < 2 || count > 12) return 22;
+  u64 len = 0;
+  if (f[0] >= (1ul << 47) || !user_readable(f[0], count*4)) return 14;
+  for (u32 i = 0; i < count*4; ++i)
+    ((u8 *)mib)[i] = ((const volatile u8 *)f[0])[i];
+  if (f[3]) {
+    if (f[3] >= (1ul << 47) || !user_readable(f[3], 8)) return 14;
+    for (u32 i = 0; i < 8; ++i)
+      ((u8 *)&len)[i] = ((const volatile u8 *)f[3])[i];
+  }
+  return c05_sysctl(mib, f, len, SYSREG_R(CTR_EL0), hz);
+}
+#endif
+
 static void serve(u64 kind, u64 *f) {
   u64 esr = SYSREG_R(ESR_EL1), ec = esr >> 26, elr = f[31], spsr = f[32];
   if (kind != 8 || (spsr & 0xf) != 0) {
@@ -159,10 +470,96 @@ static void serve(u64 kind, u64 *f) {
     fini("panic");
   }
   el0_traps++;
+#ifdef C05_SINGLE_CHILD
+  /* Lower EL data abort, valid FAR, translation fault at L3 only. */
+  if (ec == 0x24 && (esr & 0x43f) == 7 &&
+      demand_page(SYSREG_R(FAR_EL1), esr & 64)) return;
+#endif
+  if (ec == 0x3c && (esr & 0xffff) == TLV_BRK_STOP && f[16] == TLV_STOP_UNBOUND) {
+    puts_("T0 UNSUPPORTED 1 tlv_unregistered_image\n");
+    power_off();
+  }
   if (ec == 0x15 && (esr & 0xffff) == 0x80) {
     u64 nr = f[16];
+    if (thread_ready && nr == (u64)-31) {
+      f[0] = task_rpc(f);
+      return;
+    }
+    if (thread_ready && (nr == (u64)-26 || nr == (u64)-27 || nr == (u64)-28 ||
+                         nr == (u64)-29 || nr == (u64)-18 || nr == (u64)-33 || nr == (u64)-36)) {
+      f[0] = c05_self_trap(&C05_PORTS, (long)nr, (u32)f[0], (u32)f[1]);
+      return;
+    }
     f[32] &= ~(1ul << 29); /* carry clear: success */
+#ifdef C05_SINGLE_CHILD
+    if (thread_ready && nr == 202) {
+      f[0] = sysctl_call(f);
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
+    if (thread_ready && child_call(nr, f)) return;
+#endif
+    if (thread_ready && signing_status && nr == 169 && (u32)f[1] == 0) {
+      /* CS_OPS_STATUS for the only task in this snapshot. */
+      u32 target = (u32)f[0];
+      if (target && target != pid) f[0] = 3; /* ESRCH */
+      else if (f[3] < sizeof signing_status) f[0] = 22; /* EINVAL */
+      else f[0] = c05_copyout(f[2], (const u8 *)&signing_status, sizeof signing_status);
+      f[1] = 0;
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
+    /* longjmp updates the sole thread's on-stack bit without a signal frame.
+     * Other sigreturn styles must still fail until context restore is wired. */
+    if (thread_ready && nr == 184 &&
+        ((u32)f[1] == UC_SET_ALT_STACK || (u32)f[1] == UC_RESET_ALT_STACK)) {
+      on_alt_stack = (u32)f[1] == UC_SET_ALT_STACK;
+      f[0] = f[1] = 0;
+      return;
+    }
+    if (thread_ready && nr == 53 && !f[0]) {
+      /* Query only. No alternate stack is installed (SS_DISABLE). */
+      const u64 stack[3] = {0, 0, 4u | on_alt_stack};
+      f[0] = f[1] ? c05_copyout(f[1], (const u8 *)stack, sizeof stack) : 0;
+      f[1] = 0;
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
+    if (thread_ready && nr == 116) {
+      f[0] = time_of_day(f[0], f[1], f[2]);
+      f[1] = 0;
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
+    if (thread_ready && nr == 74) {
+      f[0] = protect_user(f[0], f[1], (u32)f[2]);
+      f[1] = 0;
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
+    if (thread_ready && nr == 500 && c05_entropy) {
+      u8 data[256] = {0};
+      u64 addr = f[0], len = f[1];
+      u32 err = c05_entropy(SYSREG_R(ID_AA64ISAR0_EL1), len, data);
+      if (!err && len && !user_writable(addr, len)) err = 14; /* EFAULT */
+      if (!err) {
+        for (u64 i = 0; i < len; ++i) ((volatile u8 *)addr)[i] = data[i];
+      } else {
+        f[32] |= 1ul << 29;
+      }
+      f[0] = err;
+      f[1] = 0;
+      return;
+    }
     if (nr == 1) {
+#ifdef C05_EXT2
+      if (thread_ready) {
+        extern u32 c05_save(struct files *, u32);
+        if (c05_save(&C05_FILES, *(volatile const u32 *)0x09010000ul))
+          die("ext2 save failed");
+        puts_("C05 K ext2 saved\n");
+      }
+#endif
       puts_("C05 K EXIT status=");
       putdec(f[0] & 0xff);
       puts_(" via=");
@@ -171,10 +568,41 @@ static void serve(u64 kind, u64 *f) {
       puthex(elr - 4);
       fini("done");
     }
-    if (nr == 4) {
+    if (thread_ready && c05_file && &C05_FILES &&
+        (nr == 3 || nr == 396 || nr == 5 || nr == 398 || nr == 13 ||
+#ifdef C05_SINGLE_CHILD
+         nr == 12 || nr == 41 || nr == 42 || nr == 90 || nr == 92 || nr == 406 ||
+         ((nr == 4 || nr == 397) && !c05_output(&C05_FILES, (int)f[0])) ||
+#endif
+         nr == 33 || nr == 60 || nr == 136 || nr == 199 ||
+         nr == 338 || nr == 54 || nr == 339 || nr == 340 || nr == 344 || nr == 461 || nr == 470)) {
+      long n = file_call(nr, f);
+#ifdef C05_SINGLE_CHILD
+      if (n == -35 && yield_pipe(nr, f)) return;
+      if (nr == 42 && n >= 0) {
+        f[1] = (u64)n >> 32;
+        n = (u32)n;
+      }
+#endif
+      if (n < 0) f[32] |= 1ul << 29;
+      f[0] = n < 0 ? -n : n;
+      return;
+    }
+    if (thread_ready && (nr == 6 || nr == 399) && c05_close && &C05_FILES) {
+      f[0] = c05_close(&C05_FILES, (int)f[0]);
+      if (f[0]) f[32] |= 1ul << 29;
+      return;
+    }
+    if (nr == 4 || nr == 397) {
       u64 fd = f[0], buf = f[1], len = f[2];
-      if ((fd != 1 && fd != 2) || len > 4096 || !user_readable(buf, len)) {
-        f[0] = 14; /* EFAULT or EBADF: the test programs never take this path */
+      int live =
+#ifdef C05_SINGLE_CHILD
+                 thread_ready ? c05_output(&C05_FILES, (int)fd) :
+#endif
+                 (fd == 1 || fd == 2) &&
+                 (!thread_ready || (c05_output && &C05_FILES && c05_output(&C05_FILES, (int)fd)));
+      if (!live || len > 4096 || !user_readable(buf, len)) {
+        f[0] = live ? 14 : 9; /* EBADF or EFAULT */
         f[32] |= 1ul << 29;
         return;
       }
@@ -183,7 +611,8 @@ static void serve(u64 kind, u64 *f) {
       f[0] = len;
       return;
     }
-    if (nr == 20) {
+    /* The lone initial task leads its own immutable process group. */
+    if (nr == 20 || (thread_ready && nr == 81)) {
       f[0] = pid;
       return;
     }
@@ -213,15 +642,36 @@ void trap(u64 kind, u64 *f) {
 void kmain(void) {
   const u64 *d = (const u64 *)DESC_PA;
   puts_("C05 K BOOT\n");
+  /* Only one descriptor is loaded. The large array may span DESC_PA. */
+  const u64 *large = (const u64 *)LARGE_DESC_PA;
+  u64 limit = MAX_PAGES;
+  if (large[0] == DESC_MAGIC) {
+#ifdef C05_SINGLE_CHILD
+    die("large launch overlaps child memory");
+#else
+    if ((large[6] & 6) != 6 || !large[15] || large[12] != 0x48000000ul ||
+        large[13] != LARGE_PAGES * 16384ul) die("bad large launch");
+    d = large;
+    limit = LARGE_PAGES;
+#endif
+  }
   if (d[0] != DESC_MAGIC) die("bad launch descriptor");
   u64 pc = d[1], sp = d[2], x0 = d[3], spsr = d[4], n = d[5], flags = d[6];
   exit_lo = d[7];
   exit_hi = d[8];
   pid = d[11];
-  if (n > MAX_PAGES) die("too many pages");
+  if (n > limit) die("too many pages");
   map_kernel();
+  if (flags & 2) map_commpage();
   for (u64 i = 0; i < n; i++) map_user(d[16 + 3 * i], d[17 + 3 * i], d[18 + 3 * i]);
 
+  if (flags & 4) {
+    u64 *l2 = next_table(l1, VM_BASE >> 36);
+    u64 *l3 = next_table(l2, (VM_BASE >> 25) & (ENT - 1));
+    arena_entries = l3;
+    for (u32 i = 0; i < sizeof pool / 16384; i++)
+      if (l3[i] & VALID) die("VM arena overlap");
+  }
   SYSREG_W(MAIR_EL1, 0xff00ul); /* attr0 device nGnRnE, attr1 normal WB */
   u64 tcr = 17ul | (1ul << 8) | (1ul << 10) | (3ul << 12) | (2ul << 14) /* TG0 16K */
             | (17ul << 16) | (1ul << 23) /* EPD1 */ | (1ul << 30) /* TG1 16K */ | (2ul << 32);
@@ -232,6 +682,14 @@ void kmain(void) {
               (1ul << 3) /* SA */ | (1ul << 4) /* SA0 */;
   SYSREG_W(SCTLR_EL1, sctlr);
   __asm__ volatile("isb");
+  if (flags & 4) {
+    install_initial_thread(d[14]);
+    if (d[15] > 0xfffffffful) die("invalid signing status");
+    signing_status = (u32)d[15];
+    hz = SYSREG_R(CNTFRQ_EL0);
+    wall_seconds = *(volatile const u32 *)0x09010000ul;
+    wall_ticks = ticks_now();
+  }
   /* B08: FP/SIMD for EL0 (FPEN = 0b11), or EL1 only for the negative control; then the
    * task starts from the initial FP state (B08 start_task). */
   if (flags & 1)

@@ -35,11 +35,16 @@ struct tlv_descriptor {
 #endif
 #define TLV_ATEXIT_ROUNDS 8
 
-/* Traps. Each stops the thread; none returns. */
-#define TLV_BRK_UNBOUND 0x101 /* a thunk still bound to _tlv_bootstrap was called */
-#define TLV_BRK_NOMEM 0x102   /* no room for a thread's block or an atexit entry */
-#define TLV_BRK_BADKEY 0x103  /* a descriptor's key names no registered image */
-#define TLV_BRK_ATEXIT 0x104  /* destructors kept registering more after 8 rounds */
+/* Stops. Each stops the thread and never returns: the runtime sets x16 to a reason and
+ * executes `brk #TLV_BRK_STOP` (0x4c01, the L0x library-trap shape L04 uses). The kernel
+ * reports it as `T0 UNSUPPORTED <launch> <what>` with `what` from the table below
+ * (contracts v0 addendum), never as a bare brk code. */
+#define TLV_BRK_STOP 0x4c01
+#define TLV_STOP_UNBOUND 1 /* tlv_unregistered_image: a thunk still bound to _tlv_bootstrap */
+#define TLV_STOP_NOMEM 2   /* tlv_arena_full: no room for a thread's block or atexit entry */
+#define TLV_STOP_BADKEY 3  /* tlv_bad_key: a descriptor's key names no registered image */
+#define TLV_STOP_ATEXIT 4  /* tlv_atexit_rounds: destructors kept registering after 8 rounds */
+#define TLV_STOP_COUNT 5
 
 /* Registration errors (negative returns of tirol_tlv_register). */
 #define TLV_EINVAL -22l /* bad template or descriptor; nothing was changed */
@@ -47,7 +52,8 @@ struct tlv_descriptor {
 
 #ifndef __ASSEMBLER__
 /* The symbol every descriptor thunk is bound to in an untouched image
- * (Mach-O name __tlv_bootstrap). Calling it means the loader never registered the image. */
+ * (Mach-O name __tlv_bootstrap). Calling it means the loader never registered the image:
+ * it stops with TLV_STOP_UNBOUND. */
 void _tlv_bootstrap(void);
 
 /* Fast path called through descriptors. Preserves every register except x0, x16, x17,

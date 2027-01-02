@@ -1,5 +1,5 @@
 {
- "claim": "Plan only. No item is implemented or passing; 'modeled' means A12 plans it on target bytes (TLV-cleared diagnostic copy for fixups), not that a provider exists.",
+ "claim": "Plan only. No item is implemented or passing; 'modeled' means A12 plans it on target bytes (synthetic provider for fixups), not that a provider exists.",
  "classes": [
   {
    "basis": "observed",
@@ -155,12 +155,7 @@
   },
   {
    "basis": "observed",
-   "blockers": [
-    {
-     "kind": "a12-unsupported",
-     "reason": "thread_local_variables"
-    }
-   ],
+   "blockers": [],
    "id": "tls.descriptors",
    "kind": "class",
    "providers": [
@@ -176,7 +171,7 @@
     "svc.thread_pointer"
    ],
    "stage": "load",
-   "status": "unsupported",
+   "status": "modeled",
    "what": "MH_HAS_TLV_DESCRIPTORS, __thread_vars 24 bytes (one descriptor), __thread_bss 4 bytes, thunk bound to __tlv_bootstrap"
   },
   {
@@ -274,18 +269,18 @@
  ],
  "counts": {
   "class": {
-   "modeled": 7,
+   "modeled": 8,
    "needs-feature": 0,
    "not-required": 4,
    "planned": 4,
-   "unsupported": 2
+   "unsupported": 1
   },
   "import": {
    "modeled": 0,
    "needs-feature": 43,
    "not-required": 0,
-   "planned": 89,
-   "unsupported": 3
+   "planned": 90,
+   "unsupported": 2
   },
   "service": {
    "modeled": 0,
@@ -304,10 +299,10 @@
    "v": 0
   },
   "a12_first_divergence": {
-   "detail": "",
+   "detail": "/usr/lib/libSystem.B.dylib",
    "image": "/usr/bin/jq",
-   "reason": "thread_local_variables",
-   "status": "unsupported",
+   "reason": "missing_dylib",
+   "status": "fail",
    "v": 0
   },
   "inputs": [
@@ -329,23 +324,23 @@
    },
    {
     "path": "planning/tasks.json",
-    "sha256": "74a4ba2b5b62fe208d96b5ef54bc1c4e0ea0727ae2d59584028b2f089ccd6e91"
+    "sha256": "4946b2261829bab53ed55bc1123b208bded1af0422fc2bd847d317287ec3f776"
    },
    {
     "path": "spec/dynamic/evidence/real-jq.json",
-    "sha256": "357150e763d945313f6d7e2233531eff203abb137fee19f2de954652bd0f966c"
+    "sha256": "591050d88f3905064803708ed15b8d90fd2d93d1bf9f2f5711c2c5f6fb214d6c"
    },
    {
     "path": "spec/dynamic/vectors/samples.json",
-    "sha256": "07380a7880f3b63919653defd3d442b12264ffbf6212a7c84f5c8f27637643a6"
+    "sha256": "a8a02c8ae37ab59f031986e1664c18e266bd25473b7e09ed4748cde7341377c5"
    },
    {
     "path": "runtime/plan/vectors/v0.json",
-    "sha256": "3953613530f4c9ec312017bfc7da3adca445e386730647b9b9d7e91437470605"
+    "sha256": "a05827446dbde5cbffe5b4f407babd7c73cd0d5a72bb9c6b10047faba31c0cf1"
    },
    {
     "path": "runtime/plan/src/**",
-    "sha256": "f520a36354fcf310a83d4e00c56793d78d305b77e825438e470c6b71847a1f3a"
+    "sha256": "b03ca000649f64b7067e5ff1189e9645edcf00046fd38c7c7d1eae40a3c730f9"
    }
   ]
  },
@@ -3030,17 +3025,12 @@
    "weak": false
   },
   {
-   "blockers": [
-    {
-     "kind": "a12-unsupported",
-     "reason": "thread_local_variables"
-    }
-   ],
+   "blockers": [],
    "family": "tlv",
    "id": "import:__tlv_bootstrap",
    "kind": "import",
    "lib_ordinal": 1,
-   "link": "unsupported",
+   "link": "modeled",
    "providers": [
     "C04"
    ],
@@ -3049,7 +3039,7 @@
     "svc.thread_pointer"
    ],
    "stage": "call",
-   "status": "unsupported",
+   "status": "planned",
    "symbol": "__tlv_bootstrap",
    "weak": false
   }

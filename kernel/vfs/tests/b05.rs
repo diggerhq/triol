@@ -147,3 +147,29 @@ fn close_on_exec_needs_mirroring() {
     assert_eq!(t.handles.live(), t.files.live_fds());
     exit(&mut v, t);
 }
+
+#[test]
+fn fork_retains_open_descriptions_until_both_tables_close() {
+    let mut fs = Box::new(Vfs::new());
+    let mut p = fs.new_proc();
+    let fd = fs
+        .open(&mut p, AT_FDCWD, b"file", O_CREAT | O_RDWR, 0o600)
+        .unwrap();
+    fs.write(&mut p, fd, b"abc").unwrap();
+    fs.close(&mut p, fd).unwrap();
+    let fd = fs.open(&mut p, AT_FDCWD, b"file", O_RDONLY, 0).unwrap();
+    let other = fs.dup(&mut p, fd).unwrap();
+    p.set_umask(0o077);
+    let mut c = fs.fork_proc(&p).unwrap();
+    assert_eq!(c.umask(), 0o077);
+    fs.close(&mut c, fd).unwrap();
+    let mut byte = [0];
+    assert_eq!(fs.read(&mut c, other, &mut byte), Ok(1));
+    assert_eq!(byte, [b'a']);
+    fs.exit_proc(&mut c);
+    assert_eq!(fs.read(&mut p, fd, &mut byte), Ok(1));
+    assert_eq!(byte, [b'b']);
+    fs.exit_proc(&mut p);
+    assert_eq!(fs.live_open_files(), 0);
+    assert!(fs.fork_proc(&p).is_err());
+}

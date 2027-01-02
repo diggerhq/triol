@@ -11,14 +11,14 @@ Run `./check.sh` (host tests, no_std build, QEMU EL0 run at two slide sets).
 
 | Path | What |
 |---|---|
-| `src/store.rs` | Guest store v0: ≤32 entries, ≤16 MiB, exact absolute paths (no `.`, `..`, `//`, NUL), kinds executable/dylib/interpreter; `blob()` serializes it for the guest (`TST0`). Interpreter entries are invisible to planner and loader. |
+| `src/store.rs` | Guest store v0: ≤64 entries, ≤16 MiB, exact absolute paths (no `.`, `..`, `//`, NUL), kinds executable/dylib/interpreter; `blob()` serializes it for the guest (`TST0`). Interpreter entries are invisible to planner and loader. |
 | `src/stack.rs` | Argument block v0 at the stack top: `argc, argv…, 0, envp…, 0, apple…, 0`, then strings; sp 16-aligned; ≤256 args, ≤256 env, ≤16 apple, ≤64 KiB strings. |
 | `src/handoff.rs` | Handoff v0 (`TSH0`), one read-only page, address in x0 at entry. Field table in the module doc. |
 | `src/interp.rs` | Interpreter policy: only `/usr/lib/dyld`, only from the store as kind interpreter; must be a self-contained dylib exporting `__tirol_start`. Any other path → `unknown_interpreter`; nothing is ever looked up on the host. |
 | `src/launch.rs` | `launch()`: plan → resolve interpreter → C03 load → map interpreter → bind `_exit` → map store (R), guard + stack (RW), handoff (R). Returns the EL0 entry state. |
 | `src/bin/tstart.rs` | Host CLI producing a RAM image + launch descriptor for the QEMU harness. |
 | `guest/` | The interpreter (`/usr/lib/dyld`): `__tirol_start` checks handoff, argument block and read-only store lookups, runs initializers, calls `main`, exits with its result. No x18, no FP/SIMD. |
-| `harness/` | Minimal EL1 test kernel for QEMU `virt`: 16 KiB granule, user pages per descriptor, serves `exit`/`write`/`getpid`, reports faults. FP/SIMD through B08 (`kernel/fpsimd`: enable, initial state, save/restore around every trap). `enter_el0.S` installs an A07 `TrapFrame` and `eret`s. Test double for the kernel, not a stand-in for B05/B07/B08. |
+| `harness/` | Minimal EL1 test kernel for QEMU `virt`: 16 KiB granule, user pages per descriptor, serves `exit`/`write`/`write_nocancel`/`getpid`, reports faults. FP/SIMD through B08 (`kernel/fpsimd`: enable, initial state, save/restore around every trap). `enter_el0.S` installs an A07 `TrapFrame` and `eret`s. Test double for the kernel, not a stand-in for B05/B07/B08. |
 | `b05/` | Test-only C05 → B05 adapter crate (needs `kernel/tasks`). |
 | `fixtures/` | Test program, one dylib with a constructor, and a libSystem built from C04. |
 | `tools/run.py` | Builds everything, runs guest and refusal cases, compares against `vectors/v0.json`. |
@@ -53,10 +53,507 @@ translation, handoff read-only to EL0, B05 `exit` still releases everything; ref
 frame nor memory; A05 refuses MH_DYLDLINK/MH_PIE. `check.sh` runs it when
 `kernel/tasks` exists and prints `NOT RUN` otherwise.
 
+C05 passes the intact A12 plan to `tirol_linker::load_c05`. The loader
+checks the recorded commands against each stored image. Both profiles validate
+`LC_DYSYMTAB` ranges. Ordinary launches reject unverified signatures
+before mapping. The host tests exercise both slides with the intact signed
+fixture and a signature extending one byte past EOF, with both raw and
+rounded link-edit layouts. Unsigned controls must have no signature ranges. The latter yields
+`image_mismatch`. Only the K08-enforced entry may load a signed main.
+
 ## Known gaps worked around here (reported in the PR)
 
-- C03 does not accept `LC_DYSYMTAB` (0xb) as measured-ignored → dropped from the plan's
-  ignored list before loading (`C05_EXTRA_IGNORED`).
-- C03 requires page-rounded `__LINKEDIT` vmsize; ld64.lld emits unrounded → `tools/round_linkedit.py`.
+- The older fixtures retain their rounded `__LINKEDIT`. The TLV pair and protected provider use the original linker output.
 - A12 rejects `__init_offsets`, empty classic bind streams and lld's lazy rebase+bind pair
   → fixtures use `-no_fixup_chains` and call imports through bound pointers.
+
+## TLV registration (A12-1-2)
+
+After C03 applies fixups, C05 visits dependencies in A12 ordinal postorder,
+including images with no constructor. For each loaded image with a
+`tlv_v0` descriptor array, it resolves `_tirol_tlv_register` in the image
+that supplied `__tlv_bootstrap`. This requires the two exports to live
+together. Only an aligned executable address qualifies.
+
+TSH0 flag bit 1 enables a table at the byte offset stored in header word
+120. It contains a little-endian u64 count followed by seven u64s per
+image (provider PC, template VA, initial bytes, total bytes, log2 alignment,
+descriptor VA, descriptor count). Without TLVs the offset and flag stay zero
+and the existing page layout is unchanged.
+
+At EL0 on the main thread, the interpreter validates the table bounds, then
+calls L01 once per row **before the first initializer**. The same thread
+runs the constructors and main. A missing registration export or negative
+L01 result stops immediately via L01-1. The harness reports
+`T0 UNSUPPORTED 1 tlv_unregistered_image`. A missing bootstrap bind itself
+is still a planning error.
+
+`check.sh` builds protected libSystem via `../libsystem/build-protected.sh`
+and two synthetic TLV images. The host reads QEMU's filtered CPU trace in
+`target/c05-run/tlv/initializer_reads_tlv/calls.log`. It checks the two
+registration calls and both constructor PCs in order against llvm-nm, including
+the six argument registers at each registration. In TCG both constructors read initialized
+and zero-fill storage and increment the initialized values. Main checks both
+images for those increments and zero-fill. Three controls hide the export,
+move registration after constructors or remove it in temporary builds.
+
+### Loaded image capacity
+
+The C03 loader and both sides of the TSH0 handoff accept 1–64 image
+records. The interpreter has its own header field and consumes a TST0
+store slot. A 64-entry store therefore fits at most 63 program images
+plus dyld. The one-page handoff, initializer, store byte and frame limits
+still apply independently.
+
+For the cross-stack regression use the expanded A12 planner (#491).
+From runtime/start run `bash check.sh` then
+`python3 -I tools/capacity.py target/c05-run`. The script links extra
+dylibs from the original C05 build objects under distinct install names,
+checks their mapped text regions and boots 39, 42 and 63 program images with
+dyld at both slide sets. This exercises actual dependencies in addition
+to the existing store-only 65th-entry refusal. No Darling files are used.
+
+### Dependency profiles
+
+Use `tstart --reexports` or `launch::launch_with_profile` for the A12
+whole-dylib profile. Only dylibs may use LC_REEXPORT_DYLIB. C03 repeats
+planning against the store before mapping, compares the complete plan,
+then checks the resolved value against the final provider. Normal and
+protected startup retain strict planning. Upward dependencies
+and signed images remain unsupported in this profile.
+
+`tools/reexports.py` runs from check.sh. It links the original C05 fixture
+object as a provider behind a separate umbrella. Both slides must reject
+the default launch and missing provider, then run the provider initializer
+and exit through libSystem under QEMU with opt-in.
+
+For larger inputs, `tstart --aliases --verify-signatures --large-store`
+raises the aggregate store input limit from 16 to 64 MiB, including the
+entry table, paths and padding allowance. It keeps signature enforcement
+and the 64-entry limit. This allows planning and diagnostics for images
+larger than the default store. Successful launch still requires the
+mapped images, read-only store copy and startup state to fit in guest RAM.
+
+By default the C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
+additional virtual slot for the stack guard. Its QEMU harness allows 48
+translation tables and 1,536 mapped pages. A full descriptor occupies
+36,992 bytes of the 64 KiB gap before the default RAM base. The table
+budget depends on virtual spacing as well as page count.
+
+For verified standalone launches, `--large-store` also allows 8,192 frames
+(128 MiB). If all mappings fit the default pool, the launcher emits the
+original 24 MiB RAM image. Otherwise the QEMU driver loads the descriptor
+at 0x47fc0000. At capacity its 196,736 bytes fit below RAM at 0x48000000.
+The larger frame pool ends at 0x50000000. It overlaps the child replacement
+area, so the single-child kernel rejects this layout before mapping.
+The translation table budget is unchanged. A signed fixture fills the
+larger pool with stack pages and tests rejection at 8,193 pages.
+
+The startup check runs capacity.py at 16 MiB library spacing. With 42
+images plus dyld it grows the stack to model the 1,222 and 1,317 mapped
+pages projected for echo and jq. These fixtures do not reproduce the exact
+segment layouts or run those binaries. A separate sweep checks 1,536 pages
+and rejection at 1,537 by both launcher and harness.
+
+The separate `tstart --upward` mode selects `LinkProfile::Upward`. This
+adds required upward loads on dylibs and uses the planner's bounded
+initializer-free cycle policy. Revalidation covers initializer order,
+ordinals and providers. The unsigned test provider uses an upward
+libSystem import for getpid in its constructor. Re-export-only mode
+must refuse it before mapping. Weak definition coalescing is still
+unsupported. The protected paths remain strict.
+
+The experimental `--weak` profile adds classic weak pointer coalescing for
+dylibs. `--aliases` also enables direct export aliases, prefix terminals and
+checked lazy pointer pairs. Select exactly one extended profile. As with
+`--upward`, the loader recomputes the plan before mapping. These options
+affect launch planning only. Direct symbol lookup still uses the strict
+export reader. Protected launches remain strict.
+
+The C05 generated provider reads weak data in its constructor. A second
+fixture directs the executable's `_fix_state` import through an explicit
+alias. Each requires the previous profile to refuse before launch and the
+selected profile to report a matching PID and exit 37 at both slides.
+
+### Signed aliases replay
+
+Use `tstart --aliases --verify-signatures` to prepare a C05 harness image
+with K08 preflight. The main executable must have a supported ad hoc
+signature. Each signed dependency must independently pass the same checks.
+Unsigned dependencies remain permitted. The loader compares staged code
+for every planned image with its source before enabling execution. The
+separate interpreter follows the existing C05 interpreter rules. Other
+profiles and guest mutations cannot be combined with this verification flag.
+
+The launch JSON reports main signing slots and compared text bytes.
+`launch_verified_aliases` returns pending main task state to its caller.
+After successful loading, tstart publishes the verified main in a temporary
+K08 task slot and queries its status using the assigned PID and generation.
+Descriptor word 15 holds the resulting 32-bit flags. Zero means unavailable.
+With the initial thread enabled, the initial task leads its own process group.
+The no-argument getpgrp (81) returns the launch PID, inherited by a child.
+The default harness does not create children.
+
+Set `C05_SINGLE_CHILD=1` when running `harness/build.sh` to enable child-first
+scheduling on the initial-thread profile. On fork (2), EL1 saves
+the parent's trap frame, FP/SIMD, TLS, alternate stack flag, writable
+image pages, arena pages and permissions. The checkpoint reserves 56 MiB
+for pages in the QEMU virt kernel. The child runs first at the same
+virtual addresses, with a private copy of the Mach namespace and a new PID.
+Each process has one thread. In this profile, thread_selfid (372) returns
+a stable 64-bit ID with bit 32 set and the process ID in the low bits.
+The parent retains its ID across forks. The child inherits descriptors referencing the same open file descriptions.
+The child sees its parent through getppid (39). It can use setpgid (82)
+to create its own group or return to the parent’s group. The parent is
+the session leader. Wait selectors use the child's group at exit.
+WUNTRACED and WCONTINUED allow collection of normal exit status. This
+profile produces no stop or continue events. Normal exit (1) closes
+child descriptors, resumes the waiting task and leaves an exit status
+for wait4 (7 or 400). A failed status copy leaves that status available.
+Up to eight completed children can await collection. Later stages can
+join a group retained by an earlier stage. A nested fork or a full exit
+queue returns EAGAIN. Children cannot reap siblings.
+
+In this profile, pipe (42) returns read and write descriptors in x0 and
+x1. F01 stages reads until the user copy succeeds. Writes up to 512 bytes
+are atomic. An exec producer that fills a 4096-byte pipe yields to the
+shell so it can start a reader. When the reader drains that same pipe,
+EL1 resumes the producer. A blocking wait can also resume the producer,
+for example after the shell closes the last read descriptor. WNOHANG
+returns zero for a live producer. A write without readers returns EPIPE
+without signal delivery. The signed probe checks 32 KiB of ordered data
+with uneven read sizes, EOF, independent PIDs, groups and exit statuses,
+nonblocking writes and a broken pipe at the first blocked write.
+
+Only one producer and one reader can stream at a time. Nonblocking calls,
+unsupported blocking patterns and waits that cannot make progress return
+EAGAIN. A child fault still stops the guest. There is no rusage,
+signal delivery, cross-process Mach messaging or terminal job control.
+The general scheduler and process subsystem are unchanged.
+
+### Child exec in the QEMU harness
+
+Use trusted, fresh `tstart --verify-signatures` output directories built
+for the same C05 profile. Build an optional catalog with
+`python3 -I tools/execpack.py catalog.bin OUT1 OUT2` and add
+`-device loader,file=catalog.bin,addr=0x50000000,force-raw=on` to the
+512 MiB QEMU command for the single-child kernel. Keep the parent frames
+at the default 0x48000000. The catalog takes up to eight unique absolute
+paths from the main handoffs. Like the boot descriptor it is a trusted
+test input. The packer does not authenticate files or recheck signatures.
+Do not load untrusted snapshots.
+
+A fork child may execve (59) once. The kernel copies up to 256 arguments,
+256 environment entries and 64 KiB of combined strings before switching
+address spaces. Both vectors must be terminated and argv must be nonempty.
+The first exec uses frames at 0x4a000000 and a 32 MiB pool at 0x4c000000.
+The second uses frames at 0x5e800000 above the catalog and a pool at
+0x4e000000. Each gets a new Mach namespace, reset TLS and FP state, and the
+selected image's signing status and Apple strings. Open descriptions
+survive except for close-on-exec slots. The parent resumes on normal exit.
+In the single-child profile, stat64, lstat64, fstatat64 and access
+expose exact catalog paths as execute-only regular entries on device 3.
+Their inode is the one-based catalog slot. They have no readable byte
+stream and report zero size. F01 still handles ordinary file metadata.
+Bash performs PATH search in user space. Set `PATH=/bin:/usr/bin` in
+the guest or supply `--env PATH=/bin:/usr/bin` at launch. With a catalog
+containing /bin/ls, try `ls sample`, then `PATH=/usr/bin` and repeat
+to check that a missing candidate is rejected. No basename fallback,
+directory enumeration of the catalog, shell scripts, disk loading or
+second exec in the same child is implemented here.
+
+For nonlocal jumps, sigreturn (184) supports only UC_SET_ALT_STACK and
+UC_RESET_ALT_STACK. These update the initial thread's on-stack bit without
+reading a context. A read-only sigaltstack (53) query reports this bit and
+SS_DISABLE. Installing an alternate stack or restoring a signal frame
+returns ENOSYS. The harness does not deliver signals.
+
+The single-child profile routes numeric sysctl (202) to F02's guest
+platform table. The harness checks the MIB and length pointers with
+the active EL0 mappings. CTL_HW/HW_PAGESIZE returns a four-byte integer
+(16384). Size-only queries, short buffers and denied writes use F02
+negotiation. Unknown MIBs and unsupported identity queries return ENOSYS.
+
+The test kernel serves read-only csops (169) STATUS (0) for
+PID zero or its own PID. It copies exactly four bytes, rejecting unknown
+PIDs, short buffers and invalid memory. Other operations return ENOSYS.
+The trusted test snapshot carries only launch-time flags. It provides
+no ongoing instruction-fetch checks or live signing state. This test
+does not establish signer trust or a production signing policy.
+
+`tools/verified.py` links a signed main and fixture dylib, runs them at
+two slides, and checks unsigned main, default, aliases-only and separate
+main and dylib tamper refusals.
+
+Only signed dylibs in this verified aliases mode may carry a single
+16-byte `LC_SEGMENT_SPLIT_INFO` command. Its payload must fit the unique
+file-backed `__LINKEDIT` range and stay outside the signature. K08 checks
+the covered bytes. C03 slides whole images together and never interprets
+the split-segment payload or uses it to make extra writes.
+
+For verified aliases launches the planner resolves libSystem's `_exit`
+with the same provider search as a normal bind. The loader requires a
+complete aligned instruction inside the final provider's file-backed
+executable segment and recomputes the plan before mapping. The harness
+uses the executable range containing that address for exit attribution.
+If libSystem is present but does not supply `_exit`, startup fails.
+Only an absent libSystem permits the existing raw exit fallback.
+
+Verified aliases launches also resolve `_tirol_tlv_register` once per
+bootstrap provider using the same planner. The plan must match exactly.
+The registration function must lie in that provider's own executable
+mapping. Missing or foreign registrars leave a zero call target so the
+guest reports `tlv_unregistered_image` before running constructors.
+
+In the C05 QEMU harness, verified aliases launches set bit 1 of descriptor
+word 6. EL1 builds K10's two commpage frames from guest CPU registers and
+the single-CPU, 512 MiB virt configuration. It maps them read-only and
+non-executable at EL0, enables virtual counter reads and leaves tracing
+disabled. The harness has no RTC input and uses K10's zero boot time.
+The two kernel-owned frames are outside the descriptor page count.
+The launcher rejects user mappings and stack guards in K10's nesting
+region. Rebuild both tstart and harness/kernel.elf together.
+
+Bit 2 requests the initial thread on verified aliases launches. Only with
+that bit set does descriptor word 14 hold the TSD address. A06 maps a
+zeroed RW/NX granule at the F08-4 probe address and refuses collisions.
+The pthread starts at the page base. Its inline TSD starts 0xe0 bytes
+later, with slot 0 pointing back to the pthread and space for 512 slots.
+The offset matches L01 and the observed Darling pthread initializer. EL1 supplies slot 3 with an F04 send right for the
+sole thread and installs TPIDRRO_EL0. EL1 retains the receive right in a
+separate space for this boot. Thread self (-27), task self (-28) and
+port deallocation (-18) use that same IPC state. This harness supports
+one thread and no thread-port messages. L01 uses the remaining TSD
+slots for registered TLS images. Rebuild the host tool and kernel together.
+
+The verified harness allocates Mach reply ports through F04 (-26). Its
+synchronous -31 path checks the task send right, empty reply receive right,
+message shape and user buffer permissions. It handles anonymous
+`mach_vm_map` (4811) with an alignment mask, null object, zero offset and copy,
+ANYWHERE plus an optional tag, current RW, maximum RW or ALL and default
+inheritance. Placement starts at the page containing the hint or the arena
+base, whichever is higher, then retries from the base. Each candidate
+start must satisfy the next power of two at least as large as mask + 1,
+with a minimum of 16 KiB. Overflowing alignments are rejected. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
+from a private 32 MiB pool. The initial process has a 32 MiB virtual
+window starting at 0x120000000. Each exec image instead has a 256 MiB
+window at that address, excluded from catalog frames and stack guards.
+For requests below 128 MiB, the allocator first tries the lower half
+with the hint and then from the base, before searching the whole window.
+This keeps a large aligned range free when small hints are scattered.
+Reservations occupy address space immediately. A first data access or
+checked user copy claims a zeroed frame, subject to mprotect. This lets
+malloc reserve a 128 MiB aligned region without consuming 128 MiB of RAM.
+There is no paging to disk. Exhausting the 32 MiB resident limit faults
+the guest on direct access or fails a checked user copy.
+LP64 vm_allocate (3801) and mach_vm_allocate (4800) share the same
+arena and accept tagged ANYWHERE requests. Zero-length allocation
+returns address zero. LP64 vm_deallocate (3802) and mach_vm_deallocate (4801)
+round out to whole pages within this arena. Holes and zero length are
+allowed. The harness invalidates translations and clears the backing before
+reuse. Requests crossing the arena boundary or releasing the synchronous
+reply buffer are unsupported, as is fixed placement.
+
+With an initial thread, BSD gettimeofday (116) writes any requested LP64
+timeval, zero timezone and absolute counter sample in that order. The
+PL031 supplies Unix seconds at startup with one-second precision. Elapsed
+time comes from CNTVCT_EL0 and CNTFRQ_EL0. The clock probe sets a known
+QEMU RTC date and checks both slides, nullable outputs and EFAULT.
+
+The default profile uses F01 for read-only open (5, 398), read (3, 396),
+stat (338, 339, 340, 470), fchdir (13), lseek (199), umask (60), mkdir (136)
+and close. Directory creation uses the process mask and lasts for one boot.
+Console seeks return ESPIPE. Console fstat reports a
+character device with a 4096-byte preferred transfer size. A closed and
+reused slot reports the replacement file. Reads copy up to 4096 bytes per call
+and advance the offset only after successful user copyout. The ordinary
+filesystem starts empty. To seed the public test file at `sample/message`,
+run `C05_SAMPLE_FILES=1 sh harness/build.sh OUT` with an existing output
+directory. Guest paths never reach the host filesystem.
+
+Directory reads (344) return complete Darwin arm64 records for dot, dot-dot
+and the F01 entries in creation order. Each call stages at most
+8192 bytes. Buffers of 1024 bytes or more reserve the final four bytes
+for EOF flags. The open file offset advances only after copyout succeeds.
+Read-only open accepts O_DIRECTORY, O_NONBLOCK and O_CLOEXEC.
+
+Bulk reads (461) support the K05 common mask 0x8200000b (returned attributes,
+name, device, object type and file ID), optional file link count and options
+0 or FSOPT_PACK_INVAL_ATTRS. Other masks return EINVAL. Records come from
+the open F01 directory, omit dot entries and use 8-byte alignment. A short
+first record returns ERANGE and failed copyout leaves the position unchanged.
+
+The default harness captures serial bytes and returns EOF on stdin. Its F01
+streams report zero queued input for FIONREAD. TIOCGETA and TIOCGWINSZ
+return ENOTTY without writing user memory. Closed slots return EBADF.
+
+In the default profile, BSD write (4) and write_nocancel (397) share the synchronous serial path.
+Both accept up to 4096 readable bytes on stdout or stderr. The harness
+returns EBADF for other descriptors and EFAULT for invalid or oversized buffers.
+With the initial thread installed, close (6) and close_nocancel (399)
+release F01 descriptor slots. Both write calls check that their stream
+is still live. Each boot starts with its own console descriptors.
+There is no thread cancellation.
+
+The single-child profile also exposes F01 writable open, dup (41),
+dup2 (90), chdir (12) and fcntl (92, 406), including F_GETPATH.
+A child inherits the working directory and can change its own without
+moving the parent. Writes follow the descriptor to a
+console or a regular file. File writes stage up to 1024 bytes and
+return the actual count, so callers must handle short writes. Catalog
+images remain execute-only. Creation, truncation and append affect
+the shared in-memory filesystem for this boot. The signed child probe
+saves stdout, redirects it, tests bad copyin, appends, reads back and
+truncates. The parent checks the resulting file and its own streams.
+
+For raw console input, build with `C05_SERIAL_STDIN=1 sh harness/build.sh OUT`
+and connect QEMU virt with `-monitor none -serial stdio`. This can be combined
+with `C05_SAMPLE_FILES=1`. A nonempty read or read_nocancel on live console
+stdin validates one writable byte before waiting for a PL011 receive byte.
+Each call returns at most one byte. A UART receive error yields EIO.
+FIONREAD on this input returns ENOTTY. There is no line editing, translation,
+echo or terminal job control. Closing the host input stream does not signal
+EOF to the guest. Send an explicit exit command and bound automated runs
+with a timeout. The verified probe sends two bytes through QEMU and checks
+both read calls, a zero-length request, failed copyout and closed stdin.
+
+BSD mprotect (74) supports NONE, read and read/write on pages initially
+mapped RW/NX. Write implies read. EL1 checks the full page range before
+changing access bits and invalidating translations. PROT_NONE retains the
+frame and denies EL0 access. Neither text nor initially read-only pages
+can acquire write permission. There is no executable upgrade.
+For task_get_special_port (3409) the caller's bootstrap port (4) is unset,
+so the reply carries one null send-port descriptor. Other selectors return
+KERN_NOT_SUPPORTED. The task RPC probe
+checks invalid rights, malformed input, short output, exhaustion, isolation,
+zero-fill and page permissions at two slides.
+
+Host self (-29) supplies an F04 send right distinct from the task and
+thread rights. Only a live host right can query host_info (200) for
+HOST_PRIORITY_INFO (5). Its eight values describe Darwin priority levels.
+The single-thread harness has no priority scheduling. The client probe
+checks the full reply, undersized count and receive buffer, unknown flavor,
+wrong destination and the last send reference being released.
+
+For cross-checkout comparisons, use the SHA256 of `kernel.bin` in
+`result.json` with a matching toolchain. The harness remaps Rust source
+locations to `/triol` because panic paths can appear in read-only data.
+The harness uses one Rust codegen unit per crate so checkout-dependent
+crate hashes do not reorder functions across archive members.
+The flat binary omits ELF metadata, including local symbols and the size
+of zero-filled sections. Keep the separate ELF hash for the actual QEMU
+input and compare the segment layout when investigating a discrepancy.
+
+For verified aliases, the apple vector also carries `main_stack` as four
+comma-separated hexadecimal numbers. The stack top and usable byte count
+exclude the guard. The reservation base and total bytes include the guard.
+Both pairs come from the same mapping used to construct the argument block.
+
+The host's SYSTEM_CLOCK service (206) issues a send right for
+clock_get_time (1000), using the ARM virtual counter and its frequency.
+Task semaphore_create (3418) supports eight simultaneous FIFO counting
+semaphores. Signal (-33) increments the count and wait (-36) consumes a
+permit. A wait that would block returns KERN_NOT_SUPPORTED in this
+single-thread harness. Timed waits and clock alarms remain unsupported.
+EL1 retains the receive endpoints and reuses semaphore slots only after
+the last guest right is released. The probe checks clock progress, right
+lifetime, independent counts, exhaustion and failed reply copyout.
+
+For verified aliases with a legacy `/usr/lib/system/libdyld.dylib`
+lookup section, supply the `guest/build.sh` output `dyld-lookup` as
+`/usr/lib/dyld`. The ordinary interpreter retains the original page count
+and refuses this extension. TSH0 flag 4 appends a little-endian u64 slot
+address and u32 platform after the interpreter path terminator. Flag 8
+requires flag 4 and inserts four little-endian u64 addresses for libdyld
+program globals immediately after the platform. Next comes a byte count
+of Objective-C events, that many three-byte records (image
+index and constructor counts before and after the image), and one NUL-terminated
+path per planned image in header order. Rebuild the launcher and
+lookup interpreter together when regenerating snapshots.
+The launcher verifies the second pointer of the unique writable,
+file-backed `__DATA,__dyld` section is empty and free of fixups.
+If libdyld supplies any of `_NXArgc`, `_NXArgv`, `_environ` or `___progname`,
+all four must resolve to that image in the same plan, in that order. Each
+cell must be aligned, disjoint, initially zero and free of fixups in writable
+regular or zero-fill data. Startup populates these cells with the argument
+count, argument vector, guest environment vector and basename of argv[0].
+Initializers receive pointers to the same cells through their fifth argument.
+The 16-byte lookup section also works without these exports, using local
+startup variables. A 56-byte section must contain a complete LP64 ProgramVars
+record. The launcher compares its four relocated pointers with the exports
+and fills only the empty, fixup-free header cell with the main Mach header.
+Other section sizes are unsupported.
+Before TLV registration and constructors the EL0 interpreter installs
+its lookup function in the second __dyld slot. The interpreter checks each image path, kind and Mach header against
+the store before exposing `__dyld_get_all_image_infos` and
+`__dyld_process_is_restricted`. The latter reports C05's store-only
+search policy. Environment variables cannot redirect library loading.
+This does not imply SIP, a credential transition or entitlement support.
+The version 16 list describes this fixed launch, with platform from
+the main executable, zero timestamps for in-memory files and no shared
+cache. Calls to `__dyld_get_shared_cache_range` return null and leave the
+length untouched, including during image callbacks. With no cache there
+are no cached images to override, so the override query declared in the R01 shim returns false. The initialization byte becomes true after all initializers return.
+The exact `__dyld_darling_fork_prepare` lookup records the current thread
+port name before a fork attempt. The interpreter releases both temporary
+send rights. The fixed image set has no dynamic loader locks to transfer.
+The child-side `__dyld_fork_child` hook clears the inherited preparation
+record. This interpreter caches no task right.
+
+For an exact bound Mach header, `__dyld_dladdr` returns the verified
+store path, the header as both base and symbol address, and
+`__dso_handle`. Other addresses, including interior pointers and the
+separate interpreter, return zero without modifying the output.
+Registration via `__dyld_register_func_for_add_image` synchronously calls
+each observer once per bound image, in launch order, with its mapped header
+and slide. Nested registration has its own cursor. The interpreter is outside
+this list. The image set is fixed for the process lifetime, with no later
+loads, unloads or general symbol lookup.
+
+`__dyld_objc_notify_register` reports images containing
+`__objc_imageinfo` in a segment starting with `__DATA`. The mapped
+callback receives a nonempty batch in dependency order. The init
+callback runs at each image’s constructor boundary, including for images
+without constructors. Registration replays only fully initialized images,
+excluding an image whose constructor is still running.
+The launcher verifies that its dependency walk reproduces the planner’s
+constructor order. No unmap events occur in this fixed image set.
+
+Verified C05 startup routes BSD getentropy (500) through K10. The guest
+uses RNDR only when the virtual CPU advertises FEAT_RNG. K10 rejects
+requests above 256 bytes and returns errors for unavailable or failed
+sources. EL1 checks the entire destination before copying any bytes.
+The guest probe checks the carry flag, EINVAL, EFAULT, zero length,
+independent full-size reads and boundary bytes without logging samples.
+
+### Disposable ext2 disk for the child profile
+
+Build with `C05_EXT2=1 C05_SERIAL_STDIN=1 sh harness/build.sh OUT`.
+This enables the single-child profile. Use one CPU and one exclusive,
+trusted, disposable ext2 image in the [driver's supported format](../../drivers/ext2/README.md).
+Add these QEMU arguments to the usual signed launch and boot catalog.
+
+```
+-global virtio-mmio.force-legacy=false
+-drive file=guest.img,format=raw,id=d,if=none
+-device virtio-blk-device,drive=d
+```
+
+EL1 reserves the 16 KiB virtio-mmio page at 0x0a000000 in all address
+spaces. The boot CPU claims the device once. The driver enumerates root
+regular files and stages their bytes in F01 under `/disk`. Read-only
+volumes are refused. Names and contents are preserved, with F01 permissions
+during the boot. Directories on disk are skipped.
+
+Only normal exit of the initial process saves changed and new files.
+Look for `C05 K ext2 saved` before accepting the result. Child exit,
+reset and faults do not save. There is no deletion, metadata sync or
+crash recovery. F01 limits each file to 32 KiB. Nested directories in /disk
+fail the save before writing. A device or capacity error can leave a
+partial set of updates. Check or discard the image after any error.
+Paths outside /disk remain temporary. Disk execution is unsupported.
+
+Run `C05_TEST_DISK=1 bash check.sh` with e2fsprogs on PATH. Two signed
+boots test a 32 KiB file, redirected child output, truncation of an existing file,
+fresh-boot readback, unchanged neighbors and a byte-identical second disk
+after a read-only workload. The test creates its own temporary image.

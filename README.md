@@ -1,8 +1,10 @@
 # Tirol
 
-Tirol is an open-source operating system, written from scratch, built to run unmodified macOS apps, from command-line tools to full desktop apps. It boots in QEMU on any Linux machine today, with native cloud boots next: Azure is in progress, and EC2 may follow.
+Tirol is an open-source operating system with an original Rust kernel, built to run unmodified macOS apps, from command-line tools to full desktop apps. It boots in QEMU on any Linux machine today, with native cloud boots next: Azure is in progress, and EC2 may follow.
 
-Tirol is macOS-compatible: it implements the interfaces Mac programs expect, using its own kernel and open-source components. It contains no Apple code, frameworks, apps or artwork. Not affiliated with Apple.
+Tirol implements the interfaces Mac programs expect. It uses open-source components including Apple's objc4 and math routines from musl. Tirol is independent of Apple.
+
+The [experimental shell demo](examples/bash/README.md) runs **GNU Bash 3.2** from [Darling](https://darlinghq.org/) with Darling userland libraries on the Tirol kernel. Thanks to both projects and their contributors. See [credits and upstream licences](CREDITS.md) for component authors, notices and sources.
 
 ![Tirol boot screen in QEMU](kernel/bootscreen/evidence/screen-clean-512.png)
 

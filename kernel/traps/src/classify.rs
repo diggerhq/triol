@@ -174,6 +174,8 @@ pub enum Unsupported {
     Call(u8),
     /// A lower-EL synchronous EC this layer does not know.
     Ec(u8),
+    /// An EL0 IRQ with no registered hook (INTID, acknowledged and ended).
+    Irq(u16),
 }
 
 /// Why the kernel must stop.
@@ -181,7 +183,8 @@ pub enum Unsupported {
 pub enum PanicReason {
     /// Synchronous exception at EL1 (raw EC kept in ExceptionInfo).
     KernelSync(u8),
-    /// IRQ/FIQ/SError from any origin: no source is enabled in v0.
+    /// FIQ/SError from any origin, or an IRQ taken at EL1 (the kernel runs
+    /// with IRQs masked; only EL0 IRQs are routed, see [`Class::UserIrq`]).
     UnexpectedAsync,
     /// Exception taken while running on SP_EL0 at EL1.
     Sp0,
@@ -204,6 +207,9 @@ pub enum Class {
     /// `svc #imm` from EL0 AArch64. ELR_EL1 already points after the SVC.
     UserSvc(u16),
     UserFault(Fault),
+    /// IRQ taken from EL0 AArch64 (slot 9). ESR_EL1 is not meaningful; the
+    /// INTID comes from the interrupt controller's acknowledge.
+    UserIrq,
     Unsupported(Unsupported),
     KernelPanic(PanicReason),
 }
@@ -212,6 +218,9 @@ pub fn classify(vector_index: u64, esr: u64) -> Class {
     let Some(vector) = Vector::from_index(vector_index) else {
         return Class::KernelPanic(PanicReason::BadVector);
     };
+    if vector.kind == Kind::Irq && vector.origin == Origin::LowerA64 {
+        return Class::UserIrq;
+    }
     if vector.kind != Kind::Sync {
         return Class::KernelPanic(PanicReason::UnexpectedAsync);
     }
@@ -310,9 +319,10 @@ impl Outcome {
             }
             Self::Unsupported(u) => {
                 let (code, arg) = match u {
-                    Unsupported::FpSimd => (1u64, 0u8),
-                    Unsupported::Call(c) => (2, c),
-                    Unsupported::Ec(c) => (3, c),
+                    Unsupported::FpSimd => (1u64, 0u16),
+                    Unsupported::Call(c) => (2, u16::from(c)),
+                    Unsupported::Ec(c) => (3, u16::from(c)),
+                    Unsupported::Irq(i) => (4, i),
                 };
                 TAG_UNSUPPORTED | code << 8 | u64::from(arg) << 16
             }
@@ -346,11 +356,12 @@ impl Outcome {
                 })
             }
             TAG_UNSUPPORTED => {
-                let arg = ((raw >> 16) & 0xff) as u8;
+                let arg = ((raw >> 16) & 0xffff) as u16;
                 Self::Unsupported(match (raw >> 8) & 0xff {
                     1 => Unsupported::FpSimd,
-                    2 => Unsupported::Call(arg),
-                    3 => Unsupported::Ec(arg),
+                    2 => Unsupported::Call(arg as u8),
+                    3 => Unsupported::Ec(arg as u8),
+                    4 => Unsupported::Irq(arg),
                     _ => return None,
                 })
             }

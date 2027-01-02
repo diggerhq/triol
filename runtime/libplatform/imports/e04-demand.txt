@@ -1,0 +1,25 @@
+# E04 demand (research/v2-demand/matrix.tsv, kind c, via libSystem.B.dylib) owned by this image.
+# _memset_s is libsystem_c's (C11 Annex K) and is not exported here.
+_OSAtomicCompareAndSwapInt
+_OSMemoryBarrier
+_OSSpinLockLock
+_OSSpinLockUnlock
+__longjmp
+__setjmp
+_bzero
+_longjmp
+_memchr
+_memcmp
+_memcpy
+_memmem
+_memmove
+_memset
+_memset_pattern16
+_memset_pattern4
+_os_unfair_lock_assert_owner
+_os_unfair_lock_lock
+_os_unfair_lock_trylock
+_os_unfair_lock_unlock
+_setjmp
+_siglongjmp
+_sigsetjmp

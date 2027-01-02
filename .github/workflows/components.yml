@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 24
       matrix:
         include:
           - { name: "A04 fixtures/static",    run: "fixtures/static/check.sh", apt: "binutils-aarch64-linux-gnu python3-venv", pip: "fixtures/static/requirements-test.txt" }
@@ -35,7 +36,7 @@ jobs:
           - { name: "B04 qa/images",         run: "qa/images/check.sh", apt: "binutils-aarch64-linux-gnu" }
           - { name: "B02 kernel/bsd",         run: "kernel/bsd/check.sh" }
           - { name: "C02 spec/dynamic",       run: "spec/dynamic/check.sh" }
-          - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh" }
+          - { name: "C03 runtime/linker",     run: "runtime/linker/check.sh", apt: "clang" }
           - { name: "C04 runtime/libsystem",  run: "runtime/libsystem/check.sh", apt: "clang qemu-user" }
           - { name: "C04-2 stack protector QEMU", run: "runtime/stack-protector/check.sh", apt: "clang" }
           - { name: "C04-3 stdio QEMU", run: "runtime/stdio/check.sh", apt: "clang" }
@@ -60,6 +61,7 @@ jobs:
           - { name: "B06 integration/raw", run: "integration/raw/check.sh" }
           - { name: "I01 imports", run: "policy/imports/check.sh" }
           - { name: "F09 drivers/virtio QEMU", run: "drivers/virtio/check.sh --qemu" }
+          - { name: "F09-1 drivers/ext2 QEMU", run: "drivers/ext2/check.sh", apt: "e2fsprogs" }
           - { name: "E07 qa/demos", run: "qa/demos/check.sh --qemu", apt: "procps" }
           - { name: "G1 qa/gates/raw", run: "python3 qa/gates/raw/grade.py --builder github-actions" }
           - { name: "B08 kernel/fpsimd QEMU", run: "kernel/fpsimd/check.sh --qemu", apt: "clang" }
@@ -74,7 +76,7 @@ jobs:
           - { name: "E04 research/v2-demand", run: "research/v2-demand/check.sh", apt: "7zip bzip2" }
           - { name: "D02 research/comparison", run: "research/comparison/check.sh" }
           - { name: "K14 kernel/tty", run: "kernel/tty/check.sh" }
-          - { name: "C05 runtime/start", run: "runtime/start/check.sh", apt: "clang" }
+          - { name: "C05 runtime/start", run: "C05_TEST_DISK=1 runtime/start/check.sh", apt: "clang e2fsprogs" }
           - { name: "C06 integration/dynamic QEMU", run: "integration/dynamic/check.sh", apt: "clang" }
           - { name: "E03 qa/visual", run: "qa/visual/check.sh" }
           - { name: "F05 runtime/mig", run: "runtime/mig/check.sh" }
@@ -90,6 +92,51 @@ jobs:
           - { name: "A01-1 kernel/boot UEFI", run: "kernel/boot/check.sh --uefi", apt: "qemu-efi-aarch64 mtools" }
           - { name: "AZ05 drivers/vmbus", run: "drivers/vmbus/check.sh --qemu" }
           - { name: "AZ06 drivers/storvsc QEMU", run: "drivers/storvsc/check.sh --qemu", apt: "gdisk dosfstools mtools" }
+          - { name: "A07-1 kernel/traps F03 QEMU", run: "kernel/traps/f03/run.sh --no-f03-check" }
+          - { name: "L12 runtime/libm", run: "runtime/libm/check.sh", apt: "clang lld llvm qemu-system-aarch64 python3-gmpy2" }
+          - { name: "EC04 cloud/aws/image QEMU", run: "cloud/aws/image/check.sh", apt: "qemu-efi-aarch64 mtools gdisk dosfstools" }
+          - { name: "E02 qa/reference-gui", run: "qa/reference-gui/check.sh" }
+          - { name: "K05 kernel/vfs-darwin QEMU", run: "kernel/vfs-darwin/check.sh --qemu", apt: "virtiofsd" }
+          - { name: "AZ04 kernel/spcr QEMU", run: "kernel/spcr/check.sh --qemu", apt: "qemu-efi-aarch64 mtools" }
+          - { name: "AZ08 cloud/azure/image", run: "cloud/azure/image/check.sh", apt: "clang mtools dosfstools gdisk qemu-utils qemu-efi-aarch64" }
+          - { name: "AZ07 drivers/netvsc QEMU", run: "drivers/netvsc/check.sh --qemu" }
+          - { name: "X01-1 desktop/readback QEMU", run: "desktop/readback/check.sh --qemu" }
+          - { name: "L05-2 runtime/libc-abi", run: "runtime/libc-abi/check.sh", apt: "clang" }
+          - { name: "L02-2 runtime/dyld-paths", run: "runtime/dyld-paths/check.sh", apt: "clang" }
+          - { name: "I04 research/userland-choice", run: "sh research/userland-choice/check.sh" }
+          - { name: "F10 drivers/network QEMU", run: "drivers/network/check.sh --qemu" }
+          - { name: "R01 runtime/objc", run: "runtime/objc/check.sh", apt: "clang libc++-19-dev qemu-user" }
+          - { name: "X01 desktop/compositor QEMU", run: "desktop/compositor/check.sh --qemu", apt: "libwayland-dev wayland-protocols pkg-config" }
+          - { name: "Q01-2 frameworks/CoreGraphics/blend", run: "CGB_REQUIRE_PIXMAN=1 frameworks/CoreGraphics/blend/check.sh", apt: "clang pkg-config libpixman-1-dev" }
+          - { name: "K06 kernel/net", run: "kernel/net/check.sh --qemu" }
+          - { name: "I04-1 licence scan", run: "research/userland-licence-scan/check.sh" }
+          - { name: "F06 kernel/process", run: "kernel/process/check.sh" }
+          - { name: "N01-2-2 research/uifoundation", run: "python3 research/uifoundation/check.py", apt: "clang libgnustep-base-dev libgnustep-gui0.32" }
+          - { name: "K04 kernel/kevent-ext", run: "kernel/kevent-ext/check.sh" }
+          - { name: "K11 kernel/spawn", run: "kernel/spawn/check.sh" }
+          - { name: "K11-3 kernel/bsd-proc", run: "kernel/bsd-proc/tools/with-deps.sh --qemu" }
+          - { name: "U01-3 AppKit interface", run: "frameworks/AppKit/interface/check.sh", apt: "clang" }
+          - { name: "U12-1 AppKit/asset-codecs", run: "frameworks/AppKit/asset-codecs/check.sh", apt: "gcc liblzfse-dev" }
+          - { name: "U10-4-2 research/symbol-demand", run: "research/symbol-demand/check.sh", apt: "7zip bzip2" }
+          - { name: "N01-1 research/gnustep-config", run: "research/gnustep-config/check.sh", apt: "clang" }
+          - { name: "N01-1-1 research/gnustep-objc4-compat", run: "research/gnustep-objc4-compat/check.sh --full", apt: "clang" }
+          - { name: "L06-1 libsystem_platform QEMU", run: "runtime/libplatform/check.sh", apt: "clang qemu-user" }
+          - { name: "U04-2 AppKit typesetting", run: "frameworks/AppKit/typesetting/check.sh", apt: "clang" }
+          - { name: "U10-4 AppKit symbols", run: "frameworks/AppKit/symbols/check.sh", apt: "clang" }
+          - { name: "K03 kernel/signals QEMU", run: "kernel/signals/check.sh --qemu" }
+          - { name: "K08 kernel/codesign", run: "kernel/codesign/check.sh", apt: "clang ipxe-qemu" }
+          - { name: "N01-2 research/cocotron-appkit", run: "research/cocotron-appkit/check.sh" }
+          - { name: "L05-3 stdio vectors", run: "runtime/libc-stdio/check.sh", apt: "clang musl-tools libbsd-dev pkg-config" }
+          - { name: "Q01-1 CoreGraphics raster", run: "frameworks/CoreGraphics/raster/check.sh", apt: "gcc python3-cairo" }
+          - { name: "I06 spec/mac-capture", run: "spec/mac-capture/check.sh", apt: "gcc" }
+          - { name: "L12-1 libm ULP", run: "runtime/libm/ulp/check.sh", apt: "clang lld llvm qemu-system-aarch64 python3-gmpy2" }
+          - { name: "L10-1 runtime/oslog/format", run: "runtime/oslog/format/check.sh", apt: "clang" }
+          - { name: "I08 CI coverage audit", run: "python3 -B qa/ci-coverage/test_audit.py -v && python3 qa/ci-coverage/audit.py", apt: "python3-yaml" }
+          - { name: "U10-4-2-1 symbol wrappers", run: "research/symbol-demand/wrappers/check.sh --offline" }
+          - { name: "U10-4-2-2 symbol APIs", run: "research/symbol-demand/apis/check.sh --offline" }
+          - { name: "L06-1-1 runtime/libplatform/asl", run: "git fetch origin be4a5bce2526ce4937b3e1a6479133b70f9bf170 && runtime/libplatform/asl/check.sh", apt: "clang" }
+          - { name: "K03-1 kernel/signals/guest QEMU", run: "kernel/signals/guest/check.sh", apt: "clang" }
+          - { name: "N01-1-1-1 GNUstep IMP casts", run: "research/gnustep-imp-casts/check.sh --full", apt: "clang" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)

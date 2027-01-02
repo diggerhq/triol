@@ -1,0 +1,52 @@
+objc4
+Upstream: https://github.com/apple-oss-distributions/objc4
+Revision: ebfe77e64331034c867285a95d3ac205203291d5
+Imported into runtime/objc/upstream by policy/imports/imports.py v0
+
+Licence APSL-2.0: 101 files; text: MISSING
+
+Copyright (c) 2019 Apple Inc.  All Rights Reserved.
+Copyright (c) 2023 Apple Inc.  All Rights Reserved.
+Copyright (c) 1999-2007 Apple Computer, Inc.  All Rights Reserved.
+Copyright (c) 2011 Apple Inc.  All Rights Reserved.
+Copyright (c) 1999-2007 Apple Inc.  All Rights Reserved.
+Copyright (c) 1999-2009 Apple Inc.  All Rights Reserved.
+Copyright (c) 1994-2012, Apple Inc. All rights reserved.
+Copyright (c) 2010-2021 Apple Inc. All rights reserved.
+Copyright (c) 2010-2012 Apple Inc. All rights reserved.
+Copyright (c) 1999-2003, 2005-2007 Apple Inc.  All Rights Reserved.
+Copyright 1988-1996 NeXT Software, Inc.
+Copyright (c) 1999-2002, 2005-2007 Apple Inc.  All Rights Reserved.
+Copyright (c) 1999-2003, 2006-2007 Apple Inc.  All Rights Reserved.
+Copyright 1991-1996 NeXT Software, Inc.
+Copyright (c) 1999-2001, 2005-2007 Apple Inc.  All Rights Reserved.
+Copyright (c) 2022 Apple Inc.  All Rights Reserved.
+Copyright (c) 2018 Apple Inc.  All Rights Reserved.
+Copyright (c) 1999-2006 Apple Inc.  All Rights Reserved.
+Copyright 1989-1996 NeXT Software, Inc.
+Copyright (c) 1999-2008 Apple Inc.  All Rights Reserved.
+Copyright 1990-1996 NeXT Software, Inc.
+Copyright (c) 2009 Apple Inc.  All Rights Reserved.
+Copyright (c) 2006-2008 Apple Inc.  All Rights Reserved.
+Copyright (c) 2004-2007 Apple Inc. All rights reserved.
+Copyright (c) 2010 Apple Inc.  All Rights Reserved.
+Copyright 1988-1997, Apple Computer, Inc.
+Copyright (c) 1999-2002, 2005-2008 Apple Inc.  All Rights Reserved.
+Copyright 1988-2001, NeXT Software, Inc., Apple Computer, Inc.
+Copyright (c) 2002-2003, 2006-2007 Apple Inc.  All Rights Reserved.
+Copyright (c) 2002-2007 Apple Inc. All rights reserved.
+Copyright (c) 2008 Apple Inc.  All Rights Reserved.
+Copyright (c) 2005-2006 Apple Inc.  All Rights Reserved.
+Copyright (c) 2004-2008 Apple Inc. All rights reserved.
+Copyright (c) 1999-2001, 2005-2006 Apple Inc.  All Rights Reserved.
+Copyright 1988-1996, NeXT Software, Inc.
+Copyright (c) 1999-2001, 2004-2007 Apple Inc.  All Rights Reserved.
+Copyright (c) 2004-2006 Apple Inc.  All Rights Reserved.
+Copyright (c) 2007 Apple Inc.  All Rights Reserved.
+Copyright (c) 2017 Apple Inc.  All Rights Reserved.
+Copyright (c) 2021 Apple Inc.  All Rights Reserved.
+Copyright (c) 2012 Apple Inc.  All Rights Reserved.
+Copyright (c) 2005-2007 Apple Inc.  All Rights Reserved.
+Copyright (c) 2005-2009 Apple Inc.  All Rights Reserved.
+Copyright (c) 2002, 2006 Apple Inc.  All Rights Reserved.
+Copyright (c) 2010-2011 Apple Inc. All rights reserved.

@@ -32,5 +32,6 @@ L04_HIDDEN void cpy(void *dst, const void *src, u32 n);
 kern_return_t mach_msg(mach_msg_header_t *msg, int option, u32 send_size, u32 rcv_size,
                        mach_port_t rcv_name, u32 timeout, mach_port_t notify);
 mach_port_t mig_get_reply_port(void);
+void mig_put_reply_port(mach_port_t port);
 void mig_dealloc_reply_port(mach_port_t port);
 #endif

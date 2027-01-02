@@ -7,4 +7,5 @@ set -euo pipefail
 cd "$(dirname "$0")"
 python3 -I tools/run.py --out build
 python3 -I tests/stack.py
+sh tests/tlv.sh
 python3 -I mutants.py

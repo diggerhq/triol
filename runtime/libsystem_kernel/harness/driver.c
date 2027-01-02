@@ -8,6 +8,7 @@
  * are not produced by tools/gen.py, so a generator bug cannot agree with itself here. */
 #include "common.h"
 #include "gen.h"
+#include "l06_tsd_stub.h"
 
 u64 call_checked(u64 fn, u64 a0, u64 a1, u64 a2, u64 *flags);
 u64 ctl(u64 op, u64 a0, u64 a1);
@@ -21,6 +22,8 @@ struct sweep_row { kern_return_t (*fn)(void); u32 id; const char *name; };
 #include "sweep.h"
 
 /* MIG routines called directly (C names = Mach-O names minus one underscore, syms.ld). */
+void mig_put_reply_port(u32);
+u32 mig_get_reply_port(void);
 kern_return_t task_info(u32, u32, void *, u32 *);
 kern_return_t host_info(u32, u32, void *, u32 *);
 kern_return_t _host_page_size(u32, u64 *);
@@ -64,6 +67,7 @@ static void script(struct script *s, u64 x16, u64 carry, u64 x0) {
   s->check_args = 0;
   s->carry = carry;
   s->x0 = x0;
+  s->result_x1 = 0;
   s->resume_after_exit = 0;
   s->armed = 1;
   ctl(CTL_SCRIPT, (u64)s, 0);
@@ -125,6 +129,88 @@ static void errno_vector(void) {
   check("errno_vector_registers_preserved", all == 0);
 }
 
+/* -- errno through TSD slot 1 (L04-1) ----------------------------------------------------
+ * Two stub threads (tests/l06_tsd_stub.h) stand for L06 threads; switching TPIDRRO_EL0 is
+ * what the kernel does on a context switch. For each thread: __error() must return the
+ * int* in slot 1, every failing call must store through it, and slot 1 must still hold the
+ * pointer afterwards. The other thread's errno and the static word must not move. A launch
+ * TSD whose slot 1 is still NULL falls back to the static word. */
+static struct stub_thread th_a, th_b, th_launch;
+
+static int tsd_intact(const struct stub_thread *t, u64 sig, u64 slot1) {
+  return t->sig == sig && t->guard == 0x6a6a6a6a && t->tsd[STUB_TSD_ERRNO] == slot1 &&
+         t->tsd[STUB_TSD_MIG_REPLY] == 0 && t->tsd[3] == 0;
+}
+
+static void errno_tsd_vector(void) {
+  struct script s;
+  u64 fl, all = 0;
+  i32 *stat = (i32 *)ERRNO_STATIC;
+  stub_thread_init(&th_a, 0xa11ce);
+  stub_thread_init(&th_b, 0xb0b);
+  stub_launch_tsd_init(&th_launch, 0x1a);
+  *stat = 777;
+
+  struct stub_thread *ts[2] = {&th_a, &th_b};
+  const char *tn[2] = {"a ", "b "};
+  int ptr_ok = 1, kept = 1, vec_ok = 1;
+  for (u64 t = 0; t < 2; t++) {
+    struct stub_thread *me = ts[t], *other = ts[1 - t];
+    ctl(CTL_TPIDRRO, (u64)me->tsd, 0);
+    i32 *err = lib_error();
+    if (err != &me->err_no) { ptr_ok = 0; say("FAIL errno_tsd_error_ptr_thread_", tn[t], "__error"); }
+    other->err_no = 4242;
+    for (u64 i = 0; i < sizeof ev / sizeof ev[0]; i++) {
+      const struct evec *e = &ev[i];
+      struct { u64 carry, x0, ret; i32 want; } rows[] = {
+          {1, 9 + t, (u64)-1, (i32)(9 + t)},
+          {1, 0x7fffffff, (u64)-1, 0x7fffffff},
+          {1, 0xffffffff00000023ul, (u64)-1, 0x23},
+          {0, 0, 0, 555},
+          {0, (u64)-1, (u64)-1, 555},
+      };
+      int row_kept = 1, row_ok = 1;
+      for (u64 j = 0; j < sizeof rows / sizeof rows[0]; j++) {
+        me->err_no = 555;
+        script(&s, e->nr, rows[j].carry, rows[j].x0);
+        u64 r = call_checked(e->addr, 0x1000 + j, 0x2000 + j, 0x3000 + j, &fl);
+        all |= fl;
+        int k = tsd_intact(me, t ? 0xb0b : 0xa11ce, (u64)&me->err_no);
+        row_kept &= k;
+        row_ok &= !(r != rows[j].ret || me->err_no != rows[j].want || other->err_no != 4242 || *stat != 777 ||
+                    s.armed || (k && *lib_error() != rows[j].want));
+        me->tsd[STUB_TSD_ERRNO] = (u64)&me->err_no; /* repair so each row starts clean */
+      }
+      if (!row_kept) { kept = 0; say("FAIL errno_tsd_slot1_word_thread_", tn[t], e->name); }
+      if (!row_ok) { vec_ok = 0; say("FAIL errno_tsd_thread_", tn[t], e->name); }
+    }
+  }
+  check("errno_tsd_error_is_slot1_pointer", ptr_ok);
+  check("errno_tsd_slot1_word_kept", kept);
+  check("errno_tsd_vector_two_threads", vec_ok);
+
+  /* Launch TSD before libpthread: slot 1 NULL -> static word; slot 1 stays NULL. */
+  ctl(CTL_TPIDRRO, (u64)th_launch.tsd, 0);
+  i32 *err = lib_error();
+  th_a.err_no = th_b.err_no = 4242;
+  script(&s, NR_close, 1, 9);
+  u64 r = call_checked(ADDR_close, 0, 0, 0, &fl);
+  all |= fl;
+  check("errno_tsd_null_slot1_uses_static", (u64)err == ERRNO_STATIC && r == (u64)-1 && *stat == 9 &&
+        tsd_intact(&th_launch, 0x1a, 0) && th_launch.tsd[STUB_TSD_SELF] == (u64)th_launch.tsd &&
+        th_a.err_no == 4242 && th_b.err_no == 4242);
+
+  /* Back to no TSD: the static word again. */
+  ctl(CTL_TPIDRRO, 0, 0);
+  *stat = 0;
+  script(&s, NR_read, 1, 35);
+  r = call_checked(ADDR_read, 0, 0, 0, &fl);
+  all |= fl;
+  check("errno_tsd_zero_tpidrro_uses_static", (u64)lib_error() == ERRNO_STATIC && r == (u64)-1 && *stat == 35 &&
+        th_a.err_no == 4242 && th_b.err_no == 4242);
+  check("errno_tsd_registers_preserved", all == 0);
+}
+
 /* -- sweeps over every generated entry point ------------------------------------------- */
 static void bsd_sweep(void) {
   struct script s;
@@ -145,19 +231,38 @@ static void bsd_sweep(void) {
     *err = 555;
     script(&s, (u64)b->nr, 1, e);
     s.check_args = 1;
-    s.want_x0 = (u64)b->nr;
+    i32 pair[4] = {-7, -8, -9, -10};
+    s.want_x0 = b->nr == 42 ? (u64)&pair[1] : (u64)b->nr;
     s.want_x1 = ~(u64)b->nr;
-    s.want_x2 = 0x5a;
-    u64 r = call_checked(b->addr, (u64)b->nr, ~(u64)b->nr, 0x5a, &fl);
+    /* Supply a non-null sentinel. The two-argument clock stub must discard it. */
+    s.want_x2 = b->nr == 116 ? 0 : 0x5a;
+    u64 r = call_checked(b->addr, s.want_x0, ~(u64)b->nr, 0x5a, &fl);
     all |= fl;
     int ok = r == (u64)-1 && *err == (i32)e && !s.armed;
     *err = 555;
     script(&s, (u64)b->nr, 0, 0x100000000ul | (u64)b->nr);
-    r = call_checked(b->addr, 1, 2, 3, &fl);
+    if (b->nr == 42) {
+      ok = ok && pair[1] == -8 && pair[2] == -9;
+      s.result_x1 = 57;
+      r = call_checked(b->addr, (u64)&pair[1], 2, 3, &fl);
+      ok = ok && !r && pair[0] == -7 && pair[1] == 42 && pair[2] == 57 && pair[3] == -10;
+    } else {
+      r = call_checked(b->addr, 1, 2, 3, &fl);
+      ok = ok && r == (0x100000000ul | (u64)b->nr);
+    }
     all |= fl;
-    ok = ok && r == (0x100000000ul | (u64)b->nr) && *err == 555 && !s.armed;
+    ok = ok && *err == 555 && !s.armed;
+    u64 calls = 2;
+    if (b->nr == 2) {
+      script(&s, 2, 0, 1200);
+      s.result_x1 = 1;
+      r = call_checked(b->addr, 0, 0, 0, &fl);
+      all |= fl;
+      ok = ok && !r && *err == 555 && !s.armed;
+      calls++;
+    }
     struct kstat k1 = kst();
-    ok = ok && k1.nsvc == k0.nsvc + 2 && k1.mismatches == k0.mismatches;
+    ok = ok && k1.nsvc == k0.nsvc + calls && k1.mismatches == k0.mismatches;
     if (!ok) { bad++; say("FAIL bsd ", b->name, ""); }
     nstub++;
   }
@@ -288,6 +393,12 @@ static void mig_exact(void) {
   check("mig_task_info_options_and_sizes", k1.last_option == 3 && k1.last_send == 40 && k1.last_rcv_size == 24 + 8 + 4 + 4 + 94 * 4 + 8);
   u32 rp = *(u32 *)REPLY_STATIC;
   check("mig_reply_port_cached_in_static_slot", rp >= FAKE_REPLY_BASE && k1.reply_ports == k0.reply_ports + 1);
+  k0 = kst();
+  mig_put_reply_port(rp);
+  u32 cached = mig_get_reply_port();
+  k1 = kst();
+  check("mig_put_preserves_static_reply", cached == rp && *(u32 *)REPLY_STATIC == rp &&
+        k1.nsvc == k0.nsvc && k1.unsupported == k0.unsupported);
 
   for (int i = 0; i < 100; i++) buf[i] = 0xaaaaaaaa;
   n = 1;
@@ -410,6 +521,11 @@ static void mig_exact(void) {
   kern_return_t kr2 = _host_page_size(FAKE_TASK, &ps);
   k1 = kst();
   u32 trp = (u32)block[2];
+  mig_put_reply_port(trp);
+  cached = mig_get_reply_port();
+  struct kstat returned = kst();
+  check("mig_put_preserves_thread_reply", cached == trp && block[2] == trp &&
+        returned.nsvc == k1.nsvc && returned.unsupported == k1.unsupported);
   ctl(CTL_TPIDRRO, 0, 0);
   check("mig_reply_port_per_thread", kr == 0 && kr2 == 0 && k1.reply_ports == k0.reply_ports + 1 &&
         trp >= FAKE_REPLY_BASE && trp != main_rp && *(u32 *)REPLY_STATIC == main_rp &&
@@ -418,6 +534,7 @@ static void mig_exact(void) {
 
 void el0_main(void) {
   errno_vector();
+  errno_tsd_vector();
   bsd_sweep();
   mach_sweep();
   mig_exact();

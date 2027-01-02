@@ -24,8 +24,10 @@ pub const MH_NO_REEXPORTED_DYLIBS: u32 = 0x10_0000;
 pub const MH_HAS_TLV_DESCRIPTORS: u32 = 0x80_0000;
 pub const MH_APP_EXTENSION_SAFE: u32 = 0x200_0000;
 pub const MH_SIM_SUPPORT: u32 = 0x800_0000;
-/// Flags that change nothing in this plan.
+/// Flags this plan accepts. MH_HAS_TLV_DESCRIPTORS is checked against the TLV sections
+/// when the plan is built (A12-1).
 const KNOWN_FLAGS: u32 = MH_NOUNDEFS
+    | MH_HAS_TLV_DESCRIPTORS
     | MH_DYLDLINK
     | MH_TWOLEVEL
     | MH_PIE
@@ -42,6 +44,7 @@ pub const LC_LOAD_DYLIB: u32 = 0xc;
 pub const LC_ID_DYLIB: u32 = 0xd;
 pub const LC_LOAD_DYLINKER: u32 = 0xe;
 pub const LC_SEGMENT_64: u32 = 0x19;
+pub const LC_ROUTINES_64: u32 = 0x1a;
 pub const LC_UUID: u32 = 0x1b;
 pub const LC_CODE_SIGNATURE: u32 = 0x1d;
 pub const LC_SEGMENT_SPLIT_INFO: u32 = 0x1e;
@@ -63,10 +66,13 @@ pub const LC_DYLD_EXPORTS_TRIE: u32 = 0x33 | LC_REQ_DYLD;
 pub const LC_DYLD_CHAINED_FIXUPS: u32 = 0x34 | LC_REQ_DYLD;
 
 pub const SECTION_TYPE: u32 = 0xff;
+pub const S_REGULAR: u32 = 0x0;
 pub const S_ZEROFILL: u32 = 0x1;
 pub const S_MOD_INIT_FUNC_POINTERS: u32 = 0x9;
 pub const S_MOD_TERM_FUNC_POINTERS: u32 = 0xa;
 pub const S_THREAD_LOCAL_REGULAR: u32 = 0x11;
+pub const S_THREAD_LOCAL_ZEROFILL: u32 = 0x12;
+pub const S_THREAD_LOCAL_VARIABLES: u32 = 0x13;
 pub const S_THREAD_LOCAL_VARIABLE_POINTERS: u32 = 0x14;
 pub const S_THREAD_LOCAL_INIT_FUNCTION_POINTERS: u32 = 0x15;
 pub const S_INIT_FUNC_OFFSETS: u32 = 0x16;
@@ -76,10 +82,10 @@ pub const VM_PROT_WRITE: u32 = 2;
 pub const VM_PROT_EXECUTE: u32 = 4;
 
 /// Project limits (conservative; overflow is reported, never truncated).
-pub const MAX_CMDS: u32 = 64;
+pub const MAX_CMDS: u32 = 128;
 pub const MAX_SEGMENTS: usize = 16;
 pub const MAX_SECTIONS: usize = 64;
-pub const MAX_DEPS: usize = 32;
+pub const MAX_DEPS: usize = 64;
 pub const MAX_IMAGE_BYTES: usize = 64 << 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -100,6 +106,11 @@ pub struct Segment {
 }
 
 impl Segment {
+    /// Present in the file but not in memory: vmsize 0, filesize > 0, no access.
+    pub fn is_file_only(&self) -> bool {
+        self.vmsize == 0 && self.filesize != 0 && (self.initprot | self.maxprot) & 7 == 0
+    }
+
     pub fn name(&self) -> &str {
         let n = self.name.iter().position(|&c| c == 0).unwrap_or(16);
         core::str::from_utf8(&self.name[..n]).unwrap_or("?")
@@ -109,9 +120,24 @@ impl Segment {
 #[derive(Clone, Debug)]
 pub struct Section {
     pub segment: usize,
+    pub segname: [u8; 16],
+    pub sectname: [u8; 16],
     pub addr: u64,
     pub size: u64,
+    /// log2 of the section alignment.
+    pub align: u32,
     pub ty: u32,
+}
+
+impl Section {
+    /// `SEGMENT,section`, as llvm-objdump and ld print it.
+    pub fn name(&self) -> alloc::string::String {
+        let n = |b: &[u8; 16]| {
+            let e = b.iter().position(|&c| c == 0).unwrap_or(16);
+            alloc::string::String::from(core::str::from_utf8(&b[..e]).unwrap_or("?"))
+        };
+        alloc::format!("{},{}", n(&self.segname), n(&self.sectname))
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -165,9 +191,12 @@ pub struct Image<'a> {
     pub sections: Vec<Section>,
     /// LC_MAIN (entryoff, stacksize)
     pub main: Option<(u64, u64)>,
+    /// Unslid virtual address of a dylib LC_ROUTINES_64 initializer.
+    pub routine: Option<u64>,
     pub dylinker: Option<&'a str>,
     pub id: Option<&'a str>,
     pub deps: Vec<Dep<'a>>,
+    pub rpaths: Vec<&'a str>,
     pub dyld_info: Option<DyldInfo>,
     pub chained: Option<Blob>,
     pub exports_trie: Option<Blob>,
@@ -182,9 +211,14 @@ impl<'a> Image<'a> {
     pub fn base(&self) -> u64 {
         self.segments
             .iter()
-            .find(|s| s.fileoff == 0 && s.filesize != 0)
+            .find(|s| s.fileoff == 0 && s.filesize != 0 && s.vmsize != 0)
             .map(|s| s.vmaddr)
             .unwrap_or(0)
+    }
+
+    /// No MH_TWOLEVEL: binds are resolved by searching every loaded image in load order.
+    pub fn is_flat(&self) -> bool {
+        self.flags & MH_TWOLEVEL == 0
     }
 
     pub fn is_pie(&self) -> bool {
@@ -250,18 +284,12 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
             Kind::Dylib
         }
     };
-    if flags & MH_TWOLEVEL == 0 {
-        unsupported.push(Unsupported::FlatNamespace);
-    }
-    if flags & MH_HAS_TLV_DESCRIPTORS != 0 {
-        unsupported.push(Unsupported::ThreadLocalVariables);
-    }
     if flags & MH_BINDS_TO_WEAK != 0 {
         unsupported.push(Unsupported::WeakCoalescing);
     }
-    if flags & !(KNOWN_FLAGS | MH_TWOLEVEL | MH_HAS_TLV_DESCRIPTORS | MH_BINDS_TO_WEAK) != 0 {
+    if flags & !(KNOWN_FLAGS | MH_BINDS_TO_WEAK) != 0 {
         unsupported.push(Unsupported::HeaderFlags(
-            flags & !(KNOWN_FLAGS | MH_HAS_TLV_DESCRIPTORS | MH_BINDS_TO_WEAK),
+            flags & !(KNOWN_FLAGS | MH_BINDS_TO_WEAK),
         ));
     }
     if ncmds > MAX_CMDS {
@@ -288,9 +316,11 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
         segments: Vec::new(),
         sections: Vec::new(),
         main: None,
+        routine: None,
         dylinker: None,
         id: None,
         deps: Vec::new(),
+        rpaths: Vec::new(),
         dyld_info: None,
         chained: None,
         exports_trie: None,
@@ -298,6 +328,7 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
         ignored: Vec::new(),
     };
 
+    let mut encryption_seen = false;
     let mut p = 32u64;
     for _ in 0..ncmds {
         let cmd = u32_at(bytes, p, "load command")?;
@@ -340,12 +371,19 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                     initprot: u32_at(bytes, p + 60, "segment")?,
                 };
                 let at = p;
+                // A file-only segment (vmsize 0, filesize > 0, no access, e.g. Go's
+                // __DWARF) is validated against the file and never mapped. Any other
+                // segment must fit its file bytes inside its VM range.
+                let file_only = seg.is_file_only();
                 if seg.vmaddr.checked_add(seg.vmsize).is_none()
                     || seg
                         .fileoff
                         .checked_add(seg.filesize)
                         .map_or(true, |e| e > bytes.len() as u64)
-                    || seg.filesize > seg.vmsize
+                    || (seg.filesize > seg.vmsize && !file_only)
+                    || (seg.vmsize == 0
+                        && seg.filesize != 0
+                        && (seg.initprot | seg.maxprot) & 7 != 0)
                     || seg.initprot & !seg.maxprot & 7 != 0
                 {
                     return Err(Malformed {
@@ -358,10 +396,30 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                     let q = p + 72 + 80 * s;
                     let sec = Section {
                         segment: si,
+                        sectname: name16(bytes, q, "section")?,
+                        segname: name16(bytes, q + 16, "section")?,
                         addr: u64_at(bytes, q + 32, "section")?,
                         size: u64_at(bytes, q + 40, "section")?,
+                        align: u32_at(bytes, q + 52, "section")?,
                         ty: u32_at(bytes, q + 64, "section")? & SECTION_TYPE,
                     };
+                    if file_only {
+                        // Never mapped: its sections' addresses mean nothing here, so
+                        // their bytes must lie in the segment's file range instead, and
+                        // only plain data can live there.
+                        let off = u32_at(bytes, q + 48, "section")? as u64;
+                        let inside = off >= seg.fileoff
+                            && off
+                                .checked_add(sec.size)
+                                .map_or(false, |e| e <= seg.fileoff + seg.filesize);
+                        if !inside || sec.ty != S_REGULAR {
+                            return Err(Malformed {
+                                what: "section in file-only segment",
+                                at: q,
+                            });
+                        }
+                        continue;
+                    }
                     let inside = sec.addr >= seg.vmaddr
                         && sec
                             .addr
@@ -374,10 +432,25 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                         });
                     }
                     match sec.ty {
-                        S_THREAD_LOCAL_REGULAR..=S_THREAD_LOCAL_INIT_FUNCTION_POINTERS => {
-                            img.unsupported.push(Unsupported::ThreadLocalVariables)
+                        // 0x11-0x13 (template data, zerofill, descriptors) are planned by
+                        // tlv.rs; variable pointers and TLV initializers are not.
+                        S_THREAD_LOCAL_VARIABLE_POINTERS => {
+                            img.unsupported.push(Unsupported::TlvVariablePointers)
                         }
-                        S_INIT_FUNC_OFFSETS => img.unsupported.push(Unsupported::InitFuncOffsets),
+                        S_THREAD_LOCAL_INIT_FUNCTION_POINTERS => {
+                            img.unsupported.push(Unsupported::TlvInitFunctions)
+                        }
+                        S_INIT_FUNC_OFFSETS => {
+                            if Some(u32_at(bytes, q + 48, "initializer offset")? as u64)
+                                != seg.fileoff.checked_add(sec.addr - seg.vmaddr)
+                            {
+                                return Err(Malformed {
+                                    what: "initializer section file offset",
+                                    at: q,
+                                });
+                            }
+                            img.unsupported.push(Unsupported::InitFuncOffsets)
+                        }
                         S_MOD_TERM_FUNC_POINTERS => img.unsupported.push(Unsupported::TermFuncs),
                         _ => {}
                     }
@@ -517,9 +590,47 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                 }
                 *slot = Some(b);
             }
-            LC_RPATH => img.unsupported.push(Unsupported::Rpath),
+            // Only the executable profile consumes run paths. Keep dylib commands opaque.
+            LC_RPATH if img.kind != Kind::Executable => img.unsupported.push(Unsupported::Rpath),
+            LC_RPATH => {
+                let off = u32_at(bytes, p + 8, "LC_RPATH")? as u64;
+                if size < 12 || off < 12 || off >= size {
+                    return Err(Malformed {
+                        what: "LC_RPATH",
+                        at: p,
+                    });
+                }
+                img.rpaths.push(cstr(bytes, p + off, end, "LC_RPATH")?);
+                img.unsupported.push(Unsupported::Rpath);
+            }
+            LC_ROUTINES_64 if kind == Kind::Dylib => {
+                let what = "LC_ROUTINES_64";
+                if img.routine.is_some()
+                    || size != 72
+                    || slice(bytes, p + 16, 56, what)?.iter().any(|&b| b != 0)
+                {
+                    return Err(Malformed { what, at: p });
+                }
+                img.routine = Some(u64_at(bytes, p + 8, what)?);
+                img.unsupported.push(Unsupported::LoadCommand(cmd));
+            }
             LC_UNIXTHREAD => img.unsupported.push(Unsupported::UnixThreadEntry),
-            LC_ENCRYPTION_INFO_64 => img.unsupported.push(Unsupported::Encryption),
+            LC_ENCRYPTION_INFO_64 => {
+                let what = "LC_ENCRYPTION_INFO_64";
+                if encryption_seen || size != 24 {
+                    return Err(Malformed { what, at: p });
+                }
+                encryption_seen = true;
+                let off = u64::from(u32_at(bytes, p + 8, what)?);
+                let len = u64::from(u32_at(bytes, p + 12, what)?);
+                slice(bytes, off, len, what)?;
+                if u32_at(bytes, p + 20, what)? != 0 {
+                    return Err(Malformed { what, at: p + 20 });
+                }
+                if u32_at(bytes, p + 16, what)? != 0 {
+                    img.unsupported.push(Unsupported::Encryption);
+                }
+            }
             LC_SYMTAB
             | LC_DYSYMTAB
             | LC_UUID
@@ -591,7 +702,7 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
     if !img
         .segments
         .iter()
-        .any(|s| s.fileoff == 0 && s.filesize >= cmds_end)
+        .any(|s| s.fileoff == 0 && s.vmsize != 0 && s.filesize >= cmds_end)
     {
         return Err(Malformed {
             what: "header not covered by a segment",

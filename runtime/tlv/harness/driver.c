@@ -1,10 +1,12 @@
 /* L01 test harness, EL0 side (test configuration only). Apache-2.0.
  * The guest program: registers images, reaches thread-local variables through
  * descriptors exactly as compiled Darwin code does (ldr thunk; blr; x0 in and out), runs
- * four preempted threads and checks every value per thread. Only the initial thread
- * prints; lines are "L01 T ..." and vectors/v0.txt pins them. */
+ * four preempted threads (made by bsdthread_create through K01, see el0.c) and checks
+ * every value per thread. Only the initial thread prints; lines are "L01 T ..." and vectors/v0.txt pins them. */
 #include "common.h"
 #include "../guest/tlv.h"
+/* f and its expected bits must round the same way: no fused multiply-add in either. */
+#pragma STDC FP_CONTRACT OFF
 
 u64 ctl(u64 op, u64 a0, u64 a1, u64 a2);
 void *call_tlv_checked(struct tlv_descriptor *d, u64 *bad);
@@ -48,7 +50,9 @@ static void check(const char *what, int ok) {
 
 /* ---- image A: 16 initialized bytes, 48 zero bytes, 16-byte aligned ----------------- */
 #define MAGIC 0x4c30315f544c5631ul
-static const u64 a_init[2] = {MAGIC, 0};
+/* Both template words are nonzero, so copying only part of init_size is caught. */
+#define C0 0x3e8ul /* the counter's initial value */
+static const u64 a_init[2] = {MAGIC, C0};
 static struct tlv_descriptor dA[3] = {
     {(void *(*)(struct tlv_descriptor *))_tlv_bootstrap, 0, 0},  /* u64 magic */
     {(void *(*)(struct tlv_descriptor *))_tlv_bootstrap, 0, 8},  /* u64 counter */
@@ -67,9 +71,22 @@ static u64 nJ;
 #define BOOT ((void *(*)(struct tlv_descriptor *))_tlv_bootstrap)
 
 struct wres {
-  u64 ok, addr, done_checks;
+  u64 ok, addr, done_checks, mixed;
 };
 static volatile struct wres res[MAX_THREADS];
+/* Last worker to reach the in-loop yield: tells a worker that another one's FP loop ran
+   while it was switched out (the FP check is only meaningful then). */
+static volatile u64 last_w;
+/* Bits of each worker's expected f, computed by the initial thread before any worker
+   runs. Recomputing it in the worker would use d registers (the loop constants too), and a
+   kernel that does not switch them sends both f and the recomputation to the same +inf. */
+static volatile u64 expect[MAX_THREADS];
+static u64 fp_bits(u64 w) {
+  double f = (double)w;
+  for (u64 i = 0; i < ITER; i++) f = f * 1.0000001 + 1.0;
+  union { double d; u64 u; } b = {f};
+  return b.u;
+}
 static volatile u64 dlog[64];
 static volatile u64 ndlog;
 
@@ -86,7 +103,7 @@ static void worker(u64 arg) {
   ok &= bad == 0;
   u64 *magic = T(A_MAGIC);
   u8 *buf = T(A_BUF);
-  ok &= *cnt == 0 && *magic == MAGIC;
+  ok &= *cnt == C0 && *magic == MAGIC;
   for (int i = 0; i < 48; i++) ok &= buf[i] == 0;
   if (dJ) {
     int *x = T(&dJ[0]);
@@ -96,45 +113,48 @@ static void worker(u64 arg) {
   u64 *bw = T(&dB);
   ok &= ((u64)bw & 4095) == 0 && *bw == 0;
   *bw = w;
-  double f = (double)w, g = (double)w;
+  double f = (double)w;
   for (u64 i = 0; i < ITER; i++) {
     u64 *c = T(A_COUNT);
     *c += 1;
     f = f * 1.0000001 + 1.0; /* kept in d registers across the calls */
     ((u8 *)T(A_BUF))[i % 48] = (u8)w;
     if (i % 1000 == 999) {
-      ok &= *(u64 *)T(A_COUNT) == i + 1;
+      ok &= *(u64 *)T(A_COUNT) == C0 + i + 1;
       u8 *b = T(A_BUF);
       for (int k = 0; k < 48; k++) ok &= b[k] == w;
       ok &= *(u64 *)T(&dB) == w;
       ok &= call_tlv_checked(A_COUNT, &bad) == cnt && bad == 0;
       res[w].done_checks++;
+      last_w = w;
       ctl(CTL_YIELD, 0, 0, 0);
+      if (last_w != w) res[w].mixed++;
     }
   }
-  for (u64 i = 0; i < ITER; i++) g = g * 1.0000001 + 1.0;
-  ok &= f == g;
-  ok &= T(A_COUNT) == cnt && *cnt == ITER;
+  union { double d; u64 u; } fb = {f};
+  ok &= fb.u == expect[w];
+  ok &= T(A_COUNT) == cnt && *cnt == C0 + ITER;
   _tlv_atexit(dtor, (void *)((w << 8) | 1));
   _tlv_atexit(dtor, (void *)((w << 8) | 2));
   res[w].addr = (u64)cnt;
   res[w].ok = ok ? 1 : 2;
   if (mode != 1) _tlv_exit();
-  ctl(CTL_THREAD_EXIT, 0, 0, 0);
 }
 
+/* FPSR.QC is sticky and does not affect arithmetic. The parent clears it
+ * before spawn. The worker sets it before publishing completion, so join
+ * guarantees a switch back even if no timer interrupt hits the FP loop. */
+#define FPSR_QC (1ul << 27)
 static void reuse_worker(u64 w) {
-  u64 ok = *(u64 *)T(A_COUNT) == 0 && *(u64 *)T(A_MAGIC) == MAGIC && *(u64 *)T(&dB) == 0;
+  u64 ok = *(u64 *)T(A_COUNT) == C0 && *(u64 *)T(A_MAGIC) == MAGIC && *(u64 *)T(&dB) == 0;
   u8 *b = T(A_BUF);
   for (int k = 0; k < 48; k++) ok &= b[k] == 0;
   res[w].ok = ok ? 1 : 2;
   _tlv_exit();
-  ctl(CTL_THREAD_EXIT, 0, 0, 0);
+  __asm__ volatile("msr fpsr, %0" : : "r"(FPSR_QC) : "memory");
 }
 
-static void join(u64 tid) {
-  while (!ctl(CTL_DONE, tid, 0, 0)) ctl(CTL_YIELD, 0, 0, 0);
-}
+static void join(u64 tid) { ctl(CTL_JOIN, tid, 0, 0); }
 
 static int same(const struct tlv_descriptor *d, void *thunk, u64 key, u64 off) {
   return (void *)d->thunk == thunk && d->key == key && d->offset == off;
@@ -217,22 +237,25 @@ static void launch1(void) {
 
   u64 bad = 0;
   u64 *mc = call_tlv_checked(A_COUNT, &bad);
-  check("initial thread slow path keeps x1-x15 x18-x29 q0-q31", bad == 0 && *mc == 0);
+  check("initial thread slow path keeps x1-x15 x18-x29 q0-q31", bad == 0 && *mc == C0);
   *mc = 42;
   T(&dB);
   u64 base = tirol_tlv_arena_in_use();
   u64 ticks0 = ctl(CTL_TICKS, 0, 0, 0);
 
   u64 tid[5];
+  for (u64 w = 1; w <= 6; w++) expect[w] = fp_bits(w); /* 5 and 6: negative control */
   for (u64 w = 1; w <= 4; w++) tid[w] = ctl(CTL_SPAWN, (u64)worker, w, (u64)-1);
   for (u64 w = 1; w <= 4; w++) join(tid[w]);
   int ok = 1, distinct = 1;
+  u64 mixed = 0;
   for (u64 w = 1; w <= 4; w++) {
     ok &= res[w].ok == 1 && res[w].done_checks == ITER / 1000;
+    mixed += res[w].mixed;
     distinct &= res[w].addr != (u64)mc;
     for (u64 v = w + 1; v <= 4; v++) distinct &= res[w].addr != res[v].addr;
   }
-  check("per-thread values, 4 preempted threads x 20000 updates", ok);
+  check("per-thread values, 4 preempted threads x 20000 updates", ok && mixed > 0);
   check("each thread has its own block", distinct);
   check("initial thread's value untouched by the threads", *mc == 42);
   check("threads were preempted by the timer", ctl(CTL_TICKS, 0, 0, 0) > ticks0);
@@ -242,7 +265,7 @@ static void launch1(void) {
     for (u64 i = 0; i < ndlog && i < 64; i++) {
       u64 who = dlog[i] >> 32, val = dlog[i] & 0xffffffff;
       if (who >> 8 != w) continue;
-      lifo &= val == ITER;
+      lifo &= val == C0 + ITER;
       if ((who & 0xff) == 2) seen2 = 1;
       if ((who & 0xff) == 1) order = seen2;
     }
@@ -252,8 +275,12 @@ static void launch1(void) {
   check("_tlv_exit freed every block and entry", tirol_tlv_arena_in_use() == base);
 
   res[1].ok = 0;
+  __asm__ volatile("msr fpsr, xzr" : : : "memory");
   u64 r = ctl(CTL_SPAWN, (u64)reuse_worker, 1, (u64)-1);
   join(r);
+  u64 fpsr;
+  __asm__ volatile("mrs %0, fpsr" : "=r"(fpsr) : : "memory");
+  check("worker FPSR.QC isolated across join", !(fpsr & FPSR_QC));
   check("a new thread on reused memory starts from the template", res[1].ok == 1);
   check("teardown of that thread freed it too", tirol_tlv_arena_in_use() == base);
 
@@ -266,6 +293,12 @@ static void launch1(void) {
   join(b);
   check("negative control: a shared TLV block is caught by the per-thread value test",
         res[5].ok == 2 || res[6].ok == 2);
+  u64 bad_starts = 1, started = ctl(CTL_STARTS, (u64)&bad_starts, 0, 0);
+  add("K01 bsdthread_create started ");
+  adddec(started);
+  add(" threads, TSD base and thread port set");
+  add(bad_starts ? " FAIL" : " ok");
+  flush();
   ctl(CTL_END, 0, 0, 0);
 }
 
@@ -301,6 +334,10 @@ void el0_main(u64 launch) {
     say("destructor that re-registers itself");
     _tlv_atexit(again, 0);
     _tlv_exit();
+    break;
+  case 6: /* a K01 call it reports as unsupported: the same record, from the kernel */
+    say("bsdthread_ctl, which K01 does not support");
+    ctl(CTL_SYSCALL, 478, 0, 0);
     break;
   }
   say("not reached FAIL");

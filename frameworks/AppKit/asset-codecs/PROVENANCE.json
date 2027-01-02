@@ -1,0 +1,51 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-u12-1-asset-codecs",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer U12-1 worker"],
+    "generated": "yes",
+    "generated_by": "Claude (claude-opus-5-5) via OpenComputer session cs_ek8ms9wxrqaq9014, U12-1, 2027-01-01; tests/vectors.json written by tests/mkvectors.py",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "OpenComputer and GitHub Actions",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": [
+      "LZFSE container and LZVN opcode facts (block magics, v2 packed header fields, frequency code, FSE state spread, L/M/D symbol tables, LZVN opcode classes) are public format facts recalled by the model from memory of the upstream BSD-3-Clause lzfse project and public write-ups, not re-read in this session. No upstream source was open or copied. They are pinned only by byte-exact round trips against the upstream encoder; LZFSE v1 ('bvx1') blocks are not exercised by that encoder and are rejected as unsupported.",
+      "GA8, GA16 and RGBW memory layouts (channel order, little-endian 16-bit channels, no un-premultiplication) are hypotheses; the vectors are original and encode the hypothesis, they do not pin Apple's behaviour. Pending U12-2 reference captures.",
+      "Whether CAR 'zip' payloads are zlib-wrapped or raw deflate is unknown; both are decoded.",
+      "Palette-img and deepmap2 payloads are not implemented: no layout could be pinned without Apple-compiled catalogs."
+    ],
+    "notes": "Original C11 and Python. Deflate/zlib from RFC 1950 and RFC 1951. Test corpora are generated at test time into a temp directory from deterministic PRNGs and original text; nothing Apple-made. The upstream lzfse library is linked only by tests/roundtrip.c as an encoder and is never committed."
+  }, {
+    "id": "tirol-u12-1-host-lzfse",
+    "location": "external",
+    "paths": [],
+    "kind": "tool",
+    "lane": "host-tool",
+    "origin": "third-party",
+    "authors": ["Apple Inc. (lzfse project)"],
+    "generated": "no",
+    "upstream": {"url": "https://github.com/lzfse/lzfse", "revision": "88e2d2788b4021d0b2eb9fe2d97352ae9190f128"},
+    "license": "BSD-3-Clause",
+    "license_evidence": "https://github.com/lzfse/lzfse/blob/master/LICENSE",
+    "redistribution": "not-distributed",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "none",
+    "status": "pending",
+    "unknowns": [
+      "Host package built from upstream tag lzfse-1.0 (commit 88e2d2788b4021d0b2eb9fe2d97352ae9190f128): Debian liblzfse-dev 1.0-1 in CI, nixpkgs lzfse-1.0 in the worker session; packaging patches not audited. Used as a test-time encoder only; nothing from it is committed or linked into a product."
+    ]
+  }]
+}

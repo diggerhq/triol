@@ -1,0 +1,34 @@
+{
+  "v": 0,
+  "note": "Ghostty host preflight diagnostic.",
+  "records": [
+    {
+      "id": "tirol-ghostty-preflight",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "Codex via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [],
+      "notes": "Original diagnostic and documentation. Observations from in-tree tools and LLVM 19.1.7 inspecting the public Ghostty 1.4.0 release pinned in research/v2-targets/corpus.json (ghostty-org/ghostty, MIT, https://release.files.ghostty.org/1.4.0/Ghostty.dmg). No upstream code, binaries or SDK material included."
+    }
+  ]
+}

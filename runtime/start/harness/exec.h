@@ -1,0 +1,159 @@
+/* Trusted boot catalog produced by tools/execpack.py. Like the initial
+ * launch, it is supplied by the test driver, never writable from EL0. */
+extern u32 c05_exec(struct files *, struct ports *);
+struct catalog {
+  u8 magic[8];
+  u64 count;
+  struct { u64 offset, len; u8 path[1024]; } item[8];
+};
+static struct {
+  u64 *arena;
+  u32 tables, signing;
+  u64 tsd;
+} original;
+
+static void clear_words(void *dst, u64 bytes) {
+  volatile u64 *words = dst;
+  for (u64 i = 0; i < bytes / 8; ++i) words[i] = 0;
+}
+
+static void switch_space(void) {
+  __asm__ volatile("dsb ishst; msr ttbr0_el1, %0; isb; tlbi vmalle1; dsb ish; "
+                   "ic iallu; dsb ish; isb" :: "r"((u64)l1) : "memory");
+}
+
+static void restore_space(void) {
+  replaced = 0;
+  ntab = original.tables;
+  arena_entries = original.arena;
+  signing_status = original.signing;
+  SYSREG_W(TPIDRRO_EL0, original.tsd);
+  switch_space();
+}
+
+/* Copy all user input before committing. No EL0 thread can race the
+ * translation checks. Read unaligned pointer vectors byte by byte. */
+static u32 string_in(u64 addr, u8 *buf, u64 cap, u64 *len, u32 too_long) {
+  if (addr >= (1ul << 47)) return 14;
+  for (u64 i = 0; i < cap; ++i) {
+    if ((!i || !((addr+i) & 0x3fff)) && !user_readable(addr+i, 1)) return 14;
+    buf[i] = *(volatile const u8 *)(addr+i);
+    if (!buf[i]) { *len = i; return 0; }
+  }
+  return too_long;
+}
+
+static struct {
+  u64 words[1+257+257+17], n, used;
+  u8 strings[65536];
+} args;
+
+static u32 vector_in(u64 addr) {
+  for (unsigned i = 0; i <= 256; i++, addr += 8) {
+    if (addr > (1ul << 47)-8 || !user_readable(addr, 8)) return 14;
+    u64 str = 0, len;
+    for (unsigned j = 0; j < 8; ++j)
+      str |= (u64)*(volatile const u8 *)(addr+j) << (8*j);
+    if (!str) { args.words[args.n++] = 0; return 0; }
+    if (i == 256) return 7;
+    u32 err = string_in(str, args.strings+args.used, sizeof args.strings-args.used, &len, 7);
+    if (err) return err;
+    args.words[args.n++] = args.used + 1;
+    args.used += len + 1;
+  }
+  return 7;
+}
+
+/* EL1-only lookup shared by execve and the shell's metadata probes.
+ * The caller owns the checked path bytes for the duration of the call. */
+static const struct catalog *const cat = (const struct catalog *)0x50000000ul;
+long c05_catalog_id(const u8 *path, u64 len) {
+  for (unsigned i = 0; i < 8; ++i)
+    if (cat->magic[i] != "C05EXEC1"[i]) return -78;
+  if (cat->count > 8 || len >= 1024) return -8;
+  for (u64 i = 0; i < cat->count; ++i) {
+    if (cat->item[i].len != len) continue;
+    u64 j = 0;
+    while (j < len && path[j] == cat->item[i].path[j]) ++j;
+    if (j != len) continue;
+    u64 off = cat->item[i].offset;
+    if (off < 16384 || off > 0xe7f0000 || (off & 0x3fff)) return -8;
+    return i + 1;
+  }
+  return 0;
+}
+
+static u32 replace_child(u64 *f) {
+  if (replaced) return 78;
+  u8 path[1024];
+  u64 len;
+  u32 err = string_in(f[0], path, sizeof path, &len, 63);
+  if (err) return err;
+  long id = c05_catalog_id(path, len);
+  if (id <= 0) return id ? -id : 2;
+  const u64 *d = (const u64 *)((const u8 *)cat + cat->item[id-1].offset);
+  if (d[0] != DESC_MAGIC || d[6] != 6 || d[4] || !d[15] || d[5] > MAX_PAGES ||
+      (u64)d + 65536 + d[5]*16384 > 0x5e800000ul) return 8;
+  for (u64 i = 0; i < d[5]; ++i)
+    if (d[16+3*i] - VM_BASE < EXEC_PAGES * 16384ul) return 8;
+  args.n = 1;
+  args.used = 0;
+  err = vector_in(f[1]);
+  if (err) return err;
+  if (args.n == 2) return 22;
+  args.words[0] = args.n - 2;
+  err = vector_in(f[2]);
+  if (err) return err;
+
+  /* Commit. Each exec bank has identical EL1 mappings and a separate
+   * arena. Copy pristine frames so repeated launches cannot share writes. */
+  original.arena = arena_entries;
+  original.tables = ntab;
+  original.signing = signing_status;
+  original.tsd = SYSREG_R(TPIDRRO_EL0);
+  replaced = parked.id ? 2 : 1;
+  ntab = 0;
+  clear_words(l1, sizeof l1);
+  clear_words(tabs, sizeof tabs);
+  clear_words(resident[replaced-1], ENT);
+  arena_entries = exec_pt[replaced-1];
+  clear_words(arena_entries, sizeof exec_pt[0]);
+  map_kernel();
+  map_commpage();
+  u64 *l2 = next_table(l1, VM_BASE >> 36);
+  for (u32 i = 0; i < EXEC_PAGES / ENT; ++i)
+    l2[((VM_BASE >> 25) & (ENT-1)) + i] = (u64)(arena_entries + i*ENT) | TABLE;
+  u64 *handoff = 0;
+  for (u64 i = 0; i < d[5]; ++i) {
+    u64 va = d[16+3*i], pa = (replaced == 2 ? 0x5e800000ul : 0x4a000000ul) + i*16384;
+    copy_words((void *)pa, (const u8 *)d + 65536 + i*16384, 16384);
+    map_user(va, pa, d[18+3*i]);
+    if (va == d[3]) handoff = (u64 *)pa;
+  }
+  switch_space();
+  /* Preserve the launch-specific Apple strings in the original block. */
+  const u64 *old = (const u64 *)d[2];
+  const u64 *apple = old + old[0] + 2;
+  while (*apple++) {}
+  u64 strings = d[2] - args.used;
+  for (u64 i = 1; i < args.n; ++i)
+    if (args.words[i]) args.words[i] += strings - 1;
+  do { args.words[args.n++] = *apple; } while (*apple++);
+  u64 sp = (strings - args.n*8) & ~15ul;
+  copy_words((void *)sp, args.words, args.n*8);
+  for (u64 i = 0; i < args.used; ++i) ((volatile u8 *)strings)[i] = args.strings[i];
+  handoff[9] = sp;
+  signing_status = (u32)d[15];
+  u32 port = c05_exec(&C05_FILES, &C05_PORTS);
+  if (!port) die("exec thread init");
+  ((volatile u64 *)d[14])[3] = port;
+  SYSREG_W(TPIDRRO_EL0, d[14]);
+  SYSREG_W(TPIDR_EL0, 0);
+  on_alt_stack = 0;
+  clear_words(&task_fp, sizeof task_fp);
+  clear_words(f, 34*8);
+  f[0] = d[3];
+  f[31] = d[1];
+  f[33] = sp;
+  return 0;
+}

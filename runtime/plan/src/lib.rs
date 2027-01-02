@@ -14,12 +14,15 @@ pub mod json;
 pub mod macho;
 mod plan;
 pub mod read;
+pub mod tlv;
 pub mod trie;
 
 pub use plan::{
-    plan, survey, Action, FixupAction, LinkPlan, PlannedDep, PlannedImage, PlannedSegment, Request,
-    Store,
+    plan, plan_with_aliases, plan_with_lookup, plan_with_reexports, plan_with_upward,
+    plan_with_weak, survey, Action, FixupAction, LinkPlan, PlannedDep, PlannedImage,
+    PlannedSegment, Request, Store,
 };
+pub use tlv::{PlannedTlv, TlvDescriptor, TlvRange, TlvTemplate, TlvThunk};
 
 use alloc::string::String;
 
@@ -36,8 +39,10 @@ pub enum Unsupported {
     CpuSubtype(u32),
     FileType(u32),
     HeaderFlags(u32),
-    FlatNamespace,
-    ThreadLocalVariables,
+    TlvVariablePointers,
+    TlvInitFunctions,
+    TlvAlignment(u32),
+    TlvExport,
     WeakCoalescing,
     LoadCommand(u32),
     UnixThreadEntry,
@@ -75,8 +80,10 @@ impl Unsupported {
             CpuSubtype(_) => "cpu_subtype",
             FileType(_) => "file_type",
             HeaderFlags(_) => "header_flags",
-            FlatNamespace => "flat_namespace",
-            ThreadLocalVariables => "thread_local_variables",
+            TlvVariablePointers => "tlv_variable_pointers",
+            TlvInitFunctions => "tlv_init_functions",
+            TlvAlignment(_) => "tlv_alignment",
+            TlvExport => "tlv_export",
             WeakCoalescing => "weak_definition_coalescing",
             LoadCommand(_) => "load_command",
             UnixThreadEntry => "lc_unixthread_in_dynamic_profile",
@@ -118,7 +125,8 @@ impl Unsupported {
             | LoadCommand(v)
             | ChainedVersion(v)
             | ChainedImportFormat(v)
-            | ChainedSymbolsFormat(v) => Some(v as u64),
+            | ChainedSymbolsFormat(v)
+            | TlvAlignment(v) => Some(v as u64),
             RebaseType(v) | BindType(v) => Some(v as u64),
             ChainedPointerFormat(v) => Some(v as u64),
             ExportFlags(v) => Some(v),
@@ -161,6 +169,10 @@ pub enum ErrorKind {
     Entry {
         why: &'static str,
     },
+    /// Thread-local variable sections that cannot be registered as they are (A12-1).
+    Tlv {
+        why: &'static str,
+    },
 }
 
 /// The first reason a plan cannot be produced. `image` is the store path of the image
@@ -200,6 +212,7 @@ impl PlanError {
             ErrorKind::ImageOverlap => "image_overlap",
             ErrorKind::Initializer { .. } => "bad_initializer",
             ErrorKind::Entry { .. } => "bad_entry",
+            ErrorKind::Tlv { .. } => "bad_tlv",
         }
     }
 }

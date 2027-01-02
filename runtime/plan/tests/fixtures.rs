@@ -331,3 +331,494 @@ fn truncation_and_byte_flips_never_panic() {
         }
     }
 }
+
+// ---------------------------------------------------------------- F08-1
+
+/// Offset of the last LC_SEGMENT_64 (the extra one gen.py appends) and its section.
+fn last_segment_cmd(m: &[u8]) -> usize {
+    let ncmds = u32::from_le_bytes(m[16..20].try_into().unwrap());
+    let (mut p, mut last) = (32usize, 0);
+    for _ in 0..ncmds {
+        let cmd = u32::from_le_bytes(m[p..p + 4].try_into().unwrap());
+        if cmd == 0x19 {
+            last = p;
+        }
+        p += u32::from_le_bytes(m[p + 4..p + 8].try_into().unwrap()) as usize;
+    }
+    last
+}
+
+fn malformed_at(e: &PlanError) -> (&'static str, u64) {
+    match e.kind {
+        ErrorKind::Malformed(m) => (m.what, m.at),
+        ref k => panic!("not malformed: {k:?}"),
+    }
+}
+
+#[test]
+fn file_only_segment_is_planned_but_never_mapped() {
+    let p = run(&case("file_only_segment"), &std_slides()).unwrap();
+    let b = run(&case("base"), &std_slides()).unwrap();
+    assert_eq!(fixup_map(&p), fixup_map(&b));
+    assert_eq!((p.entry_pc, &p.init_order), (b.entry_pc, &b.init_order));
+    let d = p.images[0].segments.last().unwrap();
+    assert_eq!(
+        (d.name.as_str(), d.vmsize, d.filesize, d.initprot, d.maxprot),
+        ("__DWARF", 0, 0x100, 0, 0)
+    );
+    // same vmaddr as __LINKEDIT, whose VA range its section addresses run into
+    assert_eq!(d.va, p.images[0].segments[3].va);
+    assert!(survey(&case("file_only_segment")[MAIN]).unwrap().is_empty());
+}
+
+#[test]
+fn file_only_segment_negatives_are_malformed_segment_bounds() {
+    let seg = last_segment_cmd(&case("file_only_segment")[MAIN]) as u64;
+    for name in ["file_only_past_eof", "vmsize0_mapped"] {
+        let e = expect_err(name, &std_slides());
+        assert_eq!(malformed_at(&e), ("segment bounds", seg), "{name}");
+    }
+    // each access bit on its own also makes a vmsize-0 segment with file bytes invalid
+    for (field, bit) in [(56usize, 1u32), (56, 2), (56, 4), (60, 1)] {
+        let mut c = case("file_only_segment");
+        let m = c.get_mut(MAIN).unwrap();
+        let at = seg as usize + field;
+        let v = u32::from_le_bytes(m[at..at + 4].try_into().unwrap()) | bit;
+        m[at..at + 4].copy_from_slice(&v.to_le_bytes());
+        let e = run(&c, &std_slides()).unwrap_err();
+        assert_eq!(
+            malformed_at(&e),
+            ("segment bounds", seg),
+            "field {field} bit {bit}"
+        );
+    }
+}
+
+#[test]
+fn file_only_sections_are_checked_against_the_file() {
+    let base = case("file_only_segment");
+    let seg = last_segment_cmd(&base[MAIN]);
+    let sect = seg + 72;
+    // section bytes starting one byte before the segment's file range
+    let mut c = base.clone();
+    let m = c.get_mut(MAIN).unwrap();
+    let off = u32::from_le_bytes(m[sect + 48..sect + 52].try_into().unwrap()) - 1;
+    m[sect + 48..sect + 52].copy_from_slice(&off.to_le_bytes());
+    let e = run(&c, &std_slides()).unwrap_err();
+    assert_eq!(
+        malformed_at(&e),
+        ("section in file-only segment", sect as u64)
+    );
+    // a section type other than S_REGULAR (here __mod_init_func) cannot live there
+    let mut c = base.clone();
+    let m = c.get_mut(MAIN).unwrap();
+    m[sect + 64] = 0x9;
+    let e = run(&c, &std_slides()).unwrap_err();
+    assert_eq!(
+        malformed_at(&e),
+        ("section in file-only segment", sect as u64)
+    );
+}
+
+#[test]
+fn flat_namespace_binds_search_images_in_load_order() {
+    let p = run(&case("flat_namespace"), &std_slides()).unwrap();
+    let mut binds = 0;
+    for f in &p.fixups {
+        if let Action::Bind {
+            symbol,
+            from,
+            flat,
+            value,
+            resolved,
+            ..
+        } = &f.action
+        {
+            binds += 1;
+            assert!(*flat, "{symbol}");
+            let want = match symbol.as_str() {
+                // ordinal 1 names libtplan; the executable comes first in load order
+                "_main" => (Some(0), true, 0x1_0000_8000 + 0x1000),
+                // exported by both; the executable wins (a two-level plan picks the dylib)
+                "_tp_add" => (Some(0), true, 0x1_0000_8000 + 0x1010),
+                "_tp_sub" => (Some(1), true, SLIDE_LIB + 0x1010),
+                "_tp_value" => (Some(1), true, SLIDE_LIB + 0x4108),
+                "_tp_maybe" => (None, false, 0),
+                s => panic!("unexpected bind {s}"),
+            };
+            assert_eq!((*from, *resolved, *value), want, "{symbol}");
+        }
+    }
+    assert_eq!(binds, 5);
+    // the dylib keeps MH_TWOLEVEL and the two-level plans are unchanged
+    let b = run(&case("base"), &std_slides()).unwrap();
+    assert!(b
+        .fixups
+        .iter()
+        .all(|f| !matches!(f.action, Action::Bind { flat: true, .. })));
+    assert!(survey(&case("flat_namespace")[MAIN]).unwrap().is_empty());
+}
+
+#[test]
+fn flat_namespace_negatives() {
+    let e = expect_err("flat_unresolved", &std_slides());
+    assert_eq!(
+        (e.kind, e.detail.as_str()),
+        (ErrorKind::UnresolvedSymbol, "_tp_absent in flat namespace")
+    );
+    let e = expect_err("flat_weak_lookup", &std_slides());
+    assert_eq!(e.kind, ErrorKind::Unsupported(Unsupported::WeakLookup));
+    // an ordinal past the dependency list is still refused in a flat image
+    let mut c = case("flat_namespace");
+    let m = c.get_mut(MAIN).unwrap();
+    // first bind: SET_TYPE, SET_SEGMENT_AND_OFFSET 2 + uleb 0, SET_DYLIB_ORDINAL_IMM 1 -> 5
+    let i = m.windows(2).position(|w| w == [0x51, 0x70 | 2]).unwrap() + 3;
+    assert_eq!(m[i], 0x11);
+    m[i] = 0x15;
+    let e = expect_err_case(&c);
+    assert_eq!(e.kind, ErrorKind::BadOrdinal(5));
+}
+
+fn expect_err_case(c: &Case) -> PlanError {
+    run(c, &std_slides()).unwrap_err()
+}
+
+// ---------------------------------------------------------------- A12-1
+
+use tirol_link_plan::{PlannedTlv, TlvDescriptor, TlvRange, TlvTemplate, TlvThunk};
+
+fn want_tlv() -> PlannedTlv {
+    let d = 0x1_0000_0000 + SLIDE_MAIN + 0x4000; // main __DATA
+    let range = |section: &str, va: u64, size: u64| TlvRange {
+        section: section.to_string(),
+        va,
+        size,
+    };
+    let desc = |addr: u64, offset: u64| TlvDescriptor {
+        addr,
+        offset,
+        thunk: TlvThunk {
+            symbol: "__tlv_bootstrap".to_string(),
+            from: 1,
+            value: SLIDE_LIB + 0x1020,
+        },
+    };
+    PlannedTlv {
+        vars: vec![range("__DATA,__thread_vars", d + 0x200, 0x30)],
+        data: vec![range("__DATA,__thread_data", d + 0x280, 0x10)],
+        bss: vec![range("__DATA,__thread_bss", d + 0x290, 0x20)],
+        template: Some(TlvTemplate {
+            va: d + 0x280,
+            init_size: 0x10,
+            total_size: 0x30,
+            align_log2: 4,
+        }),
+        descriptors: vec![desc(d + 0x200, 0x8), desc(d + 0x218, 0x20)],
+    }
+}
+
+#[test]
+fn tlv_record_with_opcodes_and_chained_fixups() {
+    for name in ["tlv", "tlv_chained"] {
+        let p = run(&case(name), &std_slides()).unwrap();
+        assert_eq!(p.images[0].tlv.as_ref(), Some(&want_tlv()), "{name}");
+        assert_eq!(p.images[1].tlv, None, "{name}: lib has no TLV");
+        // the thunk binds are ordinary fixups too
+        let binds = p
+            .fixups
+            .iter()
+            .filter(
+                |f| matches!(&f.action, Action::Bind { symbol, .. } if symbol == "__tlv_bootstrap"),
+            )
+            .count();
+        assert_eq!(binds, 2, "{name}");
+        // the flag is no longer refused
+        assert_eq!(survey(&case(name)[MAIN]).unwrap(), vec![], "{name}");
+    }
+    // images without TLV carry none
+    let p = run(&case("base"), &std_slides()).unwrap();
+    assert!(p.images.iter().all(|i| i.tlv.is_none()));
+}
+
+#[test]
+fn tlv_negatives() {
+    let why = |name: &str| match expect_err(name, &std_slides()).kind {
+        ErrorKind::Tlv { why } => why,
+        k => panic!("{name}: {k:?}"),
+    };
+    assert_eq!(
+        why("tlv_no_flag"),
+        "descriptors without MH_HAS_TLV_DESCRIPTORS"
+    );
+    assert_eq!(why("tlv_wrong_thunk"), "thunk not bound to __tlv_bootstrap");
+    assert_eq!(
+        why("tlv_offset_past_template"),
+        "descriptor offset past template"
+    );
+    assert_eq!(
+        expect_err("tlv_init_funcs", &std_slides()).kind,
+        ErrorKind::Unsupported(Unsupported::TlvInitFunctions)
+    );
+    assert_eq!(
+        expect_err("tlv_no_bootstrap", &std_slides()).kind,
+        ErrorKind::UnresolvedSymbol
+    );
+}
+
+// Extend the original fixture's header padding without shifting any mapped bytes.
+fn add_command(b: &mut [u8], cmd: u32, size: usize) -> usize {
+    let word = |i| u32::from_le_bytes(b[i..i + 4].try_into().unwrap());
+    let (n, used) = (word(16), word(20));
+    let at = 32 + used as usize;
+    assert!(at + size <= 0x1000);
+    b[16..20].copy_from_slice(&(n + 1).to_le_bytes());
+    b[20..24].copy_from_slice(&(used + size as u32).to_le_bytes());
+    b[at..at + size].fill(0);
+    b[at..at + 4].copy_from_slice(&cmd.to_le_bytes());
+    b[at + 4..at + 8].copy_from_slice(&(size as u32).to_le_bytes());
+    at
+}
+
+#[test]
+fn inactive_encryption_info_is_checked() {
+    use tirol_link_plan::macho::LC_ENCRYPTION_INFO_64 as CMD;
+    let mut c = case("base");
+    let b = c.get_mut(MAIN).unwrap();
+    let len = b.len() as u32;
+    let at = add_command(b, CMD, 24);
+    for (off, n) in [(16384, 16384), (len, 0), (len - 1, 1)] {
+        let b = c.get_mut(MAIN).unwrap();
+        b[at + 8..at + 12].copy_from_slice(&off.to_le_bytes());
+        b[at + 12..at + 16].copy_from_slice(&u32::to_le_bytes(n));
+        run(&c, &std_slides()).unwrap();
+    }
+    for id in [1u32, u32::MAX] {
+        let mut active = c.clone();
+        active.get_mut(MAIN).unwrap()[at + 16..at + 20].copy_from_slice(&id.to_le_bytes());
+        assert_eq!(
+            run(&active, &std_slides()).unwrap_err().kind,
+            ErrorKind::Unsupported(Unsupported::Encryption)
+        );
+    }
+    for (offset, n, pad) in [(len, 1, 0), (len + 1, 0, 0), (u32::MAX, 2, 0), (0, 0, 1)] {
+        let mut bad = c[MAIN].clone();
+        for (field, v) in [(8, offset), (12, n), (20, pad)] {
+            bad[at + field..at + field + 4].copy_from_slice(&v.to_le_bytes());
+        }
+        assert!(survey(&bad).is_err());
+    }
+    for size in [8, 16, 24, 32] {
+        let mut bad = if size == 24 {
+            c[MAIN].clone()
+        } else {
+            case("base")[MAIN].clone()
+        };
+        add_command(&mut bad, CMD, size);
+        assert!(survey(&bad).is_err());
+    }
+}
+
+#[test]
+fn dependency_and_image_limits_are_independent() {
+    use tirol_link_plan::macho::{parse, LC_LOAD_DYLIB};
+    let mut c = case("base");
+    // The first dependency is already present. Give each copy a distinct ID.
+    for i in 2..=65u64 {
+        let path = format!("/usr/lib/lib{i:05}.dylib");
+        assert_eq!(path.len(), LIB.len());
+        let mut lib = c[LIB].clone();
+        let id = lib
+            .windows(LIB.len())
+            .position(|w| w == LIB.as_bytes())
+            .unwrap();
+        lib[id..id + LIB.len()].copy_from_slice(path.as_bytes());
+        c.insert(path.clone(), lib);
+        let b = c.get_mut(MAIN).unwrap();
+        let at = add_command(b, LC_LOAD_DYLIB, 48);
+        b[at + 8..at + 12].copy_from_slice(&24u32.to_le_bytes());
+        b[at + 24..at + 24 + path.len()].copy_from_slice(path.as_bytes());
+        if i == 65 {
+            assert_eq!(parse(b).err().unwrap().what, "too many dependencies");
+            break;
+        }
+        if ![36, 38, 63, 64].contains(&i) {
+            continue;
+        }
+        assert_eq!(parse(b).unwrap().deps.len(), i as usize);
+        let slides: Vec<_> = c
+            .keys()
+            .enumerate()
+            .map(|(j, p)| {
+                (
+                    p.as_str(),
+                    if p == MAIN {
+                        SLIDE_MAIN
+                    } else {
+                        SLIDE_LIB + (j as u64) * 0x100000
+                    },
+                )
+            })
+            .collect();
+        let result = run(&c, &slides);
+        if i == 64 {
+            assert_eq!(result.unwrap_err().kind, ErrorKind::TooManyImages);
+        } else {
+            assert_eq!(result.unwrap().images.len(), i as usize + 1);
+        }
+    }
+}
+
+#[test]
+fn command_capacity_includes_non_dependency_commands() {
+    use tirol_link_plan::macho::LC_UUID;
+    let mut b = case("base").remove(MAIN).unwrap();
+    let n = u32::from_le_bytes(b[16..20].try_into().unwrap());
+    // Survey checks command framing, not C03's UUID singleton constraint.
+    for _ in n..128 {
+        add_command(&mut b, LC_UUID, 24);
+    }
+    assert!(survey(&b).unwrap().is_empty());
+    add_command(&mut b, LC_UUID, 24);
+    assert_eq!(survey(&b).unwrap_err().what, "too many load commands");
+}
+
+#[test]
+fn sized_classic_bind_streams_require_complete_records() {
+    let mut c = case("base");
+    let opt = |c: &Case| {
+        let store: Vec<_> = c.iter().map(|(p, b)| (p.as_str(), b.as_slice())).collect();
+        tirol_link_plan::plan_with_aliases(
+            store.as_slice(),
+            &Request {
+                main: MAIN,
+                slides: &std_slides(),
+            },
+        )
+    };
+    // An executable can end on a full pointer bind, never an empty stream.
+    let mut executable = case("base");
+    let b = &executable[MAIN];
+    let read = |i| u32::from_le_bytes(b[i..i + 4].try_into().unwrap());
+    let mut info = 32;
+    while read(info) != tirol_link_plan::macho::LC_DYLD_INFO_ONLY {
+        info += read(info + 4) as usize;
+    }
+    let at = read(info + 16) as usize;
+    let size = info + 20;
+    let b = executable.get_mut(MAIN).unwrap();
+    b[at..at + 8].copy_from_slice(&[0x51, 0x72, 0, 0x41, b'_', b'a', 0, 0x90]);
+    for len in [0u32, 7, 8] {
+        executable.get_mut(MAIN).unwrap()[size..size + 4].copy_from_slice(&len.to_le_bytes());
+        assert!(run(&executable, &std_slides()).is_err());
+        assert_eq!(opt(&executable).is_ok(), len == 8);
+    }
+    executable.get_mut(MAIN).unwrap()[at + 7] = 0x91;
+    assert!(opt(&executable).is_err());
+    let expected = run(&c, &std_slides()).unwrap();
+    let lib = &c[LIB];
+    let word = |i| u32::from_le_bytes(lib[i..i + 4].try_into().unwrap());
+    let mut cmd = 32;
+    while word(cmd) != tirol_link_plan::macho::LC_DYLD_INFO_ONLY {
+        cmd += word(cmd + 4) as usize;
+    }
+    let original = word(cmd + 16) as usize;
+    let end = lib.len() as u32;
+    for off in [0, end] {
+        let b = c.get_mut(LIB).unwrap();
+        b[cmd + 16..cmd + 20].copy_from_slice(&off.to_le_bytes());
+        b[cmd + 20..cmd + 24].fill(0);
+        assert!(run(&c, &std_slides()).is_err());
+        assert_eq!(opt(&c).unwrap(), expected);
+    }
+    c.get_mut(LIB).unwrap()[cmd + 16..cmd + 20].copy_from_slice(&(end + 1).to_le_bytes());
+    assert!(matches!(opt(&c).unwrap_err().kind, ErrorKind::Malformed(_)));
+    let b = c.get_mut(LIB).unwrap();
+    b[cmd + 16..cmd + 20].copy_from_slice(&(original as u32).to_le_bytes());
+    b[cmd + 20..cmd + 24].copy_from_slice(&1u32.to_le_bytes());
+    b[original] = 0x51;
+    assert_eq!(opt(&c).unwrap_err().detail, "bind stream without DONE");
+    // Exactly eight bytes: pointer, segment 1, optional "_a", DO_BIND.
+    let b = c.get_mut(LIB).unwrap();
+    b[cmd + 20..cmd + 24].copy_from_slice(&8u32.to_le_bytes());
+    b[original..original + 8].copy_from_slice(&[0x51, 0x71, 0, 0x41, b'_', b'a', 0, 0x90]);
+    assert_eq!(
+        run(&c, &std_slides()).unwrap_err().detail,
+        "bind stream without DONE"
+    );
+    assert!(opt(&c).unwrap().fixups.iter().any(|f| matches!(&f.action,
+        Action::Bind {symbol,resolved:false,weak_import:true,..} if symbol=="_a")));
+    for tail in [[0, 0x51], [0x80, 0x90], [0, 0x91]] {
+        c.get_mut(LIB).unwrap()[original + 6..original + 8].copy_from_slice(&tail);
+        assert!(opt(&c).is_err());
+    }
+}
+
+#[test]
+fn lookup_uses_the_same_scope_and_final_provider_as_binds() {
+    use tirol_link_plan::{plan_with_aliases, plan_with_lookup};
+    let out = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/lookup");
+    std::fs::create_dir_all(&out).unwrap();
+    let status = Command::new("python3").args(["-I", "-c", r#"
+import runpy, sys
+from pathlib import Path
+g = runpy.run_path('fixtures/gen.py')
+lib, exe, load = g['lib'], g['exe'], g['LC_LOAD_DYLIB']
+reexport = 0x8000001f
+out = Path(sys.argv[1])
+(out/'main').write_bytes(exe(binds=[('got', 0, 1, '_alias', False, 0)]))
+(out/'root').write_bytes(lib(deps=[(load, '/hidden'), (reexport, '/mid'), (reexport, '/last')],
+    exports={'_alias':(8,(2,'_exit')), '_local':(0,0x1018)}))
+(out/'hidden').write_bytes(lib(install='/hidden', exports={'_hidden':(0,0x1000), '_exit':(0,0x1000)}))
+(out/'mid').write_bytes(lib(install='/mid', deps=[(reexport,'/leaf')], exports={}))
+(out/'last').write_bytes(lib(install='/last', exports={'_exit':(0,0x1020), '__tlv_bootstrap':(0,0x1000)}))
+(out/'leaf').write_bytes(lib(install='/leaf', deps=[(load,'/last')],
+    binds=[('tlv',0,1,'__tlv_bootstrap',False,0)], tlv=dict(offsets=[0],data=bytes(4),bss=0),
+    exports={'_exit':(0,0x1010), '_local':(0,0x1000), '_thread':(1,0x4200), '_abs':(2,3),
+             '_overflow':(0,(1<<64)-1), '_high':(0,1<<47)}))
+"#]).arg(&out).status().unwrap();
+    assert!(status.success());
+    let names = [MAIN, LIB, "/hidden", "/mid", "/last", "/leaf"];
+    let bytes = ["main", "root", "hidden", "mid", "last", "leaf"]
+        .map(|n| std::fs::read(out.join(n)).unwrap());
+    let store: Vec<_> = names
+        .into_iter()
+        .zip(bytes.iter().map(Vec::as_slice))
+        .collect();
+    for stride in [SLIDE_LIB, SLIDE_LIB * 2] {
+        let slides: Vec<_> = names
+            .iter()
+            .enumerate()
+            .map(|(i, &n)| (n, i as u64 * stride))
+            .collect();
+        let req = Request {
+            main: MAIN,
+            slides: &slides,
+        };
+        let expected = plan_with_aliases(store.as_slice(), &req).unwrap();
+        let lookup =
+            |image: &str, symbol: &str| plan_with_lookup(store.as_slice(), &req, image, symbol);
+        let value = 5 * stride + 0x1010;
+        assert!(expected.fixups.iter().any(|f|matches!(&f.action, Action::Bind{symbol,from:Some(5),value:v,..} if symbol=="_alias" && *v==value)));
+        for (root, symbol, want) in [
+            (LIB, "_exit", Some((5, value))),
+            (LIB, "_alias", Some((5, value))),
+            (LIB, "_local", Some((1, stride + 0x1018))),
+            (LIB, "_hidden", None),
+            ("/absent", "_exit", None),
+            (LIB, "_missing", None),
+        ] {
+            let (p, answer) = lookup(root, symbol).unwrap();
+            assert_eq!(p, expected);
+            assert_eq!(answer, want);
+        }
+        for (symbol, reason) in [
+            ("_abs", "export_flags"),
+            ("_thread", "tlv_export"),
+            ("_overflow", "bad_slide"),
+            ("_high", "bad_slide"),
+        ] {
+            assert_eq!(lookup(LIB, symbol).unwrap_err().reason(), reason);
+        }
+        assert!(plan_with_lookup(&store[..5], &req, LIB, "_missing").is_err());
+    }
+}

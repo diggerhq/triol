@@ -1,0 +1,22 @@
+F10 BOOT
+F10 DEV 30 net 52:54:00:88:00:01
+F10 DEV 31 net 52:54:00:88:00:02
+F10 CASE default-off pass
+F10 LOOPBACK GET 127.0.0.1:8080 -> 200 (28 bytes)
+F10 CASE loopback-request pass
+F10 LOOPBACK ERRORS refused reset pipe half-close timeout=50ms
+F10 CASE loopback-errors pass
+F10 SEGMENT fixture.tirol.test -> 10.0.88.1; GET 10.0.88.1:80/hello -> 200 (68 bytes)
+F10 CASE segment-request pass
+F10 DNS nxdomain servfail garbled no-forward timeout=200ms
+F10 CASE dns-failures pass
+F10 TIMEOUT absent host after 3 ARPs in 150ms
+F10 CASE segment-timeout pass
+F10 DENY 93.184.216.34:80 -> Err(Denied)
+F10 DENY 10.0.88.99:80 -> Err(Denied)
+F10 DENY 10.0.88.255:80 -> Err(Denied)
+F10 DENY 8.8.8.8:53 (dns) -> Err(Denied)
+F10 CASE denied pass
+F10 STATS client tx=12 rx=8 denied=4 dropped=0 arp=4 nic_tx=12 nic_rx=8 fixture frames=12 dns=6 requests=1 leaks=0
+F10 RESULT pass
+F10 OFF

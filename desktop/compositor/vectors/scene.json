@@ -1,0 +1,19 @@
+{
+  "v": 0,
+  "note": "X01 readback scene. The C client (client/tirol-wl-test.c) draws this; check.py renders the expected frame from this file alone. Colours are 0xAARRGGBB in buffer pixels; argb8888 is premultiplied, xrgb8888 ignores alpha.",
+  "output": {"width": 800, "height": 600, "scale": 2, "background": "0x1d2b36"},
+  "cascade": {"x0": 32, "y0": 24, "dx": 48, "dy": 40},
+  "windows": [
+    {"name": "A", "logical": [200, 150], "buffer_scale": 2, "format": "xrgb8888",
+     "draw": [{"op": "checker", "cell": 20, "colors": ["0x003060a0", "0x00e0e0e0"]}]},
+    {"name": "B", "logical": [120, 80], "buffer_scale": 1, "format": "argb8888",
+     "draw": [{"op": "fill", "rect": [0, 0, 120, 80], "color": "0x80800040"},
+              {"op": "fill", "rect": [10, 10, 20, 20], "color": "0xfff0f0f0"}]}
+  ],
+  "update": {"window": "A", "draw": [
+    {"op": "fill", "rect": [40, 40, 120, 80], "color": "0x00d0a000", "damage": "buffer"},
+    {"op": "fill", "rect": [300, 200, 60, 60], "color": "0x0000a070", "damage": "surface"}
+  ]},
+  "negative": {"feature": "drop-damage", "stale_output_rect": [104, 88, 120, 80],
+               "why": "drop-damage loses wl_surface.damage_buffer, so the update's buffer-damage rectangle (buffer 40,40 120x80 of window A at output 64,48) keeps its old checkerboard"}
+}

@@ -1,0 +1,54 @@
+{
+ "v": 0,
+ "note": "N01-2 Cocotron AppKit arm64 compile measurement. Original shim header, scripts, rules and measured tables. Upstream sources and objc4 headers are fetched at pinned commits into scratch; none are committed.",
+ "records": [
+  {
+   "id": "n01-2-cocotron-appkit",
+   "location": "repo",
+   "paths": ["*", "results/**", "shim/**", "tests/test_check.py", "tools/**"],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": ["Claude Opus 5.5 for Mohamed Habib (ticket N01-2)"],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_4be2e2xfapvh70ea (ticket N01-2 worker)",
+   "license": "Apache-2.0",
+   "status": "recorded",
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "tools/fetch.sh fetches darlinghq/darling-cocotron 28b9a60d5d16a137d6b40a1af7a3089982e2924c, darling-foundation 4bca94dd, darling-corefoundation d11dc471, darling-cfnetwork f8bde411, darlinghq/darling 2e20fd3d with header submodules, and apple-oss-distributions/objc4 ebfe77e6 (objc4-951.7, public headers as R01 stand-in) into scratch; nothing fetched is committed",
+   "notes": "shim/tirol_appkit_shim.h is an original declaration written from the call site's argument use (argc, argv); no upstream text. pins.json and profile.json are copied from N01 (PR #231) research/foundation-choice/candidates.json. results/ holds symbol names (class names, first compiler error lines) only, no object code."
+  },
+  {
+   "id": "cocotron-appkit-link",
+   "location": "repo",
+   "paths": [
+    "link/**", "tests/test_text_link.py"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Codex via OpenComputer"
+   ],
+   "generated": "yes",
+   "generated_by": "Codex via OpenComputer, 2027-01-02",
+   "license": "Apache-2.0",
+   "status": "recorded",
+   "upstream": {},
+   "notices": [],
+   "object_only": false,
+   "unknowns": [],
+   "classes": [],
+   "sdk_access": "none",
+   "redistribution": "owner-decision",
+   "service_use": "Existing pinned N01-2 fetch and verified Ghostty archive cache. Local FreeType and Fontconfig headers. Strict text links consume local I02 Darling libraries.",
+   "notes": "Original diagnostic scripts and measurements. CoreGraphics uses local Cairo headers for compilation only. No upstream sources or binaries included."
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "v": 0,
+ "mutants": [
+  {"mutant": 1, "bug": "Overlay and HardLight operands swapped", "vectors_failed": "Overlay HardLight", "grid_failed": "Overlay HardLight", "expected": "Overlay HardLight", "caught": true},
+  {"mutant": 2, "bug": "blend applied to premultiplied values as if unpremultiplied", "vectors_failed": "Multiply Screen Overlay Darken Lighten ColorDodge ColorBurn SoftLight HardLight Difference Exclusion Hue Saturation Color Luminosity", "grid_failed": "Multiply Screen Overlay Darken Lighten ColorDodge ColorBurn SoftLight HardLight Difference Exclusion Hue Saturation Color Luminosity", "expected": "Multiply Screen Overlay Darken Lighten ColorDodge ColorBurn SoftLight HardLight Difference Exclusion Hue Saturation Color Luminosity", "caught": true},
+  {"mutant": 3, "bug": "PlusDarker implemented as PlusLighter", "vectors_failed": "PlusDarker", "grid_failed": "PlusDarker", "expected": "PlusDarker", "caught": true}
+ ]
+}

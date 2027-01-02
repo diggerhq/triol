@@ -31,9 +31,9 @@ BUGS = [
      "                self.stack_free[idx] = true;\n                self.failed_spawns += 1;",
      "                self.failed_spawns += 1;"),
     ("teardown_on_fault", "a fault kills only the faulting thread", "qemu/src/main.rs",
-     "                out!(\"F03Q FAULT ec={ec:02x}\");\n                end_process(\"fault\", f)",
-     "                out!(\"F03Q FAULT ec={ec:02x}\");\n"
-     "                let _ = k().s.exit(ExitStatus::Canceled);\n                dispatch(f)"),
+     "    out!(\"F03Q FAULT ec={ec:02x}\");\n    end_process(\"fault\", f)",
+     "    out!(\"F03Q FAULT ec={ec:02x}\");\n"
+     "    let _ = k().s.exit(ExitStatus::Canceled);\n    dispatch(f)"),
     ("last_thread_exit", "detach frees a live thread", "src/sched.rs",
      "if matches!(t.state, State::Exited(_)) {\n            self.free(slot);",
      "if true {\n            self.free(slot);"),

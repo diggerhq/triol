@@ -1,0 +1,32 @@
+[package]
+name = "tirol-readback-guest"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[[bin]]
+name = "tirol-readback-guest"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+# M01's driver (2D resources, transfer, flush) and F09's virtio-mmio registers.
+tirol-virtio-gpu = { path = "../../../drivers/virtio-gpu" }
+tirol-virtio = { path = "../../../drivers/virtio" }
+
+[features]
+# Negative control: at checkpoint `focus` the guest recolours window-a in its backing but skips
+# that rectangle's TRANSFER_TO_HOST_2D, so the host keeps the stale pixels.
+stale-rect = []
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+debug = 1
+
+# Standalone until the coordinator links crates.
+[workspace]

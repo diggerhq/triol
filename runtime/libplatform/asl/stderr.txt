@@ -1,0 +1,9 @@
+level 0 %f
+level 1 %f
+level 2 %f
+level 3 %f
+level 4 %f
+level 5 %f
+cli: failure
+ [Message literal %s [Level 7]]
+ [Message literal %s [Level 7]] [Level 3]
