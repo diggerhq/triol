@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-q03-3-cg-hello",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["OpenComputer X02-1 worker", "OpenComputer Q03-3 worker"],
+    "generated": "yes",
+    "generated_by": "Codex X02-1 and Q03-3, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": [],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": [],
+    "notes": "Adapted from Tirol X02-1 b0e99285 and Q03-2 3d3402d4. See README for pins and host dependencies. X02 MIT Wayland and generated headers stay in temporary build storage. No Apple SDK."
+  }]
+}
