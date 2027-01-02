@@ -420,6 +420,26 @@ static u64 *user_leaf(u64 va) {
   return (*p & 3) == PAGE ? p : 0;
 }
 
+#ifdef C05_ENTRY_OWNER
+/* Only this dedicated window projects K02 frames. No ORIGINAL_RW bit:
+ * ordinary arena and launch-page replacement paths must not change them. */
+u32 c05_entry_window(u64 va, u64 pa, u64 len, u32 install) {
+  if (va != 0x180000000ul || (len != 16384 && len != 32768) || (pa & 0x3fff)) return 4;
+  for (u64 off = 0; off < len; off += 16384) {
+    u64 *p = user_leaf(va + off);
+    if (install ? p != 0 : (!p || (*p & OA_MASK) != pa + off)) return 3;
+  }
+  for (u64 off = 0; off < len; off += 16384) {
+    if (install) {
+      map_user(va + off, pa + off, 3);
+      *user_leaf(va + off) &= ~ORIGINAL_RW;
+    } else *user_leaf(va + off) = 0;
+  }
+  __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  return 0;
+}
+#endif
+
 /* Replace a private launch page with zero-filled anonymous memory in place.
  * EL0 is stopped. Never change permissions, touch the arena or replace a
  * permanent mapping. Launch pages outside the arena cannot be deallocated. */
@@ -547,6 +567,9 @@ static u32 task_rpc(const u64 *f) {
   /* Check the complete reply before borrowing the arena for dispatch. */
   u32 writable = recv >= 56 && user_writable(addr, 56) ? 56 :
                  recv >= 52 && user_writable(addr, 52) ? 52 : 0;
+#ifdef C05_ENTRY_OWNER
+  if (recv >= 64 && user_writable(addr, 64)) writable = 64;
+#endif
   u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, names, writable);
   if (status) return status;
   u64 capacity = ARENA_COUNT * 16384ul;
@@ -772,6 +795,10 @@ static void serve(u64 kind, u64 *f) {
 #ifdef C05_DISPLAY
       extern void c05_readback(struct files *);
       if (thread_ready) c05_readback(&C05_FILES);
+#endif
+#ifdef C05_ENTRY_OWNER
+      extern u32 c05_entry_finish(struct ports *);
+      if (thread_ready && c05_entry_finish(&C05_PORTS)) die("entry cleanup");
 #endif
       puts_("C05 K EXIT status=");
       putdec(f[0] & 0xff);

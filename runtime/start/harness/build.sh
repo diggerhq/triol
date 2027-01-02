@@ -20,6 +20,10 @@ if [ "${C05_UNIX:-0}" = 1 ]; then
   [ "${C05_SINGLE_CHILD:-0}" != 1 ] && [ "${C05_SERIAL_STDIN:-0}" != 1 ] || { echo "Unix profile needs one task and no serial input" >&2; exit 1; }
   KF="$KF -DC05_UNIX"
 fi
+if [ "${C05_ENTRY_OWNER:-0}" = 1 ]; then
+  [ "${C05_UNIX:-0}" != 1 ] && [ "${C05_SINGLE_CHILD:-0}" != 1 ] || { echo "entry-owner needs one base task" >&2; exit 1; }
+  KF="$KF -DC05_ENTRY_OWNER"
+fi
 clang $KF -I "$fp/include" -c "$here/kernel.c" -o "$out/kernel.o"
 clang --target=aarch64-none-elf -c "$here/boot.S" -o "$out/boot.o"
 clang --target=aarch64-none-elf -c "$here/enter_el0.S" -o "$out/enter_el0.o"
@@ -30,6 +34,7 @@ root=$(cd "$here/../../.." && pwd -P)
 export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$root=/triol"
 set --
 if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- --features sample-files; fi
+if [ "${C05_ENTRY_OWNER:-0}" = 1 ]; then set -- "$@" --features entry-owner; fi
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then set -- "$@" --features serial-stdin; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then set -- "$@" --features single-child; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then set -- "$@" --features ext2; fi
