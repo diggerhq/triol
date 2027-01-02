@@ -139,3 +139,25 @@ dependency and main saw initialized and zero-fill values (exit 37). Missing,
 late and removed registration each stopped with `tlv_unregistered_image`.
 This exercises synthetic callers only. The full jq import set and L01-2
 independent guest evaluation remain separate.
+
+## Reproduce the jq data import boundary
+
+With LLVM and the pinned #443 I07 snapshot available locally, run from the root:
+
+```sh
+git fetch origin refs/pull/443/head
+bash runtime/libsystem/tests/rune-route.sh
+```
+
+The tiny arm64 caller references the data symbol `__DefaultRuneLocale`.
+The direct C04 link fails, and the same caller links against the scratch
+umbrella with the ordinal still pointing at libSystem. The #443 interface
+describes #229's L05 exports only. It supplies no executable implementation.
+Planning that caller against the normal provider gives `unresolved_symbol`.
+Against the scratch umbrella A12 reports `reexport_dylib` before binding.
+
+For guest adoption, L02/A12 must resolve re-exports with the original
+ordinal and C03 must validate the final provider address. Stage the real
+L05 image and its dependencies before checking the in-memory locale data
+and rerunning #487. The protected default stays unchanged. A fake data
+object cannot satisfy inline ctype table reads.
