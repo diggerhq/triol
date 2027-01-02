@@ -1,0 +1,4 @@
+_UAZoomChangeFocus
+_UAZoomEnabled
+__AXSEnhanceTextLegibilityEnabled
+_kAXSEnhanceTextLegibilityChangedNotification
