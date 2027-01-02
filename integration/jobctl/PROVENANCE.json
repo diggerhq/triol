@@ -1,0 +1,36 @@
+{
+  "v": 0,
+  "note": "I05-3 job-control evidence",
+  "records": [
+    {
+      "id": "tirol-i05-3-jobctl",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenAI Codex I05-3 worker"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "public-docs",
+      "classes": [
+        "apple-interface-facts"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Darwin selectors are provisional pending reference capture."
+      ],
+      "notes": "Original C, Python and shell. Interface facts from project contracts, K14, K03 and K11. Uses in-tree C05 build conventions and K14 mutation site. Generated text logs only, no SDK or binary."
+    }
+  ]
+}
