@@ -1,0 +1,87 @@
+--- Shapes.swift
++++ Shapes.swift
+@@ -2,0 +3,5 @@
++#if os(macOS)
++import HostingKit
++#else
++import struct Foundation.CGSize
++#endif
+@@ -71 +76 @@
+-    private let level: Int
++    private let level: Int32
+@@ -144,2 +149,2 @@
+-    public func fill<S: ShapeStyle>(_ style: S) -> _ShapeView<Self, S> {
+-        .init(shape: self, style: style)
++    public func fill<S: ShapeStyle>(_ style: S, style fillStyle: FillStyle = .init()) -> _ShapeView<Self, S> {
++        .init(shape: self, style: style, fillStyle: fillStyle)
+@@ -160 +165 @@
+-private struct Outline: ShapeMask {
++struct Outline: ShapeMask {
+@@ -163,0 +169 @@
++    var style: RoundedCornerStyle = .circular
+@@ -192,0 +199 @@
++        if style == .continuous { return dx*dx*dx*dx + dy*dy*dy*dy <= 1 }
+@@ -199 +206 @@
+-    public var mask: some ShapeMask { Outline(kind: .box) }
++    public var mask: some PathMask { Outline(kind: .box) }
+@@ -202 +209 @@
+-        public var mask: some ShapeMask { Outline(kind: .box, inset: amount) }
++        public var mask: some PathMask { Outline(kind: .box, inset: amount) }
+@@ -208,3 +215,18 @@
+-    let radius: CGFloat
+-    public init(cornerRadius: CGFloat) { radius = cornerRadius }
+-    public var mask: some ShapeMask { Outline(kind: .round(radius.native)) }
++    public let cornerSize: CGSize
++    public let style: RoundedCornerStyle
++    public init(cornerRadius: CGFloat, style: RoundedCornerStyle = .circular) {
++        #if os(macOS)
++        cornerSize = CGSize(width: cornerRadius, height: cornerRadius)
++        #else
++        cornerSize = CGSize(width: cornerRadius.native, height: cornerRadius.native)
++        #endif
++        self.style = style
++    }
++    private var radius: Double {
++        #if os(macOS)
++        min(cornerSize.width.native, cornerSize.height.native)
++        #else
++        min(Double(cornerSize.width), Double(cornerSize.height))
++        #endif
++    }
++    public var mask: some PathMask { Outline(kind: .round(radius), style: style) }
+@@ -214 +236 @@
+-        public var mask: some ShapeMask { Outline(kind: .round(base.radius.native), inset: amount) }
++        public var mask: some PathMask { Outline(kind: .round(base.radius), inset: amount, style: base.style) }
+@@ -221,2 +243,6 @@
+-    public init(cornerRadii: RectangleCornerRadii) { radii = cornerRadii }
+-    public var mask: some ShapeMask { Outline(kind: .uneven(radii)) }
++    public let style: RoundedCornerStyle
++    public init(cornerRadii: RectangleCornerRadii, style: RoundedCornerStyle = .circular) {
++        radii = cornerRadii
++        self.style = style
++    }
++    public var mask: some PathMask { Outline(kind: .uneven(radii), style: style) }
+@@ -227 +253 @@
+-    public var mask: some ShapeMask { Outline(kind: .circle) }
++    public var mask: some PathMask { Outline(kind: .circle) }
+@@ -231,2 +257,3 @@
+-    public init() {}
+-    public var mask: some ShapeMask { Outline(kind: .capsule) }
++    public let style: RoundedCornerStyle
++    public init(style: RoundedCornerStyle = .circular) { self.style = style }
++    public var mask: some PathMask { Outline(kind: .capsule, style: style) }
+@@ -233,0 +261 @@
++        let base: Capsule
+@@ -235 +263 @@
+-        public var mask: some ShapeMask { Outline(kind: .capsule, inset: amount) }
++        public var mask: some PathMask { Outline(kind: .capsule, inset: amount, style: base.style) }
+@@ -237 +265 @@
+-    public func inset(by amount: CGFloat) -> _Inset { .init(amount: amount.native) }
++    public func inset(by amount: CGFloat) -> _Inset { .init(base: self, amount: amount.native) }
+@@ -243,0 +272 @@
++    public let fillStyle: FillStyle
+@@ -255,0 +285 @@
++    public let fillStyle: FillStyle
+@@ -260 +290 @@
+-                               scheme: env.colorScheme)
++                               scheme: env.colorScheme, fillStyle: view.value.fillStyle)
