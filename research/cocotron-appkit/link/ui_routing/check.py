@@ -395,7 +395,8 @@ if shared:
     # The shared-Foundation profile links no stand-in, so its fixups differ
     # from the pins above. They come from its own ARM64 replay (SDK, scratch
     # 0228e344 of this checker for the timeline).
-    fixups = (None if chosen
+    fixups = ((524, {"rebase": 4379, "bind": 806}) if len(chosen) == len(GROUPS)  # SDK, #899 2050b705
+              else None if chosen
               else (452, {"rebase": 3844, "bind": 673}) if popover  # SDK, #889 86c1e93d with ColorKit
               else (448, {"rebase": 3677, "bind": 647}) if transition  # SDK, #889 676f6412
               else (448, {"rebase": 3633, "bind": 638}) if selection  # SDK, #889 86c1e93d

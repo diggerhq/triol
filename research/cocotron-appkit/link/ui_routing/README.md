@@ -115,7 +115,11 @@ weak).
 
 Each flag implies `--popover`; `--ghostty` selects all six. Coverage adds
 each group's measured imports to the popover profile, so all six give
-(654, 192, 654, 4). Fixups stay unpinned until the SDK replay measures them.
+(654, 192, 654, 4): no strong Ghostty import is left. The SDK replay of
+2050b705 pins the shared `--ghostty` fixups at 524 imports, 806 binds and
+4379 rebases (SDK SwiftUI 71307734). Subsets stay unpinned. The Linux step
+of `--values` compiles runtime/oslog/runtime.c and decode.c from the
+repository root, so a source archive for it must include runtime/oslog.
 
 | Flag | Layer | Imports | Shared-build additions |
 | --- | --- | --- | --- |
