@@ -13,6 +13,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 from link.check import digest, output, probe
 from link.ui_modifier import check as layout
 from link.ui_representable import check as prior
+from link.ui_routing import shims
 
 require = probe.require_equal
 
@@ -202,6 +203,8 @@ def check_group(
     field=None,
     controls=None,
     effects=None,
+    timeline=None,
+    foundation=None,
 ):
     work = a.work
     work.mkdir()
@@ -246,6 +249,7 @@ def check_group(
         *([field / "FieldDemand.swift"] if field else []),
         *([controls / "ControlsDemand.swift"] if controls else []),
         *([effects / "CompositingDemand.swift"] if effects else []),
+        *([timeline / "TimelineDemand.swift"] if timeline else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -279,6 +283,8 @@ def check_group(
         group |= layout.read(controls / "imports.txt")
     if effects:
         group |= layout.read(effects / "imports.txt")
+    if timeline:
+        group |= layout.read(timeline / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -368,10 +374,11 @@ def check_group(
         require("Foundation ordinal 4", probe.macho.read(data)["dylibs"][3]["name"],
                 "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation")
         require("Ghostty URL metadata", sorted((o, w) for n, o, w in probe.chained(data) if n == url), [(4, False)])
-        support = {"_$s7SwiftUI6ToggleVMa", "_$s7SwiftUI4LinkVMa", "_$s7SwiftUI12ProgressViewVMa", url}
-        require("controls support outside measured imports", support & (strong | weak), set())
-        names |= support
-        demand |= support
+        support = {"_$s7SwiftUI6ToggleVMa", "_$s7SwiftUI4LinkVMa", "_$s7SwiftUI12ProgressViewVMa"}
+        require("controls support outside measured imports", (support | {url}) & (strong | weak), set())
+        # With a shared Foundation, URL comes from that provider, not SwiftUI.
+        names |= support if foundation else support | {url}
+        demand |= support | {url}
     if effects:
         # The consumer stores each effect. Frozen effects with known layout
         # bind direct metadata; the generic mask and the resilient BlendMode
@@ -385,6 +392,24 @@ def check_group(
         require("effects support outside measured imports", support & (strong | weak), set())
         names |= support
         demand |= support
+    if timeline:
+        # The consumer builds both timelines: the view's accessor, and the
+        # every-minute schedule's metadata and conformance for the init.
+        # Its content closures take Date. Ghostty binds Date's accessor and
+        # descriptor strongly from Foundation (ordinal 4); as with URL, the
+        # strict client finds them in the stand-in linked into SwiftUI.
+        date = {"_$s10Foundation4DateVMa", "_$s10Foundation4DateVMn"}
+        require("Ghostty Date metadata",
+                sorted((n, o, w) for n, o, w in probe.chained(data) if n in date),
+                sorted((n, 4, False) for n in date))
+        support = {
+            "_$s7SwiftUI12TimelineViewVMa",
+            "_$s7SwiftUI27EveryMinuteTimelineScheduleVAA0eF0AAMc",
+            "_$s7SwiftUI27EveryMinuteTimelineScheduleVN",
+        }
+        require("timeline support outside measured imports", (support | date) & (strong | weak), set())
+        names |= support if foundation else support | date
+        demand |= support | date
     layout.write_names(work / "exports", names)
     ids = [
         prior.CORE,
@@ -404,8 +429,17 @@ def check_group(
     providers[3] = a.numeric / Path(ids[3]).name
     providers[9] = a.combine
     objects = [] if keyboard else [a.base / "Shortcuts.o", a.base / "Constants.o"]
+    if foundation:
+        # The shared Foundation (#857 build) replaces the SDK stub. It is a
+        # scratch result, so it is checked by install name and by its own
+        # direct definitions of every Foundation name the client demands.
+        providers[5] = foundation
+        require("shared Foundation install name", probe.macho.read(foundation.read_bytes())["id"], prior.FD)
+        direct = prior.exports(foundation)
+        require("shared Foundation definitions", sorted(n for n in demand if shims.foundation_owned(n) and n not in direct), [])
     for p in [*providers, *objects]:
-        require(p.name, digest(p), pins[p.name])
+        if p != foundation:
+            require(p.name, digest(p), pins[p.name])
     for install_name, sha in libraries:
         ids.append(install_name)
         provider = a.sdk / install_name[1:]
@@ -436,6 +470,14 @@ def check_group(
         image,
     )
     require("exports", prior.exports(image), names)
+    if timeline and not foundation:
+        # Negative control for the strict client: the same image without the
+        # stand-in's Date exports.
+        layout.write_names(work / "exports-nodate", names - date)
+        run(*ld, "-dylib", "-install_name", prior.LIB, "-compatibility_version", "1",
+            "-current_version", "1", *objects, *providers[:9], "Full.o", *providers[9:],
+            "-exported_symbols_list", "exports-nodate", "-o", work / "NoDate")
+        require("exports without Date", prior.exports(work / "NoDate"), names - date)
     meta = probe.macho.read(image.read_bytes())
     require(
         "image",

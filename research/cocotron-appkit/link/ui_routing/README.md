@@ -33,6 +33,48 @@ into this research image. It verifies URLWithString: and the item
 provider conformance selector on the real Foundation binary. This does
 not establish Foundation.URL ABI compatibility with existing clients.
 
+### Shared Foundation
+
+To drop the stand-in and use the Foundation from
+[#857's shared build](../swift_foundation/README.md) instead, set
+FOUNDATION_OUTPUT to that build's OUT. Also set FOUNDATION_INCLUDES to the
+Clang module directories its module needs, joined with `:`. For example,
+use `$PWD/link/swift_url:$PWD/link/swift_date/interop` for
+URL, Date and AttributedString.
+
+In this mode no URL.o is built. SwiftUI compiles with `-I OUT` and links
+OUT/Foundation as ordinal 6 in place of the SDK stub. That provider must
+carry Foundation's install name and define every Foundation name the
+client needs. SwiftUI must not export or send URLWithString:, and it
+must not define any Foundation-owned `$s10Foundation` symbol; its own
+extensions, such as the `AttributeScopes.SwiftUIAttributes` keys
+(`$s10Foundation15AttributeScopesO7SwiftUIE…`), are SwiftUI's
+(`shims.foundation_owned`). Every Foundation bind
+must be at ordinal 6. The strict client links OUT/Foundation and binds
+URL and Date metadata there; each group name is checked by the library it
+binds to, not by ordinal. Dropping that provider must break the link
+on both Date names.
+
+Those interop modules declare their own narrow NSString, NSURL, NSDate
+and other classes and types for #857's minimal sysroot. SwiftUI also sees
+the SDK's AppKit and Foundation headers through ColorKit.h, Bridge.h and
+`ui_routing/Routing.h`, so Clang rejects the two as different definitions.
+`ui_routing/shims.py` therefore copies each FOUNDATION_INCLUDES directory
+and rewrites every header there. The rewritten header imports
+`<Foundation/Foundation.h>` and drops NS-named class interfaces, protocols,
+typedefs, enums and externs. It keeps categories, helpers and module
+names. Module maps named for an SDK module, such as `Foundation`, are
+dropped. The SDK profiles have no Darwin module, so
+swift_data/darwin's `Darwin` libc module is kept with its header
+unchanged. Other module maps keep `header`, `export *`, `link` and
+`requires` members (TirolCoding `requires objc`); any other member is an
+error. A directory with headers and no module map, such as
+`swift_string/shared`, is passed with `-I` only. The Swift references in Foundation.swiftmodule then resolve to
+the SDK's single definition. `tests/test_foundation_shims.py` compiles
+both forms on Linux. The narrow module reproduces the ARM64 error, and the
+shim builds an object that calls an SDK-only method through the Swift
+module. The ARM64 replay is the first build of this combination.
+
 The Linux client uses Foundation.URL and actual byte payloads keyed by
 media type. It tests action replacement, snapshot independence, handled
 and discarded URLs, and both outcomes of an injected system handler.

@@ -9,11 +9,20 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from link.ui_image import check as image
+from link.ui_routing import shims
 
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
-effects = HERE.parent / "ui_effects" if "--effects" in sys.argv else None
+# FOUNDATION_OUTPUT is the OUT of #857's shared build (OUT/Foundation and
+# OUT/Foundation.swiftmodule). FOUNDATION_INCLUDES lists, with the path
+# separator, the Clang module directories that module needs, such as
+# swift_url (TirolURLInterop) and swift_date/interop. When set, SwiftUI compiles and
+# links against that Foundation and no stand-in is built.
+shared = Path(os.environ["FOUNDATION_OUTPUT"]).resolve() if os.environ.get("FOUNDATION_OUTPUT") else None
+includes = [Path(d).resolve() for d in os.environ.get("FOUNDATION_INCLUDES", "").split(os.pathsep) if d]
+timeline = HERE.parent / "ui_timeline" if "--timeline" in sys.argv else None
+effects = HERE.parent / "ui_effects" if timeline or "--effects" in sys.argv else None
 controls = HERE.parent / "ui_controls" if effects or "--controls" in sys.argv else None
 field = HERE.parent / "ui_field" if controls or "--field" in sys.argv else None
 items = HERE.parent / "ui_items" if field or "--items" in sys.argv else None
@@ -22,7 +31,7 @@ access = HERE.parent / "ui_accessibility" if layer or "--accessibility" in sys.a
 scroll = HERE.parent / "ui_scroll" if access or "--scroll" in sys.argv else None
 editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
 keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
-for option in ("--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
+for option in ("--timeline", "--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
     if option in sys.argv:
         sys.argv.remove(option)
 a = button.arguments(__doc__)
@@ -64,7 +73,13 @@ flags = [
     "-Xcc",
     f"-fmodule-map-file={raster}/module.modulemap",
 ]
-for mode, name in [
+if shared:
+    require("shared Foundation module", (shared / "Foundation.swiftmodule").exists(), True)
+    flags.extend(["-I", shared])
+    # The interop modules redeclare NSString, NSURL and the rest for #857's
+    # minimal sysroot; here they are rebuilt on the SDK's Foundation (shims.py).
+    flags.extend(shims.flags(shims.build(includes, host / "shims")))
+for mode, name in [] if shared else [
     ("-emit-object", "URL.o"),
     ("-emit-module", "Foundation.swiftmodule"),
 ]:
@@ -75,7 +90,8 @@ for mode, name in [
             "-module-name",
             "Foundation",
             mode,
-            HERE / "URL.swift",
+            # Timeline contexts return Date, so the stand-in gains one.
+            *(["-wmo", HERE / "URL.swift", timeline / "Date.swift"] if timeline else [HERE / "URL.swift"]),
             "-o",
             host / name,
         ],
@@ -121,6 +137,10 @@ if controls:
 
 if effects:
     extra.append(effects / "Compositing.swift")
+
+
+if timeline:
+    extra.append(timeline / "Timeline.swift")
 
 
 originals = {}
@@ -220,11 +240,14 @@ def clients(raster, obj, lib):
         result.append(("controls", ["-parse-as-library", controls / "Host.swift"]))
     if effects:
         result.append(("effects", ["-parse-as-library", effects / "Host.swift"]))
+    if timeline:
+        result.append(("timeline", ["-parse-as-library", timeline / "Host.swift"]))
     return result
 
 
-if effects:
-    # Fixup counts come from the ARM64 link, which only the SDK replay runs.
+if timeline:
+    coverage, fixups = (654, 143, 605, 4), (411, {"rebase": 3578, "bind": 605})
+elif effects:
     coverage, fixups = (654, 133, 595, 4), (380, {"rebase": 3464, "bind": 555})
 elif controls:
     coverage, fixups = (654, 124, 586, 4), (380, {"rebase": 3338, "bind": 554})
@@ -245,6 +268,13 @@ elif keyboard:
 else:
     coverage, fixups = (654, 17, 479, 4), (340, {"rebase": 2543, "bind": 462})
 
+if shared:
+    # The shared-Foundation profile links no stand-in, so its fixups differ
+    # from the pins above. They come from its own ARM64 replay (SDK, scratch
+    # 0228e344 of this checker for the timeline).
+    fixups = (419, {"rebase": 3554, "bind": 599}) if timeline else None
+    print("shared Foundation", button.digest(shared / "Foundation"), flush=True)
+
 UT = "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
 framework, group, *_ = button.check_group(
     a,
@@ -261,10 +291,12 @@ framework, group, *_ = button.check_group(
     field=field,
     controls=controls,
     effects=effects,
+    timeline=timeline,
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
-    linked_objects=[host / "raster.o", host / "Present.o", host / "URL.o"],
+    linked_objects=[host / "raster.o", host / "Present.o", *([] if shared else [host / "URL.o"])],
+    foundation=shared / "Foundation" if shared else None,
     libraries=[
         (image.FT, "50eb8c5878b0497f71e3b9a7e4210da292a57abc9904cecedbd4cd63098b0c1f"),
         (image.CG, "48ddc4b443623091e2ddd6abe971d70d11b0d831f688ba1542f9b4948e94c033"),
@@ -285,6 +317,8 @@ providers = [
     a.numeric / "libswiftCoreGraphics.dylib",
     # The separate layering client's value witnesses call bzero.
     a.sdk / "usr/lib/libSystem.B.dylib",
+    # Only the shared Foundation provides URL and Date to the strict client.
+    *([shared / "Foundation"] if shared else []),
     # UT stays last: the negative control below drops it.
     uti / Path(UT).name,
 ]
@@ -292,17 +326,39 @@ client = a.work / "StrictClient"
 cmd = [*ld, "-dylib", a.work / "Client.o", *providers]
 subprocess.run([*cmd, "-o", client], check=True)
 bindings = button.probe.chained(client.read_bytes())
-require("strict client", {n for n, o, w in bindings if o == 1 and not w} & group, group)
 require("client ordinals", all(o > 0 and not w for n, o, w in bindings), True)
+FD = button.prior.FD
+swiftui = button.probe.macho.read(framework.read_bytes())["id"]
+dylibs = button.probe.macho.read(client.read_bytes())["dylibs"]
+# Every group name binds by library: SwiftUI's to SwiftUI, and with the
+# shared Foundation, Foundation's (URL and Date metadata) to Foundation.
+require("strict client", {n: dylibs[o - 1]["name"] for n, o, w in bindings if n in group},
+        {n: FD if shared and shims.foundation_owned(n) else swiftui for n in group})
+# Ghostty binds URL and Date metadata from Foundation (ordinal 4, checked in
+# check_group). With the shared Foundation the strict client binds them to it;
+# otherwise it has no Foundation and the SwiftUI stand-in exports them.
+owner = FD if shared else swiftui
 if controls:
-    # Ghostty binds URL metadata from Foundation (checked at ordinal 4 in
-    # check_group); the strict client has no Foundation and must resolve its
-    # own ordinal to the SwiftUI provider, whose URL.o stand-in exports it.
-    url = [(o, w) for n, o, w in bindings if n == "_$s10Foundation3URLVMa"]
-    require("strict URL metadata binds", len(url) == 1 and not url[0][1], True)
-    dylibs = button.probe.macho.read(client.read_bytes())["dylibs"]
-    require("strict URL provider", dylibs[url[0][0] - 1]["name"],
-            button.probe.macho.read(framework.read_bytes())["id"])
+    url = [(dylibs[o - 1]["name"], w) for n, o, w in bindings if n == "_$s10Foundation3URLVMa"]
+    require("strict URL metadata provider", url, [(owner, False)])
+if timeline:
+    date = sorted((n, dylibs[o - 1]["name"], w) for n, o, w in bindings if n.startswith("_$s10Foundation4DateV"))
+    require("strict Date binds", date,
+            [("_$s10Foundation4DateVMa", owner, False), ("_$s10Foundation4DateVMn", owner, False)])
+    # Negative control: the same link without the Date provider must fail.
+    missing = ([p for p in providers if p != shared / "Foundation"] if shared
+               else [framework.parent / "NoDate", *providers[1:]])
+    nodate = subprocess.run([*ld, "-dylib", a.work / "Client.o", *missing,
+                             "-o", a.work / "nodate"], capture_output=True, text=True, check=False)
+    require("strict client without Date provider",
+            nodate.returncode != 0 and "_$s10Foundation4DateVMn" in nodate.stderr
+            and "_$s10Foundation4DateVMa" in nodate.stderr, True)
+if shared:
+    # No Foundation definition may be linked into SwiftUI itself.
+    require("SwiftUI Foundation definitions",
+            sorted(n for n in button.prior.exports(framework) if shims.foundation_owned(n)), [])
+    require("SwiftUI Foundation binds", all(
+        o == 6 for n, o, _ in button.probe.chained(framework.read_bytes()) if shims.foundation_owned(n)), True)
 failure = subprocess.run(
     [*cmd[:-1], "-o", a.work / "missing"], capture_output=True, text=True, check=False
 )
@@ -321,7 +377,9 @@ for selector, method in [
     ),
     ("URLWithString:", "+[NSURL(NSURL) URLWithString:]"),
 ]:
-    require(selector, selector in info["selectors"], True)
+    # The stand-in URL sends URLWithString: from SwiftUI; a shared Foundation
+    # owns URL parsing, so SwiftUI must not.
+    require(selector, selector in info["selectors"], not (shared and selector == "URLWithString:"))
     require(method, any(method in line for line in methods), True)
 require(
     "native routing imports",
@@ -331,7 +389,7 @@ require(
         if o == 13 or n == "_OBJC_CLASS_$_NSURL"
     },
     {
-        ("_OBJC_CLASS_$_NSURL", 6),
+        *([] if shared else [("_OBJC_CLASS_$_NSURL", 6)]),
         ("_$s22UniformTypeIdentifiers6UTTypeVMn", 13),
         ("_$s22UniformTypeIdentifiers6UTTypeVMa", 13),
         ("_$s22UniformTypeIdentifiers6UTTypeV10identifierSSvg", 13),
