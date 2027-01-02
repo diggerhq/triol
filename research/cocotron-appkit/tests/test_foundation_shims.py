@@ -94,7 +94,14 @@ class Strip(unittest.TestCase):
         self.assertIn("module TirolURLInterop", kept)
         self.assertNotIn("Foundation", kept)
         self.assertNotIn("Darwin", kept)
-        for bad in ('module X { umbrella "." }\n', 'module X { header "a.h" }\nexplicit\n'):
+        coding = 'module TirolCoding {\n    requires objc\n    header "Coding.h"\n    export *\n}\n'
+        self.assertEqual(shims.modules(coding), coding)
+        several = 'module X {\n  requires objc, !cplusplus\n  header "a.h"\n}\n'
+        self.assertEqual(shims.modules(several), several)
+        for bad in ('module X { umbrella "." }\n', 'module X { header "a.h" }\nexplicit\n',
+                    'module X { requires }\n', 'module X { requires objc, }\n',
+                    'module X { requires objc\n textual header "a.h" }\n',
+                    'module X { requires objc config_macros A }\n'):
             with self.assertRaises(ValueError):
                 shims.modules(bad)
 
@@ -113,6 +120,22 @@ class Strip(unittest.TestCase):
             self.assertEqual((out / "underlying/module.modulemap").read_text(), "")
             self.assertFalse((out / "URL.swift").exists())
             self.assertIn("@interface NSURL :", (source / "Interop.h").read_text())
+
+    def test_header_only(self):
+        with tempfile.TemporaryDirectory() as work:
+            work = Path(work)
+            mapped, shared = work / "swift_url", work / "shared"
+            for d in (mapped, shared):
+                d.mkdir()
+                (d / "Interop.h").write_text(NARROW)
+            (mapped / "module.modulemap").write_text('module TirolURLInterop { requires objc header "Interop.h" }\n')
+            out = shims.build([mapped, shared], work / "shims")
+            self.assertEqual(shims.flags(out), [
+                "-I", str(out[0]), "-Xcc", f"-fmodule-map-file={out[0]}/module.modulemap",
+                "-I", str(out[1]),
+            ])
+            self.assertIn("requires objc", (out[0] / "module.modulemap").read_text())
+            self.assertNotIn("@interface NSString :", (out[1] / "Interop.h").read_text())
 
 
 SDK = """__attribute__((objc_root_class)) @interface NSObject

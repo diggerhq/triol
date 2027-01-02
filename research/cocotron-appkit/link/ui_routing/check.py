@@ -78,8 +78,7 @@ if shared:
     flags.extend(["-I", shared])
     # The interop modules redeclare NSString, NSURL and the rest for #857's
     # minimal sysroot; here they are rebuilt on the SDK's Foundation (shims.py).
-    for directory in shims.build(includes, host / "shims"):
-        flags.extend(["-I", directory, "-Xcc", f"-fmodule-map-file={directory}/module.modulemap"])
+    flags.extend(shims.flags(shims.build(includes, host / "shims")))
 for mode, name in [] if shared else [
     ("-emit-object", "URL.o"),
     ("-emit-module", "Foundation.swiftmodule"),

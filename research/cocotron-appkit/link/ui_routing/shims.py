@@ -87,7 +87,11 @@ def strip(text, sdk_header=SDK_HEADER):
 
 
 _MODULE = re.compile(r"(?:framework\s+)?module\s+(\w+)\s*(\[[^\]]*\]\s*)*\{(.*?)\}", re.S)
-_MEMBER = re.compile(r'\s*(?:header\s+"[^"]+"|export\s+\*|link\s+"[^"]+")\s*')
+# requires keeps the module's feature list (TirolCoding: requires objc) as is.
+_MEMBER = re.compile(
+    r'\s*(?:header\s+"[^"]+"|export\s+\*|link\s+"[^"]+"'
+    r"|requires\s+!?\w+(?:\s*,\s*!?\w+)*(?=\s|$))\s*"
+)
 
 
 def modules(text):
@@ -116,6 +120,17 @@ def build(directories, destination, sdk_header=SDK_HEADER):
         for modulemap in sorted(target.rglob("module.modulemap")):
             modulemap.write_text(modules(modulemap.read_text()))
         result.append(target)
+    return result
+
+
+def flags(directories):
+    """Compiler flags for shim directories: -I for each, and the module map
+    only where one exists (swift_string/shared has a header and no map)."""
+    result = []
+    for directory in directories:
+        result.extend(["-I", str(directory)])
+        if (Path(directory) / "module.modulemap").exists():
+            result.extend(["-Xcc", f"-fmodule-map-file={directory}/module.modulemap"])
     return result
 
 

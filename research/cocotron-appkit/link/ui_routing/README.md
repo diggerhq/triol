@@ -60,7 +60,10 @@ and rewrites every header there. The rewritten header imports
 `<Foundation/Foundation.h>` and drops NS-named class interfaces, protocols,
 typedefs, enums and externs. It keeps categories, helpers and module
 names. Module maps named for an SDK module, such as `Foundation`, are
-dropped. The Swift references in Foundation.swiftmodule then resolve to
+dropped. Other module maps keep `header`, `export *`, `link` and
+`requires` members (TirolCoding `requires objc`); any other member is an
+error. A directory with headers and no module map, such as
+`swift_string/shared`, is passed with `-I` only. The Swift references in Foundation.swiftmodule then resolve to
 the SDK's single definition. `tests/test_foundation_shims.py` compiles
 both forms on Linux. The narrow module reproduces the ARM64 error, and the
 shim builds an object that calls an SDK-only method through the Swift
