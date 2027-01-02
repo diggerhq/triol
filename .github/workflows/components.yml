@@ -138,6 +138,7 @@ jobs:
           - { name: "K03-1 kernel/signals/guest QEMU", run: "kernel/signals/guest/check.sh", apt: "clang" }
           - { name: "N01-1-1-1 GNUstep IMP casts", run: "research/gnustep-imp-casts/check.sh --full", apt: "clang" }
           - { name: "plan",                   run: "python3 dispatch.py check && python3 tools/render_plan.py --check && python3 planning/selftest.py" }
+          - { name: "EC01 kernel/pci", run: "kernel/pci/check.sh", apt: "ipxe-qemu" }
     steps:
       - name: Install tools (QEMU 10, LLVM, Python)
         run: |
