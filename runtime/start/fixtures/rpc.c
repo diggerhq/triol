@@ -336,6 +336,22 @@ int main(int argc, char **argv) {
   u32 reply = trap(-26, 0, 0, 0, 0, 0);
   if (!reply || !task || reply == task) return 81;
   if (argv[1][0] == 'b') return fork_arena(task, reply);
+  // A short reply buffer or a malformed request must leave the right live.
+  u32 victim = trap(-26, 0, 0, 0, 0, 0);
+  if (!victim || victim == reply) return 150;
+  for (unsigned i = 0; i < 5; i++) {
+    u32 req[11] = {0x1513,36,task,reply,0,3205,0,1,i == 0 ? reply : victim};
+    if (i == 1) req[7] = 0;
+    u64 kr = trap(-31, (u64)req, 3, 36, i == 2 ? 43 : 44, reply);
+    if (i == 0 || i == 2) {
+      if (kr != (i == 0 ? 0x10000009 : 0x10004004)) return 151;
+    } else {
+      u32 code = i == 1 ? (u32)-304 : i == 4 ? 15 : 0;
+      u32 expected[11] = {0x1200,36,0,reply,0,3305,0,1,code,0,8};
+      if (kr) return 152;
+      for (unsigned j = 0; j < 11; j++) if (req[j] != expected[j]) return 153 + i;
+    }
+  }
   u32 bootstrap[14] = {0x1513,36,task,reply,0,3409,0,1,4};
   if (trap(-31, (u64)bootstrap, 3, 36, 55, reply) != 0x10004004) return 91;
   if (trap(-31, (u64)bootstrap, 3, 36, 56, reply)) return 92;

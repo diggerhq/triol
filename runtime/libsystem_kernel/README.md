@@ -25,11 +25,11 @@ library's sha256.
 |---|---|---|
 | BSD stubs | 446 (444 real, 2 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
 | Mach trap stubs | 63 | `movn x16,#(n-1); svc #0x80; ret` (x0 is the `kern_return_t`) |
-| MIG routines | 159 of 203 | C, `mach_msg` with a per-thread reply port |
+| MIG routines | 160 of 204 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
 
-791 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
-table slots, 61 user trap prototypes, 203 MIG routines and 30 constants, recorded from
+792 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+table slots, 61 user trap prototypes, 204 MIG routines and 30 constants, recorded from
 xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
 
 **Naming** follows the rules of Libsyscall's `create-syscalls.pl`, recorded as facts and
@@ -104,11 +104,11 @@ data) become `movz x16,#id; brk #0x4c05`. The kernel reports these as T0 UNSUPPO
     other thread's errno and the static word do not move. A launch TSD with slot 1 NULL and
     `TPIDRRO_EL0` = 0 both use the static word;
   - a sweep of all 446 BSD stubs and all 63 Mach stubs;
-  - byte-exact MIG requests and replies for `task_info`, `host_info`, `_host_page_size` and
+  - byte-exact MIG requests and replies for `mach_port_destroy`, `task_info`, `host_info`, `_host_page_size` and
     `mach_vm_allocate`, with every `mach_msg` error path: reply mismatch, bad size, server
     died, overflow, send and receive errors, interrupted retries, and reply-port
     deallocation;
-  - a sweep of all 159 MIG routines, checking the id, option, and send and receive sizes.
+  - a sweep of all 160 MIG routines, checking the id, option, and send and receive sizes.
 
   The transcript must match `vectors/v0.txt` exactly at both slides.
 

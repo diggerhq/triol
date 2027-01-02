@@ -1,6 +1,6 @@
 {
  "v": 0,
- "note": "C05 sidecar. Guest umask (60), mkdir (136) and lseek (199) use selector facts from runtime/libsystem_kernel/facts/xnu-l04.json and in-tree F01 semantics. Engineering record, not legal clearance.",
+ "note": "The mach_port_destroy name semantics and RPC 3205 are public interface facts from apple-oss-distributions/xnu xnu-12377.121.6 osfmk/mach/mach_port.defs SHA256 f0a51838fbec52fe636068bf909f32edb5b5ffd3e2cc7fda2686220cd63d07f9 (APSL-2.0). No code copied. C05 sidecar. Guest umask (60), mkdir (136) and lseek (199) use selector facts from runtime/libsystem_kernel/facts/xnu-l04.json and in-tree F01 semantics. Engineering record, not legal clearance.",
  "records": [
   {
    "id": "tirol-c05-start",
@@ -9,7 +9,7 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer C05 worker thread", "Codex via OpenComputer A12-1-2", "Codex via OpenComputer C03 and C05 image capacity"],
+   "authors": ["Codex via OpenComputer (Mach port destruction)", "Claude via OpenComputer C05 worker thread", "Codex via OpenComputer A12-1-2", "Codex via OpenComputer C03 and C05 image capacity"],
    "generated": "yes",
    "generated_by": "Claude (OpenComputer C05 worker thread), 2027-01-01",
    "upstream": {},

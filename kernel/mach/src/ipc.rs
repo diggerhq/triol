@@ -465,6 +465,32 @@ impl Ipc {
 
     // ---------- kernelrpc ----------
 
+    /// Remove all rights under one name. Unlike a receive-right decrement,
+    /// this does not leave a dead name for the caller's own send references.
+    pub fn destroy_name(&mut self, t: TaskId, name: u32) -> u32 {
+        let Some(i) = self.lookup(t, name) else {
+            return KERN_INVALID_NAME;
+        };
+        let e = self.spaces[t.0 as usize].entries[i];
+        self.free_entry(t, i);
+        if e.dead != 0 {
+            return KERN_SUCCESS;
+        }
+        // The port counts send entries, not user references.
+        if e.send != 0 {
+            self.ports[e.port as usize].srights -= 1;
+        }
+        if e.once {
+            self.ports[e.port as usize].sorights -= 1;
+        }
+        if e.recv {
+            self.destroy_port(e.port);
+        } else {
+            self.maybe_free(e.port);
+        }
+        KERN_SUCCESS
+    }
+
     /// `mach_port_deallocate`: drop one user reference of a send, send-once or dead name.
     pub fn deallocate(&mut self, t: TaskId, name: u32) -> u32 {
         let Some(i) = self.lookup(t, name) else {

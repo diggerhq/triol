@@ -43,9 +43,11 @@ L04 T PASS mig_host_info_reply_mismatch
 L04 T PASS mig_host_info_server_died
 L04 T PASS mig_host_page_size
 L04 T PASS mig_mach_vm_allocate_64bit_packing
+L04 T PASS mig_destroy_name
+L04 T PASS mig_destroy_stale_name
 L04 T PASS mig_put_preserves_thread_reply
 L04 T PASS mig_reply_port_per_thread
-L04 T PASS mig_sweep routines=159
+L04 T PASS mig_sweep routines=160
 L04 K UNSUPPORTED 1 mig_403
 L04 K UNSUPPORTED 1 mig_400
 L04 K UNSUPPORTED 1 mig_415
@@ -98,5 +100,5 @@ L04 K START 2
 L04 K EXIT 2 0x125
 L04 K START 3
 L04 K BRK 3 0xc04 lib
-L04 K SVC 1339 MSG 180 NOTES 0
+L04 K SVC 1342 MSG 183 NOTES 0
 L04 K END

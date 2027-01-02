@@ -507,3 +507,51 @@ fn task_teardown_releases_everything() {
     assert_eq!((ipc.live_ports(), ipc.live_kmsgs()), (0, 0));
     ok(&ipc);
 }
+
+#[test]
+fn destroy_whole_name_and_preserve_foreign_dead_refs() {
+    let (mut ipc, a, b) = two();
+    let p = ipc.alloc_receive(a).unwrap();
+    let s = ipc.insert_send(a, p, b).unwrap();
+    for _ in 0..3 {
+        assert_eq!(ipc.insert_send(a, p, a), Some(p));
+        assert_eq!(ipc.insert_send(a, p, b), Some(s));
+    }
+    send(&mut ipc, b, (s, COPY_SEND), (0, 0), None, b"queued").unwrap();
+    assert_eq!(ipc.destroy_name(a, p), KERN_SUCCESS);
+    assert_eq!(ipc.live_kmsgs(), 0);
+    assert_eq!(ipc.destroy_name(a, p), KERN_INVALID_NAME);
+    assert_eq!(ipc.mod_refs(b, s, RIGHT_DEAD_NAME, -3), KERN_SUCCESS);
+    assert_eq!(ipc.destroy_name(b, s), KERN_SUCCESS);
+    assert_eq!(ipc.deallocate(b, s), KERN_INVALID_NAME);
+    let next = ipc.alloc_receive(a).unwrap();
+    assert_ne!(p, next);
+    assert_eq!(ipc.destroy_name(a, p), KERN_INVALID_NAME);
+    assert_eq!(ipc.queued(a, next), Some(0));
+    ok(&ipc);
+}
+
+#[test]
+fn destroying_send_and_once_names_leaves_receiver_alive() {
+    let (mut ipc, a, b) = two();
+    let p = ipc.alloc_receive(a).unwrap();
+    let s = ipc.insert_send(a, p, b).unwrap();
+    assert_eq!(ipc.insert_send(a, p, b), Some(s));
+    let reply = ipc.alloc_receive(b).unwrap();
+    send(
+        &mut ipc,
+        b,
+        (s, COPY_SEND),
+        (reply, MAKE_SEND_ONCE),
+        None,
+        b"",
+    )
+    .unwrap();
+    let once = recv(&mut ipc, a, p).unwrap().remote;
+    assert_eq!(ipc.destroy_name(a, once), KERN_SUCCESS);
+    assert_eq!(ipc.destroy_name(b, s), KERN_SUCCESS);
+    assert_eq!(ipc.deallocate(b, s), KERN_INVALID_NAME);
+    assert_eq!(ipc.queued(a, p), Some(0));
+    assert_eq!(ipc.queued(b, reply), Some(0));
+    ok(&ipc);
+}

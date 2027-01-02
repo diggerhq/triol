@@ -1,6 +1,6 @@
 {
   "v": 0,
-  "note": "F04 sidecar. Engineering record, not legal clearance.",
+  "note": "The mach_port_destroy name semantics and RPC 3205 are public interface facts from apple-oss-distributions/xnu xnu-12377.121.6 osfmk/mach/mach_port.defs SHA256 f0a51838fbec52fe636068bf909f32edb5b5ffd3e2cc7fda2686220cd63d07f9 (APSL-2.0). No code copied. F04 sidecar. Engineering record, not legal clearance.",
   "records": [
     {
       "id": "tirol-f04-mach-ipc",
@@ -11,7 +11,7 @@
       "kind": "source",
       "lane": "original-support",
       "origin": "original",
-      "authors": [
+      "authors": ["Codex via OpenComputer (Mach port destruction)",
         "Claude via OpenComputer F04 worker thread"
       ],
       "generated": "yes",
