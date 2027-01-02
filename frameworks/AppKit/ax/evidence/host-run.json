@@ -1,0 +1,676 @@
+{
+ "v": 0,
+ "kind": "u11-host-run",
+ "status": "pass",
+ "cases": [
+  {
+   "name": "initial-structure",
+   "reference": "qa/reference-gui/evidence/mac-1/run1/captures/initial.ax.json",
+   "reference_sha256": "aa96653bd0a15bbc4924d4f5d5f2def7b86ba5b6067ee8021ef54cc7076ecfd5",
+   "compare": "structure",
+   "expect": "pass",
+   "server_exit": 0,
+   "actual": {
+    "role": "window",
+    "id": "main",
+    "title": "Tirol Stand-in",
+    "focused": true,
+    "children": [
+     {
+      "role": "statictext",
+      "id": "name.label",
+      "value": "Name",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "textfield",
+      "id": "name.field",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "checkbox",
+      "id": "save",
+      "title": "Save",
+      "value": 0,
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "progressindicator",
+      "id": "progress",
+      "value": 0.4,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "id": "progress.value",
+      "value": "40 %",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "id": "status",
+      "value": "Ready",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "button",
+      "id": "ok",
+      "title": "OK",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "value": "Tirol Stand-in",
+      "enabled": true,
+      "focused": false
+     }
+    ]
+   },
+   "diffs": [],
+   "status": "pass"
+  },
+  {
+   "name": "done-after-press",
+   "reference": "qa/reference-gui/evidence/mac-1/run1/captures/done.ax.json",
+   "reference_sha256": "10d88ad19025bcb7d4a7e73a345dd6559ce4e402a387d3ee81f6d5ad0d3e4238",
+   "compare": "structure",
+   "expect": "pass",
+   "server_exit": 0,
+   "actual": {
+    "role": "window",
+    "id": "main",
+    "title": "Tirol Stand-in",
+    "focused": true,
+    "children": [
+     {
+      "role": "statictext",
+      "id": "name.label",
+      "value": "Name",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "textfield",
+      "id": "name.field",
+      "value": "Ada Lovelace",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "checkbox",
+      "id": "save",
+      "title": "Save",
+      "value": 1,
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "progressindicator",
+      "id": "progress",
+      "value": 0.5,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "id": "progress.value",
+      "value": "50 %",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "id": "status",
+      "value": "Hello, Ada Lovelace",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "button",
+      "id": "ok",
+      "title": "OK",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "value": "Tirol Stand-in",
+      "enabled": true,
+      "focused": false
+     }
+    ]
+   },
+   "diffs": [],
+   "status": "pass"
+  },
+  {
+   "name": "negative-unlabeled-ok",
+   "reference": "qa/reference-gui/evidence/mac-1/run1/captures/initial.ax.json",
+   "reference_sha256": "aa96653bd0a15bbc4924d4f5d5f2def7b86ba5b6067ee8021ef54cc7076ecfd5",
+   "compare": "structure",
+   "expect": "fail",
+   "server_exit": 0,
+   "actual": {
+    "role": "window",
+    "id": "main",
+    "title": "Tirol Stand-in",
+    "focused": true,
+    "children": [
+     {
+      "role": "statictext",
+      "id": "name.label",
+      "value": "Name",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "textfield",
+      "id": "name.field",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "checkbox",
+      "id": "save",
+      "title": "Save",
+      "value": 0,
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "progressindicator",
+      "id": "progress",
+      "value": 0.4,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "id": "progress.value",
+      "value": "40 %",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "id": "status",
+      "value": "Ready",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "button",
+      "id": "ok",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "value": "Tirol Stand-in",
+      "enabled": true,
+      "focused": false
+     }
+    ]
+   },
+   "diffs": [
+    {
+     "kind": "attr",
+     "path": "window[main]/button[ok]",
+     "attr": "title",
+     "expected": "OK",
+     "actual": null
+    }
+   ],
+   "status": "pass"
+  },
+  {
+   "name": "negative-unpressed",
+   "reference": "qa/reference-gui/evidence/mac-1/run1/captures/done.ax.json",
+   "reference_sha256": "10d88ad19025bcb7d4a7e73a345dd6559ce4e402a387d3ee81f6d5ad0d3e4238",
+   "compare": "structure",
+   "expect": "fail",
+   "server_exit": 0,
+   "actual": {
+    "role": "window",
+    "id": "main",
+    "title": "Tirol Stand-in",
+    "focused": true,
+    "children": [
+     {
+      "role": "statictext",
+      "id": "name.label",
+      "value": "Name",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "textfield",
+      "id": "name.field",
+      "value": "Ada Lovelace",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "checkbox",
+      "id": "save",
+      "title": "Save",
+      "value": 1,
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "progressindicator",
+      "id": "progress",
+      "value": 0.5,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "id": "progress.value",
+      "value": "50 %",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "id": "status",
+      "value": "Ready",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "button",
+      "id": "ok",
+      "title": "OK",
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "value": "Tirol Stand-in",
+      "enabled": true,
+      "focused": false
+     }
+    ]
+   },
+   "diffs": [
+    {
+     "kind": "attr",
+     "path": "window[main]/statictext[status]",
+     "attr": "value",
+     "expected": "Hello, Ada Lovelace",
+     "actual": "Ready"
+    }
+   ],
+   "status": "pass"
+  },
+  {
+   "name": "initial-frames",
+   "reference": "qa/reference-gui/evidence/mac-1/run1/captures/initial.ax.json",
+   "reference_sha256": "aa96653bd0a15bbc4924d4f5d5f2def7b86ba5b6067ee8021ef54cc7076ecfd5",
+   "compare": "strict",
+   "expect": "record",
+   "server_exit": 0,
+   "actual": {
+    "role": "window",
+    "id": "main",
+    "title": "Tirol Stand-in",
+    "frame": [
+     0,
+     -32,
+     320,
+     232
+    ],
+    "focused": true,
+    "children": [
+     {
+      "role": "statictext",
+      "id": "name.label",
+      "value": "Name",
+      "frame": [
+       20,
+       22,
+       60,
+       17
+      ],
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "textfield",
+      "id": "name.field",
+      "frame": [
+       90,
+       20,
+       210,
+       22
+      ],
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "checkbox",
+      "id": "save",
+      "title": "Save",
+      "value": 0,
+      "frame": [
+       18,
+       60,
+       100,
+       18
+      ],
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "progressindicator",
+      "id": "progress",
+      "value": 0.4,
+      "frame": [
+       20,
+       100,
+       280,
+       20
+      ],
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "id": "progress.value",
+      "value": "40 %",
+      "frame": [
+       20,
+       126,
+       100,
+       17
+      ],
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "id": "status",
+      "value": "Ready",
+      "frame": [
+       20,
+       160,
+       180,
+       17
+      ],
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "button",
+      "id": "ok",
+      "title": "OK",
+      "frame": [
+       220,
+       154,
+       80,
+       32
+      ],
+      "enabled": true,
+      "focused": false
+     },
+     {
+      "role": "statictext",
+      "value": "Tirol Stand-in",
+      "frame": [
+       111,
+       -24,
+       98,
+       16
+      ],
+      "enabled": true,
+      "focused": false
+     }
+    ]
+   },
+   "diffs": [
+    {
+     "kind": "frame",
+     "path": "window[main]/statictext[name.label]",
+     "expected": [
+      21,
+      21,
+      58,
+      19
+     ],
+     "actual": [
+      20,
+      22,
+      60,
+      17
+     ]
+    },
+    {
+     "kind": "frame",
+     "path": "window[main]/textfield[name.field]",
+     "expected": [
+      89,
+      19,
+      212,
+      24
+     ],
+     "actual": [
+      90,
+      20,
+      210,
+      22
+     ]
+    },
+    {
+     "kind": "frame",
+     "path": "window[main]/checkbox[save]",
+     "expected": [
+      17,
+      59,
+      102,
+      20
+     ],
+     "actual": [
+      18,
+      60,
+      100,
+      18
+     ]
+    },
+    {
+     "kind": "frame",
+     "path": "window[main]/statictext[progress.value]",
+     "expected": [
+      21,
+      125,
+      98,
+      19
+     ],
+     "actual": [
+      20,
+      126,
+      100,
+      17
+     ]
+    },
+    {
+     "kind": "frame",
+     "path": "window[main]/statictext[status]",
+     "expected": [
+      21,
+      159,
+      178,
+      19
+     ],
+     "actual": [
+      20,
+      160,
+      180,
+      17
+     ]
+    },
+    {
+     "kind": "frame",
+     "path": "window[main]/button[ok]",
+     "expected": [
+      219,
+      153,
+      82,
+      34
+     ],
+     "actual": [
+      220,
+      154,
+      80,
+      32
+     ]
+    },
+    {
+     "kind": "frame",
+     "path": "window[main]/statictext[]",
+     "expected": [
+      82,
+      -24,
+      93,
+      16
+     ],
+     "actual": [
+      111,
+      -24,
+      98,
+      16
+     ]
+    }
+   ],
+   "status": "recorded"
+  },
+  {
+   "name": "protocol",
+   "server_exit": 0,
+   "status": "pass",
+   "steps": [
+    {
+     "request": "{\"op\":\"hello\"}",
+     "expected": {
+      "ok": true,
+      "server": "tirol-ax",
+      "v": 0
+     },
+     "actual": {
+      "ok": true,
+      "server": "tirol-ax",
+      "v": 0
+     },
+     "status": "pass"
+    },
+    {
+     "request": "{\"op\":\"press\",\"pid\":1,\"path\":\"main/status\"}",
+     "expected": {
+      "ok": false,
+      "error": "element has no press action"
+     },
+     "actual": {
+      "ok": false,
+      "error": "element has no press action"
+     },
+     "status": "pass"
+    },
+    {
+     "request": "{\"op\":\"press\",\"pid\":1,\"path\":\"main/nope\"}",
+     "expected": {
+      "ok": false,
+      "error": "no element at path"
+     },
+     "actual": {
+      "ok": false,
+      "error": "no element at path"
+     },
+     "status": "pass"
+    },
+    {
+     "request": "{\"op\":\"press\",\"pid\":1,\"path\":\"main/#6\"}",
+     "expected": {
+      "ok": true
+     },
+     "actual": {
+      "ok": true
+     },
+     "status": "pass"
+    },
+    {
+     "request": "{\"op\":\"ax\",\"pid\":2}",
+     "expected": {
+      "ok": false,
+      "error": "no such application"
+     },
+     "actual": {
+      "ok": false,
+      "error": "no such application"
+     },
+     "status": "pass"
+    },
+    {
+     "request": "{\"op\":\"ax\",\"pid\":1,}",
+     "expected": {
+      "ok": false,
+      "error": "bad request"
+     },
+     "actual": {
+      "ok": false,
+      "error": "bad request"
+     },
+     "status": "pass"
+    },
+    {
+     "request": "{\"op\":[1]}",
+     "expected": {
+      "ok": false,
+      "error": "bad request"
+     },
+     "actual": {
+      "ok": false,
+      "error": "bad request"
+     },
+     "status": "pass"
+    },
+    {
+     "request": "{\"op\":\"fly\"}",
+     "expected": {
+      "ok": false,
+      "error": "unknown op or missing field"
+     },
+     "actual": {
+      "ok": false,
+      "error": "unknown op or missing field"
+     },
+     "status": "pass"
+    },
+    {
+     "request": "LONG",
+     "expected": {
+      "ok": false,
+      "error": "request over 1024 bytes"
+     },
+     "actual": {
+      "ok": false,
+      "error": "request over 1024 bytes"
+     },
+     "status": "pass"
+    },
+    {
+     "request": "{\"op\":\"quit\"}",
+     "expected": {
+      "ok": true
+     },
+     "actual": {
+      "ok": true
+     },
+     "status": "pass"
+    }
+   ]
+  }
+ ]
+}

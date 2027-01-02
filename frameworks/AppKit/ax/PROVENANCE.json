@@ -1,0 +1,72 @@
+{
+ "v": 0,
+ "note": "U11 sidecar: every file in frameworks/AppKit/ax is original, written for Tirol. No external source imported (no AT-SPI or GNUstep code); nothing to pin under I01.",
+ "records": [
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer U11 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_v64940qkn69aa7hf for ticket U11 (2027-01-01)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "u11-ax",
+   "kind": "source",
+   "paths": [
+    "NSAccessibility.h",
+    "NSAccessibility.m",
+    "AXUIElement.h",
+    "AXUIElement.m",
+    "AXServer.h",
+    "AXServer.m",
+    "check.sh",
+    "README.md"
+   ],
+   "note": "API names, error codes (kAXError*), AXValue types and attribute/role strings are public interface facts of macOS ApplicationServices/AppKit, written from memory of the public documentation; no SDK header was opened or copied. Which attributes each role carries follows the E02 Mac capture in qa/reference-gui/evidence/mac-1."
+  },
+  {
+   "location": "repo",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer U11 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "claude-opus-5-5 in OpenComputer thread cs_v64940qkn69aa7hf for ticket U11 (2027-01-01)",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "source uploaded to GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "lane": "original-support",
+   "id": "u11-test-stubs",
+   "kind": "source",
+   "paths": [
+    "tests/Foundation/Foundation.h",
+    "tests/Foundation/Foundation.m",
+    "tests/AppKit/AppKit.h",
+    "tests/AppKit/AppKit.m",
+    "tests/standin.m",
+    "tests/client.m",
+    "tests/grade.py",
+    "tests/vectors.json",
+    "evidence/host-run.json",
+    "evidence/check.log"
+   ],
+   "note": "Stubs of Foundation and AppKit (U01/U03 not on main) and a rebuild of the E02 stand-in app (qa/reference-gui/standin/standin.m, same repo, Apache-2.0) on those stubs. Test configuration only: not evidence of a guest run."
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+== client
+PASS trusted
+PASS unregistered pid cannot complete
+PASS application role
+PASS window count
+PASS window by identifier
+PASS window title
+PASS window has no AXEnabled
+PASS window not focused until key
+PASS key window focused
+PASS children flattened, hidden skipped
+PASS button promoted through plain container
+PASS button role and title
+PASS button has no value
+PASS unknown attribute unsupported
+PASS null out is illegal
+PASS null element is illegal
+PASS position is a CGPoint AXValue
+PASS wrong AXValue type refused
+PASS frame in top-left screen points
+PASS control parent is the window
+PASS window parent is the application
+PASS button lists AXPress
+PASS press performs the action
+PASS unknown action unsupported
+PASS checkbox role
+PASS press toggles checkbox value
+PASS disabled reads enabled=false
+PASS press on disabled cannot complete
+PASS label is static text with value
+PASS press on static text unsupported
+PASS indeterminate progress has no value
+PASS progress value is a fraction
+PASS progress has no AXEnabled
+PASS label override is AXDescription
+PASS element container is an AXGroup holding its child
+PASS element live before removal
+PASS removed view reports invalid element
+PASS press on removed view reports invalid element
+PASS copies balance (no leak)
+PASS 0 failure(s)
+== trap
+T0 UNSUPPORTED 0 ax_set_attribute_value
+== grade against Mac captures
+PASS initial-structure (0 diff(s))
+PASS done-after-press (0 diff(s))
+PASS negative-unlabeled-ok (1 diff(s))
+PASS negative-unpressed (1 diff(s))
+RECORDED initial-frames (7 diff(s))
+PASS protocol
+PASS U11 host check (evidence: $U11_OUT/host-run.json)
