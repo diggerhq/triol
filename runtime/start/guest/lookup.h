@@ -387,5 +387,6 @@ static void install_lookup(const u8 *h, u64 end, u64 at, u64 img_off, u32 count,
     *live.progname = name;
     *vars = live;
   }
+  launch_tsd = current_tsd();
   *(volatile u64 *)slot = (u64)lookup;
 }

@@ -674,13 +674,22 @@ original export trie in TST0, adding the Mach-O underscore to the C name
 are supported, including ld64 prefix terminals. Weak definitions, other
 symbol kinds, dependency traversal, special
 handles and alternate paths are outside this profile. Failed opens and
-lookups return null. On this single startup thread, `__dyld_dlerror`
-returns the most recent open, lookup or close failure once, then null.
-The next successful handle operation clears any unconsumed error.
+lookups return null. `__dyld_dlerror`
+returns the calling thread’s latest open, lookup or close failure once, then null.
+A successful handle operation clears only the caller's unconsumed error.
 The static messages identify the operation without retaining caller
-strings. There is no per-thread storage for concurrent callers.
-`__dyld_dlclose` balances
-opens on the single startup thread and leaves the image mapped.
+strings. C05 identifies the launch thread by its initial TPIDRRO_EL0
+and uses K01 thread_selfid for its single cooperative peer. A parked
+workqueue thread retains its error across upcalls. A replacement thread
+with the same pthread address starts clean. This assumes distinct TSD
+bases for main and its peer and does not support multiple simultaneous
+workers. `__dyld_dlclose` balances opens and leaves the image mapped.
+
+The signed worker_dlerror probe interleaves failed opens and invalid
+closes, checks second reads, reuses a detached thread’s storage and
+checks a parked workqueue thread on both layouts. Each layout also boots
+the same signed images with initial TSD installation disabled to check
+the startup error path before TLS is available.
 
 The signed fixture opens two libraries before and after initialization,
 calls a resolved function and checks data, prefix collisions, wrong-image
