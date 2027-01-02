@@ -23,6 +23,7 @@ pub const CMD_CTX_CREATE: u32 = 0x0200;
 pub const CMD_CTX_DESTROY: u32 = 0x0201;
 pub const CMD_CTX_ATTACH_RESOURCE: u32 = 0x0202;
 pub const CMD_CTX_DETACH_RESOURCE: u32 = 0x0203;
+pub const CMD_SUBMIT_3D: u32 = 0x0207;
 pub const CMD_RESOURCE_MAP_BLOB: u32 = 0x0208;
 
 // Responses.
@@ -285,6 +286,20 @@ pub fn ctx_create(
     let mut n = [0u8; CTX_NAME_LEN];
     n[..name.len()].copy_from_slice(name);
     e.bytes(&n)?;
+    Ok(e.len())
+}
+
+/// Encode one complete stream of capset-specific words. The length field counts bytes.
+pub fn submit_3d(out: &mut [u8], ctx_id: u32, stream: &[u8]) -> Result<usize, WireError> {
+    if ctx_id == 0 || stream.is_empty() || stream.len() % 4 != 0 {
+        return Err(WireError::Range);
+    }
+    let size = u32::try_from(stream.len()).map_err(|_| WireError::Range)?;
+    let mut e = Enc::new(out);
+    e.hdr(CMD_SUBMIT_3D, ctx_id)?;
+    e.u32(size)?;
+    e.u32(0)?;
+    e.bytes(stream)?;
     Ok(e.len())
 }
 

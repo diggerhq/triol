@@ -24,6 +24,7 @@ struct Fake {
     used_idx: u16,
     mode: Mode,
     capsets: Vec<u32>,
+    submission: Vec<u8>,
     log: Vec<u32>,
     /// Resources created 2D: (id, width, height).
     res: Vec<(u32, u32, u32)>,
@@ -40,6 +41,7 @@ impl Fake {
             used_idx: 0,
             mode: Mode::Normal,
             capsets: capsets.to_vec(),
+            submission: vec![],
             log: vec![],
             res: vec![],
         }
@@ -83,6 +85,14 @@ impl Fake {
                     set(&mut r, p::RESP_ERR_INVALID_RESOURCE_ID);
                 } else {
                     self.res.push((id, w, h));
+                    set(&mut r, p::RESP_OK_NODATA);
+                }
+            }
+            0x0207 => {
+                self.submission = req.to_vec();
+                if le32(req, 16) != 0x01020304 {
+                    set(&mut r, p::RESP_ERR_INVALID_CONTEXT_ID);
+                } else {
                     set(&mut r, p::RESP_OK_NODATA);
                 }
             }
@@ -220,6 +230,57 @@ fn init_negotiates_and_loads_capsets() {
     assert_eq!(g.features, ALL);
     assert_eq!(g.num_capsets, 2);
     assert!(g.capset(p::CAPSET_VENUS).is_some());
+}
+
+#[test]
+fn submit_checks_context_and_framing_through_the_ring() {
+    let mut dma = Box::new(DmaArea::new());
+    let mut g = gpu(Fake::new(ALL, &[p::CAPSET_VENUS]), &mut dma).unwrap();
+    let ctx = 0x01020304;
+    g.ctx_create(ctx, p::CAPSET_VENUS, b"test").unwrap();
+    let words = [10, 20, 30, 40, 50, 60, 70, 80];
+    assert_eq!(
+        g.submit_3d(2, &words),
+        Err(Error::Device(p::RESP_ERR_INVALID_CONTEXT_ID))
+    );
+    g.submit_3d(ctx, &words).unwrap();
+    let mut expected = [0u8; 40];
+    expected[..2].copy_from_slice(&[7, 2]);
+    expected[16..20].copy_from_slice(&[4, 3, 2, 1]);
+    expected[24] = 8;
+    expected[32..].copy_from_slice(&words);
+    assert_eq!(g.transport().submission, expected);
+    g.submit_3d(ctx, &[0x5a; 4064]).unwrap();
+    let req = &g.transport().submission;
+    assert_eq!(req.len(), 4096);
+    assert_eq!(le32(req, 24), 4064);
+    assert_eq!(req[32..], [0x5a; 4064]);
+}
+
+#[test]
+fn invalid_submissions_never_reach_the_queue() {
+    let mut dma = Box::new(DmaArea::new());
+    let mut g = gpu(Fake::new(ALL, &[p::CAPSET_VENUS]), &mut dma).unwrap();
+    let n = g.stats.commands;
+    for (ctx, stream) in [(0, &[1; 4][..]), (1, &[]), (1, &[1; 5])] {
+        assert_eq!(
+            g.submit_3d(ctx, stream),
+            Err(Error::Wire(p::WireError::Range))
+        );
+    }
+    assert_eq!(
+        g.submit_3d(1, &[1; 4068]),
+        Err(Error::Wire(p::WireError::Space))
+    );
+    assert_eq!(g.stats.commands, n);
+    let mut dma2 = Box::new(DmaArea::new());
+    let mut plain = gpu(Fake::new(p::F_VERSION_1, &[]), &mut dma2).unwrap();
+    let n = plain.stats.commands;
+    assert_eq!(
+        plain.submit_3d(1, &[1; 4]),
+        Err(Error::Unsupported("submit-3d"))
+    );
+    assert_eq!(plain.stats.commands, n);
 }
 
 #[test]

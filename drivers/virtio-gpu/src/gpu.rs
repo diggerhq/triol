@@ -448,6 +448,16 @@ impl<T: Transport> Gpu<T> {
         self.nodata(len)
     }
 
+    /// Submit trusted kernel-generated words for an existing context. Success means
+    /// the queue acknowledged the request, not that the renderer finished the work.
+    pub fn submit_3d(&mut self, ctx_id: u32, stream: &[u8]) -> Result<(), Error> {
+        if !self.has(p::F_VIRGL) {
+            return Err(Error::Unsupported("submit-3d"));
+        }
+        let len = p::submit_3d(self.req(), ctx_id, stream)?;
+        self.nodata(len)
+    }
+
     pub fn ctx_destroy(&mut self, ctx_id: u32) -> Result<(), Error> {
         let len = p::ctx_destroy(self.req(), ctx_id)?;
         self.nodata(len)
