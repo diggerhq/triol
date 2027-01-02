@@ -26,11 +26,21 @@ library's sha256.
 | BSD stubs | 446 (444 real, 2 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
 | Mach trap stubs | 63 | `movn x16,#(n-1); svc #0x80; ret` (x0 is the `kern_return_t`) |
 | MIG routines | 165 of 209 | C, `mach_msg` with a per-thread reply port |
+| Process queries | 3 | libproc wrappers around selector 336 in `src/proc.c` |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
 
-801 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+804 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
 table slots, 61 user trap prototypes, 209 MIG routines and 31 constants, recorded from
 xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
+
+**Process queries** use the generated `__proc_info` entry and existing errno path.
+`proc_listallpids` converts bytes to a PID count, including a NULL-buffer
+estimate. `proc_pidinfo` preserves byte counts and the 64-bit argument.
+`proc_pidpath` limits buffers to 1024–4096 bytes and scans only within the
+supplied capacity on success. All three return zero on syscall error.
+The two-slide harness checks registers, scripted results and error cases
+with prefilled buffers. It does not enumerate live processes or test the
+startup kernel's routing of selector 336.
 
 **Naming** follows the rules of Libsyscall's `create-syscalls.pl`, recorded as facts and
 not copied: `NO_SYSCALL_STUB` rows, `__` prefixes, `$NOCANCEL` variants and
