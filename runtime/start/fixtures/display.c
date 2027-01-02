@@ -1,159 +1,28 @@
-// Signed Darwin EL0 client for the X01 wl_shm/xdg-shell subset, using native
-// little-endian Wayland words. Leave the connection live for EL1 readback.
-typedef unsigned long word;
-static long call(long nr, word a, word b, word c) {
-  register long x0 __asm__("x0") = a;
-  register word x1 __asm__("x1") = b;
-  register word x2 __asm__("x2") = c;
-  register long x16 __asm__("x16") = nr;
-  __asm__ volatile("svc #0x80\n\tcneg x0, x0, cs" : "+r"(x0), "+r"(x1)
-                   : "r"(x2), "r"(x16) : "cc", "memory");
-  return x0;
-}
-struct address { unsigned char len, family; char path[104]; };
-struct vector { const unsigned *base; word size; };
-struct control { unsigned len, level, type; int fd; };
-struct message {
-  word name, namelen;
-  struct vector *iov;
-  word count;
-  struct control *control;
-  unsigned size, flags;
-};
+#include "xrgb.h"
 extern int getpid(void);
 static int (*volatile pid)(void) = getpid;
 
-enum { DISPLAY=1, REGISTRY, FIRST, COMPOSITOR, SHM, WM, SURFACE, ROLE, TOP,
-       POOL, BUFFER, LAST };
-#define HEADER(bytes, op) (((bytes) << 16) | (op))
-#define SEND(array) (call(4, sock, (word)(array), sizeof(array)) == sizeof(array))
-
-// Read one complete event even if a stream read crosses a chunk boundary.
-static int receive(int sock, unsigned *event) {
-  unsigned size = 8, pos = 0;
-  while (pos < size) {
-    long n = call(3, sock, (word)event + pos, size - pos);
-    if (n <= 0) return 0;
-    pos += n;
-    if (pos == 8) {
-      size = event[1] >> 16;
-      if (size < 8 || size > 64 || size % 4) return 0;
-    }
-  }
-  return 1;
-}
-
-#ifdef HIDPI
-#define COMPOSITOR_VERSION 3
-#else
-#define COMPOSITOR_VERSION 1
-#endif
-
-// Convert a matching registry.global into registry.bind, retaining the
-// advertised name and padded interface string. Bind only after the roundtrip.
-static int bind_global(int sock, unsigned *event, const char *iface, unsigned len,
-                       unsigned id) {
-  unsigned words = (len + 3) / 4;
-  if (event[1] != HEADER(20 + 4 * words, 0) || event[3] != len ||
-      !event[4 + words]) return 0;
-  for (unsigned i = 0; i < len; ++i)
-    if (((char *)&event[4])[i] != iface[i]) return 0;
-  unsigned size = 24 + 4 * words;
-  event[1] = HEADER(size, 0);
-  unsigned version = id == COMPOSITOR ? COMPOSITOR_VERSION : 1;
-  if (event[4 + words] < version) return 0;
-  event[4 + words] = version;
-  event[5 + words] = id;
-  return call(4, sock, (word)event, size) == size;
-}
-
 int main(void) {
   if (pid() <= 0) return 40;
-  static const struct address name = {sizeof(name), 1, "/tmp/wayland-0"};
-  long sock = call(97, 1, 1, 0);
-  if (sock == -78) return 78;
-  if (sock < 0 || call(98, sock, (word)&name, sizeof(name))) return 41;
-
-  static const unsigned hello[] = {
-    DISPLAY, HEADER(12, 1), REGISTRY, DISPLAY, HEADER(12, 0), FIRST
-  };
-  if (!SEND(hello)) return 42;
-  unsigned event[16], globals[4][16];
-  for (int i = 0; i < 4; ++i)
-    if (!receive(sock, globals[i]) || globals[i][0] != REGISTRY) return 43;
-  if (!receive(sock, event) || event[0] != FIRST || event[1] != HEADER(12, 0) ||
-      !receive(sock, event) || event[0] != DISPLAY || event[1] != HEADER(12, 1) ||
-      event[2] != FIRST) return 44;
-  unsigned mask = 0;
-  for (int i = 0; i < 4; ++i) {
-#define BIND(iface, id) bind_global(sock, globals[i], iface, sizeof(iface), id)
-    if (BIND("wl_compositor", COMPOSITOR)) mask |= 1;
-    else if (BIND("wl_shm", SHM)) mask |= 2;
-    else if (BIND("xdg_wm_base", WM)) mask |= 4;
-  }
-  if (mask != 7) return 45;
-  static const unsigned setup[] = {
-    COMPOSITOR, HEADER(12, 0), SURFACE,
-    WM, HEADER(16, 2), ROLE, SURFACE,
-    ROLE, HEADER(12, 1), TOP,
-    SURFACE, HEADER(8, 6) // initial empty commit
-  };
-  if (!SEND(setup)) return 46;
-  for (unsigned fmt = 0; fmt < 2; ++fmt)
-    if (!receive(sock, event) || event[0] != SHM ||
-        event[1] != HEADER(12, 0) || event[2] != fmt) return 47;
-  if (!receive(sock, event) || event[0] != TOP || event[1] != HEADER(20, 0) ||
-      !receive(sock, event) || event[0] != ROLE || event[1] != HEADER(12, 0)) return 48;
-  unsigned ack[] = {ROLE, HEADER(12, 4), event[2]};
-  if (!SEND(ack)) return 49;
-
-  // Match the wl-hello pattern and its extra word of capacity per row.
 #ifdef HIDPI
   enum { W = 800, H = 480, SCALE = 2 };
 #else
   enum { W = 320, H = 200, SCALE = 1 };
 #endif
-  const char *path = "/tmp/pool";
-  long fd = call(5, (word)path, 0xa02, 0600);
-  if (fd < 0 || call(10, (word)path, 0, 0)) return 50;
+  static unsigned pixels[H][W + 1];
   for (unsigned y = 0; y < H; ++y) {
-    unsigned row[W];
     for (unsigned x = 0; x < W; ++x)
-      row[x] = ((x & 255) << 16) | ((y & 255) << 8) | ((x ^ y) & 255);
-    if (call(4, fd, (word)row, sizeof(row)) != sizeof(row)) return 50;
+      pixels[y][x] = ((x & 255) << 16) | ((y & 255) << 8) | ((x ^ y) & 255);
+    pixels[y][W] = 0xff00ff; // Row padding must not reach the screen.
   }
-  static const unsigned padding[H] = {0};
-  if (call(4, fd, (word)padding, sizeof(padding)) != sizeof(padding)) return 50;
-  static const unsigned pool[] = {SHM, HEADER(16, 0), POOL, (W+1)*H*4};
-  struct vector iov = {pool, sizeof(pool)};
-  struct control rights = {16, 0xffff, 1, (int)fd};
-  struct message msg = {0, 0, &iov, 1, &rights, sizeof(rights), 0};
-  if (call(28, sock, (word)&msg, 0) != sizeof(pool) || call(6, fd, 0, 0)) return 51;
-
-  static const unsigned paint[] = {
-    POOL, HEADER(32, 0), BUFFER, 0, W, H, W*4, 1, // XRGB8888
-    POOL, HEADER(8, 1),
-#ifdef HIDPI
-    SURFACE, HEADER(12, 8), SCALE, // wl_surface.set_buffer_scale
-#endif
-    SURFACE, HEADER(20, 1), BUFFER, 0, 0,
-    SURFACE, HEADER(24, 2), 0, 0, W/SCALE, H/SCALE,
-#ifndef SKIP_COMMIT
-    SURFACE, HEADER(8, 6),
-#endif
-    DISPLAY, HEADER(12, 0), LAST
-  };
-  if (!SEND(paint)) return 52;
-  if (!receive(sock, event) || event[0] != DISPLAY || event[1] != HEADER(12, 1) ||
-      event[2] != POOL) return 56;
-#ifndef SKIP_COMMIT
-  if (!receive(sock, event) || event[0] != BUFFER || event[1] != HEADER(8, 0)) return 53;
-#endif
-  if (!receive(sock, event) || event[0] != LAST || event[1] != HEADER(12, 0) ||
-      !receive(sock, event) || event[0] != DISPLAY || event[1] != HEADER(12, 1) ||
-      event[2] != LAST) return 54;
-#ifndef SKIP_COMMIT
-  if (!receive(sock, event) || event[0] != TOP || event[1] != HEADER(8, 1)) return 55;
-#endif
-  return 37;
+  unsigned stride = sizeof(pixels[0]);
+  unsigned bytes = sizeof(pixels) - sizeof(unsigned);
+  if (tirol_present_xrgb((void *)(~0UL - 2), 4, 1, 1, 4, 1) != 57) return 58;
+  if (tirol_present_xrgb(pixels, bytes - 1, W, H, stride, SCALE) != 57 ||
+      tirol_present_xrgb(pixels, bytes, W, H, W * 4 - 1, SCALE) != 57 ||
+      tirol_present_xrgb(pixels, bytes, W, H, ~0UL, SCALE) != 57 ||
+      tirol_present_xrgb(pixels, bytes, W - 1, H, stride, 2) != 57 ||
+      tirol_present_xrgb(pixels, bytes, W, H, stride, 0) != 57) return 58;
+  int rc = tirol_present_xrgb(pixels, bytes, W, H, stride, SCALE);
+  return rc ? rc : 37;
 }
