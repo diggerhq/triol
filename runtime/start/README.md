@@ -393,11 +393,13 @@ base, whichever is higher, then retries from the base. Each candidate
 start must satisfy the next power of two at least as large as mask + 1,
 with a minimum of 16 KiB. Overflowing alignments are rejected. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
 from a private 32 MiB pool. A normal launch has a 32 MiB virtual
-window starting at 0x120000000. A verified launch using the large descriptor
-and each exec image have a 256 MiB window at that address, excluded from
-image mappings and stack guards. A small launch packed with `--large-store`
+window starting at 0x120000000. Exec images retain a 256 MiB window.
+A verified standalone launch using the large descriptor reserves 384 MiB
+at that address, ending at 0x138000000. The launcher excludes image
+mappings and stack guards from the window. Rebuild tstart and the kernel
+together for this larger reservation. A small launch packed with `--large-store`
 still uses the normal descriptor and window when its frames fit.
-For requests below 128 MiB, the allocator first tries the lower half
+For requests below 128 MiB, the allocator first tries the first 128 MiB
 with the hint and then from the base, before searching the whole window.
 This keeps a large aligned range free when small hints are scattered.
 Reservations occupy address space immediately. A first data access or
@@ -482,13 +484,18 @@ with a timeout. The verified probe sends two bytes through QEMU and checks
 both read calls, a zero-length request, failed copyout and closed stdin.
 
 BSD mmap (197) accepts a null address, nonzero length, read/write,
-MAP_PRIVATE | MAP_ANON with optional MAP_UNIX03, fd -1 and offset zero.
+MAP_PRIVATE | MAP_ANON with optional MAP_UNIX03 and offset zero.
+Following kernel/vmapi, fd can be -1 or a VM tag in the high byte
+with all other bits clear. Tags are accepted without accounting.
 The harness uses the first free run of 16 KiB pages in the Mach VM arena.
 Unsupported forms return ENOTSUP. An exhausted arena returns ENOMEM.
 BSD munmap (73) accepts page-aligned starts and rounds nonempty lengths
 up within the arena. Reuse zeroes the backing pages. There is no file
 mapping or executable mapping. The signed RPC fixture checks a 256,000
 byte buffer alongside a Mach allocation in both ordinary and sparse arenas.
+On a large launch it holds an aligned 128 MiB Mach allocation while
+reserving a second 128 MiB via tagged mmap. It checks exhaustion,
+endpoint access, release, and zero fill on reuse.
 
 BSD mprotect (74) supports NONE, read and read/write on pages initially
 mapped RW/NX. Write implies read. EL1 checks the full page range before
