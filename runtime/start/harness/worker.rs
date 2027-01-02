@@ -1,10 +1,10 @@
-//! Opt-in C05 scheduler for one main thread and one detached worker.
+//! Opt-in C05 scheduler for one main thread and one detached or reusable worker.
 //! EL0 is stopped and interrupts masked for the entire handoff.
 use super::{Files, Guest};
 use crate::{runloop::ticks, Ports};
 use tirol_machvm::abi::KERN_INVALID_ARGUMENT;
 use tirol_pthread::abi::errno::{EINVAL, ENOSYS, ETIMEDOUT};
-use tirol_pthread::abi::sys::{BSDTHREAD_CREATE, BSDTHREAD_TERMINATE, THREAD_SELFID};
+use tirol_pthread::abi::sys::{BSDTHREAD_CREATE, BSDTHREAD_TERMINATE, WORKQ_KERNRETURN};
 use tirol_pthread::env::{Ports as ThreadPorts, Threads, Tid, Vm};
 use tirol_pthread::process::{Env, Outcome};
 use tirol_pthread::threads::{F03Threads, Next};
@@ -200,11 +200,20 @@ fn invalid_stack(sp: u64, pthread: u64) -> bool {
     pthread >= (1 << 47) || unsafe { c05_stack_valid(sp) == 0 }
 }
 
-struct Arena;
+struct Arena {
+    workq: bool,
+}
 impl Vm for Arena {
-    fn map_stack(&mut self, _: u64, _: u64) -> Option<u64> {
-        // Only PTHREAD_START_CUSTOM is supported.
-        None
+    fn map_stack(&mut self, len: u64, guard: u64) -> Option<u64> {
+        if !self.workq {
+            return None;
+        }
+        extern "C" {
+            fn c05_workq_stack(len: u64, guard: u64) -> u64;
+        }
+        // SAFETY: C owns the arena and returns a guest VA or zero.
+        let base = unsafe { c05_workq_stack(len, guard) };
+        (base != 0).then_some(base)
     }
     fn unmap(&mut self, addr: u64, len: u64) -> bool {
         extern "C" {
@@ -227,7 +236,7 @@ pub extern "C" fn c05_has_peer(files: &Files) -> u32 {
             .unix
             .pair
             .as_ref()
-            .is_some_and(|p| p.threads.live() > 1),
+            .is_some_and(|p| p.threads.live() > 1 && files.unix.pthread.wq.idle() == 0),
     )
 }
 
@@ -240,20 +249,13 @@ pub extern "C" fn c05_reschedule(
     raw: &mut [u64; 34],
     fp: &mut [u64; 66],
     tls: &mut [u64; 2],
+    routed: u32,
 ) {
     let local = &mut files.unix;
     let nr = raw[16];
-    let dispatch = matches!(
-        nr,
-        MUTEXWAIT
-            | MUTEXDROP
-            | CVBROAD
-            | CVWAIT
-            | WAIT_UNTIL
-            | BSDTHREAD_CREATE
-            | BSDTHREAD_TERMINATE
-            | THREAD_SELFID
-    );
+    // The C vector selects operations before serve() overwrites x0.
+    let dispatch = routed != 0;
+    let request = dispatch && nr == WORKQ_KERNRETURN && raw[0] == 0x20;
     if !dispatch && local.pair.is_none() {
         return;
     }
@@ -278,7 +280,11 @@ pub extern "C" fn c05_reschedule(
     });
     let psynch = matches!(nr, MUTEXWAIT | MUTEXDROP | CVBROAD | CVWAIT);
     if matches!(nr, MUTEXWAIT | MUTEXDROP) {
-        let outcome = pair.mutex_call(&frame);
+        let outcome = if local.pthread.wq.idle() != 0 {
+            Err(ENOSYS)
+        } else {
+            pair.mutex_call(&frame)
+        };
         result(&mut frame, outcome);
     } else if psynch {
         let outcome = pair.condition(&frame);
@@ -288,6 +294,7 @@ pub extern "C" fn c05_reschedule(
     let current = threads.current();
     threads.set_tpidrro(current, tls[0]);
     let mut exited = false;
+    let mut parked = false;
     if nr == WAIT_UNTIL {
         let deadline = frame.x[0];
         let now = ticks();
@@ -303,9 +310,19 @@ pub extern "C" fn c05_reschedule(
         if nr == BSDTHREAD_CREATE && invalid_stack(raw[2], raw[3]) {
             frame.x[0] = 14;
             frame.spsr_el1 |= 1 << 29;
-        } else if nr == BSDTHREAD_TERMINATE && current == pair.main {
+        } else if nr == BSDTHREAD_TERMINATE
+            && (current == pair.main || local.pthread.wq.live() != 0)
+        {
             frame.x[0] = 78;
             frame.spsr_el1 |= 1 << 29;
+        } else if request
+            && (raw[2] != 1
+                || raw[1] != 0
+                || local.pthread.registration().is_none_or(|r| r.wqthread == 0))
+        {
+            result(&mut frame, Err(EINVAL));
+        } else if request && threads.live() == 2 && local.pthread.wq.idle() == 0 {
+            result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
         } else {
             let mut rights = Rights {
                 ports,
@@ -315,16 +332,23 @@ pub extern "C" fn c05_reschedule(
                 threads,
                 ports: &mut rights,
                 mem: &mut Guest,
-                vm: &mut Arena,
+                vm: &mut Arena { workq: request },
             };
             match local.pthread.dispatch(&mut env, &mut frame) {
                 Outcome::ThreadExit => exited = true,
                 Outcome::Resume | Outcome::Unsupported(_) => (),
-                _ => unreachable!("only create, terminate and selfid"),
+                Outcome::Blocked => parked = true,
+                _ => unreachable!("unexpected worker operation"),
+            }
+            // K01 queues an unfulfilled request. C05 has no asynchronous
+            // allocator or second worker, so report failure synchronously.
+            if request && local.pthread.wq.pending != 0 {
+                local.pthread.wq.pending = 0;
+                result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
             }
         }
     }
-    if exited {
+    if exited || parked {
         if let Some((tid, _, _)) = pair.mutex.take() {
             assert!(threads.unpark(tid));
         }

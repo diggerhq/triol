@@ -824,7 +824,17 @@ int c05_release_stack(u64 addr, u64 size) {
   u64 args[2] = {addr, size};
   return arena_entries ? anonymous_memory(args, 1) : 22;
 }
-extern void c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *);
+u64 c05_workq_stack(u64 size, u64 guard) {
+  u64 args[6] = {0, size, 3, 0x1002, ~0u, 0};
+  if (!arena_entries || anonymous_memory(args, 0)) return 0;
+  /* K01 includes sub-page alignment padding below the usable stack. */
+  if (protect_user(args[0], guard & ~0x3ffful, 0)) {
+    c05_release_stack(args[0], size);
+    return 0;
+  }
+  return args[0];
+}
+extern void c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *, u32);
 #endif
 
 void trap(u64 kind, u64 *f) {
@@ -832,13 +842,15 @@ void trap(u64 kind, u64 *f) {
 #ifdef C05_WORKER
   u64 esr = SYSREG_R(ESR_EL1);
   if (thread_ready && kind == 8 && !(f[32] & 15) && (esr >> 26) == 0x15 && (esr & 0xffff) == 0x80) {
-    if (f[16] == 301 || f[16] == 302 || f[16] == 303 || f[16] == 305 ||
-        f[16] == 360 || f[16] == 361 || f[16] == 372 || f[16] == (u64)-90)
+    u32 dispatch = f[16] == 301 || f[16] == 302 || f[16] == 303 || f[16] == 305 ||
+        f[16] == 360 || f[16] == 361 || f[16] == 372 || f[16] == (u64)-90 ||
+        f[16] == 367 || (f[16] == 368 && (f[0] == 0x20 || f[0] == 4));
+    if (dispatch)
       el0_traps++;
     else
       serve(kind, f);
     u64 tls[] = { SYSREG_R(TPIDRRO_EL0), SYSREG_R(TPIDR_EL0) };
-    c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls);
+    c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls, dispatch);
     SYSREG_W(TPIDRRO_EL0, tls[0]);
     SYSREG_W(TPIDR_EL0, tls[1]);
     __asm__ volatile("isb" ::: "memory");

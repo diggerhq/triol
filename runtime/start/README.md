@@ -800,13 +800,12 @@ TSD at byte 224 of the pthread and the thread port at byte 24 of the TSD.
 K01 reports its 56-byte layout but limits reads and writes to the caller's
 record. The signed Unix fixture checks a guard immediately after byte 52,
 inaccessible addresses, a version mismatch and a second registration.
-C05 returns a zero feature mask because it provides no priority or workqueue
-controls. Only the worker profile below enables creation and termination.
+C05 returns a zero feature mask and does not advertise priority controls. Only the worker profile below enables creation and termination.
 The separate K01 dispatcher retains its own feature mask.
 
-### Cooperative detached worker
+### Cooperative worker
 
-Set `C05_WORKER=1` on harness/build.sh to opt into a single detached
+Set `C05_WORKER=1` on harness/build.sh to opt into one detached or reusable
 worker alongside the initial thread. This enables the Unix profile.
 After the first thread syscall the F03 scheduler rotates runnable
 threads at completed SVC boundaries. There is no timer preemption.
@@ -817,9 +816,17 @@ thread identity (372). The main thread cannot terminate alone. Each thread has
 a dedicated F04 receive right and its own integer, FP/SIMD and TLS state.
 The worker starts at the registered trampoline. Failed TSD writeback
 discards the worker, and termination releases the receive right and
-clears inactive FP and TLS state before slot reuse. Workqueue workers,
-joins, semaphore termination, fair-share mutexes and per-thread loader
+clears inactive FP and TLS state before slot reuse. Joins, semaphore termination, fair-share mutexes and per-thread loader
 errors are outside this experiment.
+
+The same slot supports K01 workq_open (367) and workq_kernreturn
+(368) for one thread request (0x20) and thread return (4). The registered
+workqueue entry gets a guarded anonymous stack. Return parks the worker
+until the next request reuses its stack and port. The idle worker retains
+the slot until process exit. Requests while busy fail with ENOMEM.
+There is no manager, kevent delivery or QoS scheduling. The signed fixture
+checks three upcalls, including reuse flags and thread-local state.
+This alone does not establish delivery of future Dispatch callbacks.
 
 Mach wait-until (-90) accepts an absolute virtual counter deadline no
 more than one second ahead. Past deadlines succeed immediately and longer
