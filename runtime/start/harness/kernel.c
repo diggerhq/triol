@@ -540,6 +540,7 @@ static void fini(const char *what) {
 
 #ifdef C05_SINGLE_CHILD
 #include "child.h"
+#endif
 
 extern u32 c05_sysctl(const int *, const u64 *, u64, u64, u64);
 static u32 sysctl_call(const u64 *f) {
@@ -557,7 +558,6 @@ static u32 sysctl_call(const u64 *f) {
   }
   return c05_sysctl(mib, f, len, SYSREG_R(CTR_EL0), hz);
 }
-#endif
 
 static void serve(u64 kind, u64 *f) {
   u64 esr = SYSREG_R(ESR_EL1), ec = esr >> 26, elr = f[31], spsr = f[32];
@@ -647,12 +647,12 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
     f[32] &= ~(1ul << 29); /* carry clear: success */
-#ifdef C05_SINGLE_CHILD
     if (thread_ready && nr == 202) {
       f[0] = sysctl_call(f);
       if (f[0]) f[32] |= 1ul << 29;
       return;
     }
+#ifdef C05_SINGLE_CHILD
     if (thread_ready && child_call(nr, f)) return;
 #endif
     if (thread_ready && signing_status && nr == 169 && (u32)f[1] == 0) {

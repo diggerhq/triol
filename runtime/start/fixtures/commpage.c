@@ -301,6 +301,7 @@ int main(int argc, char **argv) {
       return fd >= 0 && file_call(3, fd, (u64)bytes, 10, 0) == 2 &&
              bytes[0] == 'o' && bytes[1] == 'k' ? 37 : 187;
     }
+    case 'h': return sysctl_probe();
     case 'b': return child_probe();
     case 'v': return exec_probe();
     case 'S': return stream_probe();
