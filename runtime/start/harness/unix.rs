@@ -55,7 +55,10 @@ impl Console for Guest {
 #[cfg(feature = "display")]
 #[path = "peer.rs"]
 mod peer;
+#[path = "queue.rs"]
+mod queue;
 pub struct Local {
+    queues: queue::Queues,
     #[cfg(feature = "display")]
     peer: Option<peer::Peer>,
     bsd: Option<LocalBsd>,
@@ -65,6 +68,7 @@ pub struct Local {
 impl Local {
     pub const fn new() -> Self {
         Self {
+            queues: queue::Queues::new(125, 3),
             bsd: None,
             #[cfg(feature = "display")]
             peer: None,
@@ -88,6 +92,9 @@ impl Local {
                 let Obj::File(h) = e.obj else {
                     return Err(-i64::from(EOPNOTSUPP));
                 };
+                if h == queue::TAG {
+                    return Err(-i64::from(EOPNOTSUPP));
+                }
                 args[1] = u64::from(h);
             }
             _ => (),
@@ -141,7 +148,12 @@ pub extern "C" fn c05_unix_init(files: &mut Files, pid: i32) -> u32 {
 }
 
 #[no_mangle]
-pub extern "C" fn c05_unix(files: &mut Files, nr: u64, args: &[u64; 6], result: &mut i64) -> i32 {
+pub extern "C" fn c05_unix(files: &mut Files, nr: u64, regs: &[u64; 8], result: &mut i64) -> i32 {
+    if let Some(r) = files.unix.queue_call(nr, regs) {
+        *result = r.map(|v| v as i64).unwrap_or_else(|e| -i64::from(e));
+        return 1;
+    }
+    let args: &[u64; 6] = regs[..6].try_into().unwrap();
     if nr == tirol_events::abi::SYS_POLL {
         *result = poll(&files.unix, args).unwrap_or_else(|e| -i64::from(e));
         return 1;
@@ -174,7 +186,14 @@ pub extern "C" fn c05_unix(files: &mut Files, nr: u64, args: &[u64; 6], result: 
         console: Guest,
     };
     let bsd = local.bsd.as_mut().unwrap();
-    *result = match bsd.syscall(&mut backing, &mut local.proc, &mut Guest, nr, *args, false) {
+    *result = match bsd.syscall(
+        &mut queue::Backing(&mut backing),
+        &mut local.proc,
+        &mut Guest,
+        nr,
+        *args,
+        false,
+    ) {
         Ret::Ok(v) => v as i64,
         Ret::Err(e) | Ret::Signal { errno: e, .. } => -i64::from(e),
         Ret::Block { .. } => -i64::from(EAGAIN),

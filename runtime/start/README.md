@@ -609,6 +609,23 @@ F01. SCM_RIGHTS duplicates a reference to the open file description so
 a queued descriptor survives unlink and sender close. EL1 has 8 MiB of
 stack for construction of the fixed socket tables.
 
+Darwin kqueue (362) allocates in the same descriptor table as sockets
+and files. The single-task profile connects kevent64 (369) and
+kevent_qos (374) to K04 for EVFILT_USER only, up to 64 registrations.
+Each call takes all eight saved argument registers. K04 retains the
+registrations until deletion or descriptor close. A wait that cannot
+complete immediately is cancelled with EAGAIN. No worker thread is
+started. Workq requests and other filters return ENOTSUP. Classic
+kevent and kevent_id remain unsupported. Queue descriptors support
+close and close-on-exec flags, not file I/O, duplication, descriptor
+passing or poll. Their private file tag is outside the F01 fd range.
+
+The signed Unix probe checks both record formats, including one-shot
+and clear behavior, invalid addresses, unsupported operations, and
+closing and reusing a slot with a pending event. On the previous
+Unix kernel it exits 61 at queue creation. This probe is separate
+from the HIToolbox client that trapped in libdispatch queue setup.
+
 Darwin poll (230) uses the F07 event hub with K06 Unix stream readiness.
 Up to 32 pollfd entries can observe pending accepts, queued bytes, peer
 buffer capacity and half-closes without consuming data or rights. Negative

@@ -11,6 +11,7 @@ crate-type = ["staticlib"]
 
 [dependencies]
 tirol-events = { path = "../../../kernel/events", optional = true }
+tirol-kevent-ext = { path = "../../../kernel/kevent-ext", optional = true }
 tirol-compositor = { path = "../../../desktop/compositor", optional = true }
 tirol-net = { path = "../../../kernel/net", optional = true }
 tirol-network = { path = "../../../drivers/network", optional = true }
@@ -38,4 +39,4 @@ ext2 = ["dep:tirol-virt-disk", "dep:tirol-ext2", "dep:tirol-fs-api", "single-chi
 sample-files = []
 serial-stdin = []
 single-child = []
-unix = ["dep:tirol-events", "dep:tirol-net", "dep:tirol-network"]
+unix = ["dep:tirol-kevent-ext", "dep:tirol-events", "dep:tirol-net", "dep:tirol-network"]
