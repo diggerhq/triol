@@ -16,12 +16,13 @@
 
 @interface TirolEndpoint : NSObject <OS_nw_endpoint> {
 @public
-    char *host, *service;
+    char *host, *service, *trackerName;
     struct sockaddr_storage address;
 }
 @end
 @implementation TirolEndpoint
 - (void)dealloc {
+    free(trackerName);
     free(host);
     free(service);
     [super dealloc];
@@ -42,6 +43,21 @@ id nw_endpoint_create_host(const char *host, const char *service) {
     return nil;
 }
 
+int nw_endpoint_get_type(id object) {
+    TirolEndpoint *e = object;
+    return !e ? 0 : e->host ? 2 : 1;
+}
+
+const char *nw_endpoint_get_hostname(id object) {
+    TirolEndpoint *e = object;
+    return e ? e->host : NULL;
+}
+
+const char *nw_endpoint_get_known_tracker_name(id object) {
+    TirolEndpoint *e = object;
+    return e ? e->trackerName : NULL;
+}
+
 const struct sockaddr *nw_endpoint_get_address(id object) {
     TirolEndpoint *e = object;
     return e && !e->host ? (const struct sockaddr *)&e->address : NULL;
@@ -50,11 +66,13 @@ const struct sockaddr *nw_endpoint_get_address(id object) {
 @interface TirolContext : NSObject {
 @public
     char *label;
+    NWTrackerLookup lookupTracker;
     int privacy;
 }
 @end
 @implementation TirolContext
 - (void)dealloc {
+    if (lookupTracker) Block_release(lookupTracker);
     free(label);
     [super dealloc];
 }
@@ -66,6 +84,15 @@ id nw_context_create(const char *label) {
     if (c && (c->label = strdup(label))) return c;
     [c release];
     return nil;
+}
+
+// Configure the context before creating paths, as for the privacy level.
+void nw_context_set_tracker_lookup_callback(id context, NWTrackerLookup lookup) {
+    TirolContext *c = context;
+    if (!c) return;
+    NWTrackerLookup old = c->lookupTracker;
+    c->lookupTracker = lookup ? Block_copy(lookup) : NULL;
+    if (old) Block_release(old);
 }
 
 void nw_context_set_privacy_level(id context, int level) {
@@ -131,16 +158,47 @@ id nw_path_create_evaluator_for_endpoint(id endpoint, id parameters) {
     if (!endpoint || !p) return nil;
     TirolPath *path = [TirolPath new];
     if (!path) return nil;
-    path->endpoint = [endpoint retain];
+    // A direct path has no proxy rewrite. Copy the destination without
+    // inheriting a verdict from a different session or mutating the input.
+    TirolEndpoint *source = endpoint;
+    TirolEndpoint *remote = source->host
+        ? nw_endpoint_create_host(source->host, source->service) : [TirolEndpoint new];
+    if (!remote) {
+        [path release];
+        return nil;
+    }
+    remote->address = source->address;
+    path->endpoint = remote;
     path->privacy = p->context ? p->context->privacy : 0;
     path->token = p->token;
     if (p->bundle && !(path->bundle = strdup(p->bundle))) {
         [path release];
         return nil;
     }
+    if (p->context && p->context->lookupTracker) {
+        // ResourceError reads the name after a separate CFNetwork blocking
+        // decision. Policy eligibility alone is neither a name nor a block.
+        const char *name = NULL, *owner = NULL;
+        bool canBlock = false;
+        NWTrackerLookup lookup = Block_copy(p->context->lookupTracker);
+        lookup(source, &name, &owner, &canBlock);
+        bool named = name && *name;
+        if (named) remote->trackerName = strdup(name);
+        Block_release(lookup);
+        if (named && !remote->trackerName) {
+            [path release];
+            return nil;
+        }
+    }
     return path;
 }
 id nw_path_evaluator_copy_path(id evaluator) { return [evaluator retain]; }
+
+id nw_path_copy_effective_remote_endpoint(id path) {
+    // NSError.userInfo is untyped. Never read ivars from a foreign path.
+    if (![path isKindOfClass:[TirolPath class]]) return nil;
+    return [((TirolPath *)path)->endpoint retain];
+}
 
 @interface TirolAddresses : NSObject {
 @public

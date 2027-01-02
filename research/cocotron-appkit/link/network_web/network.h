@@ -7,6 +7,12 @@
 
 typedef struct { unsigned int words[8]; } NWToken;
 typedef void (^NWUpdate)(int, id);
+typedef void (^NWTrackerLookup)(id, const char **, const char **, bool *);
+void nw_context_set_tracker_lookup_callback(id, NWTrackerLookup);
+int nw_endpoint_get_type(id);
+const char *nw_endpoint_get_hostname(id);
+const char *nw_endpoint_get_known_tracker_name(id);
+id nw_path_copy_effective_remote_endpoint(id);
 id nw_endpoint_create_host(const char *, const char *);
 const struct sockaddr *nw_endpoint_get_address(id);
 id nw_context_create(const char *);

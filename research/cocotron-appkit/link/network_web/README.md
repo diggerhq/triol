@@ -1,10 +1,10 @@
-# Network for DNSResolveQueueCFNet
+# Network for DNSResolveQueueCFNet and ResourceError
 
 Original Apache-2.0 implementation. Interface and ownership references
 only, from [Darling WebKit 30ac25c3](https://github.com/darlinghq/darling-webkit/tree/30ac25c3/Source):
 WebCore/platform/network/cf/DNSResolveQueueCFNet.cpp, PAL's CFNetworkSPI.h
 and NetworkSPI.h, and WTF's NetworkOSObject.h and TypeCastsOSObject.h.
-The 17 names in exports.txt cover both source-application variants and
+The 22 names in exports.txt cover both source-application variants and
 nw_retain/release. This is the provider/test inventory, not a measurement
 of the final WebCore object.
 
@@ -17,9 +17,34 @@ an in-flight libc lookup. No continuous monitoring or handler replacement.
 
 Source attribution is stored on the path, not used to impersonate another
 process or implement per-app routing. No request logging at any level.
-No tracker classification, advanced privacy exports, fallback DNS server
-or WebCore feature changes. Keep the existing privacy checks and their
-unresolved imports visible to the linker.
+No fallback DNS server or WebCore feature changes.
+
+## Tracker metadata on direct paths
+
+Pinned WebCore/platform/network/mac/ResourceErrorMac.mm:319–353 checks
+_NSURLErrorBlockedTrackerFailureKey separately. It gets the path from
+_NSURLErrorNWPathKey on the error or an underlying error, copies its
+effective endpoint (+1) and borrows the tracker name. A path snapshots
+its direct destination and copies only a nonempty name supplied by the
+session's lookup callback. An unclassified destination has no name.
+The original host is never substituted for a missing verdict. There is
+no proxy routing in this provider.
+
+Pinned WebKit/Platform/cocoa/WebPrivacyHelpers.mm:700–739 supplies that
+callback via nw_context_set_tracker_lookup_callback. Configure the context
+before path creation, without concurrent mutation. The callback runs
+synchronously and can inspect type, hostname or address. The provider
+reports metadata only. It neither interprets canBlock as a blocking
+decision nor changes the request's privacy policy. ABI references include
+Darling libnetwork 4526b4c2 nw/endpoint.h and nw/path.h.
+
+Integration still needs the optional libnetwork lookup to reach the
+setter exported here, WebPrivacy data, and CFNetwork to attach this
+provider's path to an actual blocked error. A successful direct link
+does not demonstrate those dependencies. The host test installs its own
+lookup and checks a distinct canonical name, miss, removal, invalid path,
+and lifetimes after releasing the context and path. No network request
+is made by the tracker test.
 
 ## Reproduce
 

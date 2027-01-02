@@ -61,6 +61,9 @@ static void check(const char *host, int level, int family, bool cancel) {
             for (size_t i = 0; i < nw_array_get_count(array); i++) {
                 id item = nw_array_get_object_at_index(array, i);
                 assert(class_conformsToProtocol(object_getClass(item), objc_getProtocol("OS_nw_endpoint")));
+                assert(nw_endpoint_get_type(item) == 1);
+                assert(!nw_endpoint_get_hostname(item));
+                assert(!nw_endpoint_get_known_tracker_name(item));
                 const struct sockaddr *a = nw_endpoint_get_address(item);
                 if (a->sa_family == AF_INET) {
                     const struct sockaddr_in *v4 = (const void *)a;
@@ -97,7 +100,73 @@ static void check(const char *host, int level, int family, bool cancel) {
     dispatch_release(done);
 }
 
+static id directPath(id endpoint, id parameters) {
+    id evaluator = nw_path_create_evaluator_for_endpoint(endpoint, parameters);
+    id path = nw_path_evaluator_copy_path(evaluator);
+    nw_release(evaluator);
+    assert(path);
+    return path;
+}
+
+// Install from a different stack frame to exercise Block_copy.
+static void configure(id context, const char *domain, const char *classification) {
+    nw_context_set_tracker_lookup_callback(context,
+        ^(id endpoint, const char **name, const char **owner, bool *canBlock) {
+            if (nw_endpoint_get_type(endpoint) != 2) return;
+            if (strcmp(nw_endpoint_get_hostname(endpoint), domain)) return;
+            *name = classification;
+            *owner = "Example";
+            *canBlock = true;
+        });
+}
+
+static void checkPrivacy(void) {
+    assert(!nw_path_copy_effective_remote_endpoint(nil));
+    assert(!nw_endpoint_get_known_tracker_name(nil));
+    id context = nw_context_create("session");
+    nw_context_set_privacy_level(context, 4);
+    id p = nw_parameters_create();
+    nw_parameters_set_context(p, context);
+    const char *domain = "metrics.example.test";
+    id host = nw_endpoint_create_host(domain, "443");
+    assert(!nw_path_copy_effective_remote_endpoint(host));
+    char name[] = "canonical.example.test";
+    configure(context, domain, name);
+    id classified = directPath(host, p);
+    name[0] = 'X';
+    assert(!nw_endpoint_get_known_tracker_name(host));
+
+    // An installed lookup that misses and a removed lookup must both
+    // leave a usable effective endpoint with no tracker metadata.
+    id other = nw_endpoint_create_host("other.example.test", "443");
+    id miss = directPath(other, p);
+    nw_release(other);
+    nw_context_set_tracker_lookup_callback(context, NULL);
+    id ordinary = directPath(host, p);
+    nw_release(host);
+    nw_release(p);
+    nw_release(context);
+    id unknown = nw_path_copy_effective_remote_endpoint(miss);
+    id plain = nw_path_copy_effective_remote_endpoint(ordinary);
+    nw_release(miss);
+    nw_release(ordinary);
+    assert(unknown && plain);
+    assert(!nw_endpoint_get_known_tracker_name(unknown));
+    assert(!nw_endpoint_get_known_tracker_name(plain));
+    assert(!strcmp(nw_endpoint_get_hostname(plain), domain));
+    nw_release(unknown);
+    nw_release(plain);
+
+    id remote = nw_path_copy_effective_remote_endpoint(classified);
+    nw_release(classified);
+    assert(remote && !strcmp(nw_endpoint_get_hostname(remote), domain));
+    const char *tracker = nw_endpoint_get_known_tracker_name(remote);
+    assert(tracker && !strcmp(tracker, "canonical.example.test"));
+    nw_release(remote);
+}
+
 int main(void) {
+    checkPrivacy();
     assert(!nw_endpoint_create_host("", "0"));
     assert(!nw_resolver_create_with_path(nil));
     check("localhost", 4, AF_INET, false);
