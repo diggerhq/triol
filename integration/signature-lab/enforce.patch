@@ -1,0 +1,626 @@
+diff --git a/integration/dynamic/kernel/Cargo.lock b/integration/dynamic/kernel/Cargo.lock
+index bd47a14..16b2712 100644
+--- a/integration/dynamic/kernel/Cargo.lock
++++ b/integration/dynamic/kernel/Cargo.lock
+@@ -15,2 +15,6 @@ dependencies = [
+
++[[package]]
++name = "tirol-codesign"
++version = "0.1.0"
++
+ [[package]]
+@@ -76,2 +80,3 @@ version = "0.1.0"
+ dependencies = [
++ "tirol-codesign",
+  "tirol-link-plan",
+diff --git a/integration/dynamic/kernel/src/guest.rs b/integration/dynamic/kernel/src/guest.rs
+index ef682b5..e5b5dc6 100644
+--- a/integration/dynamic/kernel/src/guest.rs
++++ b/integration/dynamic/kernel/src/guest.rs
+@@ -651,2 +651,28 @@ fn heap_high() -> usize {
+ /// frees them with the rest of the tree. Errors stay sticky in `Machine::error`.
++struct Staged<'a>(Phys<'a, Lin, Cpu>, usize);
++impl tirol_memory::PhysMem for Staged<'_> {
++    fn zero(&mut self, pa: u64, len: u64) -> Result<()> {
++        self.0.zero(pa, len)
++    }
++    fn read(&self, pa: u64, b: &mut [u8]) -> Result<()> {
++        self.0.read(pa, b)?;
++        if b.len() == 512 {
++            diag!("SIG READ {pa:x}");
++        }
++        Ok(())
++    }
++    fn write(&mut self, pa: u64, b: &[u8]) -> Result<()> {
++        self.0.write(pa, b)?;
++        if self.1 > 0 {
++            self.1 -= 1;
++            if self.1 != 0 {
++                return Ok(());
++            }
++            let i = b.len() - 1;
++            self.0.write(pa + i as u64, &[b[i] ^ 1])?;
++            diag!("SIG INJECT {pa:x} {i}");
++        }
++        Ok(())
++    }
++}
+ struct Tabled<'a> {
+@@ -675,2 +701,22 @@ impl HwSink for Tabled<'_> {
+         }
++        if m.error.is_none() {
++            if matches!(a,Action::Protect{perm,..}|Action::Map{perm,..} if perm.exec()) {
++                let mut roots = [0; 4];
++                let count = m.roots(&mut roots);
++                tirol_mmu::alias::check(&m.mem, m.kroot, &roots[..count]).unwrap();
++                diag!("SIG ALIAS OK");
++            }
++            match a {
++                Action::Map { asid, va, pa, perm } => {
++                    diag!("SIG MAP {asid} {va:x} {pa:x} {}", perm.bits())
++                }
++                Action::Protect { asid, va, perm } => {
++                    diag!("SIG PROTECT {asid} {va:x} {}", perm.bits())
++                }
++                Action::SyncInstructions { asid, va, .. } => diag!("SIG SYNC {asid} {va:x}"),
++                Action::InvalidateVa { asid, va } => diag!("SIG INV {asid} {va:x}"),
++                Action::Barrier => diag!("SIG BARRIER"),
++                _ => {}
++            }
++        }
+     }
+@@ -716,3 +762,3 @@ enum Lib {
+
+-fn store(lib: Lib) -> GuestStore {
++fn store(lib: Lib, program: &[u8], dependency: bool) -> GuestStore {
+     let mut s = GuestStore::new();
+@@ -727,6 +773,14 @@ fn store(lib: Lib) -> GuestStore {
+     };
+-    add(MAIN, Kind::Executable, PROG);
++    add(MAIN, Kind::Executable, program);
+     add(LIBSYSTEM_PATH, Kind::Dylib, LIBSYSTEM);
+     match lib {
+-        Lib::Good => add(LIBC06_PATH, Kind::Dylib, c06),
++        Lib::Good => add(
++            LIBC06_PATH,
++            Kind::Dylib,
++            if dependency {
++                include_bytes!(concat!(env!("TIROL_C06_FIXTURES"), "/signed-dep"))
++            } else {
++                c06
++            },
++        ),
+         Lib::BadFixup => add(LIBC06_PATH, Kind::Dylib, LIBC06_BADFIXUP),
+@@ -824,6 +878,18 @@ impl Kernel<'_> {
+     /// checks it and makes the task. A C05 refusal tears the space down here.
+-    fn prepare(&mut self, n: u32, lib: Lib, set: &Slides, leak: bool) -> Prepared {
++    fn prepare(
++        &mut self,
++        n: u32,
++        lib: Lib,
++        set: &Slides,
++        leak: bool,
++        report: &mut tirol_start::launch::Report,
++    ) -> Prepared {
+         let asid = n as Asid;
+         let s = &set.0;
+-        let store = store(lib);
++        let program = if n <= 2 {
++            include_bytes!(concat!(env!("TIROL_C06_FIXTURES"), "/candidate")).as_slice()
++        } else {
++            include_bytes!(concat!(env!("TIROL_C06_FIXTURES"), "/c06prog.signed")).as_slice()
++        };
++        let store = store(lib, program, n <= 2 && option_env!("LAB_DEP") == Some("1"));
+         let mut space = self
+@@ -856,11 +922,41 @@ impl Kernel<'_> {
+             };
+-            launch_protected(
+-                &store,
+-                &req,
+-                &mut space,
+-                &mut self.frames,
+-                &mut Phys(self.cell),
+-                &mut hw,
+-                seed_guard,
+-            )
++            use tirol_start::launch::launch_protected_enforced;
++            let result = if n <= 2 && option_env!("LAB_PLAIN") == Some("1") {
++                launch_protected(
++                    &store,
++                    &req,
++                    &mut space,
++                    &mut self.frames,
++                    &mut Phys(self.cell),
++                    &mut hw,
++                    seed_guard,
++                )
++            } else {
++                launch_protected_enforced(
++                    &store,
++                    &req,
++                    &mut space,
++                    &mut self.frames,
++                    &mut Staged(
++                        Phys(self.cell),
++                        if n <= 2 {
++                            env!("LAB_STAGE").parse().unwrap()
++                        } else {
++                            0
++                        },
++                    ),
++                    &mut hw,
++                    seed_guard,
++                    report,
++                )
++            };
++            diag!(
++                "SIG PREFLIGHT {n} {} {} {:x} {} {:?}",
++                report.checked,
++                report.compared,
++                report.preflight_flags,
++                report.entitlements,
++                report.denied
++            );
++            result
+         };
+@@ -880,2 +976,7 @@ impl Kernel<'_> {
+                 }
++                diag!(
++                    "SIG ROLLBACK {n} {} {}",
++                    self.frames.live_frames(),
++                    self.tables.live_frames()
++                );
+                 if matches!(e, StartError::EntropyUnavailable) {
+@@ -1146,11 +1247,7 @@ extern "C" fn kmain() -> ! {
+     };
+-    let missing = if cfg!(feature = "neg-with-dylib") {
+-        Lib::Good
+-    } else {
++    let mut report = tirol_start::launch::Report::default();
++    let second_lib = if option_env!("LAB_REUSE") == Some("1") {
+         Lib::Missing
+-    };
+-    let malformed = if cfg!(feature = "neg-good-fixup") {
+-        Lib::Good
+     } else {
+-        Lib::BadFixup
++        Lib::Good
+     };
+@@ -1158,13 +1255,15 @@ extern "C" fn kmain() -> ! {
+     let mut descriptors = 0usize;
+-    // 1, 2: the program under two slide sets. 3: libc06 absent. 4: libc06 with a
+-    // bind moved onto its read-only text (malformed fixup). Each is prepared just
+-    // before it runs, so only one space is live at a time.
++    // Reuse one report across both attempts and healthy successors.
+     for (n, lib, set) in [
+         (1, Lib::Good, &SET_A),
+-        (2, Lib::Good, second),
+-        (3, missing, &SET_A),
+-        (4, malformed, &SET_A),
++        (2, second_lib, second),
++        (3, Lib::Good, &SET_A),
++        (4, Lib::Good, second),
+     ] {
+-        let p = k.prepare(n, lib, set, leak);
++        let p = k.prepare(n, lib, set, leak, &mut report);
+         descriptors += k.run(n, p);
++        diag!(
++            "SIG RECOVER {n} {} {descriptors}",
++            k.live() as i64 - baseline as i64
++        );
+     }
+diff --git a/runtime/linker/Cargo.toml b/runtime/linker/Cargo.toml
+index ee96510..f38d72a 100644
+--- a/runtime/linker/Cargo.toml
++++ b/runtime/linker/Cargo.toml
+@@ -10,2 +10,3 @@ description = "C03: guest user-mode Mach-O loader subset over an A12 LinkPlan an
+ [dependencies]
++tirol-codesign = { path = "../../kernel/codesign" }
+ tirol-link-plan = { path = "../plan" }
+diff --git a/runtime/linker/src/enforce.rs b/runtime/linker/src/enforce.rs
+new file mode 100644
+index 0000000..f375ac3
+--- /dev/null
++++ b/runtime/linker/src/enforce.rs
+@@ -0,0 +1,141 @@
++//! Isolated K08 prototype. Only the concrete verifier can construct Verified.
++use super::*;
++use tirol_codesign::{find_signature, CsProcess, Mode, PageVerdict};
++
++#[derive(Debug, Default)]
++pub struct Report {
++    /// Code-signing state during preflight only. Launch status comes from Result.
++    pub preflight_flags: u32,
++    pub entitlements: bool,
++    pub checked: u32,
++    pub denied: Option<tirol_codesign::KillReason>,
++    pub compared: u64,
++}
++
++pub(super) struct Verified<'a> {
++    bytes: &'a [u8],
++    report: &'a mut Report,
++}
++
++impl<'a> Verified<'a> {
++    pub(super) fn bytes(&self) -> &'a [u8] {
++        self.bytes
++    }
++
++    pub(super) fn check(
++        bytes: &'a [u8],
++        path: &str,
++        asid: u16,
++        report: &'a mut Report,
++    ) -> Result<Self, LoadError> {
++        let fail = |why| LoadError::Image {
++            image: path.to_string(),
++            why,
++        };
++        let img = macho::parse(bytes).map_err(|_| fail("malformed main"))?;
++        let r = find_signature(bytes).map_err(|_| fail("signature command"))?;
++        let mut links = img.segments.iter().filter(|s| s.name() == "__LINKEDIT");
++        let link = links.next().ok_or_else(|| fail("missing linkedit"))?;
++        if links.next().is_some()
++            || u64::from(r.offset) < link.fileoff
++            || Some(u64::from(r.offset) + u64::from(r.size))
++                != link.fileoff.checked_add(link.filesize)
++            || link.maxprot != 1
++            || link.initprot != 1
++        {
++            return Err(fail("signature range"));
++        }
++        let mut process = CsProcess::exec(i32::from(asid), 1, bytes, Mode::Enforce)
++            .map_err(|_| fail("signature parse"))?;
++        let sig = process.signature().ok_or_else(|| fail("unsigned"))?;
++        let cd = sig.cd;
++        if !sig.is_adhoc()
++            || sig.cms.is_some_and(|c| !c.is_empty())
++            || cd.code_limit != u64::from(r.offset)
++            || cd.n_code_slots == 0
++        {
++            return Err(fail("unsupported signing profile"));
++        }
++        report.entitlements = sig.entitlements.is_some() || sig.der_entitlements.is_some();
++        if report.entitlements {
++            return Err(fail("entitlement policy unavailable"));
++        }
++        let mut executable = false;
++        for s in &img.segments {
++            if (s.maxprot | s.initprot) & 4 == 0 {
++                continue;
++            }
++            if s.maxprot != 5
++                || s.initprot != 5
++                || s.filesize == 0
++                || s.filesize != s.vmsize
++                || s.fileoff
++                    .checked_add(s.vmsize)
++                    .is_none_or(|end| end > cd.code_limit)
++            {
++                return Err(fail("executable coverage"));
++            }
++            executable = true;
++        }
++        if !executable {
++            return Err(fail("no executable text"));
++        }
++        let mut covered = 0;
++        for slot in 0..cd.n_code_slots {
++            let (a, b) = cd.page_range(slot).ok_or_else(|| fail("invalid slot"))?;
++            if a != covered || b <= a || b > cd.code_limit {
++                return Err(fail("noncontiguous slots"));
++            }
++            let code = img
++                .segments
++                .iter()
++                .any(|s| s.maxprot & 4 != 0 && a < s.fileoff + s.filesize && b > s.fileoff);
++            let page = bytes
++                .get(a as usize..b as usize)
++                .ok_or_else(|| fail("slot bounds"))?;
++            if process.on_map(a, page, code) != PageVerdict::Valid {
++                report.denied = process.killed();
++                report.preflight_flags = process.flags();
++                return Err(fail("signature preflight denied"));
++            }
++            covered = b;
++            report.checked += 1;
++        }
++        if covered != cd.code_limit {
++            return Err(fail("partial coverage"));
++        }
++        report.preflight_flags = process.flags();
++        Ok(Self { bytes, report })
++    }
++
++    pub(super) fn compare<const P: usize>(
++        &mut self,
++        plan: &LinkPlan,
++        space: &AddressSpace<P>,
++        mem: &impl PhysMem,
++    ) -> Result<(), LoadError> {
++        let im = &plan.images[0];
++        let fail = || LoadError::Image {
++            image: im.path.clone(),
++            why: "staged text mismatch",
++        };
++        let mut buf = [0u8; 512];
++        for s in im.segments.iter().filter(|s| s.maxprot & 4 != 0) {
++            let start = s.fileoff as usize;
++            for (i, chunk) in self.bytes[start..start + s.filesize as usize]
++                .chunks(512)
++                .enumerate()
++            {
++                let dst = &mut buf[..chunk.len()];
++                space
++                    .copy_in(mem, s.va + (i * 512) as u64, dst)
++                    .map_err(|_| fail())?;
++                if dst != chunk {
++                    return Err(fail());
++                }
++                self.report.compared += chunk.len() as u64;
++            }
++        }
++        Ok(())
++    }
++}
+diff --git a/runtime/linker/src/lib.rs b/runtime/linker/src/lib.rs
+index 9a97272..faafa13 100644
+--- a/runtime/linker/src/lib.rs
++++ b/runtime/linker/src/lib.rs
+@@ -16,2 +16,4 @@
+ extern crate alloc;
++mod enforce;
++pub use enforce::Report;
+
+@@ -250,8 +252,9 @@ fn valid_commands(bytes: &[u8], segments: &[macho::Segment]) -> Option<()> {
+ /// Check the whole plan against the bytes and the subset before touching memory.
+-fn validate<S: Store + ?Sized>(
++fn validate<'a, S: Store + ?Sized>(
+     plan: &LinkPlan,
+-    store: &S,
++    store: &'a S,
+     page: u64,
+     c05: bool,
+-) -> Result<Vec<LoadedImage>, LoadError> {
++    verified: Option<&enforce::Verified<'a>>,
++) -> Result<(Vec<LoadedImage>, Vec<&'a [u8]>), LoadError> {
+     if plan.images.is_empty() || plan.images.len() > MAX_IMAGES {
+@@ -262,2 +265,3 @@ fn validate<S: Store + ?Sized>(
+     }
++    let mut sources = Vec::new();
+     let mut out: Vec<LoadedImage> = Vec::new();
+@@ -265,3 +269,8 @@ fn validate<S: Store + ?Sized>(
+         let p = im.path.as_str();
+-        let bytes = store.get(p).ok_or_else(|| {
++        let bytes = if ii == 0 {
++            verified.map(|v| v.bytes()).or_else(|| store.get(p))
++        } else {
++            store.get(p)
++        }
++        .ok_or_else(|| {
+             lerr(p, |image| LoadError::Image {
+@@ -287,2 +296,5 @@ fn validate<S: Store + ?Sized>(
+         for &cmd in img.ignored.iter().chain(&im.ignored) {
++            if ii == 0 && verified.is_some() && cmd == macho::LC_CODE_SIGNATURE {
++                continue;
++            }
+             if !MEASURED_IGNORED.contains(&cmd) && !(c05 && cmd == macho::LC_DYSYMTAB) {
+@@ -397,5 +409,6 @@ fn validate<S: Store + ?Sized>(
+         }
++        sources.push(bytes);
+         out.push(li);
+     }
+-    Ok(out)
++    Ok((out, sources))
+ }
+@@ -493,3 +506,3 @@ pub fn load<S: Store + ?Sized, const P: usize>(
+ ) -> Result<Program, LoadError> {
+-    load_profile(plan, store, space, frames, mem, hw, false)
++    load_profile(plan, store, space, frames, mem, hw, false, None)
+ }
+@@ -506,3 +519,24 @@ pub fn load_c05<S: Store + ?Sized, const P: usize>(
+ ) -> Result<Program, LoadError> {
+-    load_profile(plan, store, space, frames, mem, hw, true)
++    load_profile(plan, store, space, frames, mem, hw, true, None)
++}
++
++pub fn load_c05_enforced<S: Store + ?Sized, const P: usize>(
++    plan: &LinkPlan,
++    store: &S,
++    space: &mut AddressSpace<P>,
++    frames: &mut impl FrameSource,
++    mem: &mut impl PhysMem,
++    hw: &mut impl HwSink,
++    report: &mut Report,
++) -> Result<Program, LoadError> {
++    *report = Report::default();
++    let main = plan.images.first().ok_or(LoadError::TooMany {
++        what: "missing main",
++    })?;
++    let bytes = store.get(&main.path).ok_or_else(|| LoadError::Image {
++        image: main.path.clone(),
++        why: "missing main",
++    })?;
++    let verified = enforce::Verified::check(bytes, &main.path, space.asid(), report)?;
++    load_profile(plan, store, space, frames, mem, hw, true, Some(verified))
+ }
+@@ -517,5 +551,6 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
+     c05: bool,
++    mut verified: Option<enforce::Verified>,
+ ) -> Result<Program, LoadError> {
+     let page = space.granule().size();
+-    let imgs = validate(plan, store, page, c05)?;
++    let (imgs, sources) = validate(plan, store, page, c05, verified.as_ref())?;
+     check_fixups(plan, &imgs)?;
+@@ -538,4 +573,4 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
+
+-    for (im, li) in plan.images.iter().zip(&imgs) {
+-        let bytes = store.get(&im.path).unwrap_or_default();
++    for (i, (im, li)) in plan.images.iter().zip(&imgs).enumerate() {
++        let bytes = sources[i];
+         let merr = |op, err| LoadError::Memory {
+@@ -553,3 +588,15 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
+             space
+-                .map_zeroed(frames, mem, hw, s.va, s.vmsize, perm, max)
++                .map_zeroed(
++                    frames,
++                    mem,
++                    hw,
++                    s.va,
++                    s.vmsize,
++                    if verified.is_some() && perm.exec() {
++                        Perm::R
++                    } else {
++                        perm
++                    },
++                    max,
++                )
+                 .map_err(|e| merr("map", e))?;
+@@ -576,2 +623,20 @@ fn load_profile<S: Store + ?Sized, const P: usize>(
+     }
++    if let Some(v) = verified.as_mut() {
++        v.compare(plan, space, mem)?;
++        for im in &plan.images {
++            for s in im
++                .segments
++                .iter()
++                .filter(|s| s.initprot & 4 != 0 && s.vmsize != 0)
++            {
++                space
++                    .protect(hw, s.va, s.vmsize, Perm::RX)
++                    .map_err(|err| LoadError::Memory {
++                        image: im.path.clone(),
++                        op: "publish text",
++                        err,
++                    })?;
++            }
++        }
++    }
+     Ok(Program {
+diff --git a/runtime/linker/tests/load.rs b/runtime/linker/tests/load.rs
+index 1d496a5..73975b5 100644
+--- a/runtime/linker/tests/load.rs
++++ b/runtime/linker/tests/load.rs
+@@ -663,2 +663,47 @@ mod commands {
+
++    #[test]
++    fn enforced_missing_main_clears_preflight() {
++        let mut m = Machine::new();
++        let mut space = m.space();
++        let mut mem = SliceMemory::new(RAM_BASE, &mut m.ram).unwrap();
++        let mut report = tirol_linker::Report {
++            checked: 9,
++            compared: 16384,
++            preflight_flags: 0x22000201,
++            entitlements: true,
++            denied: None,
++        };
++        let p = planned(&case("base"));
++        let empty: &[(&str, &[u8])] = &[];
++        let err = tirol_linker::load_c05_enforced(
++            &p,
++            empty,
++            &mut space,
++            &mut m.frames,
++            &mut mem,
++            &mut m.hw,
++            &mut report,
++        )
++        .err()
++        .unwrap();
++        assert!(matches!(
++            err,
++            LoadError::Image {
++                why: "missing main",
++                ..
++            }
++        ));
++        assert_eq!(
++            (
++                report.checked,
++                report.compared,
++                report.preflight_flags,
++                report.entitlements
++            ),
++            (0, 0, 0, false)
++        );
++        assert!(report.denied.is_none() && m.hw.0.is_empty());
++        space.destroy(&mut m.frames, &mut m.hw).unwrap();
++    }
++
+     fn attempt(c: &Case, p: &LinkPlan, c05: bool) -> Result<(), LoadError> {
+diff --git a/runtime/start/Cargo.lock b/runtime/start/Cargo.lock
+index 761a3e2..f8bd904 100644
+--- a/runtime/start/Cargo.lock
++++ b/runtime/start/Cargo.lock
+@@ -4,2 +4,6 @@ version = 4
+
++[[package]]
++name = "tirol-codesign"
++version = "0.1.0"
++
+ [[package]]
+@@ -12,2 +16,3 @@ version = "0.1.0"
+ dependencies = [
++ "tirol-codesign",
+  "tirol-link-plan",
+diff --git a/runtime/start/src/launch.rs b/runtime/start/src/launch.rs
+index eb92e26..4333078 100644
+--- a/runtime/start/src/launch.rs
++++ b/runtime/start/src/launch.rs
+@@ -83,2 +83,14 @@ pub fn launch<const P: usize>(
+     hw: &mut impl HwSink,
++) -> Result<Launched, StartError> {
++    launch_inner(store, req, space, frames, mem, hw, None)
++}
++pub use tirol_linker::Report;
++fn launch_inner<const P: usize>(
++    store: &GuestStore,
++    req: &LaunchRequest<'_>,
++    space: &mut AddressSpace<P>,
++    frames: &mut impl FrameSource,
++    mem: &mut impl PhysMem,
++    hw: &mut impl HwSink,
++    report: Option<&mut Report>,
+ ) -> Result<Launched, StartError> {
+@@ -112,4 +124,7 @@ pub fn launch<const P: usize>(
+     // 2. Program images, fixups applied (C03).
+-    let program =
+-        tirol_linker::load_c05(&plan, store, space, frames, mem, hw).map_err(StartError::Load)?;
++    let program = match report {
++        Some(out) => tirol_linker::load_c05_enforced(&plan, store, space, frames, mem, hw, out),
++        None => tirol_linker::load_c05(&plan, store, space, frames, mem, hw),
++    }
++    .map_err(StartError::Load)?;
+
+@@ -280,3 +295,28 @@ pub fn launch_protected<const P: usize>(
+ ) -> Result<Launched, StartError> {
+-    let task = launch(store, req, space, frames, mem, hw)?;
++    protected_inner(store, req, space, frames, mem, hw, initialize, None)
++}
++pub fn launch_protected_enforced<const P: usize>(
++    store: &GuestStore,
++    req: &LaunchRequest<'_>,
++    space: &mut AddressSpace<P>,
++    frames: &mut impl FrameSource,
++    mem: &mut impl PhysMem,
++    hw: &mut impl HwSink,
++    initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
++    report: &mut Report,
++) -> Result<Launched, StartError> {
++    *report = Report::default();
++    protected_inner(store, req, space, frames, mem, hw, initialize, Some(report))
++}
++fn protected_inner<const P: usize>(
++    store: &GuestStore,
++    req: &LaunchRequest<'_>,
++    space: &mut AddressSpace<P>,
++    frames: &mut impl FrameSource,
++    mem: &mut impl PhysMem,
++    hw: &mut impl HwSink,
++    initialize: impl FnOnce(&mut u64) -> Result<(), StartError>,
++    report: Option<&mut Report>,
++) -> Result<Launched, StartError> {
++    let task = launch_inner(store, req, space, frames, mem, hw, report)?;
+     let va = task
