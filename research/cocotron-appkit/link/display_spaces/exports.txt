@@ -1,0 +1,6 @@
+_CGColorCreateGenericGrayGamma2_2
+_CGDisplayCreateUUIDFromDisplayID
+_CGSCopySpacesForWindows
+_CGSDefaultConnectionForThread
+_CGSGetActiveSpace
+_CGSSpaceGetType
