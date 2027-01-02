@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 @_spi(Tirol) import SwiftUI
 import CoreGraphics
+import struct Foundation.CGSize
 
 private func render<V: View>(_ view: V) -> _ViewOutputs {
     V._makeView(view: .init(view), inputs: .init(environment: .init()))
@@ -47,6 +48,11 @@ private func halves() -> some View {
 
         // Effects keep the content's layout.
         precondition(size(square(.red).shadow(radius: 3)) == [4, 4])
+        // Shadows compare by color, radius and both offset components.
+        let effect = _ShadowEffect(color: .red, radius: 1, offset: CGSize(width: 1, height: 2))
+        precondition(effect == _ShadowEffect(color: .red, radius: 1, offset: CGSize(width: 1, height: 2)))
+        precondition(effect != _ShadowEffect(color: .red, radius: 1, offset: CGSize(width: 1, height: 3)))
+        precondition(effect != _ShadowEffect(color: .blue, radius: 1, offset: CGSize(width: 1, height: 2)))
         precondition(size(square(.red).blur(radius: 3)) == [4, 4])
         precondition(size(square(.red).rotationEffect(Angle(degrees: 30))) == [4, 4])
         precondition(size(square(.red).mask(square(.black, 2))) == [4, 4])

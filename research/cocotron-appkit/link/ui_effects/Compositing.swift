@@ -4,6 +4,7 @@
 import CoreGraphics
 #if os(macOS)
 import HostingKit
+import ColorKit
 #else
 import struct Foundation.CGSize
 #endif
@@ -50,6 +51,11 @@ import struct Foundation.CGSize
         self.color = color
         self.radius = radius
         self.offset = offset
+    }
+    // The Darwin CGSize comes from a C header without Equatable, so compare fields.
+    public static func == (a: Self, b: Self) -> Bool {
+        a.color == b.color && a.radius == b.radius &&
+            a.offset.width == b.offset.width && a.offset.height == b.offset.height
     }
     public func body(content: Content) -> Never { preconditionFailure("primitive effect") }
     // The color resolves in the content's color scheme, as a fill does.

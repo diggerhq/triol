@@ -13,8 +13,9 @@ its views and their styles apply. Coverage rises from 586 to 595 of 654.
 | `_MaskEffect` Mn and ViewModifier Mc | Multiplies the content's alpha by the mask's alpha. `mask(alignment:_:)` places the mask in a flexible frame. Accessibility sees only the content. |
 
 `Compositing.swift` holds the frozen effect structs and their
-`@_alwaysEmitIntoClient` modifiers. `layout.patch` adds an `.effect` geometry
-rule that fits its child into one `.composite` leaf, which holds the content
+`@_alwaysEmitIntoClient` modifiers. The Darwin `CGSize` comes from a C
+header without `Equatable`, so `_ShadowEffect` compares its fields
+explicitly. `layout.patch` adds an `.effect` geometry rule that fits its child into one `.composite` leaf, which holds the content
 and mask placements in layer coordinates. `render.patch` turns the rasterizer
 into a recursive painter. A composite leaf paints into an offscreen canvas
 aligned to the parent's pixel centers, applies its effect, and is composited
@@ -23,6 +24,7 @@ as before: every earlier layer's Linux check still passes unchanged.
 
 **Linux checks** (`Host.swift`):
 - grouped against per-leaf opacity, and unchanged layout sizes
+- shadow equality by color, radius and offset
 - hard and default shadows, shadow color scheme and soft falloff
 - blur spread, symmetry, nothing beyond 3σ, and opaque blur
 - rotation by 180°, 90° clockwise and about `topLeading`
@@ -31,15 +33,16 @@ as before: every earlier layer's Linux check still passes unchanged.
   `color`, `plusLighter`, `destinationOut`, `destinationOver`, and blending
   with nothing underneath
 
-Eight mutations each fail at their own test:
-- grouping ignores the layer's opacity (`Host.swift:44`)
-- the shadow skips the color scheme (`:62`)
-- the offset is dropped from the shadow (`:57`)
-- opaque blur spreads like plain blur (`:77`)
-- rotation turns counterclockwise (`:87`)
-- the mask uses coverage instead of alpha (`:93`)
-- accessibility reads the mask (`:99`)
-- multiply takes the minimum (`:108`)
+Nine mutations each fail at their own test:
+- grouping ignores the layer's opacity (`Host.swift:45`)
+- the shadow skips the color scheme (`:68`)
+- the offset is dropped from the shadow (`:63`)
+- shadow equality ignores the vertical offset (`:54`)
+- opaque blur spreads like plain blur (`:83`)
+- rotation turns counterclockwise (`:93`)
+- the mask uses coverage instead of alpha (`:99`)
+- accessibility reads the mask (`:105`)
+- multiply takes the minimum (`:114`)
 
 **Separate client:** `CompositingDemand.swift` at `-O` binds all nine names.
 It stores each effect and erases the three conformances it needs. Its other new
