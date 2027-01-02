@@ -1,0 +1,81 @@
+{
+  "name": "CommonCrypto",
+  "url": "https://github.com/apple-oss-distributions/CommonCrypto.git",
+  "revision": "a0ac082c490b65585ade764511acfdbf1d97bc5e",
+  "type": "git",
+  "approved_by": "Mohamed Habib, S01 and docs/decisions.md 2027-01-01 open-source licence policy",
+  "class": "apple-oss-source",
+  "license_texts": {
+    "APSL-2.0": {
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/APSL-2.0.txt",
+      "sha256": "2d0c12edaaf8d31fec6796fef99291b12e833b6bef28100975120a53d209e06d"
+    }
+  },
+  "exclude": [
+    {
+      "glob": "ASAN.xcconfig",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "Android.mk",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "Application.mk",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "CCRegression/**",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "CommonCrypto.xcodeproj/**",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "Makefile.android",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "android/**",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "cn_tool/**",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "doc/**",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "exports.exp-in",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "include/Private/**",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "include/module.modulemap",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "install-modulemap.sh",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "lib/**",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "libcn/**",
+      "reason": "Outside public headers"
+    },
+    {
+      "glob": "windows/**",
+      "reason": "Outside public headers"
+    }
+  ],
+  "tree_sha256": "f829db74d3743328ef3dcf68cc99531780b3bf6ace9b91d6cd9402cac6146def"
+}
