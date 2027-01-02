@@ -1,0 +1,34 @@
+{
+  "v": 0,
+  "note": "U04 engineering record, pending review.",
+  "records": [
+    {
+      "id": "tirol-u04-text",
+      "location": "repo",
+      "paths": [
+        "**"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "OpenAI Codex via OpenComputer"
+      ],
+      "generated": "yes",
+      "generated_by": "OpenAI Codex U04 worker, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [],
+      "status": "recorded",
+      "unknowns": [
+        "Reference observations pending"
+      ],
+      "notes": "Original C11 implementation, fixtures and documentation based on the U04 assignment and public AppKit interface concepts. No external source, SDK, fonts or artwork imported."
+    }
+  ]
+}

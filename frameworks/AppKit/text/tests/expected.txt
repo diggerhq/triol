@@ -1,0 +1,6 @@
+typing ab|cd -> undo ab -> undo empty
+find one at 0,7 -> replace -> undo restores selection 7+3
+field IME k -> かな -> 仮名 -> undo aXb; cancel and unmark pass
+width 3 -> UTF16 lines 0+2 2+4 6+0; stale layout rejected
+capacity, malformed input and history eviction pass
+T0 UNSUPPORTED 7 appkit_text
