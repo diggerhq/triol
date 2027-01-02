@@ -27,6 +27,48 @@ CFData objects, CFHash, Swift hashing and a CGFloat Codable existential.
 Both passed at 7,306 pages with exit 37. Only CF-backed objects are
 valid conformers. The surface is limited to the measured overlay.
 
+## Check the Swift graphics pair without a guest
+
+Use the existing images first. From research/cocotron-appkit run
+
+```sh
+python3 -IB link/cf_overlay/graphics.py "$THIN" \
+  "$CF/libswiftCoreFoundation.dylib" "$CG/libswiftCoreGraphics.dylib"
+```
+
+The checker compares the main executable's strong chained imports with
+the Ghostty rows in the measured demand matrix. It checks the install names,
+export tries, reexport edge and both hashes from closure.json. It requires
+one owner for CGFloat metadata and Codable conformances. CoreFoundation
+(72d024ca) directly provides five names at ordinal 26 and reexports four
+from CoreGraphics. The latter (523fe9a8) also owns the seven ordinal 47
+names. A direct-only scan misses both CGFloat coding conformances even
+when the provider is present. The numeric-only build (9e1e5dfc) omits
+the ordinal 47 extensions.
+
+For missing images only, use fresh output directories and the existing
+[ui_draw inputs](../ui_draw/README.md). This reuses the SDK and Swift
+runtime. Pass the extended CG output directory, including its Swift module,
+to the second command. Both stop after host checks, before staging.
+
+```sh
+python3 -IB link/cgfloat_runtime/check.py --host-only \
+  "$CACHE" "$RUNTIME" "$SRC" "$SDK" "$LAYOUT" "$CG" "$THIN"
+python3 -IB link/cf_overlay/check.py --host-only \
+  "$CACHE" "$RUNTIME" "$SRC" "$SDK" "$LAYOUT" "$CF" "$THIN" "$CG" link/cgfloat_runtime
+```
+
+Keep both dylibs under their own /usr/lib/swift install names. Supply
+`-L "$CG"` when linking through CoreFoundation so ld64 can find the reexport.
+Do not compile the CGFloat source into CoreFoundation a second time.
+
+Run `python3 -IB link/cf_overlay/test_graphics.py` with llvm-mc, ld64.lld
+and llvm-objdump to exercise the routing checks without SDK inputs. The
+fixtures contain data labels only. They test a normal load in place of
+a reexport, duplicate metadata, a missing conformance and a numeric-only
+export surface. Swift execution and pixel tests remain in the original
+[overlay replay](../cgfloat_runtime/README.md).
+
 ## Host-only closure
 
 ```sh

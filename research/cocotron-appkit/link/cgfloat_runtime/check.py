@@ -15,12 +15,15 @@ from link.ui_draw import check as draw
 from link.ui_draw.check import DYLD
 from link.ui_font import check as font
 
-if len(sys.argv) not in (9, 10):
-    raise SystemExit("check.py CACHE RUNTIME SRC SDK LAYOUT TSTART KERNEL OUT [THIN]")
-cache, runtime, src, sdk, layout, tstart, kernel, out = (
-    Path(p).resolve() for p in sys.argv[1:9]
-)
-thin = Path(sys.argv[9]).resolve() if len(sys.argv) == 10 else None
+host_only = sys.argv[1:2] == ["--host-only"]
+paths = [Path(p).resolve() for p in sys.argv[2 if host_only else 1 :]]
+cache, runtime, src, sdk, layout, *rest = paths
+if not host_only:
+    tstart, kernel, *rest = rest
+if len(rest) not in (1, 2):
+    raise SystemExit("check.py [--host-only] CACHE RUNTIME SRC SDK LAYOUT [TSTART KERNEL] OUT [THIN]")
+out = rest[0]
+thin = rest[1] if len(rest) == 2 else None
 out.mkdir()
 pins, files = draw.inputs(SimpleNamespace(layout=layout, runtime=runtime))
 original = (
@@ -352,6 +355,10 @@ run(
     local / "test",
 )
 s.run([local / "test"], check=True, env=dict(os.environ, LD_LIBRARY_PATH=str(local)))
+
+if host_only:
+    print("PASS host checks only; no guest staging")
+    raise SystemExit(0)
 
 pins[font.GRAPHICS] = {"s1": "0x110000000", "s2": "0x733400000"}
 files[font.GRAPHICS] = str(overlay)
