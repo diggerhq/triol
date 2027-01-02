@@ -1,0 +1,66 @@
+PASS build: /usr/lib/system/libsystem_pthread.dylib
+PASS build_reproducible: 39db3869ebf13863d6498a190f008bb70849247595d459a94a72dd34ddaca08a
+PASS inspect_dylib_arm64
+PASS inspect_install_name
+PASS inspect_no_dependencies
+PASS inspect_no_undefined
+PASS inspect_no_rebase_or_bind
+PASS inspect_exact_exports: 81 exports; extra [] missing []
+PASS inspect_no_fp_simd
+PASS facts_match_headers: 46 numbers
+PASS guest_prog_slide_0x48000000: 100 seeds, 95770 switches
+PASS guest_unsupported_slide_0x48000000: 3 seeds, 3 switches
+PASS guest_rwlock_slide_0x48000000: 100 seeds, 35355 switches
+PASS guest_prog_slide_0x4c000000: 100 seeds, 95770 switches
+PASS guest_unsupported_slide_0x4c000000: 3 seeds, 3 switches
+PASS guest_rwlock_slide_0x4c000000: 100 seeds, 35355 switches
+PASS guest_prog_slides_identical
+PASS guest_unsupported_slides_identical
+PASS guest_rwlock_slides_identical
+RESULT PASS 19/19
+PASS build: /usr/lib/system/libsystem_pthread.dylib
+PASS build_reproducible: 42df5dc338a708a5fdc38935ca79814e14b46092b351105eb4dd8224744aea11
+PASS inspect_dylib_arm64
+PASS inspect_install_name
+PASS inspect_no_dependencies
+PASS inspect_no_undefined
+PASS inspect_no_rebase_or_bind
+PASS inspect_exact_exports: 81 exports; extra [] missing []
+PASS inspect_no_fp_simd
+PASS facts_match_headers: 46 numbers
+FAIL guest_rwlock_slide_0x48000000: seed 0: line 1: want 'static reads=80 writes=40' got 'FAIL reader-exclusion'
+RESULT FAIL 10/11
+Negative control PASS MUTANT_READER: reader-exclusion
+PASS build: /usr/lib/system/libsystem_pthread.dylib
+PASS build_reproducible: f1e49deda9c9c1aab16932ab538f7d49ff2c7f1beb2a2fc974f1f50ad433fdc7
+PASS inspect_dylib_arm64
+PASS inspect_install_name
+PASS inspect_no_dependencies
+PASS inspect_no_undefined
+PASS inspect_no_rebase_or_bind
+PASS inspect_exact_exports: 81 exports; extra [] missing []
+PASS inspect_no_fp_simd
+PASS facts_match_headers: 46 numbers
+FAIL guest_rwlock_slide_0x48000000: seed 0: line 1: want 'static reads=80 writes=40' got 'FAIL static-signature EINVAL'
+RESULT FAIL 10/11
+Negative control PASS MUTANT_SIGNATURE: static-signature EINVAL
+5d5eefa848ea84776a6d27c5638fc8d55f3cd866e889b87f0e8eecbafedb4d57  positive/guest-48000000/prog/serial.txt
+a6b98b0f232ed721019457e8818930bc72d09e2d4ce392ffaf437e190e2b056a  positive/guest-48000000/rwlock/serial.txt
+1c0fe390604f77d4c5e87d4168a4bf698b2fd920ebf4e5c93acfe7db095fbace  positive/guest-48000000/unsupported/serial.txt
+5d5eefa848ea84776a6d27c5638fc8d55f3cd866e889b87f0e8eecbafedb4d57  positive/guest-4c000000/prog/serial.txt
+a6b98b0f232ed721019457e8818930bc72d09e2d4ce392ffaf437e190e2b056a  positive/guest-4c000000/rwlock/serial.txt
+1c0fe390604f77d4c5e87d4168a4bf698b2fd920ebf4e5c93acfe7db095fbace  positive/guest-4c000000/unsupported/serial.txt
+L06 BEGIN seeds=1
+L06 s=0 FAIL reader-exclusion
+L06 s=0 FAIL reader-exclusion
+L06 s=0 FAIL reader-exclusion
+L06 s=0 FAIL reader-exclusion
+L06 s=0 FAIL worker
+L06 s=0 EXIT 1
+L06 STAT s=0 k=17 calls=189 switches=65 blocks=20 mapped_pages=204 live_pages=0 bad_unmaps=0 ports=1 end=1 clean=true
+L06 END unclean=0
+L06 BEGIN seeds=1
+L06 s=0 FAIL static-signature EINVAL
+L06 s=0 EXIT 1
+L06 STAT s=0 k=17 calls=5 switches=1 blocks=0 mapped_pages=0 live_pages=0 bad_unmaps=0 ports=1 end=1 clean=true
+L06 END unclean=0
