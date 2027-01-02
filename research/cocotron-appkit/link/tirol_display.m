@@ -2,6 +2,7 @@
 #import "tirol_display.h"
 #import <AppKit/NSDisplay.h>
 #import <AppKit/NSWindow.h>
+#import <AppKit/NSScreen.h>
 #import <CoreGraphics/CGWindowPrivate.h>
 #import <CoreGraphics/CGBitmapContext.h>
 #include "../../../runtime/start/fixtures/xrgb.h"
@@ -83,7 +84,26 @@
 }
 - (int)presentationStatus { return _sent ? _result : -1; }
 @end
+// C05 has no desktop panels or CG display server to query for free space.
+@interface TirolScreen : NSScreen
+@end
+@implementation TirolScreen
+- (NSRect)visibleFrame { return [self frame]; }
+@end
+
+enum { OutputScale = 2, ScreenWidth = 800 / OutputScale, ScreenHeight = 600 / OutputScale };
+
 @implementation TirolDisplay
+// Keep NSDisplay's screen cache and invalidation. Only replace enumeration
+// and the origin conversion that would otherwise consult CGMainDisplayID.
+- (NSArray<NSScreen *> *)_screensFromDisplays {
+    NSRect frame = NSMakeRect(0, 0, ScreenWidth, ScreenHeight);
+    NSScreen *screen = [[[TirolScreen alloc] initWithFrame:frame visibleFrame:frame] autorelease];
+    if (!screen) return [NSArray array];
+    [screen _setBackingScaleFactor:OutputScale];
+    return [NSArray arrayWithObject:screen];
+}
+- (CGFloat)_mainScreenMaxY { return ScreenHeight; }
 // No platform palette. NSColor_catalog falls back to the AppKit catalog,
 // including the dynamic window background used during NSWindow init.
 - (NSColor *)colorWithName:(NSString *)name { return nil; }

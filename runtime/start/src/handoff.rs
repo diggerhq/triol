@@ -61,7 +61,7 @@ impl Handoff<'_> {
         }
         if self.inits.len() > MAX_INIT
             || self.images.is_empty()
-            || self.images.len() > tirol_linker::MAX_IMAGES
+            || self.images.len() > tirol_linker::LARGE_MAX_IMAGES
         {
             return None;
         }

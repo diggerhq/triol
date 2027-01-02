@@ -40,7 +40,8 @@ Unmarked strings and all private values are redacted. No width, precision,
 floating point or Objective-C formatting. Unsupported formats in the ABI,
 activity flags, os_activity_apply and os_log_with_type trap. Symbols outside
 the implemented subset remain unresolved. No object retain/release or TLS.
-There are 64 process-lifetime handles and 64 activities, 127-byte labels,
+Repeated subsystem/category pairs share a handle, even at capacity.
+There are 64 distinct process-lifetime handles and 64 activities, 127-byte labels,
 1023-byte formats, 2552-byte buffers and 1024-byte records including newline.
 Use distinct caller-owned scopes in LIFO order. Only the active name is sent.
 

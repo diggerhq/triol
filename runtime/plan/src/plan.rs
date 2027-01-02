@@ -9,12 +9,19 @@ use alloc::vec::Vec;
 
 pub const PAGE: u64 = 0x4000;
 pub const MAX_IMAGES: usize = 80;
+pub const LARGE_MAX_IMAGES: usize = 128;
 /// Exclusive upper bound of user virtual addresses in this profile.
 pub const USER_VA_END: u64 = 1 << 47;
 
 /// The guest image store: exact install path -> immutable bytes. No search paths.
 pub trait Store {
     fn get(&self, path: &str) -> Option<&[u8]>;
+
+    /// Opt in to wider aliases planning only. The loader independently
+    /// requires signature enforcement before accepting a wider plan.
+    fn large_store(&self) -> bool {
+        false
+    }
 }
 
 impl Store for [(&str, &[u8])] {
@@ -328,6 +335,11 @@ fn load<'a, S: Store + ?Sized>(
     req: &Request<'_>,
     profile: Profile,
 ) -> Result<Vec<Loaded<'a>>, PlanError> {
+    let image_limit = if profile == Profile::Aliases && store.large_store() {
+        LARGE_MAX_IMAGES
+    } else {
+        MAX_IMAGES
+    };
     let bytes = store
         .get(req.main)
         .ok_or_else(|| err(req.main, ErrorKind::MissingDylib, req.main))?;
@@ -389,7 +401,7 @@ fn load<'a, S: Store + ?Sized>(
             if img.id != Some(install) {
                 return Err(err(path, ErrorKind::IdMismatch, img.id.unwrap_or("")));
             }
-            if imgs.len() >= MAX_IMAGES {
+            if imgs.len() >= image_limit {
                 return Err(err(path, ErrorKind::TooManyImages, ""));
             }
             links.push(Some(imgs.len()));
@@ -405,11 +417,11 @@ fn load<'a, S: Store + ?Sized>(
     Ok(imgs)
 }
 
-// Warshall closure on at most 80 images. A DFS back edge alone cannot
+// Warshall closure on at most 128 images. A DFS back edge alone cannot
 // establish that another branch of the same component has no initializer.
 fn reachable(edges: &[Vec<usize>]) -> Vec<u128> {
     const {
-        assert!(MAX_IMAGES <= u128::BITS as usize);
+        assert!(LARGE_MAX_IMAGES <= u128::BITS as usize);
     }
     let mut reach: Vec<u128> = edges
         .iter()
@@ -608,7 +620,7 @@ pub fn plan_with_lookup<S: Store + ?Sized>(
 // each image once per root even when many umbrellas share the same children.
 fn providers(imgs: &[Loaded<'_>], root: usize) -> Vec<usize> {
     let mut order = Vec::new();
-    let mut seen = [false; MAX_IMAGES];
+    let mut seen = [false; LARGE_MAX_IMAGES];
     let mut stack = alloc::vec![root];
     while let Some(i) = stack.pop() {
         if seen[i] {

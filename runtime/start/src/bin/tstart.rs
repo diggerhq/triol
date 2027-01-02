@@ -283,9 +283,26 @@ fn main() {
             _ => {}
         }
     }
+    drop(mem);
+    // Preserve the original descriptor placement and child layout whenever
+    // the actual mappings fit, even for a large-store request.
+    let normal_bytes = DEFAULT_FRAMES * PAGE as usize;
+    if large_store
+        && pages
+            .values()
+            .all(|(pa, _)| *pa - ram_base < normal_bytes as u64)
+    {
+        ram.truncate(normal_bytes);
+    }
+
     if verify {
         // Keep the full K10 nesting region clear, including the stack guard.
-        let arena = 0x0001_2000_0000..0x0001_2200_0000;
+        let end = if ram.len() > normal_bytes {
+            0x0001_3000_0000
+        } else {
+            0x0001_2200_0000
+        };
+        let arena = 0x0001_2000_0000..end;
         if pages.range(arena.clone()).next().is_some() || arena.contains(&(l.stack.0 - PAGE)) {
             refuse(&StartError::Layout {
                 why: "Mach VM arena overlap".into(),
@@ -297,18 +314,6 @@ fn main() {
                 why: "commpage nesting overlap".into(),
             });
         }
-    }
-    drop(mem);
-
-    // Preserve the original descriptor placement and child layout whenever
-    // the actual mappings fit, even for a large-store request.
-    let normal_bytes = DEFAULT_FRAMES * PAGE as usize;
-    if large_store
-        && pages
-            .values()
-            .all(|(pa, _)| *pa - ram_base < normal_bytes as u64)
-    {
-        ram.truncate(normal_bytes);
     }
 
     // Regions for the driver and the harness.

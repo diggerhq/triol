@@ -72,7 +72,8 @@ def run(src, app, work):
     local = {row.split(" t ", 1)[1] for row in output("llvm-nm", work/"AppKit") if " t " in row}
     needed = {"-[TirolDisplay newWindowWithDelegate:]", "-[TirolWindow cgContext]",
               "-[TirolDisplay colorWithName:]", "-[TirolDisplay draggingManager]",
-              "-[TirolDisplay orderedWindowNumbers]",
+              "-[TirolDisplay orderedWindowNumbers]", "-[TirolDisplay _screensFromDisplays]",
+              "-[TirolDisplay _mainScreenMaxY]", "-[TirolScreen visibleFrame]",
               "-[TirolWindow flushBuffer]", "_tirol_present_xrgb"}
     require("missing backend methods", needed - local, set())
 
