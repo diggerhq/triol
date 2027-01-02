@@ -1,0 +1,4 @@
+module TirolRuntimeLog {
+    header "../swift_os/Bridge.h"
+    export *
+}

@@ -21,7 +21,14 @@ uti = Path(os.environ["UTI_OUTPUT"]).resolve()
 # links against that Foundation and no stand-in is built.
 shared = Path(os.environ["FOUNDATION_OUTPUT"]).resolve() if os.environ.get("FOUNDATION_OUTPUT") else None
 includes = [Path(d).resolve() for d in os.environ.get("FOUNDATION_INCLUDES", "").split(os.pathsep) if d]
-popover = HERE.parent / "ui_popover" if "--popover" in sys.argv else None
+# Ghostty's remaining import groups, each on top of --popover, with their
+# measured import counts. --ghostty selects all of them.
+GROUPS = {"--task": ("ui_task", 6), "--mono": ("ui_mono", 2), "--hover": ("ui_hover", 5),
+          "--values": ("ui_value_animation", 4), "--safe-area": ("ui_safe_area", 5),
+          "--lifecycle": ("ui_lifecycle", 6)}
+chosen = {flag: HERE.parent / d for flag, (d, _) in GROUPS.items() if flag in sys.argv or "--ghostty" in sys.argv}
+task, mono, hover, values, safe, lifecycle = (chosen.get(f) for f in GROUPS)
+popover = HERE.parent / "ui_popover" if chosen or "--popover" in sys.argv else None
 transition = HERE.parent / "ui_transition" if popover or "--transition" in sys.argv else None
 selection = HERE.parent / "ui_selection" if transition or "--selection" in sys.argv else None
 attributed = HERE.parent / "ui_attributed" if selection or "--attributed" in sys.argv else None
@@ -35,7 +42,7 @@ access = HERE.parent / "ui_accessibility" if layer or "--accessibility" in sys.a
 scroll = HERE.parent / "ui_scroll" if access or "--scroll" in sys.argv else None
 editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
 keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
-for option in ("--popover", "--transition", "--selection", "--attributed", "--timeline", "--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
+for option in (*GROUPS, "--ghostty", "--popover", "--transition", "--selection", "--attributed", "--timeline", "--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
     if option in sys.argv:
         sys.argv.remove(option)
 a = button.arguments(__doc__)
@@ -77,6 +84,10 @@ flags = [
     "-Xcc",
     f"-fmodule-map-file={raster}/module.modulemap",
 ]
+if values:
+    # Log.runtimeIssuesLog is an os_log_t from swift_os/Bridge.h, for SwiftUI
+    # and its clients alike. Its Darwin provider is libSystem's libsystem_trace.
+    flags.extend(["-Xcc", f"-fmodule-map-file={values / 'RuntimeLog.modulemap'}"])
 if attributed and not shared:
     # AttributedString comes from the shared Foundation (#869); a stand-in
     # would be a second definition of it.
@@ -157,6 +168,18 @@ if transition:
     extra.append(transition / "Transition.swift")
 if popover:
     extra.append(popover / "Popover.swift")
+if task:
+    extra.append(task / "Tasks.swift")
+if mono:
+    extra.append(mono / "Monospaced.swift")
+if hover:
+    extra.append(hover / "Hover.swift")
+if values:
+    extra.extend([values / "ValueAnimation.swift", values / "Variadic.swift", values / "RuntimeLog.swift"])
+if safe:
+    extra.append(safe / "SafeArea.swift")
+if lifecycle:
+    extra.extend([lifecycle / "Lifecycle.swift", lifecycle / "LifecycleSession.swift"])
 
 
 originals = {}
@@ -224,6 +247,40 @@ def text(work, sources):
     require("text original unpatched", "case attributed(" in originals["Text.swift"].read_text(), False)
     subprocess.run(["patch", "-p1", "-F0", "-d", target, "-i", attributed / "text.patch"], check=True)
     require("text patched forward", "case attributed(" in (target / "Text.swift").read_text(), True)
+    if mono:
+        # Monospaced scopes resolve in Text and rasterize with the mono faces,
+        # on a private TextPlane.swift next to the private Text.swift.
+        private(work, sources, ["TextPlane.swift"], target)
+        for patch in ("text.patch", "render.patch"):
+            subprocess.run(["patch", "-p1", "-F0", "-d", target, "-i", mono / patch], check=True)
+        require("mono patched forward", "MonospacedKey" in (target / "Text.swift").read_text(), True)
+
+
+def private(work, sources, names, target):
+    """Point sources and extra at fresh copies of the unpatched originals in target."""
+    for files in (sources, extra):
+        for i, path in enumerate(files):
+            name = Path(path).name
+            if name in names:
+                original = originals.setdefault(name, Path(path))
+                copy = target / name
+                copy.write_bytes(original.read_bytes())
+                files[i] = copy
+    require("private copies", sorted(n for n in names if (target / n).exists()), sorted(names))
+
+
+def lifecycle_sources(work, sources, target):
+    """Lifecycle scopes follow structural identity (ui_lifecycle README)."""
+    # Not work / "lifecycle": on Linux that path is the lifecycle client's output.
+    scratch = work / "lifecycle-src"
+    scratch.mkdir()
+    private(work, sources, ["Structure.swift", "Items.swift"], scratch)
+    for name in ("structure", "items"):
+        subprocess.run(["patch", "-p1", "-F0", "-d", scratch, "-i", lifecycle / (name + ".patch")], check=True)
+    if target:
+        # The Linux routing build has no DrawingHost.swift.
+        subprocess.run(["patch", "-p1", "-F0", "-d", work, "-i", lifecycle / "drawinghost.patch"], check=True)
+    return scratch
 
 
 def prepare(a, work, target):
@@ -252,6 +309,11 @@ def prepare(a, work, target):
         subprocess.run(["patch", "-F0", layout, effects / "layout.patch"], check=True)
     if transition:
         subprocess.run(["patch", "-F0", layout, transition / "layout.patch"], check=True)
+    for group in (hover, safe):
+        if group:
+            subprocess.run(["patch", "-F0", layout, group / "layout.patch"], check=True)
+    if lifecycle:
+        lifecycle_sources(work, sources, target)
     if field:
         inputs(work, sources)
     if attributed:
@@ -295,11 +357,17 @@ def clients(raster, obj, lib):
         result.append(("transition", ["-parse-as-library", transition / "Host.swift"]))
     if popover:
         result.append(("popover", ["-parse-as-library", popover / "Host.swift"]))
+    # ui_mono's host compiles inside the SwiftUI module; its own check.py runs it.
+    for name, group in (("task", task), ("hover", hover), ("values", values),
+                        ("safe-area", safe), ("lifecycle", lifecycle)):
+        if group:
+            result.append((name, ["-parse-as-library", group / "Host.swift"]))
     return result
 
 
 if popover:
-    coverage, fixups = (654, 164, 626, 4), None
+    count = sum(GROUPS[f][1] for f in chosen)
+    coverage, fixups = (654, 164 + count, 626 + count, 4), None
 elif transition:
     coverage, fixups = (654, 159, 621, 4), None
 elif selection:
@@ -333,7 +401,9 @@ if shared:
     # The shared-Foundation profile links no stand-in, so its fixups differ
     # from the pins above. They come from its own ARM64 replay (SDK, scratch
     # 0228e344 of this checker for the timeline).
-    fixups = ((452, {"rebase": 3844, "bind": 673}) if popover  # SDK, #889 86c1e93d with ColorKit
+    fixups = ((524, {"rebase": 4379, "bind": 806}) if len(chosen) == len(GROUPS)  # SDK, #899 2050b705
+              else None if chosen
+              else (452, {"rebase": 3844, "bind": 673}) if popover  # SDK, #889 86c1e93d with ColorKit
               else (448, {"rebase": 3677, "bind": 647}) if transition  # SDK, #889 676f6412
               else (448, {"rebase": 3633, "bind": 638}) if selection  # SDK, #889 86c1e93d
               else (445, {"rebase": 3567, "bind": 627}) if attributed  # SDK, scratch 57bc4d52
@@ -361,6 +431,24 @@ framework, group, *_ = button.check_group(
     selection=selection,
     transition=transition,
     popover=popover,
+    groups=[
+        button.Group(name, path / "imports.txt", demand, support, drop)
+        for name, path, demand, support, drop in [
+            ("task", task, ["TaskDemand.swift"], set(), set()),
+            ("mono", mono, ["MonoDemand.swift"], set(), set()),
+            # The optimized existential conversion takes the witness table,
+            # so the client demands WP where Ghostty binds Mc (ui_hover).
+            ("hover", hover, ["HoverDemand.swift"], {"_$s7SwiftUI20_HoverRegionModifierVAA04ViewE0AAWP"},
+             {"_$s7SwiftUI20_HoverRegionModifierVAA04ViewE0AAMc"}),
+            ("values", values, ["ValueDemand.swift", "LogDemand.swift"],
+             {"_$s7SwiftUI13_VariadicViewO4TreeVMa", "_$s7SwiftUI18_AnimationModifierVMa"}, set()),
+            ("safe area", safe, ["SafeAreaDemand.swift"], {"_$s7SwiftUI30_EnvironmentKeyWritingModifierVMa"}, set()),
+            ("lifecycle", lifecycle, ["LifecycleDemand.swift"],
+             button.layout.read(lifecycle / "support.txt") if lifecycle else set(), set()),
+        ]
+        if path
+        for demand in [[path / f for f in demand]]
+    ],
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
@@ -388,6 +476,8 @@ providers = [
     a.sdk / "usr/lib/libSystem.B.dylib",
     # Only the shared Foundation provides URL and Date to the strict client.
     *([shared / "Foundation"] if shared else []),
+    # The lifecycle client's publisher constraint takes Combine.Publisher.
+    *([a.combine] if lifecycle else []),
     # UT stays last: the negative control below drops it.
     uti / Path(UT).name,
 ]
@@ -480,7 +570,22 @@ require(
     [symbols[n] - symbols[names[0]] for n in names],
     [0, 24, 32, 40, 48, 56],
 )
-image.stroke.native(a, extra, prepare, clients, link_raster=True)
+linux_module, linux_library = [], []
+if values:
+    # Linux stands in for libsystem_trace with the repository's os_log runtime.
+    for unit in ("runtime", "decode"):
+        obj = host / f"oslog-{unit}.o"
+        subprocess.run(["clang", "-ffreestanding", "-fPIC", "-c",
+                        HERE.parents[3] / "runtime/oslog" / f"{unit}.c", "-o", obj], check=True)
+        linux_library.append(obj)
+    linux_module.extend(["-Xcc", f"-fmodule-map-file={values / 'RuntimeLog.modulemap'}"])
+if lifecycle:
+    # OpenCombine from the ui_observation output, for the library and every client.
+    obs = a.observation / "linux"
+    linux_module.extend(["-I", obs, "-I", a.observation / "COpenCombineHelpers/include", "-L", obs,
+                         "-lCombine", "-Xlinker", "-rpath", "-Xlinker", obs])
+image.stroke.native(a, extra, prepare, clients, link_raster=True,
+                    module_flags=linux_module, library_flags=linux_library)
 if fixups is None:
     sys.exit("UNPINNED: every other check passed; pin the printed fixup counts")
 print(f"PASS {coverage[2]} strong total, {coverage[0] - coverage[2]} remaining")

@@ -1,0 +1,12 @@
+--- a/Items.swift
++++ b/Items.swift
+@@ -68,3 +68,3 @@
+             let id = AnyHashable(each.identify(element))
+-            let list = Content._makeViewList(view: .init(each.content(element)), inputs: _ViewListInputs(inputs.view.child))
++            let list = Content._makeViewList(view: .init(each.content(element)), inputs: _ViewListInputs(inputs.view.child.lifecycleScope(id)))
+             return list.items.map { .init(.layout(.target(id), [$0.node])) }
+@@ -85,3 +85,3 @@
+         guard inputs.depth > 0 else { return .init(.failure(.depthLimit)) }
+-        let child = Content._makeView(view: .init(view.value.content), inputs: inputs.child)
++        let child = Content._makeView(view: .init(view.value.content), inputs: inputs.child.lifecycleScope(AnyHashable(view.value.id)))
+         return .init(.layout(.target(AnyHashable(view.value.id)), [child.node]))

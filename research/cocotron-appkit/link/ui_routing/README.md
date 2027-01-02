@@ -110,3 +110,26 @@ support export, Edge's descriptor. No patches. `--transition` alone builds
 exactly as before. Shared fixups: 452 imports, 673 binds and 3844 rebases
 (SDK SwiftUI 46b5a23c, strict client db681832, 626 of 654 strong plus 4
 weak).
+
+### Ghostty's remaining groups
+
+Each flag implies `--popover`; `--ghostty` selects all six. Coverage adds
+each group's measured imports to the popover profile, so all six give
+(654, 192, 654, 4): no strong Ghostty import is left. The SDK replay of
+2050b705 pins the shared `--ghostty` fixups at 524 imports, 806 binds and
+4379 rebases (SDK SwiftUI 71307734). Subsets stay unpinned. The Linux step
+of `--values` compiles runtime/oslog/runtime.c and decode.c from the
+repository root, so a source archive for it must include runtime/oslog.
+
+| Flag | Layer | Imports | Shared-build additions |
+| --- | --- | --- | --- |
+| `--task` | [ui_task](../ui_task/README.md) | 6 | Tasks.swift, host, demand |
+| `--mono` | [ui_mono](../ui_mono/README.md) | 2 | Monospaced.swift; text.patch after the attributed patch and render.patch on a private TextPlane.swift; demand. Its host runs inside the module, so only its own check runs it. |
+| `--hover` | [ui_hover](../ui_hover/README.md) | 5 | Hover.swift, layout.patch after transition's, host; the client demands the View witness table (WP) instead of the conformance (Mc), and both are exported |
+| `--values` | [ui_value_animation](../ui_value_animation/README.md) | 4 | ValueAnimation, Variadic and RuntimeLog sources; RuntimeLog.modulemap for SwiftUI and clients; two metadata accessors as support; Linux links runtime/oslog; Darwin takes `_os_log_create` from libSystem |
+| `--safe-area` | [ui_safe_area](../ui_safe_area/README.md) | 5 | SafeArea.swift, layout.patch after hover's, host; one accessor as support |
+| `--lifecycle` | [ui_lifecycle](../ui_lifecycle/README.md) | 6 | Lifecycle sources; private Structure.swift and Items.swift patched in `lifecycle-src` (the Linux work directory's `lifecycle` is the client; tests/test_routing_outputs.py); drawinghost.patch for the target; support.txt; OpenCombine from the ui_observation output on Linux; Combine for the strict client |
+
+A combined Linux build of all six on this base passes all fifteen hosts: the
+mono host is built in-module, and the other fourteen are built as separate
+clients.

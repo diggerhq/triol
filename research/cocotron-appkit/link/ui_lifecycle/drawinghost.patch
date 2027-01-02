@@ -1,0 +1,20 @@
+--- a/DrawingHost.swift
++++ b/DrawingHost.swift
+@@ -19,2 +19,3 @@
+ @_spi(Tirol) public struct HostingRoot<Content: View> {
++    let lifecycle = LifecycleSession()
+     public var rootView: Content
+@@ -23,3 +24,3 @@
+     public func snapshot() -> _ViewOutputs {
+-        Content._makeView(view: _GraphValue(rootView), inputs: _ViewInputs(environment: environment, depth: 64))
++        lifecycle.redraw(rootView, in: environment)
+     }
+@@ -54,4 +55,6 @@
+         let renderer = ImageRenderer(content: host.rootView)
+-        guard let plane = renderer.raster(width: TirolWidth(self), height: TirolHeight(self),
+-                                          environment: host.environment) else { return }
++        let plane = host.lifecycle.render(Content.self, in: host.environment) { environment in
++            renderer.raster(width: TirolWidth(self), height: TirolHeight(self), environment: environment)
++        }
++        guard let plane else { return }
+         _ = TirolPresent(self, plane.bytes, Int32(plane.width), Int32(plane.height))
