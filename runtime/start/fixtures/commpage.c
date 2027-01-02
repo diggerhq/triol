@@ -160,6 +160,9 @@ static int check_directory(long fd) {
 #include "child.h"
 #include "registry.h"
 #include "ax_lookup.h"
+#ifdef TEST_CHILD_WORKER
+#include "spawn.h"
+#endif
 
 static int check_files(int seeded) {
   u64 path = (u64)"sample/message";
@@ -262,6 +265,16 @@ int main(int argc, char **argv) {
       *(volatile u64 *)(rw + 0x38) != (512ul << 20) || rw[0x90] != 1) return 83;
   u64 counter;
   __asm__ volatile("mrs %0, cntvct_el0" : "=r"(counter));
+#ifdef TEST_CHILD_WORKER
+  if (argc == 3 && argv[1][0] == '-') return serve_pipe(argv);
+  if (argc == 2 && argv[1][0] == '@') return launch_parent(argv[0]);
+  if (argc == 2 && argv[1][0] == '+') return spawn_probe(argv[0], 1);
+  if (argc == 2 && argv[1][0] == '%') return spawn_probe(argv[0], 0);
+  if (argc == 2 && argv[1][0] == 'Z') {
+    unsigned msg[32], port = mach(-26,0,0);
+    return timed_transfer(msg,0x106,0,sizeof msg,port,50) == 0x10004003 ? 37 : 211;
+  }
+#endif
   if (!counter || argc != 2 || current_pid() <= 0) return 84;
   if (argv[1][0] == 'D' || argv[1][0] == 'R') {
     int writing = argv[1][0] == 'D';

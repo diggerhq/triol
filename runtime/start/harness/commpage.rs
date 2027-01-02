@@ -357,8 +357,10 @@ mod child {
 
     static mut PARENT: Option<tirol_vfs::Proc> = None;
     static mut SNAPSHOT: Local = Local::EMPTY;
-    // Only exec banks may run workers. The shell and pre-exec fork
-    // have no worker state. Parked exec slots rotate with their IPC spaces.
+    // Keep the bank-zero parent's threads private across spawn, including
+    // failed exec, and restore them when the child parks or exits.
+    #[cfg(feature = "child-worker")]
+    static mut PARENT_WORKERS: child_worker::Local = child_worker::Local::EMPTY;
     #[cfg(feature = "child-worker")]
     static mut PARKED_WORKERS: child_worker::Local = child_worker::Local::EMPTY;
     static mut PARKED: Option<tirol_vfs::Proc> = None;
@@ -416,6 +418,8 @@ mod child {
             ptr::swap(&mut files.workers, ptr::addr_of_mut!(PARKED_WORKERS));
             ptr::addr_of_mut!(PARKED).write(files.proc.take());
             (*ptr::addr_of_mut!(SAVED_PORTS)).swap(ports);
+            #[cfg(feature = "child-worker")]
+            ptr::swap(&mut files.workers, ptr::addr_of_mut!(PARENT_WORKERS));
             files.proc = ptr::replace(ptr::addr_of_mut!(PARENT), None);
             (*ptr::addr_of_mut!(SNAPSHOT)).swap(ports);
         }
@@ -460,6 +464,8 @@ mod child {
                 fs.exit_proc(&mut child);
                 return 35;
             }
+            #[cfg(feature = "child-worker")]
+            ptr::swap(&mut files.workers, ptr::addr_of_mut!(PARENT_WORKERS));
             ptr::addr_of_mut!(PARENT).write(files.proc.replace(child));
         }
         0
@@ -494,6 +500,8 @@ mod child {
         // SAFETY: A successful suspend precedes each resume. No other
         // threads can observe the transition or access the saved values.
         unsafe {
+            #[cfg(feature = "child-worker")]
+            ptr::swap(&mut files.workers, ptr::addr_of_mut!(PARENT_WORKERS));
             files.proc = ptr::replace(ptr::addr_of_mut!(PARENT), None);
             let parent = &mut *ptr::addr_of_mut!(SNAPSHOT);
             parent.swap(ports);

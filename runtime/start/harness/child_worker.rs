@@ -42,3 +42,8 @@ pub extern "C" fn c05_child_registration(
     }
     0
 }
+
+#[no_mangle]
+pub extern "C" fn c05_reset_workers(files: &mut Files) {
+    files.workers = Local::EMPTY;
+}

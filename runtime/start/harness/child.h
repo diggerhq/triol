@@ -62,6 +62,18 @@ static struct context {
 } parked, second;
 static u64 stream_ino, receive_deadline;
 
+#ifdef C05_SPAWN
+static u64 spawned;
+#endif
+#ifdef C05_CHILD_WORKER
+static int worker_image(void) {
+#ifdef C05_PARENT_EXEC
+  if (parent_image && !suspended.parent_pid) return 1;
+#endif
+  return replaced != 0;
+}
+#endif
+
 static int has_group(int group) {
   if (second.id && group == (int)second.group) return 1;
   if (parked.id && group == (int)parked.group) return 1;
@@ -211,13 +223,29 @@ static int yield_receive(u64 *f, u32 ms) {
   if (now >= receive_deadline) return 0;
 #ifdef C05_CHILD_WORKER
   extern u32 c05_retry_peer(struct files *, u64);
-  if (replaced && c05_retry_peer(&C05_FILES, receive_deadline)) {
+  if (worker_image() && c05_retry_peer(&C05_FILES, receive_deadline)) {
     f[31] -= 4;
     return 1; // c05_reschedule hands the CPU to the other local thread.
   }
 #endif
+#ifdef C05_SPAWN
+  // The writer yielded on close to let its parent observe EOF. Give
+  // it a turn to enter its run loop before rotating timed receivers.
+  if (spawned && !suspended.parent_pid) {
+    if (second.id == spawned) rotate_parked();
+    if (parked.id == spawned && !parked.deadline &&
+        (parked.frame[16] == 6 || parked.frame[16] == 399)) {
+      f[31] -= 4;
+      exchange(f, 0);
+      return 1;
+    }
+  }
+#endif
   /* With a waiting listener in bank 1, detach the client in bank 2
    * from the fork snapshot too. Resume the parent once, as fork requires. */
+#ifdef C05_SPAWN
+  if (!spawned)
+#endif
   if (replaced == 2 && parked.id && parked.bank == 1 && parked.deadline && !second.id)
     rotate_parked();
   if (!parked.id && replaced && suspended.parent_pid) {
@@ -247,11 +275,32 @@ static int yield_receive(u64 *f, u32 ms) {
   return 0;
 }
 
+#ifdef C05_SPAWN
+static int parked_reader(void) {
+  if (second.id && !second.bank) rotate_parked();
+  return parked.id && !parked.bank &&
+         (parked.frame[16] == 3 || parked.frame[16] == 396);
+}
+#endif
+
 static int yield_pipe(u64 nr, u64 *f) {
   int writing = nr == 4 || nr == 397;
   if (!writing && nr != 3 && nr != 396) return 0;
   u64 ino = c05_blocking_pipe(&C05_FILES, (int)f[0]);
   if (!ino) return 0;
+#ifdef C05_SPAWN
+  if (spawned) {
+    if (!writing && !suspended.parent_pid) {
+      if (second.id == spawned) rotate_parked();
+      if (parked.id != spawned) return 0;
+      stream_ino = ino;
+    } else if (!writing || pid != spawned || ino != stream_ino ||
+               !parked_reader()) return 0;
+    f[31] -= 4;
+    exchange(f, 0);
+    return 1;
+  }
+#endif
   if (parked.id) {
     if (ino != stream_ino || writing != (replaced == 1)) return 0;
     if (writing && (parked.frame[16] == 7 || parked.frame[16] == 400)) {
@@ -274,6 +323,9 @@ static int yield_pipe(u64 nr, u64 *f) {
 }
 
 static void finish_child(u64 *f, u32 status) {
+#ifdef C05_SPAWN
+  if (pid == spawned) spawned = 0;
+#endif
   exited[nexited++] = (struct exited_child){pid, suspended.child_group, status};
   if (second.id) {
     // Prefer a parent blocked in wait4 so it can reap this exit.
@@ -290,8 +342,19 @@ static void finish_child(u64 *f, u32 status) {
   return_to_shell(f);
 }
 
+#ifdef C05_SPAWN
+#include "spawn.h"
+#endif
+
 static int child_call(u64 nr, u64 *f) {
   u32 err = 0;
+#ifdef C05_SPAWN
+  if (nr == 244) {
+    err = spawn_child(f);
+  } else if (nr == 37) {
+    err = signal_spawned(f);
+  } else
+#endif
   if (nr == 2) {
     err = start_child(f);
   } else if (nr == 59 && suspended.parent_pid) {
