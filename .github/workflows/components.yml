@@ -110,6 +110,7 @@ jobs:
           - { name: "Q01-2 frameworks/CoreGraphics/blend", run: "CGB_REQUIRE_PIXMAN=1 frameworks/CoreGraphics/blend/check.sh", apt: "clang pkg-config libpixman-1-dev" }
           - { name: "K06 kernel/net", run: "kernel/net/check.sh --qemu" }
           - { name: "I04-1 licence scan", run: "research/userland-licence-scan/check.sh" }
+          - { name: "I05-4 research/shell-alt", run: "git fetch origin e7eaa63b9fc89b5db43ca8c56fb186baa146af18 && research/shell-alt/check.sh && research/shell-alt/build.sh dash --verify", apt: "clang python3-yaml" }
           - { name: "F06 kernel/process", run: "kernel/process/check.sh" }
           - { name: "N01-2-2 research/uifoundation", run: "python3 research/uifoundation/check.py", apt: "clang libgnustep-base-dev libgnustep-gui0.32" }
           - { name: "K04 kernel/kevent-ext", run: "kernel/kevent-ext/check.sh" }

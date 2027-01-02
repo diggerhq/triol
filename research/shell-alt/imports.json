@@ -1,0 +1,717 @@
+{
+  "imports": [
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "___stack_chk_fail"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "___stack_chk_guard"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_abort"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_atoi"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_bsearch"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_closedir"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_environ"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_execve"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_fcntl"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_fnmatch"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_fork"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_free"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_getcwd"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_getpwnam"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_getrlimit"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_isalnum"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_isalpha"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_isatty"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_isspace"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_kill"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_killpg"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_longjmp"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_malloc"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_memchr"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_memcpy"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_memmove"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_memset"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_memset_pattern16"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_open"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_opendir"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_qsort"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_raise"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_readdir"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_realloc"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_setjmp"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_setrlimit"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_sigaction"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_sigemptyset"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_sigfillset"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_signal"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_sigsuspend"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_stpcpy"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_stpncpy"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strcasecmp"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strchr"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strcmp"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strcpy"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strcspn"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strdup"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strerror"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strlen"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strpbrk"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strsignal"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strspn"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strstr"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strtod"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strtoimax"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strtok"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_strtoumax"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_sysconf"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_tcgetpgrp"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_tcsetpgrp"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_times"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_vfork"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_vsnprintf"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_wait3"
+    },
+    {
+      "exported": false,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "dyld_stub_binder"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "___error"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "__exit"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_getpid"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/libSystem.B.dylib",
+      "symbol": "_write"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_chdir"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_close"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_dup2"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_faccessat"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_fstat"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_getegid"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_geteuid"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_getgid"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_getpgrp"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_getppid"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_getuid"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_lstat"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_pipe"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_read"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_setpgid"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_sigprocmask"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_stat"
+    },
+    {
+      "exported": true,
+      "images": [
+        "dash"
+      ],
+      "provider": "/usr/lib/system/libsystem_kernel.dylib",
+      "symbol": "_umask"
+    }
+  ],
+  "v": 0
+}
