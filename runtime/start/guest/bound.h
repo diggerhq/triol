@@ -29,67 +29,15 @@ static int close_bound(void *handle) {
   return 0;
 }
 
-// Read one bounded Mach-O ULEB. Refuse overflow and unterminated values.
-static int export_number(const u8 *data, u64 end, u64 *pos, u64 *out) {
-  *out = 0;
-  for (u32 shift = 0; shift < 64 && *pos < end; shift += 7) {
-    u8 b = data[(*pos)++];
-    if (shift == 63 && b > 1) return 0;
-    *out |= (u64)(b & 127) << shift;
-    if (!(b & 128)) return 1;
-  }
-  return 0;
-}
+#include "export.h"
 
-// The planner validated the whole trie. Follow just the exact C spelling
-// (one implicit Mach-O underscore), consuming a nonempty edge each step.
 static void *direct_export(u32 i, const u8 *trie, u64 size, const char *name) {
-  u64 pos = 0;
-  u32 used = 0;
-  while (pos < size) {
-    u64 terminal;
-    if (!export_number(trie, size, &pos, &terminal) || !inside(pos, terminal, size))
-      return 0;
-    if (used && !name[used - 1]) {
-      u64 flags, offset, end = pos + terminal;
-      if (!export_number(trie, end, &pos, &flags) || flags != 0 ||
-          !export_number(trie, end, &pos, &offset) || pos != end)
-        return 0;
-      u64 header = rd64(bound_images + 16 * i);
-      if (offset > ~0ul - header) return 0;
-      void *address = (void *)(header + offset);
-      return segment_path(address, 1, 0) == image_files[i].path ? address : 0;
-    }
-    pos += terminal;
-    if (pos >= size) return 0;
-    u8 children = trie[pos++];
-    int found = 0;
-    for (u32 child = 0; child < children; ++child) {
-      u32 cursor = used;
-      int match = 1;
-      if (pos >= size || !trie[pos]) return 0;
-      while (pos < size && trie[pos]) {
-        if (match) {
-          u8 c = cursor ? (u8)name[cursor - 1] : '_';
-          if (trie[pos] != c) match = 0;
-          if (++cursor > 1024) return 0;
-        }
-        ++pos;
-      }
-      if (pos >= size) return 0;
-      ++pos;
-      u64 next;
-      if (!export_number(trie, size, &pos, &next) || next >= size) return 0;
-      if (match) {
-        pos = next;
-        used = cursor;
-        found = 1;
-        break;
-      }
-    }
-    if (!found) return 0;
-  }
-  return 0;
+  u64 offset;
+  if (!export_offset(trie, size, name, &offset)) return 0;
+  u64 header = rd64(bound_images + 16 * i);
+  if (offset > ~0ul - header) return 0;
+  void *address = (void *)(header + offset);
+  return segment_path(address, 1, 0) == image_files[i].path ? address : 0;
 }
 
 static void *symbol_bound(void *handle, const char *name, void *caller) {

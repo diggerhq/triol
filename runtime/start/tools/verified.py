@@ -178,6 +178,8 @@ def wide_store(out, lib, opts, lookup=False):
 
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp)
+    subprocess.run(["clang", root / "fixtures/export.c", "-o", out / "prefix"], check=True)
+    subprocess.run([out / "prefix"], check=True)
     main = out / "c05prog"
     lib = out / "libc05fix.dylib"
     subprocess.run(ld + ["-dylib", "-install_name", run["FIX"], "-compatibility_version", "1.0.0",

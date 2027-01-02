@@ -576,8 +576,9 @@ and accepts Darwin LAZY or NOW, optionally GLOBAL and NOLOAD. The
 closure is already eagerly bound. No new mapping, promotion, search or
 initializer replay occurs. `__dyld_dlsym_internal` follows the image's
 original export trie in TST0, adding the Mach-O underscore to the C name
-(1023 bytes maximum). Only direct regular definitions inside that same
-image are supported. Other symbol kinds, dependency traversal, special
+(1023 bytes maximum). Only direct strong regular definitions in that image
+are supported, including ld64 prefix terminals. Weak definitions, other
+symbol kinds, dependency traversal, special
 handles and alternate paths are outside this profile. Failed opens and
 lookups return null. There is no dlerror buffer. `__dyld_dlclose` balances
 opens on the single startup thread and leaves the image mapped.
