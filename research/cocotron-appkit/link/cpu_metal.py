@@ -49,12 +49,12 @@ if __name__ == "__main__":
         baseline = args.work/"baseline"
         baseline.mkdir()
         objects = [args.combined/"obj/QuartzCore"/name for name in names] + [cpu]
-        old = link(baseline, args.sdk, objects, args.providers)
+        old = link(baseline, args.sdk, objects, args.providers, allow_metal_coalescing=True)
         public = baseline/"exports"
         public.write_text("\n".join(sorted(exports(old))) + "\n")
         require("CPU exports", digest(public),
                 "8c25d9d452a1a77f836e92c77b766b98a48e0434fea6875eb727ded1cc1c35c7")
-        image = link(args.work, args.sdk, objects + [obj], args.providers)
+        image = link(args.work, args.sdk, objects + [obj], args.providers, allow_metal_coalescing=True)
         require("lost exports", exports(old) - exports(image), set())
         require("layer exports", {"_OBJC_" + k + "_$_CAMetalLayer" for k in ("CLASS", "METACLASS")}
                 - exports(image), set())

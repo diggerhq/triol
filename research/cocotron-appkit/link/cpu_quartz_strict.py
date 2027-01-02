@@ -6,10 +6,11 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from link.metal_device import METAL
 from link.cpu_quartz import QUARTZ, check_animations, compile_cpu, digest, exports, probe, require
 
 
-def check_image(path, install=None):
+def check_image(path, install=None, *, allow_metal_coalescing=False):
     data = path.read_bytes()
     info = probe.macho.read(data)
     require(path.name, (info["filetype"], info["subtype"]), ("dylib", "arm64"))
@@ -17,18 +18,28 @@ def check_image(path, install=None):
         require("install name", info["id"], install)
     libraries = [d["name"] for d in info["dylibs"]]
     bindings = probe.chained(data)
+    # ld64 emits BIND_SPECIAL_DYLIB_WEAK_LOOKUP for coalescible C++
+    # definitions. Only the opt-in Metal input can use its own exports here.
+    local = set()
+    if allow_metal_coalescing and install is None and info["id"] == METAL:
+        local = exports(path)
+    resolved = []
     for name, ordinal, weak in bindings:
+        if ordinal == -3 and not weak and name in local:
+            resolved.append((name, METAL))
+            continue
         if not 1 <= ordinal <= len(libraries) or (install and weak):
             raise ValueError(f"{path}: non-strict import {name} (ordinal {ordinal}, weak={weak})")
-    return [(name, libraries[o-1]) for name, o, _ in bindings]
+        resolved.append((name, libraries[ordinal-1]))
+    return resolved
 
 
-def link(work, sdk, objects, providers):
+def link(work, sdk, objects, providers, *, allow_metal_coalescing=False):
     if not sdk.is_dir() or not providers:
         raise ValueError("expected SDK directory and explicit providers")
     for path in providers:
         if path.suffix != ".tbd":
-            check_image(path)
+            check_image(path, allow_metal_coalescing=allow_metal_coalescing)
     image = work/"QuartzCore.strict"
     args = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "11", "11",
             "-dylib", "-fixup_chains", "-no_uuid", "-adhoc_codesign", "-install_name", QUARTZ,

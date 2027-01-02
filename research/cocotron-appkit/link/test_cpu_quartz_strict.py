@@ -8,7 +8,8 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from link.cpu_quartz_strict import link
+from link.cpu_quartz_strict import link, check_image
+from link.metal_device import METAL
 
 
 class StrictReplay(unittest.TestCase):
@@ -31,9 +32,25 @@ class StrictReplay(unittest.TestCase):
                                 "/usr/lib/" + name, obj, *flags, "-o", path], check=True)
                 return path
 
+            coalesced = compile_unit("weak", "__attribute__((weak)) int increment(int x){return x+1;}"
+                                     "int inc(int x){return increment(x);}")
+            metal = library("Metal", coalesced, "-install_name", METAL)
+            with self.assertRaisesRegex(ValueError, "ordinal -3"):
+                check_image(metal)
+            self.assertEqual(check_image(metal, allow_metal_coalescing=True), [("_increment", METAL)])
+            with self.assertRaisesRegex(ValueError, "ordinal -3"):
+                check_image(metal, METAL, allow_metal_coalescing=True)
+            with self.assertRaisesRegex(ValueError, "ordinal -3"):
+                check_image(library("other", coalesced), allow_metal_coalescing=True)
             provider = library("inc.dylib", compile_unit("inc", "int inc(int n){return n+1;}"))
             other = library("dec.dylib", compile_unit("dec", "int dec(int n){return n-1;}"))
             caller = compile_unit("call", "extern int inc(int); int step(int n){return inc(n);}")
+            flat_metal = library("flat-metal", caller, "-install_name", METAL, "-undefined", "dynamic_lookup")
+            with self.assertRaisesRegex(ValueError, "ordinal -2"):
+                check_image(flat_metal, allow_metal_coalescing=True)
+            link(root, sdk, [caller], [metal], allow_metal_coalescing=True)
+            self.assertEqual((root/"strict.bindings").read_text(), "_inc\t" + METAL + "\n")
+            (root/"QuartzCore.strict").unlink()
             flat = library("flat.dylib", caller, "-undefined", "dynamic_lookup")
             with self.assertRaisesRegex(ValueError, "non-strict import _inc"):
                 link(root, sdk, [caller], [flat])
