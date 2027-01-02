@@ -1,0 +1,13 @@
+{
+ "version": 0,
+ "service": "com.apple.system.notification_center",
+ "note": "notifyd scenarios; ops and results are described in model.py. Expected results were produced by model.py --emit and reviewed by hand against libnotify's documented semantics (README).",
+ "scenarios": [
+  {"name": "two_processes", "ops": [["port", "a", "N", 7], ["port", "b", "N", 41], ["port", "a", "O", 8], ["post", "p", "N"], ["post", "p", "O"]], "expect": [null, null, null, [0, [["a", 7], ["b", 41]]], [0, [["a", 8]]]]},
+  {"name": "unregistered_name", "ops": [["port", "a", "N", 1], ["post", "p", "M"], ["post", "p", "N."], ["post", "p", "N"]], "expect": [null, [60, []], [60, []], [0, [["a", 1]]]]},
+  {"name": "suspend_coalesces", "ops": [["port", "a", "N", 9], ["suspend", "a", 9], ["suspend", "a", 9], ["post", "p", "N"], ["post", "p", "N"], ["resume", "a", 9], ["resume", "a", 9], ["resume", "a", 9], ["suspend", "b", 9]], "expect": [null, [0, []], [0, []], [0, []], [0, []], [0, []], [0, [["a", 9]]], [0, []], [2, []]]},
+  {"name": "check_tokens", "ops": [["check", "a", "N", 3], ["poll", "a", 3], ["poll", "a", 3], ["post", "a", "N"], ["post", "a", "N"], ["poll", "a", 3], ["poll", "a", 3], ["poll", "b", 3], ["check", "a", "X", 3], ["check", "a", "N", -1]], "expect": [0, [true, 0], [false, 0], [0, []], [0, []], [true, 0], [false, 0], [false, 2], 2, 2]},
+  {"name": "cancel_and_reuse", "ops": [["port", "a", "N", 1], ["cancel", "a", 1], ["post", "p", "N"], ["port", "a", "N", 1], ["post", "p", "N"], ["cancel", "b", 1], ["post", "p", "N"]], "expect": [null, null, [60, []], null, [0, [["a", 1]]], null, [0, [["a", 1]]]]},
+  {"name": "dead_process", "ops": [["port", "a", "N", 1], ["port", "b", "N", 2], ["kill", "a"], ["post", "p", "N"], ["post", "p", "N"]], "expect": [null, null, null, [0, [["b", 2]]], [0, [["b", 2]]]]}
+ ]
+}

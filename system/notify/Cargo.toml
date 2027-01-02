@@ -1,0 +1,20 @@
+[package]
+name = "tirol-notify"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+publish = false
+
+# The servers reach the kernel only through `tirol_mig::port::Mach` plus the small
+# `Host` trait (audit-trailer sender, T0 UNSUPPORTED). Host tests drive them through
+# F04's real trap layer on A06 memory.
+[dependencies]
+tirol-mig = { path = "../../runtime/mig" }
+
+[dev-dependencies]
+tirol-mach = { path = "../../kernel/mach" }
+tirol-memory = { path = "../../kernel/memory" }
+
+# Standalone until the coordinator links crates.
+[workspace]
