@@ -1,0 +1,5 @@
+_GetMacOSStatusCommentString
+_TISCreateASCIICapableInputSourceList
+_TSMRemoveDocumentProperty
+_TSMSetDocumentProperty
+_UCConvertCFAbsoluteTimeToLongDateTime
