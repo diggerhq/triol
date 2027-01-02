@@ -9,9 +9,9 @@
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
-   "authors": ["Claude via OpenComputer K10 worker thread"],
+   "authors": ["Claude via OpenComputer K10 worker thread", "Codex via OpenComputer K10-1-2"],
    "generated": "yes",
-   "generated_by": "Claude (OpenComputer K10 worker thread), 2027-01-01",
+   "generated_by": "Claude (OpenComputer K10 worker thread), Codex (K10-1-2), 2027-01-01",
    "upstream": {},
    "license": "Apache-2.0",
    "redistribution": "owner-decision",
@@ -26,7 +26,7 @@
     "ID register field positions come from the Arm Architecture Reference Manual (public); no Arm text copied.",
     "No Mac observation was made in this thread: values Tirol chooses (CPUFAMILY 0, no APPROX_TIME, TIMEBASE_OFFSET 0) are Tirol decisions, not observed Mac values."
    ],
-   "notes": "Rust crate (depends on tirol-memory (A06), tirol-mmu (B01) and tirol-vmapi (F02) by path), original host tests, an original QEMU probe kernel (its device-tree walk follows F02's probe in kernel/vmapi), an original Python layout probe and recorded guest transcripts. No Apple binary, SDK header or shared-cache content is used or committed."
+   "notes": "Rust crate (depends on tirol-memory (A06), tirol-mmu (B01) and tirol-vmapi (F02) by path), original host tests, an original QEMU probe kernel (its device-tree walk follows F02's probe in kernel/vmapi), an original Python layout probe and recorded guest transcripts. K10-1-2 uses RFC 8439 section 2.3.2 and the SplitMix64 sequence and test adapter from Tirol #344 (9868d834, Apache-2.0). No Apple binary, SDK header or shared-cache content is used or committed."
   }
  ]
 }

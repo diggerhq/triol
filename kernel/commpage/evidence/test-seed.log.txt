@@ -1,0 +1,23 @@
+  test-seed requires a debug profile
+  test-seed requires a debug profile
+rfc8439_block0 10f1e7e4d13b5915500fdd1fa32071c4
+arc4random_words 0a88837739d7bf4ef8ccacb0ea2bb9d6
+uniform_rejection 9d56c394aa351d3da5bf459f0a2e9f28
+uniform_10 03000000030000000300000007000000
+rekey_after_reseed f5c22137a5f5b14be0f43a9498032867
+seeded max ['T0 EXIT 1 0', 'T0 EXIT 2 0', 'T0 EXIT 3 37', 'T0 FAULT 4 FIXUP_BOUNDS']
+rndr max ['T0 EXIT 1 0', 'T0 EXIT 2 0', 'T0 EXIT 3 37', 'T0 FAULT 4 FIXUP_BOUNDS']
+absent max ['T0 UNSUPPORTED 1 entropy_source', 'T0 SIGNAL 1 6', 'T0 UNSUPPORTED 2 entropy_source', 'T0 SIGNAL 2 6', 'T0 EXIT 3 37', 'T0 FAULT 4 FIXUP_BOUNDS']
+never-rekey max ['T0 EXIT 1 0', 'T0 EXIT 2 0', 'T0 EXIT 3 37', 'T0 FAULT 4 FIXUP_BOUNDS']
+modulo max ['T0 EXIT 1 0', 'T0 EXIT 2 0', 'T0 EXIT 3 37', 'T0 FAULT 4 FIXUP_BOUNDS']
+absent-export max ['T0 FAULT 1 UNRESOLVED_SYMBOL', 'T0 FAULT 2 UNRESOLVED_SYMBOL', 'T0 FAULT 3 UNRESOLVED_SYMBOL', 'T0 FAULT 4 UNRESOLVED_SYMBOL']
+a76 cortex-a76 ['T0 UNSUPPORTED 1 entropy_source', 'T0 UNSUPPORTED 2 entropy_source', 'T0 UNSUPPORTED 3 entropy_source', 'T0 FAULT 4 FIXUP_BOUNDS']
+PASS K10-1 arc4random guest checks (seeded, rndr, absent, a76, 3 negatives)
+PASS default ELF has RNDR and no TestSeed
+real-seed max ['T0 EXIT 1 0', 'T0 EXIT 2 0', 'T0 EXIT 3 37', 'T0 FAULT 4 FIXUP_BOUNDS']
+PASS all segments 10f1e7e4d13b5915500fdd1fa32071c4
+PASS all segments 10f1e7e4d13b5915500fdd1fa32071c4
+PASS seeded ELF rejected: TestSeed in default kernel
+wrong-seed max ['T0 EXIT 1 0', 'T0 EXIT 2 0', 'T0 EXIT 3 37', 'T0 FAULT 4 FIXUP_BOUNDS']
+PASS shifted seed rejected at rfc8439_block0 2e2c48e92ff12e5a783225eab65bc7ad
+PASS shifted seed rejected at rfc8439_block0 2e2c48e92ff12e5a783225eab65bc7ad
