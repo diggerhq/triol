@@ -160,6 +160,9 @@ static int check_directory(long fd) {
 #include "child.h"
 #include "registry.h"
 #include "ax_lookup.h"
+#ifdef TEST_CHILD_WORKER
+#include "main_exit.h"
+#endif
 
 static int check_files(int seeded) {
   u64 path = (u64)"sample/message";
@@ -311,13 +314,26 @@ int main(int argc, char **argv) {
       if (register_worker() != -78 || setup((u64)offsets, 24) != -78) return 112;
 #endif
       return stream_probe();
+#ifdef TEST_CHILD_WORKER
+    case 'P': {
+      int rc = lookup_probe();
+      return rc == 37 ? main_exit_probe() : rc;
+    }
+    case '~': return retire_main(2);
+    case 'm': return retire_main(3);
+    case '^': return retire_main(4);
+    case '{': return retire_main(5);
+    case '}': return retire_main(6);
+#else
     case 'P': return lookup_probe();
+#endif
 #ifdef TEST_CHILD_WORKER
     case 'I': case 'K': {
       int err = worker_round(0);
       if (err) return err;
       int result = argv[1][0] == 'I' ? lookup_listener() : lookup_client();
       err = worker_round(1);
+      if (!err) err = thread_after_return();
       return err ? err : result;
     }
 #else

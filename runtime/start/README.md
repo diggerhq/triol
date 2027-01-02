@@ -1231,18 +1231,21 @@ can register pthread entry points (366), copy v2 dispatch offsets
 pre-exec child retain their original single-thread behavior.
 
 Each exec starts with a fresh K01 process. A failed exec leaves the active
-state intact. The F03 pair, thread rights, saved TLS and floating-point
-state and inactive receive deadline move with the task. Both parked slots
-rotate with their VFS and Mach spaces. Exit discards the outgoing pair
-before the slot is reused. Main keeps its PID-based thread ID. Worker IDs
-combine a high-bit tag, PID and the generation of the sole worker slot.
+state intact. The F03 thread table, Mach rights, TLS, floating-point
+state and receive deadlines move with the task. Both parked slots
+rotate with their VFS and Mach spaces. Exit discards the outgoing threads
+before the slot is reused. Main keeps its PID-based thread ID. Each secondary ID
+combines a slot-specific PID namespace with the F03 generation.
 
 An empty timed Mach receive retries the SVC after a runnable local peer
 gets a turn. The absolute deadline follows the receiving thread. When
-both threads are receiving, the earlier deadline governs parking and
-both can retry after a task exchange. This is cooperative scheduling with
-at most one detached or reusable worker per exec. Child kevent_qos and
-multiple concurrent workers are outside this profile.
+all runnable threads are receiving, the earliest deadline governs parking.
+Each can retry after a task exchange. A child can start one custom-stack
+pthread after starting its sole reusable workqueue worker. THREAD_RETURN
+parks that worker and keeps its port and stack for reuse while the detached
+pthread runs. A second detached pthread fails with ENOMEM. The standalone
+worker profile retains its original two slots. Child kevent_qos, a second
+workqueue worker and general pthread scheduling remain outside this test.
 
 Run `python3 -I tools/child_worker.py "$C05_OUT"` after tools/run.py.
 The signed S stream probe uses distinct offsets in each bank and across
@@ -1251,6 +1254,42 @@ setup, an invalid guest pointer, workqueue open, reuse, thread identity
 and a worker sending to its main thread during an empty receive. The
 disabled build must return ENOSYS for 366, 367 and 368. The P probe runs
 both exec peers through the three-task registry and dead-name sequence,
-then reuses each worker with its original offsets. Each enabled probe
+then reuses each worker with its original offsets. After THREAD_RETURN
+each peer starts and terminates three successive custom-stack pthreads
+with the listener's 0x090008ff flags, reactivating the workqueue while
+the pthread is live. It checks distinct ports, thread IDs, TSD copyout
+failure, slot exhaustion and reuse after termination. Each enabled probe
 must exit 37 with zero EL1 traps on both slide sets. These are wire-level
 controls. They do not establish AppKit or LSDMachListener startup.
+
+An exec child with a live detached pthread can retire its main thread
+through 361. The port must name the calling thread. A nonempty stack range
+must span whole private launch pages from the guard to just below the
+current SP page. The mapper removes those translations, retaining the
+bank's backing storage until replacement. Main termination with an exit
+semaphore, a malformed range or only an idle worker is unsupported.
+
+The P probe verifies that the surviving manager sees a dead main port,
+loses access to the retired stack and can wake the original worker. The
+parent requires pipe evidence of work after retirement, EOF and a single
+wait status. One child exits explicitly with 27, one ends its last
+pthread with a parked worker, and one leaves a callback running. For
+implicit exit the scheduler reports status zero only when no ordinary
+thread or active callback remains. The normal child teardown then releases
+IPC, descriptors and worker state before the parent resumes.
+
+A detached waiter may defer a retry-safe operation via
+`c05_defer_retry(&C05_FILES)` before changing the original SVC arguments
+or PC. On acceptance return directly from the syscall handler. The
+scheduler saves the blocked frame, retries after local peer progress,
+or restores the waiter and returns 2 for a task handoff after Rust has
+released all borrows. A suspended launcher or timed receiver can run.
+With no eligible peer, the original caller gets EAGAIN. A provider that
+consumed a changelist must maintain pending state across retries. This
+protocol does not add kevent or workloop operations.
+
+Two additional P cases park the detached manager on an empty blocking
+pipe before main exits. The parent must observe a live child via WNOHANG.
+One supplies input and the other blocks in wait4 without sending. Both
+check the manager resumes with the appropriate result, can still use
+the workqueue, and leaves one reaped status.

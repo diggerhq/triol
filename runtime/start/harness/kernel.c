@@ -983,7 +983,28 @@ u64 c05_workq_stack(u64 size, u64 guard) {
   }
   return args[0];
 }
-extern void c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *, u32);
+#ifdef C05_CHILD_WORKER
+/* The signed launch stack is outside the anonymous arena. Only retire
+ * whole private pages above its guard and below the current SP page.
+ * The bank still owns the backing frames until the next exec. */
+int c05_child_main_stack(u64 addr, u64 size, u64 sp, int commit) {
+  if (!replaced || !suspended.parent_pid) return 0;
+  if (!addr && !size) return 1;
+  if (addr < 16384 || !size || ((addr | size) & 0x3fff) ||
+      sp >= (1ul << 47) || addr >= sp || size != (sp & ~0x3ffful) - addr ||
+      addr - VM_BASE < ARENA_COUNT * 16384ul || user_leaf(addr - 16384)) return 0;
+  for (u64 va = addr; va < addr + size; va += 16384) {
+    u64 *p = user_leaf(va);
+    if (!p || (*p & (PERMANENT | ORIGINAL_RW | UXN)) != (ORIGINAL_RW | UXN)) return 0;
+  }
+  if (commit) {
+    for (u64 va = addr; va < addr + size; va += 16384) *user_leaf(va) = 0;
+    __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
+  }
+  return 1;
+}
+#endif
+extern u32 c05_reschedule(struct files *, struct ports *, u64 *, struct tirol_fp_state *, u64 *, u32);
 #endif
 
 void trap(u64 kind, u64 *f) {
@@ -1013,10 +1034,28 @@ void trap(u64 kind, u64 *f) {
     }
 #endif
     u64 tls[] = { SYSREG_R(TPIDRRO_EL0), SYSREG_R(TPIDR_EL0) };
-    c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls, dispatch);
+    u32 outcome = c05_reschedule(&C05_FILES, &C05_PORTS, f, &task_fp, tls, dispatch);
+#ifdef C05_CHILD_WORKER
+    if (outcome == 1) {
+      // Rust released its borrows. Restore the waiting task through the
+      // normal child teardown path, never the last pthread's TLS.
+      finish_child(f, 0);
+#ifdef C05_CHILD_KQUEUE
+      extern void c05_reap_kqueues(struct files *);
+      c05_reap_kqueues(&C05_FILES);
+#endif
+      extern void c05_flush_notifications(struct ports *);
+      c05_flush_notifications(&C05_PORTS);
+      tirol_fpsimd_restore(&task_fp);
+      return;
+    }
+#endif
     SYSREG_W(TPIDRRO_EL0, tls[0]);
     SYSREG_W(TPIDR_EL0, tls[1]);
     __asm__ volatile("isb" ::: "memory");
+#ifdef C05_CHILD_WORKER
+    if (outcome == 2) yield_deferred(f);
+#endif
   } else
 #endif
     serve(kind, f);

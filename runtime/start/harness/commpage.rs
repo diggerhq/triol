@@ -436,7 +436,7 @@ mod child {
                     files.workers = child_worker::Local::EMPTY;
                 }
                 ptr::swap(&mut files.workers, ptr::addr_of_mut!(PARKED_WORKERS));
-                files.workers.recheck_peer = true;
+                files.workers.recheck_peer = u8::MAX;
             }
             ptr::swap(&mut files.proc, ptr::addr_of_mut!(PARKED));
             let other = &mut *ptr::addr_of_mut!(SAVED_PORTS);

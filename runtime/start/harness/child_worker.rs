@@ -9,13 +9,13 @@ mod worker;
 pub struct Local {
     pair: Option<worker::Pair>,
     pthread: Process,
-    pub(super) recheck_peer: bool,
+    pub(super) recheck_peer: u8,
 }
 
 impl Local {
     pub const EMPTY: Self = Self {
         pair: None,
-        recheck_peer: false,
+        recheck_peer: 0,
         pthread: Process::new(1),
     };
 }
