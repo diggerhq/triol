@@ -163,6 +163,7 @@ static int check_directory(long fd) {
 #ifdef TEST_CHILD_WORKER
 #include "main_exit.h"
 #include "mach_queue.h"
+#include "construct.h"
 #endif
 
 static int check_files(int seeded) {
@@ -331,6 +332,7 @@ int main(int argc, char **argv) {
 #endif
 #ifdef TEST_CHILD_WORKER
     case '@': return retire_main(8);
+    case '%': return construct_probe();
     case '#': return queue_peer();
     case 'T': return kqueue_probe();
     case 'U': return queue_exec_probe();

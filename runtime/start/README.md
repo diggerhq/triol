@@ -1006,20 +1006,32 @@ The Unix profile exposes the ARM virtual counter through mach_absolute_time
 converting these ticks to nanoseconds. The signed probe brackets a trap
 with direct counter reads and checks the ratio against CNTFRQ_EL0.
 
-Run-loop ports in the Unix profile use the same Mach name space and
-port sets as the task RPCs. The dispatch subset of mach_port_construct
+Run-loop ports in the Unix and single-child profiles use the same Mach
+name space and port sets as the task RPCs. The dispatch subset of mach_port_construct
 (-24) accepts a strict context guard with a local send right and an
 optional queue limit. mach_port_destruct (-25) checks the full guard
 and accepts a send delta of zero or minus one. Guard mismatches return
 an error without raising a guard exception. Ordinary destroy cannot
-remove a guarded port. The Unix mk_timer subset creates a receive right
+remove a guarded port. The child profile also rejects dropping a guarded
+receive right via mod_refs. Guard records switch with the task and are
+discarded with its name space. The signed child_worker.py mode `%` probes
+the dispatch 0x31 options with a zero limit through MIG 3226, including
+duplicate membership, same-name guards across fork, teardown and rollback.
+The original probe uses the ABI sources in PROVENANCE.json and the observed
+CF trap arguments. The same probe inserts a timer alongside the guarded
+port, checks independent deadlines for equal names across fork, and
+cycles through timer destroy, task RPC destroy and receive-right removal.
+
+Both profiles implement the mk_timer subset that creates a receive right
 (-91), arms or replaces an absolute virtual-counter deadline (-93),
 cancels and returns the prior unexpired deadline or zero (-94), and
 destroys the timer (-92). Leeway (-95) remains unsupported. Each timer
 keeps one pending expiration. Cancellation preserves a due notification
-and repeated expirations coalesce until successful delivery.
+and repeated expirations coalesce until successful delivery. The child
+profile tracks deadlines and pending state on rearm and cancel. Child
+expiry delivery and scheduler wakeups are outside this implementation.
 
-Receive-only mach_msg (-31) accepts zero-time polls (0x102, 0x07000906)
+In the Unix profile, receive-only mach_msg (-31) accepts zero-time polls (0x102, 0x07000906)
 and the CFRunLoop wait (0x07000806) with zero send size and notify name.
 An empty poll returns MACH_RCV_TIMED_OUT without writing the buffer.
 Invalid names return MACH_RCV_INVALID_NAME. The earliest timer on the

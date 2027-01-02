@@ -661,6 +661,8 @@ static void serve_inner(u64 kind, u64 *f) {
       f[0] = status;
       return;
     }
+#endif
+#if defined(C05_UNIX) || defined(C05_SINGLE_CHILD)
     if (thread_ready && (nr == (u64)-24 || nr == (u64)-25 ||
                          (nr >= (u64)-95 && nr <= (u64)-91))) {
       extern u32 c05_runloop(struct ports *, long, const u64 *, const u32 *, u32 *, u64 *);
