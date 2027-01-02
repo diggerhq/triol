@@ -36,3 +36,23 @@ class FontCoverage(unittest.TestCase):
                 verify(required, appkit, constants, exports - {missing})
         with self.assertRaises(ValueError):
             verify(required, appkit, constants | {"client5"}, exports)
+
+
+class OnyxBindings(unittest.TestCase):
+    def test_exact_provider_and_residual_imports(self):
+        from link.onyx import verify
+        image = {"dylibs": [{"name": name, "kind": "load"} for name in ("CG", "O2")]}
+        demand = ["font", "glyph", "external"]
+        providers = [("CG", {"font"}, 1), ("O2", {"glyph"}, 1)]
+        good = [("font", 1, False), ("glyph", 2, False), ("external", -2, False)]
+        verify(image, good, demand, providers)
+        for bad in [("glyph", 1, False), ("glyph", -2, False), ("glyph", 2, True)]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify(image, [good[0], bad, good[2]], demand, providers)
+        for wrong in (good[:-1], good + [good[0]]):
+            with self.assertRaises(ValueError):
+                verify(image, wrong, demand, providers)
+        with self.assertRaises(ValueError):
+            verify(image, good, demand, providers[::-1])
+        with self.assertRaises(ValueError):
+            verify(image, good, demand, [providers[0], ("O2", set(), 1)])
