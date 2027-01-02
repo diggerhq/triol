@@ -70,9 +70,11 @@ static int retire_main(unsigned action) {
     if (signal_manager != 2 || file_call(329,0,0,(u64)&old,0) || old != 2) return 174;
     // Real workqueue callback, Mach message and bounded receive before 361.
     if (action == 8) {
-      queue_work = 1;
-      if (file_call(368,0x20,0,1,0x02000000)) return 201;
-      for (int i=0; i<80 && queue_work==1; ++i) file_call(372,0,0,0,0);
+      if (!trace_startup) {
+        queue_work = 1;
+        if (file_call(368,0x20,0,1,0x02000000)) return 201;
+      }
+      for (int i=0; i<80 && queue_work!=2; ++i) file_call(372,0,0,0,0);
       if (queue_work != 2) return 202;
     } else {
       int err = worker_round(1);

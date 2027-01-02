@@ -16,7 +16,18 @@ use tirol_traps::TrapFrame;
 
 // The standalone profile retains its original two-thread limit. A child
 // can keep its workqueue worker parked while running a detached pthread.
-const SLOTS: usize = if cfg!(feature = "child-worker") { 3 } else { 2 };
+const SLOTS: usize = if cfg!(feature = "child-dispatch") {
+    4 // Main, detached pthread, event manager and one callback.
+} else if cfg!(feature = "child-worker") {
+    3
+} else {
+    2
+};
+
+// Extra workers may occupy slot 3 or reuse a retired main slot. Allocate
+// their public IDs independently of slot and generation in this profile.
+#[cfg(feature = "child-dispatch")]
+static NEXT_SECONDARY: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(1 << 63);
 
 fn slot(tid: Tid) -> usize {
     tid as u8 as usize // F03 packs the slot below the generation.
@@ -229,6 +240,8 @@ pub extern "C" fn c05_defer_retry(files: &mut Files) -> u32 {
 
 #[derive(Clone, Copy)]
 struct Saved {
+    #[cfg(feature = "child-dispatch")]
+    public_tid: u64,
     tid: Option<Tid>,
     receive: u32,
     fp: [u64; 66],
@@ -238,6 +251,8 @@ struct Saved {
 }
 impl Saved {
     const EMPTY: Self = Self {
+        #[cfg(feature = "child-dispatch")]
+        public_tid: 0,
         tid: None,
         receive: 0,
         fp: [0; 66],
@@ -481,7 +496,11 @@ pub extern "C" fn c05_reschedule(
                 || local.pthread.registration().is_none_or(|r| r.wqthread == 0))
         {
             result(&mut frame, Err(EINVAL));
-        } else if request && threads.live() == 2 && local.pthread.wq.idle() == 0 {
+        } else if request
+            && !cfg!(feature = "child-dispatch")
+            && threads.live() == 2
+            && local.pthread.wq.idle() == 0
+        {
             result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
         } else {
             let mut rights = Rights {
@@ -505,7 +524,7 @@ pub extern "C" fn c05_reschedule(
                 _ => unreachable!("unexpected worker operation"),
             }
             // K01 queues an unfulfilled request. C05 has no asynchronous
-            // allocator or second worker, so report failure synchronously.
+            // allocator. Report failure if no worker could take this request.
             if request && local.pthread.wq.pending != 0 {
                 local.pthread.wq.pending = 0;
                 result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
@@ -519,6 +538,9 @@ pub extern "C" fn c05_reschedule(
                     #[cfg(feature = "child-worker")]
                     pair.signals.create(tid, current);
                     pair.saved[slot(tid)] = Saved {
+                        #[cfg(feature = "child-dispatch")]
+                        public_tid: NEXT_SECONDARY
+                            .fetch_add(1, core::sync::atomic::Ordering::Relaxed),
                         tid: Some(tid),
                         receive,
                         ..Saved::EMPTY
@@ -541,20 +563,25 @@ pub extern "C" fn c05_reschedule(
             c05_task_audit(audit.as_mut_ptr());
         }
         let pid = u64::from(audit[5]);
-        // Preserve the child ABI for main. Use a distinct high word for
-        // each secondary slot, preserving all 32 generation bits. Slot 2
-        // maps PID 1 to 0 to keep high word 1 reserved for main threads.
         frame.x[0] = if current == pair.main {
             (1 << 32) | pid
         } else {
-            let namespace = if slot(current) == 1 {
-                pid | (1 << 31)
-            } else if pid == 1 {
-                0
-            } else {
-                pid
-            };
-            (namespace << 32) | (current >> 8)
+            #[cfg(feature = "child-dispatch")]
+            {
+                pair.saved[slot(current)].public_tid
+            }
+            #[cfg(not(feature = "child-dispatch"))]
+            {
+                // Original two secondary slots reserve high word 1 for main.
+                let namespace = if slot(current) == 1 {
+                    pid | (1 << 31)
+                } else if pid == 1 {
+                    0
+                } else {
+                    pid
+                };
+                (namespace << 32) | (current >> 8)
+            }
         };
     }
     #[cfg(feature = "child-worker")]

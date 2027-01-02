@@ -47,6 +47,13 @@ export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$root=/triol"
 set --
 if [ "${C05_SAMPLE_FILES:-0}" = 1 ]; then set -- --features sample-files; fi
 if [ "${C05_SERIAL_STDIN:-0}" = 1 ]; then set -- "$@" --features serial-stdin; fi
+if [ "${C05_CHILD_DISPATCH:-0}" = 1 ]; then
+  [ "${C05_CHILD_WORKER:-0}" = 1 ] && [ "${C05_CHILD_KQUEUE:-0}" = 1 ] || {
+    echo "child dispatch requires child worker and kqueue" >&2
+    exit 1
+  }
+  set -- "$@" --features child-dispatch
+fi
 if [ "${C05_CHILD_KQUEUE:-0}" = 1 ]; then set -- "$@" --features child-kqueue; fi
 if [ "${C05_SINGLE_CHILD:-0}" = 1 ]; then set -- "$@" --features single-child; fi
 if [ "${C05_EXT2:-0}" = 1 ]; then set -- "$@" --features ext2; fi

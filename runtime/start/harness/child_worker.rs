@@ -16,7 +16,13 @@ impl Local {
     pub const EMPTY: Self = Self {
         pair: None,
         recheck_peer: 0,
-        pthread: Process::new(1),
+        // A dispatch manager can remain in kevent_qos for the life of
+        // the process. The target queue needs its own worker.
+        pthread: Process::new(if cfg!(feature = "child-dispatch") {
+            2
+        } else {
+            1
+        }),
     };
 }
 

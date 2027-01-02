@@ -1449,3 +1449,49 @@ Interface references are XNU xnu-12377.121.6
 `osfmk/ipc/mach_msg.c` (mach_msg_receive_results),
 `osfmk/ipc/ipc_kmsg.c` (strict reply with a voucher) and
 `osfmk/mach/message.h` (arm64 trailer layout).
+
+### Dispatch manager and callback worker
+
+With `C05_CHILD_WORKER=1 C05_CHILD_KQUEUE=1`, add
+`C05_CHILD_DISPATCH=1` for a second K01 workqueue worker per child.
+The four F03 slots accommodate main, a detached pthread, the event
+manager and a callback. A per-boot counter assigns secondary thread
+IDs in the upper half of the 64-bit range so reuse of the retired main
+slot cannot alias another secondary thread. The main ID stays unchanged.
+The default profile still has a single worker.
+
+Darling libdispatch 23f70bf5 uses a nonreturning manager loop in
+`src/queue.c`. In `src/event/event_kevent.c`, an ordinary Mach receive
+source sets pending data on readiness and schedules its target queue.
+The manager can return to kevent without consuming the Mach message.
+A work request queued behind that manager cannot rely on THREAD_RETURN.
+
+Run `python3 -IB tools/child_worker.py "$OUT"` as above. H checks
+the readiness-only event, then issues one thread request and reenters
+374 with zero changes. A distinct worker checks its port, TSD, stack
+and thread identity before polling the service and sending the reply.
+Only after the reply does the callback trigger EVFILT_USER. The manager
+must receive that event once and retain its original TSD, port and ID.
+With the #831 overlay and `C05_SPAWN=1`, V also tests this path with
+the spawned writer. In a #805 integration keep its live-worker check
+under the single-worker guard and its pending-batch accounting.
+
+With #805 and #831, run
+`C05_TEST_PENDING=1 C05_SPAWN=1 python3 -IB tools/child_worker.py "$OUT"`.
+The same signed H and V clients also run with one worker. Status 205
+requires a Mach receive timeout and a still-live listener. Both profiles
+must print the request marker exactly once after a successful 368.
+Without #805 a busy worker can reject the request with ENOMEM, which
+does not qualify as a queued request.
+
+The SDK traced syscall 368 through the worker route on both layouts.
+After readiness on 0x607, the manager requested one thread at priority
+0x840008ff. The request succeeded and live/idle/pending went from
+1/0/0 to 1/0/1 before the manager blocked again in 374.
+
+The paired test starts at the first 0x840008ff request (x4 0x254004).
+That worker requests the 0x02000000 manager and calls THREAD_RETURN.
+With one worker it becomes the manager (0x264000). With two, a new
+manager (0x244000) leaves the initial worker available to handle the
+next 0x840008ff request (0x274004). Reuse checks the original thread ID,
+port and pthread address. Live libdispatch delivery needs the SDK replay.
