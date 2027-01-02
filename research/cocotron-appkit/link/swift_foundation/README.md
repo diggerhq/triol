@@ -58,3 +58,29 @@ Developer documentation for Foundation.LocalizedStringResource,
 CustomLocalizedStringResourceConvertible and Swift.String.LocalizationValue.
 Import and call facts from the in-tree corpus pin and MIT Ghostty sources.
 No SDK or upstream source is included.
+
+## Optional UUID and Locale
+
+Use #855 at 170c532a for UUID.swift and its adjacent Client.swift.
+To test the units together, set INCLUDE to the Darling I02 usr/include
+directory with its Objective-C headers. The diagnostic omits the duplicate
+Dispatch module map. The real SDK recipe uses L15's sysroot instead.
+
+    python3 -IB check.py --thin "$THIN" --uuid ../swift_uuid/UUID.swift \
+        --locale-headers "$INCLUDE"
+
+Add `--source ../swift_uuid/UUID.swift --locale` to the shared build command
+to check all 26 imports. Omit --locale for the 22 pure Swift names. When
+using --locale, also give downstream compilers `-I "$PWD/locale"` so they
+can find TirolLocaleInterop. No AppIntents witness is supplied here.
+
+Ghostty.ChildExitedMessage passes en_US to Locale at 0x100134940 with
+the result in memory at x8. At 0x100134944 the bridge receives self in
+x20 and returns an NSLocale in x0 for setLocale:. The bridge creates an
+NSString using UTF-8 bytes and their exact length, then calls the existing
+NSLocale initializer backed by CFLocaleCreate. Selector facts come from
+Darling CoreFoundation NSLocale.m and Foundation NSString declarations.
+This subset stores explicit identifiers only. It does not implement
+canonicalization, locale discovery or general Objective-C conversion.
+The Linux reference test uses a separately named module and calls the
+host NSLocale initializer. It cannot test Darwin selector dispatch.

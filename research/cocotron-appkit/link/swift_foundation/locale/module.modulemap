@@ -1,0 +1,4 @@
+module TirolLocaleInterop {
+    header "Locale.h"
+    export *
+}

@@ -17,7 +17,7 @@ SOURCE = HERE / "Localization.swift"
 SLOTS = (122, 123, 473, 474, 475, 476, 566, 567, 568, 569)
 
 
-def imports(thin):
+def imports(thin, locale=False, uuid=False):
     probe.require_equal("Ghostty slice", digest(thin), probe.PIN["sha256"])
     data = thin.read_bytes()
     probe.require_equal("ordinal 4", probe.macho.read(data)["dylibs"][3]["name"], ID)
@@ -25,6 +25,13 @@ def imports(thin):
     names = {n for i, (n, ordinal, weak) in enumerate(entries)
              if i in SLOTS and ordinal == 4 and not weak}
     probe.require_equal("localization imports", len(names), len(SLOTS))
+    for enabled, prefix, count in [(locale, "_$s10Foundation6LocaleV", 4),
+                                   (uuid, "_$s10Foundation4UUIDV", 12)]:
+        if enabled:
+            extra = {s for s, ordinal, weak in entries
+                     if s.startswith(prefix) and ordinal == 4 and not weak}
+            probe.require_equal(prefix, len(extra), count)
+            names.update(extra)
     return names
 
 
@@ -66,12 +73,12 @@ def verify(original, image, names):
     probe.require_equal("unexpected original coverage", sorted(names.intersection(before)), [])
     probe.require_equal("missing direct definitions", sorted(n for n in names
                                                               if after.get(n) != "direct"), [])
-    print(f"PASS {len(before)} preserved, {len(after)} total, {len(names)} direct localization imports")
+    print(f"PASS {len(before)} preserved, {len(after)} total, {len(names)} direct requested imports")
     print(digest(image), image)
 
 
 def build(a):
-    names = imports(a.thin)
+    names = imports(a.thin, a.locale, any(p.name == "UUID.swift" for p in a.source))
     a.out.mkdir()
     res = a.runtime / "res"
     env = dict(os.environ, LD_LIBRARY_PATH=str(a.cache / "hostlibs"))
@@ -81,6 +88,9 @@ def build(a):
              "-module-cache-path", a.out / "cache", "-disable-implicit-string-processing-module-import",
              "-parse-as-library", "-enable-library-evolution", "-module-name", "Foundation", "-O"]
     sources = [SOURCE, *a.source]
+    if a.locale:
+        sources.append(HERE / "locale/Locale.swift")
+        swift.extend(["-I", HERE / "locale"])
     for path in a.include:
         swift.extend(["-I", path])
     if a.data:
@@ -109,6 +119,7 @@ if __name__ == "__main__":
         parser.add_argument(key, type=lambda s: Path(s).resolve())
     parser.add_argument("--thin", required=True, type=Path)
     parser.add_argument("--clang", default="clang")
+    parser.add_argument("--locale", action="store_true")
     parser.add_argument("--data", type=Path)
     for key in ("source", "include", "library"):
         parser.add_argument("--" + key, action="append", default=[], type=lambda s: Path(s).resolve())
