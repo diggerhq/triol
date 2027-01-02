@@ -200,7 +200,8 @@ def inputs(work, sources):
 
 def text(work, sources):
     """Give Text an AttributedString case, on a fresh copy of the original."""
-    target = work / "attributed"
+    # Not work / "attributed": the attributed host client is linked there.
+    target = work / "attributed-text"
     target.mkdir()
     for i, path in enumerate(sources):
         if Path(path).name == "Text.swift":
@@ -300,7 +301,8 @@ if shared:
     # The shared-Foundation profile links no stand-in, so its fixups differ
     # from the pins above. They come from its own ARM64 replay (SDK, scratch
     # 0228e344 of this checker for the timeline).
-    fixups = (419, {"rebase": 3554, "bind": 599}) if timeline else None
+    fixups = ((445, {"rebase": 3567, "bind": 627}) if attributed  # SDK, scratch 57bc4d52
+              else (419, {"rebase": 3554, "bind": 599}) if timeline else None)
     print("shared Foundation", button.digest(shared / "Foundation"), flush=True)
 
 UT = "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
