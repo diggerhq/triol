@@ -70,3 +70,29 @@ fn missing_identity_and_short_receive_have_distinct_outcomes() {
     assert_eq!(ipc.live_kmsgs(), 0);
     ipc.audit().unwrap();
 }
+
+#[test]
+fn live_send_requires_the_exact_receiver_even_after_slot_reuse() {
+    let mut ipc = Ipc::new();
+    let client = ipc.create_task().unwrap();
+    let peer = ipc.create_task().unwrap();
+    let other = ipc.create_task().unwrap();
+    let receive = ipc.alloc_receive(peer).unwrap();
+    let unrelated = ipc.alloc_receive(other).unwrap();
+    assert_eq!(receive, unrelated);
+    let send = ipc.insert_send(peer, receive, client).unwrap();
+    assert!(ipc.sends_to(client, send, peer, receive));
+    assert!(!ipc.sends_to(client, send, other, unrelated));
+    assert!(!ipc.sends_to(peer, receive, peer, receive));
+    ipc.destroy_task(peer);
+    let replacement = ipc.create_task().unwrap();
+    assert_eq!(replacement, peer);
+    let fresh = ipc.alloc_receive(replacement).unwrap();
+    assert_eq!(fresh, receive);
+    let next = ipc.insert_send(replacement, fresh, client).unwrap();
+    assert!(ipc.sends_to(client, next, replacement, fresh));
+    assert!(!ipc.sends_to(client, send, replacement, fresh));
+    assert_eq!(ipc.deallocate(client, next), KERN_SUCCESS);
+    assert!(!ipc.sends_to(client, next, replacement, fresh));
+    ipc.audit().unwrap();
+}

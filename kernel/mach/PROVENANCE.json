@@ -11,7 +11,7 @@
       "kind": "source",
       "lane": "original-support",
       "origin": "original",
-      "authors": ["Codex via OpenComputer (queued sender audit, interface facts in README.md)", "Codex via OpenComputer (Mach port destruction)",
+      "authors": ["Codex via OpenComputer (queued sender audit and scoped task-name rights, interface facts in README.md)", "Codex via OpenComputer (Mach port destruction)",
         "Claude via OpenComputer F04 worker thread"
       ],
       "generated": "yes",

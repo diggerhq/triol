@@ -96,6 +96,8 @@ pub struct Ports {
     ipc: Ipc,
     #[cfg(feature = "single-child")]
     bootstrap: u32,
+    #[cfg(feature = "single-child")]
+    task_name: u32,
     thread: Option<(TaskId, u32, TaskId)>,
     host: Service,
     clock: Service,
@@ -110,6 +112,8 @@ const EMPTY_PORTS: Ports = Ports {
     ipc: Ipc::new(),
     #[cfg(feature = "single-child")]
     bootstrap: 0,
+    #[cfg(feature = "single-child")]
+    task_name: 0,
     thread: None,
     host: Service::EMPTY,
     clock: Service::EMPTY,
@@ -140,6 +144,15 @@ pub extern "C" fn c05_thread_init(ports: &mut Ports) -> u32 {
         ipc.destroy_task(owner);
         return 0;
     };
+    #[cfg(feature = "single-child")]
+    {
+        let Some(name) = ipc.alloc_receive(owner) else {
+            ipc.destroy_task(task);
+            ipc.destroy_task(owner);
+            return 0;
+        };
+        ports.task_name = name;
+    }
     ports.host.receive = host;
     ports.thread = Some((owner, receive, task));
     send
@@ -308,6 +321,17 @@ mod child {
     static mut SNAPSHOT: Local = Local::EMPTY;
     static mut PARKED: Option<tirol_vfs::Proc> = None;
     static mut SAVED_PORTS: Local = Local::EMPTY;
+
+    pub(super) fn suspended_peers() -> [Option<delivery::Peer>; 2] {
+        // SAFETY: Only called in an EL0 trap, never during a switch. The
+        // single EL1 dispatcher copies these values without retaining aliases.
+        unsafe {
+            [
+                (*ptr::addr_of!(SNAPSHOT)).peer(),
+                (*ptr::addr_of!(SAVED_PORTS)).peer(),
+            ]
+        }
+    }
 
     #[no_mangle]
     pub extern "C" fn c05_blocking_pipe(files: &mut Files, fd: i32) -> u64 {

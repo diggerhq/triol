@@ -674,6 +674,19 @@ static void serve(u64 kind, u64 *f) {
       return;
     }
 #endif
+#ifdef C05_SINGLE_CHILD
+    if (thread_ready && nr == (u64)-44) {
+      extern u32 c05_task_name(struct ports *, u32, int, u32 *);
+      u32 name = 0;
+      if (f[2] >= (1ul << 47) || !user_writable(f[2], sizeof name)) {
+        f[0] = 1; /* KERN_INVALID_ADDRESS */
+        return;
+      }
+      f[0] = c05_task_name(&C05_PORTS, (u32)f[0], (int)f[1], &name);
+      c05_copyout(f[2], (const u8 *)&name, sizeof name);
+      return;
+    }
+#endif
     if (thread_ready && nr == (u64)-31) {
 #ifdef C05_UNIX
       if ((u32)f[1] != 3) {
