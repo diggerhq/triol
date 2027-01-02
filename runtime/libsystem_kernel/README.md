@@ -25,11 +25,11 @@ library's sha256.
 |---|---|---|
 | BSD stubs | 446 (444 real, 2 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
 | Mach trap stubs | 63 | `movn x16,#(n-1); svc #0x80; ret` (x0 is the `kern_return_t`) |
-| MIG routines | 164 of 208 | C, `mach_msg` with a per-thread reply port |
+| MIG routines | 165 of 209 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
 
-796 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
-table slots, 61 user trap prototypes, 208 MIG routines and 31 constants, recorded from
+801 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+table slots, 61 user trap prototypes, 209 MIG routines and 31 constants, recorded from
 xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
 
 **Naming** follows the rules of Libsyscall's `create-syscalls.pl`, recorded as facts and
@@ -51,6 +51,23 @@ L04-1). `TPIDRRO_EL0` points at the thread's TSD, an array of 64-bit words. Slot
 `int *` to the thread's errno, set by libpthread (L06). `___error` returns that pointer and
 `cerror` stores through it; neither ever writes slot 1. If `TPIDRRO_EL0` is 0, or slot 1 is
 still NULL (a launch TSD seeded before libpthread runs), errno is a static word in this image.
+
+**Message vouchers.** CoreFoundation’s run loop reverts the previous state
+and adopts the next received message. The version 1 table registered by
+`__libkernel_voucher_init` supplies set, adopt and revert callbacks at LP64
+offsets 8, 24 and 32. Registration publishes a process-lifetime table.
+For builds combining these sources with the earlier L04-2 public wrappers,
+omit the older registration and set definitions in f8240ddc
+`src/public.h` lines 170–180. The shared implementation owns both symbols.
+
+Without a registered handler, F04 supplies no live voucher rights.
+With zero voucher disposition, `voucher_mach_msg_adopt` preserves the legacy
+word at byte 16. For a null MOVE_SEND or COPY_SEND it removes the disposition
+and raised-importance flag. Both cases return the LP64 all-ones unchanged
+state, the only state accepted by the fallback `voucher_mach_msg_revert`. Live rights,
+invalid dispositions and other restore tokens stop at `brk #0x4c06`.
+The guest runs these three refusals separately on both slides. This does
+not implement voucher objects or extend the kernel receive options.
 
 **MIG reply port** (Tirol-defined, as in C04): the 32-bit name at TSD offset 16 (slot 2), or a
 static word when `TPIDRRO_EL0` is 0. After an RPC, `mig_put_reply_port` leaves
@@ -108,7 +125,7 @@ data) become `movz x16,#id; brk #0x4c05`. The kernel reports these as T0 UNSUPPO
     `mach_vm_allocate`, with every `mach_msg` error path: reply mismatch, bad size, server
     died, overflow, send and receive errors, interrupted retries, and reply-port
     deallocation;
-  - a sweep of all 160 MIG routines, checking the id, option, and send and receive sizes.
+  - a sweep of all 165 MIG routines, checking the id, option, and send and receive sizes.
 
   The transcript must match `vectors/v0.txt` exactly at both slides.
 
@@ -143,9 +160,11 @@ Negative controls (`tools/mutants.py`):
   slot 0 self, slot 1 `&err_no` in the thread structure. The threads are TSDs switched by
   the fake kernel, not threads made by `pthread_create`. Replace with L06's header once it lands.
 - The selected `mach_port` routines are `mach_port_destroy`, `mach_port_insert_member`,
-  `mach_port_extract_member`, `mach_port_set_attributes` and `mach_port_get_set_status`.
+  `mach_port_space_info`, `mach_port_extract_member`, `mach_port_set_attributes` and `mach_port_get_set_status`.
   The last routine accepts a single LP64 out-of-line descriptor for names
   and checks the byte size against the count before publishing either result.
+  Space info uses a header-only request and validates both table and tree
+  descriptors and counts before writing any of the five outputs.
   There is no `mach_task_self_` startup initialisation or
   Libc wrappers (see the PR's Stubs).
 - The harness reuses C04's `runtime/libsystem/harness/boot.S` by path, and keeps its own

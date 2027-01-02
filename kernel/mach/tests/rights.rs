@@ -710,3 +710,27 @@ fn make_send_requires_receive_and_reuses_a_full_table() {
     assert_eq!(recv(&mut ipc, a, p).unwrap().data, b"test");
     ok(&ipc);
 }
+
+#[test]
+fn space_table_is_local_and_preserves_generations() {
+    let (mut ipc, a, b) = two();
+    let name = ipc.alloc_receive(a).unwrap();
+    let set = ipc.alloc_set(a).unwrap();
+    assert_eq!(ipc.make_send_local(a, name), KERN_SUCCESS);
+    let mut table = [42; (MAX_NAMES + 1) * 7];
+    ipc.space_table(b, &mut table).unwrap();
+    assert!(table.iter().all(|&x| x == 0));
+    ipc.space_table(a, &mut table).unwrap();
+    let i = (name >> 8) as usize * 7;
+    let j = (set >> 8) as usize * 7;
+    assert_eq!(&table[i..i + 7], &[name, 0, 3 << 16, 1, 0, 0, 0]);
+    assert_eq!(&table[j..j + 7], &[set, 0, 8 << 16, 0, 0, 0, 0]);
+    assert_eq!(ipc.destroy_name(a, name), KERN_SUCCESS);
+    let next = ipc.alloc_receive(a).unwrap();
+    assert_ne!(next, name);
+    ipc.space_table(a, &mut table).unwrap();
+    assert_eq!(&table[i..i + 7], &[next, 0, 2 << 16, 0, 0, 0, 0]);
+    ipc.destroy_task(a);
+    assert_eq!(ipc.space_table(a, &mut table), Err(KERN_INVALID_NAME));
+    ok(&ipc);
+}

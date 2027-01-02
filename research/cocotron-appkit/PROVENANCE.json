@@ -47,7 +47,7 @@
    "classes": [],
    "sdk_access": "none",
    "redistribution": "owner-decision",
-   "service_use": "Existing pinned N01-2 fetch and verified Ghostty archive cache. Local FreeType and Fontconfig headers. Strict text links consume local I02 Darling libraries.",
+   "service_use": "Existing pinned N01-2 fetch and verified Ghostty archive cache. Local FreeType, Fontconfig and HarfBuzz headers. Strict text links consume local I02 Darling libraries.",
    "notes": "Original diagnostic scripts and measurements. CoreGraphics uses local Cairo headers for compilation only. No upstream sources or binaries included."
   }
  ]

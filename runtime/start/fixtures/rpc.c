@@ -126,6 +126,34 @@ static int release(u32 task, u32 reply, u32 id, u64 addr, u64 size, u32 expected
          msg[5] == id + 100 && msg[8] == expected && !msg[9] && msg[10] == 8;
 }
 
+// CFGetProcessPortCount reads the count, then releases both non-null arrays.
+static int space_info(u32 task, u32 reply, u32 set, u32 member) {
+  for (unsigned i = 0; i < 3; ++i) {
+    u32 msg[27] = {0x1513,i ? 24 : 28,task,reply,0,3223};
+    u64 kr = trap(-31, (u64)msg, 3, msg[1], i == 1 ? 107 : 108, reply);
+    if (!i) {
+      if (kr || msg[1] != 36 || msg[5] != 3323 || msg[8] != (u32)-304) return 0;
+      continue;
+    }
+    if (i == 1) {
+      if (kr != 0x10004004) return 0;
+      continue;
+    }
+    u32 want[27] = {0x80001200,100,0,reply,0,3323,2,(u32)ARENA,ARENA>>32,
+                    0x01000101,33*28,0,0,0x01000101,0,0,1,255,33,0,0,0,0,33,0,0,8};
+    if (kr) return 0;
+    for (unsigned j = 0; j < 27; ++j) if (msg[j] != want[j]) return 0;
+    volatile u32 *table = (volatile u32 *)ARENA;
+    unsigned a = (set >> 8) * 7, b = (member >> 8) * 7;
+    if (table[0] || table[a] != set || table[a+2] != (8u<<16) ||
+        table[b] != member || table[b+2] != (3u<<16) || table[b+3] != 1) return 0;
+    if (trap(-18, task, member, 0, 0, 0) || table[b+2] != (3u<<16) ||
+        trap(-21, task, member, member, 20, 0)) return 0;
+    if (!release(task, reply, 3802, ARENA, msg[23] * 28, 0)) return 0;
+  }
+  return 1;
+}
+
 // Model the CFRunLoop teardown order: snapshot, extract, free the array.
 static int set_status(u32 task, u32 reply, u32 set, u32 member) {
   u32 other = trap(-26, 0, 0, 0, 0, 0);
@@ -411,6 +439,7 @@ int main(int argc, char **argv) {
       trap(-21, task, member, member, 19, 0) != 46 ||
       trap(-18, task, member, 0, 0, 0) != 17 ||
       trap(-21, task, member, member, 20, 0)) return 184;
+  if (!space_info(task, reply, set, member)) return 186;
   // CFRunLoop uses MACH_PORT_LIMITS_INFO with a one-word limit of one.
   const u32 codes[] = {0, 17, 18, 5, (u32)-304, 46, (u32)-304, 0, 0};
   for (unsigned i = 0; i < sizeof codes / sizeof codes[0]; ++i) {

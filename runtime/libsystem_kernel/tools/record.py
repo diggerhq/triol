@@ -427,9 +427,9 @@ def main():
         if sub == "mach_port":
             # Compute the index from the whole subsystem, expose only the selected calls.
             m["routines"] = [r for r in m["routines"] if r["name"] in {
-                "mach_port_set_attributes", "mach_port_get_set_status",
+                "mach_port_space_info", "mach_port_set_attributes", "mach_port_get_set_status",
                 "mach_port_destroy", "mach_port_insert_member", "mach_port_extract_member"}]
-            assert len(m["routines"]) == 5
+            assert len(m["routines"]) == 6
         mig[sub] = m
         for k, v in t.items():
             if k in types and types[k] != v:

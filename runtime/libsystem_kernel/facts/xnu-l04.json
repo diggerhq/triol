@@ -11606,6 +11606,39 @@
       {
        "dir": "in",
        "flags": [],
+       "name": "space",
+       "type": "ipc_space_read_t"
+      },
+      {
+       "dir": "out",
+       "flags": [],
+       "name": "space_info",
+       "type": "ipc_info_space_t"
+      },
+      {
+       "dir": "out",
+       "flags": [],
+       "name": "table_info",
+       "type": "ipc_info_name_array_t"
+      },
+      {
+       "dir": "out",
+       "flags": [],
+       "name": "tree_info",
+       "type": "ipc_info_tree_name_array_t"
+      }
+     ],
+     "id": 3223,
+     "index": 23,
+     "kind": "routine",
+     "line": 440,
+     "name": "mach_port_space_info"
+    },
+    {
+     "args": [
+      {
+       "dir": "in",
+       "flags": [],
        "name": "task",
        "type": "ipc_space_t"
       },
@@ -16820,6 +16853,51 @@
   "io_main_t": {
    "kind": "name",
    "name": "mach_port_t"
+  },
+  "ipc_info_name_array_t": {
+   "kind": "array",
+   "max": null,
+   "of": {
+    "kind": "name",
+    "name": "ipc_info_name_t"
+   },
+   "var": true
+  },
+  "ipc_info_name_t": {
+   "kind": "struct",
+   "max": 7,
+   "of": {
+    "kind": "name",
+    "name": "natural_t"
+   },
+   "var": false
+  },
+  "ipc_info_space_t": {
+   "kind": "struct",
+   "max": 6,
+   "of": {
+    "kind": "name",
+    "name": "natural_t"
+   },
+   "var": false
+  },
+  "ipc_info_tree_name_array_t": {
+   "kind": "array",
+   "max": null,
+   "of": {
+    "kind": "name",
+    "name": "ipc_info_tree_name_t"
+   },
+   "var": true
+  },
+  "ipc_info_tree_name_t": {
+   "kind": "struct",
+   "max": 9,
+   "of": {
+    "kind": "name",
+    "name": "natural_t"
+   },
+   "var": false
   },
   "ipc_space_read_t": {
    "kind": "name",
