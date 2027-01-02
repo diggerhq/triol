@@ -267,7 +267,7 @@ scheduling on the initial-thread profile. On fork (2), EL1 saves
 the parent's trap frame, FP/SIMD, TLS, alternate stack flag, writable
 image pages, arena pages and permissions. The checkpoint reserves 56 MiB
 for pages in the QEMU virt kernel. The child runs first at the same
-virtual addresses, with a private copy of the Mach namespace and a new PID.
+virtual addresses, with a fresh Mach namespace and a new PID.
 Each process has one thread. In this profile, thread_selfid (372) returns
 a stable 64-bit ID with bit 32 set and the process ID in the low bits.
 The parent retains its ID across forks. The child inherits descriptors referencing the same open file descriptions.
@@ -296,8 +296,41 @@ nonblocking writes and a broken pipe at the first blocked write.
 Only one producer and one reader can stream at a time. Nonblocking calls,
 unsupported blocking patterns and waits that cannot make progress return
 EAGAIN. A child fault still stops the guest. There is no rusage,
-signal delivery, cross-process Mach messaging or terminal job control.
+signal delivery or terminal job control.
 The general scheduler and process subsystem are unchanged.
+
+### Queued Mach delivery between guest processes
+
+Single-child processes have distinct F04 task and service spaces in one
+IPC pool. Fork and exec inherit only the explicitly installed bootstrap
+send right. Self task_set_special_port (3410, selector 4, COPY_SEND) and
+task_get_special_port (3409) hold and retrieve it. It starts unset.
+Only the running task's local service handles change on a switch.
+Teardown destroys both spaces and leaves other tasks' queues intact.
+
+Mach trap -31 accepts zero-timeout send (0x11), receive (0x102) and
+receive with an audit trailer (0x03000102). The F04 limits are four
+port descriptors and 256 inline bytes. Descriptor dispositions are
+MAKE_SEND and COPY_SEND. EL1 stamps each message from the same snapshot
+as task_info flavor 15. No message includes a borrowed task pointer.
+There is no scheduler wait, MACH_RCV_LARGE, service registry or peer
+lookup here. The combined synchronous task RPC still accepts only options
+3 and sends up to 112 bytes. A bootstrap_look_up2 request using options
+0x03000003 and 188 bytes cannot pass that path.
+
+Run `bash runtime/start/check.sh`. Signed mode S reuses normal pipe
+scheduling. A fork/exec writer inherits the parent's bootstrap send
+right, sends its own receive endpoint via MAKE_SEND and receives a
+COPY_SEND descriptor in reply. Each side checks the other's audit trailer.
+A second message waits through writer exit and later task-slot reuse.
+The original identity survives, its descriptor arrives dead and the old
+send right fails. An invalid copyout must leave each message queued.
+At both slides the old #796 kernel failed with 231 and the new kernel
+exited 37. Also tested with #797 26dbdbd5 on #793. These checks exercise
+guest IPC only. They do not run LaunchServices or a remote AX role read.
+
+Original implementation. Public interface facts from the XNU sources
+above and runtime/libsystem_kernel/facts/xnu-l04.json, routines 3409/3410.
 
 ### Child exec in the QEMU harness
 

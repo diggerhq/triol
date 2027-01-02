@@ -74,6 +74,13 @@ or returns `*_TIMED_OUT` after the deadline, or `MACH_RCV_PORT_DIED` when the po
 - Receive: a message larger than `rcv_size` is dequeued and destroyed with its rights
   (`MACH_RCV_TOO_LARGE`, XNU without `MACH_RCV_LARGE`). The trailer is the 8-byte
   `mach_msg_trailer_t` (type 0, size 8).
+  The additive kernel API `send_audited` saves eight sender words at
+  enqueue. `receive_audited` requests a 52-byte format-0 trailer with
+  per-port sequence, effective UID/GID and that snapshot. Unstamped
+  messages remain queued on audited receive. Failed copyout preserves
+  the sequence and rights. Run `sh kernel/mach/check.sh` for the slot
+  reuse, missing identity and short-buffer controls. Layout facts from
+  Darling XNU 45136fd1 osfmk/mach/message.h (APSL 2.0).
 - Queue limits default to 5. A receive-right holder can set 0–1024 via
   `MACH_PORT_LIMITS_INFO`. A smaller limit preserves pending messages and
   blocks new sends while occupancy meets or exceeds it. The independent

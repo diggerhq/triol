@@ -124,14 +124,18 @@ static int queue_probe(long parent) {
   return file_call(7, -1, 0, 0, 0) == -10 ? pipeline_probe(parent) : 164;
 }
 
-static u64 task_rpc(unsigned *msg, unsigned size, unsigned reply, unsigned capacity) {
-  register u64 x0 __asm__("x0") = (u64)msg, x1 __asm__("x1") = 3;
+static u64 transfer(unsigned *msg, unsigned options, unsigned size, unsigned capacity, unsigned port) {
+  register u64 x0 __asm__("x0") = (u64)msg, x1 __asm__("x1") = options;
   register u64 x2 __asm__("x2") = size, x3 __asm__("x3") = capacity;
-  register u64 x4 __asm__("x4") = reply, x5 __asm__("x5") = 0, x6 __asm__("x6") = 0;
+  register u64 x4 __asm__("x4") = port, x5 __asm__("x5") = 0, x6 __asm__("x6") = 0;
   register long nr __asm__("x16") = -31;
   __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x3),
                    "r"(x4), "r"(x5), "r"(x6), "r"(nr) : "memory", "cc");
   return x0;
+}
+
+static u64 task_rpc(unsigned *msg, unsigned size, unsigned reply, unsigned capacity) {
+  return transfer(msg,3,size,capacity,reply);
 }
 
 /* Check the task's own identity through independent Mach and BSD calls.
@@ -312,6 +316,8 @@ static int large_region(void) {
   return 0;
 }
 
+#include "delivery.h"
+
 static int stream_stage(char mode) {
   // W and Q are the first and second fork/exec pairs of this boot.
   unsigned version = audit_version();
@@ -331,6 +337,14 @@ static int stream_stage(char mode) {
         if (buf[j] != 'A' + total/1024) return 202;
     }
   }
+  unsigned service = 0, endpoint = 0;
+  if (mode == 'W') {
+    service = bootstrap();
+    endpoint = mach(-26,0,0);
+    unsigned m[25];
+    if (!service || !endpoint || transfer(m,0x03000102,0,100,service) != 0x10004002 ||
+        send_right(service,101,endpoint,20)) return 229;
+  }
   if (mode == 'N' && file_call(92, 1, 4, 4, 0)) return 203;
   for (unsigned i = 0; i < 32; ++i) {
     for (int j = 0; j < 1024; ++j) buf[j] = 'A' + i;
@@ -339,10 +353,14 @@ static int stream_stage(char mode) {
     if (i == 4 && mode == 'E') return n == -32 ? 26 : 205;
     if (n != 1024 || private_word != (u64)me || current_pid() != me) return 206;
   }
+  if (take_right(endpoint,102,0,file_call(39,0,0,0,0),1) != service ||
+      send_right(service,103,endpoint,20)) return 230;
   return audit_version() == version ? 23 : 227;
 }
 
 static int stream_probe(void) {
+  unsigned service = publish_port(), peer = 0, sender = 0;
+  if (!service) return 231;
   long parent = current_pid();
   for (int pass = 0; pass < 3; ++pass) {
     register long r __asm__("x0"), w __asm__("x1");
@@ -354,6 +372,8 @@ static int stream_probe(void) {
     long reader = r, writer = w;
     long first = file_call(2, 0, 0, 0, 0);
     if (current_pid() != parent) {
+      unsigned data[25];
+      if (transfer(data,0x03000102,0,100,service) != 0x10004002 || !bootstrap()) return 233;
       const char *args[] = {"stream", pass == 0 ? "W" : pass == 1 ? "N" : "E", 0};
       if (file_call(6, reader, 0, 0, 0) || file_call(90, writer, 1, 0, 0) != 1 ||
           file_call(6, writer, 0, 0, 0) || file_call(82, 0, 0, 0, 0)) return 208;
@@ -368,6 +388,11 @@ static int stream_probe(void) {
       continue;
     }
     if (ready != 0) return 212;
+    if (!pass) {
+      sender = first;
+      peer = take_right(service,101,0,first,3);
+      if (!peer || peer == ~0u || send_right(peer,102,service,19)) return 232;
+    }
     if (!pass || pass == 2) {
       long second = file_call(2, 0, 0, 0, 0);
       if (current_pid() != parent) {
@@ -383,6 +408,12 @@ static int stream_probe(void) {
     }
     if (file_call(6, reader, 0, 0, 0) || file_call(7, -first, (u64)&status, 0, 0) != first ||
         status != (pass ? 26u : 23u)*256 || private_word != 47) return 216;
+    if (!pass && send_right(peer,104,service,19) != 0x10000003) return 234;
   }
+  // Other processes have reused the writer's IPC slots since it exited.
+  unsigned m[25];
+  if (take_right(service,103,1,sender,3) != ~0u ||
+      send_right(peer,104,service,19) != 0x10000003 ||
+      transfer(m,0x03000102,0,100,service) != 0x10004003) return 235;
   return 37;
 }

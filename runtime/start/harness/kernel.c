@@ -373,13 +373,15 @@ static u32 time_of_day(u64 tp, u64 tzp, u64 mtp) {
   return 0;
 }
 
-#ifdef C05_UNIX
+#if defined(C05_UNIX) || defined(C05_SINGLE_CHILD)
 u32 c05_copyin(u64 src, u8 *dst, u64 len) {
   if (src >= (1ul << 47) || len > (1ul << 47) - src || !user_readable(src, len)) return 14;
   for (u64 i = 0; i < len; ++i) dst[i] = ((volatile const u8 *)src)[i];
   return 0;
 }
 
+#endif
+#ifdef C05_UNIX
 void c05_console(const u8 *data, u64 len) {
   for (u64 i = 0; i < len; ++i) putc_(data[i]);
   writes++;
@@ -677,6 +679,13 @@ static void serve(u64 kind, u64 *f) {
       if ((u32)f[1] != 3) {
         extern u32 c05_receive(struct ports *, const u64 *, u64);
         f[0] = c05_receive(&C05_PORTS, f, hz);
+        return;
+      }
+#endif
+#ifdef C05_SINGLE_CHILD
+      if ((u32)f[1] != 3) {
+        extern u32 c05_delivery(struct ports *, const u64 *);
+        f[0] = c05_delivery(&C05_PORTS, f);
         return;
       }
 #endif
