@@ -1,0 +1,5 @@
+--- a/darling-cfnetwork/src/HTTP/NTLM/ntlmBlobPriv.cpp
++++ b/darling-cfnetwork/src/HTTP/NTLM/ntlmBlobPriv.cpp
+@@ -446 +446 @@
+-	uint32 bytesEncrypted;
++	CSSM_SIZE bytesEncrypted;

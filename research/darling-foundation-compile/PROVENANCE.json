@@ -1,0 +1,188 @@
+{
+ "v": 0,
+ "owner": "N01-3-1",
+ "records": [
+  {
+   "location": "repo",
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "N01-3-1 worker for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "OpenComputer and GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "yes",
+   "generated_by": "Codex on OpenComputer, N01-3-1",
+   "id": "n01-3-1-tools",
+   "paths": [
+    "README.md",
+    "PROVENANCE.json",
+    "*.py",
+    "check.sh",
+    "shims/**"
+   ],
+   "notes": "Original scripts and declarations. Public interface sources and pin chain in README.md."
+  },
+  {
+   "location": "repo",
+   "kind": "data",
+   "lane": "original-support",
+   "origin": "observation",
+   "authors": [
+    "N01-3-1 worker for Mohamed Habib"
+   ],
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "OpenComputer and GitHub",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "yes",
+   "generated_by": "Codex on OpenComputer, N01-3-1",
+   "id": "n01-3-1-results",
+   "paths": [
+    "results/**"
+   ],
+   "notes": "N01-3 first errors, clang 19 diagnostics, llvm-nm names and frozen closure measurements."
+  },
+  {
+   "location": "repo",
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Free Software Foundation, Inc. 1995-2010",
+    "N01-3-1 worker for Mohamed Habib"
+   ],
+   "upstream": {
+    "url": "https://github.com/darlinghq/darling-corefoundation",
+    "revision": "d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba"
+   },
+   "license": "LGPL-2.0-or-later",
+   "redistribution": "owner-decision",
+   "service_use": "OpenComputer and GitHub",
+   "notices": [
+    "README.md",
+    "GSObjCRuntime.m (upstream notice retained in scratch)"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "unknowns": [],
+   "generated": "mixed",
+   "generated_by": "Codex on OpenComputer, N01-3-1",
+   "id": "n01-3-1-runtime",
+   "paths": [
+    "patches/runtime.patch"
+   ],
+   "license_evidence": "https://github.com/darlinghq/darling-corefoundation/blob/d11dc471e5d6b1e30db5a1a64cc6b3b0663d27ba/GSObjCRuntime.m#L1-L23",
+   "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened at 01:41",
+   "classes": [
+    "copyleft-oss-source"
+   ]
+  },
+  {
+   "location": "repo",
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Apple Computer, Inc. 2005",
+    "N01-3-1 worker for Mohamed Habib"
+   ],
+   "upstream": {
+    "url": "https://github.com/darlinghq/darling-cfnetwork",
+    "revision": "f8bde41101a3e58b636171ec137c46d89f20d4c9"
+   },
+   "license": "APSL-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "OpenComputer and GitHub",
+   "notices": [
+    "README.md",
+    "src/HTTP/NTLM/ntlmBlobPriv.cpp (upstream notice retained in scratch)"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "approved",
+   "unknowns": [],
+   "generated": "mixed",
+   "generated_by": "Codex on OpenComputer, N01-3-1",
+   "id": "n01-3-1-size",
+   "paths": [
+    "patches/size.patch"
+   ],
+   "license_evidence": "https://github.com/darlinghq/darling-cfnetwork/blob/f8bde41101a3e58b636171ec137c46d89f20d4c9/src/HTTP/NTLM/ntlmBlobPriv.cpp#L1-L23",
+   "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened at 01:41",
+   "classes": [
+    "copyleft-oss-source"
+   ]
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Daniel Stenberg and contributors"
+   ],
+   "upstream": {
+    "url": "https://github.com/curl/curl",
+    "revision": "fdb8a789d2b446b77bd7cdd2eff95f6cbc814cf4"
+   },
+   "license": "curl",
+   "redistribution": "not-distributed",
+   "service_use": "Scratch headers via git fetch",
+   "notices": [
+    "COPYING"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "no",
+   "generated_by": "",
+   "id": "n01-3-1-curl",
+   "paths": [],
+   "license_evidence": "COPYING"
+  },
+  {
+   "location": "external",
+   "kind": "source",
+   "lane": "external-oss",
+   "origin": "third-party",
+   "authors": [
+    "Apple Inc."
+   ],
+   "upstream": {
+    "url": "https://github.com/apple-oss-distributions/mDNSResponder",
+    "revision": "d4658af3f5f291311c6aee4210aa6d39bda82bbe"
+   },
+   "license": "BSD-3-Clause",
+   "redistribution": "not-distributed",
+   "service_use": "Scratch headers via git fetch",
+   "notices": [
+    "mDNSShared/dns_sd.h"
+   ],
+   "object_only": false,
+   "sdk_access": "none",
+   "status": "recorded",
+   "unknowns": [],
+   "generated": "no",
+   "generated_by": "",
+   "id": "n01-3-1-mdnsresponder",
+   "paths": [],
+   "license_evidence": "mDNSShared/dns_sd.h"
+  }
+ ]
+}
