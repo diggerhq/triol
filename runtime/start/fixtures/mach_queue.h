@@ -1,10 +1,13 @@
 // A checked-in listener blocks before the launcher can send. EV_DELETE
 // must be committed only once, even if another task retries the wait.
 static u64 queue_ticks(void);
+static int readiness_only;
+static int drain_listener(unsigned service);
 static int queue_listener(void) {
   unsigned service = 0, reply = mach(-26,0,0);
   if (service_call(bootstrap(),reply,402,service_name,72,&service)) return 181;
   if (file_call(372,0,0,0,0) != worker_tid || new_queue() != 3) return 182;
+  if (readiness_only) return drain_listener(service);
   struct event_qos add = {.ident=service,.filter=-8,.flags=0x385,
                           .fflags=0x0700020e,.tag=0x120109b60UL};
   struct event_qos user = {.ident=7,.filter=-10,.flags=0x21}, out[16];

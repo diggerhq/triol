@@ -262,7 +262,24 @@ static int yield_receive(u64 *f, u32 ms, u64 timer) {
   u64 now = ticks_now();
   // The caller deadline travels with the frame. A timer may be cancelled
   // or rearmed by another thread, so compute a fresh wake on each retry.
-  if (!receive_deadline) receive_deadline = ms ? now + (hz * ms + 999) / 1000 : ~0ul;
+  if (!receive_deadline) {
+    receive_deadline = ms ? now + (hz * ms + 999) / 1000 : ~0ul;
+#ifdef C05_CHILD_KQUEUE
+    // A spawn writer yielded at close. Let the other child's deferred
+    // kevent recheck its queue before post-close work consumes the parent's
+    // receive budget. Only on entry: an empty queue hands back to this same
+    // deadline, then the writer gets its usual turn. Neither child owns a
+    // suspended fork checkpoint here.
+    if (ms && !suspended.parent_pid && parked.id && parked.bank &&
+        (parked.frame[16] == 6 || parked.frame[16] == 399) &&
+        second.id && second.deferred && second.frame[16] == 374) {
+      rotate_parked();
+      f[31] -= 4;
+      exchange(f, 0);
+      return 1;
+    }
+#endif
+  }
   u64 wake = timer && timer < receive_deadline ? timer : receive_deadline;
   if (now >= receive_deadline) return 0;
 #ifdef C05_CHILD_WORKER
@@ -274,8 +291,8 @@ static int yield_receive(u64 *f, u32 ms, u64 timer) {
 #endif
   /* With a waiting listener in bank 1, detach the client in bank 2
    * from the fork snapshot too. Resume the parent once, as fork requires. */
-  if (replaced == 2 && parked.id && parked.bank == 1 && (parked.deadline || parked.signal_wait) && !second.id)
-    rotate_parked();
+  if (replaced == 2 && parked.id && parked.bank == 1 && !second.id &&
+      (parked.deferred || parked.deadline || parked.signal_wait)) rotate_parked();
   if (!parked.id && replaced && suspended.parent_pid) {
     f[31] -= 4;
     stream_ino = 0;

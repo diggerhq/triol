@@ -1409,6 +1409,41 @@ cancellation, readiness without consumption, and rollback of an auxiliary
 receive before successful delivery in exactly 116 bytes. This is a guest wire test.
 The full launchservicesd listener requires separate SDK replay.
 
+The signed & case exercises three processes. Bank 1 waits in kevent_qos
+on a readiness-only service registration. Bank 2 sends the 112-byte
+MAKE_SEND check-in, writes a completion marker, closes the pipe and
+waits on a guarded port set with a half-second timer. Both children must
+detach before the launcher can finish fork, read the marker and EOF,
+and send its 124-byte lookup. Otherwise the children can keep exchanging
+frames until the server timer expires (status 201). The interpreter
+and IPC spaces still switch through the existing park and resume hooks.
+
+The listener drains via audited 16 KiB polls, rearming if the first poll
+sequence runs dry. The launcher receives a 116-byte reply via 0x106
+with a 4096-byte buffer and sends through the returned right. The server
+checks actual receipt before exit. A negative control rejects a body
+MOVE_RECEIVE descriptor. Only the bootstrap service check-in transfers
+the listener receive right. The test covers transport and scheduling,
+without running AppKit or answering AX queries.
+
+The optional G case requires #831 4f75b160 spawn support. Overlay its
+harness changes, retaining worker_image() with the timer-adjusted wake,
+the !spawned guard on fork detachment, both pipe paths, the SIGKILL
+waiter check before spawn signals, and kqueue dispatch before child_call.
+Keep this branch's fixtures and runner. From runtime/start run
+`C05_SPAWN=1 python3 -IB tools/child_worker.py "$OUT"` with an existing
+C05 run directory. Only G enables syscall 244. Other cases retain their
+original profiles, including the unsupported SIGTERM control.
+
+G checks rollback on a missing executable, then spawns bank 2. After
+the marker and EOF it allows 100 ms for lookup while the writer performs
+200 ms of guest work before entering the set wait. On the first timed
+receive the parent gives a second-slot deferred kevent one retry before
+returning to a child stopped at close. A retry keeps the absolute deadline
+and cannot repeat that preference. The spawn path uses exchange only,
+without restoring a fork snapshot. The timing is a regression condition,
+not a measurement of SDK startup latency.
+
 Interface references are XNU xnu-12377.121.6
 `osfmk/ipc/ipc_pset.c` (filt_machportattach and filt_machportprocess),
 `osfmk/ipc/mach_msg.c` (mach_msg_receive_results),

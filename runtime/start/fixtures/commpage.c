@@ -164,6 +164,7 @@ static int check_directory(long fd) {
 #include "main_exit.h"
 #include "mach_queue.h"
 #include "construct.h"
+#include "drain.h"
 #endif
 
 static int check_files(int seeded) {
@@ -334,6 +335,10 @@ int main(int argc, char **argv) {
     case '@': return retire_main(8);
     case '%': return construct_probe();
     case '#': return queue_peer();
+    case '=': readiness_only = 1; return retire_main(8);
+    case '+': return drain_server(argv[1][1] == 'G');
+    case '&': return drain_client(0);
+    case 'G': return drain_client(1);
     case 'T': return kqueue_probe();
     case 'U': return queue_exec_probe();
     case 'I': case 'K': {
