@@ -1,0 +1,16 @@
+{
+ "name": "zlib",
+ "type": "git",
+ "url": "https://github.com/madler/zlib",
+ "revision": "99623ef7097352da7993ba614161fd6a311e046e",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); Q04 brief names this library as a codec base",
+ "authors": [
+  "Jean-loup Gailly",
+  "Mark Adler"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [],
+ "overrides": [],
+ "license_texts": {},
+ "modifications": []
+}

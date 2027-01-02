@@ -1,0 +1,23 @@
+{
+ "name": "libtiff",
+ "type": "git",
+ "url": "https://gitlab.com/libtiff/libtiff.git",
+ "revision": "5fe20d0e9aba49a6a350ed533459d1505203838f",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); Q04 brief names this library as a codec base",
+ "authors": [
+  "Sam Leffler",
+  "Silicon Graphics, Inc.",
+  "libtiff contributors"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [],
+ "overrides": [
+  {
+   "glob": "**",
+   "license": "libtiff",
+   "evidence": "top-level LICENSE.md is the libtiff licence (SPDX libtiff, Sam Leffler / Silicon Graphics); applied only to files the scan could not decide"
+  }
+ ],
+ "license_texts": {},
+ "modifications": []
+}

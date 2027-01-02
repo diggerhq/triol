@@ -1,0 +1,17 @@
+{
+ "name": "giflib",
+ "type": "git",
+ "url": "https://git.code.sf.net/p/giflib/code",
+ "revision": "44241952659c5db27da3d9db85d910c2b6904216",
+ "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 licence policy widened (any open-source licence; pinned source, notices and PROVENANCE.json required); Q04 brief names this library as a codec base",
+ "authors": [
+  "Eric S. Raymond",
+  "Gershon Elber",
+  "giflib contributors"
+ ],
+ "class": "permissive-oss-source",
+ "exclude": [],
+ "overrides": [],
+ "license_texts": {},
+ "modifications": []
+}
