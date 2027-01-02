@@ -23,8 +23,10 @@ final class Editing {
 
     func press(_ input: KeyboardShortcut, tracking: KeyTracking) -> Bool {
         let key = input.key
-        let shift = input.modifiers == .shift
-        guard shift || input.modifiers.isEmpty else { return false }
+        // NSEvent already translated the character for Caps Lock and Shift.
+        let modifiers = input.modifiers.subtracting(.capsLock)
+        let shift = modifiers == .shift
+        guard shift || modifiers.isEmpty else { return false }
         let c = key.character
         let back = key == .delete || c == "\u{8}"
         let move = key == .leftArrow || key == .rightArrow

@@ -13,14 +13,12 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
-editor = HERE.parent / "ui_editor" if "--editor" in sys.argv else None
-if editor:
-    sys.argv.remove("--editor")
-    if "--keyboard" not in sys.argv:
-        sys.argv.append("--keyboard")
-keyboard = HERE.parent / "ui_keyboard" if "--keyboard" in sys.argv else None
-if keyboard:
-    sys.argv.remove("--keyboard")
+scroll = HERE.parent / "ui_scroll" if "--scroll" in sys.argv else None
+editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
+keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
+for option in ("--scroll", "--keyboard", "--editor"):
+    if option in sys.argv:
+        sys.argv.remove(option)
 a = button.arguments(__doc__)
 host = a.work.parent / (a.work.name + "-headers")
 host.mkdir()
@@ -91,14 +89,42 @@ if editor:
     extra.extend([editor / "Editing.swift", editor / "TextEditor.swift"])
 
 
+if scroll:
+    extra.extend([scroll / "Offset.swift", scroll / "Scroll.swift"])
+
+
+def prepare(a, work, target):
+    sources, pins = image.prepare(a, work, target)
+    if scroll:
+        layout = work / "Layout.swift"
+        require(
+            "scroll layout",
+            button.digest(layout),
+            "a24ea3a5deaee89e6198655066e43345b11b0cc7b01fc42d1c24b0b46fa76829",
+        )
+        subprocess.run(["patch", "-F0", layout, scroll / "layout.patch"], check=True)
+    return sources, pins
+
+
 def clients(raster, obj, lib):
     result = [("routing", ["-parse-as-library", HERE / "Host.swift"])]
     if keyboard:
         result.append(("keyboard", ["-parse-as-library", keyboard / "Host.swift"]))
     if editor:
         result.append(("editor", ["-parse-as-library", editor / "Host.swift"]))
+    if scroll:
+        result.append(("scroll", ["-parse-as-library", scroll / "Host.swift"]))
     return result
 
+
+if scroll:
+    coverage, fixups = (654, 43, 505, 4), (359, {"rebase": 2832, "bind": 527})
+elif editor:
+    coverage, fixups = (654, 35, 497, 4), (356, {"rebase": 2690, "bind": 506})
+elif keyboard:
+    coverage, fixups = (654, 31, 493, 4), (349, {"rebase": 2643, "bind": 492})
+else:
+    coverage, fixups = (654, 17, 479, 4), (340, {"rebase": 2543, "bind": 462})
 
 UT = "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
 framework, group, *_ = button.check_group(
@@ -106,17 +132,10 @@ framework, group, *_ = button.check_group(
     HERE,
     extra,
     "c24fb0c05961481f17bdfe663675f48516be744ada4c98420f292e26b3480d61",
-    (654, 35, 497, 4)
-    if editor
-    else (654, 31, 493, 4)
-    if keyboard
-    else (654, 17, 479, 4),
-    (356, {"rebase": 2690, "bind": 506})
-    if editor
-    else (349, {"rebase": 2643, "bind": 492})
-    if keyboard
-    else (340, {"rebase": 2543, "bind": 462}),
-    image.prepare,
+    coverage,
+    fixups,
+    prepare,
+    scroll=scroll,
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
@@ -197,11 +216,5 @@ require(
     [symbols[n] - symbols[names[0]] for n in names],
     [0, 24, 32, 40, 48, 56],
 )
-image.stroke.native(a, extra, image.prepare, clients, link_raster=True)
-print(
-    "PASS 4 editor additions, 497 strong total, 157 remaining"
-    if editor
-    else "PASS 14 keyboard additions, 493 strong total, 161 remaining"
-    if keyboard
-    else "PASS 17 strong additions, 479 strong total, 175 remaining"
-)
+image.stroke.native(a, extra, prepare, clients, link_raster=True)
+print(f"PASS {coverage[2]} strong total, {coverage[0] - coverage[2]} remaining")

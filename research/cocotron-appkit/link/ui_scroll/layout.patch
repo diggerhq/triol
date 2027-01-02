@@ -1,0 +1,47 @@
+--- Layout.swift
++++ Layout.swift
+@@ -9,0 +10,2 @@
++    case scroll(Viewport)
++    case target(AnyHashable)
+@@ -35,0 +38,10 @@
++    var targets: [ScrollTarget] = []
++    private func translated(_ x: Double, _ y: Double) -> [ScrollTarget] {
++        targets.map { item in
++            var moved = item
++            moved.x += x
++            moved.y += y
++            return moved
++        }
++    }
++
+@@ -76 +88 @@
+-                return Self(width: w, height: h, leaves: part.leaves, preferences: part.preferences)
++                return Self(width: w, height: h, leaves: part.leaves, preferences: part.preferences, targets: part.targets)
+@@ -93,0 +106 @@
++                var targets: [ScrollTarget] = []
+@@ -98,0 +112 @@
++                    targets += part.translated(x, y)
+@@ -101 +115 @@
+-                return Self(width: w, height: h, leaves: leaves, preferences: preferences)
++                return Self(width: w, height: h, leaves: leaves, preferences: preferences, targets: targets)
+@@ -107 +121 @@
+-                return Self(width: w, height: h, leaves: part.placed(alignment.dx(w - part.width), alignment.dy(h - part.height)), preferences: part.preferences)
++                return Self(width: w, height: h, leaves: part.placed(alignment.dx(w - part.width), alignment.dy(h - part.height)), preferences: part.preferences, targets: part.translated(alignment.dx(w - part.width), alignment.dy(h - part.height)))
+@@ -109,0 +124,8 @@
++            case .target(let id):
++                guard var part = measure(width, height) else { return nil }
++                part.targets.insert(ScrollTarget(id: id, x: 0, y: 0, width: part.width, height: part.height), at: 0)
++                return part
++            case .scroll(let viewport):
++                guard let part = measure(viewport.axes.contains(.horizontal) ? nil : width,
++                                         viewport.axes.contains(.vertical) ? nil : height) else { return nil }
++                return viewport.place(part, width: width, height: height)
+@@ -115 +137 @@
+-                return Self(width: part.width, height: part.height, leaves: [background] + part.leaves, preferences: part.preferences)
++                return Self(width: part.width, height: part.height, leaves: [background] + part.leaves, preferences: part.preferences, targets: part.targets)
+@@ -118 +140 @@
+-                return Self(width: part.width, height: part.height, leaves: part.placed(x, y), preferences: part.preferences)
++                return Self(width: part.width, height: part.height, leaves: part.placed(x, y), preferences: part.preferences, targets: part.translated(x, y))
+@@ -130 +152 @@
+-                return Self(width: part.width + dx, height: part.height + dy, leaves: part.placed(x, y), preferences: part.preferences)
++                return Self(width: part.width + dx, height: part.height + dy, leaves: part.placed(x, y), preferences: part.preferences, targets: part.translated(x, y))

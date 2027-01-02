@@ -13,10 +13,17 @@ sys.path.insert(0, str(HERE.parents[1]))
 from link.ui_draw import check as draw
 from link.ui_image import check as image
 
+scroll = "--scroll" in sys.argv
+if scroll:
+    sys.argv.remove("--scroll")
 editor = "--editor" in sys.argv
 if editor:
     sys.argv.remove("--editor")
 scene = HERE.parent / "ui_editor" if editor else HERE
+if scroll:
+    if editor:
+        raise ValueError("select one scene")
+    scene = HERE.parent / "ui_scroll"
 layout, runtime, src, sdk, tstart, kernel, cache, repeat, typed, out = (
     Path(v).resolve() for v in sys.argv[1:]
 )
@@ -79,11 +86,12 @@ draw.clients(
     sources=[
         HERE / "Keys.swift",
         scene / "Scene.swift",
+        *([scene / "Offset.swift"] if scroll else []),
         *([scene / "Editing.swift"] if editor else []),
     ],
     flags_extra=extra,
     link_extra=[provider],
-    driver=scene / "Driver.m",
+    driver=(scene if editor else HERE) / "Driver.m",
 )
 loads = [
     d["name"] for d in draw.probe.macho.read((out / "draw").read_bytes())["dylibs"]
