@@ -1,0 +1,45 @@
+{
+  "v": 0,
+  "records": [
+    {
+      "id": "tirol-u19-servicemanagement",
+      "location": "repo",
+      "paths": [
+        "src/**",
+        "tests/**",
+        "vectors/**",
+        "tools/**",
+        "evidence/**",
+        "README.md",
+        "check.sh",
+        "Cargo.toml",
+        "Cargo.lock",
+        "PROVENANCE.json"
+      ],
+      "kind": "source",
+      "lane": "original-support",
+      "origin": "original",
+      "authors": [
+        "Claude via OpenComputer U19"
+      ],
+      "generated": "yes",
+      "generated_by": "Claude (claude-opus-5-5) via OpenComputer, 2027-01-01",
+      "upstream": {},
+      "license": "Apache-2.0",
+      "redistribution": "owner-decision",
+      "service_use": "none",
+      "notices": [],
+      "object_only": false,
+      "sdk_access": "none",
+      "classes": [
+        "model-generated"
+      ],
+      "status": "recorded",
+      "unknowns": [
+        "Status and error values, daemon approval flow and legacy idempotence are from public documentation and project choices, not measured on a Mac.",
+        "Guest behaviour unverified."
+      ],
+      "notes": "Original implementation from public ServiceManagement documentation (SMAppService, SMAppService.Status, SMLoginItemSetEnabled, SMErrors numbering) and the launchd.plist key reference. No Darling, Apple or other imported code; no SDK headers."
+    }
+  ]
+}
