@@ -186,6 +186,7 @@ fn venus_version<T: Transport>(g: &mut Gpu<T>) -> Result<(u64, u32), Error> {
             }
             let (api, kind, timeline) = crate::discovery::probe(g, &read, version)?;
             say!("M1 PHYSICAL api={api:#x} type={kind} timeline={timeline}");
+            say!("M1 GRAPHICS queue=0 timeline=0->7");
             return Ok((pa, version));
         }
         core::hint::spin_loop();

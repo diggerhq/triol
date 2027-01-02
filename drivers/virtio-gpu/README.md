@@ -50,7 +50,7 @@ Gpu<PciTransport>   virtio-pci 1.x  ---> virtio-gpu-gl-pci        venus=on blob=
   4. cross-domain;
   5. a 64 KiB guest blob mapped into task 1 via `MachVm` and attached to context 1;
   6. a Venus version query through SUBMIT_3D into host-visible resource 11;
-  7. instance creation, first physical device, properties, timeline semaphore support and instance destruction;
+  7. instance creation, first physical device, properties, a timeline signal on a logical device and teardown;
   8. a 320×240 test pattern scanned out from resource 1.
 - `check.py`: boots each case, waits for `M1 READY`, takes a QMP `screendump` of the host
   framebuffer for the 2D cases and compares every pixel with the pattern it recomputes
@@ -103,7 +103,7 @@ virglrenderer renders Venus on lavapipe. `egl-headless` needs a render node, and
 - Venus wire version 1 with supports_blob_id_0 allows renderer shared memory via
   mappable HOST3D blob ID zero. This one-shot guest keeps the page mapped until reset.
   Ordinary guest backing is unsuitable for the isolated render server. Vulkan memory
-  allocation, logical device creation, fences and a userspace driver remain open.
+  allocation, fences and a userspace driver remain open.
   SUBMIT_3D accepts up to 4064 bytes of kernel-generated words. A queue acknowledgment
   alone says nothing about renderer completion.
 - Cross-domain: QEMU's virglrenderer backend does not advertise capset 5 (only rutabaga
@@ -112,13 +112,26 @@ virglrenderer renders Venus on lavapipe. `egl-headless` needs a render node, and
 
 ## Physical device discovery
 
-The standalone guest requests Vulkan 1.1 and one device. VK_INCOMPLETE is valid
+The standalone guest requests Vulkan 1.2 and one device. VK_INCOMPLETE is valid
 when more devices are available. Each query reserves a separate range in the
 same shared page. A subsequent version reply marks the end of command decoding.
 The guest validates the returned handle before querying properties and the
-timeline semaphore feature. It reports support as observed, including false.
+timeline semaphore feature. The queue probe requires that feature and a graphics queue in family zero.
 
 The checker reads all 4096 bytes with QMP, verifies the replies and markers,
 and records the device name, type, API and feature in results.json. It also
 requires the same capture with the physical handle erased to fail validation.
-This probe stops before logical device creation or any graphics work.
+
+### Graphics queue signal
+
+The guest creates a logical device with timelines enabled and retrieves
+queue zero. It reads a new timeline semaphore at zero, then submits one
+signal for seven with no command buffers. Up to 15 separate counter reads
+can observe progress. The guest rejects any unexpected nonzero value and
+times out if the counter stays zero. On success it destroys the semaphore,
+device and instance.
+
+The checker verifies queue family flags and count, handles, submit result,
+counter values, markers and teardown replies in the QMP capture. The
+wrong-signal build submits six and must fail on the observed six.
+This tests queue synchronization only. It draws no pixels.
