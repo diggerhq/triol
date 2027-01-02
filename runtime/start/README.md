@@ -397,7 +397,8 @@ and close. Directory creation uses the process mask and lasts for one boot.
 Console seeks return ESPIPE. Console fstat reports a
 character device with a 4096-byte preferred transfer size. A closed and
 reused slot reports the replacement file. Reads copy up to 4096 bytes per call
-and advance the offset only after successful user copyout. The ordinary
+and advance the offset only after successful user copyout. Positional reads
+(153, 414) use the same limit and leave the offset unchanged. The ordinary
 filesystem starts empty. To seed the public test file at `sample/message`,
 run `C05_SAMPLE_FILES=1 sh harness/build.sh OUT` with an existing output
 directory. Guest paths never reach the host filesystem.
