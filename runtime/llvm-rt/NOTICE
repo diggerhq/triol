@@ -1,0 +1,10 @@
+Tirol L08 build support and tests, Apache-2.0.
+
+The build uses LLVM Project 21.1.8 (compiler-rt, libunwind, libc++abi,
+libc++, libc support and SipHash). See pins.json for the release URL,
+archive and extracted tree digests. No LLVM binaries or sources ship here.
+
+Retain the I01-generated third_party/llvm-runtimes/NOTICE, SPDX.json,
+PROVENANCE.json and the component LICENSE.TXT files from the output
+directory with downstream artifacts. The LLVM license includes the LLVM
+exceptions. See the upstream license files for additional attributions.

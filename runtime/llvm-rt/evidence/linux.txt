@@ -1,0 +1,25 @@
+L08 build directory /tmp/run08
+PASS {"dest": "third_party/llvm-runtimes", "files": 3190, "licenses": {"Apache-2.0": 233, "Apache-2.0 WITH LLVM-exception": 2957}, "tree_sha256": "e7a14269aeda77fc3eac62b17f89d36d29e771a8cb336d494f92d069a87f89d6"}
+built compiler_rt: /tmp/run08/lib/libcompiler_rt.dylib da4ccce488f8f21819a990b9363ed3681fb4269eb57590b0d0fdebc64ce4c458
+built unwind: /tmp/run08/lib/libunwind.dylib 237209c5a815e0e9b4cd89f0e6a5c78fa76da16fd9d095ff49b3fe5e2b7f675f
+built cxxabi: /tmp/run08/lib/libc++abi.dylib b7bf4519f509adb94aacb0a1d9f3ab702bc80ae2e8c41077a949022eee59634a
+built cxx: /tmp/run08/lib/libc++.1.dylib cb00cb32155a6f9bd2873e55262358eccaf9dc5f1d42f507048ec84790e927cb
+ok   libc++.1.dylib: /usr/lib/libc++.1.dylib, deps ['/usr/lib/libSystem.B.dylib', '/usr/lib/libc++abi.dylib', '/usr/lib/libc++abi.dylib']
+ok   libc++abi.dylib: /usr/lib/libc++abi.dylib, deps ['/usr/lib/libSystem.B.dylib']
+ok   libunwind.dylib: /usr/lib/system/libunwind.dylib, deps ['/usr/lib/libSystem.B.dylib']
+ok   libcompiler_rt.dylib: /usr/lib/system/libcompiler_rt.dylib, deps ['/usr/lib/libSystem.B.dylib']
+ok   libc++ exports 1922 vs abilist 1922
+ok   libc++abi exports 368 (re-exported by libc++: 364)
+ok   libunwind exports 42
+ok   compiler_rt exports 467
+PASS 200 libSystem imports
+PASS test-only resolution and missing pthread_create control
+PASS positive bridge=0x3000014 sha256=46bb9396f9a20997e444e61905da94c456a4b7b6bfa93b4d31382f1fd20b4049
+positive A12 2 {'v': 0, 'status': 'unsupported', 'reason': 'weak_definition_coalescing', 'image': '/bin/probe', 'detail': ''}
+BLOCKED before guest launch
+PASS test-only resolution and missing pthread_create control
+PASS negative bridge=0x0 sha256=055af6fabf65f7a741c9769a9f53721dbc7c10e97c825ae508eb6fbfbc41e2c8
+negative A12 2 {'v': 0, 'status': 'unsupported', 'reason': 'weak_definition_coalescing', 'image': '/bin/probe', 'detail': ''}
+BLOCKED before guest launch
+weak A12 2 {'v': 0, 'status': 'unsupported', 'reason': 'weak_definition_coalescing', 'image': '/bin/weak', 'detail': ''}
+BLOCKED before guest launch
