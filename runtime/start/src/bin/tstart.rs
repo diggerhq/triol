@@ -13,7 +13,7 @@ use tirol_start::{GuestStore, Kind, LaunchRequest, StartError};
 
 const DEFAULT_FRAMES: usize = 1536;
 const LARGE_FRAMES: usize = 8192; // ends at the catalog base
-const CPU_FRAMES: usize = 33_792;
+const CPU_FRAMES: usize = 34_816;
 const FRAMES: usize = 9216; // extended standalone only, no catalog
 const SLOTS: usize = FRAMES + 1; // The stack guard consumes a slot without a frame.
 const PAGE: u64 = 0x4000;

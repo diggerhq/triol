@@ -15,7 +15,7 @@ ld = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "14", "14",
 opts = ["--aliases", "--verify-signatures", "--large-store", "--cpu-frames"]
 page = 16384
 base = 0x48000000
-size = 33792 * page
+size = 34816 * page
 
 
 def check(dest, slides, images, flags, failure=None):
@@ -29,7 +29,7 @@ def check(dest, slides, images, flags, failure=None):
         raise RuntimeError((rc, result, err))
     data = (dest / "launch.bin").read_bytes()
     h = struct.unpack_from("<16Q", data)
-    assert h[0] == 0x3048434e55414c54 and h[5] == result["pages"] <= 33792
+    assert h[0] == 0x3048434e55414c54 and h[5] == result["pages"] <= 34816
     assert h[6] == 6 and h[12:14] == (base, size) and h[14] == 0x7fffffe000e0
     assert h[15] & 0x20000001 == 0x20000001
     assert len(data) == 128 + 24 * h[5] and (dest / "ram.bin").stat().st_size == size
@@ -67,9 +67,9 @@ with tempfile.TemporaryDirectory() as tmp:
     small = check(out / "small", s1, images, opts)
     # Increase only the low layout stack. Include the pthread frame and
     # leave the nonresident guard its own slot at the frame ceiling.
-    count = 16 + 33792 - small["pages"]
+    count = 16 + 34816 - small["pages"]
     full = check(out / "full", s1, images, opts + ["--stack-size", hex(count * page)])
-    assert full["pages"] == 33792
+    assert full["pages"] == 34816
     check(out / "over", s1, images, opts + ["--stack-size", hex((count + 1) * page)],
           (1, "OutOfMemory"))
 
