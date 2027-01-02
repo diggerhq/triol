@@ -142,7 +142,7 @@ pub unsafe extern "C" fn c05_rpc(
         Space(u64),
         Mapping(u64, u64),
         Permanent(u64),
-        Protect,
+        Success,
         Release(u64, u64),
         Port(u32),
         Time(u32, u32),
@@ -178,7 +178,7 @@ pub unsafe extern "C" fn c05_rpc(
                 // SAFETY: EL0 is stopped. C prechecked 44 writable reply bytes
                 // and excludes the borrowed arena and reply from the change.
                 match unsafe { c05_max_read(wide(d, 8), args[0]) } {
-                    0 => Ok(Reply::Protect),
+                    0 => Ok(Reply::Success),
                     code => Err(code),
                 }
             }
@@ -303,11 +303,36 @@ pub unsafe extern "C" fn c05_rpc(
                 _ => Err(vm::KERN_NOT_SUPPORTED),
             }
         }
-        3409 if !m.complex && m.len == 12 && d[..8] == NDR => {
-            // TASK_BOOTSTRAP_PORT is unset in this single-task harness.
-            match word(d, 8) {
-                4 => Ok(Reply::Port(PORT_NULL)),
-                _ => Err(vm::KERN_NOT_SUPPORTED),
+        3409 if !m.complex && m.len == 12 && d[..8] == NDR => match word(d, 8) {
+            #[cfg(feature = "single-child")]
+            4 if ports.bootstrap != PORT_NULL => {
+                if (args[3] as u32) < 56 {
+                    return RCV_TOO_LARGE;
+                }
+                if writable_reply_bytes < 56 {
+                    return RCV_INVALID_DATA;
+                }
+                ports.get_bootstrap().map(Reply::Port)
+            }
+            4 => Ok(Reply::Port(PORT_NULL)),
+            _ => Err(vm::KERN_NOT_SUPPORTED),
+        },
+        #[cfg(feature = "single-child")]
+        3410 => {
+            if !m.complex
+                || m.ndesc != 1
+                || m.len != 12
+                || d[..8] != NDR
+                || m.desc[0].disp != COPY_SEND
+            {
+                Err(MIG_BAD_ARGUMENTS as u32)
+            } else if word(d, 8) != 4 {
+                Err(vm::KERN_NOT_SUPPORTED)
+            } else if (args[3] as u32) < 44 {
+                return RCV_TOO_LARGE;
+            } else {
+                // The C dispatcher validated the complete 44-byte reply.
+                ports.set_bootstrap(m.desc[0].name).map(|()| Reply::Success)
             }
         }
         200 if !m.complex && m.len == 16 && d[..8] == NDR => match (word(d, 8), word(d, 12)) {
@@ -374,7 +399,7 @@ pub unsafe extern "C" fn c05_rpc(
         Ok(Reply::Words(_)) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
         Ok(Reply::Time(..) | Reply::Mapping(..) | Reply::Permanent(_)) => (44, 0),
-        Ok(Reply::Protect) => (36, 0),
+        Ok(Reply::Success) => (36, 0),
         Ok(Reply::Limit(..) | Reply::Member(..) | Reply::Destroy(_) | Reply::Release(..))
         | Err(_) => (36, 0),
     };
@@ -476,7 +501,7 @@ pub unsafe extern "C" fn c05_rpc(
             buf[40..48].copy_from_slice(&NDR);
             (0, 0)
         }
-        Ok(Reply::Protect) => {
+        Ok(Reply::Success) => {
             buf[24..32].copy_from_slice(&NDR);
             (0, 0)
         }

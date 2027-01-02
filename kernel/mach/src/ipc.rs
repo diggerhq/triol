@@ -51,6 +51,7 @@ struct Port {
     // One port can hold at most the entire shared message pool.
     queue: [u16; MAX_KMSGS],
     qlimit: u16,
+    seqno: u32,
     qhead: u8,
     qlen: u8,
 }
@@ -62,6 +63,7 @@ const PORT0: Port = Port {
     kobject: None,
     queue: [0; MAX_KMSGS],
     qlimit: QLIMIT_DEFAULT as u16,
+    seqno: 0,
     qhead: 0,
     qlen: 0,
 };
@@ -104,6 +106,7 @@ const SPACE0: Space = Space {
 
 #[derive(Debug, Clone, Copy)]
 struct Kmsg {
+    audit: Option<[u32; 8]>,
     used: bool,
     dest: u16,
     dest_right: Right,
@@ -118,6 +121,7 @@ struct Kmsg {
     data: [u8; MAX_INLINE],
 }
 const KMSG0: Kmsg = Kmsg {
+    audit: None,
     used: false,
     dest: 0,
     dest_right: Right::Send,
@@ -592,6 +596,7 @@ impl Ipc {
         let k = port.queue[port.qhead as usize];
         port.qhead = (port.qhead + 1) % MAX_KMSGS as u8;
         port.qlen -= 1;
+        port.seqno = port.seqno.wrapping_add(1);
         Some(k)
     }
 
@@ -850,6 +855,16 @@ impl Ipc {
 
     /// Copy a parsed user message in from `t` and queue it. All-or-nothing.
     pub fn send(&mut self, t: TaskId, m: &SendMsg) -> Result<(), MsgErr> {
+        self.enqueue(t, m, None)
+    }
+
+    /// EL1 supplies the sending task's audit snapshot separately from user bytes.
+    /// Never recover it from a TaskId after enqueue: the slot may be reused.
+    pub fn send_audited(&mut self, t: TaskId, m: &SendMsg, audit: [u32; 8]) -> Result<(), MsgErr> {
+        self.enqueue(t, m, Some(audit))
+    }
+
+    fn enqueue(&mut self, t: TaskId, m: &SendMsg, audit: Option<[u32; 8]>) -> Result<(), MsgErr> {
         let ti = t.0 as usize;
         if self.space(t).is_none() {
             return Err(MsgErr::Ret(SEND_INVALID_DEST));
@@ -864,6 +879,8 @@ impl Ipc {
             self.spaces[ti] = saved_space;
             self.ports = saved_ports;
             self.kmsgs[k] = KMSG0;
+        } else {
+            self.kmsgs[k].audit = audit;
         }
         r
     }
@@ -1013,11 +1030,42 @@ impl Ipc {
         rcv_size: u32,
         write: &mut dyn FnMut(&[u8]) -> bool,
     ) -> Result<(), MsgErr> {
+        self.deliver(t, name, rcv_size, false, write)
+    }
+
+    /// Request a format-0 audit trailer. An unstamped message stays queued
+    /// rather than presenting a kernel identity for an unknown sender.
+    pub fn receive_audited(
+        &mut self,
+        t: TaskId,
+        name: u32,
+        rcv_size: u32,
+        write: &mut dyn FnMut(&[u8]) -> bool,
+    ) -> Result<(), MsgErr> {
+        self.deliver(t, name, rcv_size, true, write)
+    }
+
+    fn deliver(
+        &mut self,
+        t: TaskId,
+        name: u32,
+        rcv_size: u32,
+        audit: bool,
+        write: &mut dyn FnMut(&[u8]) -> bool,
+    ) -> Result<(), MsgErr> {
+        const AUDIT_SIZE: usize = 52;
         let ti = t.0 as usize;
         let p = self.recv_port(t, name).map_err(MsgErr::Ret)?;
         let k = self.head(p).ok_or(MsgErr::Wait(p))?;
         let m = self.kmsgs[k as usize];
-        let out = recv_size(&m);
+        let token = if audit {
+            Some(m.audit.ok_or(MsgErr::Ret(RCV_INVALID_DATA))?)
+        } else {
+            None
+        };
+        let trailer = if audit { AUDIT_SIZE } else { TRAILER_SIZE };
+        let body = recv_size(&m) - TRAILER_SIZE;
+        let out = body + trailer;
         if rcv_size < out as u32 {
             // Without MACH_RCV_LARGE the message is dequeued and destroyed.
             let mut work = [0u16; MAX_PORTS];
@@ -1044,7 +1092,7 @@ impl Ipc {
             Right::Send => self.ports[p as usize].srights -= 1,
             _ => self.ports[p as usize].sorights -= 1,
         }
-        let mut buf = [0u8; MAX_RECV];
+        let mut buf = [0u8; MAX_RECV - TRAILER_SIZE + AUDIT_SIZE];
         let mut put = |off: usize, v: u32| buf[off..off + 4].copy_from_slice(&v.to_le_bytes());
         let reply_name = self.copyout_carried(t, m.reply);
         let dest_type = right_type(m.dest_right);
@@ -1052,7 +1100,7 @@ impl Ipc {
             | (u32::from(dest_type) << 8)
             | if m.complex { BITS_COMPLEX } else { 0 };
         put(0, bits);
-        put(4, (out - TRAILER_SIZE) as u32);
+        put(4, body as u32);
         put(8, reply_name);
         put(12, name);
         put(16, m.voucher);
@@ -1076,8 +1124,17 @@ impl Ipc {
         buf[off..off + m.len as usize].copy_from_slice(&m.data[..m.len as usize]);
         off += m.len as usize;
         buf[off..off + 4].copy_from_slice(&0u32.to_le_bytes());
-        buf[off + 4..off + 8].copy_from_slice(&(TRAILER_SIZE as u32).to_le_bytes());
-        off += TRAILER_SIZE;
+        buf[off + 4..off + 8].copy_from_slice(&(trailer as u32).to_le_bytes());
+        if let Some(words) = token {
+            let sender = [self.ports[p as usize].seqno, words[1], words[2]];
+            for (dest, word) in buf[off + 8..out]
+                .chunks_exact_mut(4)
+                .zip(sender.into_iter().chain(words))
+            {
+                dest.copy_from_slice(&word.to_le_bytes());
+            }
+        }
+        off += trailer;
         debug_assert_eq!(off, out);
         if !write(&buf[..off]) {
             self.spaces[ti] = saved_space;

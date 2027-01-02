@@ -12,6 +12,8 @@ use tirol_mach::{Ipc, TaskId};
 mod disk;
 mod files;
 mod rpc;
+#[cfg(feature = "single-child")]
+mod delivery;
 #[cfg(feature = "unix")]
 mod runloop;
 #[cfg(feature = "unix")]
@@ -92,6 +94,8 @@ pub struct Ports {
     #[cfg(feature = "unix")]
     runloop: runloop::Names,
     ipc: Ipc,
+    #[cfg(feature = "single-child")]
+    bootstrap: u32,
     thread: Option<(TaskId, u32, TaskId)>,
     host: Service,
     clock: Service,
@@ -104,6 +108,8 @@ const EMPTY_PORTS: Ports = Ports {
     #[cfg(feature = "unix")]
     runloop: [None; tirol_mach::MAX_NAMES],
     ipc: Ipc::new(),
+    #[cfg(feature = "single-child")]
+    bootstrap: 0,
     thread: None,
     host: Service::EMPTY,
     clock: Service::EMPTY,
@@ -120,16 +126,18 @@ pub extern "C" fn c05_thread_init(ports: &mut Ports) -> u32 {
         return 0;
     };
     let Some(task) = ipc.create_task() else {
+        ipc.destroy_task(owner);
         return 0;
     };
-    // The sole initial thread has a dedicated receive right held by EL1.
-    let Some(receive) = ipc.alloc_receive(owner) else {
-        return 0;
+    let mut allocate = || {
+        let receive = ipc.alloc_receive(owner)?;
+        let send = ipc.insert_send(owner, receive, task)?;
+        let host = ipc.alloc_receive(owner)?;
+        Some((receive, send, host))
     };
-    let Some(send) = ipc.insert_send(owner, receive, task) else {
-        return 0;
-    };
-    let Some(host) = ipc.alloc_receive(owner) else {
+    let Some((receive, send, host)) = allocate() else {
+        ipc.destroy_task(task);
+        ipc.destroy_task(owner);
         return 0;
     };
     ports.host.receive = host;
@@ -293,12 +301,13 @@ pub extern "C" fn c05_output(files: &mut Files, fd: i32) -> u32 {
 #[cfg(feature = "single-child")]
 mod child {
     use super::*;
-    use core::{mem::MaybeUninit, ptr};
+    use core::ptr;
+    use delivery::Local;
 
     static mut PARENT: Option<tirol_vfs::Proc> = None;
-    static mut SNAPSHOT: MaybeUninit<Ports> = MaybeUninit::uninit();
+    static mut SNAPSHOT: Local = Local::EMPTY;
     static mut PARKED: Option<tirol_vfs::Proc> = None;
-    static mut SAVED_PORTS: MaybeUninit<Ports> = MaybeUninit::uninit();
+    static mut SAVED_PORTS: Local = Local::EMPTY;
 
     #[no_mangle]
     pub extern "C" fn c05_blocking_pipe(files: &mut Files, fd: i32) -> u64 {
@@ -320,9 +329,9 @@ mod child {
         // empty slot without closing its endpoints, then restore the shell.
         unsafe {
             ptr::addr_of_mut!(PARKED).write(files.proc.take());
-            ptr::copy_nonoverlapping(ports, ptr::addr_of_mut!(SAVED_PORTS).cast::<Ports>(), 1);
+            (*ptr::addr_of_mut!(SAVED_PORTS)).swap(ports);
             files.proc = ptr::replace(ptr::addr_of_mut!(PARENT), None);
-            ptr::copy_nonoverlapping(ptr::addr_of!(SNAPSHOT).cast::<Ports>(), ports, 1);
+            (*ptr::addr_of_mut!(SNAPSHOT)).swap(ports);
         }
     }
 
@@ -336,35 +345,42 @@ mod child {
         // SAFETY: only after c05_park initialized both slots, while EL0 is stopped.
         unsafe {
             ptr::swap(&mut files.proc, ptr::addr_of_mut!(PARKED));
-            ptr::swap(ports, ptr::addr_of_mut!(SAVED_PORTS).cast::<Ports>());
+            let other = &mut *ptr::addr_of_mut!(SAVED_PORTS);
+            other.swap(ports);
+            if exiting != 0 {
+                other.destroy(&mut ports.ipc);
+            }
         }
     }
 
-    const _: () = assert!(!core::mem::needs_drop::<Ports>());
-
-    // The EL1 dispatcher serializes entry and allows just one suspended
-    // parent. Ports is an inline table of values and indices, with no heap
-    // pointers or resource owners. Its child copy is a private namespace.
+    // Only the service names switch. Never copy or roll back the IPC pool.
     #[no_mangle]
     pub extern "C" fn c05_suspend(files: &mut Files, ports: &mut Ports) -> u32 {
         let (fs, proc) = files.task();
-        let Ok(child) = fs.fork_proc(proc) else {
+        let Ok(mut child) = fs.fork_proc(proc) else {
             return 23;
         };
         // SAFETY: Called once per fork with exclusive access to all state.
         unsafe {
+            if ports.replace_space(&mut *ptr::addr_of_mut!(SNAPSHOT)) == 0 {
+                fs.exit_proc(&mut child);
+                return 35;
+            }
             ptr::addr_of_mut!(PARENT).write(files.proc.replace(child));
-            ptr::copy_nonoverlapping(ports, ptr::addr_of_mut!(SNAPSHOT).cast::<Ports>(), 1);
         }
         0
     }
 
     #[no_mangle]
     pub extern "C" fn c05_exec(files: &mut Files, ports: &mut Ports) -> u32 {
-        let (fs, proc) = files.task();
-        fs.close_on_exec(proc);
-        *ports = EMPTY_PORTS;
-        c05_thread_init(ports)
+        let mut previous = Local::EMPTY;
+        let port = ports.replace_space(&mut previous);
+        if port != 0 {
+            previous.destroy(&mut ports.ipc);
+            let (fs, proc) = files.task();
+            fs.close_on_exec(proc);
+        }
+        port
     }
 
     #[no_mangle]
@@ -375,7 +391,9 @@ mod child {
         // threads can observe the transition or access the saved values.
         unsafe {
             files.proc = ptr::replace(ptr::addr_of_mut!(PARENT), None);
-            ptr::copy_nonoverlapping(ptr::addr_of!(SNAPSHOT).cast::<Ports>(), ports, 1);
+            let parent = &mut *ptr::addr_of_mut!(SNAPSHOT);
+            parent.swap(ports);
+            parent.destroy(&mut ports.ipc);
         }
     }
 }

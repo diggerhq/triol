@@ -108,6 +108,8 @@ static u32 replace_child(u64 *f) {
   /* Commit. Each exec bank has identical EL1 mappings and a separate
    * arena. Copy pristine frames so repeated launches cannot share writes. */
   if (last_version == ~0u) return 35; /* EAGAIN before replacement */
+  u32 port = c05_exec(&C05_FILES, &C05_PORTS);
+  if (!port) return 35;
   pidversion = ++last_version;
   original.arena = arena_entries;
   original.tables = ntab;
@@ -146,8 +148,6 @@ static u32 replace_child(u64 *f) {
   for (u64 i = 0; i < args.used; ++i) ((volatile u8 *)strings)[i] = args.strings[i];
   handoff[9] = sp;
   signing_status = (u32)d[15];
-  u32 port = c05_exec(&C05_FILES, &C05_PORTS);
-  if (!port) die("exec thread init");
   ((volatile u64 *)d[14])[3] = port;
   SYSREG_W(TPIDRRO_EL0, d[14]);
   SYSREG_W(TPIDR_EL0, 0);
