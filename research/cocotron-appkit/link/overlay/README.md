@@ -43,3 +43,32 @@ calls in order, argc, pointer identity, a negative return value and x20
 preservation. Swapping the two addresses must fail with status 71.
 This exercises the forwarding instructions only. The test does not run
 the Darwin loader, Ghostty, AppKit's event loop or the audio backend.
+
+## Signed standalone launch
+
+Run from this directory with the installed L15 tool cache, isolated runtime
+and layout from ui_draw, Darling source tree, strict SDK root and thin Ghostty
+executable. Use the display kernel from 61abd390 with worker, display, display
+input and sample files enabled, repeat off.
+
+```
+python3 -IB native.py CACHE RUNTIME SRC SDK S1.args TSTART KERNEL FRESH THIN
+```
+
+This rebuilds Overlay.swift for macOS 27 against signed AppKit. Omitting
+AppKit loses exactly NSApplicationMain and NSBeep. Omitting the overlay loses
+the corresponding two Swift imports from the independent swiftcall client.
+Append FRESH/libswiftAppKit.dylib after libswiftos.dylib in cf_overlay/plan.py.
+Both disjoint host layouts stop in Sparkle at ServiceManagement (129 images,
+119748672 bytes). The broad host graph stays outside the guest.
+
+The standalone client passes argc and argv through Swift, observes will/did
+launch, posts an application-defined event and requires its subtype and both
+payload fields in currentEvent during update before stopping. Both layouts
+returned zero from main through the overlay and exited 37 (7568 pages).
+
+Use a new output directory with --bell for the other branch of the same
+client. This deliberately retains the normal return gate. On stock AppKit,
+QEMU in_asm traces reached NSBeep and the abstract NSDisplay beep method
+at image offsets 0x10cd4c and 0xd0618 on both layouts, then faulted with
+ELR zero after 213 traps. No audio or Ghostty execution is established.

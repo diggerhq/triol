@@ -47,6 +47,9 @@ def main():
     system = "/usr/lib/swift/libswiftSystem.dylib"
     regex = "/usr/lib/swift/libswift_StringProcessing.dylib"
     logger = "/usr/lib/swift/libswiftos.dylib"
+    service = "/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement"
+    sparkle = "/Applications/Ghostty.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle"
+    appkit = "/usr/lib/swift/libswiftAppKit.dylib"
     additions = [
         (
             darwin,
@@ -76,12 +79,17 @@ def main():
         (
             logger,
             "a2d66b0d66ba432c479a9dfe43c71f541ea58ef1afb7e3ee2bc71563def8953c",
-            "/usr/lib/swift/libswiftAppKit.dylib",
+            appkit,
+        ),
+        (
+            appkit,
+            "840be421e6073b360eea75c24c8633759aaf2831ef8d69f8a420a834e3141840",
+            service,
         ),
     ]
     if len(extra_images) > len(additions):
         raise ValueError(
-            "expected optional Darwin, Dispatch, ObjectiveC, System, _StringProcessing, os in order"
+            "expected optional Darwin, Dispatch, ObjectiveC, System, _StringProcessing, os, AppKit in order"
         )
     cases = [({UN, CF}, UN), ({CF}, CF), (set(), darwin)]
     extra = {}
@@ -172,6 +180,10 @@ def main():
                     if result.returncode != 1 or dest.exists():
                         raise ValueError(result.stderr)
                     report = json.loads(result.stdout)
+                    if want == service and sparkle not in report.get(
+                        "image", report["detail"]
+                    ):
+                        raise ValueError(report)
                     if (
                         report["reason"] != "missing_dylib"
                         or want not in report["detail"]
