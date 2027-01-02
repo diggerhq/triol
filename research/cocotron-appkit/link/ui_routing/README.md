@@ -89,3 +89,13 @@ The ARM64 path queries NSItemProvider with UTType identifiers. Linux
 uses exact media-type matches. No platform drag events, guest callback
 execution or system URL launcher are claimed. This build stays outside
 the guest and is separate from the typed label runtime.
+
+### Selection and transitions
+
+`--selection` (implies `--attributed`) adds [ui_selection](../ui_selection/README.md):
+its sources, view.patch on the generated View.swift in both builds, its
+Linux host and SelectionDemand.swift, six imports. `--transition` (implies
+`--selection`) adds [ui_transition](../ui_transition/README.md): its
+layout.patch and render.patch after ui_effects', its Linux host,
+TransitionDemand.swift, five imports and three support exports. Both
+need FOUNDATION_OUTPUT, and their shared fixups are not pinned yet.

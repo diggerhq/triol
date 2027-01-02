@@ -205,6 +205,8 @@ def check_group(
     effects=None,
     timeline=None,
     attributed=None,
+    selection=None,
+    transition=None,
     foundation=None,
 ):
     work = a.work
@@ -252,6 +254,8 @@ def check_group(
         *([effects / "CompositingDemand.swift"] if effects else []),
         *([timeline / "TimelineDemand.swift"] if timeline else []),
         *([attributed / "AttributedDemand.swift"] if attributed else []),
+        *([selection / "SelectionDemand.swift"] if selection else []),
+        *([transition / "TransitionDemand.swift"] if transition else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -289,6 +293,10 @@ def check_group(
         group |= layout.read(timeline / "imports.txt")
     if attributed:
         group |= layout.read(attributed / "imports.txt")
+    if selection:
+        group |= layout.read(selection / "imports.txt")
+    if transition:
+        group |= layout.read(transition / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -414,6 +422,17 @@ def check_group(
         require("timeline support outside measured imports", (support | date) & (strong | weak), set())
         names |= support if foundation else support | date
         demand |= support | date
+    if transition:
+        # The optimized client also takes AnyTransition's descriptor and the
+        # trait key's accessor and _ViewTraitKey conformance (ui_transition).
+        support = {
+            "_$s7SwiftUI13AnyTransitionVMn",
+            "_$s7SwiftUI18TransitionTraitKeyVAA05_ViewdE0AAWP",
+            "_$s7SwiftUI18TransitionTraitKeyVMa",
+        }
+        require("transition support outside measured imports", support & (strong | weak), set())
+        names |= support
+        demand |= support
     layout.write_names(work / "exports", names)
     ids = [
         prior.CORE,
