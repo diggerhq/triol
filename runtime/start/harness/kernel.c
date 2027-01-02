@@ -319,6 +319,30 @@ static u64 ticks_now(void) {
   return SYSREG_R(CNTVCT_EL0);
 }
 
+/* Mach -38 takes three 32-bit arguments. Use the same port lookup and
+ * atomic permit consumption as -36. Only an empty semaphore needs a timer. */
+static u32 semaphore_timedwait(u32 port, u32 sec, u32 nsec) {
+  const u32 unsupported = 46, timed_out = 49;
+  if (nsec >= 1000000000u) return 4; /* KERN_INVALID_ARGUMENT */
+  u32 unused = 0;
+  u32 status = c05_self_trap(&C05_PORTS, -36, port, 0, 0, 0, &unused);
+  if (status != unsupported) return status;
+  if (!sec && !nsec) return timed_out;
+#ifdef C05_WORKER
+  /* A peer could signal. Never spin with that peer unable to run. */
+  return unsupported;
+#else
+  /* Bound synchronous EL1 work as in runloop.rs. With a 32-bit frequency
+   * the product fits in u64. Round up so a partial tick never expires early. */
+  if (sec > 1 || (sec && nsec)) return unsupported;
+  if (!hz || hz > 0xfffffffful) return 5; /* KERN_FAILURE */
+  const u64 duration = sec ? hz : (hz * nsec + 999999999ul) / 1000000000ul;
+  const u64 start = ticks_now();
+  while (ticks_now() - start < duration) __asm__ volatile("yield");
+  return timed_out;
+#endif
+}
+
 static u32 time_of_day(u64 tp, u64 tzp, u64 mtp) {
   const u64 now = ticks_now();
   if (!hz || hz > 0xfffffffful || now < wall_ticks) return 5;
@@ -601,6 +625,10 @@ static void serve(u64 kind, u64 *f) {
       }
 #endif
       f[0] = task_rpc(f);
+      return;
+    }
+    if (thread_ready && nr == (u64)-38) {
+      f[0] = semaphore_timedwait((u32)f[0], (u32)f[1], (u32)f[2]);
       return;
     }
     if (thread_ready && (nr == (u64)-16 || nr == (u64)-21 || nr == (u64)-22 || nr == (u64)-23 ||

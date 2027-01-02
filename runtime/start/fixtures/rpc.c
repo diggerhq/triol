@@ -26,6 +26,28 @@ static u64 trap(long selector, u64 a, u64 b, u64 c, u64 d, u64 e) {
   return x0;
 }
 
+static int timed_wait(u32 sem, u32 task) {
+  u64 hz, before, after;
+  if (trap(-38, task, 0, 0, 0, 0) != 4 || trap(-38, 0, 0, 0, 0, 0) != 4)
+    return 220;
+  if (trap(-33, sem, 0, 0, 0, 0) || trap(-38, sem, 0, 1000000000, 0, 0) != 4 ||
+      trap(-38, sem, 2, 0, 0, 0) || trap(-38, sem, 0, 0, 0, 0) != 49)
+    return 221;
+  if (trap(-38, sem, 2, 0, 0, 0) != 46 || trap(-38, sem, 1, 1, 0, 0) != 46)
+    return 222;
+  __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(before) :: "memory");
+  if (trap(-38, sem, 0, 5000000, 0, 0) != 49)
+    return 223;
+  __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(after) :: "memory");
+  if (!hz || after - before < (hz + 199) / 200)
+    return 224;
+  if (trap(-33, sem, 0, 0, 0, 0) || trap(-38, sem, 0, 0, 0, 0) ||
+      trap(-36, sem, 0, 0, 0, 0) != 46)
+    return 225;
+  return 37;
+}
+
 static int services(u32 task, u32 reply) {
   u32 host = trap(-29, 0, 0, 0, 0, 0);
   u32 clock = 0;
@@ -95,6 +117,8 @@ static int services(u32 task, u32 reply) {
           msg[11] != 1 || msg[13] != 8)
         return 114;
       if (i == 9) {
+        if (trap(-38, sem[0], 0, 0, 0, 0) != 4)
+          return 226;
         if (trap(-33, sem[0], 0, 0, 0, 0) != 4 || trap(-36, msg[7], 0, 0, 0, 0) != 46)
           return 115;
       } else
@@ -106,7 +130,7 @@ static int services(u32 task, u32 reply) {
                    trap(-33, sem[0], 0, 0, 0, 0)))
       return 116;
   }
-  return 37;
+  return timed_wait(sem[1], task);
 }
 
 static u64 protect(u64 addr, u64 len, u64 perm) {

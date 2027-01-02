@@ -547,8 +547,16 @@ The host's SYSTEM_CLOCK service (206) issues a send right for
 clock_get_time (1000), using the ARM virtual counter and its frequency.
 Task semaphore_create (3418) supports eight simultaneous FIFO counting
 semaphores. Signal (-33) increments the count and wait (-36) consumes a
-permit. A wait that would block returns KERN_NOT_SUPPORTED in this
-single-thread harness. Timed waits and clock alarms remain unsupported.
+permit. An empty untimed wait returns KERN_NOT_SUPPORTED. Mach trap -38
+takes a port, relative seconds and nanoseconds in w0, w1 and w2. It rejects
+nanoseconds >= 1 billion before consuming a permit. With no permit it
+returns KERN_OPERATION_TIMED_OUT (49) immediately for a zero interval.
+For positive waits up to one second the single-thread harness polls the
+ARM virtual counter in EL1, rounding fractional ticks up. Longer blocking
+waits and positive blocking waits in the cooperative worker profile return
+KERN_NOT_SUPPORTED (46). No peer wakeups or clock alarms are implemented.
+The signed RPC fixture in tools/verified.py checks invalid and stale names,
+permit consumption, zero and over-limit intervals and a 5 ms lower bound.
 EL1 retains the receive endpoints and reuses semaphore slots only after
 the last guest right is released. The probe checks clock progress, right
 lifetime, independent counts, exhaustion and failed reply copyout.
