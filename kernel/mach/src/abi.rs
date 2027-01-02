@@ -12,6 +12,7 @@ pub const TRAP_MACH_MSG: u32 = 31;
 
 // kern_return_t
 pub const KERN_SUCCESS: u32 = 0;
+pub const KERN_INVALID_ARGUMENT: u32 = 4;
 pub const KERN_INVALID_NAME: u32 = 15;
 pub const KERN_INVALID_RIGHT: u32 = 17;
 pub const KERN_INVALID_VALUE: u32 = 18;

@@ -45,6 +45,7 @@ enum Recv {
 struct Port {
     live: bool,
     recv: Recv,
+    guard: Option<u64>,
     srights: u32,
     sorights: u32,
     kobject: Option<u8>,
@@ -57,6 +58,7 @@ struct Port {
 const PORT0: Port = Port {
     live: false,
     recv: Recv::Dead,
+    guard: None,
     srights: 0,
     sorights: 0,
     kobject: None,
@@ -513,6 +515,7 @@ impl Ipc {
                 continue;
             }
             self.ports[p as usize].recv = Recv::Dead;
+            self.ports[p as usize].guard = None;
             // Names that referred to the port become dead names.
             for t in 0..MAX_TASKS {
                 if !self.spaces[t].live {
@@ -607,6 +610,58 @@ impl Ipc {
 
     // ---------- kernelrpc ----------
 
+    fn receiver(&mut self, t: TaskId, name: u32) -> Result<&mut Port, u32> {
+        let i = self.lookup(t, name).ok_or(KERN_INVALID_NAME)?;
+        let e = self.spaces[t.0 as usize].entries[i];
+        if !e.recv {
+            return Err(KERN_INVALID_RIGHT);
+        }
+        Ok(&mut self.ports[e.port as usize])
+    }
+
+    /// Strict guard on a receive right. Zero is a valid context.
+    pub fn guard(&mut self, t: TaskId, name: u32, context: u64) -> u32 {
+        match self.receiver(t, name) {
+            Err(status) => status,
+            Ok(port) if port.guard.is_some() => KERN_INVALID_ARGUMENT,
+            Ok(port) => {
+                port.guard = Some(context);
+                KERN_SUCCESS
+            }
+        }
+    }
+
+    pub fn unguard(&mut self, t: TaskId, name: u32, context: u64) -> u32 {
+        match self.receiver(t, name) {
+            Err(status) => status,
+            Ok(port) if port.guard != Some(context) => KERN_INVALID_ARGUMENT,
+            Ok(port) => {
+                port.guard = None;
+                KERN_SUCCESS
+            }
+        }
+    }
+
+    /// Check both rights before consuming either. The sole accepted send
+    /// adjustment is dropping one reference, or leaving all of them intact.
+    pub fn destruct_guarded(&mut self, t: TaskId, name: u32, context: u64, drop_send: bool) -> u32 {
+        let Some(i) = self.lookup(t, name) else {
+            return KERN_INVALID_NAME;
+        };
+        let e = self.spaces[t.0 as usize].entries[i];
+        if !e.recv || (drop_send && e.send == 0) {
+            return KERN_INVALID_RIGHT;
+        }
+        if self.ports[e.port as usize].guard != Some(context) {
+            return KERN_INVALID_ARGUMENT;
+        }
+        if drop_send {
+            self.drop_send_uref(t, i);
+        }
+        self.destroy_port(e.port);
+        KERN_SUCCESS
+    }
+
     /// Remove all rights under one name. Unlike a receive-right decrement,
     /// this does not leave a dead name for the caller's own send references.
     pub fn destroy_name(&mut self, t: TaskId, name: u32) -> u32 {
@@ -614,6 +669,9 @@ impl Ipc {
             return KERN_INVALID_NAME;
         };
         let e = self.spaces[t.0 as usize].entries[i];
+        if e.recv && self.ports[e.port as usize].guard.is_some() {
+            return KERN_INVALID_RIGHT;
+        }
         self.free_entry(t, i);
         if e.set {
             for entry in &mut self.spaces[t.0 as usize].entries {
@@ -699,6 +757,7 @@ impl Ipc {
                 }
                 match delta {
                     0 => {}
+                    -1 if self.ports[e.port as usize].guard.is_some() => return KERN_INVALID_RIGHT,
                     -1 => self.destroy_port(e.port),
                     _ => return KERN_INVALID_VALUE,
                 }
@@ -792,7 +851,7 @@ impl Ipc {
         let p = e.port;
         let port = &mut self.ports[p as usize];
         let c = match disp {
-            MOVE_RECEIVE if e.recv && !matches!(slot, Slot::Dest) => {
+            MOVE_RECEIVE if e.recv && port.guard.is_none() && !matches!(slot, Slot::Dest) => {
                 let ent = self.entry(t, i);
                 ent.recv = false;
                 ent.sets = 0;
