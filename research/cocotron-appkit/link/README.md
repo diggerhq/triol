@@ -32,7 +32,7 @@ Two builds produced identical results with the versions above.
 
 | Image | SHA-256 | Direct exports | Unresolved flat imports |
 |---|---|---:|---:|
-| AppKit | `7b8d0ca00c8d5fdad85d3cf16159b7b86d7ddb35a116a88267296b50fadd642c` | 5444 | 1061 |
+| AppKit | `9befe3c40cc15c84119c6c0788d1a7d570dec440f6ffc1eca09ca09225e1ce51` | 5444 | 1060 |
 | UIFoundation | `4b9bd191b5d73dea231759971cd01b550af06bc005485a37295d4d9b3e41fb03` | 97 | 6 |
 
 The checker compares Ghostty's chained imports at ordinal 8 to direct trie
@@ -43,9 +43,11 @@ All six weak names are absent. For example, the exported
 `_NSAccessibilityPostNotificationWithUserInfo`. See each image's `.flat`
 file for the complete missing list and `.errors` for strict linker diagnostics.
 
-The normal NSApplication object and the AppKit image must both import
-`___NSInitializeProcess` (C name `__NSInitializeProcess`). Neither image
-defines it. A separate, unlinked control compiles NSApplication with
-`-DDARLING` and no shim, which omits the call. Pinned darling-foundation
-defines a constructor in `src/NSProcessInfo.m` under DARLING. Verify the
-actual Foundation constructor runs once before selecting that variant.
+The original NSApplication object must import `___NSInitializeProcess`
+(C name `__NSInitializeProcess`) as a control. The link uses NSApplication
+rebuilt with `-DDARLING` and no shim. Neither image may import or define the
+hook. Foundation build `463a5f7c` already registers it as constructor four
+of five (slot 0x1aa360, target 0xc7b64). The routine handles logging.
+NSProcessInfo reads arguments via `_NSGetArgc` and `_NSGetArgv`. A strict
+build still needs a real Foundation dependency and guest verification of
+constructor execution.

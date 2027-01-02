@@ -61,13 +61,14 @@ def build(a):
         objects = dict(zip(sorted(files), pool.map(compile_one, sorted(files))))
     probe.require_equal("NSApplication hook", HOOK in output("llvm-nm", "-ju",
                         objects["AppKit/NSApplication.m"]), True)
-    # Check the alternative upstream startup contract without linking it.
-    alt = work/"constructor-control.o"
+    # Use the Foundation constructor instead of a second explicit call.
+    alt = work/"constructor.o"
     app = src/"darling-cocotron/AppKit/NSApplication.m"
     cmd = measure.command(str(src), str(work), profile, None, "clang", str(app), str(alt),
                           ["-DDARLING"] + includes + headers)
     subprocess.run(cmd, check=True)
     probe.require_equal("constructor variant", HOOK in output("llvm-nm", "-j", alt), False)
+    objects["AppKit/NSApplication.m"] = alt
     keys = compile_one("NSTextAttributeKeys.m")
     common = ["ld64.lld", "-arch", "arm64", "-platform_version", "macos", "11", "11",
               "-dylib", "-fixup_chains", "-no_uuid", "-adhoc_codesign"]
@@ -115,7 +116,7 @@ def verify(arm, work):
     probe.require_equal("key exports", required & keys, KEYS)
     probe.require_equal("key bindings", {n for n, o, w in imports if o == 1 and not w} & KEYS, KEYS)
     probe.require_equal("weak coverage", weak & (direct | keys), set())
-    probe.require_equal("hook import", [r for r in imports if r[0] == HOOK], [(HOOK, -2, False)])
+    probe.require_equal("hook import", [r for r in imports if r[0] == HOOK], [])
     probe.require_equal("hook definition", HOOK in direct | keys, False)
     print("Ghostty AppKit names: 84 direct + 2 re-exported, 6 weak absent. Diagnostic only.")
 
