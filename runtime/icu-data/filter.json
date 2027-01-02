@@ -1,0 +1,22 @@
+{
+  "localeFilter": {
+    "filterType": "locale",
+    "includelist": ["root", "en", "en_US", "en_US_POSIX"],
+    "includeChildren": false
+  },
+  "featureFilters": {
+    "brkitr_dictionaries": "exclude",
+    "conversion_mappings": {
+      "includelist": ["ibm-943_P15A-2003", "ibm-943_P130-1999"]
+    },
+    "translit": "exclude",
+    "stringprep": "exclude",
+    "confusables": "exclude"
+  },
+  "resourceFilters": [
+    {
+      "categories": ["brkitr_tree"],
+      "rules": ["-/dictionaries", "-/lstm", "-/%%DEPENDENCY"]
+    }
+  ]
+}

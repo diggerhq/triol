@@ -1,0 +1,56 @@
+icu4c-78.3-sources.tgz: OK
+icu4c-78.3-data.zip: OK
+d8cbb390dfd6c94d68b23f9f6054537edb248298cddc5cf00061df69b3663ff5  first/icudt78l.dat
+d8cbb390dfd6c94d68b23f9f6054537edb248298cddc5cf00061df69b3663ff5  host/data/out/icudt78l.dat
+3630848 positive/icudt78l.dat
+positive/icudt78l.dat: OK
+Default locale for this run is en_US_POSIX
+Selecting subtree '/tstxtbd/cbiapts/TestBreakIteratorCAPI'
+ TestBreakIteratorCAPI                       ---[OK]
+
+[All tests passed successfully...]
+Elapsed Time: 00:00:00.001
+Default locale for this run is en_US_POSIX
+Selecting subtree '/tscoll/cmsccoll/TestStrCollIdenticalPrefix'
+ TestStrCollIdenticalPrefix                  ---[OK]  (15ms)  (15ms)
+
+[All tests passed successfully...]
+Elapsed Time: 00:00:00.017
+Default locale for this run is en_US_POSIX
+Selecting subtree '/tsnorm/cnormtst/TestCompatDecompCompose'
+ TestCompatDecompCompose                     ---[OK]
+
+[All tests passed successfully...]
+Elapsed Time: 00:00:00.001
+Default locale for this run is en_US_POSIX
+Selecting subtree '/tsutil/cstrcase/TestCaseFolding'
+ TestCaseFolding                             ---[OK]
+
+[All tests passed successfully...]
+Elapsed Time: 00:00:00.001
+Default locale for this run is en_US_POSIX
+Selecting subtree '/tsformat/cnumtst/TestSignificantDigits'
+ TestSignificantDigits                       ---[OK]
+
+[All tests passed successfully...]
+Elapsed Time: 00:00:00.001
+Default locale for this run is en_US_POSIX
+Selecting subtree '/tsformat/cdattst/TestFormatForFields'
+ TestFormatForFields                         ---[OK]
+
+[All tests passed successfully...]
+Elapsed Time: 00:00:00.006
+Default locale for this run is en_US_POSIX
+Selecting subtree '/tstxtbd/cbiapts/TestBreakIteratorCAPI'
+ TestBreakIteratorCAPI   {
+!! FAIL: Error in ubrk_open() for line breakiterator: U_FILE_ACCESS_ERROR
+ } ---[1 ERRORS in TestBreakIteratorCAPI]
+
+SUMMARY:
+******* [Total error count:	1]
+ Errors in
+[TestBreakIteratorCAPI]
+ Total errors: 1
+Elapsed Time: 00:00:00.000
+PASS: reproducible archive, six ICU tests and expected line-break failure
+{"errors": [], "items": 85, "ok": true, "package": "icudt78l", "per_item": {"nfkc.nrm": "17.0", "uemoji.icu": "17.0", "ulayout.icu": "17.0", "unames.icu": "17.0", "uts46.nrm": "17.0"}, "unicode": "17.0"}
