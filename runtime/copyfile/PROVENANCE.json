@@ -1,0 +1,38 @@
+{
+ "v": 0,
+ "note": "A12 sidecar. Engineering record, not legal clearance.",
+ "records": [
+  {
+   "id": "tirol-l13-copyfile",
+   "location": "repo",
+   "paths": [
+    "**"
+   ],
+   "kind": "source",
+   "lane": "original-support",
+   "origin": "original",
+   "authors": [
+    "Claude via OpenComputer L13 worker thread"
+   ],
+   "generated": "yes",
+   "generated_by": "Claude (OpenComputer L13 worker thread), 2027-01-01",
+   "upstream": {},
+   "license": "Apache-2.0",
+   "redistribution": "owner-decision",
+   "service_use": "none",
+   "notices": [],
+   "object_only": false,
+   "sdk_access": "public-docs",
+   "classes": [
+    "apple-interface-facts",
+    "model-generated"
+   ],
+   "status": "recorded",
+   "unknowns": [
+    "Behaviour and the AppleDouble layout were taken as interface and format facts from Apple's open-source copyfile and removefile (APSL-2.0, github.com/apple-oss-distributions/copyfile and removefile), read in this thread as reference only: flag values, the AppleDouble/ATTR header layout and entry padding, name ordering, which xattrs PACK skips, the order of steps in copyfile and its recursive walk, and removefile's callback and error rules. No code, comments or headers were copied; the Rust and C here are written anew. No independence review of these facts exists yet (A11 open decision 2).",
+    "Nothing is checked on a Mac yet: vectors/pack.json is the output of tools/vector.py (a second implementation of the layout as read), and vectors/tirol.out is this crate's own output. The tools/probe.c capture from the reference Mac is pending."
+   ],
+   "notes": "Rust crate with no external crates; depends on K05 (kernel/vfs-darwin) and F01 (kernel/vfs) by path, under the default k05 feature. tools/probe.c is original C that includes only the build machine's system headers; tools/shim/darwin.h is an original stand-in for a Linux syntax check. tools/vector.py is original Python using only the standard library."
+  }
+ ]
+}
