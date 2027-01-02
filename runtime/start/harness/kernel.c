@@ -323,7 +323,7 @@ static u64 ticks_now(void) {
  * atomic permit consumption as -36. Only an empty semaphore needs a timer. */
 static u32 semaphore_timedwait(u32 port, u32 sec, u32 nsec) {
   const u32 unsupported = 46, timed_out = 49;
-  if (nsec >= 1000000000u) return 4; /* KERN_INVALID_ARGUMENT */
+  if (nsec >= 1000000000u) return 18; /* KERN_INVALID_VALUE */
   u32 unused = 0;
   u32 status = c05_self_trap(&C05_PORTS, -36, port, 0, 0, 0, &unused);
   if (status != unsupported) return status;
