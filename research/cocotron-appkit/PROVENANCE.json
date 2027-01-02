@@ -1,6 +1,6 @@
 {
  "v": 0,
- "note": "N01-2 Cocotron AppKit arm64 compile measurement. Original shim header, scripts, rules and measured tables. Upstream sources and objc4 headers are fetched at pinned commits into scratch; none are committed. The AppKit relink additionally uses local public darlinghq/darling-metal headers at 2cf8e37c (MPL-2.0), pinned Cocotron and Darling sources. The original Swift forwarding test uses Linux Swift and LLVM.",
+ "note": "N01-2 Cocotron AppKit arm64 compile measurement. Original shim header, scripts, rules and measured tables. Upstream sources and objc4 headers are fetched at pinned commits into scratch; none are committed. The AppKit relink additionally uses local public darlinghq/darling-metal headers at 2cf8e37c (MPL-2.0), pinned Cocotron and Darling sources. The original Swift forwarding test uses Linux Swift and LLVM. The CoreData probe uses the pinned Cocotron sources (see individual notices) and darlinghq/darling-sqlite bff9af06 SQLite 3.32.3 public-domain header in scratch.",
  "records": [
   {
    "id": "n01-2-cocotron-appkit",
