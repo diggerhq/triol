@@ -224,6 +224,8 @@ def wide_store(out, lib, opts, lookup=False):
 
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp)
+    subprocess.run(["clang", root / "fixtures/export.c", "-o", out / "prefix"], check=True)
+    subprocess.run([out / "prefix"], check=True)
     main = out / "c05prog"
     lib = out / "libc05fix.dylib"
     subprocess.run(ld + ["-dylib", "-install_name", run["FIX"], "-compatibility_version", "1.0.0",
@@ -746,9 +748,12 @@ with tempfile.TemporaryDirectory() as tmp:
         if initial == 2:
             subprocess.run(cc + ["-DGLOBALS", "-o", out / "client.o"], check=True)
         subprocess.run(cc + ["-DPROVIDER", f"-DINITIAL={initial}", "-o", obj], check=True)
-        subprocess.run(ld + ["-dylib", "-install_name", provider, "-compatibility_version",
-                             "1.0.0", "-current_version", "1.0.0", "-o", lib, obj,
-                             files["libSystem.B.dylib"]], check=True)
+        # Resolve direct exports from classic dyld info and a separate exports trie.
+        provider_ld = ["-fixup_chains" if initial == 2 and flag == "-no_fixup_chains" else flag
+                       for flag in ld]
+        subprocess.run(provider_ld + ["-dylib", "-install_name", provider,
+                                      "-compatibility_version", "1.0.0", "-current_version",
+                                      "1.0.0", "-o", lib, obj, files["libSystem.B.dylib"]], check=True)
         subprocess.run(ld + ["-pagezero_size", "0x4000", "-o", main, out / "client.o",
                              files["libSystem.B.dylib"], lib], check=True)
         images = [(run["MAIN"], str(main)), (run["LIBSYS"], files["libSystem.B.dylib"]),

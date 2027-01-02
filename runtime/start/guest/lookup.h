@@ -242,6 +242,8 @@ static void fork_child(void) {
   forking_thread = 0;
 }
 
+#include "bound.h"
+
 static int lookup(const char *name, void **result) {
   if (!result)
     return 0;
@@ -260,6 +262,12 @@ static int lookup(const char *name, void **result) {
     *result = (void *)memory_immutable;
   else if (matches(name, "__dyld_image_path_containing_address"))
     *result = (void *)image_path_containing_address;
+  else if (matches(name, "__dyld_dlopen_internal"))
+    *result = (void *)open_bound;
+  else if (matches(name, "__dyld_dlsym_internal"))
+    *result = (void *)symbol_bound;
+  else if (matches(name, "__dyld_dlclose"))
+    *result = (void *)close_bound;
   else if (matches(name, "__dyld_dladdr"))
     *result = (void *)header_address;
   else if (matches(name, "__dyld_process_is_restricted"))
