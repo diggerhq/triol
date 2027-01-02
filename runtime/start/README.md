@@ -865,9 +865,15 @@ errors are outside this experiment.
 
 The same slot supports K01 workq_open (367) and workq_kernreturn
 (368) for one thread request (0x20) and thread return (4). The registered
-workqueue entry gets a guarded anonymous stack. Return parks the worker
-until the next request reuses its stack and port. The idle worker retains
-the slot until process exit. Requests while busy fail with ENOMEM.
+workqueue entry gets a guarded anonymous stack. An active workqueue
+thread may request one more invocation for its own return. K01 consumes
+that request on operation 4, starting a fresh upcall with the same stack
+and port. Without a pending request the worker parks and retains its
+slot until process exit. Further requests while one is pending, requests
+from main while busy and requests during detached work fail with ENOMEM.
+The signed workq_reuse fixture checks a default to overcommit default
+handoff, a utility handoff and an idle wake. It rejects a competing
+request and checks exact entry counts, flags, stack, port and TSD.
 K01 converts the requested pthread priority to the worker's QoS ordinal
 and overcommit flag for Dispatch root selection. The signed fixture
 checks the default, overcommit interactive and utility roots before

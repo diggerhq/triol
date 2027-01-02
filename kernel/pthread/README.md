@@ -17,8 +17,9 @@ that runs multi-threaded programs through them.
 
 **First thread-request policy.** The pool counts outstanding requests
 and keeps one priority for the batch. Mixed priorities queued concurrently
-behind a full pool are not supported reliably. C05 allows only one request
-and rejects requests while busy. A request goes to an idle workqueue thread first (unparked with
+behind a full pool are not supported reliably. C05 allows the active worker to
+queue one follow-up for its own return. Further requests cannot overwrite
+that priority. A request goes to an idle workqueue thread first (unparked with
 `WQ_FLAG_THREAD_REUSE`), else to a new one while the pool is under its cap
 (default 4), else it waits until a thread calls `THREAD_RETURN`, which reuses
 that thread at once. With nothing pending a returning thread parks. New

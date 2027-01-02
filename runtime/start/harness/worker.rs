@@ -304,6 +304,9 @@ pub extern "C" fn c05_reschedule(
     let threads = &mut pair.threads;
     let current = threads.current();
     threads.set_tpidrro(current, tls[0]);
+    // With one workqueue slot only its current owner can promise a
+    // THREAD_RETURN. Let K01 keep one request for that handoff.
+    let requeue = request && current != pair.main && local.pthread.wq.live() == 1;
     let mut exited = false;
     let mut parked = false;
     if nr == WAIT_UNTIL {
@@ -332,7 +335,11 @@ pub extern "C" fn c05_reschedule(
                 || local.pthread.registration().is_none_or(|r| r.wqthread == 0))
         {
             result(&mut frame, Err(EINVAL));
-        } else if request && threads.live() == 2 && local.pthread.wq.idle() == 0 {
+        } else if request
+            && (local.pthread.wq.pending != 0
+                || (!requeue && threads.live() == 2 && local.pthread.wq.idle() == 0))
+        {
+            // Reject before dispatch so the accepted priority cannot be overwritten.
             result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
         } else {
             let mut rights = Rights {
@@ -351,9 +358,9 @@ pub extern "C" fn c05_reschedule(
                 Outcome::Blocked => parked = true,
                 _ => unreachable!("unexpected worker operation"),
             }
-            // K01 queues an unfulfilled request. C05 has no asynchronous
-            // allocator or second worker, so report failure synchronously.
-            if request && local.pthread.wq.pending != 0 {
+            // Without an active worker there is no future return to
+            // service a failed allocation. Report that failure synchronously.
+            if request && !requeue && local.pthread.wq.pending != 0 {
                 local.pthread.wq.pending = 0;
                 result(&mut frame, Err(tirol_pthread::abi::errno::ENOMEM));
             }
