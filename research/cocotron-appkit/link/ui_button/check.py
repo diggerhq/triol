@@ -5,7 +5,7 @@ import argparse
 import os
 import subprocess
 import sys
-from collections import Counter
+from collections import Counter, namedtuple
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -16,6 +16,11 @@ from link.ui_representable import check as prior
 from link.ui_routing import shims
 
 require = probe.require_equal
+
+# A measured import group beyond the named layers: its imports.txt, the
+# optimized client's demand sources, support exports outside the measured
+# count, and group names the client binds through support instead.
+Group = namedtuple("Group", "name imports demand support drop")
 
 
 def sources(a, work, target):
@@ -209,6 +214,7 @@ def check_group(
     transition=None,
     popover=None,
     foundation=None,
+    groups=(),
 ):
     work = a.work
     work.mkdir()
@@ -258,6 +264,7 @@ def check_group(
         *([selection / "SelectionDemand.swift"] if selection else []),
         *([transition / "TransitionDemand.swift"] if transition else []),
         *([popover / "PopoverDemand.swift"] if popover else []),
+        *[f for g in groups for f in g.demand],
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -301,6 +308,8 @@ def check_group(
         group |= layout.read(transition / "imports.txt")
     if popover:
         group |= layout.read(popover / "imports.txt")
+    for g in groups:
+        group |= layout.read(g.imports)
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -443,6 +452,11 @@ def check_group(
         require("popover support outside measured imports", support & (strong | weak), set())
         names |= support
         demand |= support
+    for g in groups:
+        require(f"{g.name} support outside measured imports", g.support & (strong | weak), set())
+        require(f"{g.name} replaced demand in its group", g.drop <= group, True)
+        names |= g.support
+        demand = (demand - g.drop) | g.support
     layout.write_names(work / "exports", names)
     ids = [
         prior.CORE,

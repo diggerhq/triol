@@ -79,7 +79,7 @@ def raster_source():
     return raster
 
 
-def native(a, extra, prepare=prepare, additional=None, link_raster=False):
+def native(a, extra, prepare=prepare, additional=None, link_raster=False, module_flags=(), library_flags=()):
     old_client = a.work / "FillClient.swift"
     old_client.write_bytes((shapes.HERE / "Client.swift").read_bytes())
     baseline = shapes.HERE / "Raster.swift"
@@ -147,10 +147,11 @@ def native(a, extra, prepare=prepare, additional=None, link_raster=False):
             "-rpath",
             "-Xlinker",
             lib,
+            *library_flags,
         ]
         if link_raster
-        else [],
-        module_flags=["-I", raster] if link_raster else [],
+        else [*library_flags],
+        module_flags=[*(["-I", raster] if link_raster else []), *module_flags],
     )
 
 
