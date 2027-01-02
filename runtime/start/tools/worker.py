@@ -29,7 +29,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 extra=["--aliases", "--verify-signatures"])
             if rc:
                 raise RuntimeError((result, err))
-            serial = run["qemu"](str(dest), str(out/"kernel.elf"), 10)
+            # The enabled client measures 9.25 seconds of semaphore waits.
+            serial = run["qemu"](str(dest), str(out/"kernel.elf"), 20 if enabled == "1" else 10)
             if f"C05 K EXIT status={status} via=libSystem" not in serial:
                 raise RuntimeError((label, serial[-1000:]))
             print("PASS signed worker", label, status)

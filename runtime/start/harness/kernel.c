@@ -337,11 +337,11 @@ static u32 semaphore_timedwait(u32 port, u32 sec, u32 nsec) {
   extern u32 c05_has_peer(const struct files *);
   if (c05_has_peer(&C05_FILES)) return unsupported;
 #endif
-  /* Bound synchronous EL1 work as in runloop.rs. With a 32-bit frequency
-   * the product fits in u64. Round up so a partial tick never expires early. */
-  if (sec > 1 || (sec && nsec)) return unsupported;
+  /* Bound synchronous EL1 work to five seconds. Convert the two fields
+   * separately so even a 32-bit frequency fits, rounding partial ticks up. */
+  if (sec > 5 || (sec == 5 && nsec)) return unsupported;
   if (!hz || hz > 0xfffffffful) return 5; /* KERN_FAILURE */
-  const u64 duration = sec ? hz : (hz * nsec + 999999999ul) / 1000000000ul;
+  const u64 duration = sec * hz + (hz * nsec + 999999999ul) / 1000000000ul;
   const u64 start = ticks_now();
   while (ticks_now() - start < duration) __asm__ volatile("yield");
   return timed_out;

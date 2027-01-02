@@ -46,7 +46,8 @@ static word now(void) {
 }
 static unsigned sem;
 static void work(word arg) {
-  if (arg == 4 && call(-38,sem,0,1000000,0,0,0) != 46)
+  if (arg == 4 && (call(-38,sem,0,1000000,0,0,0) != 46 ||
+                   call(-38,sem,4,250000001,0,0,0) != 46))
     call(1,188,0,0,0,0,0);
   if (arg == 1) {
     if (!sleeping) call(1,175,0,0,0,0,0);
@@ -146,7 +147,17 @@ int main(void) {
   if (call(-31,(word)msg,3,40,56,reply,0) || msg[5] != 3518 || !msg[7]) return 187;
   sem = msg[7];
   if (call(-38,sem,0,1000000,0,0,0) != 49) return 189;
+  // Dispatch can pass a five-second deadline as four seconds plus a
+  // remainder. Measure both that form and the inclusive limit at EL0.
+  word hz;
+  __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
   word begin = now();
+  if (!hz || call(-38,sem,4,250000001,0,0,0) != 49) return 210;
+  word elapsed = now() - begin;
+  if (elapsed < 4 * hz || (elapsed - 4 * hz) * 1000000000ul < hz * 250000001ul) return 211;
+  begin = now();
+  if (call(-38,sem,5,0,0,0,0) != 49 || now() - begin < 5 * hz) return 212;
+  begin = now();
   if (timed_wait(0x100000100ul, 1000000) != -(60 + 256) ||
       (now() - begin) * ratio[0] < 1000000ul * ratio[1]) return 178;
   if (timed_wait(0x100000100ul, 0) != -78 ||

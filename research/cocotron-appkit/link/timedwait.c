@@ -28,7 +28,7 @@ int main(void) {
   unsigned port = msg[7];
   if (timed(port, (interval){0,1000000000}) != 18) return 11;
   if (timed(port, (interval){0,0}) || timed(port, (interval){0,0}) != 49) return 12;
-  if (timed(port, (interval){2,0}) != 46) return 13;
+  if (timed(port, (interval){5,1}) != 46) return 13;
   word hz;
   __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(hz));
   word start = ticks();
