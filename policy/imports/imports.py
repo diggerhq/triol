@@ -155,6 +155,41 @@ def is_license_file(rel, rules):
     return matches(rules["license_files"], os.path.basename(rel))
 
 
+def zsh_notice(data, rules, rel=""):
+    # Some secondary grants occur well past the header (compat.c, FAQ).
+    norm = normalize(data)
+    header_text = normalize(data[:16384])
+    header = fingerprint(header_text, rules)
+    # Match restrictions across comment leaders and line breaks. Shell
+    # completion entries can also describe proprietary software (quoted
+    # 'key:description' or escaped key\:description), outside a notice.
+    if re.search(r"\bredistribution (?:and use )?(?:is |are )?"
+                 r"(?:prohibited|not permitted)\b", header_text):
+        return "NOASSERTION"
+    for line in data[:16384].splitlines():
+        if rel.startswith("Completion/") and re.match(rb"""\s*(?:['"][\w-]+:|[\w-]+\\:)""", line):
+            continue
+        if re.search(rb"(?i)\b(?:proprietary|confidential)\b", line):
+            return "NOASSERTION"
+    for fp in rules.get("zsh_fingerprints", []):
+        if all(phrase in norm for phrase in fp["all"]):
+            if fp.get("additional"):
+                if not any(f["id"] == "LicenseRef-Zsh" and all(p in norm for p in f["all"])
+                           for f in rules["fingerprints"]):
+                    return header or "NOASSERTION"
+                return "LicenseRef-Zsh AND " + fp["id"]
+            return fp["id"]
+    # Zsh grants also reserve rights. Only block fallback when no grant
+    # matches, even if the reservation follows a copyright on the same line.
+    if not header and re.search(r"\ball rights reserved\b", header_text):
+        return "NOASSERTION"
+    if not header and re.search(
+            rb"(?im)^\s*(?:/\*+|\*|#+|//|dnl)?\s*"
+            rb"(?:permission is (?:hereby )?granted|licensed under)\b", data[:16384]):
+        return "NOASSERTION"
+    return header
+
+
 def scan_licenses(root, files, rules, overrides=()):
     """Per-file licence: SPDX tag, header fingerprint, override, then directory licence."""
     dir_lic, result = {}, {}
@@ -167,26 +202,33 @@ def scan_licenses(root, files, rules, overrides=()):
                 dir_lic.setdefault(d, (lid, rel))
     for rel in files:
         data = read(root, rel)
-        lid, how = None, None
+        d = os.path.dirname(rel)
+        while d and d not in dir_lic:
+            d = os.path.dirname(d)
+        default, source = dir_lic.get(d, (None, None))
+        zsh = default == "LicenseRef-Zsh"
+        lid = how = None
         if is_text(data):
-            lid = spdx_tag(data)
-            how = "spdx-tag" if lid else None
-            if not lid:
-                lid = fingerprint(normalize(data[:16384] if not is_license_file(rel, rules)
-                                            else data), rules)
-                how = "licence-text" if lid else None
+            tag = spdx_tag(data)
+            if zsh:
+                lid = zsh_notice(data, rules, rel)
+            elif not tag:
+                lid = fingerprint(normalize(data if is_license_file(rel, rules)
+                                            else data[:16384]), rules)
+            how = "licence-text" if lid else None
+            if tag:
+                if zsh and lid and tag != lid:
+                    lid, how = "NOASSERTION", "conflicting SPDX tag"
+                else:
+                    lid, how = tag, "spdx-tag"
         for ov in overrides:
             if matches([ov["glob"]], rel):
-                lid, how = ov["license"], "override: " + ov["evidence"]
-        if not lid:
-            d = os.path.dirname(rel)
-            while True:
-                if d in dir_lic:
-                    lid, how = dir_lic[d][0], "directory: " + dir_lic[d][1]
-                    break
-                if not d:
-                    break
-                d = os.path.dirname(d)
+                if zsh and lid and ov["license"] != lid:
+                    lid, how = "NOASSERTION", "conflicting override"
+                else:
+                    lid, how = ov["license"], "override: " + ov["evidence"]
+        if not lid and default:
+            lid, how = default, "directory: " + source
         result[rel] = {"license": lid or "NOASSERTION", "evidence": how or "none"}
     return result
 
@@ -614,6 +656,15 @@ def check_dest(root, dest_rel, rules, pol):
             errors.append({"code": "MISSING_FILE", "file": r, "msg": "recorded but absent"})
     for h in deny_scan(d, files, rules):
         errors.append({"code": h["code"], "file": h["file"], "msg": h["why"]})
+    # A valid tree digest alone cannot detect a relabelled SPDX entry.
+    zsh_claims = [e for e in report["files"] if e["license"].startswith("LicenseRef-Zsh")]
+    if zsh_claims:
+        scanned = scan_licenses(d, files, rules)
+        for entry in zsh_claims:
+            r = entry["path"]
+            if r in scanned and scanned[r]["license"] != entry["license"]:
+                errors.append({"code": "LICENSE_MISMATCH", "file": r,
+                               "msg": "SPDX.json disagrees with file notice"})
     for e in report["files"]:
         v = license_verdict(e["license"], pol)
         if v:

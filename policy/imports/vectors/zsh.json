@@ -1,0 +1,22 @@
+{
+  "LICENCE": "LicenseRef-Zsh",
+  "Src/main.c": "LicenseRef-Zsh",
+  "Src/zsh.h": "LicenseRef-Zsh",
+  "Src/compat.c": "LicenseRef-Zsh AND BSD-3-Clause",
+  "Src/openssh_bsd_setres_id.c": "LicenseRef-Zsh AND ISC",
+  "Src/pattern.c": "LicenseRef-Zsh AND Spencer-86",
+  "Completion/Linux/Command/_qdbus": "GPL-2.0-only",
+  "Completion/openSUSE/Command/_osc": "GPL-2.0-only",
+  "Completion/openSUSE/Command/_zypper": "GPL-2.0-only",
+  "Completion/Unix/Command/_darcs": "GPL-2.0-or-later",
+  "Doc/zsh.texi": "LicenseRef-Zsh-Manual",
+  "Doc/zsh.yo": "LicenseRef-Zsh-Manual",
+  "Etc/FAQ": "LicenseRef-Zsh-FAQ",
+  "Etc/FAQ.yo": "LicenseRef-Zsh-FAQ",
+  "config.guess": "GPL-3.0-or-later WITH Autoconf-exception-generic-3.0",
+  "config.sub": "GPL-3.0-or-later WITH Autoconf-exception-generic-3.0",
+  "configure": "FSFUL",
+  "install-sh": "X11",
+  "mkinstalldirs": "LicenseRef-Public-Domain",
+  "Test/A01grammar.ztst": "LicenseRef-Zsh"
+}

@@ -87,3 +87,29 @@ Replace the fetch.py invocation from the repository root with
 d=frameworks/AppKit/linebreak-ucd
 python3 -I policy/imports/imports.py import "$d/import/ucd-15.1.0.json" --dest "$d/third_party/ucd"
 ```
+
+## Zsh 5.9 (I01-1-1)
+
+`specs/zsh.json` reproduces I05-2 (#424, e7eaa63b), including its two exclusions.
+The grant in LICENCE requires preservation of two paragraphs and explicitly
+defers to individual files. We use `LicenseRef-Zsh` to preserve that distinction
+from MIT. Only trees governed by that grant use the extra fingerprints. Some
+notices extend beyond the header, including the Berkeley terms in compat.c
+and the FAQ grant. Mixed grants use AND. For Misc/make-zsh-urls we select
+the offered zsh terms. Unrecognised restrictive headers and contradictory
+tags or overrides fail closed. This is a phrase scan, not legal review.
+
+From the repository root, run the production check in a temporary directory:
+
+```sh
+python3 policy/imports/imports.py --root "$(mktemp -d)" import policy/imports/specs/zsh.json
+```
+
+At base 7242232c A11 blocks the import. Even LICENCE alone needs review
+(`LICENSE_ESCALATE`). The seven missing identifiers are listed in
+`verify_zsh.py`. The importer does not approve them. Run
+`python3 policy/imports/verify_zsh.py` to exercise the pinned import with
+those identifiers added to a test-only policy in memory. It checks the tree
+digest and 20 manually selected notices in `vectors/zsh.json`, changes a GPL
+completion's report entry and replaces the main.c notice. No source is kept.
+Independent verification and approval remain with the coordinator and A11.
