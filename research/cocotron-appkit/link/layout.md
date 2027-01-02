@@ -1,0 +1,22 @@
+# Layout reexports
+
+Use the AppKit probe's pinned source tree and unwrapped LLVM 21.1.8.
+Initialize the metal and libcxx gitlinks under SRC/darling. Run from
+research/cocotron-appkit with a fresh output directory each time.
+
+    python3 -IB link/layout.py SRC BASELINE
+    python3 -IB link/layout.py SRC FRESH --sdk SDK
+
+The first command isolates the same eight CoreAutoLayout units and one
+CollectionViewCore unit used by appkit.py. It pins both diagnostic images
+and checks that CoreAutoLayout defines all 312 names requested through
+weak lookup. There are 72 and 17 additional flat imports respectively.
+
+The second command also attempts strict links. Use the source-built I02
+root from the [text probe](README.md) with libc++.1.dylib and its reexports
+at their install paths. No default library search paths are used.
+The check pins both strict images, their exports and their import ordinals.
+CollectionViewCore binds all 17 external names directly. CoreAutoLayout
+binds 70 directly, retains the 312 local weak lookups and uses weak lookup
+for the C++ operators __Znwm and __ZdlPvm. These are required imports.
+Neither library has a flat lookup. No guest installation or layout execution.
