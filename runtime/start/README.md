@@ -459,8 +459,10 @@ Signed P/I/K mode in `bash runtime/start/check.sh` uses three processes.
 The parent registers a receive port, an exec listener validates the
 registration and a second exec client requests its parent's port. The
 listener validates the PID version via task_info before returning a
-COPY_SEND descriptor and that version. It exits before the client sends
-the AXRole query to the parent. The parent checks the live send-once
+COPY_SEND descriptor and that version. The listener stays live through
+two lookups and two AXRole exchanges. A third lookup after the parent
+destroys its receive right returns process-not-found (-600), no port and
+version zero even though the PID and version still match. The parent checks the live send-once
 right and returns kAXErrorAttributeUnsupported. The client authenticates
 that error and rejects mismatched sender and version. The test also checks
 short-buffer retry, cleanup, one-shot consumption and actual elapsed time
@@ -468,13 +470,37 @@ for an empty receive.
 
 The fixture uses canonical binary plists (16-bit PID and 8-bit version)
 and the pinned AXMessage encoding. It tests transport only. It does not
-start the real listener or validate a role. A persistent listener plus
-two peers needs another parked context. A live AXServerStart needs its
+start the real listener or validate a role. A live AXServerStart needs its
 receive thread and CFRunLoop in the same process.
 
- AXServerCreateElement and AXServerGetToken are local only.
+AXServerCreateElement and AXServerGetToken are local only.
 AXCodec.c:561 uses hidden axElementCreate for authenticated remote
 elements. Token zero names the application and cannot identify a window.
+
+### Two parked tasks and Mach notifications
+
+An additional stopped context lets both exec images and their parent
+participate in timed IPC using the existing three address spaces.
+`c05_rotate_parked` swaps both saved IPC/VFS slots alongside the C frames.
+A worker adapter must rotate its saved per-process state there too.
+The running task never changes during rotation. The existing exchange
+and resume hooks still own teardown. A fourth process cannot start.
+
+Trap -77 accepts the delayed SEND_POSSIBLE request used by libdispatch
+for send death (66, sync 0) and DEAD_NAME (72, sync 0 or 1). The eight
+watch slots hold send-once rights in the corresponding EL1 service space.
+Cancellation and replacement return the previous right. Before EL0
+resumes, a dead watched name produces one kernel-stamped message with
+an extra dead-name reference. A full queue defers delivery. Dropping
+the final send reference instead produces PORT_DELETED. This subset
+supports send-only names. No send-possible arming or dispatch worker
+upcall is provided.
+
+The P/I/K test verifies cancellation, invalid output memory, replacement,
+a live registration, death of the provider port and process exit of the
+listener. It checks notification ID, kernel trailer, name and reference
+counts. Interface facts from Darling XNU 45136fd1 osfmk/mach/notify.h,
+osfmk/ipc/mach_port.c and libdispatch src/event/event_kevent.c.
 
 ### Child exec in the QEMU harness
 

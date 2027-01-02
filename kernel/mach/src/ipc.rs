@@ -495,6 +495,30 @@ impl Ipc {
         self.copyout(to, e.port, Right::Send).ok()
     }
 
+    /// Create a send-once right from a receiver or transfer an existing
+    /// send-once right between two spaces. Reserve copyout before copyin.
+    pub fn transfer_once(
+        &mut self,
+        from: TaskId,
+        name: u32,
+        to: TaskId,
+        make: bool,
+    ) -> Option<u32> {
+        let kind = self.port_type(from, name).ok()?;
+        let disp = if make && kind & (1 << 17) != 0 {
+            MAKE_SEND_ONCE
+        } else if !make && kind == 1 << 18 {
+            MOVE_SEND_ONCE
+        } else {
+            return None;
+        };
+        if self.free_names(to) == 0 {
+            return None;
+        }
+        let right = self.copyin(from, name, disp, Slot::Reply).ok()?;
+        Some(self.copyout_carried(to, right))
+    }
+
     /// Task whose task port `name` names with a send right in `t` (kernelrpc target).
     pub fn task_of_name(&self, t: TaskId, name: u32) -> Option<TaskId> {
         let e = self.space(t)?.entries[self.lookup(t, name)?];

@@ -59,10 +59,11 @@ static struct context {
   u64 id, parent, group, tid, tsd, frame[34], *arena, deadline;
   u32 bank, tables, signing, alt, version;
   struct tirol_fp_state fp;
-} parked;
+} parked, second;
 static u64 stream_ino, receive_deadline;
 
 static int has_group(int group) {
+  if (second.id && group == (int)second.group) return 1;
   if (parked.id && group == (int)parked.group) return 1;
   for (unsigned i = 0; i < nexited; ++i)
     if (group == (int)exited[i].group) return 1;
@@ -90,7 +91,7 @@ static u32 reap_child(u64 *f) {
 }
 
 static u32 start_child(u64 *f) {
-  if (parked.id && parked.bank == 2) return 35; /* no spare exec bank */
+  if (second.id || (parked.id && parked.bank == 2)) return 35; /* no spare exec bank */
   if (suspended.parent_pid || nexited + !!parked.id >= MAX_EXITED) return 35; /* EAGAIN */
   if (!pid || pid >= 0x7ffffffful || suspended.next_pid >= 0x7ffffffful) return 35;
   if (last_version == ~0u) return 35;
@@ -121,6 +122,17 @@ static u32 start_child(u64 *f) {
 extern u64 c05_blocking_pipe(struct files *, int);
 extern void c05_park(struct files *, struct ports *);
 extern void c05_exchange(struct files *, struct ports *, u32);
+
+/* The two saved frames and their IPC/VFS state always move together.
+ * No new mapping is needed. Each exec child keeps its own bank. */
+extern void c05_rotate_parked(void);
+static void rotate_parked(void) {
+  struct context tmp;
+  copy_words(&tmp, &parked, sizeof tmp);
+  copy_words(&parked, &second, sizeof tmp);
+  copy_words(&second, &tmp, sizeof tmp);
+  c05_rotate_parked();
+}
 
 static void capture(struct context *c, u64 *f) {
   c->id = pid;
@@ -188,17 +200,24 @@ static int yield_receive(u64 *f, u32 ms) {
   u64 now = ticks_now();
   if (!receive_deadline) receive_deadline = now + (hz * ms + 999) / 1000;
   if (now >= receive_deadline) return 0;
-  if (parked.id && parked.frame[16] == (u64)-31 && parked.deadline) {
-    f[31] -= 4;
-    exchange(f, 0);
-    return 1;
-  }
+  /* With a waiting listener in bank 1, detach the client in bank 2
+   * from the fork snapshot too. Resume the parent once, as fork requires. */
+  if (replaced == 2 && parked.id && parked.bank == 1 && parked.deadline && !second.id)
+    rotate_parked();
   if (!parked.id && replaced && suspended.parent_pid) {
     f[31] -= 4;
     stream_ino = 0;
     capture(&parked, f);
     c05_park(&C05_FILES, &C05_PORTS);
+    if (second.id) rotate_parked();
     return_to_shell(f);
+    return 1;
+  }
+  if (second.id && !parked.deadline) rotate_parked();
+  if (parked.id && parked.frame[16] == (u64)-31 && parked.deadline) {
+    f[31] -= 4;
+    exchange(f, 0);
+    if (second.id) rotate_parked();
     return 1;
   }
   /* With no other Mach waiter, this single thread cannot receive
@@ -240,6 +259,13 @@ static int yield_pipe(u64 nr, u64 *f) {
 
 static void finish_child(u64 *f, u32 status) {
   exited[nexited++] = (struct exited_child){pid, suspended.child_group, status};
+  if (second.id) {
+    // Prefer a parent blocked in wait4 so it can reap this exit.
+    if (!second.bank) rotate_parked();
+    exchange(f, 1);
+    rotate_parked();
+    return;
+  }
   if (parked.id && (replaced == 1 || (replaced == 2 && !parked.bank))) {
     exchange(f, 1);
     return;
@@ -278,6 +304,9 @@ static int child_call(u64 nr, u64 *f) {
   } else if (nr == 7 || nr == 400) {
     err = reap_child(f);
     int target = (int)f[0];
+    if (err == 10 && !suspended.parent_pid && second.id &&
+        (target == (int)second.id || (target < -1 && target == -(int)second.group)))
+      rotate_parked();
     if (err == 10 && !suspended.parent_pid && parked.id &&
         (target == -1 || target == (int)parked.id ||
          (!target && parked.group == pid) || target == -(int)parked.group)) {
