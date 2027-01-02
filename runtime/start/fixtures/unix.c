@@ -52,18 +52,22 @@ static int check_errors(long fd) {
 static long events(long fd, struct event64 *in, struct event64 *out, word flags) {
   return submit(369, fd, in, out, flags);
 }
-static word trap(long selector, word a, word b, word c, word d, word e) {
+static word trap_args(long selector, word a, word b, word c, word d, word e, word f, word g) {
   register word x0 __asm__("x0") = a;
   register word x1 __asm__("x1") = b;
   register word x2 __asm__("x2") = c;
   register word x3 __asm__("x3") = d;
   register word x4 __asm__("x4") = e;
-  register word x5 __asm__("x5") = 0;
-  register word x6 __asm__("x6") = 0;
+  register word x5 __asm__("x5") = f;
+  register word x6 __asm__("x6") = g;
   register long nr __asm__("x16") = selector;
   __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x3),
                    "r"(x4), "r"(x5), "r"(x6), "r"(nr) : "memory", "cc");
   return x0;
+}
+
+static word trap(long selector, word a, word b, word c, word d, word e) {
+  return trap_args(selector,a,b,c,d,e,0,0);
 }
 
 static unsigned destroy_port(unsigned task, unsigned reply, unsigned name) {
@@ -77,6 +81,16 @@ static int check_ports(void) {
   const word guard = 0x123456789abcdef0ul;
   struct { unsigned flags, limit; word reserved[2]; } options = {0x33,1,{0,0}};
   if (trap(-16,task,3,(word)&set,0,0) || !set) return 83;
+  const unsigned poll = 0x07000906, timeout = 0x10004003, invalid = 0x10004002;
+  unsigned buffer[768];
+  buffer[0] = 0xabcdef;
+  if (trap(-31,(word)buffer,poll,0,sizeof buffer,set) != timeout ||
+      trap(-31,(word)buffer,poll,0,sizeof buffer,task) != invalid ||
+      trap(-31,(word)buffer,poll,0,sizeof buffer,0) != invalid ||
+      trap(-31,(word)buffer,poll & ~0x100u,0,sizeof buffer,set) != 0x10000010 ||
+      trap_args(-31,(word)buffer,poll,0,sizeof buffer,set,1,0) != 0x10000010 ||
+      trap_args(-31,(word)buffer,poll,0,sizeof buffer,set,0,1) != 0x10000010 ||
+      trap(-31,(word)buffer,poll,24,sizeof buffer,set) != 0x10000010) return 92;
   options.limit = ~0u;
   for (int i=0; i<40; i++)
     if (trap(-24,task,(word)&options,guard,(word)&port,0) != 18 || port) return 91;
@@ -84,9 +98,13 @@ static int check_ports(void) {
   for (int i=0; i<40; i++) {
     if (trap(-24,task,(word)&options,guard,(word)&port,0) || !port ||
         trap(-22,task,port,set,0,0)) return 84;
+    if (trap(-31,(word)buffer,poll,0,sizeof buffer,set) != timeout ||
+        trap(-31,(word)buffer,0x102,0,sizeof buffer,port) != timeout ||
+        buffer[0] != 0xabcdef) return 93;
     if (destroy_port(task,reply,port) != 17 || !trap(-25,task,port,-1,guard ^ (1ul << 40),0) ||
         trap(-22,task,port,set,0,0) != 11) return 85;
     if (trap(-25,task,port,-1,guard,0) || trap(-22,task,port,set,0,0) != 15) return 86;
+    if (trap(-31,(word)buffer,poll,0,sizeof buffer,port) != invalid) return 94;
     options.flags = 0x31;
   }
   if (trap(-24,task,1,guard,(word)&port,0) != 1 ||
