@@ -163,3 +163,69 @@ fn layout_matches_vector() {
         ));
     }
 }
+
+#[test]
+fn launcher_placement_and_hit_routing() {
+    use tirol_shell::host::WindowHost;
+    use tirol_shell::shell::Step;
+    let (mut s, mut h, mut out) = drive(&[click(0), click(1)]);
+    let pinned = s.launcher().work_area();
+    assert_eq!((pinned.x, pinned.y, pinned.w, pinned.h), (64, 28, 736, 572));
+    assert_eq!(
+        s.step(&mut h, Event::AutoHide(true), &mut out),
+        Step::Redraw
+    );
+    let full = s.launcher().work_area();
+    assert_eq!((full.x, full.y, full.w, full.h), (0, 28, 800, 572));
+    assert_eq!(h.windows()[0].rect.x, 32);
+    s.step(&mut h, Event::Click { x: 40, y: 120 }, &mut out);
+    assert_eq!(s.focused(), Some((0, 2)));
+    for (x, y, expected) in [
+        (0, 27, false),
+        (1, 28, false),
+        (0, 28, true),
+        (63, 599, false),
+    ] {
+        assert_eq!(
+            s.step(&mut h, Event::Motion { x, y }, &mut out) == Step::Redraw,
+            expected
+        );
+    }
+    assert_eq!(
+        s.step(&mut h, Event::AutoHide(true), &mut out),
+        Step::Continue
+    );
+    assert!(s.launcher().visible());
+    assert_eq!(s.launcher().work_area(), full);
+    s.step(&mut h, Event::Click { x: 40, y: 120 }, &mut out);
+    assert_eq!(s.focused(), Some((1, 3)));
+    assert_eq!(
+        s.step(&mut h, Event::Motion { x: 64, y: 120 }, &mut out),
+        Step::Redraw
+    );
+    assert!(!s.launcher().visible());
+    s.step(&mut h, Event::AutoHide(false), &mut out);
+    assert_eq!(s.launcher().work_area(), pinned);
+    assert_eq!(h.windows()[0].rect.x, 96);
+}
+
+#[test]
+fn redraw_without_checkpoint() {
+    use tirol_shell_x01_stub::run;
+    let mut frame = vec![0; WIDTH * HEIGHT];
+    for (e, pixel) in [
+        (Event::AutoHide(true), WALL),
+        (Event::Motion { x: 0, y: 40 }, RAIL),
+        (Event::AutoHide(false), RAIL),
+    ] {
+        run(
+            &[Event::AutoHide(true), e, Event::End],
+            &[0; 16],
+            &mut frame,
+            &Records::default(),
+            |_| {},
+            |_, _| panic!(),
+        );
+        assert_eq!(frame[40 * WIDTH], pixel);
+    }
+}

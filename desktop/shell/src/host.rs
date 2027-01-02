@@ -59,6 +59,8 @@ pub enum HostError {
 }
 
 pub trait WindowHost {
+    /// Reflow against the persistent work area. Overlay reveals never resize it.
+    fn work_area_changed(&mut self, area: Rect);
     /// Starts an app. The host records `T0 START <launch>`.
     fn launch(&mut self, app: AppId) -> Result<Launch, HostError>;
     /// Raises the app's window and gives it keyboard focus.
