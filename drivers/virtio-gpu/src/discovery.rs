@@ -76,6 +76,9 @@ pub fn probe<T: Transport>(
     read: &dyn Fn(usize) -> u32,
     version: u32,
 ) -> Result<(u32, u32, u32), Error> {
+    if version < 0x402000 {
+        return Err(Error::Unsupported("Vulkan 1.2 instance"));
+    }
     let page = Page { read, version };
     page.query(
         g,
@@ -85,7 +88,7 @@ pub fn probe<T: Transport>(
             0, 1, // vkCreateInstance with reply
             1, 0, 1, 0, 0, 0, // VkInstanceCreateInfo, no chain or flags
             1, 0, 0, 0, 0, // VkApplicationInfo
-            0, 0, 0, 0, 0, 0, 0x401000, // unnamed application and engine, Vulkan 1.1
+            0, 0, 0, 0, 0, 0, 0x402000, // unnamed application and engine, Vulkan 1.2
             0, 0, 0, 0, 0, 0, // no layers or extensions
             0, 0, 1, 0, INSTANCE, 0, // default allocator and output handle
         ],
@@ -122,7 +125,91 @@ pub fn probe<T: Transport>(
     if timeline > 1 {
         return Err(Error::Unexpected(timeline));
     }
+    if api < 0x402000 || timeline == 0 {
+        return Err(Error::Unsupported("Vulkan 1.2 timeline semaphore"));
+    }
+    submit(&page, g)?;
     page.query(g, 2304, 4, &[1, 1, INSTANCE, 0, 0, 0])?; // vkDestroyInstance
     page.expect(2304, &[1])?;
     Ok((api, kind, timeline))
+}
+
+// Queue family zero on the software renderer. Require graphics support
+// before requesting its first queue. All handles here are guest IDs.
+fn submit<T: Transport>(page: &Page<'_>, g: &mut Gpu<T>) -> Result<(), Error> {
+    const LOGICAL: u32 = 102;
+    const QUEUE: u32 = 103;
+    const SEM: u32 = 104;
+    page.query(g, 2944, 48, &[7, 1, DEVICE, 0, 1, 0, 1, 1, 0])?;
+    page.expect(2944, &[7, 1, 0, 1, 1, 0])?;
+    if page.word(2968) & 1 == 0 || page.word(2972) == 0 {
+        return Err(Error::Unsupported("graphics queue"));
+    }
+    #[rustfmt::skip]
+    let create_device = [
+        11, 1, DEVICE, 0, // vkCreateDevice
+        1, 0, 3, 1, 0, TIMELINE, 0, 0, 1, // enable timeline semaphore
+        0, 1, 1, 0, // flags and one queue create info
+        2, 0, 0, 0, 0, 1, 1, 0, 1.0f32.to_bits(), // family 0, priority 1
+        0, 0, 0, 0, 0, 0, 0, 0, // no layers, extensions or legacy features
+        0, 0, 1, 0, LOGICAL, 0, // default allocator, output
+    ];
+    page.query(g, 3024, 24, &create_device)?;
+    page.expect(3024, &[11, 0, 1, 0, LOGICAL, 0])?;
+    #[rustfmt::skip]
+    let get_queue = [
+        155, 1, LOGICAL, 0, // vkGetDeviceQueue2
+        1, 0, 1_000_145_003, 1, 0, // VkDeviceQueueInfo2
+        1_000_384_005, 0, 0, 1, // Venus renderer ring index 1
+        0, 0, 0, 1, 0, QUEUE, 0, // flags, family, index, output
+    ];
+    page.query(g, 3072, 20, &get_queue)?;
+    page.expect(3072, &[155, 1, 0, QUEUE, 0])?;
+    #[rustfmt::skip]
+    let create_semaphore = [
+        40, 1, LOGICAL, 0, 1, 0, 9, 1, 0, // vkCreateSemaphore
+        1_000_207_002, 0, 0, 1, 0, 0, // timeline, initial value zero
+        0, 0, 0, 1, 0, SEM, 0,
+    ];
+    page.query(g, 3120, 24, &create_semaphore)?;
+    page.expect(3120, &[40, 0, 1, 0, SEM, 0])?;
+    let counter = [172, 1, LOGICAL, 0, SEM, 0, 1, 0]; // vkGetSemaphoreCounterValue
+    page.query(g, 3168, 24, &counter)?;
+    page.expect(3168, &[172, 0, 1, 0, 0, 0])?;
+    let signal = if cfg!(feature = "wrong-signal") { 6 } else { 7 };
+    #[rustfmt::skip]
+    let queue_submit = [
+        18, 1, QUEUE, 0, 1, 1, 0, 4, 1, 0, // vkQueueSubmit, one VkSubmitInfo
+        1_000_207_003, 0, 0, // VkTimelineSemaphoreSubmitInfo
+        0, 0, 0, 1, 1, 0, signal, 0, // one signal value
+        0, 0, 0, 0, 0, 0, 0, 0, // no waits or command buffers
+        1, 1, 0, SEM, 0, 0, 0, // signal SEM, no fence
+    ];
+    page.query(g, 3216, 8, &queue_submit)?;
+    page.expect(3216, &[18, 0])?;
+
+    // Submission can finish after the reply. Keep each observation in
+    // a separate slot for QMP. Last marker ends at byte 4076 of 4096.
+    let mut observed = false;
+    for slot in 0..15 {
+        let start = 3360 + slot * 48;
+        page.query(g, start, 24, &counter)?;
+        page.expect(start, &[172, 0, 1, 0])?;
+        page.expect(start + 20, &[0])?;
+        match page.word(start + 16) {
+            0 => continue,
+            7 => {
+                observed = true;
+                break;
+            }
+            value => return Err(Error::Unexpected(value)),
+        }
+    }
+    if !observed {
+        return Err(Error::Timeout);
+    }
+    page.query(g, 3296, 4, &[41, 1, LOGICAL, 0, SEM, 0, 0, 0])?;
+    page.expect(3296, &[41])?;
+    page.query(g, 3328, 4, &[12, 1, LOGICAL, 0, 0, 0])?;
+    page.expect(3328, &[12])
 }

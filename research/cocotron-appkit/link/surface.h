@@ -52,6 +52,20 @@ static int allocate_420(struct pixels *p, size_t width, size_t height,
     return 1;
 }
 
+static size_t plane_count(const struct pixels *p) {
+    return p->chroma_stride ? 2 : 0;
+}
+
+struct geometry { size_t width, height, element; };
+
+static struct geometry plane_geometry(const struct pixels *p, size_t i) {
+    // Packed surfaces allow index zero despite reporting zero explicit planes.
+    if (!i) return (struct geometry){p->width, p->height, p->element};
+    if (i == 1 && p->chroma_stride)
+        return (struct geometry){(p->width + 1) / 2, (p->height + 1) / 2, 2};
+    return (struct geometry){0};
+}
+
 static void *plane_base(const struct pixels *p, size_t i) {
     if (!i) return p->data;
     if (i != 1 || !p->chroma_stride) return NULL;

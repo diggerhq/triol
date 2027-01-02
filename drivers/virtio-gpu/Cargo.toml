@@ -24,6 +24,8 @@ tirol-virtio = { path = "../virtio" }
 wrong-stride = []
 # Negative control for Venus reply validation.
 no-version-reply = []
+# Submit a different timeline value to check the guest rejects it.
+wrong-signal = []
 
 [profile.dev]
 panic = "abort"
