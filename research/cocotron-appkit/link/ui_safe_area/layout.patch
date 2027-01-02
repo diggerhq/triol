@@ -1,0 +1,31 @@
+--- a/Layout.swift
++++ b/Layout.swift
+@@ -13,6 +13,7 @@
+     case offset(Double, Double)
+     case frame(Double?, Double?, Alignment)
+     case padding(Edge.Set, EdgeInsets)
++    case safeAreaExpansion(EdgeInsets)
+     case flex(_FlexFrameLayout)
+     case buttonBackground(Color, ColorScheme)
+     case shape(ShapePaint)
+@@ -288,6 +289,20 @@
+             case .frame(let w, let h, let a):
+                 guard let part = measure(w ?? width, h ?? height) else { return nil }
+                 return box(part, w ?? part.width, h ?? part.height, a)
++            case .safeAreaExpansion(let i):
++                let dx = i.leading.native + i.trailing.native
++                let dy = i.top.native + i.bottom.native
++                guard [i.top, i.leading, i.bottom, i.trailing].allSatisfy({ $0.isFinite && $0 >= 0 }),
++                      let part = measure(width.map { $0 + dx }, height.map { $0 + dy }) else { return nil }
++                // Only expand axes on which the child accepted the larger proposal.
++                // An intrinsic or fixed-size child keeps its own size and origin.
++                let fillX = width.map { part.width == $0 + dx } ?? false
++                let fillY = height.map { part.height == $0 + dy } ?? false
++                let x = fillX ? -i.leading.native : 0
++                let y = fillY ? -i.top.native : 0
++                return Self(width: fillX ? (width ?? part.width) : part.width, height: fillY ? (height ?? part.height) : part.height,
++                            leaves: part.placed(x, y), preferences: part.preferences,
++                            targets: part.translated(x, y))
+             case .padding(let edges, let i):
+                 let x = edges.contains(.leading) ? i.leading.native : 0
+                 let y = edges.contains(.top) ? i.top.native : 0
