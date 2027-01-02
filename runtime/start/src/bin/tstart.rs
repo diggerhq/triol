@@ -12,7 +12,8 @@ use tirol_start::launch::{launch_with_profile, LinkProfile};
 use tirol_start::{GuestStore, Kind, LaunchRequest, StartError};
 
 const DEFAULT_FRAMES: usize = 1536;
-const FRAMES: usize = 8192; // verified large store only, ends at the catalog base
+const LARGE_FRAMES: usize = 8192; // ends at the catalog base
+const FRAMES: usize = 9216; // extended standalone only, no catalog
 const SLOTS: usize = FRAMES + 1; // The stack guard consumes a slot without a frame.
 const PAGE: u64 = 0x4000;
 const DESC_MAGIC: u64 = 0x3048_434e_5541_4c54; // "TLAUNCH0"
@@ -76,10 +77,12 @@ fn main() {
     let (mut args, mut env, mut mutate, mut fp_off) = (Vec::new(), Vec::new(), Vec::new(), false);
     let mut verify = false;
     let mut large_store = false;
+    let mut extended = false;
     let mut profile = LinkProfile::Strict;
     while let Some(k) = a.next() {
         let mut v = || a.next().unwrap_or_else(|| die("missing value for", &k));
         match k.as_str() {
+            "--extended-frames" if !extended => extended = true,
             "--large-store" if !large_store => large_store = true,
             "--verify-signatures" if !verify => verify = true,
             "--main" => main_path = Some(v()),
@@ -126,6 +129,12 @@ fn main() {
     if large_store && !verify {
         die("requires --verify-signatures", "--large-store");
     }
+    if extended && (!large_store || vals["ram-base"] != 0x4800_0000) {
+        die(
+            "requires --large-store and default RAM base",
+            "--extended-frames",
+        );
+    }
     let mut store = if large_store {
         GuestStore::large()
     } else {
@@ -146,7 +155,13 @@ fn main() {
     }
 
     let ram_base = vals["ram-base"];
-    let count = if large_store { FRAMES } else { DEFAULT_FRAMES };
+    let count = if extended {
+        FRAMES
+    } else if large_store {
+        LARGE_FRAMES
+    } else {
+        DEFAULT_FRAMES
+    };
     let mut ram = vec![0u8; count * PAGE as usize];
     let mut frames = Box::new(
         FrameAllocator::<FRAMES>::new(Granule::K16, ram_base, ram.len() as u64, &[]).unwrap(),
@@ -235,6 +250,44 @@ fn main() {
             });
     }
 
+    // Carry the slid interpreter record in the unused final word of the
+    // read-only handoff page. Never overwrite variable-length lookup data.
+    if verify && l.handoff.1 <= PAGE - 8 {
+        let mut flags = [0];
+        space.copy_in(&mem, l.handoff.0 + 12, &mut flags).unwrap();
+        if flags[0] & 4 != 0 {
+            let interp = store.entry(&l.interp_path).unwrap();
+            let image = tirol_link_plan::macho::parse(&interp.bytes).unwrap();
+            let mut sections = image
+                .sections
+                .iter()
+                .filter(|s| s.name() == "__DATA,__all_image_info");
+            if let Some(s) = sections.next() {
+                let segment = &image.segments[s.segment];
+                if sections.next().is_some()
+                    || segment.name() != "__DATA"
+                    || segment.initprot != 3
+                    || s.ty != 1
+                    || s.size != 328
+                    || s.addr % 8 != 0
+                {
+                    refuse(&StartError::Layout {
+                        why: "invalid dyld image info section".into(),
+                    });
+                }
+                let address = s.addr + req.interp_slide;
+                space
+                    .kernel_write(
+                        &mut mem,
+                        &mut hw,
+                        l.handoff.0 + PAGE - 8,
+                        &address.to_le_bytes(),
+                    )
+                    .unwrap();
+            }
+        }
+    }
+
     // Test-only mutations of a correct launch (negative controls for the guest checks).
     for m in &mutate {
         match m.as_str() {
@@ -298,7 +351,7 @@ fn main() {
     if verify {
         // Keep the full K10 nesting region clear, including the stack guard.
         let end = if ram.len() > normal_bytes {
-            0x0001_3000_0000
+            0x0001_4000_0000
         } else {
             0x0001_2200_0000
         };

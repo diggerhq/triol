@@ -440,7 +440,6 @@ fn bulk(
 
 /// C passes a checked, aligned kernel copy of the numeric MIB and length.
 /// The guest CPU is stopped until the last copyout returns.
-#[cfg(feature = "single-child")]
 #[no_mangle]
 pub extern "C" fn c05_sysctl(
     mib: &[i32; 12],

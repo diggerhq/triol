@@ -103,7 +103,7 @@ The default 64-entry store fits 63 program images plus dyld. The
 interpreter has its own TSH0 header field and consumes one TST0 store
 slot. Only signature-enforced aliases loads with a large store can
 exceed the C03 limit of 80 program images. Both sides of the handoff
-support 128 records. The one-page handoff, initializer, fixup, store byte,
+support 160 records. The one-page handoff, initializer, fixup, store byte,
 translation table and frame limits still apply independently.
 
 For the cross-stack regression use the expanded A12 planner (#491).
@@ -141,13 +141,13 @@ ordering rule using original C05 fixtures. It does not load AppKit.
 For larger inputs, `tstart --aliases --verify-signatures --large-store`
 raises the aggregate store input limit from 16 to 128 MiB, including the
 entry table, paths and padding allowance. It keeps signature enforcement
-and allows 129 entries. The signed regression boots 72 and 80 images plus
-dyld and rejects a 130th entry before writing a launch. Lookup runs with
-80, 107 and 128 signed program images include Objective-C events from
+and allows 161 entries. The signed regression boots 72 and 80 images plus
+dyld and rejects a 162nd entry before writing a launch. Lookup runs with
+80, 107, 128 and 160 signed program images include Objective-C events from
 index 3 through the final image. Both slides must reach exit 37 and
-reject a duplicate of the final index (79, 106 or 127) with exit 101.
+reject a duplicate of the final index (79, 106, 127 or 159) with exit 101.
 Adding native Swift and Combine to the Ghostty preflight exceeded the
-previous 80 MiB input limit. The new ceiling matches the large frame pool
+previous 80 MiB input limit. The ceiling matches the 128 MiB frame pool
 so the planner can diagnose dependencies before mapping. A store near the
 ceiling cannot launch in that pool. Its read-only copy must share guest RAM
 with the mapped images, stack and startup state.
@@ -158,7 +158,8 @@ translation tables and 1,536 mapped pages. A full descriptor occupies
 36,992 bytes of the 64 KiB gap before the default RAM base. The table
 budget depends on virtual spacing as well as page count. The 107- and
 128-image fixtures place the extra libraries 64 MiB apart so each uses a
-separate L3 table. At 64 GiB spacing each also needs its own L2 table.
+separate L3 table. The 160-image fixture uses 16 MiB spacing to share L3
+tables. At 64 GiB spacing each library also needs its own L2 table.
 The harness detects exhaustion and stops before entering EL0.
 
 For verified standalone launches, `--large-store` also allows 8,192 frames
@@ -169,6 +170,19 @@ The larger frame pool ends at 0x50000000. It overlaps the child replacement
 area, so the single-child kernel rejects this layout before mapping.
 Single-child and disk builds retain their 48 and 49 translation tables. A signed fixture fills the
 larger pool with stack pages and tests rejection at 8,193 pages.
+
+For standalone launches only, add `--extended-frames` to
+`--aliases --verify-signatures --large-store` at the default RAM base.
+This permits 9,216 frames (144 MiB) ending at 0x51000000. The last
+16 MiB overlap the child catalog, so tools/run.py refuses that combination.
+The single-child kernel continues to reject large descriptors. The
+221,312-byte maximum descriptor still fits at 0x47fc0000. The input store
+limit and 24 MiB fallback are unchanged.
+
+The signed C05 fixture models an 8,647-page hosting workload with stack
+pages and boots at the 9,216-page limit. The launcher and kernel each
+reject 9,217 pages. These are frame capacity checks only. They do not
+exercise SwiftUI or prove that a particular image layout fits the page tables.
 
 The startup check runs capacity.py at 16 MiB library spacing. With 42
 images plus dyld it grows the stack to model the 1,222 and 1,317 mapped
@@ -209,14 +223,16 @@ profiles and guest mutations cannot be combined with this verification flag.
 The verified launch JSON reports main signing slots and compared text bytes.
 Its `fixup_counts` array reports applied actions per image in load order,
 excluding the interpreter. Sum the counts for the aggregate. The verified
-aliases limit is 196,608 actions, or 294,912 with `--large-store`. A loader
+aliases limit is 196,608 actions, or 303,104 with `--large-store`. A loader
 refusal reports `too_many` with detail `fixups`. A planner refusal reports
 `too_many_fixups` and the image. Only signed dylibs in the large profile
 may exceed the default 65,536 per image. The 69,632 limit covers the
 67,303 actions in signed AppKit. The L04 view and window --screen clients
 plan 272,630 and 272,624 fixups respectively after decoding 280,222 and
 280,216 raw actions. The signed generic Swift NSView subclass probe with L15 Core
-plans 291,914 fixups across 105 images. The aggregate limit rounds this up to a
+plans 291,914 fixups across 105 images. A host-only plan for the signed generic
+NSHostingView label client with Combine and concurrency needs 301,724 across
+109 images. The aggregate limit rounds this up to a
 multiple of 4,096.
 `launch_verified_aliases` returns pending main task state to its caller.
 After successful loading, tstart publishes the verified main in a temporary
@@ -300,7 +316,7 @@ reading a context. A read-only sigaltstack (53) query reports this bit and
 SS_DISABLE. Installing an alternate stack or restoring a signal frame
 returns ENOSYS. The harness does not deliver signals.
 
-The single-child profile routes numeric sysctl (202) to F02's guest
+All C05 harness profiles route numeric sysctl (202) to F02's guest
 platform table. The harness checks the MIB and length pointers with
 the active EL0 mappings. CTL_HW/HW_PAGESIZE returns a four-byte integer
 (16384). Size-only queries, short buffers and denied writes use F02
@@ -358,6 +374,25 @@ port deallocation (-18) use that same IPC state. This harness supports
 one thread and no thread-port messages. L01 uses the remaining TSD
 slots for registered TLS images. Rebuild the host tool and kernel together.
 
+For fixed anonymous RPC 4811 requests the harness supports one aligned
+16 KiB launch page with OVERWRITE and PERMANENT, null object, zero offset
+and copy, default inheritance, a mask up to 0x3fff and current and maximum
+RW. The existing private RW/NX frame outside the VM arena is zeroed in
+place and marked permanent. It cannot be replaced again or deallocated.
+This path rejects a reply overlapping the target and checks reply space
+before changing memory. It grants no new permissions. Other fixed mappings
+remain unsupported.
+
+For an originally writable, non-executable launch page outside the VM
+arena, including a page made permanent above, vm_protect (3803) and mach_vm_protect
+(4802) accept a one-page aligned request with set_maximum true and
+VM_PROT_READ. EL1 lowers the current permission to at most read-only,
+preserves inaccessible pages and records the ceiling in software bit 57.
+Subsequent mprotect calls cannot restore write access, even after PROT_NONE.
+A short receive or a reply overlapping the page cannot change protection.
+The signed RPC fixture checks rejection, data preservation, neighboring
+writes and separate write faults on original and replaced pages.
+
 The verified harness allocates Mach reply ports through F04 (-26). Its
 synchronous -31 path checks the task send right, empty reply receive right,
 message shape and user buffer permissions. It handles anonymous
@@ -368,11 +403,13 @@ base, whichever is higher, then retries from the base. Each candidate
 start must satisfy the next power of two at least as large as mask + 1,
 with a minimum of 16 KiB. Overflowing alignments are rejected. The harness maps fresh zeroed 16 KiB frames RW/NX on demand
 from a private 32 MiB pool. A normal launch has a 32 MiB virtual
-window starting at 0x120000000. A verified launch using the large descriptor
-and each exec image have a 256 MiB window at that address, excluded from
-image mappings and stack guards. A small launch packed with `--large-store`
+window starting at 0x120000000. Exec images retain a 256 MiB window.
+A verified standalone launch using the large descriptor reserves 512 MiB
+at that address, ending at 0x140000000. The launcher excludes image
+mappings and stack guards from the window. Rebuild tstart and the kernel
+together for this larger reservation. A small launch packed with `--large-store`
 still uses the normal descriptor and window when its frames fit.
-For requests below 128 MiB, the allocator first tries the lower half
+For requests below 128 MiB, the allocator first tries the first 128 MiB
 with the hint and then from the base, before searching the whole window.
 This keeps a large aligned range free when small hints are scattered.
 Reservations occupy address space immediately. A first data access or
@@ -457,13 +494,18 @@ with a timeout. The verified probe sends two bytes through QEMU and checks
 both read calls, a zero-length request, failed copyout and closed stdin.
 
 BSD mmap (197) accepts a null address, nonzero length, read/write,
-MAP_PRIVATE | MAP_ANON with optional MAP_UNIX03, fd -1 and offset zero.
+MAP_PRIVATE | MAP_ANON with optional MAP_UNIX03 and offset zero.
+Following kernel/vmapi, fd can be -1 or a VM tag in the high byte
+with all other bits clear. Tags are accepted without accounting.
 The harness uses the first free run of 16 KiB pages in the Mach VM arena.
 Unsupported forms return ENOTSUP. An exhausted arena returns ENOMEM.
 BSD munmap (73) accepts page-aligned starts and rounds nonempty lengths
 up within the arena. Reuse zeroes the backing pages. There is no file
 mapping or executable mapping. The signed RPC fixture checks a 256,000
 byte buffer alongside a Mach allocation in both ordinary and sparse arenas.
+On a large launch it holds an aligned 128 MiB Mach allocation while
+reserving a second 128 MiB via tagged mmap. It checks exhaustion,
+endpoint access, release, and zero fill on reuse.
 
 BSD mprotect (74) supports NONE, read and read/write on pages initially
 mapped RW/NX. Write implies read. EL1 checks the full page range before
@@ -532,8 +574,16 @@ The host's SYSTEM_CLOCK service (206) issues a send right for
 clock_get_time (1000), using the ARM virtual counter and its frequency.
 Task semaphore_create (3418) supports eight simultaneous FIFO counting
 semaphores. Signal (-33) increments the count and wait (-36) consumes a
-permit. A wait that would block returns KERN_NOT_SUPPORTED in this
-single-thread harness. Timed waits and clock alarms remain unsupported.
+permit. An empty untimed wait returns KERN_NOT_SUPPORTED. Mach trap -38
+takes a port, relative seconds and nanoseconds in w0, w1 and w2. It rejects
+nanoseconds >= 1 billion with KERN_INVALID_VALUE (18) before consuming a permit. With no permit it
+returns KERN_OPERATION_TIMED_OUT (49) immediately for a zero interval.
+For positive waits up to one second a lone thread polls the
+ARM virtual counter in EL1, rounding fractional ticks up. Longer blocking
+waits and positive blocking waits with a live cooperative peer return
+KERN_NOT_SUPPORTED (46). No peer wakeups or clock alarms are implemented.
+The signed RPC fixture in tools/verified.py checks invalid and stale names,
+permit consumption, zero and over-limit intervals and a 5 ms lower bound.
 EL1 retains the receive endpoints and reuses semaphore slots only after
 the last guest right is released. The probe checks clock progress, right
 lifetime, independent counts, exhaustion and failed reply copyout.
@@ -568,11 +618,28 @@ the store before exposing `__dyld_get_all_image_infos` and
 `__dyld_process_is_restricted`. The latter reports C05's store-only
 search policy. Environment variables cannot redirect library loading.
 This does not imply SIP, a credential transition or entitlement support.
+The exact lookups `__dyld_image_count` and `__dyld_get_image_name` enumerate
+the validated program images in handoff order, starting with the main
+executable. The interpreter and unused store entries are excluded. Paths
+remain valid for the launch lifetime. Out-of-range indices return null.
 The version 16 list describes this fixed launch, with platform from
 the main executable, zero timestamps for in-memory files and no shared
 cache. Calls to `__dyld_get_shared_cache_range` return null and leave the
 length untouched, including during image callbacks. With no cache there
 are no cached images to override, so the override query declared in the R01 shim returns false. The initialization byte becomes true after all initializers return.
+Standalone verified lookup launches expose this same live record via
+task_info (3405, TASK_DYLD_INFO 17, five words). The interpreter keeps
+the 328-byte list in a zero-fill `__DATA,__all_image_info` section.
+When there is room beyond the declared payload, tstart places its slid
+address in the final eight bytes of the read-only 16 KiB handoff page.
+EL1 snapshots the address at launch and checks the writable range.
+The reply reports the record address, size and LP64 format. A full
+handoff without this space, an absent section, other flavors and
+single-child kernels leave this query unsupported. Rebuild tstart,
+dyld-lookup and the harness together. The signed fixture compares the
+pointer during initialization and in main, and checks short counts,
+short receives and an unsupported flavor.
+
 The exact `__dyld_darling_fork_prepare` lookup records the current thread
 port name before a fork attempt. The interpreter releases both temporary
 send rights. The fixed image set has no dynamic loader locks to transfer.
@@ -741,7 +808,7 @@ the deadline. Longer waits, waits without a timer and ordinary queued
 traffic remain unsupported. This does not provide scheduler wakeups.
 
 Darwin kqueue (362) allocates in the same descriptor table as sockets
-and files. The single-task profile connects kevent64 (369) and
+and files. The default Unix profile connects kevent64 (369) and
 kevent_qos (374) to K04 for EVFILT_USER only, up to 64 registrations.
 Each call takes all eight saved argument registers. K04 retains the
 registrations until deletion or descriptor close. A wait that cannot
@@ -777,13 +844,12 @@ TSD at byte 224 of the pthread and the thread port at byte 24 of the TSD.
 K01 reports its 56-byte layout but limits reads and writes to the caller's
 record. The signed Unix fixture checks a guard immediately after byte 52,
 inaccessible addresses, a version mismatch and a second registration.
-C05 returns a zero feature mask because it provides no priority or workqueue
-controls. Only the worker profile below enables creation and termination.
+C05 returns a zero feature mask and does not advertise priority controls. Only the worker profile below enables creation and termination.
 The separate K01 dispatcher retains its own feature mask.
 
-### Cooperative detached worker
+### Cooperative worker
 
-Set `C05_WORKER=1` on harness/build.sh to opt into a single detached
+Set `C05_WORKER=1` on harness/build.sh to opt into one detached or reusable
 worker alongside the initial thread. This enables the Unix profile.
 After the first thread syscall the F03 scheduler rotates runnable
 threads at completed SVC boundaries. There is no timer preemption.
@@ -794,9 +860,28 @@ thread identity (372). The main thread cannot terminate alone. Each thread has
 a dedicated F04 receive right and its own integer, FP/SIMD and TLS state.
 The worker starts at the registered trampoline. Failed TSD writeback
 discards the worker, and termination releases the receive right and
-clears inactive FP and TLS state before slot reuse. Workqueue workers,
-joins, semaphore termination, fair-share mutexes and per-thread loader
+clears inactive FP and TLS state before slot reuse. Joins, semaphore termination, fair-share mutexes and per-thread loader
 errors are outside this experiment.
+
+The same slot supports K01 workq_open (367) and workq_kernreturn
+(368) for one thread request (0x20) and thread return (4). The registered
+workqueue entry gets a guarded anonymous stack. Return parks the worker
+until the next request reuses its stack and port. The idle worker retains
+the slot until process exit. Requests while busy fail with ENOMEM.
+There is no manager, workloop delivery or QoS scheduling.
+
+The worker profile enables K04 EVFILT_TIMER in addition to EVFILT_USER.
+Only the workqueue thread can park on a blocking descriptor-based
+kevent_qos. The harness saves one pending call and resumes it without
+reapplying the changes. Timer deadlines use the guest counter and Mach
+timebase. The scheduler checks events at syscall boundaries and during
+bounded sleeps when neither thread can run. A CPU-bound main thread can
+still delay the worker. The signed fixture checks reuse flags, thread-local
+state, a user trigger from main and EBADF on close. It arms an absolute
+Mach one-shot both in the worker call and from main after the worker
+parks. K04 accepts the leeway hint and fires at the deadline. A second
+immediate poll must be empty.
+This alone does not establish delivery of future Dispatch callbacks.
 
 Mach wait-until (-90) accepts an absolute virtual counter deadline no
 more than one second ahead. Past deadlines succeed immediately and longer
@@ -875,8 +960,11 @@ files received via SCM_RIGHTS with pread and releases the references.
 Finish writing before sending the descriptor. Later writes are invisible.
 The display profile enables F01's display-pools feature. One file may
 use all 4096 blocks (2 MiB). The compositor still caps each snapshot at
-800 × 600 × 4 bytes. Other profiles keep the 512-block store. The 16 MiB allocation arena lasts one boot and never reclaims
-space. Use only short, trusted tests. X01 requests close after the first
+800 × 600 × 4 bytes. Other profiles keep the 512-block store. The display
+arena reuses released storage within a fixed 16 MiB payload. First-fit
+allocation rounds up to 128 bytes and uses a separate 512 KiB run table.
+Fragmentation and exhaustion remain possible. Use only short, trusted tests.
+X01 requests close after the first
 mapped frame. At exit the serial log gives the mapping flag and FNV-1a
 hash of the 800×600 BGRA output.
 

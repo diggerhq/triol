@@ -81,6 +81,8 @@ def tstart(out, files, s, extra=(), images=None, interp=None, main=MAIN, args=AR
 
 def qemu(out, kernel, timeout, trace_pcs=(), *, rtc_base=None, serial_input=None, catalog=None, disk=None):
     ram_bytes = os.path.getsize(os.path.join(out, "ram.bin"))
+    if catalog and RAM_PA + ram_bytes > 0x50000000:
+        raise ValueError("guest frames overlap child catalog")
     desc_pa = 0x47FC0000 if ram_bytes > 24 << 20 else DESC_PA
     if os.path.getsize(os.path.join(out, "launch.bin")) > RAM_PA - desc_pa:
         raise ValueError("descriptor overlaps guest frames")
