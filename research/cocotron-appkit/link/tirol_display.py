@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from link import nongl
 from link.appkit import exports
 from link.check import AK, HERE, digest, measure, object_name, output, probe
 from link.onyx import CG, diagnostic, require
@@ -28,15 +29,19 @@ def guard_registration(text):
 
 def build_application(src, work, profile, flags):
     source = src/"darling-cocotron/AppKit/NSApplication.m"
-    require("NSApplication", digest(source),
-            "5c5f8bc5899314751bf79c3dee220a345ca3af8063369162ea8fb60479434ff2")
-    temp = work/source.name
-    temp.write_text(guard_registration(source.read_text()))
-    obj = work/"constructor.o"
-    cmd = measure.command(str(src), str(work), profile, None, "clang", str(temp),
-                          str(obj), ["-DDARLING", *flags])
-    subprocess.run(cmd, check=True)
-    return obj
+    # Strip GL pacing before inserting a line, since the non-GL edits use
+    # pinned line numbers. Both constructors retain normal registration.
+    cpu = work/"cpu"
+    cpu.mkdir()
+    stripped = nongl.source_text(source)
+    for target, text in [(work, source.read_text()), (cpu, stripped)]:
+        temp = target/source.name
+        temp.write_text(guard_registration(text))
+        obj = target/"constructor.o"
+        cmd = measure.command(str(src), str(work), profile, None, "clang", str(temp),
+                              str(obj), ["-DDARLING", *flags])
+        subprocess.run(cmd, check=True)
+    return work/"constructor.o"
 
 
 def check_bindings(old, new, providers):
