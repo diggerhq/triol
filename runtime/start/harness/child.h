@@ -274,8 +274,8 @@ static int yield_receive(u64 *f, u32 ms, u64 timer) {
 #endif
   /* With a waiting listener in bank 1, detach the client in bank 2
    * from the fork snapshot too. Resume the parent once, as fork requires. */
-  if (replaced == 2 && parked.id && parked.bank == 1 && (parked.deadline || parked.signal_wait) && !second.id)
-    rotate_parked();
+  if (replaced == 2 && parked.id && parked.bank == 1 && !second.id &&
+      (parked.deferred || parked.deadline || parked.signal_wait)) rotate_parked();
   if (!parked.id && replaced && suspended.parent_pid) {
     f[31] -= 4;
     stream_ino = 0;

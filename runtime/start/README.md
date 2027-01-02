@@ -1409,6 +1409,23 @@ cancellation, readiness without consumption, and rollback of an auxiliary
 receive before successful delivery in exactly 116 bytes. This is a guest wire test.
 The full launchservicesd listener requires separate SDK replay.
 
+The signed & case exercises three processes. Bank 1 waits in kevent_qos
+on a readiness-only service registration. Bank 2 sends the 112-byte
+MAKE_SEND check-in, writes a completion marker, closes the pipe and
+waits on a guarded port set with a half-second timer. Both children must
+detach before the launcher can finish fork, read the marker and EOF,
+and send its 124-byte lookup. Otherwise the children can keep exchanging
+frames until the server timer expires (status 201). The interpreter
+and IPC spaces still switch through the existing park and resume hooks.
+
+The listener drains via audited 16 KiB polls, rearming if the first poll
+sequence runs dry. The launcher receives a 116-byte reply via 0x106
+with a 4096-byte buffer and sends through the returned right. The server
+checks actual receipt before exit. A negative control rejects a body
+MOVE_RECEIVE descriptor. Only the bootstrap service check-in transfers
+the listener receive right. The test covers transport and scheduling,
+without running AppKit or answering AX queries.
+
 Interface references are XNU xnu-12377.121.6
 `osfmk/ipc/ipc_pset.c` (filt_machportattach and filt_machportprocess),
 `osfmk/ipc/mach_msg.c` (mach_msg_receive_results),
