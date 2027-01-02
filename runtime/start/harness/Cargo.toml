@@ -10,6 +10,8 @@ path = "commpage.rs"
 crate-type = ["staticlib"]
 
 [dependencies]
+tirol-net = { path = "../../../kernel/net", optional = true }
+tirol-network = { path = "../../../drivers/network", optional = true }
 tirol-vmapi = { path = "../../../kernel/vmapi" }
 tirol-virt-disk = { path = "../../../drivers/ext2/virt-disk", optional = true }
 tirol-ext2 = { path = "../../../drivers/ext2", optional = true }
@@ -33,3 +35,4 @@ ext2 = ["dep:tirol-virt-disk", "dep:tirol-ext2", "dep:tirol-fs-api", "single-chi
 sample-files = []
 serial-stdin = []
 single-child = []
+unix = ["dep:tirol-net", "dep:tirol-network"]

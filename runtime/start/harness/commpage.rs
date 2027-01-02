@@ -8,6 +8,8 @@ use tirol_mach::{Ipc, TaskId};
 mod disk;
 mod files;
 mod rpc;
+#[cfg(feature = "unix")]
+mod unix;
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -238,6 +240,8 @@ pub extern "C" fn c05_entropy(isar0: u64, size: usize, out: &mut [u8; 256]) -> u
 // One private F01 table per QEMU boot. EL1 lends it exclusively to each
 // synchronous trap. No descriptor or backing node survives power-off.
 pub struct Files {
+    #[cfg(feature = "unix")]
+    unix: unix::Local,
     #[cfg(feature = "ext2")]
     disk: Option<tirol_virt_disk::Disk>,
     fs: tirol_vfs::Vfs,
@@ -246,6 +250,8 @@ pub struct Files {
 
 #[no_mangle]
 pub static mut C05_FILES: Files = Files {
+    #[cfg(feature = "unix")]
+    unix: unix::Local::new(),
     #[cfg(feature = "ext2")]
     disk: None,
     fs: tirol_vfs::Vfs::new(),

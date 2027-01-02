@@ -23,7 +23,7 @@ rights closed, last-close semantics, ephemeral ports from 49152.
 ## Checks
 
 ```sh
-kernel/net/check.sh          # fetch F10 (pinned), fmt, clippy, 27 host tests, guest builds, 8 mutants
+kernel/net/check.sh          # fmt, clippy, 27 host tests, guest builds, 8 mutants
 kernel/net/check.sh --qemu   # + qemu/check-qemu.sh: 11 guest cases and the negative control
 ```
 
@@ -50,7 +50,6 @@ The `neg-swap-sigpipe` build swaps SIGPIPE and EPIPE and must fail exactly `sigp
 
 ## Stubs
 
-- F10 is fetched at a pinned commit of `worker/F10` (`tools/fetch-f10.sh`) until it merges.
 - `tests/common/hub.rs`: in-memory hubport (F10's is `cfg(test)`).
 - `qemu/stubs/vectors.S`: F03's exception entry, copied until F03 merges.
 - Harness `open(2)` (nr 5) is glue calling F01 directly; Darwin `open` belongs to kernel/bsd.
