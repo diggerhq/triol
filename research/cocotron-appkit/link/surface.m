@@ -12,13 +12,33 @@ typedef struct {
 #define STORE ((Storage *)_impl)
 #define PIXELS (STORE->pixels)
 
+// api.m uses this to select alignment for exportable buffers.
+bool _IOSurfaceDMABufAvailable(void) { return false; }
+
+static int parse_plane(id dict, struct plane *out) {
+    if (![dict isKindOfClass:[NSDictionary class]] || [dict count] != 6) return 0;
+    const CFStringRef keys[] = {kIOSurfacePlaneWidth, kIOSurfacePlaneHeight,
+        kIOSurfacePlaneBytesPerElement, kIOSurfacePlaneBytesPerRow,
+        kIOSurfacePlaneOffset, kIOSurfacePlaneSize};
+    size_t fields[6];
+    for (unsigned i = 0; i < 6; ++i) {
+        id n = [dict objectForKey:(id)keys[i]];
+        if (![n isKindOfClass:[NSNumber class]] || [n longLongValue] < 0) return 0;
+        fields[i] = [n unsignedLongLongValue];
+    }
+    *out = (struct plane){fields[0], fields[1], fields[2], fields[3], fields[4], fields[5]};
+    return 1;
+}
+
 @implementation IOSurface
 - (instancetype)initWithProperties:(NSDictionary *)properties {
     self = [super init];
     if (!self) return nil;
     _impl = calloc(1, sizeof(Storage));
     if (!_impl) goto fail;
+    id planes = [properties objectForKey:(id)kIOSurfacePlaneInfo];
     for (id key in properties) {
+        if ([key isEqual:(id)kIOSurfacePlaneInfo]) continue;
         if (![key isEqual:(id)kIOSurfaceWidth] && ![key isEqual:(id)kIOSurfaceHeight] &&
             ![key isEqual:(id)kIOSurfaceBytesPerRow] && ![key isEqual:(id)kIOSurfaceBytesPerElement] &&
             ![key isEqual:(id)kIOSurfacePixelFormat] && ![key isEqual:(id)kIOSurfaceAllocSize])
@@ -27,7 +47,16 @@ typedef struct {
         if (![number isKindOfClass:[NSNumber class]] || [number longLongValue] < 0) goto fail;
     }
 #define VALUE(key) [[properties objectForKey:(id)kIOSurface##key] unsignedLongLongValue]
-    if (!allocate_pixels(&PIXELS, VALUE(Width), VALUE(Height), VALUE(BytesPerElement),
+    if (planes) {
+        struct plane layout[2];
+        if (![planes isKindOfClass:[NSArray class]] || [planes count] != 2 ||
+            [properties objectForKey:(id)kIOSurfaceBytesPerRow] ||
+            [properties objectForKey:(id)kIOSurfaceBytesPerElement] ||
+            !parse_plane([planes objectAtIndex:0], &layout[0]) ||
+            !parse_plane([planes objectAtIndex:1], &layout[1]) ||
+            !allocate_420(&PIXELS, VALUE(Width), VALUE(Height), VALUE(AllocSize),
+                          VALUE(PixelFormat), layout)) goto fail;
+    } else if (!allocate_pixels(&PIXELS, VALUE(Width), VALUE(Height), VALUE(BytesPerElement),
                          VALUE(BytesPerRow), VALUE(AllocSize), VALUE(PixelFormat))) goto fail;
 #undef VALUE
     STORE->attachments = [[NSMutableDictionary alloc] init];
@@ -44,6 +73,9 @@ fail:
     }
     [super dealloc];
 }
+- (NSInteger)bytesPerRowOfPlaneAtIndex:(NSUInteger)i { return plane_stride(&PIXELS, i); }
+- (void *)baseAddressOfPlaneAtIndex:(NSUInteger)i { return plane_base(&PIXELS, i); }
+- (int32_t)localUseCount { @synchronized(self) { return PIXELS.users; } }
 - (NSInteger)width { return PIXELS.width; }
 - (NSInteger)height { return PIXELS.height; }
 - (NSInteger)bytesPerRow { return PIXELS.stride; }
