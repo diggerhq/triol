@@ -1,10 +1,7 @@
 //! Single-task kqueue adapter. K04 owns the registrations, K06 the fd slots.
 use super::*;
 use tirol_kevent_ext::{
-    abi::{
-        EVFILT_USER, KEVENT64_SIZE, KEVENT_FLAG_WORKQ, KEVENT_QOS_SIZE, SYS_KEVENT64,
-        SYS_KEVENT_QOS,
-    },
+    abi::{EVFILT_USER, KEVENT_FLAG_WORKQ, SYS_KEVENT64, SYS_KEVENT_QOS},
     calls::{self, Sys},
     engine::{Engine, Ports, Rcv, Target},
 };
@@ -41,24 +38,14 @@ impl<T: FileOps> FileOps for Backing<'_, T> {
     }
 }
 
-// Only USER filters are connected. K04 copies in a 16-byte timeout or one
-// complete record at a time, before applying any changes.
-#[derive(Default)]
-struct Memory {
-    unsupported: core::cell::Cell<bool>,
+pub const fn user_queues() -> Queues {
+    Queues::with_filters(125, 3, &[EVFILT_USER])
 }
+
+struct Memory;
 impl calls::UserMem for Memory {
     fn read(&self, addr: u64, b: &mut [u8]) -> bool {
-        if !Guest.copyin(addr, b) {
-            return false;
-        }
-        if matches!(b.len(), KEVENT64_SIZE | KEVENT_QOS_SIZE)
-            && i16::from_le_bytes([b[8], b[9]]) != EVFILT_USER
-        {
-            self.unsupported.set(true);
-            return false;
-        }
-        true
+        Guest.copyin(addr, b)
     }
     fn write(&mut self, addr: u64, b: &[u8]) -> bool {
         Guest.copyout(addr, b)
@@ -103,19 +90,17 @@ impl Local {
                 if nr == SYS_KEVENT_QOS && args[7] as u32 & KEVENT_FLAG_WORKQ != 0 {
                     return Some(Err(ENOTSUP));
                 }
-                let mut mem = Memory::default();
                 let r = calls::syscall(
                     &mut self.queues,
                     &UserOnly,
                     &mut UserOnly,
-                    &mut mem,
+                    &mut Memory,
                     nr,
                     *args,
                     0,
                     &mut |_| {},
                 )?;
                 Some(match r {
-                    Sys::Ret(_) if mem.unsupported.get() => Err(ENOTSUP),
                     Sys::Ret(r) => r,
                     Sys::Block(p) => {
                         self.queues.cancel(p.id);

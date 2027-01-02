@@ -192,6 +192,7 @@ pub struct Engine<const Q: usize, const K: usize, const W: usize> {
     pub stats: Stats,
     unsup: [Option<Unsupported>; UNSUP_MAX],
     nunsup: usize,
+    filters: Option<&'static [i16]>,
     /// Negative control (feature `drop-machport-wake`): the next
     /// port_changed activates nothing.
     drop_port_wake: bool,
@@ -284,8 +285,17 @@ impl<const Q: usize, const K: usize, const W: usize> Engine<Q, K, W> {
             },
             unsup: [None; UNSUP_MAX],
             nunsup: 0,
+            filters: None,
             drop_port_wake: cfg!(feature = "drop-machport-wake"),
         }
+    }
+
+    /// Restrict a new engine to the filters its embedding kernel can serve.
+    /// Rejections go through the ordinary per-change EV_ERROR path.
+    pub const fn with_filters(numer: u32, denom: u32, filters: &'static [i16]) -> Self {
+        let mut engine = Self::new(numer, denom);
+        engine.filters = Some(filters);
+        engine
     }
 
     fn next_seq(&mut self) -> u64 {
@@ -593,6 +603,10 @@ impl<const Q: usize, const K: usize, const W: usize> Engine<Q, K, W> {
         now: u64,
         wake: &mut dyn FnMut(Wake),
     ) -> Result<(), i32> {
+        if self.filters.is_some_and(|list| !list.contains(&c.filter)) {
+            self.note_unsupported(Unsupported::Filter(c.filter.unsigned_abs()));
+            return Err(ENOTSUP);
+        }
         if let Err((e, u)) = filter_class(c.filter) {
             if let Some(u) = u {
                 self.note_unsupported(u);
