@@ -21,6 +21,7 @@ if [ -f ../../kernel/tasks/Cargo.toml ]; then
 else
   echo "NOT RUN C05 -> B05 adapter (kernel/tasks absent on this base; B05 is PR 33)"
 fi
+cargo test --manifest-path harness/Cargo.toml --locked --lib --features single-child -q
 out="${C05_OUT:-target/c05-run}"
 python3 -I tools/run.py --out "$out"
 rustc --edition 2021 --test harness/arena.rs -o "$out/test-arena"

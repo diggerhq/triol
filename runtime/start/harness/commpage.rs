@@ -11,11 +11,14 @@ use tirol_mach::{Ipc, TaskId};
 #[cfg(feature = "ext2")]
 mod disk;
 mod files;
+#[cfg(not(test))]
 mod rpc;
 #[cfg(feature = "single-child")]
 mod delivery;
 #[cfg(feature = "single-child")]
 mod registry;
+#[cfg(feature = "single-child")]
+mod parent_exec;
 #[cfg(feature = "single-child")]
 mod notification;
 #[cfg(feature = "unix")]
@@ -23,6 +26,7 @@ mod runloop;
 #[cfg(feature = "unix")]
 mod unix;
 
+#[cfg(not(test))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     loop {
@@ -267,7 +271,9 @@ pub extern "C" fn c05_self_trap(
     }
 }
 
+#[cfg(not(test))]
 struct Random;
+#[cfg(not(test))]
 impl tirol_commpage::entropy::Source for Random {
     fn next(&mut self) -> Option<u64> {
         let (value, valid): (u64, u64);
@@ -281,6 +287,7 @@ impl tirol_commpage::entropy::Source for Random {
     }
 }
 
+#[cfg(not(test))]
 #[no_mangle]
 pub extern "C" fn c05_entropy(isar0: u64, size: usize, out: &mut [u8; 256]) -> u32 {
     use tirol_commpage::{entropy, Fail};
