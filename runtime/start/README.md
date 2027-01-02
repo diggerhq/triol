@@ -868,7 +868,11 @@ The same slot supports K01 workq_open (367) and workq_kernreturn
 workqueue entry gets a guarded anonymous stack. Return parks the worker
 until the next request reuses its stack and port. The idle worker retains
 the slot until process exit. Requests while busy fail with ENOMEM.
-There is no manager, workloop delivery or QoS scheduling.
+K01 converts the requested pthread priority to the worker's QoS ordinal
+and overcommit flag for Dispatch root selection. The signed fixture
+checks the default, overcommit interactive and utility roots before
+reusing the same worker for Darling's zero-class manager requests.
+There is no dedicated manager, workloop delivery or QoS scheduling.
 
 The worker profile enables K04 EVFILT_TIMER in addition to EVFILT_USER.
 Only the workqueue thread can park on a blocking descriptor-based

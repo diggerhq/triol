@@ -67,9 +67,18 @@ pub mod wq {
     pub const WQOPS_SHOULD_NARROW: u32 = 0x200;
     pub const WQOPS_SETUP_DISPATCH: u32 = 0x400;
 
+    /// Request x3 is a compact pthread priority (bsd/pthread/priority_private.h).
+    pub const PRIORITY_OVERCOMMIT: u32 = 0x8000_0000;
+    pub const PRIORITY_SCHED_PRI: u32 = 0x2000_0000;
+    pub const PRIORITY_EVENT_MANAGER: u32 = 0x0200_0000;
+    pub const PRIORITY_QOS_MASK: u32 = 0x003f_ff00;
+    pub const PRIORITY_VALID_QOS_MASK: u32 = 0x0000_3f00;
+    pub const PRIORITY_QOS_SHIFT: u32 = 8;
+
     /// Upcall flags passed in x4 to the wqthread entry (same xnu header).
     pub const WQ_FLAG_THREAD_PRIO_MASK: u32 = 0x0000_0fff;
     pub const WQ_FLAG_THREAD_PRIO_QOS: u32 = 0x0000_4000;
+    pub const WQ_FLAG_THREAD_OVERCOMMIT: u32 = 0x0001_0000;
     pub const WQ_FLAG_THREAD_REUSE: u32 = 0x0002_0000;
     pub const WQ_FLAG_THREAD_NEWSPI: u32 = 0x0004_0000;
     pub const WQ_FLAG_THREAD_TSD_BASE_SET: u32 = 0x0020_0000;

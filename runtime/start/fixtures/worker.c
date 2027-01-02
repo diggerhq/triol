@@ -97,12 +97,17 @@ static struct event_qos timer = {
 };
 static volatile word runs, saved_self, saved_port, queue_fd, delivered;
 
+// Priority in request x3 vs. flags in worker x4. The first three calls
+// cover a fresh default worker and reuse across two different roots.
+static const unsigned priorities[] = {0x040008ff, 0x800020ff, 0x000004fa};
+static const unsigned expected_flags[] = {0x244004, 0x274006, 0x264003};
+
 static void queue_start(word self, word port, word bottom, word events, word flags, word count) {
   word sp;
   __asm__ volatile("mov %0, sp" : "=r"(sp));
   if (sp <= bottom || sp > self || self - bottom != 524288 + 12288 ||
       !port || port == initial_port || events || count || tsd() != self + 224 ||
-      flags != (runs ? 0x264000 : 0x244000)) call(1,191,0,0,0,0,0);
+      flags != (runs < 3 ? expected_flags[runs] : 0x264000)) call(1,191,0,0,0,0,0);
   if (runs && (saved_self != self || saved_port != port)) call(1,192,0,0,0,0,0);
   saved_self = self;
   saved_port = port;
@@ -196,7 +201,7 @@ int main(void) {
   if (call(368,0x20,0,1,0x2000000,0,0) != -22 || call(367,0,0,0,0,0,0) ||
       call(368,4,0,0,0,0,0) != -22 || call(368,0x20,0,2,0,0,0) != -22) return 194;
   for (word i = 1; i <= 3; ++i)
-    if (call(368,0x20,0,1,0x2000000,0,0) || runs != i || marker() != 77 ||
+    if (call(368,0x20,0,1,priorities[i-1],0,0) || runs != i || marker() != 77 ||
         tsd() != base || call(301,(word)mutex,0x102,0,0,0x20a0,0) != -78) return 195;
   if (call(-38,sem,0,1000000,0,0,0) != 49) return 196;
   queue_fd = call(362,0,0,0,0,0,0);

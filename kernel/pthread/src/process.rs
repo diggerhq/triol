@@ -76,12 +76,35 @@ struct WqThread {
 pub struct Workq {
     pub opened: bool,
     pub pending: u32,
-    pub prio: u32,
+    upcall_priority: u32,
     pub manager_prio: u64,
     pub serialno_offset: u64,
     pub dispatch_offsets: Option<DispatchOffsets>,
     pub max_threads: usize,
     threads: [Option<WqThread>; WQ_SLOTS],
+}
+
+// libpthread rebuilds a priority from the ordinal in x4. Forwarding the
+// request's low bits instead would turn the relative priority into a class.
+fn workq_priority(priority: u32) -> Option<u32> {
+    // The Darling manager request uses its own root at QoS zero.
+    if priority == PRIORITY_EVENT_MANAGER {
+        return Some(0);
+    }
+    let classes = priority & PRIORITY_QOS_MASK;
+    if priority & (PRIORITY_SCHED_PRI | PRIORITY_EVENT_MANAGER) != 0
+        || classes == 0
+        || classes & !PRIORITY_VALID_QOS_MASK != 0
+    {
+        return None;
+    }
+    let qos = (classes >> PRIORITY_QOS_SHIFT).trailing_zeros() + 1;
+    let overcommit = if priority & PRIORITY_OVERCOMMIT != 0 {
+        WQ_FLAG_THREAD_OVERCOMMIT
+    } else {
+        0
+    };
+    Some(qos | overcommit)
 }
 
 impl Workq {
@@ -180,7 +203,7 @@ impl Process {
             wq: Workq {
                 opened: false,
                 pending: 0,
-                prio: 0,
+                upcall_priority: 0,
                 manager_prio: 0,
                 serialno_offset: 0,
                 dispatch_offsets: None,
@@ -614,8 +637,12 @@ impl Process {
                     err(f, EINVAL);
                     return Outcome::Resume;
                 }
+                let Some(priority) = workq_priority(arg3) else {
+                    err(f, EINVAL);
+                    return Outcome::Resume;
+                };
                 self.wq.pending = self.wq.pending.saturating_add(arg2 as u32);
-                self.wq.prio = arg3;
+                self.wq.upcall_priority = priority;
                 self.serve_requests(env);
                 ok(f, 0);
             }
@@ -660,9 +687,7 @@ impl Process {
         let stack_bottom = t.base + guard;
         let self_ = stack_bottom + pth::PTH_DEFAULT_STACKSIZE + pth::PTHREAD_T_OFFSET;
         let top = self_ & !15;
-        let mut flags = WQ_FLAG_THREAD_NEWSPI
-            | WQ_FLAG_THREAD_PRIO_QOS
-            | (self.wq.prio & WQ_FLAG_THREAD_PRIO_MASK);
+        let mut flags = WQ_FLAG_THREAD_NEWSPI | WQ_FLAG_THREAD_PRIO_QOS | self.wq.upcall_priority;
         let mut tpidrro = 0;
         if r.tsd_offset != 0 {
             tpidrro = self_ + r.tsd_offset as u64;

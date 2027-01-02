@@ -26,7 +26,7 @@
       "origin": "original",
       "authors": [
         "Claude via OpenComputer thread for ticket K01",
-        "Codex via OpenComputer for dispatch setup"
+        "Codex via OpenComputer for dispatch setup and workqueue priorities"
       ],
       "generated": "yes",
       "generated_by": "claude-opus-5-5 in the K01 OpenComputer worker thread, 2027-01-01 and Codex via OpenComputer, 2027-01-02",
@@ -39,7 +39,7 @@
       "sdk_access": "public-docs",
       "status": "recorded",
       "unknowns": [],
-      "notes": "Dispatch setup uses the observed v2 layout from the signed HIToolbox guest trace and original Rust tests. Interface facts (system call numbers, flag values, the bsdthread_register struct layout, the thread-start and workqueue upcall register conventions, errno choices) were read from the public open-source XNU (bsd/kern/syscalls.master, bsd/sys/ulock.h, bsd/kern/sys_ulock.c, bsd/pthread/) and libpthread (kern/kern_internal.h, kern/kern_support.c, src/pthread.c) trees; the owner allows any open-source licence as a fact source (decision 48). Only numbers, names and behaviour were taken; no code or comment text was copied. The host model ISA, the F03 adapter and the port stand-in are original. No external crates; depends only on kernel/traps (A07) and kernel/threads (F03). qemu/ is an original standalone guest modelled on kernel/traps/qemu (same repo, same lane); its link.ld is copied from there, with a larger boot stack."
+      "notes": "Workqueue priorities use interface facts from the I02 pins darling-xnu 45136fd1 bsd/pthread/{priority_private.h,pthread_workqueue.c,workqueue_syscalls.h}, darling-libpthread 795d382b src/pthread.c and darling-libdispatch 23f70bf5 src/{queue.c,inline_internal.h,shims/priority.h}. Dispatch setup uses the observed v2 layout from the signed HIToolbox guest trace and original Rust tests. Interface facts (system call numbers, flag values, the bsdthread_register struct layout, the thread-start and workqueue upcall register conventions, errno choices) were read from the public open-source XNU (bsd/kern/syscalls.master, bsd/sys/ulock.h, bsd/kern/sys_ulock.c, bsd/pthread/) and libpthread (kern/kern_internal.h, kern/kern_support.c, src/pthread.c) trees; the owner allows any open-source licence as a fact source (decision 48). Only numbers, names and behaviour were taken; no code or comment text was copied. The host model ISA, the F03 adapter and the port stand-in are original. No external crates; depends only on kernel/traps (A07) and kernel/threads (F03). qemu/ is an original standalone guest modelled on kernel/traps/qemu (same repo, same lane); its link.ld is copied from there, with a larger boot stack."
     },
     {
       "id": "k01-pthread-vectors",
