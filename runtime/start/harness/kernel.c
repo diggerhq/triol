@@ -332,16 +332,17 @@ static u32 semaphore_timedwait(u32 port, u32 sec, u32 nsec) {
   u32 status = c05_self_trap(&C05_PORTS, -36, port, 0, 0, 0, &unused);
   if (status != unsupported) return status;
   if (!sec && !nsec) return timed_out;
-#ifdef C05_WORKER
-  /* A peer could signal. Never spin with that peer unable to run. */
-  extern u32 c05_has_peer(const struct files *);
-  if (c05_has_peer(&C05_FILES)) return unsupported;
-#endif
   /* Bound synchronous EL1 work to five seconds. Convert the two fields
    * separately so even a 32-bit frequency fits, rounding partial ticks up. */
   if (sec > 5 || (sec == 5 && nsec)) return unsupported;
   if (!hz || hz > 0xfffffffful) return 5; /* KERN_FAILURE */
   const u64 duration = sec * hz + (hz * nsec + 999999999ul) / 1000000000ul;
+#ifdef C05_WORKER
+  /* Save the timeout result in the trap frame. A matching permit can
+   * replace it before the scheduler resumes this thread. */
+  extern u32 c05_defer_semaphore(struct files *, u32, u64);
+  if (c05_defer_semaphore(&C05_FILES, port, duration)) return timed_out;
+#endif
   const u64 start = ticks_now();
   while (ticks_now() - start < duration) __asm__ volatile("yield");
   return timed_out;

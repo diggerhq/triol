@@ -207,7 +207,7 @@ pub extern "C" fn c05_self_trap(
             } else if *count > 0 {
                 *count -= 1;
             } else {
-                // No second thread can wake this caller.
+                // Empty probe. Only -38 can defer with a bounded deadline.
                 return KERN_NOT_SUPPORTED;
             }
             0

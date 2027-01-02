@@ -580,13 +580,21 @@ nanoseconds >= 1 billion with KERN_INVALID_VALUE (18) before consuming a permit.
 returns KERN_OPERATION_TIMED_OUT (49) immediately for a zero interval.
 For positive waits up to and including five seconds a lone thread polls the
 ARM virtual counter in EL1, rounding fractional ticks up. Longer blocking
-waits and positive blocking waits with a live cooperative peer return
-KERN_NOT_SUPPORTED (46). No peer wakeups or clock alarms are implemented.
+waits return KERN_NOT_SUPPORTED (46). With a live cooperative peer, the
+worker profile parks the caller until the original counter deadline.
+At each peer trap before expiry, the scheduler retries the same -36
+probe. A matching signal supplies one permit, a revoked name returns 4
+and an unrelated signal stays available. Expiry returns 49 even if the
+peer exits or parks. A signal after expiry remains available for the next
+wait. As with other C05 waits, a running peer must trap for the scheduler
+to regain control. There is no timer preemption.
 The signed RPC fixture in tools/verified.py checks invalid and stale names,
 permit consumption even for over-limit intervals, zero polls, refusals at
 5 s + 1 ns and 6 s, and a 5 ms lower bound. The signed worker fixture
 measures minimum elapsed times of 4 s + 250000001 ns and 5 s without a
-peer and checks refusal of the fractional wait with a live peer.
+peer. It also checks bidirectional signaling, unrelated and revoked
+ports, two concurrent waits, worker exit, a late signal, and handoff
+from an active workqueue job.
 EL1 retains the receive endpoints and reuses semaphore slots only after
 the last guest right is released. The probe checks clock progress, right
 lifetime, independent counts, exhaustion and failed reply copyout.
