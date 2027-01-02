@@ -56,9 +56,7 @@ static void *direct_export(u32 i, const u8 *trie, u64 size, const char *name) {
   return segment_path(address, 1, 0) == image_files[i].path ? address : 0;
 }
 
-static void *find_bound_symbol(void *handle, const char *name) {
-  u32 i = handle_index(handle);
-  if (!i || !name || !*name) return 0;
+static void *image_symbol(u32 i, const char *name) {
   const u8 *file = image_files[i].data;
   u64 length = image_files[i].length;
   u64 end = 32ul + rd32(file + 20), at = 32;
@@ -78,6 +76,21 @@ static void *find_bound_symbol(void *handle, const char *name) {
     at += size;
   }
   return 0;
+}
+
+static void *find_bound_symbol(void *handle, const char *name) {
+  if (!name || !*name) return 0;
+  if (handle == (void *)-2) {
+    // Darwin RTLD_DEFAULT. The sealed closure contains the main program
+    // first, followed by its launch dylibs. Borrow counts never unload them.
+    for (u32 i = 0; i < bound_count; ++i) {
+      void *address = image_symbol(i, name);
+      if (address) return address;
+    }
+    return 0;
+  }
+  u32 i = handle_index(handle);
+  return i ? image_symbol(i, name) : 0;
 }
 
 static void *symbol_bound(void *handle, const char *name, void *caller) {

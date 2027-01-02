@@ -664,6 +664,13 @@ The returned path lives in the read-only handoff. Null, stack, interpreter
 and out-of-image addresses return null. The signed fixture checks all
 three images on both slides, including the provider's writable data.
 
+Darwin `RTLD_DEFAULT` (handle -2) searches the signed launch closure
+for a direct, strong, regular export. It visits the executable first,
+then the handoff libraries in image order, independent of dlopen counts.
+The interpreter, unlisted store entries and caller paths are excluded.
+The handle cannot be closed. See the signed [exception dispatch
+probe](../../research/cocotron-appkit/link/exc_server/README.md).
+
 The lookup interpreter also supports borrowing a dylib already in this
 fixed closure. `__dyld_dlopen_internal` matches its exact launch path
 and accepts Darwin LAZY or NOW, optionally GLOBAL and NOLOAD. The
@@ -672,7 +679,7 @@ initializer replay occurs. `__dyld_dlsym_internal` follows the image's
 original export trie in TST0, adding the Mach-O underscore to the C name
 (1023 bytes maximum). Only direct strong regular definitions in that image
 are supported, including ld64 prefix terminals. Weak definitions, other
-symbol kinds, dependency traversal, special
+symbol kinds, dependency traversal, other special
 handles and alternate paths are outside this profile. Failed opens and
 lookups return null. On this single startup thread, `__dyld_dlerror`
 returns the most recent open, lookup or close failure once, then null.

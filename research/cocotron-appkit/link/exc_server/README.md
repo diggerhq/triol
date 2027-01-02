@@ -11,8 +11,7 @@ The provider resolves the requested catcher through Darwin
 `dlsym(RTLD_DEFAULT, name)` only after validation. A missing callback
 aborts as in dynamic libsyscall. No fallback handlers are installed.
 The loader in `runtime/start/guest/bound.h` at 500aa2e3 only recognizes
-opened image handles. A guest with real catchers still needs default-scope
-lookup. Binding the import alone cannot demonstrate exception handling.
+opened image handles. This branch adds default lookup for direct strong regular exports. Binding the import alone cannot demonstrate exception handling.
 
 ## Reproduce
 
@@ -35,6 +34,32 @@ They check all IDs, descriptor types, every truncation of representative
 messages, variable lengths, full ARM state, reply routing, callback errors,
 MIG_NO_REPLY and missing callbacks. ARM64 ELF tests exercise argument
 passing and dynamic dispatch under QEMU. They do not boot the Darwin guest.
+
+## Signed C05 dispatch
+
+From the repository root with the C05 build prerequisites, run
+
+```sh
+(cd runtime/start && python3 -I tools/run.py --out target/c05-run)
+python3 -I research/cocotron-appkit/link/exc_server/guest.py runtime/start/target/c05-run
+```
+
+The independently signed main exports a catcher whose return value
+depends on both exception codes. The signed test libdyld links the
+unchanged dispatcher and forwards dlsym to the interpreter lookup slot.
+The test checks main-first precedence for duplicate names, late data and
+function exports, stale handles, invalid names, close balance, error
+consumption and a malformed request before dispatch. With the catcher
+omitted, a test-only abort marker exits 86. This checks the fatal path
+without requiring C04 to deliver SIGABRT. The native and ELF controls
+check SIGABRT itself. Both C05 layouts must return 37 with the catcher
+and 86 without it, with zero EL1 traps. On 500aa2e3 the first main lookup
+failed at status 81. Neither test loads the Ghostty executable.
+
+For an existing closure, rebuild only the interpreter with
+`sh runtime/start/guest/build.sh "$work"` in a fresh directory. Use the
+new dyld-lookup with the existing signing and launch recipe. The normal
+interpreter does not install the lookup slot.
 
 ## SDK replay
 
