@@ -25,6 +25,30 @@ and their dependency closure. Record the hashes after any guest signing,
 stderr or write traps, exit status and first fault PC. Both clients expect
 exit 0. A trap before the first marker needs loader or startup tracing.
 
+## Optional device inventory
+
+Add `--enumerate-devices` to either build mode to produce a third client,
+`$out/metal-enumerate`. Run it in its own signed guest with the same inputs.
+Only this client imports MTLCopyAllDevices. It releases the copied array
+before the original default-device test, including on exception. No listed
+device is substituted for the default.
+
+| Stage | stderr |
+| --- | --- |
+| 6 | enumerate |
+| 7 | devices nil |
+| 8 | device count, then an unsigned decimal count on the next line |
+| 9 | headless yes or headless no for each array element |
+
+These markers precede stage 10. A nil array and a nonnil empty array are
+distinct observations. Both continue to the factory. An Objective-C
+exception returns the current stage.
+
+The SDK team's earlier signed enumeration experiment (273a804c with #884)
+reported an Iridium LLVM 21 error on both slides, a nonnil array of zero
+devices, then nil from the factory and exit 11. Neither run reached a
+drawable. That result predates this opt-in build.
+
 ## Metal
 
 The last stderr marker identifies the operation entered. The tens digit

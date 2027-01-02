@@ -17,7 +17,7 @@ from link.surface import INSTALL as SURFACE
 require = probe.require_equal
 
 
-def build(src, work, sdk):
+def build(src, work, sdk, enumerate_devices=False):
     pins = measure.load("pins.json")
     for name, pin in dict(pins["repos"], darling=pins["darling"], objc4=pins["objc4"]).items():
         require(name, output("git", "-C", src/name, "rev-parse", "HEAD"), [pin["rev"]])
@@ -34,15 +34,24 @@ def build(src, work, sdk):
     headers = measure.header_map(str(src), str(work), profile)
     flags = ["-DDARLING", "-DDARLING_METAL_ENABLED=1", "-I" + str(metal/"include"),
              "-I" + str(darling/"src/frameworks/IOSurface/include")]
-    for name, deps, bindings in [
+    metal_bindings = ["_MTLCreateSystemDefaultDevice", "_OBJC_CLASS_$_CAMetalLayer",
+                      "_CGDataProviderCopyData"]
+    clients = [
         ("surface", [SURFACE], ["_IOSurfaceCreate"]),
-        ("metal", [METAL, QUARTZ, CG], ["_MTLCreateSystemDefaultDevice",
-                                       "_OBJC_CLASS_$_CAMetalLayer", "_CGDataProviderCopyData"]),
-    ]:
+        ("metal", [METAL, QUARTZ, CG], metal_bindings),
+    ]
+    if enumerate_devices:
+        clients.append(("metal-enumerate", [METAL, QUARTZ, CG], metal_bindings))
+    for name, deps, bindings in clients:
+        enumeration = name == "metal-enumerate"
+        source = "metal.m" if enumeration else name + ".m"
+        options = ["-DTIROL_ENUMERATE_METAL"] if enumeration else []
         obj = work/(name + ".o")
         subprocess.run(measure.command(str(src), str(work), profile, None, "clang",
-                                       str(here/(name + ".m")), str(obj), flags + headers), check=True)
-        require(name, set(bindings) - set(output("llvm-nm", "-uj", obj)), set())
+                                       str(here/source), str(obj), flags + options + headers), check=True)
+        undefined = set(output("llvm-nm", "-uj", obj))
+        require(name, set(bindings) - undefined, set())
+        require(name, "_MTLCopyAllDevices" in undefined, enumeration)
         print(obj, digest(obj))
         if sdk:
             exe = work/name
@@ -53,6 +62,8 @@ def build(src, work, sdk):
             subprocess.run(LD + ["-syslibroot", sdk, "-pagezero_size", "0x4000", obj,
                                  *inputs, "-o", exe], check=True)
             imports = check(exe, deps)
+            require(name, [(i, weak) for n, i, weak in imports if n == "_MTLCopyAllDevices"],
+                    [(1, False)] if enumeration else [])
             for ordinal, symbol in enumerate(bindings, 1):
                 require(symbol, (symbol, ordinal, False) in imports, True)
 
@@ -61,6 +72,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("src", "work"):
         parser.add_argument(arg, type=lambda p: Path(p).resolve())
+    parser.add_argument("--enumerate-devices", action="store_true",
+                        help="also build metal-enumerate alongside the original control")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--sdk", type=lambda p: Path(p).resolve())
     mode.add_argument("--compile-only", action="store_const", dest="sdk", const=None)

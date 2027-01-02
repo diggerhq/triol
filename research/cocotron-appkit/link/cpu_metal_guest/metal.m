@@ -2,6 +2,9 @@
 #include <unistd.h>
 #include "../cpu_metal.h"
 #include "pixels.h"
+#ifdef TIROL_ENUMERATE_METAL
+#include "count.h"
+#endif
 
 #define STAGE(code, name) do { failure = code; (void)write(2, name "\n", sizeof(name)); } while (0)
 
@@ -10,6 +13,31 @@ static int probe(void) {
     id<MTLDevice> device = nil;
     CAMetalLayer *layer = nil;
     @try {
+#ifdef TIROL_ENUMERATE_METAL
+        STAGE(6, "enumerate");
+        NSArray<id<MTLDevice>> *devices = MTLCopyAllDevices();
+        @try {
+            if (!devices) {
+                STAGE(7, "devices nil");
+            } else {
+                STAGE(8, "device count");
+                NSUInteger count = [devices count];
+                char digits[32];
+                size_t length = formatCount(digits, count);
+                (void)write(2, digits, length);
+                for (NSUInteger i = 0; i < count; ++i) {
+                    failure = 9;
+                    if ([[devices objectAtIndex:i] isHeadless]) {
+                        STAGE(9, "headless yes");
+                    } else {
+                        STAGE(9, "headless no");
+                    }
+                }
+            }
+        } @finally {
+            [devices release];
+        }
+#endif
         STAGE(10, "device");
         device = MTLCreateSystemDefaultDevice();
         if (!device) return 11;

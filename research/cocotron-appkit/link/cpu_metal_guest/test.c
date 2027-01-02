@@ -1,7 +1,15 @@
 #include <assert.h>
 #include "pixels.h"
+#include "count.h"
 
 int main(void) {
+    char digits[32];
+    assert(formatCount(digits, 0) == 2 && !memcmp(digits, "0\n", 2));
+    assert(formatCount(digits, 102) == 4 && !memcmp(digits, "102\n", 4));
+    if (sizeof(size_t) == 8) {
+        assert(formatCount(digits, (size_t)-1) == 21);
+        assert(!memcmp(digits, "18446744073709551615\n", 21));
+    }
     unsigned char buf[8192];
     for (size_t stride = 16; stride <= 4096; stride *= 2) {
         size_t len = Height * stride;
