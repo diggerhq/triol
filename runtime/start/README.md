@@ -173,16 +173,19 @@ larger pool with stack pages and tests rejection at 8,193 pages.
 
 For standalone launches only, add `--extended-frames` to
 `--aliases --verify-signatures --large-store` at the default RAM base.
-This permits 9,216 frames (144 MiB) ending at 0x51000000. The last
-16 MiB overlap the child catalog, so tools/run.py refuses that combination.
-The single-child kernel continues to reject large descriptors. The
-221,312-byte maximum descriptor still fits at 0x47fc0000. The input store
-limit and 24 MiB fallback are unchanged.
+This permits 9,728 frames (152 MiB) ending at 0x51800000. Launches that
+fit the previous 9,216-frame pool still emit 144 MiB unless they qualify
+for the 24 MiB fallback. Both extended pools overlap the child catalog,
+so tools/run.py refuses that combination. The single-child kernel rejects
+large descriptors. The maximum descriptor occupies 233,600 bytes starting
+at 0x47fc0000 and ends below guest RAM. The input store limit is unchanged.
 
-The signed C05 fixture models an 8,647-page hosting workload with stack
-pages and boots at the 9,216-page limit. The launcher and kernel each
-reject 9,217 pages. These are frame capacity checks only. They do not
-exercise SwiftUI or prove that a particular image layout fits the page tables.
+The signed C05 fixture uses stack pages to model the measured 8,647-page
+hosting workload and 9,711-page JavaScriptCore launch plan. It boots at
+both extended limits and checks rejection of 9,217 pages under the old
+descriptor and 9,729 under the new one. These checks measure frame
+capacity only. They do not execute either framework or establish that
+its particular mappings fit the page tables.
 
 The startup check runs capacity.py at 16 MiB library spacing. With 42
 images plus dyld it grows the stack to model the 1,222 and 1,317 mapped

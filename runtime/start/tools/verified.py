@@ -286,9 +286,9 @@ with tempfile.TemporaryDirectory() as tmp:
         rc, _, err = run["tstart"](str(dest), signed, slides, extra=opts + extra + ["--extended-frames"])
         if rc != 2 or dest.exists() or "requires --large-store and default RAM base" not in err:
             raise RuntimeError(err)
-    for count in (8192, 8193, 8647, 9216, 9217):
-        limit = 9216 if count > 8193 else 8192
-        flags = opts + ["--large-store"] + (["--extended-frames"] if limit == 9216 else [])
+    for count in (8192, 8193, 8647, 9216, 9217, 9711, 9728, 9729):
+        limit = 9728 if count > 9216 else 9216 if count > 8193 else 8192
+        flags = opts + ["--large-store"] + (["--extended-frames"] if limit > 8192 else [])
         dest = out / f"large-{count}"
         stack = (16 + count - base["pages"]) * 0x4000
         rc, launch, err = run["tstart"](str(dest), signed, slides,
@@ -314,13 +314,15 @@ with tempfile.TemporaryDirectory() as tmp:
                 raise RuntimeError("accepted overlapping catalog")
             # A legacy pool cannot back the extended page list.
             struct.pack_into("<Q", data, 13 * 8, 128 << 20)
+        elif count in (9217, 9711):
+            struct.pack_into("<Q", data, 13 * 8, 144 << 20)
         else:
             struct.pack_into("<Q", data, 40, count + 1)
         desc.write_bytes(data)
         serial = run["qemu"](str(dest), files["kernel.elf"], 10)
         if "C05 K PANIC too many pages" not in serial or "C05 K ENTER" in serial:
             raise RuntimeError(serial[-500:])
-    print("PASS signed standalone 8192/8647/9216 pages, catalog overlap and pool bounds")
+    print("PASS signed standalone 8192/8647/9216/9217/9711/9728 pages, catalog overlap and pool bounds")
     slides = run["SLIDES"]["s2"]
 
     def reject(name, inputs, flags, detail):

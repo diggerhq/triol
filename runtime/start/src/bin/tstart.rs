@@ -13,7 +13,8 @@ use tirol_start::{GuestStore, Kind, LaunchRequest, StartError};
 
 const DEFAULT_FRAMES: usize = 1536;
 const LARGE_FRAMES: usize = 8192; // ends at the catalog base
-const FRAMES: usize = 9216; // extended standalone only, no catalog
+const LEGACY_EXTENDED_FRAMES: usize = 9216;
+const FRAMES: usize = 9728; // extended standalone only, no catalog
 const SLOTS: usize = FRAMES + 1; // The stack guard consumes a slot without a frame.
 const PAGE: u64 = 0x4000;
 const DESC_MAGIC: u64 = 0x3048_434e_5541_4c54; // "TLAUNCH0"
@@ -308,6 +309,13 @@ fn main() {
             .all(|(pa, _)| *pa - ram_base < normal_bytes as u64)
     {
         ram.truncate(normal_bytes);
+    } else if extended
+        && pages
+            .values()
+            .all(|(pa, _)| *pa - ram_base < LEGACY_EXTENDED_FRAMES as u64 * PAGE)
+    {
+        // Keep the previous descriptor and RAM size for smaller extended launches.
+        ram.truncate(LEGACY_EXTENDED_FRAMES * PAGE as usize);
     }
 
     if verify {

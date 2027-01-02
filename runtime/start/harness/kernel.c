@@ -29,7 +29,8 @@ typedef unsigned char u8;
 #define LARGE_DESC_PA 0x47fc0000ul
 #define LARGE_PAGES 8192u
 /* Standalone only. No child catalog occupies 0x50000000 in this mode. */
-#define EXTENDED_PAGES 9216u
+#define LEGACY_EXTENDED_PAGES 9216u
+#define EXTENDED_PAGES 9728u
 _Static_assert(0x48000000ul + EXTENDED_PAGES * 16384ul <= 0x60000000ul,
                "extended frames must fit in identity-mapped RAM");
 _Static_assert((16 + 3 * EXTENDED_PAGES) * sizeof(u64) <= 0x48000000ul - LARGE_DESC_PA,
@@ -871,6 +872,7 @@ void kmain(void) {
     die("large launch overlaps child memory");
 #else
     if (large[13] == EXTENDED_PAGES * 16384ul) limit = EXTENDED_PAGES;
+    else if (large[13] == LEGACY_EXTENDED_PAGES * 16384ul) limit = LEGACY_EXTENDED_PAGES;
     else if (large[13] == LARGE_PAGES * 16384ul) limit = LARGE_PAGES;
     else die("bad large launch");
     if ((large[6] & 6) != 6 || !large[15] || large[12] != 0x48000000ul) die("bad large launch");
