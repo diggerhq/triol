@@ -14,9 +14,12 @@ from link.cf_overlay.boot import replay
 from link.strict import CF, OBJC, SYSTEM
 from link.ui_draw import check as draw
 
-cache, runtime, src, sdk, layout, tstart, kernel, out, thin, cg, headers743 = (
-    Path(p).resolve() for p in sys.argv[1:]
-)
+host_only = sys.argv[1:2] == ["--host-only"]
+paths = [Path(p).resolve() for p in sys.argv[2 if host_only else 1 :]]
+cache, runtime, src, sdk, layout, *rest = paths
+if not host_only:
+    tstart, kernel, *rest = rest
+out, thin, cg, headers743 = rest
 out.mkdir()
 pins, files = draw.inputs(SimpleNamespace(layout=layout, runtime=runtime))
 res = runtime / "res"
@@ -260,6 +263,10 @@ for label, extra, want in [
         want,
     )
 print("PASS nine chained names, five direct and four re-exported, both omissions")
+if host_only:
+    print("PASS host checks only; no guest staging")
+    raise SystemExit(0)
+
 pins[cgid] = {"s1": "0x110000000", "s2": "0x733400000"}
 pins[cfid] = {"s1": "0x114000000", "s2": "0x737400000"}
 files[cgid] = str(graphics)
