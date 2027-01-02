@@ -691,7 +691,9 @@ fn dependency_and_image_limits_are_independent() {
             ] {
                 assert_eq!(limited.unwrap_err().kind, ErrorKind::TooManyImages);
             }
+            let host = tirol_link_plan::plan_host_aliases(&store, &req);
             let wide = tirol_link_plan::plan_with_aliases(&Large(&c), &req);
+            assert_eq!(host, wide);
             if i == 160 {
                 assert_eq!(wide.unwrap_err().kind, ErrorKind::TooManyImages);
             } else {
@@ -914,4 +916,180 @@ out = Path(sys.argv[1])
         }
         assert!(plan_with_lookup(&store[..5], &req, LIB, "_missing").is_err());
     }
+}
+
+#[test]
+fn host_dylib_budgets_and_spacing() {
+    const NEXT_LIB: &str = "/usr/lib/libother.dylib";
+    use tirol_link_plan::macho::{parse, HOST_DYLIB_BYTES, LC_CODE_SIGNATURE, LC_LOAD_DYLIB};
+    use tirol_link_plan::{plan_host_aliases, plan_with_aliases, survey_host_aliases};
+    let c = case("base");
+    let mut main = c[MAIN].clone();
+    let mut next = c[LIB].clone();
+    let id = next
+        .windows(LIB.len())
+        .position(|w| w == LIB.as_bytes())
+        .unwrap();
+    next[id..id + LIB.len()].copy_from_slice(NEXT_LIB.as_bytes());
+    let at = add_command(&mut main, LC_LOAD_DYLIB, 48);
+    main[at + 8..at + 12].copy_from_slice(&24u32.to_le_bytes());
+    main[at + 24..at + 24 + NEXT_LIB.len()].copy_from_slice(NEXT_LIB.as_bytes());
+
+    let mut lib = c[LIB].clone();
+    let last = last_segment_cmd(&lib);
+    let start = u64::from_le_bytes(lib[last + 24..last + 32].try_into().unwrap());
+    lib[last + 32..last + 40].copy_from_slice(&(67_362_464u64 - start).to_le_bytes());
+    lib.resize(67_215_008, 0);
+    assert_eq!(
+        survey_host_aliases(LIB, &lib).unwrap_err().detail,
+        "image too large"
+    );
+    // A command selects the host budget. This fixture never enters the guest.
+    add_command(&mut lib, LC_CODE_SIGNATURE, 16);
+    assert_eq!(parse(&lib).unwrap_err().what, "image too large");
+    let store = [(MAIN, &main[..]), (LIB, &lib[..]), (NEXT_LIB, &next[..])];
+    let check = |distance, host| {
+        let slides = [
+            (MAIN, SLIDE_MAIN),
+            (LIB, SLIDE_LIB),
+            (NEXT_LIB, SLIDE_LIB + distance),
+        ];
+        let req = Request {
+            main: MAIN,
+            slides: &slides,
+        };
+        if host {
+            plan_host_aliases(&store, &req)
+        } else {
+            plan_with_aliases(&store[..], &req)
+        }
+    };
+    assert_eq!(
+        check(0x4040000, false).unwrap_err().detail,
+        "image too large"
+    );
+    for distance in [0x4000000, 0x403c000] {
+        assert_eq!(
+            check(distance, true).unwrap_err().kind,
+            ErrorKind::ImageOverlap
+        );
+    }
+    check(0x4040000, true).unwrap();
+    check(0x8000000, true).unwrap();
+    lib.resize(HOST_DYLIB_BYTES, 0);
+    survey_host_aliases(LIB, &lib).unwrap();
+    lib.push(0);
+    assert_eq!(
+        survey_host_aliases(LIB, &lib).unwrap_err().detail,
+        "image too large"
+    );
+    lib.truncate(HOST_DYLIB_BYTES);
+    lib[0] = 0;
+    assert_eq!(
+        survey_host_aliases(LIB, &lib).unwrap_err().detail,
+        "not a thin 64-bit little-endian Mach-O"
+    );
+}
+
+#[test]
+fn host_survey_fixup_limit() {
+    use tirol_link_plan::macho::{parse, LC_CODE_SIGNATURE, LC_SEGMENT_64};
+    use tirol_link_plan::survey_host_aliases;
+    let mut lib = case("base").remove(LIB).unwrap();
+    let img = parse(&lib).unwrap();
+    let segment = img.segments.len() as u8;
+    let d = img.dyld_info.unwrap();
+    let info = lib
+        .windows(8)
+        .position(|w| w == [0x22, 0, 0, 0x80, 48, 0, 0, 0])
+        .unwrap();
+    let at = add_command(&mut lib, LC_SEGMENT_64, 72);
+    lib[at + 8..at + 14].copy_from_slice(b"__MORE");
+    for (index, word) in [0x400000u64, 0x200000, 0x400000, 0x200000]
+        .iter()
+        .enumerate()
+    {
+        let p = at + 24 + index * 8;
+        lib[p..p + 8].copy_from_slice(&word.to_le_bytes());
+    }
+    lib[at + 56] = 3;
+    lib[at + 60] = 3;
+    add_command(&mut lib, LC_CODE_SIGNATURE, 16);
+    lib.resize(67_215_008, 0);
+    // Rebase count encoded as ULEB. Keep any bind streams out of the count.
+    lib[info + 16..info + 40].fill(0);
+    let p = d.rebase.off as usize;
+    lib[info + 12..info + 16].copy_from_slice(&7u32.to_le_bytes());
+    for n in [219_309usize, 225_280, 225_281] {
+        lib[p..p + 7].copy_from_slice(&[
+            0x20 | segment,
+            0,
+            0x60,
+            128 | (n as u8 & 127),
+            128 | ((n >> 7) as u8 & 127),
+            (n >> 14) as u8,
+            0,
+        ]);
+        let result = survey_host_aliases(LIB, &lib);
+        if n <= 225_280 {
+            result.unwrap();
+        } else {
+            assert_eq!(result.unwrap_err().kind, ErrorKind::TooManyFixups);
+        }
+    }
+}
+
+#[test]
+fn umbrella_and_clients_are_bounded_metadata_only() {
+    use tirol_link_plan::macho::{LC_CODE_SIGNATURE, LC_SUB_CLIENT, LC_SUB_FRAMEWORK};
+    use tirol_link_plan::{plan_host_aliases, plan_with_aliases, survey_host_aliases};
+    let c = case("base");
+    let mut lib = c[LIB].clone();
+    let append = |b: &mut [u8], cmd, name: &str| {
+        let at = add_command(b, cmd, (13 + name.len()).next_multiple_of(8));
+        b[at + 8..at + 12].copy_from_slice(&12u32.to_le_bytes());
+        b[at + 12..at + 12 + name.len()].copy_from_slice(name.as_bytes());
+        at
+    };
+    let f = append(&mut lib, LC_SUB_FRAMEWORK, "WebKit");
+    for name in ["WebCoreTestSupport", "WebKit2", "WebKitLegacy"] {
+        append(&mut lib, LC_SUB_CLIENT, name);
+    }
+    assert!(survey_host_aliases(LIB, &lib)
+        .unwrap()
+        .contains(&Unsupported::LoadCommand(LC_SUB_FRAMEWORK)));
+    add_command(&mut lib, LC_CODE_SIGNATURE, 16);
+    let store = [(MAIN, &c[MAIN][..]), (LIB, &lib[..])];
+    let req = Request {
+        main: MAIN,
+        slides: &std_slides(),
+    };
+    assert_eq!(
+        plan_with_aliases(&store[..], &req).unwrap_err().kind,
+        ErrorKind::Unsupported(Unsupported::LoadCommand(LC_SUB_FRAMEWORK))
+    );
+    let plan = plan_host_aliases(&store, &req).unwrap();
+    assert_eq!(
+        fixup_map(&plan),
+        fixup_map(&run(&c, &std_slides()).unwrap())
+    );
+    assert!(plan.images[1].deps.is_empty());
+    assert_eq!(survey_host_aliases(LIB, &lib).unwrap(), []);
+    for (at, value) in [
+        (f + 8, 8),
+        (f + 8, 24),
+        (f + 12, 0),
+        (f + 12, 0xff),
+        (f + 12, b'/'),
+        (f + 23, 1),
+    ] {
+        let mut bad = lib.clone();
+        bad[at] = value;
+        assert!(survey_host_aliases(LIB, &bad).is_err());
+    }
+    let mut bad = lib.clone();
+    bad[f + 12..f + 24].fill(b'x');
+    assert!(survey_host_aliases(LIB, &bad).is_err());
+    append(&mut lib, LC_SUB_FRAMEWORK, "Other");
+    assert!(survey_host_aliases(LIB, &lib).is_err());
 }

@@ -144,6 +144,33 @@ Hard failures are `malformed`, `missing_dylib`, `not_a_dylib`, `not_an_executabl
 `too_many_fixups`, `duplicate_fixup`, `rebase_target_outside_image`, `bad_slide`, `image_overlap`,
 `bad_initializer`, `bad_entry` and `bad_tlv`.
 
+## Host-only large dylib diagnostics
+
+Build with `cargo build --release --locked --bin tplan`. From the SDK input directory,
+use the release binary for both the single-image survey and the closed graph.
+
+```sh
+"$TPLAN" --aliases --large-dylibs --survey WebCore-x/WebCore
+"$TPLAN" --aliases --large-dylibs --main /Applications/Ghostty.app/Contents/MacOS/ghostty "${images_and_slides[@]}" >plan.json
+```
+
+Supply the existing `--image PATH=FILE` and `--slide PATH=0xHEX` pairs for every image.
+Space slides by mapped segments, including zero-fill. For a zero-based dylib the next
+base must clear the highest segment end rounded up to 16 KiB. WebCore-x at
+`0x3ec000000` or `0x9ec008000` spans 67,362,464 bytes. Allow `0x4040000` bytes,
+or leave the next higher 64 MiB slot empty. Overlaps still fail.
+
+The CLI accepts 160 images totaling at most 384 MiB. The existing 16 segments per
+image and 47-bit VA checks apply. The host plan charges at most 786,432 raw fixups
+including weak overlays before any allowed duplicate pairs collapse. The host uses
+the large-store aliases budgets below with 45,056 trie nodes for dylibs carrying
+`LC_CODE_SIGNATURE` to accommodate WebKit. Such dylibs over 64 MiB may reach 65 MiB, 122,880 trie nodes, 2,048
+bytes per export name or re-export rename, and 225,280 raw fixups per dylib.
+Executables retain the 64 MiB ceiling. The host survey reports structural errors
+from the trie and fixup decoders and lists unsupported mechanisms without resolving
+dependencies. Neither operation checks signatures or establishes guest fit.
+The flag is unavailable in tstart and leaves C03 and ordinary planning unchanged.
+
 ## Limits
 
 The ordinary decoder stops at 65,536 raw actions per image. Aliases planning

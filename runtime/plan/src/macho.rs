@@ -43,6 +43,8 @@ pub const LC_DYSYMTAB: u32 = 0xb;
 pub const LC_LOAD_DYLIB: u32 = 0xc;
 pub const LC_ID_DYLIB: u32 = 0xd;
 pub const LC_LOAD_DYLINKER: u32 = 0xe;
+pub const LC_SUB_FRAMEWORK: u32 = 0x12;
+pub const LC_SUB_CLIENT: u32 = 0x14;
 pub const LC_SEGMENT_64: u32 = 0x19;
 pub const LC_ROUTINES_64: u32 = 0x1a;
 pub const LC_UUID: u32 = 0x1b;
@@ -256,7 +258,14 @@ fn blob_in_file(len: usize, b: Blob, at: u64, what: &'static str) -> Result<Blob
 }
 
 pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
-    if bytes.len() > MAX_IMAGE_BYTES {
+    parse_dependency(bytes, false)
+}
+
+pub const HOST_DYLIB_BYTES: usize = 65 << 20;
+
+pub(crate) fn parse_dependency(bytes: &[u8], host: bool) -> Result<Image<'_>, Malformed> {
+    let oversized = bytes.len() > MAX_IMAGE_BYTES;
+    if oversized && (!host || bytes.len() > HOST_DYLIB_BYTES) {
         return Err(Malformed {
             what: "image too large",
             at: 0,
@@ -493,6 +502,31 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                     u64_at(bytes, p + 16, "LC_MAIN")?,
                 ));
             }
+            LC_SUB_FRAMEWORK | LC_SUB_CLIENT if host && filetype == MH_DYLIB => {
+                // Link-time umbrella and allowable-client names. Neither
+                // loads a library nor consumes a two-level bind ordinal.
+                let what = "sub-framework or client metadata";
+                if !(16..=1040).contains(&size)
+                    || u32_at(bytes, p + 8, what)? != 12
+                    || (cmd == LC_SUB_FRAMEWORK && img.ignored.contains(&cmd))
+                {
+                    return Err(Malformed { what, at: p });
+                }
+                let name = cstr(bytes, p + 12, end, what)?;
+                let used = 12 + name.len() as u64;
+                if name.is_empty()
+                    || name.len() > 1024
+                    || name.contains('/')
+                    || name.chars().any(char::is_control)
+                    || (used + 1).next_multiple_of(8) != size
+                    || slice(bytes, p + used, size - used, what)?
+                        .iter()
+                        .any(|&b| b != 0)
+                {
+                    return Err(Malformed { what, at: p });
+                }
+                img.ignored.push(cmd);
+            }
             LC_LOAD_DYLINKER => {
                 let off = u32_at(bytes, p + 8, "LC_LOAD_DYLINKER")? as u64;
                 if off < 12 || off >= size || img.dylinker.is_some() {
@@ -723,6 +757,19 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
     {
         return Err(Malformed {
             what: "header not covered by a segment",
+            at: 0,
+        });
+    }
+    if !img.ignored.contains(&LC_CODE_SIGNATURE) {
+        for &cmd in &img.ignored {
+            if matches!(cmd, LC_SUB_FRAMEWORK | LC_SUB_CLIENT) {
+                img.unsupported.push(Unsupported::LoadCommand(cmd));
+            }
+        }
+    }
+    if oversized && !img.large_dylib(true, true) {
+        return Err(Malformed {
+            what: "image too large",
             at: 0,
         });
     }
