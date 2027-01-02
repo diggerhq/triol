@@ -185,6 +185,39 @@ struct message {
   struct control *control;
   unsigned size, flags;
 };
+// The final joinable field ends at byte 52. The following word is outside
+// libpthread's packed registration, even when K01 knows a newer layout.
+struct __attribute__((packed)) registration {
+  word version, dispatch, qos;
+  unsigned tsd, rtk, mach;
+  word hint;
+  unsigned policy, joinable, guard;
+};
+static long register_thread(struct registration *data) {
+  register long x0 __asm__("x0") = (long)&register_thread;
+  register word x1 __asm__("x1") = x0;
+  register word x2 __asm__("x2") = 0x4000;
+  register word x3 __asm__("x3") = (word)data;
+  register word x4 __asm__("x4") = 52;
+  register word x5 __asm__("x5") = 160;
+  register long x16 __asm__("x16") = 366;
+  __asm__ volatile("svc #0x80\n\tcneg x0, x0, cs" : "+r"(x0), "+r"(x1)
+                   : "r"(x2), "r"(x3), "r"(x4), "r"(x5), "r"(x16) : "cc", "memory");
+  return x0;
+}
+static int check_registration(void) {
+  struct registration data = {51,160,1,224,40,24,1,1,392,0x1234abcd};
+  if (register_thread((void *)1) != -14 || register_thread((void *)-8L) != -14 ||
+      register_thread(&data) != -22) return 149;
+  data.version = 52;
+  if (register_thread(&data) != 0 || data.version != 56 || data.dispatch != 160 ||
+      data.qos || data.tsd != 224 || data.rtk != 40 || data.mach != 24 ||
+      data.hint || data.policy || data.joinable != 392 || data.guard != 0x1234abcd)
+    return 150;
+  data.version = 52;
+  if (register_thread(&data) != -22) return 151;
+  return 0;
+}
 extern int getpid(void);
 static int (*volatile pid)(void) = getpid;
 int main(void) {
@@ -202,6 +235,8 @@ int main(void) {
   word now = trap(-3,0,0,0,0,0);
   __asm__ volatile("isb\n\tmrs %0, cntvct_el0" : "=r"(after) :: "memory");
   if (now < before || now > after || trap(-3,0,0,0,0,0) < now) return 96;
+  int registration_error = check_registration();
+  if (registration_error) return registration_error;
   int failure = check_ports();
   if (failure) return failure;
   failure = check_queue();
