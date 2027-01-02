@@ -1,0 +1,25 @@
+{
+  "v": 0,
+  "records": [{
+    "id": "tirol-n02-foundation-core",
+    "location": "repo",
+    "paths": ["**"],
+    "kind": "source",
+    "lane": "original-support",
+    "origin": "original",
+    "authors": ["Codex via OpenComputer"],
+    "generated": "yes",
+    "generated_by": "Codex, 2027-01-01",
+    "upstream": {},
+    "license": "Apache-2.0",
+    "redistribution": "owner-decision",
+    "service_use": "none",
+    "notices": ["NOTICE"],
+    "object_only": false,
+    "sdk_access": "public-docs",
+    "classes": ["apple-interface-facts"],
+    "status": "recorded",
+    "unknowns": [],
+    "notes": "Original implementation and test inputs using Foundation API facts, E04 rankings, R03 selector declarations and R01 trap ABI. No SDK, upstream code or binaries imported. GNU libobjc is only a local test dependency."
+  }]
+}
