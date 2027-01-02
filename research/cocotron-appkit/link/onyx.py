@@ -70,10 +70,10 @@ def link(work, install, objects, providers, version):
     return info, exports, imports
 
 
-def verify(info, binds, demand, providers, *, weak_flat=()):
+def verify(info, binds, demand, providers, *, weak_flat=(), reexports=()):
     """Check every import, including those still requiring a flat lookup."""
     require("load order", [(d["name"], d["kind"]) for d in info["dylibs"]],
-            [(name, "load") for name, _, _ in providers])
+            [(name, "reexport" if name in reexports else "load") for name, _, _ in providers])
     expected = []
     remaining = set(demand)
     for ordinal, (name, exports, count) in enumerate(providers, 1):
