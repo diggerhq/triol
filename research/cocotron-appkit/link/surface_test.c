@@ -1,6 +1,11 @@
 #include <assert.h>
 #include "surface.h"
 
+static void check_geometry(const struct pixels *p, size_t i, size_t w, size_t h, size_t e) {
+    struct geometry g = plane_geometry(p, i);
+    assert(g.width == w && g.height == h && g.element == e);
+}
+
 int main(void) {
     struct pixels p = {0};
     assert(!allocate_pixels(&p, 0, 1, 4, 0, 0, 0));
@@ -38,6 +43,9 @@ int main(void) {
     free(p.data);
     assert(allocate_pixels(&p, 7, 9, 4, 0, 0, 0));
     assert(!plane_base(&p, 1) && !plane_stride(&p, 1));
+    assert(plane_count(&p) == 0);
+    check_geometry(&p, 0, 7, 9, 4);
+    check_geometry(&p, 1, 0, 0, 0);
     assert(p.size == 252 && p.stride == 28);
     free(p.data);
 
@@ -45,6 +53,11 @@ int main(void) {
     for (unsigned full = 0; full < 2; ++full) {
         assert(allocate_420(&p, 5, 3, 4096, full ? 0x34323066 : 0x34323076, planes));
         assert(plane_base(&p, 0) == p.data && plane_stride(&p, 0) == 64);
+        assert(plane_count(&p) == 2);
+        check_geometry(&p, 0, 5, 3, 1);
+        check_geometry(&p, 1, 3, 2, 2);
+        check_geometry(&p, 2, 0, 0, 0);
+        check_geometry(&p, SIZE_MAX, 0, 0, 0);
         unsigned char *uv = plane_base(&p, 1);
         assert(uv == (unsigned char *)p.data + 192 && plane_stride(&p, 1) == 64);
         assert(!plane_base(&p, 2) && !plane_stride(&p, SIZE_MAX));
@@ -52,6 +65,10 @@ int main(void) {
         assert(purge_pixels(&p, 2, NULL) && !uv[127]);
         free(p.data);
     }
+    const struct plane even[] = {{6, 4, 1, 6, 0, 24}, {3, 2, 2, 6, 24, 12}};
+    assert(allocate_420(&p, 6, 4, 36, 0x34323076, even));
+    check_geometry(&p, 1, 3, 2, 2);
+    free(p.data);
     assert(!allocate_420(&p, 5, 3, 319, 0x34323076, planes));
     assert(!allocate_420(&p, 5, 3, 320, 0, planes));
     assert(!allocate_420(&p, SIZE_MAX, 3, 320, 0x34323076, planes));
