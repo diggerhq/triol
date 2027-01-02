@@ -102,7 +102,9 @@ def appkit(a, repeat, baseline):
     return out
 
 
-def clients(a, providers, stock, *, sources=None, flags_extra=(), link_extra=()):
+def clients(
+    a, providers, stock, *, sources=None, flags_extra=(), link_extra=(), driver=None
+):
     tools = a.cache / "tc/usr/bin"
     res = a.runtime / "res"
     sdk = (
@@ -155,6 +157,8 @@ def clients(a, providers, stock, *, sources=None, flags_extra=(), link_extra=())
         check=True,
     )
     for name, flags in [("draw", []), ("stale", ["-DEXTRA_FLUSH"])]:
+        if driver and name == "stale":
+            continue
         main = a.work / (name + ".o")
         subprocess.run(
             [
@@ -169,7 +173,7 @@ def clients(a, providers, stock, *, sources=None, flags_extra=(), link_extra=())
                 "-DDARLING",
                 *flags,
                 "-c",
-                HERE / "main.m",
+                driver or HERE / "main.m",
                 "-o",
                 main,
             ],

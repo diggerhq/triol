@@ -13,6 +13,9 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
+keyboard = HERE.parent / "ui_keyboard" if "--keyboard" in sys.argv else None
+if keyboard:
+    sys.argv.remove("--keyboard")
 a = button.arguments(__doc__)
 host = a.work.parent / (a.work.name + "-headers")
 host.mkdir()
@@ -75,8 +78,15 @@ extra = [
 ] + [HERE / "Routing.swift"]
 
 
+if keyboard:
+    extra.extend([keyboard / "Keys.swift", keyboard / "Keyboard.swift"])
+
+
 def clients(raster, obj, lib):
-    return [("routing", ["-parse-as-library", HERE / "Host.swift"])]
+    result = [("routing", ["-parse-as-library", HERE / "Host.swift"])]
+    if keyboard:
+        result.append(("keyboard", ["-parse-as-library", keyboard / "Host.swift"]))
+    return result
 
 
 UT = "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
@@ -85,10 +95,13 @@ framework, group, *_ = button.check_group(
     HERE,
     extra,
     "c24fb0c05961481f17bdfe663675f48516be744ada4c98420f292e26b3480d61",
-    (654, 17, 479, 4),
-    (340, {"rebase": 2543, "bind": 462}),
+    (654, 31, 493, 4) if keyboard else (654, 17, 479, 4),
+    (349, {"rebase": 2643, "bind": 492})
+    if keyboard
+    else (340, {"rebase": 2543, "bind": 462}),
     image.prepare,
     flags_extra=flags,
+    keyboard=keyboard,
     linked_objects=[host / "raster.o", host / "Present.o", host / "URL.o"],
     libraries=[
         (image.FT, "50eb8c5878b0497f71e3b9a7e4210da292a57abc9904cecedbd4cd63098b0c1f"),
@@ -167,4 +180,8 @@ require(
     [0, 24, 32, 40, 48, 56],
 )
 image.stroke.native(a, extra, image.prepare, clients, link_raster=True)
-print("PASS 17 strong additions, 479 strong total, 175 remaining")
+print(
+    "PASS 14 keyboard additions, 493 strong total, 161 remaining"
+    if keyboard
+    else "PASS 17 strong additions, 479 strong total, 175 remaining"
+)

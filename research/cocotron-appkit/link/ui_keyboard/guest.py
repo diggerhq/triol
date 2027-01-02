@@ -1,0 +1,149 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Serial input through the signed typed SwiftUI label client only."""
+
+import re
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from types import SimpleNamespace
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from link.ui_draw import check as draw
+from link.ui_image import check as image
+
+layout, runtime, src, sdk, tstart, kernel, cache, repeat, typed, out = (
+    Path(v).resolve() for v in sys.argv[1:]
+)
+a = SimpleNamespace(
+    layout=layout,
+    runtime=runtime,
+    src=src,
+    sdk=sdk,
+    tstart=tstart,
+    cache=cache,
+    work=out,
+)
+pins, paths = draw.inputs(a)
+out.mkdir()
+provider = typed / "SwiftUI"
+lib = image.button.prior.LIB
+draw.require(
+    "typed provider",
+    draw.digest(provider),
+    "0b9e1377ae6e9eec58d89e0b681c87696281c97dc6b65e7115d0958d3ad5b75f",
+)
+draw.require(
+    "two-submit AppKit",
+    draw.digest(repeat),
+    "cafc5433eee494201c24cb06cf56b85c64f4d9869702eb0061e221eaa8e38906",
+)
+root = HERE.parents[3]
+path = "research/cocotron-appkit/link/ui_image"
+tree = out / "headers"
+tree.mkdir()
+subprocess.run(
+    ["tar", "-xC", tree],
+    input=subprocess.check_output(
+        [
+            "git",
+            "-C",
+            root,
+            "archive",
+            "28763a2191a8de4655861ffbc51f31ce70cc5087",
+            path + "/runtime",
+            path + "/Bridge.h",
+        ]
+    ),
+    check=True,
+)
+modules = [tree / path / "runtime", image.PRESENT, image.stroke.raster_source(), HERE]
+extra = [
+    "-I",
+    typed,
+    *[
+        arg
+        for module in modules
+        for arg in ["-Xcc", f"-fmodule-map-file={module}/module.modulemap"]
+    ],
+]
+draw.clients(
+    a,
+    paths,
+    Path(paths[draw.APP]),
+    sources=[HERE / "Keys.swift", HERE / "Scene.swift"],
+    flags_extra=extra,
+    link_extra=[provider],
+    driver=HERE / "Driver.m",
+)
+loads = [
+    d["name"] for d in draw.probe.macho.read((out / "draw").read_bytes())["dylibs"]
+]
+draw.require(
+    "keyboard loads", loads, [draw.APP, lib, draw.CORE, draw.OBJC, draw.SYSTEM, draw.CF]
+)
+draw.require(
+    "typed dependencies",
+    {d["name"] for d in draw.probe.macho.read(provider.read_bytes())["dylibs"]}
+    - set(pins),
+    set(),
+)
+pins[lib] = {"s1": "0x110000000", "s2": "0x733400000"}
+paths[lib] = str(provider)
+before = "6cf0f0bcdf97d255"
+after = "75db6fb8d2cd74a5"
+
+
+def replay(case):
+    slide, cancel = case
+    dest = out / (slide + ("-blur" if cancel else ""))
+    cmd = draw.launch_command(a, pins, paths, slide, dest, out / "draw", repeat, cancel)
+    with dest.with_suffix(".log").open("w") as log:
+        subprocess.run(cmd, stdout=log, check=True)
+    for key in [b"q"] if cancel else [b"q", b"x", b"Q"]:
+        fired = key == b"q" and not cancel
+        draw.scanout(dest, kernel, key=key)
+        serial = dest / "ramfb.log"
+        text = serial.read_text()
+        serial.rename(dest / (key.decode() + ".log"))
+        ppm = dest / "screen.ppm"
+        expected = (
+            "8ba021ec91e6ad1f53330ce1f8973293fd3176e3b855fd75ef05de4bdc5ca0f4"
+            if fired
+            else "3f5497cffe68f1c9d28ea491d8eaabcd4108eef6d8b4273edfe24fb1a9dd7d0f"
+        )
+        draw.require("QMP pixels", draw.digest(ppm), expected)
+        ppm.rename(dest / (key.decode() + ".ppm"))
+        draw.require(
+            "key order",
+            re.findall(r"^(key .+|focus changed|Swift\.draw)$", text, re.MULTILINE),
+            [
+                "Swift.draw",
+                "key ready",
+                "key down",
+                *(["focus changed", "Swift.draw"] if cancel else []),
+                "key up",
+                *(["Swift.draw"] if fired else []),
+                "key done",
+            ],
+        )
+        draw.require(
+            "input", re.findall(r"^input (.)$", text, re.MULTILINE), [key.decode()]
+        )
+        draw.require(
+            "submissions",
+            re.findall(r"FRAME surface=1 hash=(\w+)", text),
+            [before] + ([after] if fired else [before] if cancel else []),
+        )
+        draw.require("exit", re.findall(r"EXIT status=(\d+)", text), ["37"])
+        draw.require(
+            "display",
+            re.findall(r"DISPLAY mapped=1 hash=(\w+)", text),
+            [after if fired else before],
+        )
+        print("PASS", slide, key, cancel, flush=True)
+
+
+with ThreadPoolExecutor(2) as pool:
+    list(pool.map(replay, [(s, c) for c in (True, False) for s in ("s1", "s2")]))
