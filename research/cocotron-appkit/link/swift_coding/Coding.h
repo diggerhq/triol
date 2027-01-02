@@ -2,6 +2,12 @@
 #pragma once
 @import TirolDataInterop;
 @import TirolURLInterop;
+#if __has_include(<StringInterop.h>)
+@import TirolStringInterop;
+#endif
+#if __has_include(<ErrorInterop.h>)
+@import TirolErrorInterop;
+#endif
 
 #pragma clang assume_nonnull begin
 @protocol NSCoding
@@ -43,21 +49,29 @@ static inline NSObject *_Nullable TCRoot(Class cls, NSData *data, _Bool *failed)
 @interface NSNull : NSObject
 + (instancetype)null;
 @end
+#if !__has_include(<StringInterop.h>)
 @interface NSArray : NSObject
 - (unsigned long)count;
-- (id)objectAtIndex:(unsigned long)i;
+- (id)objectAtIndex:(unsigned long)index;
 @end
+#endif
 @interface NSMutableArray : NSArray
 + (instancetype)array;
 - (void)addObject:(id)value;
 @end
+#if !__has_include(<ErrorInterop.h>)
 @interface NSDictionary : NSObject
+@end
+@interface NSMutableDictionary : NSDictionary
+- (void)setObject:(id)value forKey:(id)key;
+@end
+#endif
+@interface NSDictionary (TirolCoding)
 - (NSArray *)allKeys;
 - (nullable id)objectForKey:(id)key;
 @end
-@interface NSMutableDictionary : NSDictionary
+@interface NSMutableDictionary (TirolCoding)
 + (instancetype)dictionary;
-- (void)setObject:(id)value forKey:(id)key;
 @end
 @interface NSNumber (TirolCoding)
 + (instancetype)numberWithBool:(BOOL)value;

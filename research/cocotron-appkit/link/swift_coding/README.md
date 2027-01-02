@@ -84,3 +84,22 @@ overlay NSCoder.swift and PlistEncoder.swift (Apache 2.0 with runtime
 exception), and provider selectors from Darling Foundation 4bca94dd
 (NSCoder, NSKeyedUnarchiver, NSJSONSerialization). No upstream code or
 application binaries included.
+
+## Shared Objective-C declarations
+
+Coding.h imports #880 TirolStringInterop and #857 TirolErrorInterop when
+their header directories are on the module search path. Keep those paths
+on downstream clients. Without either module, coding supplies only the
+missing class declarations. The dictionary accessors and factory live in
+categories in both configurations.
+
+With the Objective-C headers rooted at `$HEADERS/objc/NSObject.h`, run
+from the link directory with #862, #880 and #857 available.
+
+```sh
+python3 -IB swift_coding/check_interop.py --url "$URL_DIR" --string swift_string \
+    --errors swift_foundation/errors --headers "$HEADERS"
+```
+
+Each ARM64 syntax check uses a fresh Clang module cache. The cases cover
+standalone use, each dependency separately and both combined import orders.
