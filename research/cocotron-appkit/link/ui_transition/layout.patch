@@ -1,0 +1,20 @@
+--- a/Layout.swift
++++ b/Layout.swift
+@@ -40,6 +40,7 @@
+ // the content's color scheme; rotation anchors are unit points of the extent.
+ public enum CompositeEffect {
+     case group
++    case transition(AnyTransition, Double)
+     case blend(BlendMode)
+     case blur(Double, opaque: Bool)
+     case rotation(Double, Double, Double)
+@@ -246,6 +247,9 @@
+                     guard children.count == 1, radius.isFinite, x.isFinite, y.isFinite,
+                           let resolved = color.resolved(in: scheme) else { return nil }
+                     shadow = resolved
++                case .transition(let transition, let fraction):
++                    guard children.count == 1,
++                          transition.transform(fraction, content.width, content.height) != nil else { return nil }
+                 case .group, .blend:
+                     guard children.count == 1 else { return nil }
+                 }
