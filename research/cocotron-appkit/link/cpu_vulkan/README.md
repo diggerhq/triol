@@ -102,9 +102,31 @@ chained fixups and ad hoc signing. Omission deliberately supplies no
 system libraries. It must fail solely on unresolved names. The SDK
 attempt supplies the real libc++.1, libc++abi and libSystem.B images
 explicitly. No implicit -ldl, host libraries or framework search is used.
-The script rejects a missing direct entry point, weak or special imports
-and unexpected dependencies. A successful link still requires independent
-signature, closure and guest checks.
+The script requires the direct entry point and the three ordered loads.
+The SDK owner reported link `82040f42` at 17,852,832 bytes, 1,103 mapped
+pages, 245 initializers and six TLV descriptors. All 369 chained imports
+were required, including nine C++ new/delete weak lookups (ordinal -3).
+There was no binder. These are link observations only.
+
+Recheck the retained image without rebuilding or running it:
+
+```sh
+python3 -IB driver.py "$work/partial/strict/libvulkan.1.dylib" --sdk "$retained"
+```
+
+Return the driver and provider hashes, sorted import digest, ordinal
+counts, nine lookup rows with export flags, and addend result for review.
+The digest covers all lines of `imports.txt` sorted bytewise with LF
+terminators (`LC_ALL=C sort imports.txt | sha256sum`). The audit refuses
+to pass until the independently reviewed digest is in `sdk-imports.sha256`
+beside the script. Do not generate that file from the run under test.
+
+The proposed owner check requires a unique direct `[weak_def]` in the
+real ARM64 libc++abi export trie for each special name. A reexport or a
+driver-local definition cannot supply that evidence. Weak imports, other
+special ordinals, binder references, addend-bearing import formats and
+nonzero inline bind addends fail. Signature checks inspect metadata only.
+Independent signature, closure and guest checks remain outstanding.
 
 Run the saved `command.txt` from the Ninja build directory. See
 `errors.txt` and `missing.txt` for diagnostics and `loads.txt` for archive
