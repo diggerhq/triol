@@ -11,6 +11,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 cd "$here"
 python3 -I -m unittest discover -s tests -v
 python3 -IB link/test_appkit.py
+python3 -IB link/test_coredata.py
 python3 -IB link/test_hitoolbox.py
 python3 -I tools/check.py verify
 [ "${1:-}" = "--full" ] || exit 0

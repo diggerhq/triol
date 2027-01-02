@@ -40,6 +40,15 @@ pub const NNAMES: usize = 16;
 /// Milliseconds a segment send may spend on ARP resolution.
 pub const ARP_TIMEOUT_MS: u64 = 1000;
 
+/// Current byte counts and half-close state for a Unix stream.
+#[derive(Default)]
+pub struct StreamReady {
+    pub readable: usize,
+    pub writable: usize,
+    pub read_eof: bool,
+    pub write_eof: bool,
+}
+
 /// A generation-checked socket handle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SockId {
@@ -1345,6 +1354,38 @@ impl<N: Nic, V: Env> Net<N, V> {
                 Err(_) => return,
             }
         }
+    }
+
+    /// Snapshot for a local stream poll. No receive, error clearing or
+    /// reference transfer. A listener reads as the number of pending accepts.
+    pub fn unix_ready(&self, s: SockId) -> R<StreamReady> {
+        let k = self.get(s)?;
+        if k.dom != AF_UNIX || !k.is_stream() {
+            return Err(EOPNOTSUPP.into());
+        }
+        if k.listening {
+            return Ok(StreamReady {
+                readable: k.acceptq.iter().flatten().count(),
+                ..StreamReady::default()
+            });
+        }
+        let writable = match k.peer_sock {
+            Some(p) if !k.cant_send => {
+                let peer = self.get(p)?;
+                if peer.cant_recv {
+                    RXCAP
+                } else {
+                    peer.rx.space()
+                }
+            }
+            _ => 0,
+        };
+        Ok(StreamReady {
+            readable: k.rx.len,
+            writable,
+            read_eof: k.eof || k.cant_recv,
+            write_eof: k.cant_send,
+        })
     }
 
     /// Receive into `buf`. Returns (bytes, msg_flags). `from` gets the source (datagram

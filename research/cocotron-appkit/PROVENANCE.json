@@ -1,6 +1,6 @@
 {
  "v": 0,
- "note": "N01-2 Cocotron AppKit arm64 compile measurement. Original shim header, scripts, rules and measured tables. Upstream sources and objc4 headers are fetched at pinned commits into scratch; none are committed. The AppKit relink additionally uses local public darlinghq/darling-metal headers at 2cf8e37c (MPL-2.0), pinned Cocotron and Darling sources. The original Swift forwarding test uses Linux Swift and LLVM.",
+ "note": "The optional ImageIO probe uses Darling 2e20fd3d ImageIO and libtexturecodec sources in scratch only (see link/appkit.md for license notes). N01-2 Cocotron AppKit arm64 compile measurement. Original shim header, scripts, rules and measured tables. Upstream sources and objc4 headers are fetched at pinned commits into scratch; none are committed. The AppKit relink additionally uses local public darlinghq/darling-metal headers at 2cf8e37c (MPL-2.0), pinned Cocotron and Darling sources. The original Swift forwarding test uses Linux Swift and LLVM.",
  "records": [
   {
    "id": "n01-2-cocotron-appkit",
@@ -21,7 +21,7 @@
    "classes": [],
    "sdk_access": "none",
    "redistribution": "owner-decision",
-   "service_use": "tools/fetch.sh fetches darlinghq/darling-cocotron 28b9a60d5d16a137d6b40a1af7a3089982e2924c, darling-foundation 4bca94dd, darling-corefoundation d11dc471, darling-cfnetwork f8bde411, darlinghq/darling 2e20fd3d with header submodules, and apple-oss-distributions/objc4 ebfe77e6 (objc4-951.7, public headers as R01 stand-in) into scratch; nothing fetched is committed",
+   "service_use": "The CoreData probe uses the pinned Cocotron sources (see individual notices) and darlinghq/darling-sqlite bff9af06 SQLite 3.32.3 public-domain header in scratch. tools/fetch.sh fetches darlinghq/darling-cocotron 28b9a60d5d16a137d6b40a1af7a3089982e2924c, darling-foundation 4bca94dd, darling-corefoundation d11dc471, darling-cfnetwork f8bde411, darlinghq/darling 2e20fd3d with header submodules, and apple-oss-distributions/objc4 ebfe77e6 (objc4-951.7, public headers as R01 stand-in) into scratch; nothing fetched is committed",
    "notes": "shim/tirol_appkit_shim.h is an original declaration written from the call site's argument use (argc, argv); no upstream text. pins.json and profile.json are copied from N01 (PR #231) research/foundation-choice/candidates.json. results/ holds symbol names (class names, first compiler error lines) only, no object code."
   },
   {

@@ -81,3 +81,40 @@ python3 -IB link/overlay/check.py "$scratch/relink" "$scratch/swift-overlay" --t
 The reference relink produced AppKit 413b74b7. Both AppKit variants gave
 the same overlay 7267d6a1. The recording test supplies its own call targets
 to isolate forwarding from the unresolved framework dependencies.
+
+## Optional ImageIO relink
+
+Add `--imageio` to the appkit.py command above with a fresh output
+directory. The unchanged Ghostty slice has no direct ImageIO imports.
+AppKit's NSBitmapImageRep and QuartzCore's CAKeyedCoding are consumers.
+The host experiment adds ten strong bindings in AppKit and five in
+QuartzCore. AppKit still exports 5,444 names with 499 named bindings
+and 601 flat imports. QuartzCore has 282 flat imports. These counts
+exclude the final Objective-C, Foundation and system providers.
+
+The probe compiles seven ImageIO units and six hidden texture decoder
+units from the pinned Darling checkout. The native profile excludes the
+optional ELF backend loader in a scratch copy. Both upstream availability
+checks remain. HEIC and AVIF are unavailable. The final export list is
+restricted to the ten names requested by AppKit. The probe checks that
+three unrelated private placeholders were stripped. No framework is
+installed and no image decoding or application launch is claimed.
+
+Two LLVM 21.1.8 runs produced identical ImageIO 3e0442e4, QuartzCore
+1f562840 and AppKit 039da48d. ImageIO binds 26 names to Onyx2D and
+has 50 flat imports. To repeat the strict failure, use the same scratch
+paths as the build. To test additional runtime libraries, append the
+provider paths before the output option.
+
+```sh
+ld64.lld -arch arm64 -platform_version macos 11 11 -dylib -fixup_chains \
+  -no_uuid -adhoc_codesign -compatibility_version 1 -current_version 1 \
+  -install_name /System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO \
+  @"$scratch/relink/ImageIO.inputs" -o "$scratch/relink/ImageIO.strict"
+```
+
+The same directory contains QuartzCore.inputs and AppKit.inputs. A
+successful link against a diagnostic dependency still needs that dependency
+rebuilt strictly before any guest trial. ImageIOASTC.m is GPL-3.0-or-later
+and the texture decoder C sources are GPL-3.0-only. See upstream notices
+for the other units. Keep all inputs and outputs in scratch.

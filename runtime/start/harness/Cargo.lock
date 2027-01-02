@@ -8,6 +8,7 @@ version = "0.1.0"
 dependencies = [
  "tirol-commpage",
  "tirol-compositor",
+ "tirol-events",
  "tirol-ext2",
  "tirol-fs-api",
  "tirol-mach",
@@ -37,6 +38,13 @@ dependencies = [
 [[package]]
 name = "tirol-compositor"
 version = "0.1.0"
+
+[[package]]
+name = "tirol-events"
+version = "0.1.0"
+dependencies = [
+ "tirol-vfs",
+]
 
 [[package]]
 name = "tirol-ext2"
