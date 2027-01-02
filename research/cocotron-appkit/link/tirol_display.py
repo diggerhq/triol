@@ -18,6 +18,27 @@ def select(text):
     return '#import "tirol_display.h"\n' + text.replace(old, old.replace("NSDisplay", "TirolDisplay"))
 
 
+def guard_registration(text):
+    # Messaging nil returns zero, which also means NSOrderedSame. A bare
+    # executable may have no bundle path to convert into a registration URL.
+    test = '    if ([[path pathExtension] caseInsensitiveCompare: @"app"] != NSOrderedSame)'
+    require("application bundle check", text.count(test), 1)
+    return text.replace(test, "    if (!path) return;\n" + test)
+
+
+def build_application(src, work, profile, flags):
+    source = src/"darling-cocotron/AppKit/NSApplication.m"
+    require("NSApplication", digest(source),
+            "5c5f8bc5899314751bf79c3dee220a345ca3af8063369162ea8fb60479434ff2")
+    temp = work/source.name
+    temp.write_text(guard_registration(source.read_text()))
+    obj = work/"constructor.o"
+    cmd = measure.command(str(src), str(work), profile, None, "clang", str(temp),
+                          str(obj), ["-DDARLING", *flags])
+    subprocess.run(cmd, check=True)
+    return obj
+
+
 def check_bindings(old, new, providers):
     ordinal = providers.index(CG) + 1
     expected = Counter(old)
@@ -42,6 +63,7 @@ def run(src, app, work):
     flags += [f"-ffile-prefix-map={work}=/tirol-work", f"-ffile-prefix-map={src}=/tirol-src",
               f"-ffile-prefix-map={HERE}=/tirol-appkit"]
     flags += measure.header_map(str(src), str(work), profile)
+    application = build_application(src, work, profile, flags)
     display = work/object_name(rel)
     backend = work/"tirol_display.o"
     sender = work/"xrgb.o"
@@ -59,6 +81,9 @@ def run(src, app, work):
     inputs = shlex.split((app/"AppKit.inputs").read_text())
     require("input flags", [p for p in inputs if not Path(p).is_absolute()],
             ["-reexport_library"] * 3)
+    constructors = [i for i, path in enumerate(inputs) if Path(path).name == application.name]
+    require("one original application", len(constructors), 1)
+    inputs[constructors[0]] = str(application)
     indices = [i for i, path in enumerate(inputs) if Path(path).name == display.name]
     require("one original display", len(indices), 1)
     i = indices[0]
