@@ -5,7 +5,7 @@
   {
    "id": "n01-2-cocotron-appkit",
    "location": "repo",
-   "paths": ["*", "results/**", "shim/**", "tests/**", "tools/**"],
+   "paths": ["*", "results/**", "shim/**", "tests/test_check.py", "tools/**"],
    "kind": "source",
    "lane": "original-support",
    "origin": "original",
@@ -28,7 +28,7 @@
    "id": "cocotron-appkit-link",
    "location": "repo",
    "paths": [
-    "link/**"
+    "link/**", "tests/test_text_link.py"
    ],
    "kind": "source",
    "lane": "original-support",
@@ -47,7 +47,7 @@
    "classes": [],
    "sdk_access": "none",
    "redistribution": "owner-decision",
-   "service_use": "Existing pinned N01-2 fetch and verified Ghostty archive cache. Local FreeType and Fontconfig headers.",
+   "service_use": "Existing pinned N01-2 fetch and verified Ghostty archive cache. Local FreeType and Fontconfig headers. Strict text links consume local I02 Darling libraries.",
    "notes": "Original diagnostic scripts and measurements. CoreGraphics uses local Cairo headers for compilation only. No upstream sources or binaries included."
   }
  ]
