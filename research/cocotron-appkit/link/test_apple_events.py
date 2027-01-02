@@ -4,10 +4,19 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from link.apple_events import check_delta
+from link.apple_events import EVENTS, LAUNCH_EVENTS, check_delta
 
 
 class AppleEvents(unittest.TestCase):
+    def test_launch_events(self):
+        self.assertEqual((len(EVENTS), len(LAUNCH_EVENTS)), (21, 12))
+        self.assertFalse(LAUNCH_EVENTS - EVENTS)
+        old = [(n, -2, False) for n in LAUNCH_EVENTS]
+        new = [(n, 2, False) for n in LAUNCH_EVENTS]
+        check_delta(old, new, 1, (0, 12))
+        with self.assertRaises(ValueError):
+            check_delta(old, new[1:], 1, (0, 12))
+
     def test_bindings(self):
         old = [("_GetHandleSize", -2, False), ("_AEDisposeDesc", -2, False),
                ("_Other", 1, False), ("_Optional", -2, True)]

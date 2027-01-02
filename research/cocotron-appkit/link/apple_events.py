@@ -22,6 +22,11 @@ __RecordNewPtr""".split())
 EVENTS = set("""_AECoercePtr _AECreateAppleEvent _AECreateDesc _AEDisposeDesc _AEGetAttributePtr
 _AEGetDescData _AEGetDescDataSize _AEGetEventHandler _AEGetSpecialHandler _AEInstallSpecialHandler
 _AERemoveSpecialHandler _AESendMessage __AEProcessQueuedEvent __AEReceiveEvent""".split())
+# Additional descriptor operations required by the LaunchServices open path.
+LAUNCH_EVENTS = set("""_AECreateAppleEvent _AECreateDesc _AECreateList _AEDisposeDesc
+_AEDuplicateDesc _AEFlattenDesc _AEGetAttributePtr _AEPutAttributePtr _AEPutParamDesc
+_AEPutParamPtr _AEPutPtr _AESendMessage""".split())
+EVENTS |= LAUNCH_EVENTS
 FLAT = {
     CC: "8e3fd8826f01cac32cb6f8adec51f6dc830b0099c1e110ac606546b9efebefe3",
     AE: "0ce98e75a8358706d4be8d1139780679985d3c7b7466a1e6b82daf37f9dc5ca9",

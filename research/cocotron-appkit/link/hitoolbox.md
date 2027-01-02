@@ -76,7 +76,11 @@ build products in scratch.
 | HIToolbox | 4 CarbonCore and 10 AE | 139 |
 | AppKit | 2 CarbonCore and 6 AE | 584 |
 
-Two AE names are shared by the consumers. The AppKit CarbonCore pair
+Two AE names are shared by HIToolbox and AppKit. The AE export list
+also covers the 12 names from the LaunchServices open path. Seven are
+additional descriptor operations, bringing the union to 21 without adding
+imports. This script checks export coverage only for LaunchServices.
+The AppKit CarbonCore pair
 already binds in the icon experiment. These counts are local to this
 experiment. For combined checks, merge the CarbonCore object lists and
 export lists into one library, retaining each object once. The .inputs
