@@ -7,7 +7,8 @@ struct pixels {
     size_t width, height, element, stride, size;
     uint32_t format, seed, purge;
     int32_t users;
-    unsigned lock;
+    unsigned lock, pending;
+    uint64_t reported, writing;
     size_t chroma_offset, chroma_stride;
     void *data;
 };
@@ -81,11 +82,16 @@ static int access_pixels(struct pixels *p, int begin, uint32_t flags, uint32_t *
     unsigned mode = 1 + (flags & 1u);
     if (begin) {
         if (p->lock) return 0;
+        if (p->pending && (flags & 2u)) return 0;
         p->lock = mode;
+        p->writing = p->reported;
     } else {
         if (p->lock != mode) return 0;
         p->lock = 0;
-        if (mode == 1) ++p->seed;
+        if (mode == 1) {
+            ++p->seed;
+            if (p->writing == p->reported) p->pending = 0;
+        }
     }
     if (seed) *seed = p->seed;
     return 1;
@@ -95,9 +101,16 @@ static int purge_pixels(struct pixels *p, uint32_t next, uint32_t *old) {
     if (next > 3 || (next == 2 && (p->lock || p->users))) return 0;
     if (old) *old = p->purge;
     if (next == 2) {
+        p->pending = 0;
         memset(p->data, 0, p->size);
         ++p->seed;
     }
     if (next != 3) p->purge = next;
     return 1;
+}
+
+static void gpu_write(struct pixels *p, int direct) {
+    ++p->reported;
+    p->pending = !direct;
+    if (direct) ++p->seed;
 }

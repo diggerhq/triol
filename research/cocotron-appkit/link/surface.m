@@ -2,11 +2,32 @@
 #import <IOSurface/IOSurface.h>
 #import <IOSurface/IOSurfaceObjC.h>
 #import <IOSurface/IOSurfacePriv.h>
+#include <pthread.h>
+#include <IOKit/IOReturn.h>
 #include "surface.h"
+#include "surface_sync.h"
+
+static struct listeners clients;
+
+void _IOSurfaceSetGPUCallbacks(const _IOSurfaceGPUCallbacks *entry) {
+    @synchronized([IOSurface class]) { subscribe(&clients, entry); }
+}
+
+static struct listeners snapshot(void) {
+    @synchronized([IOSurface class]) { return clients; }
+}
+
+// This backend only allocates private heap memory. A texture must use
+// the copy path. There is no fd to transfer or remote reader to notify.
+bool _IOSurfaceGetDMABuf(IOSurfaceRef surface, size_t index, _IOSurfaceDMABuf *out) {
+    return false;
+}
+bool _IOSurfaceIsShared(IOSurfaceRef surface) { return false; }
 
 typedef struct {
     struct pixels pixels;
     NSMutableDictionary *attachments;
+    pthread_t syncing;
 } Storage;
 
 #define STORE ((Storage *)_impl)
@@ -67,6 +88,10 @@ fail:
 }
 - (void)dealloc {
     if (_impl) {
+        if (STORE->attachments) {
+            struct listeners list = snapshot();
+            forget_copies(&list, (IOSurfaceRef)self);
+        }
         [STORE->attachments release];
         free(PIXELS.data);
         free(_impl);
@@ -102,19 +127,53 @@ fail:
 }
 - (BOOL)isInUse { @synchronized(self) { return PIXELS.users > 0; } }
 - (kern_return_t)lockWithOptions:(IOSurfaceLockOptions)flags seed:(uint32_t *)seed {
-    @synchronized(self) { return access_pixels(&PIXELS, 1, flags, seed) ? KERN_SUCCESS : KERN_FAILURE; }
+    if (flags & ~3u) return KERN_FAILURE;
+    pthread_t caller = pthread_self();
+    @synchronized(self) {
+        if (PIXELS.lock || (STORE->syncing && STORE->syncing != caller))
+            return kIOReturnCannotLock;
+        if (STORE->syncing)
+            return access_pixels(&PIXELS, 1, flags, seed) ? KERN_SUCCESS : kIOReturnCannotLock;
+        if (PIXELS.pending && (flags & kIOSurfaceLockAvoidSync)) return kIOReturnCannotLock;
+        STORE->syncing = caller;
+    }
+    // A writeback may acquire a nested write lock on this surface.
+    struct listeners list = snapshot();
+    synchronize_copies(&list, (IOSurfaceRef)self, flags & kIOSurfaceLockAvoidSync);
+    @synchronized(self) {
+        STORE->syncing = NULL;
+        if (PIXELS.pending) return kIOReturnCannotLock;
+        return access_pixels(&PIXELS, 1, flags, seed) ? KERN_SUCCESS : kIOReturnCannotLock;
+    }
 }
 - (kern_return_t)unlockWithOptions:(IOSurfaceLockOptions)flags seed:(uint32_t *)seed {
-    @synchronized(self) { return access_pixels(&PIXELS, 0, flags, seed) ? KERN_SUCCESS : KERN_FAILURE; }
+    @synchronized(self) {
+        if (STORE->syncing && STORE->syncing != pthread_self()) return kIOReturnCannotLock;
+        return access_pixels(&PIXELS, 0, flags, seed) ? KERN_SUCCESS : KERN_FAILURE;
+    }
 }
 - (kern_return_t)setPurgeable:(IOSurfacePurgeabilityState)next oldState:(IOSurfacePurgeabilityState *)old {
-    @synchronized(self) { return purge_pixels(&PIXELS, next, old) ? KERN_SUCCESS : KERN_FAILURE; }
+    @synchronized(self) {
+        if (STORE->syncing && next == 2) return kIOReturnCannotLock;
+        return purge_pixels(&PIXELS, next, old) ? KERN_SUCCESS : KERN_FAILURE;
+    }
+}
+- (void)tirolGPUWriteDirect:(BOOL)direct {
+    @synchronized(self) { gpu_write(&PIXELS, direct); }
+}
+- (BOOL)tirolPendingWrite {
+    @synchronized(self) { return PIXELS.pending != 0; }
 }
 - (mach_port_t)createMachPort { return MACH_PORT_NULL; }
 - (instancetype)initWithMachPort:(mach_port_t)port { [self release]; return nil; }
 @end
 
 bool _IOSurfaceHasPendingGPUWrite(IOSurfaceRef surface) {
-    // This backend has no GPU command submission path.
-    return false;
+    return [(IOSurface *)surface tirolPendingWrite];
+}
+void _IOSurfaceGPUDidWrite(IOSurfaceRef surface) {
+    [(IOSurface *)surface tirolGPUWriteDirect:NO];
+}
+void _IOSurfaceGPUDidWriteMemory(IOSurfaceRef surface) {
+    [(IOSurface *)surface tirolGPUWriteDirect:YES];
 }
