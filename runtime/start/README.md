@@ -313,7 +313,7 @@ receive with an audit trailer (0x03000102). The F04 limits are four
 port descriptors and 256 inline bytes. Descriptor dispositions are
 MAKE_SEND and COPY_SEND. EL1 stamps each message from the same snapshot
 as task_info flavor 15. No message includes a borrowed task pointer.
-There is no scheduler wait or MACH_RCV_LARGE.
+Audited large polls and bounded sends are described below.
 The combined synchronous task RPC still accepts only options
 3 and sends up to 112 bytes. A bootstrap_look_up2 request using options
 0x03000003 and 188 bytes takes a separate opt-in path described below.
@@ -414,11 +414,41 @@ check the disabled profile, lookup before and after check-in, wrong
 destination, unauthorized and duplicate claims, unknown names, short
 buffers, queued delivery, stale sends and cleanup. They exercise the wire
 ABI directly. Running LSDMachListener itself still needs dispatch and XPC,
-audited large receives, nonzero send timeouts and death notifications.
+including receive and send-death dispatch sources.
 
 Interface facts from Darling 2e20fd3d src/launchd/src/job{,_types}.defs
 and liblaunch/libbootstrap.c, plus the F05 codec. No generated MIG code
 is linked into the guest.
+
+### AX registration over the Mach service
+
+Signed A/J probes exercise the one-way registration used by Darling
+2e20fd3d LSAccessibility.c and LSDMach.c. The client queues a 112-byte
+request (ID 0x4c534400, MAKE_SEND and a binary property list containing
+`darling-op = ax-checkin`) before listener check-in. The child checks in
+with 402 and drains that port with the 16 KiB buffer and audited
+zero-timeout LARGE poll (0x03000106) used by LSDMachListener.m:75–86.
+A short receive reports the body size in msgh_size when capacity reaches
+16 bytes. Failed copyout and short receives preserve the message, carried
+right, sequence and audit snapshot. The child verifies PID and version
+against task_info and uses the received right for an independent test
+message. The production registration itself has no acknowledgement.
+
+Run `bash runtime/start/check.sh` for both layouts with one and two
+bootstrap names. A 0x11 send accepts up to 1000 ms. The probe fills the
+queue, measures a 2 ms timeout using the guest counter, then verifies five
+deliveries and an empty poll. With a suspended or parked peer a full queue
+rejects a nonzero wait because this scheduler cannot park a Mach sender.
+No timeout pseudo-receive or blocking receive is provided. The signed
+fixture checks wire bytes and rights directly. It does not start AppKit,
+dispatch death handlers or an AX server.
+
+The next lookup uses a fresh receive right, MAKE_SEND_ONCE and a timed
+unaudited LARGE receive (0x106). AXTransport.c needs timed audited replies,
+a default 1.5 s budget and PID/version verification. Both require peer
+scheduling. AXServerCreateElement and AXServerGetToken are local only.
+AXCodec.c:561 uses hidden axElementCreate for authenticated remote
+elements. Token zero names the application and cannot identify a window.
 
 ### Child exec in the QEMU harness
 
