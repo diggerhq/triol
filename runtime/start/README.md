@@ -542,6 +542,14 @@ and slide. Nested registration has its own cursor. The interpreter is outside
 this list. The image set is fixed for the process lifetime, with no later
 loads, unloads or general symbol lookup.
 
+CoreFoundation registers a removal observer while initializing CFBundle.
+The exact `__dyld_register_func_for_remove_image` lookup accepts the same
+callback signature. Only additions replay the launch set. There are no
+removal events, so neither subscription needs storage after registration.
+A loader supporting unloads must retain observers and notify them after
+terminators and before unmapping. The signed guest checks registration
+during initialization, during add callbacks and from main on both layouts.
+
 `__dyld_objc_notify_register` reports images containing
 `__objc_imageinfo` in a segment starting with `__DATA`. The mapped
 callback receives a nonempty batch in dependency order. The init
