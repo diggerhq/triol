@@ -16,6 +16,9 @@ precondition(CoordinateSpace.local != .global)
 precondition(CoordinateSpace.named("pane") == .named("pane"))
 precondition(CoordinateSpace.named("pane") != .named("other"))
 precondition(BlendMode.color != .colorDodge)
+func checkSendable<T: Sendable>(_ value: T) {}
+checkSendable(SubmitTriggers.text)
+checkSendable(SubmitTriggers.search)
 var triggers: SubmitTriggers = [.text, .search]
 triggers.remove(.search)
 precondition(triggers == .text && !triggers.isEmpty)

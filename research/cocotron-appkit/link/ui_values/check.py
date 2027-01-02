@@ -30,11 +30,11 @@ def run(thin, work):
         symbols = {n for n in demand if n.startswith(f"_$s7SwiftUI{len(name)}{name}")}
         probe.require_equal(name, len(symbols), count)
         required.update(symbols)
-    flags = ["-enable-library-evolution", "-module-name", "SwiftUI", HERE/"Values.swift"]
+    flags = ["-swift-version", "6", "-enable-library-evolution", "-module-name", "SwiftUI", HERE/"Values.swift"]
     lib = work/"libSwiftUI.so"
     subprocess.run(["swiftc", "-emit-module", "-emit-library", *flags, "-o", lib], cwd=work, check=True)
     client = work/"client"
-    subprocess.run(["swiftc", "-I", work, "-L", work, "-lSwiftUI", HERE/"Client.swift",
+    subprocess.run(["swiftc", "-swift-version", "6", "-I", work, "-L", work, "-lSwiftUI", HERE/"Client.swift",
                     "-Xlinker", "-rpath", "-Xlinker", work, "-o", client], check=True)
     subprocess.run([client], check=True)
     target = "arm64-apple-macosx14.0"

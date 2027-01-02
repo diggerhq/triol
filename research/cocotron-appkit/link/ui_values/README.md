@@ -5,7 +5,8 @@ and LLVM 21.1.8, use the pinned ARM64 slice from integration/ghostty.
 
     python3 -IB link/ui_values/check.py --thin /path/to/ghostty-arm64
 
-The native client imports a separate resilient module. It exercises case
+The Swift 6 native client checks SubmitTriggers sendability and imports
+a separate resilient module. It exercises case
 distinctions, hashable coordinate spaces, option membership and proposal
 round trips. A scratch change that replaced every DropProposal operation
 with cancel failed Client.swift at the first round trip.

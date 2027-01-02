@@ -33,7 +33,7 @@ public enum BlendMode: Hashable {
     case sourceAtop, destinationOver, destinationOut, plusDarker, plusLighter
 }
 
-public struct SubmitTriggers: OptionSet {
+public struct SubmitTriggers: OptionSet, Sendable {
     public let rawValue: UInt
     public init(rawValue: UInt) { self.rawValue = rawValue }
     public static let text = Self(rawValue: 1)
