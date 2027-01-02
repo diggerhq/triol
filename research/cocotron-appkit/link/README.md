@@ -97,3 +97,5 @@ kernel 14 and dyld 26.4. A successful link does not establish deployment
 compatibility or guest execution. Keep all build products outside Git.
 
 See [CoreText font and shaping coverage](fonts.md) for the expanded host diagnostic.
+
+[Check Onyx2D bindings](onyx.md) after building both graphics and text diagnostics.
