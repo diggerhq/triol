@@ -1,0 +1,5 @@
+module TirolCoding {
+    requires objc
+    header "Coding.h"
+    export *
+}
