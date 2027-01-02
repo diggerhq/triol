@@ -1,0 +1,3 @@
+C05 K BOOT
+C05 K ENTER pages=29 fp=on
+C05 K EXIT status=0 via=libSystem pc=0x2020002bc el0_traps=1 el1_traps=0 done

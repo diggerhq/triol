@@ -1,0 +1,43 @@
+{
+  "/bin/echo": {
+    "flags": "0x200085",
+    "encryption": {
+      "at": 1384,
+      "start": 16384,
+      "size": 16384,
+      "cryptid": 0
+    }
+  },
+  "/usr/lib/libSystem.B.dylib": {
+    "flags": "0x85",
+    "encryption": {
+      "at": 1472,
+      "start": 16384,
+      "size": 16384,
+      "cryptid": 0
+    },
+    "dependency_33": {
+      "at": 3584,
+      "command": "0x8000001f",
+      "path": "/usr/lib/system/libunwind.dylib"
+    }
+  },
+  "/bin/ls": {
+    "flags": "0x200085",
+    "encryption": {
+      "at": 1624,
+      "start": 16384,
+      "size": 32768,
+      "cryptid": 0
+    }
+  },
+  "/bin/cat": {
+    "flags": "0x200085",
+    "encryption": {
+      "at": 1544,
+      "start": 16384,
+      "size": 16384,
+      "cryptid": 0
+    }
+  }
+}
