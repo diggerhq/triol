@@ -351,12 +351,10 @@ fn launch_inner<'a, const P: usize>(
         main_path: req.main,
         interp_path: &ie.path,
     }
-    .encode_with_tlv(&crate::tlv::registrations(
-        &plan,
-        &program,
-        store,
-        verified_aliases.then_some(&request),
-    )?)
+    .encode_with_tlv(
+        &crate::tlv::registrations(&plan, &program, store, verified_aliases.then_some(&request))?,
+        verified_aliases && store.wide_init,
+    )
     .ok_or(StartError::Layout {
         why: "handoff does not fit one page".to_string(),
     })?;

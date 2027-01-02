@@ -174,13 +174,14 @@ pub(crate) fn extend(
         }
     }
     let events = objc_events(plan, store)?;
-    h.push((events.len() / 3) as u8);
+    let stride = if store.wide_init { 5 } else { 3 };
+    h.push(u8::try_from(events.len() / stride).map_err(|_| bad())?);
     h.extend_from_slice(&events);
     for img in &plan.images {
         h.extend_from_slice(img.path.as_bytes());
         h.push(0);
     }
-    if h.len() as u64 > page {
+    if !crate::handoff::fits(h.len(), page, store.wide_init) {
         return Err(bad());
     }
     let len = h.len() as u32;
@@ -232,8 +233,15 @@ fn objc_events(plan: &LinkPlan, store: &GuestStore) -> Result<Vec<u8>, StartErro
             .any(|s| s.segname.starts_with(b"__DATA") && s.sectname == *b"__objc_imageinfo")
         {
             events.push(u8::try_from(i).map_err(|_| bad())?);
-            events.push(u8::try_from(first).map_err(|_| bad())?);
-            events.push(u8::try_from(cursor).map_err(|_| bad())?);
+            for offset in [first, cursor] {
+                if store.wide_init {
+                    events.extend_from_slice(
+                        &u16::try_from(offset).map_err(|_| bad())?.to_le_bytes(),
+                    );
+                } else {
+                    events.push(u8::try_from(offset).map_err(|_| bad())?);
+                }
+            }
         }
     }
     if cursor != plan.init_order.len() {

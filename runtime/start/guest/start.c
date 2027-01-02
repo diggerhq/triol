@@ -13,7 +13,13 @@ typedef unsigned char u8;
 
 #define H_MAGIC 0x30485354u /* "TSH0" */
 #define S_MAGIC 0x30545354u /* "TST0" */
+#ifdef C05_WIDE
+#define MAX_INIT 320u
+#define FLAG_WIDE 16u
+#else
 #define MAX_INIT 64u
+#define FLAG_WIDE 0u
+#endif
 #define MAX_IMAGES 160u
 #define MAX_ARGS 256u
 #define MAX_ENV 256u
@@ -133,7 +139,10 @@ void tstart_c(const u8 *h, u64 *block) {
   u32 ninit = rd32(h + 80), nimg = rd32(h + 84);
   u64 mpo = rd32(h + 88), mpl = rd32(h + 92), ipo = rd32(h + 96), ipl = rd32(h + 100);
   u64 init_off = rd64(h + 104), img_off = rd64(h + 112);
-  if (flags & ~(FLAG_EXIT_PC | FLAG_TLV | FLAG_LOOKUP | FLAG_VARS)) fail(1);
+  if (flags & ~(FLAG_EXIT_PC | FLAG_TLV | FLAG_LOOKUP | FLAG_VARS | FLAG_WIDE)) fail(1);
+#ifdef C05_WIDE
+  if (!(flags & FLAG_WIDE) || page != 16384 || total > page - 8) fail(1);
+#endif
   if ((flags & FLAG_VARS) && !(flags & FLAG_LOOKUP)) fail(1);
   if ((flags & FLAG_EXIT_PC) != (exit_pc != 0)) fail(1);
   if (ninit > MAX_INIT || nimg == 0 || nimg > MAX_IMAGES) fail(1);

@@ -40,6 +40,7 @@ pub struct GuestStore {
     large: bool,
     cpu: bool,
     pub(crate) verify_interpreter: bool,
+    pub(crate) wide_init: bool,
 }
 
 /// Absolute, no empty, `.` or `..` component, no NUL, bounded.
@@ -80,6 +81,14 @@ impl GuestStore {
         Self {
             verify_interpreter: true,
             ..Self::cpu()
+        }
+    }
+
+    /// Opt in to the wide event format with mandatory signed interpreter checks.
+    pub fn cpu_with_wide_init() -> Self {
+        Self {
+            wide_init: true,
+            ..Self::cpu_with_signed_interpreter()
         }
     }
 
