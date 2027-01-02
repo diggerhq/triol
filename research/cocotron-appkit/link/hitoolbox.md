@@ -104,3 +104,19 @@ files record the arguments for each image. All four strict links fail
 without additional providers, including file services for aliases and
 XPC for transport. No guest image, message delivery or handler execution
 is established by this check.
+
+## QuickDraw region dependencies
+
+Run the first command with `link/regions.py` in place of `link/hitoolbox.py`
+and a fresh output directory. The original experiment runs under
+`baseline/`. The pinned Darling QDRegions.c and QDRects.c sources
+(GPL-3.0-or-later) supply ten region and two rectangle functions.
+Their six handle operations bind to CarbonCore from MacRecordHeap.c
+and MacMemory.cpp. Use the union of the CarbonCore export lists and
+one copy of each object when combining with other providers.
+
+The isolated HIToolbox retains 19 exports and changes only the twelve
+region and rectangle bindings. HIToolbox, QD and CarbonCore still have
+141, 11 and 24 flat imports respectively. All three strict links fail.
+Keep these diagnostics on the host. This checks neither drawing nor
+region behavior.
