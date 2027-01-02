@@ -1,0 +1,34 @@
+{
+  "class": "apple-oss-source",
+  "name": "s02-apple",
+  "url": "https://github.com/apple-oss-distributions/Security",
+  "type": "git",
+  "revision": "db15acbe6a7f257a859ad9a3bb86097bfe0679d9",
+  "approved_by": "Mohamed Habib, docs/decisions.md 2027-01-01 open-source policy and S02 brief",
+  "files": {
+    "LICENSE": [
+      "spdx/license-list-data/v3.26.0/text/APSL-2.0.txt",
+      "2d0c12edaaf8d31fec6796fef99291b12e833b6bef28100975120a53d209e06d"
+    ],
+    "SecCertificate.c": [
+      "apple-oss-distributions/Security/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/sec/Security/SecCertificate.c",
+      "57e6fa796182cd9bc7be5fb3560b2ad520edb6086f0e4d9a07eb568a3c1c8989"
+    ],
+    "SecItem.m": [
+      "apple-oss-distributions/Security/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/sec/Security/SecItem.m",
+      "bc7bc71dbe8a4bffc1951bb574b8536933b9daca909c9242fd6136a90170eea0"
+    ],
+    "SecKey.m": [
+      "apple-oss-distributions/Security/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/sec/Security/SecKey.m",
+      "83b3cccb439a463a6c754e0f7764df8f0cfb2a0ee5f17d1c4db1ba1ab6f8fddc"
+    ],
+    "SecRandom.c": [
+      "apple-oss-distributions/Security/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/libsecurity_keychain/lib/SecRandom.c",
+      "68c4eda5259e90bc1f9f797e57b79a72444fc585e90058ea4109f0076962d4e0"
+    ],
+    "SecTrust.c": [
+      "apple-oss-distributions/Security/db15acbe6a7f257a859ad9a3bb86097bfe0679d9/OSX/sec/Security/SecTrust.c",
+      "2578f140dc537d5290d712157256195dd9c3849c256c3d884fa55344155fc050"
+    ]
+  }
+}

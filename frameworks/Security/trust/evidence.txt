@@ -1,0 +1,9 @@
+PASS arm64 Mach-O, 15 unsupported trap pairs
+PASS {"dest": "third_party/s02-apple", "files": 6, "licenses": {"APSL-2.0": 6}, "tree_sha256": "b34c1be6708a0541bfd6c9918208a326acad1322d410888062d294b8cf479c56"}
+PASS {"files": 6, "licenses": {"APSL-2.0": 6}, "tree_sha256": "b34c1be6708a0541bfd6c9918208a326acad1322d410888062d294b8cf479c56"}
+PASS {"dest": "third_party/s02-nss", "files": 2, "licenses": {"MPL-2.0": 2}, "tree_sha256": "24c909905144556a104a85b82768ee42e9c3ff2912a225462c3a364a723628d3"}
+PASS {"files": 2, "licenses": {"MPL-2.0": 2}, "tree_sha256": "24c909905144556a104a85b82768ee42e9c3ff2912a225462c3a364a723628d3"}
+PASS 108 unrestricted TLS anchors
+OpenSSL 3.5.10 1 Dec 2026
+PASS DER bounds, public key, empty store, local TLS chain, expired leaf -67818
+PASS encrypted reopen, duplicate, bounds, group, user, corruption, truncation
