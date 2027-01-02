@@ -79,6 +79,11 @@ static unsigned destroy_port(unsigned task, unsigned reply, unsigned name) {
   if (trap(-31, (word)req, 3, 36, 44, reply)) return ~0u;
   return req[8];
 }
+static unsigned insert_rpc(unsigned task, unsigned reply, unsigned port, unsigned set) {
+  unsigned req[11] = {0x1513,40,task,reply,0,3226,0,1,port,set};
+  if (trap(-31,(word)req,3,40,44,reply) || req[5] != 3326 || req[1] != 36) return ~0u;
+  return req[8];
+}
 static int check_ports(void) {
   unsigned reply = trap(-26,0,0,0,0,0);
   unsigned task = trap(-28,0,0,0,0,0), set = 0, port = 0;
@@ -101,7 +106,9 @@ static int check_ports(void) {
   options.limit = 1;
   for (int i=0; i<40; i++) {
     if (trap(-24,task,(word)&options,guard,(word)&port,0) || !port ||
-        trap(-22,task,port,set,0,0)) return 84;
+        (i ? insert_rpc(task,reply,port,set) : trap(-22,task,port,set,0,0))) return 84;
+    if (insert_rpc(task,reply,port,set) != 11 || insert_rpc(task,reply,2,set) != 15 ||
+        insert_rpc(task,reply,8,set) != 15 || insert_rpc(task,reply,port,port) != 17) return 156;
     if (trap(-31,(word)buffer,poll,0,sizeof buffer,set) != timeout ||
         trap(-31,(word)buffer,0x102,0,sizeof buffer,port) != timeout ||
         buffer[0] != 0xabcdef) return 93;
@@ -109,7 +116,9 @@ static int check_ports(void) {
         trap(-22,task,port,set,0,0) != 11) return 85;
     if (trap(-25,task,port,-1,guard,0) || trap(-22,task,port,set,0,0) != 15) return 86;
     if (trap(-31,(word)buffer,poll,0,sizeof buffer,port) != invalid) return 94;
+    if (insert_rpc(task,reply,port,set) != 15) return 157;
     options.flags = 0x31;
+    options.limit = 0;
   }
   if (trap(-24,task,1,guard,(word)&port,0) != 1 ||
       trap(-24,task,(word)&options,guard,1,0) != 1) return 87;

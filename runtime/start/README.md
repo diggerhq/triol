@@ -748,8 +748,17 @@ and checks the output address before allocating a name. RPC 3211 snapshots the c
 members into one fresh arena page, or returns a null address for an empty
 set. The caller releases the array with vm_deallocate. The RPC fixture
 checks a short reply, extracts every returned member, frees the snapshot
-and checks the empty set on both slides. Receiving through a set and
-guarded ports remain unsupported.
+and checks the empty set on both slides. The Unix probe inserts guarded ports created with
+flags 0x31 through RPC 3226. Stale names 2 and 8 return KERN_INVALID_NAME.
+
+In the single-child profile the existing mach_msg poll and timed receive
+forms also accept task-local sets. Each attempt scans the current member
+snapshot in name-slot order for the first nonempty queue. The returned
+header identifies that member. The signed # case in tools/child_worker.py
+receives an audited peer reply through a set, removes and reinserts a
+member with queued data, and checks short buffers and copyout faults.
+No fairness across simultaneously ready ports is guaranteed. This does
+not enable the Unix timer path, new receive flags or kevent port sets.
 
 CoreFoundation first creates a send right on its run-loop receive name.
 Trap -21 accepts MAKE_SEND for that same local name in the caller's task.

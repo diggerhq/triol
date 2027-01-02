@@ -241,7 +241,23 @@ pub extern "C" fn c05_delivery(ports: &mut Ports, args: &[u64; 7]) -> u32 {
                 // SAFETY: C checks the whole EL0 range and copies synchronously.
                 unsafe { c05_copyout(args[0], bytes.as_ptr(), bytes.len()) == 0 }
             };
-            let name = args[4] as u32;
+            // Re-resolve the caller's membership after every timed handoff.
+            // EL0 is stopped until F04 completes or rolls back this copyout.
+            let mut name = args[4] as u32;
+            if ports.ipc.queued(task, name).is_none() {
+                let mut members = [0; tirol_mach::MAX_NAMES];
+                let Ok(count) = ports.ipc.set_members(task, name, &mut members) else {
+                    return RCV_INVALID_NAME;
+                };
+                let Some(member) = members[..count]
+                    .iter()
+                    .copied()
+                    .find(|&port| ports.ipc.queued(task, port).is_some_and(|depth| depth != 0))
+                else {
+                    return RCV_TIMED_OUT;
+                };
+                name = member;
+            }
             let capacity = args[3] as u32;
             if matches!(options, LARGE | AUDIT_LARGE) {
                 let mut required = 0u32;
