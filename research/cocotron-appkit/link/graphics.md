@@ -56,3 +56,23 @@ Ghostty names, with 696 flat imports before supplying dependencies.
 CoreGraphics.inputs records the 78 objects in order for a separate
 strict link. This variant cannot provide OpenGL pixel readback. It
 does not change QuartzCore or test framebuffer presentation in a guest.
+
+## Fixed C05 display connection
+
+Append `--c05` to the cpu_graphics.py command above. In a scratch copy
+of the pinned CGS.m this replaces backend bundle discovery with a built-in
+CGSConnection subclass. It keeps the original connection registry, denial
+check and screen cache. The single mode matches runtime/start/harness/display.rs
+and TirolDisplay (400 by 300 points, 800 by 600 pixels). AppKit still owns
+the window and the XRGB submission. There is no native server handle, CGS
+window creation, input device or mode switching in this profile.
+
+Use `$scratch/cpu/c05/CoreGraphics.inputs` for the separate strict link.
+The host check requires the same exports and imports as the CPU control.
+Calling check_connection on that control fails the screen builder check.
+Only stage a signed, strictly linked image. Link `$scratch/cpu/cgs_probe.o`
+against that CoreGraphics, libobjc and libSystem. Run with signature
+verification on both slides. Exit 37 checks the cached main connection,
+one active display, logical bounds and current mode through CoreGraphics.
+Codes 41 through 45 distinguish connection, display enumeration, bounds,
+missing mode and incorrect mode dimensions. Check AppKit drawing separately.
