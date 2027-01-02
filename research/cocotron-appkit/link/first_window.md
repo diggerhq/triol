@@ -32,3 +32,65 @@ bundle. NSWindow.m asks that display for newWindowWithDelegate:. The base
 display cannot supply it. A concrete window must also implement flushing.
 This probe intentionally uses neither a SwiftUI view nor a Metal surface.
 It cannot establish that Ghostty launches.
+
+## Select a built-in display for one frame
+
+From the same directory, supply the combined diagnostic directory produced by
+link/appkit.py (including its original AppKit.inputs and build objects).
+
+```sh
+python3 -IB link/tirol_display.py "$scratch/src" "$scratch/combined" "$scratch/display"
+```
+
+The script changes only the singleton allocation in a scratch NSDisplay.m,
+preserving the denied-connection check, lock and subclass initialization.
+It relinks the diagnostic with the hidden backend and C05 sender and checks
+the export set, dependencies, local methods and every import. The only
+additional binding is CGWindow's metaclass from CoreGraphics. Keep this
+dynamic-lookup diagnostic out of the guest. Use the replacement objects
+from the new AppKit.inputs in a separate strict provider replay.
+
+The C05 harness in runtime/start/harness/display.rs has one 800 by 600
+output at scale two. TirolDisplay exposes 400 by 300 points with the entire
+frame usable. It keeps NSDisplay's cache and avoids asking CoreGraphics for
+desktop panels or the main display height. This applies only to the fixed
+capture harness. The window still submits a scale-one buffer, which the
+compositor enlarges.
+
+Add `--screen` to the first_window.py command with the new unstripped
+AppKit to build a separate geometry probe. The old backend fails the host
+method check. In the guest, expect `window: screen` before window creation.
+Exit 47 means the main screen or count was wrong, 48 means a frame mismatch,
+and 49 means the scale or backing conversion was wrong. The host checks
+alone cannot verify these values.
+
+TirolWindow accepts one integral frame up to 800 by 600 at scale one.
+It stores title and focus state locally. The first visible flush sends
+premultiplied BGRA as XRGB over black. presentationStatus returns -1 before
+submission, zero on acknowledgement or a sender error. Inspect the screen
+separately. The harness captures at exit and cannot show later changes.
+No title decoration, resizing, input, multiple windows or event loop has
+been verified. Inherited abstract operations can still raise at runtime.
+
+## Check a borderless view independently
+
+From research/cocotron-appkit, compile the separate NSView test with the
+same pinned source and unwrapped toolchain. Supply the AppKit and CoreGraphics
+images to check the imported class and drawing symbols.
+
+```sh
+python3 -IB link/view_pixels.py build "$scratch/src" "$appkit" "$graphics" "$scratch/view"
+python3 -IB link/view_pixels.py check "$capture/screen.ppm"
+```
+
+Between those steps, link view.o against strict AppKit, CoreGraphics, libobjc
+and libSystem. Record the signed executable digest and verify signatures at
+launch. Use the one-frame Tirol display and C05 ramfb with X01 at 2x.
+Capture the QMP screendump at shutdown for each slide. Require the same
+run to reach drawRect: (stderr trace `view: drew`), exit 37 and pass the
+pixel check. Exit 45 means no draw with a current context. The checker
+only compares bytes and cannot identify the process that produced them.
+
+The view fills a 320 by 200 point blue field with a red upper-left corner
+and a green lower-right corner. Unequal sizes expose flips, channel swaps
+and scaling errors. The test client has no direct compositor calls.

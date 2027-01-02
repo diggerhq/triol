@@ -1,0 +1,85 @@
+"""Select the one-frame C05 backend in a scratch ARM64 AppKit diagnostic."""
+import argparse
+from collections import Counter
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from link.appkit import exports
+from link.check import AK, HERE, digest, measure, object_name, output, probe
+from link.onyx import CG, diagnostic, require
+
+
+def select(text):
+    old = "processDisplay = [[NSDisplay alloc] init];"
+    require("singleton allocation", text.count(old), 1)
+    return '#import "tirol_display.h"\n' + text.replace(old, old.replace("NSDisplay", "TirolDisplay"))
+
+
+def check_bindings(old, new, providers):
+    ordinal = providers.index(CG) + 1
+    expected = Counter(old)
+    expected[("_OBJC_METACLASS_$_CGWindow", ordinal, False)] += 1
+    require("added imports", Counter(new) - expected, Counter())
+    require("missing imports", expected - Counter(new), Counter())
+
+
+def run(src, app, work):
+    pins = measure.load("pins.json")
+    for name, pin in dict(pins["repos"], darling=pins["darling"], objc4=pins["objc4"]).items():
+        require(name, output("git", "-C", src/name, "rev-parse", "HEAD"), [pin["rev"]])
+    rel = "AppKit/NSDisplay.m"
+    source = src/"darling-cocotron"/rel
+    require("NSDisplay", digest(source),
+            "837146c0150e881dc59ea4a82a701afd05a4e08b7aebd58e4971457768bbc3fe")
+    work.mkdir()
+    temp = work/source.name
+    temp.write_text(select(source.read_text()))
+    profile = measure.load("profile.json")
+    flags = ["-iquote", str(source.parent), "-iquote", str(HERE/"link")]
+    flags += [f"-ffile-prefix-map={work}=/tirol-work", f"-ffile-prefix-map={src}=/tirol-src",
+              f"-ffile-prefix-map={HERE}=/tirol-appkit"]
+    flags += measure.header_map(str(src), str(work), profile)
+    display = work/object_name(rel)
+    backend = work/"tirol_display.o"
+    sender = work/"xrgb.o"
+    for path, obj in [(temp, display), (Path(__file__).with_suffix(".m"), backend)]:
+        cmd = measure.command(str(src), str(work), profile, str(HERE/"shim/tirol_appkit_shim.h"),
+                              "clang", str(path), str(obj), flags)
+        if obj == backend:
+            cmd.append("-fvisibility=hidden")
+        subprocess.run(cmd, check=True)
+    subprocess.run(["clang", "-target", measure.TARGET, "-O2", "-ffreestanding",
+                    "-fno-stack-protector", "-fvisibility=hidden", "-c",
+                    HERE.parents[1]/"runtime/start/fixtures/xrgb.c", "-o", sender], check=True)
+    klass = "_OBJC_CLASS_$_TirolDisplay"
+    require("selected class", klass in output("llvm-nm", "-u", display), True)
+    inputs = shlex.split((app/"AppKit.inputs").read_text())
+    require("input flags", [p for p in inputs if not Path(p).is_absolute()],
+            ["-reexport_library"] * 3)
+    indices = [i for i, path in enumerate(inputs) if Path(path).name == display.name]
+    require("one original display", len(indices), 1)
+    i = indices[0]
+    inputs[i:i+1] = list(map(str, [display, backend, sender]))
+    (work/"AppKit.inputs").write_text(shlex.join(inputs) + "\n")
+    info, symbols, binds = diagnostic(work, AK, inputs, [], ("45", "1499.11"))
+    require("unchanged exports", symbols, exports(app/"AppKit"))
+    baseline = (app/"AppKit").read_bytes()
+    require("providers", info["dylibs"], probe.macho.read(baseline)["dylibs"])
+    check_bindings(probe.chained(baseline), binds, [d["name"] for d in info["dylibs"]])
+    local = {row.split(" t ", 1)[1] for row in output("llvm-nm", work/"AppKit") if " t " in row}
+    needed = {"-[TirolDisplay newWindowWithDelegate:]", "-[TirolWindow cgContext]",
+              "-[TirolDisplay colorWithName:]", "-[TirolDisplay draggingManager]",
+              "-[TirolDisplay orderedWindowNumbers]", "-[TirolDisplay _screensFromDisplays]",
+              "-[TirolDisplay _mainScreenMaxY]", "-[TirolScreen visibleFrame]",
+              "-[TirolWindow flushBuffer]", "_tirol_present_xrgb"}
+    require("missing backend methods", needed - local, set())
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("src", "app", "work"):
+        parser.add_argument(arg, type=lambda path: Path(path).resolve())
+    run(**vars(parser.parse_args()))

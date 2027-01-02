@@ -433,8 +433,16 @@ pub fn parse(bytes: &[u8]) -> Result<Image<'_>, Malformed> {
                     }
                     match sec.ty {
                         // 0x11-0x13 (template data, zerofill, descriptors) are planned by
-                        // tlv.rs; variable pointers and TLV initializers are not.
+                        // tlv.rs; the aliases planner checks imported pointer slots.
                         S_THREAD_LOCAL_VARIABLE_POINTERS => {
+                            if Some(u32_at(bytes, q + 48, "TLV pointer offset")? as u64)
+                                != seg.fileoff.checked_add(sec.addr - seg.vmaddr)
+                            {
+                                return Err(Malformed {
+                                    what: "TLV pointer file offset",
+                                    at: q,
+                                });
+                            }
                             img.unsupported.push(Unsupported::TlvVariablePointers)
                         }
                         S_THREAD_LOCAL_INIT_FUNCTION_POINTERS => {

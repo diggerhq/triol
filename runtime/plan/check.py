@@ -430,6 +430,29 @@ def reexport_cases():
                             and int(f["value"], 16) == 0 for f in plan["fixups"]),
           "absent optional chained weak lookup")
 
+    # A chained dylib can both provide and consume a weak definition.
+    def dylib_graph(first=w1, second=w2, addend=0, optional=False, flag=True, twolevel=True):
+        consumer = lib(chained=True, weak_stream=b"" if flag else None, twolevel=twolevel,
+                       deps=[(load, mid)], exports=first,
+                       binds=[("got", 0, -3, "_candidate", optional, addend)])
+        return {"/bin/tplan": exe(binds=[]), root: consumer, mid: lib(install=mid, exports=second)}
+
+    for mode in (None, "--weak"):
+        check(run(dylib_graph(), mode)[1].get("reason") == "weak_definition_coalescing",
+              "chained dylib requires aliases")
+    for other_def, source, value in [(w2, 1, 0x200001010), (strong, 2, 0x400001020)]:
+        code, plan = run(dylib_graph(second=other_def), "--aliases")
+        check(code == 0 and any(f.get("ordinal") == -3 and f["from"] == source
+                                and int(f["value"], 16) == value for f in plan["fixups"]),
+              "chained dylib weak provider " + str(plan.get("reason")))
+    for bad in (dylib_graph(strong, strong), dylib_graph({}, {}), dylib_graph(addend=1),
+                dylib_graph(flag=False), dylib_graph(twolevel=False)):
+        check(run(bad, "--aliases")[0] != 0, "reject unsupported chained dylib lookup")
+    code, plan = run(dylib_graph({}, {}, optional=True), "--aliases")
+    check(code == 0 and any(f.get("ordinal") == -3 and not f["resolved"]
+                            and int(f["value"], 16) == 0 for f in plan["fixups"]),
+          "absent optional chained dylib lookup")
+
     def offsets(values=(0x1010, 0x1000), size=8, fileoff=0x1080, mixed=False):
         import struct
         data = bytearray(exe(chained=True, init_ptrs=int(mixed), rtti=struct.pack("<II", *values)))
@@ -529,6 +552,31 @@ def reexport_cases():
                 {**descriptor(), "/bin/tplan": exe(binds=[("got", 0, 1, "_thread", True, 0)])},
                 {**descriptor(), "/bin/tplan": exe(exports={"_alias": (8, (1, "_thread"))})}]:
         check(run(bad, "--aliases")[1].get("reason") == "tlv_export", "reject invalid or used TLV export")
+    def imported(chained=False, size=8, addend=0, weak=False, symbol="_thread",
+                 offset=0x4200, flags=1, align=3, fileoff=0x4000):
+        binds = [] if symbol is None else [("got", 0, 1, symbol, weak, addend)]
+        consumer = bytearray(lib(deps=[(load, mid)], binds=binds, chained=chained))
+        pos = consumer.index(b"__got".ljust(16, b"\0"))
+        consumer[pos:pos+16] = b"__thread_ptrs".ljust(16, b"\0")
+        struct.pack_into("<QII", consumer, pos+40, size, fileoff, align)
+        struct.pack_into("<I", consumer, pos+64, 0x14)
+        return {**descriptor(), root: consumer, mid: lib(
+            install=mid, deps=[(load, leaf)], exports={"_thread": (flags, offset)},
+            binds=[("tlv", 0, 1, "__tlv_bootstrap", False, 0)],
+            tlv=dict(offsets=[0], data=bytes(4), bss=0))}
+
+    for chained in (False, True):
+        sample = imported(chained)
+        check(run(sample, "--weak")[1].get("reason") == "tlv_variable_pointers", "opt-in TLV pointers")
+        for stride in (0x200000000, 0x300000000):
+            code, p = run(sample, "--aliases", stride)
+            check(code == 0 and any(f.get("symbol") == "_thread" and
+                  int(f["addr"], 16) == stride + 0x4000 and int(f["value"], 16) == 3*stride + 0x4200
+                  for f in p["fixups"]), "bind pointer to slid TLV descriptor " + str(p.get("reason")))
+    for kw in (dict(size=16), dict(size=7), dict(addend=8), dict(weak=True), dict(flags=0),
+               dict(symbol=None), dict(offset=0x4208), dict(align=2), dict(fileoff=0x4008)):
+        check(run(imported(**kw), "--aliases")[0] != 0, "reject invalid TLV pointer " + str(kw))
+
 
     tag = 1 << 63
     table = "__ZTVN10__cxxabiv117__class_type_infoE"

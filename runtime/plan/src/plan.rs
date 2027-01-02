@@ -120,9 +120,8 @@ fn err(image: &str, kind: ErrorKind, detail: impl Into<String>) -> PlanError {
     }
 }
 
-fn chained_weak_main(img: &Image<'_>, profile: Profile) -> bool {
+fn chained_weak_lookup(img: &Image<'_>, profile: Profile) -> bool {
     profile == Profile::Aliases
-        && img.kind == Kind::Executable
         && !img.is_flat()
         && img.chained.is_some()
         && img.dyld_info.is_none()
@@ -222,7 +221,7 @@ fn first_unsupported(path: &str, img: &Image<'_>, profile: Profile) -> Result<()
         if matches!(u, Unsupported::InitFuncOffsets) && profile == Profile::Aliases {
             return false;
         }
-        if matches!(u, Unsupported::WeakCoalescing) && chained_weak_main(img, profile) {
+        if matches!(u, Unsupported::WeakCoalescing) && chained_weak_lookup(img, profile) {
             return false;
         }
         img.kind != Kind::Dylib
@@ -230,6 +229,7 @@ fn first_unsupported(path: &str, img: &Image<'_>, profile: Profile) -> Result<()
                 Unsupported::LoadCommand(macho::LC_ROUTINES_64) => {
                     profile == Profile::Aliases && img.routine.is_some()
                 }
+                Unsupported::TlvVariablePointers => profile == Profile::Aliases && !img.is_flat(),
                 Unsupported::ReexportDylib => profile != Profile::Strict,
                 Unsupported::UpwardDylib => {
                     matches!(profile, Profile::Upward | Profile::Weak | Profile::Aliases)
@@ -793,6 +793,42 @@ fn build<S: Store + ?Sized>(
         let flat = l.img.is_flat();
         let start = actions.len();
         let mut addend_addrs = Vec::new();
+        // A pointer section must consist entirely of eager descriptor imports.
+        // Count slots without allocating from an untrusted section length.
+        let mut remaining = 0_u64;
+        let bad_pointer = || {
+            err(
+                &l.path,
+                ErrorKind::Unsupported(Unsupported::TlvVariablePointers),
+                "invalid TLV pointer section",
+            )
+        };
+        let pointers: Vec<_> = l
+            .img
+            .sections
+            .iter()
+            .filter(|s| s.ty == macho::S_THREAD_LOCAL_VARIABLE_POINTERS)
+            .collect();
+        for s in &pointers {
+            let seg = &l.img.segments[s.segment];
+            if s.size == 0
+                || s.size % 8 != 0
+                || s.align < 3
+                || s.align > 31
+                || s.addr % (1_u64 << s.align) != 0
+                || seg.initprot != (macho::VM_PROT_READ | macho::VM_PROT_WRITE)
+                || s.addr - seg.vmaddr + s.size > seg.filesize
+                || l.img.sections.iter().any(|other| {
+                    !core::ptr::eq(*s, other)
+                        && other.size != 0
+                        && other.addr < s.addr + s.size
+                        && s.addr < other.addr + other.size
+                })
+            {
+                return Err(bad_pointer());
+            }
+            remaining = remaining.checked_add(s.size / 8).ok_or_else(bad_pointer)?;
+        }
         let chained_main = ii == 0 && profile == Profile::Aliases && l.img.chained.is_some();
         let mut type_names = alloc::collections::BTreeSet::new();
         if profile == Profile::Aliases
@@ -873,7 +909,7 @@ fn build<S: Store + ?Sized>(
                                 symbol,
                             ))
                         }
-                        -3 if chained_weak_main(&l.img, profile) && addend == 0 => {
+                        -3 if chained_weak_lookup(&l.img, profile) && addend == 0 => {
                             chained_provider(&l.path, symbol, &exports, &planned)?
                         }
                         -3 => {
@@ -891,7 +927,18 @@ fn build<S: Store + ?Sized>(
                     }
                     let found = from.and_then(|root| resolve(root, symbol));
                     match found {
-                        Some((_, e)) if e.thread_local => {
+                        Some((_, e))
+                            if e.thread_local
+                                && (ordinal <= 0
+                                    || weak_import
+                                    || lazy
+                                    || addend != 0
+                                    || !pointers.iter().any(|s| {
+                                        s.segment == f.segment
+                                            && addr % 8 == 0
+                                            && (s.addr..s.addr + s.size).contains(&(addr - slide))
+                                    })) =>
+                        {
                             return Err(err(
                                 &l.path,
                                 ErrorKind::Unsupported(Unsupported::TlvExport),
@@ -899,6 +946,9 @@ fn build<S: Store + ?Sized>(
                             ))
                         }
                         Some((t, e)) => {
+                            if e.thread_local {
+                                remaining = remaining.checked_sub(1).ok_or_else(bad_pointer)?;
+                            }
                             let v = if e.absolute {
                                 e.offset
                             } else {
@@ -947,6 +997,9 @@ fn build<S: Store + ?Sized>(
                 addr,
                 action,
             });
+        }
+        if remaining != 0 {
+            return Err(bad_pointer());
         }
         actions[start..].sort_by_key(|a| a.addr);
         if matches!(profile, Profile::Weak | Profile::Aliases) {
@@ -1051,7 +1104,7 @@ fn build<S: Store + ?Sized>(
         }
         planned[ii].tlv = tlv::plan_image(&l.img, slide, &actions[start..], &addend_addrs)
             .map_err(|(kind, detail)| err(&l.path, kind, detail))?;
-        // Only unused dylib exports of actual descriptor starts are supported.
+        // Validate every provider, even if its consumer was visited first.
         // Never let a normal pointer bind consume a thread-local symbol.
         for e in exports[ii].iter().filter(|e| e.thread_local) {
             let image = &planned[ii];

@@ -307,7 +307,14 @@ the low address before restoring bit 63. Consumers must recompute the
 exact plan before accepting a marked rebase and preserve the full word
 on write. This does not authorize tagged pointers in general.
 
-The aliases profile allows an unused thread-local export in a dylib when
+The aliases profile accepts eager descriptor imports in two-level dylibs.
+Every slot of a file-backed, aligned, writable and non-executable
+S_THREAD_LOCAL_VARIABLE_POINTERS section requires a strong, positive-ordinal
+bind with zero addend to a thread-local export. Duplicate fixups are rejected.
+The loader writes the descriptor address. Only the provider registers storage.
+The host tests cover classic and chained binds at two slides.
+
+The aliases profile allows a thread-local export in a dylib when
 its slid value exactly matches a validated descriptor start. For example,
 the fresh ncurses dylib exports __nc_abiver at 0x50000, with a bootstrap
 bind and a four-byte template. A normal bind, weak overlay or named
@@ -326,9 +333,9 @@ out-of-range or overflowing virtual addresses fail. The consumer must
 verify the returned plan against the loaded plan and check the provider's
 actual mapping and permissions for the intended code or data access.
 
-### Chained weak lookup in a main executable
+### Chained weak lookup in executables and dylibs
 
-Under `--aliases`, a two-level executable with MH_BINDS_TO_WEAK and
+Under `--aliases`, a two-level executable or dylib with MH_BINDS_TO_WEAK and
 chained fixups can bind a zero-addend ordinal −3 import to a direct
 definition. The first weak definition in load order wins unless there is
 one strong definition. Multiple strong definitions, aliases, absolute

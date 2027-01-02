@@ -7,11 +7,15 @@ w=${1:?fresh absolute path}
 [[ "$w" == /* ]] || { echo "Expected an absolute output path" >&2; exit 2; }
 mkdir -- "$w"
 cp research/cocotron-appkit/link/getcpu.S "$w/"
+cp research/cocotron-appkit/link/pgroup{,_test}.c "$w/"
+cp research/cocotron-appkit/link/layout_support{,_test}.c "$w/"
+cp research/cocotron-appkit/link/spawn_dir{.h,_test.c} "$w/"
 b=runtime/libsystem_kernel
 c=runtime/darling-closure
 git archive 44139e0a6bce897bfaefc237fff63ab8b5ab3409 "$b" spec | tar -xC "$w"
 p=f8240ddce06d35a904e6fde3f7a890c116bf2394
 git archive "$p" "$b"/{src/{eventlink,process,public,spawn}.h,facts/wrappers.tsv,owners.tsv} | tar -xC "$w"
+git show "$p:$b/tests/spawn.c" | sed '/^int main(/,$d' >"$w/spawn_fixture.c"
 git show "$p:$b/tools/gen.py" >"$w/public.py"
 git archive a700f53444bbc8119159b29feb8238d761bbff73 "$c"/{closure.S,strings.c} | tar -xC "$w"
 git show 4ba397a828f0b255803c00224e4f7de4b8b72c3f:runtime/darling-compat/compat.S >"$w/compat.S"
@@ -45,3 +49,27 @@ llvm-nm -gjU "${objs[@]}" | grep '^_' | grep -Ev '^(_tirol_linux_refusal|_cpy|_l
 test "$(wc -l <exports)" = 957
 ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports -o full615.dylib "${objs[@]}"
 echo '1a0448fc73aab963e6fda27c733102b5d752b6d35144275ffb600ec7f87694c5  full615.dylib' | sha256sum -c -
+# Keep the pinned baseline intact. Build a second image for Foundation.
+cc -O2 ../pgroup_test.c ../pgroup.c -o pgroup-test
+./pgroup-test
+"${cc[@]}" -O2 -ffreestanding -fno-stack-protector -ffixed-x18 -mgeneral-regs-only -c ../pgroup.c -o pgroup.o
+{ cat exports; echo _posix_spawnattr_setpgroup; } | sort -u >exports-layout
+test "$(wc -l <exports-layout)" = 958
+ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-layout -o layout.dylib "${objs[@]}" pgroup.o
+llvm-nm -gjU layout.dylib | sort | diff -u exports-layout -
+echo "088812467041064c745a72a968995e48ff2ffd09c91cedadf95790042c5618f8  layout.dylib" | sha256sum -c -
+# Recompile the scratch wrapper unit with the file-action helper.
+cc -O2 -I"../$b/src" -include ../spawn_fixture.c ../spawn_dir_test.c -o dir-test
+./dir-test
+cat gen/mig.c ../spawn_dir.h >mig-dir.c
+"${cc[@]}" -O2 -ffreestanding -fno-builtin -nostdlib -fno-stack-protector -ffixed-x18 \
+    -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables \
+    -I"../$b/src" -c mig-dir.c -o mig-dir.o
+cc -O2 ../layout_support_test.c ../layout_support.c -o reply-test
+./reply-test
+"${cc[@]}" -O2 -ffreestanding -fno-stack-protector -ffixed-x18 -mgeneral-regs-only -c ../layout_support.c -o reply.o
+{ cat exports-layout; printf "%s\n" _mig_reply_setup _getaudit ___darling_get_platform_identity _posix_spawn_file_actions_addchdir_np; } | sort -u >exports-reply
+test "$(wc -l <exports-reply)" = 962
+ld64.lld -arch arm64 -platform_version macos 14 14 -dylib -install_name /usr/lib/system/libsystem_kernel.dylib -compatibility_version 1 -current_version 1 -fixup_chains -no_uuid -adhoc_codesign -exported_symbols_list exports-reply -o reply.dylib "${objs[@]/mig.c.o/mig-dir.o}" pgroup.o reply.o
+llvm-nm -gjU reply.dylib | sort | diff -u exports-reply -
+echo "fec2d7872c47947949425e99e35ad0abc90376805788f8354747f2826d2468a7  reply.dylib" | sha256sum -c -
