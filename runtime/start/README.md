@@ -99,11 +99,12 @@ move registration after constructors or remove it in temporary builds.
 
 ### Loaded image capacity
 
-The C03 loader and both sides of the TSH0 handoff accept 1–80 image
-records. The interpreter has its own header field and consumes a TST0
-store slot. A 64-entry store therefore fits at most 63 program images
-plus dyld. The large store holds up to 80 program images and dyld. The one-page handoff, initializer, store byte and frame limits
-still apply independently.
+The default 64-entry store fits 63 program images plus dyld. The
+interpreter has its own TSH0 header field and consumes one TST0 store
+slot. Only signature-enforced aliases loads with a large store can
+exceed the C03 limit of 80 program images. Both sides of the handoff
+support 128 records. The one-page handoff, initializer, fixup, store byte,
+translation table and frame limits still apply independently.
 
 For the cross-stack regression use the expanded A12 planner (#491).
 From runtime/start run `bash check.sh` then
@@ -140,19 +141,23 @@ ordering rule using original C05 fixtures. It does not load AppKit.
 For larger inputs, `tstart --aliases --verify-signatures --large-store`
 raises the aggregate store input limit from 16 to 64 MiB, including the
 entry table, paths and padding allowance. It keeps signature enforcement
-and allows 81 entries. The signed regression boots 72 and 80 images plus
-dyld and rejects an 82nd entry. A second 80-image run uses the lookup
-interpreter with Objective-C events for indices 3 through 79. Both slides
-must reach exit 37 and reject a duplicate of index 79 with exit 101.
+and allows 129 entries. The signed regression boots 72 and 80 images plus
+dyld and rejects a 130th entry before writing a launch. Lookup runs with
+80, 107 and 128 signed program images include Objective-C events from
+index 3 through the final image. Both slides must reach exit 37 and
+reject a duplicate of the final index (79, 106 or 127) with exit 101.
 This allows planning and diagnostics for images
 larger than the default store. Successful launch still requires the
 mapped images, read-only store copy and startup state to fit in guest RAM.
 
 By default the C05 test launcher reserves 1,536 frames of 16 KiB (24 MiB) and one
-additional virtual slot for the stack guard. Its standalone QEMU harness allows 96
+additional virtual slot for the stack guard. Its standalone QEMU harness allows 144
 translation tables and 1,536 mapped pages. A full descriptor occupies
 36,992 bytes of the 64 KiB gap before the default RAM base. The table
-budget depends on virtual spacing as well as page count.
+budget depends on virtual spacing as well as page count. The 107- and
+128-image fixtures place the extra libraries 64 MiB apart so each uses a
+separate L3 table. At 64 GiB spacing each also needs its own L2 table.
+The harness detects exhaustion and stops before entering EL0.
 
 For verified standalone launches, `--large-store` also allows 8,192 frames
 (128 MiB). If all mappings fit the default pool, the launcher emits the
