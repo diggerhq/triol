@@ -692,6 +692,11 @@ F01. SCM_RIGHTS duplicates a reference to the open file description so
 a queued descriptor survives unlink and sender close. EL1 has 8 MiB of
 stack for construction of the fixed socket tables.
 
+The Unix profile exposes the ARM virtual counter through mach_absolute_time
+(-3). mach_timebase_info_trap (-89) returns the K10 reduced ratio for
+converting these ticks to nanoseconds. The signed probe brackets a trap
+with direct counter reads and checks the ratio against CNTFRQ_EL0.
+
 Run-loop ports in the Unix profile use the same Mach name space and
 port sets as the task RPCs. The dispatch subset of mach_port_construct
 (-24) accepts a strict context guard with a local send right and an

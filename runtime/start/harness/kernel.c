@@ -550,6 +550,19 @@ static void serve(u64 kind, u64 *f) {
   if (ec == 0x15 && (esr & 0xffff) == 0x80) {
     u64 nr = f[16];
 #ifdef C05_UNIX
+    if (thread_ready && nr == (u64)-3) {
+      f[0] = ticks_now();
+      return;
+    }
+    if (thread_ready && nr == (u64)-89) {
+      extern u32 c05_timebase(u64, u32 *);
+      u32 ratio[2];
+      u32 status = c05_timebase(hz, ratio);
+      if (!status && c05_copyout(f[0], (const u8 *)ratio, sizeof ratio))
+        status = 1; /* KERN_INVALID_ADDRESS */
+      f[0] = status;
+      return;
+    }
     if (thread_ready && (nr == (u64)-24 || nr == (u64)-25 ||
                          (nr >= (u64)-95 && nr <= (u64)-91))) {
       extern u32 c05_runloop(struct ports *, long, const u64 *, const u32 *, u32 *);
