@@ -52,7 +52,8 @@ requires them to lie outside Ghostty's SwiftUI imports. `ViewModifier` `Mp`
 is already layering support.
 
 **Wiring:** `ui_routing/check.py --effects` implies `--controls`. Coverage is
-`(654, 133, 595, 4)`. Fixups stay unpinned until an SDK replay measures them.
+`(654, 133, 595, 4)`. Fixups are pinned at 380 imports, 555 binds and
+3,464 rebases from two clean SDK replays of 88c9c649.
 
 **Limits:**
 - Rotation samples the nearest pixel, with no filtering.

@@ -225,7 +225,7 @@ def clients(raster, obj, lib):
 
 if effects:
     # Fixup counts come from the ARM64 link, which only the SDK replay runs.
-    coverage, fixups = (654, 133, 595, 4), None
+    coverage, fixups = (654, 133, 595, 4), (380, {"rebase": 3464, "bind": 555})
 elif controls:
     coverage, fixups = (654, 124, 586, 4), (380, {"rebase": 3338, "bind": 554})
 elif field:
