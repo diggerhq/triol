@@ -540,6 +540,28 @@ static void mig_exact(void) {
   kr = mach_port_extract_member(FAKE_TASK, 0x103, 0x203);
   check("mig_extract_absent", kr == 12 && kernel_clean(k0));
 
+  static const u8 status_req[] = {W(0x1513), W(36), W(FAKE_TASK), W(0), W(0),
+                                  W(3211), NDR, W(0x203)};
+  u32 *members = (u32 *)0x4000;
+  u32 count = 17;
+  u8 status_rep[] = {W(0x80000012), W(56), W(0), W(0), W(0), W(3311),
+                     W(1), W(0x8000), W(1), W(0x01000101), W(8), NDR, W(2)};
+  for (unsigned i = 0; i < 6; i++) {
+    u8 bad[sizeof status_rep];
+    for (unsigned j = 0; j < sizeof bad; ++j) bad[j] = status_rep[j];
+    if (i == 0) bad[39] = 0;
+    if (i == 1) bad[24] = 2;
+    if (i == 2) bad[40] = 4;
+    if (i == 3) bad[55] = 0x40;
+    if (i == 4) bad[48] = 0;
+    k0 = kst();
+    serve(status_req, sizeof status_req, bad, sizeof bad);
+    kr = mach_port_get_set_status(FAKE_TASK, 0x203, &members, &count);
+    check("mig_set_status", kernel_clean(k0) && kst().last_rcv_size == 64 &&
+          (i == 5 ? kr == 0 && count == 2 && (u64)members == 0x100008000ul
+                  : kr == -300 && count == 17 && (u64)members == 0x4000));
+  }
+
   /* Per-thread reply port: a thread block gets its own, the main slot is untouched. */
   static u64 block[4] __attribute__((aligned(16)));
   block[0] = block[1] = block[2] = block[3] = 0;

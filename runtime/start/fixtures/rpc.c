@@ -126,6 +126,37 @@ static int release(u32 task, u32 reply, u32 id, u64 addr, u64 size, u32 expected
          msg[5] == id + 100 && msg[8] == expected && !msg[9] && msg[10] == 8;
 }
 
+// Model the CFRunLoop teardown order: snapshot, extract, free the array.
+static int set_status(u32 task, u32 reply, u32 set, u32 member) {
+  u32 other = trap(-26, 0, 0, 0, 0, 0);
+  if (!other || trap(-22, task, member, set, 0, 0) ||
+      trap(-22, task, other, set, 0, 0)) return 0;
+  for (unsigned i = 0; i < 4; i++) {
+    u32 req[16] = {0x1513,36,task,reply,0,3211,0,1,i ? set : member};
+    u64 kr = trap(-31, (u64)req, 3, 36, i == 1 ? 63 : 64, reply);
+    if (!i) {
+      if (kr || req[1] != 36 || req[5] != 3311 || req[8] != 17) return 0;
+      continue;
+    }
+    if (i == 1) {
+      if (kr != 0x10004004) return 0;
+      continue;
+    }
+    u32 n = i == 2 ? 2 : 0;
+    u64 ptr = req[7] | ((u64)req[8] << 32);
+    u32 want[16] = {0x80001200,56,0,reply,0,3311,1,(u32)ptr,ptr>>32,
+                    0x01000101,n*4,0,1,n,0,8};
+    if (kr || ptr != (n ? ARENA : 0)) return 0;
+    for (unsigned j = 0; j < 16; ++j) if (req[j] != want[j]) return 0;
+    volatile u32 *names = (volatile u32 *)ptr;
+    if (n && (names[0] != member || names[1] != other || names[2])) return 0;
+    for (unsigned j = 0; j < n; ++j)
+      if (trap(-23, task, names[j], set, 0, 0)) return 0;
+    if (!release(task, reply, 3802, ptr, n * 4, 0)) return 0;
+  }
+  return 1;
+}
+
 static int aligned_maps(u32 task, u32 reply) {
   // A partially occupied first MiB, a hint within the arena, an end-of-arena
   // retry, and a repeated hint must all preserve previous allocations.
@@ -373,6 +404,7 @@ int main(int argc, char **argv) {
     for (unsigned j = 0; j < 11; ++j) if (msg[j] != expected[j]) return 165 + i;
   }
   if (trap(-23, task, member, set, 0, 0) != 12) return 171;
+  if (!set_status(task, reply, set, member)) return 172;
   u32 bootstrap[14] = {0x1513,36,task,reply,0,3409,0,1,4};
   if (trap(-31, (u64)bootstrap, 3, 36, 55, reply) != 0x10004004) return 91;
   if (trap(-31, (u64)bootstrap, 3, 36, 56, reply)) return 92;

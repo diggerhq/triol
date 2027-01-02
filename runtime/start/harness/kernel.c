@@ -258,7 +258,7 @@ static int user_readable(u64 va, u64 len) {
   return 1;
 }
 
-extern __attribute__((weak)) u32 c05_rpc(struct ports *, u8 *, const u64 *, u64, const u64 *, u64, u64 *, u32);
+extern __attribute__((weak)) u32 c05_rpc(struct ports *, u8 *, const u64 *, u64, const u64 *, u64, u64 *, u32 *, u32);
 
 static int user_writable(u64 va, u64 len) {
   if (va >= (1ul << 47) || len > (1ul << 47) - va) return 0;
@@ -385,7 +385,8 @@ static u32 protect_user(u64 addr, u64 len, u32 prot) {
 
 static u32 task_rpc(const u64 *f) {
   u8 msg[100] = {0};
-  u64 out[4] = {0};
+  u64 out[5] = {0};
+  u32 names[32] = {0};
   u64 addr = f[0];
   u32 send = (u32)f[2], recv = (u32)f[3];
   if (!c05_rpc || (u32)f[1] != 3) return 0x10000010; /* invalid header */
@@ -394,10 +395,11 @@ static u32 task_rpc(const u64 *f) {
   if (!user_writable(addr, recv < 44 ? recv : 44)) return 0x10004008;
   volatile u8 *user = (volatile u8 *)addr;
   for (u32 i = 0; i < send; ++i) msg[i] = user[i];
-  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, recv >= 56 && user_writable(addr, 56));
+  u32 status = c05_rpc(&C05_PORTS, msg, f, VM_BASE, arena_entries, ARENA_COUNT, out, names, recv >= 56 && user_writable(addr, 56));
   if (status) return status;
   u64 capacity = ARENA_COUNT * 16384ul;
-  if (out[0] > recv || out[0] > 80 || out[2] > capacity ||
+  if (out[4] > 32 || (out[4] && (out[1] != 0x4000 || out[3])) ||
+      out[0] > recv || out[0] > 80 || out[2] > capacity ||
       out[1] > capacity - out[2] || ((out[1] | out[2]) & 0x3fff))
     die("invalid RPC result");
   if (!user_writable(addr, out[0])) return 0x10004008;
@@ -419,6 +421,18 @@ static u32 task_rpc(const u64 *f) {
     if (out[3] && capacity == sizeof pool)
       for (u64 off = out[2]; off < out[2] + out[1]; ++off)
         ((volatile u8 *)pool)[off] = 0;
+  }
+  if (out[4]) {
+    /* One fresh page. Populate it before publishing the descriptor to EL0. */
+    u64 dst = VM_BASE + out[2];
+#ifdef C05_SINGLE_CHILD
+    if (replaced && !demand_page(dst, 1)) {
+      arena_entries[out[2] >> 14] = 0;
+      return 0x1000500c; /* MACH_RCV_BODY_ERROR | MACH_MSG_VM_SPACE */
+    }
+#endif
+    volatile u32 *members = (volatile u32 *)dst;
+    for (u32 i = 0; i < out[4]; ++i) members[i] = names[i];
   }
   for (u32 i = 0; i < out[0]; ++i) user[i] = msg[i];
   return 0;

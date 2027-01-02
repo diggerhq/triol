@@ -431,8 +431,12 @@ changing any rights.
 The signed CoreText probe next needed mach_port_extract_member through
 CoreFoundation. Task RPCs 3226 and 3227 and traps -22 and -23 share the
 kernel membership table. Trap -16 supports local receive rights and sets
-and checks the output address before allocating a name. Set enumeration,
-receiving through a set and guarded ports remain unsupported.
+and checks the output address before allocating a name. RPC 3211 snapshots the current
+members into one fresh arena page, or returns a null address for an empty
+set. The caller releases the array with vm_deallocate. The RPC fixture
+checks a short reply, extracts every returned member, frees the snapshot
+and checks the empty set on both slides. Receiving through a set and
+guarded ports remain unsupported.
 
 For task_get_special_port (3409) the caller's bootstrap port (4) is unset,
 so the reply carries one null send-port descriptor. Other selectors return

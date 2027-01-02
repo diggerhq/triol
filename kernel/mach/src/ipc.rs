@@ -339,6 +339,31 @@ impl Ipc {
         Some(self.name(t, i))
     }
 
+    /// Snapshot the current local receive names, including their generations.
+    pub fn set_members(
+        &self,
+        t: TaskId,
+        set: u32,
+        out: &mut [u32; MAX_NAMES],
+    ) -> Result<usize, u32> {
+        if matches!(set, PORT_NULL | PORT_DEAD) {
+            return Err(KERN_INVALID_RIGHT);
+        }
+        let j = self.lookup(t, set).ok_or(KERN_INVALID_NAME)?;
+        let entries = &self.spaces[t.0 as usize].entries;
+        if !entries[j].set {
+            return Err(KERN_INVALID_RIGHT);
+        }
+        let mut count = 0;
+        for (i, e) in entries.iter().enumerate() {
+            if e.used && e.recv && e.sets & (1 << j) != 0 {
+                out[count] = self.name(t, i);
+                count += 1;
+            }
+        }
+        Ok(count)
+    }
+
     /// Links belong to the receive right and never travel with a message.
     pub fn change_member(&mut self, t: TaskId, name: u32, set: u32, insert: bool) -> u32 {
         if matches!(name, PORT_NULL | PORT_DEAD) || matches!(set, PORT_NULL | PORT_DEAD) {

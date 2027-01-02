@@ -93,7 +93,8 @@ pub unsafe extern "C" fn c05_rpc(
     base: u64,
     entries: *const u64,
     count: usize,
-    out: &mut [u64; 4],
+    out: &mut [u64; 5],
+    names: &mut [u32; 32],
     writable_port_reply: u32,
 ) -> u32 {
     // SAFETY: EL1 supplies the active arena while EL0 is stopped.
@@ -131,6 +132,7 @@ pub unsafe extern "C" fn c05_rpc(
     enum Reply {
         Destroy(u32),
         Member(u32, u32),
+        Members(u64, usize),
         Mapping(u64, u64),
         Release(u64, u64),
         Port(u32),
@@ -185,6 +187,16 @@ pub unsafe extern "C" fn c05_rpc(
         {
             anonymous(d, base, pages).map(|(offset, len)| Reply::Mapping(offset, len))
         }
+        3211 if !m.complex && m.len == 12 && d[..8] == NDR => ports
+            .ipc
+            .set_members(task, word(d, 8), names)
+            .and_then(|n| {
+                if n == 0 {
+                    return Ok(Reply::Members(0, 0));
+                }
+                free_range(0, (n * 4) as u64, 0, base, pages)
+                    .map(|(offset, _)| Reply::Members(offset, n))
+            }),
         3226 | 3227 if !m.complex && m.len == 16 && d[..8] == NDR => {
             Ok(Reply::Member(word(d, 8), word(d, 12)))
         }
@@ -254,12 +266,12 @@ pub unsafe extern "C" fn c05_rpc(
                 ))
             }
         }
-        200 | 206 | 1000 | 3205 | 3226 | 3227 | 3418 | 3801 | 3802 | 4800 | 4801 | 4811 | 3409 => {
-            Err(MIG_BAD_ARGUMENTS as u32)
-        }
+        200 | 206 | 1000 | 3205 | 3211 | 3226 | 3227 | 3418 | 3801 | 3802 | 4800 | 4801 | 4811
+        | 3409 => Err(MIG_BAD_ARGUMENTS as u32),
         _ => Err(MIG_BAD_ID as u32),
     };
     let (size, flags) = match result {
+        Ok(Reply::Members(..)) => (56, BITS_COMPLEX),
         Ok(Reply::PriorityInfo) => (72, 0),
         Ok(Reply::Port(_)) => (48, BITS_COMPLEX),
         Ok(Reply::Time(..) | Reply::Mapping(..)) => (44, 0),
@@ -275,6 +287,17 @@ pub unsafe extern "C" fn c05_rpc(
     buf[12..16].copy_from_slice(&m.local.to_le_bytes());
     buf[20..24].copy_from_slice(&m.id.wrapping_add(REPLY_ID_DELTA).to_le_bytes());
     let (offset, bytes) = match result {
+        Ok(Reply::Members(offset, n)) => {
+            // LP64 out-of-line descriptor followed by NDR and the element count.
+            let address = if n == 0 { 0 } else { base + offset };
+            buf[24..28].copy_from_slice(&1u32.to_le_bytes());
+            buf[28..36].copy_from_slice(&address.to_le_bytes());
+            buf[36..40].copy_from_slice(&[1, 1, 0, 1]);
+            buf[40..44].copy_from_slice(&((n * 4) as u32).to_le_bytes());
+            buf[44..52].copy_from_slice(&NDR);
+            buf[52..56].copy_from_slice(&(n as u32).to_le_bytes());
+            (offset, if n == 0 { 0 } else { 0x4000 })
+        }
         Ok(Reply::Member(name, set)) => {
             let status = ports.ipc.change_member(task, name, set, insert_member);
             buf[24..32].copy_from_slice(&NDR);
@@ -346,6 +369,11 @@ pub unsafe extern "C" fn c05_rpc(
         bytes,
         offset,
         u64::from(matches!(result, Ok(Reply::Release(..)))),
+        if let Ok(Reply::Members(_, n)) = result {
+            n as u64
+        } else {
+            0
+        },
     ];
     MSG_SUCCESS
 }

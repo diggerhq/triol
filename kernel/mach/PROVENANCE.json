@@ -1,6 +1,6 @@
 {
   "v": 0,
-  "note": "Mach port name and membership semantics and RPCs 3205, 3226 and 3227 are public interface facts from apple-oss-distributions/xnu xnu-12377.121.6 osfmk/mach/mach_port.defs SHA256 f0a51838fbec52fe636068bf909f32edb5b5ffd3e2cc7fda2686220cd63d07f9 (APSL-2.0). Membership outcomes from osfmk/ipc/mach_port.c SHA256 00bed14856f12d6fe4db22f4fe8de4135c8150ea8ac977bc2dda21fd30187bd8 and osfmk/mach/kern_return.h SHA256 2d4b89f7cf91cf7bffafe457cdba8884c3f2e5596a9ef7d5e4a9ea4b239558d8 at the same tag. No code copied. F04 sidecar. Engineering record, not legal clearance.",
+  "note": "Mach port name and membership semantics and RPCs 3205, 3211, 3226 and 3227 are public interface facts from apple-oss-distributions/xnu xnu-12377.121.6 osfmk/mach/mach_port.defs SHA256 f0a51838fbec52fe636068bf909f32edb5b5ffd3e2cc7fda2686220cd63d07f9 (APSL-2.0). Membership outcomes from osfmk/ipc/mach_port.c SHA256 00bed14856f12d6fe4db22f4fe8de4135c8150ea8ac977bc2dda21fd30187bd8 and osfmk/mach/kern_return.h SHA256 2d4b89f7cf91cf7bffafe457cdba8884c3f2e5596a9ef7d5e4a9ea4b239558d8 at the same tag. LP64 out-of-line message layout from osfmk/mach/message.h SHA256 ce1b7c102909919c8a15e984ab4279c2a54f09301c3641b0a3151dd4d7242465 at the same tag. No code copied. F04 sidecar. Engineering record, not legal clearance.",
   "records": [
     {
       "id": "tirol-f04-mach-ipc",

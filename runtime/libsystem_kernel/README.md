@@ -25,11 +25,11 @@ library's sha256.
 |---|---|---|
 | BSD stubs | 446 (444 real, 2 unsupported) | `movz x16,#n; svc #0x80; b.hs cerror; ret` |
 | Mach trap stubs | 63 | `movn x16,#(n-1); svc #0x80; ret` (x0 is the `kern_return_t`) |
-| MIG routines | 162 of 206 | C, `mach_msg` with a per-thread reply port |
+| MIG routines | 163 of 207 | C, `mach_msg` with a per-thread reply port |
 | Support | `mach_msg`, `mach_msg_overwrite`, `cerror`, `cerror_nocancel`, `___error` | C and `src/errno.S` |
 
-794 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
-table slots, 61 user trap prototypes, 206 MIG routines and 30 constants, recorded from
+795 exports in total. `facts/xnu-l04.json` holds 558 syscalls.master rows, 130 Mach trap
+table slots, 61 user trap prototypes, 207 MIG routines and 31 constants, recorded from
 xnu-12377.121.6 (commit ac9718fb, pinned in `PROVENANCE.json`).
 
 **Naming** follows the rules of Libsyscall's `create-syscalls.pl`, recorded as facts and
@@ -78,7 +78,7 @@ touching the array. The caller must supply a writable pair.
 
 **Unsupported entry points trap.** BSD rows that need custom assembly (vfork,
 ptrace) become `movz x16,#n; brk #0x4c04`. MIG routines whose
-types the generator does not handle (out-of-line data, port arrays, variable-size inline
+types the generator does not handle (other out-of-line data, port arrays, variable-size inline
 data) become `movz x16,#id; brk #0x4c05`. The kernel reports these as T0 UNSUPPORTED.
 
 ## Tests
@@ -142,8 +142,11 @@ Negative controls (`tools/mutants.py`):
 - **L06 stub.** L06 (#211) is not on main, so `tests/l06_tsd_stub.h` models its thread:
   slot 0 self, slot 1 `&err_no` in the thread structure. The threads are TSDs switched by
   the fake kernel, not threads made by `pthread_create`. Replace with L06's header once it lands.
-- The selected `mach_port` routines are `mach_port_destroy`, `mach_port_insert_member`
-  and `mach_port_extract_member`. There is no `mach_task_self_` startup initialisation or
+- The selected `mach_port` routines are `mach_port_destroy`, `mach_port_insert_member`,
+  `mach_port_extract_member` and `mach_port_get_set_status`.
+  The last routine accepts a single LP64 out-of-line descriptor for names
+  and checks the byte size against the count before publishing either result.
+  There is no `mach_task_self_` startup initialisation or
   Libc wrappers (see the PR's Stubs).
 - The harness reuses C04's `runtime/libsystem/harness/boot.S` by path, and keeps its own
   `link.ld` because it needs the MMU on: Normal memory, read-only code, and no PXN on EL0

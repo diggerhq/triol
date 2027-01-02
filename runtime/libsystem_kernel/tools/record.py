@@ -54,7 +54,7 @@ CONST_FILES = {
     "osfmk/mach/message.h": [
         "MACH_MSGH_BITS_COMPLEX", "MACH_MSG_TYPE_MOVE_RECEIVE", "MACH_MSG_TYPE_MOVE_SEND",
         "MACH_MSG_TYPE_MOVE_SEND_ONCE", "MACH_MSG_TYPE_COPY_SEND", "MACH_MSG_TYPE_MAKE_SEND",
-        "MACH_MSG_TYPE_MAKE_SEND_ONCE", "MACH_MSG_TYPE_PORT_NAME", "MACH_MSG_PORT_DESCRIPTOR",
+        "MACH_MSG_TYPE_MAKE_SEND_ONCE", "MACH_MSG_TYPE_PORT_NAME", "MACH_MSG_PORT_DESCRIPTOR", "MACH_MSG_OOL_DESCRIPTOR",
         "MACH_MSG_OPTION_NONE", "MACH_SEND_MSG", "MACH_RCV_MSG", "MACH_SEND_INTERRUPT",
         "MACH_RCV_INTERRUPT", "MACH_MSG_SUCCESS", "MACH_SEND_INVALID_DEST",
         "MACH_SEND_INTERRUPTED", "MACH_RCV_TIMED_OUT", "MACH_RCV_TOO_LARGE",
@@ -427,8 +427,8 @@ def main():
         if sub == "mach_port":
             # Compute the index from the whole subsystem, expose only the selected calls.
             m["routines"] = [r for r in m["routines"] if r["name"] in {
-                "mach_port_destroy", "mach_port_insert_member", "mach_port_extract_member"}]
-            assert len(m["routines"]) == 3
+                "mach_port_get_set_status", "mach_port_destroy", "mach_port_insert_member", "mach_port_extract_member"}]
+            assert len(m["routines"]) == 4
         mig[sub] = m
         for k, v in t.items():
             if k in types and types[k] != v:
