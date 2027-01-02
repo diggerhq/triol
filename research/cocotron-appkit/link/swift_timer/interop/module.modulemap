@@ -1,0 +1,4 @@
+module TirolTimerInterop {
+    header "Timers.h"
+    export *
+}
