@@ -145,3 +145,89 @@ in [ui_draw](../ui_draw/README.md). Build Swift Core with
 `runtime/swift/tools/concurrency.sh "$CACHE" "$GUEST" "$SWIFT_BUILD"`
 after staging the signed guest providers. These steps depend on external
 build inputs. A complete clean rebuild has not been verified.
+
+### Partial rebuild from an empty cache
+
+With the native deadline option above, I02 produced 885 ARM64 images.
+Only hdiutil failed to link (missing DiskArbitration). The stock scan
+matched 52/105 including the two Tirol inputs above. The steps below
+raised this to 61/105 and 0/4 parents. Re-signing other I02 libraries
+with ldid 2.1.5 did not recover additional pins. Keep the build intact.
+
+Set `i02` to the absolute I02 output directory and `scratch` to a fresh
+absolute path without spaces. Use Bash from research/cocotron-appkit.
+Stage the first ARM64 dylib for each install name in the local I02
+inventory. This directory is for linking only. Individual providers
+can differ from the guest pins even when the resulting client matches.
+
+```sh
+set -eu
+sdk="$scratch/sdk"
+python3 -I - "$i02" "$sdk" <<'PY'
+import json, sys
+from pathlib import Path
+root, sdk = map(Path, sys.argv[1:])
+sdk.mkdir(parents=True)
+for row in json.loads((root / "inventory.json").read_text())["images"]:
+    image = row["slices"][0]
+    key = image["id"]
+    if image["arch"] != "arm64" or image["type"] != "dylib" or not key:
+        continue
+    if not key.startswith(("/usr/lib/", "/System/Library/")) or ".." in Path(key).parts:
+        continue
+    dest = sdk / key[1:]
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.symlink_to(root / "build" / row["path"])
+PY
+```
+
+Use the documented directory names under `$scratch` in the following order.
+
+1. Run the [AppKit baseline](../README.md), [DiskArbitration](../disk.md),
+   [graphics](../graphics.md), [fonts](../fonts.md) and [Onyx2D](../onyx.md).
+2. Append `--sdk "$sdk"` to the Python commands for [GIF](../gif.md),
+   [JPEG](../jpeg.md), [TIFF](../tiff.md) and [PNG](../jpeg.md#combine-with-png-and-zlib).
+   For [ColorSync](../profiles.md) use both `--graphics "$scratch/graphics"`
+   and `--sdk "$sdk"` on the first run. Only the five-export variant matched.
+3. Run [font engines](../engines.md) then [Fontconfig](../fontconfig.md).
+   Keep the objects and export lists. Do not use the diagnostic dylibs as
+   runtime providers.
+
+Run these four strict links. The FreeType objects are sorted by filename.
+Fontconfig follows Meson source order with fcpat.c appended. HarfBuzz
+needs only libSystem for this export list.
+
+```sh
+export LC_ALL=C
+out="$scratch/strict-web"
+mkdir "$out"
+lib="$sdk/usr/lib"
+cf="$sdk/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
+da=/System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+strict_link() {
+    local id=$1 version=$2
+    shift 2
+    ld64.lld -arch arm64 -platform_version macos 11 11 -dylib -fixup_chains \
+      -no_uuid -adhoc_codesign -Z -syslibroot "$sdk" -install_name "$id" \
+      -compatibility_version "$version" -current_version "$version" \
+      "$@" "$lib/libSystem.B.dylib" -o "$out/${id##*/}"
+}
+strict_link "$da" 1 @"$scratch/disk/DiskArbitration.inputs" "$cf"
+strict_link /usr/lib/libfreetype.6.dylib 1 "$scratch"/engines/*.c.o
+strict_link /usr/lib/libharfbuzz.0.dylib 1 -exported_symbols_list \
+  "$scratch/engines/shaping.txt" "$scratch/engines/harfbuzz.o"
+fc="$scratch/fc"
+sed -n "s/^  '\\([[:alnum:]_]*\\.c\\)',.*/\\1.o/p" \
+  "$fc/fontconfig-2.18.4/src/meson.build" > "$out/fc-order"
+mapfile -t units < "$out/fc-order"
+test "${#units[@]}" -eq 29
+strict_link /usr/lib/libfontconfig.1.dylib 18 -exported_symbols_list \
+  "$fc/fontconfig.txt" "${units[@]/#/$fc/}" "$fc/fcpat.c.o" \
+  "$out/libfreetype.6.dylib" "$lib/libexpat.1.dylib" "$lib/libiconv.2.dylib"
+python3 -IB link/web_arm64/recover.py "$scratch/inventory" "$work" "$i02/build" \
+  "$out" "$scratch"/{gif-out,jpeg-out,tiff-out,codecs,profiles}
+```
+
+Expect exit 1 for the incomplete inventory. Check the full digests via
+inventory.json. No guest boot or WebCore link is established by this scan.
