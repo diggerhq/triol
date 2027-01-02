@@ -1,0 +1,22 @@
+== rustc: rustc 1.90.0 (1159e78c4 2025-09-14)
+== fmt
+== clippy
+== tests
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 14 tests
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== aarch64
+ok
+== model
+model: 628 rows, ok
+== vectors
+a4e52feeef7bf5bcb066976025b9f0614688de68d274a06c8526d37947d78e01  vectors/entry_points.tsv
+f3f1650a6a577ba9b738199be509df190b9499a18f0111cc579d24ec9874ee6d  vectors/ops.tsv
+2aa3df2e6b2816df506314e24bea1f882c76603cbb0776f0900b8890907c33d5  vectors/uti.tsv
+57b3473051720760c7034bfe84c9127509781cc54d6f1af88601f69704bcb148  vectors/wire.tsv
+== entry points
+entry points: 52 {'implemented': 37, 'partial': 3, 'unsupported': 12}
+== mutants
+mutants: 21/21 killed
+U09 CHECK PASS
