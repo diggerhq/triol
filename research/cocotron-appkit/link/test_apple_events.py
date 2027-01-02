@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from link.apple_events import EVENTS, LAUNCH_EVENTS, check_delta
+from link.apple_events import CARBON, EVENTS, LAUNCH_EVENTS, RESOURCES, check_delta
 
 
 class AppleEvents(unittest.TestCase):
@@ -16,6 +16,16 @@ class AppleEvents(unittest.TestCase):
         check_delta(old, new, 1, (0, 12))
         with self.assertRaises(ValueError):
             check_delta(old, new[1:], 1, (0, 12))
+
+    def test_menu_calls(self):
+        old = [("_GetResource", -2, False), ("_UCKeyTranslate", -2, False)]
+        new = [(n, 3, False) for n, _, _ in old]
+        check_delta(old, new, 3, (2, 0), CARBON | RESOURCES)
+        check_delta(old, old, 3, (0, 0))
+        for bad in (new[:1], [new[0], old[1]], [("_GetResource", 4, False), new[1]],
+                    [new[0], ("_UCKeyTranslate", 3, True)]):
+            with self.assertRaises(ValueError):
+                check_delta(old, bad, 3, (2, 0), CARBON | RESOURCES)
 
     def test_bindings(self):
         old = [("_GetHandleSize", -2, False), ("_AEDisposeDesc", -2, False),
