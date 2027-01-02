@@ -90,6 +90,30 @@ python3 -I tools/summarize.py results/build-files.tsv ../v2-demand/matrix.tsv re
   `pins.json` / `profile.json`.
 - **Ticket** defined in PR #302, not yet on main.
 
+### Native Combine host link
+
+Use the L15 cache and the complete output of
+`runtime/swift/tools/concurrency.sh` from #684, including its sysroot and
+resource links. Keep the original paths available. Supply the pinned Ghostty
+1.4.0 ARM64 slice and a fresh scratch directory. Requires Git, tar, Python 3,
+llvm-nm, llvm-objdump and ld64.lld on PATH.
+
+```sh
+git fetch origin bdc1b6e3827d999c88914bc587826aa93dfe487d
+python3 -IB link/native_combine.py "$L15_CACHE" "$CONCURRENCY_OUT" "$THIN" /tmp/native-combine
+```
+
+The script compiles the U13 sources and helpers from scratch for ARM64
+macOS 27 using the L15 compiler and installed Darwin Swift modules. It
+checks that omitting concurrency fails on `_swift_task_alloc` and links
+`/tmp/native-combine/Combine` with explicit libraries and chained fixups.
+The JSON separates object references before linking from final image
+imports. It checks the 92 required exports, provider order and export
+coverage including libSystem reexports. The only special lookups are two
+weak C++ definitions. The audit reads signature metadata. Cryptographic
+verification, deployment compatibility and runtime behavior require
+separate testing. Nothing is staged.
+
 ### Combine object diagnostic
 
 From this directory, use the pinned Darling source tree from `tools/fetch.sh`
@@ -113,3 +137,23 @@ across the objects, including Swift concurrency and libc++ references.
 
 These counts compare public names only. They establish neither ABI
 compatibility nor runtime behavior. No framework is linked or staged.
+
+### CoreServices umbrella
+
+Run from this directory with the pinned Ghostty ARM64 slice and an ARM64
+LaunchServices dylib. The output path must be new.
+
+```sh
+python3 -IB link/coreservices.py "$thin" "$launch_services" "$out/CoreServices"
+```
+
+This builds a linker-signed umbrella that reexports LaunchServices. The
+pinned main has one strong import at ordinal 14, the default application
+URL lookup for a content type. An ARM64 test client references its address
+and links against CoreServices alone. With an ordinary load command in
+place of the reexport, the client must fail to link.
+
+The test checks the provider ID and direct export. It does not validate
+the provider's dependencies or execute the lookup. A diagnostic provider
+is suitable only for host inspection. Use the strict signed provider for
+verified startup. Other CoreServices subframeworks are outside this test.

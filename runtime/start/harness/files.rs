@@ -142,6 +142,22 @@ fn serve(files: &mut Files, args: &[u64; 6], path: &[u8]) -> Result<i64> {
                 .open(p, AT_FDCWD, path, b as u32, c as u32)
                 .map(i64::from);
         }
+        153 | 414 => {
+            if c > i32::MAX as u64 {
+                return Err(Errno::EINVAL.into());
+            }
+            if matches!(p.slot(fd), Slot::Console(_)) {
+                return Err(Errno::ESPIPE.into());
+            }
+            // Like read, allow a short transfer. Never update the open file offset.
+            let mut buf = [0; 4096];
+            let n = fs.pread(p, fd, &mut buf[..4096.min(c as usize)], d as i64)?;
+            return Ok(if n == 0 || copy(b, &buf[..n]) {
+                n as i64
+            } else {
+                -14
+            });
+        }
         3 | 396 => {
             if c > i32::MAX as u64 {
                 return Err(Errno::EINVAL.into());
