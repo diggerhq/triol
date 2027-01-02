@@ -202,6 +202,7 @@ def check_group(
     field=None,
     controls=None,
     effects=None,
+    timeline=None,
 ):
     work = a.work
     work.mkdir()
@@ -246,6 +247,7 @@ def check_group(
         *([field / "FieldDemand.swift"] if field else []),
         *([controls / "ControlsDemand.swift"] if controls else []),
         *([effects / "CompositingDemand.swift"] if effects else []),
+        *([timeline / "TimelineDemand.swift"] if timeline else []),
         *([scroll / "Demand.swift"] if scroll else []),
         "-o",
         "Client.o",
@@ -279,6 +281,8 @@ def check_group(
         group |= layout.read(controls / "imports.txt")
     if effects:
         group |= layout.read(effects / "imports.txt")
+    if timeline:
+        group |= layout.read(timeline / "imports.txt")
     names = layout.read(a.layout / "exports") | group
     require(
         "coverage",
@@ -383,6 +387,17 @@ def check_group(
             "_$s7SwiftUI16_BlendModeEffectVMa",
         }
         require("effects support outside measured imports", support & (strong | weak), set())
+        names |= support
+        demand |= support
+    if timeline:
+        # The consumer builds both timelines: the view's accessor, and the
+        # every-minute schedule's metadata and conformance for the init.
+        support = {
+            "_$s7SwiftUI12TimelineViewVMa",
+            "_$s7SwiftUI27EveryMinuteTimelineScheduleVAA0eF0AAMc",
+            "_$s7SwiftUI27EveryMinuteTimelineScheduleVN",
+        }
+        require("timeline support outside measured imports", support & (strong | weak), set())
         names |= support
         demand |= support
     layout.write_names(work / "exports", names)

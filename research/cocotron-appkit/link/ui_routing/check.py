@@ -13,7 +13,8 @@ from link.ui_image import check as image
 button = image.button
 require = button.require
 uti = Path(os.environ["UTI_OUTPUT"]).resolve()
-effects = HERE.parent / "ui_effects" if "--effects" in sys.argv else None
+timeline = HERE.parent / "ui_timeline" if "--timeline" in sys.argv else None
+effects = HERE.parent / "ui_effects" if timeline or "--effects" in sys.argv else None
 controls = HERE.parent / "ui_controls" if effects or "--controls" in sys.argv else None
 field = HERE.parent / "ui_field" if controls or "--field" in sys.argv else None
 items = HERE.parent / "ui_items" if field or "--items" in sys.argv else None
@@ -22,7 +23,7 @@ access = HERE.parent / "ui_accessibility" if layer or "--accessibility" in sys.a
 scroll = HERE.parent / "ui_scroll" if access or "--scroll" in sys.argv else None
 editor = HERE.parent / "ui_editor" if scroll or "--editor" in sys.argv else None
 keyboard = HERE.parent / "ui_keyboard" if editor or "--keyboard" in sys.argv else None
-for option in ("--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
+for option in ("--timeline", "--effects", "--controls", "--field", "--items", "--layering", "--accessibility", "--scroll", "--keyboard", "--editor"):
     if option in sys.argv:
         sys.argv.remove(option)
 a = button.arguments(__doc__)
@@ -75,7 +76,8 @@ for mode, name in [
             "-module-name",
             "Foundation",
             mode,
-            HERE / "URL.swift",
+            # Timeline contexts return Date, so the stand-in gains one.
+            *(["-wmo", HERE / "URL.swift", timeline / "Date.swift"] if timeline else [HERE / "URL.swift"]),
             "-o",
             host / name,
         ],
@@ -121,6 +123,10 @@ if controls:
 
 if effects:
     extra.append(effects / "Compositing.swift")
+
+
+if timeline:
+    extra.append(timeline / "Timeline.swift")
 
 
 originals = {}
@@ -220,11 +226,15 @@ def clients(raster, obj, lib):
         result.append(("controls", ["-parse-as-library", controls / "Host.swift"]))
     if effects:
         result.append(("effects", ["-parse-as-library", effects / "Host.swift"]))
+    if timeline:
+        result.append(("timeline", ["-parse-as-library", timeline / "Host.swift"]))
     return result
 
 
-if effects:
+if timeline:
     # Fixup counts come from the ARM64 link, which only the SDK replay runs.
+    coverage, fixups = (654, 143, 605, 4), None
+elif effects:
     coverage, fixups = (654, 133, 595, 4), (380, {"rebase": 3464, "bind": 555})
 elif controls:
     coverage, fixups = (654, 124, 586, 4), (380, {"rebase": 3338, "bind": 554})
@@ -261,6 +271,7 @@ framework, group, *_ = button.check_group(
     field=field,
     controls=controls,
     effects=effects,
+    timeline=timeline,
     flags_extra=flags,
     keyboard=keyboard,
     editor=editor,
