@@ -537,9 +537,11 @@ The parent keeps its PID and advances its audit version.
 Register endpoints after replacement so they carry the new version.
 
 Bank 0 reuses the initial frame range for at most 1,536 private frames
-including the handoff, and resets its ordinary 32 MiB arena. A spare
+including the handoff. After exec it reserves 256 MiB of virtual space
+backed by the original 32 MiB pool. Pages are zeroed on first use. A spare
 table set keeps the boot translations live until the switch. Fork saves
-only RW image frames in compact order. The peer can fork and exec slot 2
+RW image frames in compact order, all arena PTEs and only the resident
+arena frames. The peer can fork and exec slot 2
 in bank 2 without another peer catalog copy. This adds no fourth task,
 worker dispatch or posix_spawn. Run `C05_TEST_PARENT_EXEC=1 bash check.sh`
 with the transaction to exercise the signed pipe fixture on both layouts.

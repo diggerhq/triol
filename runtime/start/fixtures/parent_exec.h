@@ -42,9 +42,17 @@ static int parent_peer(const char *arg) {
   if (current_pid() != parent || audit_version() != 4 || file_call(6,4,0,0,0) != -9 ||
       file_call(7,writer,0,1,0)) return 116;
   if (bootstrap() != ~0u) return 124;
+  int err = large_region();
+  if (err) return err;
+  volatile unsigned char *high = (void *)0x128000000ul;
   private_word = 61;
   long reader = file_call(2,0,0,0,0);
   if (current_pid() != parent) {
+    // Dirty one shared frame, materialize a previously untouched one,
+    // and release a high mapping before the second exec.
+    high[0] = 62;
+    high[16384] = 63;
+    if (file_call(73,(u64)high+0x7ffc000,16384,0,0)) return 126;
     private_word = 62;
     const char *args[] = {"/bin/c05prog","q",0};
     if (file_call(90,3,0,0,0) || file_call(6,3,0,0,0)) return 118;
@@ -53,6 +61,13 @@ static int parent_peer(const char *arg) {
   }
   if (reader <= writer || file_call(7,reader,(u64)&status,0,0) != reader ||
       status != 24*256 || private_word != 61 || audit_version() != 4) return 120;
+  if (high[0] != 61 || high[16384] || high[0x7ffffff] != 83) return 127;
+  // Pages 0, 1, 4096 and 8191 are resident. Fill the other 2044 frames.
+  // A checked copyout must fail at the limit and recover after a release.
+  for (unsigned i = 2; i < 2046; ++i)
+    high[i * 16384] = 71;
+  if (file_call(116,(u64)high+2046*16384,0,0,0) != -14 ||
+      file_call(73,(u64)high+2*16384,16384,0,0) || high[2046*16384]) return 128;
   if (file_call(7,writer,(u64)&status,0,0) != writer || status != 23*256) return 121;
   return 37;
 }

@@ -260,10 +260,21 @@ static u64 *arena_entries;
  * page is zeroed before publishing a valid translation. */
 static u64 exec_pt[2][EXEC_PAGES] __attribute__((aligned(16384)));
 static u8 resident[2][ENT];
-#define ACTIVE_POOL (replaced == 2 ? (u8 *)0x4e000000ul : (u8 *)0x4c000000ul)
+#define CHILD_POOL (replaced == 2 ? (u8 *)0x4e000000ul : (u8 *)0x4c000000ul)
 #define SPARSE_PAGES EXEC_PAGES
+#ifdef C05_PARENT_EXEC
+/* Reuse the boot arena's physical frames. A large aligned reservation
+ * consumes only PTEs until a page is actually touched. */
+static u64 parent_pt[EXEC_PAGES] __attribute__((aligned(16384)));
+static u8 parent_used[ENT] __attribute__((aligned(8)));
+#define SPARSE (replaced != 0 || arena_entries == parent_pt)
+#define ACTIVE_POOL (replaced ? CHILD_POOL : pool)
+#define ACTIVE_USED (replaced ? resident[replaced-1] : parent_used)
+#else
 #define SPARSE (replaced != 0)
+#define ACTIVE_POOL CHILD_POOL
 #define ACTIVE_USED resident[replaced-1]
+#endif
 #else
 /* Large launches use the same demand paging as exec, backed by the
  * ordinary initial pool. No child checkpoint exists in this profile. */

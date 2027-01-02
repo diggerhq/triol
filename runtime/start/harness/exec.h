@@ -181,7 +181,8 @@ static u32 replace_child(u64 *f) {
     parent_image = d;
     exit_lo = d[7];
     exit_hi = d[8];
-    clear_words(pool, sizeof pool);
+    clear_words(parent_pt, sizeof parent_pt);
+    clear_words(parent_used, sizeof parent_used);
   } else
 #endif
   {
@@ -199,16 +200,16 @@ static u32 replace_child(u64 *f) {
   u64 *l2 = next_table(l1, VM_BASE >> 36);
 #ifdef C05_PARENT_EXEC
   if (parent) {
-    arena_entries = next_table(l2, (VM_BASE >> 25) & (ENT-1));
+    arena_entries = parent_pt;
   } else
 #endif
   {
     clear_words(resident[replaced-1], ENT);
     arena_entries = exec_pt[replaced-1];
     clear_words(arena_entries, sizeof exec_pt[0]);
-    for (u32 i = 0; i < EXEC_PAGES / ENT; ++i)
-      l2[((VM_BASE >> 25) & (ENT-1)) + i] = (u64)(arena_entries + i*ENT) | TABLE;
   }
+  for (u32 i = 0; i < EXEC_PAGES / ENT; ++i)
+    l2[((VM_BASE >> 25) & (ENT-1)) + i] = (u64)(arena_entries + i*ENT) | TABLE;
   u64 *handoff = 0;
   u64 next_pa = replaced == 2 ? CHILD_SECOND : CHILD_FIRST;
 #ifdef C05_PARENT_EXEC

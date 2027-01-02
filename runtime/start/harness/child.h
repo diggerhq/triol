@@ -35,6 +35,31 @@ static void checkpoint_page(u64 *leaf, u64 *saved, u64 *data, int restore) {
   *leaf = *saved;
 }
 
+#ifdef C05_PARENT_EXEC
+/* A fork child shares bank zero until exec or exit. Save all reservation
+ * and protection bits, but index the bounded data snapshot by physical
+ * frame. Untouched reservations have no physical address to copy. */
+static void checkpoint_sparse_parent(int restore) {
+  static u64 saved_pt[EXEC_PAGES];
+  static u8 saved_used[ENT] __attribute__((aligned(8)));
+  if (!restore) {
+    copy_words(saved_pt, parent_pt, sizeof parent_pt);
+    copy_words(saved_used, parent_used, sizeof parent_used);
+  }
+  for (u32 i = 0; i < ENT; ++i) {
+    if (!saved_used[i]) continue;
+    void *frame = pool + i * 16384ul;
+    void *saved = suspended.pages[MAX_PAGES + i];
+    if (restore) copy_words(frame, saved, 16384);
+    else copy_words(saved, frame, 16384);
+  }
+  if (restore) {
+    copy_words(parent_pt, saved_pt, sizeof parent_pt);
+    copy_words(parent_used, saved_used, sizeof parent_used);
+  }
+}
+#endif
+
 static void checkpoint_memory(int restore) {
   const u64 *d = (const u64 *)DESC_PA;
 #ifdef C05_PARENT_EXEC
@@ -49,8 +74,12 @@ static void checkpoint_memory(int restore) {
     checkpoint_page(leaf, &suspended.image[slot], suspended.pages[slot], restore);
     ++slot;
   }
-  for (u32 i = 0; i < ENT; i++)
-    checkpoint_page(arena_entries+i, &suspended.arena[i], suspended.pages[MAX_PAGES+i], restore);
+#ifdef C05_PARENT_EXEC
+  if (arena_entries == parent_pt) checkpoint_sparse_parent(restore);
+  else
+#endif
+    for (u32 i = 0; i < ENT; i++)
+      checkpoint_page(arena_entries+i, &suspended.arena[i], suspended.pages[MAX_PAGES+i], restore);
   if (restore)
     __asm__ volatile("dsb ishst; tlbi vmalle1; dsb ish; isb" ::: "memory");
 }
